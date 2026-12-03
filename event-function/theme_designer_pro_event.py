@@ -2851,7 +2851,7 @@ class Event:
         '.tdp-settings-panel{display:none;position:relative;flex:1 1 auto;min-height:0;flex-direction:column}',
         '[data-tdp-open="personal"]>.tdp-settings-panel[data-tdp-key="personal"],[data-tdp-open="admin"]>.tdp-settings-panel[data-tdp-key="admin"]{display:flex}',
         '[data-tdp-open]>:not(.tdp-settings-panel){display:none!important}',
-        '.tdp-settings-panel iframe{flex:1 1 auto;width:100%;min-height:0;border:0;border-radius:.75rem;background:transparent}',
+        '.tdp-settings-panel iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:transparent}',
         '.tdp-settings-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--color-base-500,#9b9b9b);pointer-events:none}',
         // The tab whose theme this page shows
         '.tdp-theme-dot{width:6px;height:6px;margin-left:auto;flex-shrink:0;border-radius:9999px;background:#22c55e}',
@@ -8046,7 +8046,8 @@ self.onmessage = (e) =&gt; {
                                     <li><b>Low-specificity transparency:</b> The broad <code>bg-gray-</code> and <code>bg-base-</code> transparency rule is wrapped in CSS <code>:where()</code>, so it adds nothing to the specificity beyond the mode selector and <code>.app</code>. Its declarations are <code>!important</code>, though, so only an <code>!important</code> rule of equal or higher specificity overrides them.</li>
                                     <li><b>Element exclusions:</b> Interactive elements like <code>button</code>, <code>a</code>, <code>input</code>, <code>select</code>, <code>label</code>, and <code>span</code> are excluded from transparency entirely via <code>:not()</code> filters, and so is anything with a <code>rounded</code> class, the message input and everything inside it. This protects toggle knobs (<code>bg-white</code> circles), styled buttons, the message input&rsquo;s own tint and other small UI widgets: they hide almost none of the background, so clearing them only changed their look. Dropdown menus, modal dialogs, and listbox selectors, which are <b>portaled</b> outside the <code>.app</code> wrapper, are naturally unaffected because the transparency rules only target elements within <code>.app</code>, <code>#theme-designer-container</code>, and <code>#auth-page</code> scope.</li>
                                     <li><b>Sidebar backdrop:</b> Nested <code>bg-gray-*</code> and <code>bg-base-*</code> elements inside <code>#sidebar</code> become transparent like the rest of the app, but stay readable because the sidebar itself keeps its own background: <code>--color-gray-950</code> in Dark and OLED, <code>--color-gray-50</code> in Light and Her, or the darkest gradient color at 75% opacity with a blur while a gradient is active. In a mode with its Surfaces switch on, the <b>Sidebar</b> row makes that backdrop see-through so Canvas FX and gradient backgrounds show through.</li>
-                                    <li><b>Overlay surfaces:</b> Portaled overlay elements (settings modal, dropdown menus, user menus) keep their solid backgrounds unless the mode&rsquo;s Surfaces switch is on; then the <b>Menus and tooltips</b> and <b>Dialogs</b> rows tint them with <code>color-mix()</code> and <code>backdrop-filter</code>. Elements inside <code>.app</code> and <code>#theme-designer-container</code> are excluded. When the designer is open in the <b>Themes</b> tab of Settings, its own page is clear, so the dialog shows behind it, as long as the designer&rsquo;s light or dark look matches Open WebUI&rsquo;s. Editing the other mode keeps the page solid so its text stays readable.</li>
+                                    <li><b>Settings page:</b> Settings opens as a full-screen dialog outside <code>.app</code>. While Canvas FX or a gradient is active, the chat page behind it is hidden and the dialog is cleared like the app, so the same background shows behind Settings, and its tab list keeps the sidebar&rsquo;s backdrop.</li>
+                                    <li><b>Overlay surfaces:</b> Portaled overlay elements (dropdown menus, user menus, dialogs) keep their solid backgrounds unless the mode&rsquo;s Surfaces switch is on; then the <b>Menus and tooltips</b> and <b>Dialogs</b> rows tint them with <code>color-mix()</code> and <code>backdrop-filter</code>. Elements inside <code>.app</code> and <code>#theme-designer-container</code> are excluded. When the designer is open in the <b>Themes</b> tab of Settings, its own page is clear, so the dialog shows behind it, as long as the designer&rsquo;s light or dark look matches Open WebUI&rsquo;s. Editing the other mode keeps the page solid so its text stays readable.</li>
                                 </ul>
                                 <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.5;"><b>Note:</b> The <code>[class*="bg-white"]</code> attribute selector is intentionally <b>not</b> included in the structural transparency rules. Elements with <code>bg-white</code> classes in Open WebUI are almost always interactive widgets (toggle indicators, button styling, card backgrounds), not structural layout wrappers. However, it <b>is</b> included in the overlay translucency rules since overlay panels in light mode use <code>bg-white</code> as their primary background class.</p>
 
@@ -12556,7 +12557,7 @@ self.onmessage = (e) => {
         const sidebarBlur = 'blur(12px)';
         const overlayFrom = tint(0.7);
         const overlayTo = tint(0.35);
-        return `\n/*[OWUI_GRADIENT_START]*/\n/* ${comment} */\n${selector} body {\n${bodyBg}\n  background-attachment: fixed !important;\n${animCss}\n}\n${selector} body::before { content: none !important; display: none !important; }\n${selector} #chat-container .bg-linear-to-t:not(.bg-cover + div) {\n  background-image: linear-gradient(to top, ${overlayFrom}, ${overlayTo}) !important;\n}\n${selector} #sidebar:not(.h-full) {\n  background-color: ${sidebarRgba} !important;\n  backdrop-filter: ${sidebarBlur} !important;\n}\n${selector} #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {\n  --tw-gradient-from: ${sidebarRgba} !important;\n}\n${selector} #navbar-bg-gradient-to-b {\n  --tw-gradient-from: ${tint(0.9)} !important;\n  --tw-gradient-via: ${tint(0.5)} !important;\n}\n${keyframesCss}/*[OWUI_GRADIENT_END]*/\n`;
+        return `\n/*[OWUI_GRADIENT_START]*/\n/* ${comment} */\n${selector} body {\n${bodyBg}\n  background-attachment: fixed !important;\n${animCss}\n}\n${selector} body::before { content: none !important; display: none !important; }\n${selector} #chat-container .bg-linear-to-t:not(.bg-cover + div) {\n  background-image: linear-gradient(to top, ${overlayFrom}, ${overlayTo}) !important;\n}\n${selector} #sidebar:not(.h-full), ${selector} #settings-tabs-container {\n  background-color: ${sidebarRgba} !important;\n  backdrop-filter: ${sidebarBlur} !important;\n}\n${selector} :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {\n  --tw-gradient-from: ${sidebarRgba} !important;\n}\n${selector} #navbar-bg-gradient-to-b {\n  --tw-gradient-from: ${tint(0.9)} !important;\n  --tw-gradient-via: ${tint(0.5)} !important;\n}\n${keyframesCss}/*[OWUI_GRADIENT_END]*/\n`;
     }
 
     function buildGradientCss(modeData, selector, dark) {
@@ -12642,6 +12643,8 @@ self.onmessage = (e) => {
         // Open WebUI's grey utilities, and the elements whose class list
         // starts with one of them: first class, or any later one
         const GREY_UTILS = ['bg-gray-', 'dark:bg-gray-', 'bg-base-', 'dark:bg-base-'];
+        // Settings is a full-screen page drawn as a dialog outside .app
+        const SETTINGS_PAGE = '.modal:has(> div > #settings-tabs-container)';
         const PANEL_UTILS = ['bg-white', ...GREY_UTILS];
         const withUtilClass = (elements, ex, utils) => utils.flatMap(u => elements.flatMap(el =>
             [`${el}[class^="${u}"]${ex}`, `${el}[class*=" ${u}"]${ex}`])).join(', ');
@@ -12675,8 +12678,8 @@ self.onmessage = (e) => {
             let css = '';
             if (moved('Sidebar')) {
                 const so = num('surfaceSidebarOpacity');
-                css += `${at} #sidebar:not(.h-full) { ${decl(fill(color('Sidebar'), so), num('surfaceSidebarBlur'))} }\n`;
-                css += `${at} #sidebar .sidebar-bg-gradient-to-t, ${at} #sidebar .sidebar-bg-gradient-to-b { display: ${so >= 100 ? 'block' : 'none'} !important; }\n`;
+                css += `${at} #sidebar:not(.h-full), ${at} #settings-tabs-container { ${decl(fill(color('Sidebar'), so), num('surfaceSidebarBlur'))} }\n`;
+                css += `${at} :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { display: ${so >= 100 ? 'block' : 'none'} !important; }\n`;
             }
             if (moved('Composer')) {
                 css += `${at} :is(#message-input-container, [data-composer-id^="note-chat-input-"]) { ${decl(fill(color('Composer'), num('surfaceComposerOpacity')), num('surfaceComposerBlur'))} }\n`;
@@ -12716,10 +12719,10 @@ self.onmessage = (e) => {
                 css += `${at} .app-dropdown-menu, ${at} .tippy-box, ${at} [data-sonner-toast], ${at} body > div${pex} :where(${tokens}) { ${decl(fill(color('Menu'), num('surfaceMenuOpacity')), num('surfaceMenuBlur'))} }\n`;
             }
             if (moved('Dialog')) {
-                css += `${at} .modal > div:where([class*="bg-white"], [class*="bg-gray-"], [class*="bg-base-"]) { ${decl(fill(color('Dialog'), num('surfaceDialogOpacity')), num('surfaceDialogBlur'))} }\n`;
+                css += `${at} .modal:not(${SETTINGS_PAGE}) > div:where([class*="bg-white"], [class*="bg-gray-"], [class*="bg-base-"]) { ${decl(fill(color('Dialog'), num('surfaceDialogOpacity')), num('surfaceDialogBlur'))} }\n`;
             }
             if (moved('Backdrop')) {
-                css += `${at} .modal { ${decl(`rgb(0 0 0 / ${num('surfaceBackdropOpacity')}%)`, num('surfaceBackdropBlur'))} }\n`;
+                css += `${at} .modal:not(${SETTINGS_PAGE}) { ${decl(`rgb(0 0 0 / ${num('surfaceBackdropOpacity')}%)`, num('surfaceBackdropBlur'))} }\n`;
             }
             if (moved('Fade')) {
                 const fo = num('surfaceFadeOpacity');
@@ -12761,6 +12764,10 @@ ${selector} #theme-designer-container :where(${gWhere}) { background-color: tran
 ${selector} #auth-page :where(${gWhere}):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app :where(nav, .sticky:not([class*="bg-black"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app .file-code-editor { --editor-bg: transparent !important; }
+${selector} body:has(#settings-tabs-container) .app { visibility: hidden !important; }
+${selector} ${SETTINGS_PAGE}, ${selector} ${SETTINGS_PAGE} > div { background-color: transparent !important; background-image: none !important; }
+${selector} ${SETTINGS_PAGE} :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
+${selector} #settings-tabs-container { background-color: var(${bgSidebar}) !important; }
 /*[${clear}_END]*/
 ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !important; }
 `;
