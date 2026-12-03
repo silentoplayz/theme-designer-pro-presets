@@ -1913,7 +1913,7 @@ class Event:
                 _modelBgLookups = Object.create(null);
                 _chatBgLookedUp = _pageChatBgLookedUp = false;
                 _settingsRead = null;
-                if (!_pageUpload) dropPageUpload();
+                dropPageUpload(null, true);
                 if (uid === _lookupsUid) return;
                 _lookupsUid = uid;
                 _modelBgSeen = Object.create(null);
@@ -2038,8 +2038,22 @@ class Event:
             function fadesChatBg() {
                 var hidden = _disabled ? null : getParsedState()._hiddenBackgrounds;
                 if (!hidden || typeof hidden !== 'object') return false;
-                var pages = hidden.pages;
-                return bgShare(hidden.chat) < 100 || !!(pages && typeof pages === 'object' && pages.source === 'chat' && bgShare(pages.share) > 0);
+                return bgShare(hidden.chat) < 100 || PAGE_KEYS.some(function(key) {
+                    var p = pagePicture(hidden, key);
+                    return !!p && p.source === 'chat';
+                });
+            }
+            // The pages without a chat that can each have a picture
+            var PAGE_KEYS = ['workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'];
+            // One page's picture, if it shows. Themes saved before each page
+            // had its own kept one for all of them, with some switched off.
+            function pagePicture(hidden, key) {
+                var pages = hidden && typeof hidden === 'object' && hidden.pages && typeof hidden.pages === 'object' ? hidden.pages : null;
+                if (!pages || !key) return null;
+                var p = typeof pages.source === 'string'
+                    ? (Array.isArray(pages.off) && pages.off.indexOf(key) !== -1 ? null : pages)
+                    : pages[key];
+                return p && typeof p === 'object' && bgShare(p.share) > 0 ? p : null;
             }
             // How much of a background shows, 0 to 100. Themes saved before
             // the sliders listed the hidden ones, which read as 0.
@@ -2094,37 +2108,39 @@ class Event:
             }
             // A picture uploaded with the theme, fetched with the token: from
             // a stylesheet the browser sends Open WebUI's token cookie alone,
-            // which isn't always there (see bindStream). _pageUploadOf is the
-            // address asked for, and _pageUpload its blob address once fetched.
-            // An answer counts only for the latest ask: a sign-in since makes
-            // an earlier one another account's, or a token's that ran out.
-            var _pageUpload = '', _pageUploadOf = null, _pageUploadAsk = 0;
+            // which isn't always there (see bindStream). _pageUploads holds
+            // each address asked for, with its blob address once fetched.
+            // An answer counts only while its entry is still there: a sign-in
+            // since makes it another account's, or a token's that ran out.
+            var _pageUploads = Object.create(null);
             function isPageUpload(url) {
                 return url.indexOf('__THEME_ROUTE__/page-background?') === 0 || url.indexOf('__THEME_ROUTE__/me/page-background?') === 0;
             }
             function pageUpload(url) {
                 if (!_lookupsToken) return '';
-                if (url === _pageUploadOf) return _pageUpload;
-                dropPageUpload();
-                _pageUploadOf = url;
-                var ask = _pageUploadAsk;
+                var known = _pageUploads[url];
+                if (known) return known.blob;
+                var entry = _pageUploads[url] = { blob: '' };
                 blobAddress(url, { headers: { Authorization: 'Bearer ' + _lookupsToken } }).then(function(blob) {
-                    if (ask !== _pageUploadAsk) { URL.revokeObjectURL(blob); return; }
-                    if (_pageUpload) URL.revokeObjectURL(_pageUpload);
-                    _pageUpload = blob;
+                    if (_pageUploads[url] !== entry) { URL.revokeObjectURL(blob); return; }
+                    entry.blob = blob;
                     syncHiddenBackgrounds();
                 }).catch(function(r) {
                     // Asked again by a later sync, except after a refusal,
                     // which holds until the next sign-in
-                    if (ask === _pageUploadAsk && !(r && [401, 403, 404].indexOf(r.status) !== -1)) _pageUploadOf = null;
+                    if (_pageUploads[url] === entry && !(r && [401, 403, 404].indexOf(r.status) !== -1)) delete _pageUploads[url];
                 });
                 return '';
             }
-            function dropPageUpload() {
-                if (_pageUpload) URL.revokeObjectURL(_pageUpload);
-                _pageUpload = '';
-                _pageUploadOf = null;
-                _pageUploadAsk++;
+            // Forgets the pictures fetched, but those in keep; pendingOnly
+            // forgets only those still being fetched or refused
+            function dropPageUpload(keep, pendingOnly) {
+                Object.keys(_pageUploads).forEach(function(u) {
+                    var e = _pageUploads[u];
+                    if ((keep && keep.indexOf(u) !== -1) || (pendingOnly && e.blob)) return;
+                    if (e.blob) URL.revokeObjectURL(e.blob);
+                    delete _pageUploads[u];
+                });
             }
             // Every page of the app but the chat pages (new chat, a chat, a
             // folder), the sign-in pages and shared chats. By address alone:
@@ -2132,6 +2148,13 @@ class Event:
             function onOtherPage() {
                 var p = window.location.pathname;
                 return p !== '/' && !/^\\/(c|folders|auth|s)(\\/|$)/.test(p);
+            }
+            // Which page without a chat this is, for its own picture; a page
+            // that isn't one of them gets none
+            function otherPageKind() {
+                if (!onOtherPage()) return '';
+                var first = window.location.pathname.split('/')[1];
+                return PAGE_KEYS.indexOf(first) !== -1 ? first : '';
             }
             function syncHiddenBackgrounds() {
                 followSignIn();
@@ -2195,31 +2218,50 @@ class Event:
                     authRules = washedImage(back, 'background-color: transparent !important; ', auth.url, authShare);
                     if (behind) authRules.push('html:has(#owui-theme-canvas-bg) ' + back + ' { z-index: -1 !important; }');
                 }
-                // The picture behind the other pages, on a fixed layer under the
-                // app. Those pages' solid panels clear, as they do under Canvas FX.
+                // Each page's own picture, on a fixed layer under the app. Those
+                // pages' solid panels clear, as they do under Canvas FX.
                 var pageRules = [];
-                var pages = hidden && typeof hidden === 'object' && hidden.pages && typeof hidden.pages === 'object' ? hidden.pages : null;
-                var pageShare = pages ? bgShare(pages.share) : 0;
-                var upload = pages && pageShare > 0 && pages.source !== 'chat' && typeof pages.url === 'string' && isPageUpload(pages.url);
-                if (!upload) dropPageUpload();
-                if (pages && pageShare > 0 && onOtherPage()) {
-                    var pageUrl = '';
-                    if (pages.source === 'chat') {
-                        lookUpPageChatBg();
-                        pageUrl = _pageChatBg;
-                    } else if (typeof pages.url === 'string') {
-                        pageUrl = upload ? pageUpload(pages.url) : pages.url;
-                    }
-                    if (/^(https:\\/\\/|\\/|blob:)[^\\s"'()\\\\<>]{1,2048}$/.test(pageUrl)) {
-                        pageRules = washedImage('.app::before', 'content: "" !important; position: fixed !important; inset: 0 !important; z-index: -1 !important; pointer-events: none !important; ', pageUrl, pageShare);
-                        var gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *)';
-                        var gWhere = ['[class^="bg-gray-"]', '[class*=" bg-gray-"]', '[class^="dark:bg-gray-"]', '[class*=" dark:bg-gray-"]', '[class^="bg-base-"]', '[class*=" bg-base-"]', '[class^="dark:bg-base-"]', '[class*=" dark:bg-base-"]'].map(function(t) { return t + gEx; }).join(', ');
-                        pageRules.push('.app, .app > div, .app main { background-color: transparent !important; background-image: none !important; }');
-                        pageRules.push('.app :where(' + gWhere + ') { background-color: transparent !important; background-image: none !important; }');
-                        // In front of the animation when the theme says so
-                        if (!behind) pageRules.push('body:has(#owui-theme-canvas-bg) .app { z-index: 1 !important; }');
-                    }
+                var usedUploads = [];
+                var pictureUrl = function(p) {
+                    if (p.source === 'chat') { lookUpPageChatBg(); return _pageChatBg; }
+                    if (typeof p.url !== 'string') return '';
+                    if (!isPageUpload(p.url)) return p.url;
+                    usedUploads.push(p.url);
+                    return pageUpload(p.url);
+                };
+                var pictureOk = function(u) { return /^(https:\/\/|\/|blob:)[^\s"'()\\<>]{1,2048}$/.test(u); };
+                var layer = 'content: "" !important; position: fixed !important; inset: 0 !important; z-index: -1 !important; pointer-events: none !important; ';
+                var pageKind = otherPageKind();
+                var pagePic = pageKind && pageKind !== 'settings' ? pagePicture(hidden, pageKind) : null;
+                var pageUrl = pagePic ? pictureUrl(pagePic) : '';
+                if (pagePic && pictureOk(pageUrl)) {
+                    pageRules = washedImage('.app::before', layer, pageUrl, bgShare(pagePic.share));
+                    var gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *)';
+                    var gWhere = ['[class^="bg-gray-"]', '[class*=" bg-gray-"]', '[class^="dark:bg-gray-"]', '[class*=" dark:bg-gray-"]', '[class^="bg-base-"]', '[class*=" bg-base-"]', '[class^="dark:bg-base-"]', '[class*=" dark:bg-base-"]'].map(function(t) { return t + gEx; }).join(', ');
+                    pageRules.push('.app, .app > div, .app main { background-color: transparent !important; background-image: none !important; }');
+                    pageRules.push('.app :where(' + gWhere + ') { background-color: transparent !important; background-image: none !important; }');
+                    // In front of the animation when the theme says so
+                    if (!behind) pageRules.push('body:has(#owui-theme-canvas-bg) .app { z-index: 1 !important; }');
                 }
+                // Settings is a full-screen dialog over any page, at times
+                // without changing the address, so its rules are keyed to its
+                // tab list. The page under it hides, the picture fills the
+                // app's layer, and the dialog clears so it shows. Its tab list
+                // keeps its own fill, like the sidebar.
+                var settingsPic = pagePicture(hidden, 'settings');
+                var settingsUrl = settingsPic ? pictureUrl(settingsPic) : '';
+                if (settingsPic && pictureOk(settingsUrl)) {
+                    var underSettings = 'body:has(#settings-tabs-container) ';
+                    var settingsPage = '.modal:has(> div > #settings-tabs-container)';
+                    var sEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not([class*="rounded"])';
+                    var sWhere = ['[class^="bg-gray-"]', '[class*=" bg-gray-"]', '[class^="dark:bg-gray-"]', '[class*=" dark:bg-gray-"]', '[class^="bg-base-"]', '[class*=" bg-base-"]', '[class^="dark:bg-base-"]', '[class*=" dark:bg-base-"]'].map(function(t) { return t + sEx; }).join(', ');
+                    pageRules = pageRules.concat(washedImage(underSettings + '.app::before', layer, settingsUrl, bgShare(settingsPic.share)));
+                    pageRules.push(underSettings + '.app > * { visibility: hidden !important; }');
+                    pageRules.push(settingsPage + ', ' + settingsPage + ' > div { background-color: transparent !important; background-image: none !important; }');
+                    pageRules.push(settingsPage + ' :where(' + sWhere + ') { background-color: transparent !important; background-image: none !important; }');
+                    if (!behind) pageRules.push('body:has(#owui-theme-canvas-bg):has(#settings-tabs-container) .app { z-index: 1 !important; }');
+                }
+                dropPageUpload(usedUploads);
                 // The other pages open as tabs inside the chat, whose own
                 // background image stays drawn behind them; it belongs to chats
                 if (!off && onOtherPage()) pageRules.push(CHAT_BG + '[style*="background-image"], ' + CHAT_BG + '[style*="background-image"] + div.pointer-events-none { display: none !important; }');
@@ -3658,11 +3700,15 @@ class Event:
         return self._get_css_path().parent / Event.AUTH_BG_FILE_NAME
 
     PAGE_BG_FILE_NAME = "page_background"
+    # The pages without a chat that can each have a picture of their own
+    PAGE_BG_PAGES = ("workspace", "notes", "calendar", "channels", "settings", "automations", "playground")
 
-    def _get_page_bg_path(self, user_id: str | None = None) -> Path:
-        """The picture behind pages without a chat: the instance theme's next
-        to its CSS, a personal theme's in that user's own folder."""
-        return self._get_css_path(user_id).parent / Event.PAGE_BG_FILE_NAME
+    def _get_page_bg_path(self, user_id: str | None = None, page: str | None = None) -> Path:
+        """The picture behind a page without a chat: the instance theme's next
+        to its CSS, a personal theme's in that user's own folder. Without a
+        page, the one picture themes saved before shared across them."""
+        name = Event.PAGE_BG_FILE_NAME + (f"_{page}" if page else "")
+        return self._get_css_path(user_id).parent / name
 
     @staticmethod
     def _image_mime(data: bytes) -> str | None:
@@ -4808,7 +4854,8 @@ class Event:
                 await asyncio.to_thread(Event._write_bytes, path, data)
             except OSError as e:
                 return JSONResponse({"error": f"Could not save the picture: {e}"}, status_code=500)
-            return JSONResponse({"url": f"{url}?v={hashlib.sha256(data).hexdigest()[:12]}"})
+            sep = "&" if "?" in url else "?"
+            return JSONResponse({"url": f"{url}{sep}v={hashlib.sha256(data).hexdigest()[:12]}"})
 
         # -- {base}/auth-background -----------------------------------------
         # The sign-in page's picture. Anyone can read it, since nobody is
@@ -4829,9 +4876,17 @@ class Event:
         auth_bg_route = Route(route_base + "/auth-background", auth_background, methods=["GET", "POST", "DELETE"])
 
         # -- {base}/page-background and {base}/me/page-background -----------
-        # The picture behind pages without a chat. The instance theme's shows
-        # to anyone signed in, and only an admin can upload or remove it; a
-        # personal theme's shows to its owner alone, who uploads it.
+        # The pictures behind pages without a chat, one per page named by
+        # ?page=. The instance theme's show to anyone signed in, and only an
+        # admin can upload or remove them; a personal theme's show to its
+        # owner alone, who uploads them.
+        def _page_of(request):
+            page = request.query_params.get("page") or None
+            return page, page is None or page in Event.PAGE_BG_PAGES
+
+        def _page_url(base, page):
+            return base + (f"?page={page}" if page else "")
+
         async def page_background(request):
             if not reload_active(request.app):
                 return _disabled()
@@ -4846,7 +4901,10 @@ class Event:
                 auth = await Event._require_admin(request)
                 if auth is not True:
                     return auth
-            return await _picture(request, event_instance._get_page_bg_path(), route_base + "/page-background")
+            page, known = _page_of(request)
+            if not known:
+                return JSONResponse({"error": "Unknown page"}, status_code=400)
+            return await _picture(request, event_instance._get_page_bg_path(None, page), _page_url(route_base + "/page-background", page))
 
         async def personal_page_background(request):
             if not reload_active(request.app):
@@ -4860,7 +4918,10 @@ class Event:
             user = await event_instance._require_user(request)
             if hasattr(user, "status_code"):
                 return user
-            return await _picture(request, event_instance._get_page_bg_path(user.id), route_base + "/me/page-background")
+            page, known = _page_of(request)
+            if not known:
+                return JSONResponse({"error": "Unknown page"}, status_code=400)
+            return await _picture(request, event_instance._get_page_bg_path(user.id, page), _page_url(route_base + "/me/page-background", page))
 
         page_bg_routes = [
             Route(route_base + "/page-background", page_background, methods=["GET", "POST", "DELETE"]),
@@ -6885,7 +6946,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                         <ul>
                             <li><b>Who Can Open It:</b> Only administrators can open the instance designer and save the instance theme. With <b>Allow Personal Themes</b> on, every signed-in user except a pending account can open the same designer on their own theme, at <code>{ROUTE_BASE}?scope=me</code> or from their <b>Themes</b> tab in Settings.</li>
                             <li><b>How the Theme Reaches Pages:</b> Theme Designer Pro never writes to Open WebUI&rsquo;s files. It publishes a script into <code>/static/loader.js</code> and a safe subset of the theme CSS into <code>/static/custom.css</code> through a shared registry, composed fresh on every request (see Section 23). That subset holds the palette and your custom CSS, so they paint before Open WebUI draws its interface, with no flash. The state JSON, without Canvas FX scripts, is inlined into the loader too. On each load, the bootloader fetches <code>{ROUTE_BASE}/theme.css</code> and <code>{ROUTE_BASE}/state.json</code> for the full theme. <code>localStorage</code> keeps the last theme seen, applied before that fetch completes and kept as an offline fallback, so on a browser that has seen the theme before, the background animation starts at once; on a first visit it starts when <code>state.json</code> arrives. A personal theme keeps its own copy, tagged with the account it belongs to.</li>
-                            <li><b>Theme Files:</b> The instance theme is saved in <code>DATA_DIR/theme/</code> as <code>open_theme_designer.css</code>, <code>open_theme_designer.json</code>, <code>open_theme_designer_sections.json</code> (structured CSS sections) and <code>open_theme_designer_library.json</code>. Personal themes use the same names in <code>DATA_DIR/theme/users/&lt;user id&gt;/</code>. Uploaded pictures are saved beside them as <code>auth_background</code> (the sign-in page picture) and <code>page_background</code> (the Other pages picture), and a personal theme keeps its own <code>page_background</code> in its folder. Saves hold <code>DATA_DIR/theme/.save.lock</code> so two workers never write at once. A theme file with bytes that aren&rsquo;t UTF-8 is read with those bytes replaced, and the server logs a warning once per file; the next save that changes the theme writes it back as UTF-8. A library file that isn&rsquo;t a JSON object is renamed to <code>open_theme_designer_library.json.corrupt-&lt;date&gt;-&lt;time&gt;</code> when the designer opens, including the one the Launcher loads out of sight to apply a chat theme, so the next gallery save can&rsquo;t overwrite it, and the next designer page you see says which file it kept.</li>
+                            <li><b>Theme Files:</b> The instance theme is saved in <code>DATA_DIR/theme/</code> as <code>open_theme_designer.css</code>, <code>open_theme_designer.json</code>, <code>open_theme_designer_sections.json</code> (structured CSS sections) and <code>open_theme_designer_library.json</code>. Personal themes use the same names in <code>DATA_DIR/theme/users/&lt;user id&gt;/</code>. Uploaded pictures are saved beside them as <code>auth_background</code> (the sign-in page picture) and <code>page_background_&lt;page&gt;</code> (each page&rsquo;s picture in the Backgrounds tab, such as <code>page_background_notes</code>; a theme saved before each page had its own keeps one <code>page_background</code>), and a personal theme keeps its own page pictures in its folder. Saves hold <code>DATA_DIR/theme/.save.lock</code> so two workers never write at once. A theme file with bytes that aren&rsquo;t UTF-8 is read with those bytes replaced, and the server logs a warning once per file; the next save that changes the theme writes it back as UTF-8. A library file that isn&rsquo;t a JSON object is renamed to <code>open_theme_designer_library.json.corrupt-&lt;date&gt;-&lt;time&gt;</code> when the designer opens, including the one the Launcher loads out of sight to apply a chat theme, so the next gallery save can&rsquo;t overwrite it, and the next designer page you see says which file it kept.</li>
                             <li><b>Live Push via SSE:</b> Theme changes are broadcast to <b>all connected users in real time</b> using Server-Sent Events. Each save pushes a short version token to every open tab, and each page refetches the CSS and state after a random delay of up to 2 seconds, or skips it when its ETags show it already has that version. The channel at <code>{ROUTE_BASE}/events</code> reconnects 3 seconds after a dropped connection, waits longer after an HTTP error such as a proxy&rsquo;s 502 (doubling each time to a minute, then randomized by up to half either way, so at most about 90 seconds), and survives function hot-reloads. A personal theme save reaches only that user&rsquo;s own pages, on every device they&rsquo;re signed in on: each page claims its connection with its own sign-in token, so it works even when Open WebUI&rsquo;s sign-in cookie is missing. With several workers, Redis carries the updates between them (see Section 22). Each worker accepts up to 8,192 connections; a page over that limit retries a minute later, fetching any change it missed each time, and still gets the theme on every load. A page whose connection comes back fetches what it missed over up to 2 seconds, so a restart doesn&rsquo;t send every page at once.</li>
                             <li><b>Several Designers at Once:</b> Each open designer holds the theme and the gallery in memory. When one saves a change, every other designer showing the same theme reloads to show it, in another tab or window, in Settings, in the Admin Panel or at <code>{ROUTE_BASE}</code>. A designer doesn&rsquo;t reload while you&rsquo;re typing in one of its editors, while it&rsquo;s saving or while it has a dialog open, and waits for that first, so what you typed is saved before it reloads. A save carries the whole theme, so the last save wins: a designer that saves while it waits replaces the other designer&rsquo;s change with its own copy of every setting. It reloads at most once every 5 seconds, so a change made in several saves, as a Global Reset can be, ends in one more reload once that time is up. In Draft mode, it shows a message instead and keeps your draft. The save a designer makes on its own as it opens changes nothing for the others: an identical one is skipped, and any other is marked so they don&rsquo;t reload for it. A designer whose live connection was cut, or refused by a proxy while Open WebUI restarted, reconnects on its own and reloads if a save landed while it was away.</li>
                             <li><b>SSE Heartbeat:</b> The server sends a keep-alive heartbeat every 15 seconds to detect stale connections. If a client disconnects (closes the tab, loses network), the server-side queue is automatically cleaned up.</li>
@@ -6936,7 +6997,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                                     <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script.</td></tr>
                                     <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
                                     <tr><td><b>Allowed Import Domains</b></td><td>Empty</td><td>Comma-separated domains that URL imports, update checks and Community Themes may fetch from, each one with its subdomains. Empty allows any. Enforced in the browser as a guardrail, not a security boundary.</td></tr>
-                                    <tr><td><b>Designer Url</b></td><td><code>/api/v1/theme-designer</code></td><td>Where the designer is served. A path that doesn&rsquo;t start with <code>/api/v1/</code> is corrected to one that does, and characters other than letters, digits, <code>/</code>, <code>_</code>, <code>.</code> and <code>-</code> are removed. A path ending in <code>/me</code> is refused and the default is used instead, because personal themes use that name. After a change, the old address keeps serving the theme to pages that were already open, until Open WebUI restarts; the designer, saves and the library move to the new address at once. Uploaded <b>Sign-in page</b> and <b>Other pages</b> pictures move with it, saved themes included, so there&rsquo;s no need to upload them again.</td></tr>
+                                    <tr><td><b>Designer Url</b></td><td><code>/api/v1/theme-designer</code></td><td>Where the designer is served. A path that doesn&rsquo;t start with <code>/api/v1/</code> is corrected to one that does, and characters other than letters, digits, <code>/</code>, <code>_</code>, <code>.</code> and <code>-</code> are removed. A path ending in <code>/me</code> is refused and the default is used instead, because personal themes use that name. After a change, the old address keeps serving the theme to pages that were already open, until Open WebUI restarts; the designer, saves and the library move to the new address at once. Uploaded sign-in page and page pictures move with it, saved themes included, so there&rsquo;s no need to upload them again.</td></tr>
                                     <tr><td><b>Ai Consultant Model</b></td><td>Empty</td><td>The model the AI Consultant asks, by its ID. Empty: the task model under <b>Admin Settings &gt; Interface</b> (see Section 5). An ID that isn&rsquo;t a model on this instance makes the AI Consultant answer with an error instead of falling back.</td></tr>
                                 </tbody>
                             </table>
@@ -7995,7 +8056,7 @@ self.onmessage = (e) =&gt; {
 
                                 <p><b>Sign-in page</b>, the last row in the instance designer, gives the sign-in page a picture of its own, which Open WebUI doesn&rsquo;t offer. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, which serves it at <code>{ROUTE_BASE}/auth-background</code> to anyone, since nobody is signed in on that page; only an admin can upload or remove it. <b>Use URL</b> takes an <code>https://</code> address instead. The picture sits under the same dimming layer as Open WebUI&rsquo;s own background images, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it too, and its own <b>Opacity</b> slider fades it into the theme. Only the instance theme can set it, and <b>Enable Auth Page Theming</b> off hides it with the rest of the sign-in theming. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded picture, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
-                                <p><b>Other pages</b> gives the pages without a chat a picture of their own: Workspace, Notes, Calendar, Automations, Channels, the admin pages and the rest, where Open WebUI draws no background. <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s upload is served at <code>{ROUTE_BASE}/page-background</code> to anyone signed in, and only an admin can change it; a personal theme&rsquo;s is kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background</code>. The picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
+                                <p><b>Workspace</b>, <b>Notes</b>, <b>Calendar</b>, <b>Channels</b>, <b>Settings</b>, <b>Automations</b> and <b>Playground</b> each get a row of their own, for a picture behind that page, where Open WebUI draws no background. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{ROUTE_BASE}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
                                 <p>The list belongs to the live theme, not to a gallery theme: applying another theme leaves it as it is, and exported theme files don&rsquo;t carry it. <b>Reset Mode</b> and <b>Global Reset</b> put every setting in the tab back to its default, in every mode, since the tab has one set of settings for all of them. The instance theme sets models&rsquo; images, and each person&rsquo;s own Chat Background Image, for everyone using it. Folders belong to each person, so only a personal theme sets theirs. A Chat Background Image changed in Settings, or a model&rsquo;s changed in its editor, fades at once, with no page load. A tab still showing the old image keeps it faded until it reloads.</p>
                             </div>
@@ -8026,7 +8087,7 @@ self.onmessage = (e) =&gt; {
                                         <tbody>
                                             <tr><td><b>1. Body Background</b></td><td>none</td><td>The <code>body</code> element's <code>background-color</code> (your OKLCH palette's base gray) and, if gradient is active, the <code>background-image</code> gradient.</td></tr>
                                             <tr><td><b>2. Background Color Div</b></td><td>-2</td><td>A full-viewport <code>&lt;div id="owui-theme-bg-color"&gt;</code> inserted behind everything. It&rsquo;s created only while Canvas FX runs, and the structural layer makes it transparent so the canvas shows through.</td></tr>
-                                            <tr><td><b>3. Pictures</b></td><td>-1</td><td>The Backgrounds tab&rsquo;s <b>Other pages</b> picture, on a fixed layer behind the app, and Open WebUI&rsquo;s own background images with their dimming layer, which move under the canvas while <b>Draw the Canvas FX animation over these images</b> is on.</td></tr>
+                                            <tr><td><b>3. Pictures</b></td><td>-1</td><td>The Backgrounds tab&rsquo;s page pictures, on a fixed layer behind the app, and Open WebUI&rsquo;s own background images with their dimming layer, which move under the canvas while <b>Draw the Canvas FX animation over these images</b> is on.</td></tr>
                                             <tr><td><b>4. Canvas Element</b></td><td>0</td><td>A full-viewport <code>&lt;canvas id="owui-theme-canvas-bg"&gt;</code> where your Canvas FX animation renders. Has <code>pointer-events: none</code> so it never intercepts clicks.</td></tr>
                                             <tr><td><b>5. Structural Transparency</b></td><td>none</td><td>CSS rules that set <code>background-color: transparent</code> on <code>.app</code>, <code>.app&nbsp;&gt;&nbsp;div</code>, <code>main</code>, <code>nav</code>, sticky bars, the designer&rsquo;s and the sign-in page&rsquo;s containers, wrappers painted with a gradient class (apart from the sidebar fades, the top fade and the chat background&rsquo;s dimming layer), and layout wrappers whose classes begin with <code>bg-gray-</code>, <code>bg-base-</code>, <code>dark:bg-gray-</code> or <code>dark:bg-base-</code> (not hover or other variants). Interactive elements (<code>button</code>, <code>a</code>, <code>input</code>, <code>select</code>, <code>label</code>, <code>span</code>), your own message bubble, rounded controls such as the message input and pill buttons, everything inside the message input, and the login card are excluded, so they keep Open WebUI&rsquo;s own look. The rules use <code>!important</code> and are scoped to the mode&rsquo;s selector plus <code>.app</code>, so overriding one takes <code>!important</code> and at least that specificity. See <i>Overlay UI Protection</i> below for how portaled overlay UI stays opaque.</td></tr>
                                             <tr><td><b>6. Glass Panels</b></td><td>none</td><td>With a gradient active, the <b>sidebar</b> takes the darkest gradient stop (or the mesh background color for Mesh gradients) at 75% opacity with a 12px <code>backdrop-filter: blur()</code>, keeping navigation readable while letting the background show through, and Open WebUI&rsquo;s fades at the top and bottom of the sidebar take the same color. Otherwise the sidebar keeps its solid background. In a mode with its Surfaces switch on, the <b>Sidebar</b> row sets how see-through it is instead.</td></tr>
@@ -8062,7 +8123,7 @@ self.onmessage = (e) =&gt; {
                                     <li><b>Canvas FX</b> is enabled and has a non-empty script, <b>or</b></li>
                                     <li><b>Gradient Background</b> is enabled and has at least 2 color stops (or 2 mesh points for Mesh gradients).</li>
                                 </ul>
-                                <p>If neither is active, the structural rules are just opaque <code>background-color</code> rules for <code>body</code> and <code>#sidebar</code>, and textareas keep Open WebUI's native styling (recolored by the palette variables) so intentionally transparent fields are left alone. The Surfaces tab and an <b>Other pages</b> picture can still make layers see-through without either.</p>
+                                <p>If neither is active, the structural rules are just opaque <code>background-color</code> rules for <code>body</code> and <code>#sidebar</code>, and textareas keep Open WebUI's native styling (recolored by the palette variables) so intentionally transparent fields are left alone. The Surfaces tab and a page picture from the Backgrounds tab can still make layers see-through without either.</p>
                                 <p>The see-through rules apply only where their background shows. On a sign-in page with the background's <b>Shows on</b> set to <b>App</b>, and on the other pages with it set to <b>Sign-in only</b>, Open WebUI's panels keep their fill. With the <b>Enable Canvas FX</b> valve off, so do the panels of a mode whose only background is Canvas FX; a gradient beside it keeps them see-through. The Surfaces rules stay either way.</p>
 
                             </div>
@@ -8380,8 +8441,8 @@ location.reload();</code></pre>
                         <p>Delete the whole <code>DATA_DIR/theme/</code> folder from the server&rsquo;s data directory. It holds:</p>
                         <ul>
                             <li><code>open_theme_designer.css</code>, <code>open_theme_designer.json</code>, <code>open_theme_designer_sections.json</code> and <code>open_theme_designer_library.json</code>: the instance theme and library</li>
-                            <li><code>auth_background</code> and <code>page_background</code>: the uploaded sign-in page and Other pages pictures</li>
-                            <li><code>users/</code>: one folder per account with a personal theme, library or Other pages picture, named by the user&rsquo;s id</li>
+                            <li><code>auth_background</code> and <code>page_background_&lt;page&gt;</code>: the uploaded sign-in page picture and each page&rsquo;s picture from the Backgrounds tab (<code>page_background</code> in a theme saved before each page had its own)</li>
+                            <li><code>users/</code>: one folder per account with a personal theme, library or page picture, named by the user&rsquo;s id</li>
                             <li><code>.save.lock</code>: the lock that keeps two workers from saving at once</li>
                             <li><code>.index.lock</code>: the lock for the check, run once per start, that removes <code>index.html</code> blocks left by 1.6.2 or earlier</li>
                         </ul>
@@ -9614,19 +9675,38 @@ location.reload();</code></pre>
     // How much of each Open WebUI background shows, 0 to 100, for the ones
     // set below 100, and whether they sit behind the Canvas FX animation. Themes
     // saved before the sliders listed the hidden ones, which read as 0.
+    // The pages without a chat that can each have a picture of their own
+    const PAGE_GROUPS = [
+        { key: 'workspace', label: 'Workspace' },
+        { key: 'notes', label: 'Notes' },
+        { key: 'calendar', label: 'Calendar' },
+        { key: 'channels', label: 'Channels' },
+        { key: 'settings', label: 'Settings' },
+        { key: 'automations', label: 'Automations' },
+        { key: 'playground', label: 'Playground' }
+    ];
     function readHiddenBackgrounds(v) {
         const share = (n) => Math.max(0, Math.min(100, Math.round(Number(n))));
         const isShare = (n) => n !== null && n !== undefined && Number.isFinite(Number(n));
-        const out = { models: {}, folders: {}, chat: 100, behind: true, dimming: 100, auth: null, pages: null };
+        const out = { models: {}, folders: {}, chat: 100, behind: true, dimming: 100, auth: null, pages: {} };
         if (!v || typeof v !== 'object') return out;
-        // The picture behind the pages without a chat: the viewer's own Chat
-        // Background Image, or an uploaded or https:// one
-        const pg = v.pages;
-        if (pg && typeof pg === 'object') {
+        // The picture behind each page without a chat: the viewer's own Chat
+        // Background Image, or an uploaded or https:// one. Themes saved
+        // before each page had its own kept one for all of them.
+        const readPage = (pg) => {
+            if (!pg || typeof pg !== 'object') return null;
             const pgShare = isShare(pg.share) ? share(pg.share) : 100;
-            if (pg.source === 'chat') out.pages = { source: 'chat', share: pgShare };
-            else if (pg.source === 'url' && authUrlOk(pg.url)) out.pages = { source: 'url', url: rebaseUpload(pg.url), share: pgShare };
-        }
+            if (pg.source === 'chat') return { source: 'chat', share: pgShare };
+            if (pg.source === 'url' && authUrlOk(pg.url)) return { source: 'url', url: rebaseUpload(pg.url), share: pgShare };
+            return null;
+        };
+        const pg = v.pages;
+        if (pg && typeof pg === 'object') PAGE_GROUPS.forEach(({ key }) => {
+            const picked = typeof pg.source === 'string'
+                ? (Array.isArray(pg.off) && pg.off.includes(key) ? null : readPage(pg))
+                : readPage(pg[key]);
+            if (picked) out.pages[key] = picked;
+        });
         // The sign-in page's picture: nobody is signed in there, so only the
         // instance theme can show one
         const a = v.auth;
@@ -9674,7 +9754,7 @@ location.reload();</code></pre>
     }
     // Bumped by every choice of picture, so an upload still waiting in the
     // queue knows a later choice replaced it
-    const _pictureChoice = { auth: 0, pages: 0 };
+    const _pictureChoice = { auth: 0, ...Object.fromEntries(PAGE_GROUPS.map(g => ['pages:' + g.key, 0])) };
     // A reset or a new choice forgets the sign-in picture; an uploaded one
     // goes from the server too, and the result says so. Instance designer
     // only: a personal reset must not touch it. In Draft the published theme
@@ -9685,12 +9765,35 @@ location.reload();</code></pre>
         if (!_draftMode) deleteUpload('{ROUTE_BASE}/auth-background');
         return true;
     }
-    // The same for the page picture
-    function dropPagesUpload(pages) {
-        _pictureChoice.pages++;
-        if (!isPagesUpload(pages)) return false;
-        if (!_draftMode) deleteUpload(pagesUploadUrl());
+    // The address that deletes the file an uploaded page picture is in:
+    // that page's own, or the one file themes saved before shared
+    function pageUploadFile(p) {
+        if (!isPagesUpload(p)) return null;
+        const m = p.url.match(/[?&]page=([a-z]+)/);
+        return pagesUploadUrl() + (m && PAGE_GROUPS.some(g => g.key === m[1]) ? `?page=${m[1]}` : '');
+    }
+    // Whether a page other than `except` still shows that file
+    function pageFileInUse(pages, file, except) {
+        return Object.keys(pages).some(k => k !== except && pageUploadFile(pages[k]) === file);
+    }
+    // The same for one page's picture: its file goes once no other page shows it
+    function dropPageBgUpload(key) {
+        _pictureChoice['pages:' + key]++;
+        const file = pageUploadFile(hiddenBackgrounds.pages[key]);
+        if (!file) return false;
+        if (!_draftMode && !pageFileInUse(hiddenBackgrounds.pages, file, key)) deleteUpload(file);
         return true;
+    }
+    // Every page's, for a reset
+    function dropAllPageBgUploads(pages) {
+        const files = new Set();
+        PAGE_GROUPS.forEach(({ key }) => {
+            _pictureChoice['pages:' + key]++;
+            const file = pageUploadFile(pages[key]);
+            if (file) files.add(file);
+        });
+        if (!_draftMode) files.forEach(f => deleteUpload(f));
+        return files.size > 0;
     }
     // Where this designer keeps its page picture: the instance theme's, or
     // the signed-in user's own for a personal theme
@@ -9698,7 +9801,7 @@ location.reload();</code></pre>
         return (window.__THEME_PRO_CONFIG__ || {}).scope === 'me' ? '{ROUTE_BASE}/me/page-background' : '{ROUTE_BASE}/page-background';
     }
     function hasHiddenBackgrounds(h) {
-        return Object.keys(h.models).length > 0 || Object.keys(h.folders).length > 0 || h.chat < 100 || !h.behind || h.dimming < 100 || !!h.auth || !!h.pages;
+        return Object.keys(h.models).length > 0 || Object.keys(h.folders).length > 0 || h.chat < 100 || !h.behind || h.dimming < 100 || !!h.auth || Object.keys(h.pages).length > 0;
     }
     // Each uploaded picture is one file that only the published theme points
     // at. Worked out from what was published, so a draft that dropped one
@@ -9707,7 +9810,8 @@ location.reload();</code></pre>
         let published;
         try { published = readHiddenBackgrounds(JSON.parse(state)._hiddenBackgrounds); } catch (e) { return; }
         if ((window.__THEME_PRO_CONFIG__ || {}).scope !== 'me' && !isAuthUpload(published.auth)) deleteUpload('{ROUTE_BASE}/auth-background');
-        if (!isPagesUpload(published.pages)) deleteUpload(pagesUploadUrl());
+        const kept = new Set(Object.values(published.pages).map(pageUploadFile).filter(Boolean));
+        [pagesUploadUrl(), ...PAGE_GROUPS.map(g => `${pagesUploadUrl()}?page=${g.key}`)].forEach(f => { if (!kept.has(f)) deleteUpload(f); });
     }
 
     // Gallery entries come from storage, the server, imports, community themes
@@ -12764,7 +12868,7 @@ ${selector} #theme-designer-container :where(${gWhere}) { background-color: tran
 ${selector} #auth-page :where(${gWhere}):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app :where(nav, .sticky:not([class*="bg-black"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app .file-code-editor { --editor-bg: transparent !important; }
-${selector} body:has(#settings-tabs-container) .app { visibility: hidden !important; }
+${selector} body:has(#settings-tabs-container) .app > * { visibility: hidden !important; }
 ${selector} ${SETTINGS_PAGE}, ${selector} ${SETTINGS_PAGE} > div { background-color: transparent !important; background-image: none !important; }
 ${selector} ${SETTINGS_PAGE} :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
 ${selector} #settings-tabs-container { background-color: var(${bgSidebar}) !important; }
@@ -13097,7 +13201,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     function resetBackgrounds() {
         const had = hiddenBackgrounds;
         const authDropped = dropAuthUpload(had.auth);
-        const pagesDropped = dropPagesUpload(had.pages);
+        const pagesDropped = dropAllPageBgUploads(had.pages);
         hiddenBackgrounds = readHiddenBackgrounds(null);
         refreshBackgroundsUi();
         if (!hasHiddenBackgrounds(had)) return null;
@@ -17058,7 +17162,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         function shareOf(item) {
             if (item.kind === 'chat') return hiddenBackgrounds.chat;
             if (item.kind === 'auth') return hiddenBackgrounds.auth ? hiddenBackgrounds.auth.share : 100;
-            if (item.kind === 'pages') return hiddenBackgrounds.pages ? hiddenBackgrounds.pages.share : 100;
+            if (item.kind === 'pages') return hiddenBackgrounds.pages[item.id] ? hiddenBackgrounds.pages[item.id].share : 100;
             const shares = hiddenBackgrounds[item.kind];
             return Object.prototype.hasOwnProperty.call(shares, item.id) ? shares[item.id] : 100;
         }
@@ -17066,8 +17170,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         function kindLabel(item) {
             if (item.kind === 'auth') return item.image ? 'Before sign-in' : 'Before sign-in, none set';
             if (item.kind === 'pages') {
-                const where = 'Workspace, Notes, Calendar, Channels and the other pages without a chat';
-                const p = hiddenBackgrounds.pages;
+                const where = item.id === 'settings' ? 'Page, with the admin settings' : 'Page';
+                const p = hiddenBackgrounds.pages[item.id];
                 if (!p) return `${where}, none set`;
                 if (p.source === 'chat') return `${where}, showing ${personal ? 'your' : "each person's own"} Chat Background Image`;
                 return where;
@@ -17100,7 +17204,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             slider.dataset.bgId = item.id;
             slider.setAttribute('aria-label', `Opacity of ${item.name}`);
             if (item.kind === 'auth' && !item.image) slider.disabled = true;
-            if (item.kind === 'pages' && !hiddenBackgrounds.pages) slider.disabled = true;
+            if (item.kind === 'pages' && !hiddenBackgrounds.pages[item.id]) slider.disabled = true;
             const value = document.createElement('span');
             value.className = 'hidden-bg-val';
             value.textContent = `${share}%`;
@@ -17138,21 +17242,23 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             return el;
         }
 
-        function pagesRow() {
-            const p = hiddenBackgrounds.pages;
+        function pageRow(g) {
+            const p = hiddenBackgrounds.pages[g.key];
             const image = !p ? null : p.source === 'chat' ? chatImage : p.url;
-            const el = row({ kind: 'pages', id: 'pages', name: 'Other pages', image });
+            const el = row({ kind: 'pages', id: g.key, name: g.label, image });
             el.classList.add('is-auth');
             const actions = document.createElement('div');
             actions.className = 'hidden-bg-auth-actions';
+            actions.dataset.pageKey = g.key;
             actions.innerHTML =
                 `<button type="button" class="btn" data-pages="chat">${personal ? 'Use my Chat Background Image' : "Use each person's Chat Background Image"}</button>` +
                 '<button type="button" class="btn" data-pages="upload">Upload picture</button>' +
                 '<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-pages="file" hidden>' +
-                '<input type="text" class="modal-input hidden-bg-auth-url" data-pages="url" placeholder="https://example.com/background.jpg" aria-label="Other pages picture address">' +
+                '<input type="text" class="modal-input hidden-bg-auth-url" data-pages="url" placeholder="https://example.com/background.jpg">' +
                 '<button type="button" class="btn" data-pages="use">Use URL</button>' +
                 (p ? '<button type="button" class="btn btn-danger" data-pages="remove">Remove</button>' : '') +
                 '<span class="hidden-bg-auth-status" data-pages="status" role="status"></span>';
+            actions.querySelector('[data-pages="url"]').setAttribute('aria-label', `${g.label} picture address`);
             if (p && p.source === 'url' && !isPagesUpload(p)) actions.querySelector('[data-pages="url"]').value = p.url;
             el.append(actions);
             return el;
@@ -17176,15 +17282,17 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                     const j = await r.json().catch(() => ({}));
                     if (!r.ok || !authUrlOk(j.url)) throw new Error(j.error || `HTTP ${r.status}`);
                     if (choice === _pictureChoice[kind]) apply(j);
-                    else if (!_draftMode && !(kind === 'auth' ? isAuthUpload(hiddenBackgrounds.auth) : isPagesUpload(hiddenBackgrounds.pages))) await deleteUpload(url);
+                    else if (!_draftMode && !(kind === 'auth' ? isAuthUpload(hiddenBackgrounds.auth) : pageFileInUse(hiddenBackgrounds.pages, url))) await deleteUpload(url);
                 } catch (err) {
                     status.textContent = `Couldn't upload it: ${err.message || err}`;
                 }
             });
         }
 
-        function setPages(next) {
-            hiddenBackgrounds = { ...hiddenBackgrounds, pages: next };
+        function setPage(key, next) {
+            const pages = { ...hiddenBackgrounds.pages };
+            if (next) pages[key] = next; else delete pages[key];
+            hiddenBackgrounds = { ...hiddenBackgrounds, pages };
             commitChange({ clearRef: false, push: false });
             render();
         }
@@ -17207,7 +17315,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 if (!items.some(i => i.kind === kind && i.id === id)) items.push({ kind, id, name: id, image: null });
             }));
             list.appendChild(row({ kind: 'chat', id: 'chat', name: 'Chat Background Image', image: chatImage }));
-            list.appendChild(pagesRow());
+            PAGE_GROUPS.forEach(g => list.appendChild(pageRow(g)));
             items.forEach(item => list.appendChild(row(item)));
             if (!personal) list.appendChild(authRow());
         }
@@ -17251,25 +17359,45 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             const btn = e.target.closest('button[data-pages]');
             if (!btn) return;
             const actions = btn.closest('.hidden-bg-auth-actions');
+            const key = actions.dataset.pageKey;
             const status = actions.querySelector('[data-pages="status"]');
-            const keep = hiddenBackgrounds.pages ? hiddenBackgrounds.pages.share : 100;
+            const keep = hiddenBackgrounds.pages[key] ? hiddenBackgrounds.pages[key].share : 100;
             if (btn.dataset.pages === 'upload') {
                 if (_draftMode) { status.textContent = DRAFT_UPLOAD_NOTE; return; }
                 actions.querySelector('[data-pages="file"]').click();
             } else if (btn.dataset.pages === 'chat') {
-                dropPagesUpload(hiddenBackgrounds.pages);
-                setPages({ source: 'chat', share: keep });
+                dropPageBgUpload(key);
+                setPage(key, { source: 'chat', share: keep });
             } else if (btn.dataset.pages === 'use') {
                 const url = actions.querySelector('[data-pages="url"]').value.trim();
                 if (!url.startsWith('https://') || !authUrlOk(url)) { status.textContent = 'Use an https:// address with no spaces, quotes or brackets.'; return; }
-                dropPagesUpload(hiddenBackgrounds.pages);
-                setPages({ source: 'url', url, share: keep });
+                dropPageBgUpload(key);
+                setPage(key, { source: 'url', url, share: keep });
             } else if (btn.dataset.pages === 'remove') {
-                dropPagesUpload(hiddenBackgrounds.pages);
-                setPages(null);
+                dropPageBgUpload(key);
+                setPage(key, null);
             }
         });
-        onPictureFile('pages', pagesUploadUrl, (j) => setPages({ source: 'url', url: j.url, share: hiddenBackgrounds.pages ? hiddenBackgrounds.pages.share : 100 }));
+        // Each page's upload goes to its own file. The file the page showed
+        // before goes too, once no other page shows it.
+        list.addEventListener('change', (e) => {
+            const file = e.target.closest('input[data-pages="file"]');
+            if (!file || !file.files || !file.files[0]) return;
+            const actions = file.closest('.hidden-bg-auth-actions');
+            const key = actions.dataset.pageKey;
+            const status = actions.querySelector('[data-pages="status"]');
+            const picked = file.files[0];
+            file.value = '';
+            if (_draftMode) { status.textContent = DRAFT_UPLOAD_NOTE; return; }
+            if (picked.size > 5 * 1024 * 1024) { status.textContent = 'The picture is over 5 MB.'; return; }
+            status.textContent = 'Uploading…';
+            const own = `${pagesUploadUrl()}?page=${key}`;
+            queueUpload('pages:' + key, own, picked, status, (j) => {
+                const before = pageUploadFile(hiddenBackgrounds.pages[key]);
+                setPage(key, { source: 'url', url: j.url, share: hiddenBackgrounds.pages[key] ? hiddenBackgrounds.pages[key].share : 100 });
+                if (before && before !== own && !_draftMode && !pageFileInUse(hiddenBackgrounds.pages, before)) deleteUpload(before);
+            });
+        });
         list.addEventListener('input', (e) => {
             const slider = e.target.closest('input[data-bg-kind]');
             if (slider) slider.nextElementSibling.textContent = `${slider.value}%`;
@@ -17284,7 +17412,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 return;
             }
             if (kind === 'pages') {
-                if (hiddenBackgrounds.pages) setPages({ ...hiddenBackgrounds.pages, share });
+                const p = hiddenBackgrounds.pages[slider.dataset.bgId];
+                if (p) setPage(slider.dataset.bgId, { ...p, share });
                 return;
             }
             if (kind === 'chat') {
@@ -20183,9 +20312,18 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         except Exception:
             return state_str
         changed = False
+        pictures = []
         for key in ("pages",) if personal else ("auth", "pages"):
             picture = hidden.get(key) if isinstance(hidden, dict) else None
-            url = picture.get("url") if isinstance(picture, dict) else None
+            if not isinstance(picture, dict):
+                continue
+            # Each page's own picture, or the one themes saved before shared
+            if key == "pages" and "source" not in picture:
+                pictures.extend(p for p in picture.values() if isinstance(p, dict))
+            else:
+                pictures.append(picture)
+        for picture in pictures:
+            url = picture.get("url")
             old = None
             if isinstance(url, str):
                 old = (personal and Event._UPLOAD_BASE[True].match(url)) or Event._UPLOAD_BASE[False].match(url)
