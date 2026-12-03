@@ -2834,10 +2834,12 @@ class Event:
     // Each tab's own name, short like the dialog's other tabs.
     var TAB_LABEL = 'Themes';
     // The Personal tab edits the signed-in user's own theme, the Admin tab the
-    // instance theme. Each sits after Interface in its section.
+    // instance theme. Each sits after the first of its `after` tabs that is there:
+    // Interface in the Settings dialog; on the Settings page, which has no
+    // personal Interface tab, Personalization, or Preferences without memories.
     var SPECS = [];
-    if (__TAB_PERSONAL__) SPECS.push({ key: 'personal', panelId: 'tab-theme-designer', after: 'tab-interface', admin: false, src: ROUTE + '?embed=settings&scope=me', title: LABEL + ', my theme' });
-    if (__TAB_ADMIN__) SPECS.push({ key: 'admin', panelId: 'tab-admin-theme-designer', after: 'tab-admin-interface', admin: true, src: ROUTE + '?embed=settings', title: LABEL });
+    if (__TAB_PERSONAL__) SPECS.push({ key: 'personal', panelId: 'tab-theme-designer', after: ['tab-interface', 'tab-personalization', 'tab-general'], admin: false, src: ROUTE + '?embed=settings&scope=me', title: LABEL + ', my theme' });
+    if (__TAB_ADMIN__) SPECS.push({ key: 'admin', panelId: 'tab-admin-theme-designer', after: ['tab-admin-interface'], admin: true, src: ROUTE + '?embed=settings', title: LABEL });
     // Words the dialog's search box finds these tabs by.
     var KEYWORDS = 'themes designer pro colors colours palette css canvas fx gradient appearance';
     // Heroicons' swatch.
@@ -2899,13 +2901,15 @@ class Event:
         return query.split(/\s+/).every(function (word) { return KEYWORDS.indexOf(word) !== -1; });
     }
 
-    // After its section's Interface tab; while searching, after the last tab
+    // After the first of its `after` tabs; while searching, after the last tab
     // of its section the search left, or last in the list when it left none.
     function anchorFor(nav, spec) {
         var query = searchText(nav);
         if (query && !matches(query)) return null;
-        var after = nav.querySelector('button[role="tab"][aria-controls="' + spec.after + '"]');
-        if (after) return after;
+        for (var i = 0; i < spec.after.length; i++) {
+            var after = nav.querySelector('button[role="tab"][aria-controls="' + spec.after[i] + '"]');
+            if (after) return after;
+        }
         if (!query) return null;
         var section = [].filter.call(nativeTabs(nav), function (tab) {
             return (tab.getAttribute('aria-controls') || '').indexOf('tab-admin-') === 0 ? spec.admin : !spec.admin;
