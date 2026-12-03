@@ -50,6 +50,9 @@ RELOAD_IMPL_VERSION = 2
 RELOAD_EXEC_ID = uuid.uuid4().hex  # new on every exec of this source
 # Open WebUI runs each function as module "function_<id>_<hex>" (older: "function_<id>").
 RELOAD_FUNCTION_ID = re.sub(r"_[0-9a-f]{32}$", "", __name__.removeprefix("function_"))
+# Open WebUI renamed these after v0.13.5; both names are handled.
+DISABLING_EVENTS = ("function.disabling", "function.disable_started")
+ENABLING_EVENTS = ("function.enabling", "function.enable_started")
 
 reload_log = logging.getLogger("owui-live-reload")
 # asyncio only keeps weak references to tasks.
@@ -214,12 +217,12 @@ async def reload_on_event(
         await reload_publish(app, False, f"function_{subject_id}")
 
     is_own = subject_id == RELOAD_FUNCTION_ID
-    if is_own and event_name == "function.disable_started":
+    if is_own and event_name in DISABLING_EVENTS:
         state["active"] = False
         state["disabled"] = True
         await reload_publish(app, False)
         return
-    if is_own and event_name == "function.enable_started":
+    if is_own and event_name in ENABLING_EVENTS:
         state["disabled"] = False
     elif state.get("disabled"):
         # Events read the function list before is_active commits and still arrive.
@@ -6887,7 +6890,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                             <li><b>Several Designers at Once:</b> Each open designer holds the theme and the gallery in memory. When one saves a change, every other designer showing the same theme reloads to show it, in another tab or window, in Settings, in the Admin Panel or at <code>{ROUTE_BASE}</code>. A designer doesn&rsquo;t reload while you&rsquo;re typing in one of its editors, while it&rsquo;s saving or while it has a dialog open, and waits for that first, so what you typed is saved before it reloads. A save carries the whole theme, so the last save wins: a designer that saves while it waits replaces the other designer&rsquo;s change with its own copy of every setting. It reloads at most once every 5 seconds, so a change made in several saves, as a Global Reset can be, ends in one more reload once that time is up. In Draft mode, it shows a message instead and keeps your draft. The save a designer makes on its own as it opens changes nothing for the others: an identical one is skipped, and any other is marked so they don&rsquo;t reload for it. A designer whose live connection was cut, or refused by a proxy while Open WebUI restarted, reconnects on its own and reloads if a save landed while it was away.</li>
                             <li><b>SSE Heartbeat:</b> The server sends a keep-alive heartbeat every 15 seconds to detect stale connections. If a client disconnects (closes the tab, loses network), the server-side queue is automatically cleaned up.</li>
                             <li><b>SSE Hot-Reload Persistence:</b> SSE connections survive function re-saves (hot-reloads). The client list is stored on the ASGI app's state object, which persists across module reloads, so re-saving the function code in the admin panel does <b>not</b> break live push to existing tabs.</li>
-                            <li><b>Turning the Function Off and On:</b> Turning the function off fires <code>function.disable_started</code>. Theme Designer Pro then broadcasts a <code>theme-disable</code> event that strips the theme from every open page. It also withdraws its CSS from <code>/static/custom.css</code> and removes the <b>Themes</b> tabs from open Settings dialogs. The loader stays published but inactive, so its live connection survives. Turning it back on fires <code>function.enable_started</code>, which republishes the CSS, reactivates the loader, and broadcasts the theme to every page.</li>
+                            <li><b>Turning the Function Off and On:</b> Turning the function off fires <code>function.disabling</code> (<code>function.disable_started</code> on v0.13.5 and earlier). Theme Designer Pro then broadcasts a <code>theme-disable</code> event that strips the theme from every open page. It also withdraws its CSS from <code>/static/custom.css</code> and removes the <b>Themes</b> tabs from open Settings dialogs. The loader stays published but inactive, so its live connection survives. Turning it back on fires <code>function.enabling</code> (<code>function.enable_started</code> on v0.13.5 and earlier), which republishes the CSS, reactivates the loader, and broadcasts the theme to every page.</li>
                             <li><b>Server Sync:</b> Changes save to the server automatically by POST to <code>{ROUTE_BASE}</code> (or <code>{ROUTE_BASE}/me</code> for a personal theme): a single change at once, and while you drag a slider, 250 ms after you stop. The server saves the CSS, sections and state files and broadcasts a version token; the next request for <code>/static/loader.js</code> or <code>/static/custom.css</code> already includes the save. Open pages fetch the new theme within a moment of the broadcast, spread over up to two seconds when many are connected so they don&rsquo;t all ask at once. A page whose live connection dropped and came back, and every page after a Global Reset, fetches over the same spread. A page in a background tab fetches it when it&rsquo;s shown again. A theme save the server doesn&rsquo;t take, because the function is off or the save failed on the way (a server error or no connection), is never sent again on its own, since another designer may have saved since. The instance designer switches to Draft mode with a message, and the change waits there as a draft until you <b>Publish</b> it, after you turn the function back on if it was off. The personal designer, which has no Draft mode, holds its saves with a <b>Retry</b> bar; Retry sends them, and asks first if your theme was saved somewhere else since. The held theme is also kept in the browser tab, so a reload, or a designer in Settings that was closed, offers to save it when the personal designer next opens. A library change that fails waits on the page and goes with your next library change. When another designer saves the gallery, a page in Live mode reloads to show it. One that doesn&rsquo;t reload, in Draft mode or holding a personal save, pauses its gallery saves until it reloads, since each one sends the whole gallery: it keeps the draft or the unsaved theme and says so. A gallery change still waiting then, or made while paused, is not saved, and the page says so after it reloads. One the server refuses, such as one over the size limit, says why. While a personal save or a library change waits, leaving or reloading the page asks first, and while a personal save waits the designer doesn&rsquo;t reload for another tab&rsquo;s save. A reset or <b>Use instance theme</b> drops what waits.</li>
                             <li><b>Draft Mode:</b> Switch between <b>Live</b> and <b>Draft</b> with the switch in the footer. In Draft mode, changes stay on the designer page; they aren&rsquo;t saved to the server or pushed to other users until you click <b>Publish</b> or switch back to Live. See Section 9.</li>
                             <li><b>Hot Reload:</b> The function hot-reloads when updated in the admin panel; no server restart is needed. The theme&rsquo;s CSS is built in the designer page, so CSS changes a new version brings reach Open WebUI pages once an admin opens the instance designer in Live mode, which saves the theme as it opens. A personal theme is rebuilt when its owner opens their own designer.</li>
@@ -8331,7 +8334,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
                             <li><b>Canvas FX animations are lagging.</b> Heavy mathematically complex animations can drain resources. Ensure your browser supports <code>OffscreenCanvas</code> (indicated by the green <b>Background Worker</b> badge in the designer UI). Note: the badge is a pre-launch prediction (browser capability plus a static scan of the script source), so a script that only fails at runtime still falls back to the main thread without the badge changing. If your script runs on the main thread, keep animations simple. Even with Web Workers, massive particle counts or heavy calculations can still consume significant CPU/GPU resources.</li>
                             <li><b>My theme doesn't apply to other users.</b> Check first that you published it: a Draft never leaves the designer. A proxy that blocks some of the function&rsquo;s paths is the other common cause; see Section 21. The bootloader serves the theme to all users on page load from <code>{ROUTE_BASE}/theme.css</code>. If the theme files are missing from <code>DATA_DIR/theme/</code>, the bootloader has nothing to serve. Verify the endpoint works by navigating directly to <code>{ROUTE_BASE}/theme.css</code> in your browser; it should return CSS content. A user with a personal theme sees theirs instead of the instance theme: <b>Use instance theme</b> in their <b>Themes</b> tab puts them back, and turning <b>Allow Personal Themes</b> off puts everyone back without deleting anything.</li>
                             <li><b>Theme changes aren't appearing live on other devices/browsers.</b> A reverse proxy that buffers the live updates is the usual cause. See Section 21 for the fix. The function sends <code>X-Accel-Buffering: no</code>, which nginx honors unless <code>proxy_ignore_headers</code> removes it; <code>proxy_buffering off</code> also covers proxies and CDNs that ignore the header. Quick diagnostic: open DevTools &rarr; Network tab on the non-working device and check that the request to <code>{ROUTE_BASE}/events</code> stays open (pending).</li>
-                            <li><b>Theme reverts after disabling the function.</b> Toggling the function OFF triggers the <code>function.disable_started</code> lifecycle event, which broadcasts a <code>theme-disable</code> SSE event to strip the theme from all clients. The CSS fragment is withdrawn from <code>/static/custom.css</code> at the same time, while the loader fragment stays published in an inactive state so its SSE connection survives. When re-enabled, the <code>function.enable_started</code> event republishes everything automatically. While the function is off, the designer, saves, the library, the AI Consultant and picture uploads answer 503 &ldquo;Theme Designer Pro is currently disabled&rdquo;, while <code>theme.css</code> and <code>state.json</code> answer empty and the live connection stays open.</li>
+                            <li><b>Theme reverts after disabling the function.</b> Toggling the function OFF triggers the <code>function.disabling</code> lifecycle event (<code>function.disable_started</code> on v0.13.5 and earlier), which broadcasts a <code>theme-disable</code> SSE event to strip the theme from all clients. The CSS fragment is withdrawn from <code>/static/custom.css</code> at the same time, while the loader fragment stays published in an inactive state so its SSE connection survives. When re-enabled, the <code>function.enabling</code> event (<code>function.enable_started</code> on v0.13.5 and earlier) republishes everything automatically. While the function is off, the designer, saves, the library, the AI Consultant and picture uploads answer 503 &ldquo;Theme Designer Pro is currently disabled&rdquo;, while <code>theme.css</code> and <code>state.json</code> answer empty and the live connection stays open.</li>
                             <li><b>Function toggle cleanup details.</b> The <code>theme-disable</code> SSE event removes 7 injected DOM elements by ID: <code>owui-dev-live-theme</code> (main CSS), <code>owui-server-theme</code> (server-injected CSS), <code>owui-theme-style</code> (legacy), <code>owui-theme-canvas-bg</code> (canvas), <code>owui-theme-bg-color</code> (background div), <code>owui-canvas-script-runner</code> (canvas script), and <code>owui-tdp-hidden-bg</code> (the Backgrounds tab&rsquo;s rules). It also clears the in-memory theme state, the localStorage cache, and this browser&rsquo;s copy of a personal theme, then reloads <code>/static/custom.css</code> so the palette drops out. A Global Reset sends the same event marked as a reset, and pages then fetch whatever theme is left (a personal theme, or none) over the usual two-second spread instead of stripping it.</li>
                             <li><b>Live push stopped working after re-saving the function.</b> This should not happen: SSE connections are kept on <code>app.state</code> and survive function hot-reloads. If you do experience this, check that the SSE endpoint is reachable at <code>{ROUTE_BASE}/events</code>. The server sends a heartbeat every 15 seconds. After a dropped connection, the page reconnects in about 3 seconds; after an HTTP error, such as a proxy&rsquo;s 502, it waits longer each time, up to about 90 seconds.</li>
                             <li><b>Draft mode keeps the live theme to itself.</b> Theme CSS and state use <code>sessionStorage</code> (tab-scoped), <code>syncToServer()</code> is gated off, and mode changes (Dark/Light/System/etc.) apply only to the designer page&rsquo;s <code>&lt;html&gt;</code> element, so other tabs and the admin&rsquo;s live session aren&rsquo;t affected. Gallery and preset changes still sync to the server library.</li>
@@ -20043,7 +20046,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     _state_delivery_cache = None
     _safe_css_cache = None  # (cache_key, css) for the first-paint-safe subset
     _loader_fragment_cache = None  # (cache_key, fragment) for the composed loader.js block
-    _reenabling = False  # Set by function.enable_started; triggers SSE broadcast on next inject
+    _reenabling = False  # Set by function.enabling; triggers SSE broadcast on next inject
     _routes_registered_url = None  # Route base the routes were registered under
     _last_designer_url = None  # Track URL changes to re-register routes
     _last_enable_canvas_fx = None  # Track Canvas FX valve to broadcast changes
@@ -20971,14 +20974,14 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         subject = (event or {}).get("subject") or {}
         is_own = subject.get("id") == RELOAD_FUNCTION_ID
 
-        # Open WebUI dispatches function.disable_started BEFORE it commits
+        # Open WebUI dispatches function.disabling BEFORE it commits
         # is_active=False, and live_reload has already switched the function
         # off on every worker: the next request composes a custom.css without
         # our block and a loader.js with __THEME_ACTIVE__=false. The loader
         # fragment stays published on purpose: an inactive bootloader keeps its
         # SSE connection, which is how the theme-update on re-enable reaches
         # open tabs. theme-disable strips the theme from them now.
-        if is_own and __event_name__ == "function.disable_started":
+        if is_own and __event_name__ in DISABLING_EVENTS:
             log.info(
                 "[Theme Pro] Function is being disabled — CSS fragment withdrawn, SSE kept alive"
             )
@@ -20989,10 +20992,10 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             )
             return
 
-        # function.enable_started also comes before the commit (the
+        # function.enabling also comes before the commit (the
         # not-yet-active function rides in extra_function_ids). The code below
         # then republishes the fragments and rebroadcasts to open tabs.
-        if is_own and __event_name__ == "function.enable_started":
+        if is_own and __event_name__ in ENABLING_EVENTS:
             log.info("[Theme Pro] Function is being re-enabled — triggering re-injection")
             Event._published = False
             Event._reenabling = True
