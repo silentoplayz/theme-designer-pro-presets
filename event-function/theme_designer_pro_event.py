@@ -2453,6 +2453,26 @@ class Event:
                 if (e.detail && e.detail.css) _owuiThemeCss = e.detail.css;
                 refresh();
             });
+            // A designer's palette as it changes, ahead of its save: put in
+            // place of the palette this page shows, when the theme it edits
+            // is the one on this page. The save's own refetch replaces it.
+            if (typeof BroadcastChannel === 'function') {
+                try {
+                    new BroadcastChannel('owui-tdp-live-palette').onmessage = function(e) {
+                        var d = e.data || {};
+                        if (window.__THEME_DESIGNER__ || _disabled || (d.kind === 'personal') !== _personal) return;
+                        if (d.revert) { ++_themeVersion; fetchThemeFromServer(); return; }
+                        var START = '/*[OWUI_VARS_START]*/', END = '/*[OWUI_VARS_END]*/';
+                        var css = _owuiThemeCss, vars = typeof d.vars === 'string' ? d.vars : '';
+                        var at = css ? css.indexOf(START) : -1, end = css ? css.indexOf(END) : -1, varsEnd = vars.indexOf(END);
+                        if (at === -1 || end < at || vars.indexOf(START) !== 0 || varsEnd === -1) return;
+                        // A fetch on its way has the palette from before
+                        ++_themeVersion;
+                        _owuiThemeCss = css.slice(0, at) + vars.slice(0, varsEnd + END.length) + css.slice(end + END.length);
+                        enforceTheme();
+                    };
+                } catch(x) {}
+            }
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
 
             // Repaints after SPA navigation come from the popstate listener and
@@ -9051,6 +9071,16 @@ location.reload();</code></pre>
     // Run once with the state of the next save that lands
     let _afterThemeSaved = null;
     let _lastSyncAt = 0;  // When the last save went out (see syncToServer's delay)
+    // Open WebUI pages showing the theme being edited take its palette from
+    // here on every change, ahead of the save (see syncToServer)
+    const livePalette = typeof BroadcastChannel === 'function' ? new BroadcastChannel('owui-tdp-live-palette') : null;
+    let _livePaletteSent = null;
+    // A save that didn't land: those pages go back to the saved theme
+    function revertLivePalette() {
+        if (!livePalette) return;
+        _livePaletteSent = null;
+        try { livePalette.postMessage({ kind: THEME_KIND, revert: true }); } catch (x) {}
+    }
     // Mirrors the admin's function ON/OFF toggle, driven by the badge's SSE
     // connection further down. The save endpoint answers 503 while the function
     // is disabled, so posting into that window would lose the edit silently.
@@ -9095,6 +9125,7 @@ location.reload();</code></pre>
     // epoch: the save's own, so a late answer from before Draft or a Publish does nothing
     function failedThemeSave(epoch) {
         if (epoch !== undefined && epoch !== _syncEpoch) return;
+        revertLivePalette();
         clearTimeout(_syncTimer);
         _syncEpoch++;
         if (HIDDEN_APPLY_FRAME || !_latestState) return;
@@ -9329,6 +9360,14 @@ location.reload();</code></pre>
         if (_themeSaveHeld) { holdPersonalSave(); return; }
         // Function toggled off: the POST would come back 503
         if (_functionDisabled) { failedThemeSave(); return; }
+        // The palette goes out now, to the Open WebUI pages showing this
+        // theme: Settings around this designer and the other tabs. A slider
+        // saves only once it stops, so they'd follow it late. The server
+        // delivers the palette as it is, so the save changes nothing more.
+        if (livePalette && sections && typeof sections.vars === 'string' && sections.vars !== _livePaletteSent) {
+            _livePaletteSent = sections.vars;
+            try { livePalette.postMessage({ kind: THEME_KIND, vars: sections.vars }); } catch (x) {}
+        }
         clearTimeout(_syncTimer);
         // A change after a quiet spell goes out at once, but not in the same
         // tick: one action can commit several times in a row, and those still
@@ -9381,6 +9420,7 @@ location.reload();</code></pre>
                     console.warn('[Theme Pro] Server sync failed');
                     failedThemeSave(epoch);
                 } else {
+                    revertLivePalette();
                     // It would fail the same way again. A proxy's error page is not JSON.
                     return r.json().catch(() => null).then(d => showToast('⚠️ Server refused the save: ' + ((d && d.error) || ('HTTP ' + r.status))));
                 }
