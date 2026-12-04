@@ -2238,13 +2238,10 @@ class Event:
                 // Each page's own picture, on a fixed layer under the app. Those
                 // pages' solid panels clear, as they do under Canvas FX.
                 var pageRules = [];
-                var usedUploads = [];
                 var pictureUrl = function(p) {
                     if (p.source === 'chat') { lookUpPageChatBg(); return _pageChatBg; }
                     if (typeof p.url !== 'string') return '';
-                    if (!isPageUpload(p.url)) return p.url;
-                    usedUploads.push(p.url);
-                    return pageUpload(p.url);
+                    return isPageUpload(p.url) ? pageUpload(p.url) : p.url;
                 };
                 var pictureOk = function(u) { return /^(https:\/\/|\/|blob:)[^\s"'()\\<>]{1,2048}$/.test(u); };
                 var layer = 'content: "" !important; position: fixed !important; inset: 0 !important; z-index: -1 !important; pointer-events: none !important; ';
@@ -2278,7 +2275,13 @@ class Event:
                     pageRules.push(settingsPage + ' :where(' + sWhere + ') { background-color: transparent !important; background-image: none !important; }');
                     if (!behind) pageRules.push('body:has(#owui-theme-canvas-bg):has(#settings-tabs-container) .app { z-index: 1 !important; }');
                 }
-                dropPageUpload(usedUploads);
+                // Each upload is fetched on the first page that shows it and
+                // kept while the theme names it, so coming back to that page
+                // doesn't fetch it again
+                dropPageUpload(PAGE_KEYS.map(function(key) {
+                    var p = pagePicture(hidden, key);
+                    return p && p.source !== 'chat' && typeof p.url === 'string' && isPageUpload(p.url) ? p.url : '';
+                }).filter(Boolean));
                 // The other pages open as tabs inside the chat, whose own
                 // background image stays drawn behind them; it belongs to chats
                 if (!off && onOtherPage()) pageRules.push(CHAT_BG + '[style*="background-image"], ' + CHAT_BG + '[style*="background-image"] + div.pointer-events-none { display: none !important; }');
