@@ -624,6 +624,23 @@ class Event:
             // The last CSS enforceTheme() cleaned, and the result
             var _strippedFrom = null;
             var _strippedCss = '';
+            // Drops the body::before rules of the retired hue-rotate feature:
+            // the same cut as css.replace(/[^{}]*body\\s*::before\\s*\\{[^}]*\\}/g, ''),
+            // each rule from the start of its selector to its closing brace.
+            // That replace backtracks through every long selector list, about
+            // 9ms on a full theme, and a palette slider changes the CSS on
+            // every tick.
+            function stripBodyBefore(css) {
+                var re = /body\\s*::before\\s*\\{/g, out = '', from = 0, m;
+                while ((m = re.exec(css))) {
+                    var end = css.indexOf('}', re.lastIndex);
+                    if (end === -1) break;
+                    var start = Math.max(css.lastIndexOf('{', m.index), css.lastIndexOf('}', m.index)) + 1;
+                    out += css.slice(from, start);
+                    from = re.lastIndex = end + 1;
+                }
+                return out + css.slice(from);
+            }
             // The account the theme on screen was picked for (null: signed
             // out). Open WebUI signs in without a page load, so checkAccount()
             // compares it with the account signed in now.
@@ -984,7 +1001,7 @@ class Event:
                     // Kept until the CSS changes: this runs on every refresh.
                     if (savedCss !== _strippedFrom) {
                         _strippedFrom = savedCss;
-                        _strippedCss = savedCss.replace(/[^{}]*body\\s*::before\\s*\\{[^}]*\\}/g, '');
+                        _strippedCss = stripBodyBefore(savedCss);
                     }
                     let finalCss = _strippedCss;
                     const isAuthPage = window.location.pathname.startsWith('/auth');
@@ -1031,7 +1048,7 @@ class Event:
                                         if (vis.gradient) parts.push(sec.gradient || '');
                                         if (vis.custom) parts.push(sec.custom || '');
                                         // Re-apply the body::before sanitizer (assembly replaced finalCss)
-                                        finalCss = parts.join('').replace(/[^{}]*body\\s*::before\\s*\\{[^}]*\\}/g, '');
+                                        finalCss = stripBodyBefore(parts.join(''));
                                     } else {
                                         // Legacy fallback: saved theme predates structured
                                         // sections — regex-strip the flat CSS by markers.
@@ -11932,11 +11949,15 @@ self.onmessage = (e) => {
     }
 
     // A Canvas FX script's capability badges, for the editor and the Preset
-    // Gallery's type filter alike
+    // Gallery's type filter alike. Every gallery card asks on every tick of a
+    // palette slider, and the scripts don't change, so the answers are kept.
+    const _scriptTagsMemo = new Map();
     function getCanvasScriptTags(script) {
         const s = script || '';
+        const hit = _scriptTagsMemo.get(s);
+        if (hit) return hit;
         const code = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
-        return {
+        const tags = {
             webgl: /getContext\s*\(\s*['"]webgl/.test(s),
             // The bootloader's tests: readsContext starts the context channel,
             // and `document` picks the main thread
@@ -11946,6 +11967,9 @@ self.onmessage = (e) => {
             // The bootloader's test for a script it runs in a sandboxed frame
             isolated: s.startsWith('/* tdp:isolated */'),
         };
+        if (_scriptTagsMemo.size >= 256) _scriptTagsMemo.clear();
+        _scriptTagsMemo.set(s, tags);
+        return tags;
     }
 
     // ---- Animation settings ----
