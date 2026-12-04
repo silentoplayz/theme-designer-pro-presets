@@ -3048,7 +3048,7 @@ const chatBackgroundChange = (savingTabFirst) => async ({ admin }) => {
   await setValves(admin, { allow_personal_themes: false });
   const had = await setChatBackground(admin, RED_PNG);
   try {
-    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { chat: 0, pages: { share: 100, source: 'chat' } }));
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { chat: 0, pages: { workspace: { share: 100, source: 'chat' } } }));
     const page = await openPage({ token: admin });
     await page.goto(BASE + '/?models=' + PLAIN_MODEL);
     await loaderReady(page);
@@ -3294,9 +3294,9 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     const picture = new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))]);
     return Promise.all([
       call('', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(theme) }),
-      call('/page-background', { method: 'POST', body: picture }),
+      call('/page-background?page=workspace', { method: 'POST', body: picture }),
       call('/auth-background', { method: 'POST', body: picture }),
-      call('/page-background', { method: 'DELETE' }),
+      call('/page-background?page=workspace', { method: 'DELETE' }),
     ]);
   };
   const args = { base: BASE, route: ROUTE, theme, png: PNG_1PX };
@@ -3336,17 +3336,29 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     server.close();
     await saveTheme(admin, markerTheme('instance'));
     await fetch(BASE + ROUTE + '/auth-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
-    await fetch(BASE + ROUTE + '/page-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await fetch(BASE + ROUTE + '/page-background?page=workspace', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
   }
 });
 
-test('an uploaded Other pages picture shows with or without Open WebUI\'s token cookie, fetched once a picture', async ({ admin }) => {
-  const upload = async (base64) => {
-    const res = await fetch(BASE + ROUTE + '/page-background', { method: 'POST', headers: { Authorization: 'Bearer ' + admin, 'Content-Type': 'image/png' }, body: Buffer.from(base64, 'base64') });
-    if (res.status !== 200) throw new Error('could not upload the picture: ' + res.status);
-    return (await res.json()).url;
-  };
-  const showing = (url) => saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { source: 'url', url, share: 60 } }));
+// A page's own picture, uploaded as the designer uploads it; with no page,
+// the one picture themes before 1.27.0 kept for every page
+async function uploadPagePicture(admin, base64, page) {
+  const res = await fetch(BASE + ROUTE + '/page-background' + (page ? '?page=' + page : ''), { method: 'POST', headers: { Authorization: 'Bearer ' + admin, 'Content-Type': 'image/png' }, body: Buffer.from(base64, 'base64') });
+  if (res.status !== 200) throw new Error('could not upload the picture: ' + res.status);
+  return (await res.json()).url;
+}
+function deletePagePictures(admin) {
+  return Promise.all([null, 'workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'].map((page) =>
+    fetch(BASE + ROUTE + '/page-background' + (page ? '?page=' + page : ''), { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } })));
+}
+// A control in one page's row of the Backgrounds tab
+const pageRow = (key, control) => `[data-page-key="${key}"] [data-pages="${control}"]`;
+
+test('an uploaded page picture shows with or without Open WebUI\'s token cookie, fetched once a picture', async ({ admin }) => {
+  // Workspace and Notes share one picture, and Settings has none, so a chat
+  // page has nothing to fetch
+  const showing = (url) => saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { workspace: { source: 'url', url, share: 60 }, notes: { source: 'url', url, share: 60 } } }));
+  const upload = (base64) => uploadPagePicture(admin, base64, 'workspace');
   const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
   try {
     await showing(await upload(PNG_1PX));
@@ -3379,7 +3391,86 @@ test('an uploaded Other pages picture shows with or without Open WebUI\'s token 
     }
   } finally {
     await saveTheme(admin, markerTheme('instance'));
-    await fetch(BASE + ROUTE + '/page-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await deletePagePictures(admin);
+  }
+});
+
+test('each page shows its own picture, and Settings its own over any page', async ({ admin }) => {
+  const workspace = await uploadPagePicture(admin, PNG_1PX, 'workspace');
+  const settings = await uploadPagePicture(admin, BLUE_PNG.split(',')[1], 'settings');
+  const unknown = await fetch(BASE + ROUTE + '/page-background?page=elsewhere', { method: 'POST', headers: { Authorization: 'Bearer ' + admin, 'Content-Type': 'image/png' }, body: Buffer.from(PNG_1PX, 'base64') });
+  if (unknown.status !== 400) throw new Error('a picture for a page that has none was taken: ' + unknown.status);
+  if (workspace === settings) throw new Error('two pages share one upload address: ' + workspace);
+  const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: {
+      workspace: { source: 'url', url: workspace, share: 60 },
+      settings: { source: 'url', url: settings, share: 60 },
+    } }));
+    const page = await openPage({ token: admin });
+    const asked = [];
+    page.on('response', (r) => { const u = new URL(r.url()); if (u.pathname === ROUTE + '/page-background') asked.push(u.searchParams.get('page')); });
+    // In-page moves only, as a person clicks through: a load of its own
+    // starts with nothing fetched
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    // Open WebUI's own start-up navigation would put the address back
+    await new Promise((r) => setTimeout(r, 1000));
+    await go(page, '/workspace/models');
+    await waitFor('Workspace\'s picture', async () => (await pageBackdrop(page)).includes('blob:') || await pageBackdrop(page));
+    const shown = await pageBackdrop(page);
+    await go(page, '/notes');
+    await waitFor('no picture behind Notes', async () => (await pageBackdrop(page)) === 'none' || await pageBackdrop(page));
+    // Settings opens over any page, so its picture is ready before it does
+    await go(page, '/');
+    await openSettings(page);
+    await waitFor('Settings\' picture', async () => {
+      const now = await pageBackdrop(page);
+      return (now.includes('blob:') && now !== shown) || now;
+    });
+    if (asked.sort().join() !== 'settings,workspace') throw new Error('fetched the pictures: ' + asked);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
+  }
+});
+
+test('a theme saved with one picture for every page keeps it on each page it showed on, and deletes it once no page uses it', async ({ admin }) => {
+  const legacy = await uploadPagePicture(admin, PNG_1PX);
+  const served = async () => (await fetch(BASE + legacy, { headers: { Authorization: 'Bearer ' + admin } })).status;
+  const PAGES = ['workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'];
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { source: 'url', url: legacy, share: 60, off: ['notes'] } }));
+    // The loader reads the old shape as it is
+    const app = await openPage({ token: admin });
+    await app.goto(BASE + '/workspace/models');
+    await loaderReady(app);
+    await waitFor('the one picture behind Workspace', async () => (await pageBackdrop(app)).includes('blob:') || await pageBackdrop(app));
+    await app.evaluate(() => history.pushState(history.state, '', '/notes'));
+    await waitFor('no picture behind Notes, which it was off for', async () => (await pageBackdrop(app)) === 'none' || await pageBackdrop(app));
+    await app.context().close();
+    // The designer gives each page it showed on a row of its own
+    const page = await openDesigner(admin);
+    await page.waitForSelector(pageRow('workspace', 'remove'), { state: 'attached', timeout: WAIT_MS });
+    const rows = await page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, (hiddenBackgrounds.pages[k] || {}).url || null])), PAGES);
+    const want = Object.fromEntries(PAGES.map((k) => [k, k === 'notes' ? null : legacy]));
+    if (JSON.stringify(rows) !== JSON.stringify(want)) throw new Error('the rows read the old picture as: ' + JSON.stringify(rows));
+    // Removing it from one page keeps the file the others still show
+    await page.evaluate((sel) => document.querySelector(sel).click(), pageRow('workspace', 'remove'));
+    await waitFor('Workspace\'s row saved without it', async () => !(await savedState(admin))._hiddenBackgrounds?.pages?.workspace || 'still there');
+    await new Promise((r) => setTimeout(r, 1000));
+    if (await served() !== 200) throw new Error('the picture went away while other pages still show it');
+    for (const key of PAGES.filter((k) => k !== 'workspace' && k !== 'notes')) {
+      await page.waitForSelector(pageRow(key, 'remove'), { state: 'attached', timeout: WAIT_MS });
+      await page.evaluate((sel) => document.querySelector(sel).click(), pageRow(key, 'remove'));
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    await waitFor('the picture deleted with the last page that used it', async () => (await served()) === 404 || 'still served');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
   }
 });
 
@@ -3393,8 +3484,8 @@ test('a save in another designer reloads this one only once its picture upload i
   });
   try {
     await slow.evaluate(() => { window.__tdpNotReloaded = true; });
-    await slow.waitForSelector('input[data-pages="file"]', { state: 'attached', timeout: WAIT_MS });
-    await slow.setInputFiles('input[data-pages="file"]', { name: 'slow.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64') });
+    await slow.waitForSelector(pageRow('workspace', 'file'), { state: 'attached', timeout: WAIT_MS });
+    await slow.setInputFiles(pageRow('workspace', 'file'), { name: 'slow.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64') });
     await other.evaluate(() => {
       document.dispatchEvent(new Event('pointerdown'));
       document.getElementById('toggle-palette-enabled').click();
@@ -3403,11 +3494,11 @@ test('a save in another designer reloads this one only once its picture upload i
     if (!await slow.evaluate(() => !!window.__tdpNotReloaded)) throw new Error('the designer reloaded with its upload still on the way');
     await waitFor('the upload saved, then the reload', async () => {
       const pages = (await savedState(admin))._hiddenBackgrounds?.pages;
-      return (!!pages && !await slow.evaluate(() => !!window.__tdpNotReloaded).catch(() => true)) || 'waiting';
+      return (!!pages?.workspace && !await slow.evaluate(() => !!window.__tdpNotReloaded).catch(() => true)) || 'waiting';
     }, 30000);
   } finally {
     await saveTheme(admin, markerTheme('instance'));
-    await fetch(BASE + ROUTE + '/page-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await deletePagePictures(admin);
   }
 });
 
@@ -3421,34 +3512,33 @@ test('a picture chosen while an upload is on the way wins over the upload', asyn
   });
   const chosen = 'https://example.com/chosen.png';
   try {
-    await page.waitForSelector('input[data-pages="file"]', { state: 'attached', timeout: WAIT_MS });
-    await page.setInputFiles('input[data-pages="file"]', { name: 'slow.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64') });
+    await page.waitForSelector(pageRow('workspace', 'file'), { state: 'attached', timeout: WAIT_MS });
+    await page.setInputFiles(pageRow('workspace', 'file'), { name: 'slow.png', mimeType: 'image/png', buffer: Buffer.from(PNG_1PX, 'base64') });
     await waitFor('the upload on its way', async () => posted || 'not sent');
-    await page.evaluate((u) => {
-      document.querySelector('input[data-pages="url"]').value = u;
-      document.querySelector('button[data-pages="use"]').click();
-    }, chosen);
+    await page.evaluate(([url, use, u]) => {
+      document.querySelector(url).value = u;
+      document.querySelector(use).click();
+    }, [pageRow('workspace', 'url'), pageRow('workspace', 'use'), chosen]);
     await new Promise((r) => setTimeout(r, 5000));
     const pages = (await savedState(admin))._hiddenBackgrounds?.pages;
-    if (!pages || pages.url !== chosen) throw new Error('the upload replaced the address chosen after it: ' + JSON.stringify(pages));
-    const left = await fetch(BASE + ROUTE + '/page-background', { headers: { Authorization: 'Bearer ' + admin } });
+    if (!pages?.workspace || pages.workspace.url !== chosen) throw new Error('the upload replaced the address chosen after it: ' + JSON.stringify(pages));
+    const left = await fetch(BASE + ROUTE + '/page-background?page=workspace', { headers: { Authorization: 'Bearer ' + admin } });
     if (left.status !== 404) throw new Error('the superseded upload is still on the server: ' + left.status);
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   } finally {
     await saveTheme(admin, markerTheme('instance'));
-    await fetch(BASE + ROUTE + '/page-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await deletePagePictures(admin);
   }
 });
 
 test('a picture removed while Publish is on the way is deleted with it', async ({ admin }) => {
-  const res = await fetch(BASE + ROUTE + '/page-background', { method: 'POST', headers: { Authorization: 'Bearer ' + admin, 'Content-Type': 'image/png' }, body: Buffer.from(PNG_1PX, 'base64') });
-  const { url } = await res.json();
+  const url = await uploadPagePicture(admin, PNG_1PX, 'workspace');
   const served = async () => (await fetch(BASE + url, { headers: { Authorization: 'Bearer ' + admin } })).status;
   try {
-    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { source: 'url', url, share: 60 } }));
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { workspace: { source: 'url', url, share: 60 } } }));
     const page = await openDesigner(admin);
     await page.evaluate(() => document.getElementById('draft-switch').click());
-    await page.waitForSelector('button[data-pages="remove"]', { state: 'attached', timeout: WAIT_MS });
+    await page.waitForSelector(pageRow('workspace', 'remove'), { state: 'attached', timeout: WAIT_MS });
     let published = false;
     await page.route((u) => u.pathname === ROUTE, async (route) => {
       if (route.request().method() === 'POST' && !published) { published = true; await new Promise((r) => setTimeout(r, 3000)); }
@@ -3456,13 +3546,13 @@ test('a picture removed while Publish is on the way is deleted with it', async (
     });
     await page.evaluate(() => document.getElementById('draft-publish-btn').click());
     await waitFor('Publish on its way', async () => published || 'not sent');
-    await page.evaluate(() => document.querySelector('button[data-pages="remove"]').click());
+    await page.evaluate((sel) => document.querySelector(sel).click(), pageRow('workspace', 'remove'));
     await waitFor('the removed picture deleted once Publish lands', async () => (await served()) === 404 || 'still served', 15000);
-    await waitFor('the live theme drops the removed picture', async () => !(await savedState(admin))._hiddenBackgrounds?.pages || 'still shows it');
+    await waitFor('the live theme drops the removed picture', async () => !(await savedState(admin))._hiddenBackgrounds?.pages?.workspace || 'still shows it');
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   } finally {
     await saveTheme(admin, markerTheme('instance'));
-    await fetch(BASE + ROUTE + '/page-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await deletePagePictures(admin);
   }
 });
 
@@ -3477,8 +3567,8 @@ test('a reset in Draft keeps the uploaded pictures until Publish, and Undo says 
   const served = async (url) => (await fetch(BASE + url, { headers: { Authorization: 'Bearer ' + admin } })).status;
   const pictures = async () => {
     const auth = await put('/auth-background');
-    const pages = await put('/page-background');
-    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { auth: { url: auth, share: 60 }, pages: { source: 'url', url: pages, share: 60 } }));
+    const pages = await put('/page-background?page=workspace');
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { auth: { url: auth, share: 60 }, pages: { workspace: { source: 'url', url: pages, share: 60 } } }));
     return [auth, pages];
   };
   const resetMode = (page) => page.evaluate(() => {
@@ -3492,8 +3582,8 @@ test('a reset in Draft keeps the uploaded pictures until Publish, and Undo says 
     draft.on('request', (r) => { if (r.method() !== 'GET' && /-background/.test(r.url())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
     await draft.evaluate(() => document.getElementById('draft-switch').click());
     await resetMode(draft);
-    await draft.waitForSelector('input[data-pages="file"]', { state: 'attached', timeout: WAIT_MS });
-    await draft.setInputFiles('input[data-pages="file"]', { name: 'new.png', mimeType: 'image/png', buffer: png });
+    await draft.waitForSelector(pageRow('notes', 'file'), { state: 'attached', timeout: WAIT_MS });
+    await draft.setInputFiles(pageRow('notes', 'file'), { name: 'new.png', mimeType: 'image/png', buffer: png });
     await new Promise((r) => setTimeout(r, 1000));
     if (writes.length) throw new Error('Draft changed the pictures on the server: ' + writes.join(', '));
     if (await served(auth) !== 200 || await served(pages) !== 200) throw new Error('a picture the published theme uses went away in Draft');
@@ -3519,9 +3609,8 @@ test('a reset in Draft keeps the uploaded pictures until Publish, and Undo says 
     if (live.errors.length) throw new Error('page errors: ' + live.errors.join(' | '));
   } finally {
     await saveTheme(admin, markerTheme('instance'));
-    for (const where of ['/auth-background', '/page-background']) {
-      await fetch(BASE + ROUTE + where, { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
-    }
+    await fetch(BASE + ROUTE + '/auth-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+    await deletePagePictures(admin);
   }
 });
 
