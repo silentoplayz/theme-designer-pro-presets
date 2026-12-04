@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.26.0-blue)
+![Version](https://img.shields.io/badge/version-1.27.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -550,6 +550,13 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.27.0
+
+- **A picture for each page.** The Backgrounds tab had one **Other pages** picture for every page without a chat. It now has a row per page: **Workspace**, **Notes**, **Calendar**, **Channels**, **Settings**, **Automations** and **Playground** each take their own upload, the Chat Background Image, or nothing, with their own strength slider. A theme saved with the one Other pages picture carries it over to each page it showed on, and an uploaded picture is deleted only once no page uses it.
+- **Themes reach Open WebUI's new Settings page.** On Open WebUI's dev branch, Settings is a full-screen page. Canvas FX and gradients now show behind it instead of the chat page, its tab list keeps the sidebar's backdrop, and the designer in its Themes tabs has square corners.
+- **The sliders are smooth again.** The Core Palette's Hue, Chroma and Lightness sliders, and the Gradient and Surfaces sliders, lagged behind the pointer. On every tick the loader re-ran a cleanup of the retired hue-rotate rules that backtracked through every selector in the theme, about 10ms on a full theme, and it grew slower with each release as the CSS grew. It now scans the CSS once, with the same result, and the Canvas FX gallery no longer re-reads every script on each tick.
+- **Turning the function off and on works on Open WebUI's dev branch.** Open WebUI renamed `function.disable_started` and `function.enable_started` to `function.disabling` and `function.enabling`, so the function missed both and kept its theme on screen after being turned off. It now listens for both names.
 
 ## 📝 What's New in 1.26.0
 
