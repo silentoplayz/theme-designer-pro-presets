@@ -413,7 +413,7 @@ test('Enable Auth Page Theming off keeps the sign-in page on Open WebUI\'s look'
   }
 });
 
-test('Surfaces glaze the Settings window but not a shared chat\'s messages', async ({ admin }) => {
+test('Surfaces glaze dialogs and a Settings dialog, but not a shared chat\'s messages or the full-screen Settings page', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
   const designer = await openDesigner(admin);
   await designer.evaluate(() => {
@@ -440,9 +440,24 @@ test('Surfaces glaze the Settings window but not a shared chat\'s messages', asy
     const app = await openPage({ token: admin });
     await app.goto(BASE + '/');
     await loaderReady(app);
+    const glazed = () => app.evaluate(() => Array.from(document.querySelectorAll('body *')).some((e) => !e.closest('.app') && getComputedStyle(e).backdropFilter !== 'none'));
+    await waitFor('a glazed Search dialog', async () => {
+      if (!await app.$('.modal')) {
+        await app.keyboard.press('Control+k');
+        await new Promise((r) => setTimeout(r, 750));
+      }
+      return (await glazed()) || 'none glazed';
+    });
+    await app.keyboard.press('Escape');
+    await waitFor('the Search dialog closed', async () => !await app.$('.modal') || 'still open');
     await openSettings(app);
-    await waitFor('a glazed Settings window', () => app.evaluate(() =>
-      Array.from(document.querySelectorAll('body *')).some((e) => !e.closest('.app') && getComputedStyle(e).backdropFilter !== 'none') || 'none glazed'));
+    // Settings as a full-screen page takes the page look, not a dialog's
+    if (await app.$('.modal:has(> div > #settings-tabs-container)')) {
+      await new Promise((r) => setTimeout(r, 1000));
+      if (await glazed()) throw new Error('the full-screen Settings page is glazed like a dialog');
+    } else {
+      await waitFor('a glazed Settings window', async () => (await glazed()) || 'none glazed');
+    }
   } finally {
     await setValves(admin, {});
   }
@@ -769,9 +784,8 @@ test('the calm column follows the sidebar and Widescreen Mode', async ({ admin }
 // and expects the column's width to follow each time
 async function expectColumnFollowsWidescreen(page, column) {
   const widthBefore = (await column()).width;
-  await openSettings(page);
-  await page.click('#settings-tabs-container button:has-text("Interface")');
-  const toggle = page.locator('button[aria-labelledby="widescreen-mode-label"]');
+  const panel = await openInterfaceSettings(page);
+  const toggle = page.locator(`${panel} button[aria-labelledby="widescreen-mode-label"]`);
   await toggle.waitFor({ timeout: WAIT_MS });
   for (const step of ['on', 'back']) {
     const was = (await column()).width;
@@ -826,17 +840,19 @@ test('a mode switch in Settings repaints through window.applyTheme', async ({ ad
   const mode = () => page.evaluate(() => ({ attr: document.documentElement.getAttribute('data-theme'), cls: ['dark', 'light', 'her'].filter((c) => document.documentElement.classList.contains(c)).join() }));
   // Open WebUI's own Theme setting
   await openSettings(page);
+  // Its aria-label, or on the full-screen Settings page its row's label
+  const theme = page.getByLabel('Theme', { exact: true });
   // OLED Dark leaves <html>'s classes as Dark had them. Open WebUI 0.13.5
   // retired it, so from there Settings offers Dark in its place.
-  const hasOled = await page.locator('select[aria-label="Theme"] option[value="oled-dark"]').count() > 0;
+  const hasOled = await theme.locator('option[value="oled-dark"]').count() > 0;
   if (hasOled) {
-    await page.selectOption('select[aria-label="Theme"]', 'oled-dark');
+    await theme.selectOption('oled-dark');
     await waitFor('OLED Dark from Settings', async () => { const m = await mode(); return (m.attr === 'oled-dark' && m.cls === 'dark') || m; });
   } else {
-    await page.selectOption('select[aria-label="Theme"]', 'dark');
+    await theme.selectOption('dark');
     await waitFor('Dark from Settings', async () => { const m = await mode(); return (m.attr === 'dark' && m.cls === 'dark') || m; });
   }
-  await page.selectOption('select[aria-label="Theme"]', 'light');
+  await theme.selectOption('light');
   await waitFor('Light from Settings', async () => { const m = await mode(); return (m.attr === 'light' && m.cls === 'light') || m; });
   // The hook alone repaints: nothing else on the page changes here
   await page.keyboard.press('Escape');
@@ -1021,6 +1037,17 @@ async function openSettings(page) {
   });
 }
 
+// Opens the tab with a person's own interface settings (Widescreen Mode, the
+// Chat Background Image) and gives the selector of its panel. They had a tab
+// of their own until Open WebUI's full-screen Settings page put them under
+// Preferences, and Interface is now only the admin tab of that name.
+async function openInterfaceSettings(page) {
+  await openSettings(page);
+  const id = await page.$('#settings-tabs-container button[aria-controls="tab-interface"]') ? 'tab-interface' : 'tab-general';
+  await page.click(`#settings-tabs-container button[aria-controls="${id}"]`);
+  return '#' + id;
+}
+
 test('Settings marks the Themes tab whose theme is in use', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
   await removePersonalTheme(admin);
@@ -1123,12 +1150,25 @@ test('the Settings tab and the Admin Panel link schedule nothing while a chat pa
   }
 });
 
-test('the Admin Panel\'s Themes link opens the designer and comes back after leaving the panel', async ({ admin }) => {
+test('the Admin Panel\'s Themes link opens the designer and comes back after leaving the panel, or Settings\' admin Themes tab does where the panel moved into Settings', async ({ admin }) => {
   await setValves(admin, { show_in_admin_panel: true });
   try {
     const page = await openPage({ token: admin });
     await page.goto(BASE + '/admin');
     await loaderReady(page);
+    // Open WebUI moved the Admin Panel into Settings, whose admin Themes tab
+    // opens the designer in its place
+    await waitFor('the Admin Panel or Settings', async () => !!(await page.$('nav a[href="/admin/settings"], #settings-tabs-container')) || new URL(page.url()).pathname);
+    if (await page.$('#settings-tabs-container')) {
+      if (await page.$('nav .tdp-admin-page-link')) throw new Error('an Admin Panel link with no Admin Panel');
+      await page.click('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]');
+      await page.waitForSelector('.tdp-settings-panel[data-tdp-key="admin"] iframe', { timeout: WAIT_MS });
+      const designer = () => page.frames().find((f) => f.url().includes(ROUTE + '?embed=settings'));
+      await waitFor('the designer in the admin Themes tab', async () => !!designer() || page.frames().map((f) => f.url()));
+      await designer().waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+      if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+      return;
+    }
     const state = () => page.evaluate(() => {
       const link = document.querySelector('nav .tdp-admin-page-link');
       return {
@@ -1261,6 +1301,70 @@ test('a change in the designer reaches an open page in well under two seconds', 
     await new Promise((r) => setTimeout(r, 500));
   }
   if (Math.max(...tries) > 1500) throw new Error('the change took ' + tries.join(', ') + 'ms to reach the page');
+});
+
+test('a palette slider repaints open pages while it moves, ahead of its save, and a save that fails takes it back', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  // Opened first: it saves the theme it opened with, which the page then shows.
+  // The page is a tab of the same browser, as a person has them side by side.
+  const designer = await openDesigner(admin);
+  const app = await designer.context().newPage();
+  app.errors = [];
+  app.on('pageerror', (e) => app.errors.push(e.message));
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  const base900 = () => app.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-base-900').trim());
+  await waitFor('the designer\'s palette on the page', async () => !!(await base900()) || 'none');
+  const saved = await base900();
+  // Every save from here waits 4s, then fails
+  await designer.route((u) => u.pathname === ROUTE, async (route) => {
+    if (route.request().method() !== 'POST') return route.continue().catch(() => {});
+    await new Promise((r) => setTimeout(r, 4000));
+    await route.fulfill({ status: 500, body: '{}' }).catch(() => {});
+  });
+  const slide = (to) => designer.evaluate((v) => {
+    const s = document.getElementById('sl-l');
+    s.value = String(v);
+    s.dispatchEvent(new Event('input'));
+  }, to);
+  for (const v of [24, 30, 36]) { await slide(v); await new Promise((r) => setTimeout(r, 60)); }
+  // Within 2s, while every save is still held
+  await waitFor('the page following the slider', async () => (await base900()) !== saved || 'still the saved palette', 2000);
+  await waitFor('the saved palette back once the save fails', async () => (await base900()) === saved || await base900(), 15000);
+  // The failed save left the designer in Draft, which stays in its own tab
+  await waitFor('the failed save turned into a draft', async () => await inDraft(designer) || 'not in Draft');
+  await slide(50);
+  await new Promise((r) => setTimeout(r, 1500));
+  if ((await base900()) !== saved) throw new Error('a draft\'s slider reached the page');
+  for (const p of [app, designer]) if (p.errors.length) throw new Error('page errors: ' + p.errors.join(' | '));
+});
+
+test('a palette slider leaves a page that shows another theme alone', async ({ admin }) => {
+  await setValves(admin, { allow_personal_themes: true });
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveTheme(admin, markerTheme('personal'), true);
+    // The instance theme's designer, and a tab of the same browser
+    const designer = await openDesigner(admin);
+    const app = await designer.context().newPage();
+    app.errors = [];
+    app.on('pageerror', (e) => app.errors.push(e.message));
+    await app.goto(BASE + '/');
+    await loaderReady(app);
+    await expectParts(app, { vars: 'personal' });
+    await designer.evaluate(() => {
+      const s = document.getElementById('sl-l');
+      s.value = '45';
+      s.dispatchEvent(new Event('input'));
+    });
+    await new Promise((r) => setTimeout(r, 1500));
+    await expectParts(app, { vars: 'personal' });
+    for (const p of [app, designer]) if (p.errors.length) throw new Error('page errors: ' + p.errors.join(' | '));
+  } finally {
+    await removePersonalTheme(admin);
+    await setValves(admin, {});
+    await saveTheme(admin, markerTheme('instance'));
+  }
 });
 
 // A code save whose source ends every open stream when it runs, as a restart does
@@ -3071,10 +3175,9 @@ const chatBackgroundChange = (savingTabFirst) => async ({ admin }) => {
     const backdrop = await pageBackdrop(workspace);
     await Promise.all([page, other, workspace].map((p) => p.evaluate(() => { window.__tdpSamePage = true; })));
     await answerLate(savingTabFirst ? other : page);
-    // Picked in Settings > Interface, as a person picks one
-    await openSettings(page);
-    await page.click('button[aria-controls="tab-interface"]');
-    await page.setInputFiles('#tab-interface input[type="file"]',
+    // Picked in Settings, as a person picks one
+    const panel = await openInterfaceSettings(page);
+    await page.setInputFiles(`${panel} input[type="file"]`,
       { name: 'blue.png', mimeType: 'image/png', buffer: Buffer.from(BLUE_PNG.split(',')[1], 'base64') });
     await waitFor('the new image saved', async () => ((await api('GET', '/api/v1/users/user/settings', undefined, admin)).json?.ui?.backgroundImageUrl === BLUE_PNG) || 'not yet');
     await page.keyboard.press('Escape');
@@ -3447,6 +3550,8 @@ test('a theme saved with one picture for every page keeps it on each page it sho
     await app.goto(BASE + '/workspace/models');
     await loaderReady(app);
     await waitFor('the one picture behind Workspace', async () => (await pageBackdrop(app)).includes('blob:') || await pageBackdrop(app));
+    // Open WebUI's own start-up navigation would put the address back
+    await new Promise((r) => setTimeout(r, 1000));
     await app.evaluate(() => history.pushState(history.state, '', '/notes'));
     await waitFor('no picture behind Notes, which it was off for', async () => (await pageBackdrop(app)) === 'none' || await pageBackdrop(app));
     await app.context().close();
