@@ -250,9 +250,11 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections structural
-@shared bcb5005888e6
+@shared 5c7c3356ef71
 
 #=# designer: generateThemeSections gradient
+/*[OWUI_LIVE_GRADIENT_START]*/
+/*[OWUI_LIVE_GRADIENT_END]*/
 
 
 #=# designer: generateThemeSections custom
@@ -449,7 +451,7 @@ _safe_subset_css, changed:
 + /* owui-theme-designer-pro:end */
 
 #=# python: _postprocess_sections canvas_fx=off default valves: structural
-@shared b031ffa2563d
+@shared 467e5a9b90c5
 
 #=# python: /theme.css canvas_fx=off default valves
 = its _postprocess_sections, joined
@@ -493,11 +495,7 @@ oled.canvasScript: removed
 her.canvasScript: removed
 
 #=# python: no sections file: _safe_subset_css default valves
-vars + custom, changed:
-+ @supports (--tdp-instance: 1) {
-+ /* structural rules deferred to bootloader */
-+ }
-+ 
+= _safe_subset_css default valves
 
 #=# python: no sections file: /state.json
 = saved state
@@ -586,7 +584,7 @@ data-theme 'her', class 'her'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-576 (500): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-580 (504): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, oled-dark, sections
 data-theme 'oled-dark', class 'dark'

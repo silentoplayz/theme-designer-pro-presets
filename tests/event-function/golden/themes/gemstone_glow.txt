@@ -250,39 +250,11 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections structural
-/*[OWUI_STRUCTURAL_START]*/
-/* --- LIGHT MODE Background Overrides --- */
-
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0) !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50) !important; }
-@media (prefers-color-scheme: light) {
-
-html[data-theme="system"] body { background-color: var(--color-base-0) !important; }
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50) !important; }
-
-}
-/* --- DARK MODE Background Overrides --- */
-
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900) !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) { background-color: var(--color-base-950) !important; }
-@media (prefers-color-scheme: dark) {
-
-html[data-theme="system"] body { background-color: var(--color-base-900) !important; }
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950) !important; }
-
-}
-/* --- OLED DARK MODE Background Overrides --- */
-
-html[data-theme="oled-dark"] body { background-color: var(--color-base-900) !important; }
-html[data-theme="oled-dark"] #sidebar:not(.h-full) { background-color: var(--color-base-950) !important; }
-/* --- HER MODE Background Overrides --- */
-
-:is(html[data-theme="her"], html:where(.her)) body { background-color: var(--color-base-0) !important; }
-:is(html[data-theme="her"], html:where(.her)) #sidebar:not(.h-full) { background-color: var(--color-base-50) !important; }
-/*[OWUI_STRUCTURAL_END]*/
-
+@shared 607afb89478f
 
 #=# designer: generateThemeSections gradient
+/*[OWUI_LIVE_GRADIENT_START]*/
+/*[OWUI_LIVE_GRADIENT_END]*/
 
 
 #=# designer: generateThemeSections custom
@@ -849,11 +821,7 @@ rest = changes to the saved state, canvas_fx=off auth_theming=off
 unchanged
 
 #=# python: no sections file: _safe_subset_css default valves
-vars + custom, changed:
-+ @supports (--tdp-instance: 1) {
-+ /* structural rules deferred to bootloader */
-+ }
-+ 
+= _safe_subset_css default valves
 
 #=# python: no sections file: /state.json
 = saved state
@@ -942,7 +910,7 @@ data-theme 'her', class 'her'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-1314 (1238): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-1318 (1242): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, oled-dark, sections
 data-theme 'oled-dark', class 'dark'

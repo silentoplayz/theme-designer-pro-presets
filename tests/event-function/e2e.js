@@ -1048,6 +1048,35 @@ async function openInterfaceSettings(page) {
   return '#' + id;
 }
 
+test('with a gradient on, nothing of the chat under Settings shows, the buttons under its last answer included', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear',
+    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const now = Math.floor(Date.now() / 1000);
+  const user = { id: 'u1', parentId: null, childrenIds: ['a1'], role: 'user', content: 'Hello', timestamp: now };
+  const answer = { id: 'a1', parentId: 'u1', childrenIds: [], role: 'assistant', content: 'An answer', model: 'none', done: true, timestamp: now };
+  const made = await api('POST', '/api/v1/chats/new', { chat: { title: 'Under Settings', models: ['none'],
+    history: { messages: { u1: user, a1: answer }, currentId: 'a1' }, messages: [user, answer] } }, admin);
+  if (!made.json || !made.json.id) throw new Error('Could not make a chat: ' + made.status);
+  const page = await openPage({ token: admin });
+  await page.goto(`${BASE}/c/${made.json.id}`);
+  await loaderReady(page);
+  await page.waitForSelector('.chat-assistant', { timeout: WAIT_MS });
+  // The buttons under the last answer carry the class visible
+  await waitFor('the buttons under the answer', async () => await page.evaluate(() =>
+    [...document.querySelectorAll('.app button')].some((b) => b.closest('.visible') && b.checkVisibility())) || 'none shown');
+  await openInterfaceSettings(page);
+  await waitFor('nothing under Settings showing', async () => {
+    const shown = await page.evaluate(() => [...document.querySelectorAll('.app *')]
+      .filter((el) => el.getClientRects().length && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      .map((el) => el.tagName + '.' + String(el.className).slice(0, 40)).slice(0, 5));
+    return !shown.length || shown.join(' | ');
+  });
+  await api('DELETE', `/api/v1/chats/${made.json.id}`, undefined, admin);
+});
+
 test('Settings marks the Themes tab whose theme is in use', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
   await removePersonalTheme(admin);
@@ -1336,6 +1365,74 @@ test('a palette slider repaints open pages while it moves, ahead of its save, an
   await slide(50);
   await new Promise((r) => setTimeout(r, 1500));
   if ((await base900()) !== saved) throw new Error('a draft\'s slider reached the page');
+  for (const p of [app, designer]) if (p.errors.length) throw new Error('page errors: ' + p.errors.join(' | '));
+});
+
+test('a gradient slider repaints open pages while it moves, ahead of its save', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear', gradientAngle: 135,
+    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  // The designer saves the gradient it opened with, which the page then shows
+  const designer = await openDesigner(admin);
+  const app = await designer.context().newPage();
+  app.errors = [];
+  app.on('pageerror', (e) => app.errors.push(e.message));
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  const image = () => app.evaluate(() => getComputedStyle(document.body).backgroundImage);
+  await waitFor('the designer\'s gradient on the page', async () => (await image()).includes('gradient') || await image());
+  const saved = await image();
+  // Every save from here waits 4s
+  await designer.route((u) => u.pathname === ROUTE, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 4000));
+    await route.continue().catch(() => {});
+  });
+  for (const v of [200, 240, 280]) {
+    await designer.evaluate((to) => {
+      const s = document.getElementById('sl-gradient-angle');
+      s.value = String(to);
+      s.dispatchEvent(new Event('input'));
+    }, v);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  // Within 2s, while every save is still held
+  await waitFor('the page following the slider', async () => (await image()) !== saved || 'still the saved gradient', 2000);
+  const live = await image();
+  if (!live.includes('280deg')) throw new Error('the page isn\'t at the slider\'s last place: ' + live);
+  // The save from the slider's first move lands after it moved on, and the
+  // page keeps the last place through its refetch
+  for (let t = 0; t < 12000; t += 250) {
+    if ((await image()) !== live) throw new Error('the page went back from where the slider stopped: ' + await image());
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  for (const p of [app, designer]) if (p.errors.length) throw new Error('page errors: ' + p.errors.join(' | '));
+});
+
+test('turning Surfaces on and moving one of its sliders repaints open pages ahead of the save', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const designer = await openDesigner(admin);
+  const app = await designer.context().newPage();
+  app.errors = [];
+  app.on('pageerror', (e) => app.errors.push(e.message));
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  const themeCss = () => app.evaluate(() => (document.getElementById('owui-dev-live-theme') || {}).textContent || '');
+  await waitFor('the designer\'s theme on the page', async () => (await themeCss()).includes('OWUI_LIVE_SURFACES_START') || 'no Surfaces marks yet');
+  // Every save from here waits 4s
+  await designer.route((u) => u.pathname === ROUTE, async (route) => {
+    if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 4000));
+    await route.continue().catch(() => {});
+  });
+  await designer.evaluate(() => {
+    document.getElementById('toggle-surfaces').click();
+    const s = document.getElementById('sl-surfaceSidebarOpacity');
+    s.value = '37';
+    s.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  // Within 2s, while every save is still held
+  await waitFor('the page glazing the sidebar', async () => (await themeCss()).includes(' 37%, transparent)') || 'not yet', 2000);
+  await waitFor('the saved Surfaces', async () => (await savedState(admin)).dark?.surfaceSidebarOpacity === 37 || 'not yet', 15000);
+  await new Promise((r) => setTimeout(r, 1500));
+  if (!(await themeCss()).includes(' 37%, transparent)')) throw new Error('the save took the sidebar\'s glass away');
   for (const p of [app, designer]) if (p.errors.length) throw new Error('page errors: ' + p.errors.join(' | '));
 });
 

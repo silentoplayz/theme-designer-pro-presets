@@ -56,11 +56,13 @@ jobs:
     name: Open WebUI ${{ matrix.open-webui }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # dev warns of what the next release breaks without failing the run
+    continue-on-error: ${{ matrix.open-webui == 'dev' }}
     strategy:
       fail-fast: false
       matrix:
-        # The latest release, and the oldest one the function supports
-        open-webui: ['main', 'v0.13.4']
+        # The latest release, the oldest one the function supports, and dev
+        open-webui: ['main', 'v0.13.4', 'dev']
     services:
       open-webui:
         image: ghcr.io/open-webui/open-webui:${{ matrix.open-webui }}

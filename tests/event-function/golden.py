@@ -72,7 +72,7 @@ GENERATOR_INNER = ["buildSurfaceCss", "getBgRules", "wrapSystemMedia", "formatOv
 # Functions and state of the bootloader's closure the harness runs. The four
 # callees of enforceTheme that only touch the live page are replaced with
 # no-ops in the harness (see golden-harness.js).
-BOOT_FUNCTIONS = ["getParsedState", "rootMode", "themeToMode", "enforceTheme", "_colorToRgb", "buildCanvasTheme", "bgShare", "bgShares", "onOtherPage"]
+BOOT_FUNCTIONS = ["getParsedState", "rootMode", "themeToMode", "enforceTheme", "_colorToRgb", "buildCanvasTheme", "bgShare", "bgShares", "onOtherPage", "stripBodyBefore"]
 BOOT_STUBBED = ["announceThemeSource", "syncHiddenBackgrounds", "pushCanvasTheme", "syncInstanceSharedCss"]
 BOOT_VARS = ["_themeActive", "_personalEnabled", "_owuiThemeState", "_owuiThemeCss", "_parsedState", "_cachedCanvasOk",
              "_personal", "_strippedFrom", "_strippedCss", "_disabled", "_paletteCtx", "_rootModeSet"]

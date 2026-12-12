@@ -250,9 +250,10 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections structural
-@shared ea0c1d193694
+@shared 0060afede05e
 
 #=# designer: generateThemeSections gradient
+/*[OWUI_LIVE_GRADIENT_START]*/
 
 /*[OWUI_GRADIENT_START]*/
 /* System Gradient Background */
@@ -265,11 +266,11 @@ html.her, html[data-theme="her"] {
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(227, 239, 255, 0.7), rgba(227, 239, 255, 0.35)) !important;
 }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) {
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full), :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #settings-tabs-container {
   background-color: rgba(227, 239, 255, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(227, 239, 255, 0.75) !important;
 }
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #navbar-bg-gradient-to-b {
@@ -290,11 +291,11 @@ html.her, html[data-theme="her"] {
 :root[data-theme="system"] #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(227, 239, 255, 0.7), rgba(227, 239, 255, 0.35)) !important;
 }
-:root[data-theme="system"] #sidebar:not(.h-full) {
+:root[data-theme="system"] #sidebar:not(.h-full), :root[data-theme="system"] #settings-tabs-container {
   background-color: rgba(227, 239, 255, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-:root[data-theme="system"] #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+:root[data-theme="system"] :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(227, 239, 255, 0.75) !important;
 }
 :root[data-theme="system"] #navbar-bg-gradient-to-b {
@@ -316,11 +317,11 @@ html.her, html[data-theme="her"] {
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(5, 11, 25, 0.7), rgba(5, 11, 25, 0.35)) !important;
 }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) {
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full), :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #settings-tabs-container {
   background-color: rgba(5, 11, 25, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(5, 11, 25, 0.75) !important;
 }
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #navbar-bg-gradient-to-b {
@@ -341,11 +342,11 @@ html.her, html[data-theme="her"] {
 :root[data-theme="system"] #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(5, 11, 25, 0.7), rgba(5, 11, 25, 0.35)) !important;
 }
-:root[data-theme="system"] #sidebar:not(.h-full) {
+:root[data-theme="system"] #sidebar:not(.h-full), :root[data-theme="system"] #settings-tabs-container {
   background-color: rgba(5, 11, 25, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-:root[data-theme="system"] #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+:root[data-theme="system"] :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(5, 11, 25, 0.75) !important;
 }
 :root[data-theme="system"] #navbar-bg-gradient-to-b {
@@ -367,11 +368,11 @@ html[data-theme="oled-dark"] body::before { content: none !important; display: n
 html[data-theme="oled-dark"] #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.35)) !important;
 }
-html[data-theme="oled-dark"] #sidebar:not(.h-full) {
+html[data-theme="oled-dark"] #sidebar:not(.h-full), html[data-theme="oled-dark"] #settings-tabs-container {
   background-color: rgba(0, 0, 0, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-html[data-theme="oled-dark"] #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+html[data-theme="oled-dark"] :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(0, 0, 0, 0.75) !important;
 }
 html[data-theme="oled-dark"] #navbar-bg-gradient-to-b {
@@ -391,11 +392,11 @@ html[data-theme="oled-dark"] #navbar-bg-gradient-to-b {
 :is(html[data-theme="her"], html:where(.her)) #chat-container .bg-linear-to-t:not(.bg-cover + div) {
   background-image: linear-gradient(to top, rgba(233, 238, 255, 0.7), rgba(233, 238, 255, 0.35)) !important;
 }
-:is(html[data-theme="her"], html:where(.her)) #sidebar:not(.h-full) {
+:is(html[data-theme="her"], html:where(.her)) #sidebar:not(.h-full), :is(html[data-theme="her"], html:where(.her)) #settings-tabs-container {
   background-color: rgba(233, 238, 255, 0.75) !important;
   backdrop-filter: blur(12px) !important;
 }
-:is(html[data-theme="her"], html:where(.her)) #sidebar :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+:is(html[data-theme="her"], html:where(.her)) :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
   --tw-gradient-from: rgba(233, 238, 255, 0.75) !important;
 }
 :is(html[data-theme="her"], html:where(.her)) #navbar-bg-gradient-to-b {
@@ -403,6 +404,7 @@ html[data-theme="oled-dark"] #navbar-bg-gradient-to-b {
   --tw-gradient-via: rgba(233, 238, 255, 0.5) !important;
 }
 /*[OWUI_GRADIENT_END]*/
+/*[OWUI_LIVE_GRADIENT_END]*/
 
 
 #=# designer: generateThemeSections custom
@@ -419,7 +421,7 @@ contrast Muted text on background: #9dacc2 on #060f1f = 8.32 (aaa true, aa true,
 contrast Main text on elevated surfaces: #e0f0ff on #142030 = 14.13 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #e0f0ff on #010715 = 17.34 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): 888 chars, sha256 8efc662ac7ab
+buildGradientCss(.scope): 952 chars, sha256 c002b25c81f1
 
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
@@ -429,7 +431,7 @@ contrast Muted text on background: #5d6773 on #eefaff = 5.41 (aaa false, aa true
 contrast Main text on elevated surfaces: #060e16 on #e1edfa = 16.35 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #060e16 on #eefaff = 18.25 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): 912 chars, sha256 6c20750738cd
+buildGradientCss(.scope): 976 chars, sha256 fa243ab6c4a9
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -439,7 +441,7 @@ contrast Muted text on background: #6a788f on #000001 = 4.69 (aaa false, aa true
 contrast Main text on elevated surfaces: #a9b8d2 on #000109 = 10.39 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #a9b8d2 on #000001 = 10.47 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): 916 chars, sha256 e5c35011ab4d
+buildGradientCss(.scope): 980 chars, sha256 ba86cebc324a
 
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
@@ -449,7 +451,7 @@ contrast Muted text on background: #626574 on #f3f8ff = 5.42 (aaa false, aa true
 contrast Main text on elevated surfaces: #0a0c18 on #e6eafc = 16.26 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0a0c18 on #f3f8ff = 18.25 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): 912 chars, sha256 5a7f34ed95ce
+buildGradientCss(.scope): 976 chars, sha256 46e4362bb61e
 
 #=# python: _css_balanced
 css True, custom section True
@@ -527,13 +529,13 @@ rest = changes to the saved state, canvas_fx=off auth_theming=off
 unchanged
 
 #=# python: no sections file: _safe_subset_css default valves
-@shared 265fdf659fd8
+= _safe_subset_css default valves
 
 #=# python: no sections file: /state.json
 = saved state
 
 #=# bootloader: enforceTheme default valves, /auth, dark, sections
-@shared e2d3e586cb7a
+@shared 25826e95f7f3
 
 #=# bootloader: enforceTheme default valves, /auth, dark, flat css only
 data-theme 'dark', class 'dark'
@@ -615,7 +617,7 @@ data-theme 'her', class 'her'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-786 (710): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-814 (738): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, oled-dark, sections
 data-theme 'oled-dark', class 'dark'

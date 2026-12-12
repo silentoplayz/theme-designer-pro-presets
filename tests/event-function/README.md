@@ -30,7 +30,7 @@ The themes they save are markers, not palettes: each CSS section sets one custom
 
 ## In CI
 
-[`event-function-tests.yml`](../../.github/workflows/event-function-tests.yml) runs them on every push and pull request that changes the function, the tests, the theme schema or the Studio, and weekly. It runs them against Open WebUI's latest release and the oldest one the function supports (v0.13.4).
+[`event-function-tests.yml`](../../.github/workflows/event-function-tests.yml) runs them on every push and pull request that changes the function, the tests, the theme schema or the Studio, and weekly. It runs them against Open WebUI's latest release, the oldest one the function supports (v0.13.4), and the dev branch, where a failure warns of what the next release breaks without failing the run.
 
 ## Locally
 

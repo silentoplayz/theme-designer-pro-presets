@@ -46,13 +46,10 @@ from open_webui.utils.json_codec import JSONCodec
 # ===========================================================================
 RELOAD_STATE_ATTR = "_owui_live_reload"  # {key: {active, exec_id, listener, impl}}
 # Bump when the listener changes: a newer copy replaces a running listener.
-RELOAD_IMPL_VERSION = 2
+RELOAD_IMPL_VERSION = 3
 RELOAD_EXEC_ID = uuid.uuid4().hex  # new on every exec of this source
 # Open WebUI runs each function as module "function_<id>_<hex>" (older: "function_<id>").
 RELOAD_FUNCTION_ID = re.sub(r"_[0-9a-f]{32}$", "", __name__.removeprefix("function_"))
-# Open WebUI renamed these after v0.13.5; both names are handled.
-DISABLING_EVENTS = ("function.disabling", "function.disable_started")
-ENABLING_EVENTS = ("function.enabling", "function.enable_started")
 
 reload_log = logging.getLogger("owui-live-reload")
 # asyncio only keeps weak references to tasks.
@@ -89,7 +86,10 @@ async def reload_publish(app: Any, active: bool, key: Optional[str] = None) -> N
     if redis is None:
         return
     try:
-        await redis.publish(reload_channel(key), JSONCodec.dumps({"active": active}))
+        await redis.publish(
+            reload_channel(key),
+            JSONCodec.dumps({"active": active, "exec_id": RELOAD_EXEC_ID}),
+        )
     except Exception as e:
         reload_log.warning("[%s] publish failed: %s", ASSET_KEY, type(e).__name__)
 
@@ -125,9 +125,13 @@ async def reload_ensure_listener(app: Any) -> None:
                 async for message in pubsub.listen():
                     if message.get("type") != "message":
                         continue
-                    if not JSONCodec.loads(message["data"])["active"]:
+                    payload = JSONCodec.loads(message["data"])
+                    if not payload["active"]:
                         state["active"] = False
                         state["disabled"] = True
+                        continue
+                    exec_id = payload.get("exec_id")
+                    if state.get("active") and exec_id and exec_id == state.get("exec_id"):
                         continue
                     state["disabled"] = False
                     was_active = state.get("active")
@@ -146,9 +150,17 @@ async def reload_ensure_listener(app: Any) -> None:
                             valves = await Functions.get_function_valves_by_id(
                                 RELOAD_FUNCTION_ID
                             )
-                            function_module.valves = function_module.Valves(
-                                **(valves or {})
-                            )
+                            try:
+                                function_module.valves = function_module.Valves(
+                                    **(valves or {})
+                                )
+                            except Exception as e:
+                                reload_log.warning(
+                                    "[%s] invalid stored valves, using defaults: %s",
+                                    ASSET_KEY,
+                                    type(e).__name__,
+                                )
+                                function_module.valves = function_module.Valves()
                     except Exception as e:
                         reload_log.warning(
                             "[%s] reload from db failed: %s",
@@ -217,17 +229,18 @@ async def reload_on_event(
         await reload_publish(app, False, f"function_{subject_id}")
 
     is_own = subject_id == RELOAD_FUNCTION_ID
-    if is_own and event_name in DISABLING_EVENTS:
+    # function.disable_started/enable_started: old names up to Open WebUI 0.13.5, remove them in a future version.
+    if is_own and event_name in ("function.disabling", "function.disable_started"):
         state["active"] = False
         state["disabled"] = True
         await reload_publish(app, False)
         return
-    if is_own and event_name in ENABLING_EVENTS:
+    if is_own and event_name in ("function.enabling", "function.enable_started"):
         state["disabled"] = False
     elif state.get("disabled"):
         # Events read the function list before is_active commits and still arrive.
         return
-    if is_own and event_name == "function.valves_updated":
+    if is_own and event_name in ("function.valves_updated", "function.updated"):
         await reload_publish(app, True)
 
     current = state.get("active") and state.get("exec_id") == RELOAD_EXEC_ID
@@ -238,6 +251,10 @@ async def reload_on_event(
 
 
 # =========================== end live reload block =========================
+
+# Open WebUI renamed these after v0.13.5; both names are handled.
+DISABLING_EVENTS = ("function.disabling", "function.disable_started")
+ENABLING_EVENTS = ("function.enabling", "function.enable_started")
 
 
 import hashlib
@@ -574,6 +591,26 @@ class Event:
             var _owuiThemeState = null;
             // In-memory CSS — primary source for draft mode, where sessionStorage is invisible to bootloader
             var _owuiThemeCss = null;
+            // The last palette, gradient and Surfaces a designer sent ahead
+            // of its save (see the owui-tdp-live-palette channel below). An
+            // earlier save can land after the slider moved on; its refetch
+            // keeps these until a save that has them arrives.
+            var _liveTheme = null, _liveThemeAt = 0;
+            function swapSection(css, part, name) {
+                var START = '/*[OWUI_' + name + '_START]*/', END = '/*[OWUI_' + name + '_END]*/';
+                part = typeof part === 'string' ? part : '';
+                var at = css.indexOf(START), end = css.lastIndexOf(END), at2 = part.indexOf(START), end2 = part.lastIndexOf(END);
+                if (at === -1 || end < at || at2 === -1 || end2 < at2) return css;
+                return css.slice(0, at) + part.slice(at2, end2 + END.length) + css.slice(end + END.length);
+            }
+            function withLiveTheme(css) {
+                var d = _liveTheme;
+                if (!d || !css) return css;
+                if ((d.kind === 'personal') !== _personal || Date.now() - _liveThemeAt > 30000) { _liveTheme = null; return css; }
+                var next = swapSection(swapSection(swapSection(css, d.vars, 'VARS'), d.gradient, 'LIVE_GRADIENT'), d.structural, 'LIVE_SURFACES');
+                if (next === css) _liveTheme = null;
+                return next;
+            }
             // Cached parsed state — invalidated when _owuiThemeState changes.
             // Avoids JSON.parse on every enforceTheme() + initCanvas() call.
             var _parsedState = null;
@@ -745,7 +782,7 @@ class Event:
                         // which stays as it was for this browser's other accounts.
                         _lastCssTag = cssRes.tag;
                         _lastStateTag = stateRes.tag;
-                        _owuiThemeCss = cssRes.body;
+                        _owuiThemeCss = withLiveTheme(cssRes.body);
                         var pState = stateRes.body && stateRes.body.trim() && stateRes.body !== '{}' ? stateRes.body : null;
                         _owuiThemeState = pState;
                         _parsedState = null;
@@ -775,7 +812,7 @@ class Event:
                     _lastStateTag = stateRes.tag;
 
                     if (css && css.trim()) {
-                        _owuiThemeCss = css;
+                        _owuiThemeCss = withLiveTheme(css);
                         // Write-through to localStorage (Watchtower recovery fallback)
                         try { localStorage.setItem('owui_dev_theme_v1_css', css); } catch(x) {}
                     } else {
@@ -1062,7 +1099,7 @@ class Event:
                                             finalCss = finalCss.replace(/\\/\\*\\[OWUI_STRUCTURAL_START\\]\\*\\/[\\s\\S]*?\\/\\*\\[OWUI_STRUCTURAL_END\\]\\*\\//g, '');
                                         }
                                         if (!vis.gradient) {
-                                            finalCss = finalCss.replace(/\\/\\*\\[OWUI_GRADIENT_START\\]\\*\\/[\\s\\S]*?\\/\\*\\[OWUI_GRADIENT_END\\]\\*\\//g, '');
+                                            finalCss = finalCss.replace(/\\/\\*\\[OWUI_(LIVE_|)GRADIENT_START\\]\\*\\/[\\s\\S]*?\\/\\*\\[OWUI_\\1GRADIENT_END\\]\\*\\//g, '');
                                         }
                                         finalCss = finalCss.replace(/\\/\\*\\[OWUI_STRUCTURAL_START\\]\\*\\/[\\s\\S]*?\\/\\*\\[OWUI_STRUCTURAL_END\\]\\*\\//g, dropHiddenClearing);
                                     }
@@ -2270,7 +2307,9 @@ class Event:
                     var sEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not([class*="rounded"])';
                     var sWhere = ['[class^="bg-gray-"]', '[class*=" bg-gray-"]', '[class^="dark:bg-gray-"]', '[class*=" dark:bg-gray-"]', '[class^="bg-base-"]', '[class*=" bg-base-"]', '[class^="dark:bg-base-"]', '[class*=" dark:bg-base-"]'].map(function(t) { return t + sEx; }).join(', ');
                     pageRules = pageRules.concat(washedImage(underSettings + '.app::before', layer, settingsUrl, bgShare(settingsPic.share)));
-                    pageRules.push(underSettings + '.app > * { visibility: hidden !important; }');
+                    // A child can turn visible again, as the buttons under the
+                    // last answer do, but not undo its parent's opacity
+                    pageRules.push(underSettings + '.app > * { visibility: hidden !important; opacity: 0 !important; }');
                     pageRules.push(settingsPage + ', ' + settingsPage + ' > div { background-color: transparent !important; background-image: none !important; }');
                     pageRules.push(settingsPage + ' :where(' + sWhere + ') { background-color: transparent !important; background-image: none !important; }');
                     if (!behind) pageRules.push('body:has(#owui-theme-canvas-bg):has(#settings-tabs-container) .app { z-index: 1 !important; }');
@@ -2453,22 +2492,26 @@ class Event:
                 if (e.detail && e.detail.css) _owuiThemeCss = e.detail.css;
                 refresh();
             });
-            // A designer's palette as it changes, ahead of its save: put in
-            // place of the palette this page shows, when the theme it edits
-            // is the one on this page. The save's own refetch replaces it.
+            // A designer's palette, gradient and Surfaces as they change, ahead
+            // of its save: put in place of the ones this page shows, when the
+            // theme it edits is the one on this page. The save's own refetch
+            // replaces them. A theme saved by an older version has no marks around
+            // its gradient and Surfaces, so they wait for the save.
             if (typeof BroadcastChannel === 'function') {
                 try {
                     new BroadcastChannel('owui-tdp-live-palette').onmessage = function(e) {
                         var d = e.data || {};
                         if (window.__THEME_DESIGNER__ || _disabled || (d.kind === 'personal') !== _personal) return;
-                        if (d.revert) { ++_themeVersion; fetchThemeFromServer(); return; }
-                        var START = '/*[OWUI_VARS_START]*/', END = '/*[OWUI_VARS_END]*/';
-                        var css = _owuiThemeCss, vars = typeof d.vars === 'string' ? d.vars : '';
-                        var at = css ? css.indexOf(START) : -1, end = css ? css.indexOf(END) : -1, varsEnd = vars.indexOf(END);
-                        if (at === -1 || end < at || vars.indexOf(START) !== 0 || varsEnd === -1) return;
-                        // A fetch on its way has the palette from before
+                        if (d.revert) { _liveTheme = null; ++_themeVersion; fetchThemeFromServer(); return; }
+                        var css = _owuiThemeCss;
+                        if (!css) return;
+                        _liveTheme = d;
+                        _liveThemeAt = Date.now();
+                        var next = withLiveTheme(css);
+                        if (next === css) return;
+                        // A fetch on its way has the theme from before
                         ++_themeVersion;
-                        _owuiThemeCss = css.slice(0, at) + vars.slice(0, varsEnd + END.length) + css.slice(end + END.length);
+                        _owuiThemeCss = next;
                         enforceTheme();
                     };
                 } catch(x) {}
@@ -3552,7 +3595,7 @@ class Event:
                 flags=_re.DOTALL,
             )
             safe_css = _re.sub(
-                r"/\*\[OWUI_GRADIENT_START\]\*/.*?/\*\[OWUI_GRADIENT_END\]\*/",
+                r"/\*\[OWUI_(LIVE_|)GRADIENT_START\]\*/.*?/\*\[OWUI_\1GRADIENT_END\]\*/",
                 "/* gradient rules deferred to bootloader */",
                 safe_css,
                 flags=_re.DOTALL,
@@ -6547,6 +6590,8 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
         }
         /* The dialog's tab already names the page. */
         html.owui-skin body .header h1 { display: none; }
+        /* Settings' own sidebar already takes a side, so the designer fills the rest */
+        html.owui-skin body :is(.tabs, .content-area, .footer, .tdp-tool-offer) { max-width: none; }
         html.owui-skin body .inactive-badge { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 0.125rem 0.5rem; border-radius: 9999px; }
         html.owui-skin body .mode-toggle { background: transparent; border: 0; padding: 0; gap: 0.125rem; }
         html.owui-skin body .mode-btn { padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 400; border-radius: 0.5rem; border: 0; box-shadow: none; color: var(--sk-label); }
@@ -6968,7 +7013,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                     <button class="btn btn-icon" id="community-refresh-btn" data-tooltip="Refresh community themes" aria-label="Refresh community themes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></button>
                 </div>
             </div>
-            <div style="max-height: 35vh; overflow-y: auto; overflow-x: hidden; padding: 12px 8px; margin: -12px -8px 16px -8px; width: calc(100% + 16px);">
+            <div style="overflow-x: hidden; padding: 12px 8px; margin: -12px -8px 16px -8px; width: calc(100% + 16px);">
                 <div id="community-themes-grid" class="preset-grid" style="margin-bottom: 28px;">
                     <div class="empty-state-lg" style="grid-column: 1 / -1;">Loading community themes...</div>
                 </div>
@@ -9071,8 +9116,8 @@ location.reload();</code></pre>
     // Run once with the state of the next save that lands
     let _afterThemeSaved = null;
     let _lastSyncAt = 0;  // When the last save went out (see syncToServer's delay)
-    // Open WebUI pages showing the theme being edited take its palette from
-    // here on every change, ahead of the save (see syncToServer)
+    // Open WebUI pages showing the theme being edited take its palette,
+    // gradient and Surfaces from here on every change, ahead of the save (see syncToServer)
     const livePalette = typeof BroadcastChannel === 'function' ? new BroadcastChannel('owui-tdp-live-palette') : null;
     let _livePaletteSent = null;
     // A save that didn't land: those pages go back to the saved theme
@@ -9360,13 +9405,17 @@ location.reload();</code></pre>
         if (_themeSaveHeld) { holdPersonalSave(); return; }
         // Function toggled off: the POST would come back 503
         if (_functionDisabled) { failedThemeSave(); return; }
-        // The palette goes out now, to the Open WebUI pages showing this
-        // theme: Settings around this designer and the other tabs. A slider
-        // saves only once it stops, so they'd follow it late. The server
-        // delivers the palette as it is, so the save changes nothing more.
-        if (livePalette && sections && typeof sections.vars === 'string' && sections.vars !== _livePaletteSent) {
-            _livePaletteSent = sections.vars;
-            try { livePalette.postMessage({ kind: THEME_KIND, vars: sections.vars }); } catch (x) {}
+        // The palette, gradient and Surfaces go out now, to the Open WebUI
+        // pages showing this theme: Settings around this designer and the
+        // other tabs. A slider saves only once it stops, so they'd follow it
+        // late. The server delivers all three as they are, so the save
+        // changes nothing more.
+        const live = sections && typeof sections.vars === 'string'
+            ? { vars: sections.vars, gradient: sections.gradient || '', structural: sections.structural || '' } : null;
+        const liveSent = live && live.vars + live.gradient + live.structural;
+        if (livePalette && live && liveSent !== _livePaletteSent) {
+            _livePaletteSent = liveSent;
+            try { livePalette.postMessage({ kind: THEME_KIND, ...live }); } catch (x) {}
         }
         clearTimeout(_syncTimer);
         // A change after a quiet spell goes out at once, but not in the same
@@ -12935,7 +12984,7 @@ ${selector} #theme-designer-container :where(${gWhere}) { background-color: tran
 ${selector} #auth-page :where(${gWhere}):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app :where(nav, .sticky:not([class*="bg-black"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app .file-code-editor { --editor-bg: transparent !important; }
-${selector} body:has(#settings-tabs-container) .app > * { visibility: hidden !important; }
+${selector} body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
 ${selector} ${SETTINGS_PAGE}, ${selector} ${SETTINGS_PAGE} > div { background-color: transparent !important; background-image: none !important; }
 ${selector} ${SETTINGS_PAGE} :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
 ${selector} #settings-tabs-container { background-color: var(${bgSidebar}) !important; }
@@ -13012,6 +13061,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         varsCss += `/*[OWUI_VARS_END]*/\n\n`;
 
         let structuralCss = `/*[OWUI_STRUCTURAL_START]*/\n`;
+        // Open pages swap these two whole, on or off, while a slider moves
+        let surfaceCss = '';
         let gradientCss = '';
         let customCss = '';
         modes.forEach(m => {
@@ -13021,15 +13072,17 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             structuralCss += getBgRules(m.id, m.scope, m.bgBody, m.bgSidebar);
             structuralCss += wrapSystemMedia(m.id, () => getBgRules(m.id, 'html[data-theme="system"]', m.bgBody, m.bgSidebar));
             const darkMode = m.id === 'dark' || m.id === 'oled';
-            structuralCss += buildSurfaceCss(modeData, m.scope, darkMode);
-            structuralCss += wrapSystemMedia(m.id, () => buildSurfaceCss(modeData, 'html[data-theme="system"]', darkMode));
+            surfaceCss += buildSurfaceCss(modeData, m.scope, darkMode);
+            surfaceCss += wrapSystemMedia(m.id, () => buildSurfaceCss(modeData, 'html[data-theme="system"]', darkMode));
 
             gradientCss += buildGradientCss(modeData, m.scope, darkMode);
             gradientCss += wrapSystemMedia(m.id, () => buildGradientCss(modeData, ':root[data-theme="system"]', darkMode));
             customCss += buildCustomCss(modeData, m.sel);
             customCss += wrapSystemMedia(m.id, () => buildCustomCss(modeData, 'html[data-theme="system"]'));
         });
+        structuralCss += `/*[OWUI_LIVE_SURFACES_START]*/\n${surfaceCss}/*[OWUI_LIVE_SURFACES_END]*/\n`;
         structuralCss += `/*[OWUI_STRUCTURAL_END]*/\n`;
+        gradientCss = `/*[OWUI_LIVE_GRADIENT_START]*/\n${gradientCss}/*[OWUI_LIVE_GRADIENT_END]*/\n`;
 
         return { vars: varsCss, structural: structuralCss, gradient: gradientCss, custom: customCss };
     }
