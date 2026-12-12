@@ -2280,7 +2280,7 @@ class Event:
                     if (typeof p.url !== 'string') return '';
                     return isPageUpload(p.url) ? pageUpload(p.url) : p.url;
                 };
-                var pictureOk = function(u) { return /^(https:\/\/|\/|blob:)[^\s"'()\\<>]{1,2048}$/.test(u); };
+                var pictureOk = function(u) { return /^(https:\\/\\/|\\/|blob:)[^\\s"'()\\<>]{1,2048}$/.test(u); };
                 var layer = 'content: "" !important; position: fixed !important; inset: 0 !important; z-index: -1 !important; pointer-events: none !important; ';
                 var pageKind = otherPageKind();
                 var pagePic = pageKind && pageKind !== 'settings' ? pagePicture(hidden, pageKind) : null;
