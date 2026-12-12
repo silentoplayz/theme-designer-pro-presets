@@ -2,7 +2,7 @@
 
 > Create, preview, manage, and apply custom colors for your Open WebUI instance in real-time — no code, no Docker rebuilds, no hassle.
 
-![Version](https://img.shields.io/badge/version-1.6.9-blue)
+![Version](https://img.shields.io/badge/version-1.6.10-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.9.0-orange)
 ![Type](https://img.shields.io/badge/type-Tool-purple)
@@ -360,7 +360,7 @@ graph TD
 
     %% --- PYTHON BACKEND ---
     subgraph Backend ["Python Backend: Tools Class"]
-        Init(["__init__"]):::endpoint --> PatchFn["patch_frontend_index()"]
+        Init(["__init__"]):::endpoint --> PatchFn["_patch_frontend_index()"]
 
         PatchFn --> FindIndex["_find_index_file()"]:::helper
         FindIndex --> ScanPath{"Scan 7 deployment paths"}:::backend

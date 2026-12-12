@@ -3,7 +3,7 @@ title: Theme Designer Pro
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.6.9
+version: 1.6.10
 license: MIT
 required_open_webui_version: 0.9.0
 description: Legacy, no longer updated. Use the Theme Designer Pro Event Function
@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 import logging
 import os
 
-VERSION = "1.6.9"
+VERSION = "1.6.10"
 
 
 class Tools:
@@ -366,7 +366,7 @@ class Tools:
     def __init__(self):
         self.valves = self.Valves()
         if self.valves.enable_bootloader_injection:
-            self.patch_frontend_index()
+            self._patch_frontend_index()
 
     def _strip_bootloader(self, content):
         """Remove existing bootloader from content string."""
@@ -389,7 +389,7 @@ class Tools:
                 return path
         return None
 
-    def patch_frontend_index(self):
+    def _patch_frontend_index(self):
         path = self._find_index_file()
         if path:
             try:
@@ -1524,7 +1524,7 @@ class Tools:
                             <li><b>Self-Adapting UI &amp; Contrast Protection:</b> The Theme Designer Pro interface dynamically themes <i>itself</i> based on the colors you pick. It includes built-in contrast protection, automatically shifting text and border colors to remain legible if you create ultra-washed-out palettes.</li>
                             <li><b>Fully Responsive:</b> The designer interface seamlessly adapts to mobile screens so you can tweak your theme on the go.</li>
                             <li><b>Valves:</b> The tool exposes admin-configurable Valves: feature gating (enable/disable Custom CSS, Canvas FX, Gradient Builder, auth page theming, and URL imports), a comma-separated <b>allowed import domains</b> allowlist, a <b>max snapshots per user</b> cap, and a master <b>bootloader injection</b> toggle that controls whether the persistence script is written into <code>index.html</code>.</li>
-                            <li><b>AI-Driven Theming:</b> The tool exposes an <code>apply_theme(hue, chroma, lightness, ...)</code> method the AI can call directly from chat &mdash; ask your model for "a warm sunset theme" and it can apply OKLCH values (optionally with an auto-generated matching gradient) to one mode or all modes at once. Companion methods <code>launch_theme_creator()</code>, <code>patch_frontend_index()</code>, and <code>unpatch_frontend_index()</code> open the designer and manage the server-side bootloader.</li>
+                            <li><b>AI-Driven Theming:</b> The tool exposes an <code>apply_theme(hue, chroma, lightness, ...)</code> method the AI can call directly from chat &mdash; ask your model for "a warm sunset theme" and it can apply OKLCH values (optionally with an auto-generated matching gradient) to one mode or all modes at once. Companion methods <code>launch_theme_creator()</code> and <code>unpatch_frontend_index()</code> open the designer and remove the server-side bootloader.</li>
                         </ul>
                     </div>
                 </details>
