@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.27.0-blue)
+![Version](https://img.shields.io/badge/version-1.28.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -550,6 +550,15 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.0
+
+- **Open pages follow a slider while it moves.** A slider saves only once it stops, so Settings around the designer and other open tabs showed the change late. The Core Palette, Gradient and Surfaces sliders, and the Surfaces switch, now repaint those pages as they move, ahead of the save. A save that lands after the slider has moved on no longer snaps them back, and a save that fails puts them back on the saved theme. A theme saved by an older version picks up the Gradient and Surfaces part on its next save.
+- **A page's picture is fetched once.** A picture uploaded for a page on the Backgrounds tab was downloaded again each time you came back to that page. It's now kept while the theme uses it.
+- **Nothing of the chat shows through Settings.** With a gradient on, the buttons under a chat's last answer could show through Open WebUI's full-screen Settings page. The chat behind Settings is now hidden completely.
+- **The designer fills Settings.** In Settings' Themes tabs the designer was held to a narrow column. It now takes the full width beside Settings' own tab list.
+- **The community gallery isn't boxed in.** Community themes sat in a short scroll box inside the page. The gallery now shows at full height and scrolls with the page.
+- **Saving the function's code reaches every worker.** On a setup with Redis and several workers, saving new code in the function editor now reloads it on every worker, as a valve change already did. A worker no longer reloads on its own message, and stored valves that no longer fit the function's settings fall back to the defaults instead of stopping the reload.
 
 ## 📝 What's New in 1.27.0
 
