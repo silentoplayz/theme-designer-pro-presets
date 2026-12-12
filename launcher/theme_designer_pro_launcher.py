@@ -5,7 +5,7 @@ author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
 version: 2.1.2
 license: MIT
-required_open_webui_version: 0.10.0
+required_open_webui_version: 0.13.4
 description: Builds a theme someone describes in a chat (palette, accents, gradient,
   frosted glass, custom CSS, and an animated Canvas FX background from the catalog or
   newly written by the chat model) and shows it as a card with a live preview, Apply and
