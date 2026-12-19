@@ -27,6 +27,8 @@
  */
 
 const fs = require('fs');
+const http = require('http');
+const https = require('https');
 const path = require('path');
 
 const BASE = (process.env.BASE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
@@ -42,18 +44,77 @@ const WAIT_MS = 15000;
 
 // ── Open WebUI API ──
 
-async function api(method, url, body, token) {
+// Through node's http module, not fetch: fetch sends Sec-Fetch-Mode, which
+// newer Open WebUI takes for a browser and answers with cookies and a
+// same-origin check instead of a bearer token
+function api(method, url, body, token) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = 'Bearer ' + token;
-  const res = await fetch(BASE + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  let json = null;
-  try { json = await res.json(); } catch (e) { /* not JSON */ }
-  return { status: res.status, json };
+  const data = body === undefined ? undefined : JSON.stringify(body);
+  if (data !== undefined) headers['Content-Length'] = Buffer.byteLength(data);
+  const target = new URL(BASE + url);
+  return new Promise((resolve, reject) => {
+    const req = (target.protocol === 'https:' ? https : http).request(target, { method, headers }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        let json = null;
+        try { json = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { /* not JSON */ }
+        resolve({ status: res.statusCode, json });
+      });
+    });
+    req.on('error', reject);
+    if (data !== undefined) req.write(data);
+    req.end();
+  });
+}
+
+// Each token's account, so a browser can sign in as it
+const ACCOUNTS = new Map();
+
+// Newer Open WebUI signs browsers in with cookies only (and refreshes them on
+// every load), and drops a token left in localStorage. Older releases have no
+// browser refresh route and read the token from localStorage.
+let COOKIE_SESSIONS = false;
+async function detectCookieSessions() {
+  const res = await api('POST', '/api/v1/auths/sessions/refresh/browser', {});
+  COOKIE_SESSIONS = res.status !== 404 && res.status !== 405;
+}
+
+// The device cookie each account's last browser sign-in left behind
+const DEVICES = new Map();
+
+// Signs a browser in as Open WebUI's own sign-in page does. Each browser needs
+// its own sign-in: every page load rotates the refresh cookie, and a rotated
+// one used again from another browser ends the session. Open WebUI allows 15
+// sign-ins per account in 3 minutes, but counts a browser that brings a known
+// device cookie on its own, so each sign-in brings the last one's cookie, as a
+// returning browser would. A 429 still waits for room.
+async function signInBrowser(context, account) {
+  const signinUrl = new URL(BASE + '/api/v1/auths/signin');
+  const deadline = Date.now() + 4 * 60 * 1000;
+  for (;;) {
+    const device = DEVICES.get(account.email);
+    if (device) await context.addCookies([{ ...device, domain: signinUrl.hostname, path: signinUrl.pathname }]);
+    const res = await context.request.post(signinUrl.href, {
+      headers: { Origin: BASE },
+      data: { email: account.email, password: account.password },
+    });
+    if (res.ok()) {
+      const fresh = (await context.cookies(signinUrl.href)).find((c) => c.name === 'device_cookie');
+      if (fresh) DEVICES.set(account.email, { name: fresh.name, value: fresh.value });
+      return;
+    }
+    if (res.status() !== 429 || Date.now() > deadline) throw new Error('Could not sign the browser in: ' + res.status());
+    await new Promise((r) => setTimeout(r, 10000));
+  }
 }
 
 async function signIn(account) {
   const res = await api('POST', '/api/v1/auths/signin', { email: account.email, password: account.password });
-  return res.status === 200 ? res.json.token : null;
+  if (res.status !== 200) return null;
+  ACCOUNTS.set(res.json.token, account);
+  return res.json.token;
 }
 
 async function setUpAccounts() {
@@ -63,6 +124,7 @@ async function setUpAccounts() {
     const res = await api('POST', '/api/v1/auths/signup', ADMIN);
     if (res.status !== 200 || res.json.role !== 'admin') throw new Error('Could not create the admin account: ' + res.status);
     admin = res.json.token;
+    ACCOUNTS.set(admin, ADMIN);
   }
   let user = await signIn(USER);
   if (!user) {
@@ -126,11 +188,12 @@ let browser;
 
 async function openPage({ token } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  if (token && COOKIE_SESSIONS) await signInBrowser(context, ACCOUNTS.get(token));
   await context.addInitScript((t) => {
     // Every page starts in Dark mode, and signed in when a token is given
     if (!localStorage.getItem('theme')) localStorage.setItem('theme', 'dark');
     if (t && !localStorage.getItem('token')) localStorage.setItem('token', t);
-  }, token || null);
+  }, (!COOKIE_SESSIONS && token) || null);
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -237,6 +300,7 @@ test('a personal theme replaces the instance theme after signing in, custom CSS 
   await expectParts(page, { vars: 'personal', custom: '' }, 'after signing in');
   // A full load, as Open WebUI's own sign-out does
   await page.evaluate(() => localStorage.removeItem('token'));
+  await page.context().clearCookies();
   await page.goto(BASE + '/auth');
   await loaderReady(page);
   await expectParts(page, { vars: 'instance', custom: 'instance' }, 'after signing out');
@@ -357,7 +421,7 @@ test('Use instance theme works with the browser\'s dialogs turned off', async ({
   await saveTheme(admin, markerTheme('instance'));
   await saveTheme(user, markerTheme('personal', {}, ['custom']), true);
   const page = await openPage({ token: user });
-  await page.context().addCookies([{ name: 'token', value: user, url: BASE }]);
+  if (!COOKIE_SESSIONS) await page.context().addCookies([{ name: 'token', value: user, url: BASE }]);
   await page.goto(BASE + ROUTE + '?embed=settings&scope=me');
   await page.waitForSelector('#tdp-use-instance-btn', { state: 'visible', timeout: WAIT_MS });
   await silenceNativeDialogs(page);
@@ -521,7 +585,7 @@ test('Canvas FX follows the valve in a browser that opened a designer while it w
       if (d.name === 'personal') await saveTheme(user, markerTheme('personal', fx), true);
       await setValves(admin, { enable_canvas_fx: false });
       const designer = await openPage({ token: d.token });
-      await designer.context().addCookies([{ name: 'token', value: d.token, url: BASE }]);
+      if (!COOKIE_SESSIONS) await designer.context().addCookies([{ name: 'token', value: d.token, url: BASE }]);
       await designer.goto(BASE + d.url);
       await designer.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
       // Let it settle: it saves the theme it opened with
@@ -3349,9 +3413,12 @@ test('with personal themes off, a page claims its stream only when it fades the 
     const got = {
       plain: await claims(markerTheme('instance'), false),
       fadingWithCookie: await claims(fading, true),
-      fadingWithoutCookie: await claims(fading, false),
     };
-    if (got.plain !== 0 || got.fadingWithCookie !== 0 || got.fadingWithoutCookie !== 1) throw new Error('claims: ' + JSON.stringify(got));
+    // A browser signed in with cookies always names itself to the stream, so
+    // a page without the cookie only exists on releases before 0.14.3
+    if (!COOKIE_SESSIONS) got.fadingWithoutCookie = await claims(fading, false);
+    const expected = { plain: 0, fadingWithCookie: 0, ...(COOKIE_SESSIONS ? {} : { fadingWithoutCookie: 1 }) };
+    if (JSON.stringify(got) !== JSON.stringify(expected)) throw new Error('claims: ' + JSON.stringify(got));
   } finally {
     await setValves(admin, {});
     await saveTheme(admin, markerTheme('instance'));
@@ -3506,10 +3573,15 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     await page.context().addCookies([{ name: 'token', value: admin, url: BASE, sameSite: 'Lax' }]);
     await page.goto(other.origin + '/');
     const forged = await page.evaluate(send, args);
-    if (forged.some((s) => s !== 403)) throw new Error('another origin was not refused: ' + forged.join(', '));
+    // Since 0.14.3 Open WebUI lets no other origin read the answer to a call
+    // that carries cookies, so the browser rejects these instead of showing
+    // this route's 403. The pictures are still sent (a simple request), so
+    // what the server kept decides.
+    if (forged.some((s) => s !== 403 && s !== 'blocked')) throw new Error('another origin was not refused: ' + forged.join(', '));
     const css = await (await fetch(BASE + ROUTE + '/theme.css')).text();
     if (css.includes('forged')) throw new Error('the forged theme was saved');
     if ((await fetch(BASE + ROUTE + '/auth-background')).status !== 404) throw new Error('the forged picture was saved');
+    if ((await api('GET', ROUTE + '/page-background?page=workspace', undefined, admin)).status !== 404) throw new Error('the forged page picture was saved');
     // The designer's own origin, and a frame like the one Open WebUI shows a tool's card in
     await page.goto(BASE + '/health');
     if (String(await page.evaluate(send, args)) !== '200,200,200,200') throw new Error('a same-origin save was refused');
@@ -3531,7 +3603,12 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     if (framed !== '200,200,200,200') throw new Error('a save from a framed designer was refused: ' + framed);
     // No Origin at all, as from curl, signed in by the cookie alone
     const res = await fetch(BASE + ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'token=' + admin }, body: JSON.stringify(markerTheme('instance')) });
-    if (res.status !== 200) throw new Error('a request without an Origin was refused: ' + res.status);
+    // Since 0.14.3 Open WebUI itself refuses a write that a cookie signs in
+    // unless it names this origin, before the route is reached
+    if (COOKIE_SESSIONS) {
+      const why = res.status === 403 ? (await res.json()).detail : '';
+      if (why !== 'Invalid request origin.') throw new Error('Open WebUI did not refuse a cookie-only write without an Origin: ' + res.status);
+    } else if (res.status !== 200) throw new Error('a request without an Origin was refused: ' + res.status);
   } finally {
     server.close();
     await saveTheme(admin, markerTheme('instance'));
@@ -3562,7 +3639,9 @@ test('an uploaded page picture shows with or without Open WebUI\'s token cookie,
   const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
   try {
     await showing(await upload(PNG_1PX));
-    for (const cookie of [false, true]) {
+    // Without the cookie, only a release before 0.14.3 is still signed in
+    const cases = COOKIE_SESSIONS ? [true] : [false, true];
+    for (const cookie of cases) {
       const page = await openPage({ token: admin });
       const asked = [];
       page.on('response', (r) => { if (new URL(r.url()).pathname === ROUTE + '/page-background') asked.push(r.status()); });
@@ -3579,7 +3658,7 @@ test('an uploaded page picture shows with or without Open WebUI\'s token cookie,
       for (const where of ['/notes', '/', '/workspace/models']) await go(page, where);
       await new Promise((r) => setTimeout(r, 500));
       if (asked.join() !== '200' || !(await pageBackdrop(page)).includes(first)) throw new Error('navigating fetched it again: ' + asked + ' ' + await pageBackdrop(page));
-      if (!cookie) {
+      if (cookie === cases[0]) {
         // A new picture replaces the old one's blob address, which is let go
         await showing(await upload(BLUE_PNG.split(',')[1]));
         await waitFor('the new picture', async () => (!(await pageBackdrop(page)).includes(first) && (await pageBackdrop(page)).includes('blob:')) || [await pageBackdrop(page), asked]);
@@ -4031,6 +4110,7 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   console.log(`Open WebUI at ${BASE}`);
   const health = await fetch(BASE + '/health').catch(() => null);
   if (!health || !health.ok) throw new Error('Open WebUI is not up at ' + BASE);
+  await detectCookieSessions();
   const tokens = await setUpAccounts();
   await installFunction(tokens.admin);
   browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

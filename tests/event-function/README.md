@@ -36,6 +36,8 @@ The themes they save are markers, not palettes: each CSS section sets one custom
 
 They need a fresh, throwaway Open WebUI. They sign up its first account as admin, install the function and overwrite its themes, so never point them at an instance you use.
 
+They work with Open WebUI 0.14.3 and later, where a browser is signed in only by cookies, and with older releases, where the token sits in the browser's storage. They tell the two apart by whether Open WebUI has a browser session refresh route. On 0.14.3 and later each test browser signs in through Open WebUI's own sign-in call, bringing the device cookie of the account's last sign-in so Open WebUI's limit of 15 sign-ins in 3 minutes isn't reached. The few checks that need a browser signed in without a cookie run only on older releases.
+
 ```bash
 docker run -d --rm --name tdp-tests -p 127.0.0.1:3000:8080 \
   -e WEBUI_SECRET_KEY=tests -e ENABLE_OLLAMA_API=false -e ENABLE_OPENAI_API=false -e OFFLINE_MODE=true \
