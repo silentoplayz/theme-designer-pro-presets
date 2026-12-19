@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.1-blue)
+![Version](https://img.shields.io/badge/version-1.28.2-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -56,7 +56,7 @@ Unlike the [Tool variant](../tools/) which runs inside an AI chat iframe, this v
 - 🎭 **Community Themes Browser:** Browse and install curated community themes directly from the Themes tab. The grid reads the [presets repository](https://github.com/silentoplayz/theme-designer-pro-presets)'s `docs/catalog.json` and supports one-click install, install-all, and search. With **Enable Theme Update Checks** on, it also reads `manifest.json` to offer updates. The **Enable Community Themes** valve hides the grid and skips its catalog fetch.
 - 🪟 **Sidebar & Overlay Transparency:** The **Surfaces** tab sets how see-through the sidebar, menus, dialogs and the other layers over the background are, per mode, with an opacity and a blur for each. With its switch off, a mode keeps Open WebUI's own solid look.
 - 🪟 **Surfaces Tab:** Start from a look, **Solid**, **Frosted**, **Glass** or **Clear**, each with a preview, which sets every layer at once. Then fine-tune, per mode, how see-through each layer over the background is, with an **Opacity** slider (0% clear to 100% solid) and a **Blur** slider (up to 40px) per row: **Sidebar**, **Message input**, **Tabs drawer**, **Cards and panels**, **Buttons**, **Menus and tooltips**, **Dialogs**, **Behind dialogs** (how much the page behind a dialog darkens and blurs) and **Top fade** (opacity only; 0% hides it). Double-click a slider's label to reset it to its default, or press **Reset all** beside the switch to put every slider in the mode back at once. A row at its defaults keeps Open WebUI's own look, so turning the switch on changes nothing until you move a slider; with the switch off, every layer keeps it. Surfaces export with the theme and sync between modes.
-- 🖼️ **Backgrounds Tab:** Fade Open WebUI's own background images into the theme: the **Chat Background Image** from Settings > Interface, every model with a background image, and in a personal theme every folder of yours with one. **Dimming** sets how much of Open WebUI's dimming layer covers them, and a switch decides whether the Canvas FX animation draws over them. **Sign-in page** (instance theme only) and **Other pages** (Workspace, Notes, the admin pages and the other pages without a chat) take an uploaded PNG, JPEG, GIF or WebP of up to 5 MB, or an `https://` address, and Other pages can also show each viewer's own Chat Background Image.
+- 🖼️ **Backgrounds Tab:** Fade Open WebUI's own background images into the theme: the **Chat Background Image** from Settings > Interface, every model with a background image, and in a personal theme every folder of yours with one. **Dimming** sets how much of Open WebUI's dimming layer covers them, and a switch decides whether the Canvas FX animation draws over them. **Sign-in page** (instance theme only) and **Other pages** (Workspace, the Library, the admin pages and the other pages without a chat) take an uploaded PNG, JPEG, GIF or WebP of up to 5 MB, or an `https://` address, and Other pages can also show each viewer's own Chat Background Image.
 - 🤖 **AI Consultant:** The **AI** header button turns a few words, such as "warm copper", into a palette and, when it suits, a matching gradient. A model on your instance answers: the one in the **AI Consultant Model** valve, or the task model.
 - 👤 **Personal Themes:** With **Allow Personal Themes** on, every user, admins included, gets a **Themes** tab in the *Personal* section of Settings for a theme only they see. It's saved with their account, so it follows them to every browser, and their saves update only their own open pages.
 - 👩‍💻 **IDE-Grade Custom CSS Editor:** Write raw CSS directly within the tool. The editor features Tab trapping (2-space indent), smart auto-indentation, auto-closing pairs (brackets, quotes, parentheses), and a synced line number gutter. Save your favorite tweaks to your own Custom CSS Preset Gallery, which starts empty. Includes a smart parser that safely extracts and hoists `@keyframes`!
@@ -552,6 +552,12 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.2
+
+- **A Canvas FX animation no longer runs twice on the Themes page.** The designer in Settings' Themes tab and on the Admin Panel's Themes page is see-through, and it started its own copy of the theme's animation over the one the page behind it was already running. A Koi Pond set to 3 koi showed 6. The designer now leaves the animation to the page behind it. It still draws one of its own while you edit a script the page isn't running, such as a draft, and stops again once the page runs the same script.
+- **The Library shows the Notes picture.** Open WebUI 0.14.2 moved Notes into a new Library page, which the Backgrounds tab didn't know, so it showed no picture. The Library now shows the picture set for Notes, and that row is called **Library (Notes)**. A picture you set before keeps working, and a single note still shows it.
+- **Tasks gets a picture of its own.** The Backgrounds tab has a new **Tasks** row for Open WebUI's Tasks page, its Assigned and Created tabs, and a single task.
 
 ## 📝 What's New in 1.28.1
 

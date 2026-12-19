@@ -546,6 +546,36 @@ test('a Canvas FX animation runs on app pages and not where it\'s hidden', async
   if (await auth.$('#owui-theme-canvas-bg')) throw new Error('the canvas runs on the sign-in page');
 });
 
+test('a designer embedded in a page that runs its Canvas FX script doesn\'t run it a second time', async ({ admin }) => {
+  const first = 'self.onmessage = function () {};';
+  const other = 'self.onmessage = function () { /* another */ };';
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: first }));
+  const app = await openPage({ token: admin });
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  await waitFor('canvas on the app page', async () => !!(await app.$('#owui-theme-canvas-bg')) || 'missing');
+  // The frame Settings' Themes tab and the Admin Panel's Themes page show it in
+  await app.evaluate((src) => {
+    const f = document.createElement('iframe');
+    f.id = 'tdp-test-embed';
+    f.src = src;
+    document.body.appendChild(f);
+  }, ROUTE + '?embed=settings');
+  const designer = async () => {
+    const f = app.frames().find((x) => x.url().includes('embed=settings'));
+    return f ? f.evaluate(() => document.getElementById('theme-designer-container') ? !!document.getElementById('owui-theme-canvas-bg') : 'loading').catch(() => 'loading') : 'loading';
+  };
+  await waitFor('the designer loaded', async () => (await designer()) !== 'loading' || 'loading');
+  await new Promise((r) => setTimeout(r, 1500));
+  if (await designer()) throw new Error('the designer runs the script the page behind it already runs');
+  // The page moves to another script while the designer still shows the first
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: other }));
+  await waitFor('the designer drawing the script the page no longer runs', async () => (await designer()) === true || 'not drawn');
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: first }));
+  await waitFor('the designer leaving it to the page again', async () => (await designer()) === false || 'still drawn');
+  if (app.errors.length) throw new Error('page errors: ' + app.errors.join(' | '));
+});
+
 test('a Canvas FX cleanup that throws still lets the rest of the teardown run', async ({ admin }) => {
   // `document` sends the script to the main thread, where it can reach the cleanup list
   const script = [
@@ -3625,7 +3655,7 @@ async function uploadPagePicture(admin, base64, page) {
   return (await res.json()).url;
 }
 function deletePagePictures(admin) {
-  return Promise.all([null, 'workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'].map((page) =>
+  return Promise.all([null, 'workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'].map((page) =>
     fetch(BASE + ROUTE + '/page-background' + (page ? '?page=' + page : ''), { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } })));
 }
 // A control in one page's row of the Backgrounds tab
@@ -3715,10 +3745,48 @@ test('each page shows its own picture, and Settings its own over any page', asyn
   }
 });
 
+test('the Library shows the Notes picture, as a single note does, and Tasks has its own', async ({ admin }) => {
+  const notes = await uploadPagePicture(admin, PNG_1PX, 'notes');
+  const tasks = await uploadPagePicture(admin, BLUE_PNG.split(',')[1], 'tasks');
+  const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: {
+      notes: { source: 'url', url: notes, share: 60 },
+      tasks: { source: 'url', url: tasks, share: 60 },
+    } }));
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await new Promise((r) => setTimeout(r, 1000));
+    // The picture behind a page, once it isn't the one named in `not`
+    const shows = async (where, not) => {
+      // From a page with none, so what shows is this page's own
+      await go(page, '/workspace/models');
+      await waitFor('no picture behind Workspace', async () => (await pageBackdrop(page)) === 'none' || await pageBackdrop(page));
+      await go(page, where);
+      const blob = async () => ((await pageBackdrop(page)).match(/blob:[^"]+/) || [])[0];
+      await waitFor('a picture behind ' + where, async () => { const b = await blob(); return (!!b && b !== not) || await pageBackdrop(page); });
+      return blob();
+    };
+    const notesShown = await shows('/library/notes');
+    for (const where of ['/library/canvases', '/notes/a-note']) {
+      if (await shows(where) !== notesShown) throw new Error(where + ' doesn\'t show the Notes picture');
+    }
+    const tasksShown = await shows('/tasks', notesShown);
+    if (await shows('/tasks/a-task') !== tasksShown) throw new Error('a single task doesn\'t show the Tasks picture');
+    await go(page, '/workspace/models');
+    await waitFor('no picture behind Workspace', async () => (await pageBackdrop(page)) === 'none' || await pageBackdrop(page));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
+  }
+});
+
 test('a theme saved with one picture for every page keeps it on each page it showed on, and deletes it once no page uses it', async ({ admin }) => {
   const legacy = await uploadPagePicture(admin, PNG_1PX);
   const served = async () => (await fetch(BASE + legacy, { headers: { Authorization: 'Bearer ' + admin } })).status;
-  const PAGES = ['workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'];
+  const PAGES = ['workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'];
   try {
     await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { source: 'url', url: legacy, share: 60, off: ['notes'] } }));
     // The loader reads the old shape as it is

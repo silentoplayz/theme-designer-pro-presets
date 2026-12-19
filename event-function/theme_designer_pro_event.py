@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.1
+version: 1.28.2
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.1"
+VERSION = "1.28.2"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -1587,6 +1587,23 @@ class Event:
                     var el = document.getElementById(id);
                     if (el) el.remove();
                 });
+                if (window.__owuiCanvasScript != null) { window.__owuiCanvasScript = null; announceCanvas(); }
+            }
+
+            // The script this page's canvas runs, for a designer embedded in
+            // it (Settings, the Admin Panel), which shows through to it
+            function announceCanvas() {
+                setTimeout(function() {
+                    try { window.dispatchEvent(new Event('owui-canvas-changed')); } catch(x) {}
+                }, 0);
+            }
+
+            // An embedded designer is see-through, so the page around it already
+            // shows its script: drawing it here too would run it twice
+            function canvasShownBehind(config) {
+                if (!window.__THEME_DESIGNER__ || window.parent === window) return false;
+                if (!config || !config.canvasEnabled || !config.canvasScript) return false;
+                try { return window.parent.__owuiCanvasScript === config.canvasScript; } catch(x) { return false; }
             }
 
             // Forwards the page's pointer, touch and resize input to a running
@@ -1714,6 +1731,16 @@ class Event:
                         return;
                     }
                     
+                    if (canvasShownBehind(config)) {
+                        if (lastCanvasScript !== "_SHOWN_BEHIND_") {
+                            myGen = ++_canvasGeneration;
+                            teardownCanvas();
+                            lastCanvasScript = "_SHOWN_BEHIND_";
+                            lastCanvasWasEnabled = false;
+                        }
+                        return;
+                    }
+
                     const existingCanvas = document.getElementById('owui-theme-canvas-bg');
                     const isCanvasExpected = config && config.canvasEnabled && config.canvasScript && config.canvasScript.trim() !== '';
                     
@@ -1728,6 +1755,8 @@ class Event:
                     if (config && config.canvasEnabled && config.canvasScript) {
                         lastCanvasScript = config.canvasScript;
                         lastCanvasWasEnabled = true;
+                        window.__owuiCanvasScript = config.canvasScript;
+                        announceCanvas();
                         
                         const bg = document.createElement('div');
                         bg.id = 'owui-theme-bg-color';
@@ -2172,7 +2201,7 @@ class Event:
                 });
             }
             // The pages without a chat that can each have a picture
-            var PAGE_KEYS = ['workspace', 'notes', 'calendar', 'channels', 'settings', 'automations', 'playground'];
+            var PAGE_KEYS = ['workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'];
             // One page's picture, if it shows. Themes saved before each page
             // had its own kept one for all of them, with some switched off.
             function pagePicture(hidden, key) {
@@ -2278,10 +2307,12 @@ class Event:
                 return p !== '/' && !/^\\/(c|folders|auth|s)(\\/|$)/.test(p);
             }
             // Which page without a chat this is, for its own picture; a page
-            // that isn't one of them gets none
+            // that isn't one of them gets none. The Library (0.14.2 and later)
+            // took over Notes, so it keeps the Notes picture.
             function otherPageKind() {
                 if (!onOtherPage()) return '';
                 var first = window.location.pathname.split('/')[1];
+                if (first === 'library') first = 'notes';
                 return PAGE_KEYS.indexOf(first) !== -1 ? first : '';
             }
             function syncHiddenBackgrounds() {
@@ -2559,6 +2590,18 @@ class Event:
             });
 
             window.addEventListener('popstate', refresh);
+            // An embedded designer draws its script itself only while the page
+            // around it isn't running the same one
+            if (window.__THEME_DESIGNER__ && window.parent !== window) {
+                try {
+                    var _outer = window.parent;
+                    var _onOuterCanvas = function() { initCanvas(); };
+                    _outer.addEventListener('owui-canvas-changed', _onOuterCanvas);
+                    window.addEventListener('pagehide', function() {
+                        try { _outer.removeEventListener('owui-canvas-changed', _onOuterCanvas); } catch(x) {}
+                    });
+                } catch(x) {}
+            }
             window.addEventListener('owui-theme-updated', function(e) {
                 // Designer passes theme state and CSS directly via CustomEvent.detail
                 // so draft-mode updates work (sessionStorage is invisible to bootloader)
@@ -3858,7 +3901,7 @@ class Event:
 
     PAGE_BG_FILE_NAME = "page_background"
     # The pages without a chat that can each have a picture of their own
-    PAGE_BG_PAGES = ("workspace", "notes", "calendar", "channels", "settings", "automations", "playground")
+    PAGE_BG_PAGES = ("workspace", "notes", "calendar", "tasks", "channels", "settings", "automations", "playground")
 
     def _get_page_bg_path(self, user_id: str | None = None, page: str | None = None) -> Path:
         """The picture behind a page without a chat: the instance theme's next
@@ -8215,7 +8258,7 @@ self.onmessage = (e) =&gt; {
 
                                 <p><b>Sign-in page</b>, the last row in the instance designer, gives the sign-in page a picture of its own, which Open WebUI doesn&rsquo;t offer. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, which serves it at <code>{ROUTE_BASE}/auth-background</code> to anyone, since nobody is signed in on that page; only an admin can upload or remove it. <b>Use URL</b> takes an <code>https://</code> address instead. The picture sits under the same dimming layer as Open WebUI&rsquo;s own background images, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it too, and its own <b>Opacity</b> slider fades it into the theme. Only the instance theme can set it, and <b>Enable Auth Page Theming</b> off hides it with the rest of the sign-in theming. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded picture, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
-                                <p><b>Workspace</b>, <b>Notes</b>, <b>Calendar</b>, <b>Channels</b>, <b>Settings</b>, <b>Automations</b> and <b>Playground</b> each get a row of their own, for a picture behind that page, where Open WebUI draws no background. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{ROUTE_BASE}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
+                                <p><b>Workspace</b>, <b>Library (Notes)</b>, <b>Calendar</b>, <b>Tasks</b>, <b>Channels</b>, <b>Settings</b>, <b>Automations</b> and <b>Playground</b> each get a row of their own, for a picture behind that page, where Open WebUI draws no background. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{ROUTE_BASE}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
                                 <p>The list belongs to the live theme, not to a gallery theme: applying another theme leaves it as it is, and exported theme files don&rsquo;t carry it. <b>Reset Mode</b> and <b>Global Reset</b> put every setting in the tab back to its default, in every mode, since the tab has one set of settings for all of them. The instance theme sets models&rsquo; images, and each person&rsquo;s own Chat Background Image, for everyone using it. Folders belong to each person, so only a personal theme sets theirs. A Chat Background Image changed in Settings, or a model&rsquo;s changed in its editor, fades at once, with no page load. A tab still showing the old image keeps it faded until it reloads.</p>
                             </div>
@@ -9861,8 +9904,9 @@ location.reload();</code></pre>
     // The pages without a chat that can each have a picture of their own
     const PAGE_GROUPS = [
         { key: 'workspace', label: 'Workspace' },
-        { key: 'notes', label: 'Notes' },
+        { key: 'notes', label: 'Library (Notes)' },
         { key: 'calendar', label: 'Calendar' },
+        { key: 'tasks', label: 'Tasks' },
         { key: 'channels', label: 'Channels' },
         { key: 'settings', label: 'Settings' },
         { key: 'automations', label: 'Automations' },
