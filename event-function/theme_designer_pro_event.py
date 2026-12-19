@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.2
+version: 1.28.3
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.2"
+VERSION = "1.28.3"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -474,7 +474,7 @@ class Event:
         )
         enable_ai_consultant: bool = Field(
             default=True,
-            description="Show the AI Consultant in the designer: describe a theme in words, and a model on this instance picks its colors and gradient. Admins can always use it; users can when personal themes are on. Each request is one call to the model set in AI Consultant Model, or the task model.",
+            description="Show the AI Consultant in the designer: describe a theme in words, and a model on this instance picks its colors and gradient. Admins can always use it; users can when personal themes are on. Each request is one call to the model set in AI Consultant Model, or the System Model.",
         )
         enable_theme_update_checks: bool = Field(
             default=True,
@@ -499,7 +499,7 @@ class Event:
         )
         show_in_admin_panel: bool = Field(
             default=False,
-            description="Add a Themes page to the Admin Panel's top bar, between Functions and Settings, that opens the instance designer there. The designer stays available at its own URL, and in Settings, either way.",
+            description="Add a Themes page to the Admin Panel's top bar, between Functions and Settings, that opens the instance designer there. The designer stays available at its own URL, and in Settings, either way. Open WebUI 0.14.0 and later have no Admin Panel top bar (its pages moved into Settings), so there this valve does nothing and the Themes tab in Settings is the way in.",
         )
         allow_personal_themes: bool = Field(
             default=True,
@@ -527,7 +527,7 @@ class Event:
                 "installed theme. Leave OFF (the default) unless a script genuinely needs authenticated "
                 "API calls — with it off, `env.authToken` is an empty string and everything else about "
                 "Canvas FX works normally.\n\n"
-                "**On Open WebUI 0.14.3 and later** the browser keeps the sign-in in a cookie that "
+                "**On Open WebUI 0.14.2 and later** the browser keeps the sign-in in a cookie that "
                 "scripts can't read, so `env.authToken` is empty even with this ON. A script that runs "
                 "on the page (Worker or main thread) still reaches the API as the viewer with "
                 "`fetch(url, { credentials: 'include' })`, because the browser sends that cookie by "
@@ -556,7 +556,7 @@ class Event:
         )
         ai_consultant_model: str = Field(
             default="",
-            description="The model the AI Consultant asks, by its ID. Empty: the task model set under Admin Settings > Interface, local first, then external.",
+            description="The model the AI Consultant asks, by its ID. Empty: the System Model (the Task Model before Open WebUI 0.14.0) set under Admin Settings > Interface, local first, then external.",
         )
 
     BOOTLOADER_SCRIPT = """
@@ -602,6 +602,12 @@ class Event:
             // earlier save can land after the slider moved on; its refetch
             // keeps these until a save that has them arrives.
             var _liveTheme = null, _liveThemeAt = 0;
+            // The sign-in page. /auth/sessions/<id>, where a signed-in browser
+            // approves a device, is not one.
+            function onSignInPage() {
+                var p = window.location.pathname;
+                return p === '/auth' || p === '/auth/';
+            }
             function swapSection(css, part, name) {
                 var START = '/*[OWUI_' + name + '_START]*/', END = '/*[OWUI_' + name + '_END]*/';
                 part = typeof part === 'string' ? part : '';
@@ -729,12 +735,12 @@ class Event:
                         throw r.status;
                     })
                     .then(function(uid) {
-                        if (window.location.pathname.startsWith('/auth') || !_cookieUidAsked) return;
+                        if (onSignInPage() || !_cookieUidAsked) return;
                         _cookieUidTries = 0;
                         if (setCookieUid(uid)) refresh();
                     })
                     .catch(function(status) {
-                        if (window.location.pathname.startsWith('/auth') || !_cookieUidAsked) return;
+                        if (onSignInPage() || !_cookieUidAsked) return;
                         // Right after signing in the cookie can still be on its
                         // way, and a restart answers 502: ask again a few times.
                         // A 401 that persists means signed out, and Open WebUI
@@ -766,7 +772,7 @@ class Event:
 
             // The signed-in account, or null: signed out or on the sign-in page
             function signedInUser() {
-                if (window.location.pathname.startsWith('/auth')) {
+                if (onSignInPage()) {
                     if (!storedToken()) forgetCookieUid();
                     return null;
                 }
@@ -777,8 +783,22 @@ class Event:
                 return _personalEnabled ? signedInUser() : null;
             }
 
+            // A personal theme read refused for want of a sign-in: since 0.14.2
+            // the browser drops the short-lived access cookie until Open WebUI
+            // renews it, which it does as a page loads and when it next calls
+            // the API. Asked again shortly, a few times.
+            var _personalRetryTimer = 0, _personalRetries = 0;
+            function retryPersonalSoon() {
+                if (_personalRetryTimer || _personalRetries >= 6) return;
+                _personalRetryTimer = setTimeout(function() {
+                    _personalRetryTimer = 0;
+                    _personalRetries++;
+                    fetchThemeFromServer();
+                }, 1000 * Math.pow(2, _personalRetries));
+            }
             function fetchThemeFromServer() {
                 var _fetchVersion = _themeVersion;  // Capture before async fetch
+                var refused = false;
                 // Body + ETag, or null when the request itself failed. A null
                 // must stay distinguishable from an empty body: empty means
                 // "the server has no theme", a network error means "we learned
@@ -790,6 +810,7 @@ class Event:
                     if (signedIn && storedToken()) init.headers = { Authorization: 'Bearer ' + storedToken() };
                     return fetch(url, init)
                         .then(function(r) {
+                            if (signedIn && r.status === 401) refused = true;
                             // A proxy error while Open WebUI restarts (502, 503),
                             // rate limiting, a timeout, or a proxy's 401/403 says
                             // nothing about the theme: keep what's on screen. The
@@ -834,7 +855,12 @@ class Event:
                 });
                 var pick = !uid ? readInstance().then(function(r) { return { results: r, personal: false }; })
                     : mineRead.then(function(mine) {
-                        if (!mine[0] || !mine[1]) return null; // Network error: learned nothing
+                        if (!mine[0] || !mine[1]) {
+                            // Learned nothing: keep what's on screen
+                            if (refused) retryPersonalSoon();
+                            return null;
+                        }
+                        _personalRetries = 0;
                         if (mine[0].body && mine[0].body.trim()) return { results: mine, personal: true, uid: uid };
                         return readInstance().then(function(r) { return { results: r, personal: false }; });
                     });
@@ -1038,7 +1064,7 @@ class Event:
                 var st = getParsedState();
                 var c = st && st[themeToMode(localStorage.getItem('theme') || 'dark')];
                 if (!c) return true;
-                if (window.location.pathname.startsWith('/auth')) {
+                if (onSignInPage()) {
                     return !(c.themeShowAuth === false || c.customCssShowAuth === false);
                 }
                 return !(c.themeAuthOnly === true || c.customCssAuthOnly === true);
@@ -1110,7 +1136,7 @@ class Event:
                         _strippedCss = stripBodyBefore(savedCss);
                     }
                     let finalCss = _strippedCss;
-                    const isAuthPage = window.location.pathname.startsWith('/auth');
+                    const isAuthPage = onSignInPage();
 
                     // Palette vars for disabled modes are emitted as defaults
                     // by generateCoreCSS(), so no bootloader stripping needed.
@@ -1720,7 +1746,7 @@ class Event:
                     const mode = themeToMode(document.documentElement.getAttribute('data-theme') || 'dark');
                     const config = savedData[mode];
                     
-                    const isAuthPage = window.location.pathname.startsWith('/auth');
+                    const isAuthPage = onSignInPage();
                     const canvasHidden = !!config && (isAuthPage ? config.canvasShowAuth === false
                         : (config.canvasAuthOnly === true && !_personal));
                     if (canvasHidden) {
@@ -2050,6 +2076,7 @@ class Event:
             // them over, and without one there are none
             var _lookupsToken = null, _lookupsUid = null;
             var _modelBgLookups = Object.create(null);
+            var _folderBgLookups = Object.create(null);
             var _chatBgLookedUp = false;
             var _pageChatBgLookedUp = false;
             // What this tab fades, once it has an answer of its own
@@ -2064,12 +2091,14 @@ class Event:
                 if ((token || null) === _lookupsToken) return;
                 _lookupsToken = token || null;
                 _modelBgLookups = Object.create(null);
+                _folderBgLookups = Object.create(null);
                 _chatBgLookedUp = _pageChatBgLookedUp = false;
                 _settingsRead = null;
                 dropPageUpload(null, true);
                 if (uid === _lookupsUid) return;
                 _lookupsUid = uid;
                 _modelBgSeen = Object.create(null);
+                _folderBgSeen = Object.create(null);
                 _chatBgTail = null;
                 _earlierModelBgs = Object.create(null);
                 _earlierChatBgs = [];
@@ -2085,12 +2114,19 @@ class Event:
                 return _lookupsToken && _lookupsToken.indexOf('cookie:') !== 0
                     ? { headers: { Authorization: 'Bearer ' + _lookupsToken } } : {};
             }
+            // A refusal that holds until the next sign-in. Signed in by cookie,
+            // a 401 only means the short-lived access cookie ran out and Open
+            // WebUI hasn't renewed it yet.
+            function refusedForGood(status) {
+                return status === 403 || status === 404 ||
+                    (status === 401 && !(_lookupsToken && _lookupsToken.indexOf('cookie:') === 0));
+            }
             function lookUp(url, retry) {
                 return fetch(url, lookupsInit())
                     .then(function(r) {
                         if (r.ok) return r.json().then(function(answer) { return answer || {}; });
                         if (r.status === 404) return {};
-                        if (r.status !== 401 && r.status !== 403) retry();
+                        if (!refusedForGood(r.status)) retry();
                         return null;
                     })
                     .catch(function() { retry(); return null; });
@@ -2124,6 +2160,26 @@ class Event:
                         }
                         if (was === url) return;
                         if (known) remember(_earlierModelBgs[id] = _earlierModelBgs[id] || [], was);
+                        syncHiddenBackgrounds();
+                    })
+                    .catch(function() {});
+            }
+            // A folder's picture shows in every chat opened inside it, whose
+            // address is the chat's, so it's found by the end of its own
+            // address, like the Chat Background Image: an uploaded one is a
+            // long data address. Asked again on each page load.
+            var _folderBgSeen = Object.create(null);
+            function lookUpFolderBg(id) {
+                if (!_lookupsToken || _folderBgLookups[id]) return;
+                _folderBgLookups[id] = true;
+                var uid = _lookupsUid;
+                lookUp('/api/v1/folders/' + encodeURIComponent(id), function() { delete _folderBgLookups[id]; })
+                    .then(function(folder) {
+                        if (!folder || uid !== _lookupsUid) return;
+                        var url = folder.meta && folder.meta.background_image_url;
+                        var tail = typeof url === 'string' ? url.slice(-64) : '';
+                        if (_folderBgSeen[id] === tail) return;
+                        _folderBgSeen[id] = tail;
                         syncHiddenBackgrounds();
                     })
                     .catch(function() {});
@@ -2201,7 +2257,7 @@ class Event:
                 });
             }
             // The pages without a chat that can each have a picture
-            var PAGE_KEYS = ['workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'];
+            var PAGE_KEYS = ['workspace', 'notes', 'calendar', 'tasks', 'teams', 'channels', 'settings', 'automations', 'playground'];
             // One page's picture, if it shows. Themes saved before each page
             // had its own kept one for all of them, with some switched off.
             function pagePicture(hidden, key) {
@@ -2285,7 +2341,7 @@ class Event:
                 }).catch(function(r) {
                     // Asked again by a later sync, except after a refusal,
                     // which holds until the next sign-in
-                    if (_pageUploads[url] === entry && !(r && [401, 403, 404].indexOf(r.status) !== -1)) delete _pageUploads[url];
+                    if (_pageUploads[url] === entry && !(r && refusedForGood(r.status))) delete _pageUploads[url];
                 });
                 return '';
             }
@@ -2300,19 +2356,101 @@ class Event:
                 });
             }
             // Every page of the app but the chat pages (new chat, a chat, a
-            // folder), the sign-in pages and shared chats. By address alone:
-            // this runs before Open WebUI has drawn the page.
+            // folder, a team), the sign-in pages and shared chats. By address
+            // alone: this runs before Open WebUI has drawn the page.
             function onOtherPage() {
                 var p = window.location.pathname;
-                return p !== '/' && !/^\\/(c|folders|auth|s)(\\/|$)/.test(p);
+                return p !== '/' && !/^\\/(c|folders|teams|auth|s)(\\/|$)/.test(p);
             }
+            // Since 0.14.0 the other pages also open as tabs beside a chat, and
+            // while one is in front the address stays the chat's. Which page
+            // a tab shows is only in the tab layout Open WebUI saves and loads
+            // for each chat and folder, so the addresses are read from there.
+            var _pageTabs = Object.create(null);
+            function notePageTabs(state) {
+                var tabs = state && state.panels && state.panels.tabs;
+                if (!Array.isArray(tabs)) return;
+                var changed = false;
+                tabs.forEach(function(t) {
+                    if (!t || t.kind !== 'page' || typeof t.id !== 'string' || typeof t.href !== 'string') return;
+                    if (_pageTabs[t.id] !== t.href) { _pageTabs[t.id] = t.href; changed = true; }
+                });
+                if (changed) followFrontTab();
+            }
+            function isTabLayoutUrl(url) {
+                var path = String(url || '').split(/[?#]/)[0];
+                return path.slice(-5) === '/view' && (path.indexOf('/api/v1/chats/') !== -1 || path.indexOf('/api/v1/folders/') !== -1);
+            }
+            if (typeof window.fetch === 'function') {
+                var _pageFetch = window.fetch;
+                window.fetch = function(input, init) {
+                    var answer = _pageFetch.apply(this, arguments);
+                    try {
+                        if (isTabLayoutUrl(typeof input === 'string' ? input : input && input.url)) {
+                            var body = init && init.body;
+                            if (typeof body === 'string') {
+                                try { notePageTabs((JSON.parse(body) || {}).state); } catch(x) {}
+                            } else {
+                                answer.then(function(r) {
+                                    if (r && r.ok) r.clone().json().then(function(a) { notePageTabs(a && a.state); }).catch(function() {});
+                                }).catch(function() {});
+                            }
+                        }
+                    } catch(x) {}
+                    return answer;
+                };
+            }
+            // The address of the page tab that takes the chat's place, or ''
+            // while the chat shows. With the tabs split side by side, the one
+            // being used wins.
+            function frontPageTab() {
+                var main = document.querySelector('[data-main-chat-pane]');
+                if (!main || !main.classList.contains('hidden')) return '';
+                var panels = document.querySelectorAll('[role="tabpanel"][id^="chat-panel-page%3A"]');
+                var first = '';
+                for (var i = 0; i < panels.length; i++) {
+                    var el = panels[i];
+                    if (el.classList.contains('hidden') || el.style.display === 'none') continue;
+                    var href = '';
+                    try { href = _pageTabs[decodeURIComponent(el.id.slice(11, -5))] || ''; } catch(x) {}
+                    if (!href) continue;
+                    if (el.contains(document.activeElement)) return href;
+                    if (!first) first = href;
+                }
+                return first;
+            }
+            // Switching tabs changes no address, only which panel is hidden
+            var _frontTab = '';
+            function followFrontTab() {
+                var now = frontPageTab();
+                if (now === _frontTab) return;
+                _frontTab = now;
+                syncHiddenBackgrounds();
+            }
+            function watchTabs() {
+                if (!document.body) return void document.addEventListener('DOMContentLoaded', watchTabs, { once: true });
+                new MutationObserver(function(records) {
+                    for (var i = 0; i < records.length; i++) {
+                        var t = records[i].target;
+                        if (t.nodeType === 1 && (t.hasAttribute('data-main-chat-pane') || t.getAttribute('role') === 'tabpanel')) return void followFrontTab();
+                    }
+                }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+                document.addEventListener('focusin', followFrontTab);
+            }
+            watchTabs();
             // Which page without a chat this is, for its own picture; a page
-            // that isn't one of them gets none. The Library (0.14.2 and later)
-            // took over Notes, so it keeps the Notes picture.
+            // that isn't one of them gets none. A team's page is a chat's main
+            // tab, as a folder's is, with the chat's own background unless
+            // the theme gives Teams a picture. The Library (0.14.2 and later)
+            // took over Notes, so it keeps the Notes picture, as do a canvas
+            // and an artifact, which the Library lists and opens on their own.
             function otherPageKind() {
-                if (!onOtherPage()) return '';
-                var first = window.location.pathname.split('/')[1];
-                if (first === 'library') first = 'notes';
+                var path = window.location.pathname, tab = frontPageTab();
+                if (tab) {
+                    try { path = new URL(tab, window.location.origin).pathname; } catch(x) { return ''; }
+                } else if (!onOtherPage() && path.split('/')[1] !== 'teams') return '';
+                var first = path.split('/')[1];
+                if (first === 'library' || first === 'canvases' || first === 'artifacts') first = 'notes';
                 return PAGE_KEYS.indexOf(first) !== -1 ? first : '';
             }
             function syncHiddenBackgrounds() {
@@ -2335,6 +2473,12 @@ class Event:
                     var folders = bgShares(hidden.folders);
                     var folder = path[1] === 'folders' && path[2] ? decodeURIComponent(path[2]) : '';
                     if (folder && folders.hasOwnProperty(folder)) fade(CHAT_BG + '[style*="background-image"]', folders[folder]);
+                    Object.keys(folders).forEach(function(id) {
+                        if (folders[id] >= 100) return;
+                        lookUpFolderBg(id);
+                        var tail = _folderBgSeen[id];
+                        if (tail && SAFE.test(tail)) fade(CHAT_BG + '[style*="' + tail + '"]', folders[id]);
+                    });
                     var models = bgShares(hidden.models);
                     Object.keys(models).forEach(function(id) {
                         if (models[id] >= 100) return;
@@ -2352,8 +2496,8 @@ class Event:
                     }
                 }
                 // An image under the wash Open WebUI lays over a chat's
-                // background image (Chat.svelte: from-base-0/90 to-base-0/55,
-                // dark:from-base-900/90 dark:to-base-900/65), so the shared
+                // background image (Chat.svelte since 0.14.0: from-base-0/95
+                // to-base-0/80, dark:from-base-900/90 dark:to-base-900/65), so the shared
                 // Dimming means the same on every page, in dark and light
                 function washedImage(target, lead, url, share) {
                     var d = dimming / 100;
@@ -2363,7 +2507,7 @@ class Event:
                     };
                     return [
                         'html.dark ' + target + ' { ' + layer('color-mix(in oklab, var(--color-base-900, var(--color-gray-900)) ' + Math.round(90 * d) + '%, transparent)', 'color-mix(in oklab, var(--color-base-900, var(--color-gray-900)) ' + Math.round(65 * d) + '%, transparent)') + ' }',
-                        'html:not(.dark) ' + target + ' { ' + layer('color-mix(in oklab, var(--color-base-0, #fff) ' + Math.round(90 * d) + '%, transparent)', 'color-mix(in oklab, var(--color-base-0, #fff) ' + Math.round(55 * d) + '%, transparent)') + ' }'
+                        'html:not(.dark) ' + target + ' { ' + layer('color-mix(in oklab, var(--color-base-0, #fff) ' + Math.round(95 * d) + '%, transparent)', 'color-mix(in oklab, var(--color-base-0, #fff) ' + Math.round(80 * d) + '%, transparent)') + ' }'
                     ];
                 }
                 // The sign-in page's own picture (instance theme only), drawn on
@@ -2390,9 +2534,10 @@ class Event:
                 var pageKind = otherPageKind();
                 var pagePic = pageKind && pageKind !== 'settings' ? pagePicture(hidden, pageKind) : null;
                 var pageUrl = pagePic ? pictureUrl(pagePic) : '';
-                if (pagePic && pictureOk(pageUrl)) {
+                var pageShown = !!(pagePic && pictureOk(pageUrl));
+                if (pageShown) {
                     pageRules = washedImage('.app::before', layer, pageUrl, bgShare(pagePic.share));
-                    var gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *)';
+                    var gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])';
                     var gWhere = ['[class^="bg-gray-"]', '[class*=" bg-gray-"]', '[class^="dark:bg-gray-"]', '[class*=" dark:bg-gray-"]', '[class^="bg-base-"]', '[class*=" bg-base-"]', '[class^="dark:bg-base-"]', '[class*=" dark:bg-base-"]'].map(function(t) { return t + gEx; }).join(', ');
                     pageRules.push('.app, .app > div, .app main { background-color: transparent !important; background-image: none !important; }');
                     pageRules.push('.app :where(' + gWhere + ') { background-color: transparent !important; background-image: none !important; }');
@@ -2428,7 +2573,8 @@ class Event:
                 }).filter(Boolean));
                 // The other pages open as tabs inside the chat, whose own
                 // background image stays drawn behind them; it belongs to chats
-                if (!off && onOtherPage()) pageRules.push(CHAT_BG + '[style*="background-image"], ' + CHAT_BG + '[style*="background-image"] + div.pointer-events-none { display: none !important; }');
+                _frontTab = frontPageTab();
+                if (!off && (onOtherPage() || _frontTab || pageShown)) pageRules.push(CHAT_BG + '[style*="background-image"], ' + CHAT_BG + '[style*="background-image"] + div.pointer-events-none { display: none !important; }');
                 var style = document.getElementById('owui-tdp-hidden-bg');
                 var selectors = Object.keys(shares);
                 if (!selectors.length && !behind && dimming >= 100 && !authRules.length && !pageRules.length) { if (style) style.remove(); return; }
@@ -3901,7 +4047,7 @@ class Event:
 
     PAGE_BG_FILE_NAME = "page_background"
     # The pages without a chat that can each have a picture of their own
-    PAGE_BG_PAGES = ("workspace", "notes", "calendar", "tasks", "channels", "settings", "automations", "playground")
+    PAGE_BG_PAGES = ("workspace", "notes", "calendar", "tasks", "teams", "channels", "settings", "automations", "playground")
 
     def _get_page_bg_path(self, user_id: str | None = None, page: str | None = None) -> Path:
         """The picture behind a page without a chat: the instance theme's next
@@ -4373,9 +4519,11 @@ class Event:
         """Whether a web page on another origin sent this request.
 
         Auth accepts the token cookie, which the browser sends from any
-        same-site origin (any site at all under SameSite=None), and Open
-        WebUI's default CORS_ALLOW_ORIGIN='*' with credentials passes every
-        origin's preflight. Sec-Fetch-Site is set by the browser alone, so it
+        same-site origin (any site at all under SameSite=None), and before
+        0.14.3 Open WebUI's default CORS_ALLOW_ORIGIN='*' with credentials
+        passed every origin's preflight. Since 0.14.2 Open WebUI's own
+        middleware refuses such a write first; this check stays for older
+        releases. Sec-Fetch-Site is set by the browser alone, so it
         decides when present. Browsers send it only to https and localhost,
         so on plain http the Origin's hostname is compared instead: with the
         Host header's, port and case aside since cookies ignore both, or with
@@ -4441,9 +4589,13 @@ class Event:
         auth_header = request.headers.get("Authorization")
         if auth_header and auth_header.startswith("Bearer "):
             token = auth_header[7:]
+        # Open WebUI reads the cookie itself, and with ENABLE_BEARER_SESSIONS
+        # off it takes a browser's session only from the cookie
+        bearer = token is not None
         if token is None:
             token = request.cookies.get("token")
         if hasattr(request.state, "token") and request.state.token:
+            bearer = bearer or not token
             token = token or request.state.token.credentials
 
         if not token:
@@ -4460,7 +4612,7 @@ class Event:
                 request,
                 Response(),
                 BackgroundTasks(),
-                HTTPAuthorizationCredentials(scheme="Bearer", credentials=token),
+                HTTPAuthorizationCredentials(scheme="Bearer", credentials=token) if bearer else None,
             )
         except HTTPException as e:
             return JSONResponse({"error": e.detail}, status_code=401)
@@ -4723,6 +4875,23 @@ class Event:
             user = await event_instance._require_user(request)
             return None if hasattr(user, "status_code") else user
 
+        async def _personal_theme_user(request: Request):
+            """The account for /me/theme.css and /me/state.json, None when personal
+            themes are off, or a 401 response.
+
+            A page asks these only while it thinks someone is signed in. On
+            0.14.2 and later the browser drops the short-lived access cookie
+            once it runs out, until Open WebUI renews it, and an empty answer
+            would read as "no personal theme" and swap in the instance one.
+            """
+            if not reload_active(request.app) or not event_instance.valves.allow_personal_themes:
+                return None
+            user = await event_instance._require_user(request)
+            # A pending account (403) has no personal theme
+            if hasattr(user, "status_code") and user.status_code != 401:
+                return None
+            return user
+
         def _tagged_response(request, delivery, media_type, cache_control):
             body, etag = delivery
             headers = {"Cache-Control": cache_control, "ETag": etag}
@@ -4747,14 +4916,18 @@ class Event:
         PERSONAL_CACHE = "private, no-cache, must-revalidate"
 
         async def serve_personal_css(request: Request):
-            user = await _personal_user(request)
+            user = await _personal_theme_user(request)
+            if hasattr(user, "status_code"):
+                return user
             delivery = None
             if user is not None:
                 delivery = await asyncio.to_thread(event_instance._get_personal_delivery, user.id, "css")
             return _delivery_response(request, delivery, "text/css", "", PERSONAL_CACHE)
 
         async def serve_personal_state(request: Request):
-            user = await _personal_user(request)
+            user = await _personal_theme_user(request)
+            if hasattr(user, "status_code"):
+                return user
             delivery = None
             if user is not None:
                 delivery = await asyncio.to_thread(event_instance._get_personal_delivery, user.id, "state")
@@ -5459,11 +5632,30 @@ class Event:
         theme["mode"] = mode
         return theme
 
+    @staticmethod
+    def _system_model_helpers():
+        """(config prefix, generation config, params applier) of Open WebUI's
+        System Model, which was the Task Model before 0.14.0."""
+        try:
+            from open_webui.routers.system_model import (
+                apply_system_model_params,
+                get_system_model_generation_config,
+            )
+
+            return "system_model", get_system_model_generation_config, apply_system_model_params
+        except ImportError:
+            from open_webui.routers.tasks import (
+                apply_task_model_params,
+                get_task_model_generation_config,
+            )
+
+            return "task.model", get_task_model_generation_config, apply_task_model_params
+
     async def _consult_model(self, request):
         """(model id, task params) for the AI Consultant, or (None, None).
 
         The AI Consultant Model valve when it names a model this instance has;
-        otherwise Open WebUI's task model, as its own background tasks use it.
+        otherwise Open WebUI's System Model, as its own background tasks use it.
         """
         models = getattr(request.app.state, "MODELS", None) or {}
         wanted = (self.valves.ai_consultant_model or "").strip()
@@ -5472,25 +5664,25 @@ class Event:
         try:
             from open_webui.models.config import Config
 
-            # The local task model, or the external one when only that is set.
+            prefix, generation_config, _ = self._system_model_helpers()
+            # The local System Model, or the external one when only that is set.
             base = next(
                 (
                     m
                     for m in (
-                        await Config.get("task.model.default"),
-                        await Config.get("task.model.external"),
+                        await Config.get(prefix + ".default"),
+                        await Config.get(prefix + ".external"),
                     )
                     if m and m in models
                 ),
                 None,
             )
+            if not base:
+                return None, None
+            return await generation_config(base, models)
         except Exception:
+            log.exception("[Theme Pro] Could not read the System Model")
             return None, None
-        if not base:
-            return None, None
-        from open_webui.routers.tasks import get_task_model_generation_config
-
-        return await get_task_model_generation_config(base, models)
 
     @staticmethod
     def _completion_text(result) -> str:
@@ -5574,10 +5766,18 @@ class Event:
             Event._consult_last.pop(next(iter(Event._consult_last)))
         Event._consult_last[user.id] = now
 
+        # Open WebUI fills its model list on demand too
+        if not getattr(request.app.state, "MODELS", None):
+            try:
+                from open_webui.utils.models import get_all_models
+
+                await get_all_models(request, user=user)
+            except Exception:
+                log.exception("[Theme Pro] Could not load the model list")
         model_id, params = await self._consult_model(request)
         if not model_id:
             return JSONResponse(
-                {"error": "No model to ask: set AI Consultant Model in this function's valves, or a task model under Admin Settings > Interface"},
+                {"error": "No model to ask: set AI Consultant Model in this function's valves, or a System Model under Admin Settings > Interface"},
                 status_code=409,
             )
         payload = {
@@ -5598,9 +5798,7 @@ class Event:
             log.warning("[Theme Pro] A pipeline filter refused the AI Consultant request: %s", exc)
             return JSONResponse({"error": "A pipeline filter refused the request"}, status_code=400)
         if params:
-            from open_webui.routers.tasks import apply_task_model_params
-
-            payload = apply_task_model_params(payload, models, model_id, params)
+            payload = self._system_model_helpers()[2](payload, models, model_id, params)
         try:
             from open_webui.utils.chat import generate_chat_completion
 
@@ -7167,7 +7365,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                             <li><b>Self-Adapting UI &amp; Contrast Protection:</b> The designer interface themes <i>itself</i> with the colors you pick. Built-in contrast protection measures its own text, muted text and accent against the backgrounds they sit on and picks colors that meet WCAG AA (4.5:1 for text, 3:1 for the accent and the keyboard focus ring), so the designer stays legible with very washed-out palettes.</li>
                             <li><b>Fully Responsive:</b> The designer adapts to phone screens, so you can tweak your theme on the go.</li>
                             <li><b>Canvas FX Security:</b> Canvas FX scripts are JavaScript. An instance theme&rsquo;s script runs in every user&rsquo;s browser, and only administrators can set it. A personal theme&rsquo;s script runs only in its owner&rsquo;s browser. <b>Never paste untrusted scripts</b>; always review Canvas FX code before enabling it, especially scripts from third parties. A script whose very first characters are <code>/* tdp:isolated */</code> runs isolated: in a sandboxed frame with a policy that allows no requests, so it can draw but gets no cookies, storage, page or network, never runs on the page itself, and gets an empty <code>env.authToken</code> even with <b>Enable Canvas Api Access</b> on. Adding that line is a way to run a script you haven&rsquo;t fully read. Any script that is not isolated runs on the page&rsquo;s own address, so it can call the Open WebUI API as whoever is viewing with the sign-in cookie the browser sends by itself, whatever that valve says. It needs a browser with OffscreenCanvas, and without one the script doesn&rsquo;t run at all.</li>
-                            <li><b>Routes:</b> Everything is served under <code>{ROUTE_BASE}</code>. <code>/theme.css</code>, <code>/state.json</code>, <code>/events</code> and reading <code>/auth-background</code> need no sign-in, because the sign-in page uses them. The designer page, saving the instance theme, <code>/library.json</code>, and changing <code>/auth-background</code> or <code>/page-background</code> are for admins. Any signed-in user except a pending account can use <code>?scope=me</code>, <code>/me</code> and its <code>/me/theme.css</code>, <code>/me/state.json</code>, <code>/me/library.json</code> and <code>/me/page-background</code>, plus <code>/consult</code>, <code>/events/bind</code> and reading <code>/page-background</code>. A route takes the sign-in token as <code>Authorization: Bearer</code> or the <code>token</code> cookie, and a save needs <code>Content-Type: application/json</code>. A save, an upload or removal of a picture, <code>/consult</code> and <code>/events/bind</code> sent by a web page on another origin answer 403, because the browser sends the cookie from sibling sites too and Open WebUI&rsquo;s default CORS lets any origin through. Over plain HTTP that check compares the page&rsquo;s host with the forwarded <code>Host</code> or <code>WEBUI_URL</code> (see Reverse Proxy Configuration). Requests from scripts and <code>curl</code>, which send no <code>Origin</code>, are unaffected.</li>
+                            <li><b>Routes:</b> Everything is served under <code>{ROUTE_BASE}</code>. <code>/theme.css</code>, <code>/state.json</code>, <code>/events</code> and reading <code>/auth-background</code> need no sign-in, because the sign-in page uses them. The designer page, saving the instance theme, <code>/library.json</code>, and changing <code>/auth-background</code> or <code>/page-background</code> are for admins. Any signed-in user except a pending account can use <code>?scope=me</code>, <code>/me</code> and its <code>/me/theme.css</code>, <code>/me/state.json</code>, <code>/me/library.json</code> and <code>/me/page-background</code>, plus <code>/consult</code>, <code>/events/bind</code> and reading <code>/page-background</code>. A route takes the sign-in token as <code>Authorization: Bearer</code> or the <code>token</code> cookie, and a save needs <code>Content-Type: application/json</code>. A save, an upload or removal of a picture, <code>/consult</code> and <code>/events/bind</code> sent by a web page on another origin answer 403, because the browser sends the cookie from sibling sites too, and before Open WebUI 0.14.2 nothing else turned them away. Since then Open WebUI refuses such a write itself. Over plain HTTP that check compares the page&rsquo;s host with the forwarded <code>Host</code> or <code>WEBUI_URL</code> (see Reverse Proxy Configuration). Requests from scripts and <code>curl</code>, which send no <code>Origin</code>, are unaffected.</li>
                             <li><b>Valves:</b> Admins turn features on and off and set policies in the function&rsquo;s valves; Section 2 lists them all.</li>
                         </ul>
                     </div>
@@ -7200,7 +7398,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                                     <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
                                     <tr><td><b>Allowed Import Domains</b></td><td>Empty</td><td>Comma-separated domains that URL imports, update checks and Community Themes may fetch from, each one with its subdomains. Empty allows any. Enforced in the browser as a guardrail, not a security boundary.</td></tr>
                                     <tr><td><b>Designer Url</b></td><td><code>/api/v1/theme-designer</code></td><td>Where the designer is served. A path that doesn&rsquo;t start with <code>/api/v1/</code> is corrected to one that does, and characters other than letters, digits, <code>/</code>, <code>_</code>, <code>.</code> and <code>-</code> are removed. A path ending in <code>/me</code> is refused and the default is used instead, because personal themes use that name. After a change, the old address keeps serving the theme to pages that were already open, until Open WebUI restarts; the designer, saves and the library move to the new address at once. Uploaded sign-in page and page pictures move with it, saved themes included, so there&rsquo;s no need to upload them again.</td></tr>
-                                    <tr><td><b>Ai Consultant Model</b></td><td>Empty</td><td>The model the AI Consultant asks, by its ID. Empty: the task model under <b>Admin Settings &gt; Interface</b> (see Section 5). An ID that isn&rsquo;t a model on this instance makes the AI Consultant answer with an error instead of falling back.</td></tr>
+                                    <tr><td><b>Ai Consultant Model</b></td><td>Empty</td><td>The model the AI Consultant asks, by its ID. Empty: the System Model (the Task Model before Open WebUI 0.14.0) under <b>Admin Settings &gt; Interface</b> (see Section 5). An ID that isn&rsquo;t a model on this instance makes the AI Consultant answer with an error instead of falling back.</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -7248,7 +7446,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                         <p>The <b>AI</b> button in the header turns a few words into a theme. Describe what you want, such as &ldquo;warm copper&rdquo; or &ldquo;calm ocean at night&rdquo;, and a model on your instance picks the hue, chroma and lightness, plus a matching gradient when the description suits one. You then fine-tune the result with the sliders.</p>
                         <ul>
                             <li><b>What It Changes:</b> Only the palette, and the gradient when the Gradient Builder is on. It turns the palette on for each mode it changes, and OLED keeps lightness 0. Custom CSS, Canvas FX and locked colors stay as they are. Apply it to every mode, or tick <b>Only the &hellip; mode</b> for the one you&rsquo;re editing.</li>
-                            <li><b>Which Model:</b> The one in the <b>Ai Consultant Model</b> valve, or, when that&rsquo;s empty, the task model under <b>Admin Settings &gt; Interface</b>, local first, then external. The request runs your instance&rsquo;s pipeline filters like any other.</li>
+                            <li><b>Which Model:</b> The one in the <b>Ai Consultant Model</b> valve, or, when that&rsquo;s empty, the System Model (the Task Model before Open WebUI 0.14.0) under <b>Admin Settings &gt; Interface</b>, local first, then external. The request runs your instance&rsquo;s pipeline filters like any other.</li>
                             <li><b>Who Can Use It:</b> Admins can always use it, and users can when <b>Allow Personal Themes</b> is on, on their own theme. Open WebUI asks the model as the signed-in person, so users need access to that model, as they do for chat titles. Each person can send one request every 3 seconds.</li>
                             <li><b>A Gradient That Won&rsquo;t Show:</b> If the mode&rsquo;s Custom CSS Snippet sets its own background gradient, the AI&rsquo;s gradient is saved but hidden behind it, and the confirmation says so (see Section 17).</li>
                             <li><b>Turning It Off:</b> The <b>Enable AI Consultant</b> valve removes the button.</li>
@@ -7463,7 +7661,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                                         <tr style="border-bottom: 1px solid var(--border);">
                                             <td><code>init</code></td>
                                             <td><code>{ canvas, width, height, dpr, reducedMotion, column, env, theme }</code></td>
-                                            <td>Fired once on startup. <code>theme</code> is the active mode's palette, the same object a <code>theme</code> message carries (see <b>Theme-Aware Animations</b>). <code>canvas</code> is an <code>OffscreenCanvas</code> transferred via <code>postMessage</code>. Call <code>canvas.getContext('2d')</code> for 2D drawing, or <code>canvas.getContext('webgl2')</code> (with <code>'webgl'</code> fallback) for GPU-accelerated shader rendering. <code>width</code> and <code>height</code> are the initial viewport dimensions, in CSS pixels. <code>dpr</code> is the screen&rsquo;s device pixel ratio, which a worker can&rsquo;t read for itself: size the canvas at <code>width * dpr</code> for sharp lines, within a pixel budget, since the canvas element is stretched to the viewport either way. <code>reducedMotion</code> is true when the viewer has asked their system to reduce motion; slow the animation down, drop flashes and sudden movement, or hold it still. <code>column</code> is where the chat column sits, as <code>{ x, width, left, right }</code> in CSS pixels: its center and width, and the left and right edges of the chat area around it, which leave out the sidebar. <code>width</code> is never more than Open WebUI&rsquo;s usual 58rem, even when widescreen mode stretches the chat across the window, and in a window too narrow for margins it narrows further, down to 320 px at the least, until a band of <code>width / 2 + 56</code> fading out by 1.2 times that ends a strip short of each edge of the chat area (56 px or 8% of the chat area&rsquo;s width, whichever is larger), so the margins beside it stay lively. It is <code>null</code> on a page without a chat. With the sidebar open the column sits right of the screen&rsquo;s center, so keep your calm band on it, and put focal points in the margins between <code>left</code> and the column or the column and <code>right</code>, where the sidebar won&rsquo;t cover them. <code>env</code> provides runtime context: <code>{ authToken, baseUrl, locale, timezone }</code>. <b>authToken is the token of whichever user is viewing the page</b>, and is an empty string unless an admin has enabled the <b>Enable Canvas Api Access</b> valve, or always for an isolated script. A script given it can call the Open WebUI API as that user. On Open WebUI 0.14.3 and later the browser keeps the sign-in in a cookie that scripts can&rsquo;t read, so <code>authToken</code> is always empty there: call the API with <code>fetch(env.baseUrl + path, { credentials: 'include' })</code> and add an <code>Authorization</code> header only when <code>authToken</code> isn&rsquo;t empty. <code>theme</code> can be <code>null</code> if the palette couldn&rsquo;t be built, so check it before reading its colors.</td>
+                                            <td>Fired once on startup. <code>theme</code> is the active mode's palette, the same object a <code>theme</code> message carries (see <b>Theme-Aware Animations</b>). <code>canvas</code> is an <code>OffscreenCanvas</code> transferred via <code>postMessage</code>. Call <code>canvas.getContext('2d')</code> for 2D drawing, or <code>canvas.getContext('webgl2')</code> (with <code>'webgl'</code> fallback) for GPU-accelerated shader rendering. <code>width</code> and <code>height</code> are the initial viewport dimensions, in CSS pixels. <code>dpr</code> is the screen&rsquo;s device pixel ratio, which a worker can&rsquo;t read for itself: size the canvas at <code>width * dpr</code> for sharp lines, within a pixel budget, since the canvas element is stretched to the viewport either way. <code>reducedMotion</code> is true when the viewer has asked their system to reduce motion; slow the animation down, drop flashes and sudden movement, or hold it still. <code>column</code> is where the chat column sits, as <code>{ x, width, left, right }</code> in CSS pixels: its center and width, and the left and right edges of the chat area around it, which leave out the sidebar. <code>width</code> is never more than Open WebUI&rsquo;s usual 58rem, even when widescreen mode stretches the chat across the window, and in a window too narrow for margins it narrows further, down to 320 px at the least, until a band of <code>width / 2 + 56</code> fading out by 1.2 times that ends a strip short of each edge of the chat area (56 px or 8% of the chat area&rsquo;s width, whichever is larger), so the margins beside it stay lively. It is <code>null</code> on a page without a chat. With the sidebar open the column sits right of the screen&rsquo;s center, so keep your calm band on it, and put focal points in the margins between <code>left</code> and the column or the column and <code>right</code>, where the sidebar won&rsquo;t cover them. <code>env</code> provides runtime context: <code>{ authToken, baseUrl, locale, timezone }</code>. <b>authToken is the token of whichever user is viewing the page</b>, and is an empty string unless an admin has enabled the <b>Enable Canvas Api Access</b> valve, or always for an isolated script. A script given it can call the Open WebUI API as that user. On Open WebUI 0.14.2 and later the browser keeps the sign-in in a cookie that scripts can&rsquo;t read, so <code>authToken</code> is always empty there: call the API with <code>fetch(env.baseUrl + path, { credentials: 'include' })</code> and add an <code>Authorization</code> header only when <code>authToken</code> isn&rsquo;t empty. <code>theme</code> can be <code>null</code> if the palette couldn&rsquo;t be built, so check it before reading its colors.</td>
                                         </tr>
                                         <tr style="border-bottom: 1px solid var(--border);">
                                             <td><code>resize</code></td>
@@ -8250,7 +8448,7 @@ self.onmessage = (e) =&gt; {
                             <div class="doc-sub-inner">
                                 <p>In Open WebUI, each person can set a <b>Chat Background Image</b> in <b>Settings &rarr; Interface</b>, and a model or a folder can have a background image of its own, set in the model&rsquo;s editor or the folder&rsquo;s <b>Edit Folder</b> dialog. Open WebUI lays the image over the chat with a dimming layer, so it covers this theme&rsquo;s gradient or Canvas FX. The dimming layer stays while Canvas FX or a gradient runs, so at 100% the image looks as Open WebUI shows it.</p>
 
-                                <p>The <b>Backgrounds</b> tab lists the Chat Background Image, every model with a background image, and in a personal theme every folder of yours with one. Each row&rsquo;s <b>Opacity</b> slider sets the opacity of that image and its dimming layer while the theme is in use: at 100% it shows as Open WebUI shows it, at 0% it&rsquo;s hidden, so the theme&rsquo;s own background shows in its chats. In between, the theme shows through the image. A folder&rsquo;s image shows only on that folder&rsquo;s page, where a new chat in the folder starts, so that is where it fades.</p>
+                                <p>The <b>Backgrounds</b> tab lists the Chat Background Image, every model with a background image, and in a personal theme every folder of yours with one, whose picture fades in the folder and in each chat inside it. Each row&rsquo;s <b>Opacity</b> slider sets the opacity of that image and its dimming layer while the theme is in use: at 100% it shows as Open WebUI shows it, at 0% it&rsquo;s hidden, so the theme&rsquo;s own background shows in its chats. In between, the theme shows through the image. A folder&rsquo;s image shows only on that folder&rsquo;s page, where a new chat in the folder starts, so that is where it fades.</p>
 
                                 <p><b>Draw the Canvas FX animation over these images</b>, above the list, decides which is on top. It&rsquo;s on by default, so picking a Canvas FX script shows the animation over the pictures straight away. Off, the images sit over the theme&rsquo;s animation and cover more of it the higher their opacity. On, every one of them and its dimming layer moves behind the animation, so the animation stays on top at any opacity. It takes effect only while an animation runs, so it&rsquo;s grayed out in a mode with no Canvas FX. A gradient can&rsquo;t have an image behind it: the gradient is the page&rsquo;s own background, which always sits under everything, so the image stays in front of it either way.</p>
 
@@ -8258,7 +8456,7 @@ self.onmessage = (e) =&gt; {
 
                                 <p><b>Sign-in page</b>, the last row in the instance designer, gives the sign-in page a picture of its own, which Open WebUI doesn&rsquo;t offer. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, which serves it at <code>{ROUTE_BASE}/auth-background</code> to anyone, since nobody is signed in on that page; only an admin can upload or remove it. <b>Use URL</b> takes an <code>https://</code> address instead. The picture sits under the same dimming layer as Open WebUI&rsquo;s own background images, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it too, and its own <b>Opacity</b> slider fades it into the theme. Only the instance theme can set it, and <b>Enable Auth Page Theming</b> off hides it with the rest of the sign-in theming. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded picture, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
-                                <p><b>Workspace</b>, <b>Library (Notes)</b>, <b>Calendar</b>, <b>Tasks</b>, <b>Channels</b>, <b>Settings</b>, <b>Automations</b> and <b>Playground</b> each get a row of their own, for a picture behind that page, where Open WebUI draws no background. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{ROUTE_BASE}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
+                                <p><b>Workspace</b>, <b>Library (Notes)</b>, <b>Calendar</b>, <b>Tasks</b>, <b>Teams</b>, <b>Channels</b>, <b>Settings</b>, <b>Automations</b> and <b>Playground</b> each get a row of their own, for a picture behind that page, where Open WebUI draws no background. A page opened as a tab beside a chat shows its picture while it&rsquo;s in front. A team&rsquo;s page shows the chat&rsquo;s own background until <b>Teams</b> has a picture. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{ROUTE_BASE}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{ROUTE_BASE}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
                                 <p>The list belongs to the live theme, not to a gallery theme: applying another theme leaves it as it is, and exported theme files don&rsquo;t carry it. <b>Reset Mode</b> and <b>Global Reset</b> put every setting in the tab back to its default, in every mode, since the tab has one set of settings for all of them. The instance theme sets models&rsquo; images, and each person&rsquo;s own Chat Background Image, for everyone using it. Folders belong to each person, so only a personal theme sets theirs. A Chat Background Image changed in Settings, or a model&rsquo;s changed in its editor, fades at once, with no page load. A tab still showing the old image keeps it faded until it reloads.</p>
                             </div>
@@ -8602,7 +8800,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
                             <li><b>Function toggle cleanup details.</b> The <code>theme-disable</code> SSE event removes 7 injected DOM elements by ID: <code>owui-dev-live-theme</code> (main CSS), <code>owui-server-theme</code> (server-injected CSS), <code>owui-theme-style</code> (legacy), <code>owui-theme-canvas-bg</code> (canvas), <code>owui-theme-bg-color</code> (background div), <code>owui-canvas-script-runner</code> (canvas script), and <code>owui-tdp-hidden-bg</code> (the Backgrounds tab&rsquo;s rules). It also clears the in-memory theme state, the localStorage cache, and this browser&rsquo;s copy of a personal theme, then reloads <code>/static/custom.css</code> so the palette drops out. A Global Reset sends the same event marked as a reset, and pages then fetch whatever theme is left (a personal theme, or none) over the usual two-second spread instead of stripping it.</li>
                             <li><b>Live push stopped working after re-saving the function.</b> This should not happen: SSE connections are kept on <code>app.state</code> and survive function hot-reloads. If you do experience this, check that the SSE endpoint is reachable at <code>{ROUTE_BASE}/events</code>. The server sends a heartbeat every 15 seconds. After a dropped connection, the page reconnects in about 3 seconds; after an HTTP error, such as a proxy&rsquo;s 502, it waits longer each time, up to about 90 seconds.</li>
                             <li><b>Draft mode keeps the live theme to itself.</b> Theme CSS and state use <code>sessionStorage</code> (tab-scoped), <code>syncToServer()</code> is gated off, and mode changes (Dark/Light/System/etc.) apply only to the designer page&rsquo;s <code>&lt;html&gt;</code> element, so other tabs and the admin&rsquo;s live session aren&rsquo;t affected. Gallery and preset changes still sync to the server library.</li>
-                            <li><b>The AI Consultant says &ldquo;The model could not answer&rdquo;.</b> The model is asked as the signed-in person, so a user needs access to the model in the <b>Ai Consultant Model</b> valve, or to the task model, just as they do for chat titles. &ldquo;No model to ask&rdquo; means the valve names a model that isn&rsquo;t available, or the valve is empty and no task model is set. &ldquo;Wait a few seconds between requests&rdquo; appears for requests less than 3 seconds apart. &ldquo;Access denied&rdquo; means a non-admin tried it while <b>Allow Personal Themes</b> is off.</li>
+                            <li><b>The AI Consultant says &ldquo;The model could not answer&rdquo;.</b> The model is asked as the signed-in person, so a user needs access to the model in the <b>Ai Consultant Model</b> valve, or to the System Model, just as they do for chat titles. &ldquo;No model to ask&rdquo; means the valve names a model that isn&rsquo;t available, or the valve is empty and no System Model is set. &ldquo;Wait a few seconds between requests&rdquo; appears for requests less than 3 seconds apart. &ldquo;Access denied&rdquo; means a non-admin tried it while <b>Allow Personal Themes</b> is off.</li>
                             <li><b>The Launcher Tool&rsquo;s card can&rsquo;t apply, or a note shows instead of the designer.</b> Everyone who uses it needs <b>Settings &gt; Interface &gt; iframe Sandbox Allow Same Origin</b> on in their own settings. Without it, the chat&rsquo;s frame has no origin of its own, so the designer gets no sign-in. With it on, HTML that tools and models show in chats runs with the page&rsquo;s access, so turn it on only on an instance whose tools you trust. If the frame says personal themes are turned off, the admin needs to turn on <b>Allow Personal Themes</b>.</li>
                             <li><b>Turning the function off does nothing on a recent Open WebUI.</b> Since v0.12.0, Open WebUI names each function&rsquo;s module <code>function_&lt;id&gt;_&lt;32 hex characters&gt;</code>. Versions of Theme Designer Pro before 1.9.1 read their ID from that name, so they never recognized their own disable event; update to the current version.</li>
                             <li><b>Designer URL valve set to a path without /api/v1/.</b> The designer auto-corrects URLs that don't start with <code>/api/v1/</code> to prevent the SPA catch-all from intercepting the route. A warning is logged when auto-correction occurs. Check your Open WebUI logs for <code>[Theme Pro]</code> messages.</li>
@@ -9907,6 +10105,7 @@ location.reload();</code></pre>
         { key: 'notes', label: 'Library (Notes)' },
         { key: 'calendar', label: 'Calendar' },
         { key: 'tasks', label: 'Tasks' },
+        { key: 'teams', label: 'Teams' },
         { key: 'channels', label: 'Channels' },
         { key: 'settings', label: 'Settings' },
         { key: 'automations', label: 'Automations' },
@@ -10874,6 +11073,8 @@ self.onmessage = (e) => {
     // Dark with the user's own Theme Colors set to black, which then hide the
     // palette from them. Set from /api/config's version once it arrives.
     let _oledRetired = false;
+    // Open WebUI 0.14.0 removed Her mode: a page in it opens in System
+    let _herRetired = false;
 
     // Auto-detect OWUI theme to match designer appearance
     (function() {
@@ -13004,7 +13205,7 @@ self.onmessage = (e) => {
             // Notes, the calendar, workspace and other pages open as tabs in
             // the side panel; there they are a page, not a panel
             const pageTab = '[id^="chat-panel-page%3A"]';
-            const onPage = `:not(#sidebar *):not(#messages-container *):not(#message-input-container *):not(#controls-container *:not(${pageTab} *)):not(#auth-page *)`;
+            const onPage = `:not(#sidebar *):not(#messages-container *):not([id^="note-messages-"] *):not(#message-input-container *):not([data-composer-id] *):not(#controls-container *:not(${pageTab} *)):not(#auth-page *)`;
             // Below 768px the Tabs drawer is a dialog outside .app
             const onPages = (sel, tail = '') => `${at} .app :where(${sel})${tail}, ${at} #controls-container ${pageTab} :where(${sel})${tail}`;
             // A layer left at its defaults writes nothing, so it keeps Open
@@ -13044,11 +13245,13 @@ self.onmessage = (e) => {
             // Grey buttons and button groups on a page. Switches show on and
             // off by their fill. Black and white action buttons (Save, Send)
             // can carry grey classes too; their text gives them away: white in
-            // Light mode, dark in Dark.
+            // Light mode, dark in Dark (text-base-0 and dark:text-base-1000 since
+            // Open WebUI 0.13.5).
             const bo = num('surfaceButtonsOpacity'), bb = num('surfaceButtonsBlur');
             if (moved('Buttons')) {
                 const bex = '[class*="rounded"]:not([role="switch"]):not([role="checkbox"])' +
-                    ':not([class^="text-white"]):not([class*=" text-white"]):not([class*="dark:text-black"]):not([class*="dark:text-gray-9"]):not([class*="dark:text-gray-8"]):not([class*="dark:text-base-9"]):not([class*="dark:text-base-8"])' + onPage;
+                    ':not([class^="text-white"]):not([class*=" text-white"]):not([class*="dark:text-black"]):not([class*="dark:text-gray-9"]):not([class*="dark:text-gray-8"]):not([class*="dark:text-base-9"]):not([class*="dark:text-base-8"])' +
+                    ':not([class^="text-base-0"]):not([class*=" text-base-0"]):not([class*="dark:text-base-1000"])' + onPage;
                 const btn = withUtilClass(['button', 'div:has(> button:first-child)'], bex, GREY_UTILS);
                 css += `${onPages(btn)} { ${decl(fill(color('Buttons'), bo), bb)} }\n`;
                 css += `${onPages(btn, '[class*="hover:bg-"]:hover')} { background-color: ${fill(color('Buttons'), Math.min(100, bo + 15))} !important; }\n`;
@@ -13057,7 +13260,9 @@ self.onmessage = (e) => {
                 css += `${at} .app-dropdown-menu, ${at} .tippy-box, ${at} [data-sonner-toast], ${at} body > div${pex} :where(${tokens}) { ${decl(fill(color('Menu'), num('surfaceMenuOpacity')), num('surfaceMenuBlur'))} }\n`;
             }
             if (moved('Dialog')) {
-                css += `${at} .modal:not(${SETTINGS_PAGE}) > div:where([class*="bg-white"], [class*="bg-gray-"], [class*="bg-base-"]) { ${decl(fill(color('Dialog'), num('surfaceDialogOpacity')), num('surfaceDialogBlur'))} }\n`;
+                // A drawer swiped in on a phone draws its own backdrop, full
+                // size, as the first child; the panel is the next one
+                css += `${at} .modal:not(${SETTINGS_PAGE}) > div:not(.absolute.inset-0):where([class*="bg-white"], [class*="bg-gray-"], [class*="bg-base-"]) { ${decl(fill(color('Dialog'), num('surfaceDialogOpacity')), num('surfaceDialogBlur'))} }\n`;
             }
             if (moved('Backdrop')) {
                 css += `${at} .modal:not(${SETTINGS_PAGE}) { ${decl(`rgb(0 0 0 / ${num('surfaceBackdropOpacity')}%)`, num('surfaceBackdropBlur'))} }\n`;
@@ -13074,8 +13279,12 @@ self.onmessage = (e) => {
             // Rounded controls (the message input, pill buttons) and everything
             // inside the message input keep their fill too: they hide almost
             // none of the canvas, so clearing them only changed their look.
-            const gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(.chat-user *)' +
-                ':not([class*="rounded"]):not(#message-input-container *)';
+            // A picture keeps its backing (an MFA QR code is drawn on it), the
+            // code block header its fill (bg-black through 0.13.4, bg-base-1000
+            // after), and every composer its parts, a chat tab's or a note's
+            // chat's included (data-composer-id, ids of their own)
+            const gEx = ':not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *)' +
+                ':not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])';
             const gWhere = withUtilClass([''], gEx, GREY_UTILS);
             const config = themeData[mode];
             const hasCanvas = config.canvasEnabled && config.canvasScript && config.canvasScript.trim();
@@ -13100,7 +13309,7 @@ ${selector} .app > div, ${selector} #theme-designer-container > *, ${selector} #
 ${selector} .app :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
 ${selector} #theme-designer-container :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
 ${selector} #auth-page :where(${gWhere}):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
-${selector} .app :where(nav, .sticky:not([class*="bg-black"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
+${selector} .app :where(nav, .sticky:not([class*="bg-black"]):not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
 ${selector} .app .file-code-editor { --editor-bg: transparent !important; }
 ${selector} body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
 ${selector} ${SETTINGS_PAGE}, ${selector} ${SETTINGS_PAGE} > div { background-color: transparent !important; background-image: none !important; }
@@ -13344,8 +13553,9 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             }
             // A draft previews the mode in this tab only, never in other tabs
             // or the admin's live session. Where OLED Dark is retired, writing
-            // it would give the admin black Theme Colors on their next load.
-            if (!_draftMode && !(mode === 'oled' && _oledRetired)) {
+            // it would give the admin black Theme Colors on their next load,
+            // and where Her is retired Open WebUI turns it back into System.
+            if (!_draftMode && !(mode === 'oled' && _oledRetired) && !(mode === 'her' && _herRetired)) {
                 localStorage.setItem('theme', MODE_CONFIG[mode]?.dataTheme || mode);
             }
         } catch(e) { console.warn('Theme Pro:', e); }
@@ -15827,8 +16037,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
 
         const container = $('sync-target-container');
         container.innerHTML = '';
-        // Where Open WebUI retired OLED Dark there is nothing to sync it to
-        MODES.filter(m => !(m === 'oled' && _oledRetired)).forEach(m => {
+        // Where Open WebUI retired OLED Dark or Her there is nothing to sync it to
+        MODES.filter(m => !(m === 'oled' && _oledRetired) && !(m === 'her' && _herRetired)).forEach(m => {
             const isSource = (sourceType === 'active-mode' && m === dm);
             const isChecked = !isSource;
 
@@ -18906,6 +19116,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                     if (res.ok) {
                         const data = await res.json();
                         if (typeof data?.version === 'string' && semverCompare(data.version, '0.13.5') >= 0) _oledRetired = true;
+                        if (typeof data?.version === 'string' && semverCompare(data.version, '0.14.0') >= 0) _herRetired = true;
                         // The Save dialog suggests the version this instance runs
                         if (typeof data?.version === 'string' && /^[\w.+-]{1,32}$/.test(data.version)) {
                             ['theme-target-input', 'rename-target-input'].forEach(id => { const el = document.getElementById(id); if (el) el.placeholder = data.version; });
@@ -18929,6 +19140,9 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                     if (activeMode === 'oled') document.querySelector('.mode-btn[data-mode="dark"]')?.click();
                 }
 
+                // Her's settings stay in the theme for older instances and
+                // theme files, like OLED's
+                if (_herRetired) showHer = false;
                 const herBtn = document.getElementById('mode-btn-her');
                 if (showHer) {
                     if (herBtn) herBtn.style.display = 'flex';
