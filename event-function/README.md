@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.0-blue)
+![Version](https://img.shields.io/badge/version-1.28.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -245,7 +245,7 @@ Valves are configured in the Admin Panel under **Functions → Theme Designer Pr
 
 | Valve | Type | Default | Description |
 |---|---|---|---|
-| **Enable Canvas API Access** | `bool` | `false` | ⚠️ Gives every Canvas FX script **each viewer's own auth token**, not just yours. Canvas FX scripts run on every user's page, so a script can call the API as whoever is viewing. Scripts referencing `document` run on the main thread, outside a Worker's isolation, and an installed theme can replace its script later via its update URL, so enabling this trusts every theme author on an ongoing basis. Only enable if you wrote or fully reviewed every installed script. When disabled (default), `env.authToken` is an empty string and everything else works. A script marked `/* tdp:isolated */` gets an empty token either way. |
+| **Enable Canvas API Access** | `bool` | `false` | ⚠️ Gives every Canvas FX script **each viewer's own auth token**, not just yours. Canvas FX scripts run on every user's page, so a script can call the API as whoever is viewing. Scripts referencing `document` run on the main thread, outside a Worker's isolation, and an installed theme can replace its script later via its update URL, so enabling this trusts every theme author on an ongoing basis. Only enable if you wrote or fully reviewed every installed script. When disabled (default), `env.authToken` is an empty string and everything else works. A script marked `/* tdp:isolated */` gets an empty token either way. On Open WebUI 0.14.3 and later the token is always empty, because the browser keeps the sign-in in a cookie scripts can't read. A script that isn't isolated still reaches the API as the viewer through that cookie, whatever this valve says. |
 | **Enable URL Import** | `bool` | `true` | Allow importing themes, CSS snippets, and canvas scripts from remote URLs. When disabled, all URL import buttons are hidden. It's a convenience switch in the browser, not a security boundary. |
 | **Allowed Import Domains** | `str` | `""` | Comma-separated allowlist of domains for URL imports (e.g., `raw.githubusercontent.com, openwebui.com`), each one with its subdomains. Empty = allow all. It also covers theme update checks and Community Themes, whether or not Enable URL Import is on. The browser enforces it as a guardrail, not a security control. |
 
@@ -449,6 +449,8 @@ self.onmessage = (e) => {
 ```
 
 > **Note:** The `init` message includes an `env` object with `{ authToken, baseUrl, locale, timezone }`. `authToken` is **the token of whichever user is viewing the page**, not the admin's, and is an empty string unless the `enable_canvas_api_access` valve is enabled. A script that receives it can call the Open WebUI API with that user's permissions, so treat any script you did not write as untrusted before turning the valve on.
+>
+> On Open WebUI 0.14.3 and later, `authToken` is always empty: the browser keeps the sign-in in a cookie that scripts can't read. A Worker or main-thread script calls the API with `fetch(env.baseUrl + path, { credentials: 'include' })`, and adds an `Authorization` header only when `authToken` isn't empty, so the same script works on older releases too. The browser sends the cookie whether or not the valve is on, so only an isolated script is kept from the API.
 
 > **Theme palette:** `init` carries `theme`, the active mode's palette, and a `theme` message brings a new one whenever it changes while the script runs (a mode switch that keeps the same script, a theme update, or a palette edit in the designer). `colors` holds `background`, `surface`, `text`, `muted`, `accent`, `accent2` and `accent3` as `'#rrggbb'`, `rgb` holds the same as `[r, g, b]` from 0 to 1, `ramp` is Open WebUI's base scale (`'0'` to `'1000'`, as the page resolves `--color-base-*`), and `dark` is false on Light and Her. A script that follows it should keep its own colors as defaults, offer a `followTheme` setting, recolor without restarting, and avoid additive blending when `dark` is false. The **📖 Docs** page's **Theme-Aware Animations** section has the full pattern.
 
@@ -550,6 +552,11 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.1
+
+- **Themes reach every page again on Open WebUI 0.14.3.** Open WebUI now keeps its sign-in in a cookie that page scripts can't read, instead of in the browser's storage. The function looked for it there, didn't find it, and treated every page as signed out, so a personal theme showed only in the designer. It now asks Open WebUI who's signed in, so a personal theme applies on every page, follows a sign-in without a reload, and live saves reach open tabs. Older Open WebUI releases work as before.
+- **Canvas FX API access, explained for 0.14.3.** On Open WebUI 0.14.3 and later, scripts can't read the sign-in at all, so `env.authToken` is always empty, even with **Enable Canvas API Access** on. A script that calls the API sends `fetch(url, { credentials: 'include' })` and gets the viewer's sign-in cookie from the browser. The valve can't block that for a script that runs on the page. Only an isolated script is cut off. The valve, the README and the designer's Docs now say so. Living Water already works this way.
 
 ## 📝 What's New in 1.28.0
 

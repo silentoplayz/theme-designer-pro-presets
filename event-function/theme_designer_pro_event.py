@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.0
+version: 1.28.1
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.0"
+VERSION = "1.28.1"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -526,7 +526,13 @@ class Event:
                 "Only turn this on if you wrote or fully audited every Canvas FX script in every "
                 "installed theme. Leave OFF (the default) unless a script genuinely needs authenticated "
                 "API calls — with it off, `env.authToken` is an empty string and everything else about "
-                "Canvas FX works normally."
+                "Canvas FX works normally.\n\n"
+                "**On Open WebUI 0.14.3 and later** the browser keeps the sign-in in a cookie that "
+                "scripts can't read, so `env.authToken` is empty even with this ON. A script that runs "
+                "on the page (Worker or main thread) still reaches the API as the viewer with "
+                "`fetch(url, { credentials: 'include' })`, because the browser sends that cookie by "
+                "itself, and this valve can't stop it. Only a script marked `/* tdp:isolated */` is "
+                "cut off from the API."
             ),
         )
         enable_url_import: bool = Field(
@@ -686,11 +692,72 @@ class Event:
             // account (bindStream, by the SSE code below).
             var _claimStream = null;
 
-            // The account Open WebUI's sign-in token names, or null
-            function tokenUserId() {
+            // Open WebUI's sign-in token, when it keeps one where scripts can
+            // read it. Newer releases keep it only in an httpOnly cookie, which
+            // same-origin requests send without a header.
+            function storedToken() {
+                try { return localStorage.getItem('token') || ''; } catch(x) { return ''; }
+            }
+
+            // With the token in a cookie, the account comes from Open WebUI's
+            // own /api/v1/auths/. This browser keeps the answer, so the next
+            // page load paints the personal theme at once; the sign-in page
+            // drops it, since whoever signs in next may be someone else.
+            var _cookieUid = null, _cookieUidAsked = false, _cookieUidTimer = 0, _cookieUidTries = 0;
+            try { _cookieUid = localStorage.getItem('owui_tdp_account') || null; } catch(x) {}
+            function setCookieUid(uid) {
+                if (uid === _cookieUid) return false;
+                _cookieUid = uid;
                 try {
-                    var token = localStorage.getItem('token');
-                    if (!token) return null;
+                    if (uid) localStorage.setItem('owui_tdp_account', uid);
+                    else localStorage.removeItem('owui_tdp_account');
+                } catch(x) {}
+                return true;
+            }
+            function forgetCookieUid() {
+                clearTimeout(_cookieUidTimer);
+                _cookieUidAsked = false;
+                _cookieUidTries = 0;
+                setCookieUid(null);
+            }
+            function askCookieUid() {
+                if (_cookieUidAsked) return;
+                _cookieUidAsked = true;
+                fetch('/api/v1/auths/', { cache: 'no-store', credentials: 'same-origin' })
+                    .then(function(r) {
+                        if (r.ok) return r.json().then(function(u) { return u && u.id ? String(u.id) : null; });
+                        throw r.status;
+                    })
+                    .then(function(uid) {
+                        if (window.location.pathname.startsWith('/auth') || !_cookieUidAsked) return;
+                        _cookieUidTries = 0;
+                        if (setCookieUid(uid)) refresh();
+                    })
+                    .catch(function(status) {
+                        if (window.location.pathname.startsWith('/auth') || !_cookieUidAsked) return;
+                        // Right after signing in the cookie can still be on its
+                        // way, and a restart answers 502: ask again a few times.
+                        // A 401 that persists means signed out, and Open WebUI
+                        // is on its way to the sign-in page.
+                        if (++_cookieUidTries > 4) {
+                            if ((status === 401 || status === 403) && setCookieUid(null)) refresh();
+                            return;
+                        }
+                        _cookieUidTimer = setTimeout(function() {
+                            _cookieUidAsked = false;
+                            askCookieUid();
+                        }, 500 * Math.pow(2, _cookieUidTries));
+                    });
+            }
+
+            // The account Open WebUI's sign-in names, or null
+            function tokenUserId() {
+                var token = storedToken();
+                if (!token) {
+                    askCookieUid();
+                    return _cookieUid;
+                }
+                try {
                     var part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
                     var claims = JSON.parse(atob(part));
                     return claims && claims.id ? String(claims.id) : null;
@@ -699,7 +766,11 @@ class Event:
 
             // The signed-in account, or null: signed out or on the sign-in page
             function signedInUser() {
-                return window.location.pathname.startsWith('/auth') ? null : tokenUserId();
+                if (window.location.pathname.startsWith('/auth')) {
+                    if (!storedToken()) forgetCookieUid();
+                    return null;
+                }
+                return tokenUserId();
             }
 
             function personalUser() {
@@ -716,9 +787,7 @@ class Event:
                 function readAsset(url, signedIn) {
                     var init = { cache: 'no-cache' };
                     // Personal routes read the account from the sign-in token.
-                    if (signedIn) {
-                        try { init.headers = { Authorization: 'Bearer ' + (localStorage.getItem('token') || '') }; } catch(x) {}
-                    }
+                    if (signedIn && storedToken()) init.headers = { Authorization: 'Bearer ' + storedToken() };
                     return fetch(url, init)
                         .then(function(r) {
                             // A proxy error while Open WebUI restarts (502, 503),
@@ -1960,8 +2029,9 @@ class Event:
             var _earlierModelBgs = Object.create(null);
             var _earlierChatBgs = [];
             function followSignIn() {
-                var uid = signedInUser(), token = null;
-                try { token = uid && localStorage.getItem('token'); } catch(x) {}
+                var uid = signedInUser();
+                // Signed in by cookie, the account stands in for the token
+                var token = uid ? (storedToken() || 'cookie:' + uid) : null;
                 if ((token || null) === _lookupsToken) return;
                 _lookupsToken = token || null;
                 _modelBgLookups = Object.create(null);
@@ -1982,8 +2052,12 @@ class Event:
             // The answer, or null when the lookup learned nothing, and the
             // caller keeps what it has. retry() lets a later sync ask again,
             // except after a refusal, which holds until the next sign-in.
+            function lookupsInit() {
+                return _lookupsToken && _lookupsToken.indexOf('cookie:') !== 0
+                    ? { headers: { Authorization: 'Bearer ' + _lookupsToken } } : {};
+            }
             function lookUp(url, retry) {
-                return fetch(url, { headers: { Authorization: 'Bearer ' + _lookupsToken } })
+                return fetch(url, lookupsInit())
                     .then(function(r) {
                         if (r.ok) return r.json().then(function(answer) { return answer || {}; });
                         if (r.status === 404) return {};
@@ -2175,7 +2249,7 @@ class Event:
                 var known = _pageUploads[url];
                 if (known) return known.blob;
                 var entry = _pageUploads[url] = { blob: '' };
-                blobAddress(url, { headers: { Authorization: 'Bearer ' + _lookupsToken } }).then(function(blob) {
+                blobAddress(url, lookupsInit()).then(function(blob) {
                     if (_pageUploads[url] !== entry) { URL.revokeObjectURL(blob); return; }
                     entry.blob = blob;
                     syncHiddenBackgrounds();
@@ -2633,8 +2707,7 @@ class Event:
                         var key = _streamId + ':' + uid;
                         if (_claimed === key || Date.now() < _claimRetryAt) return;
                         _claimed = key;
-                        var token = '';
-                        try { token = localStorage.getItem('token') || ''; } catch(x) {}
+                        var token = storedToken();
                         var failed = function() {
                             if (_claimed !== key) return;
                             _claimed = null;
@@ -2642,7 +2715,8 @@ class Event:
                         };
                         fetch('__THEME_ROUTE__/events/bind', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            headers: token ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+                                : { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ cid: _streamId })
                         }).then(function(r) {
                             if (!r.ok) { failed(); return; }
@@ -7049,7 +7123,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                             <li><b>Following Open WebUI&rsquo;s Mode:</b> If you change Open WebUI&rsquo;s theme in another tab, or in Settings around the embedded designer, the designer switches its mode tab to match. A change of your system&rsquo;s light or dark setting re-renders the System view.</li>
                             <li><b>Self-Adapting UI &amp; Contrast Protection:</b> The designer interface themes <i>itself</i> with the colors you pick. Built-in contrast protection measures its own text, muted text and accent against the backgrounds they sit on and picks colors that meet WCAG AA (4.5:1 for text, 3:1 for the accent and the keyboard focus ring), so the designer stays legible with very washed-out palettes.</li>
                             <li><b>Fully Responsive:</b> The designer adapts to phone screens, so you can tweak your theme on the go.</li>
-                            <li><b>Canvas FX Security:</b> Canvas FX scripts are JavaScript. An instance theme&rsquo;s script runs in every user&rsquo;s browser, and only administrators can set it. A personal theme&rsquo;s script runs only in its owner&rsquo;s browser. <b>Never paste untrusted scripts</b>; always review Canvas FX code before enabling it, especially scripts from third parties. A script whose very first characters are <code>/* tdp:isolated */</code> runs isolated: in a sandboxed frame with a policy that allows no requests, so it can draw but gets no cookies, storage, page or network, never runs on the page itself, and gets an empty <code>env.authToken</code> even with <b>Enable Canvas Api Access</b> on. Adding that line is a way to run a script you haven&rsquo;t fully read. It needs a browser with OffscreenCanvas, and without one the script doesn&rsquo;t run at all.</li>
+                            <li><b>Canvas FX Security:</b> Canvas FX scripts are JavaScript. An instance theme&rsquo;s script runs in every user&rsquo;s browser, and only administrators can set it. A personal theme&rsquo;s script runs only in its owner&rsquo;s browser. <b>Never paste untrusted scripts</b>; always review Canvas FX code before enabling it, especially scripts from third parties. A script whose very first characters are <code>/* tdp:isolated */</code> runs isolated: in a sandboxed frame with a policy that allows no requests, so it can draw but gets no cookies, storage, page or network, never runs on the page itself, and gets an empty <code>env.authToken</code> even with <b>Enable Canvas Api Access</b> on. Adding that line is a way to run a script you haven&rsquo;t fully read. Any script that is not isolated runs on the page&rsquo;s own address, so it can call the Open WebUI API as whoever is viewing with the sign-in cookie the browser sends by itself, whatever that valve says. It needs a browser with OffscreenCanvas, and without one the script doesn&rsquo;t run at all.</li>
                             <li><b>Routes:</b> Everything is served under <code>{ROUTE_BASE}</code>. <code>/theme.css</code>, <code>/state.json</code>, <code>/events</code> and reading <code>/auth-background</code> need no sign-in, because the sign-in page uses them. The designer page, saving the instance theme, <code>/library.json</code>, and changing <code>/auth-background</code> or <code>/page-background</code> are for admins. Any signed-in user except a pending account can use <code>?scope=me</code>, <code>/me</code> and its <code>/me/theme.css</code>, <code>/me/state.json</code>, <code>/me/library.json</code> and <code>/me/page-background</code>, plus <code>/consult</code>, <code>/events/bind</code> and reading <code>/page-background</code>. A route takes the sign-in token as <code>Authorization: Bearer</code> or the <code>token</code> cookie, and a save needs <code>Content-Type: application/json</code>. A save, an upload or removal of a picture, <code>/consult</code> and <code>/events/bind</code> sent by a web page on another origin answer 403, because the browser sends the cookie from sibling sites too and Open WebUI&rsquo;s default CORS lets any origin through. Over plain HTTP that check compares the page&rsquo;s host with the forwarded <code>Host</code> or <code>WEBUI_URL</code> (see Reverse Proxy Configuration). Requests from scripts and <code>curl</code>, which send no <code>Origin</code>, are unaffected.</li>
                             <li><b>Valves:</b> Admins turn features on and off and set policies in the function&rsquo;s valves; Section 2 lists them all.</li>
                         </ul>
@@ -7346,7 +7420,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                                         <tr style="border-bottom: 1px solid var(--border);">
                                             <td><code>init</code></td>
                                             <td><code>{ canvas, width, height, dpr, reducedMotion, column, env, theme }</code></td>
-                                            <td>Fired once on startup. <code>theme</code> is the active mode's palette, the same object a <code>theme</code> message carries (see <b>Theme-Aware Animations</b>). <code>canvas</code> is an <code>OffscreenCanvas</code> transferred via <code>postMessage</code>. Call <code>canvas.getContext('2d')</code> for 2D drawing, or <code>canvas.getContext('webgl2')</code> (with <code>'webgl'</code> fallback) for GPU-accelerated shader rendering. <code>width</code> and <code>height</code> are the initial viewport dimensions, in CSS pixels. <code>dpr</code> is the screen&rsquo;s device pixel ratio, which a worker can&rsquo;t read for itself: size the canvas at <code>width * dpr</code> for sharp lines, within a pixel budget, since the canvas element is stretched to the viewport either way. <code>reducedMotion</code> is true when the viewer has asked their system to reduce motion; slow the animation down, drop flashes and sudden movement, or hold it still. <code>column</code> is where the chat column sits, as <code>{ x, width, left, right }</code> in CSS pixels: its center and width, and the left and right edges of the chat area around it, which leave out the sidebar. <code>width</code> is never more than Open WebUI&rsquo;s usual 58rem, even when widescreen mode stretches the chat across the window, and in a window too narrow for margins it narrows further, down to 320 px at the least, until a band of <code>width / 2 + 56</code> fading out by 1.2 times that ends a strip short of each edge of the chat area (56 px or 8% of the chat area&rsquo;s width, whichever is larger), so the margins beside it stay lively. It is <code>null</code> on a page without a chat. With the sidebar open the column sits right of the screen&rsquo;s center, so keep your calm band on it, and put focal points in the margins between <code>left</code> and the column or the column and <code>right</code>, where the sidebar won&rsquo;t cover them. <code>env</code> provides runtime context: <code>{ authToken, baseUrl, locale, timezone }</code>. <b>authToken is the token of whichever user is viewing the page</b>, and is an empty string unless an admin has enabled the <b>Enable Canvas Api Access</b> valve, or always for an isolated script. A script given it can call the Open WebUI API as that user. <code>theme</code> can be <code>null</code> if the palette couldn&rsquo;t be built, so check it before reading its colors.</td>
+                                            <td>Fired once on startup. <code>theme</code> is the active mode's palette, the same object a <code>theme</code> message carries (see <b>Theme-Aware Animations</b>). <code>canvas</code> is an <code>OffscreenCanvas</code> transferred via <code>postMessage</code>. Call <code>canvas.getContext('2d')</code> for 2D drawing, or <code>canvas.getContext('webgl2')</code> (with <code>'webgl'</code> fallback) for GPU-accelerated shader rendering. <code>width</code> and <code>height</code> are the initial viewport dimensions, in CSS pixels. <code>dpr</code> is the screen&rsquo;s device pixel ratio, which a worker can&rsquo;t read for itself: size the canvas at <code>width * dpr</code> for sharp lines, within a pixel budget, since the canvas element is stretched to the viewport either way. <code>reducedMotion</code> is true when the viewer has asked their system to reduce motion; slow the animation down, drop flashes and sudden movement, or hold it still. <code>column</code> is where the chat column sits, as <code>{ x, width, left, right }</code> in CSS pixels: its center and width, and the left and right edges of the chat area around it, which leave out the sidebar. <code>width</code> is never more than Open WebUI&rsquo;s usual 58rem, even when widescreen mode stretches the chat across the window, and in a window too narrow for margins it narrows further, down to 320 px at the least, until a band of <code>width / 2 + 56</code> fading out by 1.2 times that ends a strip short of each edge of the chat area (56 px or 8% of the chat area&rsquo;s width, whichever is larger), so the margins beside it stay lively. It is <code>null</code> on a page without a chat. With the sidebar open the column sits right of the screen&rsquo;s center, so keep your calm band on it, and put focal points in the margins between <code>left</code> and the column or the column and <code>right</code>, where the sidebar won&rsquo;t cover them. <code>env</code> provides runtime context: <code>{ authToken, baseUrl, locale, timezone }</code>. <b>authToken is the token of whichever user is viewing the page</b>, and is an empty string unless an admin has enabled the <b>Enable Canvas Api Access</b> valve, or always for an isolated script. A script given it can call the Open WebUI API as that user. On Open WebUI 0.14.3 and later the browser keeps the sign-in in a cookie that scripts can&rsquo;t read, so <code>authToken</code> is always empty there: call the API with <code>fetch(env.baseUrl + path, { credentials: 'include' })</code> and add an <code>Authorization</code> header only when <code>authToken</code> isn&rsquo;t empty. <code>theme</code> can be <code>null</code> if the palette couldn&rsquo;t be built, so check it before reading its colors.</td>
                                         </tr>
                                         <tr style="border-bottom: 1px solid var(--border);">
                                             <td><code>resize</code></td>
