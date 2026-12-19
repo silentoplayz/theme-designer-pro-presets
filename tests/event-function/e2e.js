@@ -235,9 +235,24 @@ async function loaderReady(page) {
 
 // Signs in through Open WebUI's own form, which ends in a client-side goto()
 async function signInWithForm(page, account) {
-  await page.fill('#email', account.email);
-  await page.fill('#password', account.password);
-  await page.press('#password', 'Enter');
+  // The device cookie chained as signInBrowser does, so the rate limit counts
+  // this browser rather than the account, and a 429 waited out the same way
+  const signinUrl = new URL('/api/v1/auths/signin', BASE);
+  const deadline = Date.now() + 4 * 60 * 1000;
+  for (;;) {
+    const device = DEVICES.get(account.email);
+    if (device) await page.context().addCookies([{ ...device, domain: signinUrl.hostname, path: signinUrl.pathname }]);
+    await page.fill('#email', account.email);
+    await page.fill('#password', account.password);
+    const [res] = await Promise.all([
+      page.waitForResponse((r) => new URL(r.url()).pathname === signinUrl.pathname && r.request().method() === 'POST', { timeout: WAIT_MS }),
+      page.press('#password', 'Enter'),
+    ]);
+    if (res.status() !== 429 || Date.now() > deadline) break;
+    await new Promise((r) => setTimeout(r, 10000));
+  }
+  const fresh = (await page.context().cookies(signinUrl.href)).find((c) => c.name === 'device_cookie');
+  if (fresh) DEVICES.set(account.email, { name: fresh.name, value: fresh.value });
   await page.waitForURL((url) => !url.pathname.startsWith('/auth'), { timeout: WAIT_MS });
 }
 
@@ -574,6 +589,41 @@ test('a designer embedded in a page that runs its Canvas FX script doesn\'t run 
   await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: first }));
   await waitFor('the designer leaving it to the page again', async () => (await designer()) === false || 'still drawn');
   if (app.errors.length) throw new Error('page errors: ' + app.errors.join(' | '));
+});
+
+test('the AI Consultant asks the System Model when its own valve is empty', async ({ admin }) => {
+  // A pipe is a model of its own: this one answers every prompt with a theme
+  const STUB = 'tdp_consult_stub';
+  const content = [
+    'class Pipe:',
+    '    def pipe(self, body: dict) -> str:',
+    '        return \'{"hue": 25, "chroma": 18, "lightness": 14, "gradient": false, "name": "Stub Copper"}\'',
+  ].join('\n');
+  const made = await api('POST', '/api/v1/functions/create', { id: STUB, name: 'Consult stub', content, meta: { description: 'End-to-end tests' } }, admin);
+  if (made.status !== 200) throw new Error('Could not add the stub model: ' + JSON.stringify(made.json));
+  const fn = await api('GET', `/api/v1/functions/id/${STUB}`, undefined, admin);
+  if (!fn.json.is_active) await api('POST', `/api/v1/functions/id/${STUB}/toggle`, undefined, admin);
+  // Open WebUI's model list, which a page refreshes as it loads
+  const listed = await api('GET', '/api/models', undefined, admin);
+  if (!(listed.json?.data || []).some((m) => m.id === STUB)) throw new Error('the stub model isn\'t listed');
+  // The System Model from 0.14.0, the Task Model before
+  const system = (await api('GET', '/api/v1/system_model/config', undefined, admin)).status === 200;
+  const base = system ? '/api/v1/system_model/config' : '/api/v1/tasks/config';
+  const key = system ? 'SYSTEM_MODEL' : 'TASK_MODEL';
+  const before = (await api('GET', base, undefined, admin)).json;
+  try {
+    // Parameters too, which go through the System Model's own helper
+    const set = await api('POST', base + '/update', { ...before, [key]: STUB, ...(system ? { SYSTEM_MODEL_PARAMS: { temperature: 0.2 } } : {}) }, admin);
+    if (set.status !== 200) throw new Error('Could not set the model: ' + JSON.stringify(set.json));
+    await setValves(admin, { ai_consultant_model: '' });
+    const res = await api('POST', ROUTE + '/consult', { description: 'warm copper' }, admin);
+    if (res.status !== 200) throw new Error('the consultant answered ' + res.status + ': ' + JSON.stringify(res.json));
+    if (res.json.model !== STUB || res.json.hue !== 25 || res.json.name !== 'Stub Copper') throw new Error('the consultant gave ' + JSON.stringify(res.json));
+  } finally {
+    await api('POST', base + '/update', before, admin);
+    await api('DELETE', `/api/v1/functions/id/${STUB}/delete`, undefined, admin);
+    await setValves(admin, {});
+  }
 });
 
 test('a Canvas FX cleanup that throws still lets the rest of the teardown run', async ({ admin }) => {
@@ -1169,6 +1219,195 @@ test('with a gradient on, nothing of the chat under Settings shows, the buttons 
     return !shown.length || shown.join(' | ');
   });
   await api('DELETE', `/api/v1/chats/${made.json.id}`, undefined, admin);
+});
+
+test('with a gradient on, a code block\'s header and a picture\'s backing keep their fill', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear',
+    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const now = Math.floor(Date.now() / 1000);
+  const user = { id: 'u1', parentId: null, childrenIds: ['a1'], role: 'user', content: 'Code, please', timestamp: now };
+  const answer = { id: 'a1', parentId: 'u1', childrenIds: [], role: 'assistant', content: '```js\nconst a = 1;\n```', model: 'none', done: true, timestamp: now };
+  const made = await api('POST', '/api/v1/chats/new', { chat: { title: 'Code block', models: ['none'],
+    history: { messages: { u1: user, a1: answer }, currentId: 'a1' }, messages: [user, answer] } }, admin);
+  if (!made.json || !made.json.id) throw new Error('Could not make a chat: ' + made.status);
+  try {
+    const page = await openPage({ token: admin });
+    await page.goto(`${BASE}/c/${made.json.id}`);
+    await loaderReady(page);
+    await page.waitForSelector('.chat-assistant', { timeout: WAIT_MS });
+    await waitFor('the code block header filled', async () => await page.evaluate(() => {
+      // bg-black through 0.13.4, bg-base-0 dark:bg-base-1000 after
+      const header = document.querySelector('.chat-assistant .sticky[class*="bg-base-1000"], .chat-assistant .sticky[class*="bg-black"]');
+      if (!header) return 'no header';
+      const bg = getComputedStyle(header).backgroundColor;
+      return !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg) || 'cleared: ' + bg;
+    }));
+    // An MFA QR code is drawn on its picture's light backing
+    const img = await page.evaluate(() => {
+      const el = document.createElement('img');
+      el.className = 'mx-auto size-40 bg-base-0 p-1';
+      document.querySelector('.app main, .app').appendChild(el);
+      const bg = getComputedStyle(el).backgroundColor;
+      el.remove();
+      return bg;
+    });
+    if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(img)) throw new Error('a picture\'s backing was cleared: ' + img);
+  } finally {
+    await api('DELETE', `/api/v1/chats/${made.json.id}`, undefined, admin);
+  }
+});
+
+test('the designer shows the Her tab only where Open WebUI still has Her mode', async ({ admin }) => {
+  const config = (await api('GET', '/api/config', undefined, admin)).json || {};
+  const [major, minor] = String(config.version || '0.0').split('.').map(Number);
+  const retired = major > 0 || minor >= 14;
+  const page = await openDesigner(admin);
+  try {
+    await waitFor('the Her tab ' + (retired ? 'hidden' : 'as the easter eggs say'), async () => await page.evaluate(([retired, eggs]) => {
+      const btn = document.getElementById('mode-btn-her');
+      if (!btn) return 'no Her tab';
+      const shown = getComputedStyle(btn).display !== 'none';
+      return shown === (!retired && eggs) || (shown ? 'shown' : 'hidden');
+    }, [retired, config.features?.enable_easter_eggs === true]));
+  } finally {
+    await page.context().close();
+  }
+});
+
+test('a person\'s own Theme Colors win over the palette, and without them the palette shows', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance'));
+  // The designer writes the theme's real CSS, palette included
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  // Step 900, the dark background, as drawn, read back as RGB
+  const step900 = (page) => page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--color-base-900)';
+    document.body.appendChild(probe);
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  });
+  const red = ([r, g, b]) => r > 200 && g < 60 && b < 60;
+  const plain = await openPage({ token: admin });
+  await plain.goto(BASE + '/');
+  await loaderReady(plain);
+  await waitFor('the palette\'s background', async () => !red(await step900(plain)) || await step900(plain));
+  // Theme Colors as Open WebUI keeps them (0.13.5 sets black ones for OLED Dark)
+  const own = await openPage({ token: admin });
+  await own.context().addInitScript(() => localStorage.setItem('themeColors', JSON.stringify({ dark: { bg: '#ff0000', fg: '#ffffff' } })));
+  await own.goto(BASE + '/');
+  await loaderReady(own);
+  await waitFor('the person\'s own background', async () => red(await step900(own)) || await step900(own));
+});
+
+test('with a gradient on, a chat opened as a tab keeps its composer\'s fills, as the main chat does', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear',
+    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const now = Math.floor(Date.now() / 1000);
+  const chat = async (title, content) => {
+    const user = { id: 'u1', parentId: null, childrenIds: ['a1'], role: 'user', content: 'Hello', timestamp: now };
+    const answer = { id: 'a1', parentId: 'u1', childrenIds: [], role: 'assistant', content, model: 'none', done: true, timestamp: now };
+    const made = await api('POST', '/api/v1/chats/new', { chat: { title, models: ['none'],
+      history: { messages: { u1: user, a1: answer }, currentId: 'a1' }, messages: [user, answer] } }, admin);
+    if (!made.json || !made.json.id) throw new Error('Could not make a chat: ' + made.status);
+    return made.json.id;
+  };
+  const other = await chat('Other', 'An answer');
+  const main = await chat('Main', 'An answer');
+  // The main chat with the other open as a tab beside it, as Open WebUI saves it
+  const tab = { id: 'chat:2f0c4f4e-6a8e-4c43-9d2c-0d7a1f3e5b61', kind: 'chat', label: 'Other', href: '/c/' + other, chatId: other };
+  const tabs = [{ id: 'main-chat', kind: 'chat', label: 'Main' }, tab];
+  const saved = await api('POST', `/api/v1/chats/${main}/view`, { state: { schemaVersion: 1, selectedMachineId: null, panels: {
+    tabs, activeId: tab.id, history: ['main-chat'], groups: [{ id: 'default', tabIds: tabs.map((t) => t.id), activeId: tab.id }],
+    activeGroupId: 'default', layout: { type: 'group', groupId: 'default' } } } }, admin);
+  if (saved.status !== 200) throw new Error('Could not save the tabs: ' + saved.status + ' ' + JSON.stringify(saved.json));
+  try {
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/c/' + main);
+    await loaderReady(page);
+    await page.click('[role="tab"][id^="chat-panel-chat%3A"]', { timeout: WAIT_MS });
+    await page.waitForSelector('[data-composer-id^="note-chat-input-"]', { timeout: WAIT_MS });
+    // Parts of a composer that ask for a fill and were left without one
+    const cleared = (sel) => page.evaluate((sel) => {
+      const root = document.querySelector(sel);
+      if (!root) return null;
+      const asked = [...root.querySelectorAll('*')].filter((el) => /(^| )(dark:)?bg-(base|gray)-\d/.test(String(el.className)));
+      return { asked: asked.length, cleared: asked.filter((el) => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)').map((el) => String(el.className).slice(0, 60)) };
+    }, sel);
+    await waitFor('the chat tab\'s composer', async () => {
+      const tab = await cleared('[data-composer-id^="note-chat-input-"]');
+      return tab && !tab.cleared.length || JSON.stringify(tab);
+    });
+  } finally {
+    await api('DELETE', `/api/v1/chats/${main}`, undefined, admin);
+    await api('DELETE', `/api/v1/chats/${other}`, undefined, admin);
+  }
+});
+
+test('Surfaces\' Dialog fill reaches a dialog\'s panel but not the backdrop a phone\'s drawer draws', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance', { surfacesEnabled: true, surfaceDialogOpacity: 50 }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const page = await openPage({ token: admin });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  // Common/Drawer.svelte swiped in on a phone, and Common/Modal.svelte
+  const seen = () => page.evaluate(() => {
+    document.querySelectorAll('.tdp-test-modal').forEach((el) => el.remove());
+    const make = (html) => { const el = document.createElement('div'); el.innerHTML = html; const m = el.firstElementChild; document.body.appendChild(m); return m; };
+    const drawer = make('<div class="modal tdp-test-modal fixed end-0 bottom-0 start-0 flex"><div class="absolute inset-0 bg-base-1000"></div><div class="relative mt-auto w-full bg-base-50 dark:bg-base-900"></div></div>');
+    const modal = make('<div class="modal tdp-test-modal fixed top-0 end-0 start-0 bottom-0 bg-base-1000/45 dark:bg-base-1000/60"><div class="m-auto bg-base-0 dark:bg-base-900 rounded-2xl"></div></div>');
+    const bg = (el) => getComputedStyle(el).backgroundColor;
+    const out = { backdrop: bg(drawer.children[0]), drawerPanel: bg(drawer.children[1]), dialog: bg(modal.children[0]) };
+    document.querySelectorAll('.tdp-test-modal').forEach((el) => el.remove());
+    return out;
+  });
+  await waitFor('the Dialog fill on both panels and not on the backdrop', async () => {
+    const c = await seen();
+    // The fill is translucent; the backdrop keeps Open WebUI's solid colour
+    const alpha = (v) => { const m = v.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? Number(m[1] ?? m[2]) : 1; };
+    return (alpha(c.dialog) < 1 && alpha(c.drawerPanel) < 1 && alpha(c.backdrop) === 1) || JSON.stringify(c);
+  });
+});
+
+test('Surfaces\' Buttons fill skips black and white action buttons, 0.14\'s included', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance', { surfacesEnabled: true, surfaceButtonsOpacity: 50 }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const page = await openPage({ token: admin });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  // workspace/Models/ModelEditor.svelte's round action button, and a grey one
+  await page.waitForSelector('.app', { timeout: WAIT_MS });
+  const seen = () => page.evaluate(() => {
+    const host = document.createElement('div');
+    host.innerHTML = '<button class="rounded-full bg-base-900 p-1 text-base-0 shadow-sm transition dark:bg-base-0 dark:text-base-1000">A</button>' +
+      '<button class="rounded-lg bg-base-100 px-2 dark:bg-base-850">B</button>';
+    document.querySelector('.app').appendChild(host);
+    const [action, grey] = [...host.children].map((b) => getComputedStyle(b).backgroundColor);
+    host.remove();
+    return { action, grey };
+  });
+  const alpha = (v) => { const m = v.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? Number(m[1] ?? m[2]) : 1; };
+  await waitFor('the grey button filled and the action button left alone', async () => {
+    const c = await seen();
+    return (alpha(c.grey) < 1 && alpha(c.action) === 1) || JSON.stringify(c);
+  });
 });
 
 test('Settings marks the Themes tab whose theme is in use', async ({ admin }) => {
@@ -3186,7 +3425,26 @@ test('a personal theme hides the background image of a folder it names', async (
   await fresh.goto(BASE + '/folders/' + folder);
   await loaderReady(fresh);
   await expectChatBackground(fresh, false, 'the folder\'s background');
-  await removePersonalTheme(user);
+  // A chat inside the folder has the chat's address and shows the folder's picture
+  const now = Math.floor(Date.now() / 1000);
+  const message = { id: 'm1', parentId: null, childrenIds: [], role: 'user', content: 'In a folder', timestamp: now };
+  const made = await api('POST', '/api/v1/chats/new', { folder_id: folder, chat: { title: 'In a folder', history: { messages: { m1: message }, currentId: 'm1' }, messages: [message] } }, user);
+  if (!made.json || !made.json.id) throw new Error('Could not make a chat: ' + made.status);
+  try {
+    await removePersonalTheme(user);
+    const shown = await openPage({ token: user });
+    await shown.goto(BASE + '/c/' + made.json.id);
+    await loaderReady(shown);
+    await expectChatBackground(shown, true, 'the folder\'s background in its chat before the theme names it');
+    await saveTheme(user, hidingBackgrounds(markerTheme('mine'), { folders: [folder] }), true);
+    const inside = await openPage({ token: user });
+    await inside.goto(BASE + '/c/' + made.json.id);
+    await loaderReady(inside);
+    await expectChatBackground(inside, false, 'the folder\'s background in a chat inside it');
+  } finally {
+    await api('DELETE', `/api/v1/chats/${made.json.id}`, undefined, user);
+    await removePersonalTheme(user);
+  }
 });
 
 // How much of Open WebUI's background image, and the dimming layer over it, shows
@@ -3445,7 +3703,7 @@ test('with personal themes off, a page claims its stream only when it fades the 
       fadingWithCookie: await claims(fading, true),
     };
     // A browser signed in with cookies always names itself to the stream, so
-    // a page without the cookie only exists on releases before 0.14.3
+    // a page without the cookie only exists on releases before 0.14.2
     if (!COOKIE_SESSIONS) got.fadingWithoutCookie = await claims(fading, false);
     const expected = { plain: 0, fadingWithCookie: 0, ...(COOKIE_SESSIONS ? {} : { fadingWithoutCookie: 1 }) };
     if (JSON.stringify(got) !== JSON.stringify(expected)) throw new Error('claims: ' + JSON.stringify(got));
@@ -3633,7 +3891,7 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     if (framed !== '200,200,200,200') throw new Error('a save from a framed designer was refused: ' + framed);
     // No Origin at all, as from curl, signed in by the cookie alone
     const res = await fetch(BASE + ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'token=' + admin }, body: JSON.stringify(markerTheme('instance')) });
-    // Since 0.14.3 Open WebUI itself refuses a write that a cookie signs in
+    // Since 0.14.2 Open WebUI itself refuses a write that a cookie signs in
     // unless it names this origin, before the route is reached
     if (COOKIE_SESSIONS) {
       const why = res.status === 403 ? (await res.json()).detail : '';
@@ -3655,7 +3913,7 @@ async function uploadPagePicture(admin, base64, page) {
   return (await res.json()).url;
 }
 function deletePagePictures(admin) {
-  return Promise.all([null, 'workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'].map((page) =>
+  return Promise.all([null, 'workspace', 'notes', 'calendar', 'tasks', 'teams', 'channels', 'settings', 'automations', 'playground'].map((page) =>
     fetch(BASE + ROUTE + '/page-background' + (page ? '?page=' + page : ''), { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } })));
 }
 // A control in one page's row of the Backgrounds tab
@@ -3669,7 +3927,7 @@ test('an uploaded page picture shows with or without Open WebUI\'s token cookie,
   const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
   try {
     await showing(await upload(PNG_1PX));
-    // Without the cookie, only a release before 0.14.3 is still signed in
+    // Without the cookie, only a release before 0.14.2 is still signed in
     const cases = COOKIE_SESSIONS ? [true] : [false, true];
     for (const cookie of cases) {
       const page = await openPage({ token: admin });
@@ -3783,10 +4041,85 @@ test('the Library shows the Notes picture, as a single note does, and Tasks has 
   }
 });
 
+test('a team\'s page keeps the chat\'s background until Teams has a picture of its own', async ({ admin }) => {
+  const teams = await uploadPagePicture(admin, PNG_1PX, 'teams');
+  const go = (page, where) => page.evaluate((w) => history.pushState(history.state, '', w), where);
+  // Whether the theme hides Open WebUI's background image
+  const hidesChatBg = (page) => page.evaluate(() => {
+    const style = document.getElementById('owui-tdp-hidden-bg');
+    return !!style && style.textContent.includes('div.pointer-events-none.absolute.bg-cover[style*="background-image"] + div.pointer-events-none { display: none');
+  });
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { workspace: { source: 'url', url: teams, share: 60 } } }));
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await new Promise((r) => setTimeout(r, 1000));
+    await go(page, '/workspace/models');
+    await waitFor('the chat\'s background hidden on Workspace', async () => await hidesChatBg(page) || 'shown');
+    await go(page, '/teams/a-team');
+    await waitFor('the chat\'s background kept on a team\'s page', async () => !(await hidesChatBg(page)) || 'hidden');
+    if ((await pageBackdrop(page)) !== 'none') throw new Error('a picture behind a team\'s page without one: ' + await pageBackdrop(page));
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { teams: { source: 'url', url: teams, share: 60 } } }));
+    await waitFor('the Teams picture', async () => (await pageBackdrop(page)).includes('blob:') || await pageBackdrop(page));
+    if (!(await hidesChatBg(page))) throw new Error('the chat\'s background still shows over the Teams picture');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
+  }
+});
+
+test('a page opened as a tab beside a chat shows its own picture while it is in front', async ({ admin }) => {
+  const notes = await uploadPagePicture(admin, PNG_1PX, 'notes');
+  const now = Math.floor(Date.now() / 1000);
+  const user = { id: 'u1', parentId: null, childrenIds: ['a1'], role: 'user', content: 'Where are my notes?', timestamp: now };
+  const answer = { id: 'a1', parentId: 'u1', childrenIds: [], role: 'assistant', content: 'In [your notes](/library/notes).', model: 'none', done: true, timestamp: now };
+  const made = await api('POST', '/api/v1/chats/new', { chat: { title: 'Page tab', models: ['none'],
+    history: { messages: { u1: user, a1: answer }, currentId: 'a1' }, messages: [user, answer] } }, admin);
+  if (!made.json || !made.json.id) throw new Error('Could not make a chat: ' + made.status);
+  const chatUrl = BASE + '/c/' + made.json.id;
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { notes: { source: 'url', url: notes, share: 60 } } }));
+    const page = await openPage({ token: admin });
+    await page.goto(chatUrl);
+    await loaderReady(page);
+    await page.waitForSelector('.chat-assistant a[href="/library/notes"]', { timeout: WAIT_MS });
+    if ((await pageBackdrop(page)) !== 'none') throw new Error('a picture behind the chat: ' + await pageBackdrop(page));
+    // Open WebUI opens the link as a tab and keeps the chat's address
+    await page.click('.chat-assistant a[href="/library/notes"]');
+    await waitFor('the Notes picture behind its tab', async () => (await pageBackdrop(page)).includes('blob:') || await pageBackdrop(page));
+    if (page.url() !== chatUrl) throw new Error('the address changed to ' + page.url());
+    // Back to the chat's own tab
+    await page.click('[role="tab"]#chat-panel-main-chat');
+    await waitFor('no picture behind the chat again', async () => (await pageBackdrop(page)) === 'none' || await pageBackdrop(page));
+    // A load restores the tabs as they were saved
+    await page.click('[role="tab"][id^="chat-panel-page%3A"]');
+    await waitFor('the Notes picture again', async () => (await pageBackdrop(page)).includes('blob:') || await pageBackdrop(page));
+    await new Promise((r) => setTimeout(r, 1000));
+    const fresh = await openPage({ token: admin });
+    // Its saves are answered here, so the page learns the tab's address from
+    // the layout it loads
+    await fresh.route((url) => url.pathname === `/api/v1/chats/${made.json.id}/view`, (route) =>
+      route.request().method() === 'POST' ? route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }) : route.continue());
+    await fresh.goto(chatUrl);
+    await loaderReady(fresh);
+    await fresh.waitForSelector('[role="tab"][id^="chat-panel-page%3A"]', { timeout: WAIT_MS });
+    if ((await pageBackdrop(fresh)) !== 'none') throw new Error('a picture behind the chat after a load: ' + await pageBackdrop(fresh));
+    await fresh.click('[role="tab"][id^="chat-panel-page%3A"]');
+    await waitFor('the Notes picture after a load', async () => (await pageBackdrop(fresh)).includes('blob:') || await pageBackdrop(fresh));
+    if (page.errors.length || fresh.errors.length) throw new Error('page errors: ' + page.errors.concat(fresh.errors).join(' | '));
+  } finally {
+    await api('DELETE', `/api/v1/chats/${made.json.id}`, undefined, admin);
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
+  }
+});
+
 test('a theme saved with one picture for every page keeps it on each page it showed on, and deletes it once no page uses it', async ({ admin }) => {
   const legacy = await uploadPagePicture(admin, PNG_1PX);
   const served = async () => (await fetch(BASE + legacy, { headers: { Authorization: 'Bearer ' + admin } })).status;
-  const PAGES = ['workspace', 'notes', 'calendar', 'tasks', 'channels', 'settings', 'automations', 'playground'];
+  const PAGES = ['workspace', 'notes', 'calendar', 'tasks', 'teams', 'channels', 'settings', 'automations', 'playground'];
   try {
     await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { pages: { source: 'url', url: legacy, share: 60, off: ['notes'] } }));
     // The loader reads the old shape as it is
