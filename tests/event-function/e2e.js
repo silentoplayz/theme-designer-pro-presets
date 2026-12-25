@@ -2846,6 +2846,49 @@ test('an update of a theme applied whole asks nothing about parts a valve switch
   if (wrong.length) throw new Error(wrong.join(' || '));
 });
 
+test('two updates that ask at the same time are asked and answered one after the other', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/';
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, version, change = {}) => ({ name, version, updateUrl: raw + name.toLowerCase() + '.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], ...change }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [theme('Ember', '1.0.0'), theme('Reef', '1.0.0')] }) }, admin);
+  const page = await openDesigner(admin);
+  const arrive = {};
+  await page.route(/raw\.githubusercontent\.com/, async (r) => {
+    const name = (/main\/(ember|reef)\.json/.exec(r.request().url()) || [])[1];
+    const json = (body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (/manifest\.json/.test(r.request().url())) return json({ manifestVersion: 1, themes: Object.fromEntries(['Ember', 'Reef'].map((n) => [n, theme(n, '2.0.0')])) });
+    if (!name) return r.fulfill({ status: 404, body: '' });
+    await new Promise((ok) => { arrive[name] = ok; });
+    return json(theme(name === 'ember' ? 'Ember' : 'Reef', '2.0.0', { canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${name} */ };` }));
+  });
+  const shown = () => page.evaluate(() => (document.getElementById('ask-modal').style.display === 'flex' && /^(\w+) adds/.exec(document.getElementById('ask-modal-msg').textContent) || [])[1] || 'nothing');
+  const gallery = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', ');
+  await page.click('#check-updates-btn');
+  // A row found through the manifest downloads its theme on the click
+  for (const i of [0, 1]) await page.click(`#update-results-list .js-apply-manifest-update[data-index="${i}"]`, { timeout: WAIT_MS });
+  await waitFor('both downloads on their way', async () => !!(arrive.ember && arrive.reef));
+  arrive.ember();
+  await waitFor('the question about Ember', async () => { const got = await shown(); return got === 'Ember' || got; });
+  arrive.reef();
+  await new Promise((r) => setTimeout(r, 1000));
+  const first = await shown();
+  // A double click, whose second click mustn't answer the question that comes next
+  await page.dblclick('#ask-modal-confirm-btn');
+  await waitFor('an update installed', async () => /2\.0\.0/.test(await gallery()) || 'none');
+  await new Promise((r) => setTimeout(r, 1000));
+  const installed = await gallery();
+  if (installed !== (first === 'Ember' ? 'Ember 2.0.0, Reef 1.0.0' : 'Ember 1.0.0, Reef 2.0.0')) throw new Error(`Install on the question about ${first} left the gallery at: ${installed}`);
+  if (first !== 'Ember') throw new Error('the question about Reef took the place of the one about Ember');
+  if (await shown() !== 'Reef') throw new Error(`after the question about Ember, ${await shown()} was asked`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#ask-modal', { state: 'hidden', timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 1500));
+  if (await gallery() !== 'Ember 2.0.0, Reef 1.0.0') throw new Error('after a no to Reef the gallery is: ' + await gallery());
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;

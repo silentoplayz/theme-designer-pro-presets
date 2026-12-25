@@ -18,6 +18,7 @@ They cover how a theme reaches each page:
 - the designer opening without errors, with nothing to undo
 - a theme update asking before it switches on parts left out in Apply Library Theme, one by one and through Update All, and a theme in use whole updating without that question
 - an update reaching its own theme when others were installed since it was found or while it asks, and installing nothing, with a notice, once another designer changed the gallery
+- two questions at once asked and answered one after the other, a double click answering only the first
 - the designer hiding its OLED tab where Open WebUI retired OLED Dark (0.13.5 and later), and never switching anyone to it
 - a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs. [`css-cases.js`](css-cases.js) lists more of both, and the [Launcher's tests](../launcher/) put its own check through the same list
 - a theme update saying so first when it changes a script or CSS or switches it on, and not when only colors change
