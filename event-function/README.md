@@ -557,6 +557,7 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 
 - **The sidebar is solid again on Open WebUI 0.13.4.** Since 1.23.0, a theme from the designer left the open sidebar and the page behind it without a color there. On a phone the chat showed through the sidebar, and on a wider screen the sidebar lost its own shade. Both have the theme's colors again. On Open WebUI 0.13.5 and later nothing changes.
 - **On 0.13.4, open the designer once after updating.** That writes the saved theme again with the fix, with nothing to change first. If the designer opens in Draft, click **Publish**. A personal theme gets the fix when its owner opens their own **Themes** tab.
+- **Update All leaves out the updates you ignored.** After **Ignore** on an update in the list, **Update All** installed it all the same.
 
 ## 📝 What's New in 1.28.5
 

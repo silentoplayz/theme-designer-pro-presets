@@ -8324,7 +8324,7 @@ self.onmessage = (e) =&gt; {
                             <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. <b>▸ View Changes</b> shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and a warning appears when the update adds or changes a Canvas FX script or custom CSS. Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
                             <li><b>What Gets Updated:</b> The update replaces all mode data (Dark, OLED, Light, Her) and syncs the version, description, author and target version from the remote. Your local theme name and URLs are preserved. If the theme is in use in any mode, the update goes live right away. An update that changes a Canvas FX script or custom CSS asks you to confirm first.</li>
                             <li><b>Parts You Left Out:</b> When you applied the theme without some of its parts, or changed them since, an update asks whether to switch those to the theme&rsquo;s version. <b>Keep as they are</b> leaves them alone and updates everything else. The palette always comes with the update.</li>
-                            <li><b>Ignored Updates:</b> Ignoring remembers that exact version step for that Update URL, in this browser only. A newer remote version, or a change to your local version, shows the update again.</li>
+                            <li><b>Ignored Updates:</b> Ignoring remembers that exact version step for that Update URL, in this browser only. A newer remote version, or a change to your local version, shows the update again. <b>Update All</b> leaves an ignored update out.</li>
                         </ul>
                         <h4>Global Update Check</h4>
                         <ul>
@@ -11383,14 +11383,18 @@ self.onmessage = (e) => {
                 _openQuestion = null;
                 btn.removeEventListener('click', onConfirm);
                 modal.removeEventListener('close', onClose);
+                modal.removeEventListener('click', onClick, true);
                 hideModal('ask-modal');
                 resolve(ok);
             };
-            // Not the second click of a double click on the question before
-            const onConfirm = (e) => { if (e.detail < 2) settle(true); };
+            const onConfirm = () => settle(true);
             const onClose = () => settle(false);
+            // The second click of a double click on the question before, or on
+            // what asked, doesn't reach the buttons or the backdrop
+            const onClick = (e) => { if (e.detail > 1) e.stopImmediatePropagation(); };
             btn.addEventListener('click', onConfirm);
             modal.addEventListener('close', onClose);
+            modal.addEventListener('click', onClick, true);
             showModal('ask-modal');
         });
         return _openQuestion;
@@ -18560,6 +18564,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         // may have re-pointed at a different theme
         window._pendingBatchUpdates = {};
         window._pendingBatchIndices = [];
+        _batchBusy = new Set();
         window._pendingBatchMeta = {};
         window._pendingBatchLocals = {};
         const updateAllBtn = $('update-all-btn');
@@ -18649,10 +18654,35 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         showModal('update-results-modal');
     });
 
-    function markUpdateApplied(btn) {
-        btn.innerText = 'Updated!';
+    function markUpdateApplied(btn, label = 'Updated!') {
+        btn.innerText = label;
         btn.disabled = true;
         btn.style.opacity = '0.5';
+    }
+
+    // The themes in the list being updated right now. Another click, on the row
+    // or on Update All, leaves them out. _pendingBatchIndices holds all that
+    // are still to update, these included and ignored ones not.
+    let _batchBusy = new Set();
+
+    function dropFromBatch(left, idx) {
+        const at = left.indexOf(idx);
+        if (at >= 0) left.splice(at, 1);
+    }
+
+    async function updateFromRow(btn, idx, install) {
+        const left = window._pendingBatchIndices, busy = _batchBusy;
+        if (busy.has(idx)) return;
+        busy.add(idx);
+        try {
+            if (!(await install({ local: window._pendingBatchLocals[idx] }))) return;
+            dropFromBatch(left, idx);
+            markUpdateApplied(btn);
+            // Not the button of a newer list, from another Check for Updates
+            if (!left.length && left === window._pendingBatchIndices) markUpdateApplied($('update-all-btn'), 'All Updated!');
+        } finally {
+            busy.delete(idx);
+        }
     }
 
     // The update-results rows' remote strings are read back from data-*
@@ -18667,7 +18697,12 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const lv = ignoreBtn.getAttribute('data-lv') || '';
                 const rv = ignoreBtn.getAttribute('data-rv') || '';
                 const row = document.getElementById(ignoreBtn.getAttribute('data-row') || '');
+                const idx = row ? _attrIndex(row, 'data-update-index') : null;
+                if (_batchBusy.has(idx)) return showToast('This update is already being installed');
                 ignoreUpdate(url, lv, rv);
+                const left = window._pendingBatchIndices, all = $('update-all-btn');
+                dropFromBatch(left, idx);
+                if (!left.length) markUpdateApplied(all, all.textContent);
                 if (row) { row.style.opacity = '0.3'; row.style.pointerEvents = 'none'; }
                 showToast(`Ignored v${lv} → v${rv}`);
                 return;
@@ -18677,7 +18712,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const idx = _attrIndex(updBtn, 'data-index');
                 const url = updBtn.getAttribute('data-url') || '';
                 if (idx === null) return;
-                if (await applyManifestUpdate(idx, url, { local: (window._pendingBatchLocals || {})[idx] })) markUpdateApplied(updBtn);
+                await updateFromRow(updBtn, idx, opts => applyManifestUpdate(idx, url, opts));
                 return;
             }
             // Non-manifest rows already hold the payload
@@ -18687,7 +18722,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 if (idx === null) return;
                 const remote = (window._pendingBatchUpdates || {})[idx];
                 if (!remote) return;
-                if (await applyThemeUpdate(idx, remote, { local: (window._pendingBatchLocals || {})[idx] })) markUpdateApplied(batchBtn);
+                await updateFromRow(batchBtn, idx, opts => applyThemeUpdate(idx, remote, opts));
                 return;
             }
         });
@@ -19131,9 +19166,19 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     });
 
     window.applyAllBatchUpdates = async function() {
-        const indices = window._pendingBatchIndices || [];
+        const left = window._pendingBatchIndices || [], busy = _batchBusy;
+        const indices = left.filter(idx => !busy.has(idx));
         if (indices.length === 0) return;
+        indices.forEach(idx => busy.add(idx));
+        try {
+            await installUpdates(indices, left);
+        } finally {
+            indices.forEach(idx => busy.delete(idx));
+        }
+    };
 
+    // Takes each theme it updates out of `left`
+    async function installUpdates(indices, left) {
         // One question for the batch: one per theme was dozens of dialogs in a
         // row, the point where a browser offers to stop the page asking
         const snaps = Object.assign([], getSnapshots(), window._pendingBatchLocals);
@@ -19160,29 +19205,34 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             if (remote) ok = await applyThemeUpdate(idx, remote, opts);
             else if (manifestUrl) ok = await applyManifestUpdate(idx, manifestUrl, opts);
             else noSource++;
-            if (ok) okCount++;
-            else failed.push(idx);
+            if (ok) {
+                okCount++;
+                // Retry re-applies only the failures: a success applied again
+                // could hit a snapshot index that has since shifted
+                dropFromBatch(left, idx);
+            } else {
+                failed.push(idx);
+            }
         }
 
-        // Retry re-applies only the failures: a success applied again could hit
-        // a snapshot index that has since shifted
-        window._pendingBatchIndices = failed.slice();
-
+        // Another Check for Updates has made a new list since
+        const isShown = left === window._pendingBatchIndices;
         const listEl = $('update-results-list');
-        if (listEl) {
+        if (listEl && isShown) {
             listEl.querySelectorAll('button.btn-primary').forEach(btn => {
                 const row = btn.closest('[data-update-index]');
                 const rowIdx = row ? _attrIndex(row, 'data-update-index') : null;
-                if (rowIdx === null || failed.includes(rowIdx)) return;  // leave it actionable
+                if (!indices.includes(rowIdx) || failed.includes(rowIdx)) return;  // leave it actionable
                 markUpdateApplied(btn);
             });
         }
 
         const updateAllBtn = $('update-all-btn');
-        if (updateAllBtn) {
-            updateAllBtn.innerText = failed.length ? 'Retry Failed' : 'All Updated!';
-            updateAllBtn.disabled = failed.length === 0;
-            updateAllBtn.style.opacity = failed.length ? '1' : '0.5';
+        if (updateAllBtn && isShown) {
+            // What is left without a failure is a row still updating
+            updateAllBtn.innerText = failed.length ? 'Retry Failed' : left.length ? 'Update All' : 'All Updated!';
+            updateAllBtn.disabled = !left.length;
+            updateAllBtn.style.opacity = left.length ? '1' : '0.5';
         }
 
         if (failed.length) {
@@ -19191,7 +19241,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         } else {
             showToast(`Updated ${okCount} theme(s)!`);
         }
-    };
+    }
 
     // App Initialization
     (function() {
