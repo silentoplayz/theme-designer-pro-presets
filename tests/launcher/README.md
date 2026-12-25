@@ -23,6 +23,8 @@ They cover:
 
 They need a fresh, throwaway Open WebUI whose only OpenAI connection is the stub. They sign up its first account as admin and change its themes, so never point them at an instance you use. The animated backgrounds come from this repository's catalog on GitHub, so the Open WebUI container needs internet access.
 
+They work with Open WebUI 0.14.2 and later, where a browser is signed in only by cookies, and with older releases. [`open-webui.js`](../open-webui.js), which the [event function's tests](../event-function/) use too, signs in both ways.
+
 ```bash
 docker network create tdp-launcher
 docker run -d --rm --name tdp-stub --network tdp-launcher -v "$PWD/tests/launcher:/stub:ro" python:3.12-slim \

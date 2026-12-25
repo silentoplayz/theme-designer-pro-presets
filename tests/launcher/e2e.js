@@ -20,28 +20,20 @@ const ADMIN = {name: 'Admin', email: 'admin@tdp.test', password: 'tdp-e2e-admin-
 const USER = {name: 'User', email: 'user@tdp.test', password: 'tdp-e2e-user-pw'};
 const PUBLIC = [{principal_type: 'user', principal_id: '*', permission: 'read'}];
 
-async function api(method, p, token, body) {
-  const headers = {'Content-Type': 'application/json'};
-  if (token) headers.Authorization = 'Bearer ' + token;
-  const r = await fetch(base + p, {method, headers, body: body ? JSON.stringify(body) : undefined});
-  const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch (e) {}
-  return {status: r.status, json, text};
-}
+const openWebUI = require('../open-webui.js')(base), {ACCOUNTS, signIn} = openWebUI;
+const api = (method, p, token, body) => openWebUI.api(method, p, body, token);
+let COOKIE_SESSIONS = false;
 const personalState = token => api('GET', DESIGNER + '/me/state.json', token).then(r => r.status === 200 && r.json && Object.keys(r.json).length ? r.json : null);
 const instanceState = token => api('GET', DESIGNER + '/state.json', token).then(r => r.status === 200 ? r.json : null);
 
-async function signIn(account) {
-  const r = await api('POST', '/api/v1/auths/signin', null, {email: account.email, password: account.password});
-  return r.status === 200 ? r.json.token : null;
-}
-
 // The accounts, the event function, the Launcher, and a model that has it with native function calling
 async function setUp() {
+  COOKIE_SESSIONS = await openWebUI.detectCookieSessions();
   let admin = await signIn(ADMIN);
   if (!admin) {
     const r = await api('POST', '/api/v1/auths/signup', null, ADMIN);
     if (r.status !== 200 || r.json.role !== 'admin') throw new Error('Could not create the admin account: ' + r.status);
-    admin = r.json.token;
+    admin = r.json.token; ACCOUNTS.set(admin, ADMIN);
   }
   let user = await signIn(USER);
   if (!user) { await api('POST', '/api/v1/auths/add', admin, {...USER, role: 'user'}); user = await signIn(USER); }
@@ -74,15 +66,28 @@ async function setUp() {
   }
   async function pageFor(token, viewport = {width: 1440, height: 1000}) {
     const ctx = await browser.newContext({viewport, colorScheme: 'dark'});
+    if (COOKIE_SESSIONS) await openWebUI.signInBrowser(ctx, ACCOUNTS.get(token));
     // Init scripts run in every frame, the sandboxed card's too, where storage throws
-    await ctx.addInitScript(t => { try { localStorage.token = t; localStorage.theme = 'dark'; } catch (e) {} }, token);
-    const page = await ctx.newPage();
-    page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
-    if (process.env.DEBUG_CONSOLE) { page.on('console', m => console.log('  console', m.type(), m.text().slice(0, 200))); page.on('crash', () => console.log('  CRASH')); }
-    page.on('dialog', d => d.accept());
-    await page.goto(base + '/?model=theme-bot-tools'); await page.locator('#chat-input').waitFor();
-    const okay = page.getByRole('button', {name: "Okay, Let's Go!"}); if (await okay.isVisible().catch(() => false)) await okay.click();
-    return page;
+    await ctx.addInitScript(t => { try { if (t) localStorage.token = t; localStorage.theme = 'dark'; } catch (e) {} }, COOKIE_SESSIONS ? null : token);
+    // Now and then Chrome never hands a page one of its answers (seen while other containers came and went), and the
+    // page stays stuck. Another one then, rather than the same again, which would keep the first load's errors.
+    for (let tries = 1; ; tries++) {
+      const page = await ctx.newPage();
+      page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
+      if (process.env.DEBUG_CONSOLE) { page.on('console', m => console.log('  console', m.type(), m.text().slice(0, 200))); page.on('crash', () => console.log('  CRASH')); }
+      page.on('dialog', d => d.accept());
+      await page.goto(base + '/?model=theme-bot-tools');
+      try {
+        await page.locator('#chat-input').waitFor({timeout: 15000});
+        // Newer Open WebUI shows the input before its models are in, and a message sent then stays in it
+        await page.locator('[id^=model-selector]', {hasText: 'Theme Bot'}).first().waitFor({timeout: 15000});
+      } catch (e) {
+        if (tries === 3) throw e;
+        console.log('  (a page got stuck loading: opening another)'); await page.close(); continue;
+      }
+      const okay = page.getByRole('button', {name: "Okay, Let's Go!"}); if (await okay.isVisible().catch(() => false)) await okay.click();
+      return page;
+    }
   }
   async function ask(page, text) {
     await page.locator('#chat-input').click(); await page.keyboard.insertText(text); await page.keyboard.press('Enter');
