@@ -43,7 +43,7 @@ const WAIT_MS = 15000;
 
 // ── Open WebUI API ──
 
-const { api, ACCOUNTS, detectCookieSessions, DEVICES, signInBrowser, signIn } = require('../open-webui.js')(BASE);
+const { api, ACCOUNTS, detectCookieSessions, DEVICES, signInBrowser, signIn, renew } = require('../open-webui.js')(BASE);
 let COOKIE_SESSIONS = false;
 
 async function setUpAccounts() {
@@ -2742,6 +2742,187 @@ test('an update installs nothing once another designer changed the gallery while
   }
 });
 
+// Another designer's gallery save, and the page knowing about it
+async function saveGalleryElsewhere(admin, page, library) {
+  await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify(library) }, admin);
+  await page.waitForFunction(() => _reloadPending, null, { timeout: WAIT_MS });
+  // Said over the live connection, or once this page's own saves have answered
+  await new Promise((r) => setTimeout(r, 300));
+}
+
+test('Delete confirmed after another designer changed the gallery deletes nothing, keeps their change and says so', async ({ admin }) => {
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, h) => ({ name, version: '1.0.0', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) });
+  const ember = theme('Ember', 10), reef = theme('Reef', 190), theirs = theme('Theirs', 60);
+  const state = { ...live, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 1 }])) };
+  const names = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => t.name).join(', ');
+  // Told as it happens, or by the resync of a connection that was down
+  for (const down of [false, true]) {
+    const how = down ? 'with the connection down when they saved' : 'with the connection up';
+    await api('POST', ROUTE, { css: `/* ${how} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots: [ember, reef] }) }, admin);
+    const page = await designerWithSaves(admin, false, down);
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .delete-snapshot');
+    await page.waitForSelector('#delete-modal', { state: 'visible', timeout: WAIT_MS });
+    if (down) {
+      await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots: [theirs, ember, reef] }) }, admin);
+      page.streamBack();
+      await page.waitForFunction(() => _reloadPending, null, { timeout: WAIT_MS });
+      await new Promise((r) => setTimeout(r, 300));
+    } else await saveGalleryElsewhere(admin, page, { snapshots: [theirs, ember, reef] });
+    page.saves.posted = 0;
+    await page.click('#confirm-delete-btn');
+    const seen = [];
+    await waitFor(`the reload that shows their gallery, ${how}`, async () => {
+      const now = await names();
+      if (seen.at(-1) !== now) seen.push(now);
+      return !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded';
+    }, 20000);
+    seen.push(await names());
+    if (seen.some((now) => now !== 'Theirs, Ember, Reef')) throw new Error(`${how}, the gallery went through: ${seen.join(' | ')}`);
+    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body.innerText), null, { timeout: WAIT_MS })
+      .catch(() => { throw new Error(`${how}, nothing said that Ember was not deleted`); });
+    const ref = (await savedState(admin))._activeThemeRef;
+    if (ref?.dark?.id !== 1) throw new Error(`${how}, Dark's gallery theme moved to ${JSON.stringify(ref?.dark)}`);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  }
+});
+
+test('nothing that changes the gallery saves over another designer\'s change to it, from a dialog, a download or a reset with a backup', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/';
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name) => ({ name, version: '1.0.0', updateUrl: raw + name + '.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m] }])) });
+  const stops = [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }];
+  const library = { snapshots: [theme('Ember'), theme('Reef')], css_presets: [{ name: 'Snippet', code: 'a{}' }],
+    canvas_presets: [{ name: 'Animation', script: LIVE_SCRIPT }], gradient_presets: [{ name: 'Gradient', type: 'linear', stops }] };
+  // Every mode has CSS, a script and a gradient to save as presets
+  const own = markerTheme('instance', { customCssEnabled: true, customCSS: LIVE_CSS, canvasEnabled: true, canvasScript: LIVE_SCRIPT, gradientEnabled: true, gradientType: 'linear', gradientStops: stops });
+  await api('POST', ROUTE, { ...own, library: JSON.stringify(library) }, admin);
+  const page = await openDesigner(admin);
+  const arrive = {};
+  await page.route(/raw\.githubusercontent\.com|github\.io/, async (r) => {
+    const url = r.request().url(), json = (body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (/catalog\.json/.test(url)) return json({ themes: [theme('Cove'), theme('Dune')].map((t) => ({ ...t, importUrl: t.updateUrl })) });
+    const name = (/(Cove|Linked|themes-all)\.json/.exec(url) || [])[1];
+    if (!name) return r.fulfill({ status: 404, body: '' });
+    await new Promise((ok) => { arrive[name] = ok; });
+    return json(name === 'themes-all' ? { themes: [theme('Dune')] } : theme(name));
+  });
+  await page.reload();
+  await page.waitForSelector('#community-install-all-btn', { state: 'visible', timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 2500));
+  const posted = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname === ROUTE) posted.push(r.postDataJSON()?.library ? 'the gallery' : 'the theme'); });
+
+  // The three downloads are on their way when the other designer saves. An
+  // open dialog holds the reload off, and here one stays open throughout.
+  await page.evaluate(() => {
+    const open = document.createElement('div');
+    open.id = 'held-open-modal';
+    open.style.cssText = 'display:flex; position:fixed; width:0; height:0';
+    document.body.appendChild(open);
+    window.installCommunityTheme(0);
+    document.getElementById('confirm-install-all-btn').click();
+    document.getElementById('import-url-input').value = 'https://raw.githubusercontent.com/example/themes/main/Linked.json';
+    document.getElementById('import-url-load-btn').click();
+  });
+  await waitFor('the three downloads on their way', async () => Object.keys(arrive).length === 3 || Object.keys(arrive).join());
+  await saveGalleryElsewhere(admin, page, { ...library, snapshots: [theme('Theirs'), ...library.snapshots] });
+
+  const click = (id) => page.evaluate((id) => { document.getElementById(id).click(); }, id);
+  const call = (fn, ...args) => page.evaluate(([fn, args]) => { window[fn](...args); }, [fn, args]);
+  const backup = (button, box, confirm) => async () => { await click(button); await page.evaluate((box) => { document.getElementById(box).checked = true; }, box); await click(confirm); };
+  const json = (open, button, id, text) => async () => { await open(); await click(button); await page.evaluate(([id, text]) => { document.getElementById(id).value = text; }, [id, text]); };
+  const then = (open, confirm) => async () => { await open(); await click(confirm); };
+  const actions = {
+    'an install from Community Themes': async () => arrive.Cove(),
+    'Install All': async () => arrive['themes-all'](),
+    'an import from an address': async () => arrive.Linked(),
+    'a pasted theme': async () => { await page.evaluate((text) => { offerJsonImport(text, JSON.parse(text)); }, JSON.stringify(theme('Pasted'))); await click('clipboard-import-noapply-btn'); },
+    'a CSS file': () => page.evaluate(() => handleCssImport([new File(['b{}'], 'mine.css')])),
+    'Delete': then(() => call('requestDelete', 0), 'confirm-delete-btn'),
+    'Edit Theme': then(() => call('requestRename', 0), 'confirm-rename-btn'),
+    'Edit Theme\'s JSON': then(json(() => call('requestRename', 0), 'snapshot-json-edit-btn', 'snapshot-json-edit-textarea', JSON.stringify(theme('Edited'))), 'snapshot-json-save-btn'),
+    'Save as New Theme': then(() => call('saveSnapshot'), 'confirm-save-btn'),
+    'Save as New Theme\'s JSON': then(json(() => call('saveSnapshot'), 'save-json-edit-btn', 'save-json-edit-textarea', JSON.stringify(theme('New'))), 'save-json-save-btn'),
+    'Overwrite': then(() => call('updateSnapshot', 0), 'confirm-overwrite-btn'),
+    'Delete All Themes': then(() => click('delete-all-themes-btn'), 'confirm-delete-all-themes-btn'),
+    'Save CSS Snippet': then(() => call('saveCssSnapshot'), 'confirm-save-css-btn'),
+    'Rename Snippet': then(() => call('requestCssRename', 0), 'confirm-rename-css-btn'),
+    'Overwrite a snippet': () => call('updateCssSnapshot', 0),
+    'Delete Snippet': then(() => call('requestCssDelete', 0), 'confirm-delete-css-btn'),
+    'Delete All Snippets': then(() => click('delete-all-css-btn'), 'confirm-delete-all-css-btn'),
+    'Save Canvas Preset': then(() => call('saveCanvasSnapshot'), 'confirm-save-canvas-btn'),
+    'Delete All Presets': then(() => click('delete-all-canvas-btn'), 'confirm-delete-all-canvas-btn'),
+    'Save Gradient Preset': then(() => call('saveGradientPreset'), 'confirm-save-gradient-btn'),
+    'Rename Gradient Preset': then(() => call('requestRenameGradientPreset', 0), 'confirm-rename-gradient-btn'),
+    'Delete Gradient Preset': then(() => call('requestDeleteGradientPreset', 0), 'confirm-delete-gradient-btn'),
+    'Delete All Gradient Presets': then(() => click('delete-all-gradient-btn'), 'confirm-delete-all-gradient-btn'),
+    'Reset Mode with a backup': backup('reset-mode-btn', 'reset-backup-cb', 'confirm-reset-btn'),
+    'Global Reset with a backup': backup('nuclear-btn', 'nuclear-backup-cb', 'confirm-nuclear-btn')
+  };
+  const wrong = [];
+  posted.length = 0;
+  for (const [what, act] of Object.entries(actions)) {
+    await page.evaluate(() => { document.getElementById('action-toast').innerText = ''; });
+    await act();
+    // A gallery save goes out half a second after the change
+    await new Promise((r) => setTimeout(r, 700));
+    const left = await page.evaluate(() => ({ said: document.getElementById('action-toast').innerText,
+      open: [...document.querySelectorAll('.modal-overlay')].filter((m) => m.style.display === 'flex').map((m) => m.id) }));
+    const saved = [...new Set(posted.splice(0))];
+    if (saved.length) wrong.push(`${what} saved ${saved.join(' and ')}`);
+    else if (!/paused until this page reloads/.test(left.said)) wrong.push(`${what} said ${JSON.stringify(left.said)}`);
+    // Edit Theme and Save as New Theme stay open under their JSON editor
+    if (!/JSON/.test(what) && left.open.length) wrong.push(`${what} left ${left.open.join()} open`);
+    await page.evaluate(() => document.querySelectorAll('.modal-overlay').forEach((m) => { if (m.style.display === 'flex') hideModal(m.id); }));
+  }
+  // A theme save goes out up to 1.5 s after its change
+  await new Promise((r) => setTimeout(r, 1500));
+  if (posted.length) wrong.push(`afterwards the page saved ${posted.join(' and ')}`);
+  if (wrong.length) throw new Error(wrong.join('\n        '));
+  await page.evaluate(() => { window.__tdpNotReloaded = true; document.getElementById('held-open-modal').remove(); });
+  await waitFor('the reload', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded', 20000);
+  await page.waitForFunction(() => getSnapshots().length === 3, null, { timeout: WAIT_MS });
+  const now = (await api('GET', ROUTE + '/library.json', undefined, admin)).json;
+  const count = [now.snapshots, now.css_presets, now.canvas_presets, now.gradient_presets].map((list) => list.map((x) => x.name).join(', ')).join(' | ');
+  if (count !== 'Theirs, Ember, Reef | Snippet | Animation | Gradient') throw new Error('the gallery is now: ' + count);
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('a gallery save still waiting its half second, made here or sent as the designer opens, stops for another designer\'s', async ({ admin }) => {
+  // A designer sends its gallery as it opens when there is a theme in it
+  const ember = { name: 'Ember', version: '1.0.0', ...JSON.parse(markerTheme('instance').state) };
+  const library = (...names) => JSON.stringify({ snapshots: [ember], css_presets: names.map((name) => ({ name, code: 'a{}' })) });
+  const names = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.css_presets || []).map((p) => p.name).join(', ');
+  await saveTheme(admin, markerTheme('instance'));
+  for (const opening of [false, true]) {
+    const how = opening ? 'sent as the designer opened' : 'made here';
+    await api('POST', ROUTE, { css: '', state: '', library: library('Old') }, admin);
+    const page = await designerWithSaves(admin);
+    // Longer than half a second, so theirs surely comes first
+    const wait = () => page.evaluate(() => { if (_libTimer === null) return false; clearTimeout(_libTimer); _libTimer = setTimeout(postLibrary, 1200); window.__tdpNotReloaded = true; return true; });
+    let waiting = false;
+    if (opening) {
+      for (let i = 0; i < 5 && !waiting; i++) { await page.reload({ waitUntil: 'domcontentloaded' }); waiting = await wait(); }
+    } else {
+      await page.evaluate(() => { CSS_PRESETS.push({ name: 'Mine', code: 'a{}' }); syncLibrary(); });
+      waiting = await wait();
+    }
+    if (!waiting) throw new Error(`no gallery save was waiting, ${how}`);
+    await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: library('Theirs') }, admin);
+    await waitFor(`the reload that shows their gallery, ${how}`, async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded', 20000);
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 1500));
+    if (await names() !== 'Theirs') throw new Error(`${how}: the gallery is now ${await names()}`);
+    const said = await page.evaluate(() => /gallery change wasn’t saved/.test(document.body.innerText));
+    if (said === opening) throw new Error(`${how}: ${said ? 'it said a gallery change was lost, though nobody made one' : 'nothing said the change was lost'}`);
+    await page.context().close();
+  }
+});
+
 test('an update found before the gallery changed goes to its own theme, one by one and through Update All', async ({ admin }) => {
   const live = JSON.parse(markerTheme('instance').state);
   const theme = (name, version, h) => ({ name, version, updateUrl: `https://raw.githubusercontent.com/example/themes/main/${name.toLowerCase()}.json`, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) });
@@ -3050,6 +3231,73 @@ test('updates still running when the list is checked again leave Update All and 
     if (got !== 'Update All, Dune: Update') wrong.push(`through ${how}: ${got}`);
     await page.click(page.row(2));
     await page.expectGallery('Dune updated from the new list', 'Ember 2.0.0, Reef 2.0.0, Dune 2.0.0');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  }
+  if (wrong.length) throw new Error(wrong.join(' | '));
+});
+
+test('Update All keeps to the list it was started from when Check for Updates makes a new one', async ({ admin }) => {
+  let release;
+  const held = new Promise((ok) => { release = ok; }), offered = ['Ember', 'Reef'];
+  const page = await openUpdateList(admin, async (name) => { if (name === 'Ember') await held; return true; }, offered);
+  await page.click('#update-all-btn');
+  await answerAsk(page);
+  await waitFor('Ember\'s download on its way', async () => page.downloads.length > 0);
+  // Reef is deleted, so Dune takes its place, and Dune has an update by now
+  await page.click('#update-results-modal [data-dismiss]');
+  await page.click('#snapshot-list .preset-btn[data-index="1"] .delete-snapshot');
+  await page.click('#confirm-delete-btn');
+  await page.expectGallery('Reef deleted', 'Ember 1.0.0, Dune 1.0.0');
+  offered.push('Dune');
+  await page.click('#check-updates-btn');
+  await page.waitForSelector(page.row(1), { state: 'visible', timeout: WAIT_MS });
+  release();
+  await waitFor('the end of Update All', async () => page.notices.some((text) => /Updated \d/.test(text)) || page.notices.join(' / '));
+  await new Promise((r) => setTimeout(r, 1000));
+  await page.expectGallery('only Ember updated, as Dune was not in that list', 'Ember 2.0.0, Dune 1.0.0');
+  if (page.downloads.includes('Dune')) throw new Error('downloaded: ' + page.downloads.join());
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('a theme whose update finishes after Check for Updates was pressed again isn\'t offered in the new list', async ({ admin }) => {
+  const wrong = [];
+  for (const when of ['once the new list is there', 'while the new list is being made']) {
+    let release, list;
+    const held = new Promise((ok) => { release = ok; }), listed = new Promise((ok) => { list = ok; });
+    const page = await openUpdateList(admin, async (name) => { if (name === 'Ember') await held; return true; }, ['Ember', 'Reef']);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('#update-results-list [data-update-index]')].map((row) => { const b = row.querySelector('.btn-primary'); return `${row.dataset.updateIndex} ${b.textContent}${b.disabled ? ' (off)' : ''}`; }).join(', '));
+    const all = () => page.$eval('#update-all-btn', (b) => `${b.style.display === 'none' ? 'hidden' : b.textContent}${b.disabled ? ' (off)' : ''}`);
+    await page.click(page.row(0));
+    await waitFor('Ember\'s download on its way', async () => page.downloads.length > 0);
+    await page.click('#update-results-modal [data-dismiss]');
+    if (when === 'while the new list is being made') {
+      await page.route(/manifest\.json/, async (r) => { await listed; await r.fallback(); });
+      await page.click('#check-updates-btn');
+      release();
+      await page.expectGallery('Ember updated', 'Ember 2.0.0, Reef 1.0.0, Dune 1.0.0');
+      list();
+      await page.waitForSelector(page.row(1), { state: 'visible', timeout: WAIT_MS });
+      const got = await rows();
+      if (got !== '1 Update') wrong.push(`${when}, the rows: ${got}`);
+    } else {
+      await page.click('#check-updates-btn');
+      await page.waitForSelector(page.row(0), { state: 'visible', timeout: WAIT_MS });
+      // Its update is still on its way, so a click there starts no second one
+      await page.click(page.row(0));
+      release();
+      await page.expectGallery('Ember updated', 'Ember 2.0.0, Reef 1.0.0, Dune 1.0.0');
+      await new Promise((r) => setTimeout(r, 1500));
+      let got = `${await rows()}; ${await all()}`;
+      if (got !== '0 Updated! (off), 1 Update; Update All') wrong.push(`${when}, the rows and Update All: ${got}`);
+      if (page.downloads.join() !== 'Ember') wrong.push(`${when}, downloaded: ${page.downloads.join()}`);
+      if (page.notices.some((text) => /gallery has changed/.test(text))) wrong.push(`${when}, it said: ${page.notices.join(' / ')}`);
+      await page.click(page.row(1));
+      await page.expectGallery('Reef updated', 'Ember 2.0.0, Reef 2.0.0, Dune 1.0.0');
+      got = `${await rows()}; ${await all()}`;
+      if (got !== '0 Updated! (off), 1 Updated! (off); All Updated! (off)') wrong.push(`${when}, with both updated: ${got}`);
+    }
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
     await page.context().close();
   }
@@ -5172,6 +5420,7 @@ test('a theme file keeps every setting through the Studio and the designer', asy
     if (only && !only.test(t.name)) continue;
     const started = Date.now();
     try {
+      await renew(tokens);
       await t.fn(tokens);
       console.log(`  ok    ${t.name} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
     } catch (e) {

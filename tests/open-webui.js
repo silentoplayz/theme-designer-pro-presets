@@ -81,5 +81,16 @@ module.exports = (BASE) => {
     return res.json.token;
   }
 
-  return { api, ACCOUNTS, detectCookieSessions, DEVICES, signInBrowser, signIn };
+  // Puts new tokens in place of those about to run out, for a suite to ask
+  // before each test. Since 0.14.2 a token lasts 15 minutes, less than the event
+  // function's suite takes. Five minutes left are enough for any test. A sign-in
+  // refused for now, as one too many, is tried again before the next.
+  async function renew(tokens) {
+    for (const [who, token] of Object.entries(tokens)) {
+      const { exp } = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString());
+      if (exp && exp * 1000 - Date.now() < 5 * 60 * 1000) tokens[who] = await signIn(ACCOUNTS.get(token)) || token;
+    }
+  }
+
+  return { api, ACCOUNTS, detectCookieSessions, DEVICES, signInBrowser, signIn, renew };
 };

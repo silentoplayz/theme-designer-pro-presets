@@ -19,8 +19,9 @@ They cover how a theme reaches each page:
 - the designer opening without errors, with nothing to undo
 - a theme update asking before it switches on parts left out in Apply Library Theme, one by one and through Update All, and a theme in use whole updating without that question
 - an update reaching its own theme when others were installed since it was found or while it asks, and installing nothing, with a notice, once another designer changed the gallery
+- another designer's gallery change surviving everything here that saves the gallery: a dialog that was open, an import or install that was downloading, a reset with a backup, a save still waiting its half second and the one a designer sends as it opens, with a notice when a change made here was left out
 - two questions at once asked and answered one after the other, a double click on a button or the backdrop answering only the first
-- the list of updates: a double click on a row's Update installing it once, Update All leaving out what its row has updated, is updating or ignores, a row usable again after a failed download or a no, and a newer list staying usable when updates from the one before it finish
+- the list of updates: a double click on a row's Update installing it once, Update All leaving out what its row has updated, is updating or ignores, a row usable again after a failed download or a no, a newer list staying usable when updates from the one before it finish and no longer offering what they updated, and Update All keeping to the list it was started from
 - the designer hiding its OLED tab where Open WebUI retired OLED Dark (0.13.5 and later), and never switching anyone to it
 - a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs. [`css-cases.js`](css-cases.js) lists more of both, and the [Launcher's tests](../launcher/) put its own check through the same list
 - a theme update saying so first when it changes a script or CSS or switches it on, and not when only colors change
@@ -44,7 +45,7 @@ The themes they save are markers, not palettes: each CSS section sets one custom
 
 They need a fresh, throwaway Open WebUI. They sign up its first account as admin, install the function and overwrite its themes, so never point them at an instance you use.
 
-They work with Open WebUI 0.14.2 and later, where a browser is signed in only by cookies, and with older releases, where the token sits in the browser's storage. They tell the two apart by whether Open WebUI has a browser session refresh route. On 0.14.3 and later each test browser signs in through Open WebUI's own sign-in call, bringing the device cookie of the account's last sign-in so Open WebUI's limit of 15 sign-ins in 3 minutes isn't reached. The few checks that need a browser signed in without a cookie run only on older releases.
+They work with Open WebUI 0.14.2 and later, where a browser is signed in only by cookies, and with older releases, where the token sits in the browser's storage. They tell the two apart by whether Open WebUI has a browser session refresh route. On 0.14.3 and later each test browser signs in through Open WebUI's own sign-in call, bringing the device cookie of the account's last sign-in so Open WebUI's limit of 15 sign-ins in 3 minutes isn't reached. The suite's own API token lasts 15 minutes on 0.14.2 and later, so the suite signs in again before a test when it has less than 5 left. The few checks that need a browser signed in without a cookie run only on older releases.
 
 A test of something Open WebUI added after 0.13.4 asks `since('0.13.5')`, or the release that added it, and on older ones checks what they do instead or leaves that part out, with the reason beside it. Markup a test adds to a page goes through `inItsColors`, because 0.13.4 has `gray-*`, `white` and `black` classes where later releases have `base-*`.
 

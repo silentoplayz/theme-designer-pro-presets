@@ -61,7 +61,7 @@ async function setUp() {
   const results = [];
   async function test(name, fn) {
     if (ONLY && !ONLY.test(name)) return;
-    try { await fn(); results.push(['PASS', name]); console.log('PASS', name); }
+    try { await openWebUI.renew(auth); await fn(); results.push(['PASS', name]); console.log('PASS', name); }
     catch (e) { results.push(['FAIL', name]); console.log('FAIL', name, '\n ', e.stack.split('\n').slice(0, 4).join('\n  ')); }
   }
   async function pageFor(token, viewport = {width: 1440, height: 1000}) {
