@@ -2889,6 +2889,78 @@ test('two updates that ask at the same time are asked and answered one after the
   await page.context().close();
 });
 
+test('Sync copies the parts of a gallery theme that the mode on screen has as the theme made them, and the rest from the mode on screen', async ({ admin }) => {
+  const mode = (n, l) => ({ ...JSON.parse(markerTheme('instance').state).dark, h: n, l, surfacesEnabled: true, surfaceSidebarOpacity: n,
+    canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ember ${n} */ };`, customCssEnabled: true, customCSS: `html { --tdp-ember: ${n}; }`, autoScope: false });
+  const ember = { name: 'Ember', version: '1.0.0', dark: mode(10, 20), oled: mode(11, 0), light: mode(12, 90), her: mode(13, 80) };
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [ember] }) }, admin);
+  const page = await openDesigner(admin);
+
+  // What a mode shows, as h/l/sidebar and the theme's mode its script and CSS are from
+  const shown = async (name) => {
+    const m = (await savedState(admin))[name];
+    const from = (on, text) => on ? (/ember:? (\d+)/.exec(text) || [])[1] || text : 'off';
+    return [m.h, m.l, m.surfaceSidebarOpacity, from(m.canvasEnabled, m.canvasScript), from(m.customCssEnabled, m.customCSS)].join('/');
+  };
+  const expectModes = (what, want) => waitFor(what, async () => {
+    const got = {};
+    for (const name of Object.keys(want)) got[name] = await shown(name);
+    return JSON.stringify(got) === JSON.stringify(want) || got;
+  });
+  const dialog = async (open) => {
+    await open();
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+  };
+  const applyEmber = () => dialog(() => page.evaluate(() => window.loadSnapshot(0)));
+  // Opens Sync, reads which parts it marks as different, and copies them all
+  const sync = async (parts) => {
+    await dialog(() => page.click('#sync-mode-btn'));
+    const differ = await page.$$eval('[id^="sync-badge-"].diff-detected', (all) => all.map((el) => el.id.slice('sync-badge-'.length)));
+    if (differ.join() !== parts.join()) throw new Error(`Sync marked ${differ.join() || 'nothing'} as different, not ${parts.join() || 'nothing'}`);
+    await page.click('#confirm-sync-btn');
+    await page.waitForSelector('#sync-modal', { state: 'hidden', timeout: WAIT_MS });
+  };
+
+  await applyEmber();
+  await page.uncheck('#sync-opt-canvas');
+  await page.uncheck('#sync-opt-css');
+  await page.click('#confirm-sync-btn');
+  await expectModes('Ember applied without its scripts and CSS', { dark: '10/20/10/off/off', light: '12/90/12/off/off' });
+  await sync([]);
+  // Long enough for the designer's debounced save to have landed
+  await new Promise((r) => setTimeout(r, 3000));
+  await expectModes('Sync from a Dark without the script and CSS', { dark: '10/20/10/off/off', light: '12/90/12/off/off' });
+
+  // Dark gets the whole theme, so Sync gives Light its own script and CSS, not Dark's
+  await applyEmber();
+  for (const pill of await page.$$('#sync-target-container .sync-mode-pill.active')) {
+    if (await pill.getAttribute('aria-label') !== 'Dark') await pill.click();
+  }
+  await page.click('#confirm-sync-btn');
+  await expectModes('Dark with the whole theme', { dark: '10/20/10/10/10', light: '12/90/12/off/off' });
+  await sync(['css', 'canvas']);
+  await expectModes('Light with its own version of each part', { dark: '10/20/10/10/10', light: '12/90/12/12/12' });
+
+  // A color changed in Dark since is copied from Dark, with the part it belongs to
+  const pick = (selector, color) => page.$eval(selector, (el, value) => {
+    el.value = value;
+    ['input', 'change'].forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true })));
+  }, color);
+  await pick('#variable-grid .var-picker', '#00ff00');
+  await sync(['overrides']);
+  await waitFor('the variable changed in Dark copied to Light', async () => {
+    const { overrides } = (await savedState(admin)).light;
+    return Object.values(overrides).join() === '#00ff00' || overrides;
+  });
+  await expectModes('Light with only its variables from Dark', { light: '12/90/12/12/12' });
+  await pick('#accent-grid .var-picker[data-accent]', '#ff0000');
+  await sync(['palette']);
+  await expectModes('Light with the palette of Dark and the rest its own', { light: '10/20/12/12/12' });
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;

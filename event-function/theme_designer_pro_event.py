@@ -7479,7 +7479,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                             <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Sync copies them with the palette.</li>
                             <li><b>Tonal Ramp:</b> Below the sliders, the OKLCH Tonal Ramp visualizes the generated 12-step color scale. Click any block in the ramp to copy its hex value to your clipboard.</li>
 
-                            <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. Syncing into OLED sets its lightness to 0. When the source and target modes both came from the same gallery theme, Sync copies that theme&rsquo;s own data for the target mode. The <b>Auto Sync</b> valve skips this dialog and adds a <b>Sync All</b> switch to the footer instead.</li>
+                            <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. Syncing into OLED sets its lightness to 0. When the source and target modes both came from the same gallery theme, each part still as the theme made it comes from the theme&rsquo;s own data for the target mode, and a part you left out or changed comes from the current mode. The <b>Auto Sync</b> valve skips this dialog and adds a <b>Sync All</b> switch to the footer instead.</li>
                         </ul>
                     </div>
                 </details>
@@ -15536,10 +15536,16 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         return structuredClone(s.dark || s.light);
     }
 
+    // The parts a mode has otherwise than this gallery theme made them: left
+    // out in Apply Library Theme, or changed since. An OLED at lightness 0
+    // isn't one, since Sync makes it so.
+    function partsUnlikeTheme(mode, theme) {
+        const made = snapshotModeData(theme, mode);
+        return modeSectionDiffs(themeData[mode], mode === 'oled' && themeData.oled.l === 0 ? { ...made, l: 0 } : made);
+    }
+
     // When the source and target modes were both applied from the same
-    // library theme, that theme's own copy of the target mode: syncing from
-    // it leaves the modes the theme sets apart (its Light against its Dark)
-    // as the theme made them
+    // library theme, that theme's own copy of the target mode
     function linkedSnapshotMode(sourceMode, targetMode) {
         const srcRef = activeThemeRef[sourceMode];
         const tgtRef = activeThemeRef[targetMode];
@@ -15547,13 +15553,27 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         return getSnapshots()[srcRef.id]?.[targetMode] || null;
     }
 
+    // What Sync gives a mode: the mode on screen. Where both show the same
+    // gallery theme, the parts the mode on screen has as the theme made them
+    // are the theme's own for that mode instead (`own`), which leaves the
+    // modes the theme sets apart (its Light against its Dark) as it made them.
+    function syncSourceFor(targetMode) {
+        const dm = getActiveDataMode(), linked = linkedSnapshotMode(dm, targetMode);
+        const data = structuredClone(themeData[dm]);
+        if (!linked) return { data, own: [] };
+        const unlike = partsUnlikeTheme(dm, getSnapshots()[activeThemeRef[dm].id]);
+        const own = SYNC_SECTIONS.filter(part => !unlike.includes(part));
+        const theirs = normalizeModeData(structuredClone(linked));
+        own.forEach(part => MODE_SECTION_FIELDS[part].forEach(k => { data[k] = theirs[k]; }));
+        return { data, own };
+    }
+
     function getSyncSourceData(targetMode) {
         if (syncSourceType === 'active-mode') {
-            const dm = getActiveDataMode();
-            const src = linkedSnapshotMode(dm, targetMode) || themeData[dm];
+            const { data } = syncSourceFor(targetMode);
             // Syncing into OLED sets its lightness to 0 (adjustL in the
             // confirm handler), even when the linked theme gives OLED its own
-            return targetMode === 'oled' ? { ...src, l: 0 } : src;
+            return targetMode === 'oled' ? { ...data, l: 0 } : data;
         } else if (syncSourceType === 'snapshot') {
             const s = getSnapshots()[syncSourceId];
             return s ? snapshotModeData(s, targetMode) : null;
@@ -16165,15 +16185,14 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         if (syncSourceType === 'active-mode') {
             const dm = getActiveDataMode();
             targetModes.forEach(mode => {
-                const linked = linkedSnapshotMode(dm, mode);
-                const usePerModeSource = !!linked;
-                applySyncToMode(mode, linked || themeData[dm], {
+                const { data, own } = syncSourceFor(mode);
+                applySyncToMode(mode, data, {
                     syncPalette, syncOverrides, syncCss, syncCanvas, syncGradient, syncSurfaces, syncAuth,
-                    rebuildLocks: usePerModeSource,
+                    rebuildLocks: own.includes('overrides'),
                     adjustL: (m, l) => m === 'oled' ? 0 : l,
-                    cssRef: usePerModeSource ? undefined : activeCssRef[dm],
-                    canvasRef: usePerModeSource ? undefined : activeCanvasRef[dm],
-                    gradientRef: usePerModeSource ? undefined : activeGradientRef[dm],
+                    cssRef: own.includes('css') ? undefined : activeCssRef[dm],
+                    canvasRef: own.includes('canvas') ? undefined : activeCanvasRef[dm],
+                    gradientRef: own.includes('gradient') ? undefined : activeGradientRef[dm],
                 });
                 if (syncPalette && syncOverrides && syncCss && syncCanvas) {
                     activeThemeRef[mode] = activeThemeRef[dm] ? { ...activeThemeRef[dm] } : null;
@@ -18672,16 +18691,16 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         });
     })();
 
-    // For each mode that shows this gallery theme, the parts it has otherwise:
-    // left out in Apply Library Theme, or changed since. Not the palette, which
-    // is what makes a mode show the theme and so always comes with an update.
+    // For each mode that shows this gallery theme, the parts it has otherwise.
+    // Not the palette, which is what makes a mode show the theme and so always
+    // comes with an update.
     function partsNotFromTheme(index, update) {
         const theme = getSnapshots()[index], out = {};
         MODES.forEach(m => {
             const ref = activeThemeRef[m];
             if (!ref || ref.type !== 'snapshot' || ref.id !== index) return;
             const changes = modeSectionDiffs(themeData[m], update[m]);
-            out[m] = modeSectionDiffs(themeData[m], snapshotModeData(theme, m)).filter(part => part !== 'palette' && changes.includes(part));
+            out[m] = partsUnlikeTheme(m, theme).filter(part => part !== 'palette' && changes.includes(part));
         });
         return out;
     }
