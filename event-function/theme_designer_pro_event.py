@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.6
+version: 1.28.7
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.6"
+VERSION = "1.28.7"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -9453,19 +9453,21 @@ location.reload();</code></pre>
     let _offeringKept = false;        // Asking whether to save a kept theme: nothing saves meanwhile
     let _personalSaveBase = null;     // The personal theme's tags it was made over
     let _librarySavePending = false;  // Sent again with the next library change
-    // The gallery changed elsewhere while this page can't reload (Draft, a held
-    // personal save): every library save sends the whole gallery, so they stop
-    // until a reload brings theirs in
+    // The gallery changed elsewhere: every library save sends the whole gallery,
+    // so they stop until a reload brings theirs in. In Live mode that waits only
+    // for an open dialog and the like; Draft and a held personal save keep the page.
     let _libraryStale = false;
     let _reloadPending = false;       // Another tab saved; the reload waits for an open dialog
     function pauseLibrary() {
         if (_libraryStale) return;
         _libraryStale = true;
-        const dropped = _librarySavePending || _libTimer !== null;
+        // What a page sends as it opens is no change of the user's
+        const dropped = _librarySavePending || (_libTimer !== null && _userActed);
         clearTimeout(_libTimer);
         _libTimer = null;
         _librarySavePending = false;
         if (dropped) noteLibraryDropped();
+        if (!_draftMode && !_themeSaveHeld) return;
         showToast('The gallery changed elsewhere. Gallery changes are paused until this page reloads; ' +
             (THEME_KIND === 'personal' ? 'your unsaved theme is kept.' : 'your draft is kept.'), 10000);
     }
@@ -9799,12 +9801,27 @@ location.reload();</code></pre>
     // --- Library saves (gallery themes and presets) ---
     let _libTimer = null;
     let _libQueue = Promise.resolve();
+    // Whether this page's gallery is older than the saved one, and says so. Asked
+    // before anything changes in it, and again after a download: the change
+    // wouldn't be saved, but the theme's links to gallery entries would.
+    function libraryIsOld() {
+        if (!_libraryStale) return false;
+        noteLibraryDropped();
+        showToast('⚠️ Gallery changes are paused until this page reloads: the gallery changed elsewhere');
+        return true;
+    }
+    // Every dialog button that changes the gallery. The dialog closes, as an open
+    // one holds the reload off, but for JSON someone typed, which they may want to copy.
+    const LIBRARY_BUTTONS = '[id^="confirm-delete"], [id^="confirm-rename"], [id^="confirm-save"], #confirm-overwrite-btn, #snapshot-json-save-btn, #save-json-save-btn';
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest(LIBRARY_BUTTONS);
+        if (!btn || !libraryIsOld()) return;
+        e.stopImmediatePropagation();
+        const dialog = btn.closest('.modal-overlay');
+        if (dialog.dataset.edited !== 'true') hideModal(dialog.id);
+    }, true);
     function syncLibrary() {
-        if (_libraryStale) {
-            noteLibraryDropped();
-            showToast('⚠️ Gallery changes are paused until this page reloads: the gallery changed elsewhere');
-            return;
-        }
+        if (libraryIsOld()) return;
         // While the function is off the endpoint answers 503, so an import or
         // snapshot made now is held, and goes with the next library change.
         if (_functionDisabled) {
@@ -15404,6 +15421,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     $('confirm-reset-btn').onclick = () => {
         hideModal('reset-modal');
         const saveBackup = $('reset-backup-cb').checked;
+        if (saveBackup && libraryIsOld()) return;
         resetActiveMode(false, saveBackup);
     };
     
@@ -15415,6 +15433,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     $('confirm-nuclear-btn').onclick = () => {
         hideModal('nuclear-modal');
         const saveBackup = $('nuclear-backup-cb').checked;
+        if (saveBackup && libraryIsOld()) return;
         nuclearReset(false, saveBackup);
     };
     $('factory-reset-btn').onclick = () => showModal('factory-reset-modal');
@@ -17111,6 +17130,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 try {
                     if (file.size > 16 * 1024 * 1024) { showToast(`File too large: ${_esc(file.name)} (max 16MB)`); skippedCount++; continue; }
                     const text = await file.text();
+                    if (libraryIsOld()) return;
                     const result = parseFile(file, text);
                     importedCount += result.imported;
                     skippedCount += result.skipped;
@@ -17273,6 +17293,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             try {
                 if (file.size > 16 * 1024 * 1024) { showToast(`File too large: ${_esc(file.name)} (max 16MB)`); skippedCount++; continue; }
                 const text = await file.text();
+                if (libraryIsOld()) return;
                 const data = JSON.parse(text);
 
                 if (data.isCanvasBackup && Array.isArray(data.canvas_presets)) {
@@ -18387,6 +18408,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         showToast('Downloading theme...');
         try {
             const remote = await fetchThemeData(updateUrl);
+            if (libraryIsOld()) return;
             delete remote._meta;
             const newTheme = {
                 name: remote.name || t.name,
@@ -18470,6 +18492,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             const BUNDLE_URL = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/themes-all.json';
             try {
                 const bundle = await fetchGatedJson(BUNDLE_URL, MAX_BUNDLE_BYTES);
+                if (libraryIsOld()) return;
                 if (!bundle.themes || !Array.isArray(bundle.themes)) throw new Error('Invalid bundle format');
 
                 // Read again: the library may have changed during the fetch
@@ -18487,17 +18510,16 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 });
 
                 saveSnapshots(currentSnaps);
-                _communityInstallAllBtn.innerHTML = origHTML;
-                _communityInstallAllBtn.disabled = false;
                 renderSnapshots();
                 if (_communityCatalog) try { renderCommunityGrid(_communityCatalog); } catch(e) {}
                 const skipped = invalid ? ` (${invalid} invalid skipped)` : '';
                 if (installed) showToast(`✓ Installed ${installed} theme${installed !== 1 ? 's' : ''}${skipped}`);
                 else showToast(invalid ? `No themes installed${skipped}` : 'Nothing new to install');
             } catch(e) {
+                showToast(`Error: ${e.message}`);
+            } finally {
                 _communityInstallAllBtn.innerHTML = origHTML;
                 _communityInstallAllBtn.disabled = false;
-                showToast(`Error: ${e.message}`);
             }
         });
     }
@@ -18548,7 +18570,9 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         }
         restoreBtn();
 
-        const updates = results.filter(r => r && !r.error);
+        // Not one that was installed while this was checking
+        const inGallery = new Set(getSnapshots().map(_stableStringify));
+        const updates = results.filter(r => r && !r.error && inGallery.has(_stableStringify(r.local)));
         const errors = results.filter(r => r && r.error);
         const upToDate = updatable.length - updates.length - errors.length;
 
@@ -18564,7 +18588,6 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         // may have re-pointed at a different theme
         window._pendingBatchUpdates = {};
         window._pendingBatchIndices = [];
-        _batchBusy = new Set();
         window._pendingBatchMeta = {};
         window._pendingBatchLocals = {};
         const updateAllBtn = $('update-all-btn');
@@ -18660,28 +18683,40 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         btn.style.opacity = '0.5';
     }
 
-    // The themes in the list being updated right now. Another click, on the row
-    // or on Update All, leaves them out. _pendingBatchIndices holds all that
-    // are still to update, these included and ignored ones not.
-    let _batchBusy = new Set();
+    // The themes being updated right now from a list of updates, this one or one
+    // before it. Another click, on the row or on Update All, leaves them out.
+    // _pendingBatchIndices holds all that are still to update, these included
+    // and ignored ones not.
+    const _batchBusy = new Set();
+    const batchKey = idx => _stableStringify((window._pendingBatchLocals || {})[idx]);
 
     function dropFromBatch(left, idx) {
         const at = left.indexOf(idx);
         if (at >= 0) left.splice(at, 1);
     }
 
-    async function updateFromRow(btn, idx, install) {
-        const left = window._pendingBatchIndices, busy = _batchBusy;
-        if (busy.has(idx)) return;
-        busy.add(idx);
+    // Takes a theme that was just updated out of the list on screen, which can be
+    // a newer one than its update came from. Two of the same are told apart by
+    // `local`, unless it's from elsewhere.
+    function markBatchUpdated(local) {
+        const left = window._pendingBatchIndices || [], locals = window._pendingBatchLocals || {};
+        const key = _stableStringify(local);
+        const idx = left.find(i => locals[i] === local) ?? left.find(i => batchKey(i) === key);
+        if (idx === undefined) return;
+        dropFromBatch(left, idx);
+        const btn = $('update-results-list').querySelector(`[data-update-index="${idx}"] .btn-primary`);
+        if (btn) markUpdateApplied(btn);
+        if (!left.length) markUpdateApplied($('update-all-btn'), 'All Updated!');
+    }
+
+    async function updateFromRow(idx, install) {
+        const key = batchKey(idx);
+        if (_batchBusy.has(key)) return showToast('This update is already being installed');
+        _batchBusy.add(key);
         try {
-            if (!(await install({ local: window._pendingBatchLocals[idx] }))) return;
-            dropFromBatch(left, idx);
-            markUpdateApplied(btn);
-            // Not the button of a newer list, from another Check for Updates
-            if (!left.length && left === window._pendingBatchIndices) markUpdateApplied($('update-all-btn'), 'All Updated!');
+            await install({ local: window._pendingBatchLocals[idx] });
         } finally {
-            busy.delete(idx);
+            _batchBusy.delete(key);
         }
     }
 
@@ -18698,7 +18733,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const rv = ignoreBtn.getAttribute('data-rv') || '';
                 const row = document.getElementById(ignoreBtn.getAttribute('data-row') || '');
                 const idx = row ? _attrIndex(row, 'data-update-index') : null;
-                if (_batchBusy.has(idx)) return showToast('This update is already being installed');
+                if (_batchBusy.has(batchKey(idx))) return showToast('This update is already being installed');
                 ignoreUpdate(url, lv, rv);
                 const left = window._pendingBatchIndices, all = $('update-all-btn');
                 dropFromBatch(left, idx);
@@ -18712,7 +18747,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const idx = _attrIndex(updBtn, 'data-index');
                 const url = updBtn.getAttribute('data-url') || '';
                 if (idx === null) return;
-                await updateFromRow(updBtn, idx, opts => applyManifestUpdate(idx, url, opts));
+                await updateFromRow(idx, opts => applyManifestUpdate(idx, url, opts));
                 return;
             }
             // Non-manifest rows already hold the payload
@@ -18722,7 +18757,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 if (idx === null) return;
                 const remote = (window._pendingBatchUpdates || {})[idx];
                 if (!remote) return;
-                await updateFromRow(batchBtn, idx, opts => applyThemeUpdate(idx, remote, opts));
+                await updateFromRow(idx, opts => applyThemeUpdate(idx, remote, opts));
                 return;
             }
         });
@@ -18845,6 +18880,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             pushState();
             renderSnapshots();
         }
+        markBatchUpdated(local);
         return true;
     };
 
@@ -19166,24 +19202,27 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     });
 
     window.applyAllBatchUpdates = async function() {
-        const left = window._pendingBatchIndices || [], busy = _batchBusy;
-        const indices = left.filter(idx => !busy.has(idx));
+        const left = window._pendingBatchIndices || [];
+        const indices = left.filter(idx => !_batchBusy.has(batchKey(idx)));
         if (indices.length === 0) return;
-        indices.forEach(idx => busy.add(idx));
+        const keys = indices.map(batchKey);
+        keys.forEach(key => _batchBusy.add(key));
         try {
             await installUpdates(indices, left);
         } finally {
-            indices.forEach(idx => busy.delete(idx));
+            keys.forEach(key => _batchBusy.delete(key));
         }
     };
 
-    // Takes each theme it updates out of `left`
+    // `left` is the list's _pendingBatchIndices
     async function installUpdates(indices, left) {
+        // This list's own, as another Check for Updates puts new ones in their place
+        const { _pendingBatchUpdates: remotes, _pendingBatchMeta: urls, _pendingBatchLocals: locals = {} } = window;
         // One question for the batch: one per theme was dozens of dialogs in a
         // row, the point where a browser offers to stop the page asking
-        const snaps = Object.assign([], getSnapshots(), window._pendingBatchLocals);
+        const snaps = Object.assign([], getSnapshots(), locals);
         const risky = indices.some(idx => {
-            const remote = window._pendingBatchUpdates[idx];
+            const remote = remotes[idx];
             return !remote || updateAddsCanvasCode(snaps[idx], remote) || updateAddsRemoteCss(snaps[idx], remote);
         });
         if (risky && !(await askConfirm(`Install ${indices.length} update${indices.length === 1 ? '' : 's'}?`,
@@ -19198,37 +19237,22 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         let okCount = 0, noSource = 0;
         const failed = [];
         for (const idx of indices) {
-            const remote = window._pendingBatchUpdates[idx];
-            const manifestUrl = window._pendingBatchMeta[idx];
+            const remote = remotes[idx];
+            const manifestUrl = urls[idx];
             let ok = false;
-            const opts = { alreadyConfirmed: true, local: (window._pendingBatchLocals || {})[idx] };
+            const opts = { alreadyConfirmed: true, local: locals[idx] };
             if (remote) ok = await applyThemeUpdate(idx, remote, opts);
             else if (manifestUrl) ok = await applyManifestUpdate(idx, manifestUrl, opts);
             else noSource++;
-            if (ok) {
-                okCount++;
-                // Retry re-applies only the failures: a success applied again
-                // could hit a snapshot index that has since shifted
-                dropFromBatch(left, idx);
-            } else {
-                failed.push(idx);
-            }
-        }
-
-        // Another Check for Updates has made a new list since
-        const isShown = left === window._pendingBatchIndices;
-        const listEl = $('update-results-list');
-        if (listEl && isShown) {
-            listEl.querySelectorAll('button.btn-primary').forEach(btn => {
-                const row = btn.closest('[data-update-index]');
-                const rowIdx = row ? _attrIndex(row, 'data-update-index') : null;
-                if (!indices.includes(rowIdx) || failed.includes(rowIdx)) return;  // leave it actionable
-                markUpdateApplied(btn);
-            });
+            // Retry re-applies only the failures: markBatchUpdated has taken a
+            // success out of the list
+            if (ok) okCount++;
+            else failed.push(idx);
         }
 
         const updateAllBtn = $('update-all-btn');
-        if (updateAllBtn && isShown) {
+        // Not when another Check for Updates has made a new list since
+        if (updateAllBtn && left === window._pendingBatchIndices) {
             // What is left without a failure is a row still updating
             updateAllBtn.innerText = failed.length ? 'Retry Failed' : left.length ? 'Update All' : 'All Updated!';
             updateAllBtn.disabled = !left.length;
@@ -19645,9 +19669,12 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 badgeEs.addEventListener('library-update', (e) => {
                     const d = eventData(e);
                     if (d.scope !== (cfg.scope === 'me' ? 'me' : 'instance')) return;
-                    // Live mode reloads for it; a page that won't stops its gallery saves
-                    if ((_draftMode || _themeSaveHeld) && (fromOtherTab(e) || missedSave('library', d))) pauseLibrary();
-                    else reloadIfChanged('library', e, true);
+                    const missed = missedSave('library', d), live = !_draftMode && !_themeSaveHeld;
+                    if (fromOtherTab(e) || (missed && !live)) pauseLibrary();
+                    // Once this page's own saves have answered, as in reloadForOtherTab
+                    else if (missed) savesSettled().then(() => { if (missedSave('library', d)) pauseLibrary(); });
+                    // Live mode reloads for it as well
+                    if (live) reloadIfChanged('library', e, true);
                 });
                 // As the bootloader's connectSSE: an HTTP error (a proxy's 502
                 // while Open WebUI restarts) closes it for good
@@ -20141,7 +20168,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 
         const update = (index) => {
             const content = $(editorId) ? $(editorId).value : "";
-            if (!content || !presets[index]) return;
+            if (!content || !presets[index] || libraryIsOld()) return;
             presets[index][presetDataKey] = content;
             Storage.set(storageKey, presets);
             syncLibrary();
@@ -20412,6 +20439,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             });
             const problem = themeCssProblem(theme);
             if (problem) throw new Error('This theme\'s ' + problem + '.');
+            if (_libraryStale) throw new Error('The gallery was changed elsewhere just now. Try again.');
             flushPendingEdits();
             // What Undo puts back: this theme, or for a user still on the
             // instance theme, the instance theme. Over a saved theme this page

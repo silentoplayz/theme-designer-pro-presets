@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.6-blue)
+![Version](https://img.shields.io/badge/version-1.28.7-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -552,6 +552,12 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.7
+
+- **Your gallery changes no longer undo someone else's.** With a dialog open or a download running, the designer waited to reload for a gallery change made in another tab, then saved its older gallery over it. That went for deleting, editing, saving, overwriting, importing, installing from Community Themes and a reset with a backup. Even opening the designer at that moment could do it. Now the other change stays and yours is left out. The reloaded page says so, and you can make your change again there.
+- **Update All sticks to the list you started it from.** With **Check for Updates** pressed again while it ran, it could update a theme you hadn't picked, or skip some of those you had.
+- **A theme that was just updated isn't offered again** in a list of updates made while its update was still running.
 
 ## 📝 What's New in 1.28.6
 
