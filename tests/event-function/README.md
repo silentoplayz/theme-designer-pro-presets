@@ -20,10 +20,15 @@ They cover how a theme reaches each page:
 - a theme update asking before it switches on parts left out in Apply Library Theme, one by one and through Update All, and a theme in use whole updating without that question
 - an update reaching its own theme when others were installed since it was found or while it asks, and installing nothing, with a notice, once another designer changed the gallery
 - another designer's gallery change surviving everything here that saves the gallery: a dialog that was open, an import or install that was downloading, a reset with a backup, a save still waiting its half second and the one a designer sends as it opens, with a notice when a change made here was left out
+- the same while the designer still loads its fonts, for the theme too, and with a live connection that never opens, where the designer still saves what is changed in it and showing another mode saves nothing
+- a theme saved elsewhere surviving a designer that waits with its reload for an open dialog: following another tab's mode, saving its own theme to the gallery, which still works, and Delete, Apply Library Theme and both resets, which say that nothing was changed
+- a theme applied from a dialog that was open while the gallery changed elsewhere, linked to no other theme, and a download for the gallery that such a reload cuts off, which the page then says
 - two questions at once asked and answered one after the other, a double click on a button or the backdrop answering only the first
 - the list of updates: a double click on a row's Update installing it once, Update All leaving out what its row has updated, is updating or ignores, a row usable again after a failed download or a no, a newer list staying usable when updates from the one before it finish and no longer offering what they updated, and Update All keeping to the list it was started from
 - the designer hiding its OLED tab where Open WebUI retired OLED Dark (0.13.5 and later), and never switching anyone to it
 - a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs. [`css-cases.js`](css-cases.js) lists more of both, and the [Launcher's tests](../launcher/) put its own check through the same list
+- a chat theme applied to a gallery that already has themes, for everyone, in one mode, as a personal theme and with an empty gallery: it is in the gallery first and once, and it, the other modes and **Undo** are linked to the right themes, also when another theme got in before **Undo**. With a gallery saved elsewhere in between it is refused and changes nothing. When the server doesn't take its gallery entry it is applied without a link, and the other modes keep theirs
+- Apply Library Theme, Edit Theme with its JSON, Overwrite, Delete and the question after an import staying with their theme while an install or another import lands, the second of two identical themes included, and saying so when that theme is gone. An install that lands while files are being read stays, and the Diff in the list of updates compares with its own theme
 - a theme update saying so first when it changes a script or CSS or switches it on, and not when only colors change
 - the designer showing in a frame on Open WebUI's own pages only
 - a personal theme full of section markers saving as fast as any other
@@ -59,7 +64,7 @@ BASE_URL=http://127.0.0.1:3000 node tests/event-function/e2e.js
 docker stop tdp-tests
 ```
 
-They need Google Chrome installed. `ONLY=<pattern>` runs the tests whose names match, and `FUNCTION_FILE=<path>` tests another copy of the function. `WEBUI_SECRET_KEY` is the container's, `tests` when unset: one test signs a chat theme with it.
+They need Google Chrome installed. `ONLY=<pattern>` runs the tests whose names match, and `FUNCTION_FILE=<path>` tests another copy of the function. `WEBUI_SECRET_KEY` is the container's, `tests` when unset: the tests of chat themes sign them with it.
 
 ## Golden check
 

@@ -313,7 +313,7 @@ function designerUnits(themes) {
 // theme that differs from another in one field, in every mode
 function themeComparison() {
   // It sets designer globals; put them back so later sections see what they would without it
-  const saved = { themeData, syncSourceType, syncSourceId, activeThemeRef };
+  const saved = { themeData, syncSourceType, activeThemeRef };
   let savedSnapshots;
   try {
     const base = normalizeModeData({ h: 200, c: 30, l: 20, gradientStops: [{ color: '#112233', position: 0 }, { color: '#445566', position: 100 }] });
@@ -368,7 +368,7 @@ function themeComparison() {
       applied(base, { ...base, paletteEnabled: false }, { syncAuth: true })]);
     // What the Selective Sync badges compare each target with (getSyncSourceData)
     const sourceL = (type, id, target, refs) => attempt(() => {
-      syncSourceType = type; syncSourceId = id;
+      syncSourceType = type; _heldThemes.set('sync', id);
       activeThemeRef = refs;
       const src = getSyncSourceData(target);
       return src ? src.l : null;
@@ -383,7 +383,8 @@ function themeComparison() {
     rows.push(['badge source l: sync from dark, for light', sourceL('active-mode', null, 'light', refsAll)]);
     return rows;
   } finally {
-    ({ themeData, syncSourceType, syncSourceId, activeThemeRef } = saved);
+    ({ themeData, syncSourceType, activeThemeRef } = saved);
+    _heldThemes.delete('sync');
     if (savedSnapshots !== undefined) Storage.set('snapshots', savedSnapshots);
   }
 }

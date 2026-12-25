@@ -225,6 +225,27 @@ async function setUp() {
     await page.context().close();
   });
 
+  await test('Apply adds the theme to a gallery that already has themes, and every link stays on its own theme', async () => {
+    const user = await personalState(auth.user), base = {dark: user.dark, oled: user.dark, light: user.light, her: user.light};
+    const save = (state, themes) => api('POST', DESIGNER + '/me', auth.user, {css: '/* gallery */', state: JSON.stringify(state), library: JSON.stringify({snapshots: themes})});
+    await save({...base, _activeThemeRef: {dark: {type: 'snapshot', id: 1}, light: {type: 'snapshot', id: 0}}}, ['First', 'Second'].map(name => ({name, ...base})));
+    const saved = async () => {
+      const lib = (await api('GET', DESIGNER + '/me/library.json', auth.user)).json.snapshots.map(s => s.name), refs = (await personalState(auth.user))._activeThemeRef;
+      return [lib.join(), lib[refs.dark?.id], lib[refs.light?.id]];
+    };
+    assert.deepEqual(await saved(), ['First,Second', 'Second', 'First']);
+    const page = await pageFor(auth.user);
+    await ask(page, 'THEME ' + JSON.stringify({name: 'Slate Morning', hue: 250, chroma: 12, lightness: 14, background: '', glass: false}));
+    const card = await cardFrame(page);
+    await card.getByRole('button', {name: 'Apply theme'}).click();
+    await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
+    assert.deepEqual(await saved(), ['Slate Morning,First,Second', 'Slate Morning', 'Slate Morning']);
+    await card.getByRole('button', {name: 'Undo'}).click();
+    await card.locator('#note', {hasText: 'Your previous theme is back.'}).waitFor({timeout: 45000});
+    assert.deepEqual(await saved(), ['Slate Morning,First,Second', 'Second', 'First'], 'Undo keeps the gallery and links the earlier themes');
+    await page.context().close();
+  });
+
   await test('an admin\'s "for everyone" theme changes the instance theme', async () => {
     const page = await pageFor(auth.admin);
     await ask(page, 'THEME ' + JSON.stringify({name: 'Harbor Night', hue: 230, chroma: 18, lightness: 12, background: 'falling leaves', everyone: true}));

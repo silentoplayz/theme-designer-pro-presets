@@ -2732,7 +2732,7 @@ test('an update installs nothing once another designer changed the gallery while
     const names = [];
     const watch = async () => { const lib = (await api('GET', ROUTE + '/library.json', undefined, admin)).json; const now = (lib?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', '); if (names[names.length - 1] !== now) names.push(now); };
     await waitFor('the reload that shows their gallery', async () => { await watch(); return !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded'; }, 20000);
-    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body.innerText), null, { timeout: WAIT_MS })
+    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body?.innerText), null, { timeout: WAIT_MS })
       .catch(() => { throw new Error(`nothing said the update after "${title}" was not installed`); });
     await watch();
     if (names.join(' | ') !== 'Ember 1.0.0') throw new Error(`after "${title}" the gallery went through: ${names.join(' | ')}`);
@@ -2780,7 +2780,7 @@ test('Delete confirmed after another designer changed the gallery deletes nothin
     }, 20000);
     seen.push(await names());
     if (seen.some((now) => now !== 'Theirs, Ember, Reef')) throw new Error(`${how}, the gallery went through: ${seen.join(' | ')}`);
-    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body.innerText), null, { timeout: WAIT_MS })
+    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body?.innerText), null, { timeout: WAIT_MS })
       .catch(() => { throw new Error(`${how}, nothing said that Ember was not deleted`); });
     const ref = (await savedState(admin))._activeThemeRef;
     if (ref?.dark?.id !== 1) throw new Error(`${how}, Dark's gallery theme moved to ${JSON.stringify(ref?.dark)}`);
@@ -2919,6 +2919,187 @@ test('a gallery save still waiting its half second, made here or sent as the des
     if (await names() !== 'Theirs') throw new Error(`${how}: the gallery is now ${await names()}`);
     const said = await page.evaluate(() => /gallery change wasn’t saved/.test(document.body.innerText));
     if (said === opening) throw new Error(`${how}: ${said ? 'it said a gallery change was lost, though nobody made one' : 'nothing said the change was lost'}`);
+    await page.context().close();
+  }
+});
+
+// The next four use only what is on screen. What someone else saves, by hue and theme name:
+const hued = (h, more) => Object.fromEntries(MODES.map((m) => [m, { h, c: 40, l: 20, paletteEnabled: true, ...more }]));
+const galleryTheme = (name, h, more) => ({ name, version: '1.0.0', ...hued(h, more) });
+let huesSaved = 0;
+async function saveHued(admin, h, linked, snapshots, origin = 'anotherdesigner') {
+  const state = JSON.stringify({ ...hued(h), _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, linked === null ? null : { type: 'snapshot', id: linked }])) });
+  await api('POST', ROUTE, { css: `/* ${++huesSaved} */`, state, origin, ...(snapshots && { library: JSON.stringify({ snapshots }) }) }, admin);
+}
+const saveSnapshotsElsewhere = (admin, snapshots) => api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots }) }, admin);
+// The hue Dark and Light are saved with, the gallery, and which gallery theme the two name.
+// Newer releases have no OLED or Her to apply a theme to.
+async function savedNow(admin) {
+  const state = await savedState(admin), names = ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => t.name);
+  const once = (list) => [...new Set(list)].join('/');
+  return { hue: once(['dark', 'light'].map((m) => state[m].h)), gallery: names.join(', '),
+    link: once(['dark', 'light'].map((m) => { const ref = state._activeThemeRef?.[m]; return ref ? names[ref.id] || 'nothing' : 'none'; })) };
+}
+// What the page says from now until it has reloaded, and then as it opens
+async function saidUntilReloaded(page, what) {
+  const said = [];
+  const listen = async () => { const now = await page.evaluate(() => document.getElementById('action-toast')?.innerText || '').catch(() => ''); if (now && said.at(-1) !== now) said.push(now); };
+  await waitFor(`the reload after ${what}`, async () => { await listen(); return await page.evaluate(() => !window.__tdpNotReloaded).catch(() => false) || 'not reloaded'; }, 20000);
+  const before = said.length;
+  for (let i = 0; i < 12 && said.length === before; i++) { await listen(); await new Promise((r) => setTimeout(r, 250)); }
+  return said.join(' | ');
+}
+
+test('a designer still loading its fonts leaves what someone else saves meanwhile, and one that never gets its live connection still saves', async ({ admin }) => {
+  await saveHued(admin, 100, null, [galleryTheme('Ember', 10)]);
+  const page = await openPage({ token: admin });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, async (r) => {
+    if (/googleapis/.test(r.request().url())) return r.fulfill({ status: 200, contentType: 'text/css', body: '@font-face { font-family: Inter; src: url(https://fonts.gstatic.com/inter.woff2) }' });
+    await new Promise((ok) => setTimeout(ok, 3000));
+    return r.fulfill({ status: 404, body: '' }).catch(() => {});
+  });
+  const served = page.waitForResponse((r) => new URL(r.url()).pathname === ROUTE);
+  const opened = page.goto(BASE + ROUTE).catch(() => {});
+  await served;
+  await saveHued(admin, 200, 0, [galleryTheme('Theirs', 200), galleryTheme('Ember', 10)]);
+  // It sends its theme and gallery well within this time, and listens only after it
+  await new Promise((r) => setTimeout(r, 2500));
+  const now = await savedNow(admin);
+  if (now.gallery !== 'Theirs, Ember') throw new Error('opening the designer left the gallery at: ' + now.gallery);
+  if (now.hue !== '200') throw new Error('opening the designer put the older theme back');
+  await opened;
+  await page.waitForSelector('#snapshot-list .preset-btn[aria-label="Theirs"]', { state: 'attached', timeout: WAIT_MS })
+    .catch(() => { throw new Error('the designer still shows the older gallery'); });
+  await page.context().close();
+
+  // A proxy that never lets the live connection through
+  const alone = await openPage({ token: admin });
+  await alone.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await alone.route((url) => url.pathname === ROUTE + '/events', () => {});
+  await alone.goto(BASE + ROUTE);
+  await alone.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 2000));
+  const save = async (name) => { await alone.click('#save-snapshot-btn'); await alone.fill('#theme-name-input', name); await alone.click('#confirm-save-btn'); };
+  for (const [name, wanted] of [['One', 'One, Theirs, Ember'], ['Two', 'Two, One, Theirs, Ember']]) {
+    await save(name);
+    await waitFor(`${name} in the gallery without a live connection`, async () => { const { gallery } = await savedNow(admin); return gallery === wanted || gallery; });
+  }
+  // Nothing tells it of this one, so the server has to
+  await saveSnapshotsElsewhere(admin, [galleryTheme('Later', 60)]);
+  await alone.evaluate(() => { window.__tdpNotReloaded = true; });
+  await save('Three');
+  const said = await saidUntilReloaded(alone, 'a gallery change it never heard of');
+  const { gallery } = await savedNow(admin);
+  if (gallery !== 'Later') throw new Error('without a live connection it saved over the gallery: ' + gallery);
+  if (!/wasn’t saved/.test(said)) throw new Error('nothing said that Three was not saved: ' + said);
+  // Nor of a theme. Another mode on screen is no edit, and doesn't save the older one over it.
+  await new Promise((r) => setTimeout(r, 1500));
+  await saveHued(admin, 300, null);
+  await alone.click('.mode-btn[data-mode="light"]');
+  await new Promise((r) => setTimeout(r, 1500));
+  const { hue } = await savedNow(admin);
+  if (hue !== '300') throw new Error('without a live connection, showing another mode saved over the theme: hue ' + hue);
+});
+
+test('a designer that waits with its reload for an open dialog leaves a theme saved elsewhere as it is, and still saves its own to the gallery', async ({ admin }) => {
+  const card = (i) => `#snapshot-list .preset-btn[data-index="${i}"]`;
+  const dialogs = {
+    'Save as New Theme': [async (page) => { await page.click('#save-snapshot-btn'); await page.fill('#theme-name-input', 'Mine'); }, '#confirm-save-btn'],
+    'Delete': [(page) => page.click(card(0) + ' .delete-snapshot'), '#confirm-delete-btn'],
+    'Apply Library Theme': [(page) => page.click(card(0)), '#confirm-sync-btn'],
+    'Reset Mode': [(page) => page.click('#reset-mode-btn'), '#confirm-reset-btn'],
+    'Global Reset': [(page) => page.click('#nuclear-btn'), '#confirm-nuclear-btn']
+  };
+  for (const [what, [open, confirm]] of Object.entries(dialogs)) {
+    const saving = what === 'Save as New Theme';
+    await saveHued(admin, 100, 1, [galleryTheme('Ember', 10), galleryTheme('Reef', 190)]);
+    const page = await openDesigner(admin);
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await open(page);
+    await page.waitForSelector(confirm, { state: 'visible', timeout: WAIT_MS });
+    await saveHued(admin, 200, 1);
+    await new Promise((r) => setTimeout(r, 1200));
+    if (saving) {
+      // Open WebUI switched to Light in another tab: the designer follows, and that changes no theme
+      const other = await page.context().newPage();
+      await other.goto(BASE + '/health');
+      await other.evaluate(() => localStorage.setItem('theme', 'light'));
+      await page.waitForSelector('.mode-btn.active[data-mode="light"]', { timeout: WAIT_MS });
+      await new Promise((r) => setTimeout(r, 1000));
+      if ((await savedNow(admin)).hue !== '200') throw new Error('following the mode of another tab put the older theme back');
+    }
+    await page.click(confirm);
+    const said = await saidUntilReloaded(page, what);
+    const now = await savedNow(admin);
+    if (now.hue !== '200') throw new Error(`${what} saved over their theme: hue ${now.hue}`);
+    if (now.link !== 'Reef') throw new Error(`after ${what} their theme, made from Reef, names ${now.link}`);
+    const names = now.gallery.split(', ').sort().join(', ');
+    if (names !== (saving ? 'Ember, Mine, Reef' : 'Ember, Reef')) throw new Error(`after ${what} the gallery is ${now.gallery}`);
+    if (!saving && !(/Nothing was changed/.test(said) && /wasn’t made/.test(said))) throw new Error(`${what} did not say before and after the reload that nothing was changed: ${said}`);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  }
+});
+
+test('a theme applied from a dialog that was open while the gallery changed elsewhere isn\'t linked to another theme', async ({ admin }) => {
+  const linked = galleryTheme('Linked', 220, { canvasEnabled: true, canvasScript: LIVE_SCRIPT });
+  const ways = {
+    'Apply Library Theme': ['#confirm-sync-btn', '190', (page) => page.click('#snapshot-list .preset-btn[data-index="1"]')],
+    // An import asks before it applies a theme with a script
+    'Apply this theme?': ['#ask-modal-confirm-btn', '220', async (page) => {
+      await page.route(/raw\.githubusercontent\.com/, (r) => /Linked/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(linked) }) : r.fulfill({ status: 404, body: '' }));
+      await page.click('#import-json-btn');
+      await page.fill('#import-url-input', 'https://raw.githubusercontent.com/example/themes/main/Linked.json');
+      await page.click('#import-url-load-btn');
+    }]
+  };
+  for (const [what, [confirm, hue, open]] of Object.entries(ways)) {
+    const own = [galleryTheme('Ember', 10), galleryTheme('Reef', 190)];
+    await saveHued(admin, 100, null, own);
+    const page = await openDesigner(admin);
+    await open(page);
+    await page.waitForSelector(confirm, { state: 'visible', timeout: WAIT_MS });
+    // The import itself is in the gallery by now
+    if (hue === '220') await waitFor('the import in the gallery', async () => { const { gallery } = await savedNow(admin); return gallery === 'Linked, Ember, Reef' || gallery; });
+    await saveSnapshotsElsewhere(admin, [galleryTheme('Theirs', 60), ...(hue === '220' ? [linked] : []), ...own]);
+    await new Promise((r) => setTimeout(r, 1200));
+    await page.click(confirm);
+    await waitFor(`the theme ${what} applies`, async () => { const now = await savedNow(admin); return now.hue === hue || now; });
+    const now = await savedNow(admin);
+    if (!['none', hue === '220' ? 'Linked' : 'Reef'].includes(now.link)) throw new Error(`${what} linked the theme to ${now.link}`);
+    if (!/^Theirs, /.test(now.gallery)) throw new Error(`${what} saved over the gallery: ${now.gallery}`);
+    await page.context().close();
+  }
+});
+
+test('a download for the gallery that the reload for another designer\'s change cuts off says so', async ({ admin }) => {
+  const url = 'https://raw.githubusercontent.com/example/themes/main/cove.json';
+  const cove = { ...galleryTheme('Cove', 80), updateUrl: url };
+  const ways = {
+    'an install from Community Themes': (page) => page.click('.community-install-btn'),
+    'Install All': async (page) => { await page.click('#community-install-all-btn'); await page.click('#confirm-install-all-btn'); },
+    'an import from an address, its dialog closed': async (page) => { await page.click('#import-json-btn'); await page.fill('#import-url-input', url); await page.click('#import-url-load-btn'); await page.keyboard.press('Escape'); }
+  };
+  for (const [what, start] of Object.entries(ways)) {
+    await saveHued(admin, 100, null, [galleryTheme('Ember', 10)]);
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    let asked = false;
+    await page.route(/raw\.githubusercontent\.com|github\.io/, (r) => {
+      if (/catalog\.json/.test(r.request().url())) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ themes: [{ ...cove, importUrl: url }] }) });
+      if (!/cove|themes-all/.test(r.request().url())) return r.fulfill({ status: 404, body: '' });
+      asked = true;  // And never answered
+    });
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('.community-install-btn', { state: 'visible', timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 2000));
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await start(page);
+    await waitFor(`the download of ${what}`, async () => asked || 'not asked for');
+    await saveSnapshotsElsewhere(admin, [galleryTheme('Theirs', 60), galleryTheme('Ember', 10)]);
+    const said = await saidUntilReloaded(page, what);
+    if (!/download was cut off/.test(said)) throw new Error(`nothing said that ${what} was cut off: ${said}`);
     await page.context().close();
   }
 });
@@ -3609,9 +3790,292 @@ async function applyChatTheme(admin, theme, undo, opts = {}) {
     document.body.appendChild(frame);
   }), { src: ROUTE + '?' + (opts.personal ? 'scope=me&' : '') + 'apply=' + encodeURIComponent(token), sha, text, wait: WAIT_MS * 2, action });
   const applied = await ask('apply');
+  if (opts.between) await opts.between();
   // Undo, as the card's button does: a new frame in the same tab
   return undo ? [applied, await ask('undo')] : applied;
 }
+
+// Everything a chat theme can change: the hue of each mode, the gallery, and the gallery theme each mode names
+const chatTheme = (name, h) => ({ name, dark: { h, c: 10, l: 16 }, light: { h, c: 10, l: 90 }, oled: { h, c: 10, l: 0 }, her: { h, c: 10, l: 90 } });
+const byMode = (dark, light, oled = dark, her = light) => ({ dark, oled, light, her });
+async function savedByMode(admin, path) {
+  const get = async (file) => (await (await fetch(BASE + path + file, { headers: { Authorization: 'Bearer ' + admin }, cache: 'no-store' })).json()) || {};
+  const state = await get('/state.json'), library = await get('/library.json');
+  const list = (field) => (library[field] || []).map((x) => x.name).join(', '), names = list('snapshots').split(', ');
+  const of = (value) => JSON.stringify(Object.fromEntries(MODES.map((m) => [m, value(m)])));
+  return { hues: of((m) => state[m].h), links: of((m) => { const ref = state._activeThemeRef?.[m]; return ref ? names[ref.id] || 'nothing' : 'none'; }),
+    themes: list('snapshots'), presets: [list('css_presets'), list('canvas_presets'), list('gradient_presets')].join(' | ') };
+}
+// Dark and OLED come from Reef, Light and Her from Ember
+async function startChatGallery(admin, path, empty) {
+  const stops = [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }];
+  const state = { ...hued(100), _activeThemeRef: byMode(...(empty ? [null, null] : [{ type: 'snapshot', id: 1 }, { type: 'snapshot', id: 0 }])) };
+  const library = { snapshots: empty ? [] : [galleryTheme('Ember', 10), galleryTheme('Reef', 190)], css_presets: [{ name: 'Snippet', code: 'a{}' }],
+    canvas_presets: [{ name: 'Animation', script: LIVE_SCRIPT }], gradient_presets: [{ name: 'Gradient', type: 'linear', stops }] };
+  await api('POST', path, { css: `/* ${++huesSaved} */`, state: JSON.stringify(state), library: JSON.stringify(library) }, admin);
+}
+
+test('a theme applied from the chat joins a gallery that already has themes, and it and Undo leave every link on its own theme', async ({ admin }) => {
+  const same = (what, got, want) => {
+    for (const [part, value] of Object.entries(want)) if (got[part] !== (typeof value === 'string' ? value : JSON.stringify(value))) throw new Error(`${what}: the ${part} are ${got[part]}`);
+  };
+  const presets = 'Snippet | Animation | Gradient';
+  const ways = {
+    'for everyone': { hues: byMode(77, 77), links: byMode('Chatty', 'Chatty') },
+    'in Light only': { mode: 'light', hues: byMode(100, 77, 100, 100), links: byMode('Reef', 'Chatty', 'Reef', 'Ember') },
+    'as a personal theme': { personal: true, hues: byMode(77, 77), links: byMode('Chatty', 'Chatty') },
+    'with an empty gallery': { empty: true, hues: byMode(77, 77), links: byMode('Chatty', 'Chatty') }
+  };
+  try {
+    for (const [how, { hues, links, empty, ...opts }] of Object.entries(ways)) {
+      const path = ROUTE + (opts.personal ? '/me' : ''), themes = empty ? 'Chatty' : 'Chatty, Ember, Reef';
+      await startChatGallery(admin, path, empty);
+      const answer = await applyChatTheme(admin, chatTheme('Chatty', 77), false, opts);
+      if (answer.status !== 'applied') throw new Error(`applying ${how} got ${JSON.stringify(answer)}`);
+      same(`applied ${how}`, await savedByMode(admin, path), { themes, presets, hues, links });
+      // Not a second time when it's there already
+      await applyChatTheme(admin, chatTheme('Chatty', 77), false, opts);
+      same(`applied ${how} again`, await savedByMode(admin, path), { themes, presets, hues });
+      await startChatGallery(admin, path, empty);
+      // Another theme gets in before Undo, as from the next card in the chat
+      const between = async () => {
+        const library = (await api('GET', path + '/library.json', undefined, admin)).json;
+        library.snapshots.unshift(galleryTheme('Newer', 60));
+        await api('POST', path, { css: '', state: '', origin: 'elsewhere', library: JSON.stringify(library) }, admin);
+      };
+      const [, undone] = await applyChatTheme(admin, chatTheme('Chatty', 77), true, { ...opts, between });
+      if (undone.status !== 'undone') throw new Error(`Undo ${how} got ${JSON.stringify(undone)}`);
+      same(`undone ${how}`, await savedByMode(admin, path), { themes: 'Newer, ' + themes, presets, hues: byMode(100, 100), links: empty ? byMode('none', 'none') : byMode('Reef', 'Ember') });
+    }
+  } finally {
+    await api('POST', ROUTE + '/me', { css: '', reset: true, wipe_library: true }, admin);
+  }
+});
+
+test('a theme applied from the chat just as someone else changes the gallery is refused, and changes nothing', async ({ admin }) => {
+  await startChatGallery(admin, ROUTE);
+  // Theirs is saved as this page's gallery leaves, and the live connection never
+  // says so. The answer takes a while: nothing may be saved while it is awaited.
+  const before = async (page) => {
+    await page.route((url) => url.pathname === ROUTE + '/events', () => {});
+    await page.route((url) => url.pathname === ROUTE, async (route) => {
+      if (route.request().method() === 'POST' && /Chatty/.test(route.request().postDataJSON()?.library || '')) {
+        await saveSnapshotsElsewhere(admin, [galleryTheme('Theirs', 60), galleryTheme('Ember', 10), galleryTheme('Reef', 190)]);
+        await new Promise((r) => setTimeout(r, 600));
+      }
+      return route.continue().catch(() => {});
+    });
+  };
+  const answer = await applyChatTheme(admin, chatTheme('Chatty', 77), false, { before });
+  if (answer.status !== 'error' || !/gallery was changed elsewhere/.test(answer.message)) throw new Error('it got ' + JSON.stringify(answer));
+  await new Promise((r) => setTimeout(r, 1000));
+  const { themes, hues } = await savedByMode(admin, ROUTE);
+  if (themes !== 'Theirs, Ember, Reef') throw new Error('the gallery is now ' + themes);
+  if (hues !== JSON.stringify(byMode(100, 100))) throw new Error('the theme was applied all the same: ' + hues);
+});
+
+// The Install button of a card in Community Themes
+const installCommunity = (page, i) => page.$eval(`#community-themes-grid [data-community-idx="${i}"] .community-install-btn`, (button) => button.click());
+
+test('a gallery dialog, or the question after an import, stays with its theme when an install or another import lands meanwhile', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/';
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, h, change = {}) => ({ name, version: '1.0.0', updateUrl: raw + name + '.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h, ...change }])) });
+  const start = { ...markerTheme('instance'), library: JSON.stringify({ snapshots: [theme('Ember', 10), theme('Reef', 190), theme('Sand', 100)] }) };
+  const gallery = async () => (await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || [];
+  // Every theme with its hue, then the one that Dark counts as and Dark's own hue
+  const saved = async () => {
+    const state = await savedState(admin), themes = await gallery(), ref = state._activeThemeRef?.dark;
+    return `${themes.map((t) => `${t.name} ${t.dark.h}`).join(', ')} | ${ref ? themes[ref.id]?.name : 'none'} ${state.dark.h}`;
+  };
+  const script = { canvasEnabled: true, canvasScript: 'self.onmessage = function () {};' };
+  const card = (i, button) => (page) => page.click(`#snapshot-list .preset-btn[data-index="${i}"] .${button}`);
+  const click = (id) => (page) => page.click('#' + id);
+  const drop = (theme) => (page) => page.evaluate((text) => {
+    const data = new DataTransfer();
+    data.items.add(new File([text], 'mine.json'));
+    window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+  }, JSON.stringify(theme));
+  // For each: what opens the dialog, the dialog, its button, and what is saved then, with Cove in front
+  const steps = {
+    'Apply Library Theme on Reef': [card(1, 'card-apply'), 'sync-modal', click('confirm-sync-btn'), 'Cove 40, Ember 10, Reef 190, Sand 100 | Reef 190'],
+    'Edit Theme on Reef': [card(1, 'edit-snapshot'), 'rename-modal', async (page) => { await page.fill('#rename-input', 'Reef two'); await page.click('#confirm-rename-btn'); }, 'Cove 40, Ember 10, Reef two 190, Sand 100 | none 250'],
+    'Edit Theme\'s JSON on Reef': [async (page) => {
+      await card(1, 'edit-snapshot')(page);
+      // Edit Theme puts the cursor in the name a moment after it opens, and what is filled in before would land there
+      await page.waitForFunction(() => document.activeElement?.id === 'rename-input', null, { timeout: WAIT_MS });
+      await page.click('#snapshot-json-edit-btn');
+    }, 'snapshot-json-edit-modal', async (page) => {
+      await page.fill('#snapshot-json-edit-textarea', JSON.stringify(theme('Reef', 195)));
+      await page.click('#snapshot-json-save-btn');
+    }, 'Cove 40, Ember 10, Reef 195, Sand 100 | none 250'],
+    'Overwrite on Reef': [card(1, 'update-snapshot'), 'overwrite-modal', click('confirm-overwrite-btn'), 'Cove 40, Ember 10, Reef 250, Sand 100'],
+    'Delete on Reef': [card(1, 'delete-snapshot'), 'delete-modal', click('confirm-delete-btn'), 'Cove 40, Ember 10, Sand 100 | none 250'],
+    'the question after an import': [drop(theme('Mine', 220, script)), 'ask-modal', click('ask-modal-confirm-btn'), 'Cove 40, Mine 220, Ember 10, Reef 190, Sand 100 | Mine 220'],
+    'the question of the first of two imports': [drop(theme('Mine', 220, script)), 'ask-modal', click('ask-modal-confirm-btn'), 'Cove 40, Mine 220, Ember 10, Reef 190, Sand 100 | Mine 220', drop(theme('Cove', 40))],
+  };
+  const problems = [];
+  for (const [what, [open, dialog, confirm, want, second]] of Object.entries(steps)) {
+    await api('POST', ROUTE, start, admin);
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    let arrive;
+    await page.route(/raw\.githubusercontent\.com|github\.io/, async (r) => {
+      const json = (body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+      if (/catalog\.json/.test(r.request().url())) return json({ themes: [{ ...theme('Cove', 40), importUrl: raw + 'Cove.json' }] });
+      if (!/Cove\.json/.test(r.request().url())) return r.fulfill({ status: 404, body: '' });
+      await new Promise((ok) => { arrive = ok; });
+      return json(theme('Cove', 40));
+    });
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('#community-themes-grid .community-install-btn', { state: 'attached', timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 1500));
+    // Install is pressed first, and done while the dialog is open
+    if (!second) {
+      await installCommunity(page, 0);
+      await waitFor('the download', async () => !!arrive || 'not asked for');
+    }
+    await open(page);
+    await page.waitForSelector('#' + dialog, { state: 'visible', timeout: WAIT_MS });
+    if (second) await second(page); else arrive();
+    await page.waitForFunction(() => document.querySelector('#snapshot-list').innerText.includes('Cove'), null, { timeout: WAIT_MS });
+    await confirm(page);
+    let now;
+    await waitFor(what, async () => { now = await saved(); return now === want || now.startsWith(want + ' |') || now; }, 4000).catch(() => problems.push(`${what}: ${now}`));
+    if (page.errors.length) problems.push(`${what}, page errors: ${page.errors.join(' | ')}`);
+    await page.context().close();
+  }
+  if (problems.length) throw new Error(problems.join('\n        '));
+});
+
+test('of two identical gallery themes Delete takes the one it was opened on, and a dialog whose theme is gone changes nothing and says so', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/', cove = { ...galleryTheme('Cove', 40), updateUrl: raw + 'Cove.json' }, dune = { ...galleryTheme('Dune', 70), updateUrl: raw + 'Dune.json' };
+  // Dark comes from place 1, Light from place 0
+  const open = async (button, dialog, snapshots) => {
+    const state = { ...hued(100), _activeThemeRef: { dark: { type: 'snapshot', id: 1 }, light: { type: 'snapshot', id: 0 } } };
+    await api('POST', ROUTE, { css: `/* ${++huesSaved} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots }) }, admin);
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.route(/raw\.githubusercontent\.com|github\.io/, (r) => {
+      const url = r.request().url();
+      const body = /catalog\.json/.test(url) ? { themes: [cove, dune].map((t) => ({ ...t, importUrl: t.updateUrl })) } : [cove, dune].find((t) => t.updateUrl === url);
+      return r.fulfill(body ? { status: 200, contentType: 'application/json', body: JSON.stringify(body) } : { status: 404, body: '' });
+    });
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('#community-themes-grid .community-install-btn', { state: 'attached', timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 1500));
+    await page.click(`#snapshot-list .preset-btn[data-index="1"] .${button}`);
+    await page.waitForSelector('#' + dialog, { state: 'visible', timeout: WAIT_MS });
+    return page;
+  };
+  const install = async (page, i, name) => {
+    await installCommunity(page, i);
+    await page.waitForFunction((n) => document.querySelector('#snapshot-list').innerText.includes(n), name, { timeout: WAIT_MS });
+  };
+  const saved = async () => {
+    const { themes, hues } = await savedByMode(admin, ROUTE), ref = (await savedState(admin))._activeThemeRef || {};
+    return `${themes} | Dark ${JSON.parse(hues).dark} from ${ref.dark?.id ?? 'none'}, Light from ${ref.light?.id ?? 'none'}`;
+  };
+
+  const twins = await open('delete-snapshot', 'delete-modal', [galleryTheme('Twin', 10), galleryTheme('Twin', 10), galleryTheme('Sand', 60)]);
+  await install(twins, 0, 'Cove');
+  await twins.click('#confirm-delete-btn');
+  await waitFor('the second of the two deleted, and its link with it', async () => {
+    const now = await saved();
+    return now === 'Cove, Twin, Sand | Dark 100 from none, Light from 1' || now;
+  }, 5000);
+  await twins.context().close();
+
+  for (const [button, dialog, confirm] of [['card-apply', 'sync-modal', 'confirm-sync-btn'], ['edit-snapshot', 'rename-modal', 'confirm-rename-btn'],
+    ['update-snapshot', 'overwrite-modal', 'confirm-overwrite-btn'], ['delete-snapshot', 'delete-modal', 'confirm-delete-btn']]) {
+    const page = await open(button, dialog, [galleryTheme('Ember', 10), galleryTheme('Reef', 190)]);
+    // Reef goes, and another theme takes its place
+    await page.$eval('#confirm-delete-all-themes-btn', (all) => all.click());
+    await install(page, 0, 'Cove');
+    await install(page, 1, 'Dune');
+    await page.click('#' + confirm);
+    const said = await page.evaluate(() => document.getElementById('action-toast').innerText);
+    await new Promise((r) => setTimeout(r, 1200));
+    const now = await saved();
+    if (now !== 'Dune, Cove | Dark 100 from none, Light from none') throw new Error(`${confirm} for a theme that is gone: ${now}`);
+    if (!/no longer in your gallery/.test(said)) throw new Error(`${confirm} for a theme that is gone said "${said}"`);
+    await page.context().close();
+  }
+});
+
+test('an install that lands while files are being read stays, and one with the list of updates open leaves each Diff with its own theme', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/', theme = (name, h, version = '1.0.0') => ({ ...galleryTheme(name, h), version, updateUrl: raw + name + '.json' });
+  const cove = theme('Cove', 40), online = { Cove: cove, Ember: theme('Ember', 11), Reef: theme('Reef', 191, '2.0.0') };
+  await api('POST', ROUTE, { css: `/* ${++huesSaved} */`, state: JSON.stringify(hued(100)), library: JSON.stringify({ snapshots: [theme('Ember', 11), theme('Reef', 190)] }) }, admin);
+  const page = await openPage({ token: admin });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.route(/raw\.githubusercontent\.com|github\.io/, (r) => {
+    const url = r.request().url(), body = /catalog\.json/.test(url) ? { themes: [{ ...cove, importUrl: cove.updateUrl }] } : online[(/main\/(\w+)\.json/.exec(url) || [])[1]];
+    return r.fulfill(body ? { status: 200, contentType: 'application/json', body: JSON.stringify(body) } : { status: 404, body: '' });
+  });
+  const start = async () => {
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('#community-themes-grid .community-install-btn', { state: 'attached', timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 1500));
+  };
+  const shown = (name) => page.waitForFunction((n) => document.querySelector('#snapshot-list').innerText.includes(n), name, { timeout: WAIT_MS });
+
+  await start();
+  await page.click('#check-updates-btn');
+  const diff = page.locator('#update-results-modal button', { hasText: 'Diff' });
+  await diff.waitFor({ timeout: WAIT_MS });
+  await installCommunity(page, 0);
+  await shown('Cove');
+  await diff.click();
+  await page.waitForFunction(() => /191/.test(document.querySelector('#update-results-modal').textContent), null, { timeout: WAIT_MS });
+  const compared = (await page.evaluate(() => document.querySelector('#update-results-modal').textContent)).match(/H:\s*([\d.]+)\s*→\s*([\d.]+)/);
+  if (Number(compared?.[1]) !== 190) throw new Error('the Diff of Reef compares with the hue ' + compared?.[1]);
+
+  // Two files that take a while to read, each of them read when the install lands
+  for (const reads of [1, 2, 3, 4]) {
+    await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [theme('Ember', 11)] }) }, admin);
+    await start();
+    await page.evaluate(({ texts, reads }) => {
+      const read = File.prototype.text;
+      let n = 0;
+      window.readsBegun = 0;
+      File.prototype.text = async function () {
+        window.readsBegun = ++n;
+        if (n === reads) await new Promise((go) => { window.readOn = go; });
+        return read.call(this);
+      };
+      const data = new DataTransfer();
+      texts.forEach((text, i) => data.items.add(new File([text], `theme${i}.json`)));
+      window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, { texts: ['One', 'Two'].map((name, i) => JSON.stringify(galleryTheme(name, 220 + i))), reads });
+    const held = await page.waitForFunction((n) => window.readsBegun === n, reads, { timeout: 3000 }).then(() => true, () => false);
+    if (!held) break;
+    await installCommunity(page, 0);
+    await shown('Cove');
+    await page.evaluate(() => window.readOn());
+    await shown('Two');
+    await waitFor(`both files and the install in the gallery, read ${reads}`, async () => {
+      const { gallery } = await savedNow(admin);
+      return ['Cove', 'Ember', 'One', 'Two'].every((name) => gallery.split(', ').includes(name)) || gallery;
+    }, 5000);
+  }
+  await page.context().close();
+});
+
+test('a theme applied from the chat has no link when the server doesn\'t take its gallery entry, and the other modes keep theirs', async ({ admin }) => {
+  for (const answer of [413, 500, 'no connection']) {
+    await startChatGallery(admin, ROUTE);
+    const before = (page) => page.route((url) => url.pathname === ROUTE, (route) => {
+      if (route.request().method() !== 'POST' || !/Chatty/.test(route.request().postDataJSON()?.library || '')) return route.continue();
+      return answer === 'no connection' ? route.abort('connectionrefused') : route.fulfill({ status: answer, contentType: 'application/json', body: '{"error":"refused for the test"}' });
+    });
+    const { status } = await applyChatTheme(admin, chatTheme('Chatty', 77), false, { before, mode: 'light' });
+    const { themes, hues, links } = await savedByMode(admin, ROUTE);
+    const now = `${status} | ${themes} | ${hues} | ${links}`;
+    const want = `applied | Ember, Reef | ${JSON.stringify(byMode(100, 77, 100, 100))} | ${JSON.stringify(byMode('Reef', 'none', 'Reef', 'Ember'))}`;
+    if (now !== want) throw new Error(`with the answer ${answer}: ${now}`);
+  }
+});
 
 test('a signed chat theme whose custom CSS fetches is refused, and one with data: URLs applies without manual overrides', async ({ admin }) => {
   const chatMode = (css) => ({ h: 250, c: 10, l: 16, paletteEnabled: true, customCSS: css, customCssEnabled: true, autoScope: true,

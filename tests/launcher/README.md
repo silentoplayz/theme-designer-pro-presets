@@ -6,7 +6,7 @@ They cover:
 
 - a described theme showing a card, not the designer, with the catalog animation it asked for and glass panels
 - **Preview** opening a larger live preview, with the chat's frame growing to fit it
-- **Apply** putting the theme on the user's own theme and adding it to their gallery, with the open page following live; **Undo** going back to the instance theme; applying it again without adding it twice
+- **Apply** putting the theme on the user's own theme and adding it to their gallery, with the open page following live; **Undo** going back to the instance theme; applying it again without adding it twice; a gallery that already has themes, where the theme goes first and **Undo** links the earlier ones again
 - a theme changed after signing, or another account opening the signed link, applying nothing
 - a still theme getting the gradient, and a theme for one mode leaving the others alone
 - an admin's theme "for everyone" changing the instance theme
