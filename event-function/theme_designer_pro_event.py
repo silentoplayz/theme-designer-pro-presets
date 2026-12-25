@@ -9457,6 +9457,7 @@ location.reload();</code></pre>
     // personal save): every library save sends the whole gallery, so they stop
     // until a reload brings theirs in
     let _libraryStale = false;
+    let _reloadPending = false;       // Another tab saved; the reload waits for an open dialog
     function pauseLibrary() {
         if (_libraryStale) return;
         _libraryStale = true;
@@ -18532,6 +18533,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         window._pendingBatchUpdates = {};
         window._pendingBatchIndices = [];
         window._pendingBatchMeta = {};
+        window._pendingBatchLocals = {};
         const updateAllBtn = $('update-all-btn');
         if (updateAllBtn) {
             updateAllBtn.style.display = 'none';
@@ -18567,6 +18569,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             });
             window._pendingBatchIndices = updates.map(u => u.index);
             updates.forEach(u => {
+                window._pendingBatchLocals[u.index] = u.local;
                 if (u.viaManifest) {
                     window._pendingBatchMeta[u.index] = u.remoteUpdateUrl;
                 } else {
@@ -18646,7 +18649,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 const idx = _attrIndex(updBtn, 'data-index');
                 const url = updBtn.getAttribute('data-url') || '';
                 if (idx === null) return;
-                if (await applyManifestUpdate(idx, url)) markUpdateApplied(updBtn);
+                if (await applyManifestUpdate(idx, url, { local: (window._pendingBatchLocals || {})[idx] })) markUpdateApplied(updBtn);
                 return;
             }
             // Non-manifest rows already hold the payload
@@ -18656,7 +18659,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 if (idx === null) return;
                 const remote = (window._pendingBatchUpdates || {})[idx];
                 if (!remote) return;
-                if (await applyThemeUpdate(idx, remote)) markUpdateApplied(batchBtn);
+                if (await applyThemeUpdate(idx, remote, { local: (window._pendingBatchLocals || {})[idx] })) markUpdateApplied(batchBtn);
                 return;
             }
         });
@@ -18677,12 +18680,15 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     }
 
     // Whether the update may replace those parts. One that is off now and in
-    // the update isn't worth a question, nor is a mode without a tab here.
+    // the update isn't worth a question, nor is a mode without a tab here. With
+    // Enable Auth Page Theming off this page turns the sign-in choices off in
+    // every mode, so they'd differ from any theme.
     const PART_SWITCHES = { css: 'customCssEnabled', canvas: 'canvasEnabled', gradient: 'gradientEnabled', surfaces: 'surfacesEnabled' };
     async function askForKeptParts(name, kept, update) {
         const isOn = (data, part) => !PART_SWITCHES[part] || !!data[PART_SWITCHES[part]];
         const shown = MODES.filter(m => !(m === 'oled' && _oledRetired) && !(m === 'her' && _herRetired));
-        const lines = SYNC_SECTIONS.map(part => {
+        const parts = SYNC_SECTIONS.filter(part => part !== 'auth' || (window.__THEME_PRO_CONFIG__ || {}).enableAuthPageTheming !== false);
+        const lines = parts.map(part => {
             const modes = shown.filter(m => kept[m]?.includes(part) && (isOn(themeData[m], part) || isOn(update[m], part)));
             return modes.length ? `${UPDATE_DIFF_SECTION_NAMES[part]} (${modes.map(m => MODE_LABELS[m]).join(', ')})` : '';
         }).filter(Boolean);
@@ -18695,9 +18701,23 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             'Use the theme\'s', 'Keep as they are');
     }
 
+    // opts.local: the theme as it was when the update was found
     window.applyThemeUpdate = async function(index, remoteData, opts) {
-        const local = getSnapshots()[index];
+        const local = (opts && opts.local) || getSnapshots()[index];
         if (!local) return false;
+
+        // Again after each question. An install still downloading can have moved
+        // the theme, and once another tab has saved, this page's gallery is old:
+        // saving it would undo their change.
+        const isLocal = s => _stableStringify(s) === _stableStringify(local);
+        const findAgain = () => {
+            const list = getSnapshots();
+            if (!isLocal(list[index])) index = list.findIndex(isLocal);
+            if (_reloadPending) noteLibraryDropped();
+            else if (index >= 0 && !_libraryStale) return true;
+            showToast('The gallery has changed, so the update wasn\'t installed. Check for it again.');
+            return false;
+        };
 
         // Every update path ends here, so the gate is here. alreadyConfirmed is
         // for callers that showed the warning and took a click for it.
@@ -18719,6 +18739,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             }
         }
 
+        if (!findAgain()) return false;
+
         Object.assign(remoteData, installedModes(remoteData));
         delete remoteData._meta;
 
@@ -18726,18 +18748,11 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         // gallery theme with its update, and neither says what is in use
         flushPendingEdits();
         const kept = partsNotFromTheme(index, remoteData);
-        if (await askForKeptParts(local.name || 'this theme', kept, remoteData)) MODES.forEach(m => { kept[m] = []; });
-
-        // Read again: an install still downloading can have added themes while a
-        // question was open, and one added in front moves this theme
-        const snapshots = getSnapshots(), same = s => _stableStringify(s) === _stableStringify(local);
-        if (!same(snapshots[index])) index = snapshots.findIndex(same);
-        if (index < 0) {
-            showToast('The gallery has changed. Check for the update again.');
-            return false;
-        }
+        if (await askForKeptParts(local.name || 'this theme', kept, remoteData)) Object.keys(kept).forEach(m => { kept[m] = []; });
+        if (!findAgain()) return false;
 
         // The local name, updateUrl and repositoryUrl are kept
+        const snapshots = getSnapshots();
         snapshots[index].dark = remoteData.dark;
         snapshots[index].light = remoteData.light;
         snapshots[index].oled = remoteData.oled;
@@ -18751,9 +18766,9 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         // Reload every mode that shows this theme, but for the parts it keeps
         let needsInject = false;
         MODES.forEach(m => {
-            if (activeThemeRef[m] && activeThemeRef[m].type === 'snapshot' && activeThemeRef[m].id === index) {
+            if (kept[m] && activeThemeRef[m] && activeThemeRef[m].type === 'snapshot' && activeThemeRef[m].id === index) {
                 const next = structuredClone(snapshots[index][m]);
-                (kept[m] || []).forEach(part => {
+                kept[m].forEach(part => {
                     MODE_SECTION_FIELDS[part].forEach(k => { next[k] = themeData[m][k]; });
                     if (part === 'overrides') next.locks = themeData[m].locks;
                 });
@@ -19079,7 +19094,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         if (pendingUpdate && !pendingUpdate.error) {
             // The modal showed the warning above this button, so the click is
             // the confirmation
-            if (await applyThemeUpdate(pendingUpdate.index, pendingUpdate.remote, { alreadyConfirmed: true })) {
+            if (await applyThemeUpdate(pendingUpdate.index, pendingUpdate.remote, { alreadyConfirmed: true, local: pendingUpdate.local })) {
                 showToast(`Updated "${pendingUpdate.local.name}" to v${pendingUpdate.remoteVersion}!`);
             }
         }
@@ -19093,7 +19108,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
 
         // One question for the batch: one per theme was dozens of dialogs in a
         // row, the point where a browser offers to stop the page asking
-        const snaps = getSnapshots();
+        const snaps = Object.assign([], getSnapshots(), window._pendingBatchLocals);
         const risky = indices.some(idx => {
             const remote = window._pendingBatchUpdates[idx];
             return !remote || updateAddsCanvasCode(snaps[idx], remote) || updateAddsRemoteCss(snaps[idx], remote);
@@ -19113,8 +19128,9 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             const remote = window._pendingBatchUpdates[idx];
             const manifestUrl = window._pendingBatchMeta[idx];
             let ok = false;
-            if (remote) ok = await applyThemeUpdate(idx, remote, { alreadyConfirmed: true });
-            else if (manifestUrl) ok = await applyManifestUpdate(idx, manifestUrl, { alreadyConfirmed: true });
+            const opts = { alreadyConfirmed: true, local: (window._pendingBatchLocals || {})[idx] };
+            if (remote) ok = await applyThemeUpdate(idx, remote, opts);
+            else if (manifestUrl) ok = await applyManifestUpdate(idx, manifestUrl, opts);
             else noSource++;
             if (ok) okCount++;
             else failed.push(idx);
@@ -19450,7 +19466,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 return !!d.origin && d.origin !== TAB_ORIGIN && !d.settle;
             } catch (x) { return false; }
         }
-        let _reloadPending = false, _reloadCheck = null;
+        let _reloadCheck = null;
         // Saves queued while the earlier ones were in flight count too
         function savesSettled() {
             const sync = _syncQueue, lib = _libQueue;

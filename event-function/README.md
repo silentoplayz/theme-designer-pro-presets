@@ -556,6 +556,8 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 ## 📝 What's New in 1.28.5
 
 - **A theme update asks before it switches on parts you left out.** Apply Library Theme lets you take only some parts of a theme, its palette without its Canvas FX script and custom CSS, for example. Until now, the next update of that theme replaced the whole mode, so those parts went live without a question. The update now lists them, with the modes they're in, and asks whether to use the theme's version. **Keep as they are** leaves them alone and installs the rest. It asks on every way to install an update, Update All included, and also about parts you changed yourself since you applied the theme, which an update used to overwrite. A theme you applied whole updates as before.
+- **An update always goes to its own theme.** The designer remembered a theme by its place in the gallery. When a theme was installed above it while the check for updates was on its way or its results were open, the update replaced the theme that had taken that place. It now finds the theme itself.
+- **An update no longer undoes a gallery change from another tab.** With a question open, the designer waited to reload for a change made in another tab, then saved its older gallery over it. The update is now left out, the page reloads with the other tab's change, and says so.
 
 ## 📝 What's New in 1.28.4
 
