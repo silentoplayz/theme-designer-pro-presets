@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.5-blue)
+![Version](https://img.shields.io/badge/version-1.28.6-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -552,6 +552,11 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.6
+
+- **The sidebar is solid again on Open WebUI 0.13.4.** Since 1.23.0, a theme from the designer left the open sidebar and the page behind it without a color there. On a phone the chat showed through the sidebar, and on a wider screen the sidebar lost its own shade. Both have the theme's colors again. On Open WebUI 0.13.5 and later nothing changes.
+- **On 0.13.4, open the designer once after updating.** That writes the saved theme again with the fix, with nothing to change first. If the designer opens in Draft, click **Publish**. A personal theme gets the fix when its owner opens their own **Themes** tab.
 
 ## 📝 What's New in 1.28.5
 

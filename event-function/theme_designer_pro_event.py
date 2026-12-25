@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.5
+version: 1.28.6
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.5"
+VERSION = "1.28.6"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -13310,7 +13310,7 @@ self.onmessage = (e) => {
                 // none of them shows.
                 const clear = 'OWUI_CLEAR_' + [hasCanvas && 'CANVAS', hasGradient && 'GRADIENT'].filter(Boolean).join('_');
                 return `
-${selector} body { background-color: var(${bgBody}) !important; }
+${selector} body { background-color: ${bgBody} !important; }
 /*[${clear}_START]*/
 ${hasCanvas ? `${selector} #owui-theme-bg-color { background-color: transparent !important; }` : ''}
 ${selector} .app, ${selector} #theme-designer-container, ${selector} #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -13323,14 +13323,14 @@ ${selector} .app .file-code-editor { --editor-bg: transparent !important; }
 ${selector} body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
 ${selector} ${SETTINGS_PAGE}, ${selector} ${SETTINGS_PAGE} > div { background-color: transparent !important; background-image: none !important; }
 ${selector} ${SETTINGS_PAGE} :where(${gWhere}) { background-color: transparent !important; background-image: none !important; }
-${selector} #settings-tabs-container { background-color: var(${bgSidebar}) !important; }
+${selector} #settings-tabs-container { background-color: ${bgSidebar} !important; }
 /*[${clear}_END]*/
-${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !important; }
+${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 `;
             } else {
                 return `
-${selector} body { background-color: var(${bgBody}) !important; }
-${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !important; }
+${selector} body { background-color: ${bgBody} !important; }
+${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 `;
             }
         };
@@ -13348,11 +13348,13 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         // styles <html> itself with the rest. Its specificity equals the
         // data-theme entry that matched descendants before, so precedence
         // against theme custom CSS is unchanged.
+        // The backgrounds fall back to the greys on Open WebUI 0.13.4, which
+        // has no base scale: without a fallback they came out transparent.
         const modes =[
-            { id: 'light', name: 'LIGHT MODE', sel: ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"])', scope: ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"])', bgBody: '--color-base-0', bgSidebar: '--color-base-50' },
-            { id: 'dark', name: 'DARK MODE', sel: 'html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"]', scope: ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"])))', bgBody: '--color-base-900', bgSidebar: '--color-base-950' },
-            { id: 'oled', name: 'OLED DARK MODE', sel: 'html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"]', scope: 'html[data-theme="oled-dark"]', bgBody: '--color-base-900', bgSidebar: '--color-base-950' },
-            { id: 'her', name: 'HER MODE', sel: 'html.her, html[data-theme="her"]', scope: ':is(html[data-theme="her"], html:where(.her))', bgBody: '--color-base-0', bgSidebar: '--color-base-50' }
+            { id: 'light', name: 'LIGHT MODE', sel: ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"])', scope: ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"])', bgBody: 'var(--color-base-0, #fff)', bgSidebar: 'var(--color-base-50, var(--color-gray-50))' },
+            { id: 'dark', name: 'DARK MODE', sel: 'html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"]', scope: ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"])))', bgBody: 'var(--color-base-900, var(--color-gray-900))', bgSidebar: 'var(--color-base-950, var(--color-gray-950))' },
+            { id: 'oled', name: 'OLED DARK MODE', sel: 'html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"]', scope: 'html[data-theme="oled-dark"]', bgBody: 'var(--color-base-900, var(--color-gray-900))', bgSidebar: 'var(--color-base-950, var(--color-gray-950))' },
+            { id: 'her', name: 'HER MODE', sel: 'html.her, html[data-theme="her"]', scope: ':is(html[data-theme="her"], html:where(.her))', bgBody: 'var(--color-base-0, #fff)', bgSidebar: 'var(--color-base-50, var(--color-gray-50))' }
         ];
 
         const formatOverrideLine = (line, indent = '  ') => {
