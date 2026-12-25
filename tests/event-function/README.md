@@ -17,7 +17,10 @@ They cover how a theme reaches each page:
 - the Settings tabs and the Admin Panel's **Themes** link scheduling no work while a chat page's content changes, and that link opening the designer, closing for another page of the bar or Back, and coming back after a client-side trip out of the Admin Panel
 - the designer opening without errors, with nothing to undo
 - the designer hiding its OLED tab where Open WebUI retired OLED Dark (0.13.5 and later), and never switching anyone to it
-- a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs
+- a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs. [`css-cases.js`](css-cases.js) lists more of both, and the [Launcher's tests](../launcher/) put its own check through the same list
+- a theme update saying so first when it changes a script or CSS or switches it on, and not when only colors change
+- the designer showing in a frame on Open WebUI's own pages only
+- a personal theme full of section markers saving as fast as any other
 - Undo right after typing in an editor or turning a slider with the wheel undoing just that step, and Redo bringing it back
 - an Animation Settings control changed right after typing in the Canvas FX editor keeping its value and focus
 - a save in another designer reloading this one only once it stops typing and every save it queued has gone out, with what was typed saved and the last save's whole theme winning

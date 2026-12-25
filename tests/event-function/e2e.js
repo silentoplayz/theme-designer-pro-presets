@@ -2547,6 +2547,44 @@ test('Overwrite and an update install give focus back to the card button that op
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
 });
 
+test('an update that changes a script or CSS by as little as a space, or switches it on by leaving a field out, says so first', async ({ admin }) => {
+  const url = 'https://raw.githubusercontent.com/example/themes/main/ember.json';
+  const script = '/* tdp:isolated */\nself.onmessage = function () {};';
+  const mode = { ...JSON.parse(markerTheme('Ember').state).dark, canvasEnabled: true, canvasScript: script, canvasShowAuth: false, customCSS: 'p { color: red }', customCssEnabled: true,
+    manualOverrides: '--tdp-update: 1;', manualOverridesEnabled: false };
+  const theme = (version, change = {}) => ({ name: 'Ember', version, updateUrl: url, ...Object.fromEntries(MODES.map((m) => [m, { ...mode, ...change }])) });
+  const without = (field) => { const t = theme('1.1.0'); MODES.forEach((m) => delete t[m][field]); return t; };
+  // The installed OLED has no script; an update without an OLED fills it from its Dark, which has one
+  const withoutOled = theme('1.1.0');
+  delete withoutOled.oled;
+  const installed = theme('1.0.0');
+  installed.oled = { ...installed.oled, canvasScript: '', canvasEnabled: false };
+  const same = (update) => ({ ...update, oled: { ...update.oled, canvasScript: '', canvasEnabled: false } });
+  const cases = [
+    ['only colors', same(theme('1.1.0', { h: 20 })), ''],
+    ['a space before the script', same(theme('1.1.0', { canvasScript: ' ' + script })), 'Canvas FX animation script'],
+    ['a space before the CSS', same(theme('1.1.0', { customCSS: ' ' + mode.customCSS })), 'custom CSS'],
+    ['no manualOverridesEnabled', same(without('manualOverridesEnabled')), 'custom CSS'],
+    ['no canvasShowAuth, which puts the script on sign-in pages', same(without('canvasShowAuth')), 'Canvas FX animation script'],
+    ['no OLED mode', withoutOled, 'Canvas FX animation script'],
+  ];
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [installed] }) }, admin);
+  const page = await openDesigner(admin);
+  let update;
+  await page.route(/raw\.githubusercontent\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(update) }));
+  for (const [what, remote, warning] of cases) {
+    update = remote;
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    const said = await page.evaluate(() => { const el = document.getElementById('update-canvas-warning'); return el.style.display === 'none' ? '' : el.innerText; });
+    if (warning ? !said.includes(warning) : said) throw new Error(`an update with ${what} said ${JSON.stringify(said)}`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#update-modal', { state: 'hidden', timeout: WAIT_MS });
+  }
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+});
+
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;
@@ -2828,9 +2866,33 @@ test('a signed chat theme whose custom CSS fetches is refused, and one with data
       if (answer.status !== 'error' || !/custom CSS can.t be applied/.test(answer.message)) throw new Error(`${css} got ${JSON.stringify(answer)}`);
       if (JSON.stringify(await savedState(admin)).includes('evil.test')) throw new Error(`${css} reached the saved theme`);
     }
+    // The list the Launcher's check has to agree on, one stylesheet in every mode, then some that only fetch together
+    const cases = require('./css-cases.js');
+    const fetching = (css) => css.replace(/FETCH/g, 'https://evil.test/g.png');
+    for (const [dark, light] of [...cases.refused.map((css) => [css, css]), cases.refusedModes]) {
+      const theme = { ...chatTheme('Fetching', fetching(dark)), light: chatMode(fetching(light)) };
+      const answer = await applyChatTheme(admin, theme);
+      if (answer.status !== 'error' || !/custom CSS can.t be applied/.test(answer.message)) throw new Error(`${dark} got ${JSON.stringify(answer)}`);
+    }
+    for (const css of cases.allowed) {
+      const answer = await applyChatTheme(admin, chatTheme('Fetches nothing', css));
+      if (answer.status !== 'applied') throw new Error(`${css} got ${JSON.stringify(answer)}`);
+    }
+    // What a page makes of a theme mustn't bring an address out of its comment
+    const [dark, oled, her] = cases.commented.map((css) => ({ ...chatMode(fetching(css)), autoScope: false }));
+    const answer = await applyChatTheme(admin, { name: 'Commented', dark, light: dark, oled, her });
+    if (answer.status !== 'applied') throw new Error('the theme with an address in a comment got ' + JSON.stringify(answer));
+    const page = await openPage({ token: admin });
+    const asked = [];
+    page.on('request', (r) => { if (r.url().includes('evil.test')) asked.push(r.url()); });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await waitFor('the theme on the page', () => page.evaluate(() => !!document.getElementById('owui-dev-live-theme')?.textContent.includes('evil.test')));
+    await new Promise((r) => setTimeout(r, 1000));
+    if (asked.length) throw new Error('a page asked for ' + asked.join(', '));
     const clean = '#sidebar{background:url("data:image/png;base64,iVBORw0KGgo=")}';
-    const answer = await applyChatTheme(admin, chatTheme('Data URLs', clean));
-    if (answer.status !== 'applied') throw new Error('the theme with data: URLs got ' + JSON.stringify(answer));
+    const applied = await applyChatTheme(admin, chatTheme('Data URLs', clean));
+    if (applied.status !== 'applied') throw new Error('the theme with data: URLs got ' + JSON.stringify(applied));
     const saved = await savedState(admin);
     if (saved.dark.customCSS !== clean) throw new Error('the theme with data: URLs was not saved');
     if (saved.dark.manualOverrides || saved.dark.manualOverridesEnabled) throw new Error('the chat theme kept its manual overrides: ' + JSON.stringify(saved.dark.manualOverrides));
@@ -2887,6 +2949,7 @@ test('an install link whose CSS fetches is refused, in the link or behind its ad
       linked('Escaped', 'body{background:u\\72l(https://example.invalid/a.png)}'),
       linked('Unquoted', 'a{b:url(data:x /* ) } body{background:url(https://example.invalid/b.png)} */ }'),
       linked('Overrides', '', '--tdp-link-override: url(https://example.invalid/o.png);'),
+      linked('Lines', '', '/*\n--tdp-link-override: url(https://example.invalid/l.png);\n*/'),
       { ...linked('Backup', ''), isLibraryBackup: true, themes: [linked('Inside', '@import "https://example.invalid/y.css";')] },
       { ...linked('Snippets', ''), isCssBackup: true, css_presets: [{ name: 'Fetching', code: '@import "https://example.invalid/z.css";' }] },
     ];
@@ -2908,7 +2971,7 @@ test('an install link whose CSS fetches is refused, in the link or behind its ad
     await loadRefused('#tdp-import=theme:' + encodeURIComponent('https://example.test/t.json'), '#import-url-load-btn', '#import-url-status');
     await loadRefused('#tdp-import=css:' + encodeURIComponent('https://example.test/s.css'), '#import-css-url-load-btn', '#import-css-url-status');
     const names = await libraryNames(admin);
-    const leaked = ['Imports', 'Escaped', 'Unquoted', 'Overrides', 'Backup', 'Inside', 'Snippets', 'From an address', ...malformed.map((t) => t.name)].filter((n) => names.includes(n));
+    const leaked = ['Imports', 'Escaped', 'Unquoted', 'Overrides', 'Lines', 'Backup', 'Inside', 'Snippets', 'From an address', ...malformed.map((t) => t.name)].filter((n) => names.includes(n));
     if (leaked.length) throw new Error('refused themes reached the library: ' + leaked.join(', '));
     if (JSON.stringify(await savedState(admin)).includes('example.invalid')) throw new Error('a refused theme reached the saved theme');
   } finally {
@@ -3902,6 +3965,55 @@ test('a page on another origin can\'t save a theme or change a picture with the 
     await saveTheme(admin, markerTheme('instance'));
     await fetch(BASE + ROUTE + '/auth-background', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
     await fetch(BASE + ROUTE + '/page-background?page=workspace', { method: 'DELETE', headers: { Authorization: 'Bearer ' + admin } });
+  }
+});
+
+test('a page on another origin can\'t show the designer in a frame, and Open WebUI\'s own can', async ({ admin }) => {
+  // Another port of the same host, which the Lax cookie goes along to
+  const server = http.createServer((req, res) => res.end(`<!doctype html><iframe src="${BASE + ROUTE}"></iframe>`));
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const other = new URL(BASE);
+  other.port = String(server.address().port);
+  const page = await openPage({ token: admin });
+  const designers = async () => {
+    const found = await Promise.all(page.frames().map((f) => f.locator('#theme-designer-container').count().catch(() => 0)));
+    return found.reduce((a, b) => a + b, 0);
+  };
+  try {
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE, sameSite: 'Lax' }]);
+    const answered = page.waitForResponse((r) => r.url() === BASE + ROUTE, { timeout: WAIT_MS });
+    await page.goto(other.origin + '/');
+    const status = (await answered).status();
+    if (status !== 200) throw new Error('the frame was not signed in, so this proves nothing: ' + status);
+    await new Promise((r) => setTimeout(r, 2000));
+    if (await designers()) throw new Error('another origin showed the designer');
+    // A frame like the one Open WebUI shows a tool's card in
+    await page.goto(BASE + '/health');
+    await page.evaluate((src) => {
+      const card = document.createElement('iframe');
+      card.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-downloads');
+      card.srcdoc = `<!doctype html><iframe src="${src}"></iframe>`;
+      document.body.appendChild(card);
+    }, ROUTE);
+    await waitFor('the designer in a card of Open WebUI\'s own', async () => await designers() === 1 || 'nothing');
+  } finally {
+    server.close();
+  }
+});
+
+test('a personal theme full of section markers holds nobody up with Canvas FX off', async ({ admin, user }) => {
+  await setValves(admin, { enable_canvas_fx: false });
+  try {
+    const start = '/*[OWUI_STRUCTURAL_START]*/', end = '/*[OWUI_STRUCTURAL_END]*/';
+    for (const css of [start.repeat(15000), start + '/*[OWUI_CLEAR_CANVAS_START]*/'.repeat(15000) + end]) {
+      const started = Date.now();
+      await saveTheme(user, { css, state: markerTheme('marks').state }, true);
+      const took = Date.now() - started;
+      if (took > 4000) throw new Error(`a save of ${css.length} characters took ${took} ms`);
+    }
+  } finally {
+    await removePersonalTheme(user);
+    await setValves(admin, {});
   }
 });
 

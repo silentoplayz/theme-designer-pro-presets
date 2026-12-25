@@ -9,6 +9,7 @@
  */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+const CSS_CASES = require('../event-function/css-cases.js');
 
 const base = (process.env.BASE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const out = process.env.OUT || path.join(require('os').tmpdir(), 'tdp-launcher-e2e');
@@ -365,6 +366,21 @@ self.onmessage = (e) => {
     for (const f of page.frames()) cards += await f.locator('#card').count().catch(() => 0);
     assert.equal(cards, 0);
     await page.context().close();
+  });
+
+  await test('custom CSS builds or not just as the designer\'s own check would have it', async () => {
+    for (const css of [...CSS_CASES.refused, ...CSS_CASES.allowed]) {
+      const page = await pageFor(auth.user);
+      // An @ typed into the chat would open Open WebUI's menu of people and models
+      await ask(page, 'THEME ' + JSON.stringify({name: 'CSS', hue: 0, chroma: 10, custom_css: css.replace(/FETCH/g, 'https://example.com/x.png')}).replace(/@/g, '\\u0040'));
+      if (CSS_CASES.refused.includes(css)) {
+        await page.getByText(/Not built: the custom_css can.t be used because it/).waitFor({timeout: 30000}).catch(() => { throw new Error('built: ' + css); });
+      } else {
+        const card = await cardFrame(page).catch(() => { throw new Error('no card for ' + css); });
+        assert(JSON.parse((await cardData(card)).theme).dark.customCSS.includes(css), css);
+      }
+      await page.context().close();
+    }
   });
 
   await test('Apply refuses an animation the model wrote on a Theme Designer Pro older than 1.18.0', async () => {
