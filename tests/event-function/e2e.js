@@ -2585,6 +2585,129 @@ test('an update that changes a script or CSS by as little as a space, or switche
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
 });
 
+test('an update asks before it switches on parts left out when its theme was applied, and updates a whole theme without asking', async ({ admin }) => {
+  const url = 'https://raw.githubusercontent.com/example/themes/main/ember.json';
+  const script = 'self.onmessage = function () {};';
+  const css = 'html { --tdp-ember: 1; }';
+  const live = JSON.parse(markerTheme('instance').state);
+  const ember = (version, h, change = {}) => ({ name: 'Ember', version, updateUrl: url, ...Object.fromEntries(MODES.map((m) => [m,
+    { ...live[m], h, canvasEnabled: true, canvasScript: script, customCSS: css, customCssEnabled: true, autoScope: false, surfacesEnabled: true, surfaceSidebarOpacity: h, ...change }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [ember('1.0.0', 10)] }) }, admin);
+  const page = await openDesigner(admin);
+  let update;
+  await page.route(/raw\.githubusercontent\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(update) }));
+
+  const expectLive = (what, want) => waitFor(what, async () => {
+    const { dark } = await savedState(admin);
+    const got = { h: dark.h, sidebar: dark.surfaceSidebarOpacity, script: dark.canvasEnabled ? dark.canvasScript : '', css: dark.customCssEnabled ? dark.customCSS : '' };
+    return JSON.stringify(got) === JSON.stringify(want) || got;
+  });
+  // What the designer asks once the update is confirmed, or '' when it installs it without a question
+  const question = async (version) => {
+    let said = '';
+    await waitFor(`the update to ${version} asked or installed`, async () => {
+      said = await page.evaluate(() => { const el = document.getElementById('ask-modal'); return el.style.display === 'flex' ? el.innerText : ''; });
+      const installed = (await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots?.[0]?.version;
+      return !!said || installed === version || installed || 'nothing in the gallery';
+    });
+    return said;
+  };
+  const throughDialog = async () => {
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#update-confirm-btn');
+  };
+  const expectQuestion = (said, how) => {
+    if (!said) throw new Error(`${how} asked nothing about the script and CSS that were left out`);
+    if (!/Canvas FX/.test(said) || !/Custom CSS/.test(said) || /Surfaces|Palette|Overrides|Gradient/.test(said)) throw new Error(`${how} asked about other parts than the ones left out: ${said}`);
+  };
+
+  await page.evaluate(() => window.loadSnapshot(0));
+  await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+  await page.uncheck('#sync-opt-canvas');
+  await page.uncheck('#sync-opt-css');
+  await page.click('#confirm-sync-btn');
+  await expectLive('Ember applied without its script and CSS', { h: 10, sidebar: 10, script: '', css: '' });
+
+  // Only colors change, so no other warning speaks up
+  update = ember('1.1.0', 20);
+  await throughDialog();
+  expectQuestion(await question('1.1.0'), 'an update that only changes colors');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#update-modal', { state: 'hidden', timeout: WAIT_MS });
+  await expectLive('the update without the parts left out', { h: 20, sidebar: 20, script: '', css: '' });
+
+  await page.evaluate((remote) => {
+    window._pendingBatchIndices = [0];
+    window._pendingBatchUpdates = { 0: remote };
+    window._pendingBatchMeta = {};
+    window.applyAllBatchUpdates();
+  }, ember('1.2.0', 30));
+  expectQuestion(await question('1.2.0'), 'Update All');
+  await page.click('#ask-modal-confirm-btn');
+  await expectLive('the update with the parts left out before', { h: 30, sidebar: 30, script, css });
+
+  // Now the theme is in use whole. The changed CSS is warned about in the update dialog itself.
+  update = ember('1.3.0', 40, { customCSS: css + ' p { color: red }' });
+  await throughDialog();
+  const said = await question('1.3.0');
+  if (said) throw new Error('an update of a theme in use whole asked: ' + said);
+  await expectLive('the whole update', { h: 40, sidebar: 40, script, css: css + ' p { color: red }' });
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('themes installed while an update waits for its question stay in the gallery, and the update still goes to its own theme', async ({ admin }) => {
+  const raw = 'https://raw.githubusercontent.com/example/themes/main/';
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, version, h, change = {}) => ({ name, version, updateUrl: raw + name.toLowerCase() + '.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h, ...change }])) });
+  const ember = (version, h) => theme('Ember', version, h, { customCSS: 'p { color: red }', customCssEnabled: true });
+  // Ember is in use without its custom CSS, so each update asks
+  const state = { ...live, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) };
+  await api('POST', ROUTE, { css: '/* in use */', state: JSON.stringify(state), library: JSON.stringify({ snapshots: [ember('1.0.0', 10)] }) }, admin);
+  const page = await openDesigner(admin);
+  const reef = theme('Reef', '1.0.0', 190), dune = theme('Dune', '1.0.0', 60);
+  let update, arrive;
+  const held = async (r, body) => { await new Promise((ok) => { arrive = ok; }); await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }); };
+  await page.route(/raw\.githubusercontent\.com|github\.io/, (r) => {
+    const url = r.request().url();
+    if (/ember\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(update) });
+    if (/catalog\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ themes: [reef, dune].map((t) => ({ ...t, importUrl: t.updateUrl })) }) });
+    if (/themes-all\.json/.test(url)) return held(r, { themes: [reef] });
+    if (/dune\.json/.test(url)) return held(r, dune);
+    return r.fulfill({ status: 404, body: '' });
+  });
+  const gallery = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version} ${t.dark.h}`).join(', ');
+  const whileAsked = async (next, install, during, after) => {
+    update = next;
+    await install();
+    await waitFor('the download on its way', async () => !!arrive);
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#update-confirm-btn');
+    await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+    arrive(); arrive = null;
+    await waitFor('the theme installed meanwhile', async () => { const got = await gallery(); return got === during || got; });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#update-modal', { state: 'hidden', timeout: WAIT_MS });
+    await waitFor('the gallery after the update', async () => { const got = await gallery(); return got === after || got; });
+    await waitFor('the updated theme in use', async () => { const { dark } = await savedState(admin); return dark.h === next.dark.h && !dark.customCssEnabled || dark.h; });
+  };
+  // Loaded again, or the real catalog it asked for as it opened can come in last
+  await page.reload();
+  await page.waitForSelector('#community-install-all-btn', { state: 'visible', timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 2500));
+  // Install All adds at the end
+  await whileAsked(ember('1.1.0', 20), async () => { await page.click('#community-install-all-btn'); await page.click('#confirm-install-all-btn'); },
+    'Ember 1.0.0 10, Reef 1.0.0 190', 'Ember 1.1.0 20, Reef 1.0.0 190');
+  // One theme goes in front, so Ember moves to another place
+  await whileAsked(ember('1.2.0', 30), () => page.evaluate(() => { window.installCommunityTheme(1); }),
+    'Dune 1.0.0 60, Ember 1.1.0 20, Reef 1.0.0 190', 'Dune 1.0.0 60, Ember 1.2.0 30, Reef 1.0.0 190');
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;
