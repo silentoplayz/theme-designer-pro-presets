@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.7-blue)
+![Version](https://img.shields.io/badge/version-1.28.8-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -406,7 +406,7 @@ All routes are registered under the configurable `designer_url` base (default: `
 | POST, DELETE | `{designer_url}/page-background` | Admin | Uploads (PNG, JPEG, GIF or WebP, up to 5 MB) or removes the instance theme's Other pages picture |
 | GET, POST, DELETE | `{designer_url}/me/page-background` | Signed in | The user's own Other pages picture, read, uploaded or removed (403 while personal themes are off) |
 
-Saves (`POST {designer_url}`, `/me` and `/consult`) need `Content-Type: application/json`, or they answer 415. A save over 64 MB, or an AI Consultant request over 64 KB, answers 413. A save that sends a `library` that isn't a string holding a JSON object answers 400, and so does a save with `css` whose `state` isn't one. A save with an empty `css` saves only its `library` and ignores its `state`, and an empty `state` or `library` is ignored. When the model's answer has no theme in it, whatever shape the answer takes, `/consult` answers 502.
+Saves (`POST {designer_url}`, `/me` and `/consult`) need `Content-Type: application/json`, or they answer 415. A save over 64 MB, or an AI Consultant request over 64 KB, answers 413. A save that sends a `library` that isn't a string holding a JSON object answers 400, and so does a save with `css` whose `state` isn't one. A save with an empty `css` saves only its `library` and ignores its `state`, and an empty `state` or `library` is ignored. When the model's answer has no theme in it, whatever shape the answer takes, `/consult` answers 502. A save can send `base`, the tag of the `library` it started from, or the two tags of the theme and its state. If something else has been saved since, it answers 409 and changes nothing. The designer sends it, and a save without `base` isn't checked.
 
 Every route that changes something (the saves, `/consult`, `/events/bind`, and a POST or DELETE of a picture) answers 403 "Changes must come from Open WebUI's own pages" when a web page on another origin sent it. The browser sends the `token` cookie from sibling sites on the same domain too, and from any site under `WEBUI_AUTH_COOKIE_SAME_SITE=none`, while Open WebUI's default `CORS_ALLOW_ORIGIN='*'` passes their preflight. Over https and on localhost the browser's `Sec-Fetch-Site` decides, and anything but `same-origin` is refused. Over plain HTTP browsers send no `Sec-Fetch-Site`, so the check compares the hostname in the page's `Origin` with the hostname in the `Host` header the proxy forwards (port and case aside), or with the one in `WEBUI_URL` when it is set. A proxy must therefore forward the original host (`proxy_set_header Host $host`, the port may differ), or `WEBUI_URL` must be set to the address people open. `X-Forwarded-Host` is not used, and `Origin: null` (a sandboxed frame) is refused. A request with neither header, from `curl` or a script with a Bearer token, is unaffected.
 
@@ -553,9 +553,19 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 
 ---
 
+## 📝 What's New in 1.28.8
+
+- **A theme you apply from the chat is now in your gallery.** If your gallery already had themes, it was usually left out, and your theme was linked to another gallery theme, whose updates it then got. This has happened since 1.17.0. If you applied a theme from the chat before, open that chat in a new tab and click **Apply theme** once more, which puts both right. After 30 days that button no longer works, so ask for the theme again then. **Undo** still brings back the theme you had, and the new one stays in your gallery.
+- **A gallery dialog stays with the theme you opened it on.** If an install or import finished while Apply Library Theme, Edit Theme, Overwrite or Delete was open, the button could change or delete the theme next to it. An imported theme could end up linked to the wrong gallery theme in the same way. Now each acts on its own theme, and if that theme is gone, nothing changes and the page says so.
+- **Opening the designer no longer undoes what someone else just saved.** The designer saves its theme and gallery once as it opens. If its fonts loaded slowly, that could put back the theme and gallery from a few seconds before. Now the newer ones stay, and the designer reloads to show them.
+- **A dialog you leave open no longer brings back an older theme.** The designer waits for you to close it before it shows a theme someone else saved. Until then, a switch between light and dark or a click in the dialog could put your older theme over theirs. Now theirs stays. **Save as New Theme** still saves yours, at the end of the gallery. Delete, Apply Library Theme, imports and the resets change nothing then and say so. Try again once the page has reloaded.
+- **A theme you apply while someone else changes the gallery is no longer linked to the wrong gallery theme**, whose updates it then got. It has no link now, until you apply it again from the gallery.
+- **An install, import or update that is cut off now says so**, when the page reloads to show someone else's change before the download is done.
+- **Smaller fixes:** Delete All Themes no longer leaves old links behind, Diff in the list of updates compares with the right theme, and a theme installed while files are being imported is no longer lost.
+
 ## 📝 What's New in 1.28.7
 
-- **Your gallery changes no longer undo someone else's.** With a dialog open or a download running, the designer waited to reload for a gallery change made in another tab, then saved its older gallery over it. That went for deleting, editing, saving, overwriting, importing, installing from Community Themes and a reset with a backup. Even opening the designer at that moment could do it. Now the other change stays and yours is left out. The reloaded page says so, and you can make your change again there.
+- **Your gallery changes no longer undo someone else's.** With a dialog open or a download running, the designer waited to reload for a gallery change made in another tab, then saved its older gallery over it. That went for deleting, editing, saving, overwriting, importing, installing from Community Themes and a reset with a backup. Even opening the designer at that moment could do it, which 1.28.8 fixes completely. Now the other change stays and yours is left out. The reloaded page says so, and you can make your change again there.
 - **Update All sticks to the list you started it from.** With **Check for Updates** pressed again while it ran, it could update a theme you hadn't picked, or skip some of those you had.
 - **A theme that was just updated isn't offered again** in a list of updates made while its update was still running.
 

@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.7
+version: 1.28.8
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.7"
+VERSION = "1.28.8"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -5375,6 +5375,9 @@ class Event:
             # A save a designer makes on its own as it opens: other designers
             # don't reload for it. Open WebUI pages still refetch as usual.
             settle = body.get("settle") is True
+            # base: the tags of what the designer started from. Someone else may
+            # have saved since, before it could hear of it.
+            outdated = JSONResponse({"error": "Something newer was saved elsewhere"}, status_code=409)
 
             # Size caps — admin-only endpoint, but a runaway payload would be
             # written to disk and trigger a refetch on every connected client.
@@ -5448,12 +5451,17 @@ class Event:
                         with Event._save_transaction():
                             if library == self._load_library(user_id):
                                 return False
+                            if "base" in body and body["base"] != self._saved_library_tag(user_id):
+                                return None
                             self._save_library(library, user_id)
                             return True
-                    if not await asyncio.to_thread(write_library):
-                        return JSONResponse({"status": "ok", "noop": True})
-                    # Open designers hold the library in memory; tell them.
+                    written = await asyncio.to_thread(write_library)
+                    if written is None:
+                        return outdated
                     tag = await asyncio.to_thread(Event._library_tag, library)
+                    if not written:
+                        return JSONResponse({"status": "ok", "noop": True, "tag": tag})
+                    # Open designers hold the library in memory; tell them.
                     Event._broadcast_library(user_id, origin, settle, tag=tag)
                     return JSONResponse({"status": "ok", "library_only": True, "tag": tag})
                 return JSONResponse({"status": "ok", "noop": True})
@@ -5468,7 +5476,7 @@ class Event:
             # The comparison, the writes and the post-processing are file I/O
             # and regex work over up to tens of MB: on the event loop, every
             # request on the worker would wait on each save.
-            def write() -> bool:
+            def write() -> bool | None:
                 nonlocal state
                 with Event._save_transaction():
                     # The same theme again, as a designer sends when it opens:
@@ -5476,6 +5484,10 @@ class Event:
                     # designers reload.
                     if self._is_unchanged_save(css, state, sections, library, user_id):
                         return False
+                    # The designer leaves base out once its theme was edited: of
+                    # two changes people made, the last one wins.
+                    if "base" in body and body["base"] != self._held_tags(user_id)["personal" if user_id else "theme"]:
+                        return None
                     files = [(self._get_css_path(user_id), css)]
 
                     # Persist the structured sections alongside the flat CSS. When the
@@ -5512,7 +5524,10 @@ class Event:
                              files[0][0].parent, len(files), len(css))
                     return True
 
-            if not await asyncio.to_thread(write):
+            written = await asyncio.to_thread(write)
+            if written is None:
+                return outdated
+            if not written:
                 return JSONResponse({"status": "ok", "noop": True, "bytes": len(css)})
 
             # NOTE: the composed static assets need no work here — their producers
@@ -9472,9 +9487,38 @@ location.reload();</code></pre>
             (THEME_KIND === 'personal' ? 'your unsaved theme is kept.' : 'your draft is kept.'), 10000);
     }
     // Said after the next load
-    function noteLibraryDropped() {
+    function noteLibraryDropped(text = 'Your gallery change wasn’t saved: the page reloaded to show a change made elsewhere') {
         if (HIDDEN_APPLY_FRAME) return;
-        try { sessionStorage.setItem(LIBRARY_DROPPED_KEY, '1'); } catch (x) {}
+        try { sessionStorage.setItem(LIBRARY_DROPPED_KEY, text); } catch (x) {}
+    }
+    // The theme this page held when a newer one was saved elsewhere, until its
+    // reload: an open dialog can hold that off. A save that changes nothing in
+    // it (another mode shown, a gallery link moved) must not go over theirs.
+    // An edit made here since does: of two, the last one wins.
+    let _themeBehind = null;
+    const themeNow = () => JSON.stringify([themeData, hiddenBackgrounds]);
+    // The one it opened with, once it has. A save of just that, as every page
+    // makes while it opens, changes nothing either, and the server refuses it
+    // when someone else has saved since (base).
+    let _themeOpened = null;
+    function noteThemeBehind() {
+        if (!_draftMode && !_themeSaveHeld) _themeBehind = themeNow();
+    }
+    // Asked by what would replace the theme from a dialog, or move its links to
+    // gallery themes, which are theirs now
+    function themeIsOld() {
+        if (_themeBehind === null) return false;
+        noteLibraryDropped('Your last change wasn’t made: the theme changed elsewhere, and the page reloaded to show it');
+        showToast('⚠️ Nothing was changed: the theme changed elsewhere. Try again once this page has reloaded.');
+        reloadForOtherTab();
+        return true;
+    }
+    let reloadForOtherTab = () => {};  // Set with the live connection, below
+    // Downloads that end in the gallery. A reload cuts them off.
+    let _installing = 0;
+    async function installing(download) {
+        _installing++;
+        try { return await download; } finally { _installing--; }
     }
     let _latestState = null;          // The newest state handed to syncToServer
     let _syncEpoch = 0;               // Saves queued before a failure don't go out
@@ -9591,6 +9635,7 @@ location.reload();</code></pre>
 
     function setDraftMode(on) {
         if (on && HIDDEN_APPLY_FRAME) return;  // Its saves go through chatTheme's save()
+        _themeBehind = null;  // Publish replaces whatever is live
         if (on && !_draftMode) {
             // A Live save not sent yet, or one whose answer comes later, is
             // left to the draft and Publish
@@ -9694,8 +9739,13 @@ location.reload();</code></pre>
 
     function syncToServer(css, sections, stateStr) {
         if (_draftMode) return;
+        if (_themeBehind !== null) {
+            if (themeNow() === _themeBehind) return;
+            _themeBehind = null;
+        }
         _lastLocalSave = Date.now();
         const settle = !_userActed;
+        const unedited = _themeOpened === null || themeNow() === _themeOpened;
         // Personal mode holds saves until the theme actually changes, so
         // opening the designer, or switching it between modes, never turns
         // the instance theme into the user's own.
@@ -9752,10 +9802,10 @@ location.reload();</code></pre>
             // gradient, custom}, so the bootloader's auth stripping and the
             // custom.css safe subset assemble the parts they need instead of
             // regex-slicing the blob
-            _syncQueue = _syncQueue.then(() => epoch !== _syncEpoch ? null : fetch('{ROUTE_BASE}', {
+            _syncQueue = _syncQueue.then(() => epoch !== _syncEpoch || (unedited && _themeBehind !== null) ? null : fetch('{ROUTE_BASE}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ css, state, sections, origin: TAB_ORIGIN, settle })
+                body: JSON.stringify({ css, state, sections, origin: TAB_ORIGIN, settle, base: unedited ? _held[THEME_KIND] : undefined })
             }).then(r => {
                 if (r.ok) {
                     console.log('[Theme Pro] CSS + state synced to server');
@@ -9783,6 +9833,11 @@ location.reload();</code></pre>
                     // fired into another rejection.
                     _functionDisabled = true;
                     failedThemeSave(epoch);
+                } else if (r.status === 409) {
+                    // Someone else saved, and this page hasn't heard
+                    if (epoch !== _syncEpoch) return;
+                    noteThemeBehind();
+                    reloadForOtherTab();
                 } else if (saveCanRetry(r.status)) {
                     console.warn('[Theme Pro] Server sync failed');
                     failedThemeSave(epoch);
@@ -9801,6 +9856,9 @@ location.reload();</code></pre>
     // --- Library saves (gallery themes and presets) ---
     let _libTimer = null;
     let _libQueue = Promise.resolve();
+    // The saved gallery this page's own came from. The server refuses a save
+    // made from an older one: someone else saved, and this page hasn't heard.
+    let _libBase = (_held.library || [])[0];
     // Whether this page's gallery is older than the saved one, and says so. Asked
     // before anything changes in it, and again after a download: the change
     // wouldn't be saved, but the theme's links to gallery entries would.
@@ -9813,9 +9871,11 @@ location.reload();</code></pre>
     // Every dialog button that changes the gallery. The dialog closes, as an open
     // one holds the reload off, but for JSON someone typed, which they may want to copy.
     const LIBRARY_BUTTONS = '[id^="confirm-delete"], [id^="confirm-rename"], [id^="confirm-save"], #confirm-overwrite-btn, #snapshot-json-save-btn, #save-json-save-btn';
+    // Those that replace the theme in use, or move its links
+    const THEME_BUTTONS = '#confirm-sync-btn, #confirm-reset-btn, #confirm-nuclear-btn, #confirm-delete-btn, #confirm-delete-all-themes-btn';
     document.addEventListener('click', (e) => {
-        const btn = e.target.closest(LIBRARY_BUTTONS);
-        if (!btn || !libraryIsOld()) return;
+        const btn = e.target.closest(LIBRARY_BUTTONS + ', ' + THEME_BUTTONS);
+        if (!btn || !((btn.matches(LIBRARY_BUTTONS) && libraryIsOld()) || (btn.matches(THEME_BUTTONS) && themeIsOld()))) return;
         e.stopImmediatePropagation();
         const dialog = btn.closest('.modal-overlay');
         if (dialog.dataset.edited !== 'true') hideModal(dialog.id);
@@ -9834,7 +9894,8 @@ location.reload();</code></pre>
         _libTimer = setTimeout(postLibrary, 500);
     }
     // A library change still waiting out its debounce goes out now. Resolves
-    // once every library save and upload queued so far has answered.
+    // once every library save and upload queued so far has answered, with true
+    // if the server took the last one.
     function flushLibrary() {
         if (_libTimer !== null) {
             clearTimeout(_libTimer);
@@ -9859,13 +9920,23 @@ location.reload();</code></pre>
         _libQueue = _libQueue.then(() => _libraryStale ? (noteLibraryDropped(), null) : fetch('{ROUTE_BASE}', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ css: '', state: '', library, origin: TAB_ORIGIN, settle: !_userActed })
+            body: JSON.stringify({ css: '', state: '', library, origin: TAB_ORIGIN, settle: !_userActed, base: _libBase })
         })).then(r => {
             if (!r) return;
             if (r.ok) {
                 console.log('[Theme Pro] Library synced to server');
                 _librarySavePending = false;  // Each save sends the whole library
-                return r.json().then(d => { if (d && 'tag' in d) _held.library = [d.tag || null, null]; }).catch(() => {});
+                return r.json().then(d => {
+                    if (!d || !('tag' in d)) return;
+                    _libBase = d.tag || null;
+                    _held.library = [_libBase, null];
+                }).catch(() => {}).then(() => true);
+            }
+            if (r.status === 409) {
+                if (_userActed) noteLibraryDropped();
+                pauseLibrary();
+                if (!_draftMode && !_themeSaveHeld) reloadForOtherTab();
+                return;
             }
             if (r.status === 503) {
                 // Toggled off while this POST was in flight, as in syncToServer
@@ -10309,7 +10380,18 @@ location.reload();</code></pre>
         };
         apply(activeThemeRef);
         historyStack.forEach(h => apply(h && h.activeThemeRef));
+        _heldThemes.forEach((at, who) => { if (at !== null) _heldThemes.set(who, fn(at)); });
         _persistRefsSoon();
+    }
+    // The gallery themes that something waits with, an open dialog or a
+    // question: who waits, and the theme's place, which moves along like the
+    // refs. By place, as two themes can be identical. null once it's gone.
+    const _heldThemes = new Map();
+    // Where it is by now. Gone, nothing may be done to the one in its place.
+    function heldPlace(who) {
+        const at = _heldThemes.get(who);
+        if (at === null) showToast('Nothing was changed: this theme is no longer in your gallery');
+        return at ?? null;
     }
     // The saved state carries the refs too, and callers move them without
     // committing, so without this a reload would restore positions that now
@@ -10329,6 +10411,20 @@ location.reload();</code></pre>
     }
     function shiftThemeRefs(by) {
         _remapSnapshotRefs(id => id + by);
+    }
+    // The link to a theme in the gallery. Once the gallery changed elsewhere its
+    // place can be another theme's, and no link is better than a wrong one.
+    function galleryLink(index) {
+        return _libraryStale ? null : { type: 'snapshot', id: index };
+    }
+    // A new theme goes first, and the links move along. Over a newer theme saved
+    // elsewhere, whose links this page can't move, it goes last.
+    function addToGallery(theme) {
+        const snapshots = getSnapshots(), last = _themeBehind !== null;
+        snapshots[last ? 'push' : 'unshift'](theme);
+        saveSnapshots(snapshots);
+        if (!last) shiftThemeRefs(1);
+        return last ? null : galleryLink(0);
     }
     function saveSnapshots(s) { Storage.set('snapshots', Array.isArray(s) ? s.map(_repairSnapshotEntry) : s); syncLibrary(); }
 
@@ -10611,7 +10707,7 @@ location.reload();</code></pre>
             // After the empty and invalid input checks above, so a blank
             // field never reports a disallowed domain. A pasted URL can be a
             // whole gallery bundle, so it gets the bundle ceiling.
-            const text = await fetchRemoteText(url, MAX_BUNDLE_BYTES);
+            const text = await installing(fetchRemoteText(url, MAX_BUNDLE_BYTES));
             if (linkedImport && linkedImport.inputId === urlInputId && linkedImport.href === url) {
                 const problem = linkedImportProblem(text, linkedImport.isCss);
                 if (problem) throw new Error(problem);
@@ -11018,8 +11114,9 @@ self.onmessage = (e) => {
             }
         }
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadServerLibrary);
-    else setTimeout(loadServerLibrary, 0);
+    // Once the page has loaded, in the order they were handed over
+    const oncePageLoaded = (run) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', () => run()) : setTimeout(run, 0);
+    oncePageLoaded(loadServerLibrary);
 
     // Open WebUI's Tailwind v4 gray ramp: at h 250, c 0, l 20 the palette
     // reproduces its default colours exactly
@@ -15494,7 +15591,6 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     // --- Selective Sync ---
     const SYNC_SECTIONS = Object.keys(MODE_SECTION_FIELDS);
     let syncSourceType = 'active-mode'; // 'active-mode', 'snapshot'
-    let syncSourceId = null;
 
     function updateTargetsHeaderToggleState() {
         const enabledTargets = MODES.filter(m => {
@@ -15600,7 +15696,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             // confirm handler), even when the linked theme gives OLED its own
             return targetMode === 'oled' ? { ...data, l: 0 } : data;
         } else if (syncSourceType === 'snapshot') {
-            const s = getSnapshots()[syncSourceId];
+            const s = getSnapshots()[_heldThemes.get('sync')];
             return s ? snapshotModeData(s, targetMode) : null;
         }
         return null;
@@ -16064,7 +16160,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     function showSyncModal(sourceType, sourceId) {
         flushPendingEdits();
         syncSourceType = sourceType;
-        syncSourceId = sourceId;
+        if (sourceType === 'snapshot') _heldThemes.set('sync', sourceId);
 
         const dm = getActiveDataMode();
 
@@ -16163,7 +16259,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const syncAll = syncAllToggle && syncAllToggle.checked;
                 (syncAll ? MODES : [dm]).forEach(mode => {
                     applySyncToMode(mode, snapshotModeData(s, mode), { ...everySection, rebuildLocks: true });
-                    activeThemeRef[mode] = { type: 'snapshot', id: sourceId };
+                    activeThemeRef[mode] = galleryLink(sourceId);
                 });
                 showToast(syncAll ? `Theme "${s.name}" applied to all modes!` : `Theme "${s.name}" applied!`);
             }
@@ -16226,7 +16322,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             showToast("Theme synced successfully!");
 
         } else if (syncSourceType === 'snapshot') {
-            const s = getSnapshots()[syncSourceId];
+            const at = heldPlace('sync'), s = getSnapshots()[at];
             if (!s) return;
 
             targetModes.forEach(mode => {
@@ -16234,7 +16330,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                     syncPalette, syncOverrides, syncCss, syncCanvas, syncGradient, syncSurfaces, syncAuth,
                     rebuildLocks: true,
                 });
-                if (syncPalette) activeThemeRef[mode] = { type: 'snapshot', id: syncSourceId };
+                if (syncPalette) activeThemeRef[mode] = galleryLink(at);
             });
             showToast(`Theme "${s.name}" applied!`);
         }
@@ -16427,12 +16523,11 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         });
     }
 
-    let renameIndex = null;
     window.requestRename = (index) => {
         const snapshots = getSnapshots();
         const snap = snapshots[index];
         if (!snap) return;
-        renameIndex = index;
+        _heldThemes.set('edit', index);
         const input = document.getElementById('rename-input');
         input.value = snap.name;
         const f = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
@@ -16448,16 +16543,17 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 
     document.getElementById('confirm-rename-btn').addEventListener('click', () => {
         const newName = document.getElementById('rename-input').value.trim();
-        if (newName && renameIndex !== null) {
+        const at = newName ? heldPlace('edit') : null;
+        if (at !== null) {
             const snapshots = getSnapshots();
-            snapshots[renameIndex].name = newName;
+            snapshots[at].name = newName;
             const g = (id) => (document.getElementById(id)?.value || '').trim();
-            snapshots[renameIndex].description = g('rename-desc-input');
-            snapshots[renameIndex].author = g('rename-author-input');
-            snapshots[renameIndex].version = g('rename-version-input') || '1.0.0';
-            snapshots[renameIndex].targetVersion = g('rename-target-input');
-            snapshots[renameIndex].repositoryUrl = g('rename-repo-input');
-            snapshots[renameIndex].updateUrl = g('rename-update-input');
+            snapshots[at].description = g('rename-desc-input');
+            snapshots[at].author = g('rename-author-input');
+            snapshots[at].version = g('rename-version-input') || '1.0.0';
+            snapshots[at].targetVersion = g('rename-target-input');
+            snapshots[at].repositoryUrl = g('rename-repo-input');
+            snapshots[at].updateUrl = g('rename-update-input');
             saveSnapshots(snapshots);
             renderSnapshots();
             showToast('Theme Updated!');
@@ -16465,7 +16561,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         hideModal('rename-modal');
     });
     // Cancel and Escape close it too, through hideModal
-    document.getElementById('rename-modal').addEventListener('close', () => { renameIndex = null; });
+    document.getElementById('rename-modal').addEventListener('close', () => { _heldThemes.delete('edit'); });
 
     document.getElementById('save-snapshot-btn').addEventListener('click', () => saveSnapshot());
 
@@ -16869,9 +16965,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         collapseId: 'snapshot-json-collapse-btn', closeBtnId: 'snapshot-json-cancel-btn',
         openBtnId: 'snapshot-json-edit-btn',
         onOpen: (textarea) => {
-            if (renameIndex === null) return;
-            const snapshots = getSnapshots();
-            const snap = snapshots[renameIndex];
+            const snap = getSnapshots()[_heldThemes.get('edit')];
             if (!snap) return;
             textarea.value = JSON.stringify(normalizeSnapshot(snap), null, 2);
             validateSnapshotJson();
@@ -16894,12 +16988,14 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 
     if (snapshotJsonSaveBtn) {
         snapshotJsonSaveBtn.addEventListener('click', () => {
-            if (!validateSnapshotJson() || renameIndex === null) return;
+            if (!validateSnapshotJson()) return;
+            const at = heldPlace('edit');
+            if (at === null) return;
             const snapshots = getSnapshots();
             const parsedEdit = JSON.parse(snapshotJsonTextarea.value);
             if (!_isThemeEntry(parsedEdit)) { showToast('Not a theme: it needs "dark" and "light" modes'); return; }
             const edited = _repairSnapshotEntry(parsedEdit);
-            snapshots[renameIndex] = edited;
+            snapshots[at] = edited;
             saveSnapshots(snapshots);
             // Update the rename modal fields to reflect any changes
             const g = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
@@ -16979,11 +17075,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                     showToast('Theme name is required');
                     return;
                 }
-                const snapshots = getSnapshots();
-                snapshots.unshift(newTheme);
-                saveSnapshots(snapshots);
-                shiftThemeRefs(1);
-                activeThemeRef[getActiveDataMode()] = { type: 'snapshot', id: 0 };
+                activeThemeRef[getActiveDataMode()] = addToGallery(newTheme);
                 // Update save modal fields to reflect the saved JSON
                 const g = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
                 g('theme-name-input', newTheme.name);
@@ -17046,7 +17138,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         isEmpty: () => getSnapshots().length === 0,
         onConfirm: () => {
             saveSnapshots([]);
-            activeThemeRef = { dark: null, oled: null, light: null, her: null };
+            _remapSnapshotRefs(() => null);
             renderSnapshots();
         }
     });
@@ -17293,7 +17385,9 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             try {
                 if (file.size > 16 * 1024 * 1024) { showToast(`File too large: ${_esc(file.name)} (max 16MB)`); skippedCount++; continue; }
                 const text = await file.text();
-                if (libraryIsOld()) return;
+                if (libraryIsOld() || themeIsOld()) return;
+                // What was installed meanwhile stays
+                snapshots = [...snapshots.slice(0, importedCount), ...getSnapshots()];
                 const data = JSON.parse(text);
 
                 if (data.isCanvasBackup && Array.isArray(data.canvas_presets)) {
@@ -17345,6 +17439,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         if (importedCount > 0) {
             saveSnapshots(snapshots);
             shiftThemeRefs(importedCount);
+            _heldThemes.set(snapshots, 0);
             // A Canvas FX script is JavaScript that runs for everyone who sees
             // the theme, so applying one from a file or URL asks first. The
             // clipboard import already warned in its own dialog.
@@ -17354,7 +17449,12 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 if (runsScript && !(await askConfirm('Apply this theme?', `"${first.name || 'This theme'}" runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme. Apply it now? It stays in your gallery either way.`, 'Apply'))) {
                     applyAfter = false;
                 }
+                // It stays in the gallery
+                if (applyAfter && themeIsOld()) return renderSnapshots();
             }
+            const at = applyAfter ? heldPlace(snapshots) : null;
+            _heldThemes.delete(snapshots);
+            if (applyAfter && at === null) return renderSnapshots();
             if (applyAfter) {
                 flushPendingEdits();
                 const firstImport = snapshots[0];
@@ -17366,9 +17466,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                     oled: firstImport.oled,
                     her: firstImport.her
                 });
-                MODES.forEach(m => {
-                    activeThemeRef[m] = { type: 'snapshot', id: 0 };
-                });
+                MODES.forEach(m => { activeThemeRef[m] = galleryLink(at); });
                 commitChange({ clearRef: false, snapshots: true });
             } else {
                 // Import into the gallery without activating the theme. The
@@ -18225,7 +18323,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     window.applyManifestUpdate = async function(index, updateUrl, opts) {
         try {
             showToast('Downloading theme update...');
-            const remote = await fetchThemeData(updateUrl);
+            const remote = await installing(fetchThemeData(updateUrl));
             // applyThemeUpdate asks for the confirmation, for every update path
             return applyThemeUpdate(index, remote, opts);
         } catch(e) {
@@ -18407,7 +18505,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 
         showToast('Downloading theme...');
         try {
-            const remote = await fetchThemeData(updateUrl);
+            const remote = await installing(fetchThemeData(updateUrl));
             if (libraryIsOld()) return;
             delete remote._meta;
             const newTheme = {
@@ -18433,9 +18531,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             if (existingIdx >= 0) {
                 if (await applyThemeUpdate(existingIdx, remote)) showToast(`✓ Updated "${newTheme.name}" to v${newTheme.version}`);
             } else {
-                snapshots.unshift(newTheme);
-                saveSnapshots(snapshots);
-                shiftThemeRefs(1);
+                addToGallery(newTheme);
                 commitChange({ clearRef: false, push: false, snapshots: true });
                 showToast(`✓ Installed "${newTheme.name}"`);
             }
@@ -18491,7 +18587,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
 
             const BUNDLE_URL = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/themes-all.json';
             try {
-                const bundle = await fetchGatedJson(BUNDLE_URL, MAX_BUNDLE_BYTES);
+                const bundle = await installing(fetchGatedJson(BUNDLE_URL, MAX_BUNDLE_BYTES));
                 if (libraryIsOld()) return;
                 if (!bundle.themes || !Array.isArray(bundle.themes)) throw new Error('Invalid bundle format');
 
@@ -19016,8 +19112,8 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             return;
         }
 
-        const snapshots = getSnapshots();
-        const local = snapshots[snapIndex];
+        // As the list found it: its place can be another theme's by now
+        const local = window._pendingBatchLocals[snapIndex];
         if (!local) return;
 
         let remote;
@@ -19478,9 +19574,10 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 if (stateLoad === 'pending') { stateLoad = 'unreadable'; holdUnreadableState(); }
             }
             if (!HIDDEN_APPLY_FRAME) try {
-                if (sessionStorage.getItem(LIBRARY_DROPPED_KEY)) {
+                const dropped = sessionStorage.getItem(LIBRARY_DROPPED_KEY);
+                if (dropped) {
                     sessionStorage.removeItem(LIBRARY_DROPPED_KEY);
-                    showToast('⚠️ Your gallery change wasn’t saved: the page reloaded to show a change made elsewhere', 8000);
+                    showToast('⚠️ ' + dropped, 8000);
                 }
             } catch (x) {}
             if (_keptUnsaved) showToast('▶️ Saving the changes this tab kept when the server did not take them');
@@ -19576,7 +19673,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         }
         // stillNeeded, for a resync: asked again once this page's own saves
         // have answered, since their tags can be the ones the resync named
-        function reloadForOtherTab(stillNeeded) {
+        reloadForOtherTab = function(stillNeeded) {
             if (_reloadPending) {
                 // A save from another tab reloads whatever the checks say;
                 // otherwise any one resync that still finds a miss does
@@ -19617,10 +19714,11 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                         _librarySavePending = false;
                         noteLibraryDropped();
                     }
+                    if (_installing) noteLibraryDropped('Your download was cut off: the page reloaded to show a change made elsewhere. Start it again');
                     location.reload();
                 });
             })();
-        }
+        };
 
         // Reloads for a save in another tab, or for one a resync says this
         // page missed. Every update is noted, even one that doesn't apply.
@@ -19628,8 +19726,14 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             const d = eventData(e);
             const missed = missedSave(kind, d);
             if (!applies) return;
-            if (fromOtherTab(e)) reloadForOtherTab();
-            else if (missed) reloadForOtherTab(() => missedSave(kind, d));
+            const noteBehind = () => { if (kind !== 'library') noteThemeBehind(); };
+            if (fromOtherTab(e)) {
+                noteBehind();
+                reloadForOtherTab();
+            } else if (missed) {
+                savesSettled().then(() => { if (missedSave(kind, d)) noteBehind(); });
+                reloadForOtherTab(() => missedSave(kind, d));
+            }
         }
 
         // Opened after page load: earlier, the browser reports the stream as
@@ -19658,7 +19762,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                     try { reason = (JSON.parse(e.data || '') || {}).reason || 'disabled'; } catch(x) {}
                     if (reason === 'reset') {
                         // A Factory Reset in another tab wiped the instance theme.
-                        if (cfg.scope !== 'me' || window.__TDP_HOLD_SAVES__) reloadForOtherTab();
+                        if (cfg.scope !== 'me' || window.__TDP_HOLD_SAVES__) { noteThemeBehind(); reloadForOtherTab(); }
                         return;
                     }
                     _functionDisabled = true; updateBadge();
@@ -19951,11 +20055,10 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         } catch(e) { console.error("Render snapshots failed", e); }
     }
 
-    let snapshotToDelete = null;
     window.requestDelete = (index) => {
         const snapshots = getSnapshots();
         if (!snapshots[index]) return;
-        snapshotToDelete = index;
+        _heldThemes.set('delete', index);
         document.getElementById('delete-theme-name').innerText = snapshots[index].name;
         showModal('delete-modal');
     };
@@ -19963,14 +20066,13 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
     if (confirmDeleteBtn) {
         confirmDeleteBtn.addEventListener('click', () => {
-            if (snapshotToDelete === null) return;
-            const snapshots = getSnapshots();
-            snapshots.splice(snapshotToDelete, 1);
-            saveSnapshots(snapshots);
-            
+            const deletedIndex = heldPlace('delete');
+            _heldThemes.delete('delete');
             hideModal('delete-modal');
-            const deletedIndex = snapshotToDelete;
-            snapshotToDelete = null;
+            if (deletedIndex === null) return;
+            const snapshots = getSnapshots();
+            snapshots.splice(deletedIndex, 1);
+            saveSnapshots(snapshots);
 
             // Only the gallery entry goes. The live theme stays as it is, even
             // in modes that came from this entry; a Global Reset is its own button.
@@ -19979,11 +20081,10 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         });
     }
 
-    let snapshotToOverwrite = null;
     window.updateSnapshot = (index) => {
         const snapshots = getSnapshots();
         if (snapshots[index]) {
-            snapshotToOverwrite = index;
+            _heldThemes.set('overwrite', index);
             document.getElementById('overwrite-theme-name').innerText = snapshots[index].name;
             showModal('overwrite-modal');
         }
@@ -19992,8 +20093,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
     const confirmOverwriteBtn = document.getElementById('confirm-overwrite-btn');
     if (confirmOverwriteBtn) {
         confirmOverwriteBtn.addEventListener('click', () => {
-            if (snapshotToOverwrite === null) return;
-            const index = snapshotToOverwrite;
+            const index = heldPlace('overwrite');
             const snapshots = getSnapshots();
             if (snapshots[index]) {
                 snapshots[index] = { ...snapshots[index], ...structuredClone(themeData) };
@@ -20003,7 +20103,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 showToast('Theme Updated!');
             }
             hideModal('overwrite-modal');
-            snapshotToOverwrite = null;
+            _heldThemes.delete('overwrite');
         });
     }
 
@@ -20044,7 +20144,6 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 const name = nameInput.value.trim();
                 if (!name) return;
 
-                const snapshots = getSnapshots();
                 const metadata = {
                     description: (document.getElementById('theme-desc-input')?.value || '').trim(),
                     author: (document.getElementById('theme-author-input')?.value || '').trim(),
@@ -20055,11 +20154,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 };
                 Storage.set('metadata', metadata);
 
-                snapshots.unshift({ name, ...metadata, ...structuredClone(themeData) });
-                saveSnapshots(snapshots);
-                // The new entry takes index 0, so every existing snapshot ref moves up one
-                shiftThemeRefs(1);
-                activeThemeRef[getActiveDataMode()] = { type: 'snapshot', id: 0 };
+                activeThemeRef[getActiveDataMode()] = addToGallery({ name, ...metadata, ...structuredClone(themeData) });
                 renderSnapshots();
                 hideModal('save-modal');
                 showToast("Theme Saved!");
@@ -20102,11 +20197,13 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 presets.push({ name, [presetDataKey]: content });
                 Storage.set(storageKey, presets);
                 syncLibrary();
-                const dm = getActiveDataMode();
-                themeData[dm][enabledKey] = true;
-                themeData[dm][contentKey] = content;
-                getRefMap()[dm] = presets.length - 1;
-                commitChange({ clearRef: false });
+                if (_themeBehind === null) {
+                    const dm = getActiveDataMode();
+                    themeData[dm][enabledKey] = true;
+                    themeData[dm][contentKey] = content;
+                    getRefMap()[dm] = presets.length - 1;
+                    commitChange({ clearRef: false });
+                }
                 hideModal(saveModalId);
                 showToast(`${defaultName} Saved!`);
             } catch(e) { console.warn('Theme Pro:', e); }
@@ -20390,6 +20487,8 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             return H.map(v => v.toString(16).padStart(8, '0')).join('');
         }
 
+        const themeSha = theme => sha256(JSON.stringify(theme || null));
+
         // Straight to the server, Draft or not, and only answered once it is
         // saved: the card closes this page as soon as it hears back
         async function save(body) {
@@ -20439,8 +20538,24 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             });
             const problem = themeCssProblem(theme);
             if (problem) throw new Error('This theme\'s ' + problem + '.');
+            // For Undo, which has to find the linked themes again: by then this
+            // theme, and maybe others, stand before them in the gallery
+            const linked = await Promise.all(MODES.map(m => activeThemeRef[m] ? themeSha(getSnapshots()[activeThemeRef[m].id]) : null));
             if (_libraryStale) throw new Error('The gallery was changed elsewhere just now. Try again.');
             flushPendingEdits();
+            const snapshots = getSnapshots();
+            const known = isThemeDuplicate(theme, snapshots);
+            if (!known) {
+                snapshots.unshift(structuredClone(theme));
+                saveSnapshots(snapshots);
+            }
+            // The gallery first, with this page's theme still as it was: a save
+            // of the new one, queued while the gallery waits for its answer,
+            // would go out even when that is a refusal
+            // Not taken for another reason, it isn't in the gallery: then no
+            // link may name its place, nor may the others move
+            const added = await flushLibrary() === true && !known;
+            if (_libraryStale) throw new Error('The gallery was changed elsewhere just now. Try again.');
             // What Undo puts back: this theme, or for a user still on the
             // instance theme, the instance theme. Over a saved theme this page
             // couldn't read it shows the defaults, and the server refuses a
@@ -20449,19 +20564,13 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
             try {
                 sessionStorage.setItem(beforeKey, JSON.stringify(ownTheme && _savedThemeUnreadable
                     ? { unreadable: true }
-                    : { ownTheme, state: captureHistoryState() }));
+                    : { ownTheme, state: captureHistoryState(), linked }));
             } catch (x) {}
-            const snapshots = getSnapshots();
-            const known = isThemeDuplicate(theme, snapshots);
-            if (!known) {
-                snapshots.unshift(structuredClone(theme));
-                saveSnapshots(snapshots);
-                shiftThemeRefs(1);
-            }
+            if (added) shiftThemeRefs(1);
             const modes = spec.mode && spec.mode !== 'all' ? [spec.mode] : MODES.slice();
             modes.forEach(m => {
                 themeData[m] = structuredClone(theme[m]);
-                activeThemeRef[m] = known ? null : { type: 'snapshot', id: 0 };
+                activeThemeRef[m] = added ? { type: 'snapshot', id: 0 } : null;
                 activeCanvasRef[m] = null; activeCssRef[m] = null; activeGradientRef[m] = null;
             });
             shouldInject = true;
@@ -20483,6 +20592,11 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
                 window.__TDP_START_STATE__ = themeStateStr();
                 window.__TDP_HOLD_SAVES__ = true;
             } else {
+                const shas = await Promise.all(getSnapshots().map(themeSha));
+                (before.linked || []).forEach((sha, i) => {
+                    const at = sha ? shas.indexOf(sha) : -1;
+                    before.state.activeThemeRef[MODES[i]] = at < 0 ? null : galleryLink(at);
+                });
                 restoreHistoryState(before.state);
                 shouldInject = true;
                 commitChange({ clearRef: false });
@@ -20510,11 +20624,15 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         send({ status: 'ready', canUndo, version: '{VERSION}' });
     }
 
+    _themeOpened = themeNow();
+
     // A theme the chat asked for through the Theme Designer Pro Launcher tool,
     // applied once the designer has loaded the theme it starts from.
     const _applyOnLoad = (window.__THEME_PRO_CONFIG__ || {}).applyOnLoad;
     if (_applyOnLoad && _applyOnLoad.kind === 'theme') {
-        chatTheme(_applyOnLoad);
+        // After loadServerLibrary: it puts the gallery the page came with in
+        // place, and took a theme added before that out again
+        oncePageLoaded(() => chatTheme(_applyOnLoad));
     } else if (_applyOnLoad) {
         // Once per link: the address keeps ?apply=, so a reload (another
         // designer's save reloads this one) or a re-rendered chat frame
