@@ -11360,11 +11360,15 @@ self.onmessage = (e) => {
     // Asks in the designer's own dialog. A browser lets the user stop a page's
     // native dialogs, after which confirm() answers no without asking, and an
     // update or reset behind it failed with no explanation. Cancel, Escape or
-    // the backdrop close the dialog, which counts as no.
+    // the backdrop close the dialog, which counts as no. A question that comes
+    // while another is open waits for its answer: they share the dialog, and one
+    // click would answer both.
+    let _openQuestion = null;
     function askConfirm(title, message, confirmLabel, cancelLabel) {
         const modal = $('ask-modal');
         if (!modal) return Promise.resolve(window.confirm(message));
-        return new Promise(resolve => {
+        if (_openQuestion) return _openQuestion.then(() => askConfirm(title, message, confirmLabel, cancelLabel));
+        _openQuestion = new Promise(resolve => {
             $('ask-modal-title').textContent = title;
             const msg = $('ask-modal-msg');
             msg.textContent = message;
@@ -11376,17 +11380,20 @@ self.onmessage = (e) => {
             const settle = (ok) => {
                 if (settled) return;
                 settled = true;
+                _openQuestion = null;
                 btn.removeEventListener('click', onConfirm);
                 modal.removeEventListener('close', onClose);
                 hideModal('ask-modal');
                 resolve(ok);
             };
-            const onConfirm = () => settle(true);
+            // Not the second click of a double click on the question before
+            const onConfirm = (e) => { if (e.detail < 2) settle(true); };
             const onClose = () => settle(false);
             btn.addEventListener('click', onConfirm);
             modal.addEventListener('close', onClose);
             showModal('ask-modal');
         });
+        return _openQuestion;
     }
     window.askConfirm = askConfirm;
 
