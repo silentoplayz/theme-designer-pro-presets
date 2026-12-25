@@ -2934,6 +2934,172 @@ test('Sync copies the parts of a gallery theme that the mode on screen has as th
   await page.context().close();
 });
 
+// The list of updates with Ember, Reef and Dune in it, found through the manifest, so each is downloaded on the click that installs it
+async function openUpdateList(admin, answer = async () => true, offered = ['Ember', 'Reef', 'Dune']) {
+  const live = JSON.parse(markerTheme('instance').state), names = ['Ember', 'Reef', 'Dune'];
+  const theme = (name, version, h) => ({ name, version, updateUrl: `https://raw.githubusercontent.com/example/themes/main/${name}.json`, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: names.map((name) => theme(name, '1.0.0', 10)) }) }, admin);
+  const page = await openDesigner(admin);
+  page.downloads = [];
+  page.notices = [];
+  await page.route(/raw\.githubusercontent\.com/, async (r) => {
+    const json = (body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (/manifest\.json/.test(r.request().url())) return json({ manifestVersion: 1, themes: Object.fromEntries(names.map((name) => [name, theme(name, offered.includes(name) ? '2.0.0' : '1.0.0', 20)])) });
+    const name = (/themes\/main\/(\w+)\.json/.exec(r.request().url()) || [])[1];
+    if (!names.includes(name)) return r.fulfill({ status: 404, body: '' });
+    page.downloads.push(name);
+    await new Promise((ok) => setTimeout(ok, 700));
+    const change = await answer(name, page.downloads.filter((n) => n === name).length);
+    if (!change) return r.fulfill({ status: 500, body: '' });
+    const update = theme(name, '2.0.0', 20);
+    if (change !== true) MODES.forEach((m) => Object.assign(update[m], change));
+    return json(update);
+  });
+  await page.exposeFunction('__tdpNotice', (text) => { page.notices.push(text); });
+  await page.evaluate(() => { const el = document.getElementById('action-toast'); new MutationObserver(() => window.__tdpNotice(el.innerText)).observe(el, { childList: true, characterData: true, subtree: true }); });
+  page.row = (i) => `#update-results-list [data-update-index="${i}"] .btn-primary`;
+  page.expectGallery = (what, want) => waitFor(what, async () => {
+    const got = ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', ');
+    return got === want || got;
+  });
+  await page.click('#check-updates-btn');
+  await page.waitForSelector(page.row(names.indexOf(offered.at(-1))), { state: 'visible', timeout: WAIT_MS });
+  return page;
+}
+
+test('a double click on Update in the list of updates installs that theme once and reports no failure', async ({ admin }) => {
+  const page = await openUpdateList(admin);
+  await page.dblclick(page.row(1));
+  await page.expectGallery('Reef updated', 'Ember 1.0.0, Reef 2.0.0, Dune 1.0.0');
+  await new Promise((r) => setTimeout(r, 1500));
+  if (page.downloads.join() !== 'Reef') throw new Error('the double click downloaded ' + page.downloads.join());
+  if (page.notices.some((text) => /gallery has changed/.test(text))) throw new Error('it said: ' + page.notices.join(' / '));
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('Update All leaves out a theme its row has updated or is updating, in its question and in its count', async ({ admin }) => {
+  const page = await openUpdateList(admin);
+  await page.click(page.row(1));
+  await page.expectGallery('Reef updated', 'Ember 1.0.0, Reef 2.0.0, Dune 1.0.0');
+  // Dune's download is still on its way
+  await page.click(page.row(2));
+  await page.click('#update-all-btn');
+  await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+  const asked = await page.textContent('#ask-modal-title');
+  await page.click('#ask-modal-confirm-btn');
+  await page.expectGallery('all three updated', 'Ember 2.0.0, Reef 2.0.0, Dune 2.0.0');
+  await waitFor('the end of Update All', async () => page.notices.some((text) => /^(⚠️ )?Updated \d/.test(text)) || page.notices.join(' / '));
+  await new Promise((r) => setTimeout(r, 1000));
+  const button = await page.$eval('#update-all-btn', (b) => b.textContent), wrong = page.notices.filter((text) => /could not|gallery has changed/.test(text));
+  if (asked !== 'Install 1 update?' || button !== 'All Updated!' || wrong.length) throw new Error(`it asked "${asked}", its button says "${button}", and it reported: ${page.notices.join(' / ')}`);
+  if (page.downloads.slice().sort().join() !== 'Dune,Ember,Reef') throw new Error('downloaded: ' + page.downloads.join());
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('Update All leaves out an update that was ignored, and has nothing to do once every row is ignored', async ({ admin }) => {
+  const page = await openUpdateList(admin);
+  const ignore = (i) => page.click(`#update-results-list [data-update-index="${i}"] .js-ignore-update`);
+  const all = () => page.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
+  // Not while the row's update is on its way: it is installed all the same
+  await page.click(page.row(2));
+  await ignore(2);
+  await page.expectGallery('Dune updated', 'Ember 1.0.0, Reef 1.0.0, Dune 2.0.0');
+  if (page.notices.some((text) => /^Ignored/.test(text))) throw new Error('Ignore on a row being updated said: ' + page.notices.join(' / '));
+  await ignore(1);
+  await page.click('#update-all-btn');
+  await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+  const asked = await page.textContent('#ask-modal-title');
+  await page.click('#ask-modal-confirm-btn');
+  await waitFor('the end of Update All', async () => page.notices.some((text) => /^(⚠️ )?Updated \d/.test(text)) || page.notices.join(' / '));
+  await page.expectGallery('Ember updated and Reef left alone', 'Ember 2.0.0, Reef 1.0.0, Dune 2.0.0');
+  const row = await page.textContent(page.row(1)), button = await all();
+  if (asked !== 'Install 1 update?' || row !== 'Update' || button.text !== 'All Updated!' || !button.off) throw new Error(`it asked "${asked}", the ignored row says "${row}", and Update All: ${JSON.stringify(button)}`);
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+
+  const again = await openUpdateList(admin);
+  // Ignored for this version step in the browser that did it, and this is another one
+  for (const i of [0, 1, 2]) await again.click(`#update-results-list [data-update-index="${i}"] .js-ignore-update`);
+  const left = await again.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
+  if (left.text !== 'Update All' || !left.off) throw new Error('with every row ignored, Update All: ' + JSON.stringify(left));
+  if (again.errors.length) throw new Error('page errors: ' + again.errors.join(' | '));
+  await again.context().close();
+});
+
+test('updates still running when the list is checked again leave Update All and the rows of the new list usable', async ({ admin }) => {
+  const wrong = [];
+  for (const how of ['the rows', 'Update All']) {
+    let release;
+    const held = new Promise((ok) => { release = ok; }), offered = ['Ember', 'Reef'];
+    const page = await openUpdateList(admin, async () => { await held; return true; }, offered);
+    if (how === 'the rows') for (const i of [0, 1]) await page.click(page.row(i));
+    else { await page.click('#update-all-btn'); await answerAsk(page); }
+    await waitFor('a download on its way', async () => page.downloads.length > 0);
+    // Dune gets an update in the meantime
+    offered.push('Dune');
+    await page.click('#update-results-modal [data-dismiss]');
+    await page.click('#check-updates-btn');
+    await page.waitForSelector(page.row(2), { state: 'visible', timeout: WAIT_MS });
+    release();
+    await page.expectGallery('Ember and Reef updated', 'Ember 2.0.0, Reef 2.0.0, Dune 1.0.0');
+    await new Promise((r) => setTimeout(r, 700));
+    const got = await page.evaluate((dune) => { const all = document.getElementById('update-all-btn'), row = document.querySelector(dune); return `${all.textContent}${all.disabled ? ' (off)' : ''}, Dune: ${row.textContent}${row.disabled ? ' (off)' : ''}`; }, page.row(2));
+    if (got !== 'Update All, Dune: Update') wrong.push(`through ${how}: ${got}`);
+    await page.click(page.row(2));
+    await page.expectGallery('Dune updated from the new list', 'Ember 2.0.0, Reef 2.0.0, Dune 2.0.0');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  }
+  if (wrong.length) throw new Error(wrong.join(' | '));
+});
+
+test('an update in the list can be installed again after its download failed and after a no', async ({ admin }) => {
+  // Reef's first download fails, and it brings CSS, which asks
+  const page = await openUpdateList(admin, async (name, nth) => name === 'Reef' ? nth > 1 && { customCSS: 'p { color: red }', customCssEnabled: true } : true);
+  await page.click(page.row(1));
+  await waitFor('the failed download', async () => page.notices.some((text) => /^Error/.test(text)) || page.notices.join(' / '));
+  await page.click(page.row(1));
+  await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#ask-modal', { state: 'hidden', timeout: WAIT_MS });
+  await page.click(page.row(1));
+  await answerAsk(page);
+  await page.expectGallery('Reef updated at last', 'Ember 1.0.0, Reef 2.0.0, Dune 1.0.0');
+  if (page.downloads.join() !== 'Reef,Reef,Reef') throw new Error('downloaded: ' + page.downloads.join());
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('a double click on any way to answer a question leaves the next one open', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openDesigner(admin);
+  const shown = () => page.evaluate(() => document.getElementById('ask-modal').style.display === 'flex' ? document.getElementById('ask-modal-title').textContent : 'nothing');
+  const yes = '#ask-modal-confirm-btn', no = '#ask-modal button:not(#ask-modal-confirm-btn)';
+  const wrong = [];
+  for (const [how, answer, first] of [
+    ['the button', () => page.dblclick(yes), true],
+    ['Cancel', () => page.dblclick(no), false],
+    ['the backdrop', () => page.mouse.dblclick(5, 5), false],
+  ]) {
+    await page.evaluate(() => { window.__answers = []; for (const i of [0, 1]) window.askConfirm(`Question ${i}`, 'Really?', 'Go').then((is) => { window.__answers[i] = is; }); });
+    await answer();
+    await new Promise((r) => setTimeout(r, 300));
+    const next = await shown();
+    if (next !== 'Question 1') wrong.push(`${how}: then ${next} was open`);
+    // A click of its own, after the time in which it would count as one more of the same
+    await new Promise((r) => setTimeout(r, 700));
+    if (next === 'Question 1') await page.click(yes);
+    const answers = JSON.stringify(await page.evaluate(() => window.__answers));
+    if (next === 'Question 1' && answers !== JSON.stringify([first, true])) wrong.push(`${how}: the answers were ${answers}`);
+  }
+  if (wrong.length) throw new Error(wrong.join(' | '));
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;
