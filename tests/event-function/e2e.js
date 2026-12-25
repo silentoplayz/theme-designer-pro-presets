@@ -456,6 +456,8 @@ test('Update All asks once and installs every update with the browser\'s dialogs
   const script = 'self.onmessage = function () {};';
   const old = (name) => ({ name, version: '1.0.0', updateUrl: 'https://example.test/' + name + '.json', ...JSON.parse(markerTheme(name).state) });
   const remote = (name) => ({ ...old(name), version: '2.0.0', ...Object.fromEntries(MODES.map((m) => [m, { ...JSON.parse(markerTheme(name).state)[m], canvasEnabled: true, canvasScript: script }])) });
+  // Not a theme an earlier test left in use, which the update would ask about
+  await saveTheme(admin, markerTheme('instance'));
   await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [old('first'), old('second')] }) }, admin);
   const page = await openDesigner(admin);
   await silenceNativeDialogs(page);
@@ -2658,7 +2660,7 @@ test('an update asks before it switches on parts left out when its theme was app
   await page.context().close();
 });
 
-test('themes installed while an update waits for its question stay in the gallery, and the update still goes to its own theme', async ({ admin }) => {
+test('themes installed while an update waits for either question stay in the gallery, and the update still goes to its own theme', async ({ admin }) => {
   const raw = 'https://raw.githubusercontent.com/example/themes/main/';
   const live = JSON.parse(markerTheme('instance').state);
   const theme = (name, version, h, change = {}) => ({ name, version, updateUrl: raw + name.toLowerCase() + '.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h, ...change }])) });
@@ -2667,45 +2669,181 @@ test('themes installed while an update waits for its question stay in the galler
   const state = { ...live, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) };
   await api('POST', ROUTE, { css: '/* in use */', state: JSON.stringify(state), library: JSON.stringify({ snapshots: [ember('1.0.0', 10)] }) }, admin);
   const page = await openDesigner(admin);
-  const reef = theme('Reef', '1.0.0', 190), dune = theme('Dune', '1.0.0', 60);
+  const reef = theme('Reef', '1.0.0', 190), dune = theme('Dune', '1.0.0', 60), cove = theme('Cove', '1.0.0', 120);
   let update, arrive;
-  const held = async (r, body) => { await new Promise((ok) => { arrive = ok; }); await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }); };
+  const once = new Set();
+  // The install's download waits for arrive(). An update check of the same file later doesn't.
+  const held = async (r, body) => { const url = r.request().url(); if (!once.has(url)) { once.add(url); await new Promise((ok) => { arrive = ok; }); } await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) }); };
   await page.route(/raw\.githubusercontent\.com|github\.io/, (r) => {
     const url = r.request().url();
     if (/ember\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(update) });
-    if (/catalog\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ themes: [reef, dune].map((t) => ({ ...t, importUrl: t.updateUrl })) }) });
+    if (/catalog\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ themes: [reef, dune, cove].map((t) => ({ ...t, importUrl: t.updateUrl })) }) });
     if (/themes-all\.json/.test(url)) return held(r, { themes: [reef] });
     if (/dune\.json/.test(url)) return held(r, dune);
+    if (/cove\.json/.test(url)) return held(r, cove);
     return r.fulfill({ status: 404, body: '' });
   });
   const gallery = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version} ${t.dark.h}`).join(', ');
-  const whileAsked = async (next, install, during, after) => {
+  const question = (title) => waitFor(`the question "${title}"`, () => page.evaluate((title) => {
+    const el = document.getElementById('ask-modal');
+    return el.style.display === 'flex' && document.getElementById('ask-modal-title').textContent === title || 'not asked';
+  }, title));
+  const whileAsked = async (next, install, ask, answer, during, after) => {
     update = next;
     await install();
     await waitFor('the download on its way', async () => !!arrive);
+    await ask();
+    arrive(); arrive = null;
+    await waitFor('the theme installed meanwhile', async () => { const got = await gallery(); return got === during || got; });
+    await answer();
+    await waitFor('the gallery after the update', async () => { const got = await gallery(); return got === after || got; });
+    await waitFor('the updated theme in use', async () => { const { dark } = await savedState(admin); return dark.h === next.dark.h && !dark.customCssEnabled || dark.h; });
+  };
+  const throughDialog = async () => {
     await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
     await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
     await page.click('#update-confirm-btn');
-    await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
-    arrive(); arrive = null;
-    await waitFor('the theme installed meanwhile', async () => { const got = await gallery(); return got === during || got; });
+    await question('Use what you left out?');
+  };
+  const keep = async () => {
     await page.keyboard.press('Escape');
     await page.waitForSelector('#update-modal', { state: 'hidden', timeout: WAIT_MS });
-    await waitFor('the gallery after the update', async () => { const got = await gallery(); return got === after || got; });
-    await waitFor('the updated theme in use', async () => { const { dark } = await savedState(admin); return dark.h === next.dark.h && !dark.customCssEnabled || dark.h; });
   };
   // Loaded again, or the real catalog it asked for as it opened can come in last
   await page.reload();
   await page.waitForSelector('#community-install-all-btn', { state: 'visible', timeout: WAIT_MS });
   await new Promise((r) => setTimeout(r, 2500));
   // Install All adds at the end
-  await whileAsked(ember('1.1.0', 20), async () => { await page.click('#community-install-all-btn'); await page.click('#confirm-install-all-btn'); },
+  await whileAsked(ember('1.1.0', 20), async () => { await page.click('#community-install-all-btn'); await page.click('#confirm-install-all-btn'); }, throughDialog, keep,
     'Ember 1.0.0 10, Reef 1.0.0 190', 'Ember 1.1.0 20, Reef 1.0.0 190');
   // One theme goes in front, so Ember moves to another place
-  await whileAsked(ember('1.2.0', 30), () => page.evaluate(() => { window.installCommunityTheme(1); }),
+  await whileAsked(ember('1.2.0', 30), () => page.evaluate(() => { window.installCommunityTheme(1); }), throughDialog, keep,
     'Dune 1.0.0 60, Ember 1.1.0 20, Reef 1.0.0 190', 'Dune 1.0.0 60, Ember 1.2.0 30, Reef 1.0.0 190');
+  // The same during the first question. The second still has to come, about Ember where it is by then.
+  const changed = ember('1.3.0', 40);
+  MODES.forEach((m) => { changed[m].customCSS = 'p { color: blue }'; });
+  await whileAsked(changed, () => page.evaluate(() => { window.installCommunityTheme(2); }),
+    async () => {
+      await page.click('#check-updates-btn');
+      await page.click('#update-results-list .js-apply-batch-update[data-index="1"]', { timeout: WAIT_MS });
+      await question('Install this update?');
+    },
+    async () => {
+      await page.click('#ask-modal-confirm-btn');
+      await question('Use what you left out?');
+      await page.keyboard.press('Escape');
+    },
+    'Cove 1.0.0 120, Dune 1.0.0 60, Ember 1.2.0 30, Reef 1.0.0 190', 'Cove 1.0.0 120, Dune 1.0.0 60, Ember 1.3.0 40, Reef 1.0.0 190');
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   await page.context().close();
+});
+
+test('an update installs nothing once another designer changed the gallery while it asked, and says so', async ({ admin }) => {
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, version, h, css = 'p { color: red }') => ({ name, version, updateUrl: `https://example.test/${name}.json`, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h, customCSS: css, customCssEnabled: true }])) });
+  const reef = theme('Reef', '1.0.0', 190), ember = theme('Ember', '1.0.0', 10);
+  const state = { ...live, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 1 }])) };
+  // Each question on a page of its own: the first about changed CSS, the second about CSS left out
+  for (const [title, css, confirmed] of [['Install this update?', 'p { color: blue }', false], ['Use what you left out?', 'p { color: red }', true]]) {
+    await api('POST', ROUTE, { css: `/* ${title} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots: [reef, ember] }) }, admin);
+    const page = await openDesigner(admin);
+    const update = theme('Ember', '2.0.0', 20, css);
+    await page.evaluate(([remote, alreadyConfirmed]) => { window.__tdpNotReloaded = true; window.applyThemeUpdate(1, remote, { alreadyConfirmed }); }, [update, confirmed]);
+    await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+    const asked = await page.textContent('#ask-modal-title');
+    if (asked !== title) throw new Error(`asked "${asked}" instead of "${title}"`);
+    // Theirs: Reef deleted, which moves Ember
+    await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots: [ember] }) }, admin);
+    await new Promise((r) => setTimeout(r, 1500));
+    await page.click('#ask-modal-confirm-btn');
+    const names = [];
+    const watch = async () => { const lib = (await api('GET', ROUTE + '/library.json', undefined, admin)).json; const now = (lib?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', '); if (names[names.length - 1] !== now) names.push(now); };
+    await waitFor('the reload that shows their gallery', async () => { await watch(); return !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded'; }, 20000);
+    await page.waitForFunction(() => /gallery change wasn’t saved/.test(document.body.innerText), null, { timeout: WAIT_MS })
+      .catch(() => { throw new Error(`nothing said the update after "${title}" was not installed`); });
+    await watch();
+    if (names.join(' | ') !== 'Ember 1.0.0') throw new Error(`after "${title}" the gallery went through: ${names.join(' | ')}`);
+    const { dark } = await savedState(admin);
+    if (dark.h !== live.dark.h) throw new Error(`after "${title}" the theme in use got the update`);
+    await page.context().close();
+  }
+});
+
+test('an update found before the gallery changed goes to its own theme, one by one and through Update All', async ({ admin }) => {
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (name, version, h) => ({ name, version, updateUrl: `https://raw.githubusercontent.com/example/themes/main/${name.toLowerCase()}.json`, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [theme('Reef', '1.0.0', 190), theme('Ember', '1.0.0', 10)] }) }, admin);
+  const page = await openDesigner(admin);
+  const updates = { reef: theme('Reef', '2.0.0', 200), ember: theme('Ember', '2.0.0', 20) }, dune = theme('Dune', '1.0.0', 60), cove = theme('Cove', '1.0.0', 120);
+  let arrive;
+  await page.route(/raw\.githubusercontent\.com|github\.io/, async (r) => {
+    const url = r.request().url(), name = (/\/themes\/main\/(\w+)\.json/.exec(url) || [])[1];
+    if (/catalog\.json/.test(url)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ themes: [dune, cove].map((t) => ({ ...t, importUrl: t.updateUrl })) }) });
+    if (name === 'dune' || name === 'cove') await new Promise((ok) => { arrive = ok; });
+    const body = { ...updates, dune, cove }[name];
+    return r.fulfill(body ? { status: 200, contentType: 'application/json', body: JSON.stringify(body) } : { status: 404, body: '' });
+  });
+  const gallery = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version} ${t.dark.h}`).join(', ');
+  const expectGallery = (what, want) => waitFor(what, async () => { const got = await gallery(); return got === want || got; });
+  const installMeanwhile = async (i, open) => {
+    arrive = null;
+    await page.evaluate((i) => { window.installCommunityTheme(i); }, i);
+    await waitFor('the download on its way', async () => !!arrive);
+    await open();
+    arrive();
+  };
+  await page.reload();
+  await page.waitForSelector('#community-install-all-btn', { state: 'visible', timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 2500));
+  // One goes in front while the update dialog is open
+  await installMeanwhile(0, async () => {
+    await page.click('#snapshot-list .preset-btn[data-index="1"] .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+  });
+  await expectGallery('Dune installed', 'Dune 1.0.0 60, Reef 1.0.0 190, Ember 1.0.0 10');
+  await page.click('#update-confirm-btn');
+  await expectGallery('Ember updated', 'Dune 1.0.0 60, Reef 1.0.0 190, Ember 2.0.0 20');
+  // And one while the list of updates is
+  updates.ember = theme('Ember', '3.0.0', 30);
+  arrive = null;
+  await page.click('#check-updates-btn');
+  await waitFor('the check asking for Dune', async () => !!arrive);
+  arrive();
+  await page.waitForSelector('#update-all-btn', { state: 'visible', timeout: WAIT_MS });
+  await installMeanwhile(1, async () => {});
+  await expectGallery('Cove installed', 'Cove 1.0.0 120, Dune 1.0.0 60, Reef 1.0.0 190, Ember 2.0.0 20');
+  await page.click('#update-all-btn');
+  await expectGallery('Update All', 'Cove 1.0.0 120, Dune 1.0.0 60, Reef 2.0.0 200, Ember 3.0.0 30');
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('an update of a theme applied whole asks nothing about parts a valve switches off', async ({ admin }) => {
+  const live = JSON.parse(markerTheme('instance').state);
+  const theme = (version, h) => ({ name: 'Ember', version, updateUrl: 'https://example.test/ember.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h,
+    canvasEnabled: true, canvasScript: 'self.onmessage = function () {};', customCSS: 'p { color: red }', customCssEnabled: true,
+    gradientEnabled: true, gradientType: 'linear', gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }])) });
+  const wrong = [];
+  try {
+    for (const valve of ['enable_auth_page_theming', 'enable_canvas_fx', 'enable_custom_css', 'enable_gradient_builder']) {
+      await setValves(admin, {});
+      const { name, version, updateUrl, ...modes } = theme('1.0.0', 10);
+      const state = { ...modes, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) };
+      await api('POST', ROUTE, { css: `/* ${valve} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots: [theme('1.0.0', 10)] }) }, admin);
+      await setValves(admin, { [valve]: false });
+      const page = await openDesigner(admin);
+      const asked = await page.evaluate((remote) => Promise.race([
+        window.applyThemeUpdate(0, remote, { alreadyConfirmed: true }).then((ok) => ok ? '' : 'not installed'),
+        new Promise((r) => setTimeout(() => r(document.getElementById('ask-modal-msg').textContent), 3000)),
+      ]), theme('2.0.0', 20));
+      if (asked) wrong.push(`${valve} off: ${asked.replace(/\s+/g, ' ')}`);
+      await page.context().close();
+    }
+  } finally {
+    await setValves(admin, {});
+  }
+  if (wrong.length) throw new Error(wrong.join(' || '));
 });
 
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {

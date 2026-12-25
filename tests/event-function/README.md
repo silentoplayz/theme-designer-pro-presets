@@ -16,7 +16,8 @@ They cover how a theme reaches each page:
 - the dot in Settings on the **Themes** tab whose theme is in use, and the ring a user without the Admin tab sees for the instance theme
 - the Settings tabs and the Admin Panel's **Themes** link scheduling no work while a chat page's content changes, and that link opening the designer, closing for another page of the bar or Back, and coming back after a client-side trip out of the Admin Panel
 - the designer opening without errors, with nothing to undo
-- a theme update asking before it switches on parts left out in Apply Library Theme, one by one and through Update All, a theme in use whole updating without that question, and themes installed while the question is open staying in the gallery
+- a theme update asking before it switches on parts left out in Apply Library Theme, one by one and through Update All, and a theme in use whole updating without that question
+- an update reaching its own theme when others were installed since it was found or while it asks, and installing nothing, with a notice, once another designer changed the gallery
 - the designer hiding its OLED tab where Open WebUI retired OLED Dark (0.13.5 and later), and never switching anyone to it
 - a chat theme signed the way the Launcher signs one refused when its custom CSS fetches (escaped `url()`, `image-set()`, `@import`, `src:`), and applied when it uses only quoted `data:` URLs. [`css-cases.js`](css-cases.js) lists more of both, and the [Launcher's tests](../launcher/) put its own check through the same list
 - a theme update saying so first when it changes a script or CSS or switches it on, and not when only colors change
