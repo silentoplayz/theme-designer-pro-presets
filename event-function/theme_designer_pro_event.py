@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.4
+version: 1.28.5
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.4"
+VERSION = "1.28.5"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -8323,6 +8323,7 @@ self.onmessage = (e) =&gt; {
                             <li><b>Update Icon (⟳):</b> Snapshots that have a Theme Update URL display a green ⟳ button on hover (right edge of the card). Clicking it fetches the remote JSON and compares versions.</li>
                             <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. <b>▸ View Changes</b> shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and a warning appears when the update adds or changes a Canvas FX script or custom CSS. Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
                             <li><b>What Gets Updated:</b> The update replaces all mode data (Dark, OLED, Light, Her) and syncs the version, description, author and target version from the remote. Your local theme name and URLs are preserved. If the theme is in use in any mode, the update goes live right away. An update that changes a Canvas FX script or custom CSS asks you to confirm first.</li>
+                            <li><b>Parts You Left Out:</b> When you applied the theme without some of its parts, or changed them since, an update asks whether to switch those to the theme&rsquo;s version. <b>Keep as they are</b> leaves them alone and updates everything else. The palette always comes with the update.</li>
                             <li><b>Ignored Updates:</b> Ignoring remembers that exact version step for that Update URL, in this browser only. A newer remote version, or a change to your local version, shows the update again.</li>
                         </ul>
                         <h4>Global Update Check</h4>
@@ -11359,7 +11360,7 @@ self.onmessage = (e) => {
     // native dialogs, after which confirm() answers no without asking, and an
     // update or reset behind it failed with no explanation. Cancel, Escape or
     // the backdrop close the dialog, which counts as no.
-    function askConfirm(title, message, confirmLabel) {
+    function askConfirm(title, message, confirmLabel, cancelLabel) {
         const modal = $('ask-modal');
         if (!modal) return Promise.resolve(window.confirm(message));
         return new Promise(resolve => {
@@ -11369,6 +11370,7 @@ self.onmessage = (e) => {
             msg.style.whiteSpace = 'pre-line';
             const btn = $('ask-modal-confirm-btn');
             btn.textContent = confirmLabel || 'Continue';
+            btn.previousElementSibling.textContent = cancelLabel || 'Cancel';
             let settled = false;
             const settle = (ok) => {
                 if (settled) return;
@@ -18660,22 +18662,55 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         });
     })();
 
+    // For each mode that shows this gallery theme, the parts it has otherwise:
+    // left out in Apply Library Theme, or changed since. Not the palette, which
+    // is what makes a mode show the theme and so always comes with an update.
+    function partsNotFromTheme(index, update) {
+        const theme = getSnapshots()[index], out = {};
+        MODES.forEach(m => {
+            const ref = activeThemeRef[m];
+            if (!ref || ref.type !== 'snapshot' || ref.id !== index) return;
+            const changes = modeSectionDiffs(themeData[m], update[m]);
+            out[m] = modeSectionDiffs(themeData[m], snapshotModeData(theme, m)).filter(part => part !== 'palette' && changes.includes(part));
+        });
+        return out;
+    }
+
+    // Whether the update may replace those parts. One that is off now and in
+    // the update isn't worth a question, nor is a mode without a tab here.
+    const PART_SWITCHES = { css: 'customCssEnabled', canvas: 'canvasEnabled', gradient: 'gradientEnabled', surfaces: 'surfacesEnabled' };
+    async function askForKeptParts(name, kept, update) {
+        const isOn = (data, part) => !PART_SWITCHES[part] || !!data[PART_SWITCHES[part]];
+        const shown = MODES.filter(m => !(m === 'oled' && _oledRetired) && !(m === 'her' && _herRetired));
+        const lines = SYNC_SECTIONS.map(part => {
+            const modes = shown.filter(m => kept[m]?.includes(part) && (isOn(themeData[m], part) || isOn(update[m], part)));
+            return modes.length ? `${UPDATE_DIFF_SECTION_NAMES[part]} (${modes.map(m => MODE_LABELS[m]).join(', ')})` : '';
+        }).filter(Boolean);
+        if (!lines.length) return false;
+        const runs = shown.some(m => kept[m]?.includes('canvas') && isOn(update[m], 'canvas'));
+        return askConfirm('Use what you left out?',
+            `You left these parts of ${name} out when you applied it, or changed them since:\n\n${lines.join('\n')}\n\nThe update can switch them to the theme's version.`
+                + (runs ? ' Its Canvas FX script, JavaScript, then runs in the browser of every user on this instance.' : '')
+                + '\n\nIf you keep them as they are, everything else is still updated.',
+            'Use the theme\'s', 'Keep as they are');
+    }
+
     window.applyThemeUpdate = async function(index, remoteData, opts) {
-        const snapshots = getSnapshots();
-        if (!snapshots[index]) return false;
+        const local = getSnapshots()[index];
+        if (!local) return false;
 
         // Every update path ends here, so the gate is here. alreadyConfirmed is
         // for callers that showed the warning and took a click for it.
         if (!(opts && opts.alreadyConfirmed)) {
             const reasons = [];
-            if (updateAddsCanvasCode(snapshots[index], remoteData)) {
+            if (updateAddsCanvasCode(local, remoteData)) {
                 reasons.push('adds or changes a Canvas FX script (JavaScript), which will run in the browser of every user on this instance');
             }
-            if (updateAddsRemoteCss(snapshots[index], remoteData)) {
+            if (updateAddsRemoteCss(local, remoteData)) {
                 reasons.push('changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface');
             }
             if (reasons.length) {
-                const name = snapshots[index].name || 'This theme';
+                const name = local.name || 'This theme';
                 if (!(await askConfirm('Install this update?',
                     `${name} ${reasons.join(', and ')}.\n\nOnly continue if you trust the source.`, 'Install'))) {
                     showToast('Update cancelled');
@@ -18686,6 +18721,21 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
 
         Object.assign(remoteData, installedModes(remoteData));
         delete remoteData._meta;
+
+        // Asked on every path, a confirmed one too: the warnings compare the
+        // gallery theme with its update, and neither says what is in use
+        flushPendingEdits();
+        const kept = partsNotFromTheme(index, remoteData);
+        if (await askForKeptParts(local.name || 'this theme', kept, remoteData)) MODES.forEach(m => { kept[m] = []; });
+
+        // Read again: an install still downloading can have added themes while a
+        // question was open, and one added in front moves this theme
+        const snapshots = getSnapshots(), same = s => _stableStringify(s) === _stableStringify(local);
+        if (!same(snapshots[index])) index = snapshots.findIndex(same);
+        if (index < 0) {
+            showToast('The gallery has changed. Check for the update again.');
+            return false;
+        }
 
         // The local name, updateUrl and repositoryUrl are kept
         snapshots[index].dark = remoteData.dark;
@@ -18698,12 +18748,16 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         if (remoteData.targetVersion) snapshots[index].targetVersion = remoteData.targetVersion;
         saveSnapshots(snapshots);
 
-        // Reload every mode that shows this theme
-        flushPendingEdits();
+        // Reload every mode that shows this theme, but for the parts it keeps
         let needsInject = false;
         MODES.forEach(m => {
             if (activeThemeRef[m] && activeThemeRef[m].type === 'snapshot' && activeThemeRef[m].id === index) {
-                themeData[m] = structuredClone(snapshots[index][m]);
+                const next = structuredClone(snapshots[index][m]);
+                (kept[m] || []).forEach(part => {
+                    MODE_SECTION_FIELDS[part].forEach(k => { next[k] = themeData[m][k]; });
+                    if (part === 'overrides') next.locks = themeData[m].locks;
+                });
+                themeData[m] = next;
                 needsInject = true;
             }
         });

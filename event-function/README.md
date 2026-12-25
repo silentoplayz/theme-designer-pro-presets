@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.4-blue)
+![Version](https://img.shields.io/badge/version-1.28.5-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -67,7 +67,7 @@ Unlike the [Tool variant](../tools/) which runs inside an AI chat iframe, this v
 - 🎨 **Gradient Background Builder:** Design rich CSS gradient backgrounds using the dedicated Gradient tab. Choose between linear, radial, and mesh gradient types (conic ones come in through imported themes and presets), add and position color stops visually, control direction and strength, and enable smooth gradient animation with configurable speed. Ships with 12 built-in gradient presets: Midnight, Emerald, Amethyst, Sapphire, Aurora (animated), Sunset, Ocean, Neon, Nebula (mesh), Lagoon (mesh), Ember (mesh), and Arctic (mesh). Save, import, and export custom gradient presets. The gradient layer applies the same structural transparency rules as Canvas FX.
 
 - 📋 **Theme Metadata & Versioning:** Attach rich metadata when saving: Name, Description, Author, Theme Version, Target Open WebUI Version, Repository URL, and Theme Update URL. Metadata is embedded in exported `.json` files and preserved through imports.
-- 🔄 **OTA Theme Update Checking:** Themes with a Theme Update URL can be checked for updates against a remote JSON endpoint. Use the per-snapshot ⟳ button or the global "Updates" header button to check all themes at once. Shows a detailed update modal with version comparison. The **Enable Theme Update Checks** valve turns all of these requests off.
+- 🔄 **OTA Theme Update Checking:** Themes with a Theme Update URL can be checked for updates against a remote JSON endpoint. Use the per-snapshot ⟳ button or the global "Updates" header button to check all themes at once. Shows a detailed update modal with version comparison. An update asks before it switches on parts you left out when you applied the theme. The **Enable Theme Update Checks** valve turns all of these requests off.
 - 🌐 **Community Theme Import via URL:** Import themes directly from the web. The Import button opens a dual-mode dialog where you can paste a URL to a remote `theme.json` file, or use the classic file picker. Theme Designer Pro auto-converts `github.com` URLs to raw content.
 - 📦 **JSON Viewer:** Inspect your current theme state at any time. The JSON Viewer modal displays your full configuration in a read-only, formatted code block with Copy and Collapse buttons.
 - 📚 **Theme Library & Snapshots:** Save multiple "Snapshots" of your designs. Each snapshot captures your entire configuration (all modes, overrides, locks, manual variables, custom CSS, Canvas FX, and gradient background). Manage your library with inline Save, Import, Export, and Search buttons.
@@ -552,6 +552,10 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.5
+
+- **A theme update asks before it switches on parts you left out.** Apply Library Theme lets you take only some parts of a theme, its palette without its Canvas FX script and custom CSS, for example. Until now, the next update of that theme replaced the whole mode, so those parts went live without a question. The update now lists them, with the modes they're in, and asks whether to use the theme's version. **Keep as they are** leaves them alone and installs the rest. It asks on every way to install an update, Update All included, and also about parts you changed yourself since you applied the theme, which an update used to overwrite. A theme you applied whole updates as before.
 
 ## 📝 What's New in 1.28.4
 
