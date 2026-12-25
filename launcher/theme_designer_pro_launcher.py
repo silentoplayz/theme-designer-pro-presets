@@ -3,7 +3,7 @@ title: Theme Designer Pro Launcher
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 2.1.2
+version: 2.1.3
 license: MIT
 required_open_webui_version: 0.13.4
 description: Builds a theme someone describes in a chat (palette, accents, gradient,
@@ -193,20 +193,29 @@ def _animation_problem(code: str) -> str:
 CSS_TOKEN = re.compile(r"""\\[\s\S]|/\*[\s\S]*?(?:\*/|\Z)|"(?:[^"\\\n]|\\[\s\S])*(?:"|(?=\n)|\Z)|'(?:[^'\\\n]|\\[\s\S])*(?:'|(?=\n)|\Z)""")
 CLOSED_STRING = re.compile(r"""\A(?:"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*')\Z""")
 CSS_ESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})[ \t\n]?|(\n)|([\s\S]))")
-# Where an image may sit in image-set(): only a data: string or a gradient
-# (url() is checked on its own). A var() could hold a string the browser fetches.
-IMAGE_CANDIDATE = re.compile(r"""[ \t\n]*(?:["']data:|url\(|[a-z-]*gradient\()""")
+# All an image-set() may hold: data: strings, url() (checked on its own),
+# gradients, type() and resolutions. Any other function could stand for a string
+# the browser fetches. Inside the ones it may hold the parentheses count, and a
+# brace has no place.
+IMAGE_SET_PART = re.compile(
+    r"""[ \t\n,]+|"data:[^"]*"|'data:[^']*'|(?:url|type|calc|(?:-webkit-)?(?:repeating-)?(?:linear|radial|conic)-gradient)\("""
+    r"""|[0-9.]+(?:x|dppx|dpi|dpcm)(?![a-z0-9_-])"""
+)
+INNER_PART = re.compile(r""""[^"]*"|'[^']*'|\(|[^()"'{}]+""")
+# Stands where a comment, or a backslash at the end of a line outside a string,
+# was: inside url( neither is one to the browser
+GAP = "\x01"
 
 
 def _css_as_browser_reads_it(css: str):
-    """The stylesheet with comments gone and escapes decoded, ASCII-lowercased,
-    and whether it leaves a comment or string unclosed.
+    """The stylesheet with a GAP for each comment and escapes decoded,
+    ASCII-lowercased, and whether it leaves a comment or string unclosed.
 
     Comments go and strings stay, as in the browser's tokenizer. An escaped
     character is never syntax, so one that isn't a letter, digit, - or _
     becomes _: it can't open a string or a function the browser wouldn't.
     Whitespace is CSS's own, [ \\t\\n] once newlines are normalized."""
-    css = re.sub(r"\r\n?|\f", "\n", css)
+    css = re.sub(r"\r\n?|\f", "\n", css.replace(GAP, "_")) + "\n"
     unclosed = False
 
     def token(m):
@@ -214,7 +223,9 @@ def _css_as_browser_reads_it(css: str):
         t = m.group()
         if t.startswith("/*"):
             unclosed = unclosed or len(t) < 4 or not t.endswith("*/")
-            return ""
+            return GAP
+        if t == "\\\n":
+            return GAP
         if t[0] in "\"'" and not CLOSED_STRING.match(t):
             unclosed = True
         return t
@@ -236,33 +247,27 @@ def _css_as_browser_reads_it(css: str):
 
 
 def _image_set_fetches(css: str, start: int) -> bool:
-    """Whether the image-set() whose arguments begin at start names anything
-    but data: strings and gradients."""
-    depth, i, candidate = 0, start, True
+    """Whether the image-set() whose arguments begin at start holds anything
+    but IMAGE_SET_PART, or is never closed."""
+    depth, i = 0, start
     while i < len(css):
-        if candidate and depth == 0:
-            if not IMAGE_CANDIDATE.match(css, i):
-                return True
-            candidate = False
-        ch = css[i]
-        if ch in "\"'":
-            string = CSS_TOKEN.match(css, i)
-            i = string.end() if string else i + 1
-            continue
-        if ch == "(":
-            depth += 1
-        elif ch == ")":
+        if css[i] == ")":
             if depth == 0:
                 return False
             depth -= 1
-        elif ch == "," and depth == 0:
-            candidate = True
-        i += 1
-    return False
+            i += 1
+            continue
+        m = (INNER_PART if depth else IMAGE_SET_PART).match(css, i)
+        if not m:
+            return True
+        depth += m.group().endswith("(")
+        i = m.end()
+    return True
 
 
 def _css_fetch_problem(css: str) -> str:
-    read, unclosed = _css_as_browser_reads_it(css)
+    marked, unclosed = _css_as_browser_reads_it(css)
+    read = marked.replace(GAP, "")
     if unclosed:
         return "it leaves a comment or string unclosed"
     if "@import" in read:
@@ -270,7 +275,7 @@ def _css_fetch_problem(css: str) -> str:
     # Only a quoted data: URL: an unquoted one followed by anything but ) is a
     # broken url token, which the browser skips to the next ), comments and
     # quotes included, so what looks like a comment after it is live CSS
-    if re.search(r"""(?:url|src)[ \t\n]*\((?![ \t\n]*['"]data:)""", read) or any(
+    if any(re.search(r"""(?:url|src)[ \t\n]*\((?![ \t\n]*['"]data:)""", text) for text in (marked, read)) or any(
         _image_set_fetches(read, m.end()) for m in re.finditer(r"image(?:-set)?[ \t\n]*\(", read)
     ):
         return "it loads a url(), image-set() or src(); only quoted data: URLs such as url(\"data:...\") are allowed, so a theme never fetches anything"

@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.3
+version: 1.28.4
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.3"
+VERSION = "1.28.4"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -673,22 +673,12 @@ class Event:
             // The last CSS enforceTheme() cleaned, and the result
             var _strippedFrom = null;
             var _strippedCss = '';
-            // Drops the body::before rules of the retired hue-rotate feature:
-            // the same cut as css.replace(/[^{}]*body\\s*::before\\s*\\{[^}]*\\}/g, ''),
-            // each rule from the start of its selector to its closing brace.
-            // That replace backtracks through every long selector list, about
-            // 9ms on a full theme, and a palette slider changes the CSS on
-            // every tick.
+            // Switches off the body::before rules of the retired hue-rotate
+            // feature: a rule whose selector no browser knows is skipped whole.
+            // The rule's text stays, since taking it out could change how the
+            // browser reads what is around it.
             function stripBodyBefore(css) {
-                var re = /body\\s*::before\\s*\\{/g, out = '', from = 0, m;
-                while ((m = re.exec(css))) {
-                    var end = css.indexOf('}', re.lastIndex);
-                    if (end === -1) break;
-                    var start = Math.max(css.lastIndexOf('{', m.index), css.lastIndexOf('}', m.index)) + 1;
-                    out += css.slice(from, start);
-                    from = re.lastIndex = end + 1;
-                }
-                return out + css.slice(from);
+                return css.replace(/(body\\s*::)before(?=\\s*\\{)/g, '$1-tdp-off');
             }
             // The account the theme on screen was picked for (null: signed
             // out). Open WebUI signs in without a page load, so checkAccount()
@@ -4782,6 +4772,15 @@ class Event:
             except Exception:
                 return {}  # The designer then never reloads for a resync
 
+        # Only Open WebUI's own pages may show the designer in a frame. The
+        # older header counts where Open WebUI (0.13) puts an admin's own
+        # CONTENT_SECURITY_POLICY in place of this one.
+        page_headers = {
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "frame-ancestors 'self'",
+            "X-Frame-Options": "SAMEORIGIN",
+        }
+
         async def theme_designer_page(request: Request):
             if not reload_active(request.app):
                 return _disabled()
@@ -4810,7 +4809,7 @@ class Event:
                         user_id=user.id,
                         apply=event_instance._read_apply_token(apply_token, user.id, personal=True),
                     ),
-                    headers={"Cache-Control": "no-store"},
+                    headers=page_headers,
                 )
             user = await event_instance._signed_in_user(request, ("admin",))
             if hasattr(user, "status_code"):
@@ -4820,7 +4819,7 @@ class Event:
                     event_instance._build_html,
                     apply=event_instance._read_apply_token(apply_token, user.id, personal=False),
                 ),
-                headers={"Cache-Control": "no-store"},
+                headers=page_headers,
             )
 
         # -- POST /api/v1/theme-designer (admin only) ------------------------
@@ -18685,8 +18684,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             }
         }
 
-        MODES.forEach(m => { if (remoteData[m]) remoteData[m] = normalizeModeData(remoteData[m]); });
-        ensureAllModes(remoteData);
+        Object.assign(remoteData, installedModes(remoteData));
         delete remoteData._meta;
 
         // The local name, updateUrl and repositoryUrl are kept
@@ -18884,10 +18882,30 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         btn.textContent = '▾ Diff';
     };
 
-    // Remote theme JSON is unnormalized until the update is applied, so any
-    // field may be a non-string
-    function _remoteText(v) {
-        return typeof v === 'string' ? v.trim() : '';
+    // The four modes a theme file or library entry puts on pages, missing
+    // modes and fields filled in. applyThemeUpdate installs exactly this, and
+    // the update warnings compare it.
+    function installedModes(theme) {
+        const out = {};
+        MODES.forEach(m => { if (theme && theme[m]) out[m] = normalizeModeData(structuredClone(theme[m])); });
+        return ensureAllModes(out);
+    }
+
+    // A mode's script and its two kinds of CSS, each with its switch first and
+    // then what decides where it applies
+    const UPDATE_PARTS = {
+        canvasScript: ['canvasEnabled', 'canvasShowAuth', 'canvasAuthOnly'],
+        customCSS: ['customCssEnabled', 'autoScope', 'customCssShowAuth', 'customCssAuthOnly'],
+        manualOverrides: ['manualOverridesEnabled', 'themeShowAuth', 'themeAuthOnly']
+    };
+
+    // Whether an update brings one of them: text that differs in any
+    // character, since even a space can change what it does, or the same text
+    // switched on or applied elsewhere
+    function _updateBrings(r, l, part) {
+        if (!r?.[part]?.trim()) return false;
+        const [on, ...where] = UPDATE_PARTS[part];
+        return !l || r[part] !== l[part] || (r[on] && [on, ...where].some(k => r[k] !== l[k]));
     }
 
     // 'adds' | 'none' | 'unknown'. A Canvas FX script runs on every user's
@@ -18898,18 +18916,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     // is fetched lazily, so it must read as a caution, never an all-clear.
     function canvasUpdateRisk(local, remote) {
         if (!remote) return 'unknown';
-        const adds = MODES.some(m => {
-            const r = remote[m], l = local && local[m];
-            const rs = _remoteText(r && r.canvasScript);
-            const ls = _remoteText(l && l.canvasScript);
-            if (rs && rs !== ls) return true;
-            // Turning canvasEnabled on also counts: execution is gated on
-            // canvasEnabled AND canvasScript, so an unchanged dormant script
-            // starts running
-            if (rs && !!(r && r.canvasEnabled) && !(l && l.canvasEnabled)) return true;
-            return false;
-        });
-        return adds ? 'adds' : 'none';
+        const after = installedModes(remote), before = installedModes(local);
+        return MODES.some(m => _updateBrings(after[m], before[m], 'canvasScript')) ? 'adds' : 'none';
     }
 
     function updateAddsCanvasCode(local, remote) {
@@ -18922,17 +18930,8 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     // as a script.
     function updateAddsRemoteCss(local, remote) {
         if (!remote) return false;
-        return MODES.some(m => {
-            const r = remote[m], l = local && local[m];
-            if (!r) return false;
-            const pairs = [['customCSS', 'customCssEnabled'], ['manualOverrides', 'manualOverridesEnabled']];
-            return pairs.some(([txt, flag]) => {
-                const rs = _remoteText(r[txt]);
-                const ls = _remoteText(l && l[txt]);
-                if (rs && rs !== ls) return true;
-                return !!(rs && r[flag] && !(l && l[flag]));
-            });
-        });
+        const after = installedModes(remote), before = installedModes(local);
+        return MODES.some(m => _updateBrings(after[m], before[m], 'customCSS') || _updateBrings(after[m], before[m], 'manualOverrides'));
     }
 
     function renderCanvasUpdateWarning(el, local, remote) {
@@ -20059,15 +20058,18 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
     // letter, digit, - or _ becomes _. Whitespace is CSS's own: JS's \s isn't.
     function chatCssProblem(css) {
         const token = /\\[\s\S]|\/\*[\s\S]*?(?:\*\/|$)|"(?:[^"\\\n]|\\[\s\S])*(?:"|(?=\n)|$)|'(?:[^'\\\n]|\\[\s\S])*(?:'|(?=\n)|$)/y;
-        const raw = String(css || '');
+        const raw = String(css || '') + '\n';
         if (/<\/style|<script/i.test(raw)) return 'it contains HTML tags';
         let open = false;
-        const read = raw.replace(/\r\n?|\f/g, '\n')
+        // U+0001 stands where a comment, or a backslash at the end of a line
+        // outside a string, was: inside url( neither is one to the browser
+        const marked = raw.replace(/\u0001/g, '_').replace(/\r\n?|\f/g, '\n')
             .replace(new RegExp(token.source, 'g'), t => {
                 if (t.startsWith('/*')) {
                     if (t.length < 4 || !t.endsWith('*/')) open = true;
-                    return '';
+                    return '\u0001';
                 }
+                if (t === '\\\n') return '\u0001';
                 if (t[0] === '"' && !/^"(?:[^"\\\n]|\\[\s\S])*"$/.test(t)) open = true;
                 if (t[0] === "'" && !/^'(?:[^'\\\n]|\\[\s\S])*'$/.test(t)) open = true;
                 return t;
@@ -20082,34 +20084,38 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
                 return /^[A-Za-z0-9_-]$/.test(ch) ? ch : '_';
             })
             .replace(/[A-Z]+/g, t => t.toLowerCase());
+        const read = marked.replace(/\u0001/g, '');
         // Whatever follows it in the stylesheet would be read into it
         if (open) return 'it leaves a comment or string unclosed';
-        // An image-set() may hold only data: strings and gradients; a var()
-        // could hold a string the browser fetches
-        const candidate = /[ \t\n]*(?:["']data:|url\(|[a-z-]*gradient\()/y;
+        // All an image-set() may hold: data: strings, url() (checked on its
+        // own), gradients, type() and resolutions. Any other function could
+        // stand for a string the browser fetches. Inside the ones it may hold
+        // the parentheses count, and a brace has no place.
+        const part = /[ \t\n,]+|"data:[^"]*"|'data:[^']*'|(?:url|type|calc|(?:-webkit-)?(?:repeating-)?(?:linear|radial|conic)-gradient)\(|[0-9.]+(?:x|dppx|dpi|dpcm)(?![a-z0-9_-])/y;
+        const inner = /"[^"]*"|'[^']*'|\(|[^()"'{}]+/y;
         const imageSetFetches = start => {
-            let depth = 0, next = true;
-            for (let i = start; i < read.length; i++) {
-                if (next && depth === 0) {
-                    candidate.lastIndex = i;
-                    if (!candidate.test(read)) return true;
-                    next = false;
+            let depth = 0;
+            for (let i = start; i < read.length;) {
+                if (read[i] === ')') {
+                    if (depth === 0) return false;
+                    depth--;
+                    i++;
+                    continue;
                 }
-                const ch = read[i];
-                if (ch === '"' || ch === "'") {
-                    token.lastIndex = i;
-                    if (token.test(read)) i = token.lastIndex - 1;
-                } else if (ch === '(') depth++;
-                else if (ch === ')') { if (depth === 0) return false; depth--; }
-                else if (ch === ',' && depth === 0) next = true;
+                const allowed = depth ? inner : part;
+                allowed.lastIndex = i;
+                const m = allowed.exec(read);
+                if (!m) return true;
+                if (m[0].endsWith('(')) depth++;
+                i = allowed.lastIndex;
             }
-            return false;
+            return true;
         };
         if (read.includes('@import')) return 'it uses @import';
         // Only a quoted data: URL: an unquoted one followed by anything but )
         // is a broken url token, which the browser skips to the next ),
         // comments and quotes included
-        if (/(?:url|src)[ \t\n]*\((?![ \t\n]*['"]data:)/.test(read)
+        if ([marked, read].some(t => /(?:url|src)[ \t\n]*\((?![ \t\n]*['"]data:)/.test(t))
             || [...read.matchAll(/image(?:-set)?[ \t\n]*\(/g)].some(m => imageSetFetches(m.index + m[0].length))) {
             return 'it loads a url(), image-set() or src() that is not a quoted data: URL such as url("data:...")';
         }
@@ -20117,16 +20123,23 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         return '';
     }
 
-    // chatCssProblem over a theme with normalized modes: custom CSS as written
-    // and as the designer puts it on pages, either way Auto-Scope is set, and
-    // manual overrides, whose url() a var() in that CSS could load
+    // chatCssProblem over custom CSS as written and as the designer puts it on
+    // pages, either way Auto-Scope is set
+    function customCssProblem(customCSS) {
+        return chatCssProblem(customCSS) || [true, false].map(autoScope =>
+            chatCssProblem(buildCustomCss({ customCSS, customCssEnabled: true, autoScope }, 'html.dark'))).find(p => p) || '';
+    }
+
+    // The same for a theme with normalized modes, and its manual overrides,
+    // whose url() a var() in that CSS could load: as written, and line by line
+    // as the designer reads them
     function themeCssProblem(theme) {
         for (const m of MODES) {
             const d = theme[m];
-            const problem = chatCssProblem(d.customCSS) || [true, false].map(autoScope =>
-                chatCssProblem(buildCustomCss({ ...d, customCssEnabled: true, autoScope }, 'html.dark'))).find(p => p);
+            const problem = customCssProblem(d.customCSS);
             if (problem) return 'custom CSS can\'t be applied: ' + problem;
-            const overrides = chatCssProblem(d.manualOverrides);
+            const lines = d.manualOverrides.split('\n').flatMap(_overrideDecls).map(o => `${o.name}: ${o.value};\n`);
+            const overrides = chatCssProblem(d.manualOverrides) || chatCssProblem(lines.join(''));
             if (overrides) return 'manual overrides can\'t be applied: ' + overrides;
         }
         return '';
@@ -20139,7 +20152,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         let data = null;
         try { data = JSON.parse(text); } catch (e) {}
         if (!data || typeof data !== 'object') {
-            const problem = isCss ? chatCssProblem(text) : '';
+            const problem = isCss ? customCssProblem(text) : '';
             return problem ? 'This CSS snippet can\'t be applied: ' + problem + '.' : '';
         }
         const themes = data.isLibraryBackup && Array.isArray(data.themes)
@@ -20151,7 +20164,7 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
         }
         const snippets = data.isCssBackup && Array.isArray(data.css_presets) ? data.css_presets : [];
         for (const s of snippets) {
-            const problem = s && typeof s.code === 'string' ? chatCssProblem(s.code) : '';
+            const problem = s && typeof s.code === 'string' ? customCssProblem(s.code) : '';
             if (problem) return 'This CSS snippet can\'t be applied: ' + problem + '.';
         }
         return '';
@@ -20672,14 +20685,23 @@ ${selector} #sidebar:not(.h-full) { background-color: var(${bgSidebar}) !importa
             # which would then run the script the admin switched off.
             return "{}"
 
-    _CANVAS_CLEARING = _re.compile(r"/\*\[OWUI_CLEAR_CANVAS_START\]\*/.*?/\*\[OWUI_CLEAR_CANVAS_END\]\*/", _re.DOTALL)
-    _STRUCTURAL = _re.compile(r"/\*\[OWUI_STRUCTURAL_START\]\*/.*?/\*\[OWUI_STRUCTURAL_END\]\*/", _re.DOTALL)
+    @staticmethod
+    def _replace_blocks(css: str, name: str, replace) -> str:
+        """css with each block from its OWUI_<name>_START marker to the next
+        _END put through replace(). Reads the text once, whatever is in it."""
+        start, end = f"/*[OWUI_{name}_START]*/", f"/*[OWUI_{name}_END]*/"
+        out, at = [], 0
+        while (i := css.find(start, at)) != -1 and (j := css.find(end, i + len(start))) != -1:
+            j += len(end)
+            out += css[at:i], replace(css[i:j])
+            at = j
+        return "".join(out) + css[at:]
 
     @classmethod
     def _drop_canvas_clearing(cls, css: str) -> str:
         """Remove the clearing of canvas-only modes, inside the structural
         block only, so a marker anywhere else can't widen the match."""
-        return cls._STRUCTURAL.sub(lambda m: cls._CANVAS_CLEARING.sub("", m.group()), css)
+        return cls._replace_blocks(css, "STRUCTURAL", lambda block: cls._replace_blocks(block, "CLEAR_CANVAS", lambda _: ""))
 
     def _postprocess_css(self, css):
         """The flat CSS as the valves deliver it: Enable Canvas FX off drops

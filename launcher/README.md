@@ -102,6 +102,10 @@ A theme from a chat changes nothing until you press **Apply** on its card. **App
 
 ---
 
+## 📝 What's New in 2.1.3
+
+Security fixes, please update.
+
 ## 📝 What's New in 2.1.2
 
 - **Custom CSS from the chat model is checked the way a browser reads it.** Escaped characters, comments and `image-set()` could hide an address the browser would fetch. The check now decodes them first, and refuses CSS that leaves a comment or string unclosed.
