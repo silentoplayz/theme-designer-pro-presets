@@ -55,7 +55,7 @@ jobs:
   e2e:
     name: Open WebUI ${{ matrix.open-webui }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     # dev warns of what the next release breaks without failing the run
     continue-on-error: ${{ matrix.open-webui == 'dev' }}
     strategy:

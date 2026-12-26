@@ -114,7 +114,7 @@ The previews show how a preset looks **inside Open WebUI** without running the r
 
 - **Themes** render on a mock chat whose layout and sizes are copied from the Open WebUI source: sidebar, message bubbles, code blocks and the input bar. Sidebar chats are clickable, and mode pills switch between Dark, OLED, Light and Her. A preset that styles something the mock doesn't have has nothing to paint, so previews are labelled *Approximate*.
 - **Canvas FX** run in a real Web Worker on an `OffscreenCanvas`, the same way the designer runs them, with mouse and touch input passed in. There's deliberately **no fallback that runs them on the page itself**, so browsers without `OffscreenCanvas` see a notice instead. In the gallery, a script plays when you hover its card (or tap its play button), one at a time.
-- **Gradients** use the designer's own `buildGradientCss` math: intensity, linear, radial, mesh and animation.
+- **Gradients** use the designer's own math: intensity, linear, radial, mesh and animation.
 - Every preview runs in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
 
 The home page's demo uses the same mock. Its sliders send the new palette into the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.

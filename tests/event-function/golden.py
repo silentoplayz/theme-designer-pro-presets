@@ -6,24 +6,28 @@ Runs the function's pure code over every gallery theme and the theme format's
 fixtures and compares what comes out with the golden files in golden/, so a
 refactor that changes behavior fails here.
 
-Three parts of the function are run as they are, read out of the function file:
+Three parts of the function are run as they are, from the function file as Open
+WebUI loads it:
 
-- the designer's own JavaScript (theme import, the CSS generator, sanitizers,
-  the contrast report, the Canvas FX settings parser), in headless Chrome
-- the bootloader's sign-in page CSS assembly (enforceTheme) and its other
-  pure helpers, in the same page
-- the Python delivery path: saving a theme, the valve post-processing and
-  what /theme.css, /state.json and /static/custom.css serve, for every
-  combination of the valves it reads
+- the designer page's scripts (theme import, the CSS generator, sanitizers, the
+  contrast report, the Canvas FX settings parser), in headless Chrome
+- the script on every page: the CSS it puts on a sign-in page and an app page,
+  and its other pure helpers, in a page of its own
+- the Python delivery path: saving a theme and what /theme.css, /state.json and
+  /static/custom.css serve, for every combination of the valves it reads
 
 rules.txt holds one section per bug fixed before, named by its rule: what the
 fix makes the function do, on the smallest input that shows it. Where the
-effect only shows on a page, the whole bootloader or the whole designer page
-runs against a stand-in for the server.
+effect only shows on a page, the whole script of every page or the whole
+designer page runs against a stand-in for the server.
+
+A section keeps its name when a function is renamed, so some are called after a
+function that has another name now.
 
 Usage:
   python3 tests/event-function/golden.py            # check
   python3 tests/event-function/golden.py --update   # write the golden files
+  python3 tests/event-function/golden.py --promises # only those, in a second
   FUNCTION_FILE=<path> python3 tests/event-function/golden.py
 
 Needs node, Google Chrome and playwright-core (npm install --no-save
@@ -50,6 +54,7 @@ import types
 import warnings
 from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -58,58 +63,9 @@ GOLDEN = Path(os.environ.get("GOLDEN_DIR") or HERE / "golden")
 HARNESS = HERE / "golden-harness.js"
 MODES = ("dark", "light", "oled", "her")
 
-# Top-level declarations of the designer script the harness calls. Each must
-# still exist, under this name, or the check fails.
-DESIGNER_NAMES = [
-    "_escAttr", "_objArr", "_parensBalanced", "_cssTok", "_toFiniteNumber", "_cssNum", "_num",
-    "minifyCss", "createDefaultModeData", "DEFAULT_MODE_DATA", "SURFACE_LAYERS", "ACCENT_FIELDS",
-    "_accentHex", "generatedAccent", "accentVars", "readHiddenBackgrounds", "authUrlOk",
-    "hasHiddenBackgrounds", "_repairSnapshotEntry", "_isThemeEntry", "_isLegacyTheme", "parseHex", "getLuminance",
-    "relativeLuminance", "contrastRatio", "contrastVerdict", "validateModeData",
-    "sanitizeGradientPreset", "sanitizeGradientPresets", "sanitizeCodePreset", "sanitizeCodePresets", "sanitizeSnapshotList", "normalizeModeData",
-    "ensureAllModes", "migrateLegacyTheme", "lightnessMap", "steps", "getVariablesMap", "baseScaleVars", "ownColorsYield", "baseStepName", "paletteStepKey",
-    "getDefaultColorForStep", "detectWashedOut", "designerChromeColors", "CHROME_TEXT_MIN", "CHROME_INDICATOR_MIN", "_overrideDecls", "_shippedVars", "_contrastPairs",
-    "_expandHex", "oklchToHex", "_resolveReportColor", "getEffectiveLightness", "extractKeyframes",
-    "hexToRgba", "getDarkestStop", "gradientBackdrop", "gradientStrengthColor", "gradientSpeed", "buildGradientCss",
-    "assembleThemeCss", "generateCoreCSS", "generateThemeSections", "normalizeSnapshot",
-    "isThemeDuplicate", "isModeMatch", "buildUpdateDiffHtml", "parseSettings", "applySettings", "labelOf", "numberRange", "toRawGitHub",
-    "semverCompare", "themeData", "createNullModeMap", "chatCssProblem", "buildCustomCss", "themeCssProblem", "linkedImportProblem", "themeFromFile", "themeFromEntry",
-]
-# Helpers declared inside generateThemeSections: renamed or gone, the
-# generator's structure changed and the golden data should be looked at.
-GENERATOR_INNER = ["buildSurfaceCss", "getBgRules", "wrapSystemMedia", "formatOverrideLine"]
-# Functions and state of the bootloader's closure the harness runs. The four
-# callees of enforceTheme that only touch the live page are replaced with
-# no-ops in the harness (see golden-harness.js).
-BOOT_FUNCTIONS = ["getParsedState", "rootMode", "themeToMode", "enforceTheme", "_colorToRgb", "buildCanvasTheme", "bgShare", "bgShares", "onSignInPage", "onOtherPage", "stripBodyBefore"]
-BOOT_STUBBED = ["announceThemeSource", "syncHiddenBackgrounds", "pushCanvasTheme", "syncInstanceSharedCss"]
-BOOT_VARS = ["_themeActive", "_personalEnabled", "_owuiThemeState", "_owuiThemeCss", "_parsedState", "_cachedCanvasOk",
-             "_personal", "_strippedFrom", "_strippedCss", "_disabled", "_paletteCtx", "_rootModeSet"]
-# What the rule checks call, by what it does, with its name in the function
-# file: a rename is followed here and nowhere else.
-RULE_NAMES = {
-    "python": {
-        "file lock": "_file_lock", "save transaction": "_save_transaction", "write files": "_write_together",
-        "css": "_get_css_delivery", "state": "_get_state_delivery", "personal": "_get_personal_delivery",
-        "custom.css part": "_custom_css_fragment",
-        "cache put": "_cache_put", "cache cap": "_PERSONAL_CACHE_MAX",
-        "redis url": "_redis_url", "start redis": "_ensure_redis_subscriber",
-    },
-    "designer": {
-        "cardSummary": "presetSummary", "cssHidesGradient": "customCssHidesGradient",
-        "scriptRisk": "canvasUpdateRisk", "cssRisk": "updateAddsRemoteCss", "updateWarning": "renderCanvasUpdateWarning",
-        "updateDiff": "buildUpdateDiffHtml", "fetchText": "fetchRemoteText", "fetchTheme": "fetchThemeData", "fetchManifest": "fetchManifest",
-        "lightnessOf": "getEffectiveLightness", "washedOut": "detectWashedOut", "shippedVars": "_shippedVars", "contrastPairs": "_contrastPairs",
-        "resolveColor": "_resolveReportColor", "contrast": "contrastRatio", "defaults": "createDefaultModeData",
-        "applyPreset": "presetToGradientData", "gradientCss": "buildGradientCss",
-    },
-}
 
-REQUIRED_NAMES = DESIGNER_NAMES + [n for n in RULE_NAMES["designer"].values() if n not in DESIGNER_NAMES]
-
-
-class Missing(Exception):
-    pass
+class Missing(AttributeError):
+    """A name this check uses is gone from the function file."""
 
 
 # ── Loading the function ──
@@ -135,230 +91,40 @@ def load_function(path, data_dir):
     spec = importlib.util.spec_from_file_location("function_theme_designer_pro", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+
+    def gone(name):
+        raise Missing(f"the function file no longer has {name}")
+    module.__getattr__ = gone  # Python asks this for a name the module doesn't have
     return module
 
 
-def new_event(module, **valves):
-    """An Event without __init__, which starts the live-reload listener."""
-    event = module.Event.__new__(module.Event)
-    event.valves = module.Event.Valves(**valves)
-    return event
+def designer_scripts(tdp):
+    """The designer page as it is served, less everything but its scripts, and
+    less the last of those, which starts the designer. The others do nothing
+    but define their part."""
+    page = tdp.render_designer(tdp.INSTANCE, tdp.Valves(), None, False)
+    told = re.search(r'<script id="owui-valve-config">.*?</script>', page, re.S)
+    if not told:
+        raise Missing("the designer page no longer has the script owui-valve-config, which tells the others the settings")
+    scripts, start = tdp.scripts_for(False), tdp.SCRIPT_TAG.fill(CODE=tdp.Source(tdp.START_JS))
+    if not scripts.endswith(start):
+        raise Missing("START_JS is no longer the last script of the designer page")
+    return told.group() + scripts.removesuffix(start)
 
 
-# ── Splitting a script into its declarations ──
-
-DECL = re.compile(r"(?:async\s+function\s*\*?|function\s*\*?|class|const|let|var)\s+(?:([A-Za-z_$][\w$]*)|([\[{]))")
-REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")
-REGEX_KEYWORDS = {"return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "instanceof", "yield", "await"}
-
-
-def line_starts(src):
-    """(offset, depth) of every line start outside strings, templates,
-    regexes and comments, with the bracket depth there."""
-    out = []
-    i, n = 0, len(src)
-    depth = 0
-    templates = []  # bracket depth at each open ${ in a template
-    prev = ""  # last significant code character
-    word = ""  # last identifier, for regex detection
-    at_line_start = True
-    while i < n:
-        if at_line_start:
-            out.append((i, depth))
-            at_line_start = False
-        ch = src[i]
-        if ch == "\n":
-            at_line_start = True
-            i += 1
-            continue
-        if ch in " \t\r":
-            i += 1
-            continue
-        if src.startswith("//", i):
-            j = src.find("\n", i)
-            i = n if j < 0 else j
-            continue
-        if src.startswith("/*", i):
-            j = src.find("*/", i + 2)
-            if j < 0:
-                raise SyntaxError(f"unclosed comment at offset {i}")
-            i = j + 2
-            continue
-        if ch in "'\"":
-            j = i + 1
-            while j < n and src[j] != ch:
-                if src[j] == "\\":
-                    j += 1
-                elif src[j] == "\n":
-                    raise SyntaxError(f"unclosed string at offset {i}")
-                j += 1
-            i = j + 1
-            prev, word = "a", ""
-            continue
-        if ch == "`" or (ch == "}" and templates and templates[-1] == depth):
-            if ch == "}":
-                templates.pop()
-            j = i + 1
-            while j < n:
-                if src[j] == "\\":
-                    j += 2
-                    continue
-                if src[j] == "`":
-                    break
-                if src.startswith("${", j):
-                    break
-                j += 1
-            if j >= n:
-                raise SyntaxError(f"unclosed template at offset {i}")
-            if src[j] == "`":
-                i = j + 1
-                prev, word = "a", ""
-            else:
-                templates.append(depth)
-                i = j + 2
-                prev, word = "(", ""
-            continue
-        if ch == "/" and (prev == "" or prev in REGEX_AFTER or prev == "}" or word in REGEX_KEYWORDS):
-            j, in_class = i + 1, False
-            while j < n:
-                c = src[j]
-                if c == "\\":
-                    j += 2
-                    continue
-                if c == "\n":
-                    raise SyntaxError(f"unclosed regex at offset {i}")
-                if c == "[":
-                    in_class = True
-                elif c == "]":
-                    in_class = False
-                elif c == "/" and not in_class:
-                    break
-                j += 1
-            j += 1
-            while j < n and (src[j].isalnum()):
-                j += 1
-            i = j
-            prev, word = "a", ""
-            continue
-        if ch.isalnum() or ch in "_$":
-            j = i
-            while j < n and (src[j].isalnum() or src[j] in "_$"):
-                j += 1
-            word = src[i:j]
-            prev = "a"
-            i = j
-            continue
-        if ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            depth -= 1
-        prev, word = ch, ""
-        i += 1
-    return out
+def page_script(tdp, **valves):
+    """The script of every page as an app page gets it: the instance theme on,
+    nothing saved in it."""
+    return tdp.render_loader(tdp.page_facts(True, tdp.Valves(**valves), None))
 
 
-def split_declarations(src, indent, depth):
-    """The statements of a block whose statements start at `indent` spaces
-    and bracket depth `depth`: [{name, kind, code, line}] for each
-    declaration, every name it declares in `names`."""
-    starts = [off for off, d in line_starts(src) if d == depth and re.match(r" {%d}\S" % indent, src[off:off + indent + 1])]
-    # A line at the block's own indent that closes it ('})' etc.) ends it
-    out = []
-    for k, off in enumerate(starts):
-        end = starts[k + 1] if k + 1 < len(starts) else len(src)
-        code = src[off:end]
-        first = code.lstrip()
-        if first.startswith("}"):
-            continue
-        m = DECL.match(first)
-        if not m:
-            continue
-        kind = first.split()[0]
-        if kind == "async":
-            kind = "function"
-        if m.group(1):
-            names = [m.group(1)]
-        else:
-            # const { a, b } = ... / const [a, b] = ...
-            pattern = first[m.start(2):first.index("=")]
-            names = re.findall(r"[A-Za-z_$][\w$]*", pattern)
-        if kind in ("const", "let", "var") and m.group(1):
-            names = [m.group(1)] + re.findall(r",\s*([A-Za-z_$][\w$]*)\s*=", code.split("\n")[0])
-        out.append({"names": names, "kind": kind, "code": code.rstrip() + "\n", "line": src.count("\n", 0, off) + 1})
-    return out
-
-
-def designer_sources(event):
-    """The designer page's valve config script and main script, as the
-    route serves them with default valves."""
-    html = event._build_html()
-    scripts = re.findall(r"<script(?: [^>]*)?>(.*?)</script>", html, re.S)
-    config = [s for s in scripts if "window.__THEME_PRO_CONFIG__=" in s]
-    main = [s for s in scripts if re.search(r"^    function generateThemeSections\(", s, re.M)]
-    if len(config) != 1 or len(main) != 1:
-        raise Missing(f"designer page: expected one config script and one script declaring generateThemeSections, "
-                      f"found {len(config)} and {len(main)}")
-    return config[0], main[0]
-
-
-def bootloader_source(event, personal="false"):
-    """The bootloader as an app page gets it: the instance theme active,
-    personal themes off, Canvas FX on, nothing embedded."""
-    js = event._bootloader_body()
-    for key, value in (("__THEME_ROUTE__", event._get_route_base()), ("__CANVAS_API_ACCESS__", "false"),
-                       ("__THEME_ACTIVE__", "true"), ("__PERSONAL_THEMES__", personal), ("__EMBEDDED_STATE__", "null"),
-                       ("__CANVAS_FX__", "true"), ("__CALM_CHAT_COLUMN__", "false")):
-        js = js.replace(key, value)
-    return js
-
-
-def pick(decls, wanted, where):
-    found = {}
-    for d in decls:
-        for name in d["names"]:
-            found.setdefault(name, d)
-    missing = [w for w in wanted if w not in found]
-    if missing:
-        raise Missing(f"{where}: no longer declares {', '.join(missing)}")
-    return found
-
-
-def file_lines(decls, source):
-    """Each declaration's line in the function file, for error messages."""
-    for d in decls:
-        at = source.find(d["code"].split("\n", 1)[0])
-        d["line"] = source.count("\n", 0, at) + 1 if at >= 0 else None
-
-
-def extract_js(event):
-    source = FUNCTION_FILE.read_text(encoding="utf-8")
-    config, main = designer_sources(event)
-    decls = split_declarations(main, 4, 0)
-    file_lines(decls, source)
-    by_name = pick(decls, REQUIRED_NAMES, "designer script")
-    gen = by_name["generateThemeSections"]["code"]
-    inner = [n for n in GENERATOR_INNER if not re.search(r"\bconst %s = " % re.escape(n), gen)]
-    if inner:
-        raise Missing(f"generateThemeSections: no longer declares {', '.join(inner)}")
-
-    boot = bootloader_source(event)
-    anchor = re.search(r"^( +)function themeToMode\(", boot, re.M)
-    if not anchor:
-        raise Missing("bootloader: no longer declares themeToMode")
-    indent = len(anchor.group(1))
-    depth = dict(line_starts(boot))[anchor.start()]
-    boot_decls = split_declarations(boot, indent, depth)
-    file_lines(boot_decls, source)
-    boot_by_name = pick(boot_decls, BOOT_FUNCTIONS + BOOT_STUBBED + BOOT_VARS, "bootloader")
-    # In source order, as the closure declares them
-    boot_used = [d for d in boot_decls if any(n in BOOT_FUNCTIONS + BOOT_VARS for n in d["names"])]
-    return {
-        "config": config,
-        "designer": [{"names": d["names"], "kind": d["kind"], "code": d["code"], "line": d["line"]} for d in decls],
-        "bootloader": [{"names": d["names"], "kind": d["kind"], "code": d["code"], "line": d["line"]} for d in boot_used],
-        "bootStubbed": BOOT_STUBBED,
-        "bootFunctions": BOOT_FUNCTIONS,
-    }
+def page_parts(tdp):
+    """The same script, which holds all its parts in one function, with a
+    return in front of the lines that start them: it hands four parts to the
+    page and does nothing else."""
+    parts = "\n".join(tdp.LOADER_PARTS) + "\nreturn Object.assign(window, { Worn, Look, Pictures, CanvasContext });\n"
+    facts = tdp.page_facts(True, tdp.Valves(allow_personal_themes=False), None)
+    return "<script>" + tdp.LOADER.fill(PAGE=facts, ELEMENTS=tdp.ELEMENTS, WRAPS=tdp.WRAPS, PARTS=tdp.Source(parts)) + "</script>"
 
 
 # ── Inputs ──
@@ -380,6 +146,8 @@ def run_harness(job):
         job_path.write_text(json.dumps(job), encoding="utf-8")
         proc = subprocess.run(["node", str(HARNESS), str(job_path), str(out_path)], cwd=ROOT,
                               capture_output=True, text=True)
+        if proc.returncode == 2:
+            raise Missing(proc.stderr.strip())
         if proc.returncode != 0:
             raise RuntimeError(f"golden-harness.js failed:\n{proc.stderr}{proc.stdout}")
         return json.loads(out_path.read_text(encoding="utf-8"))
@@ -411,45 +179,20 @@ def pretty(value):
     return json.dumps(elide(value), ensure_ascii=False, indent=2)
 
 
-def peel(text, blocks):
-    """Known blocks appended at the end of text, by name, and what's left."""
-    names = []
-    found = True
-    while found:
-        found = False
-        for name, block in blocks:
-            if block and text.endswith(block):
-                text = text[: -len(block)]
-                names.insert(0, name)
-                found = True
-                break
-    return text, names
-
-
-def delta(text, refs, blocks=()):
+def delta(text, refs):
     """text described against the closest of refs ([(name, text)]): '= ref'
-    when equal, otherwise the lines it removes (by range), adds and
-    changes, after the named blocks it appends at the end."""
+    when equal, otherwise the lines it removes (by range), adds and changes."""
     best = None
     for ref_name, ref in refs:
         if text == ref:
             return f"= {ref_name}"
-        body, appended = peel(text, blocks)
-        out = []
-        if body == ref:
-            out.append(f"= {ref_name}")
-        else:
-            out.append(f"{ref_name}, changed:")
-            a, b = ref.split("\n"), body.split("\n")
-            for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-                if tag == "equal":
-                    continue
-                if tag in ("delete", "replace"):
-                    out.append(f"- lines {i1 + 1}-{i2} ({i2 - i1}): {a[i1][:100]!r} .. {a[i2 - 1][:100]!r}")
-                if tag in ("insert", "replace"):
-                    out.extend("+ " + line for line in b[j1:j2])
-        if appended:
-            out.append("then appends: " + " + ".join(appended))
+        out = [f"{ref_name}, changed:"]
+        a, b = ref.split("\n"), text.split("\n")
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag in ("delete", "replace"):
+                out.append(f"- lines {i1 + 1}-{i2} ({i2 - i1}): {a[i1][:100]!r} .. {a[i2 - 1][:100]!r}")
+            if tag in ("insert", "replace"):
+                out.extend("+ " + line for line in b[j1:j2])
         desc = "\n".join(out)
         if best is None or len(desc) < len(best):
             best = desc
@@ -476,129 +219,120 @@ def patch(old, new, path=""):
 
 # ── The Python half ──
 
-def valve_combos():
-    yield "default valves", {}
+def text_of(sent):
+    """The text of an answer, or None when there is none."""
+    return sent and sent.body
 
 
-def state_combos():
-    for (vk, v), c, a in itertools.product(valve_combos(), (True, False), (True, False)):
-        yield f"canvas_fx={'on' if c else 'off'} auth_theming={'on' if a else 'off'} {vk}", vk, {
-            **v, "enable_canvas_fx": c, "enable_auth_page_theming": a}
+def sections_as_sent(tdp, sections, valves):
+    """A theme's CSS sections less what the valves switch off."""
+    return {**sections, "structural": tdp.css_as_sent(sections["structural"], valves, tdp.INSTANCE)}
 
 
-def save_theme(event, css, sections, state):
-    """The instance theme's files, written as the save route writes them."""
-    event._write_together([
-        (event._get_css_path(), css),
-        (event._get_sections_path(), json.dumps({k: sections[k] for k in event.SECTION_KEYS})),
-        (event._get_state_path(), state),
-    ])
-
-
-def python_theme(module, data_dir, theme):
+def python_theme(tdp, data_dir, theme):
     """Save a theme the way the save route does, then everything the
     delivery routes serve for it under every valve combination."""
-    E = module.Event
     out = {}
     css, sections, state = theme["css"], theme["sections"], theme["state"]
-    blocks = []
-    base = new_event(module)
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
-    save_theme(base, css, sections, state)
-    out["python: _css_balanced"] = f"css {E._css_balanced(css)}, custom section {E._css_balanced(sections['custom'])}"
-    post_css, post_sections, safe_css = {}, {}, {}
-    for key, valves in valve_combos():
-        ev = new_event(module, **valves)
-        # Each combination against the designer's output and the
-        # combinations before it, whichever reads shorter
-        ps = ev._postprocess_sections(dict(sections))
-        for k in E.SECTION_KEYS:
-            refs = [(f"designer {k}", sections.get(k, ""))] + [(f"{k} of {pk}", pv[k]) for pk, pv in post_sections.items()]
-            out[f"python: _postprocess_sections {key}: {k}"] = delta(ps[k], refs, blocks)
-        post_sections[key] = ps
-        processed = ev._postprocess_css(css)
-        joined = "".join(ps[k] for k in E.SECTION_KEYS)
-        out[f"python: _postprocess_css {key}"] = delta(
-            processed, [("its _postprocess_sections, joined", joined), ("designer css", css)], blocks)
-        delivered = ev._get_css_delivery()
-        out[f"python: /theme.css {key}"] = "none" if delivered is None else delta(
-            delivered[0], [("_postprocess_css", processed)], blocks)
-        safe = ev._safe_subset_css()
-        out[f"python: _safe_subset_css {key}"] = delta(
-            safe, [("vars + custom", sections["vars"] + sections["custom"])] + [(f"_safe_subset_css {k}", v) for k, v in safe_css.items()], blocks)
-        safe_css[key] = safe
-        out[f"python: _custom_css_fragment {key}"] = delta(ev._custom_css_fragment(), [("_safe_subset_css", safe)])
+    tdp.store_theme(tdp.INSTANCE, css, sections, state)
+    out["python: _css_balanced"] = f"css {tdp.is_balanced(css)}, custom section {tdp.is_balanced(sections['custom'])}"
+
+    valves = tdp.Valves()
+    sent = sections_as_sent(tdp, sections, valves)
+    for k in tdp.SECTIONS:
+        out[f"python: _postprocess_sections default valves: {k}"] = delta(sent[k], [(f"designer {k}", sections[k])])
+    processed = tdp.css_as_sent(css, valves, tdp.INSTANCE)
+    joined = "".join(sent[k] for k in tdp.SECTIONS)
+    out["python: _postprocess_css default valves"] = delta(
+        processed, [("its _postprocess_sections, joined", joined), ("designer css", css)])
+    out["python: /theme.css default valves"] = delta(
+        text_of(tdp.delivered("theme.css", tdp.INSTANCE, valves)) or "none", [("_postprocess_css", processed)])
+    fragment, safe = custom_css(tdp, valves)
+    out["python: _safe_subset_css default valves"] = delta(safe, [("vars + custom", sections["vars"] + sections["custom"])])
+    out["python: _custom_css_fragment default valves"] = delta(fragment, [("_safe_subset_css", safe)])
+
     # Enable Canvas FX off drops the clearing of canvas-only modes
-    key = next(iter(valve_combos()))[0]
-    ev = new_event(module, enable_canvas_fx=False)
-    no_fx = ev._postprocess_sections(dict(sections))
-    out[f"python: _postprocess_sections canvas_fx=off {key}: structural"] = delta(
-        no_fx["structural"], [(f"structural of {key}", post_sections[key]["structural"])])
-    out[f"python: /theme.css canvas_fx=off {key}"] = delta(
-        ev._get_css_delivery()[0], [("its _postprocess_sections, joined", "".join(no_fx[k] for k in E.SECTION_KEYS))])
-    patches = {}
-    for key, vk, valves in state_combos():
-        ev = new_event(module, **valves)
-        delivered = ev._get_state_delivery()
-        if delivered is None:
-            out[f"python: /state.json {key}"] = "none"
+    valves = tdp.Valves(enable_canvas_fx=False)
+    no_fx = sections_as_sent(tdp, sections, valves)
+    out["python: _postprocess_sections canvas_fx=off default valves: structural"] = delta(
+        no_fx["structural"], [("structural of default valves", sent["structural"])])
+    out["python: /theme.css canvas_fx=off default valves"] = delta(
+        text_of(tdp.delivered("theme.css", tdp.INSTANCE, valves)), [("its _postprocess_sections, joined", "".join(no_fx[k] for k in tdp.SECTIONS))])
+
+    for canvas, auth in itertools.product((True, False), (True, False)):
+        pair = f"canvas_fx={'on' if canvas else 'off'} auth_theming={'on' if auth else 'off'}"
+        valves = tdp.Valves(enable_canvas_fx=canvas, enable_auth_page_theming=auth)
+        text = text_of(tdp.delivered("state.json", tdp.INSTANCE, valves))
+        if text is None:
+            out[f"python: /state.json {pair} default valves"] = "none"
             continue
-        text = delivered[0]
         data = json.loads(text)
         # Byte for byte: compact JSON, its keys in this order, and the
         # contents described below
         compact = json.dumps(data, ensure_ascii=False, separators=(",", ":")) == text or json.dumps(data, separators=(",", ":")) == text
         lines = [("compact JSON" if compact else f"not compact JSON, sha256 {sha(text)}") + ", keys " + " ".join(data)]
         if "_cssSections" in data:
-            got = data.pop("_cssSections")
-            want = ev._postprocess_sections(dict(sections))
-            label = vk if want == post_sections[vk] else "canvas_fx=off " + vk
-            lines.append("_cssSections = _postprocess_sections " + label if got == want
-                         else "_cssSections differs from _postprocess_sections " + label + ": " + js(patch(want, got)))
-        # The rest of the state, against what was saved, once per canvas/auth pair
-        pair = key.split(" default valves")[0]
-        changes = "\n".join(patch(json.loads(state), data)) or "state otherwise unchanged"
-        name = f"python: /state.json changes to the saved state, {pair}"
-        if name not in patches:
-            patches[name] = changes
-            out[name] = changes
-        lines.append(f"rest = changes to the saved state, {pair}" if patches[name] == changes else changes)
-        out[f"python: /state.json {key}"] = "\n".join(lines)
-    out["python: _strip_canvas_scripts"] = "\n".join(patch(json.loads(state), json.loads(E._strip_canvas_scripts(state))) or ["unchanged"])
+            got, want = data.pop("_cssSections"), sections_as_sent(tdp, sections, valves)
+            label = "default valves" if want == sent else "canvas_fx=off default valves"
+            lines.append(f"_cssSections = _postprocess_sections {label}" if got == want
+                         else f"_cssSections differs from _postprocess_sections {label}: " + js(patch(want, got)))
+        lines.append(f"rest = changes to the saved state, {pair}")
+        out[f"python: /state.json changes to the saved state, {pair}"] = "\n".join(patch(json.loads(state), data)) or "state otherwise unchanged"
+        out[f"python: /state.json {pair} default valves"] = "\n".join(lines)
+    out["python: _strip_canvas_scripts"] = "\n".join(patch(json.loads(state), json.loads(tdp.without_scripts(state))) or ["unchanged"])
+
     # Themes saved before the designer sent sections
-    base._delete_sections()
-    for key, valves in valve_combos():
-        ev = new_event(module, **valves)
-        out[f"python: no sections file: _safe_subset_css {key}"] = delta(
-            ev._safe_subset_css(), [(f"_safe_subset_css {key}", safe_css[key]), ("vars + custom", sections["vars"] + sections["custom"])], blocks)
-    legacy = base._get_state_delivery()
-    out["python: no sections file: /state.json"] = "none" if legacy is None else delta(legacy[0], [("saved state", state)])
+    tdp.delete_file(tdp.INSTANCE.file("sections"))
+    out["python: no sections file: _safe_subset_css default valves"] = delta(
+        custom_css(tdp, tdp.Valves())[1], [("_safe_subset_css default valves", safe), ("vars + custom", sections["vars"] + sections["custom"])])
+    out["python: no sections file: /state.json"] = delta(text_of(tdp.delivered("state.json", tdp.INSTANCE, tdp.Valves())) or "none", [("saved state", state)])
     return out
 
 
-def python_units(module, data_dir):
-    E = module.Event
+def custom_css(tdp, valves):
+    """This function's part of custom.css, with its two marks and without."""
+    part = text_of(tdp.delivered("custom.css", tdp.INSTANCE, valves)) or ""
+    start, end = tdp.CSS_MARKS
+    return part, part.removeprefix(start + "\n").removesuffix("\n" + end)
+
+
+# When something was kept, in the name it got
+def undated(text):
+    return re.sub(r"[0-9]{8}-[0-9]{6}(-[0-9]+)?", "STAMP", str(text))
+
+
+def kept_library(page):
+    """The name of the damaged library a designer page tells of, or None."""
+    return json.loads(re.search(r"__THEME_PRO_CONFIG__=(.*?);window", page).group(1))["libraryKeptAs"]
+
+
+def python_units(tdp, data_dir):
     out = {}
-    ev = new_event(module)
     cases = ["", "{", "}", "a { b }", "a { /* } */ }", 'a { content: "}" }', "a { content: '\\'}' }", '"\nx"', "/* open",
              'a { content: "open }', "a {} }", "@media x { a { b: c } }"]
-    out["_css_balanced"] = "\n".join(f"{js(c)} -> {E._css_balanced(c)}" for c in cases)
+    out["_css_balanced"] = "\n".join(f"{js(c)} -> {tdp.is_balanced(c)}" for c in cases)
     # Only inside the structural block: a stray marker elsewhere can't widen the match
     flat = ('/*[OWUI_VARS_START]*/\nhtml.dark { --a"/*[OWUI_CLEAR_CANVAS_START]*/": red; }\n/*[OWUI_VARS_END]*/\n'
             '/*[OWUI_STRUCTURAL_START]*/\nbody { a: b }\n/*[OWUI_CLEAR_CANVAS_START]*/\n.app { c: d }\n/*[OWUI_CLEAR_CANVAS_END]*/\n'
             '/*[OWUI_CLEAR_CANVAS_GRADIENT_START]*/\n.app { e: f }\n/*[OWUI_CLEAR_CANVAS_GRADIENT_END]*/\n/*[OWUI_STRUCTURAL_END]*/\n'
             '/*[OWUI_CUSTOM_START]*/\n/*[OWUI_CLEAR_CANVAS_END]*/ .x { g: h }\n/*[OWUI_CUSTOM_END]*/\n')
-    out["_drop_canvas_clearing"] = E._drop_canvas_clearing(flat)
+    out["_drop_canvas_clearing"] = tdp.without_canvas_clearing(flat)
+
+    def state_as_sent(state, **valves):
+        return tdp.state_as_sent(state, None, tdp.Valves(**valves), tdp.INSTANCE)
     states = ['{"dark": {"canvasEnabled": true, "canvasScript": "x", "canvasShowAuth": true, "canvasAuthOnly": true}, "light": 5}',
               "not json", "[1]", '{"her": {"canvasScript": ""}}', "[" * 5000 + "]" * 5000,
               '{"dark": {"themeShowAuth": true}, "_hiddenBackgrounds": {"auth": {"url": "/x"}, "chat": 50}}',
               '{"_hiddenBackgrounds": 5}', '{"_cssSections": {"vars": "x"}, "oled": {"canvasScript": "y"}}']
-    for name in ("_strip_canvas_from_state", "_strip_auth_from_state", "_strip_canvas_scripts"):
-        out[name] = "\n".join(f"{js(s[:100])} -> {js(getattr(E, name)(s)[:300])}" for s in states)
+    for name, change in (("_strip_canvas_from_state", lambda s: state_as_sent(s, enable_canvas_fx=False)),
+                         ("_strip_auth_from_state", lambda s: state_as_sent(s, enable_auth_page_theming=False)),
+                         ("_strip_canvas_scripts", tdp.without_scripts)):
+        out[name] = "\n".join(f"{js(s[:100])} -> {js(change(s)[:300])}" for s in states)
     for flag in (True, False):
-        ev = new_event(module, enable_canvas_fx=flag, enable_auth_page_theming=not flag)
+        sent = [(s, state_as_sent(s, enable_canvas_fx=flag, enable_auth_page_theming=not flag)) for s in states + ["", None]]
         out[f"_postprocess_state canvas_fx={flag} auth_theming={not flag}"] = "\n".join(
-            f"{js(s and s[:100])} -> {js(ev._postprocess_state(s) and ev._postprocess_state(s)[:300])}" for s in states + ["", None])
+            f"{js(s and s[:100])} -> {js(text and text[:300])}" for s, text in sent)
     # Uploaded pictures saved under another Designer Url, served at the current
     # one. (state, current base, personal); bases ending in /me must stay whole.
     def hb(**pictures):
@@ -620,20 +354,25 @@ def python_units(module, data_dir):
         (hb(pages=td + "/page-background?v=12"), td, True),
         (hb(pages="/api/v1/a/b/page-background?v=13", auth="/api/v1/a/b/auth-background?v=13"), "/api/v1/x", True),
     ]
-    out["_rebase_uploads"] = "\n".join(f"{js(s)} at {b}{' personal' if p else ''} -> {js(E._rebase_uploads(s, b, p))}"
+
+    def rebased(state, base, personal):
+        # Two of the bases are none that Designer URL can give
+        with mock.patch.object(tdp, "route_base", lambda valves: base):
+            return tdp.deliver_state(state, None, tdp.Valves(), tdp.Scope("u1") if personal else tdp.INSTANCE)
+    out["_rebase_uploads"] = "\n".join(f"{js(s)} at {b}{' personal' if p else ''} -> {js(rebased(s, b, p))}"
                                         for s, b, p in uploads)
     routes = ["/api/v1/theme-designer", "/api/v1/x/", "themes", "/themes", "/api/v1/a b<c>", "/api/v2/x", "",
               "/api/v1/td/me", "/api/v1/me/", "me", "/api/v1/me/x", "/api/v1/home"]
-    out["_get_route_base"] = "\n".join(f"{js(r)} -> {js(new_event(module, designer_url=r)._get_route_base())}" for r in routes)
-    out["_user_dir_name"] = "\n".join(f"{js(u)} -> {E._user_dir_name(u)}" for u in
+    out["_get_route_base"] = "\n".join(f"{js(r)} -> {js(tdp.route_base(tdp.Valves(designer_url=r)))}" for r in routes)
+    out["_user_dir_name"] = "\n".join(f"{js(u)} -> {Path(tdp.Scope(u).folder).name}" for u in
                                       ["8c1e1c2a-1b2c-4d5e-9f00-123456789abc", "a/b", "../x", "", "x" * 65, "ok_id-1"])
     html = ('<head><!-- OWUI Theme Pro Bootloader -->\n<script>a</script>\nX<!-- OWUI Theme Pro Bootloader --><script>b</script>'
             '<style id="owui-server-theme">s</style><!-- /owui-server-theme -->\n'
             '<script type="application/json" id="owui-theme-state">{}</script><!-- /owui-theme-state -->Y'
             '<!-- OWUI Theme Pro Bootloader --><script>unclosed</head>')
-    out["_strip_bootloader"] = js(E._strip_legacy_index_blocks(html, E.LEGACY_INDEX_MARKERS[:1]))
-    out["_strip_all_theme_blocks"] = js(E._strip_legacy_index_blocks(html, E.LEGACY_INDEX_MARKERS[1:]))
-    out["asset_strip_block"] = "\n".join(js(module.asset_strip_block(c, "/*S*/", "/*E*/")) for c in
+    out["_strip_bootloader"] = js(tdp.without_old_blocks(html, tdp.OLD_INDEX_MARKS[:1]))
+    out["_strip_all_theme_blocks"] = js(tdp.without_old_blocks(html, tdp.OLD_INDEX_MARKS[1:]))
+    out["asset_strip_block"] = "\n".join(js(tdp.asset_strip_block(c, "/*S*/", "/*E*/")) for c in
                                          ["a/*S*/x/*E*/\nb/*S*/y/*E*/c", "a/*S*/x", "plain", "/*S*//*E*//*S*/z/*E*/\n"])
     # The shared-asset registry: a file on disk with a stale block, fragments
     # out of order, one failing and one empty
@@ -644,14 +383,14 @@ def python_units(module, data_dir):
 
     def boom():
         raise ValueError("x")
-    for path in (module.LOADER_PATH, module.CUSTOM_CSS_PATH):
-        bucket = module.asset_fragments(app, path)
+    for path in (tdp.LOADER_PATH, tdp.CUSTOM_CSS_PATH):
+        bucket = tdp.asset_fragments(app, path)
         bucket["function_b"] = {"start": "/*B-S*/", "end": "/*B-E*/", "js": lambda: "/*B-S*/b()/*B-E*/", "order": 100}
         bucket["function_a"] = {"start": "/*A-S*/", "end": "/*A-E*/", "js": lambda: "  /*A-S*/a()/*A-E*/  ", "order": "x"}
         bucket["function_c"] = {"start": "/*C-S*/", "end": "/*C-E*/", "js": boom, "order": 0}
         bucket["function_d"] = {"start": "/*D-S*/", "end": "/*D-E*/", "js": lambda: "", "order": -1}
-        out[f"asset_compose {path}"] = js(module.asset_compose(app, path))
-    out["_completion_text"] = "\n".join(f"{c!r} -> {js(E._completion_text(c))}" for c in [
+        out[f"asset_compose {path}"] = js(tdp.asset_compose(app, path))
+    out["_completion_text"] = "\n".join(f"{c!r} -> {js(tdp.answer_text(c))}" for c in [
         {"choices": [{"message": {"content": "hi"}}]}, {"choices": []}, {"message": {"content": 5}}, None, "x",
         types.SimpleNamespace(body=b'{"choices": [{"message": {"content": "b"}}]}'), types.SimpleNamespace(body=b"nope"),
         {"choices": ["x"]}, {"choices": [{"message": "x"}]}, {"choices": [None]}, {"message": "x"},
@@ -660,29 +399,27 @@ def python_units(module, data_dir):
     # beside the first, and the designer is told its name
     lib_rows = []
     for uid in (None, "u1"):
-        ev = new_event(module)
-        lib = ev._get_library_path(uid)
+        scope = tdp.Scope(uid)
+        lib = Path(scope.file("library"))
         lib.parent.mkdir(parents=True, exist_ok=True)
         for text in ('{"snapshots": [', "[1]", "", " \n", '{"snapshots": []}'):
             lib.write_text(text, encoding="utf-8")
-            loaded, kept = ev._load_library_or_set_aside(uid)
-            lib_rows.append(f"{uid} {js(text)} -> {js(loaded)}, kept as {re.sub(r'[0-9]{8}-[0-9]{6}(-[0-9]+)?', 'STAMP', str(kept))}"
-                            f", file {'there' if lib.exists() else 'gone'}")
-        lib_rows.append(f"{uid} kept: {sorted(re.sub(r'[0-9]{8}-[0-9]{6}(-[0-9]+)?', 'STAMP', f.name) for f in lib.parent.glob('*.corrupt-*'))}")
+            loaded, kept = tdp.library_or_set_aside(scope)
+            lib_rows.append(f"{uid} {js(text)} -> {js(loaded)}, kept as {undated(kept)}, file {'there' if lib.exists() else 'gone'}")
+        lib_rows.append(f"{uid} kept: {sorted(undated(f.name) for f in lib.parent.glob('*.corrupt-*'))}")
         for f in lib.parent.glob("*.corrupt-*"):
             f.unlink()
         lib.unlink()
-        ev._library_notice_path(uid).unlink()
+        Path(scope.file("library_notice")).unlink()
     lib.write_text("{oops", encoding="utf-8")
-    html = new_event(module)._build_html("u1")
-    lib_rows.append("designer config for a bad personal library: " + js(json.loads(re.search(r"__THEME_PRO_CONFIG__=(.*?);window", html).group(1)).get("libraryKeptAs", "").split(".corrupt-")[0]))
+    kept = kept_library(tdp.designer_page(scope, tdp.Valves())) or ""
+    lib_rows.append("designer config for a bad personal library: " + js(kept.split(".corrupt-")[0]))
     # The Launcher's hidden apply frame sets it aside too, and leaves the
     # notice for the next designer someone sees, which takes it
     lib.write_text("{oops", encoding="utf-8")
     for label, apply in (("apply frame", {"kind": "theme", "sha": "x", "mode": "all"}), ("next designer", None), ("one after", None)):
-        html = new_event(module)._build_html("u1", apply=apply)
-        kept = json.loads(re.search(r"__THEME_PRO_CONFIG__=(.*?);window", html).group(1)).get("libraryKeptAs")
-        lib_rows.append(f"{label}: library {'there' if lib.exists() else 'gone'}, told {re.sub(r'[0-9]{8}-[0-9]{6}(-[0-9]+)?', 'STAMP', str(kept))}")
+        kept = kept_library(tdp.designer_page(scope, tdp.Valves(), apply))
+        lib_rows.append(f"{label}: library {'there' if lib.exists() else 'gone'}, told {undated(kept)}")
     for f in lib.parent.glob("*.corrupt-*"):
         f.unlink()
     out["_load_library_or_set_aside"] = "\n".join(lib_rows)
@@ -693,14 +430,14 @@ def python_units(module, data_dir):
             self._tdp_cid = cid
     old, gone = Stream("old-cid"), Stream("gone-cid")
     sse_app = types.SimpleNamespace(state=types.SimpleNamespace(_theme_sse_clients={old}))
-    E._share_sse_clients(sse_app)
-    E._sse_cids["gone-cid"] = gone
-    out["_bind_stream"] = "\n".join(f"{cid} -> {E._bind_stream(cid, 'u1')}, user {getattr(s, '_tdp_user', None)}, "
+    tdp.share_streams(tdp.Now(sse_app))
+    tdp.Worker(sse_app).streams_by_id["gone-cid"] = gone
+    out["_bind_stream"] = "\n".join(f"{cid} -> {tdp.claim(sse_app, cid, 'u1')}, user {getattr(s, '_tdp_user', None)}, "
                                     f"mapped {sorted(sse_app.state._theme_sse_cids)}"
                                     for cid, s in (("old-cid", old), ("gone-cid", gone), ("none", None)))
-    out["_is_json_object"] = "\n".join(f"{repr(v)[:40]} -> {E._is_json_object(v)}" for v in
+    out["_is_json_object"] = "\n".join(f"{repr(v)[:40]} -> {tdp.is_json_object(v)}" for v in
                                         ['{"a": 1}', "{}", "[1]", "5", "", " ", "{oops", "[" * 100000, {"a": 1}, 5, None])
-    out["_parse_consult"] = "\n".join(f"{js(t)} -> {js(E._parse_consult(t))}" for t in [
+    out["_parse_consult"] = "\n".join(f"{js(t)} -> {js(tdp.suggestion_in(t))}" for t in [
         '{"hue": 200, "chroma": 30, "lightness": 20, "gradient": true, "name": "Sea"}',
         '<think>{"hue": 1}</think> here: {"hue": "400", "chroma": -3, "lightness": 70.6, "gradient": "TRUE", "name": "  a \\n b  "}',
         '{"hue": null, "chroma": 1, "lightness": 1}', "no json", '[1, 2]', '{"hue": 1, "chroma": 1, "lightness": 1, "name": "' + "n" * 80 + '"}',
@@ -741,7 +478,7 @@ def python_units(module, data_dir):
     for url in ("", "https://OWUI.lan:8443/", "not a url"):
         Config.url = url
         for h in origin_cases:
-            other = asyncio.run(E._from_other_origin(types.SimpleNamespace(headers=h)))
+            other = asyncio.run(tdp.from_other_origin(types.SimpleNamespace(headers=h)))
             rows.append(f"WEBUI_URL {js(url)} {js(h)} -> {'refused' if other else 'allowed'}")
     del sys.modules["open_webui.models.config"], sys.modules["open_webui.models"]
     out["_from_other_origin"] = "\n".join(rows)
@@ -755,6 +492,8 @@ def attempt(fn):
     """What fn() returned, or how it failed."""
     try:
         return fn()
+    except Missing:
+        raise
     except Exception as e:
         return f"{type(e).__name__}: {e}"
 
@@ -826,7 +565,7 @@ def logged():
         logging.disable(was)
 
 
-def rules_designer_page(module, data_dir):
+def rules_designer_page(tdp, data_dir):
     """The designer page of a theme whose every mode shows one of the rules
     on it, over a library with one saved theme per case (golden-harness.js
     reads both off the page)."""
@@ -854,22 +593,17 @@ def rules_designer_page(module, data_dir):
         {"name": "Remote picture", "version": "1.0.0", "updateUrl": f"{host}/picture.json", **both({})},
     ]
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
-    event = new_event(module, enable_ai_consultant=True, enable_theme_update_checks=True)
-    save_theme(event, "a{}", dict.fromkeys(event.SECTION_KEYS, ""), json.dumps(modes))
-    event._get_library_path().write_text(json.dumps({"snapshots": library}), encoding="utf-8")
-    html = event._build_html()
+    tdp.store_theme(tdp.INSTANCE, "a{}", dict.fromkeys(tdp.SECTIONS, ""), json.dumps(modes))
+    Path(tdp.INSTANCE.file("library")).write_text(json.dumps({"snapshots": library}), encoding="utf-8")
+    html = tdp.designer_page(tdp.INSTANCE, tdp.Valves(enable_ai_consultant=True, enable_theme_update_checks=True))
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
     return {"html": html, "host": host, "base": both({})}
 
 
-def python_rules(module, data_dir):
-    E, names = module.Event, RULE_NAMES["python"]
-    gone = [n for n in names.values() if not hasattr(E, n)]
-    if gone:
-        raise Missing(f"Event: no longer has {', '.join(gone)}")
-    call = lambda what, *args, on=E: getattr(on, names[what])(*args)
+def python_rules(tdp, data_dir):
     out = {}
     source = FUNCTION_FILE.read_text(encoding="utf-8")
+    valves, no_sections = tdp.Valves(), dict.fromkeys(tdp.SECTIONS, "")
 
     rows = []
     with windows() as msvcrt, tempfile.TemporaryDirectory() as folder:
@@ -879,16 +613,14 @@ def python_rules(module, data_dir):
         except Exception as e:
             rows.append(f"the file doesn't load: {type(e).__name__}: {e}")
         else:
-            event = new_event(other)
-            lock = Path(folder) / "theme" / "a.lock"
+            lock = str(Path(folder) / "theme" / "a.lock")
 
             def save():
-                with call("save transaction", on=other.Event):
-                    save_theme(event, "a{}", dict.fromkeys(event.SECTION_KEYS, ""), "{}")
-                return "saved" if call("css", on=event) else "nothing saved"
+                other.store_theme(other.INSTANCE, "a{}", no_sections, "{}")
+                return "saved" if other.delivered("theme.css", other.INSTANCE, other.Valves()) else "nothing saved"
 
             def take(meanwhile=lambda: "taken"):
-                with call("file lock", lock, on=other.Event):
+                with other.locked(lock):
                     return meanwhile()
             rows.append(f"a save: {attempt(save)}")
             msvcrt.drop_closed()
@@ -900,42 +632,40 @@ def python_rules(module, data_dir):
     # A change the clock doesn't show: the next request must still get the new file
     rows = []
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
-    event = new_event(module)
     tick = 1_700_000_000_000_000_000
 
     def write(path, text, at, in_place=False):
         if in_place:
-            path.write_text(text, encoding="utf-8")
+            Path(path).write_text(text, encoding="utf-8")
         else:
-            call("write files", [(path, text)])
+            tdp.write_together([(path, text)])
         os.utime(path, ns=(at, at))
     css, state = (lambda n: "a { --v: %s }" % n), (lambda n: '{"dark": {"h": %s}}' % n)
-    for what, path, body, serve in (
-            ("theme.css", event._get_css_path(), css, lambda: call("css", on=event)),
-            ("state.json", event._get_state_path(), state, lambda: call("state", on=event)),
-            ("custom.css", event._get_css_path(), css, lambda: (call("custom.css part", on=event), None)),
-            ("a personal theme.css", event._get_css_path("u1"), css, lambda: call("personal", "u1", "css", on=event)),
-            ("a personal state.json", event._get_state_path("u1"), state, lambda: call("personal", "u1", "state", on=event))):
+    for what, name, scope, kind, text in (("theme.css", "theme.css", tdp.INSTANCE, "css", css),
+                                          ("state.json", "state.json", tdp.INSTANCE, "state", state),
+                                          ("custom.css", "custom.css", tdp.INSTANCE, "css", css),
+                                          ("a personal theme.css", "theme.css", tdp.Scope("u1"), "css", css),
+                                          ("a personal state.json", "state.json", tdp.Scope("u1"), "state", state)):
         for how, second, later, in_place in (("replaced by one of the same size in the same tick", 222, 0, False),
                                              ("edited in place to another size in the same tick", 22222, 0, True),
                                              ("edited in place to the same size, a second later", 222, 10 ** 9, True)):
-            write(path, body(111), tick)
-            first = serve()
-            write(path, body(second), tick + later, in_place)
-            then = serve()
-            fresh = str(second) in then[0] and (then[1] is None or then[1] != first[1])
+            write(scope.file(kind), text(111), tick)
+            first = tdp.delivered(name, scope, valves)
+            write(scope.file(kind), text(second), tick + later, in_place)
+            then = tdp.delivered(name, scope, valves)
+            fresh = str(second) in then.body and then.tag != first.tag
             rows.append(f"{what}, {how}: {'the new one' if fresh else 'STILL THE OLD ONE'}")
     out["[I-008] a file changed without its time telling is served anew"] = "\n".join(rows)
 
     # Eight threads that lose their turn as often as Python allows, all adding to one full cache
-    cap = getattr(E, names["cache cap"])
+    cap, keep = tdp.KEPT_AT_MOST, tdp.keep
     cache = {n: n for n in range(cap)}
     errors, puts = [], 2000
 
     def add(thread):
         for n in range(puts):
             try:
-                call("cache put", cache, (thread, n), n)
+                keep(cache, (thread, n), n)
             except Exception as e:
                 errors.append(type(e).__name__)
     was = sys.getswitchinterval()
@@ -957,34 +687,26 @@ def python_rules(module, data_dir):
     # The value as admins get it wrong, read three times, then a worker that
     # starts its Redis listener on it three times
     rows = []
-    env_was = os.environ.get("REDIS_URL")
 
-    async def listeners(event):
+    async def listeners():
         app = types.SimpleNamespace(state=types.SimpleNamespace(redis=None))
         for _ in range(3):
-            call("start redis", app, on=event)
+            tdp.start_relay(tdp.Now(app))
         running = asyncio.all_tasks() - {asyncio.current_task()}
         for t in running:
             t.cancel()
         await asyncio.gather(*running, return_exceptions=True)
         return len(running)
-    try:
-        for url in ('redis://:hunter2@host:6379/0', 'REDISS://:hunter2@host', 'unix:///run/redis.sock', ' redis://host ', '', ' ',
-                    '"redis://:hunter2@host:6379/0"', "'rediss://:hunter2@host'", ':hunter2@host:6379', 'hunter2@host:6379', 'host:6379',
-                    'http://:hunter2@host:6379', 'redis:/:hunter2@host', 'redis//:hunter2@host'):
-            os.environ["REDIS_URL"] = url
-            with logged() as lines:
-                used = {call("redis url") for _ in range(3)}
-                running = asyncio.run(listeners(new_event(module)))
-            about = [text for _, text in lines if "REDIS_URL" in text]
-            rows.append(f"{js(url)}: used as {' or '.join(js(u) for u in used)}, {running} listener{'' if running == 1 else 's'}, "
-                        f"told {len(about)} time{'' if len(about) == 1 else 's'}{' ' + '/'.join(sorted({level for level, text in lines})) if lines else ''}"
-                        f"{', PASSWORD IN THE LOG' if any('hunter2' in text for _, text in lines) else ''}")
-    finally:
-        if env_was is None:
-            os.environ.pop("REDIS_URL", None)
-        else:
-            os.environ["REDIS_URL"] = env_was
+    for url in ('redis://:hunter2@host:6379/0', 'REDISS://:hunter2@host', 'unix:///run/redis.sock', ' redis://host ', '', ' ',
+                '"redis://:hunter2@host:6379/0"', "'rediss://:hunter2@host'", ':hunter2@host:6379', 'hunter2@host:6379', 'host:6379',
+                'http://:hunter2@host:6379', 'redis:/:hunter2@host', 'redis//:hunter2@host'):
+        with mock.patch.dict(os.environ, REDIS_URL=url), logged() as lines:
+            used = {tdp.redis_url() for _ in range(3)}
+            running = asyncio.run(listeners())
+        about = [text for _, text in lines if "REDIS_URL" in text]
+        rows.append(f"{js(url)}: used as {' or '.join(js(u) for u in used)}, {running} listener{'' if running == 1 else 's'}, "
+                    f"told {len(about)} time{'' if len(about) == 1 else 's'}{' ' + '/'.join(sorted({level for level, text in lines})) if lines else ''}"
+                    f"{', PASSWORD IN THE LOG' if any('hunter2' in text for _, text in lines) else ''}")
     out["[I-042] a REDIS_URL that can't be used is told of once, without its password, and starts nothing"] = "\n".join(rows)
 
     # From each block's banner to its closing line. Their hashes change only
@@ -1000,20 +722,19 @@ def python_rules(module, data_dir):
     rows = []
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
     (Path(data_dir) / "custom.css").write_text(".by-hand { a: b }\n", encoding="utf-8")
-    event = new_event(module)
     app = types.SimpleNamespace(state=types.SimpleNamespace())
-    parts = module.asset_fragments(app, module.CUSTOM_CSS_PATH)
-    parts["function_tdp"] = {"start": E.CSS_BLOCK_START, "end": E.CSS_BLOCK_END, "js": lambda: call("custom.css part", on=event), "order": 100}
+    parts = tdp.asset_fragments(app, tdp.CUSTOM_CSS_PATH)
+    start, end = tdp.CSS_MARKS
+    parts["function_tdp"] = {"start": start, "end": end, "js": lambda: custom_css(tdp, valves)[0], "order": 100}
     parts["function_other"] = {"start": "/*O-S*/", "end": "/*O-E*/", "js": lambda: "/*O-S*/.other { c: d }/*O-E*/", "order": 200}
     for label, snippet in (("balanced", ".x { e: f }"), ("a } too many", ".x { e: f } }"), ("a } missing", ".x { e: f"), ("an open comment", ".x { e: f } /* x"),
                            ("an open string", '.x { content: "x }'), ("braces in a string and a comment", '.x { content: "}" } /* { */')):
         section = {"vars": "/*[OWUI_VARS_START]*/\n:root { --a: 1 }\n/*[OWUI_VARS_END]*/\n", "structural": "", "gradient": "",
                    "custom": f"/*[OWUI_CUSTOM_START]*/\n{snippet}\n/*[OWUI_CUSTOM_END]*/\n"}
-        save_theme(event, "".join(section.values()), section, "{}")
-        rows.append(f"{label}:\n{module.asset_compose(app, module.CUSTOM_CSS_PATH)}")
-        event._delete_sections()
-        flat = module.asset_compose(app, module.CUSTOM_CSS_PATH)
-        rows.append(f"{label}, a theme saved without sections:\n{flat}")
+        tdp.store_theme(tdp.INSTANCE, "".join(section.values()), section, "{}")
+        rows.append(f"{label}:\n{tdp.asset_compose(app, tdp.CUSTOM_CSS_PATH)}")
+        tdp.delete_file(tdp.INSTANCE.file("sections"))
+        rows.append(f"{label}, a theme saved without sections:\n{tdp.asset_compose(app, tdp.CUSTOM_CSS_PATH)}")
     (Path(data_dir) / "custom.css").unlink()
     out["[I-073] custom.css as served, for custom CSS with a brace, comment or string left open"] = "\n".join(rows)
 
@@ -1024,28 +745,232 @@ def python_rules(module, data_dir):
     return out
 
 
-# ── The bootloader half ──
+# ── Promises: true or not, so nothing is recorded for them ──
 
-def bootloader_job(module, data_dir, theme):
-    """enforceTheme's cases for a theme: the CSS and state /theme.css and
+PROMISES = []
+
+
+def promise(sentence):
+    def add(check):
+        PROMISES.append((sentence, check))
+        return check
+    return add
+
+
+def broken_promises(tdp, data_dir):
+    broken = []
+    for sentence, check in PROMISES:
+        shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+        with mock.patch.object(tdp, "reload_bootstrap"):
+            tdp.Event()
+        app = types.SimpleNamespace(state=types.SimpleNamespace(redis=None))
+        tdp.reload_state(app)["active"] = True
+        try:
+            kept = check(tdp, app)
+        except Missing:
+            raise
+        except Exception as e:
+            kept, sentence = False, f"{sentence} ({type(e).__name__}: {e})"
+        if not kept:
+            broken.append(sentence)
+    shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+    return broken
+
+
+def open_page(tdp, app, user=None):
+    """The stream of a page, as the server keeps it: what is told to it queues up."""
+    stream = asyncio.Queue()
+    stream._tdp_user, stream._tdp_cid = user, f"{user}-{len(tdp.Worker(app).streams)}"
+    tdp.Worker(app).streams.add(stream)
+    return stream
+
+
+def heard(stream):
+    return [stream.get_nowait().split("\n")[0].removeprefix("event: ") for _ in range(stream.qsize())]
+
+
+def save(tdp, scope, css="a{}", library='{"snapshots": [1]}'):
+    tdp.store_theme(scope, css, dict.fromkeys(tdp.SECTIONS, ""), "{}", library)
+
+
+def failing(tdp, name, kind, error=PermissionError):
+    """`name` of the function file or of os, which fails for this kind of file."""
+    where, _, name = name.rpartition(".")
+    owner = getattr(tdp, where) if where else tdp
+    real = getattr(owner, name)
+
+    def fail(path, *args, **kwargs):
+        if str(path).endswith(os.path.basename(tdp.INSTANCE.file(kind))):
+            raise error(13, "no access", str(path))
+        return real(path, *args, **kwargs)
+    return mock.patch.object(owner, name, fail)
+
+
+@promise("A user's folder that can't be reached doesn't open the designer as if nothing were saved: the first save would replace it all")
+def _(tdp, app):
+    user = tdp.Scope("u1")
+    save(tdp, user)
+    with failing(tdp, "os.stat", "css"):
+        try:
+            tdp.designer_page(user, tdp.valves_now())
+        except OSError:
+            return True
+    return False
+
+
+@promise("A reset that can't delete one of the files leaves the gallery")
+def _(tdp, app):
+    left = []
+    for scope in (tdp.INSTANCE, tdp.Scope("u1")):
+        for kind in ("css", "state", "sections"):
+            save(tdp, scope)
+            with failing(tdp, "delete_file", kind):
+                try:
+                    tdp.reset(scope, True)
+                except OSError:
+                    left.append(os.path.exists(scope.file("library")))
+    return left == [True] * 6
+
+
+@promise("The answer to a saved gallery names that gallery, also when another designer's is on the disk by then")
+def _(tdp, app):
+    def another_saves_too(scope, library, check):
+        save(tdp, scope, library='{"snapshots": ["another"]}')
+        return True
+    ask = types.SimpleNamespace(scope=tdp.INSTANCE, request=types.SimpleNamespace(app=app))
+    with mock.patch.object(tdp, "store_library", another_saves_too), mock.patch.object(tdp, "json_answer", lambda body: body):
+        answer = asyncio.run(tdp.save_only_library(ask, {"library": '{"snapshots": ["mine"]}'}, {}))
+    return answer["tag"] == tdp.version_of('{"snapshots": ["mine"]}')
+
+
+@promise("A save made from an older theme or gallery is refused before anything is written")
+def _(tdp, app):
+    save(tdp, tdp.INSTANCE, library='{"snapshots": ["theirs"]}')
+    kinds = ("css", "state", "sections", "library")
+    before = [open(tdp.INSTANCE.file(kind)).read() for kind in kinds]
+    older, refused = tdp.made_from({"base": "older"}, lambda: "theirs"), 0
+    for store in (lambda: tdp.store_library(tdp.INSTANCE, '{"snapshots": ["mine"]}', older), lambda: tdp.store_theme(tdp.INSTANCE, "mine{}", None, "{}", None, older)):
+        try:
+            store()
+        except tdp.Outdated:
+            refused += 1
+    return refused == 2 and before == [open(tdp.INSTANCE.file(kind)).read() for kind in kinds]
+
+
+@promise("No page hears of a theme while the function is off, or it would take the function for on again")
+def _(tdp, app):
+    page, user = open_page(tdp, app), tdp.Scope("u1")
+    tdp.say_theme_saved(app, tdp.INSTANCE, {})
+    on = heard(page)
+    tdp.reload_state(app)["active"] = False
+    tdp.say_theme_saved(app, tdp.INSTANCE, {})
+    tdp.say_theme_saved(app, user, {})
+    return on == ["theme-update"] and not heard(page)
+
+
+@promise("Nothing waits before the routes and our pieces of the shared files are in place: meanwhile new code can put its own there")
+def _(tdp, app):
+    steps = tdp.LIFECYCLE["any event while it is on"].split()
+    before = steps[:max(steps.index("move_routes"), steps.index("add_to_pages"))]
+    return not any(asyncio.iscoroutinefunction(tdp.STEPS[step]) for step in before)
+
+
+@promise("Users without a theme of their own take no place in the cache of those who have one")
+def _(tdp, app):
+    save(tdp, tdp.Scope("with"))
+    for name in ("theme.css", "state.json"):
+        for user in ("with", "without"):
+            tdp.delivered(name, tdp.Scope(user), tdp.valves_now())
+    return {scope.user_id for name, scope in tdp._kept_for_one} >= {"with"} and not any(scope.user_id == "without" for name, scope in tdp._kept_for_one)
+
+
+@promise("After a gap in Redis every page is told, with one wait for all of them, and a library nobody can read costs only its own message")
+def _(tdp, app):
+    tdp.valves_now().allow_personal_themes = True
+    pages = {user: open_page(tdp, app, user) for user in ("u1", "u2", "u3")}
+    for scope in (tdp.INSTANCE, *map(tdp.Scope, pages)):
+        save(tdp, scope)
+    waits, real, unreadable = [], asyncio.to_thread, [scope.file("library") for scope in (tdp.INSTANCE, tdp.Scope("u2"))]
+
+    async def to_thread(fn, *args):
+        waits.append(fn)
+        return await real(fn, *args)
+
+    def read(path, real=tdp.read_file):
+        if path in unreadable:
+            raise PermissionError(13, "no access")
+        return real(path)
+    with mock.patch.object(asyncio, "to_thread", to_thread), mock.patch.object(tdp, "read_file", read):
+        asyncio.run(tdp.say_what_is_saved(tdp.Now(app)))
+    told = {user: heard(page) for user, page in pages.items()}
+    return (all({"theme-update", "personal-theme-update"} <= set(names) for names in told.values())
+            and [names.count("library-update") for names in told.values()] == [1, 0, 1] and len(waits) == 1)
+
+
+@promise("A file that is gone for a moment, as while a backup is put back, is read again the next time")
+def _(tdp, app):
+    save(tdp, tdp.INSTANCE)
+    ask = [lambda name=name: tdp.delivered(name, tdp.INSTANCE, tdp.valves_now()) for name in ("theme.css", "state.json")]
+    ask.append(lambda: tdp.library_tag(tdp.INSTANCE))
+    with mock.patch.object(tdp, "read_file", lambda path: None):
+        meanwhile = [one() for one in ask]
+    return not any(meanwhile) and all(one() for one in ask)
+
+
+@promise("A request goes by the settings of the moment, also when they change while its sign-in is checked")
+def _(tdp, app):
+    ask = tdp.Ask(None, None)
+    tdp.Event.instance.valves = tdp.Valves(allow_personal_themes=not ask.valves.allow_personal_themes)
+    return ask.valves is tdp.Event.instance.valves
+
+
+@promise("Marks without a counterpart leave the css as it is, and it is read once")
+def _(tdp, app):
+    css, started = "/*[OWUI_STRUCTURAL_START]*/" * 5_500, time.perf_counter()
+    return tdp.without_canvas_clearing(css) == css and time.perf_counter() - started < 0.5
+
+
+@promise("A theme that can be read but is nested too deep to be written anew is sent as saved, and with Canvas FX off without its script")
+def _(tdp, app):
+    state = '{"dark": {"canvasScript": "x", "canvasEnabled": true}, "_cssSections": 1}'
+    calls = []
+
+    def compact(data):
+        calls.append(data)
+        if len(calls) == 1:
+            raise RecursionError
+        return json.dumps(data)
+
+    def with_failing_writer(run):
+        calls.clear()
+        with mock.patch.object(tdp, "compact", compact):
+            return run()
+    off = tdp.Valves(enable_canvas_fx=False)
+    return (with_failing_writer(lambda: tdp.without_scripts(state)) == state
+            and with_failing_writer(lambda: tdp.without_sections(state)) == state
+            and with_failing_writer(lambda: tdp.deliver_state(state, None, tdp.Valves(enable_auth_page_theming=False), tdp.INSTANCE)) == state
+            and "canvasScript" not in with_failing_writer(lambda: tdp.deliver_state(state, None, off, tdp.INSTANCE)))
+
+
+# ── The script of every page ──
+
+def pages_of(tdp, data_dir, theme):
+    """The pages to put a theme on: the CSS and state /theme.css and
     /state.json serve with default valves (and with every valve flipped),
     on a sign-in page and an app page, in each mode, from the sections in
     the state and from the flat CSS alone, and with a personal theme."""
-    E = module.Event
     shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
-    base = new_event(module)
-    save_theme(base, theme["css"], theme["sections"], theme["state"])
+    tdp.store_theme(tdp.INSTANCE, theme["css"], theme["sections"], theme["state"])
     blobs, cases = {}, []
 
     def blob(text):
         key = sha(text)
         blobs[key] = text
         return key
-    for label, valves in (("default valves", {}), ("every valve flipped", {
-            "enable_canvas_fx": False, "enable_auth_page_theming": False})):
-        ev = new_event(module, **valves)
-        css = blob(ev._get_css_delivery()[0])
-        state_text = ev._get_state_delivery()[0]
+    for label, valves in (("default valves", tdp.Valves()),
+                          ("every valve flipped", tdp.Valves(enable_canvas_fx=False, enable_auth_page_theming=False))):
+        css = blob(text_of(tdp.delivered("theme.css", tdp.INSTANCE, valves)))
+        state_text = text_of(tdp.delivered("state.json", tdp.INSTANCE, valves))
         state = blob(state_text)
         legacy = json.loads(state_text)
         legacy.pop("_cssSections", None)
@@ -1060,7 +985,7 @@ def bootloader_job(module, data_dir, theme):
     return {"blobs": blobs, "cases": cases}
 
 
-def bootloader_outputs(results, groups):
+def page_outputs(results, groups):
     out = {}
     by_id = {c["id"]: (c, g["blobs"]) for g in groups for c in g["cases"]}
     seen = {}  # output -> the first case of its theme that put it on the page
@@ -1170,42 +1095,34 @@ def units_text(units):
 def collect():
     """Every output, as {file name: {section: text}}."""
     with tempfile.TemporaryDirectory() as data_dir:
-        module = load_function(FUNCTION_FILE, data_dir)
-        event = new_event(module)
-        js_job = extract_js(event)
+        tdp = load_function(FUNCTION_FILE, data_dir)
         themes = theme_inputs()
-        designer = run_harness({"phase": "designer", "js": js_job, "required": REQUIRED_NAMES, "themes": themes,
-                                "names": RULE_NAMES["designer"], "designerPage": rules_designer_page(module, data_dir)})
-        if designer["pageErrors"]:
-            raise RuntimeError("designer page errors: " + "; ".join(designer["pageErrors"]))
+        designer = run_harness({"phase": "designer", "scripts": designer_scripts(tdp), "themes": themes,
+                                "designerPage": rules_designer_page(tdp, data_dir)})
         files = {}
         groups = []
         for t in themes:
             res = designer["themes"][t["id"]]
-            files[f"themes/{t['id']}.txt"] = {**designer_outputs(res, t["data"]), **python_theme(module, data_dir, res)}
-            group = bootloader_job(module, data_dir, res)
+            files[f"themes/{t['id']}.txt"] = {**designer_outputs(res, t["data"]), **python_theme(tdp, data_dir, res)}
+            group = pages_of(tdp, data_dir, res)
             for c in group["cases"]:
                 c["id"] = f"{t['id']}: {c['id']}"
             groups.append(group)
-        variables = {}
         hostile = designer["units"].pop("generateThemeSections_hostile")
         fixture = designer["themes"]["fixture-every-field"]
-        for m in MODES:
-            variables[m] = {"config": json.loads(fixture["state"])[m], "vars": fixture["modes"][m]["base"]}
-        boot = run_harness({"phase": "bootloader", "js": js_job, "required": REQUIRED_NAMES, "groups": groups, "variables": variables,
-                            "loader": bootloader_source(event, personal="true")})
-        if boot["pageErrors"]:
-            raise RuntimeError("bootloader page errors: " + "; ".join(boot["pageErrors"]))
-        for key, text in bootloader_outputs(boot["cases"], groups).items():
+        palettes = {m: {"settings": json.loads(fixture["state"])[m], "variables": fixture["modes"][m]["base"]} for m in MODES}
+        pages = run_harness({"phase": "every page", "scripts": page_parts(tdp), "groups": groups, "palettes": palettes,
+                             "loader": page_script(tdp, allow_personal_themes=True)})
+        for key, text in page_outputs(pages["cases"], groups).items():
             tid, rest = key[len("bootloader: enforceTheme "):].split(": ", 1)
             files[f"themes/{tid}.txt"][f"bootloader: enforceTheme {rest}"] = text
         units = units_text(designer["units"])
         for k in ("vars", "structural", "gradient", "custom"):
             units[f"generateThemeSections over hostile mode data: {k}"] = hostile[k]
         files["designer-units.txt"] = units
-        files["bootloader-units.txt"] = units_text(boot["units"])
-        files["python-units.txt"] = python_units(module, data_dir)
-        rules = {**python_rules(module, data_dir), **units_text(designer["rules"]), **units_text(boot["rules"])}
+        files["bootloader-units.txt"] = units_text(pages["units"])
+        files["python-units.txt"] = python_units(tdp, data_dir)
+        rules = {**python_rules(tdp, data_dir), **units_text(designer["rules"]), **units_text(pages["rules"])}
         files["rules.txt"] = dict(sorted(rules.items()))
         return files
 
@@ -1295,10 +1212,15 @@ def main():
     logging.disable(logging.CRITICAL)
     update = "--update" in sys.argv[1:]
     try:
+        with tempfile.TemporaryDirectory() as folder:
+            broken = broken_promises(load_function(FUNCTION_FILE, folder), folder)
+        if "--promises" in sys.argv[1:]:
+            print("\n".join(broken) or f"{len(PROMISES)} promises kept")
+            return 1 if broken else 0
         actual = collect()
-    except Missing as e:
-        print(f"FAIL: {e}\nA function the golden check runs was renamed or removed. Point golden.py at its new name, "
-              "then check that the golden data still passes.", file=sys.stderr)
+    except AttributeError as e:
+        print(f"FAIL: {e}\nThis check uses that name. If it was renamed, follow it here or in golden-harness.js, "
+              "then see that the golden data still passes.", file=sys.stderr)
         return 2
     except RuntimeError as e:
         print(f"FAIL: {e}", file=sys.stderr)
@@ -1319,9 +1241,11 @@ def main():
         return 2
     groups = compare(expected, actual)
     total = sum(len(s) for s in expected.values())
+    for sentence in broken:
+        print(f"BROKEN: {sentence}\n")
     if not groups:
-        print(f"golden: {total} outputs in {len(expected)} files match ({time.time() - started:.1f}s)")
-        return 0
+        print(f"golden: {total} outputs in {len(expected)} files match, {len(PROMISES) - len(broken)} of {len(PROMISES)} promises kept ({time.time() - started:.1f}s)")
+        return 1 if broken else 0
     print(f"golden: {sum(len(v) for v in groups.values())} differences from {FUNCTION_FILE}\n")
     for (key, diff), paths in groups.items():
         where = ", ".join(p.removeprefix("themes/").removesuffix(".txt") for p in paths)

@@ -151,7 +151,7 @@ npm install
 npm test
 ```
 
-`npm test` runs `scripts/validate.js` and the theme format check. `npm run validate` runs the validation alone.
+`npm test` runs `scripts/validate.js`, the theme format check and the event function's audit. `npm run validate` runs the validation alone.
 
 > [!NOTE]
 > Don't commit files you built locally. CI builds the bundles, manifest, badges, catalog and link-preview image on push, and a local copy causes merge conflicts on the next build. Run the build scripts to test if you need to, then discard what they changed before you commit.

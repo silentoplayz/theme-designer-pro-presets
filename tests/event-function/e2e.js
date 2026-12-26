@@ -408,15 +408,15 @@ test('Update All asks once and installs every update with the browser\'s dialogs
   await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [old('first'), old('second')] }) }, admin);
   const page = await openDesigner(admin);
   await silenceNativeDialogs(page);
-  await page.evaluate((updates) => {
-    window._pendingBatchIndices = [0, 1];
-    window._pendingBatchUpdates = { 0: updates[0], 1: updates[1] };
-    window._pendingBatchMeta = {};
-  }, [remote('first'), remote('second')]);
-  const done = page.evaluate(() => window.applyAllBatchUpdates()).catch((e) => e);
+  // Without a manifest, each theme's own update address is asked
+  await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ status: 404 }));
+  await page.route('https://example.test/*.json', (r) => r.fulfill({
+    contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify(remote(r.request().url().match(/(\w+)\.json/)[1])),
+  }));
+  await page.click('#check-updates-btn');
+  await page.click('#update-results-modal [data-action="apply-all-updates"]', { timeout: WAIT_MS });
   await answerAsk(page);
-  const result = await done;
-  if (result instanceof Error) throw result;
   const asked = await page.evaluate(() => document.getElementById('ask-modal').style.display);
   if (asked === 'flex') throw new Error('the designer asked again after the batch question');
   await waitFor('both themes updated', async () => {
@@ -438,6 +438,26 @@ test('Enable Auth Page Theming off keeps the sign-in page on Open WebUI\'s look'
     await expectParts(page, { vars: '', structural: '', gradient: '', custom: '' });
   } finally {
     await setValves(admin, {});
+  }
+});
+
+test('opening the designer with Enable Auth Page Theming off keeps settings a newer version saved', async ({ admin }) => {
+  const { css, state } = markerTheme('instance');
+  const newer = { _palettes: ['#112233', '#445566'], _title: 'Mine', _schema: 3 };
+  await saveTheme(admin, { css, state: JSON.stringify({ ...JSON.parse(state), ...newer }) });
+  await setValves(admin, { enable_auth_page_theming: false });
+  try {
+    const page = await openDesigner(admin);
+    await page.evaluate(() => document.getElementById('random-btn').click());
+    const h = await page.evaluate(() => Number(document.getElementById('sl-h').value));
+    await waitFor('the save', async () => (await savedState(admin)).dark.h === h || 'not saved');
+    const saved = await savedState(admin);
+    const kept = Object.fromEntries(Object.keys(newer).map((key) => [key, saved[key]]));
+    if (JSON.stringify(kept) !== JSON.stringify(newer)) throw new Error('they were saved as ' + JSON.stringify(kept).slice(0, 300));
+    if (saved.dark.themeShowAuth !== false) throw new Error('the theme was not opened with the setting off');
+  } finally {
+    await setValves(admin, {});
+    await saveTheme(admin, markerTheme('instance'));
   }
 });
 
@@ -515,6 +535,7 @@ test('a designer embedded in a page that runs its Canvas FX script doesn\'t run 
   const other = 'self.onmessage = function () { /* another */ };';
   await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: first }));
   const app = await openPage({ token: admin });
+  await app.route(/^https:\/\/fonts\./, (route) => route.abort());  // the designer waits for these
   await app.goto(BASE + '/');
   await loaderReady(app);
   await waitFor('canvas on the app page', async () => !!(await app.$('#owui-theme-canvas-bg')) || 'missing');
@@ -1774,8 +1795,7 @@ test('a palette slider leaves a page that shows another theme alone', async ({ a
 
 // A code save whose source ends every open stream when it runs, as a restart does
 const END_STREAMS = '\nfrom open_webui.main import app as _tdp_app\n' +
-  'Event._sse_clients = getattr(_tdp_app.state, "_theme_sse_clients", set())\n' +
-  'Event._end_sse_streams()\n';
+  'end_streams(Now(_tdp_app))\n';
 
 async function saveCode(admin, content) {
   const form = { id: FUNCTION_ID, name: 'Theme Designer Pro', content, meta: { description: 'End-to-end tests' } };
@@ -1897,7 +1917,7 @@ test('deleting the gallery theme a mode came from leaves the live theme alone', 
   const page = await openDesigner(admin);
   const count = await page.evaluate(() => Number(document.getElementById('library-count').textContent) || 0);
   if (!count) throw new Error('the gallery is empty, nothing to delete');
-  await page.evaluate(() => window.requestDelete(0));
+  await page.$eval('#snapshot-list .preset-btn[data-index="0"] .delete-snapshot', (b) => b.click());
   await page.waitForSelector('#confirm-delete-btn', { state: 'visible', timeout: WAIT_MS });
   await page.click('#confirm-delete-btn');
   await expectLiveThemeKept(admin, 'Deleting the gallery theme');
@@ -1911,7 +1931,7 @@ test('Apply Library Theme marks every part a gallery theme differs in', async ({
   MODES.forEach((m) => { entry[m] = { ...live[m], paletteEnabled: false, surfacesEnabled: true, surfaceSidebarOpacity: 40 }; });
   await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [entry] }) }, admin);
   const page = await openDesigner(admin);
-  await page.evaluate(() => window.loadSnapshot(0));
+  await page.click('#snapshot-list .preset-btn[data-index="0"] .card-apply');
   await page.waitForSelector('#sync-badge-surfaces', { state: 'visible', timeout: WAIT_MS });
   const differs = await page.evaluate(() => Object.fromEntries(['palette', 'overrides', 'css', 'canvas', 'gradient', 'surfaces', 'auth']
     .map((k) => [k, document.getElementById('sync-badge-' + k).classList.contains('diff-detected')])));
@@ -2390,18 +2410,18 @@ test('a dialog keeps Tab inside it and gives focus back to what opened it', asyn
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
 });
 
-test('askConfirm answers no on Escape and on the backdrop, and closes only itself', async ({ admin }) => {
+test('the designer\'s own question answers no on Escape and on the backdrop, and closes only itself', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
   const page = await openDesigner(admin);
   const ask = async () => {
-    await page.evaluate(() => { window.__answer = 'pending'; window.askConfirm('Sure?', 'Really?', 'Go').then((ok) => { window.__answer = ok; }); });
+    await page.evaluate(() => { window.__answer = 'pending'; Dialog.confirm('Sure?', 'Really?', 'Go').then((ok) => { window.__answer = ok; }); });
     await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
   };
   const answer = async (want, how) => {
     await page.waitForFunction(() => window.__answer !== 'pending', null, { timeout: WAIT_MS })
-      .catch(() => { throw new Error(`askConfirm never answered after ${how}`); });
+      .catch(() => { throw new Error(`the question was never answered after ${how}`); });
     const got = await page.evaluate(() => window.__answer);
-    if (got !== want) throw new Error(`after ${how} askConfirm answered ${got}`);
+    if (got !== want) throw new Error(`after ${how} the answer was ${got}`);
     if (await page.$eval('#ask-modal', (m) => m.style.display) !== 'none') throw new Error(`after ${how} the dialog is still open`);
   };
   await ask(); await page.keyboard.press('Escape'); await answer(false, 'Escape');
@@ -2445,7 +2465,7 @@ test('a held Enter on Delete or Global Reset opens the dialog and confirms nothi
 test('Escape or a backdrop click in a JSON editor asks before it drops edits, and closes an unedited one', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
   const page = await openDesigner(admin);
-  await page.evaluate(() => window.saveSnapshot());
+  await page.click('#save-snapshot-btn');
   await page.waitForSelector('#save-modal', { state: 'visible', timeout: WAIT_MS });
   const open = async () => {
     await page.focus('#save-json-edit-btn');
@@ -2560,6 +2580,9 @@ test('an update that changes a script or CSS by as little as a space, or switche
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
 });
 
+// Install on a card of Community Themes, which a dialog may cover
+const installCommunity = (page, i) => page.$eval(`#community-themes-grid [data-community-idx="${i}"] .community-install-btn`, (button) => button.click());
+
 test('an update asks before it switches on parts left out when its theme was applied, and updates a whole theme without asking', async ({ admin }) => {
   const url = 'https://raw.githubusercontent.com/example/themes/main/ember.json';
   const script = 'self.onmessage = function () {};';
@@ -2598,7 +2621,7 @@ test('an update asks before it switches on parts left out when its theme was app
     if (!/Canvas FX/.test(said) || !/Custom CSS/.test(said) || /Surfaces|Palette|Overrides|Gradient/.test(said)) throw new Error(`${how} asked about other parts than the ones left out: ${said}`);
   };
 
-  await page.evaluate(() => window.loadSnapshot(0));
+  await page.click('#snapshot-list .preset-btn[data-index="0"] .card-apply');
   await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
   await page.uncheck('#sync-opt-canvas');
   await page.uncheck('#sync-opt-css');
@@ -2613,15 +2636,16 @@ test('an update asks before it switches on parts left out when its theme was app
   await page.waitForSelector('#update-modal', { state: 'hidden', timeout: WAIT_MS });
   await expectLive('the update without the parts left out', { h: 20, sidebar: 20, script: '', css: '' });
 
-  await page.evaluate((remote) => {
-    window._pendingBatchIndices = [0];
-    window._pendingBatchUpdates = { 0: remote };
-    window._pendingBatchMeta = {};
-    window.applyAllBatchUpdates();
-  }, ember('1.2.0', 30));
+  update = ember('1.2.0', 30);
+  await page.click('#check-updates-btn');
+  await page.waitForSelector('#update-results-modal', { state: 'visible', timeout: WAIT_MS });
+  // Hidden with a single update, though it works
+  await page.$eval('#update-all-btn', (button) => button.click());
   expectQuestion(await question('1.2.0'), 'Update All');
   await page.click('#ask-modal-confirm-btn');
   await expectLive('the update with the parts left out before', { h: 30, sidebar: 30, script, css });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#update-results-modal', { state: 'hidden', timeout: WAIT_MS });
 
   // Now the theme is in use whole. The changed CSS is warned about in the update dialog itself.
   update = ember('1.3.0', 40, { customCSS: css + ' p { color: red }' });
@@ -2690,15 +2714,15 @@ test('themes installed while an update waits for either question stay in the gal
   await whileAsked(ember('1.1.0', 20), async () => { await page.click('#community-install-all-btn'); await page.click('#confirm-install-all-btn'); }, throughDialog, keep,
     'Ember 1.0.0 10, Reef 1.0.0 190', 'Ember 1.1.0 20, Reef 1.0.0 190');
   // One theme goes in front, so Ember moves to another place
-  await whileAsked(ember('1.2.0', 30), () => page.evaluate(() => { window.installCommunityTheme(1); }), throughDialog, keep,
+  await whileAsked(ember('1.2.0', 30), () => installCommunity(page, 1), throughDialog, keep,
     'Dune 1.0.0 60, Ember 1.1.0 20, Reef 1.0.0 190', 'Dune 1.0.0 60, Ember 1.2.0 30, Reef 1.0.0 190');
   // The same during the first question. The second still has to come, about Ember where it is by then.
   const changed = ember('1.3.0', 40);
   MODES.forEach((m) => { changed[m].customCSS = 'p { color: blue }'; });
-  await whileAsked(changed, () => page.evaluate(() => { window.installCommunityTheme(2); }),
+  await whileAsked(changed, () => installCommunity(page, 2),
     async () => {
       await page.click('#check-updates-btn');
-      await page.click('#update-results-list .js-apply-batch-update[data-index="1"]', { timeout: WAIT_MS });
+      await page.click('#update-results-list [data-update-index="1"] .btn-primary', { timeout: WAIT_MS });
       await question('Install this update?');
     },
     async () => {
@@ -2716,12 +2740,23 @@ test('an update installs nothing once another designer changed the gallery while
   const theme = (name, version, h, css = 'p { color: red }') => ({ name, version, updateUrl: `https://example.test/${name}.json`, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h, customCSS: css, customCssEnabled: true }])) });
   const reef = theme('Reef', '1.0.0', 190), ember = theme('Ember', '1.0.0', 10);
   const state = { ...live, _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 1 }])) };
+  const fromTheList = async (page) => {
+    await page.click('#check-updates-btn');
+    await page.click('#update-results-list [data-update-index="1"] .btn-primary', { timeout: WAIT_MS });
+  };
+  const fromItsCard = async (page) => {
+    await page.click('#snapshot-list .preset-btn[data-index="1"] .check-update-snapshot');
+    await page.click('#update-confirm-btn', { timeout: WAIT_MS });
+  };
   // Each question on a page of its own: the first about changed CSS, the second about CSS left out
-  for (const [title, css, confirmed] of [['Install this update?', 'p { color: blue }', false], ['Use what you left out?', 'p { color: red }', true]]) {
+  for (const [title, css, ask] of [['Install this update?', 'p { color: blue }', fromTheList], ['Use what you left out?', 'p { color: red }', fromItsCard]]) {
     await api('POST', ROUTE, { css: `/* ${title} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots: [reef, ember] }) }, admin);
     const page = await openDesigner(admin);
     const update = theme('Ember', '2.0.0', 20, css);
-    await page.evaluate(([remote, alreadyConfirmed]) => { window.__tdpNotReloaded = true; window.applyThemeUpdate(1, remote, { alreadyConfirmed }); }, [update, confirmed]);
+    await page.route(/raw\.githubusercontent\.com|example\.test/, (r) => r.fulfill(/Ember\.json/.test(r.request().url())
+      ? { status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(update) } : { status: 404, body: '' }));
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await ask(page);
     await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
     const asked = await page.textContent('#ask-modal-title');
     if (asked !== title) throw new Error(`asked "${asked}" instead of "${title}"`);
@@ -2729,6 +2764,8 @@ test('an update installs nothing once another designer changed the gallery while
     await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots: [ember] }) }, admin);
     await new Promise((r) => setTimeout(r, 1500));
     await page.click('#ask-modal-confirm-btn');
+    // The page doesn't reload under an open dialog
+    if (ask === fromTheList) await page.keyboard.press('Escape');
     const names = [];
     const watch = async () => { const lib = (await api('GET', ROUTE + '/library.json', undefined, admin)).json; const now = (lib?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', '); if (names[names.length - 1] !== now) names.push(now); };
     await waitFor('the reload that shows their gallery', async () => { await watch(); return !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded'; }, 20000);
@@ -2745,7 +2782,10 @@ test('an update installs nothing once another designer changed the gallery while
 // Another designer's gallery save, and the page knowing about it
 async function saveGalleryElsewhere(admin, page, library) {
   await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify(library) }, admin);
-  await page.waitForFunction(() => _reloadPending, null, { timeout: WAIT_MS });
+  await knowsOfTheirs(page);
+}
+async function knowsOfTheirs(page) {
+  await page.waitForFunction(() => Others.willReload, null, { timeout: WAIT_MS });
   // Said over the live connection, or once this page's own saves have answered
   await new Promise((r) => setTimeout(r, 300));
 }
@@ -2767,10 +2807,8 @@ test('Delete confirmed after another designer changed the gallery deletes nothin
     if (down) {
       await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots: [theirs, ember, reef] }) }, admin);
       page.streamBack();
-      await page.waitForFunction(() => _reloadPending, null, { timeout: WAIT_MS });
-      await new Promise((r) => setTimeout(r, 300));
+      await knowsOfTheirs(page);
     } else await saveGalleryElsewhere(admin, page, { snapshots: [theirs, ember, reef] });
-    page.saves.posted = 0;
     await page.click('#confirm-delete-btn');
     const seen = [];
     await waitFor(`the reload that shows their gallery, ${how}`, async () => {
@@ -2803,7 +2841,7 @@ test('nothing that changes the gallery saves over another designer\'s change to 
   const arrive = {};
   await page.route(/raw\.githubusercontent\.com|github\.io/, async (r) => {
     const url = r.request().url(), json = (body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-    if (/catalog\.json/.test(url)) return json({ themes: [theme('Cove'), theme('Dune')].map((t) => ({ ...t, importUrl: t.updateUrl })) });
+    if (/catalog\.json/.test(url)) return json({ themes: [theme('Cove')].map((t) => ({ ...t, importUrl: t.updateUrl })) });
     const name = (/(Cove|Linked|themes-all)\.json/.exec(url) || [])[1];
     if (!name) return r.fulfill({ status: 404, body: '' });
     await new Promise((ok) => { arrive[name] = ok; });
@@ -2815,53 +2853,59 @@ test('nothing that changes the gallery saves over another designer\'s change to 
   const posted = [];
   page.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname === ROUTE) posted.push(r.postDataJSON()?.library ? 'the gallery' : 'the theme'); });
 
+  const press = (selector) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('there is no ' + s); el.click(); }, selector);
+  const fill = (id, text, typed = false) => page.evaluate(([id, text, typed]) => { const el = document.getElementById(id); el.value = text; if (typed) el.dispatchEvent(new Event('input', { bubbles: true })); }, [id, text, typed]);
   // The three downloads are on their way when the other designer saves. An
-  // open dialog holds the reload off, and here one stays open throughout.
-  await page.evaluate(() => {
-    const open = document.createElement('div');
-    open.id = 'held-open-modal';
-    open.style.cssText = 'display:flex; position:fixed; width:0; height:0';
-    document.body.appendChild(open);
-    window.installCommunityTheme(0);
-    document.getElementById('confirm-install-all-btn').click();
-    document.getElementById('import-url-input').value = 'https://raw.githubusercontent.com/example/themes/main/Linked.json';
-    document.getElementById('import-url-load-btn').click();
-  });
+  // open dialog holds the reload off, and this one stays open throughout.
+  await press('#export-all-backups-btn');
+  await press('.community-install-btn');
+  await press('#confirm-install-all-btn');
+  await press('#import-json-btn');
+  await fill('import-url-input', raw + 'Linked.json');
+  await press('#import-url-load-btn');
   await waitFor('the three downloads on their way', async () => Object.keys(arrive).length === 3 || Object.keys(arrive).join());
   await saveGalleryElsewhere(admin, page, { ...library, snapshots: [theme('Theirs'), ...library.snapshots] });
 
-  const click = (id) => page.evaluate((id) => { document.getElementById(id).click(); }, id);
-  const call = (fn, ...args) => page.evaluate(([fn, args]) => { window[fn](...args); }, [fn, args]);
-  const backup = (button, box, confirm) => async () => { await click(button); await page.evaluate((box) => { document.getElementById(box).checked = true; }, box); await click(confirm); };
-  const json = (open, button, id, text) => async () => { await open(); await click(button); await page.evaluate(([id, text]) => { document.getElementById(id).value = text; }, [id, text]); };
-  const then = (open, confirm) => async () => { await open(); await click(confirm); };
+  const then = (...selectors) => async () => { for (const selector of selectors) await press(selector); };
+  const card = (list, button) => `#${list} .preset-btn .${button}-snapshot`, preset = (button) => `#gradient-preset-gallery .${button}-snapshot`;
+  const backup = (open, box, yes) => async () => { await press(open); await page.evaluate((box) => { document.getElementById(box).checked = true; }, box); await press(yes); };
+  const json = (open, ids, text, typed) => async () => { await press(open); await press(`#${ids}-json-edit-btn`); await fill(`${ids}-json-edit-textarea`, JSON.stringify(text), typed); await press(`#${ids}-json-save-btn`); };
+  const drop = (name, text) => page.evaluate(([name, text]) => { const data = new DataTransfer(); data.items.add(new File([text], name)); window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true })); }, [name, text]);
+  const paste = (text) => page.evaluate((text) => { document.activeElement.blur(); const data = new DataTransfer(); data.setData('text', text); window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data })); }, text);
+  const edit = card('snapshot-list', 'edit');
   const actions = {
+    'an import from an address': async () => arrive.Linked(),
     'an install from Community Themes': async () => arrive.Cove(),
     'Install All': async () => arrive['themes-all'](),
-    'an import from an address': async () => arrive.Linked(),
-    'a pasted theme': async () => { await page.evaluate((text) => { offerJsonImport(text, JSON.parse(text)); }, JSON.stringify(theme('Pasted'))); await click('clipboard-import-noapply-btn'); },
-    'a CSS file': () => page.evaluate(() => handleCssImport([new File(['b{}'], 'mine.css')])),
-    'Delete': then(() => call('requestDelete', 0), 'confirm-delete-btn'),
-    'Edit Theme': then(() => call('requestRename', 0), 'confirm-rename-btn'),
-    'Edit Theme\'s JSON': then(json(() => call('requestRename', 0), 'snapshot-json-edit-btn', 'snapshot-json-edit-textarea', JSON.stringify(theme('Edited'))), 'snapshot-json-save-btn'),
-    'Save as New Theme': then(() => call('saveSnapshot'), 'confirm-save-btn'),
-    'Save as New Theme\'s JSON': then(json(() => call('saveSnapshot'), 'save-json-edit-btn', 'save-json-edit-textarea', JSON.stringify(theme('New'))), 'save-json-save-btn'),
-    'Overwrite': then(() => call('updateSnapshot', 0), 'confirm-overwrite-btn'),
-    'Delete All Themes': then(() => click('delete-all-themes-btn'), 'confirm-delete-all-themes-btn'),
-    'Save CSS Snippet': then(() => call('saveCssSnapshot'), 'confirm-save-css-btn'),
-    'Rename Snippet': then(() => call('requestCssRename', 0), 'confirm-rename-css-btn'),
-    'Overwrite a snippet': () => call('updateCssSnapshot', 0),
-    'Delete Snippet': then(() => call('requestCssDelete', 0), 'confirm-delete-css-btn'),
-    'Delete All Snippets': then(() => click('delete-all-css-btn'), 'confirm-delete-all-css-btn'),
-    'Save Canvas Preset': then(() => call('saveCanvasSnapshot'), 'confirm-save-canvas-btn'),
-    'Delete All Presets': then(() => click('delete-all-canvas-btn'), 'confirm-delete-all-canvas-btn'),
-    'Save Gradient Preset': then(() => call('saveGradientPreset'), 'confirm-save-gradient-btn'),
-    'Rename Gradient Preset': then(() => call('requestRenameGradientPreset', 0), 'confirm-rename-gradient-btn'),
-    'Delete Gradient Preset': then(() => call('requestDeleteGradientPreset', 0), 'confirm-delete-gradient-btn'),
-    'Delete All Gradient Presets': then(() => click('delete-all-gradient-btn'), 'confirm-delete-all-gradient-btn'),
-    'Reset Mode with a backup': backup('reset-mode-btn', 'reset-backup-cb', 'confirm-reset-btn'),
-    'Global Reset with a backup': backup('nuclear-btn', 'nuclear-backup-cb', 'confirm-nuclear-btn')
+    'a pasted theme': async () => { await paste(JSON.stringify(theme('Pasted'))); await press('#clipboard-import-noapply-btn'); },
+    'a CSS file': () => drop('mine.css', 'b{}'),
+    'a theme file': () => drop('mine.json', JSON.stringify(theme('Mine'))),
+    'Delete': then(card('snapshot-list', 'delete'), '#confirm-delete-btn'),
+    'Edit Theme': then(edit, '#confirm-rename-btn'),
+    'Edit Theme\'s JSON': json(edit, 'snapshot', theme('Edited')),
+    'Edit Theme\'s JSON, typed': json(edit, 'snapshot', theme('Edited'), true),
+    'Save as New Theme': then('#save-snapshot-btn', '#confirm-save-btn'),
+    'Save as New Theme\'s JSON': json('#save-snapshot-btn', 'save', theme('New')),
+    'Save as New Theme\'s JSON, typed': json('#save-snapshot-btn', 'save', theme('New'), true),
+    'Overwrite': then(card('snapshot-list', 'update'), '#confirm-overwrite-btn'),
+    'Delete All Themes': then('#delete-all-themes-btn', '#confirm-delete-all-themes-btn'),
+    'Save CSS Snippet': then('#save-css-btn', '#confirm-save-css-btn'),
+    'Rename Snippet': then(card('css-preset-gallery', 'edit'), '#confirm-rename-css-btn'),
+    'Overwrite a snippet': then(card('css-preset-gallery', 'update')),
+    'Delete Snippet': then(card('css-preset-gallery', 'delete'), '#confirm-delete-css-btn'),
+    'Delete All Snippets': then('#delete-all-css-btn', '#confirm-delete-all-css-btn'),
+    'Save Canvas Preset': then('#save-canvas-btn', '#confirm-save-canvas-btn'),
+    'Overwrite a script': then(card('canvas-preset-gallery', 'update')),
+    'Delete All Presets': then('#delete-all-canvas-btn', '#confirm-delete-all-canvas-btn'),
+    'Save Gradient Preset': then('#save-gradient-preset-btn', '#confirm-save-gradient-btn'),
+    'Rename Gradient Preset': then(preset('edit'), '#confirm-rename-gradient-btn'),
+    'Delete Gradient Preset': then(preset('delete'), '#confirm-delete-gradient-btn'),
+    'Delete All Gradient Presets': then('#delete-all-gradient-btn', '#confirm-delete-all-gradient-btn'),
+    'Reset Mode with a backup': backup('#reset-mode-btn', 'reset-backup-cb', '#confirm-reset-btn'),
+    'Global Reset with a backup': backup('#nuclear-btn', 'nuclear-backup-cb', '#confirm-nuclear-btn'),
   };
+  // Their own dialogs stay open under the two JSON editors, which close unless somebody typed in them
+  const stays = { 'Edit Theme\'s JSON': 'rename-modal', 'Edit Theme\'s JSON, typed': 'rename-modal, snapshot-json-edit-modal', 'Save as New Theme\'s JSON': 'save-modal', 'Save as New Theme\'s JSON, typed': 'save-json-edit-modal, save-modal' };
   const wrong = [];
   posted.length = 0;
   for (const [what, act] of Object.entries(actions)) {
@@ -2870,21 +2914,20 @@ test('nothing that changes the gallery saves over another designer\'s change to 
     // A gallery save goes out half a second after the change
     await new Promise((r) => setTimeout(r, 700));
     const left = await page.evaluate(() => ({ said: document.getElementById('action-toast').innerText,
-      open: [...document.querySelectorAll('.modal-overlay')].filter((m) => m.style.display === 'flex').map((m) => m.id) }));
+      open: [...document.querySelectorAll('.modal-overlay')].filter((m) => m.style.display === 'flex').map((m) => m.id).filter((id) => id !== 'export-all-backups-modal').sort().join(', ') }));
     const saved = [...new Set(posted.splice(0))];
     if (saved.length) wrong.push(`${what} saved ${saved.join(' and ')}`);
     else if (!/paused until this page reloads/.test(left.said)) wrong.push(`${what} said ${JSON.stringify(left.said)}`);
-    // Edit Theme and Save as New Theme stay open under their JSON editor
-    if (!/JSON/.test(what) && left.open.length) wrong.push(`${what} left ${left.open.join()} open`);
-    await page.evaluate(() => document.querySelectorAll('.modal-overlay').forEach((m) => { if (m.style.display === 'flex') hideModal(m.id); }));
+    if (left.open !== (stays[what] || '')) wrong.push(`${what} left ${left.open || 'nothing'} open`);
+    await page.evaluate((open) => { for (const id of open) Dialog.hide(id); }, left.open.split(', ').filter(Boolean));
   }
   // A theme save goes out up to 1.5 s after its change
   await new Promise((r) => setTimeout(r, 1500));
   if (posted.length) wrong.push(`afterwards the page saved ${posted.join(' and ')}`);
   if (wrong.length) throw new Error(wrong.join('\n        '));
-  await page.evaluate(() => { window.__tdpNotReloaded = true; document.getElementById('held-open-modal').remove(); });
+  await page.evaluate(() => { window.__tdpNotReloaded = true; Dialog.hide('export-all-backups-modal'); });
   await waitFor('the reload', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded', 20000);
-  await page.waitForFunction(() => getSnapshots().length === 3, null, { timeout: WAIT_MS });
+  await page.waitForFunction(() => document.querySelectorAll('#snapshot-list .preset-btn').length === 3, null, { timeout: WAIT_MS });
   const now = (await api('GET', ROUTE + '/library.json', undefined, admin)).json;
   const count = [now.snapshots, now.css_presets, now.canvas_presets, now.gradient_presets].map((list) => list.map((x) => x.name).join(', ')).join(' | ');
   if (count !== 'Theirs, Ember, Reef | Snippet | Animation | Gradient') throw new Error('the gallery is now: ' + count);
@@ -2897,23 +2940,38 @@ test('a gallery save still waiting its half second, made here or sent as the des
   const ember = { name: 'Ember', version: '1.0.0', ...JSON.parse(markerTheme('instance').state) };
   const library = (...names) => JSON.stringify({ snapshots: [ember], css_presets: names.map((name) => ({ name, code: 'a{}' })) });
   const names = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.css_presets || []).map((p) => p.name).join(', ');
-  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(admin, markerTheme('instance', { customCssEnabled: true, customCSS: LIVE_CSS }));
   for (const opening of [false, true]) {
     const how = opening ? 'sent as the designer opened' : 'made here';
     await api('POST', ROUTE, { css: '', state: '', library: library('Old') }, admin);
     const page = await designerWithSaves(admin);
-    // Longer than half a second, so theirs surely comes first
-    const wait = () => page.evaluate(() => { if (_libTimer === null) return false; clearTimeout(_libTimer); _libTimer = setTimeout(postLibrary, 1200); window.__tdpNotReloaded = true; return true; });
-    let waiting = false;
+    // Its half seconds end when this says so, with whatever still waits then
+    const hold = () => {
+      const set = window.setTimeout, clear = window.clearTimeout, waiting = window.__tdpWaiting = new Map();
+      window.setTimeout = (run, ms, ...args) => { if (ms !== 500) return set(run, ms, ...args); const id = set(() => {}, 1e9); waiting.set(id, run); return id; };
+      window.clearTimeout = (id) => { waiting.delete(id); clear(id); };
+      window.__tdpEnd = () => { for (const [id, run] of waiting) { waiting.delete(id); run(); } };
+    };
+    const press = (...ids) => page.evaluate((ids) => { for (const id of ids) document.getElementById(id).click(); }, ids);
     if (opening) {
-      for (let i = 0; i < 5 && !waiting; i++) { await page.reload({ waitUntil: 'domcontentloaded' }); waiting = await wait(); }
+      await page.context().addInitScript(hold);
+      await page.reload();
     } else {
-      await page.evaluate(() => { CSS_PRESETS.push({ name: 'Mine', code: 'a{}' }); syncLibrary(); });
-      waiting = await wait();
+      await page.evaluate(hold);
+      await press('save-css-btn');
+      await page.evaluate(() => { document.getElementById('css-name-input').value = 'Mine'; });
+      await press('confirm-save-css-btn');
     }
-    if (!waiting) throw new Error(`no gallery save was waiting, ${how}`);
-    await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: library('Theirs') }, admin);
-    await waitFor(`the reload that shows their gallery, ${how}`, async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded', 20000);
+    await press('export-all-backups-btn');  // an open dialog holds the reload off
+    await page.waitForFunction(() => window.__tdpWaiting?.size > 0, null, { timeout: WAIT_MS }).catch(() => { throw new Error(`no gallery save was waiting, ${how}`); });
+    page.saves.libraryPosted = 0;
+    await saveGalleryElsewhere(admin, page, JSON.parse(library('Theirs')));
+    await page.evaluate(() => { window.__tdpEnd(); });
+    await new Promise((r) => setTimeout(r, 700));
+    if (page.saves.libraryPosted || await names() !== 'Theirs') throw new Error(`${how}: the page sent ${page.saves.libraryPosted} gallery saves over theirs, and the gallery is now ${await names()}`);
+    const opened = () => page.evaluate(() => performance.timeOrigin).catch(() => 0), before = await opened();
+    await page.evaluate(() => { Dialog.hide('export-all-backups-modal'); });
+    await waitFor(`the reload that shows their gallery, ${how}`, async () => ![0, before].includes(await opened()) || 'not reloaded', 20000);
     await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
     await new Promise((r) => setTimeout(r, 1500));
     if (await names() !== 'Theirs') throw new Error(`${how}: the gallery is now ${await names()}`);
@@ -3042,6 +3100,62 @@ test('a designer that waits with its reload for an open dialog leaves a theme sa
   }
 });
 
+test('the other dialogs that hold the reload off leave a theme saved elsewhere as it is as well, for everyone and in a personal designer', async ({ admin }) => {
+  const scripted = galleryTheme('Imported', 220, { canvasEnabled: true, canvasScript: LIVE_SCRIPT });
+  const press = (page, id) => page.$eval('#' + id, (button) => button.click());
+  // For each: what opens the dialog, its button, and the gallery after it. Those that would replace the theme or move its links do nothing.
+  const dialogs = {
+    'Delete All Themes': [(page) => press(page, 'delete-all-themes-btn'), 'confirm-delete-all-themes-btn', 'Ember, Reef'],
+    'Selective Sync': [(page) => press(page, 'sync-mode-btn'), 'confirm-sync-btn', 'Ember, Reef'],
+    'Global Reset with a backup': [async (page) => { await press(page, 'nuclear-btn'); await press(page, 'nuclear-backup-cb'); }, 'confirm-nuclear-btn', 'Ember, Reef'],
+    'the question after an import': [(page) => page.evaluate((text) => {
+      const data = new DataTransfer();
+      data.items.add(new File([text], 'imported.json'));
+      window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, JSON.stringify(scripted)), 'ask-modal-confirm-btn', 'Imported, Ember, Reef'],
+    'Save as New Theme, as JSON': [async (page) => {
+      await press(page, 'save-snapshot-btn');
+      await press(page, 'save-json-edit-btn');
+      await page.fill('#save-json-edit-textarea', JSON.stringify(galleryTheme('Mine', 77)));
+    }, 'save-json-save-btn', 'Ember, Reef, Mine'],
+    'Save CSS Snippet': [async (page) => { await press(page, 'save-css-btn'); await page.fill('#css-name-input', 'My snippet'); }, 'confirm-save-css-btn', 'Ember, Reef'],
+  };
+  const problems = [];
+  async function tryOne(what, [open, confirm, gallery], personal) {
+    const path = ROUTE + (personal ? '/me' : ''), whose = personal ? ', personal' : '';
+    const save = (h, place, more, extra) => api('POST', path, { css: `/* ${++huesSaved} */`, origin: 'anotherdesigner', ...extra,
+      state: JSON.stringify({ ...hued(h, more), _activeThemeRef: byMode(...[0, 1].map(() => ({ type: 'snapshot', id: place }))) }) }, admin);
+    await save(100, 1, { customCSS: '.mine { top: 0 }' }, { library: JSON.stringify({ snapshots: [galleryTheme('Ember', 10), galleryTheme('Reef', 190)] }) });
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.goto(BASE + ROUTE + (personal ? '?scope=me' : ''));
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 2500));
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await open(page);
+    await page.waitForSelector('#' + confirm, { state: 'visible', timeout: WAIT_MS });
+    const isImport = gallery.startsWith('Imported');
+    if (isImport) await waitFor(`the import in the gallery${whose}`, async () => (await savedByMode(admin, path)).themes === gallery || 'not there');
+    await save(200, isImport ? 2 : 1, { customCSS: '' });
+    await new Promise((r) => setTimeout(r, 1200));
+    await page.click('#' + confirm);
+    const said = await saidUntilReloaded(page, what + whose);
+    const now = await savedByMode(admin, path), css = (await api('GET', path + '/state.json', undefined, admin)).json.dark.customCSS;
+    const isRefused = !/^Save/.test(what), wanted = { hues: byMode(200, 200), links: byMode('Reef', 'Reef') };
+    if (now.themes !== gallery || css || Object.entries(wanted).some(([part, value]) => now[part] !== JSON.stringify(value))) problems.push(`${what}${whose}: ${JSON.stringify({ ...now, css })}`);
+    if (now.presets.startsWith('My snippet') !== (what === 'Save CSS Snippet')) problems.push(`${what}${whose}: the presets are ${now.presets}`);
+    if ((/Nothing was changed/.test(said) && /wasn’t made/.test(said)) !== isRefused) problems.push(`${what}${whose} said ${said}`);
+    if (page.errors.length) problems.push(`${what}${whose}, page errors: ${page.errors.join(' | ')}`);
+    await page.context().close();
+  }
+  try {
+    for (const [what, dialog] of Object.entries(dialogs)) await Promise.all([false, true].map((personal) => tryOne(what, dialog, personal)));
+  } finally {
+    await api('POST', ROUTE + '/me', { css: '', reset: true, wipe_library: true }, admin);
+  }
+  if (problems.length) throw new Error(problems.join('\n        '));
+});
+
 test('a theme applied from a dialog that was open while the gallery changed elsewhere isn\'t linked to another theme', async ({ admin }) => {
   const linked = galleryTheme('Linked', 220, { canvasEnabled: true, canvasScript: LIVE_SCRIPT });
   const ways = {
@@ -3123,7 +3237,7 @@ test('an update found before the gallery changed goes to its own theme, one by o
   const expectGallery = (what, want) => waitFor(what, async () => { const got = await gallery(); return got === want || got; });
   const installMeanwhile = async (i, open) => {
     arrive = null;
-    await page.evaluate((i) => { window.installCommunityTheme(i); }, i);
+    await installCommunity(page, i);
     await waitFor('the download on its way', async () => !!arrive);
     await open();
     arrive();
@@ -3154,6 +3268,35 @@ test('an update found before the gallery changed goes to its own theme, one by o
   await page.context().close();
 });
 
+test('an update that was being checked for still goes in after a theme with parts missing was typed in as JSON', async ({ admin }) => {
+  const live = JSON.parse(markerTheme('instance').state), updateUrl = 'https://raw.githubusercontent.com/example/themes/main/reef.json';
+  const reef = (version, h) => ({ name: 'Reef', version, updateUrl, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [reef('1.0.0', 190)] }) }, admin);
+  const page = await openDesigner(admin);
+  let arrive;
+  await page.route(/\/themes\/main\/reef\.json/, async (r) => {
+    await new Promise((ok) => { arrive = ok; });
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reef('2.0.0', 200)) });
+  });
+  await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+  await waitFor('the check on its way', async () => !!arrive);
+  await page.click('#save-snapshot-btn');
+  await page.click('#save-json-edit-btn');
+  await page.fill('#save-json-edit-textarea', JSON.stringify({ name: 'Typed', dark: { h: 5 }, light: { h: 6 } }));
+  await page.click('#save-json-save-btn');
+  await page.waitForFunction(() => document.querySelector('#snapshot-list').innerText.includes('Typed'), null, { timeout: WAIT_MS });
+  arrive();
+  await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+  await page.click('#update-confirm-btn');
+  await waitFor('the update in the gallery', async () => {
+    const got = ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version || ''} ${t.dark.h}`).join(', ');
+    return /^Typed .* 5, Reef 2\.0\.0 200$/.test(got) || got;
+  });
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 test('an update of a theme applied whole asks nothing about parts a valve switches off', async ({ admin }) => {
   const live = JSON.parse(markerTheme('instance').state);
   const theme = (version, h) => ({ name: 'Ember', version, updateUrl: 'https://example.test/ember.json', ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h,
@@ -3168,10 +3311,15 @@ test('an update of a theme applied whole asks nothing about parts a valve switch
       await api('POST', ROUTE, { css: `/* ${valve} */`, state: JSON.stringify(state), library: JSON.stringify({ snapshots: [theme('1.0.0', 10)] }) }, admin);
       await setValves(admin, { [valve]: false });
       const page = await openDesigner(admin);
-      const asked = await page.evaluate((remote) => Promise.race([
-        window.applyThemeUpdate(0, remote, { alreadyConfirmed: true }).then((ok) => ok ? '' : 'not installed'),
-        new Promise((r) => setTimeout(() => r(document.getElementById('ask-modal-msg').textContent), 3000)),
-      ]), theme('2.0.0', 20));
+      await page.route(/raw\.githubusercontent\.com|example\.test/, (r) => r.fulfill(/ember\.json/.test(r.request().url())
+        ? { status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(theme('2.0.0', 20)) } : { status: 404, body: '' }));
+      await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+      await page.click('#update-confirm-btn', { timeout: WAIT_MS });
+      let asked = '';
+      await waitFor('the update asked or installed', async () => {
+        asked = await page.evaluate(() => document.getElementById('ask-modal').style.display === 'flex' ? document.getElementById('ask-modal-msg').textContent : '');
+        return !!asked || (await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots?.[0]?.version === '2.0.0' || 'neither';
+      });
       if (asked) wrong.push(`${valve} off: ${asked.replace(/\s+/g, ' ')}`);
       await page.context().close();
     }
@@ -3201,7 +3349,7 @@ test('two updates that ask at the same time are asked and answered one after the
   const gallery = async () => ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => `${t.name} ${t.version}`).join(', ');
   await page.click('#check-updates-btn');
   // A row found through the manifest downloads its theme on the click
-  for (const i of [0, 1]) await page.click(`#update-results-list .js-apply-manifest-update[data-index="${i}"]`, { timeout: WAIT_MS });
+  for (const i of [0, 1]) await page.click(`#update-results-list [data-update-index="${i}"] .btn-primary`, { timeout: WAIT_MS });
   await waitFor('both downloads on their way', async () => !!(arrive.ember && arrive.reef));
   arrive.ember();
   await waitFor('the question about Ember', async () => { const got = await shown(); return got === 'Ember' || got; });
@@ -3220,6 +3368,44 @@ test('two updates that ask at the same time are asked and answered one after the
   await page.waitForSelector('#ask-modal', { state: 'hidden', timeout: WAIT_MS });
   await new Promise((r) => setTimeout(r, 1500));
   if (await gallery() !== 'Ember 2.0.0, Reef 1.0.0') throw new Error('after a no to Reef the gallery is: ' + await gallery());
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+test('three questions at once come in their order, each gets its own answer, and a double click on a button or the backdrop answers only one', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openDesigner(admin);
+  const yes = '#ask-modal-confirm-btn', no = '#ask-modal [data-dismiss]';
+  const shown = () => page.evaluate(() => document.getElementById('ask-modal').style.display === 'flex' ? document.getElementById('ask-modal-title').textContent : 'none');
+  const cases = [
+    ['a click each', [() => page.click(yes), () => page.click(no), () => page.click(yes)], [true, false, true]],
+    ['a double click on yes', [() => page.dblclick(yes), () => page.dblclick(yes), () => page.dblclick(yes)], [true, true, true]],
+    ['a double click on Cancel', [() => page.dblclick(no), () => page.click(yes), () => page.dblclick(no)], [false, true, false]],
+    ['a double click on the backdrop', [() => page.mouse.dblclick(5, 5), () => page.click(yes), () => page.mouse.dblclick(5, 5)], [false, true, false]],
+    ['Escape, Enter and the backdrop', [() => page.keyboard.press('Escape'), () => page.keyboard.press('Enter'), () => page.mouse.click(5, 5)], [false, true, false]],
+  ];
+  for (const [how, answers, want] of cases) {
+    await page.evaluate(() => {
+      window.__answers = [];
+      for (const i of [0, 1, 2]) Dialog.confirm(`Question ${i}`, 'Really?', 'Go').then((is) => { window.__answers[i] = is; });
+    });
+    for (const [i, answer] of answers.entries()) {
+      if (await shown() !== `Question ${i}`) throw new Error(`with ${how}, question ${i} was due and this was asked: ${await shown()}`);
+      await answer();
+      await page.waitForFunction((i) => window.__answers[i] !== undefined, i, { timeout: WAIT_MS });
+    }
+    const got = await page.evaluate(() => window.__answers);
+    if (JSON.stringify(got) !== JSON.stringify(want) || await shown() !== 'none') throw new Error(`with ${how} the answers were ${JSON.stringify(got)}, and then ${await shown()} was asked`);
+  }
+  // The next question about the same update comes before one that was waiting
+  const order = await page.evaluate(async () => {
+    const seen = [], answer = () => new Promise((ok) => setTimeout(() => { seen.push(document.getElementById('ask-modal-title').textContent); document.getElementById('ask-modal-confirm-btn').click(); ok(); }, 50));
+    const first = (async () => { await Dialog.confirm('First', ''); await Dialog.confirm('First, again', ''); })(), second = Dialog.confirm('Second', '');
+    for (let i = 0; i < 3; i++) await answer();
+    await Promise.all([first, second]);
+    return seen.join(' | ');
+  });
+  if (order !== 'First | First, again | Second') throw new Error('the questions came as ' + order);
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   await page.context().close();
 });
@@ -3247,7 +3433,7 @@ test('Sync copies the parts of a gallery theme that the mode on screen has as th
     await open();
     await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
   };
-  const applyEmber = () => dialog(() => page.evaluate(() => window.loadSnapshot(0)));
+  const applyEmber = () => dialog(() => page.click('#snapshot-list .preset-btn[data-index="0"] .card-apply'));
   // Opens Sync, reads which parts it marks as different, and copies them all
   const sync = async (parts) => {
     await dialog(() => page.click('#sync-mode-btn'));
@@ -3363,7 +3549,7 @@ test('Update All leaves out a theme its row has updated or is updating, in its q
 
 test('Update All leaves out an update that was ignored, and has nothing to do once every row is ignored', async ({ admin }) => {
   const page = await openUpdateList(admin);
-  const ignore = (i) => page.click(`#update-results-list [data-update-index="${i}"] .js-ignore-update`);
+  const ignore = (i) => page.click(`#update-results-list [data-update-index="${i}"] button:text-is("Ignore")`);
   const all = () => page.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
   // Not while the row's update is on its way: it is installed all the same
   await page.click(page.row(2));
@@ -3384,7 +3570,7 @@ test('Update All leaves out an update that was ignored, and has nothing to do on
 
   const again = await openUpdateList(admin);
   // Ignored for this version step in the browser that did it, and this is another one
-  for (const i of [0, 1, 2]) await again.click(`#update-results-list [data-update-index="${i}"] .js-ignore-update`);
+  for (const i of [0, 1, 2]) await again.click(`#update-results-list [data-update-index="${i}"] button:text-is("Ignore")`);
   const left = await again.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
   if (left.text !== 'Update All' || !left.off) throw new Error('with every row ignored, Update All: ' + JSON.stringify(left));
   if (again.errors.length) throw new Error('page errors: ' + again.errors.join(' | '));
@@ -3502,33 +3688,6 @@ test('an update in the list can be installed again after its download failed and
   await page.context().close();
 });
 
-test('a double click on any way to answer a question leaves the next one open', async ({ admin }) => {
-  await saveTheme(admin, markerTheme('instance'));
-  const page = await openDesigner(admin);
-  const shown = () => page.evaluate(() => document.getElementById('ask-modal').style.display === 'flex' ? document.getElementById('ask-modal-title').textContent : 'nothing');
-  const yes = '#ask-modal-confirm-btn', no = '#ask-modal button:not(#ask-modal-confirm-btn)';
-  const wrong = [];
-  for (const [how, answer, first] of [
-    ['the button', () => page.dblclick(yes), true],
-    ['Cancel', () => page.dblclick(no), false],
-    ['the backdrop', () => page.mouse.dblclick(5, 5), false],
-  ]) {
-    await page.evaluate(() => { window.__answers = []; for (const i of [0, 1]) window.askConfirm(`Question ${i}`, 'Really?', 'Go').then((is) => { window.__answers[i] = is; }); });
-    await answer();
-    await new Promise((r) => setTimeout(r, 300));
-    const next = await shown();
-    if (next !== 'Question 1') wrong.push(`${how}: then ${next} was open`);
-    // A click of its own, after the time in which it would count as one more of the same
-    await new Promise((r) => setTimeout(r, 700));
-    if (next === 'Question 1') await page.click(yes);
-    const answers = JSON.stringify(await page.evaluate(() => window.__answers));
-    if (next === 'Question 1' && answers !== JSON.stringify([first, true])) wrong.push(`${how}: the answers were ${answers}`);
-  }
-  if (wrong.length) throw new Error(wrong.join(' | '));
-  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
-  await page.context().close();
-});
-
 test('Check for Updates finishes with a host that never answers, one that stalls mid-body and one that streams past the cap', async ({ admin }) => {
   // No content-length, so only counting the bytes as they arrive stops it
   let streamed = 0;
@@ -3590,6 +3749,46 @@ function designerControls(page) {
     ctrl: (key, shiftKey = false) => page.evaluate(([k, s]) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, ctrlKey: true, shiftKey: s })), [key, shiftKey]),
   };
 }
+
+test('a slider let go where it began adds nothing to Undo and leaves Redo alone', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openDesigner(admin);
+  const ui = designerControls(page);
+  const expectHue = async (want, after) => {
+    const { h } = await ui.now();
+    if (h !== want) throw new Error(`${after}: ${h}, expected ${want}`);
+  };
+  await page.click('.tab[data-tab="lch"]');
+  await page.locator('#sl-h').scrollIntoViewIfNeeded();
+  const slider = await page.$eval('#sl-h', (s) => {
+    window.__sent = [];
+    for (const type of ['input', 'change']) s.addEventListener(type, () => window.__sent.push(type));
+    const { left, top, width, height } = s.getBoundingClientRect();
+    return { left, width, y: top + height / 2 };
+  });
+  const x = (share) => slider.left + slider.width * share;
+  // By mouse, since not every hue has a pixel of its own to come back to
+  const pick = async (share) => { await page.mouse.click(x(share), slider.y); return (await ui.now()).h; };
+  const awayAndBack = async (share) => {
+    await page.evaluate(() => { window.__sent = []; });
+    await page.mouse.move(x(share), slider.y);
+    await page.mouse.down();
+    await page.mouse.move(x(0.8), slider.y);
+    await page.mouse.move(x(share), slider.y);
+    await page.mouse.up();
+    // Chrome tells of each move, and of no change in the end
+    const sent = await page.evaluate(() => window.__sent.join());
+    if (sent !== 'input,input') throw new Error('the slider sent ' + sent);
+  };
+  const first = await pick(0.3), second = await pick(0.5);
+  await awayAndBack(0.5);
+  await expectHue(second, 'after the drag');
+  await ui.click('undo-btn');
+  await expectHue(first, 'one Undo after the drag');
+  await awayAndBack(0.3);
+  await ui.click('redo-btn');
+  await expectHue(second, 'Redo after the drag');
+});
 
 test('Undo right after typing or turning a slider undoes just that, and Redo brings it back', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance'));
@@ -3764,7 +3963,7 @@ test('a designer whose stream got an HTTP error reconnects and reloads for a sav
 
 // A theme the Theme Designer Pro Launcher would sign, applied the way its chat
 // card applies it: the designer in a frame, told by postMessage
-// opts.personal applies it to the token's own theme, opts.mode to one mode; opts.before(page) runs in the chat's tab first
+// opts.personal applies it to the token's own theme, opts.mode to one mode; opts.before(page) runs in the chat's tab first, opts.ready(page) before the designer gets the theme
 async function applyChatTheme(admin, theme, undo, opts = {}) {
   const crypto = require('crypto');
   const secret = process.env.WEBUI_SECRET_KEY || 'tests';
@@ -3778,12 +3977,13 @@ async function applyChatTheme(admin, theme, undo, opts = {}) {
   await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
   await page.goto(BASE + '/health');
   if (opts.before) await opts.before(page);
+  await page.exposeFunction('__tdpReady', async () => { if (opts.ready) await opts.ready(page); });
   const ask = (action) => page.evaluate(({ src, sha, text, wait, action }) => new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     setTimeout(() => reject(new Error('the designer never answered')), wait);
-    addEventListener('message', function answer(e) {
+    addEventListener('message', async function answer(e) {
       if (e.source !== frame.contentWindow || !e.data || e.data.tdpChatTheme !== sha) return;
-      if (e.data.status === 'ready') frame.contentWindow.postMessage({ tdpChatTheme: sha, action, theme: text }, '*');
+      if (e.data.status === 'ready') { await window.__tdpReady(); frame.contentWindow.postMessage({ tdpChatTheme: sha, action, theme: text }, '*'); }
       else { removeEventListener('message', answer); frame.remove(); resolve(e.data); }
     });
     frame.src = src;
@@ -3794,6 +3994,24 @@ async function applyChatTheme(admin, theme, undo, opts = {}) {
   // Undo, as the card's button does: a new frame in the same tab
   return undo ? [applied, await ask('undo')] : applied;
 }
+
+test('a chat theme that comes just after another designer changed the gallery is refused and changes nothing', async ({ admin }) => {
+  const mode = JSON.parse(markerTheme('instance').state).dark, theme = (name) => ({ name, version: '1.0.0', ...Object.fromEntries(MODES.map((m) => [m, { ...mode, h: 77 }])) });
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [theme('Ember')] }) }, admin);
+  const answer = await applyChatTheme(admin, { ...theme('From the chat'), dark: { ...mode, h: 33 } }, false, { ready: async (page) => {
+    const designer = page.frames().find((frame) => /apply=/.test(frame.url()));
+    await new Promise((r) => setTimeout(r, 2000));  // its live connection opens once the page has loaded
+    await designer.evaluate(() => { document.getElementById('export-all-backups-btn').click(); });  // an open dialog holds its reload off
+    await saveGalleryElsewhere(admin, designer, { snapshots: [theme('Theirs')] });
+  } });
+  if (answer.status !== 'error' || !/gallery was changed elsewhere/.test(answer.message)) throw new Error('the chat was told ' + JSON.stringify(answer));
+  await new Promise((r) => setTimeout(r, 2000));
+  const names = ((await api('GET', ROUTE + '/library.json', undefined, admin)).json?.snapshots || []).map((t) => t.name).join(', ');
+  if (names !== 'Theirs') throw new Error('the gallery is now: ' + names);
+  const state = await savedState(admin), hues = MODES.map((m) => state[m].h);
+  if (hues.includes(33) || hues.includes(77)) throw new Error('the theme in use has colors from the chat: ' + hues.join());
+});
 
 // Everything a chat theme can change: the hue of each mode, the gallery, and the gallery theme each mode names
 const chatTheme = (name, h) => ({ name, dark: { h, c: 10, l: 16 }, light: { h, c: 10, l: 90 }, oled: { h, c: 10, l: 0 }, her: { h, c: 10, l: 90 } });
@@ -3873,9 +4091,6 @@ test('a theme applied from the chat just as someone else changes the gallery is 
   if (themes !== 'Theirs, Ember, Reef') throw new Error('the gallery is now ' + themes);
   if (hues !== JSON.stringify(byMode(100, 100))) throw new Error('the theme was applied all the same: ' + hues);
 });
-
-// The Install button of a card in Community Themes
-const installCommunity = (page, i) => page.$eval(`#community-themes-grid [data-community-idx="${i}"] .community-install-btn`, (button) => button.click());
 
 test('a gallery dialog, or the question after an import, stays with its theme when an install or another import lands meanwhile', async ({ admin }) => {
   const raw = 'https://raw.githubusercontent.com/example/themes/main/';
@@ -4463,7 +4678,7 @@ test('a gallery change that failed is dropped for another designer\'s gallery sa
     const page = await designerWithSaves(admin);
     page.saves.libraryPosted = 0;
     page.saves.libraryAnswer = 502;
-    await page.evaluate(() => { CSS_PRESETS.push({ name: 'Mine', code: 'a{}' }); syncLibrary(); });
+    await page.evaluate(() => { Library.edit('css', (list) => [...list, { name: 'Mine', code: 'a{}' }], { moved: Library.STAYS }); });
     await waitFor('the failed gallery save', async () => page.saves.libraryPosted > 0 || 'not sent');
     await new Promise((r) => setTimeout(r, 500));
     page.saves.libraryAnswer = null;
@@ -4495,7 +4710,7 @@ test('a designer in Draft pauses its gallery saves for another designer\'s galle
     await waitFor('the draft', async () => await inDraft(page) || 'not in Draft');
     page.saves.libraryPosted = 0;
     page.saves.libraryAnswer = 502;
-    await page.evaluate(() => { CSS_PRESETS.push({ name: 'Mine', code: 'a{}' }); syncLibrary(); });
+    await page.evaluate(() => { Library.edit('css', (list) => [...list, { name: 'Mine', code: 'a{}' }], { moved: Library.STAYS }); });
     await waitFor('the failed gallery save', async () => page.saves.libraryPosted > 0 || 'not sent');
     await new Promise((r) => setTimeout(r, 500));
     page.saves.libraryAnswer = null;
@@ -4503,7 +4718,7 @@ test('a designer in Draft pauses its gallery saves for another designer\'s galle
       library: JSON.stringify({ snapshots: [], css_presets: [{ name: 'Theirs', code: 'b{}' }] }) }, admin);
     await waitFor('the pause message', async () => /paused until this page reloads/.test(await page.$eval('#action-toast', (t) => t.innerText)) || 'no message');
     page.saves.libraryPosted = 0;
-    await page.evaluate(() => { CSS_PRESETS.push({ name: 'Later', code: 'c{}' }); syncLibrary(); });
+    await page.evaluate(() => { Library.edit('css', (list) => [...list, { name: 'Later', code: 'c{}' }], { moved: Library.STAYS }); });
     await new Promise((r) => setTimeout(r, 2000));
     if (page.saves.libraryPosted) throw new Error('a gallery change went out while paused');
     if (!/paused/.test(await page.$eval('#action-toast', (t) => t.innerText))) throw new Error('the paused gallery change said nothing');
@@ -4515,7 +4730,7 @@ test('a designer in Draft pauses its gallery saves for another designer\'s galle
     await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
     await new Promise((r) => setTimeout(r, 2500));
     if (asked) throw new Error('the reload asked before leaving on account of the gallery');
-    const after = await page.evaluate(() => CSS_PRESETS.map((p) => p.name));
+    const after = await page.evaluate(() => Library.css.map((p) => p.name));
     if (!after.includes('Theirs') || after.includes('Later')) throw new Error('the gallery after the reload: ' + JSON.stringify(after));
     if (!await inDraft(page) || !await page.$eval('#toggle-custom-css', (t) => t.checked)) throw new Error('the draft was lost on the reload');
     if (!/wasn.t saved/.test(await page.$eval('#action-toast', (t) => t.innerText))) throw new Error('the reload did not say the gallery change was lost');
@@ -4558,6 +4773,58 @@ test('a personal save that fails is held until Retry, which asks first over a th
     if ((await personalState()).dark.h !== 99) throw new Error('the reload saved what it kept without asking');
   } finally {
     await removePersonalTheme(user);
+  }
+});
+
+test('text typed while Retry or Publish waits for the server stays in the editor and is saved', async ({ admin, user }) => {
+  const SENTENCE = ' the quick brown fox jumps over the lazy dog';
+  const editor = '#custom-css-editor';
+  const typeOn = async (page, text) => {
+    await page.click(editor);
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(text, { delay: 60 });
+  };
+  const expectText = async (page, want, saved) => {
+    await waitFor('the save of what was typed', async () => {
+      const text = await page.inputValue(editor);
+      if (text !== want) throw new Error(`the editor holds ${JSON.stringify(text)}, expected ${JSON.stringify(want)}`);
+      return (await saved()).dark.customCSS === want || 'not saved';
+    });
+  };
+  const late = (page, pattern, method, ms) => page.route(pattern, async (route) => {
+    if (route.request().method() === method) await new Promise((r) => setTimeout(r, ms));
+    await route.continue().catch(() => {});
+  });
+  await saveTheme(admin, markerTheme('instance'));
+  try {
+    await saveTheme(user, markerTheme('mine'), true);
+    const personalState = async () => (await fetch(BASE + ROUTE + '/me/state.json', { headers: { Authorization: 'Bearer ' + user }, cache: 'no-store' })).json();
+    const mine = await designerWithSaves(user, true);
+    await mine.click('.tab[data-tab="custom"]');
+    await failOneSave(mine, 502);
+    await mine.waitForSelector('#tdp-held-save', { timeout: WAIT_MS });
+    const held = await mine.inputValue(editor);
+    await late(mine, /\/me\/(state\.json|theme\.css)/, 'GET', 1500);
+    await mine.click('#tdp-held-save button');
+    await typeOn(mine, SENTENCE);
+    await expectText(mine, held + SENTENCE, personalState);
+
+    // Publish repaints nothing either, for an edit made while it was on its way
+    const page = await designerWithSaves(admin);
+    await page.click('.tab[data-tab="custom"]');
+    await page.click('#draft-switch');
+    const before = await page.inputValue(editor);
+    await typeOn(page, ' a');
+    await new Promise((r) => setTimeout(r, 900));
+    await late(page, (url) => url.pathname === ROUTE, 'POST', 2500);
+    await page.click('#draft-publish-btn');
+    await typeOn(page, ' b');
+    await new Promise((r) => setTimeout(r, 900));
+    await typeOn(page, SENTENCE);
+    await expectText(page, before + ' a b' + SENTENCE, () => savedState(admin));
+  } finally {
+    await removePersonalTheme(user);
+    await saveTheme(admin, markerTheme('instance'));
   }
 });
 
@@ -4705,6 +4972,8 @@ test('a theme\'s own accent reaches theme CSS and Canvas FX, and other accents s
 
 test('the designer moves an older browser copy of its gallery to the server and keeps none', async ({ admin }) => {
   const LIBRARY_KEYS = ['owui_theme_snapshots', 'owui_canvas_presets', 'owui_css_presets', 'owui_gradient_presets'];
+  await api('POST', ROUTE, { reset: true }, admin);
+  await loseThemeFiles(admin, true);  // after a reset such a copy would not count
   await saveTheme(admin, markerTheme('instance'));
   await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [] }) }, admin);
   // What an older build left in this browser
@@ -5609,7 +5878,7 @@ test('a theme saved with one picture for every page keeps it on each page it sho
     // The designer gives each page it showed on a row of its own
     const page = await openDesigner(admin);
     await page.waitForSelector(pageRow('workspace', 'remove'), { state: 'attached', timeout: WAIT_MS });
-    const rows = await page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, (hiddenBackgrounds.pages[k] || {}).url || null])), PAGES);
+    const rows = await page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, (Theme.now.backgrounds?.pages?.[k] || {}).url || null])), PAGES);
     const want = Object.fromEntries(PAGES.map((k) => [k, k === 'notes' ? null : legacy]));
     if (JSON.stringify(rows) !== JSON.stringify(want)) throw new Error('the rows read the old picture as: ' + JSON.stringify(rows));
     // Removing it from one page keeps the file the others still show
@@ -5871,7 +6140,7 @@ async function throughDesigner(admin, themes) {
   for (let i = 0; i < themes.length; i++) {
     const text = await page.evaluate(async (n) => {
       window.__tdpBlob = null;
-      window.exportSnapshot(n);
+      document.querySelector(`#snapshot-list .preset-btn[data-index="${n}"] .export-snapshot`).click();
       return window.__tdpBlob ? window.__tdpBlob.text() : null;
     }, i);
     if (!text) throw new Error('no export of gallery theme ' + i);
@@ -5978,6 +6247,4897 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   if (failures.length) throw new Error(`${failures.length} problems:\n        ${failures.join('\n        ')}`);
 });
 
+// ── The script that runs on every Open WebUI page: how it takes an update, and what it keeps when one fails ──
+
+const PROXY_PAGE = { contentType: 'text/html', body: '<!DOCTYPE html>\n<html><head><title>Bad Gateway</title></head><body>Bad Gateway</body></html>' };
+
+// Opens Open WebUI as an account, `prepare` setting the page up first, and
+// waits until it has read its theme. A page signed in with a cookie reads twice,
+// for nobody and then for the account, and a save made before that is done would
+// reach it with those reads instead of over the live connection.
+async function openThemed(token, prepare) {
+  const page = await openPage({ token });
+  if (prepare) await prepare(page);
+  const reading = new Set();
+  let last = Date.now();
+  const paths = [...THEME_ASSETS.map((a) => ROUTE + a), ROUTE + '/events/bind', '/api/v1/auths/'];
+  page.on('request', (r) => { if (paths.includes(new URL(r.url()).pathname)) { reading.add(r); last = Date.now(); } });
+  ['requestfinished', 'requestfailed'].forEach((e) => page.on(e, (r) => { if (reading.delete(r)) last = Date.now(); }));
+  page.settled = () => waitFor('the page to finish reading its theme', async () =>
+    (!reading.size && Date.now() - last > 700) || [...reading].map((r) => r.url()));
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await page.settled();
+  return page;
+}
+
+// Answers a page's reads of the theme the way a proxy or a restarting server
+// would. The test fills in `answers` by path, '/theme.css' for one; a path it
+// leaves out reaches the server. `count` says how often each one was answered.
+async function answerThemeReads(page) {
+  const reads = { answers: {}, count: {} };
+  await page.route((url) => THEME_ASSETS.some((a) => url.pathname === ROUTE + a), async (route) => {
+    const asset = new URL(route.request().url()).pathname.slice(ROUTE.length);
+    const answer = reads.answers[asset];
+    if (!answer) return route.continue().catch(() => {});
+    await (answer === 'dropped' ? route.abort() : route.fulfill(answer)).catch(() => {});
+    reads.count[asset] = (reads.count[asset] || 0) + 1;
+  });
+  return reads;
+}
+
+// Puts a page in the background or brings it back to the front, as switching
+// tabs does. Headless Chrome counts every page as visible.
+function setVisibility(page, state) {
+  return page.evaluate((s) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => s === 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
+  }, state);
+}
+
+// Notes every value --tdp-vars takes from here on, one that lasts a single frame included
+function watchVars(page) {
+  return page.evaluate(() => {
+    window.__tdpVars = [];
+    (function look() {
+      const now = getComputedStyle(document.documentElement).getPropertyValue('--tdp-vars').trim();
+      if (!window.__tdpVars.includes(now)) window.__tdpVars.push(now);
+      requestAnimationFrame(look);
+    })();
+  });
+}
+
+const allParts = (name) => ({ vars: name, structural: name, gradient: name, custom: name });
+const settle = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('an animation that writes into the colors it was given isn\'t told the same ones again', async ({ admin }) => {
+  const script = `const page = document.documentElement;
+self.onmessage = (e) => { (window.__tdpTold ||= []).push(e.data.type); if (e.data.type === 'init' && e.data.theme) e.data.theme.mine = 1; };`;
+  const theme = (name) => markerTheme(name, { canvasEnabled: true, canvasScript: script });
+  try {
+    await saveTheme(admin, theme('one'));
+    const page = await openThemed(admin);
+    await page.waitForFunction(() => window.__tdpTold?.includes('init'), null, { timeout: WAIT_MS });
+    await saveTheme(admin, theme('two'));  // the same colors and script: a repaint and no more
+    await expectParts(page, { vars: 'two' });
+    await page.settled();
+    const told = (await page.evaluate(() => window.__tdpTold)).filter((type) => type === 'init' || type === 'theme').join();
+    if (told !== 'init') throw new Error('it was told ' + told);
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an update of which only the colors or only the animation arrives changes neither', async ({ admin, user }) => {
+  // The animation writes its name on <html>, as the CSS does its own. Naming
+  // `document` runs the script on the page, where it can.
+  const theme = (name) => markerTheme(name, { canvasEnabled: true,
+    canvasScript: `document.documentElement.dataset.tdpAnimation = "${name}";\nself.onmessage = function () {};` });
+  const shown = (page) => page.evaluate(() => ({
+    colors: getComputedStyle(document.documentElement).getPropertyValue('--tdp-structural').trim(),
+    animation: document.documentElement.dataset.tdpAnimation || '',
+  }));
+  const shows = (page, name, label) => waitFor(label, async () => {
+    const got = await shown(page);
+    return (got.colors === name && got.animation === name) || got;
+  });
+  const problems = [];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    for (const [whose, token, personal] of [['instance', admin, false], ['personal', user, true]]) {
+      await saveTheme(token, theme('first'), personal);
+      let reads;
+      const page = await openThemed(token, async (p) => { reads = await answerThemeReads(p); });
+      await shows(page, 'first', `the ${whose} theme`);
+      for (const half of ['/state.json', '/theme.css']) {
+        const failing = (personal ? '/me' : '') + half;
+        reads.answers[failing] = { status: 502, ...PROXY_PAGE };
+        await saveTheme(token, theme('next' + half.replace(/\W/g, '-')), personal);
+        await waitFor(`${failing} read for the update`, async () => reads.count[failing] > 0 || 'not read');
+        // The other half was asked for beside it, and has long arrived
+        await settle(500);
+        const got = await shown(page);
+        if (got.colors !== 'first' || got.animation !== 'first') problems.push(`with ${failing} failing the page shows ${JSON.stringify(got)}`);
+        delete reads.answers[failing];
+      }
+      // With both halves there, the page takes the next update
+      await saveTheme(token, theme('last'), personal);
+      await shows(page, 'last', `the ${whose} theme's next update`);
+    }
+  } finally {
+    await removePersonalTheme(user);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('an error page or a dropped request leaves the theme on the page, and an empty answer or a missing route takes it off', async ({ admin, user }) => {
+  const NOTHING_LEARNED = {
+    'a proxy\'s 502 page': { status: 502, ...PROXY_PAGE },
+    'a 503': { status: 503, body: '' },
+    'a 500': { status: 500, contentType: 'application/json', body: '{"detail":"Internal Server Error"}' },
+    'a 429': { status: 429, body: 'Too Many Requests' },
+    'a 401': { status: 401, contentType: 'application/json', body: '{"detail":"Not authenticated"}' },
+    'a proxy\'s 403 page': { status: 403, ...PROXY_PAGE },
+    'a dropped request': 'dropped',
+    'a proxy\'s sign-in page with status 200': { status: 200, ...PROXY_PAGE },
+  };
+  const NO_THEME = {
+    'a 404': { status: 404, contentType: 'application/json', body: '{"detail":"Not Found"}' },
+    'a 410': { status: 410, body: '' },
+    'a 204': { status: 204 },
+    'an empty 200': { status: 200, contentType: 'text/css', body: '' },
+  };
+  const problems = [];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveTheme(user, markerTheme('mine'), true);
+    const pages = [
+      // structural and gradient only: Open WebUI's custom.css has the instance
+      // theme's colors and custom CSS too, and the server still holds a theme
+      { whose: 'the instance theme', token: admin, prefix: '', kept: allParts('instance'), gone: { structural: '', gradient: '' } },
+      // Without a personal theme, the page shows the instance theme
+      { whose: 'a personal theme', token: user, prefix: '/me', kept: allParts('mine'), gone: allParts('instance') },
+    ];
+    for (const p of pages) {
+      p.page = await openThemed(p.token, async (page) => { p.reads = await answerThemeReads(page); });
+      await expectParts(p.page, p.kept, p.whose);
+    }
+    // Every read of the theme gets the same answer, as from behind a proxy.
+    // Coming back to the front is what makes the page read it.
+    const readAgain = async (p, answer) => {
+      p.reads.answers = answer ? { [p.prefix + '/theme.css']: answer, [p.prefix + '/state.json']: answer } : {};
+      p.reads.count = {};
+      await setVisibility(p.page, 'visible');
+      if (answer) await waitFor('the page reading its theme', async () => Object.keys(p.reads.count).length === 2 || p.reads.count);
+    };
+    for (const p of pages) {
+      for (const [what, answer] of Object.entries(NOTHING_LEARNED)) {
+        await readAgain(p, answer);
+        await settle(300);
+        const got = await readParts(p.page);
+        if (JSON.stringify(got) !== JSON.stringify(p.kept)) {
+          problems.push(`${what} left ${JSON.stringify(got)} of ${p.whose}`);
+          await readAgain(p, null);
+          await expectParts(p.page, p.kept, `${p.whose} back after ${what}`);
+        }
+      }
+      for (const [what, answer] of Object.entries(NO_THEME)) {
+        await readAgain(p, answer);
+        await expectParts(p.page, p.gone, `${p.whose} gone after ${what}`);
+        await readAgain(p, null);
+        await expectParts(p.page, p.kept, `${p.whose} back after ${what}`);
+      }
+    }
+  } finally {
+    await removePersonalTheme(user);
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('a theme another tab stores ten times over is read once, and never by a designer', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  // Three tabs of one browser. The designer first: it saves the theme it opens with.
+  const designer = await openDesigner(admin);
+  const app = await designer.context().newPage();
+  const other = await designer.context().newPage();
+  const reads = { app: {}, designer: {} };
+  let last = Date.now();
+  const count = (page, into) => page.on('request', (r) => {
+    const asset = THEME_ASSETS.find((a) => new URL(r.url()).pathname === ROUTE + a);
+    if (!asset) return;
+    into[asset] = (into[asset] || 0) + 1;
+    last = Date.now();
+  });
+  count(app, reads.app);
+  count(designer, reads.designer);
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  await waitFor('the theme on the page', async () => !!(await app.$('#owui-dev-live-theme')) || 'missing');
+  // Any page of the same address shares its storage. This one runs none of our code.
+  await other.goto(BASE + '/health');
+  await waitFor('the page to finish reading its theme', async () => Date.now() - last > 1500 || 'still reading');
+  [reads.app, reads.designer].forEach((r) => Object.keys(r).forEach((k) => delete r[k]));
+  // What a slider dragged in a designer writes: the state and the CSS, over and over
+  await other.evaluate(async () => {
+    const state = JSON.parse(localStorage.getItem('owui_dev_theme_v1') || '{}');
+    const css = localStorage.getItem('owui_dev_theme_v1_css') || '';
+    for (let i = 0; i < 10; i++) {
+      localStorage.setItem('owui_dev_theme_v1', JSON.stringify({ ...state, dark: { ...state.dark, h: i } }));
+      localStorage.setItem('owui_dev_theme_v1_css', css + '\n/* ' + i + ' */');
+      await new Promise((r) => setTimeout(r, 40));
+    }
+  });
+  await waitFor('the page reading the theme', async () => reads.app['/theme.css'] > 0 || 'not read');
+  await settle(1500);
+  const problems = [];
+  if (Object.values(reads.app).some((n) => n !== 1)) problems.push('the page read ' + JSON.stringify(reads.app));
+  if (Object.keys(reads.designer).length) problems.push('the designer read ' + JSON.stringify(reads.designer));
+  // The designer saved its own version of the theme as it opened
+  await saveTheme(admin, markerTheme('instance'));
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('a Global Reset, and turning the function off, take the palette off an open page', async ({ admin }) => {
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  let off = false;
+  const problems = [];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openThemed(admin);
+    const ways = {
+      'a Global Reset': () => api('POST', ROUTE, { reset: true }, admin),
+      'turning the function off': async () => { await toggle(); off = true; },
+    };
+    for (const [what, remove] of Object.entries(ways)) {
+      await saveTheme(admin, markerTheme('instance'));
+      // A load each time: Open WebUI's custom.css, read as the page loads,
+      // brings the palette and the custom CSS a second time
+      await page.goto(BASE + '/');
+      await loaderReady(page);
+      await page.settled();
+      await expectParts(page, allParts('instance'), 'the theme before ' + what);
+      await page.evaluate(() => { window.__tdpSamePage = true; });
+      await remove();
+      await expectParts(page, allParts(''), 'the theme after ' + what).catch((e) => problems.push(e.message));
+      if (!(await page.evaluate(() => window.__tdpSamePage === true))) throw new Error('the page reloaded');
+    }
+  } finally {
+    if (off) await toggle();
+    await saveTheme(admin, markerTheme('instance'));
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('with no theme, a page reads Open WebUI\'s custom.css once, however often it comes to the front', async ({ admin }) => {
+  await api('POST', ROUTE, { reset: true }, admin);
+  try {
+    let sheets = 0, themes = 0;
+    const page = await openThemed(admin, (p) => {
+      p.on('request', (r) => { if (new URL(r.url()).pathname === '/static/custom.css') sheets++; });
+      p.on('requestfinished', (r) => { if (r.url().endsWith(ROUTE + '/theme.css')) themes++; });
+    });
+    if (!themes) throw new Error('the page never asked for a theme');
+    for (let i = 0; i < 3; i++) {
+      const before = themes;
+      await setVisibility(page, 'visible');
+      await waitFor('the page asking for a theme again', async () => themes > before || 'not asked');
+    }
+    await settle(500);
+    if (sheets !== 1) throw new Error(`custom.css was read ${sheets} times`);
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a page whose stream gets an HTTP error opens a new one, waiting longer each time, and shows the theme saved meanwhile', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  // The stream opens and ends, as when Open WebUI stops. The proxy then answers
+  // twice in its place, and the fourth request waits for the save below.
+  const asked = [];
+  let release;
+  const saved = new Promise((r) => { release = r; });
+  const page = await openThemed(admin, async (p) => {
+    // The waits are partly random. For our own script the random part is the
+    // smallest, so two waits compare.
+    await p.addInitScript(() => {
+      const random = Math.random;
+      Math.random = () => (/\/static\/loader\.js/.test(new Error().stack || '') ? 0 : random());
+    });
+    await p.route((url) => url.pathname === ROUTE + '/events', async (route) => {
+      asked.push(Date.now());
+      if (asked.length === 1) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'retry: 100\n\nevent: hello\ndata: {"spread": 0}\n\n' }).catch(() => {});
+      if (asked.length <= 3) return route.fulfill({ status: 502, ...PROXY_PAGE }).catch(() => {});
+      await saved;
+      await route.continue().catch(() => {});
+    });
+  });
+  await expectParts(page, allParts('instance'));
+  await saveTheme(admin, markerTheme('meanwhile'));
+  release();
+  await waitFor('a new stream after each 502', async () => asked.length >= 4 || `${asked.length} requests`, 30000);
+  await expectParts(page, allParts('meanwhile'), 'the theme saved while the stream was down');
+  const waits = [asked[2] - asked[1], asked[3] - asked[2]];
+  if (waits[1] < waits[0] * 1.4) throw new Error('the waits after the two errors were ' + waits.join(' and ') + 'ms');
+  await saveTheme(admin, markerTheme('instance'));
+});
+
+test('a page whose closing was canceled still gets theme changes', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openThemed(admin);
+  await expectParts(page, allParts('instance'));
+  // Something unsaved, so Chrome asks "Leave site?", which it does only on a
+  // page the person has used
+  await page.evaluate(() => { window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'unsaved'; }); });
+  await page.keyboard.press('Shift');
+  const asked = page.waitForEvent('dialog', { timeout: WAIT_MS });
+  await page.close({ runBeforeUnload: true });
+  const dialog = await asked;
+  if (dialog.type() !== 'beforeunload') throw new Error('Chrome asked something else: ' + dialog.type());
+  await dialog.dismiss();
+  // One save while the page may still be reconnecting, one after it has
+  for (const name of ['right-after', 'later']) {
+    await saveTheme(admin, markerTheme(name));
+    await expectParts(page, allParts(name), `the save made ${name.replace('-', ' ')} staying`);
+  }
+  await saveTheme(admin, markerTheme('instance'));
+});
+
+test('a page that comes back to the front shows the theme saved while it was hidden', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openThemed(admin);
+  await expectParts(page, allParts('instance'));
+  await setVisibility(page, 'hidden');
+  await saveTheme(admin, markerTheme('meanwhile'));
+  await settle(1000);
+  await setVisibility(page, 'visible');
+  await expectParts(page, allParts('meanwhile'), 'the theme saved while the page was hidden');
+  await saveTheme(admin, markerTheme('instance'));
+});
+
+test('a page whose stream the browser closed in the background reopens it when it comes back', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openThemed(admin, (p) => p.addInitScript(() => {
+    window.__tdpStreams = [];
+    const Native = window.EventSource;
+    window.EventSource = function (url, init) {
+      const es = new Native(url, init);
+      window.__tdpStreams.push(es);
+      return es;
+    };
+    window.EventSource.prototype = Native.prototype;
+    ['CONNECTING', 'OPEN', 'CLOSED'].forEach((k) => { window.EventSource[k] = Native[k]; });
+  }));
+  await expectParts(page, allParts('instance'));
+  await waitFor('the page\'s stream', () => page.evaluate(() => window.__tdpStreams.some((s) => s.readyState === 1) || 'not open'));
+  // What iOS does to an installed app in the background: the stream ends and
+  // nothing tells the page
+  await setVisibility(page, 'hidden');
+  await page.evaluate(() => window.__tdpStreams.forEach((s) => s.close()));
+  await saveTheme(admin, markerTheme('meanwhile'));
+  await settle(500);
+  await setVisibility(page, 'visible');
+  await expectParts(page, allParts('meanwhile'), 'the theme saved while the page was hidden');
+  await saveTheme(admin, markerTheme('afterwards'));
+  await expectParts(page, allParts('afterwards'), 'a save after the page came back');
+  await saveTheme(admin, markerTheme('instance'));
+});
+
+test('a second person signing in on the same browser never sees the first one\'s theme, and its copy goes', async ({ admin, user }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, markerTheme('mine'), true);
+  try {
+    const page = await openPage();
+    await page.goto(BASE + '/auth');
+    await loaderReady(page);
+    await signInWithForm(page, USER);
+    await expectParts(page, allParts('mine'), 'the first person\'s theme');
+    // A full load, as Open WebUI's own sign-out does
+    await page.evaluate(() => localStorage.removeItem('token'));
+    await page.context().clearCookies();
+    await page.goto(BASE + '/auth');
+    await loaderReady(page);
+    await expectParts(page, allParts('instance'), 'after signing out');
+    await watchVars(page);
+    await signInWithForm(page, ADMIN);
+    const problems = [];
+    await waitFor('the first person\'s copy gone from this browser', async () =>
+      (await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('owui_tdp_personal_')))).join() || true, 8000)
+      .catch((e) => problems.push(e.message));
+    await expectParts(page, allParts('instance'), 'the second person\'s page');
+    const seen = await page.evaluate(() => window.__tdpVars);
+    if (seen.includes('mine')) problems.push('the second person\'s page showed ' + JSON.stringify(seen));
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await removePersonalTheme(user);
+  }
+});
+
+test('with browser storage nearly full, the copy of a personal theme stays the two halves of one theme', async ({ admin, user }) => {
+  // Without sections, which the state would carry too. The second theme's state is as
+  // long as the first one's, so there is room for it, and none for its css.
+  const theme = (name, h, pad = '') => {
+    const { css, state } = markerTheme(name);
+    return { css: css.replace('html {', `html { --pad: '${pad}';`), state: state.replaceAll('"h":250', `"h":${h}`) };
+  };
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, theme('first', 111), true);
+  try {
+    const page = await openThemed(user);
+    await expectParts(page, allParts('first'));
+    await page.evaluate(() => {
+      for (let size = 1 << 22, n = 0; size > 2000; ) {
+        try { localStorage.setItem('tdp-test-filler-' + n++, 'x'.repeat(size)); } catch { size >>= 1; }
+      }
+    });
+    await saveTheme(user, theme('second', 222, 'x'.repeat(20000)), true);
+    await expectParts(page, allParts('second'));
+    const kept = await page.evaluate(() => [localStorage.getItem('owui_tdp_personal_css'), localStorage.getItem('owui_tdp_personal_state')]
+      .map((text) => /second|"h":222/.test(text) ? 'second' : /first|"h":111/.test(text) ? 'first' : text && text.slice(0, 80)).join());
+    if (kept !== 'first,first') throw new Error(`the next page starts with the css and the state of ${kept}`);
+  } finally {
+    await removePersonalTheme(user);
+  }
+});
+
+test('a personal theme refused for want of a sign-in stays on the page and is asked for again', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, markerTheme('mine'), true);
+  try {
+    const refused = [];
+    let refusing = false;
+    // Open WebUI's short-lived access cookie has run out: each half is refused once
+    const page = await openThemed(user, (p) => p.route((url) => url.pathname.startsWith(ROUTE + '/me/'), async (route) => {
+      const asset = new URL(route.request().url()).pathname;
+      if (!refusing || refused.includes(asset)) return route.continue().catch(() => {});
+      refused.push(asset);
+      await route.fulfill({ status: 401, contentType: 'application/json', body: '{"detail":"Not authenticated"}' }).catch(() => {});
+    }));
+    await expectParts(page, allParts('mine'));
+    await watchVars(page);
+    refusing = true;
+    await saveTheme(user, markerTheme('mine-again'), true);
+    await waitFor('the refused reads', async () => refused.length === 2 || refused);
+    // Nothing else happens on the page: it asks again by itself
+    await waitFor('the personal theme asked for again', async () => {
+      const { vars } = await readParts(page);
+      return vars === 'mine-again' || vars;
+    }, 8000);
+    const seen = await page.evaluate(() => window.__tdpVars);
+    if (seen.some((v) => !v.startsWith('mine'))) throw new Error('on the way the page showed ' + JSON.stringify(seen));
+  } finally {
+    await removePersonalTheme(user);
+  }
+});
+
+test('a Global Reset takes the instance theme off its pages and leaves a personal theme on its own', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, markerTheme('mine'), true);
+  try {
+    const instance = await openThemed(admin);
+    const personal = await openThemed(user);
+    await expectParts(instance, allParts('instance'));
+    await expectParts(personal, allParts('mine'));
+    await watchVars(personal);
+    await api('POST', ROUTE, { reset: true }, admin);
+    await expectParts(instance, allParts(''), 'the instance theme after a Global Reset');
+    // Both pages heard of it at the same time
+    await settle(1000);
+    const seen = await personal.evaluate(() => window.__tdpVars);
+    if (seen.join() !== 'mine') throw new Error('after a Global Reset the page of a person with their own theme showed ' + JSON.stringify(seen));
+    await expectParts(personal, allParts('mine'), 'the personal theme after a Global Reset');
+  } finally {
+    await removePersonalTheme(user);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+// ── Canvas FX on real pages, and theme text in the designer ──
+
+// Everything the page's scripts post on a channel, from before they start
+async function recordChannel(page, name) {
+  await page.context().addInitScript((channel) => {
+    if (window !== window.top) return;
+    window.tdpHeard = window.tdpHeard || {};
+    window.tdpHeard[channel] = [];
+    new BroadcastChannel(channel).onmessage = (e) => window.tdpHeard[channel].push(e.data);
+  }, name);
+}
+const heardOn = (page, name) => page.evaluate((channel) => window.tdpHeard[channel], name);
+
+// A theme with a script (or other settings) of its own in some modes
+function withModes(theme, modes) {
+  const state = JSON.parse(theme.state);
+  Object.entries(modes).forEach(([mode, settings]) => Object.assign(state[mode], settings));
+  return { ...theme, state: JSON.stringify(state) };
+}
+
+// `document` in a script sends it to the page's own thread
+const onPageThread = (script) => 'void document;\n' + script;
+
+// What Open WebUI's Theme setting does
+const switchMode = (page, theme) => page.evaluate((t) => { localStorage.setItem('theme', t); window.applyTheme(); }, theme);
+
+const canvasGone = (page) => page.evaluate(() =>
+  ['owui-theme-canvas-bg', 'owui-canvas-script-runner', 'owui-theme-bg-color'].filter((id) => document.getElementById(id)).join() || true);
+
+// openPage's own init script can't read localStorage in a sandboxed frame
+const errorsOf = (page) => page.errors.filter((e) => !/The document is sandboxed/.test(e));
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('a page that repaints while its animation is still starting gets the main-thread fallback once the worker fails', async ({ admin }) => {
+  // Fails in a worker, which has no `window`, a second and a half after it started
+  const script = [
+    'var channel = new BroadcastChannel("tdp-starts");',
+    'if (typeof window === "undefined") {',
+    '  channel.postMessage("worker");',
+    '  for (var end = Date.now() + 1500; Date.now() < end;) {}',
+    '  window.tdpNeverSet = 1;',
+    '}',
+    'channel.postMessage("page");',
+    'self.onmessage = function () {};',
+  ].join('\n');
+  try {
+    await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: script }));
+    const page = await openPage({ token: admin });
+    await recordChannel(page, 'tdp-starts');
+    await page.goto(BASE + '/');
+    await page.waitForFunction(() => window.tdpHeard['tdp-starts'].length > 0 && window._owuiBootloaderReady, null, { timeout: WAIT_MS });
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => window.applyTheme());
+      await pause(100);
+    }
+    const early = await heardOn(page, 'tdp-starts');
+    if (early.join() !== 'worker') throw new Error('the repaints came too late, or restarted the animation: ' + early.join());
+    await waitFor('the script on the page\'s own thread', async () => (await heardOn(page, 'tdp-starts')).join() === 'worker,page' || (await heardOn(page, 'tdp-starts')).join());
+    if (!await page.$('#owui-theme-canvas-bg')) throw new Error('the fallback has no canvas');
+    // And one that runs isn't started again
+    await page.evaluate(() => window.applyTheme());
+    await pause(500);
+    const starts = await heardOn(page, 'tdp-starts');
+    if (starts.join() !== 'worker,page') throw new Error('a repaint started the running script again: ' + starts.join());
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an animation stops when no theme is left, after a Global Reset or Use instance theme', async ({ admin, user }) => {
+  const script = [
+    'var frames = 0, channel = new BroadcastChannel("tdp-drawn");',
+    'function tick() { channel.postMessage(++frames); requestAnimationFrame(tick); }',
+    'self.onmessage = function (e) { if (e.data.type === "init") tick(); };',
+  ].join('\n');
+  const fx = { canvasEnabled: true, canvasScript: script };
+  await saveTheme(admin, markerTheme('instance', fx));
+  await saveTheme(user, markerTheme('personal', fx), true);
+  try {
+    const [shared, own] = await Promise.all([admin, user].map(async (token) => {
+      const page = await openPage({ token });
+      await recordChannel(page, 'tdp-drawn');
+      await page.goto(BASE + '/');
+      return page;
+    }));
+    const drawn = async (page) => (await heardOn(page, 'tdp-drawn')).length;
+    const draws = (page, what) => waitFor(what, async () => (await drawn(page)) > 5 || await drawn(page));
+    const stops = async (page, what) => {
+      await waitFor(what, () => canvasGone(page));
+      // Past what was already on its way
+      await pause(300);
+      const at = await drawn(page);
+      await pause(1000);
+      if (await drawn(page) !== at) throw new Error(`${what}: the script still draws`);
+    };
+    await draws(shared, 'the instance theme\'s animation');
+    await draws(own, 'the personal theme\'s animation');
+    await expectParts(own, { vars: 'personal' });
+    await api('POST', ROUTE, { reset: true }, admin);
+    await stops(shared, 'the canvas after a Global Reset');
+    await expectParts(shared, { vars: '' }, 'the page after a Global Reset');
+    if (await canvasGone(own) === true) throw new Error('a Global Reset stopped the animation of a personal theme');
+    await removePersonalTheme(user);
+    await stops(own, 'the canvas after Use instance theme, with no instance theme');
+    await expectParts(own, { vars: '' }, 'the page after Use instance theme');
+    if (shared.errors.length || own.errors.length) throw new Error('page errors: ' + [...shared.errors, ...own.errors].join(' | '));
+  } finally {
+    await removePersonalTheme(user);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a browser without OffscreenCanvas runs a script written for a worker, keeps no finished frames, and repaints past a handler that throws', async ({ admin }) => {
+  // Each frame asks for twenty more callbacks and timeouts, so that a few
+  // seconds finish hundreds of them
+  const script = [
+    'var channel = new BroadcastChannel("tdp-worker-style"), frames = 0, timeouts = 0;',
+    'function noop() {}',
+    'function late() { timeouts++; }',
+    'function draw() {',
+    '  frames++;',
+    '  for (var i = 0; i < 20; i++) { requestAnimationFrame(noop); setTimeout(late, 0); }',
+    '  channel.postMessage({ frames: frames, timeouts: timeouts });',
+    '  requestAnimationFrame(draw);',
+    '}',
+    'self.addEventListener("message", function (e) {',
+    '  if (e.data.type !== "init") throw new Error("the handler throws on " + e.data.type);',
+    '  channel.postMessage("started");',
+    '  e.data.canvas.getContext("2d");',
+    '  draw();',
+    '});',
+  ].join('\n');
+  // Light keeps the custom CSS off app pages, so its repaint has something to take away
+  const theme = (name, flags) => withModes(markerTheme(name, { canvasEnabled: true, canvasScript: script, ...flags }), { light: { customCssAuthOnly: true, ...flags } });
+  try {
+    await saveTheme(admin, theme('instance'));
+    const page = await openPage({ token: admin });
+    await recordChannel(page, 'tdp-worker-style');
+    await page.context().addInitScript(() => {
+      delete HTMLCanvasElement.prototype.transferControlToOffscreen;
+      window.tdpCancelled = {};
+      ['cancelAnimationFrame', 'clearTimeout'].forEach((name) => {
+        const original = window[name];
+        window.tdpCancelled[name] = 0;
+        window[name] = function (id) { window.tdpCancelled[name]++; return original.call(window, id); };
+      });
+    });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    const last = async () => (await heardOn(page, 'tdp-worker-style')).slice(-1)[0] || 'nothing from the script';
+    await waitFor('300 finished frames and timeouts', async () => {
+      const now = await last();
+      return (now.frames > 15 && now.timeouts > 300) || now;
+    });
+    await expectParts(page, { custom: 'instance' }, 'Dark');
+    // The new palette reaches the script, whose handler throws on it
+    await switchMode(page, 'light');
+    await expectParts(page, { vars: 'instance', custom: '' }, 'Light, past the handler that throws');
+    // And so does another hue, with the same script, which goes on where it was
+    await saveTheme(admin, theme('another hue', { h: 30, c: 80 }));
+    await expectParts(page, { vars: 'another hue', custom: '' }, 'the saved theme, past the handler that throws');
+    await page.evaluate(() => window.applyTheme());
+    const at = (await last()).frames;
+    await waitFor('more frames after the handler threw', async () => (await last()).frames > at + 5 || await last());
+    const starts = (await heardOn(page, 'tdp-worker-style')).filter((m) => m === 'started').length;
+    if (starts !== 1) throw new Error(`a handler that throws got the script started ${starts} times`);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+
+    // Stopping cancels what is pending, not every frame there ever was
+    await page.evaluate(() => { window.tdpCancelled.cancelAnimationFrame = 0; window.tdpCancelled.clearTimeout = 0; });
+    await saveTheme(admin, markerTheme('plain'));
+    await waitFor('the canvas gone', () => canvasGone(page));
+    const cancelled = await page.evaluate(() => window.tdpCancelled);
+    if (cancelled.cancelAnimationFrame > 60 || cancelled.clearTimeout > 100) throw new Error('stopping the script went through finished frames or timeouts: ' + JSON.stringify(cancelled));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('mouse positions from a frame reach a script only as finite numbers, and the mouse still works after bad ones', async ({ admin }) => {
+  const script = [
+    'var channel = new BroadcastChannel("tdp-mouse");',
+    'var say = function (v) { return typeof v + " " + String(v); };',
+    'self.onmessage = function (e) {',
+    '  if (e.data.type === "init") channel.postMessage("ready");',
+    '  if (e.data.type === "mousemove") channel.postMessage(say(e.data.x) + ", " + say(e.data.y));',
+    '};',
+  ].join('\n');
+  // The worker in Dark, the page's own thread in Light
+  try {
+    await saveTheme(admin, withModes(markerTheme('instance', { canvasEnabled: true, canvasScript: script }), { light: { canvasScript: onPageThread(script) } }));
+    const page = await openPage({ token: admin });
+    await recordChannel(page, 'tdp-mouse');
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    const seen = async (what, want) => waitFor(what, async () => {
+      const got = await heardOn(page, 'tdp-mouse');
+      return JSON.stringify(got) === JSON.stringify(want) || got;
+    });
+    for (const mode of ['dark', 'light']) {
+      await page.evaluate(() => { window.tdpHeard['tdp-mouse'].length = 0; });
+      if (mode === 'light') await switchMode(page, 'light');
+      else await page.reload();
+      await seen(`the script started in ${mode}`, ['ready']);
+      // An artifact's frame: sandboxed, with an origin of its own. Moves go out
+      // once a page frame, so each message gets a few frames to itself.
+      const done = page.evaluate(() => new Promise((resolve) => {
+        const frame = document.createElement('iframe');
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.srcdoc = '<script>(' + (async () => {
+          const move = (x, y) => new Promise((r) => { parent.postMessage({ type: 'owui-canvas-mousemove', x, y }, '*'); setTimeout(r, 80); });
+          await move(11, 12);
+          for (const bad of ['7', NaN, Infinity, null, undefined, true, 7n, [7], { valueOf: 7 }, new Date(7)]) {
+            await move(bad, 8);
+            await move(8, bad);
+          }
+          await move(21.5, 22);
+          parent.postMessage('tdp-moves-sent', '*');
+        }).toString() + ')()</' + 'script>';
+        window.addEventListener('message', (e) => { if (e.data === 'tdp-moves-sent') { frame.remove(); resolve(); } });
+        document.body.appendChild(frame);
+      }));
+      await done;
+      await seen(`only the good positions in ${mode}`, ['ready', 'number 11, number 12', 'number 21.5, number 22']);
+      await page.mouse.move(301, 202);
+      await seen(`the real mouse after them in ${mode}`, ['ready', 'number 11, number 12', 'number 21.5, number 22', 'number 301, number 202']);
+    }
+    if (errorsOf(page).length) throw new Error('page errors: ' + errorsOf(page).join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+// Records when code in loader.js reads the text of the chat, or starts
+// watching the chat or the column around it
+async function recordChatWork(page) {
+  await page.context().addInitScript(() => {
+    if (window !== window.top) return;
+    const ours = () => /\/static\/loader\.js/.test(new Error().stack || '');
+    const work = window.tdpChatWork = [];
+    [[Node.prototype, 'textContent'], [HTMLElement.prototype, 'innerText']].forEach(([proto, name]) => {
+      const original = Object.getOwnPropertyDescriptor(proto, name);
+      Object.defineProperty(proto, name, {
+        ...original,
+        get() {
+          const el = this.nodeType === 1 ? this : this.parentElement;
+          if (el && el.closest('#messages-container') && ours()) work.push({ at: performance.now(), what: 'read' });
+          return original.get.call(this);
+        },
+      });
+    });
+    ['MutationObserver', 'ResizeObserver'].forEach((name) => {
+      const observe = window[name].prototype.observe;
+      window[name].prototype.observe = function (el) {
+        if (el && ['messages-container', 'chat-pane', 'chat-container', 'message-input-container'].includes(el.id) && ours()) work.push({ at: performance.now(), what: `${name} on #${el.id}` });
+        return observe.apply(this, arguments);
+      };
+    });
+  });
+}
+
+test('while a reply streams in, the chat is read for the animation every two seconds at most, and still while it streams', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: RELAY_SCRIPT }));
+    const chat = await makeChat(admin, 'streams', 2);
+    const page = await openPage({ token: admin });
+    await recordChatWork(page);
+    await page.goto(BASE + '/c/' + chat);
+    await loaderReady(page);
+    await listenToRelay(page);
+    await waitFor('the chat read once', () => page.evaluate(() => window.tdpChatWork.some((w) => w.what === 'read') || window.tdpChatWork));
+    await page.waitForSelector('#messages-container .chat-assistant', { timeout: WAIT_MS });
+    // Past the scan that what is left of the chat's own rendering asks for
+    await pause(2500);
+    const { reads, told, changes } = await page.evaluate(async () => {
+      const reply = document.querySelector('#messages-container .chat-assistant').appendChild(document.createElement('span'));
+      const from = performance.now();
+      let changes = 0;
+      while (performance.now() - from < 6500) {
+        reply.append(' token');
+        changes++;
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      const until = performance.now();
+      const during = (list) => list.filter((x) => x.at > from && x.at < until).map((x) => Math.round(x.at - from));
+      return {
+        // The messages of one scan are read within a few milliseconds
+        reads: during(window.tdpChatWork.filter((w) => w.what === 'read')).filter((at, i, all) => !i || at - all[i - 1] > 15),
+        told: during(window.tdpRelay.filter((m) => m.type === 'context')),
+        changes,
+      };
+    });
+    // Three in six and a half seconds, unless this machine holds one back
+    const found = JSON.stringify({ reads, told, changes });
+    if (changes < 40) throw new Error('the reply changed too seldom to tell: ' + found);
+    if (reads.length > 4 || told.length > 4) throw new Error('the chat was read more than every two seconds: ' + found);
+    if (reads.some((at, i) => i && at - reads[i - 1] < 1800)) throw new Error('two reads of the chat came less than two seconds apart: ' + found);
+    if (!told.length) throw new Error('the script heard nothing while the reply streamed: ' + found);
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an animation that ends just after a navigation leaves nothing behind that reads the new chat or speaks to the next script', async ({ admin }) => {
+  // On the page's own thread, where the old script's messages could reach the next one
+  const fx = (name) => ({
+    canvasEnabled: true,
+    canvasScript: onPageThread([
+      'var channel = new BroadcastChannel("tdp-context");',
+      'self.onmessage = function (e) {',
+      `  if (e.data.type === "init") channel.postMessage("${name} starts");`,
+      `  if (e.data.type === "context") channel.postMessage("${name} hears " + e.data.messages + " messages, " + e.data.chars);`,
+      '};',
+    ].join('\n')),
+  });
+  // Dark and Light have a script each, OLED none
+  try {
+    await saveTheme(admin, withModes(markerTheme('instance'), { dark: fx('first'), light: fx('next') }));
+    const two = await makeChat(admin, 'leaves-two', 2);
+    const four = await makeChat(admin, 'leaves-four', 4);
+    const page = await openPage({ token: admin });
+    await recordChannel(page, 'tdp-context');
+    await recordChatWork(page);
+    const heard = () => heardOn(page, 'tdp-context');
+    const hears = (what) => waitFor(what, async () => ((await heard()).slice(-1)[0] || '').startsWith(what + ',') || await heard());
+    await page.goto(BASE + '/c/' + four);
+    await loaderReady(page);
+    await hears('first hears 4 messages');
+    await page.waitForSelector(`a[href="/c/${two}"]`, { state: 'attached', timeout: WAIT_MS });
+    await page.evaluate((h) => document.querySelector(`a[href="${h}"]`).click(), '/c/' + two);
+    await hears('first hears 2 messages');
+    // The next chat arrives once the script that was running has ended, but
+    // before the last looks its watchers had planned
+    await page.route((url) => url.pathname === '/api/v1/chats/' + four, async (route) => { await pause(700); await route.continue(); });
+    // Back to the other chat, with the mode switched in the same event
+    const goAndSwitch = (go, theme) => page.evaluate(([delta, t]) => new Promise((resolve) => {
+      window.addEventListener('popstate', () => { localStorage.setItem('theme', t); window.applyTheme(); resolve(); }, { once: true });
+      history.go(delta);
+    }), [go, theme]);
+    await goAndSwitch(-1, 'light');
+    await hears('next hears 4 messages');
+    // The last look comes 4s after a navigation
+    await pause(5000);
+    const log = await heard();
+    const after = log.slice(log.indexOf('next starts') + 1);
+    if (after.some((m) => m.startsWith('first'))) throw new Error('the ended script still hears: ' + JSON.stringify(log));
+    if (after.some((m, i) => m === after[i - 1])) throw new Error('the next script was told the same twice: ' + JSON.stringify(log));
+
+    // And into a mode without an animation, with a scan of a changed message planned as well
+    await page.evaluate(() => document.querySelector('#messages-container .chat-assistant').append(' more'));
+    await goAndSwitch(1, 'oled-dark');
+    await waitFor('the canvas gone', () => canvasGone(page));
+    await page.evaluate(() => { window.tdpChatWork.length = 0; });
+    await pause(5000);
+    const shown = await page.locator('#messages-container').locator('.chat-user, .chat-assistant').count();
+    if (shown !== 2) throw new Error('the page should show the chat of two messages, not ' + shown);
+    const work = await page.evaluate(() => window.tdpChatWork.map((w) => w.what));
+    if (work.length) throw new Error('with the animation gone, the page still did: ' + [...new Set(work)].join(', '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('Center Calm counts as 0 in every script while Calm Chat Column is off, and as the script sets it while on', async ({ admin }) => {
+  // The line every published script has
+  const script = 'const CENTER_CALM   = 0.85;   // how much it fades behind the chat column (0-1)\nconst OPACITY = 0.6; // (0-1)\n' +
+    'self.tdpCalm = CENTER_CALM + " and " + OPACITY;\nvar channel = new BroadcastChannel("tdp-calm");\n' +
+    'setInterval(function () { channel.postMessage(self.tdpCalm); }, 100);\nself.onmessage = function () {};';
+  const kinds = {
+    'dark': ['in a worker', script],
+    'light': ['on the page\'s own thread', onPageThread(script)],
+    // One a chat model wrote: it can't reach the page's channel
+    'oled-dark': ['in a sandboxed frame', '/* tdp:isolated */\n' + script],
+  };
+  await saveTheme(admin, withModes(markerTheme('instance'), Object.fromEntries(Object.entries(kinds)
+    .map(([theme, [, canvasScript]]) => [theme.split('-')[0] === 'oled' ? 'oled' : theme, { canvasEnabled: true, canvasScript }]))));
+  try {
+    for (const [on, want] of [[false, '0 and 0.6'], [true, '0.85 and 0.6']]) {
+      await setValves(admin, { calm_chat_column: on });
+      const page = await openPage({ token: admin });
+      await recordChannel(page, 'tdp-calm');
+      await page.goto(BASE + '/');
+      await loaderReady(page);
+      for (const [theme, [where]] of Object.entries(kinds)) {
+        await page.evaluate(() => { window.tdpHeard['tdp-calm'].length = 0; });
+        if (theme !== 'dark') {
+          await switchMode(page, theme);
+          // Past what the script before it had already sent
+          await pause(500);
+          await page.evaluate(() => { window.tdpHeard['tdp-calm'].length = 0; });
+        }
+        await waitFor(`Center Calm ${where} with the valve ${on ? 'on' : 'off'}`, async () => {
+          const got = theme === 'oled-dark'
+            ? await Promise.all(page.workers().map((w) => w.evaluate(() => self.tdpCalm).catch(() => null)))
+            : [...new Set(await heardOn(page, 'tdp-calm'))];
+          return got.filter(Boolean).join() === want || got;
+        });
+      }
+      if (errorsOf(page).length) throw new Error('page errors: ' + errorsOf(page).join(' | '));
+    }
+  } finally {
+    await setValves(admin, {});
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a script gets the sign-in only while Canvas API Access is on, and only from the cookie named token', async ({ admin }) => {
+  const script = [
+    'var channel = new BroadcastChannel("tdp-sign-in"), got = null;',
+    'self.onmessage = function (e) {',
+    '  if (e.data.type === "init") got = { token: e.data.env.authToken, all: JSON.stringify(e.data, function (k, v) { return k === "canvas" ? undefined : v; }) };',
+    '};',
+    'setInterval(function () { if (got) channel.postMessage(got); }, 100);',
+  ].join('\n');
+  // The worker in Dark, the page's own thread in Light
+  await saveTheme(admin, withModes(markerTheme('instance', { canvasEnabled: true, canvasScript: script }), { light: { canvasScript: onPageThread(script) } }));
+  const DECOY = 'tdp-decoy-value';
+  const cookie = (name, value) => ({ name, value, url: BASE });
+  const signIns = async (withToken) => {
+    const page = await openPage({ token: admin });
+    await recordChannel(page, 'tdp-sign-in');
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    // Signed in, so Open WebUI has written its cookies for this load
+    await page.waitForSelector('#chat-input', { timeout: WAIT_MS });
+    const out = {};
+    for (const theme of ['light', 'dark']) {
+      // The decoy first, as document.cookie lists them by age. Newer Open WebUI
+      // keeps its own token cookie from scripts, so this one stands in for it.
+      await page.context().clearCookies({ name: 'token' });
+      await page.context().clearCookies({ name: 'mytoken' });
+      await page.context().addCookies([cookie('mytoken', DECOY)]);
+      if (withToken) await page.context().addCookies([cookie('token', admin)]);
+      // Another script, so this starts it with the cookies as they are now
+      await switchMode(page, theme);
+      await pause(500);
+      await page.evaluate(() => { window.tdpHeard['tdp-sign-in'].length = 0; });
+      await waitFor(`the script in ${theme}`, async () => (await heardOn(page, 'tdp-sign-in')).length > 0 || 'silent');
+      out[theme] = (await heardOn(page, 'tdp-sign-in')).slice(-1)[0];
+      const [cookies, stored] = await page.evaluate(() => [document.cookie, localStorage.getItem('token') || '']);
+      const at = [cookies.indexOf('mytoken='), cookies.search(/(^|; )token=/)];
+      if (at[0] < 0 || (withToken ? at[1] < at[0] : at[1] >= 0)) throw new Error('the page\'s cookies aren\'t the decoy' + (withToken ? ' and then the token' : ' alone') + ': found at ' + at);
+      out[theme].stored = stored;
+    }
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    return out;
+  };
+  // Which one it was, without printing a token
+  const named = (value) => (value === admin ? 'the token cookie' : value === DECOY ? 'another cookie\'s value' : value ? 'something else' : 'nothing');
+  try {
+    const off = await signIns(true);
+    for (const theme of ['dark', 'light']) {
+      if (off[theme].token !== '' || off[theme].all.includes(admin) || off[theme].all.includes(DECOY)) throw new Error(`with the valve off, the script in ${theme} got ${named(off[theme].token)}`);
+    }
+    await setValves(admin, { enable_canvas_api_access: true });
+    const on = await signIns(true);
+    for (const theme of ['dark', 'light']) {
+      if (on[theme].token !== admin) throw new Error(`with the valve on, the script in ${theme} got ${named(on[theme].token)}, not the token cookie`);
+    }
+    const alone = await signIns(false);
+    for (const theme of ['dark', 'light']) {
+      if (alone[theme].token !== alone[theme].stored) throw new Error(`without a token cookie, the script in ${theme} got ${named(alone[theme].token)}`);
+    }
+  } finally {
+    await setValves(admin, {});
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+// Text that sets window.tdpHostile if any part of a page runs it: out of a
+// string in an inline handler, plain or as an entity, out of an attribute in
+// either kind of quote, and as a tag
+const hostileText = (what) => `${what}');window.tdpHostile='${what} in a handler';//" onmouseover="window.tdpHostile='${what} as an attribute'" ` +
+  `' onfocusin='window.tdpHostile=1' x='><img src=x onerror="window.tdpHostile='${what} as a tag'">&#39;);window.tdpHostile='${what} as an entity';//`;
+
+// The same in the 120 characters a gradient preset's name keeps
+const SHORT_HOSTILE = `gradient');window.tdpHostile=1;//" onmouseover="window.tdpHostile=1" '><img src=x onerror="window.tdpHostile=1">`;
+
+// Nothing of it ran, and nothing of it waits in a handler or as a tag
+async function expectHostileTextInert(page, where) {
+  const found = await page.evaluate(() => {
+    const out = window.tdpHostile ? ['ran: ' + window.tdpHostile] : [];
+    document.querySelectorAll('*').forEach((el) => {
+      for (const a of el.attributes) {
+        if (/^on/i.test(a.name) && a.value.includes('tdpHostile')) out.push(`${a.name} on <${el.localName} class="${el.className}">: ${a.value.slice(0, 80)}`);
+        if (/^(href|src|action)$/i.test(a.name) && /^\s*javascript:/i.test(a.value)) out.push(`${a.name}="${a.value.slice(0, 80)}"`);
+      }
+      if (el.localName === 'img' && el.getAttribute('src') === 'x') out.push('a tag in <' + el.parentElement.localName + ' class="' + el.parentElement.className + '">');
+    });
+    return out;
+  });
+  if (found.length) throw new Error(`theme text came alive ${where}: ${found.slice(0, 3).join(' | ')}`);
+}
+
+const tooltipText = (page) => page.evaluate(() => {
+  const tip = document.querySelector('.owui-tooltip');
+  return tip && tip.classList.contains('visible') ? tip.textContent : '';
+});
+
+// A designer whose gallery, presets, catalog and update answers are all hostile
+async function openHostileDesigner(admin) {
+  const RAW = 'https://raw.githubusercontent.com/example/themes/main/';
+  const address = (file) => RAW + file + '?' + hostileText('address');
+  const modes = JSON.parse(markerTheme('instance').state);
+  const theme = (what, file, version, h = 250) => ({
+    name: hostileText(what + ' name'), description: hostileText(what + ' description'), author: hostileText(what + ' author'),
+    version: version + hostileText(what + ' version'), targetVersion: hostileText(what + ' target'),
+    repositoryUrl: 'javascript:window.tdpHostile="' + what + ' repository"', updateUrl: address(file),
+    ...Object.fromEntries(MODES.map((m) => [m, { ...modes[m], h, overrides: { ['--color-gray-50' + hostileText('override')]: hostileText('override') } }])),
+  });
+  const library = {
+    snapshots: [theme('listed', 'listed.json', '1.0.0'), theme('unlisted', 'unlisted.json', '1.0.0'), theme('broken', 'broken.json', '1.0.0')],
+    canvas_presets: [{ name: hostileText('script name'), script: 'self.onmessage = function () {}; // ' + hostileText('script') }],
+    css_presets: [{ name: hostileText('snippet name'), code: '/* ' + hostileText('snippet').replaceAll('*/', '') + ' */ .tdp { color: red; }' }],
+    gradient_presets: [{ name: SHORT_HOSTILE, type: 'linear', angle: 90, stops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }],
+  };
+  const listed = theme('manifest', 'listed.json', '2.0.0', 40);
+  const answers = {
+    'listed.json': theme('update', 'listed.json', '2.0.0', 40),
+    'unlisted.json': theme('update', 'unlisted.json', '3.0.0', 60),
+    'community.json': theme('community', 'community.json', '1.0.0', 80),
+    'manifest.json': { manifestVersion: '1.0', themes: { [hostileText('key')]: { name: listed.name, version: listed.version, author: listed.author, description: listed.description, updateUrl: listed.updateUrl } } },
+    'catalog.json': { themes: [{ ...theme('community', 'community.json', '1.0.0'), file: hostileText('file') + '.json', importUrl: address('community.json'), modes: { dark: { h: hostileText('hue'), c: 20, l: 20, hasFX: true, hasCSS: true } } }] },
+  };
+  await saveTheme(admin, markerTheme('instance'));
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify(library) }, admin);
+  const page = await openPage({ token: admin });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.route(/raw\.githubusercontent\.com/, (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop();
+    if (!answers[file]) return route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(answers[file]) });
+  });
+  await page.goto(BASE + ROUTE);
+  await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  await page.waitForSelector('#snapshot-list .preset-btn[data-index="2"]', { timeout: WAIT_MS });
+  await page.waitForSelector('#community-themes-grid .community-card', { timeout: WAIT_MS });
+  // Let it settle: it saves the theme it opened with
+  await pause(2500);
+  return page;
+}
+
+const emptyGallery = (admin) => api('POST', ROUTE,
+  { css: '', state: '', library: JSON.stringify({ snapshots: [], canvas_presets: [], css_presets: [], gradient_presets: [] }) }, admin);
+
+test('no name, version, description or address from a theme runs in the gallery, the presets, the catalog or the update list', async ({ admin }) => {
+  try {
+    const page = await openHostileDesigner(admin);
+    await silenceNativeDialogs(page);
+    // Every card, hovered and focused, then its dialogs, each opened and left again
+    const visit = async (selector, name, where) => {
+      const card = page.locator(selector).first();
+      await card.scrollIntoViewIfNeeded();
+      if (!(await card.textContent()).includes(name)) throw new Error(`the card ${where} doesn't show the name as it was written: ${(await card.textContent()).trim().slice(0, 300)}`);
+      await card.hover();
+      for (const button of await card.locator('button, a').all()) {
+        await button.hover({ force: true });
+        await button.focus();
+      }
+      await expectHostileTextInert(page, where);
+    };
+    const opens = async (trigger, dialog, where) => {
+      await page.click(trigger, { force: true });
+      await page.waitForSelector(dialog, { state: 'visible', timeout: WAIT_MS });
+      await expectHostileTextInert(page, where);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(dialog, { state: 'hidden', timeout: WAIT_MS });
+    };
+    await expectHostileTextInert(page, 'as the designer opened');
+    const card = (i) => `#snapshot-list .preset-btn[data-index="${i}"]`;
+    for (const [i, what] of ['listed', 'unlisted', 'broken'].entries()) await visit(card(i), hostileText(what + ' name'), 'in the gallery');
+    await opens(card(0) + ' .edit-snapshot', '#rename-modal', 'in the edit dialog');
+    await opens(card(0) + ' .delete-snapshot', '#delete-modal', 'in the delete dialog');
+    await opens(card(0) + ' .update-snapshot', '#overwrite-modal', 'in the overwrite dialog');
+    await opens(card(0) + ' .card-apply', '#sync-modal', 'in Apply Library Theme');
+    await opens(card(1) + ' .check-update-snapshot', '#update-modal', 'in one theme\'s update');
+
+    // The update list: one theme the manifest lists, one checked at its own
+    // address, one whose address answers with an error
+    await page.click('#check-updates-btn');
+    await page.waitForSelector('#update-results-modal', { state: 'visible', timeout: 30000 });
+    const list = await page.textContent('#update-results-list');
+    for (const want of ['Updates Available (2)', 'Errors (1)', hostileText('listed name'), hostileText('unlisted name'), hostileText('broken name'), hostileText('manifest version'), hostileText('update version')]) {
+      if (!list.includes(want)) throw new Error(`the update list lacks ${JSON.stringify(want.slice(0, 60))}`);
+    }
+    await expectHostileTextInert(page, 'in the update list');
+    const rows = page.locator('#update-results-list .update-result-row');
+    for (let i = 0; i < 2; i++) {
+      await rows.nth(i).getByRole('button', { name: /Diff/ }).click();
+      await waitFor('the diff', async () => /Mode/.test(await rows.nth(i).textContent()) || 'not shown');
+      for (const mode of await rows.nth(i).locator('button[aria-expanded]').all()) await mode.click();
+      await expectHostileTextInert(page, 'in an update\'s diff');
+    }
+    await rows.nth(1).getByRole('button', { name: 'Ignore' }).click();
+    await expectHostileTextInert(page, 'after Ignore');
+    await rows.nth(0).getByRole('button', { name: 'Update', exact: true }).click();
+    await waitFor('the update installed', async () => {
+      const lib = await api('GET', ROUTE + '/library.json', undefined, admin);
+      return lib.json.snapshots[0].version === '2.0.0' + hostileText('update version') || lib.json.snapshots[0].version;
+    });
+    await expectHostileTextInert(page, 'after Update');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#update-results-modal', { state: 'hidden', timeout: WAIT_MS });
+
+    // The catalog's card, then the theme it installs
+    await visit('#community-themes-grid .community-card', hostileText('community name'), 'in Community Themes');
+    await page.click('#community-themes-grid .community-install-btn');
+    await waitFor('the community theme installed', async () => (await libraryNames(admin)).length === 4 || 'not there');
+    await visit(card(0), hostileText('community name'), 'in the gallery after an install');
+
+    // The script, snippet and gradient galleries
+    for (const [tab, selector, name] of [['canvas', '#canvas-preset-gallery .preset-btn', hostileText('script name')], ['custom', '#css-preset-gallery .preset-btn', hostileText('snippet name')],
+      ['bg', '#gradient-preset-gallery [data-item="custom:0"]', SHORT_HOSTILE]]) {
+      await page.click('#tab-btn-' + tab);
+      await visit(selector, name, `under the ${tab} tab`);
+      const presets = page.locator(selector).first();
+      await presets.locator('.edit-snapshot').click({ force: true });
+      await pause(300);
+      await expectHostileTextInert(page, `in the rename dialog under the ${tab} tab`);
+      await page.keyboard.press('Escape');
+      await presets.locator('.card-apply').click({ force: true });
+      await pause(300);
+      await expectHostileTextInert(page, `after a preset under the ${tab} tab was applied`);
+      await page.keyboard.press('Escape');
+    }
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  } finally {
+    await emptyGallery(admin);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a theme card\'s tooltip shows the theme\'s own text as text', async ({ admin }) => {
+  try {
+    const page = await openHostileDesigner(admin);
+    const shows = async (what, wants) => {
+      // What the hover before it showed can still be there
+      await waitFor(`the tooltip of ${what}`, async () => (await tooltipText(page)).includes(wants[0].split("'")[0]) || await tooltipText(page) || 'none', 5000);
+      // An image that fails to load runs its handler a moment later
+      await pause(300);
+      await expectHostileTextInert(page, 'in the tooltip of ' + what);
+      const text = await tooltipText(page);
+      for (const want of wants) if (!text.includes(want)) throw new Error(`the tooltip of ${what} doesn't show the theme's text as it was written: ${text.slice(0, 300)}`);
+    };
+    const parts = (what) => ['name', 'version', 'author', 'description'].map((field) => hostileText(`${what} ${field}`));
+    await page.hover('#snapshot-list .preset-btn[data-index="0"] .card-apply', { force: true });
+    await shows('a gallery card', parts('listed'));
+    // From the keyboard too, on another card
+    await tabTo(page, '#snapshot-list .preset-btn[data-index="1"] .card-apply');
+    await shows('a gallery card focused from the keyboard', parts('unlisted'));
+    await page.locator('#community-themes-grid .community-card').first().hover();
+    await shows('a community card', [hostileText('community description')]);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  } finally {
+    await emptyGallery(admin);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+// ── The designer's dialogs, editors and imports ──
+
+// Opens the instance designer on a marker theme and the given gallery, and
+// leaves the marker theme and an empty gallery behind
+async function inDesigner(admin, { flags = {}, library = {} }, run) {
+  const saveGallery = (gallery) => api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [], ...gallery }) }, admin);
+  await saveTheme(admin, markerTheme('instance', flags));
+  await saveGallery(library);
+  // As openDesigner opens it, without the page's web fonts: their server once
+  // held the page's load up for half a minute
+  const page = await openPage({ token: admin });
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.goto(BASE + ROUTE);
+  await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  // Let it settle: it saves the theme it opened with
+  await new Promise((r) => setTimeout(r, 2500));
+  try {
+    await run(page);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    // Closed first, so it can't save its gallery over the empty one
+    await page.context().close();
+    await saveTheme(admin, markerTheme('instance'));
+    await saveGallery({});
+  }
+}
+
+// A theme file as the gallery exports one, `flags` in every mode
+function themeFile(name, flags = {}) {
+  const modes = JSON.parse(markerTheme('instance', flags).state);
+  return { name, ...modes };
+}
+
+// The names on the gallery's cards, in order
+const cardNames = (page) => page.$$eval('#snapshot-list .preset-btn .card-apply', (all) => all.map((b) => b.getAttribute('aria-label').replace(/^Apply /, '')).join());
+
+const showsDialog = (page, dialog, state = 'visible') => page.waitForSelector(dialog, { state, timeout: WAIT_MS })
+  .catch(() => { throw new Error(`${dialog} never got ${state}`); });
+
+const toastText = (page) => page.$eval('#action-toast', (t) => t.classList.contains('show') ? t.innerText : '');
+// What it said last, for a failure's message
+const lastToast = async (page) => `the last message: "${await page.innerText('#action-toast')}"`;
+
+// Files as a person picks them in an import dialog
+async function importFiles(page, [openButton, dialog, pickButton], files) {
+  await page.click(openButton);
+  await showsDialog(page, dialog);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: WAIT_MS }), page.click(pickButton)]);
+  await chooser.setFiles(files.map((f) => ({ name: f.name, mimeType: 'application/json', buffer: Buffer.from(f.text) })));
+}
+const THEME_FILES = ['#import-json-btn', '#import-theme-modal', '#import-file-trigger-btn'];
+const CSS_FILES = ['#import-css-btn', '#import-css-modal', '#import-css-file-trigger-btn'];
+
+async function importAddress(page, url) {
+  await page.click('#import-json-btn');
+  await showsDialog(page, '#import-theme-modal');
+  await page.fill('#import-url-input', url);
+  await page.click('#import-url-load-btn');
+}
+
+// Answers https://example.test/<name> with files[name], as a site that allows
+// other origins to read it
+const serveFiles = (page, files) => page.route('https://example.test/**', (route) => route.fulfill({
+  status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+  body: files[new URL(route.request().url()).pathname.slice(1)],
+}));
+
+test('Enter on a dialog\'s Cancel button cancels and deletes nothing', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember'), themeFile('Lagoon')] } }, async (page) => {
+    for (const [trigger, dialog] of [
+      ['#delete-all-themes-btn', '#delete-all-themes-modal'],
+      ['#snapshot-list .preset-btn[data-index="0"] .delete-snapshot', '#delete-modal'],
+    ]) {
+      await page.focus(trigger);
+      await page.keyboard.press('Enter');
+      await showsDialog(page, dialog);
+      await page.locator(dialog).getByRole('button', { name: 'Cancel' }).focus();
+      await page.keyboard.press('Enter');
+      await showsDialog(page, dialog, 'hidden');
+      const names = await cardNames(page);
+      if (names !== 'Ember,Lagoon') throw new Error(`Enter on Cancel in ${dialog} left the gallery with: ${names || 'nothing'}`);
+    }
+  });
+});
+
+test('Enter on a mode in the Sync dialog ticks it and applies nothing yet', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember', { h: 20 })] } }, async (page) => {
+    const hue = await page.$eval('#sl-h', (s) => s.value);
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .card-apply');
+    await showsDialog(page, '#sync-modal');
+    const light = page.locator('#sync-modal').getByRole('checkbox', { name: 'Light', exact: true });
+    await light.focus();
+    for (const want of ['false', 'true']) {
+      await page.keyboard.press('Enter');
+      if (!await page.isVisible('#sync-modal')) throw new Error('Enter on a mode closed the dialog');
+      if (await light.getAttribute('aria-checked') !== want) throw new Error(`Enter left the mode's tick at ${await light.getAttribute('aria-checked')}, not ${want}`);
+    }
+    await page.keyboard.press('Escape');
+    await showsDialog(page, '#sync-modal', 'hidden');
+    const now = await page.$eval('#sl-h', (s) => s.value);
+    if (now !== hue) throw new Error(`the theme was applied: the hue went from ${hue} to ${now}`);
+  });
+});
+
+test('arrow keys to the Backgrounds tab find its animation switch as the mode has it by then', async ({ admin }) => {
+  await inDesigner(admin, { flags: { canvasScript: 'self.onmessage = () => {};', canvasEnabled: false } }, async (page) => {
+    const check = async (on) => {
+      await page.click('#tab-btn-canvas');
+      await page.evaluate((on) => { const box = document.getElementById('toggle-canvas-fx'); if (box.checked !== on) box.click(); }, on);
+      await page.focus('#tab-btn-canvas');
+      await page.keyboard.press('End');
+      const got = await page.evaluate(() => ({ tab: document.activeElement.dataset.tab, usable: !document.getElementById('hidden-bg-behind').disabled, says: document.getElementById('hidden-bg-behind-why').style.display !== 'none' }));
+      if (got.tab !== 'backgrounds' || got.usable !== on || got.says === on) throw new Error(`with the animation ${on ? 'on' : 'off'}: ${JSON.stringify(got)}`);
+    };
+    await check(true);
+    await check(false);
+  });
+});
+
+test('Undo and Redo shortcuts work with Shift held and with Caps Lock on', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    const hue = () => page.$eval('#sl-h', (s) => s.value);
+    await page.click('#tab-btn-lch');
+    const before = await hue();
+    await page.focus('#sl-h');
+    await page.keyboard.press('ArrowRight');
+    const after = await hue();
+    if (after === before) throw new Error('the arrow key did not turn the slider');
+    // The letter a browser reports is a capital with either Shift or Caps
+    // Lock, and a small one with both or neither
+    const cdp = await page.context().newCDPSession(page);
+    const press = async (key, shift) => {
+      const event = { modifiers: 2 + (shift ? 8 : 0), key, code: 'Key' + key.toUpperCase(), windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) };
+      await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...event });
+      await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+    };
+    for (const [what, key, shift, want] of [
+      ['Ctrl+Z', 'z', false, before], ['Ctrl+Shift+Z', 'Z', true, after],
+      ['Ctrl+Z with Caps Lock', 'Z', false, before], ['Ctrl+Shift+Z with Caps Lock', 'z', true, after],
+      ['Ctrl+Z', 'z', false, before], ['Ctrl+Y with Caps Lock', 'Y', false, after],
+    ]) {
+      await press(key, shift);
+      const got = await hue();
+      if (got !== want) throw new Error(`${what} left the hue at ${got}, not ${want}`);
+    }
+  });
+});
+
+test('Escape closes each of the four import dialogs', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    for (const [tab, button, dialog, field] of [
+      ['themes', '#import-json-btn', '#import-theme-modal', '#import-url-input'],
+      ['custom', '#import-css-btn', '#import-css-modal', '#import-css-url-input'],
+      ['canvas', '#import-canvas-btn', '#import-canvas-modal', '#import-canvas-url-input'],
+      ['bg', '#import-gradient-btn', '#import-gradient-modal', '#import-gradient-url-input'],
+    ]) {
+      await page.click(`.tab[data-tab="${tab}"]`);
+      // Once as it opens, and once from its address field
+      for (const typed of [false, true]) {
+        await page.click(button);
+        await showsDialog(page, dialog);
+        if (typed) await page.fill(field, 'https://');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector(dialog, { state: 'hidden', timeout: 3000 })
+          .catch(() => { throw new Error(`Escape left ${dialog} open${typed ? ' from its address field' : ''}`); });
+      }
+    }
+  });
+});
+
+test('Minify in the CSS view shows the same CSS on one line, and back', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    const shown = () => page.$eval('#raw-css', (t) => t.value);
+    // The rules a browser reads out of the text
+    const rules = (css) => page.evaluate((text) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(text);
+      return [...sheet.cssRules].map((r) => r.cssText).join('\n');
+    }, css);
+    await page.click('#css-view-btn');
+    await showsDialog(page, '#css-view-modal');
+    const full = await shown();
+    if (full.split('\n').length < 20) throw new Error('the CSS view shows: ' + JSON.stringify(full.slice(0, 200)));
+    const minify = page.locator('#css-view-modal').getByRole('checkbox', { name: 'Minify' });
+    await minify.check();
+    const small = await shown();
+    if (small.split('\n').length !== 1 || small.length >= full.length) throw new Error(`with Minify on it shows ${small.split('\n').length} lines and ${small.length} of ${full.length} characters`);
+    if (await rules(small) !== await rules(full)) throw new Error('the minified CSS has other rules than the full one');
+    await minify.uncheck();
+    if (await shown() !== full) throw new Error('with Minify off again it shows other CSS than before');
+  });
+});
+
+// A mesh and a linear gradient in one theme: each type keeps its own points
+const TWO_GRADIENTS = {
+  gradientEnabled: true, gradientType: 'mesh',
+  gradientMeshPoints: [{ x: 20, y: 20, color: '#ff0000', spread: 50 }, { x: 80, y: 80, color: '#0000ff', spread: 50 }],
+  gradientStops: [{ color: '#ff0000', position: 20 }, { color: '#0000ff', position: 90 }],
+};
+
+test('a color picker in use stays in the page, and its color is one undo step once it closes', async ({ admin }) => {
+  await inDesigner(admin, { flags: { overrides: {}, ...TWO_GRADIENTS } }, async (page) => {
+    for (const [what, picker, go] of [
+      ['a variable', '.var-picker[data-var="--color-gray-50"]', ['#tab-btn-lch']],
+      ['a mesh point', '.mesh-stop-row[data-index="0"] input[type="color"]', ['.tab[data-tab="bg"]']],
+      ['a color stop', '.gradient-stop-row[data-index="0"] input[type="color"]', ['.gradient-type-pill[data-gtype="linear"]']],
+    ]) {
+      for (const button of go) await page.click(button);
+      const color = () => page.$eval(picker, (p) => p.value);
+      const before = await color();
+      await page.focus(picker);
+      // Headless Chrome opens no picker, so its events are sent for it: one
+      // input for each color passed over, and a change as it closes
+      const kept = await page.evaluate((selector) => {
+        const input = document.querySelector(selector);
+        const stays = ['#112233', '#223344', '#334455'].map((value) => {
+          input.value = value;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          return input.isConnected && document.activeElement === input;
+        });
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return stays;
+      }, picker);
+      if (kept.includes(false)) throw new Error(`${what}'s picker was replaced while in use: ${kept}`);
+      for (const [button, want] of [['#undo-btn', before], ['#redo-btn', '#334455']]) {
+        await page.click(button);
+        if (await color() !== want) throw new Error(`${button} after picking ${what}'s color shows ${await color()}, not ${want}`);
+      }
+    }
+  });
+});
+
+// A finger on the screen, through the browser, which sends the page its pointer
+// events. `cancel` ends it the way a browser does when it takes the touch for
+// itself, to scroll or for a system gesture.
+async function finger(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+  return {
+    down: (x, y) => send('touchStart', [{ x, y }]),
+    move: (x, y) => send('touchMove', [{ x, y }]),
+    cancel: () => send('touchCancel', []),
+  };
+}
+
+test('a slider stays in the page while it is dragged, and its list follows again after the drag, a cancelled one too', async ({ admin }) => {
+  await inDesigner(admin, { flags: TWO_GRADIENTS }, async (page) => {
+    const touch = await finger(page);
+    await page.click('.tab[data-tab="bg"]');
+    for (const [what, slider, type] of [
+      ['a mesh point\'s spread', '.mesh-stop-row[data-index="0"] .gradient-stop-slider', 'mesh'],
+      ['a stop\'s position', '.gradient-stop-row[data-index="0"] .gradient-stop-slider', 'linear'],
+    ]) {
+      await page.click(`.gradient-type-pill[data-gtype="${type}"]`);
+      const value = () => page.$eval(slider, (s) => s.value);
+      const before = await value();
+      for (const how of ['a mouse', 'a cancelled touch']) {
+        await page.locator(slider).scrollIntoViewIfNeeded();
+        const at = await page.$eval(slider, (s) => {
+          window.__slider = s;
+          const box = s.getBoundingClientRect();
+          return { left: box.left, width: box.width, x: box.left + box.width * (s.value - s.min) / (s.max - s.min), y: box.top + box.height / 2 };
+        });
+        const [down, move, end] = how === 'a mouse'
+          ? [async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); }, (x, y) => page.mouse.move(x, y), () => page.mouse.up()]
+          : [touch.down, touch.move, touch.cancel];
+        await down(at.x, at.y);
+        for (const share of [0.55, 0.65, 0.75]) {
+          await move(at.left + at.width * share, at.y);
+          if (!await page.evaluate(() => window.__slider.isConnected)) throw new Error(`${what} was replaced under ${how}`);
+        }
+        const dragged = await value();
+        await end();
+        if (dragged === before) throw new Error(`${how} did not move ${what}`);
+        // Undo changes the theme from elsewhere, and the list has to show it
+        await page.click('#undo-btn');
+        if (await value() !== before) throw new Error(`after ${how} dragged ${what}, Undo left the list at ${await value()}, not ${before}`);
+      }
+    }
+  });
+});
+
+test('a touch the browser cancels ends the drag on the mesh and position pads', async ({ admin }) => {
+  await inDesigner(admin, { flags: TWO_GRADIENTS }, async (page) => {
+    const touch = await finger(page);
+    await page.click('.tab[data-tab="bg"]');
+    const pad = async (selector) => {
+      await page.locator(selector).scrollIntoViewIfNeeded();
+      const box = await page.locator(selector).boundingBox();
+      return (x, y) => [box.x + box.width * x / 100, box.y + box.height * y / 100];
+    };
+    const dots = () => page.$$eval('#mesh-editor-pad .mesh-dot', (all) => all.map((d) => `${d.style.left} ${d.style.top}`));
+    const mesh = await pad('#mesh-editor-pad');
+    await touch.down(...mesh(20, 20));
+    await touch.move(...mesh(40, 60));
+    await touch.cancel();
+    if ((await dots())[0] !== '40% 60%') throw new Error('the touch did not move the point: ' + await dots());
+    // Undo moves the point back, and the pad has to show it
+    await page.click('#undo-btn');
+    if ((await dots())[0] !== '20% 20%') throw new Error('after a cancelled drag the mesh pad no longer follows the theme: ' + await dots());
+
+    await page.click('.gradient-type-pill[data-gtype="radial"]');
+    const center = () => page.$eval('#radial-xy-label', (l) => l.innerText);
+    const radial = await pad('#radial-xy-pad');
+    await touch.down(...radial(50, 50));
+    await touch.move(...radial(25, 75));
+    await touch.cancel();
+    const moved = await center();
+    if (moved === '50%, 50%') throw new Error('the touch did not move the center');
+    await page.mouse.move(...radial(80, 20));
+    await page.mouse.move(...radial(90, 10));
+    if (await center() !== moved) throw new Error(`after a cancelled drag the center follows the mouse without a press: ${await center()}, was ${moved}`);
+    await page.click('#undo-btn');
+    if (await center() !== '50%, 50%') throw new Error('Undo after the cancelled drag left the center at ' + await center());
+  });
+});
+
+test('arrow keys and Home move the position pad\'s center, and Tab leaves it', async ({ admin }) => {
+  const stops = [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }];
+  await inDesigner(admin, { flags: { gradientEnabled: true, gradientType: 'radial', gradientStops: stops } }, async (page) => {
+    await page.click('.tab[data-tab="bg"]');
+    await tabTo(page, '#radial-xy-pad');
+    const expectCenter = async (keys, x, y) => {
+      for (const key of keys) await page.keyboard.press(key);
+      const label = await page.$eval('#radial-xy-label', (l) => l.innerText);
+      if (label !== `${x}%, ${y}%`) throw new Error(`${keys.join(', ')} put the center at ${label}, not ${x}%, ${y}%`);
+    };
+    await expectCenter(['ArrowRight'], 51, 50);
+    await expectCenter(['ArrowDown'], 51, 51);
+    await expectCenter(['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp'], 49, 49);
+    await expectCenter(['Shift+ArrowLeft', 'Shift+ArrowDown'], 44, 54);
+    const expectSaved = (x, y) => waitFor('the saved center', async () => {
+      const { gradientRadialPosX, gradientRadialPosY } = (await savedState(admin)).dark;
+      return (gradientRadialPosX === x && gradientRadialPosY === y) || `${gradientRadialPosX}, ${gradientRadialPosY}`;
+    });
+    await expectSaved(44, 54);
+    await expectCenter(['Home'], 50, 50);
+    await expectSaved(50, 50);
+    for (const key of ['Tab', 'Shift+Tab', 'Shift+Tab']) await page.keyboard.press(key);
+    if (await page.evaluate(() => document.activeElement.id) === 'radial-xy-pad') throw new Error('Tab does not leave the pad');
+  });
+});
+
+test('a gradient file dropped on the designer goes to the Gradient gallery', async ({ admin }) => {
+  const stops = [{ color: '#112233', position: 0 }, { color: '#445566', position: 100 }];
+  await inDesigner(admin, {}, async (page) => {
+    const drop = (file) => page.evaluate(({ name, text }) => {
+      const data = new DataTransfer();
+      data.items.add(new File([text], name, { type: 'application/json' }));
+      window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+    }, { name: 'gradient.json', text: JSON.stringify(file) });
+    const expectInGallery = (names) => waitFor('the dropped gradients in the gallery', async () => {
+      const text = await page.$eval('#gradient-preset-gallery', (g) => g.textContent);
+      return names.every((n) => text.includes(n)) || lastToast(page);
+    });
+    // One gradient, then a list with a mesh in it
+    await drop({ name: 'Dropped Linear', type: 'linear', angle: 30, stops });
+    await expectInGallery(['Dropped Linear']);
+    await drop([
+      { name: 'Dropped Radial', type: 'radial', stops },
+      { name: 'Dropped Mesh', type: 'mesh', meshPoints: [{ x: 20, y: 20, color: '#ff0000', spread: 50 }, { x: 80, y: 80, color: '#0000ff', spread: 50 }], meshBgColor: '#000000' },
+    ]);
+    await expectInGallery(['Dropped Linear', 'Dropped Radial', 'Dropped Mesh']);
+    if (await cardNames(page)) throw new Error('a gradient went to the theme gallery: ' + await cardNames(page));
+  });
+});
+
+// A theme whose script names it, so the saved theme tells which one was applied
+const scriptedTheme = (name) => themeFile(name, { canvasEnabled: true, canvasScript: `self.onmessage = function () { /* tdp-import ${name} */ };` });
+// The shapes a file can have: a theme, a theme with a list beside it that isn't
+// a backup, and a backup
+const SHAPES = [
+  ['a theme', (name) => scriptedTheme(name)],
+  ['a theme with a themes list', (name) => ({ ...scriptedTheme(name), themes: [themeFile('Harmless')] })],
+  ['a backup', (name) => ({ isLibraryBackup: true, themes: [scriptedTheme(name)] })],
+];
+
+// Long enough for a theme that was applied to have been saved
+async function expectNoScriptSaved(admin) {
+  await new Promise((r) => setTimeout(r, 1500));
+  const script = MODES.map(async (m) => ((await savedState(admin))[m] || {}).canvasScript || '');
+  const found = (await Promise.all(script)).find((s) => s.includes('tdp-import'));
+  if (found) throw new Error('a theme nobody agreed to was applied: ' + found);
+}
+
+test('a theme with a script from a file or an address asks before it is applied, and No keeps it in the gallery only', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    const files = {};
+    await serveFiles(page, files);
+    const ways = [
+      ['a file', (name, text) => importFiles(page, THEME_FILES, [{ name: name + '.json', text }])],
+      ['an address', (name, text) => { files[name + '.json'] = text; return importAddress(page, `https://example.test/${name}.json`); }],
+    ];
+    let count = 0;
+    for (const [way, bring] of ways) {
+      for (const [shape, build] of SHAPES) {
+        const name = 'Scripted' + ++count;
+        await bring(name, JSON.stringify(build(name)));
+        await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS })
+          .catch(() => { throw new Error(`${shape} from ${way} was applied without a question`); });
+        const question = await page.innerText('#ask-modal');
+        if (!question.includes(name) || !/JavaScript/.test(question)) throw new Error(`${shape} from ${way} asked: ${question}`);
+        await page.locator('#ask-modal').getByRole('button', { name: 'Cancel' }).click();
+        await waitFor(`${shape} from ${way} in the gallery`, async () => (await cardNames(page)).startsWith(name) || await cardNames(page));
+      }
+    }
+    await expectNoScriptSaved(admin);
+    // And yes applies it
+    await importFiles(page, THEME_FILES, [{ name: 'agreed.json', text: JSON.stringify(scriptedTheme('Agreed')) }]);
+    await showsDialog(page, '#ask-modal');
+    await page.click('#ask-modal-confirm-btn');
+    await waitFor('the theme agreed to', async () => /tdp-import Agreed/.test((await savedState(admin)).dark.canvasScript) || 'not saved');
+  });
+});
+
+test('a pasted or linked theme with a script warns of it, and is only applied when told to', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    const ways = [
+      ['a paste', (theme) => page.evaluate((text) => {
+        document.activeElement?.blur();
+        const data = new DataTransfer();
+        data.setData('text/plain', text);
+        window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }));
+      }, JSON.stringify(theme))],
+      ['a link', async (theme) => {
+        // Another page in between, or only the address after the # would change
+        await page.goto(BASE + '/health');
+        await page.goto(BASE + ROUTE + '#tdp-import=json:' + encodeURIComponent(Buffer.from(JSON.stringify(theme)).toString('base64url')));
+      }],
+    ];
+    let count = 0;
+    for (const [way, bring] of ways) {
+      // A link only takes a file with a theme at its top level
+      for (const [shape, build] of SHAPES.slice(0, way === 'a link' ? 2 : 3)) {
+        const name = 'Scripted' + ++count;
+        await bring(build(name));
+        await showsDialog(page, '#import-clipboard-modal');
+        const offer = await page.innerText('#import-clipboard-modal');
+        if (!/Canvas FX animation scripts/.test(offer)) throw new Error(`${shape} from ${way} is offered without a word about its script: ${offer}`);
+        await page.click('#clipboard-import-noapply-btn');
+        await showsDialog(page, '#import-clipboard-modal', 'hidden');
+        await waitFor(`${shape} from ${way} in the gallery`, async () => (await cardNames(page)).startsWith(name) || await cardNames(page));
+      }
+      // Before the next page load, which would hide what an earlier one applied
+      await expectNoScriptSaved(admin);
+    }
+  });
+});
+
+test('loading the same theme from an address twice adds it once', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    // Most settings left out, and one theme without a name: what the gallery
+    // holds then differs from the file
+    const modes = (h) => ({ dark: { h, c: 40, l: 18 }, light: { h, c: 40, l: 95 } });
+    await serveFiles(page, { 'sparse.json': JSON.stringify({ name: 'Sparse', ...modes(30) }), 'nameless.json': JSON.stringify(modes(200)) });
+    for (const [url, want] of [['https://example.test/sparse.json', 'Sparse'], ['https://example.test/nameless.json', 'nameless,Sparse']]) {
+      await importAddress(page, url);
+      await waitFor('the theme in the gallery', async () => (await cardNames(page)) === want || await cardNames(page));
+      await importAddress(page, url);
+      await showsDialog(page, '#import-theme-modal', 'hidden');
+      await waitFor(`the second load of ${url}`, async () => /already/i.test(await toastText(page)) || `${await cardNames(page)}, ${await lastToast(page)}`);
+      if (await cardNames(page) !== want) throw new Error(`loaded twice, the gallery holds ${await cardNames(page)}`);
+    }
+  });
+});
+
+test('an import file can be up to 16 MB, from a file or an address, and a bigger one is refused', async ({ admin }) => {
+  // Spaces after the JSON make a file any size and leave the gallery small
+  const sized = (json, mb) => JSON.stringify(json).padEnd(mb * 1024 * 1024);
+  const backup = (name) => ({ isLibraryBackup: true, themes: [themeFile(name)] });
+  await inDesigner(admin, {}, async (page) => {
+    await serveFiles(page, { 'fits.json': sized(backup('FromAddress'), 15.5), 'over.json': sized(backup('OverAddress'), 17) });
+    const expectCards = (want, what) => waitFor(what, async () => (await cardNames(page)) === want || `${await cardNames(page)}, ${await lastToast(page)}`);
+    await importFiles(page, THEME_FILES, [{ name: 'fits.json', text: sized(backup('FromFile'), 15.5) }]);
+    await expectCards('FromFile', 'a 15.5 MB file');
+    await importAddress(page, 'https://example.test/fits.json');
+    await expectCards('FromAddress,FromFile', 'a 15.5 MB address');
+
+    // Its toast says something of its own, so a message from before isn't taken for it
+    await page.$eval('#action-toast', (t) => { t.innerText = ''; });
+    await importFiles(page, THEME_FILES, [{ name: 'over.json', text: sized(backup('OverFile'), 17) }]);
+    await waitFor('a message about a 17 MB file', async () => !!(await toastText(page)) || 'nothing said');
+    await importAddress(page, 'https://example.test/over.json');
+    await waitFor('a message about a 17 MB address', async () => {
+      const status = await page.innerText('#import-url-status');
+      return /too large/i.test(status) || status;
+    });
+    if (await cardNames(page) !== 'FromAddress,FromFile') throw new Error('a 17 MB file was imported: ' + await cardNames(page));
+    await page.keyboard.press('Escape');
+
+    // The other galleries' own import dialogs take files the same way
+    await page.click('.tab[data-tab="custom"]');
+    const snippets = { isCssBackup: true, css_presets: [{ name: 'Big Snippet File', code: '.markdown-prose { letter-spacing: 0.01em; }' }] };
+    await importFiles(page, CSS_FILES, [{ name: 'snippets.json', text: sized(snippets, 15.5) }]);
+    await waitFor('a snippet from a 15.5 MB file', async () => (await page.$eval('#tab-custom', (t) => t.textContent)).includes('Big Snippet File') || lastToast(page));
+  });
+});
+
+test('the JSON editors save only what is a theme', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember'), themeFile('Lagoon')] } }, async (page) => {
+    const notThemes = ['[]', '5', '{"a":1}', 'null', '"text"', '{"name":"No modes"}', '{"name":"Half",'];
+    // A Save that isn't there to press is as good as one that refuses
+    const save = async (field, button, text) => {
+      await page.fill(field, text);
+      if (await page.isEnabled(button)) await page.click(button);
+    };
+    const refuseAll = async (dialog, field, button) => {
+      for (const text of notThemes) {
+        await save(field, button, text);
+        const names = await cardNames(page);
+        if (names !== 'Ember,Lagoon') throw new Error(`${dialog} saved ${text}, and the gallery shows: ${names || 'nothing'}`);
+        if (!await page.isVisible(dialog)) throw new Error(`${dialog} closed on ${text}, as if it had saved it`);
+      }
+    };
+    await page.click('#save-snapshot-btn');
+    await showsDialog(page, '#save-modal');
+    await page.click('#save-json-edit-btn');
+    await showsDialog(page, '#save-json-edit-modal');
+    await refuseAll('#save-json-edit-modal', '#save-json-edit-textarea', '#save-json-save-btn');
+    await save('#save-json-edit-textarea', '#save-json-save-btn', JSON.stringify(themeFile('Typed')));
+    await showsDialog(page, '#save-json-edit-modal', 'hidden');
+    if (await cardNames(page) !== 'Typed,Ember,Lagoon') throw new Error('a theme typed in the editor gave: ' + await cardNames(page));
+    await page.focus('#snapshot-list .preset-btn[data-index="0"] .delete-snapshot');
+    await page.keyboard.press('Enter');
+    await page.click('#confirm-delete-btn');
+
+    await page.focus('#snapshot-list .preset-btn[data-index="0"] .edit-snapshot');
+    await page.keyboard.press('Enter');
+    await showsDialog(page, '#rename-modal');
+    // The name field takes focus a moment after the dialog opens, and would
+    // take it from an editor opened before that
+    await page.waitForFunction(() => document.activeElement.id === 'rename-input', null, { timeout: WAIT_MS });
+    await page.click('#snapshot-json-edit-btn');
+    await showsDialog(page, '#snapshot-json-edit-modal');
+    await refuseAll('#snapshot-json-edit-modal', '#snapshot-json-edit-textarea', '#snapshot-json-save-btn');
+    await save('#snapshot-json-edit-textarea', '#snapshot-json-save-btn', JSON.stringify(themeFile('Embers')));
+    await showsDialog(page, '#snapshot-json-edit-modal', 'hidden');
+    if (await cardNames(page) !== 'Embers,Lagoon') throw new Error('a theme edited as JSON gave: ' + await cardNames(page));
+    await waitFor('the edited gallery saved', async () => (await libraryNames(admin)).join() === 'Embers,Lagoon' || await libraryNames(admin));
+  });
+});
+
+// ── The designer's saves, drafts, undo, gallery marks and several designers at once ──
+
+// Every page closed first, so no designer's late save lands after the clean-up
+async function leaveInstanceClean(admin) {
+  for (const context of browser.contexts()) await context.close();
+  await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots: [] }) }, admin);
+  await saveTheme(admin, markerTheme('instance'));
+}
+
+async function leaveUserClean(user) {
+  for (const context of browser.contexts()) await context.close();
+  await api('POST', ROUTE + '/me', { reset: true, wipe_library: true }, user);
+}
+
+// The user's own theme as the server delivers it, {} when there is none
+async function savedPersonalState(user) {
+  const res = await fetch(BASE + ROUTE + '/me/state.json', { headers: { Authorization: 'Bearer ' + user }, cache: 'no-store' });
+  return res.json();
+}
+
+async function savedGallery(token, personal) {
+  return (await api('GET', ROUTE + (personal ? '/me' : '') + '/library.json', undefined, token)).json || {};
+}
+
+// A marker theme whose modes take the settings given for them
+function themeWithModes(perMode, flags = {}) {
+  const theme = markerTheme('instance', flags);
+  const state = JSON.parse(theme.state);
+  Object.entries(perMode).forEach(([m, d]) => Object.assign(state[m], d));
+  return { ...theme, state: JSON.stringify(state) };
+}
+
+// A gallery of themes that differ in hue, so a save shows which one it came from
+async function saveGalleryOf(token, hues, extra = {}) {
+  const live = JSON.parse(markerTheme('instance').state);
+  const snapshots = Object.entries(hues).map(([name, h]) => ({ name, ...Object.fromEntries(MODES.map((m) => [m, { ...live[m], h }])) }));
+  const res = await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify({ snapshots, ...extra }) }, token);
+  if (res.status !== 200) throw new Error('Could not save the gallery: ' + JSON.stringify(res.json));
+}
+
+const actionToast = (page) => page.$eval('#action-toast', (t) => t.innerText);
+const clickById = (page, id) => page.evaluate((i) => document.getElementById(i).click(), id);
+const clickMode = (page, mode) => page.evaluate((m) => document.querySelector(`.mode-btn[data-mode="${m}"]`).click(), mode);
+const shownModes = (page) => page.$$eval('.mode-btn', (bs) => bs.filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.mode));
+const galleryCard = (list, name) => `${list} .preset-btn[aria-label="${name}"]`;
+const shownCards = (page, list) => page.$$eval(list + ' .preset-btn', (cs) => cs.map((c) => c.getAttribute('aria-label')).join(', '));
+// The cards marked as in use, by the name they show
+const markedCards = (page, list) => page.$$eval(list + ' .preset-btn.active-theme', (cs) => cs.map((c) => c.getAttribute('aria-label')).join(', ') || 'none');
+
+function typeInto(page, editor, text) {
+  return page.evaluate(([id, t]) => {
+    const e = document.getElementById(id);
+    e.value = t;
+    e.dispatchEvent(new Event('input', { bubbles: true }));
+  }, [editor, text]);
+}
+
+// Clicks a gallery theme's card and applies all of it to every mode offered
+async function applyGalleryTheme(page, name) {
+  await page.click(galleryCard('#snapshot-list', name) + ' .card-apply');
+  await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+  await page.click('#confirm-sync-btn');
+  await page.waitForSelector('#sync-modal', { state: 'hidden', timeout: WAIT_MS });
+}
+
+async function deleteCard(page, list, name, dialog = '#delete-modal', confirm = '#confirm-delete-btn') {
+  await page.click(galleryCard(list, name) + ' .delete-snapshot');
+  await page.waitForSelector(dialog, { state: 'visible', timeout: WAIT_MS });
+  const asked = await page.$eval(dialog, (d) => d.innerText);
+  if (!asked.includes(name)) throw new Error(`the × on ${name} asks: ${asked.replace(/\s+/g, ' ')}`);
+  await page.click(confirm);
+  await page.waitForSelector(dialog, { state: 'hidden', timeout: WAIT_MS });
+}
+
+// A designer that notes when it loaded (page.loads) and every save it sent
+// (page.posts), opened without the web fonts it asks Google for: a slow answer
+// there holds the page's load up for half a minute. `before` sets the page up.
+async function openWatchedDesigner(token, query = '', before) {
+  const page = await openPage({ token });
+  await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
+  await page.context().route(/^https:\/\/fonts\./, (route) => route.abort());
+  Object.assign(page, { loads: [], posts: [], onTheWay: new Set(), lastSaveAt: 0, streams: 0 });
+  const isSave = (r) => r.method() === 'POST' && [ROUTE, ROUTE + '/me'].includes(new URL(r.url()).pathname);
+  page.on('request', (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) {
+      page.loads.push(Date.now());
+      page.onTheWay.clear();
+      page.streams = 0;
+    } else if (isSave(r)) {
+      page.posts.push(r.postDataJSON() || {});
+      page.onTheWay.add(r);
+    } else return;
+    page.lastSaveAt = Date.now();
+  });
+  const answered = (r) => { if (page.onTheWay.delete(r)) page.lastSaveAt = Date.now(); };
+  page.on('requestfinished', answered);
+  page.on('requestfailed', answered);
+  page.on('response', (r) => { if (/\/events\?.*_badge=/.test(r.url())) page.streams++; });
+  if (before) await before(page);
+  await page.goto(BASE + ROUTE + query);
+  await designerSettled(page);
+  return page;
+}
+
+// Open, listening for other designers' saves, and done with the save it makes as it opens
+async function designerSettled(page) {
+  await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  await waitFor('the designer settling', async () =>
+    (page.streams > 0 && !page.onTheWay.size && Date.now() - page.lastSaveAt > 1200) || { streams: page.streams, saving: page.onTheWay.size });
+}
+
+test('a change made with only the mouse wheel reaches another open designer', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    // It opens on the tab with the sliders, as it was left there, so nothing has to be clicked
+    const wheel = await openWatchedDesigner(admin, '', (page) => page.addInitScript((key) => { sessionStorage.setItem(key, 'lch'); }, 'owui_theme_tool_tab'));
+    const other = await openWatchedDesigner(admin);
+    const loads = other.loads.length, box = await wheel.locator('#sl-h').boundingBox();
+    await wheel.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await wheel.mouse.wheel(0, -100);
+    await waitFor('the change made with the wheel', async () => { const { dark } = await savedState(admin); return dark.h === 121 || dark.h; });
+    await waitFor('the other designer\'s reload', async () => other.loads.length > loads || 'not reloaded', 20000);
+    await designerSettled(other);
+    const shown = await other.evaluate(() => document.getElementById('sl-h').value);
+    if (shown !== '121') throw new Error('the other designer shows hue ' + shown);
+    for (const page of [wheel, other]) expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('text typed in one mode is saved in that mode after a quick switch to another', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { customCSS: '/* dark */' }, light: { customCSS: '/* light */' } }, { customCssEnabled: true, autoScope: false }));
+    const page = await openWatchedDesigner(admin);
+    const editor = () => page.$eval('#custom-css-editor', (e) => e.value);
+    const expectSaved = (dark, light, label) => waitFor(label, async () => {
+      const s = await savedState(admin);
+      return (s.dark.customCSS === dark && s.light.customCSS === light) || { dark: s.dark.customCSS, light: s.light.customCSS };
+    }, 8000);
+    // All in one go, long before the editor applies what it was given
+    const typeAndSwitch = (text, mode, then) => page.evaluate(([t, m, next]) => {
+      const e = document.getElementById('custom-css-editor');
+      const type = (v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+      type(t);
+      document.querySelector(`.mode-btn[data-mode="${m}"]`).click();
+      if (next !== undefined) type(next);
+    }, [text, mode, then]);
+
+    await typeAndSwitch('/* typed in Dark */', 'light');
+    await expectSaved('/* typed in Dark */', '/* light */', 'text typed in Dark before a click on Light');
+    if (await editor() !== '/* light */') throw new Error('Light\'s editor shows ' + JSON.stringify(await editor()));
+    // Typing goes on in the other mode before the first text was applied
+    await typeAndSwitch('/* typed in Light */', 'dark', '/* typed in Dark again */');
+    await expectSaved('/* typed in Dark again */', '/* typed in Light */', 'text typed in Light, then in Dark');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a Publish the server turns down says why, also when the answer is a proxy\'s HTML page, and the draft stays', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openWatchedDesigner(admin);
+    let answer = null;
+    await page.route((url) => url.pathname === ROUTE, (route) =>
+      (route.request().method() === 'POST' && answer) ? route.fulfill(answer) : route.continue());
+    await clickById(page, 'draft-switch');
+    await flipCustomCss(page);
+    for (const [from, reply, reason] of [
+      ['a proxy', { status: 413, contentType: 'text/html', body: '<html><body><h1>Request Entity Too Large</h1></body></html>' }, /413/],
+      ['the function', { status: 400, contentType: 'application/json', body: '{"error":"refused for the test"}' }, /refused for the test/],
+    ]) {
+      answer = reply;
+      await clickById(page, 'draft-publish-btn');
+      let said = '';
+      await waitFor(`the reason ${from} gave`, async () => reason.test(said = await actionToast(page) || said) || said, 5000);
+      if (!await inDraft(page)) throw new Error(`the designer left Draft after ${from} turned the Publish down`);
+      if ((await savedState(admin)).dark.customCssEnabled === true) throw new Error('the refused Publish was saved');
+    }
+    // Still there to publish once the server takes it
+    answer = null;
+    await clickById(page, 'draft-publish-btn');
+    await waitFor('the draft published', async () => (await savedState(admin)).dark.customCssEnabled === true || 'not saved');
+    await waitFor('Draft off after the Publish', async () => !await inDraft(page) || 'still in Draft');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a save reloads the other open designer once, five seconds apart at least, and a designer that opens reloads none', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const first = await openWatchedDesigner(admin);
+    first.loads.length = 0;
+    // Not what a designer writes for it, so the second one saves as it opens
+    await saveTheme(admin, markerTheme('elsewhere'));
+    const second = await openWatchedDesigner(admin);
+    if (!second.posts.some((p) => p.css)) throw new Error('the second designer saved nothing as it opened');
+    // Longer than a reload waits for the page to be idle
+    await new Promise((r) => setTimeout(r, 3000));
+    if (first.loads.length) throw new Error('a designer that opened reloaded the other one');
+
+    // Someone works in the first: the second follows, and its own opening doesn't come back
+    second.loads.length = 0;
+    await first.mouse.click(5, 5);
+    await flipCustomCss(first);
+    await waitFor('the second designer following a save', async () => second.loads.length === 1 || second.loads.length);
+    await waitFor('its live connection after the reload', async () => second.streams > 0 || 'none');
+    await flipCustomCss(first);
+    await waitFor('the second designer following the next save', async () => second.loads.length === 2 || second.loads.length);
+    const apart = second.loads[1] - second.loads[0];
+    // Five seconds, less what a busy machine takes to note a load
+    if (apart < 4000) throw new Error(`it reloaded twice within ${apart}ms`);
+    // Past the time in which one more reload would have come
+    await new Promise((r) => setTimeout(r, 6500));
+    if (first.loads.length || second.loads.length !== 2) throw new Error(`the first designer reloaded ${first.loads.length} times, the second ${second.loads.length} times for two saves`);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a save carries the theme the designer shows, with an older copy in the browser\'s storage and with storage that takes nothing', async ({ admin }) => {
+  const OLD = JSON.stringify(JSON.parse(markerTheme('old', { h: 10 }).state));
+  const setHue = (page, h) => page.evaluate((v) => {
+    const s = document.getElementById('sl-h');
+    s.value = v;
+    s.dispatchEvent(new Event('input'));
+    s.dispatchEvent(new Event('change'));
+  }, String(h));
+  const hues = async () => { const s = await savedState(admin); return `${s.dark.h} and ${s.light.h}`; };
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const full = await openWatchedDesigner(admin, '', (page) => page.addInitScript((old) => {
+      try { localStorage.setItem('owui_dev_theme_v1', old); } catch (e) { /* a frame without storage */ }
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (this === window.sessionStorage) return set.call(this, k, v);
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      };
+    }, OLD));
+    if (await hues() !== '120 and 120') throw new Error('opening the designer over full storage saved hues ' + await hues());
+    await setHue(full, 200);
+    await waitFor('the slider saved over full storage', async () => (await hues()) === '200 and 120' || await hues(), 6000);
+    if (full.errors.length) throw new Error('page errors: ' + full.errors.join(' | '));
+    await full.context().close();
+
+    // Another Open WebUI tab writes the server's last state into the same key
+    // while the designer's save waits for the slider to stop
+    const page = await openWatchedDesigner(admin);
+    await page.evaluate((old) => {
+      const s = document.getElementById('sl-h');
+      for (const v of ['150', '205']) { s.value = v; s.dispatchEvent(new Event('input')); }
+      localStorage.setItem('owui_dev_theme_v1', old);
+    }, OLD);
+    await waitFor('the slider saved over another tab\'s older copy', async () => (await hues()) === '205 and 120' || await hues(), 6000);
+    // The CSS saved with it is the same theme's: a generated accent follows the hue
+    const css = await (await fetch(BASE + ROUTE + '/theme.css', { cache: 'no-store' })).text();
+    if (!/--tdp-accent: oklch\([\d.]+ [\d.]+ 205(\.0)?\)/.test(css)) throw new Error('the saved CSS isn\'t the saved theme\'s: ' + (css.match(/--tdp-accent: [^;]*/g) || []).join(' '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('opening the personal designer and clicking through its modes saves nothing, and the admin\'s next theme still arrives', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    await leaveUserClean(user);
+    const page = await openWatchedDesigner(user, '?scope=me');
+    for (const mode of [...await shownModes(page), 'dark']) {
+      await page.click(`.mode-btn[data-mode="${mode}"]`);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+    // The built-in animations may go into the user's own gallery; the theme may not
+    if (page.posts.some((p) => p.css || p.state)) throw new Error('looking at the modes saved the instance theme as the user\'s own');
+    if ((await savedPersonalState(user)).dark) throw new Error('looking at the modes made a personal theme');
+    const app = await openPage({ token: user });
+    await app.goto(BASE + '/');
+    await loaderReady(app);
+    await expectParts(app, { vars: 'instance' });
+    await saveTheme(admin, markerTheme('changed', { h: 60 }));
+    await expectParts(app, { vars: 'changed' }, 'the admin\'s next theme');
+
+    // A change does make the theme the user's own
+    await flipCustomCss(page);
+    await waitFor('the personal theme once something changed', async () => !!(await savedPersonalState(user)).dark || 'none');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('theme saves go out one at a time, gallery saves too, and the last change is what stays', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveGalleryOf(admin, { Ember: 20, Lagoon: 190, Moss: 130 });
+    const page = await openWatchedDesigner(admin);
+    const sent = { theme: [], gallery: [] }, onTheWay = { theme: 0, gallery: 0 }, together = new Set();
+    await page.route((url) => url.pathname === ROUTE, async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      const body = route.request().postDataJSON();
+      const kind = body.library ? 'gallery' : 'theme';
+      sent[kind].push(body);
+      if (++onTheWay[kind] > 1) together.add(kind);
+      // The first save of each kind is slow to arrive, the later ones aren't
+      if (sent[kind].length === 1) await new Promise((r) => setTimeout(r, 2500));
+      const res = await route.fetch().catch(() => null);
+      onTheWay[kind]--;
+      if (res) await route.fulfill({ response: res }).catch(() => {});
+    });
+    const setHue = (h) => page.evaluate((v) => {
+      const s = document.getElementById('sl-h');
+      s.value = v;
+      s.dispatchEvent(new Event('input'));
+      s.dispatchEvent(new Event('change'));
+    }, h);
+    await setHue('100');
+    await deleteCard(page, '#snapshot-list', 'Ember');
+    await waitFor('the first save of each kind', async () => (sent.theme.length > 0 && sent.gallery.length > 0) || { theme: sent.theme.length, gallery: sent.gallery.length });
+    await setHue('200');
+    await deleteCard(page, '#snapshot-list', 'Lagoon');
+    await waitFor('every save landed', async () => (sent.gallery.length > 1 && !onTheWay.gallery && !onTheWay.theme &&
+      JSON.parse(sent.theme[sent.theme.length - 1].state).dark.h === 200) || { theme: sent.theme.length, gallery: sent.gallery.length, onTheWay });
+    await new Promise((r) => setTimeout(r, 1000));
+    const problems = [...together].map((kind) => `a ${kind} save went out while the one before was still on its way`);
+    const hue = (await savedState(admin)).dark.h, names = await libraryNames(admin);
+    if (hue !== 200) problems.push(`the saved hue is ${hue}, the last one set 200`);
+    if (names.join() !== 'Moss') problems.push(`the saved gallery is ${names}, what was left is Moss`);
+    if (problems.length) throw new Error(problems.join('; '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the mark on the gallery theme in use stays on it through adds, deletes, Undo, Redo and a reload, in every mode', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveGalleryOf(admin, { Ember: 20, Moss: 130, Reef: 170, Lagoon: 190 });
+    const page = await openWatchedDesigner(admin);
+    const expectMark = async (name, when) => {
+      for (const mode of ['light', 'dark']) {
+        await clickMode(page, mode);
+        const marked = await markedCards(page, '#snapshot-list');
+        if (marked !== name) throw new Error(`${when}, ${mode} marks ${marked}, not ${name}`);
+      }
+    };
+    // What the server holds: each mode's note, looked up in the saved gallery
+    const expectSavedMark = (name, gallery, when) => waitFor(when, async () => {
+      const refs = (await savedState(admin))._activeThemeRef || {}, names = await libraryNames(admin);
+      const got = ['dark', 'light'].map((m) => refs[m] && refs[m].type === 'snapshot' ? names[refs[m].id] : null);
+      return (names.join() === gallery && got.every((n) => n === name)) || { got, names };
+    }, 8000);
+
+    await applyGalleryTheme(page, 'Reef');
+    await applyGalleryTheme(page, 'Lagoon');
+    await expectMark('Lagoon', 'after applying it');
+    await deleteCard(page, '#snapshot-list', 'Ember');
+    await expectMark('Lagoon', 'after deleting the first theme');
+    await expectSavedMark('Lagoon', 'Moss,Reef,Lagoon', 'the saved mark after deleting the first theme');
+    await clickById(page, 'undo-btn');
+    await expectMark('Reef', 'after Undo');
+    await clickById(page, 'redo-btn');
+    await expectMark('Lagoon', 'after Redo');
+
+    // Adding one puts it first; saving it marks it in the mode being edited only
+    await clickById(page, 'save-snapshot-btn');
+    await page.fill('#theme-name-input', 'Zest');
+    await page.click('#confirm-save-btn');
+    await clickMode(page, 'light');
+    if (await markedCards(page, '#snapshot-list') !== 'Lagoon') throw new Error('after adding a theme, light marks ' + await markedCards(page, '#snapshot-list'));
+    await clickById(page, 'undo-btn');
+    await expectMark('Reef', 'after adding a theme and Undo');
+
+    // Nothing else changes after this delete, so only the moved mark can be saved
+    await expectSavedMark('Reef', 'Zest,Moss,Reef,Lagoon', 'the saved mark after Undo');
+    await deleteCard(page, '#snapshot-list', 'Moss');
+    await expectSavedMark('Reef', 'Zest,Reef,Lagoon', 'the saved mark after deleting another theme');
+    await page.reload();
+    await designerSettled(page);
+    await expectMark('Reef', 'after a reload');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('saving, deleting and renaming a snippet or an animation marks the one in use now', async ({ admin }) => {
+  const KINDS = [
+    { what: 'snippet', tab: 'custom', editor: 'custom-css-editor', save: 'save-css-btn', name: '#css-name-input', confirm: '#confirm-save-css-btn',
+      list: '#css-preset-gallery', del: ['#delete-css-modal', '#confirm-delete-css-btn'], rename: ['#rename-css-input', '#confirm-rename-css-btn'],
+      field: 'css_presets', note: '_activeCssRef', text: (n) => `.tdp-test-${n} { color: inherit; }` },
+    { what: 'animation', tab: 'canvas', editor: 'canvas-fx-editor', save: 'save-canvas-btn', name: '#canvas-name-input', confirm: '#confirm-save-canvas-btn',
+      list: '#canvas-preset-gallery', del: ['#delete-canvas-modal', '#confirm-delete-canvas-btn'], rename: ['#rename-canvas-input', '#confirm-rename-canvas-btn'],
+      field: 'canvas_presets', note: '_activeCanvasRef', text: (n) => `self.onmessage = function () { /* ${n} */ };` },
+  ];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveGalleryOf(admin, { Ember: 20 });
+    const page = await openWatchedDesigner(admin);
+    // Another theme loaded, and Undo and Redo, so nothing is as it was when the page opened
+    await applyGalleryTheme(page, 'Ember');
+    const undoRedo = async () => { await clickById(page, 'undo-btn'); await clickById(page, 'redo-btn'); };
+    await undoRedo();
+    const problems = [];
+    for (const k of KINDS) {
+      const expectMark = async (name, when) => {
+        const marked = await markedCards(page, k.list);
+        if (marked !== name) problems.push(`${when}, the marked ${k.what} is ${marked}, not ${name}`);
+      };
+      await page.click(`.tab[data-tab="${k.tab}"]`);
+      for (const name of ['One', 'Two']) {
+        await typeInto(page, k.editor, k.text(name));
+        // Past the half second the editor waits before it applies text
+        await new Promise((r) => setTimeout(r, 1500));
+        await page.click('#' + k.save);
+        await page.fill(k.name, name);
+        await page.click(k.confirm);
+        await expectMark(name, `after saving ${name}`);
+      }
+      await waitFor(`the saved mark on the ${k.what}`, async () => {
+        const at = ((await savedState(admin))[k.note] || {}).dark;
+        const saved = ((await savedGallery(admin))[k.field] || [])[at];
+        return (saved && saved.name === 'Two') || { at, saved: saved && saved.name };
+      }, 6000).catch((e) => problems.push(e.message));
+      await undoRedo();
+      await deleteCard(page, k.list, 'One', ...k.del);
+      await expectMark('Two', 'after deleting One');
+      await page.click(galleryCard(k.list, 'Two') + ' .edit-snapshot');
+      await page.waitForSelector(k.rename[0], { state: 'visible', timeout: WAIT_MS });
+      await page.fill(k.rename[0], 'Second');
+      await page.click(k.rename[1]);
+      await expectMark('Second', 'after renaming Two');
+    }
+    if (problems.length) throw new Error(problems.join('; '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('with a gallery sorted or searched, a click and the mark go to the card shown', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    // Every position differs once sorted by name
+    await saveGalleryOf(admin, { Moss: 130, Lagoon: 190, Ember: 20 }, {
+      css_presets: ['Cherry', 'Apple', 'Banana'].map((name) => ({ name, code: `.tdp-${name.toLowerCase()} { color: inherit; }` })),
+    });
+    const page = await openWatchedDesigner(admin);
+    const problems = [];
+    const expect = async (what, got, want) => { if (await got !== want) problems.push(`${what}: ${await got}, not ${want}`); };
+
+    await page.click('#theme-sort-btn');
+    await expect('themes sorted by name', shownCards(page, '#snapshot-list'), 'Ember, Lagoon, Moss');
+    await applyGalleryTheme(page, 'Moss');
+    await waitFor('the hue of the theme clicked', async () => (await savedState(admin)).dark.h === 130 || (await savedState(admin)).dark.h, 6000).catch((e) => problems.push(e.message));
+    await expect('the theme marked after a click on Moss', markedCards(page, '#snapshot-list'), 'Moss');
+    await page.click('#theme-search-toggle-btn');
+    await page.fill('#theme-search-input', 'emb');
+    await expect('themes found', shownCards(page, '#snapshot-list'), 'Ember');
+    await deleteCard(page, '#snapshot-list', 'Ember');
+    // The order on the server is the one the gallery had
+    await waitFor('the gallery after deleting the theme found', async () => (await libraryNames(admin)).join() === 'Moss,Lagoon' || await libraryNames(admin), 6000).catch((e) => problems.push(e.message));
+    await page.fill('#theme-search-input', '');
+    await expect('the theme marked after the search', markedCards(page, '#snapshot-list'), 'Moss');
+
+    await page.click('.tab[data-tab="custom"]');
+    await page.click('#css-sort-btn');
+    await expect('snippets sorted by name', shownCards(page, '#css-preset-gallery'), 'Apple, Banana, Cherry');
+    await page.click(galleryCard('#css-preset-gallery', 'Cherry') + ' .card-apply');
+    await expect('the snippet loaded by a click on Cherry', page.$eval('#custom-css-editor', (e) => e.value), '.tdp-cherry { color: inherit; }');
+    await expect('the snippet marked after a click on Cherry', markedCards(page, '#css-preset-gallery'), 'Cherry');
+    await page.click('#css-search-toggle-btn');
+    await page.fill('#css-search-input', 'app');
+    await expect('snippets found', shownCards(page, '#css-preset-gallery'), 'Apple');
+    await deleteCard(page, '#css-preset-gallery', 'Apple', '#delete-css-modal', '#confirm-delete-css-btn');
+    const snippets = async () => ((await savedGallery(admin)).css_presets || []).map((p) => p.name).join();
+    await waitFor('the snippets after deleting the one found', async () => (await snippets()) === 'Cherry,Banana' || await snippets(), 6000).catch((e) => problems.push(e.message));
+    if (problems.length) throw new Error(problems.join('; '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an answer from the AI Consultant that comes after Cancel or Escape changes nothing', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const page = await openWatchedDesigner(admin);
+    // Each question waits until the test lets its answer through
+    const asked = [];
+    await page.route((url) => url.pathname === ROUTE + '/consult', (route) => new Promise((sent) => {
+      asked.push((hue) => route.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify({ hue, chroma: 18, lightness: 14, gradient: true, name: 'Answer ' + hue }) }).catch(() => {}).then(sent));
+    }));
+    const ask = async (n) => {
+      await clickById(page, 'ai-consult-btn');
+      await page.fill('#ai-consult-input', 'warm copper');
+      await page.click('#ai-consult-go');
+      await waitFor(`question ${n}`, async () => asked.length === n || asked.length);
+    };
+    const hue = () => page.$eval('#sl-h', (s) => s.value);
+    const closed = () => page.waitForSelector('#ai-consult-modal', { state: 'hidden', timeout: WAIT_MS });
+    for (const [n, how, leave] of [[1, 'Cancel', () => page.click('#ai-consult-cancel')], [2, 'Escape', () => page.keyboard.press('Escape')]]) {
+      await ask(n);
+      await leave();
+      await closed();
+      await asked[n - 1](20 + n);
+      await new Promise((r) => setTimeout(r, 1200));
+      if (await hue() !== '120' || (await savedState(admin)).dark.h !== 120) throw new Error(`the answer after ${how} set the hue to ${await hue()}, saved ${(await savedState(admin)).dark.h}`);
+    }
+    // One given up on doesn't stand in for the next one's answer either
+    await ask(3);
+    await page.click('#ai-consult-cancel');
+    await closed();
+    await ask(4);
+    await asked[2](23);
+    await new Promise((r) => setTimeout(r, 800));
+    if (await hue() !== '120') throw new Error('the answer to the question given up on was taken for the next one\'s');
+    await asked[3](24);
+    await waitFor('the answer waited for', async () => (await savedState(admin)).dark.h === 24 || (await savedState(admin)).dark.h);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+// The palette link the Launcher's theme card opens the designer with
+async function chatPaletteLink(token, hue) {
+  const crypto = require('crypto');
+  const me = await api('GET', '/api/v1/auths/', undefined, token);
+  const prefix = 'tdp-apply.v1.';
+  const body = Buffer.from(JSON.stringify({ u: me.json.id, x: Math.floor(Date.now() / 1000) + 300, s: 'everyone', h: hue, c: 12, l: 18, g: false, n: 'From a chat', m: 'all' })).toString('base64url');
+  const signed = prefix + body + '.' + crypto.createHmac('sha256', process.env.WEBUI_SECRET_KEY || 'tests').update(prefix + body).digest('base64url');
+  return '?apply=' + encodeURIComponent(signed);
+}
+
+test('a theme applied from a chat link is applied once, whatever is reloaded or opened again', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const hue = async () => (await savedState(admin)).dark.h;
+    const link = await chatPaletteLink(admin, 30);
+    const page = await openWatchedDesigner(admin, link);
+    await waitFor('the chat\'s theme', async () => (await hue()) === 30 || await hue());
+    await page.evaluate(() => {
+      const s = document.getElementById('sl-h');
+      s.value = '200';
+      s.dispatchEvent(new Event('input'));
+      s.dispatchEvent(new Event('change'));
+    });
+    await waitFor('the change made since', async () => (await hue()) === 200 || await hue());
+    for (const [how, again] of [['a reload', () => page.reload()], ['opening the link again in the tab', () => page.goto(BASE + ROUTE + link)]]) {
+      await again();
+      await designerSettled(page);
+      const shown = await page.$eval('#sl-h', (s) => s.value);
+      if (await hue() !== 200 || shown !== '200') throw new Error(`${how} put the chat's theme back: hue ${await hue()} saved, ${shown} shown`);
+    }
+    // Another link is another theme
+    await page.goto(BASE + ROUTE + await chatPaletteLink(admin, 40));
+    await waitFor('the next link\'s theme', async () => (await hue()) === 40 || await hue());
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a theme an older Launcher left in the browser is offered to its owner, and saved nowhere until they take it', async ({ admin, user }) => {
+  const NAME = 'From the Theme Designer Pro Tool';
+  const tool = markerTheme('fromtool', { h: 33 });
+  // A browser that has the older Launcher's theme and hasn't met this function yet
+  const returning = () => openWatchedDesigner(user, '?scope=me', async (page) => {
+    await page.addInitScript((t) => {
+      if (sessionStorage.getItem('tdp-test-planted')) return;
+      sessionStorage.setItem('tdp-test-planted', '1');
+      localStorage.setItem('owui_dev_theme_v1', t.state);
+      localStorage.setItem('owui_dev_theme_v1_css', t.css);
+    }, tool);
+    // Any page of Open WebUI first, which shows the instance theme from now on
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await expectParts(page, { vars: 'instance' }, 'the instance theme over the older Launcher\'s');
+  });
+  // The built-in animations may go into the user's gallery meanwhile
+  const saved = (page) => page.posts.some((p) => p.css || p.state || (p.library || '').includes(NAME));
+  const offer = (page) => page.$('#tdp-tool-offer');
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    await leaveUserClean(user);
+    const page = await returning();
+    if (saved(page) || (await savedPersonalState(user)).dark) throw new Error('the theme was saved before anyone took it');
+    if (!await offer(page)) throw new Error('the theme isn\'t offered');
+    // Declined, it stays away and unsaved
+    await page.click('#tdp-tool-offer >> text=Not now');
+    await page.reload();
+    await designerSettled(page);
+    if (await offer(page)) throw new Error('declined, the theme is offered again');
+    if (saved(page)) throw new Error('declining the theme saved something');
+    await page.context().close();
+
+    const taker = await returning();
+    await taker.click('#tdp-tool-offer >> text=Start from it');
+    await waitFor('the theme in its owner\'s gallery', async () => {
+      const names = ((await savedGallery(user, true)).snapshots || []).map((t) => t.name);
+      return names.join() === NAME || names;
+    });
+    const mine = await savedPersonalState(user);
+    if (!mine.dark || mine.dark.h !== 33) throw new Error('taken, the personal theme is ' + JSON.stringify(mine.dark));
+    // Theirs alone: everyone else's theme and gallery stay as they were
+    const everyone = await savedState(admin);
+    if (everyone.dark.h !== 120) throw new Error('the theme was published to everyone: hue ' + everyone.dark.h);
+    if ((await libraryNames(admin)).includes(NAME)) throw new Error('the theme went into the admin\'s gallery');
+    await designerSettled(taker);
+    if (await offer(taker)) throw new Error('taken, the theme is offered again');
+    if (await markedCards(taker, '#snapshot-list') !== NAME) throw new Error('the gallery marks ' + await markedCards(taker, '#snapshot-list'));
+    if (taker.errors.length) throw new Error('page errors: ' + taker.errors.join(' | '));
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('after a reset in one designer the other goes on saving, and an open page goes on following', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const other = await openWatchedDesigner(admin);
+    const resetter = await openWatchedDesigner(admin);
+    const app = await openPage({ token: admin });
+    await app.goto(BASE + '/');
+    await loaderReady(app);
+    await app.evaluate(() => { window.__tdpSamePage = true; });
+    const badge = () => other.$eval('#inactive-badge-text', (b) => b.innerText).catch(() => '');
+    // The admin closes that tab once it reset: reloaded, it would save again,
+    // and that alone lifts the hold of a designer that took the reset for "off"
+    await resetter.route((url) => url.pathname === ROUTE, (route) => route.request().isNavigationRequest() ? route.abort() : route.continue());
+    other.loads.length = 0;
+    await resetter.evaluate(() => {
+      document.getElementById('factory-reset-btn').click();
+      document.getElementById('factory-backup-cb').checked = false;
+      document.getElementById('confirm-factory-reset-btn').click();
+    });
+    await waitFor('the other designer hearing of the reset', async () => other.loads.length > 0 || /inactive/i.test(await badge()) || 'nothing');
+    await designerSettled(other);
+    await flipCustomCss(other);
+    await waitFor('the change made after the reset saved', async () => {
+      const dark = (await savedState(admin)).dark;
+      return (dark && dark.customCssEnabled === true) || { saved: dark ? dark.customCssEnabled : 'no theme', badge: await badge(), draft: await inDraft(other) };
+    }, 6000);
+    if (await inDraft(other) || /inactive/i.test(await badge())) throw new Error(`the other designer took the reset for the function being off: ${await badge()}`);
+    await saveTheme(admin, markerTheme('after'));
+    await expectParts(app, { vars: 'after' }, 'the next theme on a page open since before the reset');
+    if (!await app.evaluate(() => window.__tdpSamePage === true)) throw new Error('the page reloaded');
+    if (other.errors.length) throw new Error('page errors: ' + other.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('saving to the gallery, Reset Mode and Factory Reset right after typing act on what was typed', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openWatchedDesigner(admin);
+    const problems = [];
+    // Types and presses the buttons in one go, long before the editor applies what it was given
+    const typeThen = (text, ids, name) => page.evaluate(([t, buttons, n]) => {
+      const e = document.getElementById('custom-css-editor');
+      e.value = t;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      for (const id of buttons) {
+        if (id === 'confirm-save-btn') document.getElementById('theme-name-input').value = n;
+        document.getElementById(id).click();
+      }
+    }, [text, ids, name]);
+    const liveCss = async () => (await savedState(admin)).dark.customCSS || '';
+
+    await typeThen('/* typed, then saved */', ['save-snapshot-btn', 'confirm-save-btn'], 'Typed');
+    await waitFor('the theme in the gallery', async () => (await libraryNames(admin)).join() === 'Typed' || await libraryNames(admin));
+    const entry = (await savedGallery(admin)).snapshots[0].dark.customCSS || '';
+    if (entry !== '/* typed, then saved */') problems.push('the gallery theme has the Custom CSS ' + JSON.stringify(entry));
+    await waitFor('the typed text live too', async () => (await liveCss()) === '/* typed, then saved */' || await liveCss());
+
+    await typeThen('/* typed, then reset */', ['reset-mode-btn', 'confirm-reset-btn']);
+    await new Promise((r) => setTimeout(r, 1500));
+    if (await liveCss() !== '') problems.push('Reset Mode left the Custom CSS ' + JSON.stringify(await liveCss()));
+    await clickById(page, 'undo-btn');
+    await waitFor('Undo of the reset', async () => (await liveCss()) === '/* typed, then reset */' || await liveCss(), 5000).catch((e) => problems.push(e.message));
+
+    // An answer slower than the half second the editor waits
+    await page.route((url) => url.pathname === ROUTE, async (route) => {
+      if (route.request().method() !== 'POST' || !route.request().postDataJSON().reset) return route.continue();
+      const res = await route.fetch();
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.fulfill({ response: res }).catch(() => {});
+    });
+    await page.evaluate(() => { document.getElementById('factory-backup-cb').checked = false; });
+    page.loads.length = 0;
+    const before = page.posts.length;
+    await typeThen('/* typed, then wiped */', ['factory-reset-btn', 'confirm-factory-reset-btn']);
+    await waitFor('the reload after the Factory Reset', async () => page.loads.length > 0 || 'not reloaded');
+    await designerSettled(page);
+    const at = page.posts.findIndex((p, i) => i >= before && p.reset);
+    if (at < 0) throw new Error('Factory Reset asked the server for no reset');
+    if (page.posts.slice(at).some((p) => (p.state || '').includes('typed, then wiped')) || (await liveCss()) !== '') problems.push('the text typed before the Factory Reset came back after it');
+    if (problems.length) throw new Error(problems.join('; '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the Backgrounds tab shows the theme loaded, and a reset or Use instance theme takes its settings along', async ({ admin, user }) => {
+  // Running an animation, without which the switch for it is off limits
+  const animated = (dimming) => hidingBackgrounds(markerTheme('instance', { canvasEnabled: true, canvasScript: 'self.onmessage = function () {};' }), { dimming, behind: false });
+  const shown = (page) => page.evaluate(() => document.getElementById('hidden-bg-dimming').value + ', ' +
+    document.getElementById('hidden-bg-dimming-val').textContent + (document.getElementById('hidden-bg-behind').checked ? ', animation in front' : ', animation behind'));
+  const saved = async () => { const h = (await savedState(admin))._hiddenBackgrounds || {}; return `${h.dimming ?? 100}, ${h.behind ?? true}`; };
+  const problems = [];
+  const expect = async (what, got, want) => { if (await got !== want) problems.push(`${what}: ${await got}, not ${want}`); };
+  try {
+    for (const [what, open, confirm] of [['Global Reset', 'nuclear-btn', 'confirm-nuclear-btn'], ['Reset Mode', 'reset-mode-btn', 'confirm-reset-btn']]) {
+      await saveTheme(admin, animated(40));
+      const page = await openWatchedDesigner(admin);
+      await page.click('.tab[data-tab="backgrounds"]');
+      await expect('the tab over a theme with Dimming at 40', shown(page), '40, 40%, animation behind');
+      await clickById(page, open);
+      await clickById(page, confirm);
+      await waitFor(`the backgrounds saved by ${what}`, async () => (await saved()) === '100, true' || await saved(), 6000).catch((e) => problems.push(e.message));
+      await expect(`the tab after ${what}`, shown(page), '100, 100%, animation in front');
+      if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+      await page.context().close();
+    }
+
+    await saveTheme(admin, animated(70));
+    await saveTheme(user, animated(25), true);
+    const mine = await openWatchedDesigner(user, '?scope=me');
+    await expect('the tab over the user\'s own theme', shown(mine), '25, 25%, animation behind');
+    mine.loads.length = 0;
+    await mine.click('#tdp-use-instance-btn');
+    await answerAsk(mine);
+    await waitFor('the reload after Use instance theme', async () => mine.loads.length > 0 || 'not reloaded');
+    await designerSettled(mine);
+    await expect('the tab after Use instance theme', shown(mine), '70, 70%, animation behind');
+    if (problems.length) throw new Error(problems.join('; '));
+    if (mine.errors.length) throw new Error('page errors: ' + mine.errors.join(' | '));
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+// ── The gallery, Community Themes and updates ──
+
+const CATALOG = RAW + 'docs/catalog.json';
+const MANIFEST = RAW + 'manifest.json';
+const BUNDLE = RAW + 'bundles/themes-all.json';
+const themeUrl = (file) => 'https://themes.example.test/' + file + '.json';
+
+// A gallery theme. `mode` goes into each of its modes.
+function shelfTheme(name, extra = {}, mode = {}) {
+  const modes = JSON.parse(markerTheme(name).state);
+  return { name, version: '1.0.0', ...Object.fromEntries(MODES.map((m) => [m, { ...modes[m], ...mode }])), ...extra };
+}
+
+async function saveLibrary(admin, library) {
+  const res = await api('POST', ROUTE, { css: '', state: '', library: JSON.stringify(library) }, admin);
+  if (res.status !== 200) throw new Error('Could not save a library: ' + JSON.stringify(res.json));
+}
+
+async function savedLibrary(admin) {
+  return (await api('GET', ROUTE + '/library.json', undefined, admin)).json || {};
+}
+
+async function resetGallery(admin) {
+  await saveTheme(admin, markerTheme('instance'));
+  await saveLibrary(admin, { snapshots: [] });
+}
+
+// The instance designer over the saved gallery. Every request to another host
+// is answered from `files` (address → JSON, an HTTP status, or a function that
+// gives one of them when it is ready) from the first
+// one on, so nothing reaches the internet, and listed in page.asked, the
+// designer's own web font aside.
+async function openGallery(admin, files = {}, { community = true } = {}) {
+  const page = await openPage({ token: admin });
+  page.asked = [];
+  await page.context().route((url) => /^https?:$/.test(url.protocol) && url.origin !== new URL(BASE).origin, async (route) => {
+    const url = route.request().url();
+    if (!url.startsWith('https://fonts.googleapis.com/')) page.asked.push(url);
+    const answer = files[url] === undefined ? 404 : typeof files[url] === 'function' ? await files[url]() : files[url];
+    return typeof answer === 'number' ? route.fulfill({ status: answer })
+      : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
+  });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.goto(BASE + ROUTE);
+  await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  if (community) await waitFor('Community Themes', async () => {
+    const text = await page.$eval('#community-themes-grid', (g) => g.innerText);
+    return (text && !/Loading/.test(text)) || text;
+  });
+  // Let it settle, as openDesigner does
+  await new Promise((r) => setTimeout(r, 2500));
+  return page;
+}
+
+async function expectToast(page, want) {
+  await waitFor(`the message ${want}`, async () => {
+    const text = await page.$eval('#action-toast', (t) => t.innerText);
+    return want.test(text) || text;
+  });
+}
+
+function expectNoErrors(page) {
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+}
+
+const answerNo = (page) => page.click('#ask-modal button:has-text("Cancel")', { timeout: WAIT_MS });
+
+// The results of Check for Updates: each theme's name and its button
+const updateRows = (page) => page.$$eval('#update-results-list [data-update-index]', (rows) => rows.map((row) => {
+  const button = row.querySelector('button.btn-primary');
+  return `${row.innerText.split('\n')[0]}: ${button.innerText}${button.disabled ? ', done' : ''}`;
+}));
+
+test('a catalog entry with an object where text belongs doesn\'t keep the gallery from being drawn', async ({ admin }) => {
+  const broken = { toString: 1 };
+  const files = { [CATALOG]: { themes: [{ name: broken, version: broken, description: broken, author: broken, file: broken, importUrl: themeUrl('odd'), modes: {} }] } };
+  const names = () => page.$$eval('#snapshot-list .preset-btn', (cards) => cards.map((c) => c.getAttribute('aria-label') || c.innerText.split('\n')[0]).join());
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('First'), shelfTheme('Second')] });
+    page = await openGallery(admin, files, { community: false });
+    await waitFor('the catalog', async () => page.asked.includes(CATALOG) || page.asked);
+    await waitFor('both themes', async () => { const got = await names(); return /First/.test(got) && /Second/.test(got) || got; });
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .delete-snapshot', { force: true });
+    await page.click('#confirm-delete-btn', { timeout: WAIT_MS });
+    await waitFor('the first theme gone from the page', async () => { const got = await names(); return !/First/.test(got) && /Second/.test(got) || got; });
+  } finally {
+    await resetGallery(admin);
+  }
+});
+
+test('Update All says what happened to each theme, and retries only the failures', async ({ admin }) => {
+  const names = ['Fetched', 'Refused'];
+  const newer = (name) => shelfTheme(name, { version: '2.0.0', updateUrl: themeUrl(name) });
+  const files = {
+    [MANIFEST]: { manifestVersion: '1', themes: Object.fromEntries(names.map((n) => [n, { name: n, version: '2.0.0', updateUrl: themeUrl(n) }])) },
+    [themeUrl('Fetched')]: newer('Fetched'), [themeUrl('Refused')]: 500,
+  };
+  const versions = async () => ((await savedLibrary(admin)).snapshots || []).map((t) => t.version).join();
+  const updateAll = () => page.$eval('#update-all-btn', (b) => b.innerText + (b.disabled ? ', done' : ''));
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: names.map((n) => shelfTheme(n, { updateUrl: themeUrl(n) })) });
+    page = await openGallery(admin, files);
+    await page.click('#check-updates-btn');
+    await page.waitForSelector('#update-all-btn', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#update-all-btn');
+    await answerAsk(page);
+    await expectToast(page, /Updated 1 of 2: 1 could not be applied/);
+    const rows = (await updateRows(page)).join(' | ');
+    if (rows !== 'Fetched: Updated!, done | Refused: Update') throw new Error('the rows say: ' + rows);
+    if (await updateAll() !== 'Retry Failed') throw new Error('Update All reads: ' + await updateAll());
+    await waitFor('the one update saved', async () => (await versions()) === '2.0.0,1.0.0' || versions());
+
+    files[themeUrl('Refused')] = newer('Refused');  // it can be fetched now
+    page.asked.length = 0;
+    await page.click('#update-all-btn');
+    await answerAsk(page);
+    await expectToast(page, /Updated 1 theme\(s\)!/);
+    if (page.asked.join() !== themeUrl('Refused')) throw new Error('the retry fetched: ' + page.asked.join(', '));
+    if (await updateAll() !== 'All Updated!, done') throw new Error('Update All reads: ' + await updateAll());
+    await waitFor('every update saved', async () => (await versions()) === '2.0.0,2.0.0' || versions());
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('with Enable Theme Update Checks off, the designer asks for no manifest and no theme\'s update address, not even when the catalog fails', async ({ admin }) => {
+  const url = themeUrl('Ember');
+  const files = {
+    [CATALOG]: 500,
+    [MANIFEST]: { manifestVersion: '1', themes: { ember: { name: 'Ember from the manifest', version: '2.0.0', updateUrl: url } } },
+    [url]: shelfTheme('Ember', { version: '2.0.0', updateUrl: url }),
+  };
+  const themes = () => page.$eval('#community-themes-grid', (g) => g.innerText);
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember', { updateUrl: url })] });
+    // With checks on, the manifest stands in for the catalog
+    page = await openGallery(admin, files);
+    if (!page.asked.includes(MANIFEST) || !/Ember from the manifest/.test(await themes())) throw new Error('with checks on, the catalog\'s failure left: ' + await themes());
+    if (!await page.$('#snapshot-list .check-update-snapshot')) throw new Error('with checks on, the gallery card has no Check for update');
+    await page.context().close();
+
+    await setValves(admin, { enable_theme_update_checks: false });
+    page = await openGallery(admin, files);
+    const asked = page.asked.filter((u) => u !== CATALOG);
+    if (asked.length) throw new Error('with checks off, the designer asked for ' + asked.join(', '));
+    if (!page.asked.length) throw new Error('the designer never asked for the catalog');
+    if (!/Could not load community themes/.test(await themes())) throw new Error('with checks off, Community Themes reads: ' + await themes());
+    if (await page.isVisible('#check-updates-btn') || await page.$('#snapshot-list .check-update-snapshot')) throw new Error('with checks off, a button still offers to check');
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await setValves(admin, {});
+    await resetGallery(admin);
+  }
+});
+
+test('Install All shows while something can be installed, counts exactly that, and stores a theme as its own Install button does', async ({ admin }) => {
+  // As an author may write one: two modes, a few settings, locks as a list
+  const file = (name) => ({
+    name, description: 'From a file', author: 'Someone', version: '1.2.0', targetVersion: '0.13.4', repositoryUrl: '', updateUrl: themeUrl(name),
+    dark: { h: 20, c: 30, l: 18, locks: ['--color-gray-900'], manualOverrides: '--tdp-x: 1;' }, light: { h: 30, c: 10, l: 20, gradientAngle: 9999 },
+  });
+  const listed = (name, extra) => ({ name, version: '1.2.0', author: 'Someone', importUrl: themeUrl(name), ...extra });
+  const files = {
+    [CATALOG]: { themes: [listed('Installed'), listed('No address', { importUrl: undefined }), listed('Alone'), listed('Together')] },
+    [MANIFEST]: { manifestVersion: '1', themes: {} },
+    [themeUrl('Alone')]: file('Alone'),
+    [BUNDLE]: { isLibraryBackup: true, themes: [...['Installed', 'Alone', 'Together'].map(file), null, { name: 'No modes', updateUrl: themeUrl('No modes') }] },
+  };
+  const offered = async (want) => {
+    await page.click('#community-install-all-btn');
+    await page.waitForSelector('#install-all-confirm-modal', { state: 'visible', timeout: WAIT_MS });
+    const text = await page.$eval('#install-all-msg', (m) => m.innerText);
+    if (!new RegExp(`add ${want} community`).test(text)) throw new Error(`Install All offers, with ${want} to install: ${text}`);
+  };
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Installed', { updateUrl: themeUrl('Installed') })] });
+    page = await openGallery(admin, files);
+    await offered(2);
+    await page.click('#install-all-confirm-modal button:has-text("Cancel")');
+    await page.click('.community-card:has-text("Alone") .community-install-btn');
+    await expectToast(page, /Installed "Alone"/);
+    await offered(1);
+    await page.click('#confirm-install-all-btn');
+    await expectToast(page, /Installed 1 theme \(2 invalid skipped\)$/);
+    let snaps;
+    await waitFor('both themes saved', async () => {
+      snaps = (await savedLibrary(admin)).snapshots || [];
+      const names = snaps.map((t) => t.name).sort().join();
+      return names === 'Alone,Installed,Together' || names;
+    });
+    const [alone, together] = ['Alone', 'Together'].map((name) => snaps.find((t) => t.name === name));
+    const differs = differences({ ...metaOf(alone), ...modesOf(alone), name: '', updateUrl: '' }, { ...metaOf(together), ...modesOf(together), name: '', updateUrl: '' });
+    if (differs.length) throw new Error('Install and Install All store a theme differently: ' + differs.join('; '));
+    // Only the theme without an address is left
+    await page.waitForSelector('#community-install-all-btn', { state: 'hidden', timeout: 2000 })
+      .catch(() => { throw new Error('Install All still shows with nothing left to install'); });
+    const left = await page.$$eval('.community-card', (cards) => cards.filter((c) => /Install$/.test(c.querySelector('.community-install-btn').innerText)).map((c) => c.querySelector('.community-name').innerText).join());
+    if (left !== 'No address') throw new Error('still offered: ' + left);
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('a delete or rename dialog that has closed changes nothing more, however often it is confirmed', async ({ admin }) => {
+  const expectNames = (label, want, key) => waitFor(label, async () => {
+    const got = ((await savedLibrary(admin))[key] || []).map((t) => t.name).join();
+    return got === want || got;
+  });
+  // As a double click, or a script, lands both presses before the page paints
+  const confirmTwice = (id) => page.evaluate((i) => { const b = document.getElementById(i); b.click(); b.click(); }, id);
+  const card = (list, i, action) => page.evaluate(([l, n, a]) => document.querySelectorAll(`#${l} .preset-btn`)[n].querySelector('.' + a).click(), [list, i, action]);
+  const closeByEscape = async (dialog) => {
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(dialog, { state: 'hidden', timeout: WAIT_MS });
+  };
+  const script = 'self.onmessage = function () {};';
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, {
+      snapshots: ['one', 'two', 'three', 'four'].map((n) => shelfTheme('Theme ' + n)),
+      canvas_presets: ['Fx one', 'Fx two', 'Fx three', 'Fx four'].map((name) => ({ name, script: `${script} // ${name}` })),
+    });
+    page = await openGallery(admin);
+    for (const [list, key, prefix, rename, input, confirmRename, remove, confirmDelete] of [
+      ['snapshot-list', 'snapshots', 'Theme ', '#rename-modal', '#rename-input', 'confirm-rename-btn', '#delete-modal', 'confirm-delete-btn'],
+      ['canvas-preset-gallery', 'canvas_presets', 'Fx ', '#rename-canvas-modal', '#rename-canvas-input', 'confirm-rename-canvas-btn', '#delete-canvas-modal', 'confirm-delete-canvas-btn'],
+    ]) {
+      const rest = ['two', 'three', 'four'].map((n) => prefix + n);
+      await card(list, 0, 'delete-snapshot');
+      await page.waitForSelector(remove, { state: 'visible', timeout: WAIT_MS });
+      await confirmTwice(confirmDelete);
+      await expectNames(`one deleted from ${key}`, rest.join(), key);
+
+      // Rename the last one, think better of it, then delete it
+      await card(list, 2, 'edit-snapshot');
+      await page.waitForSelector(rename, { state: 'visible', timeout: WAIT_MS });
+      await page.fill(input, 'Dropped name');
+      await closeByEscape(rename);
+      await confirmTwice(confirmRename);
+      await card(list, 2, 'delete-snapshot');
+      await page.waitForSelector(remove, { state: 'visible', timeout: WAIT_MS });
+      await page.click('#' + confirmDelete);
+      await expectNames(`the last one deleted from ${key}`, rest.slice(0, 2).join(), key);
+      await confirmTwice(confirmRename);
+      expectNoErrors(page);
+
+      await card(list, 0, 'edit-snapshot');
+      await page.waitForSelector(rename, { state: 'visible', timeout: WAIT_MS });
+      await page.fill(input, 'Renamed');
+      await page.click('#' + confirmRename);
+      await expectNames(`the rename in ${key}`, `Renamed,${rest[1]}`, key);
+      expectNoErrors(page);
+    }
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+// What each designer keeps in the browser. The Docs tab lists these keys for
+// an uninstall, with more that belong to the pages and not to a designer.
+const DESIGNER_KEYS = {
+  instance: ['owui_dev_theme_v1', 'owui_dev_theme_v1_css', 'owui_theme_snapshots', 'owui_canvas_presets', 'owui_css_presets', 'owui_gradient_presets',
+    'owui_canvas_last_mode', 'owui_canvas_last_script', 'owui_theme_last_metadata', 'owui_tdp_model_bg', 'owui_tdp_chat_bg'],
+  personal: ['owui_tdp_me_theme_v1', 'owui_tdp_me_theme_v1_css', 'owui_tdp_me_snapshots', 'owui_tdp_me_canvas_presets', 'owui_tdp_me_css_presets', 'owui_tdp_me_gradient_presets',
+    'owui_tdp_me_canvas_last_mode', 'owui_tdp_me_canvas_last_script', 'owui_tdp_me_last_metadata', 'owui_tdp_model_bg', 'owui_tdp_chat_bg'],
+};
+
+test('a Factory Reset clears everything its designer kept in the browser, the background addresses it looked up included', async ({ admin, user }) => {
+  const LEFT = '"tdp-left-behind"';
+  const reset = async (token, keys, draftKey, query) => {
+    const page = await openPage({ token });
+    await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
+    await page.goto(BASE + ROUTE + query);
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 2500));
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await page.evaluate(({ keys, draftKey, LEFT }) => {
+      keys.forEach((k) => localStorage.setItem(k, LEFT));
+      sessionStorage.setItem(draftKey, LEFT);
+      window.__tdpNotReloaded = true;
+      document.getElementById('factory-reset-btn').click();
+    }, { keys, draftKey, LEFT });
+    await page.uncheck('#factory-backup-cb');
+    await page.click('#confirm-factory-reset-btn');
+    await waitFor('the reload after the reset', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded');
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    const left = await page.evaluate((v) => [localStorage, sessionStorage].flatMap((s) => Object.keys(s).filter((k) => s.getItem(k) === v)), LEFT);
+    if (left.length) throw new Error(`a Factory Reset${query && ' of a personal theme'} left ${left.join(', ')}`);
+    expectNoErrors(page);
+  };
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveTheme(user, markerTheme('personal', {}, ['custom']), true);
+    await Promise.all([
+      reset(admin, DESIGNER_KEYS.instance, 'owui_theme_draft_mode', ''),
+      reset(user, DESIGNER_KEYS.personal, 'owui_tdp_me_draft_mode', '?scope=me'),
+    ]);
+  } finally {
+    for (const context of browser.contexts()) await context.close();
+    await removePersonalTheme(user);
+    await resetGallery(admin);
+  }
+});
+
+test('a Factory Reset stays when the designer is open in another browser, waits there with a dialog, or opens there later', async ({ admin, user }) => {
+  const old = markerTheme('instance', { h: 77 });
+  const ember = { name: 'Ember', version: '1.0.0', ...JSON.parse(old.state) };
+  const press = (page, ...ids) => page.evaluate((ids) => { for (const id of ids) document.getElementById(id).click(); }, ids);
+  const wipe = async (page) => {
+    await press(page, 'factory-reset-btn');
+    await page.uncheck('#factory-backup-cb');
+    const loads = page.loads.length;
+    await press(page, 'confirm-factory-reset-btn');
+    await waitFor('the reload after the Factory Reset', async () => page.loads.length > loads || 'not reloaded');
+    await designerSettled(page);
+  };
+  const reloaded = (page, before, what) => waitFor(what, async () => page.loads.length > before || 'not reloaded', 20000);
+  try {
+    await saveTheme(admin, { ...old, library: JSON.stringify({ snapshots: [ember] }) });
+    const [resets, open, waits, later] = await Promise.all([0, 1, 2, 3].map(() => openWatchedDesigner(admin)));
+    await later.goto(BASE + '/health');  // its copy of the theme stays in that browser
+    const guest = await openWatchedDesigner(user, '?scope=me');  // without a theme of their own: a copy of the instance's
+    await guest.goto(BASE + '/health');
+    await waits.click('#snapshot-list .preset-btn[data-index="0"] .edit-snapshot');
+    await waits.waitForSelector('#rename-modal', { state: 'visible', timeout: WAIT_MS });
+    const before = [open, waits].map((page) => page.loads.length);
+    const expectWiped = async (when) => {
+      const { dark } = await savedState(admin), names = ((await savedGallery(admin)).snapshots || []).map((t) => t.name).join();
+      if (dark?.h === 77 || names) throw new Error(`${when}, the server has ${dark?.h === 77 ? 'the old theme' : 'no old theme'} and ${names || 'nothing'} in the gallery`);
+    };
+    await wipe(resets);
+    await reloaded(open, before[0], 'the open designer\'s reload');
+    await designerSettled(open);
+    await expectWiped('after the open designer reloaded');
+    // Their gallery is gone, so there is nothing left to rename in
+    await waits.fill('#rename-input', 'Ember two');
+    await press(waits, 'confirm-rename-btn');
+    await reloaded(waits, before[1], 'the reload of the designer with the dialog');
+    await designerSettled(waits);
+    await expectWiped('after Edit Theme in a dialog that was open');
+    for (const page of [resets, open, waits]) { expectNoErrors(page); await page.context().close(); }
+    // The designers have saved the defaults since. Without those there is only the copy
+    await api('POST', ROUTE, { reset: true }, admin);
+    await later.evaluate((list) => localStorage.setItem('owui_theme_snapshots', list), JSON.stringify([ember]));  // as versions from long ago did
+    await later.goto(BASE + ROUTE);
+    await designerSettled(later);
+    await expectWiped('after a designer opened in a browser with a copy');
+    expectNoErrors(later);
+    await later.context().close();
+
+    // A personal designer saves nothing as it opens, but the first change would
+    // send the old theme along. With an instance theme it opens on that instead.
+    await api('POST', ROUTE, { reset: true }, admin);
+    const change = async (page, whose) => {
+      await page.goto(BASE + ROUTE + '?scope=me');
+      await designerSettled(page);
+      await flipCustomCss(page);
+      await waitFor('the change to the personal theme', async () => 'dark' in await savedPersonalState(user) || 'not saved');
+      const { light } = await savedPersonalState(user);
+      if (light?.h === 77) throw new Error(`a change in a personal designer brought ${whose} wiped theme back`);
+      await page.context().close();
+    };
+    await change(guest, 'the instance\'s');
+    await saveTheme(user, old, true);
+    const other = await openWatchedDesigner(user, '?scope=me');
+    await other.goto(BASE + '/health');
+    await api('POST', ROUTE + '/me', { reset: true, wipe_library: true }, user);
+    await change(other, 'the user\'s own');
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+// Deletes the saved themes and galleries on the server, the users' too, as when
+// its folder is lost: a function that Open WebUI loads does it. What a reset
+// left behind goes only when `all`.
+async function loseThemeFiles(admin, all) {
+  const id = 'tdp_lost_files';
+  const content = [
+    'import glob, os',
+    'from open_webui.env import DATA_DIR',
+    'for path in glob.glob(os.path.join(str(DATA_DIR), "theme", "**", "open_theme_designer*"), recursive=True):',
+    `    if ${all ? 'True' : 'not path.endswith("_reset.json")'}:`,
+    '        os.unlink(path)',
+    'class Pipe:',
+    '    def pipe(self, body: dict) -> str:',
+    '        return ""',
+  ].join('\n');
+  const made = await api('POST', '/api/v1/functions/create', { id, name: 'Lost files', content, meta: { description: 'End-to-end tests' } }, admin);
+  await api('DELETE', `/api/v1/functions/id/${id}/delete`, undefined, admin);
+  if (made.status !== 200) throw new Error('Could not delete the files: ' + JSON.stringify(made.json));
+  if ('dark' in await savedState(admin)) throw new Error('the saved theme is still there');
+}
+
+test('a theme whose files the server lost comes back from a browser that has a copy, but none from before a reset', async ({ admin, user }) => {
+  const old = markerTheme('instance', { h: 77 }), newer = markerTheme('instance', { h: 99 });
+  const hue = async () => (await savedState(admin)).dark?.h;
+  // Opens the designer in a new browser, or again in one, and leaves it with the copy it made
+  const visit = async (page, token = admin, query = '') => {
+    page ||= await openWatchedDesigner(token, query);
+    if (!page.url().includes(ROUTE)) { await page.goto(BASE + ROUTE + query); await designerSettled(page); }
+    expectNoErrors(page);
+    await page.goto(BASE + '/health');
+    return page;
+  };
+  try {
+    await saveTheme(admin, { ...old, library: JSON.stringify({ snapshots: [] }) });
+    const stale = await visit(), first = await visit();
+    await loseThemeFiles(admin, true);
+    // A gallery only versions from long ago kept in the browser
+    const ember = { name: 'Ember', version: '1.0.0', ...JSON.parse(old.state) };
+    await first.evaluate((list) => localStorage.setItem('owui_theme_snapshots', list), JSON.stringify([ember]));
+    await visit(first);
+    if (await hue() !== 77) throw new Error(`the lost theme came back with hue ${await hue()}`);
+    const names = ((await savedGallery(admin)).snapshots || []).map((t) => t.name).join();
+    if (names !== 'Ember') throw new Error('the gallery that browser kept came back as: ' + (names || 'nothing'));
+
+    // A reset, a new theme, and then its files are lost too
+    await api('POST', ROUTE, { reset: true }, admin);
+    await saveTheme(admin, newer);
+    const seen = await visit();
+    await loseThemeFiles(admin);
+    await visit(stale);
+    if (await hue() === 77) throw new Error('a browser that had not opened the designer since the reset brought the old theme back');
+    await loseThemeFiles(admin);
+    await visit(seen);
+    if (await hue() !== 99) throw new Error(`the theme from after the reset came back with hue ${await hue()}`);
+
+    // A personal designer opens on its copy, and saves it with the next change
+    await saveTheme(user, old, true);
+    const own = await visit(null, user, '?scope=me');
+    await loseThemeFiles(admin, true);
+    await own.goto(BASE + ROUTE + '?scope=me');
+    await designerSettled(own);
+    await flipCustomCss(own);
+    await waitFor('the change to the personal theme', async () => 'dark' in await savedPersonalState(user) || 'not saved');
+    const { light } = await savedPersonalState(user);
+    if (light?.h !== 77) throw new Error(`the lost personal theme came back with hue ${light?.h}`);
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a backup with broken entries brings in the good ones and says how many it skipped, and a saved gallery with broken entries still opens', async ({ admin }) => {
+  const { dark, light } = shelfTheme('x');
+  const script = 'self.onmessage = function () {};';
+  const stops = [{ color: '#112233', position: 0 }, { color: '#445566', position: 100 }];
+  const backup = {
+    isLibraryBackup: true, isCanvasBackup: true, isCssBackup: true, isGradientBackup: true,
+    themes: [{ name: 'Good', dark, light }, null, 'a theme', 7, [1], { name: 'No modes' }, { name: 'Dark only', dark }, shelfTheme('Also good')],
+    canvas_presets: [null, 'a script', { name: 'No script' }, { name: 'Good script', script }],
+    css_presets: [null, { name: 'Not text', code: 5 }, { code: '.a { color: red; }' }],
+    gradient_presets: [null, { name: 'No stops' }, { name: 'Good gradient', type: 'linear', stops }],
+  };
+  const names = (list) => (list || []).map((t) => t && t.name).join();
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    // As an older build may have stored it
+    await saveLibrary(admin, { snapshots: [null, { name: 'Light only', light }, { name: 'Dark only', dark }], canvas_presets: [{ name: 'Here already', script: script + '/**/' }] });
+    page = await openGallery(admin);
+    const count = await page.$eval('#library-count', (c) => c.innerText);
+    if (count !== '3') throw new Error(`the saved gallery of three shows ${count}`);
+    expectNoErrors(page);
+
+    await page.evaluate((text) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([text], 'backup.json', { type: 'application/json' }));
+      window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    }, JSON.stringify(backup));
+    await expectToast(page, /^Imported 1 Animation, 1 CSS Snippet, 1 Gradient Preset, 2 Themes \| Invalid skipped: 13$/);
+    let lib;
+    await waitFor('the good entries saved', async () => {
+      lib = await savedLibrary(admin);
+      const got = [lib.snapshots, lib.canvas_presets, lib.css_presets, lib.gradient_presets].map(names).join(' | ');
+      return got === 'Good,Also good,Unreadable theme,Light only,Dark only | Here already,Good script | Snippet 3 | Good gradient' || got;
+    });
+    const partial = lib.snapshots.filter((t) => !MODES.every((m) => t[m] && typeof t[m] === 'object'));
+    if (partial.length) throw new Error('saved without all their modes: ' + names(partial));
+
+    // A gallery's own Import button counts them too
+    await page.click('.tab[data-tab="canvas"]');
+    await page.click('#import-canvas-btn');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: WAIT_MS }), page.click('#import-canvas-file-trigger-btn')]);
+    await chooser.setFiles({ name: 'scripts.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ isCanvasBackup: true, canvas_presets: [null, { name: 'Good script', script }, 3, { name: 'Another', script: script + '//' }] })) });
+    await expectToast(page, /^Imported 1 Animation\(s\)! \(1 duplicate, 2 invalid skipped\)$/);
+
+    // The designer repaints without a complaint afterwards
+    await page.click('.tab[data-tab="lch"]');
+    await page.focus('#sl-h');
+    await page.keyboard.press('ArrowRight');
+    await new Promise((r) => setTimeout(r, 300));
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('while the list of versions takes its time, Community Themes shows its cards, and a theme deleted meanwhile doesn\'t end Check for Updates', async ({ admin }) => {
+  const names = ['Nova', 'Ember', 'Last'];
+  const listed = (n) => ({ name: n, version: '2.0.0', updateUrl: themeUrl(n) });
+  let answer;
+  const ready = new Promise((r) => { answer = r; });
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: names.map((n) => shelfTheme(n, { updateUrl: themeUrl(n) })) });
+    const page = await openGallery(admin, {
+      [CATALOG]: { themes: [{ name: 'Fresh', version: '1.0.0', importUrl: themeUrl('Fresh') }] },
+      [MANIFEST]: async () => { await ready; return { manifestVersion: '1', themes: Object.fromEntries(names.map((n) => [n, listed(n)])) }; },
+    }, { community: false });
+    // Whatever draws the gallery again shows them
+    await page.click('.mode-btn[data-mode="light"]');
+    await page.waitForSelector('.community-card:has-text("Fresh")', { timeout: 5000 }).catch(() => { throw new Error('no cards until the versions are there'); });
+
+    await page.click('#check-updates-btn');
+    const card = page.locator('#snapshot-list .preset-btn[data-index="2"]');
+    await card.hover();
+    await card.locator('.delete-snapshot').click();
+    await page.waitForSelector('#confirm-delete-btn', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#confirm-delete-btn');
+    await waitFor('the deletion', async () => (await savedLibrary(admin)).snapshots.length === 2 || 'still there');
+    answer();
+    await page.waitForSelector('#update-results-modal', { state: 'visible', timeout: WAIT_MS }).catch(async () => {
+      throw new Error('no results, but: ' + await page.$eval('#action-toast', (t) => t.innerText));
+    });
+    const text = await page.innerText('#update-results-list');
+    for (const name of ['Nova', 'Ember']) if (!text.includes(name)) throw new Error(`the results lack ${name}: ${text.slice(0, 300)}`);
+    expectNoErrors(page);
+  } finally {
+    answer();
+    await resetGallery(admin);
+  }
+});
+
+test('importing by address and install links work in a browser without URL.canParse', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [] });
+    const page = await openPage({ token: admin });
+    // Safari before 17 and Chrome before 120
+    await page.context().addInitScript(() => { delete URL.canParse; });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.route((url) => url.hostname === 'themes.example.test', (route) => route.fulfill({ status: 200, contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(shelfTheme('Nova')) }));
+    const open = async (hash = '') => {
+      await page.goto('about:blank');
+      page.errors.length = 0;  // the scripts above find no storage there
+      await page.goto(BASE + ROUTE + hash);
+      await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+      await new Promise((r) => setTimeout(r, 1500));
+    };
+    await open();
+    await page.click('#import-json-btn');
+    await page.fill('#import-url-input', 'not an address');
+    await page.click('#import-url-load-btn');
+    if (!/Invalid URL format/.test(await page.innerText('#import-url-status'))) throw new Error('a text that is no address says: ' + await page.innerText('#import-url-status'));
+    await page.fill('#import-url-input', themeUrl('Nova'));
+    await page.click('#import-url-load-btn');
+    await waitFor('the import', async () => {
+      const names = (await savedLibrary(admin)).snapshots.map((t) => t.name).join();
+      return names === 'Nova' || `the gallery holds "${names}"`;
+    });
+    await open('#tdp-import=theme:' + encodeURIComponent(themeUrl('Nova')));
+    if (!await page.isVisible('#import-url-input')) throw new Error('an install link opened nothing');
+    const filled = await page.inputValue('#import-url-input');
+    if (filled !== themeUrl('Nova')) throw new Error('an install link put in: ' + filled);
+    expectNoErrors(page);
+  } finally {
+    await resetGallery(admin);
+  }
+});
+
+test('an update with a new script asks first on a gallery card, in the results of Check for Updates and in Community Themes, and No keeps the old theme', async ({ admin }) => {
+  const names = ['Nova', 'Ember'];
+  const newer = (name) => shelfTheme(name, { version: '2.0.0', updateUrl: themeUrl(name) }, { canvasEnabled: true, canvasScript: 'self.onmessage = function () {};' });
+  const files = {
+    [CATALOG]: { themes: [{ name: 'Nova', version: '2.0.0', importUrl: themeUrl('Nova') }] },
+    [MANIFEST]: { manifestVersion: '1', themes: { nova: { name: 'Nova', version: '2.0.0', updateUrl: themeUrl('Nova') } } },
+    ...Object.fromEntries(names.map((n) => [themeUrl(n), newer(n)])),
+  };
+  const saved = async () => ((await savedLibrary(admin)).snapshots || []).map((t) => `${t.name} ${t.version}${MODES.some((m) => t[m].canvasScript) ? ' with a script' : ''}`).join();
+  const expectAsk = async (how) => {
+    await page.waitForSelector('#ask-modal', { state: 'visible', timeout: 5000 }).catch(() => { throw new Error(how + ' asked nothing'); });
+    const text = await page.$eval('#ask-modal', (m) => m.innerText);
+    if (!/Canvas FX script/.test(text)) throw new Error(how + ' asked: ' + text);
+  };
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: names.map((n) => shelfTheme(n, { updateUrl: themeUrl(n) })) });
+    page = await openGallery(admin, files);
+
+    const community = page.locator('.community-card .community-install-btn');
+    if (!/Update/.test(await community.innerText())) throw new Error('the community card offers: ' + await community.innerText());
+    await community.click();
+    await expectAsk('Update in Community Themes');
+    await answerNo(page);
+    await expectToast(page, /Update cancelled/);
+
+    // This dialog shows the warning itself, above its Update button
+    const card = page.locator('#snapshot-list .preset-btn[data-index="1"]');
+    await card.hover();
+    await card.locator('.check-update-snapshot').click();
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    if (!await page.isVisible('#update-canvas-warning') || !/Canvas FX/.test(await page.innerText('#update-canvas-warning'))) throw new Error('a gallery card\'s update shows no warning');
+    await page.click('#update-skip-btn');
+
+    // Nova is in the manifest, so its file is still to be fetched; Ember's is here already
+    await page.click('#check-updates-btn');
+    await page.waitForSelector('#update-results-modal', { state: 'visible', timeout: WAIT_MS });
+    const button = (name) => page.locator('#update-results-list .update-result-row', { hasText: name }).locator('button.btn-primary');
+    for (const name of names) {
+      await button(name).click();
+      await expectAsk(`Update in ${name}'s row`);
+      await answerNo(page);
+      await page.waitForSelector('#ask-modal', { state: 'hidden', timeout: WAIT_MS });
+    }
+    // Longer than a gallery change waits before it is saved
+    await new Promise((r) => setTimeout(r, 1200));
+    if (await saved() !== 'Nova 1.0.0,Ember 1.0.0') throw new Error('after four times No, the gallery has ' + await saved());
+
+    await button('Ember').click();
+    await answerAsk(page);
+    await waitFor('the update after a Yes', async () => (await saved()) === 'Nova 1.0.0,Ember 2.0.0 with a script' || saved());
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('a chat theme answers that it is applied only once the gallery has it, however long that save takes', async ({ admin }) => {
+  let held = 0;
+  try {
+    await resetGallery(admin);
+    const slowGallery = (page) => page.route((url) => url.pathname === ROUTE, async (route) => {
+      const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null;
+      if (!body || !body.library) return route.continue();
+      held++;
+      await new Promise((r) => setTimeout(r, 3000));
+      // The card closes the designer once it hears back, and its requests with it
+      await route.continue().catch(() => {});
+    });
+    const answer = await applyChatTheme(admin, shelfTheme('From a chat'), false, { before: slowGallery });
+    if (answer.status !== 'applied') throw new Error('the theme got ' + JSON.stringify(answer));
+    const names = await libraryNames(admin);
+    if (!held) throw new Error('no gallery save was held back');
+    if (!names.includes('From a chat')) throw new Error('the chat heard "applied" while the gallery had ' + JSON.stringify(names));
+  } finally {
+    for (const context of browser.contexts()) await context.close();
+    await resetGallery(admin);
+  }
+});
+
+test('a slider\'s repaint leaves the galleries and the text editors alone', async ({ admin }) => {
+  const GALLERIES = ['snapshot-list', 'canvas-preset-gallery', 'css-preset-gallery', 'gradient-preset-gallery'];
+  const EDITORS = ['custom-css-editor', 'manual-overrides-editor', 'canvas-fx-editor'];
+  const forty = (make) => Array.from({ length: 40 }, (_, i) => make(i));
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance', { c: 30, customCSS: '.a { color: red; }', customCssEnabled: true, manualOverrides: '--tdp-x: 1;', canvasScript: 'self.onmessage = function () {};' }));
+    await saveLibrary(admin, {
+      snapshots: forty((i) => shelfTheme('Theme ' + i)),
+      canvas_presets: forty((i) => ({ name: 'Script ' + i, script: `self.onmessage = function () { return ${i}; };` })),
+      css_presets: forty((i) => ({ name: 'Snippet ' + i, code: `.a${i} { color: red; }` })),
+      gradient_presets: forty((i) => ({ name: 'Gradient ' + i, type: 'linear', stops: [{ color: '#112233', position: i }, { color: '#445566', position: 100 }] })),
+    });
+    page = await openGallery(admin);
+    await page.click('.tab[data-tab="lch"]');
+    await page.focus('#sl-h');
+    const cards = await page.evaluate((ids) => ids.map((id) => document.getElementById(id).children.length), GALLERIES);
+    if (cards.some((n) => n < 40)) throw new Error('the galleries show ' + cards);
+    await page.evaluate(([galleries, editors]) => {
+      window.tdpWork = {};
+      const note = (id) => { window.tdpWork[id] = (window.tdpWork[id] || 0) + 1; };
+      galleries.forEach((id) => new MutationObserver((ms) => ms.forEach(() => note(id)))
+        .observe(document.getElementById(id), { childList: true, characterData: true, subtree: true }));
+      const value = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+      Object.defineProperty(HTMLTextAreaElement.prototype, 'value', { ...value, set(text) {
+        if (editors.includes(this.id)) note(this.id);
+        value.set.call(this, text);
+      } });
+    }, [GALLERIES, EDITORS]);
+    const look = () => page.evaluate(() => [document.getElementById('sl-h').value, document.getElementById('ramp-gray').innerHTML]);
+    const before = await look();
+    for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowRight');
+    await new Promise((r) => setTimeout(r, 500));
+    const after = await look();
+    if (Number(after[0]) - Number(before[0]) !== 20 || after[1] === before[1]) throw new Error(`the slider went from ${before[0]} to ${after[0]} without a repaint`);
+    const work = await page.evaluate(() => window.tdpWork);
+    if (Object.keys(work).length) throw new Error('20 steps of the Hue slider rewrote ' + JSON.stringify(work));
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+// ── The Themes tabs in Settings ──
+
+// The tab list: each tab's panel id, ours marked with *
+const settingsTabs = (page) => page.$$eval('#settings-tabs-container button[role="tab"]', (tabs) =>
+  tabs.map((t) => (t.classList.contains('tdp-settings-tab') ? '*' : '') + t.getAttribute('aria-controls')));
+
+test('the Themes tabs sit after Personalization, or Interface where Settings is a dialog, and after the admin Interface', async ({ admin, user }) => {
+  await Promise.all([[admin, true], [user, false]].map(async ([token, isAdmin]) => {
+    const page = await openPage({ token });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await openSettings(page);
+    const after = (tabs, id) => tabs[tabs.indexOf('*' + id) - 1];
+    await waitFor(`the tabs of ${isAdmin ? 'an admin' : 'a user'}`, async () => {
+      const tabs = await settingsTabs(page);
+      const own = tabs.includes('tab-interface') ? 'tab-interface' : 'tab-personalization';
+      const right = after(tabs, 'tab-theme-designer') === own
+        && (isAdmin ? after(tabs, 'tab-admin-theme-designer') === 'tab-admin-interface' : !tabs.includes('*tab-admin-theme-designer'))
+        && tabs.filter((t) => t.startsWith('*')).length === (isAdmin ? 2 : 1);
+      return right || tabs.join(' ');
+    });
+    const labels = await page.$$eval('#settings-tabs-container .tdp-settings-tab', (tabs) => tabs.map((t) => t.innerText.trim()).join());
+    if (labels !== (isAdmin ? 'Themes,Themes' : 'Themes')) throw new Error('the tabs read ' + labels);
+    expectNoErrors(page);
+  }));
+});
+
+// A page stuck in a loop answers nothing asked of it, and the run would wait
+// for it for good
+function answered(what, promise) {
+  return Promise.race([promise, new Promise((_, fail) => setTimeout(() => fail(new Error(what + ': the page stopped answering')), WAIT_MS))]);
+}
+
+test('with both Themes tabs last in the list, they don\'t keep moving each other', async ({ admin }) => {
+  const page = await openPage({ token: admin });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await openSettings(page);
+  await page.waitForSelector('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]', { timeout: WAIT_MS });
+  // A search that leaves none of Open WebUI's own tabs
+  await page.fill('#settings-tabs-container input', 'themes designer');
+  await waitFor('only the two Themes tabs', async () => {
+    const tabs = await answered('a search for the Themes tabs', settingsTabs(page));
+    return (tabs.length === 2 && tabs.every((t) => t.startsWith('*'))) || tabs.join(' ');
+  });
+  await new Promise((r) => setTimeout(r, 500));
+  const changes = await answered('with both Themes tabs last', page.evaluate(() => new Promise((resolve) => {
+    let n = 0;
+    const seen = new MutationObserver((ms) => { n += ms.length; });
+    seen.observe(document.getElementById('settings-tabs-container'), { childList: true, attributes: true, subtree: true });
+    setTimeout(() => { seen.disconnect(); resolve(n); }, 1000);
+  })));
+  if (changes > 4) throw new Error(`the tab list changed ${changes} times in a second with nothing happening`);
+  expectNoErrors(page);
+});
+
+test('turning the function off takes the Themes tabs, the Admin Panel link and the open designers off every page, and a Global Reset leaves them', async ({ admin }) => {
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  const app = async (path) => {
+    const page = await openPage({ token: admin });
+    // Counts the resets the page hears of: an open designer can save a theme
+    // again right after one, so the page's look doesn't show it got there
+    await page.addInitScript(() => {
+      window.tdpResets = 0;
+      const ES = window.EventSource;
+      window.EventSource = function (url, init) {
+        const es = new ES(url, init);
+        es.addEventListener('theme-disable', () => { window.tdpResets++; });
+        return es;
+      };
+      window.EventSource.prototype = ES.prototype;
+      window.EventSource.CLOSED = ES.CLOSED;
+    });
+    await page.goto(BASE + path);
+    await loaderReady(page);
+    return page;
+  };
+  // What the page has of ours, and whether Open WebUI's own page is back
+  const ours = (page) => page.evaluate(() => {
+    const nav = document.getElementById('settings-tabs-container');
+    const tab = nav && nav.querySelector('button[role="tab"][aria-selected="true"]:not(.tdp-settings-tab)');
+    const panel = tab && document.getElementById(tab.getAttribute('aria-controls'));
+    const row = document.querySelector('nav a[href="/admin/settings"]');
+    const host = row && row.closest('nav').nextElementSibling;
+    return {
+      tabs: document.querySelectorAll('.tdp-settings-tab, .tdp-admin-page-link').length,
+      designers: [...document.querySelectorAll('.tdp-settings-panel iframe, .tdp-admin-page iframe')].filter((f) => f.checkVisibility()).length,
+      frames: document.querySelectorAll('.tdp-settings-panel, .tdp-admin-page').length,
+      native: nav ? !!panel && panel.checkVisibility() : !!host && [...host.children].some((el) => el.checkVisibility()),
+    };
+  });
+  const expectOurs = (page, what, want) => waitFor(what, async () => {
+    const got = await ours(page);
+    return Object.keys(want).every((k) => got[k] === want[k]) || got;
+  });
+  let off = false;
+  try {
+    await setValves(admin, { show_in_admin_panel: true });
+    await saveTheme(admin, markerTheme('instance'));
+    await removePersonalTheme(admin);
+    const settings = await app('/');
+    await openSettings(settings);
+    await settings.click('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]');
+    // The Admin Panel has a link of its own until 0.14 moved it into Settings
+    const panel = await app('/admin');
+    await waitFor('the Admin Panel or Settings', async () => !!(await panel.$('nav a[href="/admin/settings"], #settings-tabs-container')) || new URL(panel.url()).pathname);
+    const inSettings = !!await panel.$('#settings-tabs-container');
+    await panel.click(inSettings ? '#settings-tabs-container .tdp-settings-tab[data-tdp-key="personal"]' : 'nav .tdp-admin-page-link');
+    const pages = [[settings, 2], [panel, inSettings ? 2 : 1]];
+    for (const [page, tabs] of pages) await expectOurs(page, 'an open designer', { tabs, designers: 1 });
+    // Until the designers have loaded and saved what they opened with
+    await new Promise((r) => setTimeout(r, 2500));
+
+    const reset = await api('POST', ROUTE, { css: '', reset: true }, admin);
+    if (reset.status !== 200) throw new Error('the Global Reset answered ' + reset.status);
+    for (const [page] of pages) await waitFor('the page to hear of the Global Reset', async () => await page.evaluate(() => window.tdpResets) > 0 || 'not yet');
+    await new Promise((r) => setTimeout(r, 500));
+    for (const [page, tabs] of pages) {
+      const got = await ours(page);
+      if (got.tabs !== tabs || got.designers !== 1) throw new Error('a Global Reset left ' + JSON.stringify(got));
+    }
+
+    await toggle(); off = true;
+    for (const [page] of pages) await expectOurs(page, 'Open WebUI\'s own page once the function is off', { tabs: 0, designers: 0, frames: 0, native: true });
+    for (const [page] of pages) expectNoErrors(page);
+  } finally {
+    for (const context of browser.contexts()) await context.close();
+    if (off) await toggle();
+    await setValves(admin, {});
+    await removePersonalTheme(admin);
+    await resetGallery(admin);
+  }
+});
+
+// What `lines` do inside Open WebUI, which loads them as a function and drops it again
+async function runInOpenWebui(admin, lines) {
+  const id = 'tdp_run_once';
+  const content = ['import glob, os', 'from open_webui.env import DATA_DIR', 'THEME = os.path.join(str(DATA_DIR), "theme")', ...lines,
+    'class Pipe:', '    def pipe(self, body: dict) -> str:', '        return ""'].join('\n');
+  const made = await api('POST', '/api/v1/functions/create', { id, name: 'Run once', content, meta: { description: 'End-to-end tests' } }, admin);
+  await api('DELETE', `/api/v1/functions/id/${id}/delete`, undefined, admin);
+  if (made.status !== 200) throw new Error('Could not run in Open WebUI: ' + JSON.stringify(made.json));
+}
+
+const editorText = (page, id = 'custom-css-editor') => page.$eval('#' + id, (e) => e.value);
+
+test('changing Designer URL takes no address of Open WebUI\'s own or of another plugin away, and the earlier address goes on answering', async ({ admin }) => {
+  const front = async () => (await fetch(BASE + '/')).status;
+  const models = async () => Array.isArray((await api('GET', '/api/v1/models', undefined, admin)).json?.data) ? 'a list' : 'no list';
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  const before = [await front(), await models()].join();
+  if (before !== '200,a list') throw new Error('Open WebUI answers ' + before);
+  // One that another plugin put there, and one below an address the designer is moved to
+  const others = ['/api/v1/other-plugin', '/api/v1/looks/events'];
+  const changeRoutes = (line) => runInOpenWebui(admin, ['from open_webui.main import app', 'from starlette.responses import PlainTextResponse', 'from starlette.routing import Route',
+    `OTHERS = ${JSON.stringify(others)}`, 'async def other(request):', '    return PlainTextResponse("another plugin")', line]);
+  const missing = async () => {
+    const said = await Promise.all(others.map(async (path) => (await fetch(BASE + path, { headers: { Accept: 'text/plain' }, signal: AbortSignal.timeout(5000) }).then((r) => r.text()).catch(() => '')) === 'another plugin'));
+    return others.filter((_, i) => !said[i]).join(' and ');
+  };
+  const problems = [];
+  try {
+    await changeRoutes('app.routes[0:0] = [Route(path, other) for path in OTHERS]');
+    if (await missing()) throw new Error('the other plugin does not answer at ' + await missing());
+    await saveTheme(admin, markerTheme('instance'));
+    for (const url of ['/', '/api/v1/models', '/api/v1/other-plugin', '/api/v1/looks', ROUTE]) {
+      await setValves(admin, { designer_url: url });
+      await new Promise((r) => setTimeout(r, 500));  // the routes move right behind the answer
+      if (await missing()) {
+        problems.push(`with Designer URL set to ${url}, another plugin no longer answers at ${await missing()}`);
+        others.length = 0;
+      }
+      const now = [await front(), await models()].join();
+      if (now !== before) problems.push(`with Designer URL set to ${url}, the frontend and the list of models answer ${now}, before ${before}`);
+    }
+    // Both changed while the function is off, which hears of nothing then
+    await setValves(admin, {});
+    await toggle();
+    await setValves(admin, { designer_url: '/api/v1/looks' });
+    await saveCode(admin, fs.readFileSync(FUNCTION_FILE, 'utf8') + '\n# once more\n');
+    await toggle();
+    await new Promise((r) => setTimeout(r, 1000));
+    for (const base of [ROUTE, '/api/v1/looks']) {
+      const text = await (await fetch(BASE + base + '/theme.css', { cache: 'no-store' })).text();
+      if (!text.includes('--tdp-vars: instance')) problems.push(`${base}/theme.css answers ${JSON.stringify(text.slice(0, 60))} after an update of the function`);
+    }
+  } finally {
+    await changeRoutes('app.routes[:] = [r for r in app.routes if getattr(getattr(r, "endpoint", None), "__name__", "") != "other"]');
+    await installFunction(admin);
+    await waitFor('the designer back at its own address', async () => {
+      const { status } = await api('POST', ROUTE, markerTheme('instance'), admin);
+      return status === 200 || status;
+    });
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('text just typed in an editor stays when another control is used, and JSON, Overwrite and the animation\'s switch act on it', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember')], css_presets: [{ name: 'Snippet', code: 'a{}' }] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    // Types and does the rest in one go, long before the editor hands its text over
+    const typeThen = (text, ids, editor = 'custom-css-editor') => page.evaluate(([t, buttons, id]) => {
+      const e = document.getElementById(id);
+      e.value = t;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      for (const button of buttons) document.querySelector(button).click();
+    }, [text, ids, editor]);
+    const saved = async (field) => (await savedState(admin)).dark[field];
+
+    await typeThen('/* one */', ['#toggle-auto-scope']);
+    if (await editorText(page) !== '/* one */') problems.push(`a switch put ${JSON.stringify(await editorText(page))} into the editor`);
+    // Typing goes on from what is there
+    await page.evaluate(() => { const e = document.getElementById('custom-css-editor'); e.value += '/* two */'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await new Promise((r) => setTimeout(r, 1500));
+    if (await saved('customCSS') !== '/* one *//* two */') problems.push(`typed on after it, the Custom CSS is ${JSON.stringify(await saved('customCSS'))}`);
+    // Each is undone by itself
+    await clickById(page, 'undo-btn');
+    const undone = await page.evaluate(() => [document.getElementById('custom-css-editor').value, document.getElementById('toggle-auto-scope').checked].join());
+    if (undone !== ',false') problems.push(`one Undo leaves the text and the switch at ${undone}`);
+    // Also when the switch comes later, but before the typing counts as finished
+    await typeThen('/* three */', []);
+    await new Promise((r) => setTimeout(r, 700));
+    await page.evaluate(() => { document.getElementById('toggle-auto-scope').click(); document.getElementById('undo-btn').click(); });
+    if (await editorText(page) !== '/* three */') problems.push(`Undo of the switch took the text along: ${JSON.stringify(await editorText(page))}`);
+
+    await typeThen('/* for JSON */', ['#json-view-btn']);
+    const json = await editorText(page, 'json-view-textarea');
+    if (!json.includes('/* for JSON */')) problems.push('JSON shows the theme without the text');
+    await clickById(page, 'json-close-btn');
+
+    await typeThen('/* overwritten */', ['#snapshot-list [data-action="overwrite-theme"]', '#confirm-overwrite-btn']);
+    await waitFor('the overwritten theme', async () => {
+      const css = (await savedGallery(admin)).snapshots[0].dark.customCSS;
+      return css === '/* overwritten */' || css || 'none';
+    }, 4000).catch((e) => problems.push(e.message));
+    const ref = (await savedState(admin))._activeThemeRef?.dark;
+    if (ref?.id !== 0) problems.push(`the overwritten theme isn't saved as the one in use: ${JSON.stringify(ref)}`);
+
+    // The preset counts as the one in use, though the text comes to the theme after it
+    await typeThen('/* a new snippet */', ['[data-action="overwrite-css"]']);
+    await new Promise((r) => setTimeout(r, 1500));
+    const [snippet, inUse] = [(await savedGallery(admin)).css_presets[0].code, (await savedState(admin))._activeCssRef?.dark];
+    if (snippet !== '/* a new snippet */' || inUse !== 0) problems.push(`the snippet is ${JSON.stringify(snippet)}, and the one in use ${JSON.stringify(inUse)}`);
+
+    // To another mode and back, all before the text counts as typed
+    await typeThen('/* dark */', ['.mode-btn[data-mode="light"]', '.mode-btn[data-mode="dark"]']);
+    if (await editorText(page) !== '/* dark */') problems.push(`back in Dark, its editor shows ${JSON.stringify(await editorText(page))}`);
+
+    const on = await page.$eval('#toggle-canvas-fx', (s) => s.checked);
+    await typeThen(LIVE_SCRIPT, ['#toggle-canvas-fx'], 'canvas-fx-editor');
+    if (await page.$eval('#toggle-canvas-fx', (s) => s.checked) === on) problems.push('the switch of the animation doesn\'t turn');
+    await waitFor('the animation and its switch', async () => (await saved('canvasEnabled') === !on && await saved('canvasScript') === LIVE_SCRIPT) || 'not saved', 5000).catch((e) => problems.push(e.message));
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('a page closed or reloaded right after a change asks once and loses nothing: a deleted gallery theme, and text still being typed', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember'), shelfTheme('Moss')] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    let asked = 0;
+    // Nobody answers it at once
+    page.on('dialog', async (d) => { asked++; await new Promise((r) => setTimeout(r, 1000)); d.accept().catch(() => {}); });
+    await page.mouse.click(5, 5);  // the browser asks only on a page someone has used
+    const leave = async (what, act) => {
+      await page.evaluate(act);
+      asked = 0;
+      await page.reload();
+      await designerSettled(page);
+      if (asked !== 1) problems.push(`${what}: the browser asked ${asked} times`);
+      await page.mouse.click(5, 5);
+    };
+    await leave('a deleted theme', () => {
+      document.querySelector('#snapshot-list .delete-snapshot').click();
+      document.getElementById('confirm-delete-btn').click();
+    });
+    const names = (await libraryNames(admin)).join();
+    if (names !== 'Moss') problems.push('after the reload the gallery has ' + names);
+    // One that changes nothing about the theme in use
+    await leave('a renamed theme', () => {
+      document.querySelector('#snapshot-list .edit-snapshot').click();
+      document.getElementById('rename-input').value = 'Fern';
+      document.getElementById('confirm-rename-btn').click();
+    });
+    if ((await libraryNames(admin)).join() !== 'Fern') problems.push('after the reload the gallery has ' + await libraryNames(admin));
+    await leave('typed text', () => {
+      const e = document.getElementById('custom-css-editor');
+      e.value = '/* last words */';
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const { customCSS } = (await savedState(admin)).dark;
+    if (customCSS !== '/* last words */') problems.push('after the reload the Custom CSS is ' + JSON.stringify(customCSS));
+    // On a slow line, a save that has left hasn't arrived yet
+    let left = 0;
+    const slowly = (url) => url.pathname === ROUTE;
+    await page.route(slowly, async (route) => {
+      if (route.request().method() === 'POST') { left++; await new Promise((r) => setTimeout(r, 700)); }
+      await route.continue().catch(() => {});
+    });
+    await flipCustomCss(page);
+    await waitFor('the save on its way', async () => left > 0 || 'not sent');
+    await leave('a save on its way', () => {});
+    if (!(await savedState(admin)).dark.customCssEnabled) problems.push('the save that was on its way is lost');
+    await page.unroute(slowly);
+    asked = 0;
+    await page.reload();
+    await designerSettled(page);
+    if (asked) problems.push('with nothing changed the browser asks too');
+    // Nor for what the page saves by itself as it opens
+    await page.route(slowly, async (route) => {
+      if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 2000));
+      await route.continue().catch(() => {});
+    });
+    await page.reload();
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await page.mouse.click(5, 5);
+    await new Promise((r) => setTimeout(r, 700));
+    asked = 0;
+    await page.reload();
+    if (asked) problems.push('for the save a page makes as it opens the browser asks too');
+    await page.unroute(slowly);
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('a Factory Reset made in Draft takes the draft along', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const page = await openWatchedDesigner(admin);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await clickById(page, 'draft-switch');
+    await typeInto(page, 'custom-css-editor', '/* the draft */');
+    await waitFor('the draft in its tab', async () => await page.evaluate(() => (sessionStorage.getItem('owui_dev_theme_v1') || '').includes('the draft')) || 'not there');
+    await page.evaluate(() => { document.getElementById('factory-reset-btn').click(); document.getElementById('factory-backup-cb').checked = false; });
+    const loads = page.loads.length;
+    await clickById(page, 'confirm-factory-reset-btn');
+    await waitFor('the reload', async () => page.loads.length > loads || 'not reloaded');
+    await designerSettled(page);
+    const left = await page.evaluate(() => Object.keys(sessionStorage).filter((k) => sessionStorage.getItem(k).includes('the draft')).join());
+    if (left) throw new Error('the reset left the draft in ' + left);
+    if (!await inDraft(page)) await clickById(page, 'draft-switch');
+    await page.reload();
+    await designerSettled(page);
+    const [text, hue] = [await editorText(page), await page.$eval('#sl-h', (s) => s.value)];
+    if (text || hue === '120') throw new Error(`Draft brought the wiped theme back: hue ${hue}, Custom CSS ${JSON.stringify(text)}`);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('Use instance theme says so when the server refuses or doesn\'t answer, and the personal theme stays on the page', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    await saveTheme(user, markerTheme('mine', { h: 33 }), true);
+    const page = await openWatchedDesigner(user, '?scope=me');
+    let answer = null, slowly = false;
+    await page.route((url) => url.pathname === ROUTE + '/me', async (route) => {
+      const body = route.request().method() === 'POST' && route.request().postDataJSON();
+      if (body && body.state && slowly) {
+        // It arrives, whether or not the page still waits for it
+        await new Promise((r) => setTimeout(r, 2000));
+        return route.fulfill({ response: await route.fetch() }).catch(() => {});
+      }
+      if (body && body.reset) await new Promise((r) => setTimeout(r, 1000));  // time to type on
+      if (!body || !body.reset || !answer) return route.continue();
+      return answer === 'network' ? route.abort('connectionrefused') : route.fulfill({ status: answer, contentType: 'application/json', body: '{"error":"refused for the test"}' });
+    });
+    let asked = 0;
+    page.on('dialog', (d) => { asked++; d.accept().catch(() => {}); });
+    const type = (text) => page.evaluate((t) => { const e = document.getElementById('custom-css-editor'); e.value = t; e.dispatchEvent(new Event('input', { bubbles: true })); }, text);
+    const loads = page.loads.length;
+    for (const [how, says] of [[500, /refused for the test/], ['network', /personal theme/]]) {
+      answer = how;
+      await clickById(page, 'tdp-use-instance-btn');
+      await page.click('#ask-modal-confirm-btn');
+      await type(`/* typed before ${how} */`);
+      await expectToast(page, says);
+      await new Promise((r) => setTimeout(r, 1200));
+      if (page.loads.length !== loads) throw new Error(`answered ${how}, the page reloaded as if it had worked`);
+      const { customCSS } = (await savedPersonalState(user)).dark;
+      if (customCSS !== `/* typed before ${how} */`) throw new Error(`what was typed until the answer ${how} isn't saved: ${JSON.stringify(customCSS)}`);
+    }
+    // Nor does a save that is still on its way bring the theme back afterwards, or one typed meanwhile
+    answer = null;
+    slowly = true;
+    await flipCustomCss(page);
+    await clickById(page, 'tdp-use-instance-btn');
+    await page.click('#ask-modal-confirm-btn');
+    await type('/* typed before the reload */');
+    await waitFor('the reload once it worked', async () => page.loads.length > loads || 'not reloaded');
+    await new Promise((r) => setTimeout(r, 2500));
+    await designerSettled(page);
+    if ((await savedPersonalState(user)).dark) throw new Error('the personal theme is there again');
+    if (asked) throw new Error('the browser asked about leaving');
+    expectNoErrors(page);
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('with Enable Auth Page Theming off, opening the personal designer makes nobody a theme of their own', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120, themeShowAuth: true, canvasShowAuth: true }));
+    await setValves(admin, { enable_auth_page_theming: false });
+    await leaveUserClean(user);
+    const page = await openWatchedDesigner(user, '?scope=me');
+    const own = await savedPersonalState(user);
+    if (page.posts.some((p) => p.state) || own.dark) throw new Error('it saved a personal theme with hue ' + own.dark?.h);
+    // A change makes one, and the instance's flags don't come along
+    await flipCustomCss(page);
+    await waitFor('the personal theme', async () => 'dark' in await savedPersonalState(user) || 'not saved');
+    const sent = JSON.parse(page.posts.findLast((p) => p.state).state).dark;
+    if (sent.themeShowAuth !== false || sent.canvasShowAuth !== false) throw new Error('the theme made still shows on the sign-in page');
+    expectNoErrors(page);
+  } finally {
+    await leaveUserClean(user);
+    await setValves(admin, {});
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a change the server didn\'t take is still offered after a second reload, and a theme from a chat leaves it alone', async ({ admin, user }) => {
+  const KEPT = 'owui_tdp_me_unsaved_theme';
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveTheme(user, markerTheme('mine', { h: 33 }), true);
+    const page = await designerWithSaves(user, true);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await failOneSave(page, 502);
+    const kept = () => page.evaluate((key) => sessionStorage.getItem(key) !== null, KEPT);
+    if (!await kept()) throw new Error('the change isn\'t kept at all');
+    for (const n of ['first', 'second']) {
+      await page.reload();
+      await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+      await waitFor(`the question after the ${n} reload`, async () => await page.evaluate(() => {
+        const ask = document.getElementById('ask-modal');
+        return getComputedStyle(ask).display !== 'none' && /Save the changes this tab kept/.test(ask.textContent);
+      }) || 'not asked');
+      await new Promise((r) => setTimeout(r, 2000));
+      if (!await kept()) throw new Error(`the kept change is gone while the question of the ${n} reload is open`);
+    }
+    await page.context().close();
+
+    let still = null;
+    const theme = { name: 'From the chat', version: '1.0.0', ...JSON.parse(markerTheme('chat', { h: 77 }).state) };
+    const said = await applyChatTheme(user, theme, false, {
+      personal: true,
+      before: (tab) => tab.evaluate(([key, state]) => sessionStorage.setItem(key, JSON.stringify({ scope: 'personal', state, base: '' })), [KEPT, markerTheme('mine', { h: 44 }).state]),
+      ready: async (tab) => { await new Promise((r) => setTimeout(r, 1500)); still = await tab.evaluate((key) => sessionStorage.getItem(key), KEPT); },
+    });
+    if (said.status !== 'applied') throw new Error('the chat was told ' + JSON.stringify(said));
+    if (still === null) throw new Error('the hidden page of the chat dropped the change this tab keeps for Retry');
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('with browser storage full, nobody\'s copy of a theme is kept under another person\'s name', async ({ admin, user }) => {
+  const long = markerTheme('mine');
+  long.css = long.css.replace('html {', `html { --pad: '${'x'.repeat(40000)}';`);
+  delete long.sections;
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, markerTheme('small'), true);
+  await saveTheme(admin, long, true);
+  try {
+    const page = await openThemed(user);
+    await expectParts(page, allParts('small'));
+    await page.evaluate(() => {
+      localStorage.setItem('tdp-test-room', 'x'.repeat(2000));  // for a sign-in, and no theme
+      for (let size = 1 << 22, n = 0; size > 200; ) {
+        try { localStorage.setItem('tdp-test-filler-' + n++, 'x'.repeat(size)); } catch { size >>= 1; }
+      }
+      localStorage.removeItem('tdp-test-room');
+    });
+    // As Open WebUI does when someone signs out and somebody else in: no reload
+    await page.evaluate(([token]) => { localStorage.setItem('token', token); document.cookie = `token=${token}; path=/`; }, [admin]);
+    await page.evaluate(() => { history.pushState({}, '', '/?again'); document.dispatchEvent(new Event('visibilitychange')); });
+    await expectParts(page, { vars: 'mine' }, 'the second person\'s theme');
+    const kept = await page.evaluate(() => ['uid', 'css'].map((k) => localStorage.getItem('owui_tdp_personal_' + k)));
+    const me = (await api('GET', '/api/v1/auths/', undefined, admin)).json.id;
+    if (kept[0] === me && (kept[1] || '').includes('small')) throw new Error('the first person\'s css is kept as the second one\'s');
+  } finally {
+    await removePersonalTheme(user);
+    await removePersonalTheme(admin);
+  }
+});
+
+test('an answer to the AI Consultant that is a proxy\'s page changes nothing and says so', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const page = await openWatchedDesigner(admin);
+    await page.route((url) => url.pathname === ROUTE + '/consult', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Sign in</h1>' }));
+    await clickById(page, 'ai-consult-btn');
+    await page.fill('#ai-consult-input', 'warm copper');
+    await page.click('#ai-consult-go');
+    await waitFor('the message', async () => { const said = await page.$eval('#ai-consult-status', (s) => s.innerText); return /could not answer/.test(said) || said; }, 5000).catch((e) => e);
+    await new Promise((r) => setTimeout(r, 1000));
+    const { dark } = await savedState(admin);
+    if (dark.h !== 120) throw new Error(`the hue is ${JSON.stringify(dark.h)}, and the page says ${JSON.stringify(await actionToast(page))}`);
+    const said = await page.$eval('#ai-consult-status', (s) => s.innerText);
+    if (!/could not answer/.test(said)) throw new Error('the dialog says ' + JSON.stringify(said));
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a designer come back to with the browser\'s Back shows the theme of now in its controls', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120, customCSS: '/* old */', customCssEnabled: true }));
+    const page = await openWatchedDesigner(admin);
+    await page.click('[data-tab="custom"]');
+    await page.fill('#custom-css-editor', '/* old, and typed on */');
+    await page.keyboard.press('Shift');
+    await waitFor('the typed text', async () => (await savedState(admin)).dark.customCSS === '/* old, and typed on */' || 'not saved');
+    await page.goto(BASE + '/health');
+    await saveTheme(admin, markerTheme('instance', { h: 77, customCSS: '/* newer */', customCssEnabled: true }));
+    await page.goBack();
+    await designerSettled(page);
+    await new Promise((r) => setTimeout(r, 1000));
+    const shown = await page.evaluate(() => [document.getElementById('custom-css-editor').value, document.getElementById('sl-h').value].join());
+    if (shown !== '/* newer */,77') throw new Error('its controls show ' + shown);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a designer whose closing was canceled still hears of other designers\' saves', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const page = await openWatchedDesigner(admin);
+    await page.evaluate(() => { window.addEventListener('beforeunload', (e) => { e.preventDefault(); }, { once: true }); });
+    await page.mouse.click(5, 5);
+    const asked = page.waitForEvent('dialog', { timeout: WAIT_MS });
+    await page.evaluate(() => { setTimeout(() => { location.href = '/health'; }); });
+    await (await asked).dismiss();
+    const [streams, loads] = [page.streams, page.loads.length];
+    await waitFor('its live connection', async () => page.streams > streams || 'not back', 8000).catch(() => {});
+    if (page.loads.length > loads) throw new Error('the page was left after all');
+    await api('POST', ROUTE, { ...markerTheme('elsewhere', { h: 77 }), origin: 'anotherdesigner' }, admin);
+    await waitFor('the other designer\'s theme', async () => await page.$eval('#sl-h', (s) => s.value).catch(() => '') === '77' || 'not shown', 20000);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Publish waits for a save from before Draft, and doesn\'t reload the designer for itself', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120 }));
+    const page = await openWatchedDesigner(admin);
+    let first = true;
+    await page.evaluate(() => {
+      const { hold } = Others;
+      Others.hold = (kind, said) => { window.__tdpHeld = said; return hold(kind, said); };
+    });
+    await page.route((url) => url.pathname === ROUTE, async (route) => {
+      if (route.request().method() === 'POST' && route.request().postDataJSON()?.state && first) {
+        first = false;
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+      await route.continue();
+    });
+    await typeInto(page, 'custom-css-editor', '/* live */');
+    await waitFor('the save on its way', async () => !first || 'not sent');
+    await clickById(page, 'draft-switch');
+    await typeInto(page, 'custom-css-editor', '/* published */');
+    await new Promise((r) => setTimeout(r, 700));
+    await clickById(page, 'draft-publish-btn');
+    await expectToast(page, /Published/);
+    const held = await page.evaluate(() => window.__tdpHeld?.stateTag), { headers } = await fetch(BASE + ROUTE + '/state.json', { cache: 'no-store' });
+    if (held !== headers.get('etag')) throw new Error(`it knows its own version as ${held}, and the server as ${headers.get('etag')}`);
+    await new Promise((r) => setTimeout(r, 3000));
+    const { customCSS } = (await savedState(admin)).dark;
+    if (customCSS !== '/* published */') throw new Error('everyone has the Custom CSS ' + JSON.stringify(customCSS));
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('with Canvas FX off, a save that changes nothing leaves the browser\'s copy as it is delivered', async ({ admin }) => {
+  const other = '/* a rule of the theme */';
+  const theme = liveTheme();
+  theme.sections.structural = `/*[OWUI_STRUCTURAL_START]*/\n${other}\n/*[OWUI_CLEAR_CANVAS_START]*/\nhtml { --tdp-cleared: 1; }\n/*[OWUI_CLEAR_CANVAS_END]*/\n/*[OWUI_STRUCTURAL_END]*/\n`;
+  theme.css = PARTS.map((p) => theme.sections[p]).join('');
+  try {
+    await setValves(admin, { enable_canvas_fx: false });
+    const answers = [];
+    for (let i = 0; i < 2; i++) answers.push((await api('POST', ROUTE, theme, admin)).json);
+    for (const [i, { css }] of answers.entries()) {
+      if (!css || css.includes('--tdp-cleared') || !css.includes(other)) throw new Error(`the ${i ? 'second' : 'first'} answer has the css ${JSON.stringify(css?.slice(0, 60))}`);
+    }
+  } finally {
+    await setValves(admin, {});
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an address of the user\'s own background picture that would end the rule it stands in is left out', async ({ admin }) => {
+  const before = await setChatBackground(admin, 'https://pictures.test/mine\\');
+  try {
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance'), { dimming: 40, pages: { notes: { source: 'chat', share: 60 } } }));
+    const page = await openThemed(admin);
+    await go(page, '/notes');
+    await new Promise((r) => setTimeout(r, 2500));
+    const [text, count] = await page.evaluate(() => { const s = document.getElementById('owui-tdp-hidden-bg'); return [s?.textContent || '', s?.sheet.cssRules.length || 0]; });
+    if (text.includes('pictures.test')) throw new Error(`of ${text.split('\n').length} rules the browser takes ${count}`);
+    if (!count || count !== text.split('\n').length) throw new Error(`the page has ${count} of these rules: ${text.slice(0, 200)}`);
+  } finally {
+    await setChatBackground(admin, before);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a designer that opens in Draft doesn\'t take its own first gallery save for another designer\'s', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember')] });  // it adds the example animation as it opens, so it saves
+    const page = await openWatchedDesigner(admin, '', async (p) => {
+      await p.addInitScript(() => { sessionStorage.setItem('owui_theme_draft_mode', '1'); });
+      let first = true, arrived;
+      const saved = new Promise((r) => { arrived = r; });
+      await p.route((url) => url.pathname === ROUTE, async (route) => {
+        if (route.request().method() !== 'POST' || !route.request().postDataJSON()?.library || !first) return route.continue();
+        first = false;
+        const response = await route.fetch();
+        arrived();
+        await new Promise((r) => setTimeout(r, 2500));
+        await route.fulfill({ response }).catch(() => {});
+      });
+      // Its live connection opens after the save has arrived, and before the page has the answer
+      await p.route((url) => url.pathname === ROUTE + '/events' && url.searchParams.has('_badge'), async (route) => { await saved; await route.continue().catch(() => {}); });
+    });
+    if (!await inDraft(page)) throw new Error('it isn\'t in Draft');
+    await deleteCard(page, '#snapshot-list', 'Ember');
+    await waitFor('the deleted theme gone from the server', async () => (await libraryNames(admin)).join() === '' || `${await libraryNames(admin)}, and it says ${await actionToast(page)}`, 6000);
+    // Another designer's save still pauses it
+    await api('POST', ROUTE, { css: '', state: '', origin: 'anotherdesigner', library: JSON.stringify({ snapshots: [shelfTheme('Theirs')] }) }, admin);
+    await expectToast(page, /gallery changed elsewhere/);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('"Save them" keeps the change behind a slow first save, and the page asks nothing about its own reload', async ({ admin, user }) => {
+  const problems = [];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    // While the page's first save is on its way, and while its gallery still waits to leave
+    for (const [when, wait] of [['during a slow save', 1000], ['at once', 0]]) {
+      await saveTheme(user, markerTheme('mine', { h: 33 }), true);
+      let first = true, asked = 0;
+      const page = await openPage({ token: user });
+      await page.context().addCookies([{ name: 'token', value: user, url: BASE }]);
+      page.on('dialog', (d) => { asked++; d.accept().catch(() => {}); });
+      await page.addInitScript(([key, state]) => {
+        if (!sessionStorage.getItem('tdp-test-once')) sessionStorage.setItem(key, JSON.stringify({ scope: 'personal', state, base: '' }));
+        sessionStorage.setItem('tdp-test-once', '1');
+      }, ['owui_tdp_me_unsaved_theme', markerTheme('kept', { h: 44 }).state]);
+      await page.route((url) => url.pathname === ROUTE + '/me', async (route) => {
+        const body = route.request().method() === 'POST' && route.request().postDataJSON();
+        if (body && body.state && first) {
+          first = false;
+          const response = await route.fetch();  // it arrives, and the answer takes its time
+          await new Promise((r) => setTimeout(r, wait * 2));
+          return route.fulfill({ response }).catch(() => {});
+        }
+        return route.continue().catch(() => {});
+      });
+      await page.goto(BASE + ROUTE + '?scope=me');
+      await page.waitForSelector('#ask-modal', { state: 'visible', timeout: WAIT_MS });
+      await new Promise((r) => setTimeout(r, wait));
+      await page.click('#ask-modal-confirm-btn');
+      const late = await waitFor(`the kept change, saved ${when}`, async () => { const { dark } = await savedPersonalState(user); return dark?.h === 44 || dark?.h; }, 8000).catch((e) => e.message);
+      if (late) problems.push(late);
+      if (asked) problems.push(`${when}, the browser asked about leaving`);
+      expectNoErrors(page);
+      await page.context().close();
+    }
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('text typed right before a click that takes the designer\'s frame away, as closing Settings does, is saved', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.goto(BASE + '/static/loader.js');  // any page of the same address
+    await page.evaluate((src) => {
+      document.body.innerHTML = '<button id="close">Close</button><br><iframe style="width: 1100px; height: 650px"></iframe>';
+      document.querySelector('iframe').src = src;
+      document.getElementById('close').onclick = () => document.querySelector('iframe').remove();
+    }, ROUTE + '?embed=settings');
+    const frame = await (await page.$('iframe')).contentFrame();
+    await frame.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 2500));
+    await frame.evaluate(() => document.querySelector('[data-tab="custom"]').click());
+    await frame.click('#custom-css-editor');
+    await page.keyboard.type('/* and gone */');
+    await page.click('#close', { delay: 80 });  // as long as a finger takes
+    if (await page.$('iframe')) throw new Error('the frame is still there');
+    await waitFor('the text typed last', async () => { const { dark } = await savedState(admin); return (dark.customCSS || '').includes('/* and gone */') || dark.customCSS || 'none'; }, 4000);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+// ── What a page that stays open shows ──
+
+test('an open page has the custom CSS of the theme that is current, whichever way saves arrive, and none of it under a personal theme', async ({ admin, user }) => {
+  // Beside what every marker theme has, a rule under a name of its own
+  const theme = (name, { more = '', flags } = {}) => {
+    const made = markerTheme(name, flags), { custom } = made.sections;
+    const longer = custom.replace('/*[OWUI_CUSTOM_END]*/', `html { --tdp-only-${name}: yes; }\n${more}\n/*[OWUI_CUSTOM_END]*/`);
+    return { css: made.css.replace(custom, longer), state: made.state, sections: { ...made.sections, custom: longer } };
+  };
+  const NAMES = ['one', 'two', 'three', 'four', 'five', 'mine'];
+  const shown = (page) => page.evaluate((names) => {
+    const style = getComputedStyle(document.documentElement);
+    return [names.filter((name) => style.getPropertyValue('--tdp-only-' + name).trim()).join(), getComputedStyle(document.body, '::before').content].join(' ');
+  }, NAMES);
+  const problems = [];
+  const expect = async (page, name, before, when) => {
+    await expectParts(page, { vars: name, custom: name }, when);
+    await page.settled();
+    const got = await shown(page);
+    if (got !== `${name} ${before}`) problems.push(`${when} the page shows ${got}, not ${name} ${before}`);
+  };
+  const isRead = (page, asset) => page.waitForResponse((r) => new URL(r.url()).pathname === ROUTE + asset, { timeout: WAIT_MS });
+  try {
+    // Only Open WebUI's custom.css can paint such a rule: the page's own style leaves it out
+    const more = 'body::before { content: "p"; }';
+    await saveTheme(admin, theme('one', { more }));
+    let held = null, hold = false;
+    const page = await openThemed(admin, (p) => p.route((url) => url.pathname === ROUTE + '/theme.css', async (route) => {
+      if (!hold) return route.continue().catch(() => {});
+      hold = false;
+      const answer = await route.fetch();
+      await new Promise((release) => { held = release; });
+      await route.fulfill({ response: answer }).catch(() => {});
+    }));
+    await expect(page, 'one', '"p"', 'after the load');
+    // This browser starts with its copy, of a theme without that rule
+    await page.goto(BASE + '/health');
+    await page.evaluate(() => localStorage.setItem('owui_dev_theme_v1_css', localStorage.getItem('owui_dev_theme_v1_css').replace(/body::before[^}]*}/, '')));
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await expect(page, 'one', '"p"', 'after a load over an older copy');
+    let read = isRead(page, '/state.json');
+    await saveTheme(admin, theme('one', { more, flags: { h: 99 } }));
+    await read;
+    await expect(page, 'one', '"p"', 'after a save with the same CSS');
+    await saveTheme(admin, theme('two', { more }));
+    await expect(page, 'two', '"p"', 'after a save with another rule');
+    await saveTheme(admin, theme('three'));
+    await expect(page, 'three', 'none', 'after a save without one of the rules');
+    for (let i = 0; i < 2; i++) await saveTheme(admin, theme('three'));
+    await settle(500);
+    await expect(page, 'three', 'none', 'after the same save twice more');
+    // The answer about this one comes behind the one about the next
+    hold = true;
+    await saveTheme(admin, theme('two', { more }));
+    await waitFor('the read that is held up', () => held !== null || 'none');
+    await saveTheme(admin, theme('four'));
+    await expectParts(page, { custom: 'four' });
+    held();
+    await settle(700);
+    await expect(page, 'four', 'none', 'after an answer that came too late');
+
+    // A browser that can't read css aside leaves such rules as they are until the next load
+    await saveTheme(admin, theme('one', { more }));
+    await expect(page, 'one', 'none', 'after a rule that only the next load can bring');
+    const older = await openThemed(admin, (p) => p.addInitScript(() => { delete CSSStyleSheet.prototype.replaceSync; }));
+    await expect(older, 'one', '"p"', 'in an older browser, with a rule of its theme');
+
+    // Under somebody's own theme, while everyone's changes
+    await saveTheme(user, theme('mine'), true);
+    const own = await openThemed(user);
+    await expect(own, 'mine', 'none', 'with a personal theme');
+    await saveTheme(admin, theme('five'));
+    await expect(page, 'five', 'none', 'after the next save');
+    await settle(500);
+    await expect(own, 'mine', 'none', 'with a personal theme, after a save of the instance\'s');
+    await removePersonalTheme(user);
+    await expect(own, 'five', 'none', 'without the personal theme again');
+    expectNoErrors(page);
+    expectNoErrors(own);
+  } finally {
+    await removePersonalTheme(user);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('a theme saved while a page\'s first live connection fails reaches the page once it has one', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('first'));
+  let tries = 0, answer;
+  const saved = new Promise((resolve) => { answer = resolve; });
+  try {
+    const page = await openThemed(admin, (p) => p.route((url) => url.pathname === ROUTE + '/events', async (route) => {
+      if (++tries === 1) return route.fulfill({ status: 502, ...PROXY_PAGE });
+      await saved;
+      await route.continue().catch(() => {});
+    }));
+    await expectParts(page, allParts('first'), 'the theme it loaded with');
+    await saveTheme(admin, markerTheme('second'));
+    await waitFor('the second try', () => tries > 1 || tries);
+    answer();
+    await expectParts(page, allParts('second'), 'the theme saved meanwhile');
+  } finally {
+    answer();
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a page with a personal theme has it again when the function comes back, whichever message tells it first', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  await saveTheme(user, markerTheme('mine'), true);
+  try {
+    // The server repeats what is saved, for a page that missed a message. Here
+    // that is all such a page gets to hear.
+    for (const [name, prefix] of [['theme-update', ''], ['personal-theme-update', '/me']]) {
+      const page = await openThemed(user, (p) => p.addInitScript(() => {
+        const Stream = window.EventSource;
+        window.EventSource = class extends Stream { constructor(...given) { super(...given); window.tdpStream = this; } };
+      }));
+      await expectParts(page, allParts('mine'), 'the personal theme');
+      const say = (message, data) => page.evaluate(([m, d]) => window.tdpStream.dispatchEvent(new MessageEvent(m, { data: JSON.stringify(d) })), [message, data]);
+      const tag = async (asset) => (await fetch(BASE + ROUTE + prefix + asset, { headers: { Authorization: 'Bearer ' + user } })).headers.get('ETag').replace(/^W\//, '');
+      const saved = { cssTag: await tag('/theme.css'), stateTag: await tag('/state.json') };
+      await say('theme-disable', {});
+      await expectParts(page, { structural: '', gradient: '' }, 'no theme with the function off');  // the server still has one, which custom.css brings the rest of
+      await say(name, { ...saved, resync: true, spread: 0 });
+      await expectParts(page, allParts('mine'), `the personal theme after a repeated ${name}`);
+      expectNoErrors(page);
+      await page.context().close();
+    }
+  } finally {
+    await removePersonalTheme(user);
+  }
+});
+
+// ── Animations on a page ──
+
+test('an animation that throws on a move of the mouse hears of each move once, and of the next', async ({ admin }) => {
+  const script = onPageThread(`window.tdpMoves = [];
+self.onmessage = (e) => { if (e.data.type === 'mousemove') { window.tdpMoves.push(e.data.x); throw new Error('this handler throws'); } };`);
+  try {
+    await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: script }));
+    const page = await openThemed(admin);
+    await page.waitForFunction(() => window.tdpMoves, null, { timeout: WAIT_MS });
+    for (const x of [100, 200]) {
+      await page.mouse.move(x, 100);
+      await settle(400);
+    }
+    const heard = (await page.evaluate(() => window.tdpMoves)).join();
+    if (heard !== '100,200') throw new Error(`it heard of ${heard.split(',').length} moves: ${heard.slice(0, 60)}`);
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an animation in a frame of its own that fails as it starts rests until the theme has another, and one that is only spaces starts nothing', async ({ admin }) => {
+  const fails = '/* tdp:isolated */\nthrow new Error("this script fails");';
+  const theme = (name, canvasScript) => markerTheme(name, { canvasEnabled: true, canvasScript });
+  const frames = (page) => page.evaluate(() => window.tdpFrames);
+  try {
+    await saveTheme(admin, theme('one', fails));
+    const page = await openThemed(admin, (p) => p.addInitScript(() => {
+      window.tdpFrames = 0;
+      new MutationObserver((all) => all.forEach(({ addedNodes }) => addedNodes.forEach((node) => { if (node.nodeName === 'IFRAME' || node.nodeName === 'CANVAS') window.tdpFrames++; })))
+        .observe(document, { childList: true, subtree: true });
+    }));
+    await waitFor('the script to fail', async () => (await frames(page)) > 0 && canvasGone(page));
+    const first = await frames(page);
+    for (const name of ['two', 'three']) {
+      await saveTheme(admin, theme(name, fails));
+      await expectParts(page, { vars: name });
+      await settle(500);
+    }
+    if (await frames(page) !== first) throw new Error(`with every repaint it started again: ${first} then ${await frames(page)} frames`);
+    await saveTheme(admin, theme('four', '/* tdp:isolated */\nself.onmessage = function () {};'));
+    await waitFor('the next script', async () => (await canvasGone(page)) !== true || 'nothing');
+    await saveTheme(admin, theme('five', ' \n '));
+    await expectParts(page, { vars: 'five' });
+    await waitFor('nothing for a script of spaces', () => canvasGone(page));
+    const before = await frames(page);
+    await saveTheme(admin, theme('six', ' \n '));
+    await expectParts(page, { vars: 'six' });
+    await settle(300);
+    if (await frames(page) !== before) throw new Error('a script of only spaces was started');
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an animation in a frame that is loaded again is told everything it had been told, but for the pointer', async ({ admin }) => {
+  const script = '/* tdp:isolated */\nself.tdpHeard = [];\nself.onmessage = function (e) { self.tdpHeard.push(e.data.type + (e.data.type === "resize" ? " " + e.data.width : e.data.type === "context" ? " " + (e.data.exactTokens || e.data.messages + " messages") : "")); };';
+  try {
+    await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: script }));
+    const page = await openThemed(admin);
+    const heard = async () => (await Promise.all(page.workers().map((w) => w.evaluate(() => self.tdpHeard?.join()).catch(() => null)))).find(Boolean) || '';
+    await waitFor('the script', async () => (await heard()).includes('init') || await heard());
+    await page.setViewportSize({ width: 1100, height: 700 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      for (const detail of [{ exactTokens: 77 }, { messages: 3 }, { exactTokens: 78 }]) window.dispatchEvent(new CustomEvent('owui-canvas-context', { detail }));
+    });
+    await page.mouse.move(50, 50);
+    const want = ['resize 1100', 'motion', 'context 3 messages,', 'context 78'];
+    await waitFor('all of it', async () => { const all = await heard(); return (want.every((one) => all.includes(one)) && all.includes('mousemove')) || all; });
+    await page.evaluate(() => { const frame = document.querySelector('iframe[sandbox]'); frame.srcdoc = frame.srcdoc; });
+    await waitFor('the script anew', async () => { const all = await heard(); return (all.includes('init') && !all.includes('mousemove')) || all; });
+    await settle(300);
+    const again = await heard();
+    if (!again.startsWith('init') || !want.every((one) => again.includes(one)) || /mouse|click|touch|context 77|78.*messages/.test(again)) throw new Error('after a reload of its frame it heard ' + again);
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+// ── In Settings and the Admin Panel ──
+
+test('in the bar of the Admin Panel only the open page\'s link is lit, the Themes link among the others', async ({ admin }) => {
+  await setValves(admin, { show_in_admin_panel: true });
+  try {
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/admin');
+    await loaderReady(page);
+    await waitFor('the Admin Panel or Settings', async () => !!(await page.$('nav a[href="/admin/settings"], #settings-tabs-container')) || new URL(page.url()).pathname);
+    if (await page.$('#settings-tabs-container')) return;  // it moved into Settings
+    await page.waitForSelector('nav .tdp-admin-page-link', { timeout: WAIT_MS });
+    // The links in another color than most, by their text
+    const lit = () => page.evaluate(() => {
+      const links = [...document.querySelector('nav a[href="/admin/settings"]').parentElement.querySelectorAll('a')];
+      const colors = links.map((link) => getComputedStyle(link).color);
+      const most = colors.toSorted((a, b) => colors.filter((c) => c === b).length - colors.filter((c) => c === a).length)[0];
+      return links.filter((link, i) => colors[i] !== most).map((link) => link.innerText.trim()).join() || 'none';
+    });
+    await waitFor('the first page\'s link lit', async () => (await lit()) === 'Users' || lit());
+    await page.click('nav .tdp-admin-page-link');
+    await page.mouse.move(640, 500);  // off the link, which has another color under the pointer
+    await waitFor('the Themes link lit', async () => (await lit()) === 'Themes' || lit());
+    await page.click('nav a[href="/admin/evaluations"]');
+    await page.mouse.move(640, 500);
+    await waitFor('the next page\'s link lit', async () => (await lit()) === 'Evaluations' || lit());
+    expectNoErrors(page);
+  } finally {
+    await setValves(admin, {});
+  }
+});
+
+test('Settings shows one open tab, also after "Cancel" to leaving unsaved changes and after a search, which leaves the designer open', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openPage({ token: admin });
+  let asked = 0;
+  page.on('dialog', (dialog) => { asked++; dialog.dismiss().catch(() => {}); });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await openSettings(page);
+  const list = '#settings-tabs-container', ours = `${list} .tdp-settings-tab[data-tdp-key="admin"]`;
+  // The selected tabs, and what is on screen beside them
+  const state = () => page.evaluate(() => {
+    const nav = document.getElementById('settings-tabs-container');
+    const selected = [...nav.querySelectorAll('[role="tab"][aria-selected="true"]')].map((tab) => tab.getAttribute('aria-controls'));
+    const panels = [...nav.nextElementSibling.children].filter((panel) => panel.checkVisibility() && panel.offsetHeight > 50);
+    return `${selected.join()} | ${panels.some((panel) => panel.classList.contains('tdp-settings-panel')) ? 'the designer' : 'a page'}`;
+  });
+  const expect = (what, want) => waitFor(what, async () => (await state()) === want || state());
+  await page.waitForSelector(ours, { timeout: WAIT_MS });
+
+  // A search takes the open tab of Open WebUI's out of the list, and brings a new one
+  await page.click(`${list} button[aria-controls="tab-general"]`);
+  await page.click(ours);
+  const OPEN = 'tab-admin-theme-designer | the designer';
+  await expect('the designer', OPEN);
+  await page.fill(`${list} input`, 'themes designer');
+  await waitFor('only our tabs', async () => (await settingsTabs(page)).every((tab) => tab.startsWith('*')) || settingsTabs(page));
+  await page.fill(`${list} input`, '');
+  await waitFor('all tabs', async () => (await settingsTabs(page)).includes('tab-general') || settingsTabs(page));
+  await settle(500);
+  await expect('the designer still open after the search', OPEN);
+  await page.click(`${list} button[aria-controls="tab-general"]`);
+  await expect('the tab from before', 'tab-general | a page');
+  // And with ours opened out of the search
+  await page.fill(`${list} input`, 'themes designer');
+  await waitFor('only our tabs again', async () => (await settingsTabs(page)).every((tab) => tab.startsWith('*')) || settingsTabs(page));
+  await page.click(ours);
+  await expect('the designer, out of a search', OPEN);
+  await page.fill(`${list} input`, '');
+  await waitFor('all tabs again', async () => (await settingsTabs(page)).includes('tab-general') || settingsTabs(page));
+  await settle(500);
+  await expect('the designer still open once the search is cleared', OPEN);
+  await page.click(`${list} button[aria-controls="tab-general"]`);
+  await expect('the tab from before the search', 'tab-general | a page');
+
+  // A tab with a change that isn't saved
+  await page.click(`${list} button[aria-controls="tab-admin-general"]`);
+  const field = await page.waitForSelector('#tab-admin-general input[type="text"], #tab-admin-general input:not([type])', { state: 'visible', timeout: WAIT_MS });
+  await field.fill('https://tdp.example.test');
+  await page.click(ours);
+  await expect('the designer over it', OPEN);
+  const other = `${list} button[aria-controls="tab-about"], button[aria-controls="tab-about"]`;
+  await page.click(other);
+  // Open WebUI asks from 0.14 on. Without the question the next tab is open
+  await settle(500);
+  await expect(asked ? 'the tab that stays' : 'the next tab', `${asked ? 'tab-admin-general' : 'tab-about'} | a page`);
+  if (asked > 1) throw new Error('it asked ' + asked + ' times');
+  expectNoErrors(page);
+});
+
+test('in Settings the Tab key gets into the designer', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openPage({ token: admin });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await openSettings(page);
+  await page.click('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]');
+  await page.waitForSelector('.tdp-settings-panel[data-tdp-key="admin"] iframe', { timeout: WAIT_MS });
+  const at = () => page.evaluate(() => document.activeElement.closest('.tdp-settings-panel') ? 'the designer' : document.activeElement.innerText || document.activeElement.tagName);
+  const seen = [];
+  for (let i = 0; i < 80 && seen.at(-1) !== 'the designer'; i++) {
+    await page.keyboard.press('Tab');
+    seen.push(await at());
+  }
+  if (seen.at(-1) !== 'the designer') throw new Error(`80 times Tab went round ${new Set(seen).size} places and never into it`);
+});
+
+// ── Undo ──
+
+const hueOf = (page) => page.$eval('#sl-h', (s) => s.value);
+const canUndo = (page) => page.evaluate(() => ['undo-btn', 'redo-btn'].filter((id) => !document.getElementById(id).disabled).join() || 'neither');
+const press = (page, keys) => page.keyboard.press(keys);
+
+test('a designer opens with nothing to undo, and a double-click on Hue, Chroma or Lightness is one step', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 120, c: 30, l: 30 }));
+    const personal = await openWatchedDesigner(user, '?scope=me');
+    const page = await openWatchedDesigner(admin);
+    const problems = [];
+    const expect = async (what, want, of = page) => { const got = `${await hueOf(of)} ${await canUndo(of)}`; if (got !== want) problems.push(`${what}: ${got}, not ${want}`); };
+    await expect('as the designer opens', '120 neither');
+    await expect('as a personal one opens', '120 neither', personal);
+    await page.click('#tab-btn-lch');
+    const { setHue } = designerControls(page), reset = () => page.dblclick('[data-reset="h"] span');
+    await setHue('200');
+    await reset();
+    await expect('after the double-click', '250 undo-btn');
+    await reset();
+    await clickById(page, 'undo-btn');
+    await expect('after one Undo', '200 undo-btn,redo-btn');
+    await clickById(page, 'undo-btn');
+    await expect('after the second', '120 redo-btn');
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Ctrl+Z on a slider, a switch or a color undoes one change, and in a text only the typing', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 120, c: 30, l: 30, customCSS: '', gradientEnabled: true, gradientType: 'mesh', gradientMeshBgColor: '#112233',
+      gradientMeshPoints: [{ color: '#ff0000', x: 10, y: 10, spread: 50 }, { color: '#00ff00', x: 90, y: 90, spread: 50 }] } }));
+    const page = await openWatchedDesigner(admin);
+    const problems = [];
+    const expect = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}, not ${want}`); };
+    await page.click('#tab-btn-lch');
+
+    await page.focus('#sl-h');
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight']) await press(page, key);
+    expect('three steps of a slider', await hueOf(page), '123');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z on the slider', await hueOf(page), '122');
+    await press(page, 'Control+z');
+    expect('a second one', await hueOf(page), '121');
+    await press(page, 'Control+Shift+z');
+    expect('and Ctrl+Shift+Z', await hueOf(page), '122');
+    await press(page, 'Control+z');
+    await press(page, 'Control+z');
+    expect('all of them', `${await hueOf(page)} ${await canUndo(page)}`, '120 redo-btn');
+
+    // With the wheel, and while the slider is still held
+    const turn = (deltaY) => page.$eval('#sl-h', (s, y) => { s.dispatchEvent(new WheelEvent('wheel', { deltaY: y, cancelable: true })); }, deltaY);
+    await turn(-1);
+    await press(page, 'Control+z');
+    expect('Ctrl+Z after a turn of the wheel', `${await hueOf(page)} ${await canUndo(page)}`, '120 redo-btn');
+    await turn(-1);
+    await turn(1);
+    await settle(600);  // past the pause after which its step is made
+    expect('a turn of the wheel and one back', `${await hueOf(page)} ${await canUndo(page)}`, '120 redo-btn');
+    const box = await page.locator('#sl-h').boundingBox(), y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.4, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.8, y, { steps: 4 });
+    if (await hueOf(page) === '120') throw new Error('the slider did not move');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z while it is held', await hueOf(page), '120');
+    await page.mouse.up();
+    expect('and then let go', `${await hueOf(page)} ${await canUndo(page)}`, '120 redo-btn');
+
+    // A switch and a color
+    const palette = () => page.isChecked('#toggle-palette-enabled');
+    await page.focus('#toggle-palette-enabled');
+    await press(page, 'Space');
+    expect('the switch', await palette(), false);
+    await press(page, 'Control+z');
+    expect('Ctrl+Z on the switch', `${await palette()} ${await hueOf(page)}`, 'true 120');
+    // The second color picked twice, of which one time changes nothing
+    for (const [tab, field] of [['bg', '#mesh-bg-color'], ['bg', '#mesh-stops-list input[type="color"]'], ['lch', '#accent-grid input[type="color"]'], ['lch', '#variable-grid input[type="color"]']]) {
+      await page.click('#tab-btn-' + tab);
+      const color = () => page.$eval(field, (e) => e.value), first = await color();
+      for (const next of ['#445566', '#778899', '#778899']) {
+        await page.$eval(field, (e, value) => {
+          e.focus();
+          e.value = value;
+          for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true }));
+        }, next);
+        await settle(field.includes('stops') ? 700 : 0);  // picks in a list are one step until a pause
+      }
+      await press(page, 'Control+z');
+      expect(`Ctrl+Z on ${field}`, await color(), '#445566');
+      await press(page, 'Control+z');
+      expect('a second one', await color(), first);
+    }
+    // A color that is still being picked
+    const step = '#variable-grid input[type="color"]', picked = () => page.$eval(step, (e) => e.value), pickedBefore = await picked();
+    await page.$eval(step, (e) => { e.focus(); e.value = '#445566'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await press(page, 'Control+z');
+    expect('Ctrl+Z while a color is picked', await picked(), pickedBefore);
+    // A point of the mesh that is still held
+    await page.click('#tab-btn-bg');
+    await page.locator('#mesh-editor-pad').scrollIntoViewIfNeeded();
+    const undone = await canUndo(page), dot = await page.locator('#mesh-editor-pad .mesh-dot').first().boundingBox();
+    const place = () => page.$eval('#mesh-editor-pad .mesh-dot', ({ style }) => `${style.left} ${style.top}`), placeBefore = await place();
+    await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(dot.x + 60, dot.y + 40, { steps: 3 });
+    if (await place() === placeBefore) throw new Error('the mesh point did not move');
+    await press(page, 'Control+z');
+    await page.mouse.up();
+    expect('Ctrl+Z while a mesh point is held', `${await place()} ${await canUndo(page)}`, `${placeBefore} ${undone}`);
+
+    // The slider of a color, held until its step is made. Undo draws its row anew
+    const spread = () => page.$eval('#mesh-stops-list input[type="range"]', (s) => s.value), spreadBefore = await spread();
+    const track = await page.locator('#mesh-stops-list input[type="range"]').first().boundingBox(), middle = track.y + track.height / 2;
+    await page.mouse.move(track.x + track.width * 0.5, middle);
+    await page.mouse.down();
+    await page.mouse.move(track.x + track.width * 0.9, middle, { steps: 4 });
+    await settle(800);
+    if (await spread() === spreadBefore) throw new Error('the slider of a color did not move');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z while the slider of a color is held', await spread(), spreadBefore);
+    await page.mouse.up();
+    await settle(800);
+    expect('and then let go', `${await spread()} ${await canUndo(page)}`, `${spreadBefore} ${undone.includes('redo') ? undone : undone + ',redo-btn'}`);
+
+    // In a text it is the browser's
+    await designerControls(page).setHue('200');
+    await page.click('#tab-btn-bg');
+    await page.click('#gradient-transfer-btn');
+    await page.click('#transfer-target-linear input');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z on a switch that is no part of the theme', await hueOf(page), '200');
+    await page.click('#tab-btn-custom');
+    await page.click('#custom-css-editor');
+    await page.keyboard.type('a');
+    await settle(1600);  // a step of its own by now
+    await press(page, 'Control+z');
+    await settle(700);
+    expect('Ctrl+Z in the CSS editor', `"${await editorText(page)}" ${await hueOf(page)}`, '"" 200');
+    await press(page, 'Control+z');
+    expect('a second one', await hueOf(page), '200');
+    await page.click('#tab-btn-themes');
+    await page.click('#theme-search-toggle-btn');
+    await page.keyboard.type('b');
+    await press(page, 'Control+z');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z in a search', `"${await page.$eval('#theme-search-input', (e) => e.value)}" ${await hueOf(page)}`, '"" 200');
+    // Nor from a switch in a dialog, or on the Backgrounds tab, which has no Undo
+    await page.click('#sync-mode-btn');
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+    await designerControls(page).setHue('210');
+    await page.focus('#sync-opt-css');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z on a switch in a dialog', await hueOf(page), '210');
+    await press(page, 'Escape');
+    await designerControls(page).setHue('220');
+    await page.click('#tab-btn-backgrounds');
+    await page.focus('#hidden-bg-dimming');
+    await press(page, 'ArrowLeft');
+    await press(page, 'Control+z');
+    expect('Ctrl+Z on the Backgrounds tab', await hueOf(page), '220');
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a choice that is made already and a move back to where it began leave Undo, Redo and the theme\'s mark alone, and so does saving to the gallery', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 40 }));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Shelf', {}, { h: 120, c: 30, l: 30, gradientEnabled: true, gradientType: 'linear', gradientStops: [{ color: '#101010', position: 0 }, { color: '#303030', position: 100 }] })] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    const state = async () => `${await hueOf(page)} ${await markedCards(page, '#snapshot-list')} ${await canUndo(page)}`;
+    const expect = async (what, want) => { const got = await state(); if (got !== want) problems.push(`${what}: ${got}, not ${want}`); };
+    await applyGalleryTheme(page, 'Shelf');
+    await expect('a gallery theme', '120 Shelf undo-btn');
+    // Something to undo and to redo that leaves the mark
+    await page.click('#tab-btn-lch');
+    const lock = (n) => page.evaluate((i) => document.querySelectorAll('#variable-grid .var-lock')[i].click(), n);
+    await lock(0);
+    await lock(1);
+    await press(page, 'Control+z');
+    const SAME = '120 Shelf undo-btn,redo-btn';
+    await expect('two locks and an Undo', SAME);
+
+    await page.click('#tab-btn-bg');
+    await page.click('#gradient-type-pills [data-gtype="linear"]');
+    await expect('the gradient type that is chosen', SAME);
+    await page.dblclick('[data-reset="gradient-intensity"] span');
+    await expect('a reset of what is at its start', SAME);
+    await page.click('#tab-btn-lch');
+    for (const deltaY of [-1, 1]) await page.$eval('#sl-h', (s, y) => { s.dispatchEvent(new WheelEvent('wheel', { deltaY: y, cancelable: true })); }, deltaY);
+    await settle(700);
+    await expect('a turn of the wheel and one back', SAME);
+    await page.$eval('#sl-h', (s) => { for (const value of ['200', '120']) { s.value = value; s.dispatchEvent(new Event('input', { bubbles: true })); } s.dispatchEvent(new Event('change', { bubbles: true })); });
+    await expect('a slider moved away and back', SAME);
+    await settle(900);
+    const saved = await (await fetch(BASE + ROUTE + '/state.json', { headers: { Authorization: 'Bearer ' + admin }, cache: 'no-store' })).json();
+    if (saved._activeThemeRef?.dark?.id !== 0) problems.push('the mark is saved as ' + JSON.stringify(saved._activeThemeRef?.dark));
+    // Another choice is a step, and takes the mark
+    await page.click('#tab-btn-bg');
+    await page.click('#gradient-type-pills [data-gtype="radial"]');
+    await expect('another gradient type', '120 none undo-btn');
+
+    // Saved to the gallery, which is no step. Undo comes back to it with its mark
+    await clickById(page, 'save-snapshot-btn');
+    await page.waitForSelector('#save-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.fill('#theme-name-input', 'Mine');
+    await page.click('#confirm-save-btn');
+    await expect('a saved theme', '120 Mine undo-btn');
+    await designerControls(page).setHue('200');
+    await expect('and a change', '200 none undo-btn');
+    await page.click('#undo-btn');
+    await expect('Undo back to it', '120 Mine undo-btn,redo-btn');
+    expectNoErrors(page);
+
+    // A personal designer still shows the instance's theme then, and following a mode button is no change
+    const own = await openWatchedDesigner(user, '?scope=me');
+    await clickById(own, 'save-snapshot-btn');
+    await own.waitForSelector('#save-modal', { state: 'visible', timeout: WAIT_MS });
+    await own.fill('#theme-name-input', 'Copy');
+    await own.click('#confirm-save-btn');
+    await waitFor('the gallery saved', () => own.posts.some((p) => p.library?.includes('Copy')) || 'not yet');
+    for (const mode of ['light', 'dark']) await clickMode(own, mode);
+    await settle(1200);
+    if (own.posts.some((p) => p.css || p.state)) problems.push('saving the instance\'s theme to a personal gallery and looking at another mode made it the user\'s own theme');
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an animation, a snippet and a gradient in use keep their mark when another is deleted, through Undo and a reload', async ({ admin }) => {
+  const names = ['One', 'Two', 'Three'], stops = (color) => [{ color, position: 0 }, { color: '#000000', position: 100 }];
+  const cards = { card: '.preset-btn', mark: 'active-theme' };
+  const KINDS = [
+    { ...cards, tab: 'custom', list: '#css-preset-gallery', del: ['#delete-css-modal', '#confirm-delete-css-btn'] },
+    { ...cards, tab: 'canvas', list: '#canvas-preset-gallery', del: ['#delete-canvas-modal', '#confirm-delete-canvas-btn'] },
+    { tab: 'bg', list: '#gradient-preset-gallery', card: '.gradient-preset-chip', mark: 'active', del: ['#delete-gradient-modal', '#confirm-delete-gradient-btn'] },
+  ];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, {
+      snapshots: [], css_presets: names.map((name) => ({ name, code: `.tdp-${name} { color: inherit; }` })),
+      canvas_presets: names.map((name) => ({ name, script: `self.onmessage = function () { /* ${name} */ };` })),
+      gradient_presets: names.map((name, i) => ({ name, type: 'linear', angle: 90, stops: stops(['#ff0000', '#00ff00', '#0000ff'][i]) })),
+    });
+    const page = await openWatchedDesigner(admin), problems = [];
+    const expect = async (k, name, when) => { const got = await page.$$eval(`${k.list} ${k.card}.${k.mark}`, (all) => all.map((one) => one.getAttribute('aria-label')).join() || 'none'); if (got !== name) problems.push(`${when}, ${k.list} marks ${got}, not ${name}`); };
+    const card = (k, name) => `${k.list} ${k.card}[aria-label="${name}"]`;
+    const remove = async (k, name) => {
+      const [dialog, yes] = k.del;
+      await page.click(`${card(k, name)} .delete-snapshot`);
+      await page.waitForSelector(dialog, { state: 'visible', timeout: WAIT_MS });
+      await page.click(yes);
+      await page.waitForSelector(dialog, { state: 'hidden', timeout: WAIT_MS });
+    };
+    for (const k of KINDS) {
+      await page.click(`.tab[data-tab="${k.tab}"]`);
+      for (const name of ['Two', 'Three']) await page.click(`${card(k, name)} .card-apply`);
+      await expect(k, 'Three', 'after a click on it');
+      await remove(k, 'One');
+      await expect(k, 'Three', 'after deleting the first');
+      await clickById(page, 'undo-btn');
+      await expect(k, 'Two', 'after one Undo');
+      await clickById(page, 'redo-btn');
+      await expect(k, 'Three', 'after Redo');
+      // The last thing that happens to this one: only the moved mark is left to save
+      await remove(k, 'Two');
+      await expect(k, 'Three', 'after deleting the second');
+    }
+    await designerSettled(page);
+    await page.reload();
+    await designerSettled(page);
+    for (const k of KINDS) await expect(k, 'Three', 'after a reload');
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Reset in Animation Settings marks the gallery\'s first animation again, and Tab through a mesh\'s points leaves the theme\'s mark', async ({ admin }) => {
+  const script = '// CONFIGURABLE VARIABLES\nconst SPEED = 1; // how fast (0-5)\nself.onmessage = function () {};';
+  const mesh = { gradientEnabled: true, gradientType: 'mesh', gradientMeshPoints: [{ color: '#ff0000', x: 10, y: 10, spread: 50 }, { color: '#00ff00', x: 90, y: 90, spread: 50 }] };
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Mesh', {}, mesh)], canvas_presets: [{ name: 'First', script }, { name: 'Second', script: script + '\n' }] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    await applyGalleryTheme(page, 'Mesh');
+    await page.click('#tab-btn-bg');
+    await page.focus('#mesh-editor-pad');
+    const points = [];
+    for (let i = 0; i < 3; i++) {
+      await press(page, 'Tab');
+      points.push(await page.$$eval('#mesh-editor-pad .mesh-dot', (dots) => dots.findIndex((dot) => dot.classList.contains('selected'))));
+    }
+    if (points.join() !== '0,1,-1') problems.push('Tab went to the points ' + points);
+    await page.$eval('.mesh-stop-select', (button) => button.click());
+    if (await markedCards(page, '#snapshot-list') !== 'Mesh') problems.push('choosing a point took the mark off the theme');
+
+    await page.click('#tab-btn-canvas');
+    await page.click(galleryCard('#canvas-preset-gallery', 'First') + ' .card-apply');
+    const slider = '#canvas-settings-body input[type="range"]';
+    await page.click('#canvas-settings summary');
+    await page.waitForSelector(slider, { state: 'visible', timeout: WAIT_MS });
+    await page.$eval(slider, (e) => { e.value = 3; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    if (await markedCards(page, '#canvas-preset-gallery') !== 'none') throw new Error('a changed setting left the mark');
+    // An Undo draws the panel anew
+    await page.focus(slider);
+    for (const [keys, want] of [['Control+z', '1'], ['Control+Shift+z', '3']]) {
+      await press(page, keys);
+      const got = await page.$eval(slider, (e) => `${e.value}${document.activeElement === e ? '' : ' without the focus'}`);
+      if (got !== want) problems.push(`${keys} on a control of Animation Settings: ${got}, not ${want}`);
+    }
+    await clickById(page, 'canvas-settings-reset');
+    const marked = await markedCards(page, '#canvas-preset-gallery');
+    if (marked !== 'First') problems.push(`after Reset ${marked} is marked, not First`);
+    // With an entry in front of it deleted meanwhile
+    await page.click(galleryCard('#canvas-preset-gallery', 'Second') + ' .card-apply');
+    await page.$eval(slider, (e) => { e.value = 4; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    await deleteCard(page, '#canvas-preset-gallery', 'First', '#delete-canvas-modal', '#confirm-delete-canvas-btn');
+    await clickById(page, 'canvas-settings-reset');
+    const after = await markedCards(page, '#canvas-preset-gallery');
+    if (after !== 'Second') problems.push(`after Reset behind a deleted one ${after} is marked, not Second`);
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+// ── Controls ──
+
+test('a gradient\'s buttons say what is chosen after Undo too, two stops can\'t get fewer, and a slider in a list keeps the focus', async ({ admin }) => {
+  try {
+    const picture = { source: 'url', url: 'https://example.test/a.png', share: 60 };
+    await saveTheme(admin, hidingBackgrounds(markerTheme('instance', { gradientEnabled: false, gradientType: 'linear',
+      gradientStops: [{ color: '#112233', position: 0 }, { color: '#445566', position: 50 }] }), { pages: { workspace: picture } }));
+    const page = await openWatchedDesigner(admin, '', (p) => p.route('https://example.test/**', (route) => route.fulfill({ contentType: 'image/png', body: Buffer.from(PNG_1PX, 'base64') })));
+    const problems = [];
+    const expect = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}, not ${want}`); };
+    await page.click('#tab-btn-bg');
+    const pressed = () => page.$$eval('#gradient-type-pills [data-gtype]', (all) => all.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.gtype).join());
+    expect('× at two stops with the gradient off', await page.$$eval('#gradient-stops-list .gradient-stop-delete', (all) => all.map((b) => b.disabled).join()), 'true,true');
+    await page.click('[data-gtype="radial"]');
+    expect('the type pressed after a click', await pressed(), 'radial');
+    await page.click('#radial-xy-pad');  // its middle, where the center is already
+    await clickById(page, 'undo-btn');
+    expect('the type pressed after one Undo', await pressed(), 'linear');
+
+    const slider = '#gradient-stops-list .gradient-stop-row:nth-child(2) input[type="range"]';
+    await page.focus(slider);
+    for (let i = 0; i < 2; i++) {
+      await press(page, 'ArrowRight');
+      await settle(900);  // past the pause after which its step is made
+    }
+    const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.tagName);
+    expect('the focus after two steps of a stop\'s slider', `${await focused()} ${await page.$eval(slider, (e) => e.value)}`, 'Stop 2 position 52');
+
+    await page.click('#tab-btn-backgrounds');
+    const opacity = '[data-bg-kind="pages"][data-bg-id="workspace"]', share = async () => (await savedState(admin))._hiddenBackgrounds?.pages?.workspace?.share;
+    await page.waitForSelector(opacity, { state: 'visible', timeout: WAIT_MS });
+    await page.focus(opacity);
+    const name = await focused();
+    for (let i = 0; i < 2; i++) await press(page, 'ArrowLeft');
+    expect('the focus after two steps of a picture\'s opacity', await focused(), name);
+    await waitFor('the opacity saved', async () => (await share()) === 50 || share()).catch((e) => problems.push(e.message));
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the button to go back to the instance\'s theme shows only to a person with a theme of their own', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openWatchedDesigner(user, '?scope=me');
+    const shows = () => page.isVisible('#tdp-use-instance-btn');
+    if (await shows()) throw new Error('it shows without one');
+    await page.click('#tab-btn-lch');
+    await designerControls(page).setHue('200');
+    await waitFor('the button once there is one', async () => await shows() || 'hidden');
+    await waitFor('the theme saved', async () => (await savedPersonalState(user)).dark?.h === 200 || 'not yet');
+    await page.reload();
+    await designerSettled(page);
+    if (!await shows()) throw new Error('it is gone after a reload');
+    expectNoErrors(page);
+  } finally {
+    await leaveUserClean(user);
+  }
+});
+
+test('a gallery theme without a name is called "Unnamed", and Edit Theme leaves its name empty', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const { name, ...nameless } = shelfTheme('x', {}, { h: 77 });
+    await saveLibrary(admin, { snapshots: [nameless] });
+    const page = await openWatchedDesigner(admin), problems = [], card = '#snapshot-list .preset-btn ';
+    const expect = (what, got, want) => { if (!want.test(got)) problems.push(`${what}: ${got}`); };
+    await page.click(card + '.edit-snapshot');
+    await page.waitForSelector('#rename-modal', { state: 'visible', timeout: WAIT_MS });
+    expect('Edit Theme', await page.$eval('#rename-input', (e) => e.value), /^$/);
+    await press(page, 'Escape');
+    await page.click(card + '.delete-snapshot');
+    await page.waitForSelector('#delete-modal', { state: 'visible', timeout: WAIT_MS });
+    expect('Delete', (await page.innerText('#delete-modal')).replace(/\s+/g, ' '), /Unnamed(?!.*undefined)/);
+    await press(page, 'Escape');
+    await page.click(card + '.card-apply');
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#confirm-sync-btn');
+    expect('Apply', await actionToast(page), /Unnamed/);
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+// ── What the designer says ──
+
+test('an import names the files that are too large or that nobody can read, beside what it took', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember')], css_presets: [{ name: 'Known', code: '.a { color: red; }' }] } }, async (page) => {
+    const big = { name: 'big.json', text: ' '.repeat(16 * 1024 * 1024 + 1) }, broken = { name: 'broken.json', text: '{"name": ' };
+    const ember = { name: 'ember.json', text: JSON.stringify(themeFile('Ember')) }, lagoon = { name: 'lagoon.json', text: JSON.stringify(themeFile('Lagoon', { h: 190 })) };
+    const problems = [];
+    const expect = async (what, way, files, ...wanted) => {
+      await page.evaluate(() => { document.getElementById('action-toast').innerText = ''; });
+      await importFiles(page, way, files);
+      await waitFor('a message about ' + what, async () => (await actionToast(page)) !== '' || 'none');
+      await settle(300);  // the last one is the one that stays
+      const said = await actionToast(page);
+      if (!wanted.every((want) => want.test(said))) problems.push(`${what}: ${said}`);
+    };
+    await expect('a large one', THEME_FILES, [big], /big\.json/, /16MB/);
+    await expect('a broken one', THEME_FILES, [broken], /broken\.json/, /^Error/);
+    await expect('all three', THEME_FILES, [big, lagoon, broken], /Imported 1 Theme/, /big\.json/, /broken\.json/);
+    await expect('a known one and a large one', THEME_FILES, [ember, big], /Already in library/, /big\.json/);
+    await page.click('.tab[data-tab="custom"]');
+    const css = (name, code) => ({ name: name + '.css', text: code });
+    await expect('a large stylesheet', CSS_FILES, [{ ...big, name: 'big.css' }], /big\.css/, /16MB/);
+    await expect('a known, a new and a large one', CSS_FILES, [css('known', '.a { color: red; }'), css('new', '.b { color: red; }'), { ...big, name: 'big.css' }],
+      /Imported 1 CSS Snippet/, /1 duplicate(?!s)/, /big\.css/);
+    await expect('a broken one beside one with nothing in it', CSS_FILES, [broken, { name: 'other.json', text: '{"a": 1}' }], /No valid CSS snippets/, /broken\.json/);
+    // Dropped together, each kind goes its own way, and one message has it all
+    const drop = async (theme) => {
+      await page.evaluate(([theme, large]) => {
+        const data = new DataTransfer();
+        for (const [text, name] of [[' '.repeat(large), 'big.js'], ['.c { color: red; }', 'c.css'], [theme, 'moss.json']]) data.items.add(new File([text], name));
+        document.getElementById('action-toast').innerText = '';
+        window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+      }, [JSON.stringify(theme), big.text.length]);
+      await waitFor('a message about what was dropped', async () => (await actionToast(page)) !== '' || 'none');
+      await settle(300);
+      return actionToast(page);
+    };
+    const dropped = await drop(themeFile('Moss', { h: 130 }));
+    if (!/big\.js/.test(dropped) || !/Imported 1 CSS Snippet/.test(dropped) || !/Imported 1 Theme/.test(dropped)) problems.push('three kinds dropped together: ' + dropped);
+    // One that is wider than the window goes over several lines
+    await page.setViewportSize({ width: 390, height: 800 });
+    const again = await drop(themeFile('Moss', { h: 130 }));
+    const cut = await page.$eval('#action-toast', (e) => { const { left, right } = e.getBoundingClientRect(); return left < 0 || right > innerWidth ? `from ${Math.round(left)} to ${Math.round(right)} of ${innerWidth}` : ''; });
+    if (cut) problems.push(`a long message is cut off, ${cut}: ${again}`);
+    if (problems.length) throw new Error(problems.join('; '));
+  });
+});
+
+test('a pasted backup with themes the gallery has is still offered for the animation, snippet or gradient beside them', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember')], css_presets: [{ name: 'Known', code: '.a { color: red; }' }] } }, async (page) => {
+    const backup = (more) => ({ isLibraryBackup: true, themes: [themeFile('Ember')], ...more });
+    const paste = (data) => page.evaluate((text) => {
+      document.activeElement.blur();
+      const given = new DataTransfer();
+      given.setData('text', text);
+      window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: given }));
+    }, JSON.stringify(data));
+    const css = (name) => ({ isCssBackup: true, css_presets: [{ name, code: name === 'Known' ? '.a { color: red; }' : '.b { color: red; }' }] });
+    for (const known of [backup(), backup(css('Known'))]) {
+      await paste(known);
+      await waitFor('the message that it is known', async () => /already/i.test(await toastText(page)) || toastText(page));
+      if (await page.isVisible('#import-clipboard-modal')) throw new Error('it offers what the gallery has');
+    }
+    await paste(backup(css('New')));
+    await showsDialog(page, '#import-clipboard-modal');
+  });
+});
+
+test('a message shows in front of the Docs and of a dialog, and the address field of an import shows its focus', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    // Whether the message is what one sees in its place
+    const inFront = () => page.$eval('#action-toast', (toast) => {
+      toast.style.pointerEvents = 'auto';
+      const { left, top, width, height } = toast.getBoundingClientRect();
+      const there = document.elementFromPoint(left + width / 2, top + height / 2);
+      toast.style.pointerEvents = '';
+      return toast.classList.contains('show') && (there === toast || `behind ${there?.id || there?.className || there?.tagName}`);
+    });
+    await page.click('#docs-modal-btn');
+    await page.waitForSelector('#tab-docs', { state: 'visible', timeout: WAIT_MS });
+    await page.$eval('#tab-docs [data-action^="copy"]', (button) => button.click());
+    await waitFor('the message in front of the Docs', inFront);
+    await page.click('#docs-modal-close');
+    await page.click('#json-view-btn');
+    await page.waitForSelector('#json-view-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#json-view-modal button:has-text("Copy")');
+    await waitFor('the message in front of a dialog', inFront);
+    await page.click('#json-close-btn');
+    await page.click('#tab-btn-lch');
+    await page.dblclick('[data-reset="accents"] span');
+    await clickById(page, 'undo-btn');
+    // Back in the footer, between its buttons
+    await designerControls(page).setHue('10');
+    await clickById(page, 'undo-btn');
+    if (await page.$eval('#action-toast', (toast) => !toast.closest('.footer'))) throw new Error('with nothing open the message stays out of the footer');
+
+    await page.click('#tab-btn-themes');
+    await page.click('#import-json-btn');
+    await showsDialog(page, '#import-theme-modal');
+    const border = () => page.$eval('#import-url-input', (field) => `${document.activeElement === field} ${getComputedStyle(field).borderColor}`);
+    const [, plain] = (await border()).match(/^\w+ (.*)/);
+    for (let i = 0; i < 10 && !(await border()).startsWith('true'); i++) await page.keyboard.press('Tab');
+    await settle(400);  // it fades from one to the other
+    if ((await border()) === `true ${plain}` || !(await border()).startsWith('true')) throw new Error(`the address field, focused or not, has the border ${await border()}`);
+  });
+});
+
+test('the line numbers beside an editor fit its text after a click on a card, on Clear and on the switch', async ({ admin }) => {
+  const lines = (n, line) => Array.from({ length: n }, (_, i) => line(i)).join('\n');
+  const library = {
+    css_presets: [{ name: 'Long', code: lines(12, (i) => `.tdp-${i} { color: inherit; }`) }],
+    canvas_presets: [{ name: 'Long', script: lines(9, (i) => `// ${i}`) }],
+  };
+  await inDesigner(admin, { flags: { customCSS: '.a { color: red; }', canvasScript: '' }, library }, async (page) => {
+    const problems = [];
+    const expect = async (what, id) => {
+      const [text, numbers] = await page.$eval('#' + id, (editor) => [editor.value.split('\n').length, editor.parentElement.querySelector('.owui-line-numbers').innerText.trim().split('\n').length]);
+      if (text !== numbers) problems.push(`${what}: ${numbers} numbers beside ${text} lines`);
+    };
+    await page.click('#tab-btn-custom');
+    await page.click(galleryCard('#css-preset-gallery', 'Long') + ' .card-apply');
+    await expect('a snippet', 'custom-css-editor');
+    await page.click('#clear-css-btn');
+    if (await page.isVisible('#ask-modal')) await page.click('#ask-modal .btn-danger, #ask-modal .btn-primary');
+    await waitFor('the empty editor', async () => (await editorText(page)) === '' || 'text');
+    await expect('Clear', 'custom-css-editor');
+    await page.click('#tab-btn-canvas');
+    await page.evaluate(() => document.getElementById('toggle-canvas-fx').click());
+    await expect('the example the switch starts with', 'canvas-fx-editor');
+    await page.click(galleryCard('#canvas-preset-gallery', 'Long') + ' .card-apply');
+    await expect('an animation', 'canvas-fx-editor');
+    if (problems.length) throw new Error(problems.join('; '));
+  });
+});
+
+test('a save the server answers with 503 shows in the badge of a personal designer too', async ({ admin, user }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveTheme(user, markerTheme('mine'), true);
+    const page = await designerWithSaves(user, true);
+    const badge = () => page.$eval('#inactive-badge-text', (b) => b.innerText);
+    if (!/active/i.test(await badge()) || /inactive/i.test(await badge())) throw new Error('it opens with ' + await badge());
+    page.saves.answer = 503;
+    await flipCustomCss(page);
+    await waitFor('the badge after a 503', async () => /inactive/i.test(await badge()) || badge());
+  } finally {
+    await leaveUserClean(user);
+  }
+});
+
+test('an update for a gallery theme that no mode came from leaves nothing to undo', async ({ admin }) => {
+  const url = themeUrl('Ember');
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember', { updateUrl: url })] });
+    page = await openGallery(admin, { [CATALOG]: 500, [MANIFEST]: 500, [url]: shelfTheme('Ember', { version: '2.0.0', updateUrl: url }, { h: 20 }) });
+    await page.click('#snapshot-list .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#update-confirm-btn');
+    await waitFor('the update', async () => { const [theme] = (await savedLibrary(admin)).snapshots; return theme.version === '2.0.0' || theme.version; });
+    if (await canUndo(page) !== 'neither') throw new Error('it can undo: ' + await canUndo(page));
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('a click on a card closes the filter menu, and Community Themes keeps its list when a reload fails', async ({ admin }) => {
+  const files = { [CATALOG]: { themes: [{ id: 'reef', name: 'Reef of the community', version: '1.0.0', url: themeUrl('Reef') }] }, [MANIFEST]: 500 };
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Ember')] });
+    page = await openGallery(admin, files);
+    const opens = () => page.$eval('#tag-filter-dropdown', (menu) => menu.classList.contains('open'));
+    await page.click('#tag-filter-toggle-btn');
+    if (!await opens()) throw new Error('the menu did not open');
+    await page.$eval('#snapshot-list .export-snapshot', (button) => button.click());
+    if (await opens()) throw new Error('the menu stays open after a click on a card\'s button');
+
+    const cards = () => page.$eval('#community-themes-grid', (grid) => grid.innerText);
+    if (!/Reef of the community/.test(await cards())) throw new Error('Community Themes reads: ' + await cards());
+    files[CATALOG] = 500;
+    await page.click('#community-refresh-btn');
+    await expectToast(page, /Could not load community themes/);
+    if (!/Reef of the community/.test(await cards())) throw new Error('after a reload that failed it reads: ' + await cards());
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+test('what the Sync dialog says differs is what differs', async ({ admin }) => {
+  const mode = { h: 120, c: 30, customCssEnabled: true, gradientEnabled: true, gradientType: 'linear', gradientAngle: 90 };
+  const here = { ...mode, l: 30, customCSS: '.a {}\n\n.b {}', gradientStops: [{ color: '#ff0000', position: 80 }, { color: '#0000ff', position: 20 }] };
+  const there = { ...mode, l: 29.98, customCSS: '.a {}\n\n.c {}', gradientStops: [{ color: '#ff0000', position: 10 }, { color: '#0000ff', position: 90 }] };
+  try {
+    await saveTheme(admin, markerTheme('instance', here));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Other', {}, there)] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    const expect = (what, got, want) => { if (got !== want) problems.push(`${what}: ${got}, not ${want}`); };
+    await page.click(galleryCard('#snapshot-list', 'Other') + ' .card-apply');
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+    for (const part of ['palette', 'css', 'gradient']) await page.$eval(`.sync-diff-chevron[data-setting="${part}"]`, (button) => button.click());
+    expect('a step of 0.02 down', /Δ/.test(await page.$eval('#sync-diff-palette', (p) => p.innerText)), false);
+    expect('an empty line in both', await page.$eval('#sync-diff-css .diff-col', (column) => [...column.children].map((line) => line.className.replace('diff-line ', '')).join()), 'unchanged,unchanged,removed');
+    const bar = await page.$eval('#sync-diff-gradient .sync-diff-gradient-bar', (one) => getComputedStyle(one).backgroundImage);
+    expect('the colors of stops in another order', bar.match(/rgb[^)]+\) [\d.]+%/g)?.join(), 'rgb(0, 0, 255) 20%,rgb(255, 0, 0) 80%');
+    const pills = () => page.$$eval('#sync-target-container .sync-mode-pill:not(.disabled)', (all) => [...new Set(all.map((one) => `${one.getAttribute('aria-checked')} ${one.classList.contains('active')}`))].join());
+    expect('the pills', await pills(), 'true true');
+    await page.click('#sync-toggle-targets');
+    expect('the pills after Deselect All', await pills(), 'false false');
+    await page.click('#sync-toggle-targets');
+    expect('the pills after Select All', await pills(), 'true true');
+    expectNoErrors(page);
+    if (problems.length) throw new Error(problems.join('; '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the designer\'s tab bar keeps its background with Canvas FX on, and the Docs name every key a browser keeps', async ({ admin, user }) => {
+  const look = (page) => page.$eval('.tabs', (bar) => getComputedStyle(bar).backgroundColor);
+  try {
+    const seen = {};
+    for (const canvasEnabled of [false, true]) {
+      await saveTheme(admin, markerTheme('instance', { canvasEnabled, canvasScript: LIVE_SCRIPT }));
+      const page = await openWatchedDesigner(admin);
+      seen[canvasEnabled] = await look(page);
+      await page.context().close();
+    }
+    if (/, 0\)$|transparent/.test(seen.true)) throw new Error(`with Canvas FX on the tab bar has ${seen.true}, without it ${seen.false}`);
+    const keys = {};
+    for (const [token, query] of [[admin, ''], [user, '?scope=me']]) {
+      const page = await openWatchedDesigner(token, query);
+      keys[query] = await page.$eval('#purge-localstorage-code', (code) => code.textContent);
+      const missing = ['owui_tdp_account', 'owui_dev_theme_v1', 'owui_tdp_me_theme_v1', 'owui_tdp_personal_css'].filter((key) => !keys[query].includes(`'${key}'`));
+      if (missing.length) throw new Error(`the Docs of ${query ? 'a personal' : 'the instance\'s'} designer leave out ${missing}`);
+    }
+    if (keys[''] !== keys['?scope=me']) throw new Error('the two designers name other keys');
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
 // ── Run ──
 
 (async () => {
@@ -5989,14 +11149,33 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   const tokens = await setUpAccounts();
   await installFunction(tokens.admin);
   browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  // When a network interface comes or goes, as with any container that starts
+  // or stops on this machine, Chrome cuts off whatever it is loading
+  let networkChanged = false;
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    context.on('requestfailed', (r) => { networkChanged ||= r.failure()?.errorText === 'net::ERR_NETWORK_CHANGED'; });
+    return context;
+  };
   const only = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
   let failed = 0;
   for (const t of tests) {
     if (only && !only.test(t.name)) continue;
     const started = Date.now();
     try {
-      await renew(tokens);
+      for (let tries = 1; ; tries++) {
+        networkChanged = false;
+        try {
+          await renew(tokens);
       await t.fn(tokens);
+          break;
+        } catch (e) {
+          if (!networkChanged || tries === 3) throw e;
+          console.log(`  again ${t.name}: this machine's network changed while it ran`);
+          for (const context of browser.contexts()) await context.close();
+        }
+      }
       console.log(`  ok    ${t.name} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
     } catch (e) {
       failed++;

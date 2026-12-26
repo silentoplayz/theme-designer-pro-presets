@@ -1,7 +1,7 @@
 /**
- * Custom CSS a chat model could write, for the check that the designer and the
- * Launcher each have (chatCssProblem and _check_css). They must agree, so both
- * end-to-end suites read this list. FETCH stands for an address elsewhere.
+ * Custom CSS a chat model could write, for the check that the designer (Gate)
+ * and the Launcher (_check_css) each have. They must agree, so both end-to-end
+ * suites read this list. FETCH stands for an address elsewhere.
  */
 const DATA = '"data:image/png;base64,iVBORw0KGgo="';
 const LIVE = 'body{background-image:url(FETCH)!important}';
