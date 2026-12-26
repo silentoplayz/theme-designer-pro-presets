@@ -358,7 +358,7 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections structural
-@shared 5c7c3356ef71
+@shared 7cb6de84aa13
 
 #=# designer: generateThemeSections gradient
 /*[OWUI_LIVE_GRADIENT_START]*/
@@ -366,7 +366,80 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections custom
-@shared b1c380fa1f77
+each mode's customCSS, changed:
+- lines 1-1 (1): ':root {' .. ':root {'
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
++ & {
+- lines 74-74 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 98-98 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: light) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 171-171 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 195-195 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
++ & {
+- lines 268-268 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 271-271 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: dark) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 344-344 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 347-347 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
++ & {
+- lines 420-420 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 423-423 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.her, html[data-theme="her"] {
++ & {
+- lines 496-496 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
 
 #=# designer: generateCoreCSS
 = vars + structural + gradient + custom

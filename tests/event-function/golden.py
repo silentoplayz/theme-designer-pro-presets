@@ -16,6 +16,11 @@ Three parts of the function are run as they are, read out of the function file:
   what /theme.css, /state.json and /static/custom.css serve, for every
   combination of the valves it reads
 
+rules.txt holds one section per bug fixed before, named by its rule: what the
+fix makes the function do, on the smallest input that shows it. Where the
+effect only shows on a page, the whole bootloader or the whole designer page
+runs against a stand-in for the server.
+
 Usage:
   python3 tests/event-function/golden.py            # check
   python3 tests/event-function/golden.py --update   # write the golden files
@@ -33,19 +38,23 @@ import itertools
 import json
 import logging
 import os
+import pathlib
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import types
+import warnings
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FUNCTION_FILE = Path(os.environ.get("FUNCTION_FILE") or ROOT / "event-function" / "theme_designer_pro_event.py")
-GOLDEN = HERE / "golden"
+GOLDEN = Path(os.environ.get("GOLDEN_DIR") or HERE / "golden")
 HARNESS = HERE / "golden-harness.js"
 MODES = ("dark", "light", "oled", "her")
 
@@ -72,11 +81,31 @@ GENERATOR_INNER = ["buildSurfaceCss", "getBgRules", "wrapSystemMedia", "formatOv
 # Functions and state of the bootloader's closure the harness runs. The four
 # callees of enforceTheme that only touch the live page are replaced with
 # no-ops in the harness (see golden-harness.js).
-BOOT_FUNCTIONS = ["getParsedState", "rootMode", "themeToMode", "enforceTheme", "_colorToRgb", "buildCanvasTheme", "bgShare", "bgShares", "onOtherPage", "stripBodyBefore"]
+BOOT_FUNCTIONS = ["getParsedState", "rootMode", "themeToMode", "enforceTheme", "_colorToRgb", "buildCanvasTheme", "bgShare", "bgShares", "onSignInPage", "onOtherPage", "stripBodyBefore"]
 BOOT_STUBBED = ["announceThemeSource", "syncHiddenBackgrounds", "pushCanvasTheme", "syncInstanceSharedCss"]
 BOOT_VARS = ["_themeActive", "_personalEnabled", "_owuiThemeState", "_owuiThemeCss", "_parsedState", "_cachedCanvasOk",
              "_personal", "_strippedFrom", "_strippedCss", "_disabled", "_paletteCtx", "_rootModeSet"]
+# What the rule checks call, by what it does, with its name in the function
+# file: a rename is followed here and nowhere else.
+RULE_NAMES = {
+    "python": {
+        "file lock": "_file_lock", "save transaction": "_save_transaction", "write files": "_write_together",
+        "css": "_get_css_delivery", "state": "_get_state_delivery", "personal": "_get_personal_delivery",
+        "custom.css part": "_custom_css_fragment",
+        "cache put": "_cache_put", "cache cap": "_PERSONAL_CACHE_MAX",
+        "redis url": "_redis_url", "start redis": "_ensure_redis_subscriber",
+    },
+    "designer": {
+        "cardSummary": "presetSummary", "cssHidesGradient": "customCssHidesGradient",
+        "scriptRisk": "canvasUpdateRisk", "cssRisk": "updateAddsRemoteCss", "updateWarning": "renderCanvasUpdateWarning",
+        "updateDiff": "buildUpdateDiffHtml", "fetchText": "fetchRemoteText", "fetchTheme": "fetchThemeData", "fetchManifest": "fetchManifest",
+        "lightnessOf": "getEffectiveLightness", "washedOut": "detectWashedOut", "shippedVars": "_shippedVars", "contrastPairs": "_contrastPairs",
+        "resolveColor": "_resolveReportColor", "contrast": "contrastRatio", "defaults": "createDefaultModeData",
+        "applyPreset": "presetToGradientData", "gradientCss": "buildGradientCss",
+    },
+}
 
+REQUIRED_NAMES = DESIGNER_NAMES + [n for n in RULE_NAMES["designer"].values() if n not in DESIGNER_NAMES]
 
 
 class Missing(Exception):
@@ -272,12 +301,12 @@ def designer_sources(event):
     return config[0], main[0]
 
 
-def bootloader_source(event):
+def bootloader_source(event, personal="false"):
     """The bootloader as an app page gets it: the instance theme active,
     personal themes off, Canvas FX on, nothing embedded."""
     js = event._bootloader_body()
     for key, value in (("__THEME_ROUTE__", event._get_route_base()), ("__CANVAS_API_ACCESS__", "false"),
-                       ("__THEME_ACTIVE__", "true"), ("__PERSONAL_THEMES__", "false"), ("__EMBEDDED_STATE__", "null"),
+                       ("__THEME_ACTIVE__", "true"), ("__PERSONAL_THEMES__", personal), ("__EMBEDDED_STATE__", "null"),
                        ("__CANVAS_FX__", "true"), ("__CALM_CHAT_COLUMN__", "false")):
         js = js.replace(key, value)
     return js
@@ -306,7 +335,7 @@ def extract_js(event):
     config, main = designer_sources(event)
     decls = split_declarations(main, 4, 0)
     file_lines(decls, source)
-    by_name = pick(decls, DESIGNER_NAMES, "designer script")
+    by_name = pick(decls, REQUIRED_NAMES, "designer script")
     gen = by_name["generateThemeSections"]["code"]
     inner = [n for n in GENERATOR_INNER if not re.search(r"\bconst %s = " % re.escape(n), gen)]
     if inner:
@@ -719,6 +748,282 @@ def python_units(module, data_dir):
     return out
 
 
+# ── The rules ──
+# One section per bug fixed before, named by its rule.
+
+def attempt(fn):
+    """What fn() returned, or how it failed."""
+    try:
+        return fn()
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+
+
+@contextmanager
+def windows():
+    """The platform as code sees it on Windows: no fcntl and nothing else that
+    only Unix has, and an msvcrt that locks bytes of an open file and refuses
+    a byte someone else holds, as the real one does after ten tries."""
+    held = {}  # (inode, byte) -> the descriptor that locked it
+
+    def locking(fd, mode, count):
+        at, inode = os.lseek(fd, 0, os.SEEK_CUR), os.fstat(fd).st_ino
+        span = [(inode, at + n) for n in range(count)]
+        if mode == msvcrt.LK_UNLCK:
+            if any(held.get(b) != fd for b in span):
+                raise PermissionError(13, "Permission denied")
+            for b in span:
+                del held[b]
+        elif any(b in held for b in span):
+            raise OSError(36, "Resource deadlock avoided")
+        else:
+            held.update((b, fd) for b in span)
+
+    def drop_closed():
+        """Windows lets go of a closed file's locks."""
+        for b, fd in list(held.items()):
+            try:
+                os.fstat(fd)
+            except OSError:
+                del held[b]
+    msvcrt = types.SimpleNamespace(locking=locking, LK_UNLCK=0, LK_LOCK=1, LK_NBLCK=2, LK_RLCK=3, LK_NBRLCK=4, drop_closed=drop_closed)
+    unix_only = ("fcntl", "grp", "pwd", "resource", "termios")
+    was = dict(sys.modules)
+    names = os.name, sys.platform
+    # Path() picks its class by os.name, and the Windows one can't open files here
+    paths = [m for m in (pathlib, sys.modules.get("pathlib._local")) if m]
+    windows_path = [m.WindowsPath for m in paths]
+    try:
+        for m in paths:
+            m.WindowsPath = pathlib.PosixPath
+        os.name, sys.platform = "nt", "win32"
+        sys.modules.update({**{m: None for m in unix_only}, "msvcrt": msvcrt})
+        yield msvcrt
+    finally:
+        os.name, sys.platform = names
+        for m, w in zip(paths, windows_path):
+            m.WindowsPath = w
+        for m in set(sys.modules) - set(was):
+            del sys.modules[m]
+        sys.modules.update(was)
+
+
+@contextmanager
+def logged():
+    """The messages the function logs meanwhile."""
+    lines = []
+
+    class Keep(logging.Handler):
+        def emit(self, record):
+            lines.append((record.levelname, record.getMessage()))
+    root, keep, was = logging.getLogger(), Keep(), logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    root.addHandler(keep)
+    try:
+        yield lines
+    finally:
+        root.removeHandler(keep)
+        logging.disable(was)
+
+
+def rules_designer_page(module, data_dir):
+    """The designer page of a theme whose every mode shows one of the rules
+    on it, over a library with one saved theme per case (golden-harness.js
+    reads both off the page)."""
+    gradient = {"gradientEnabled": True, "gradientStops": [{"color": "#101020", "position": 0}, {"color": "#203050", "position": 100}]}
+    points = [{"color": "#6366f1", "x": 20, "y": 20, "spread": 50}, {"color": "#ec4899", "x": 80, "y": 20, "spread": 50}]
+    plain = {"h": 200, "c": 20, "l": 14}
+    modes = {
+        "dark": {**plain, **gradient, "customCSS": "BODY { Background: Linear-Gradient(red, blue); }", "customCssEnabled": True,
+                 "canvasEnabled": True, "canvasScript": "/* tdp:isolated */\nonmessage = () => {};"},
+        "light": {"h": 200, "c": 20, "l": 95, **gradient,
+                  "canvasEnabled": True, "canvasScript": "// no document here\nonmessage = () => {};"},
+        "oled": {**plain, **gradient, "l": 0, "customCSS": "#sidebar { color: red; }", "customCssEnabled": True,
+                 "canvasEnabled": True, "canvasScript": "document.title;\nonmessage = () => {};"},
+    }
+    both = lambda mode: {"dark": {**plain, **mode}, "light": {**plain, "l": 95}}
+    host = "https://themes.example.test"
+    library = [
+        {"name": "Linear gradient", **both(gradient)},
+        {"name": "Mesh gradient", **both({"gradientEnabled": True, "gradientType": "mesh", "gradientStops": [], "gradientMeshPoints": points})},
+        {"name": "Mesh of one point", **both({"gradientEnabled": True, "gradientType": "mesh", "gradientMeshPoints": points[:1]})},
+        {"name": "Mesh switched off", **both({"gradientEnabled": False, "gradientType": "mesh", "gradientMeshPoints": points})},
+        {"name": "Linear switched off", **both({**gradient, "gradientEnabled": False})},
+        {"name": "Not downloaded yet", "version": "1.0.0", "updateUrl": f"{host}/listed.json", **both({})},
+        {"name": "Odd values", "version": "1.0.0", "updateUrl": f"{host}/odd.json", **both({})},
+        {"name": "Remote picture", "version": "1.0.0", "updateUrl": f"{host}/picture.json", **both({})},
+    ]
+    shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+    event = new_event(module, enable_ai_consultant=True, enable_theme_update_checks=True)
+    save_theme(event, "a{}", dict.fromkeys(event.SECTION_KEYS, ""), json.dumps(modes))
+    event._get_library_path().write_text(json.dumps({"snapshots": library}), encoding="utf-8")
+    html = event._build_html()
+    shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+    return {"html": html, "host": host, "base": both({})}
+
+
+def python_rules(module, data_dir):
+    E, names = module.Event, RULE_NAMES["python"]
+    gone = [n for n in names.values() if not hasattr(E, n)]
+    if gone:
+        raise Missing(f"Event: no longer has {', '.join(gone)}")
+    call = lambda what, *args, on=E: getattr(on, names[what])(*args)
+    out = {}
+    source = FUNCTION_FILE.read_text(encoding="utf-8")
+
+    rows = []
+    with windows() as msvcrt, tempfile.TemporaryDirectory() as folder:
+        try:
+            other = load_function(FUNCTION_FILE, folder)
+            rows.append("the file loads")
+        except Exception as e:
+            rows.append(f"the file doesn't load: {type(e).__name__}: {e}")
+        else:
+            event = new_event(other)
+            lock = Path(folder) / "theme" / "a.lock"
+
+            def save():
+                with call("save transaction", on=other.Event):
+                    save_theme(event, "a{}", dict.fromkeys(event.SECTION_KEYS, ""), "{}")
+                return "saved" if call("css", on=event) else "nothing saved"
+
+            def take(meanwhile=lambda: "taken"):
+                with call("file lock", lock, on=other.Event):
+                    return meanwhile()
+            rows.append(f"a save: {attempt(save)}")
+            msvcrt.drop_closed()
+            rows.append(f"the lock, taken by someone else while it is held: {attempt(lambda: take(lambda: attempt(take)))}")
+            msvcrt.drop_closed()
+            rows.append(f"the lock afterwards: {attempt(take)}")
+    out["[I-003] loading, a save and the file lock on Windows, where fcntl doesn't exist"] = "\n".join(rows)
+
+    # A change the clock doesn't show: the next request must still get the new file
+    rows = []
+    shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+    event = new_event(module)
+    tick = 1_700_000_000_000_000_000
+
+    def write(path, text, at, in_place=False):
+        if in_place:
+            path.write_text(text, encoding="utf-8")
+        else:
+            call("write files", [(path, text)])
+        os.utime(path, ns=(at, at))
+    css, state = (lambda n: "a { --v: %s }" % n), (lambda n: '{"dark": {"h": %s}}' % n)
+    for what, path, body, serve in (
+            ("theme.css", event._get_css_path(), css, lambda: call("css", on=event)),
+            ("state.json", event._get_state_path(), state, lambda: call("state", on=event)),
+            ("custom.css", event._get_css_path(), css, lambda: (call("custom.css part", on=event), None)),
+            ("a personal theme.css", event._get_css_path("u1"), css, lambda: call("personal", "u1", "css", on=event)),
+            ("a personal state.json", event._get_state_path("u1"), state, lambda: call("personal", "u1", "state", on=event))):
+        for how, second, later, in_place in (("replaced by one of the same size in the same tick", 222, 0, False),
+                                             ("edited in place to another size in the same tick", 22222, 0, True),
+                                             ("edited in place to the same size, a second later", 222, 10 ** 9, True)):
+            write(path, body(111), tick)
+            first = serve()
+            write(path, body(second), tick + later, in_place)
+            then = serve()
+            fresh = str(second) in then[0] and (then[1] is None or then[1] != first[1])
+            rows.append(f"{what}, {how}: {'the new one' if fresh else 'STILL THE OLD ONE'}")
+    out["[I-008] a file changed without its time telling is served anew"] = "\n".join(rows)
+
+    # Eight threads that lose their turn as often as Python allows, all adding to one full cache
+    cap = getattr(E, names["cache cap"])
+    cache = {n: n for n in range(cap)}
+    errors, puts = [], 2000
+
+    def add(thread):
+        for n in range(puts):
+            try:
+                call("cache put", cache, (thread, n), n)
+            except Exception as e:
+                errors.append(type(e).__name__)
+    was = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    try:
+        threads = [threading.Thread(target=add, args=(n,)) for n in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        sys.setswitchinterval(was)
+    # Two threads that evict at once can leave an entry too many, so the cap
+    # isn't exact
+    out["[I-012] a full cache of personal themes that eight threads add to"] = (
+        f"errors: {', '.join(sorted(set(errors))) or 'none'}\n"
+        f"{8 * puts} entries added to {cap}, kept: {'under twice the cap' if len(cache) < 2 * cap else len(cache)}")
+
+    # The value as admins get it wrong, read three times, then a worker that
+    # starts its Redis listener on it three times
+    rows = []
+    env_was = os.environ.get("REDIS_URL")
+
+    async def listeners(event):
+        app = types.SimpleNamespace(state=types.SimpleNamespace(redis=None))
+        for _ in range(3):
+            call("start redis", app, on=event)
+        running = asyncio.all_tasks() - {asyncio.current_task()}
+        for t in running:
+            t.cancel()
+        await asyncio.gather(*running, return_exceptions=True)
+        return len(running)
+    try:
+        for url in ('redis://:hunter2@host:6379/0', 'REDISS://:hunter2@host', 'unix:///run/redis.sock', ' redis://host ', '', ' ',
+                    '"redis://:hunter2@host:6379/0"', "'rediss://:hunter2@host'", ':hunter2@host:6379', 'hunter2@host:6379', 'host:6379',
+                    'http://:hunter2@host:6379', 'redis:/:hunter2@host', 'redis//:hunter2@host'):
+            os.environ["REDIS_URL"] = url
+            with logged() as lines:
+                used = {call("redis url") for _ in range(3)}
+                running = asyncio.run(listeners(new_event(module)))
+            about = [text for _, text in lines if "REDIS_URL" in text]
+            rows.append(f"{js(url)}: used as {' or '.join(js(u) for u in used)}, {running} listener{'' if running == 1 else 's'}, "
+                        f"told {len(about)} time{'' if len(about) == 1 else 's'}{' ' + '/'.join(sorted({level for level, text in lines})) if lines else ''}"
+                        f"{', PASSWORD IN THE LOG' if any('hunter2' in text for _, text in lines) else ''}")
+    finally:
+        if env_was is None:
+            os.environ.pop("REDIS_URL", None)
+        else:
+            os.environ["REDIS_URL"] = env_was
+    out["[I-042] a REDIS_URL that can't be used is told of once, without its password, and starts nothing"] = "\n".join(rows)
+
+    # From each block's banner to its closing line. Their hashes change only
+    # when Classic298 publishes a new version of them.
+    rows = []
+    for title, end in (("Live reload broadcast", "end live reload block"), ("Shared static-asset registry", "end shared asset block")):
+        found = re.findall(r"^# =+\n# %s\n.*?^# =+ %s =+$" % (re.escape(title), re.escape(end)), source, re.M | re.S)
+        rows.append(f"{title}: " + ("found %d times" % len(found) if len(found) != 1 else
+                                    f"{len(found[0].splitlines())} lines, sha256 {hashlib.sha256(found[0].encode('utf-8')).hexdigest()}"))
+    out["[I-046] the blocks shared with other plugins"] = "\n".join(rows)
+
+    # Another plugin's rules come after this function's part of custom.css
+    rows = []
+    shutil.rmtree(Path(data_dir) / "theme", ignore_errors=True)
+    (Path(data_dir) / "custom.css").write_text(".by-hand { a: b }\n", encoding="utf-8")
+    event = new_event(module)
+    app = types.SimpleNamespace(state=types.SimpleNamespace())
+    parts = module.asset_fragments(app, module.CUSTOM_CSS_PATH)
+    parts["function_tdp"] = {"start": E.CSS_BLOCK_START, "end": E.CSS_BLOCK_END, "js": lambda: call("custom.css part", on=event), "order": 100}
+    parts["function_other"] = {"start": "/*O-S*/", "end": "/*O-E*/", "js": lambda: "/*O-S*/.other { c: d }/*O-E*/", "order": 200}
+    for label, snippet in (("balanced", ".x { e: f }"), ("a } too many", ".x { e: f } }"), ("a } missing", ".x { e: f"), ("an open comment", ".x { e: f } /* x"),
+                           ("an open string", '.x { content: "x }'), ("braces in a string and a comment", '.x { content: "}" } /* { */')):
+        section = {"vars": "/*[OWUI_VARS_START]*/\n:root { --a: 1 }\n/*[OWUI_VARS_END]*/\n", "structural": "", "gradient": "",
+                   "custom": f"/*[OWUI_CUSTOM_START]*/\n{snippet}\n/*[OWUI_CUSTOM_END]*/\n"}
+        save_theme(event, "".join(section.values()), section, "{}")
+        rows.append(f"{label}:\n{module.asset_compose(app, module.CUSTOM_CSS_PATH)}")
+        event._delete_sections()
+        flat = module.asset_compose(app, module.CUSTOM_CSS_PATH)
+        rows.append(f"{label}, a theme saved without sections:\n{flat}")
+    (Path(data_dir) / "custom.css").unlink()
+    out["[I-073] custom.css as served, for custom CSS with a brace, comment or string left open"] = "\n".join(rows)
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        compile(source, "the function file", "exec")
+    out["[I-074] warnings Python gives about the file"] = "\n".join(f"line {w.lineno}: {w.category.__name__}: {w.message}" for w in caught) or "none"
+    return out
+
+
 # ── The bootloader half ──
 
 def bootloader_job(module, data_dir, theme):
@@ -869,7 +1174,8 @@ def collect():
         event = new_event(module)
         js_job = extract_js(event)
         themes = theme_inputs()
-        designer = run_harness({"phase": "designer", "js": js_job, "required": DESIGNER_NAMES, "themes": themes})
+        designer = run_harness({"phase": "designer", "js": js_job, "required": REQUIRED_NAMES, "themes": themes,
+                                "names": RULE_NAMES["designer"], "designerPage": rules_designer_page(module, data_dir)})
         if designer["pageErrors"]:
             raise RuntimeError("designer page errors: " + "; ".join(designer["pageErrors"]))
         files = {}
@@ -886,7 +1192,8 @@ def collect():
         fixture = designer["themes"]["fixture-every-field"]
         for m in MODES:
             variables[m] = {"config": json.loads(fixture["state"])[m], "vars": fixture["modes"][m]["base"]}
-        boot = run_harness({"phase": "bootloader", "js": js_job, "required": DESIGNER_NAMES, "groups": groups, "variables": variables})
+        boot = run_harness({"phase": "bootloader", "js": js_job, "required": REQUIRED_NAMES, "groups": groups, "variables": variables,
+                            "loader": bootloader_source(event, personal="true")})
         if boot["pageErrors"]:
             raise RuntimeError("bootloader page errors: " + "; ".join(boot["pageErrors"]))
         for key, text in bootloader_outputs(boot["cases"], groups).items():
@@ -898,6 +1205,8 @@ def collect():
         files["designer-units.txt"] = units
         files["bootloader-units.txt"] = units_text(boot["units"])
         files["python-units.txt"] = python_units(module, data_dir)
+        rules = {**python_rules(module, data_dir), **units_text(designer["rules"]), **units_text(boot["rules"])}
+        files["rules.txt"] = dict(sorted(rules.items()))
         return files
 
 
@@ -1002,7 +1311,7 @@ def main():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
         n = sum(len(s) for s in actual.values())
-        print(f"Wrote {n} outputs in {len(actual)} files to {GOLDEN.relative_to(ROOT)} ({time.time() - started:.1f}s)")
+        print(f"Wrote {n} outputs in {len(actual)} files to {GOLDEN} ({time.time() - started:.1f}s)")
         return 0
     expected = load_golden()
     if expected is None:

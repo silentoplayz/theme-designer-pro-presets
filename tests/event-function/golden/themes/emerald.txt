@@ -250,7 +250,7 @@ html.her, html[data-theme="her"] {
 
 
 #=# designer: generateThemeSections structural
-@shared 0060afede05e
+@shared b7b0fbcc1074
 
 #=# designer: generateThemeSections gradient
 /*[OWUI_LIVE_GRADIENT_START]*/
@@ -535,7 +535,7 @@ unchanged
 = saved state
 
 #=# bootloader: enforceTheme default valves, /auth, dark, sections
-@shared 25826e95f7f3
+@shared 320d89afa1b1
 
 #=# bootloader: enforceTheme default valves, /auth, dark, flat css only
 data-theme 'dark', class 'dark'

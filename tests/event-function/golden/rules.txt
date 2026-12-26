@@ -1,0 +1,571 @@
+# rules.txt - written by golden.py --update, do not edit
+
+#=# [I-003] loading, a save and the file lock on Windows, where fcntl doesn't exist
+the file loads
+a save: saved
+the lock, taken by someone else while it is held: OSError: [Errno 36] Resource deadlock avoided
+the lock afterwards: taken
+
+#=# [I-008] a file changed without its time telling is served anew
+theme.css, replaced by one of the same size in the same tick: the new one
+theme.css, edited in place to another size in the same tick: the new one
+theme.css, edited in place to the same size, a second later: the new one
+state.json, replaced by one of the same size in the same tick: the new one
+state.json, edited in place to another size in the same tick: the new one
+state.json, edited in place to the same size, a second later: the new one
+custom.css, replaced by one of the same size in the same tick: the new one
+custom.css, edited in place to another size in the same tick: the new one
+custom.css, edited in place to the same size, a second later: the new one
+a personal theme.css, replaced by one of the same size in the same tick: the new one
+a personal theme.css, edited in place to another size in the same tick: the new one
+a personal theme.css, edited in place to the same size, a second later: the new one
+a personal state.json, replaced by one of the same size in the same tick: the new one
+a personal state.json, edited in place to another size in the same tick: the new one
+a personal state.json, edited in place to the same size, a second later: the new one
+
+#=# [I-012] a full cache of personal themes that eight threads add to
+errors: none
+16000 entries added to 512, kept: under twice the cap
+
+#=# [I-042] a REDIS_URL that can't be used is told of once, without its password, and starts nothing
+"redis://:hunter2@host:6379/0": used as "redis://:hunter2@host:6379/0", 1 listener, told 0 times
+"REDISS://:hunter2@host": used as "REDISS://:hunter2@host", 1 listener, told 0 times
+"unix:///run/redis.sock": used as "unix:///run/redis.sock", 1 listener, told 0 times
+" redis://host ": used as "redis://host", 1 listener, told 0 times
+"": used as "", 0 listeners, told 0 times
+" ": used as "", 0 listeners, told 0 times
+"\"redis://:hunter2@host:6379/0\"": used as "", 0 listeners, told 1 time WARNING
+"'rediss://:hunter2@host'": used as "", 0 listeners, told 1 time WARNING
+":hunter2@host:6379": used as "", 0 listeners, told 1 time WARNING
+"hunter2@host:6379": used as "", 0 listeners, told 1 time WARNING
+"host:6379": used as "", 0 listeners, told 1 time WARNING
+"http://:hunter2@host:6379": used as "", 0 listeners, told 1 time WARNING
+"redis:/:hunter2@host": used as "", 0 listeners, told 1 time WARNING
+"redis//:hunter2@host": used as "", 0 listeners, told 1 time WARNING
+
+#=# [I-046] the blocks shared with other plugins
+Live reload broadcast: 214 lines, sha256 4d2a2098fce0f5ea8dc5cf24c720d799bf904d83f710c0b75a4f4a3f3802ad7a
+Shared static-asset registry: 189 lines, sha256 e7f2dd5d547936b58d6099324143de25f773f7006861584f5122f751a0d29a83
+
+#=# [I-058] a personal theme saved without a state, in a browser that knows the instance theme
+"signed out" -> "colors of the instance theme, animation: the instance one, accent #ff0000, dimming over a chat's image: 0.2"
+"personal theme with a state of its own" -> "colors of the personal theme, animation: the personal one, accent #ababab, dimming over a chat's image: 1"
+"personal theme without one" -> "colors of the personal theme, animation: none, dimming over a chat's image: 1"
+
+#=# [I-072] which pages count as the sign-in page
+"/auth" -> "shows structural, gradient, custom" -> "for someone with a personal theme: the instance one"
+"/auth/" -> "shows structural, gradient, custom" -> "for someone with a personal theme: the instance one"
+"/auth?redirect=/c/1" -> "shows structural, gradient, custom" -> "for someone with a personal theme: the instance one"
+"/auth/sessions/abc" -> "shows vars, structural, gradient" -> "for someone with a personal theme: the personal one"
+"/auth/x" -> "shows vars, structural, gradient" -> "for someone with a personal theme: the personal one"
+"/authors" -> "shows vars, structural, gradient" -> "for someone with a personal theme: the personal one"
+"/" -> "shows vars, structural, gradient" -> "for someone with a personal theme: the personal one"
+
+#=# [I-073] custom.css as served, for custom CSS with a brace, comment or string left open
+balanced:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/*[OWUI_CUSTOM_START]*/
+.x { e: f }
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+balanced, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/*[OWUI_CUSTOM_START]*/
+.x { e: f }
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+a } too many:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+a } too many, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+a } missing:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+a } missing, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+an open comment:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/*[OWUI_CUSTOM_START]*/
+.x { e: f } /* x
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+an open comment, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/*[OWUI_CUSTOM_START]*/
+.x { e: f } /* x
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+an open string:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+an open string, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* custom CSS deferred to bootloader */
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+braces in a string and a comment:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/* structural rules deferred to bootloader */
+/* gradient rules deferred to bootloader */
+/*[OWUI_CUSTOM_START]*/
+.x { content: "}" } /* { */
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+braces in a string and a comment, a theme saved without sections:
+.by-hand { a: b }
+
+/* owui-theme-designer-pro:start */
+@supports (--tdp-instance: 1) {
+/*[OWUI_VARS_START]*/
+:root { --a: 1 }
+/*[OWUI_VARS_END]*/
+/*[OWUI_CUSTOM_START]*/
+.x { content: "}" } /* { */
+/*[OWUI_CUSTOM_END]*/
+
+}
+
+/* owui-theme-designer-pro:end */
+
+/*O-S*/.other { c: d }/*O-E*/
+
+
+#=# [I-074] warnings Python gives about the file
+none
+
+#=# [I-088] the card of a Canvas FX script that mentions document
+"const t = document.title;" -> "2D · Main thread"
+"// no document here" -> "2D · Worker"
+"const a = 1; // no document here" -> "2D · Worker"
+"const a = 1;// no document here" -> "2D · Main thread"
+"/* no document here */" -> "2D · Worker"
+"/* no\n   document\n   here */" -> "2D · Worker"
+"const s = 'document';" -> "2D · Main thread"
+"const u = 'https://x.test/document';" -> "2D · Main thread"
+"const has = typeof document !== 'undefined';" -> "2D · Main thread"
+"const documents = 1;" -> "2D · Worker"
+"const mydocument = 1;" -> "2D · Worker"
+"// first\nconst t = document.title;" -> "2D · Main thread"
+
+#=# [I-088] where a Canvas FX script that mentions document runs
+"const t = document.title;" -> "on the page"
+"// no document here" -> "in a worker"
+"const a = 1; // no document here" -> "in a worker"
+"const a = 1;// no document here" -> "on the page"
+"/* no document here */" -> "in a worker"
+"/* no\n   document\n   here */" -> "in a worker"
+"const s = 'document';" -> "on the page"
+"const u = 'https://x.test/document';" -> "on the page"
+"const has = typeof document !== 'undefined';" -> "on the page"
+"const documents = 1;" -> "in a worker"
+"const mydocument = 1;" -> "in a worker"
+"// first\nconst t = document.title;" -> "on the page"
+
+#=# [I-089] the badge over the Canvas FX editor
+"an isolated script" -> "a browser with OffscreenCanvas" -> "Isolated Frame"
+"a script with document in a comment" -> "a browser with OffscreenCanvas" -> "Background Worker"
+"a script that uses document" -> "a browser with OffscreenCanvas" -> "Main Thread (DOM Access)"
+"an isolated script" -> "one without" -> "Won't Run (No OffscreenCanvas)"
+"a script with document in a comment" -> "one without" -> "Main Thread (Fallback)"
+"a script that uses document" -> "one without" -> "Main Thread (Fallback)"
+
+#=# [I-089] the card of an isolated Canvas FX script
+"/* tdp:isolated */\nonmessage = () => {};" -> "2D · Isolated · 2 lines"
+"/* tdp:isolated */\ndocument.title;" -> "2D · Isolated · 2 lines"
+" /* tdp:isolated */\nonmessage = () => {};" -> "2D · Worker · 2 lines"
+"// tdp:isolated\nonmessage = () => {};" -> "2D · Worker · 2 lines"
+
+#=# [I-098] the chat column a script calms
+"1920 px, sidebar open" -> {"x": 1090, "width": 800, "left": 260, "right": 1920} -> "bright at the edges: 283 and 283 px"
+"1920 px, sidebar open, Widescreen Mode" -> {"x": 1090, "width": 928, "left": 260, "right": 1920} -> "bright at the edges: 206 and 206 px"
+"1920 px, Widescreen Mode, text at 20 px" -> {"x": 960, "width": 1160, "left": 0, "right": 1920} -> "bright at the edges: 197 and 197 px"
+"3840 px, Widescreen Mode, text at 20 px" -> {"x": 1920, "width": 1160, "left": 0, "right": 3840} -> "bright at the edges: 1157 and 1157 px"
+"1080 px, sidebar open" -> {"x": 670, "width": 462, "left": 260, "right": 1080} -> "bright at the edges: 66 and 66 px"
+"1080 px, sidebar closed" -> {"x": 540, "width": 644, "left": 0, "right": 1080} -> "bright at the edges: 86 and 86 px"
+"390 px, a phone" -> {"x": 195, "width": 320, "left": 0, "right": 390} -> "bright at the edges: -64 and -64 px"
+"a page without a message input" -> null -> ""
+
+#=# [I-104] the palette a script gets
+"Open WebUI 0.13.4, a grey scale only" -> "ramp #ffffff #e8eefc #d0dcf8 #a8bdf0 #7f9be6 #5a7cd8 #3f61c2 #314da0 #263d80 #1c2e63 #17264f #111d3d #0a1226 #000000; background #111d3d, surface #17264f, text #d0dcf8, muted #5a7cd8"
+"a base scale beside another grey scale" -> "ramp #fdfdff #e8eefc #d0dcf8 #a8bdf0 #7f9be6 #5a7cd8 #3f61c2 #314da0 #263d80 #1c2e63 #17264f #111d3d #0a1226 #010103; background #111d3d, surface #17264f, text #d0dcf8, muted #5a7cd8"
+"neither" -> "ramp #ffffff #808080 #808080 #808080 #808080 #808080 #808080 #808080 #808080 #808080 #808080 #808080 #808080 #000000; background #808080, surface #808080, text #808080, muted #808080"
+
+#=# [I-129] custom CSS that hides the gradient
+"body { background: linear-gradient(red, blue); }" -> "on" -> true
+"body { background: linear-gradient(red, blue); }" -> "switch not saved" -> true
+"body { background: linear-gradient(red, blue); }" -> "off" -> false
+"BODY { BACKGROUND-IMAGE: Radial-Gradient(red, blue); }" -> "on" -> true
+"BODY { BACKGROUND-IMAGE: Radial-Gradient(red, blue); }" -> "switch not saved" -> true
+"BODY { BACKGROUND-IMAGE: Radial-Gradient(red, blue); }" -> "off" -> false
+"body { background: repeating-conic-gradient(red, blue); }" -> "on" -> true
+"body { background: repeating-conic-gradient(red, blue); }" -> "switch not saved" -> true
+"body { background: repeating-conic-gradient(red, blue); }" -> "off" -> false
+"body { background: red; }" -> "on" -> false
+"body { background: red; }" -> "switch not saved" -> false
+"body { background: red; }" -> "off" -> false
+".a { mask-image: linear-gradient(red, blue); }" -> "on" -> false
+".a { mask-image: linear-gradient(red, blue); }" -> "switch not saved" -> false
+".a { mask-image: linear-gradient(red, blue); }" -> "off" -> false
+"" -> "on" -> false
+"" -> "switch not saved" -> false
+"" -> "off" -> false
+null -> "on" -> false
+null -> "switch not saved" -> false
+null -> "off" -> false
+"undefined" -> "on" -> false
+"undefined" -> "switch not saved" -> false
+"undefined" -> "off" -> false
+
+#=# [I-129] the designer over a gradient that custom CSS hides
+"custom CSS with a gradient" -> "the Gradient tab" -> "warns"
+"custom CSS without one" -> "the Gradient tab" -> "says nothing"
+"no custom CSS" -> "the Gradient tab" -> "says nothing"
+"custom CSS without a gradient" -> "the AI Consultant" -> "✨ Copper — palette and gradient. Fine-tune it below."
+"custom CSS with one" -> "the AI Consultant" -> "✨ Copper: palette applied. The gradient is saved too, but your Custom CSS Snippet sets its own background, so it won't show. See the Gradient tab."
+
+#=# [I-174] lightness in percent
+"oklch(14.5% 0 0)" -> "lightness 0.145, a Light page of it is washed out: false"
+"oklch(0.145 0 0)" -> "lightness 0.145, a Light page of it is washed out: false"
+"oklch( 90% 0.1 20 / 50%)" -> "lightness 0.9, a Light page of it is washed out: true"
+"oklch(0.9 0.1 20 / 50%)" -> "lightness 0.9, a Light page of it is washed out: true"
+"oklch(100% 0 0)" -> "lightness 1, a Light page of it is washed out: true"
+"oklch(0% 0 0)" -> "lightness 0, a Light page of it is washed out: false"
+
+#=# [I-180] contrast of a palette whose manual overrides turn it around
+"dark" -> "--app-base-*" -> "palette on" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #94a6a6 on #f4f4f5 2.31; Main text on elevated surfaces #18181b on #0d1b1c 1.00; Main text on sidebar #18181b on #000505 1.16; washed out: {\"dark\":true,\"light\":false}"
+"dark" -> "--app-base-*" -> "palette off" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #b4b4b4 on #f4f4f5 1.89; Main text on elevated surfaces #18181b on #262626 1.17; Main text on sidebar #18181b on #0d0d0d 1.10; washed out: {\"dark\":true,\"light\":false}"
+"dark" -> "--color-gray-*" -> "palette on" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #94a6a6 on #f4f4f5 2.31; Main text on elevated surfaces #18181b on #0d1b1c 1.00; Main text on sidebar #18181b on #000505 1.16; washed out: {\"dark\":true,\"light\":false}"
+"dark" -> "--color-gray-*" -> "palette off" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #b4b4b4 on #f4f4f5 1.89; Main text on elevated surfaces #18181b on #262626 1.17; Main text on sidebar #18181b on #0d0d0d 1.10; washed out: {\"dark\":true,\"light\":false}"
+"oled" -> "--app-base-*" -> "palette on" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #6a7b7c on #f4f4f5 4.03; Main text on elevated surfaces #18181b on #000202 1.17; Main text on sidebar #18181b on #000000 1.19; washed out: {\"dark\":true,\"light\":false}"
+"oled" -> "--app-base-*" -> "palette off" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #777777 on #f4f4f5 4.07; Main text on elevated surfaces #18181b on #010101 1.18; Main text on sidebar #18181b on #000000 1.19; washed out: {\"dark\":true,\"light\":false}"
+"oled" -> "--color-gray-*" -> "palette on" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #6a7b7c on #f4f4f5 4.03; Main text on elevated surfaces #18181b on #000202 1.17; Main text on sidebar #18181b on #000000 1.19; washed out: {\"dark\":true,\"light\":false}"
+"oled" -> "--color-gray-*" -> "palette off" -> "Main text on background #18181b on #f4f4f5 16.12; Muted text on background #777777 on #f4f4f5 4.07; Main text on elevated surfaces #18181b on #010101 1.18; Main text on sidebar #18181b on #000000 1.19; washed out: {\"dark\":true,\"light\":false}"
+"light" -> "--app-base-*" -> "palette on" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #859697 on #18181b 5.74; Main text on elevated surfaces #f4f4f5 on #e1f4f5 1.03; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"light" -> "--app-base-*" -> "palette off" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #666666 on #18181b 3.09; Main text on elevated surfaces #f4f4f5 on #ebebeb 1.08; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"light" -> "--color-gray-*" -> "palette on" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #859697 on #18181b 5.74; Main text on elevated surfaces #f4f4f5 on #e1f4f5 1.03; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"light" -> "--color-gray-*" -> "palette off" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #666666 on #18181b 3.09; Main text on elevated surfaces #f4f4f5 on #ebebeb 1.08; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"her" -> "--app-base-*" -> "palette on" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #859697 on #18181b 5.74; Main text on elevated surfaces #f4f4f5 on #e1f4f5 1.03; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"her" -> "--app-base-*" -> "palette off" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #666666 on #18181b 3.09; Main text on elevated surfaces #f4f4f5 on #ebebeb 1.08; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"her" -> "--color-gray-*" -> "palette on" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #859697 on #18181b 5.74; Main text on elevated surfaces #f4f4f5 on #e1f4f5 1.03; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+"her" -> "--color-gray-*" -> "palette off" -> "Main text on background #f4f4f5 on #18181b 16.12; Muted text on background #666666 on #18181b 3.09; Main text on elevated surfaces #f4f4f5 on #ebebeb 1.08; Main text on sidebar #f4f4f5 on #18181b 16.12; washed out: {\"dark\":false,\"light\":false}"
+
+#=# [I-202] the results of Check for Updates
+Security Warning1 of these update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface.1 update has not been downloaded yet, so it may also add a Canvas FX script. Update All asks you to confirm once for the whole batch. Review each diff before updating.
+
+#=# [I-202] what an update adds
+"nothing changed" -> "script none, CSS none, warned: no"
+"not downloaded yet" -> "script unknown, CSS none, warned: no"
+"a new script" -> "script adds, CSS none, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. Review the diff below and only update if you trust the source."
+"another script" -> "script adds, CSS none, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. Review the diff below and only update if you trust the source."
+"another script, in Her only" -> "script adds, CSS none, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. Review the diff below and only update if you trust the source."
+"the same script with a line more at the end" -> "script adds, CSS none, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. Review the diff below and only update if you trust the source."
+"the same script, switched on" -> "script adds, CSS none, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. Review the diff below and only update if you trust the source."
+"the same script, switched off" -> "script none, CSS none, warned: no"
+"switched on without a script" -> "script none, CSS none, warned: no"
+"script removed" -> "script none, CSS none, warned: no"
+"CSS that loads a picture" -> "script none, CSS adds, warned: ⚠️ Security WarningThis update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+"another picture in the CSS" -> "script none, CSS adds, warned: ⚠️ Security WarningThis update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+"the same CSS, switched on" -> "script none, CSS adds, warned: ⚠️ Security WarningThis update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+"CSS of spaces only" -> "script none, CSS none, warned: no"
+"an override that loads a picture" -> "script none, CSS adds, warned: ⚠️ Security WarningThis update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+"a script and CSS" -> "script adds, CSS adds, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. This update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+"a mode the installed theme lacks" -> "script adds, CSS adds, warned: ⚠️ Security WarningThis update adds or changes a Canvas FX animation script (JavaScript). It will run in the browser of every user on this instance. This update changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface. Review the diff below and only update if you trust the source."
+
+#=# [I-205] the changes of an update of odd values
+2 changes, 1 change
+
+#=# [I-205] the update dialog over odd values
+"served" -> {"canvasScript": 5, "customCSS": 5, "manualOverrides": 5} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"canvasScript": 5, "customCSS": 5, "manualOverrides": 5} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"canvasScript": {}, "customCSS": [], "manualOverrides": true, "canvasEnabled": true, "customCssEnabled": true, "manualOverridesEnabled": true} -> "opens, says 5 changes | ✓ in sync; script none"
+"installed" -> {"canvasScript": {}, "customCSS": [], "manualOverrides": true, "canvasEnabled": true, "customCssEnabled": true, "manualOverridesEnabled": true} -> "opens, says 5 changes | ✓ in sync; script adds"
+"served" -> {"canvasScript": null, "customCSS": null, "manualOverrides": null, "canvasEnabled": true} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"canvasScript": null, "customCSS": null, "manualOverrides": null, "canvasEnabled": true} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"gradientStops": null, "gradientMeshPoints": null, "gradientEnabled": true} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"gradientStops": null, "gradientMeshPoints": null, "gradientEnabled": true} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"gradientStops": [null, 5, "x", {"color": 5, "position": "x"}, {}], "gradientMeshPoints": [null, {"x": {}, "y": null, "spread": []}], "gradientEnabled": true, "gradientType": 5} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"gradientStops": [null, 5, "x", {"color": 5, "position": "x"}, {}], "gradientMeshPoints": [null, {"x": {}, "y": null, "spread": []}], "gradientEnabled": true, "gradientType": 5} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"overrides": null, "locks": null} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"overrides": null, "locks": null} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"overrides": "x", "locks": 5} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"overrides": "x", "locks": 5} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"overrides": {"--color-gray-50": 5, "--color-gray-900": null}, "locks": [null]} -> "opens, says 5 changes | ✓ in sync; script none"
+"installed" -> {"overrides": {"--color-gray-50": 5, "--color-gray-900": null}, "locks": [null]} -> "opens, says 5 changes | ✓ in sync; script adds"
+"served" -> {"h": {}, "c": [], "l": "x", "accent": 5} -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> {"h": {}, "c": [], "l": "x", "accent": 5} -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> {"surfacesEnabled": "x", "surfaceSidebarOpacity": {}, "themeShowAuth": 5, "gradientAuthOnly": "x"} -> "opens, says 6 changes | ✓ in sync; script none"
+"installed" -> {"surfacesEnabled": "x", "surfaceSidebarOpacity": {}, "themeShowAuth": 5, "gradientAuthOnly": "x"} -> "opens, says 6 changes | ✓ in sync; script adds"
+"served" -> 5 -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> 5 -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> "x" -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> "x" -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> true -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> true -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> [] -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> [] -> "opens, says 4 changes | ✓ in sync; script adds"
+"served" -> [5] -> "opens, says 4 changes | ✓ in sync; script none"
+"installed" -> [5] -> "opens, says 4 changes | ✓ in sync; script adds"
+
+#=# [I-211] saved themes with a gradient
+"All Themes" -> "Linear gradient, Mesh gradient, Mesh of one point, Mesh switched off, Linear switched off, Not downloaded yet, Odd values, Remote picture"
+"Gradient" -> "Linear gradient, Mesh gradient"
+
+#=# [I-215] applying a gradient preset stored before presets were checked
+{"name": "a", "stops": [{"color": "red; } body { background: url(https://h.test/x)", "position": 0}, {"color": "#123456", "position": "100%"}], "angle": "1deg; }"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#123456", "position": 0}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+  | 
+  | /*[OWUI_GRADIENT_START]*/
+  | /* System Gradient Background */
+  | .scope body {
+  |   background-image: linear-gradient(135deg, #000000 0%, #123456 0%) !important;
+  |   background-attachment: fixed !important;
+  | 
+  | }
+  | .scope body::before { content: none !important; display: none !important; }
+  | .scope #chat-container .bg-linear-to-t:not(.bg-cover + div) {
+  |   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.35)) !important;
+  | }
+  | .scope #sidebar:not(.h-full), .scope #settings-tabs-container {
+  |   background-color: rgba(0, 0, 0, 0.75) !important;
+  |   backdrop-filter: blur(12px) !important;
+  | }
+  | .scope :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+  |   --tw-gradient-from: rgba(0, 0, 0, 0.75) !important;
+  | }
+  | .scope #navbar-bg-gradient-to-b {
+  |   --tw-gradient-from: rgba(0, 0, 0, 0.9) !important;
+  |   --tw-gradient-via: rgba(0, 0, 0, 0.5) !important;
+  | }
+  | /*[OWUI_GRADIENT_END]*/
+  | 
+{"name": "b", "type": "radial", "radialShape": "circle; }", "radialSize": "huge", "radialPosX": "red; } body { background: url(https://h.test/x)", "stops": [null, {"color": "url(x)"}, {"color": "#000", "position": 1000000000}], "intensity": "x", "speed": 5000} -> {"gradientEnabled": true, "gradientType": "radial", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#000", "position": 100}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 30, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+  | 
+  | /*[OWUI_GRADIENT_START]*/
+  | /* System Gradient Background */
+  | .scope body {
+  |   background-image: radial-gradient(ellipse farthest-corner at 50% 50%, #000000 0%, #000 100%) !important;
+  |   background-attachment: fixed !important;
+  | 
+  | }
+  | .scope body::before { content: none !important; display: none !important; }
+  | .scope #chat-container .bg-linear-to-t:not(.bg-cover + div) {
+  |   background-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.35)) !important;
+  | }
+  | .scope #sidebar:not(.h-full), .scope #settings-tabs-container {
+  |   background-color: rgba(0, 0, 0, 0.75) !important;
+  |   backdrop-filter: blur(12px) !important;
+  | }
+  | .scope :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+  |   --tw-gradient-from: rgba(0, 0, 0, 0.75) !important;
+  | }
+  | .scope #navbar-bg-gradient-to-b {
+  |   --tw-gradient-from: rgba(0, 0, 0, 0.9) !important;
+  |   --tw-gradient-via: rgba(0, 0, 0, 0.5) !important;
+  | }
+  | /*[OWUI_GRADIENT_END]*/
+  | 
+{"name": "c", "type": "mesh", "meshBgColor": "red; } body { background: url(https://h.test/x)", "meshPoints": [{"color": "red; } body { background: url(https://h.test/x)", "x": "red; } body { background: url(https://h.test/x)", "y": 5, "spread": 99}, 7, {"color": "#fff"}]} -> {"gradientEnabled": true, "gradientType": "mesh", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [{"color": "#000000", "x": 50, "y": 5, "spread": 99}, {"color": "#fff", "x": 50, "y": 50, "spread": 50}], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+  | 
+  | /*[OWUI_GRADIENT_START]*/
+  | /* Mesh Gradient Background */
+  | .scope body {
+  |   background-color: #0a0a12 !important;
+  |   background-image: radial-gradient(at 50% 5%, #000000 0%, transparent 99%), radial-gradient(at 50% 50%, #fff 0%, transparent 50%) !important;
+  |   background-attachment: fixed !important;
+  | 
+  | }
+  | .scope body::before { content: none !important; display: none !important; }
+  | .scope #chat-container .bg-linear-to-t:not(.bg-cover + div) {
+  |   background-image: linear-gradient(to top, rgba(10, 10, 18, 0.7), rgba(10, 10, 18, 0.35)) !important;
+  | }
+  | .scope #sidebar:not(.h-full), .scope #settings-tabs-container {
+  |   background-color: rgba(10, 10, 18, 0.75) !important;
+  |   backdrop-filter: blur(12px) !important;
+  | }
+  | .scope :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) {
+  |   --tw-gradient-from: rgba(10, 10, 18, 0.75) !important;
+  | }
+  | .scope #navbar-bg-gradient-to-b {
+  |   --tw-gradient-from: rgba(10, 10, 18, 0.9) !important;
+  |   --tw-gradient-via: rgba(10, 10, 18, 0.5) !important;
+  | }
+  | /*[OWUI_GRADIENT_END]*/
+  | 
+{"name": "d", "type": "spiral", "stops": "x", "meshPoints": {}} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} -> ""
+{"name": "e"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} -> ""
+
+#=# [I-218] Allowed Import Domains over every remote read
+"https://example.com/a.json" -> "direct" -> "read; asked https://example.com/a.json"
+"https://EXAMPLE.com/a.json" -> "direct" -> "read; asked https://EXAMPLE.com/a.json"
+"https://cdn.example.com/a.json" -> "direct" -> "read; asked https://cdn.example.com/a.json"
+"https://notexample.com/a.json" -> "direct" -> "refused: Domain \"notexample.com\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://example.com.evil.test/a.json" -> "direct" -> "refused: Domain \"example.com.evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://example.com@evil.test/a.json" -> "direct" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://evil.test/example.com" -> "direct" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://evil.test/?example.com" -> "direct" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"//evil.test/a.json" -> "direct" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://[broken/a.json" -> "direct" -> "refused: Invalid URL; asked no one"
+"data:application/json,{}" -> "direct" -> "refused: Domain \"\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"/a.json" -> "direct" -> "refused: Domain \"golden.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://github.com/a/b/blob/main/x.json" -> "direct" -> "read; asked https://raw.githubusercontent.com/a/b/main/x.json"
+"https://gist.github.com/u/abc123" -> "direct" -> "refused: Domain \"gist.githubusercontent.com\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"https://example.com/a.json" -> "sent on to https://cdn.example.com/b.json" -> "read; asked https://example.com/a.json"
+"https://example.com/a.json" -> "sent on to https://evil.test/b.json" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked https://example.com/a.json"
+"https://example.com/a.json" -> "sent on to https://notexample.com/b.json" -> "refused: Domain \"notexample.com\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked https://example.com/a.json"
+"the list has github.com, not where its files are read from" -> "https://github.com/a/b/blob/main/x.json" -> "refused: Domain \"raw.githubusercontent.com\" is not in the allowed import list. Allowed: github.com; asked no one"
+[] -> "https://evil.test/a.json" -> "sent on to https://worse.test/b.json" -> "read; asked https://evil.test/a.json"
+[" ", ""] -> "https://evil.test/a.json" -> "sent on to https://worse.test/b.json" -> "read; asked https://evil.test/a.json"
+"a theme's own update address, off the list" -> "refused: Domain \"evil.test\" is not in the allowed import list. Allowed: example.com, raw.githubusercontent.com; asked no one"
+"the list of updates, off the list" -> "nothing; asked no one"
+"the list of updates, on it" -> "read; asked https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json"
+
+#=# [I-231] ten times the CSS takes ten times as long to clean, not a hundred
+in proportion, old rule gone

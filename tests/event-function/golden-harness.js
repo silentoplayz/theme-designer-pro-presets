@@ -17,6 +17,10 @@
  * with the four functions enforceTheme calls only for their effect on the
  * live page replaced by no-ops.
  *
+ * The rule checks call a function by what it does, through the table in
+ * golden.py that says what it is named. Those about what a page shows load the
+ * whole bootloader, or the whole designer page, in a page of its own instead.
+ *
  * Usage (golden.py runs it): node golden-harness.js <job.json> <out.json>
  */
 
@@ -431,6 +435,408 @@ function bootloaderUnits(variables) {
   return out;
 }
 
+// ── The rules ──
+// One section per bug fixed before, named by its rule. fns has the functions
+// by what they do (RULE_NAMES in golden.py).
+
+// Every way a script can mention document, and what else it needs to say
+// where it ran (see livePage)
+const DOCUMENT_SCRIPTS = [
+  'const t = document.title;', '// no document here', 'const a = 1; // no document here', 'const a = 1;// no document here',
+  '/* no document here */', '/* no\n   document\n   here */', "const s = 'document';", "const u = 'https://x.test/document';",
+  "const has = typeof document !== 'undefined';", 'const documents = 1;', 'const mydocument = 1;', '// first\nconst t = document.title;'
+];
+const listener = (name) => `\nonmessage = (e) => { const { canvas, env, ...said } = e.data; const heard = { ...said, script: '${name}' }; typeof window === 'undefined' ? postMessage(heard) : window.__heard.push(heard); };`;
+
+async function designerRules({ names, scripts }) {
+  const fns = Object.fromEntries(Object.entries(names).map(([what, name]) => [what, (0, eval)(name)]));
+  const config = window.__THEME_PRO_CONFIG__;
+  const text = (html) => { const el = document.createElement('div'); el.innerHTML = html; return el.textContent.replace(/\s+/g, ' ').trim(); };
+  const out = {};
+
+  out['[I-088] the card of a Canvas FX script that mentions document'] = scripts.map((s) => [s, fns.cardSummary(s, 'script').replace(/ · \d+ lines?$/, '')]);
+  out['[I-089] the card of an isolated Canvas FX script'] = ['/* tdp:isolated */\nonmessage = () => {};', '/* tdp:isolated */\ndocument.title;', ' /* tdp:isolated */\nonmessage = () => {};',
+    '// tdp:isolated\nonmessage = () => {};'].map((s) => [s, fns.cardSummary(s, 'script')]);
+
+  const GRADIENTS = ['body { background: linear-gradient(red, blue); }', 'BODY { BACKGROUND-IMAGE: Radial-Gradient(red, blue); }', 'body { background: repeating-conic-gradient(red, blue); }',
+    'body { background: red; }', '.a { mask-image: linear-gradient(red, blue); }', '', null, undefined];
+  out['[I-129] custom CSS that hides the gradient'] = GRADIENTS.flatMap((customCSS) => [true, undefined, false].map((customCssEnabled) =>
+    [customCSS === undefined ? 'undefined' : customCSS, customCssEnabled === undefined ? 'switch not saved' : customCssEnabled ? 'on' : 'off', attempt(() => fns.cssHidesGradient({ customCSS, customCssEnabled }))]));
+
+  // An installed theme, and what its update address serves now
+  const theme = (dark) => ({ name: 'T', dark, light: {} });
+  const el = document.createElement('div');
+  const updates = [
+    ['nothing changed', theme({ canvasScript: 'a()', customCSS: 'b{}' }), theme({ canvasScript: 'a()', customCSS: 'b{}' })],
+    ['not downloaded yet', theme({}), null],
+    ['a new script', theme({}), theme({ canvasScript: 'a()' })],
+    ['another script', theme({ canvasScript: 'a()' }), theme({ canvasScript: 'b()' })],
+    ['another script, in Her only', theme({}), { ...theme({}), her: { canvasScript: 'b()' } }],
+    ['the same script with a line more at the end', theme({ canvasScript: 'a()' }), theme({ canvasScript: 'a()\n' })],
+    ['the same script, switched on', theme({ canvasScript: 'a()', canvasEnabled: false }), theme({ canvasScript: 'a()', canvasEnabled: true })],
+    ['the same script, switched off', theme({ canvasScript: 'a()', canvasEnabled: true }), theme({ canvasScript: 'a()', canvasEnabled: false })],
+    ['switched on without a script', theme({}), theme({ canvasScript: ' \n', canvasEnabled: true })],
+    ['script removed', theme({ canvasScript: 'a()' }), theme({})],
+    ['CSS that loads a picture', theme({}), theme({ customCSS: 'body { background: url(https://h.test/a.png); }' })],
+    ['another picture in the CSS', theme({ customCSS: 'body { background: url(https://h.test/a.png); }' }), theme({ customCSS: 'body { background: url(https://h.test/b.png); }' })],
+    ['the same CSS, switched on', theme({ customCSS: 'a{}', customCssEnabled: false }), theme({ customCSS: 'a{}', customCssEnabled: true })],
+    ['CSS of spaces only', theme({}), theme({ customCSS: ' \n', customCssEnabled: true })],
+    ['an override that loads a picture', theme({}), theme({ manualOverrides: '--a: url(https://h.test/a.png)' })],
+    ['a script and CSS', theme({}), theme({ canvasScript: 'a()', customCSS: 'a{}' })],
+    ['a mode the installed theme lacks', { name: 'T', light: {} }, theme({ canvasScript: 'a()', customCSS: 'a{}' })]
+  ];
+  out['[I-202] what an update adds'] = updates.map(([what, local, remote]) => {
+    fns.updateWarning(el, local, remote);
+    return [what, `script ${fns.scriptRisk(local, remote)}, CSS ${fns.cssRisk(local, remote) ? 'adds' : 'none'}, warned: ${el.style.display === 'none' ? 'no' : text(el.innerHTML)}`];
+  });
+
+  // JSON from an update address is anything: every field of the wrong type, a mode at a time
+  const odd = [
+    { canvasScript: 5, customCSS: 5, manualOverrides: 5 }, { canvasScript: {}, customCSS: [], manualOverrides: true, canvasEnabled: true, customCssEnabled: true, manualOverridesEnabled: true },
+    { canvasScript: null, customCSS: null, manualOverrides: null, canvasEnabled: true }, { gradientStops: null, gradientMeshPoints: null, gradientEnabled: true },
+    { gradientStops: [null, 5, 'x', { color: 5, position: 'x' }, {}], gradientMeshPoints: [null, { x: {}, y: null, spread: [] }], gradientEnabled: true, gradientType: 5 },
+    { overrides: null, locks: null }, { overrides: 'x', locks: 5 }, { overrides: { '--color-gray-50': 5, '--color-gray-900': null }, locks: [null] }, { h: {}, c: [], l: 'x', accent: 5 },
+    { surfacesEnabled: 'x', surfaceSidebarOpacity: {}, themeShowAuth: 5, gradientAuthOnly: 'x' }, 5, 'x', true, [], [5]
+  ];
+  const sound = { name: 'T', dark: { h: 200, c: 20, l: 14, canvasScript: 'a()', customCSS: 'b{}', gradientStops: [{ color: '#112233', position: 0 }] }, light: {} };
+  out['[I-205] the update dialog over odd values'] = odd.flatMap((mode) => [[sound, { name: 5, version: 2, dark: mode, light: {} }, 'served'], [{ name: 5, dark: mode, light: {} }, sound, 'installed']])
+    .map(([local, remote, side]) => [side, (side === 'served' ? remote : local).dark, attempt(() => {
+      fns.updateWarning(el, local, remote);
+      const diff = document.createElement('div');
+      diff.innerHTML = fns.updateDiff(local, remote);
+      return `opens, says ${[...diff.querySelectorAll('.update-diff-badge')].map((b) => b.textContent.trim()).join(' | ')}; script ${fns.scriptRisk(local, remote)}`;
+    })]);
+
+  // What a remote read does with each address: refused, or the address it asked. A stand-in for
+  // fetch answers, after a redirect where one is given.
+  const realFetch = window.fetch;
+  const reads = async (domains, url, redirectedTo, read = () => fns.fetchText(url)) => {
+    const asked = [];
+    window.__THEME_PRO_CONFIG__ = { ...config, allowedImportDomains: domains };
+    window.fetch = async (address) => {
+      asked.push(String(address));
+      const answer = new Response('{"dark": {}, "light": {}, "manifestVersion": 1, "themes": {}}');
+      Object.defineProperties(answer, { redirected: { value: !!redirectedTo }, url: { value: redirectedTo || String(address) } });
+      return answer;
+    };
+    let result;
+    try { result = await read() ? 'read' : 'nothing'; } catch (e) { result = `refused: ${e.message}`; }
+    window.fetch = realFetch;
+    window.__THEME_PRO_CONFIG__ = config;
+    return `${result}; asked ${asked.join(', ') || 'no one'}`;
+  };
+  const LIST = [' Example.com ', '', 'raw.githubusercontent.com'];
+  const rows = [];
+  for (const [url, redirectedTo] of [['https://example.com/a.json'], ['https://EXAMPLE.com/a.json'], ['https://cdn.example.com/a.json'], ['https://notexample.com/a.json'],
+    ['https://example.com.evil.test/a.json'], ['https://example.com@evil.test/a.json'], ['https://evil.test/example.com'], ['https://evil.test/?example.com'], ['//evil.test/a.json'],
+    ['https://[broken/a.json'], ['data:application/json,{}'], ['/a.json'], ['https://github.com/a/b/blob/main/x.json'], ['https://gist.github.com/u/abc123'],
+    ['https://example.com/a.json', 'https://cdn.example.com/b.json'], ['https://example.com/a.json', 'https://evil.test/b.json'], ['https://example.com/a.json', 'https://notexample.com/b.json']]) {
+    rows.push([url, redirectedTo ? `sent on to ${redirectedTo}` : 'direct', await reads(LIST, url, redirectedTo)]);
+  }
+  rows.push(['the list has github.com, not where its files are read from', 'https://github.com/a/b/blob/main/x.json', await reads(['github.com'], 'https://github.com/a/b/blob/main/x.json')]);
+  for (const list of [[], [' ', '']]) rows.push([list, 'https://evil.test/a.json', 'sent on to https://worse.test/b.json', await reads(list, 'https://evil.test/a.json', 'https://worse.test/b.json')]);
+  rows.push(["a theme's own update address, off the list", await reads(LIST, null, null, () => fns.fetchTheme('https://evil.test/theme.json'))]);
+  rows.push(['the list of updates, off the list', await reads(['intranet.test'], null, null, () => fns.fetchManifest())]);
+  rows.push(['the list of updates, on it', await reads(LIST, null, null, () => fns.fetchManifest())]);
+  out['[I-218] Allowed Import Domains over every remote read'] = rows;
+
+  const lightVars = (gray50) => ({ ...fns.shippedVars(fns.defaults({ l: 95 }), 'light').vars, '--color-gray-50': gray50 });
+  out['[I-174] lightness in percent'] = ['oklch(14.5% 0 0)', 'oklch(0.145 0 0)', 'oklch( 90% 0.1 20 / 50%)', 'oklch(0.9 0.1 20 / 50%)', 'oklch(100% 0 0)', 'oklch(0% 0 0)']
+    .map((color) => [color, `lightness ${fns.lightnessOf(color)}, a Light page of it is washed out: ${fns.washedOut('light', lightVars(color)).light}`]);
+
+  // Overrides by Open WebUI's new names and its old ones must be measured alike
+  const report = (mode, data) => {
+    const vars = fns.shippedVars(fns.defaults(data), mode).vars;
+    return fns.contrastPairs(mode).map((p) => { const [fg, bg] = [vars[p.fg], vars[p.bg]].map(fns.resolveColor); return `${p.label} ${fg} on ${bg} ${fns.contrast(fg, bg).toFixed(2)}`; }).join('; ')
+      + `; washed out: ${JSON.stringify(fns.washedOut(mode, vars))}`;
+  };
+  out['[I-180] contrast of a palette whose manual overrides turn it around'] = ['dark', 'oled', 'light', 'her'].flatMap((mode) => ['--app-base-', '--color-gray-'].flatMap((prefix) => [true, false].map((paletteEnabled) => {
+    const [page, ink] = mode === 'dark' || mode === 'oled' ? ['#f4f4f5', '#18181b'] : ['#18181b', '#f4f4f5'];
+    const steps = mode === 'dark' || mode === 'oled' ? { 900: page, 50: ink } : { 50: page, 950: ink };
+    const manualOverrides = Object.entries(steps).map(([step, color]) => `${prefix}${step}: ${color}`).join('\n');
+    return [mode, `${prefix}*`, paletteEnabled ? 'palette on' : 'palette off', report(mode, { h: 200, c: 20, l: mode === 'dark' ? 14 : mode === 'oled' ? 0 : 95, paletteEnabled, manualOverridesEnabled: true, manualOverrides })];
+  })));
+
+  // Presets already in a gallery from before they were checked on the way in
+  const evil = 'red; } body { background: url(https://h.test/x)';
+  out['[I-215] applying a gradient preset stored before presets were checked'] = [
+    { name: 'a', stops: [{ color: evil, position: 0 }, { color: '#123456', position: '100%' }], angle: '1deg; }' },
+    { name: 'b', type: 'radial', radialShape: 'circle; }', radialSize: 'huge', radialPosX: evil, stops: [null, { color: 'url(x)' }, { color: '#000', position: 1e9 }], intensity: 'x', speed: 5000 },
+    { name: 'c', type: 'mesh', meshBgColor: evil, meshPoints: [{ color: evil, x: evil, y: 5, spread: 99 }, 7, { color: '#fff' }] },
+    { name: 'd', type: 'spiral', stops: 'x', meshPoints: {} }, { name: 'e' }
+  ].map((p) => { const data = attempt(() => fns.applyPreset(structuredClone(p))); return [p, data, attempt(() => fns.gradientCss(data, '.scope', true))]; });
+  return out;
+}
+
+// The time of the clean-up of old rules, over a rule whose selector list is
+// ten times as long. A busy machine only ever slows a round down, so the best
+// of several counts.
+function bootRules() {
+  const B = window.__boot;
+  const out = {};
+  const css = (n) => 'body::before { content: "x"; } .a { b: c } ' + '.one-of-many-selectors:hover, '.repeat(n) + '.z { color: red }';
+  let round = 0;
+  const time = (text) => {
+    let best = Infinity;
+    for (let i = 0; i < 5; i++) {
+      let calls = 0;
+      const from = performance.now();
+      // A new comment each time: the result is kept while the CSS is the same
+      do { B.set({ _owuiThemeCss: `${text}/*${round++}*/` }); B.enforceTheme(); calls++; } while (performance.now() - from < 20);
+      best = Math.min(best, (performance.now() - from) / calls);
+    }
+    return best;
+  };
+  localStorage.setItem('theme', 'dark');
+  B.set({ _owuiThemeState: '{}', _parsedState: null, _personal: false, _disabled: false });
+  time(css(20));
+  const ratio = time(css(2000)) / time(css(200));
+  const cleaned = document.getElementById('owui-dev-live-theme').textContent;
+  // In proportion it is ten or less; a clean-up that starts over at every character takes a hundred times as long
+  out['[I-231] ten times the CSS takes ten times as long to clean, not a hundred'] = `${ratio < 40 ? 'in proportion' : `${Math.round(ratio)} times as long`}, old rule ${cleaned.includes('body::before') ? 'STILL THERE' : 'gone'}`;
+  document.getElementById('owui-dev-live-theme').remove();
+  return out;
+}
+
+// What fn(item) gives for each item, a few at a time; how it failed when it did
+async function eachOf(items, fn) {
+  const out = [];
+  const queue = items.map((item, i) => [item, i]);
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next; (next = queue.shift());) out[next[1]] = await fn(next[0]).catch((e) => `failed: ${e.message.split('\n')[0]}`);
+  }));
+  return out;
+}
+
+// A page laid out like Open WebUI's chat, with the whole bootloader in it as
+// its loader.js and a stand-in for the server. spec: path, viewport, signedIn,
+// css (the page's own), chat ([left, width] of the chat area and the message
+// input), instance and mine ({css, state} each), stored (localStorage). Says
+// what the theme put on the page and what its Canvas FX script was sent.
+async function livePage(browser, loader, spec) {
+  const context = await browser.newContext({ viewport: spec.viewport || { width: 1280, height: 800 } });
+  try {
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript((stored) => {
+      Object.entries(stored).forEach(([k, v]) => localStorage.setItem(k, v));
+      window.__heard = [];
+      window.__workers = 0;
+      const RealWorker = window.Worker;
+      window.Worker = class extends RealWorker {
+        constructor(...args) {
+          super(...args);
+          const worker = ++window.__workers;
+          this.addEventListener('message', (e) => window.__heard.push({ ...e.data, worker }));
+        }
+      };
+    }, { theme: 'dark', ...(spec.signedIn ? { token: `h.${Buffer.from('{"id":"u1"}').toString('base64')}.s` } : {}), ...spec.stored });
+    const [area, input] = spec.chat || [];
+    const at = ([left, width]) => `style="position:fixed;bottom:0;height:60px;left:${left}px;width:${width}px"`;
+    const html = `<!doctype html><html class="dark"><head><style>${spec.css || ''}</style><script src="/static/loader.js" defer></script></head><body>`
+      + (area ? `<div id="chat-container" ${at(area)}></div>` : '') + (input ? `<div id="message-input-container" ${at(input)}></div>` : '')
+      // A chat's background image and the layer Open WebUI dims it with
+      + '<div class="pointer-events-none absolute bg-cover" style="background-image:url(/x.png)"></div><div id="dimming" class="pointer-events-none"></div></body></html>';
+    const files = { '/theme.css': spec.instance?.css, '/state.json': spec.instance?.state, '/me/theme.css': spec.mine?.css, '/me/state.json': spec.mine?.state };
+    await context.route('**/*', (route) => {
+      const { pathname } = new URL(route.request().url());
+      if (pathname === '/static/loader.js') return route.fulfill({ contentType: 'text/javascript', body: loader });
+      const file = Object.keys(files).sort((a, b) => b.length - a.length).find((f) => pathname.startsWith('/api/') && pathname.endsWith(f));
+      if (file) return files[file] ? route.fulfill({ contentType: 'text/plain', headers: { ETag: `"${file}"` }, body: files[file] }) : route.fulfill({ status: 204 });
+      if (pathname.startsWith('/api/')) return route.fulfill({ status: 204 });
+      return route.fulfill({ contentType: 'text/html', body: html });
+    });
+    await page.goto(ORIGIN + spec.path);
+    // The server's theme is on: a browser's own copy (spec.stored) is named "copy"
+    await page.waitForFunction(() => /^(?!.*--theme: copy)/s.test(document.getElementById('owui-dev-live-theme')?.textContent || '--theme: copy'));
+    // Its canvas goes on with it; two frames more is ample. Then the last script started says what it was sent.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50)))));
+    const init = await page.waitForFunction(() => {
+      if (!document.querySelector('canvas#owui-theme-canvas-bg')) return { none: true };
+      return window.__heard.findLast((m) => m.type === 'init' && (!m.worker || m.worker === window.__workers));
+    }).then((h) => h.jsonValue());
+    const result = await page.evaluate(() => ({
+      css: document.getElementById('owui-dev-live-theme').textContent,
+      workers: window.__workers,
+      dimming: getComputedStyle(document.getElementById('dimming')).opacity
+    }));
+    result.init = init.none ? null : init;
+    if (errors.length) throw new Error(`the bootloader failed on ${spec.path}: ${errors.join('; ')}`);
+    return result;
+  } finally {
+    await context.close();
+  }
+}
+
+async function liveRules(browser, loader) {
+  const out = {};
+  const live = (spec) => livePage(browser, loader, { path: '/', ...spec });
+  const state = (dark, more) => JSON.stringify({ dark, ...more });
+  const plays = (name, more) => ({ canvasEnabled: true, canvasScript: listener(name), ...more });
+  const css = (name) => `:root { --theme: ${name}; }`;
+  const themeOn = (r) => (r.css.match(/--theme: (\w+)/) || [])[1];
+
+  // A browser that showed the instance theme before keeps a copy of it
+  const shared = (name) => ({ css: css(name), state: state(plays(name, { accent: '#ff0000' }), { _hiddenBackgrounds: { dimming: 20 } }) });
+  const instance = shared('instance');
+  const stored = { owui_dev_theme_v1_css: shared('copy').css, owui_dev_theme_v1: shared('copy').state };
+  out['[I-058] a personal theme saved without a state, in a browser that knows the instance theme'] = await eachOf([
+    ['signed out', {}],
+    ['personal theme with a state of its own', { signedIn: true, mine: { css: css('personal'), state: state(plays('personal')) } }],
+    ['personal theme without one', { signedIn: true, mine: { css: css('personal') } }]
+  ], async ([what, spec]) => {
+    const r = await live({ instance, stored, ...spec });
+    return [what, `colors of the ${themeOn(r)} theme, animation: ${r.init ? `the ${r.init.script} one, accent ${r.init.theme.colors.accent}` : 'none'}, dimming over a chat's image: ${r.dimming}`];
+  });
+
+  // The sign-in page hides this theme's colors, and only it shows its custom CSS
+  const part = (name) => `/*[OWUI_${name.toUpperCase()}_START]*/.${name} { a: b }/*[OWUI_${name.toUpperCase()}_END]*/`;
+  const _cssSections = Object.fromEntries(['vars', 'structural', 'gradient', 'custom'].map((n) => [n, part(n)]));
+  const signIn = { css: css('instance') + Object.values(_cssSections).join(''), state: state({ themeShowAuth: false, customCssAuthOnly: true }, { _cssSections }) };
+  out['[I-072] which pages count as the sign-in page'] = await eachOf(['/auth', '/auth/', '/auth?redirect=/c/1', '/auth/sessions/abc', '/auth/x', '/authors', '/'], async (path) => {
+    const plain = await live({ path, instance: signIn, signedIn: true });
+    const own = await live({ path, instance: { css: css('instance'), state: '{}' }, signedIn: true, mine: { css: css('personal'), state: '{}' } });
+    return [path, `shows ${Object.keys(_cssSections).filter((n) => plain.css.includes(`.${n} {`)).join(', ')}`, `for someone with a personal theme: the ${themeOn(own)} one`];
+  });
+
+  out['[I-088] where a Canvas FX script that mentions document runs'] = await eachOf(DOCUMENT_SCRIPTS, async (script) => {
+    const r = await live({ instance: { css: css('instance'), state: state({ canvasEnabled: true, canvasScript: script + listener('x') }) } });
+    return [script, r.workers === 0 ? 'on the page' : r.init && r.workers === 1 ? 'in a worker' : `${r.workers} workers started`];
+  });
+
+  // The window, and the chat area and the message input as Open WebUI lays them out
+  out['[I-098] the chat column a script calms'] = await eachOf([
+    ['1920 px, sidebar open', 1920, [260, 1660], [690, 800]],
+    ['1920 px, sidebar open, Widescreen Mode', 1920, [260, 1660], [270, 1640]],
+    ['1920 px, Widescreen Mode, text at 20 px', 1920, [0, 1920], [10, 1900], 20],
+    ['3840 px, Widescreen Mode, text at 20 px', 3840, [0, 3840], [10, 3820], 20],
+    ['1080 px, sidebar open', 1080, [260, 820], [270, 800]],
+    ['1080 px, sidebar closed', 1080, [0, 1080], [76, 928]],
+    ['390 px, a phone', 390, [0, 390], [10, 370]],
+    ['a page without a message input', 1280, [0, 1280]]
+  ], async ([what, width, area, input, rootFont]) => {
+    const r = await live({ viewport: { width, height: 800 }, chat: [area, input], css: rootFont ? `html { font-size: ${rootFont}px; }` : '', instance: { css: css('instance'), state: state(plays('x')) } });
+    const c = r.init.column;
+    // Where the calm band around the column ends, as canvas-fx/README.md has scripts draw it
+    const bright = c && ['left', 'right'].map((side) => Math.round(Math.abs(c.x - c[side]) - (c.width / 2 + 56) * 1.2));
+    return [what, c, c ? `bright at the edges: ${bright.join(' and ')} px` : ''];
+  });
+
+  const scale = (name, colors) => `:root { ${Object.entries(colors).map(([step, c]) => `--color-${name}-${step}: ${c};`).join(' ')} }`;
+  const blues = { 50: '#e8eefc', 100: '#d0dcf8', 200: '#a8bdf0', 300: '#7f9be6', 400: '#5a7cd8', 500: '#3f61c2', 600: '#314da0', 700: '#263d80', 800: '#1c2e63', 850: '#17264f', 900: '#111d3d', 950: '#0a1226' };
+  const reds = Object.fromEntries(Object.entries(blues).map(([step, c]) => [step, `#${c.slice(5)}${c.slice(3, 5)}${c.slice(1, 3)}`]));
+  out['[I-104] the palette a script gets'] = await eachOf([
+    ['Open WebUI 0.13.4, a grey scale only', scale('gray', blues)],
+    ['a base scale beside another grey scale', scale('gray', reds) + scale('base', { 0: '#fdfdff', ...blues, 1000: '#010103' })],
+    ['neither', '']
+  ], async ([what, pageCss]) => {
+    const { theme } = (await live({ css: pageCss, instance: { css: css('instance'), state: state(plays('x', { h: 200, c: 20 })) } })).init;
+    return [what, `ramp ${Object.values(theme.ramp).join(' ')}; background ${theme.colors.background}, surface ${theme.colors.surface}, text ${theme.colors.text}, muted ${theme.colors.muted}`];
+  });
+  return out;
+}
+
+// The designer page golden.py built (rules_designer_page), driven as an admin
+// would, with a stand-in for everything it asks for
+async function designerPageRules(browser, { html, host, base }) {
+  const out = {};
+  const open = async (offscreen) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    if (!offscreen) await page.addInitScript(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; });
+    // Every toast, since the next one replaces it
+    await page.addInitScript(() => {
+      window.__toasts = [];
+      document.addEventListener('DOMContentLoaded', () => new MutationObserver(() => window.__toasts.push(document.getElementById('action-toast').textContent.trim()))
+        .observe(document.getElementById('action-toast'), { childList: true, characterData: true, subtree: true }));
+    });
+    const odd = { name: 5, version: 2, author: { a: 1 }, description: 7, dark: { canvasScript: 5, customCSS: 5, gradientStops: [null, { color: 5 }], overrides: 'x', h: {} }, light: { h: 'x' } };
+    const answers = {
+      [`${host}/odd.json`]: odd,
+      [`${host}/picture.json`]: { ...base, name: 'Remote picture', version: '2.0.0', dark: { ...base.dark, customCSS: 'body { background: url(https://h.test/x.png); }' } }
+    };
+    await context.route('**/*', (route) => {
+      const url = route.request().url();
+      if (url === ORIGIN + '/designer') return route.fulfill({ contentType: 'text/html', body: html });
+      if (/\/manifest\.json$/.test(url)) return route.fulfill({ json: { manifestVersion: 1, themes: { a: { version: '2.0.0', updateUrl: `${host}/listed.json` } } }, headers: { 'Access-Control-Allow-Origin': '*' } });
+      if (answers[url]) return route.fulfill({ json: answers[url], headers: { 'Access-Control-Allow-Origin': '*' } });
+      if (/\/consult$/.test(url)) return route.fulfill({ json: { hue: 25, chroma: 30, lightness: 14, gradient: true, name: 'Copper' } });
+      return route.fulfill({ status: /\/events/.test(url) ? 204 : 404, body: '' });
+    });
+    await page.goto(ORIGIN + '/designer');
+    await page.waitForFunction(() => document.getElementById('snapshot-list')?.children.length);
+    return { page, errors, mode: (m) => page.click(`.mode-btn[data-mode="${m}"]`), tab: (t) => page.click(`.tab[data-tab="${t}"]`) };
+  };
+
+  // A step that fails says so in its own section, with what the page threw
+  const step = async (name, errors, fn) => {
+    try { out[name] = await fn(); } catch (e) { out[name] = `failed: ${[...errors, e.message.split('\n')[0]].join('; ')}`; }
+  };
+
+  const badges = [];
+  for (const offscreen of [true, false]) {
+    const { page, errors, mode, tab } = await open(offscreen);
+    await step('[I-089] the badge over the Canvas FX editor', errors, async () => {
+      await tab('canvas');
+      for (const [m, what] of [['dark', 'an isolated script'], ['light', 'a script with document in a comment'], ['oled', 'a script that uses document']]) {
+        await mode(m);
+        badges.push([what, offscreen ? 'a browser with OffscreenCanvas' : 'one without', await page.isVisible('#canvas-worker-badge') ? (await page.textContent('#canvas-worker-badge')).trim() : 'no badge']);
+      }
+      return badges;
+    });
+    await page.context().close();
+  }
+
+  const { page, errors, mode, tab } = await open(true);
+  await step('[I-211] saved themes with a gradient', errors, async () => {
+    const names = () => page.$$eval('#snapshot-list > [data-item]', (cards) => cards.map((c) => c.getAttribute('aria-label')).join(', '));
+    const all = await names();
+    await page.click('#tag-filter-toggle-btn');
+    await page.click('#tag-filter-dropdown [data-filter="gradient"]');
+    return [['All Themes', all], ['Gradient', await names()]];
+  });
+
+  // The warning under the Gradient tab, then the consultant's own words
+  await step('[I-129] the designer over a gradient that custom CSS hides', errors, async () => {
+    const rows = [];
+    await tab('bg');
+    for (const [m, what] of [['dark', 'custom CSS with a gradient'], ['oled', 'custom CSS without one'], ['light', 'no custom CSS']]) {
+      await mode(m);
+      rows.push([what, 'the Gradient tab', await page.isVisible('#gradient-conflict-warning') ? 'warns' : 'says nothing']);
+    }
+    for (const [m, what] of [['oled', 'custom CSS without a gradient'], ['dark', 'custom CSS with one']]) {
+      await mode(m);
+      await page.click('#ai-consult-btn');
+      await page.fill('#ai-consult-input', 'warm copper');
+      await page.setChecked('#ai-consult-one-mode', true);
+      await page.click('#ai-consult-go');
+      const toast = await page.waitForFunction(() => window.__toasts.find((t) => t.includes('Copper'))).then((h) => h.jsonValue());
+      rows.push([what, 'the AI Consultant', toast]);
+      await page.evaluate(() => { window.__toasts.length = 0; });
+    }
+    return rows;
+  });
+
+  await step('[I-202] the results of Check for Updates', errors, async () => {
+    await page.click('#check-updates-btn');
+    await page.waitForSelector('#update-results-modal', { state: 'visible' });
+    const said = (await page.textContent('#update-results-list')).replace(/\s+/g, ' ');
+    return said.includes('Security Warning') ? said.slice(said.indexOf('Security Warning')) : 'no warning';
+  });
+  await step('[I-205] the changes of an update of odd values', errors, async () => {
+    await page.locator('#update-results-list .update-result-row', { hasText: 'Odd values' }).getByText('Diff').click();
+    await page.waitForFunction(() => document.querySelector('#update-results-list .update-diff-badge'));
+    return (await page.$$eval('#update-results-list .update-diff-badge', (els) => els.map((e) => e.textContent.trim()))).join(', ');
+  });
+  await page.context().close();
+  return out;
+}
+
 // ── Driver ──
 
 (async () => {
@@ -457,10 +863,12 @@ function bootloaderUnits(variables) {
       for (const t of job.themes) result.themes[t.id] = await inPage(designerTheme, t);
       result.units = await inPage(designerUnits, job.themes.map((t) => ({ file: t.file, data: t.data })));
       result.units.themeComparison = await inPage(themeComparison, null);
+      result.rules = { ...await inPage(designerRules, { names: job.names, scripts: DOCUMENT_SCRIPTS }), ...await designerPageRules(browser, job.designerPage) };
     } else {
       result.cases = [];
       for (const group of job.groups) result.cases.push(...await inPage(bootloaderCases, group));
       result.units = await inPage(bootloaderUnits, job.variables);
+      result.rules = { ...await inPage(bootRules), ...await liveRules(browser, job.loader) };
     }
     result.pageErrors = pageErrors;
     fs.writeFileSync(outPath, JSON.stringify(result));
