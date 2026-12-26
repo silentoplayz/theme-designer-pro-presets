@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.9
+version: 1.29.0
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -103,7 +103,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.9"
+VERSION = "1.29.0"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -147,7 +147,7 @@ EVENTS = (
     "owui-theme-updated",         # the designer shows another theme: { state, css }
     "owui-theme-source",          # whose theme is shown has changed
     "owui-theme-function-state",  # this function was switched off or on
-    "owui-tdp-route",             # the page's address has changed
+    "owui-tdp-route",             # the page's address has changed; detail: by which of WRAPS
     "owui-canvas-changed",        # the animation started or stopped
     "owui-canvas-context",        # how long the chat is, for animations that show it
     "tdp-personal-saving",        # in the designer: a personal theme is on its way
@@ -351,12 +351,16 @@ OUTSIDE = {
 #   /* tdp:isolated */ it can act there as that person, whatever Enable Canvas
 #   Api Access says. The sign-in page runs it too, where it could read a
 #   password, unless the theme shows it in the app only or Enable Auth Page
-#   Theming is off. A theme's colors, names and numbers are cleaned
-#   (Format.fromFile). The designer asks before a file or link
-#   that brings a script is applied at once, and before an update that adds or
-#   changes one (Dialog.aboutScript). It does not ask when a theme is applied
-#   that is in the gallery already, one from Community Themes included. Enable
-#   Canvas FX switches all scripts off.
+#   Theming is off. It starts in the app only, in a new theme and in one from a
+#   file, the clipboard or an address (Transfer.takeThemes). The themes of this
+#   project's repository come as published (Net.isPublished), and a gallery
+#   backup from disk as it was saved. An update leaves the choice as it is, and
+#   a theme's first animation comes in as from an import (Updates.placed). A
+#   theme's colors, names and numbers are cleaned (Format.fromFile). The
+#   designer asks before a file or link that brings a script is applied at once,
+#   and before an update that adds or changes one (Dialog.aboutScript). It does
+#   not ask when a theme is applied that is in the gallery already, one from
+#   Community Themes included. Enable Canvas FX switches all scripts off.
 # A chat model, through the Launcher: propose a theme to the person in the chat.
 #   It applies only with a token this server signed for that person
 #   (read_apply_token), its CSS is checked for anything that loads
@@ -504,6 +508,10 @@ class Valves(BaseModel):
     enable_canvas_api_access: bool = Field(
         default=False,
         description=(
+            "**Off is no lock.** With this OFF, a Canvas FX script can still call the API as whoever is "
+            "viewing, because the browser sends their sign-in along by itself, and before Open WebUI "
+            "0.14.2 it can also read their token. Only a script marked `/* tdp:isolated */` is cut off. "
+            "This setting decides whether scripts are handed the token.\n\n"
             "⚠️ **Gives every Canvas FX script each viewer's own Open WebUI auth token.** "
             "Not just yours: Canvas FX scripts are JavaScript that runs on **every user's page**, "
             "so with this ON a script receives whichever user is viewing and can call the API "
@@ -519,11 +527,8 @@ class Valves(BaseModel):
             "API calls — with it off, `env.authToken` is an empty string and everything else about "
             "Canvas FX works normally.\n\n"
             "**On Open WebUI 0.14.2 and later** the browser keeps the sign-in in a cookie that "
-            "scripts can't read, so `env.authToken` is empty even with this ON. A script that runs "
-            "on the page (Worker or main thread) still reaches the API as the viewer with "
-            "`fetch(url, { credentials: 'include' })`, because the browser sends that cookie by "
-            "itself, and this valve can't stop it. Only a script marked `/* tdp:isolated */` is "
-            "cut off from the API."
+            "scripts can't read, so `env.authToken` is empty even with this ON. A script that needs "
+            "the API calls it with `fetch(url, { credentials: 'include' })`."
         ),
     )
     enable_url_import: bool = Field(
@@ -4302,7 +4307,7 @@ const Look = (() => {
                 const result = original.apply(this, args);
                 setTimeout(() => {
                     soon();
-                    window.dispatchEvent(new Event('owui-tdp-route'));
+                    window.dispatchEvent(new CustomEvent('owui-tdp-route', { detail: name }));
                 }, 0);
                 return result;
             });
@@ -4527,7 +4532,7 @@ const Pictures = (() => {
     }
 
     // How much of a picture shows, 0 to 100, and all of it where nothing is said.
-    // The designer has a second one, in FORMAT_JS
+    // FORMAT_JS has the same for the designer
     function share(v) {
         if (v === null || v === undefined || v === '') return 100;
         const n = Number(v);
@@ -6138,7 +6143,9 @@ const AdminPage = (() => {
         .map((link) => [...link.classList].filter((name) => DIMS.test(name))).find((names) => names.length) ?? [];
     const SEARCH_FOR = 10000;  // ms
 
-    let openAt = null;     // the address the designer was opened on, null while it is closed
+    let openAt = null;       // the address the designer is open on, null while it is closed
+    let isLeft = false;      // for another one, so the next render() closes it
+    let isAwaited = false;   // a page of the bar was clicked, and its address hasn't come yet
     let searchUntil = 0;
     let observer = null, observed = null;
 
@@ -6171,6 +6178,7 @@ const AdminPage = (() => {
         if (!content.querySelector(':scope > .tdp-admin-page')) content.append(Embed.makeBox(BOX));
         content.setAttribute('data-tdp-admin-open', '');
         openAt = location.pathname;
+        isLeft = false;
         render();
     }
 
@@ -6179,11 +6187,12 @@ const AdminPage = (() => {
         bar?.content?.removeAttribute('data-tdp-admin-open');
     }
 
-    // The panel's own links look as they did
+    // The panel's own links look as they did. One that Open WebUI has drawn anew
+    // since is right already.
     function undim(bar) {
         for (const link of bar.row.querySelectorAll('a[data-tdp-dimmed]')) {
+            if (link.className === link.dataset.tdpDimmed) setDim(bar, link, false);
             link.removeAttribute('data-tdp-dimmed');
-            setDim(bar, link, false);
         }
     }
 
@@ -6199,10 +6208,13 @@ const AdminPage = (() => {
     function watch({ row }) {
         if (watched.has(row)) return;
         watched.add(row);
-        // Another page of the panel closes ours. Settings doesn't: it opens over it
-        row.addEventListener('click', ({ target }) => guard('closing the designer', () => {
-            const link = target.closest('a');
+        // Another page of the panel closes ours. Settings doesn't, as it opens over
+        // it, nor does a page that goes into another tab or window
+        row.addEventListener('click', (event) => guard('closing the designer', () => {
+            const link = event.target.closest('a');
             if (!link || link.classList.contains('tdp-admin-page-link') || link.getAttribute('href') === '/admin/settings') return;
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            isAwaited = true;
             close(findBar());
             render();
         }), true);
@@ -6231,7 +6243,7 @@ const AdminPage = (() => {
         if (Embed.isOff()) return withdraw(bar);
         // Another page of the panel, or a panel drawn anew that no longer holds ours
         const isHeld = !bar.content || bar.content.hasAttribute('data-tdp-admin-open');
-        if (openAt && (location.pathname !== openAt || !isHeld)) close(bar);
+        if (openAt && (isLeft || !isHeld)) close(bar);
         Embed.addStyle(ELEMENTS.admin_page_style, STYLE);
         watch(bar);
         drawLinks(bar);
@@ -6246,11 +6258,25 @@ const AdminPage = (() => {
         // The link of the page under ours no longer looks like the open one
         for (const other of bar.row.querySelectorAll('a:not(.tdp-admin-page-link)')) {
             if (bar.dim.every((name) => other.classList.contains(name))) continue;
-            other.setAttribute('data-tdp-dimmed', '');
             setDim(bar, other, true);
+            other.dataset.tdpDimmed = other.className;
         }
     }
     const renderSoon = Embed.inNextFrame('the Themes page of the Admin Panel', render);
+
+    // Another page closes the designer. But Open WebUI shows the bar while it is
+    // still on its way to a page: it passes /admin on to the first page of the
+    // panel, and a page that was clicked has to load. The first time, on a slow
+    // line, that takes seconds. A designer opened meanwhile stays.
+    function follow(isAnotherPage) {
+        isAwaited = false;
+        if (openAt) {
+            isLeft ||= isAnotherPage && location.pathname !== openAt;
+            openAt = location.pathname;
+        }
+        renderSoon();
+    }
+    const onRoute = ({ detail: by }) => follow(by !== 'history.replaceState' && !isAwaited);
 
     // Back from a new chat into the panel: Open WebUI's chat tabs put / into
     // the address before the panel is drawn, so for a while it is looked for
@@ -6260,14 +6286,14 @@ const AdminPage = (() => {
             searchUntil = Date.now() + SEARCH_FOR;
             setTimeout(renderSoon, SEARCH_FOR);
         }
-        renderSoon();
+        follow(true);
     }
 
     function start() {
         Embed.onlyOnce('__owuiTdpAdminPage', () => {
             observer = new MutationObserver(renderSoon);
             window.addEventListener('owui-theme-function-state', renderSoon);
-            window.addEventListener('owui-tdp-route', renderSoon);
+            window.addEventListener('owui-tdp-route', onRoute);
             window.addEventListener('popstate', onBack);
             renderSoon();
         });
@@ -8687,7 +8713,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Hot Reload:</b> The function hot-reloads when updated in the admin panel; no server restart is needed. The theme&rsquo;s CSS is built in the designer page, so CSS changes a new version brings reach Open WebUI pages once an admin opens the instance designer in Live mode, which saves the theme as it opens. A personal theme is rebuilt when its owner opens their own designer.</li>
                     <li><b>Auto-Save:</b> Your active theme configuration is saved automatically after every change. Use the <b>Save (+)</b> button only to create named snapshots in your theme gallery.</li>
                     <li><b>Core Palette:</b> The OKLCH color palette is enabled by default for all modes. Use the <b>Enabled</b> toggle in the Core Palette section to disable palette generation for a specific mode if you prefer to manage colors entirely through manual overrides.</li>
-                    <li><b>Auth Pages:</b> You can selectively toggle theme components (Colors, Custom CSS, Canvas FX, and Gradient Background) for the Login/Signup screens using each one&rsquo;s <b>Shows on</b> choice: <b>App</b>, <b>App + sign-in</b> or <b>Sign-in only</b>. By default, all four components show on both. <b>Sign-in only</b> keeps that component off the rest of Open WebUI, so it shows on the Login/Signup screens alone: a gradient or an animation for the sign-in page that stays out of your chats, for example. It needs <b>Show on Auth Pages</b>. The <b>Enable Auth Page Theming</b> valve hides every one of these checkboxes and turns them off. A personal theme never reaches the auth pages, which always show the instance theme, so the designer in a user&rsquo;s own Settings hides these checkboxes.</li>
+                    <li><b>Auth Pages:</b> You can selectively toggle theme components (Colors, Custom CSS, Canvas FX, and Gradient Background) for the Login/Signup screens using each one&rsquo;s <b>Shows on</b> choice: <b>App</b>, <b>App + sign-in</b> or <b>Sign-in only</b>. A new theme shows its colors, custom CSS and gradient on both, and its animation in the app only, because a hostile script on the sign-in page could read a password. For the same reason a theme from a file, the clipboard or an address comes in with its animation in the app only, whatever it says, and the notice tells you. The themes of this project&rsquo;s own repository come in as published, from Community Themes, an install link or their address, and a gallery backup from disk comes in exactly as it was saved. An update of a theme leaves the choice as you have it. An animation that it adds to a mode without one goes where the theme&rsquo;s other modes have theirs, and the first animation of a theme comes in as from an import. <b>Sign-in only</b> keeps that component off the rest of Open WebUI, so it shows on the Login/Signup screens alone: a gradient or an animation for the sign-in page that stays out of your chats, for example. It needs <b>Show on Auth Pages</b>. The <b>Enable Auth Page Theming</b> valve hides every one of these checkboxes and turns them off. A personal theme never reaches the auth pages, which always show the instance theme, so the designer in a user&rsquo;s own Settings hides these checkboxes.</li>
                     <li><b>Layer Order:</b> The generated CSS applies in this order: <i>OKLCH Palette &rarr; Manual Variable Overrides &rarr; Structural Rules (with the Surfaces rules when that tab is on) &rarr; Gradient Background &rarr; Custom CSS &rarr; valve rules</i> (overlay glass, the hidden sidebar fades and the mobile sidebar fix, when those valves are on). Each layer can override the one before it.</li>
                     <li><b>Session Persistence:</b> The designer uses <code>sessionStorage</code> to remember which tab you were working in, and restores it when you come back.</li>
                     <li><b>Legacy Data Migration:</b> Upgrading from an older version? The designer detects legacy data structures and migrates your saved snapshots and active themes to the latest format without data loss. A theme in the single-palette format from before modes (a top-level <code>h</code>, <code>c</code> and <code>l</code>, and neither a <code>dark</code> nor a <code>light</code> mode) is read the same way from a file, a paste, a library backup or an install link.</li>
@@ -8724,7 +8750,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><b>Show In Admin Panel</b></td><td>Off</td><td>Adds a <b>Themes</b> page to the Admin Panel&rsquo;s top bar, between <b>Functions</b> and <b>Settings</b> (see Section 3).</td></tr>
                             <tr><td><b>Allow Personal Themes</b></td><td>On</td><td>On: every user gets a <b>Themes</b> tab in their own Settings for a personal theme (see Section 4). Off again: everyone is back on the instance theme, and personal themes are kept.</td></tr>
                             <tr><td><b>Auto Sync</b></td><td>On</td><td>On: <b>Sync</b> copies every part of the current mode to all the other modes without asking, and a gallery theme applies without the Apply Library Theme dialog. A <b>Sync All</b> switch in the footer then decides whether loading a theme or preset changes all four modes or only the current one.</td></tr>
-                            <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script.</td></tr>
+                            <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script. Off is no lock: a script can still call the API as the viewer, because the browser sends their sign-in along, and before Open WebUI 0.14.2 it can also read their token. Only a script marked <code>/* tdp:isolated */</code> is cut off.</td></tr>
                             <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
                             <tr><td><b>Allowed Import Domains</b></td><td>Empty</td><td>Comma-separated domains that URL imports, update checks and Community Themes may fetch from, each one with its subdomains. Empty allows any. Enforced in the browser as a guardrail, not a security boundary.</td></tr>
                             <tr><td><b>Designer Url</b></td><td><code>/api/v1/theme-designer</code></td><td>Where the designer is served. A path that doesn&rsquo;t start with <code>/api/v1/</code> is corrected to one that does, and characters other than letters, digits, <code>/</code>, <code>_</code>, <code>.</code> and <code>-</code> are removed. A path ending in <code>/me</code> is refused and the default is used instead, because personal themes use that name. After a change, the old address keeps serving the theme to pages that were already open, until Open WebUI restarts; the designer, saves and the library move to the new address at once. Uploaded sign-in page and page pictures move with it, saved themes included, so there&rsquo;s no need to upload them again.</td></tr>
@@ -8869,12 +8895,12 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <ul>
                     <li><b>Measured on the solid background.</b> With a Canvas FX or gradient background active, the visible backdrop is an animation that has no single contrast value; the report scores against the solid palette color, which is the fallback every user still sees.</li>
                     <li><b>Washed-out palettes.</b> If a palette is bright enough that the built-in contrast protection engages, the panel notes it. That protection keeps the designer page itself legible; Open WebUI pages get the palette exactly as scored.</li>
-                    <li><b>What ships is what&rsquo;s measured.</b> Manual Variable Overrides are applied before scoring, with a note saying how many values came from them, and a mode whose palette is disabled is scored on its defaults, with a note.</li>
+                    <li><b>What ships is what&rsquo;s measured.</b> While the palette is on its own steps are scored, because Manual Variable Overrides don&rsquo;t reach those. A mode whose palette is disabled is scored on its default ramp with the overrides applied. A note says so in both cases.</li>
                 </ul>
                 <h4>Manual Variable Overrides</h4>
                 <p>Below the color picker grid, you'll find the <b>Manual Variable Overrides</b> code block. This feature is inspired by the legacy Open WebUI Theming system fork and gives power users direct control over CSS custom properties.</p>
                 <ul>
-                    <li><b>Purpose:</b> Define raw CSS variable declarations (e.g., <code>--app-base-900: #1a1a2e;</code>) that are injected <i>after</i> the generated palette, giving them final override priority. A line that names a step the old way (<code>--color-gray-900</code>) sets <code>--app-base-900</code>.</li>
+                    <li><b>Purpose:</b> Define raw CSS variable declarations (e.g., <code>--app-base-900: #1a1a2e;</code>) that are injected <i>after</i> the generated palette, so they win over it. The palette&rsquo;s own twelve steps are the exception: while the palette is on, a line for <code>--app-base-50</code> to <code>--app-base-950</code> does nothing, so set those steps in <b>Core Palette</b>. A line that names a step the old way (<code>--color-gray-900</code>) sets <code>--app-base-900</code>.</li>
                     <li><b>Mode-Specific:</b> Overrides are saved independently per mode (Dark, OLED, Light, Her). Switching modes loads that mode's specific overrides.</li>
                     <li><b>Enabled Toggle:</b> Use the checkbox to quickly enable or disable manual overrides without losing your code. <b>Clear</b> empties the editor and <b>Copy</b> copies its text.</li>
                     <li><b>Syntax:</b> Write one variable per line using standard <code>--variable-name: value;</code> syntax. Comments (<code>/* */</code> and <code>//</code>) are automatically skipped, and so are lines that don&rsquo;t start with <code>--</code> or that contain <code>{</code> or <code>}</code>. The designer appends <code>!important</code> for you.</li>
@@ -8965,7 +8991,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <ul>
                     <li><b>Background Worker Execution:</b> By default, scripts run in a true background Web Worker using <code>OffscreenCanvas</code> (if supported by your browser) to ensure high-performance rendering without blocking the UI thread. Both <b>Canvas 2D</b> and <b>WebGL/WebGL2</b> contexts are supported: call <code>canvas.getContext('2d')</code> for standard drawing or <code>canvas.getContext('webgl2')</code> for GPU-accelerated shader rendering (see <i>WebGL Rendering</i> below). A script that uses the word <code>document</code> in its code, outside comments, is sent straight to the main thread. The status badge in the designer shows the <i>predicted</i> execution mode, from the browser&rsquo;s capabilities and that text check: <b style="color:#10b981">Background Worker</b> (OffscreenCanvas), <b style="color:#60a5fa">Main Thread (DOM Access)</b> (the script contains <code>document</code>), <b style="color:#f59e0b">Main Thread (Fallback)</b> (the browser lacks <code>OffscreenCanvas</code>), <b style="color:#818cf8">Isolated Frame</b> (the script starts with <code>/* tdp:isolated */</code>), or <b style="color:#f87171">Won&rsquo;t Run (No OffscreenCanvas)</b> (an isolated script in a browser without <code>OffscreenCanvas</code>). If the Worker reports an uncaught error, the engine also moves the script to the main thread; the badge doesn&rsquo;t change in that case, because it shows the prediction, not the live path. A script whose first characters are <code>/* tdp:isolated */</code> is the exception to all of this: it always runs in a sandboxed frame (see Section 1, Canvas FX Security), even when it says <code>document</code>, and a Worker error stops it instead of moving it. Next to the status badge, a <b>WebGL</b> badge appears when the script asks for a WebGL context, a <b>Context</b> badge when it handles <code>context</code> messages, and a <b>Follows Theme</b> badge when it handles <code>theme</code> messages.</li>
                     <li><b>Event Handling:</b> Thirteen message types are sent to your script via <code>self.onmessage</code>: <code>init</code>, <code>resize</code>, <code>mousemove</code>, <code>click</code>, <code>mousedown</code>, <code>mouseup</code>, <code>touchstart</code>, <code>touchmove</code>, <code>touchend</code>, <code>context</code>, <code>theme</code>, <code>motion</code> and <code>layout</code>. Touch events also generate synthetic mouse equivalents for cross-device compatibility.</li>
-                    <li><b>Shows on:</b> Choose whether canvas animations appear in the app, on Login/Signup screens too (the default), or on those screens only. When the <b>Enable Auth Page Theming</b> valve is off, the choice is hidden and set to <b>App</b> in every mode, and a personal theme&rsquo;s designer hides it too.</li>
+                    <li><b>Shows on:</b> Choose whether canvas animations appear in the app, on Login/Signup screens too, or on those screens only. A new theme, and most themes you import, start with <b>App</b>: a hostile script on the sign-in page could read a password. The themes of this project&rsquo;s own repository and a gallery backup from disk keep what they say, and an update leaves your choice as it is. When the <b>Enable Auth Page Theming</b> valve is off, the choice is hidden and set to <b>App</b> in every mode, and a personal theme&rsquo;s designer hides it too.</li>
                     <li><b>Animation Settings:</b> Under the editor, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. While the <b>Calm Chat Column</b> valve is off, Open WebUI pages run every script with <code>CENTER_CALM</code> at 0, whatever its slider says.</li>
                     <li><b>Preset Gallery:</b> Save, rename, overwrite with the editor&rsquo;s script, delete, and export individual animations, and import native <code>.js</code> animation files by dragging them into the designer. The gallery has search, a sort, and a type filter (All, WebGL, Context, Follows Theme, DOM Access).</li>
                     <li><b>The Enable Canvas FX valve:</b> turning it off hides this tab, stops animations that are running, and serves every theme with its Canvas FX left out. The scripts stay saved, so turning the valve back on restores them.</li>
@@ -9615,7 +9641,7 @@ self.onmessage = (e) =&gt; {
                     <li><b>Applying a Theme:</b> Clicking a theme card opens <b>Apply Library Theme</b>, where you pick the modes to change (all ticked at first) and the parts to apply: OKLCH Palette, Variable Overrides, Custom CSS Snippet, Canvas FX Script, Gradient Background, Surfaces and Auth Page Visibility. A mode the theme doesn&rsquo;t have is filled from another: OLED from Dark at lightness 0, Her from Light, and any other from Dark, or Light when there&rsquo;s no Dark. A setting the theme leaves out is applied as its default, and Auth Page Visibility covers only each part&rsquo;s <b>Shows on</b> choice, not whether the palette is on. With the <b>Auto Sync</b> valve on, the dialog is skipped and the footer&rsquo;s <b>Sync All</b> switch decides between all four modes and the current one.</li>
                     <li><b>Manual Editor:</b> The save and edit dialogs have a <b>{ } Manual Editor</b> that edits the theme as JSON, with live validation.</li>
                     <li><b>Import from URL:</b> Click the Import button to open a modal where you can paste a direct URL to a theme JSON file (e.g., a GitHub raw link). The tool fetches it, adds it to your library, and applies it right away, which outside Draft mode means live for every user. If the theme runs a Canvas FX script, it asks first, and the theme stays in your gallery if you say no. You can also import local <code>.json</code> files from the same modal, or drop them onto the designer, with the same check.</li>
-                    <li><b>Duplicate Detection:</b> When importing themes from a file, a URL or the clipboard, the tool checks for duplicates and skips a theme your gallery already has under the same name with the same settings in every mode. A theme that differs in any part Apply Library Theme can apply, including Surfaces, Auth Page Visibility or the palette&rsquo;s on/off switch, is imported as a new entry.</li>
+                    <li><b>Duplicate Detection:</b> When importing themes from a file, a URL or the clipboard, the tool checks for duplicates and skips a theme your gallery already has under the same name with the same settings in every mode. A theme that differs in any part Apply Library Theme can apply, including Surfaces, Auth Page Visibility or the palette&rsquo;s on/off switch, is imported as a new entry. One that differs only in where its animation runs isn&rsquo;t, but for a gallery backup from disk, which brings back every theme it holds.</li>
                 </ul>
                 <h4>Preset Galleries</h4>
                 <ul>
@@ -9652,7 +9678,7 @@ self.onmessage = (e) =&gt; {
                 <h4>Per-Theme Updates</h4>
                 <ul>
                     <li><b>Update Icon (⟳):</b> Snapshots that have a Theme Update URL display a green ⟳ button on hover (right edge of the card). Clicking it fetches the remote JSON and compares versions.</li>
-                    <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. <b>▸ View Changes</b> shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and a warning appears when the update adds or changes a Canvas FX script or custom CSS. Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
+                    <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. <b>▸ View Changes</b> shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and a warning appears when the update adds or changes a Canvas FX script or custom CSS. The warning says when that script runs on the sign-in page too. Where the animation runs, its <b>Shows on</b> choice, stays as you have it, and a theme&rsquo;s first animation comes in as from an import (see <b>Auth Pages</b> in Section 1). Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
                     <li><b>What Gets Updated:</b> The update replaces all mode data (Dark, OLED, Light, Her) and syncs the version, description, author and target version from the remote. Your local theme name and URLs are preserved. If the theme is in use in any mode, the update goes live right away. An update that changes a Canvas FX script or custom CSS asks you to confirm first.</li>
                     <li><b>Parts You Left Out:</b> When you applied the theme without some of its parts, or changed them since, an update asks whether to switch those to the theme&rsquo;s version. <b>Keep as they are</b> leaves them alone and updates everything else. The palette always comes with the update.</li>
                     <li><b>Ignored Updates:</b> Ignoring remembers that exact version step for that Update URL, in this browser only. A newer remote version, or a change to your local version, shows the update again. <b>Update All</b> leaves an ignored update out.</li>
@@ -10575,21 +10601,36 @@ const Dialog = (() => {
         return asking;
     }
 
+    // Whether this mode, with every setting there, puts a script on the sign-in
+    // page once it is applied, and whether a theme does. A personal one never does.
+    const isAtSignIn = (mode) => CONFIG.authPageTheming && !CONFIG.personal && Format.animates(mode) && mode.canvasShowAuth;
+    const runsAtSignIn = (theme) => Shared.MODES.some((mode) => isAtSignIn(theme[mode]));
+    const AT_SIGN_IN = 'also runs on the sign-in page, where a hostile script could read passwords.';
+
+    // Behind the notice about themes that came in: that some run in the app only
+    // now, or how many run on the sign-in page too
+    const IN_APP_ONLY = ' | Animations run in the app only, not on the sign-in page. “Shows on” in the Canvas FX tab changes that.';
+    const atSignIn = (count) => count ? ` | ${count} animation${count > 1 ? 's run' : ' runs'} on the sign-in page too.` : '';
+
     // Asks before a theme from elsewhere brings a script, which runs in the
     // browser of everyone who sees it, or CSS for everyone's page. True at once
     // when it brings neither. `after` is the theme as it would be, `before` as
-    // it is now; no `before` means that it is to be put on right after an import.
+    // it is now; no `before` means that it is to be put on right after an import,
+    // and `others` are the themes that came with it.
     // Not async, which would take a moment longer than the answer: another update's
     // question would come before the next one about this.
-    function aboutScript(name, { before, after }) {
+    function aboutScript(name, { before, after, others = [] }) {
         if (!before) {
             const runs = Shared.MODES.some((mode) => after[mode]?.canvasEnabled && after[mode].canvasScript);
-            return !runs || confirm('Apply this theme?', `"${name || 'This theme'}" runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme. Apply it now? It stays in your gallery either way.`, 'Apply');
+            const signIn = runsAtSignIn(after) ? ` It ${AT_SIGN_IN}`
+                : others.some(runsAtSignIn) ? ' Another theme of this import runs its script on the sign-in page too once you apply it, where a hostile script could read passwords.' : '';
+            return !runs || confirm('Apply this theme?', `"${name || 'This theme'}" runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme.${signIn} Apply it now? It stays in your gallery either way.`, 'Apply');
         }
         const brings = [];
         if (Updates.scriptRisk(before, after) === 'adds') brings.push('adds or changes a Canvas FX script (JavaScript), which will run in the browser of every user on this instance');
         if (Updates.addsRemoteCss(before, after)) brings.push('changes custom CSS, which is applied instance-wide and can restyle or overlay any part of the interface');
-        return !brings.length || confirm('Install this update?', `${name || 'This theme'} ${brings.join(', and ')}.\n\nOnly continue if you trust the source.`, 'Install');
+        const signIn = Updates.reachesSignIn(before, after) ? ` The script ${AT_SIGN_IN}` : '';
+        return !brings.length || confirm('Install this update?', `${name || 'This theme'} ${brings.join(', and ')}.${signIn}\n\nOnly continue if you trust the source.`, 'Install');
     }
 
     // ── Notices ──
@@ -10603,6 +10644,10 @@ const Dialog = (() => {
         clearTimeout(hiding);
         hiding = setTimeout(() => notice.classList.remove('show'), ms);
     }
+
+    // A notice about themes that came in. `isMoved`: it goes on to say that
+    // their animations run in the app only now
+    const announce = (text, isMoved) => toast(isMoved ? text + IN_APP_ONLY : text, isMoved ? 8000 : undefined);
 
     // Between Undo and Redo on the left of the footer and Live and Draft on its
     // right. Where that is too narrow, or the footer has two rows, just above it.
@@ -10644,7 +10689,7 @@ const Dialog = (() => {
         document.body.addEventListener('click', onClick);
     }
 
-    return { start, show, hide, top, dismiss, isWaiting, confirm, aboutScript, toast, status };
+    return { start, show, hide, top, dismiss, isWaiting, confirm, aboutScript, isAtSignIn, runsAtSignIn, AT_SIGN_IN, IN_APP_ONLY, atSignIn, toast, announce, status };
 })();
 """
 
@@ -10780,6 +10825,7 @@ const Net = (() => {
         throw new Error(`Domain "${host}" is not in the allowed import list. Allowed: ${allowed.join(', ')}`);
     }
 
+    // { text, address }, the one that answered in the end
     async function outside(url, atMost = 2 * MB) {
         const address = rawAddress(url);
         checkHost(address);
@@ -10800,7 +10846,7 @@ const Net = (() => {
             // An allowed host can send the request on to any other
             if (answer.redirected) checkHost(answer.url);
             if (!answer.ok) throw new Error(`HTTP ${answer.status}${answer.statusText ? ': ' + answer.statusText : ''}`);
-            return await read(answer, atMost, waitOn);
+            return { text: await read(answer, atMost, waitOn), address: answer.url };
         } catch (error) {
             if (error?.name !== 'TimeoutError') throw error;
             throw new Error(answered ? `${host} stopped sending for ${SILENCE} seconds.` : `${host} didn't answer within ${SILENCE} seconds.`);
@@ -10828,10 +10874,20 @@ const Net = (() => {
         }
     }
 
-    const json = async (url, atMost) => JSON.parse(await outside(url, atMost));
+    const json = async (url, atMost) => JSON.parse((await outside(url, atMost)).text);
+
+    // Whether this project has published it: a file of its own, beside its list of
+    // versions. On the branch `main` alone, since GitHub shows any commit of
+    // anybody's fork under the address of the original too.
+    function isPublished(address) {
+        const url = Shared.harmless('what is no address is nobody\'s', () => new URL(address), null);
+        const main = new URL('.', CONFIG.outside.updates).href, folders = [main, main.replace(/main\/$/, 'refs/heads/main/')];
+        const file = url && url.origin + url.pathname, folder = file && folders.find((one) => file.startsWith(one));
+        return Boolean(folder) && /^(themes|bundles)\/[\w-]+\.json$/.test(file.slice(folder.length));
+    }
 
     return {
-        outside, json, rawAddress, checkHost, MB,
+        outside, json, isPublished, rawAddress, checkHost, MB,
         // Enable Theme Update Checks. While it is off, nothing asks for a
         // manifest or a theme's update address
         get updatesAllowed() { return CONFIG.themeUpdateChecks; },
@@ -11341,8 +11397,6 @@ const Format = (() => {
     // The same with every setting there, and out of any older shape: the
     // palette under `oklch`, locks as a list, `variables`, which nothing reads,
     // and manual overrides from before their switch, which were meant to apply.
-    // KNOWN BUG: a mode without `locks` comes out with nothing locked,
-    // unlike in cleanMode(), and the next move of a slider drops its overrides.
     function fullMode(data) {
         if (!data) return data;
         const mode = { ...data };
@@ -11351,7 +11405,7 @@ const Format = (() => {
             Object.assign(mode, { h: hue, c: chroma, l: lightness });  // null reads as the default
             delete mode.oklch;
         }
-        if (Array.isArray(data.locks)) mode.locks = locked(data.locks);
+        mode.locks = Array.isArray(data.locks) ? locked(data.locks) : data.locks;  // without any, cleanMode() makes them
         delete mode.variables;
         if (data.manualOverridesEnabled === undefined && FIELDS.manualOverrides.read(data.manualOverrides).trim()) mode.manualOverridesEnabled = true;
         return cleanMode({ ...freshMode(), ...mode });
@@ -11414,6 +11468,13 @@ const Format = (() => {
         return { ...theme, ...cleaned(theme, MODES, fullMode) };
     }
 
+    const animates = (mode) => Boolean(mode?.canvasEnabled && mode.canvasScript?.trim());
+
+    // The theme with its animation kept off the sign-in pages
+    const inAppOnly = (theme) => ({
+        ...theme, ...cleaned(theme, MODES.filter((mode) => theme[mode]), (data) => ({ ...data, canvasShowAuth: false, canvasAuthOnly: false })),
+    });
+
     // A theme as it is shown for editing: its details, then its modes in full
     const tidy = (theme) => ({ ...details(theme), ...cleaned(theme, MODES.filter((mode) => theme[mode]), fullMode) });
 
@@ -11467,6 +11528,9 @@ const Format = (() => {
     }
     const gradientPresets = (list) => Array.isArray(list) ? list.map(gradientPreset).filter(Boolean) : [];
 
+    // The same text for two presets with the same settings, whatever their names
+    const gradientText = (preset) => stableText({ stops: [], meshPoints: [], ...gradientPreset(preset, 0), name: null });
+
     // The gradient of a mode out of a preset. Checked here as well: a gallery
     // may hold presets from before they were checked on their way in.
     function fromPreset(preset) {
@@ -11486,8 +11550,8 @@ const Format = (() => {
     const pictureUrlOk = (url) => typeof url === 'string' && /^(https:\/\/|\/)[^\s"'()\\<>]{1,2048}$/.test(url);
 
     // How much of a picture shows, 0 to 100, and all of it where nothing is said.
-    // KNOWN BUG: '' is 0 here and 100 in PICTURES_JS, which reads the same theme on a page
-    const share = (v) => v === null || !Number.isFinite(Number(v)) ? 100 : Math.max(0, Math.min(100, Math.round(Number(v))));
+    // PICTURES_JS has the same for the pages
+    const share = (v) => v === null || v === '' || !Number.isFinite(Number(v)) ? 100 : Math.max(0, Math.min(100, Math.round(Number(v))));
 
     // Model or folder to share, for those below 100. A list is from before the
     // sliders, and names the hidden ones.
@@ -11495,7 +11559,7 @@ const Format = (() => {
         const all = Array.isArray(v) ? v.map((id) => [id, 0]) : Object.entries(isObject(v) ? v : {});
         const kept = {};
         all.filter(([id]) => typeof id === 'string' && id && id.length <= 256)
-            .map(([id, n]) => [id, n === null ? 0 : share(n)]).filter(([, n]) => n < 100)
+            .map(([id, n]) => [id, share(n)]).filter(([, n]) => n < 100)
             .slice(0, 500).forEach(([id, n]) => { kept[id] = n; });
         return kept;
     }
@@ -11563,8 +11627,8 @@ const Format = (() => {
     return {
         FIELDS, PARTS, SURFACE_LAYERS, SURFACE_FIELDS, SURFACE_LOOKS, ACCENT_FIELDS, MODE_LABELS, MESH_START, fieldsOf,
         finite, number, within, hex, balanced, token, objects, stableText,
-        defaultLightness, freshMode, locked, cleanMode, fullMode, details, modeIn, allModes, isOld, isEntry, upgrade, fromFile, fromEntry, tidy,
-        cleanThemes, repair, codePreset, codePresets, gradientPreset, gradientPresets, fromPreset,
+        defaultLightness, freshMode, locked, cleanMode, fullMode, details, modeIn, allModes, isOld, isEntry, upgrade, fromFile, fromEntry, animates, inAppOnly, tidy,
+        cleanThemes, repair, codePreset, codePresets, gradientPreset, gradientPresets, gradientText, fromPreset,
         backgrounds, hidesAny, pictureUrlOk, differences, sameMode, sameTheme, copyFields,
     };
 })();
@@ -11986,8 +12050,8 @@ const Css = (() => {
         const colors = (selector, indent) => block(unlessOwnColors(selector), base, indent) + block(selector, own, indent);
         return marked(`PAL_${mode.id.toUpperCase()}`, `/* --- ${mode.title} VARIABLES --- */\n`
             + colors(mode.root) + inSystem(mode, () => colors(SYSTEM.root, '  ').replace(/\n$/, '')) + '\n')
-            // KNOWN BUG: they come last to win over the palette, but for its
-            // twelve steps they lose, since unlessOwnColors() makes its rule weigh more
+            // Behind the palette, to win over it. Not over its twelve steps: the rule
+            // of unlessOwnColors() weighs more, and published themes rely on that
             + overrides(mode, data);
     }
 
@@ -11996,19 +12060,15 @@ const Css = (() => {
     const isDefault = (data, name) => data.h === FIELDS.h.start && data.c === FIELDS.c.start && data.l === Format.defaultLightness(name);
 
     // The twelve steps as people are sent them, which is what contrast has to be
-    // measured on: with the palette off the ramp a mode starts with, and with
-    // the steps that Manual Overrides set by either of their names.
+    // measured on: the palette's, which Manual Overrides don't win over, or with
+    // the palette off the ramp a mode starts with, where those do count. They can
+    // set a step by either of its names, and `overridden` is how many do.
     function shipped(data, name) {
         const usingDefaults = data.paletteEnabled === false;
         const vars = usingDefaults ? Object.fromEntries(STEPS.map((step) => [`--color-gray-${step}`, defaultStep(name, step)])) : variables(data);
-        let overridden = 0;
-        for (const { name: written, value } of overrideLines(data) ?? []) {
-            const step = written.replace(/^--app-base-(\d+)$/, '--color-gray-$1');
-            if (!Object.hasOwn(vars, step)) continue;
-            vars[step] = value;
-            overridden++;
-        }
-        return { vars, overridden, usingDefaults };
+        const set = (overrideLines(data) ?? []).map(({ name: written, value }) => [written.replace(/^--app-base-(\d+)$/, '--color-gray-$1'), value])
+            .filter(([step]) => Object.hasOwn(vars, step));
+        return { vars: usingDefaults ? { ...vars, ...Object.fromEntries(set) } : vars, overridden: set.length, usingDefaults };
     }
 
     // ── Manual Overrides ──
@@ -12455,8 +12515,8 @@ const Contrast = (() => {
     });
 
     // A dark palette is washed out when the designer's own text has to turn dark
-    // on it. KNOWN BUG: a light one always is, as step 50 of the ramp
-    // is never below 0.78.
+    // on it. A light one always counts as such, as step 50 of the ramp is never
+    // below 0.78, and that is the look Light and Her are known by.
     function washedOut(name, vars) {
         if (Css.isDark(name)) return { dark: !!designerColors(name, vars)?.textIsDark, light: false };
         return { dark: false, light: lightness(vars[step(50)]) > 0.45 };
@@ -13666,7 +13726,7 @@ const Library = (() => {
     //   read    the list the server has, every entry checked
     //   clean   an entry of a file, checked, or null. `i` names one without a name
     //   same    whether a gallery that has one of the two needs the other
-    //   first   what a gallery holds before the user has saved anything
+    //   first   what a gallery holds until it is saved for the first time
     const PRESET_KINDS = {
         themes: {
             field: 'snapshots', kept: 'themes', ref: 'theme', label: 'Theme',
@@ -13695,7 +13755,7 @@ const Library = (() => {
             backup: { field: 'gradient_presets', mark: 'isGradientBackup', name: 'owui-gradient-presets-backup' },
             read: (list) => Format.gradientPresets(list),
             clean: (entry, i) => Format.gradientPreset(entry, i),
-            same: sameBy((preset) => JSON.stringify([preset.stops || [], preset.meshPoints || []])),
+            same: sameBy(Format.gradientText),
         },
     };
 
@@ -13912,8 +13972,9 @@ const Library = (() => {
         for (const [kind, row] of rows) {
             if (onServer(row) || CONFIG.resets.library) Stored.drop(row.kept);
             const list = onServer(row) ? saved[row.field] : keptList(row);
-            if (row.first && !list.length) isNew = true;
-            lists[kind] = frozen(row.first && !list.length ? row.first : row.read(list));
+            const isFirst = row.first && !list.length && !Array.isArray(saved[row.field]);
+            isNew ||= isFirst;
+            lists[kind] = frozen(isFirst ? row.first : row.read(list));
         }
         if (isNew || onServer(PRESET_KINDS.themes)) save();
     }
@@ -14211,7 +14272,7 @@ body#tool-body #theme-designer-container > .tabs, #tab-lch .control-group, #tab-
 }`;
 
     function showOwnColors(data, name, vars) {
-        // As people are sent them: Manual Overrides can light up a page whose palette is dark
+        // As people are sent them: with the palette off Manual Overrides can light up a dark mode
         const shipped = Css.shipped(data, name).vars;
         const washed = Contrast.washedOut(name, shipped), readable = Contrast.designerColors(name, shipped);
         const isDark = Css.isDark(name), edited = isDark ? 'dark' : 'light';
@@ -14380,8 +14441,8 @@ const Palette = (() => {
             return html`<button type="button" class="plain-button ramp-block" data-action="copy-text" data-item="${hex}" data-hex="${hex}" style="background: ${color}; color: ${text};" data-tooltip="Copy ${hex}" aria-label="Copy ${hex}">${numberOf(step)}</button>`;
         })}`);
     }
-    // KNOWN BUG: a color by its name, such as white, counts as black here, and so does #fff
-    const lightnessOf = (color) => /^(#|oklch\()/.test(color) ? Color.lightness(color) : 0;
+    // One that only the page can tell, such as a var(), counts as black
+    const lightnessOf = (color) => Color.lightness(color.startsWith('oklch(') ? color : Color.resolve(color) ?? '#000000');
     const numberOf = (step) => step.split('-').pop();
 
     // ── The contrast report ──
@@ -14426,7 +14487,8 @@ const Palette = (() => {
         const several = overridden > 1;
         return [
             usingDefaults && 'The palette is switched off for this mode, so the theme ships this mode’s default ramp. These ratings describe those defaults, not the sliders above.',
-            overridden && html`${overridden} value${several ? 's' : ''} above come${several ? '' : 's'} from <b>Manual Variable Overrides</b>, which take priority over the palette — so ${several ? 'they are' : 'it is'} what users actually receive.`,
+            overridden && usingDefaults && html`${overridden} value${several ? 's' : ''} above come${several ? '' : 's'} from <b>Manual Variable Overrides</b>, which take priority over that ramp — so ${several ? 'they are' : 'it is'} what users actually receive.`,
+            overridden && !usingDefaults && html`${overridden} line${several ? 's' : ''} of the <b>Manual Variable Overrides</b> set${several ? '' : 's'} ${several ? 'steps' : 'a step'} of this palette. ${several ? 'They do' : 'It does'} nothing while the palette is on, so ${several ? 'they don’t' : 'it doesn’t'} count here.`,
             washedOut && 'This palette is very washed out — the built-in contrast protection shifts text colour at runtime to keep it legible, so users may see better contrast than the palette alone scores here.',
             unknown && html`${unknown} pair${unknown > 1 ? 's use' : ' uses'} a colour that only resolves inside the live page — such as <code>var(--…)</code> — so ${unknown > 1 ? 'they' : 'it'} cannot be measured here.`,
         ].filter(Boolean);
@@ -15216,7 +15278,7 @@ const Gradient = (() => {
 
     const random = (below) => Math.floor(Math.random() * below);
     const pick = (choices) => choices[random(choices.length)];
-    const randomColor = (below = 0xffffff) => '#' + random(below).toString(16).padStart(6, '0');
+    const randomColor = () => '#' + random(0xffffff).toString(16).padStart(6, '0');
     const evenly = (i, count) => Math.round(i / (count - 1) * 100);
 
     // Halfway into the widest gap between two stops
@@ -15337,8 +15399,7 @@ const Gradient = (() => {
             gradientMeshPoints: Array.from({ length: count }, () => ({
                 color: hsl(hue + random(160) - 80, 60 + random(35), 40 + random(25)), x: 10 + random(80), y: 10 + random(80), spread: 30 + random(30),
             })),
-            // KNOWN BUG: meant to be dark, but any number up to this one can be a light green
-            gradientMeshBgColor: randomColor(0x0f0f0f),
+            gradientMeshBgColor: '#' + ['r', 'g', 'b'].map(() => `0${random(16).toString(16)}`).join(''),  // nearly black
         };
     }
 
@@ -16911,12 +16972,20 @@ const Updates = (() => {
         }
     }
 
+    // Those of the themes below that this project has published
+    const ours = new WeakSet();
+
     // A theme as its author serves it: unchecked, any setting can be anything
     async function theme(url) {
-        const data = await Net.json(url);
+        const { text, address } = await Net.outside(url), data = JSON.parse(text);
         if (!data.dark || !data.light) throw new Error('Invalid theme format');
+        if (Net.isPublished(address)) ours.add(data);
         return data;
     }
+
+    // Whether its animation may come in where its author has it. In a personal
+    // designer any may: nothing of it ever runs on the sign-in page.
+    const comesAsItIs = (data) => CONFIG.personal || ours.has(data);
 
     // { local, from, to } and either `remote`, the new theme, or `address`, where
     // it can be had. Null when there is nothing to offer. `local` is the theme in
@@ -16959,6 +17028,33 @@ const Updates = (() => {
     // file leaves out filled in. The questions below are about these.
     const installed = (theme) => Format.allModes(Object.fromEntries(MODES.filter((mode) => theme?.[mode]).map((mode) => [mode, Format.fullMode(theme[mode])])));
 
+    // This mode, with its animation where it runs in the other
+    const runWhere = (mode, other) => ({ ...mode, ...Object.fromEntries(SIGN_IN_FLAGS.canvas.map((flag) => [flag, other[flag]])) });
+
+    // Where the animation runs is the admin's choice, so an update leaves it as it
+    // is, and a new script gets no further than the one before it. In a mode where
+    // none ran nobody has chosen. That mode goes by the others in `all`, by one
+    // that is on App first, and where none ran in any, the script comes in as
+    // `mode` has it. On App a mode stays in any case. `was` can be missing.
+    function placed(mode, was, all) {
+        if (Format.animates(was) || !Format.animates(mode)) return was ? runWhere(mode, was) : mode;
+        const ran = all.filter(Format.animates);
+        return runWhere(mode, [was, ...ran].find((one) => one && !one.canvasShowAuth) ?? ran[0] ?? mode);
+    }
+
+    // The modes that an update makes of a theme in the gallery
+    function afterUpdate(before, after) {
+        const was = installed(before), then = installed(after), comes = comesAsItIs(after) ? then : Format.inAppOnly(then);
+        return Object.fromEntries(Object.entries(comes).map(([mode, data]) => [mode, data && placed(data, was[mode], Object.values(was))]));
+    }
+
+    // And of the modes that show the theme in this place, where somebody may have
+    // chosen otherwise since it was applied. `modes` is what afterUpdate() gives.
+    function wornAfter(place, modes) {
+        const shows = MODES.filter((mode) => isFrom(mode, place)), now = Theme.now.modes;
+        return Object.fromEntries(shows.map((mode) => [mode, placed(modes[mode], now[mode], shows.map((one) => now[one]))]));
+    }
+
     // What can do harm in a theme: a text -> its switch, then what decides where
     // it applies
     const RISKS = {
@@ -16971,7 +17067,7 @@ const Updates = (() => {
     // can change what it does, or switches on the one that was there or applies
     // it elsewhere. Taking one away is no risk.
     function brings(before, after, text) {
-        const [on, ...where] = RISKS[text], now = installed(before), then = installed(after);
+        const [on, ...where] = RISKS[text], now = installed(before), then = afterUpdate(before, after);
         return MODES.some((mode) => {
             const was = now[mode], is = then[mode];
             if (!is?.[text].trim()) return false;
@@ -16987,6 +17083,18 @@ const Updates = (() => {
         return brings(before, after, 'canvasScript') ? 'adds' : 'none';
     }
 
+    // Whether a script that an update adds or changes then runs on the sign-in
+    // page, in the gallery's theme or in the one that is applied. An update that
+    // isn't downloaded yet may bring any script, and so counts as one that does.
+    const UNKNOWN = Object.fromEntries(MODES.map((mode) => [mode, { canvasEnabled: true, canvasScript: 'not known yet', canvasShowAuth: true }]));
+    ours.add(UNKNOWN);
+    function reachesSignIn(before, after = UNKNOWN) {
+        if (scriptRisk(before, after) !== 'adds') return false;
+        const was = installed(before), then = afterUpdate(before, after), now = Theme.now.modes, worn = wornAfter(Library.themes.indexOf(before), then);
+        const isNew = (from, to) => Dialog.isAtSignIn(to) && !(Dialog.isAtSignIn(from) && from.canvasScript === to.canvasScript);
+        return MODES.some((mode) => isNew(was[mode], then[mode]) || (worn[mode] && isNew(now[mode], worn[mode])));
+    }
+
     // Both go into the page as they are, and can restyle it or send on what it holds
     const addsRemoteCss = (before, after) => !!after && (brings(before, after, 'customCSS') || brings(before, after, 'manualOverrides'));
 
@@ -16995,7 +17103,7 @@ const Updates = (() => {
         const script = scriptRisk(before, after) === 'adds', css = addsRemoteCss(before, after);
         if (!script && !css) return null;
         const says = [
-            script && html`This update adds or changes a <b>Canvas FX animation script</b> (JavaScript). It will run in the browser of <b>every user</b> on this instance. `,
+            script && html`This update adds or changes a <b>Canvas FX animation script</b> (JavaScript). It will run in the browser of <b>every user</b> on this instance. ${reachesSignIn(before, after) ? `It ${Dialog.AT_SIGN_IN} ` : ''}`,
             css && html`This update changes <b>custom CSS</b>, which is applied instance-wide and can restyle or overlay any part of the interface. `,
         ].filter(Boolean);
         return html`<div style="color:#ef4444; font-size:0.7rem; font-weight:bold; margin-bottom:4px; display:flex; align-items:center; gap:6px;"><span>⚠️</span> Security Warning</div>${
@@ -17009,11 +17117,11 @@ const Updates = (() => {
 
     let diffs = 0;  // each has ids of its own: several can be open
     function diff(before, after) {
-        const ids = `ud${diffs++}`;
+        const ids = `ud${diffs++}`, then = afterUpdate(before, after);
         let blocks = 0;
         const idFor = (mode) => (type) => type === 'manual' ? `cdiff-manual-${ids}-${mode}-${blocks++}` : `cdiff-${ids}-${type}-${mode}-${blocks++}`;
         return html`<div class="update-diff-container">${MODES.filter((mode) => before[mode] && after[mode]).map((mode) =>
-            modeDiff(mode, Format.fullMode(before[mode]), Format.fullMode(after[mode]), `${ids}-${mode}`, idFor(mode)))}</div>`;
+            modeDiff(mode, Format.fullMode(before[mode]), then[mode], `${ids}-${mode}`, idFor(mode)))}</div>`;
     }
 
     function modeDiff(mode, from, to, id, idFor) {
@@ -17047,7 +17155,7 @@ const Updates = (() => {
     function partsOfTheirOwn(place, modes) {
         const shows = MODES.filter((mode) => isFrom(mode, place));
         return Object.fromEntries(shows.map((mode) => {
-            const changed = Format.differences(Theme.now.modes[mode], modes[mode]);
+            const now = Theme.now.modes[mode], changed = Format.differences(now, runWhere(modes[mode], now));  // where it runs has a rule of its own
             return [mode, Sync.unlike(Library.themes[place], mode).filter((part) => part !== 'palette' && changed.includes(part))];
         }));
     }
@@ -17069,11 +17177,12 @@ const Updates = (() => {
             return where.length ? `${PART_NAMES[part]} (${where.map((mode) => Format.MODE_LABELS[mode]).join(', ')})` : '';
         }).filter(Boolean);
         if (!lines.length) return false;
-        const runs = shown.some((mode) => kept[mode].includes('canvas') && modes[mode].canvasEnabled);
+        const scripts = shown.filter((mode) => kept[mode].includes('canvas')).map((mode) => modes[mode]);
+        const runs = scripts.some(({ canvasEnabled }) => canvasEnabled), signIn = scripts.some(Dialog.isAtSignIn) ? ` It ${Dialog.AT_SIGN_IN}` : '';
         return Dialog.confirm('Use what you left out?', [
             `You left these parts of ${name || 'this theme'} out when you applied it, or changed them since:`,
             lines.join('\n'),
-            `The update can switch them to the theme's version.${runs ? ' Its Canvas FX script, JavaScript, then runs in the browser of every user on this instance.' : ''}`,
+            `The update can switch them to the theme's version.${runs ? ' Its Canvas FX script, JavaScript, then runs in the browser of every user on this instance.' : ''}${signIn}`,
             'If you keep them as they are, everything else is still updated.',
         ].join('\n\n'), 'Use the theme\'s', 'Keep as they are');
     }
@@ -17096,7 +17205,9 @@ const Updates = (() => {
     // in the gallery. It keeps its name and its addresses, and every mode that
     // came from it changes with it. `asked` is for a caller that showed the warning
     // and had a click for it. The warning compares the theme with its update, so
-    // what a mode has of its own is asked about on every path.
+    // what a mode has of its own is asked about on every path. False when it isn't
+    // in, else { isMoved }: whether its first animation wanted to the sign-in page
+    // and runs in the app only.
     async function install(local, remote, { asked = false } = {}) {
         if (!asked && !await Dialog.aboutScript(local.name, { before: local, after: remote })) {
             Dialog.toast('Update cancelled');
@@ -17105,22 +17216,29 @@ const Updates = (() => {
         const before = placeOf(local);
         if (before < 0) return false;
         Theme.finishEdits();
-        const modes = installed(remote), kept = partsOfTheirOwn(before, modes), all = await mayReplace(local.name, kept, modes);
+        const modes = afterUpdate(local, remote);
+        const next = wornAfter(before, modes);
+        const isMoved = Dialog.runsAtSignIn(installed(remote)) && !Dialog.runsAtSignIn(modes) && !Object.values(installed(local)).some(Format.animates);
+        const kept = partsOfTheirOwn(before, next), all = await mayReplace(local.name, kept, next);
         const place = placeOf(local);
         if (place < 0) return false;
 
         const details = Object.fromEntries(['version', 'description', 'author', 'targetVersion'].filter((key) => remote[key]).map((key) => [key, remote[key]]));
         Library.edit('themes', (list) => list.map((theme) => theme === local ? { ...theme, ...modes, ...details } : theme), { moved: Library.STAYS });
+        const worn = wornAfter(place, modes);
         const updated = (mode) => {
-            const data = Shared.loose(modes[mode]);
-            if (!all) Sync.copy(data, Theme.now.modes[mode], kept[mode], { keepLocks: true });
-            return [mode, data];
+            const now = Theme.now.modes[mode], data = Shared.loose(worn[mode]);
+            if (all) return [mode, data];
+            Sync.copy(data, now, kept[mode], { keepLocks: true });
+            // The part for the sign-in pages says where the script runs, too. That
+            // goes with the script, or a new one would run where nobody has put it
+            return [mode, runWhere(data, kept[mode].includes('canvas') ? now : worn[mode])];
         };
         const from = Object.keys(kept).filter((mode) => isFrom(mode, place));
         if (from.length) Theme.replace({ modes: { ...Theme.now.modes, ...Object.fromEntries(from.map(updated)) } });
         Gallery.showThemes();
         sayInstalled(local);
-        return true;
+        return { isMoved };
     }
 
     // Downloaded first where only its version is known
@@ -17167,7 +17285,8 @@ const Updates = (() => {
     function listenToOne() {
         asking = Gallery.about('update-modal', 'update-confirm-btn', async ({ local, remote, to }) => {
             // The warning stood above this button
-            if (await install(local, remote, { asked: true })) Dialog.toast(`Updated "${local.name}" to v${to}!`);
+            const done = await install(local, remote, { asked: true });
+            if (done) Dialog.announce(`Updated "${local.name}" to v${to}!`, done.isMoved);
             Dialog.hide('update-modal');
         });
         $('update-skip-btn').addEventListener('click', () => Dialog.hide('update-modal'));
@@ -17253,11 +17372,11 @@ const Updates = (() => {
     // Update All shows no dialog for each theme, so what theirs would say is here
     function batchWarning(updates) {
         const count = (is) => updates.filter(({ local, remote }) => is(local, remote)).length;
-        const scripts = count((local, remote) => scriptRisk(local, remote) === 'adds'), css = count(addsRemoteCss), unknown = count((local, remote) => !remote);
+        const scripts = count((local, remote) => scriptRisk(local, remote) === 'adds'), there = count((local, remote) => remote && reachesSignIn(local, remote)), css = count(addsRemoteCss), unknown = count((local, remote) => !remote);
         const says = [
-            scripts && html`${scripts} of these ${scripts > 1 ? 'updates add or change' : 'update adds or changes'} a <b>Canvas FX script</b> (JavaScript) that will run in the browser of <b>every user</b> on this instance.`,
+            scripts && html`${scripts} of these ${scripts > 1 ? 'updates add or change' : 'update adds or changes'} a <b>Canvas FX script</b> (JavaScript) that will run in the browser of <b>every user</b> on this instance.${there ? ` ${there === scripts ? scripts > 1 ? 'They' : 'It' : `${there} of them`} also run${there > 1 ? '' : 's'} on the sign-in page, where a hostile script could read passwords.` : ''}`,
             css && html`${css} of these ${css > 1 ? 'updates change' : 'update changes'} <b>custom CSS</b>, which is applied instance-wide and can restyle or overlay any part of the interface.`,
-            unknown && html`${unknown} ${unknown > 1 ? 'updates have' : 'update has'} not been downloaded yet, so ${unknown > 1 ? 'they' : 'it'} may also add a Canvas FX script.`,
+            unknown && html`${unknown} ${unknown > 1 ? 'updates have' : 'update has'} not been downloaded yet, so ${unknown > 1 ? 'they' : 'it'} may also add a Canvas FX script${updates.some(({ local, remote }) => !remote && reachesSignIn(local)) ? ', on the sign-in page too, where a hostile one could read passwords' : ''}.`,
         ].filter(Boolean);
         if (!says.length) return '';
         return html`<div style="background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.3); border-radius:10px; padding:10px 12px; margin-top:12px; font-size:0.68rem; color:var(--text-muted); text-align:left;"><b style="color:#ef4444;">⚠️ Security Warning</b><br>${
@@ -17315,7 +17434,11 @@ const Updates = (() => {
 
     async function installOne(item) {
         const update = offered[item];
-        if (!isComing(update)) await whileComing([update], () => bringIn(update));
+        if (isComing(update)) return;
+        await whileComing([update], async () => {
+            const done = await bringIn(update);
+            if (done.isMoved) Dialog.announce(`Updated "${update.local.name}" to v${update.to}!`, true);
+        });
     }
 
     // A second click tries again only what failed
@@ -17328,19 +17451,25 @@ const Updates = (() => {
     // times
     async function installThese(updates, list) {
         const isRisky = ({ local, remote }) => scriptRisk(local, remote) !== 'none' || addsRemoteCss(local, remote);
+        const there = updates.filter(({ local, remote }) => reachesSignIn(local, remote)), may = there.some(({ remote }) => remote) ? '' : ' may';
         if (updates.some(isRisky) && !await Dialog.confirm(`Install ${updates.length} update${updates.length === 1 ? '' : 's'}?`,
-            'Some of these updates add or change a Canvas FX script, JavaScript that runs in the browser of every user on this instance, or custom CSS, which is applied instance-wide. Each update replaces all four of its theme\'s modes, so changes you made to them are lost.\n\nOnly continue if you trust the source.',
+            `Some of these updates add or change a Canvas FX script, JavaScript that runs in the browser of every user on this instance, or custom CSS, which is applied instance-wide.${
+                there.length ? ` Some of the scripts${may} also run on the sign-in page, where a hostile script could read passwords.` : ''} Each update replaces all four of its theme's modes, so changes you made to them are lost.\n\nOnly continue if you trust the source.`,
             'Install all')) return Dialog.toast('Updates cancelled');
 
-        let failed = 0;
-        for (const update of updates) if (!await bringIn(update, true)) failed++;
+        let failed = 0, isMoved = false;
+        for (const update of updates) {
+            const done = await bringIn(update, true);
+            if (!done) failed++;
+            isMoved ||= Boolean(done.isMoved);
+        }
         if (list === offered) {
             const left = list.some(isLeft);  // without a failure, one that its row is still installing
             showAllButton(failed ? 'Retry Failed' : left ? 'Update All' : 'All Updated!', left);
         }
-        Dialog.toast(failed
+        Dialog.announce(failed
             ? `⚠️ Updated ${updates.length - failed} of ${updates.length}: ${failed} could not be applied`
-            : `Updated ${updates.length} theme(s)!`);
+            : `Updated ${updates.length} theme(s)!`, isMoved);
     }
 
     function start() {
@@ -17358,7 +17487,7 @@ const Updates = (() => {
         });
     }
 
-    return { start, compare, manifest, theme, install, scriptRisk, addsRemoteCss, scriptWarning, diff };
+    return { start, compare, manifest, theme, comesAsItIs, install, scriptRisk, reachesSignIn, addsRemoteCss, scriptWarning, diff };
 })();
 """
 
@@ -17480,9 +17609,13 @@ const Community = (() => {
             if (!theme) throw new Error('Invalid theme format');
             const known = Library.themes.find(({ updateUrl }) => updateUrl && Net.rawAddress(updateUrl) === Net.rawAddress(importUrl));
             if (!known) {
-                Library.addTheme(theme);
-                Dialog.toast(`✓ Installed "${theme.name}"`);
-            } else if (await Updates.install(known, file)) Dialog.toast(`✓ Updated "${theme.name}" to v${theme.version}`);
+                const stays = Updates.comesAsItIs(file);
+                Library.addTheme(stays ? theme : Format.inAppOnly(theme));
+                Dialog.announce(`✓ Installed "${theme.name}"`, !stays && Dialog.runsAtSignIn(theme));
+            } else {
+                const done = await Updates.install(known, file);
+                if (done) Dialog.announce(`✓ Updated "${theme.name}" to v${theme.version}`, done.isMoved);
+            }
             Gallery.showThemes();
         } catch (error) {
             Dialog.toast(`Error: ${error.message}`);
@@ -17781,12 +17914,26 @@ const Transfer = (() => {
         return isOther ? [] : [null];
     }
 
-    // Every theme and preset in these files. `warned`: a dialog has said already
-    // that there is a script in them.
-    async function takeThemes(files, { apply = true, warned = false, say = Dialog.toast } = {}) {
+    // On the sign-in page a hostile script could read a password, and a file doesn't
+    // say who wrote it. So a theme comes in with its animation in the app only, and
+    // the notice says so. Two kinds come in as they are: one that this project has
+    // published, and one of a backup from disk, which has to be what was saved. In
+    // a personal designer nothing ever runs there.
+    const isExact = (from, isBackup) => CONFIG.personal || (from === 'disk' && isBackup);
+
+    // Whether this theme is among them. Where its animation runs makes no other
+    // theme of it, but a backup may hold it twice for that.
+    function has(themes, theme, exactly) {
+        const seen = exactly ? (one) => one : Format.inAppOnly, wanted = seen(theme);
+        return themes.some((other) => Format.sameTheme(seen(other), wanted));
+    }
+
+    // Every theme and preset in these files. `from` is 'disk', 'published' or
+    // 'elsewhere'. `warned`: a dialog has said already that there is a script in them.
+    async function takeThemes(files, { from = 'disk', apply = true, warned = false, say = Dialog.toast } = {}) {
         const fresh = [];  // the themes, as they come to stand in front of the others
         const said = { added: [], known: [], wrong: [] };
-        let known = 0, invalid = 0, wrongThemes = 0;
+        let known = 0, invalid = 0, wrongThemes = 0, changes = false, atSignIn = 0;
 
         const left = await read(files, 'Import', (text, name) => {
             const data = JSON.parse(text);
@@ -17797,10 +17944,19 @@ const Transfer = (() => {
                 else if (one.known) said.known.push(`${label}s`);
                 else if (one.invalid) said.wrong.push(`${inSentence(label)}s`);
             }
+            const exactly = isExact(from, Boolean(listIn(data, 'themes')));
             for (const theme of themesIn(data, name)) {
-                if (!theme) wrongThemes++;
-                else if ([...fresh, ...Library.themes].some((other) => Format.sameTheme(other, theme))) known++;
-                else fresh.unshift(theme);
+                if (!theme) {
+                    wrongThemes++;
+                } else if (has([...fresh, ...Library.themes], theme, exactly)) {
+                    known++;
+                } else if (exactly || from === 'published') {
+                    fresh.unshift(theme);
+                    if (exactly && Dialog.runsAtSignIn(theme)) atSignIn++;
+                } else {
+                    fresh.unshift(Format.inAppOnly(theme));
+                    changes ||= Dialog.runsAtSignIn(theme);
+                }
             }
         }, () => Library.refuses() || Saves.refuses());
         if (!left) return;
@@ -17814,7 +17970,7 @@ const Transfer = (() => {
         } else if (wrongThemes) {
             said.wrong.push('themes');
         }
-        say(taken(said, invalid, saidOf(left)));
+        say(taken(said, invalid, saidOf(left)) + Dialog.atSignIn(atSignIn) + (changes ? Dialog.IN_APP_ONLY : ''), changes || atSignIn ? 8000 : undefined);
     }
 
     // Into the gallery first, so that a no keeps the theme there. False when it
@@ -17822,7 +17978,7 @@ const Transfer = (() => {
     async function addThemes(fresh, apply, warned) {
         Library.edit('themes', (list) => [...fresh, ...list], { moved: Library.pushedBy(fresh.length) });
         const [first] = Library.themes;
-        const said = apply && (warned || await Dialog.aboutScript(first.name, { after: first }));
+        const said = apply && (warned || await Dialog.aboutScript(first.name, { after: first, others: fresh.slice(1) }));
         const applied = !said || use(first);
         Gallery.showThemes();
         return applied;
@@ -17884,12 +18040,12 @@ const Transfer = (() => {
         say(fetching, 'loading');
         await Controls.busy($(`${ids}-url-load-btn`), html`<span class="spin">⟳</span> Loading...`, async () => {
             try {
-                const text = await Library.arriving(Net.outside(address, AT_MOST));
+                const { text, address: answered } = await Library.arriving(Net.outside(address, AT_MOST));
                 const problem = isFromLink(kind, address) && Gate.linkProblem(text, kind === 'css');
                 if (problem) throw new Error(problem);
                 const file = new File([text], nameFor(kind, address, text));
                 Dialog.hide(dialog);
-                await take([file]);
+                await take([file], { from: Net.isPublished(answered) ? 'published' : 'elsewhere' });
             } catch (error) {
                 say(`Error: ${error.message}`, 'error');
             }
@@ -17921,13 +18077,14 @@ const Transfer = (() => {
         const files = (ending) => all.filter(({ name }) => name.endsWith(ending));
         const scripts = files('.js'), snippets = files('.css'), json = files('.json'), gradients = [], themes = [];
         if (!scripts.length && !snippets.length && !json.length) return Dialog.toast('Error: Only .json, .js, or .css files are supported.');
-        const said = [], say = (text) => said.push(text);  // in one message, or the last would hide the others
+        let time;
+        const said = [], say = (text, ms) => { said.push(text); time ??= ms; };  // in one message, or the last would hide the others
         if (scripts.length) await takePresets('canvas', scripts, say);
         if (snippets.length) await takePresets('css', snippets, say);
         for (const file of json) (await holdsGradients(file) ? gradients : themes).push(file);
         if (gradients.length) await takePresets('gradients', gradients, say);
         if (themes.length) await takeThemes(themes, { say });
-        if (said.length) Dialog.toast(said.join(' | '));
+        if (said.length) Dialog.toast(said.join(' | '), time);
     }
 
     // A picture gives its palette, a theme or a backup is offered
@@ -17955,7 +18112,7 @@ const Transfer = (() => {
         const isTheme = !data.canvas_presets && !data.css_presets;
         const themes = listIn(data, 'themes')?.map(Format.fromEntry) ?? (isTheme ? [Format.fromFile(data, OFFERED)] : []);
         const found = themes.filter(Boolean);
-        return found.length > 0 && found.every((theme) => Library.themes.some((other) => Format.sameTheme(other, theme)));
+        return found.length > 0 && found.every((theme) => has(Library.themes, theme, isExact('elsewhere')));
     }
 
     // Looks at the list and at the top level: a theme beside a list that isn't
@@ -17976,7 +18133,7 @@ const Transfer = (() => {
     }
 
     async function takeOffered(how) {
-        if (offered) await takeThemes([new File([offered], `${OFFERED}.json`)], how);
+        if (offered) await takeThemes([new File([offered], `${OFFERED}.json`)], { from: 'elsewhere', ...how });
         offered = null;
         Dialog.hide('import-clipboard-modal');
     }
@@ -18857,7 +19014,9 @@ const Reset = (() => {
 
     const ALL_MODES = ['dark', 'oled', 'light', 'her'];  // in the order in which a theme is saved, which counts
     const each = (modes, value) => Object.fromEntries(modes.map((mode) => [mode, value(mode)]));
-    const defaults = (mode) => Format.freshMode({ l: Format.defaultLightness(mode) });
+    // An animation starts in the app only, as a hostile one could read a password
+    // on the sign-in page. A saved theme that doesn't say shows it on both
+    const defaults = (mode) => Format.freshMode({ l: Format.defaultLightness(mode), canvasShowAuth: false });
     const freshModes = () => each(ALL_MODES, defaults);
 
     // The theme as it is, in front of the gallery

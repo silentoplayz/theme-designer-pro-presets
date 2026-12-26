@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.9-blue)
+![Version](https://img.shields.io/badge/version-1.29.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -49,7 +49,7 @@ Unlike the [Tool variant](../tools/) which runs inside an AI chat iframe, this v
 - 🌓 **True OS Integration & System Mode:** The System mode acts as a proxy, automatically swapping between your Light and Dark designs based on Operating System preference. The engine generates CSS with native `@media (prefers-color-scheme)` blocks, so custom styles, variables, and Canvas FX adapt even if browser class management is delayed.
 - 🔄 **Selective Cross-Mode Synchronization:** Duplicate your setup from one mode to another using the **Sync** button in the footer. The Selective Sync modal lets you copy exactly what you need (OKLCH Palette, Variable Overrides, Custom CSS Snippet, Canvas FX Script, Gradient Background, Surfaces, or Auth Page Visibility) to any combination of target modes at once. Colored delta badges show which settings differ between modes. When both modes show the same gallery theme, the target gets the theme's own version of each part, except for parts you left out or changed, which come from the current mode.
 - 🔄 **Live Cross-UI Detection:** If you change the Open WebUI theme natively (via OS settings or keyboard shortcuts) while the designer is open, the designer instantly switches its internal tab to match your live environment.
-- 🔑 **Auth Page Theming:** Selectively opt in your custom theme components (Foundation Colors, Custom CSS, Canvas FX, and Gradient Background) to display on the Open WebUI Login and Signup screens. Each component has its own **Shows on** choice: **App**, **App + sign-in** (the default) or **Sign-in only**, which keeps that component off the rest of Open WebUI. The **Backgrounds** tab can also give the sign-in page a picture of its own.
+- 🔑 **Auth Page Theming:** Selectively opt in your custom theme components (Foundation Colors, Custom CSS, Canvas FX, and Gradient Background) to display on the Open WebUI Login and Signup screens. Each component has its own **Shows on** choice: **App**, **App + sign-in** or **Sign-in only**, which keeps that component off the rest of Open WebUI. A new theme starts with its colors, custom CSS and gradient on both, and with its animation in the app only, because a hostile script on the sign-in page could read a password. For the same reason a theme from a file, the clipboard or an address comes in with its animation in the app only, and the notice says so. Themes published in this repository come in as they are, from Community Themes, an install link or their address on the `main` branch, and so does a gallery backup from disk. The **Backgrounds** tab can also give the sign-in page a picture of its own.
 - 🎇 **Canvas FX Animations (Web Worker Powered):** Inject interactive JavaScript animations directly into the background of Open WebUI. Animations run on a Background Web Worker via `OffscreenCanvas`, so they don't block the page. A script that uses `document`, or a browser without `OffscreenCanvas`, runs on the main thread instead. A script whose first characters are `/* tdp:isolated */` always runs in a sandboxed frame with no cookies, storage, page or network access. The structural transparency layer makes native UI panels see-through so animations show behind the interface. Drag & drop `.js` files anywhere on the designer to import animations instantly.
 - 🎨 **Theme-Aware Animations:** Canvas FX scripts can draw in the theme's own colors. The engine sends the active mode's palette (background, surface, text, muted and three accents in the theme's hue, as hex and as 0 to 1 floats for WebGL) with `init` and again whenever it changes, so a script that uses it recolors live as you edit the palette or switch modes. It's opt-in: scripts that ignore it keep their own colors.
 - 🔊 **Context-Aware Animations:** Canvas FX scripts can react to conversation data in real time. A DOM observer scans chat messages for DOM-based token estimation (at most every 2 seconds, during streaming too), while a Socket.IO WebSocket interceptor extracts exact token counts from `chat:completion` responses. Both feed a `context` message to the animation for data-driven visual effects. External scripts can also dispatch custom context data via the `owui-canvas-context` CustomEvent API, which reaches scripts that read `context`.
@@ -61,13 +61,13 @@ Unlike the [Tool variant](../tools/) which runs inside an AI chat iframe, this v
 - 👤 **Personal Themes:** With **Allow Personal Themes** on, every user, admins included, gets a **Themes** tab in the *Personal* section of Settings for a theme only they see. It's saved with their account, so it follows them to every browser, and their saves update only their own open pages.
 - 👩‍💻 **IDE-Grade Custom CSS Editor:** Write raw CSS directly within the tool. The editor features Tab trapping (2-space indent), smart auto-indentation, auto-closing pairs (brackets, quotes, parentheses), and a synced line number gutter. Save your favorite tweaks to your own Custom CSS Preset Gallery, which starts empty. Includes a smart parser that safely extracts and hoists `@keyframes`!
 - 🛡️ **Auto-Scoped CSS Injection:** Write Custom CSS without fear of breaking other modes. The Auto-Scope toggle wraps your code in the mode's selector (for example `html.dark` or `html[data-theme="her"]`) as a native CSS nesting block, so tweaks only apply when they should. User CSS is automatically sanitized to prevent spoofing of the internal `OWUI_*` marker comments used for auth-page stripping and the `/*[FX]*/` marker the Sidebar Transparency valve rewrites.
-- 🎯 **Variable Overrides & Manual CSS Variables:** Hand-pick and override color variables with a native color picker. Each swatch features an `Aa` contrast preview badge. Click directly on any variable name to instantly copy its CSS declaration (e.g., `--color-gray-800: #1a1a2e;`). The Manual Variable Overrides code editor lets you write raw CSS custom property declarations injected _after_ the generated palette for maximum priority.
+- 🎯 **Variable Overrides & Manual CSS Variables:** Hand-pick and override color variables with a native color picker. Each swatch features an `Aa` contrast preview badge. Click directly on any variable name to instantly copy its CSS declaration (e.g., `--color-gray-800: #1a1a2e;`). The Manual Variable Overrides code editor lets you write raw CSS custom property declarations injected _after_ the generated palette, so they win over it. The palette's own twelve steps are the exception: while the palette is on, set those in **Core Palette**.
 - 🔒 **Smart Locking / Pinning:** Lock specific color variables using the 🔒 icon (or bulk "Lock All" / "Unlock All" buttons). Locked colors are pinned and protected from sliders, randomization, or image extraction.
 - 📋 **Smart Clipboard Parsing & Image Extraction:** Upload an image or press `Ctrl+V` to paste one from your clipboard to calculate dominant colors. The tool also features a Smart JSON paste listener: paste a Theme Designer JSON configuration, or a Canvas FX, CSS or gradient preset backup, and the tool will parse and prompt you to apply it (with a security warning if untrusted Canvas FX scripts are detected).
 - 🎨 **Gradient Background Builder:** Design rich CSS gradient backgrounds using the dedicated Gradient tab. Choose between linear, radial, and mesh gradient types (conic ones come in through imported themes and presets), add and position color stops visually, control direction and strength, and enable smooth gradient animation with configurable speed. Ships with 12 built-in gradient presets: Midnight, Emerald, Amethyst, Sapphire, Aurora (animated), Sunset, Ocean, Neon, Nebula (mesh), Lagoon (mesh), Ember (mesh), and Arctic (mesh). Save, import, and export custom gradient presets. The gradient layer applies the same structural transparency rules as Canvas FX.
 
 - 📋 **Theme Metadata & Versioning:** Attach rich metadata when saving: Name, Description, Author, Theme Version, Target Open WebUI Version, Repository URL, and Theme Update URL. Metadata is embedded in exported `.json` files and preserved through imports.
-- 🔄 **OTA Theme Update Checking:** Themes with a Theme Update URL can be checked for updates against a remote JSON endpoint. Use the per-snapshot ⟳ button or the global "Updates" header button to check all themes at once. Shows a detailed update modal with version comparison. An update asks before it switches on parts you left out when you applied the theme. The **Enable Theme Update Checks** valve turns all of these requests off.
+- 🔄 **OTA Theme Update Checking:** Themes with a Theme Update URL can be checked for updates against a remote JSON endpoint. Use the per-snapshot ⟳ button or the global "Updates" header button to check all themes at once. Shows a detailed update modal with version comparison. An update asks before it switches on parts you left out when you applied the theme. An update leaves the animation's **Shows on** choice as you have it. An animation that it adds to a mode without one goes where the theme's other modes have theirs, and a theme's first animation comes in as from an import. The warning says when the script would run on the sign-in page too. The **Enable Theme Update Checks** valve turns all of these requests off.
 - 🌐 **Community Theme Import via URL:** Import themes directly from the web. The Import button opens a dual-mode dialog where you can paste a URL to a remote `theme.json` file, or use the classic file picker. Theme Designer Pro auto-converts `github.com` URLs to raw content.
 - 📦 **JSON Viewer:** Inspect your current theme state at any time. The JSON Viewer modal displays your full configuration in a read-only, formatted code block with Copy and Collapse buttons.
 - 📚 **Theme Library & Snapshots:** Save multiple "Snapshots" of your designs. Each snapshot captures your entire configuration (all modes, overrides, locks, manual variables, custom CSS, Canvas FX, and gradient background). Manage your library with inline Save, Import, Export, and Search buttons.
@@ -245,7 +245,7 @@ Valves are configured in the Admin Panel under **Functions → Theme Designer Pr
 
 | Valve | Type | Default | Description |
 |---|---|---|---|
-| **Enable Canvas API Access** | `bool` | `false` | ⚠️ Gives every Canvas FX script **each viewer's own auth token**, not just yours. Canvas FX scripts run on every user's page, so a script can call the API as whoever is viewing. Scripts referencing `document` run on the main thread, outside a Worker's isolation, and an installed theme can replace its script later via its update URL, so enabling this trusts every theme author on an ongoing basis. Only enable if you wrote or fully reviewed every installed script. When disabled (default), `env.authToken` is an empty string and everything else works. A script marked `/* tdp:isolated */` gets an empty token either way. On Open WebUI 0.14.2 and later the token is always empty, because the browser keeps the sign-in in a cookie scripts can't read. A script that isn't isolated still reaches the API as the viewer through that cookie, whatever this valve says. |
+| **Enable Canvas API Access** | `bool` | `false` | Off is no lock: a script can still call the API as whoever is viewing, because the browser sends their sign-in along, and before Open WebUI 0.14.2 it can also read their token. Only a script marked `/* tdp:isolated */` is cut off. ⚠️ On gives every Canvas FX script **each viewer's own auth token**, not just yours. Canvas FX scripts run on every user's page, so a script can call the API as whoever is viewing. Scripts referencing `document` run on the main thread, outside a Worker's isolation, and an installed theme can replace its script later via its update URL, so enabling this trusts every theme author on an ongoing basis. Only enable if you wrote or fully reviewed every installed script. When disabled (default), `env.authToken` is an empty string and everything else works. A script marked `/* tdp:isolated */` gets an empty token either way. On Open WebUI 0.14.2 and later the token is always empty, because the browser keeps the sign-in in a cookie scripts can't read. |
 | **Enable URL Import** | `bool` | `true` | Allow importing themes, CSS snippets, and canvas scripts from remote URLs. When disabled, all URL import buttons are hidden. It's a convenience switch in the browser, not a security boundary. |
 | **Allowed Import Domains** | `str` | `""` | Comma-separated allowlist of domains for URL imports (e.g., `raw.githubusercontent.com, openwebui.com`), each one with its subdomains. Empty = allow all. It also covers theme update checks and Community Themes, whether or not Enable URL Import is on. The browser enforces it as a guardrail, not a security control. |
 
@@ -506,7 +506,7 @@ The fallback is automatic: Worker errors are caught, the Worker is terminated, a
   - _Reason:_ Deleting the function without disabling it first leaves its whole theme in memory: Open WebUI dispatches `function.deleted` after the row is gone, and only to active functions, so the plugin never receives it. Disable, then delete, to strip the theme; its bootloader then stays in `/static/loader.js`, inactive. Either way what is left serves until a container restart clears it, unless another installed plugin that shares the registry handles the deletion: it removes the fragments on the worker that handles it and turns them off on the others.
 
 - **Theme works but not on the auth/login page.**
-  - _Check:_ Ensure **Shows on** is **App + sign-in** or **Sign-in only** for each feature you want on auth pages (Colors, CSS, Canvas, Gradient). Also verify the `enable_auth_page_theming` valve is `true`.
+  - _Check:_ Ensure **Shows on** is **App + sign-in** or **Sign-in only** for each feature you want on auth pages (Colors, CSS, Canvas, Gradient). A new theme's animation starts on **App**. Also verify the `enable_auth_page_theming` valve is `true`.
 
 - **Theme reverts after disabling the function.**
   - _Reason:_ Toggling the function OFF triggers the `function.disable_started` lifecycle event, which broadcasts a `theme-disable` SSE event to strip the theme from all clients and withdraws the CSS fragment from `custom.css`. When re-enabled, the `function.enable_started` event republishes everything automatically.
@@ -559,6 +559,49 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.29.0
+
+The function has been rewritten from scratch, and many old bugs are fixed on the way. Your themes, gallery and settings stay as they are, and no published theme looks different. Paste the new file over the old one, as with any update. There is nothing to change by hand.
+
+- **You can see what it does before you install it.** The file now starts with a guide: every address it answers and who may use it, every file it writes, everything it keeps in the browser, and every other site it asks. A test compares the guide with the code and fails when they don't agree.
+
+Where animations run:
+
+- **A new theme's animation runs in the app only,** not on the sign-in page, until you choose otherwise under **Shows on** in the Canvas FX tab. Themes you saved before keep their choice.
+- **An imported theme starts the same way, and a notice says so.** That goes for a theme from a file, the clipboard, a link or an address, your own exports included. Themes published in this repository come in as they are, and so does a gallery backup from disk.
+- **A theme update leaves your choice alone.** If the update brings a theme's first animation, it comes in as from an import.
+- **Questions about a script now say when it would also run on the sign-in page,** before you apply a theme and before you update one.
+
+Nothing gets lost:
+
+- **A change made right before you leave is saved.** A slider, or text typed in an editor, needed up to half a second to be saved, and closing the tab or Settings in that time dropped it. If something still can't reach the server, the browser asks before you leave.
+- **Text you just typed stays** when you go on to another control or another mode. A repaint could replace it with the text from before.
+- **A Factory Reset stays.** Another open designer, or a browser that still had a copy, could bring the old theme and gallery back. The same goes for **Use instance theme**.
+- **Opening your personal designer no longer gives you a theme of your own.** With **Enable Auth Page Theming** off it did, and you stopped following the instance's theme without having changed anything.
+- **A worker keeps its settings when the database doesn't answer for a moment.** It went back to the defaults until its next event.
+
+In the designer:
+
+- **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.
+- **The designer in the Admin Panel stays open.** On Open WebUI up to 0.13.5 it could close by itself when you opened it while a page was still loading.
+- **The Tab key gets into the designer in Settings,** and a search in Settings no longer closes it.
+- **Messages show in front of the Docs and of dialogs,** and long ones are no longer cut off.
+- **An import names the files it left out** and why. A file that was too large was called "Already in library", and a broken one beside a good one wasn't mentioned.
+- **The contrast report rates the colors people really get.** With the palette on it counted Manual Overrides of the palette's own steps, which have no effect then. It now tells you so.
+- **Random gives a mesh gradient a nearly black base,** as it was meant to. Two out of three were clearly colored.
+- **When a proxy answers the AI Consultant with a page of its own, your colors stay.** It took hue, chroma and lightness out of every mode you had chosen.
+- **Enable Canvas API Access now begins with "Off is no lock"** and says what a script can still reach. Nothing about the setting itself changed.
+
+On every page:
+
+- **A theme's custom CSS goes when the theme does.** Open pages kept the rules of the theme they were loaded with until their next reload.
+- **An animation that fails right after its start rests** until its mode gets another one, or the page is loaded again. It was started again with every repaint.
+- **A proxy's sign-in or error page is no longer taken for the theme.**
+
+Smaller fixes: the animation, snippet or gradient in use keeps its mark when you delete another one. A gradient that differs only in its settings is imported. A gallery stays empty once you deleted its last animation. Palette steps from a theme file stay when you move a palette slider. A background picture without a strength shows fully in the designer, as it does on pages. The numbers on light palette steps are dark. A theme without a name is called "Unnamed" and no longer "undefined".
+
+If you need to go back, paste 1.28.9 over it. Your themes and gallery stay.
 
 ## 📝 What's New in 1.28.9
 

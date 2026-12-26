@@ -28,18 +28,6 @@ her.canvasScript: removed
 her.canvasShowAuth: removed
 her.canvasAuthOnly: removed
 
-#=# 23013c1d28c9
-_shippedVars: 12 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "oklch(0.980 0.037 266)", "--color-gray-100": "oklch(0.940 0.037 266)", "--color-gray-200": "oklch(0.920 0.037 266)", "--color-gray-300": "oklch(0.850 0.037 266)", "--color-gray-400": "oklch(0.770 0.037 266)", "--color-gray-500": "oklch(0.690 0.037 266)", "--color-gray-600": "oklch(0.510 0.037 266)", "--color-gray-700": "oklch(0.420 0.037 266)", "--color-gray-800": "oklch(0.320 0.037 266)", "--color-gray-850": "oklch(0.270 0.037 266)", "--color-gray-900": "oklch(0.200 0.037 266)", "--color-gray-950": "oklch(0.160 0.037 266)"}
-accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b09cbf on #10071c = 7.81 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# 320d89afa1b1
 data-theme 'dark', class 'dark'
 /theme.css, changed:
@@ -606,3 +594,14 @@ html[data-theme="oled-dark"] #sidebar:not(.h-full) { background-color: var(--col
 /*[OWUI_LIVE_SURFACES_END]*/
 /*[OWUI_STRUCTURAL_END]*/
 
+
+#=# e7800dec41fe
+_shippedVars: 12 overridden, defaults false
+accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
+contrast Main text on background: #060c1d on #edf9ff = 18.18 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #5c667c on #edf9ff = 5.37 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #060c1d on #e0ebff = 16.23 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #060c1d on #edf9ff = 18.18 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode

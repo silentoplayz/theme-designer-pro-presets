@@ -466,10 +466,9 @@ each mode's customCSS, changed:
 
 #=# designer: dark mode
 _shippedVars: 1 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "oklch(0.920 0.030 200)", "--color-gray-100": "oklch(0.880 0.030 200)", "--color-gray-200": "oklch(0.860 0.030 200)", "--color-gray-300": "oklch(0.790 0.030 200)", "--color-gray-400": "oklch(0.710 0.030 200)", "--color-gray-500": "oklch(0.630 0.030 200)", "--color-gray-600": "oklch(0.450 0.030 200)", "--color-gray-700": "oklch(0.360 0.030 200)", "--color-gray-800": "oklch(0.260 0.030 200)", "--color-gray-850": "oklch(0.210 0.030 200)", "--color-gray-900": "oklch(0.140 0.030 200)", "--color-gray-950": "oklch(0.100 0.030 200)"}
 accentVars: {"--tdp-accent": "oklch(0.74 0.120 200.0)", "--tdp-accent-2": "oklch(0.74 0.120 240.0)", "--tdp-accent-3": "oklch(0.74 0.120 160.0)"}
-contrast Main text on background: #cfebec on #0b1020 = 15.10 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #8ca8a9 on #0b1020 = 7.47 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #cfebec on #000d0e = 15.74 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #8ca8a9 on #000d0e = 7.79 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #cfebec on #051c1e = 14.06 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #cfebec on #000506 = 16.35 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
@@ -480,10 +479,9 @@ buildGradientCss(.scope): 927 chars, sha256 3718f090f47c
 
 #=# designer: oled mode
 _shippedVars: 1 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "oklch(0.780 0.030 200)", "--color-gray-100": "oklch(0.740 0.030 200)", "--color-gray-200": "oklch(0.720 0.030 200)", "--color-gray-300": "oklch(0.650 0.030 200)", "--color-gray-400": "oklch(0.570 0.030 200)", "--color-gray-500": "oklch(0.490 0.030 200)", "--color-gray-600": "oklch(0.310 0.030 200)", "--color-gray-700": "oklch(0.220 0.030 200)", "--color-gray-800": "oklch(0.120 0.030 200)", "--color-gray-850": "oklch(0.070 0.030 200)", "--color-gray-900": "oklch(0.000 0.030 200)", "--color-gray-950": "oklch(0.000 0.030 200)"}
 accentVars: {"--tdp-accent": "oklch(0.74 0.120 200.0)", "--tdp-accent-2": "oklch(0.74 0.120 240.0)", "--tdp-accent-3": "oklch(0.74 0.120 160.0)"}
-contrast Main text on background: #a2bebf on #0b1020 = 9.61 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #637d7e on #0b1020 = 4.30 (aaa false, aa false, aaLarge true)
+contrast Main text on background: #a2bebf on #000000 = 10.65 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #637d7e on #000000 = 4.77 (aaa false, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #a2bebf on #000203 = 10.55 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #a2bebf on #000000 = 10.65 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}

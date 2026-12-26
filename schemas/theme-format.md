@@ -115,7 +115,7 @@ The Show fields decide what a sign-in page shows. The Only fields take a part of
 |---|---|---|---|
 | `themeShowAuth` | boolean | true | The palette shows on the sign-in pages |
 | `customCssShowAuth` | boolean | true | The custom CSS shows on the sign-in pages |
-| `canvasShowAuth` | boolean | true | The Canvas FX animation runs on the sign-in pages |
+| `canvasShowAuth` | boolean | true | The Canvas FX animation runs on the sign-in pages. A theme started in the designer has it off, and so does one imported from a file, the clipboard or an address, whatever it says here. Themes published in this repository and gallery backups from disk keep it. |
 | `gradientShowAuth` | boolean | true | The gradient shows on the sign-in pages |
 | `themeAuthOnly` | boolean | false | The palette stays off the app's pages |
 | `customCssAuthOnly` | boolean | false | The custom CSS stays off the app's pages |

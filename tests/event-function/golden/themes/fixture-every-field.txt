@@ -633,7 +633,6 @@ buildGradientCss(.scope): 2195 chars, sha256 9c299b1addb0
 
 #=# designer: light mode
 _shippedVars: 1 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "#fefefe", "--color-gray-100": "oklch(0.953 0.040 140)", "--color-gray-200": "oklch(0.939 0.040 140)", "--color-gray-300": "oklch(0.891 0.040 140)", "--color-gray-400": "oklch(0.837 0.040 140)", "--color-gray-500": "oklch(0.782 0.040 140)", "--color-gray-600": "oklch(0.659 0.040 140)", "--color-gray-700": "oklch(0.598 0.040 140)", "--color-gray-800": "oklch(0.529 0.040 140)", "--color-gray-850": "oklch(0.495 0.040 140)", "--color-gray-900": "oklch(0.448 0.040 140)", "--color-gray-950": "#101018"}
 accentVars: {"--tdp-accent": "#b45309", "--tdp-accent-2": "oklch(0.56 0.160 180.0)", "--tdp-accent-3": "oklch(0.56 0.160 100.0)"}
 contrast Main text on background: #101018 on #fefefe = 18.77 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #859881 on #fefefe = 3.06 (aaa false, aa false, aaLarge true)
@@ -655,7 +654,6 @@ buildGradientCss(.scope): 1739 chars, sha256 5fef5034fd63
 
 #=# designer: her mode
 _shippedVars: 1 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "#fff0f5", "--color-gray-100": "oklch(0.952 0.120 77)", "--color-gray-200": "oklch(0.939 0.120 77)", "--color-gray-300": "oklch(0.890 0.120 77)", "--color-gray-400": "oklch(0.835 0.120 77)", "--color-gray-500": "oklch(0.780 0.120 77)", "--color-gray-600": "oklch(0.655 0.120 77)", "--color-gray-700": "oklch(0.593 0.120 77)", "--color-gray-800": "oklch(0.524 0.120 77)", "--color-gray-850": "oklch(0.490 0.120 77)", "--color-gray-900": "oklch(0.441 0.120 77)", "--color-gray-950": "#1a0010"}
 accentVars: {"--tdp-accent": "oklch(0.56 0.180 77.0)", "--tdp-accent-2": "oklch(0.56 0.180 117.0)", "--tdp-accent-3": "oklch(0.56 0.180 37.0)"}
 contrast Main text on background: #1a0010 on #fff0f5 = 18.10 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #b9862c on #fff0f5 = 2.92 (aaa false, aa false, aaLarge false)

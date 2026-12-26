@@ -2560,7 +2560,7 @@ test('an update that changes a script or CSS by as little as a space, or switche
     ['a space before the script', same(theme('1.1.0', { canvasScript: ' ' + script })), 'Canvas FX animation script'],
     ['a space before the CSS', same(theme('1.1.0', { customCSS: ' ' + mode.customCSS })), 'custom CSS'],
     ['no manualOverridesEnabled', same(without('manualOverridesEnabled')), 'custom CSS'],
-    ['no canvasShowAuth, which puts the script on sign-in pages', same(without('canvasShowAuth')), 'Canvas FX animation script'],
+    ['no canvasShowAuth, which would put the script on sign-in pages: it stays where it is', same(without('canvasShowAuth')), ''],
     ['no OLED mode', withoutOled, 'Canvas FX animation script'],
   ];
   await saveTheme(admin, markerTheme('instance'));
@@ -6207,9 +6207,11 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   const viaStudioByName = byName(viaStudio);
   const againByName = byName(again);
 
-  // The designer keeps every value a complete, valid file has
+  // The designer keeps every value a complete, valid file has, but for where
+  // the animation runs: one out of a file starts in the app only
+  const inApp = (t) => ({ ...t, ...Object.fromEntries(MODES.map((m) => [m, { ...t[m], canvasShowAuth: false, canvasAuthOnly: false }])) });
   const every = originals[fixtures.findIndex((f) => f.endsWith('every-field.json'))];
-  check('the designer changed the every-field fixture', differences(every, directByName.get(every.name)));
+  check('the designer changed the every-field fixture', differences(inApp(every), directByName.get(every.name)));
 
   originals.forEach((t, i) => {
     const d = directByName.get(t.name);
@@ -6232,7 +6234,7 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   // The designer keeps every value the Studio wrote, its metadata included
   fromStudio.forEach((s) => {
     const d = viaStudioByName.get(s.name);
-    check(`${s.name}: the designer changed the Studio's file`, d ? differences({ ...metaOf(s), ...modesOf(s) }, { ...metaOf(d), ...modesOf(d) }) : ['not exported']);
+    check(`${s.name}: the designer changed the Studio's file`, d ? differences({ ...metaOf(s), ...modesOf(inApp(s)) }, { ...metaOf(d), ...modesOf(d) }) : ['not exported']);
   });
 
   // Every file either side wrote is valid against the schema
@@ -8860,6 +8862,7 @@ test('with Enable Theme Update Checks off, the designer asks for no manifest and
 });
 
 test('Install All shows while something can be installed, counts exactly that, and stores a theme as its own Install button does', async ({ admin }) => {
+  const themeUrl = (name) => `${RAW}themes/${name}.json`;
   // As an author may write one: two modes, a few settings, locks as a list
   const file = (name) => ({
     name, description: 'From a file', author: 'Someone', version: '1.2.0', targetVersion: '0.13.4', repositoryUrl: '', updateUrl: themeUrl(name),
@@ -10931,7 +10934,7 @@ test('an import names the files that are too large or that nobody can read, besi
     // One that is wider than the window goes over several lines
     await page.setViewportSize({ width: 390, height: 800 });
     const again = await drop(themeFile('Moss', { h: 130 }));
-    const cut = await page.$eval('#action-toast', (e) => { const { left, right } = e.getBoundingClientRect(); return left < 0 || right > innerWidth ? `from ${Math.round(left)} to ${Math.round(right)} of ${innerWidth}` : ''; });
+    const cut = await page.$eval('#action-toast', async (e) => { await Promise.all(e.getAnimations().map((a) => a.finished.catch(() => {}))); const { left, right } = e.getBoundingClientRect(); return left < 0 || right > innerWidth ? `from ${Math.round(left)} to ${Math.round(right)} of ${innerWidth}` : ''; });
     if (cut) problems.push(`a long message is cut off, ${cut}: ${again}`);
     if (problems.length) throw new Error(problems.join('; '));
   });
@@ -11134,6 +11137,772 @@ test('the designer\'s tab bar keeps its background with Canvas FX on, and the Do
     if (keys[''] !== keys['?scope=me']) throw new Error('the two designers name other keys');
   } finally {
     await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the designer opened in the Admin Panel while Open WebUI is still on its way to a page stays open, and the next page closes it', async ({ admin }) => {
+  await setValves(admin, { show_in_admin_panel: true });
+  try {
+    const page = await openPage({ token: admin });
+    // The panel's pages arrive late, as on a slow line the first time. The bar is there before them
+    let late = true;
+    await page.route(/\/_app\/immutable\/nodes\//, async (route) => {
+      if (late) await settle(700);
+      await route.continue().catch(() => {});
+    });
+    await page.goto(BASE + '/admin');
+    await waitFor('the Admin Panel or Settings', async () => !!(await page.$('nav .tdp-admin-page-link, #settings-tabs-container')) || new URL(page.url()).pathname);
+    if (await page.$('#settings-tabs-container')) return;  // it moved into Settings
+    const state = () => page.evaluate(() => {
+      const links = [...document.querySelector('nav a[href="/admin/settings"]').parentElement.querySelectorAll('a')];
+      const colors = links.map((link) => getComputedStyle(link).color);
+      const most = colors.toSorted((a, b) => colors.filter((c) => c === b).length - colors.filter((c) => c === a).length)[0];
+      const box = document.querySelector('.tdp-admin-page');
+      return `${location.pathname}, the designer ${box?.checkVisibility() ? 'open' : 'closed'}, lit: ${links.filter((link, i) => colors[i] !== most).map((link) => link.innerText.trim()).join() || 'none'}`;
+    });
+    const USERS = '/admin/users/overview', EVALUATIONS = '/admin/evaluations/leaderboard';
+    // What it says once the page has arrived, and still half a second later
+    const expect = async (what, path, want) => {
+      await page.mouse.move(640, 500);  // off the links, which have another color under the pointer
+      await waitFor(what, async () => (await state()) === `${path}, the designer ${want}` || state());
+      await settle(500);
+      if (await state() !== `${path}, the designer ${want}`) throw new Error(`${what} didn't last: ${await state()}`);
+    };
+    const themes = 'nav .tdp-admin-page-link', evaluations = 'nav a[href="/admin/evaluations"]';
+
+    await page.click(themes);
+    if ((await state()).startsWith(USERS)) throw new Error('the panel was there already, so this tests nothing');
+    await expect('opened before the panel had its first page', USERS, 'open, lit: Themes');
+
+    // A page that opens somewhere else. Not Evaluations, which loads once the pointer is over it
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), page.click('nav a[href="/admin/functions"]', { modifiers: ['ControlOrMeta'] })]);
+    await tab.close();
+    await expect('a page opened in another tab', USERS, 'open, lit: Themes');
+
+    await page.click(evaluations);
+    await page.click(themes);
+    if (!(await state()).startsWith(USERS)) throw new Error('Evaluations was there already, so this tests nothing');
+    await expect('opened before a clicked page was there', EVALUATIONS, 'open, lit: Themes');
+    late = false;
+
+    await page.goBack();
+    await expect('Back', USERS, 'closed, lit: Users');
+    await page.click(themes);
+    await expect('opened again', USERS, 'open, lit: Themes');
+    await page.click(evaluations);
+    await expect('another page of the bar', EVALUATIONS, 'closed, lit: Evaluations');
+    await page.click(themes);
+    await expect('opened over it', EVALUATIONS, 'open, lit: Themes');
+    // Admin Panel in the menu of the account, a link like any other
+    await page.evaluate(() => { const a = document.createElement('a'); a.href = '/admin'; document.body.append(a); a.click(); a.remove(); });
+    await expect('a link from outside the bar', USERS, 'closed, lit: Users');
+    expectNoErrors(page);
+  } finally {
+    await setValves(admin, {});
+  }
+});
+
+test('Random gives a mesh a base color that is nearly black', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await page.click('.tab[data-tab="bg"]');
+    const bases = await page.evaluate(() => {
+      const seen = new Set();
+      for (let i = 0; i < 400 && seen.size < 12; i++) {
+        document.querySelector('[data-action="random-gradient"]').click();
+        if (document.getElementById('gradient-mesh-controls').style.display === 'block') seen.add(document.getElementById('mesh-bg-color').value);
+      }
+      return [...seen];
+    });
+    if (bases.length < 12) throw new Error('Random made few meshes: ' + bases);
+    const light = bases.filter((color) => !/^#0.0.0.$/.test(color));
+    if (light.length) throw new Error('not nearly black: ' + light);
+  });
+});
+
+test('the numbers on Core Palette\'s steps are dark on light colors, however the color is written', async ({ admin }) => {
+  const colors = { 50: 'white', 100: '#fff', 200: '#ffffff', 300: 'hsl(60, 100%, 90%)', 400: 'oklch(0.9 0 0)', 700: 'black', 800: '#000', 850: 'rgb(20, 20, 60)' };
+  const names = (value) => Object.fromEntries(Object.entries(colors).map(([step, color]) => [`--color-gray-${step}`, value(color)]));
+  await inDesigner(admin, { flags: { overrides: names((color) => color), locks: names(() => true) } }, async (page) => {
+    const text = await page.$$eval('#ramp-gray .ramp-block', (steps) => Object.fromEntries(steps.map((step) => [step.innerText.trim(), step.style.color.startsWith('rgba(0, 0, 0') ? 'dark' : 'light'])));
+    const wrong = Object.keys(colors).filter((step) => text[step] !== (step < 500 ? 'dark' : 'light'));
+    if (wrong.length) throw new Error('hard to read: ' + wrong.map((step) => `a ${text[step]} number on ${colors[step]}`).join(', '));
+  });
+});
+
+test('a background picture whose strength is empty shows fully in the designer, as it does on pages, and a save leaves it so', async ({ admin }) => {
+  try {
+    const url = 'https://example.test/picture.png';
+    const theme = hidingBackgrounds(markerTheme('instance'), { chat: '', dimming: '', models: { someone: '', another: null }, pages: { workspace: { source: 'url', url, share: '' } } });
+    await saveTheme(admin, theme);
+    const page = await openWatchedDesigner(admin, '', (p) => p.context().route('https://example.test/**', (route) => route.abort()));
+    await page.click('.tab[data-tab="backgrounds"]');
+    const shown = await page.evaluate(() => [
+      ...['chat', 'pages'].map((kind) => `${kind}: ${document.querySelector(`.hidden-bg-slider[data-bg-kind="${kind}"]${kind === 'pages' ? '[data-bg-id="workspace"]' : ''}`).value}%`),
+      `dimming: ${document.getElementById('hidden-bg-dimming-val').textContent}`].join(', '));
+    if (shown !== 'chat: 100%, pages: 100%, dimming: 100%') throw new Error('the designer shows ' + shown);
+    // Any change saves the whole tab
+    await page.evaluate(() => { const box = document.getElementById('toggle-custom-css'); box.click(); });
+    await waitFor('the save', async () => (await savedState(admin)).dark.customCssEnabled === true || 'not saved');
+    const { chat = 100, dimming = 100, models = {}, pages = {} } = (await savedState(admin))._hiddenBackgrounds || {};
+    const saved = JSON.stringify([chat, dimming, models, pages.workspace?.share]);
+    if (saved !== '[100,100,{},100]') throw new Error('the designer saved ' + saved);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('palette steps set in a theme file without a list of locks are locked, so a palette slider leaves them', async ({ admin }) => {
+  const file = themeFile('Steps', { overrides: { '--color-gray-900': '#123456' } });
+  await inDesigner(admin, {}, async (page) => {
+    await importFiles(page, THEME_FILES, [{ name: 'steps.json', text: JSON.stringify(file) }]);
+    const steps = async () => { const { h, overrides, locks } = (await savedState(admin)).dark; return `hue ${h}, 900 ${overrides?.['--color-gray-900']}, locked ${locks?.['--color-gray-900']}`; };
+    await waitFor('the theme saved', async () => (await steps()) === 'hue 250, 900 #123456, locked true' || steps());
+    await page.click('.tab[data-tab="lch"]');
+    await page.focus('#sl-h');
+    await page.keyboard.press('ArrowRight');
+    await waitFor('another hue with the step kept', async () => (await steps()) === 'hue 251, 900 #123456, locked true' || steps());
+  });
+});
+
+test('a gradient that differs from one in the gallery only in a setting is imported, and the same one is not', async ({ admin }) => {
+  const dawn = { name: 'Dawn', type: 'linear', angle: 135, intensity: 100, animation: false, speed: 8, stops: [{ color: '#112233', position: 0 }, { color: '#445566', position: 100 }] };
+  const GRADIENT_FILES = ['#import-gradient-btn', '#import-gradient-modal', '#import-gradient-file-trigger-btn'];
+  await inDesigner(admin, { library: { gradient_presets: [dawn] } }, async (page) => {
+    await page.click('.tab[data-tab="bg"]');
+    const count = async () => (await savedLibrary(admin)).gradient_presets.length;
+    const bring = async (change, says) => {
+      await importFiles(page, GRADIENT_FILES, [{ name: 'dawn.json', text: JSON.stringify({ ...dawn, ...change }) }]);
+      await waitFor(`${JSON.stringify(change)}: ${says}`, async () => says.test(await toastText(page)) || lastToast(page));
+      await waitFor('the notice gone', async () => !await toastText(page) || 'there');
+    };
+    await bring({}, /already in library/);
+    let want = 1;
+    for (const change of [{ type: 'conic' }, { angle: 90 }, { intensity: 40 }, { animation: true }, { animation: true, speed: 20 }]) {
+      await bring(change, /^Imported 1 /);
+      want++;
+      await waitFor('the gallery with it', async () => (await count()) === want || count());
+      await bring(change, /already in library/);
+    }
+  });
+});
+
+test('a gallery whose animations were all deleted stays empty, and only a new one starts with the example', async ({ admin }) => {
+  const names = async (page) => (await shownCards(page, '#canvas-preset-gallery')) || 'none';
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [] });  // no list of animations: from before they were saved with the others
+    let page = await openWatchedDesigner(admin);
+    await page.click('.tab[data-tab="canvas"]');
+    if (await names(page) !== 'Tactical Liquid Grid') throw new Error('a new gallery holds ' + await names(page));
+    await page.click('#canvas-preset-gallery .preset-btn .delete-snapshot');
+    await page.waitForSelector('#delete-canvas-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#confirm-delete-canvas-btn');
+    await waitFor('an empty list saved', async () => { const { canvas_presets: list } = await savedLibrary(admin); return list?.length === 0 || list?.map((one) => one.name); });
+    for (const what of ['the next time', 'the time after that']) {
+      await page.context().close();
+      page = await openWatchedDesigner(admin);
+      await page.click('.tab[data-tab="canvas"]');
+      if (await names(page) !== 'none') throw new Error(`${what} the gallery holds ${await names(page)}`);
+    }
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an animation in a theme started in the designer runs in the app only, until "Shows on" says otherwise, and an older theme keeps its place', async ({ admin }) => {
+  const script = 'self.onmessage = function () {};';
+  const chosen = (page) => page.$eval('[data-shows-on="canvas"] .where-pill[aria-pressed="true"]', (pill) => pill.innerText.trim());
+  const runs = async (path) => {
+    const page = await openPage(path === '/auth' ? undefined : { token: admin });
+    await page.goto(BASE + path);
+    await loaderReady(page);
+    await settle(1500);
+    const canvas = !!await page.$('#owui-theme-canvas-bg');
+    await page.context().close();
+    return canvas;
+  };
+  const expectRuns = async (what, app, signIn) => {
+    const got = [await runs('/'), await runs('/auth')];
+    if (got.join() !== [app, signIn].join()) throw new Error(`${what} runs ${got[0] ? '' : 'not '}in the app and ${got[1] ? '' : 'not '}on the sign-in page`);
+  };
+  const place = async () => { const { canvasEnabled, canvasShowAuth } = (await savedState(admin)).dark || {}; return `${canvasEnabled}, ${canvasShowAuth}`; };
+  try {
+    // A theme from before the setting shows its animation on both
+    await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: script }));
+    let page = await openWatchedDesigner(admin);
+    await page.click('.tab[data-tab="canvas"]');
+    if (await chosen(page) !== 'App + sign-in') throw new Error('an older theme shows on ' + await chosen(page));
+    await expectRuns('an older theme\'s animation', true, true);
+
+    await clickById(page, 'nuclear-btn');
+    await clickById(page, 'confirm-nuclear-btn');
+    await waitFor('a new theme on the page', async () => (await chosen(page)) === 'App' || chosen(page));
+    await clickById(page, 'toggle-canvas-fx');
+    await waitFor('the animation saved', async () => (await place()) === 'true, false' || place());
+    await expectRuns('a new theme\'s animation', true, false);
+    await page.click('[data-shows-on="canvas"] [data-where-value="both"]');
+    await waitFor('the choice saved', async () => (await place()) === 'true, true' || place());
+    await expectRuns('it, once "App + sign-in" was chosen,', true, true);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an update leaves the choice where an animation runs, in the gallery and in the theme that is applied, also with another script', async ({ admin }) => {
+  const url = 'https://raw.githubusercontent.com/example/themes/main/ember.json';
+  const script = (n) => `self.onmessage = function () { /* ${n} */ };`;
+  const ember = (version, change) => ({ ...themeFile('Ember', { canvasEnabled: true, canvasScript: script(version), ...change }), version, updateUrl: url });
+  const BOTH = { canvasShowAuth: true, canvasAuthOnly: false }, APP = { canvasShowAuth: false, canvasAuthOnly: false }, SIGN_IN = { canvasShowAuth: true, canvasAuthOnly: true };
+  const where = ({ canvasShowAuth = true, canvasAuthOnly = false }) => !canvasShowAuth ? 'App' : canvasAuthOnly ? 'Sign-in only' : 'App + sign-in';
+  const inUse = (theme) => ({ ...theme, state: JSON.stringify({ ...JSON.parse(theme.state), _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) }) });
+  const cases = [
+    ['a gallery theme set to App', APP, APP, BOTH, 'App', 'App'],
+    ['one that is App in the applied theme alone', BOTH, APP, BOTH, 'App + sign-in', 'App'],
+    ['one that is on the sign-in page alone', SIGN_IN, SIGN_IN, APP, 'Sign-in only', 'Sign-in only'],
+    ['one whose author says nothing', APP, APP, {}, 'App', 'App'],
+  ];
+  try {
+    for (const [what, inGallery, applied, fromAuthor, wantGallery, wantApplied] of cases) {
+      await saveLibrary(admin, { snapshots: [ember('1.0.0', inGallery)] });
+      await saveTheme(admin, inUse(markerTheme('instance', { canvasEnabled: true, canvasScript: script('1.0.0'), ...applied })));
+      const page = await openWatchedDesigner(admin, '', (p) => p.context().route(/raw\.githubusercontent\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ember('1.1.0', fromAuthor)) })));
+      await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+      await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+      if (!/Canvas FX animation script/.test(await page.innerText('#update-canvas-warning'))) throw new Error(`${what}: no word about the changed script`);
+      if (/Auth pages/i.test(await page.$eval('#update-diff-panel', (panel) => panel.textContent))) throw new Error(`${what}: the changes list a place that stays`);
+      await page.click('#update-confirm-btn');
+      const got = async () => {
+        const theme = (await savedLibrary(admin)).snapshots[0], live = await savedState(admin);
+        const wrong = MODES.filter((m) => theme[m].canvasScript !== script('1.1.0') || live[m].canvasScript !== script('1.1.0'));
+        return `${wrong.length ? `not updated: ${wrong}` : 'updated'}, gallery ${[...new Set(MODES.map((m) => where(theme[m])))]}, applied ${[...new Set(MODES.map((m) => where(live[m])))]}`;
+      };
+      await waitFor(`${what}: the update without another question`, async () => {
+        const asked = await page.evaluate(() => { const el = document.getElementById('ask-modal'); return el.style.display === 'flex' ? el.innerText : ''; });
+        if (asked) throw new Error(`${what}: the update asked ${asked}`);
+        return (await got()) === `updated, gallery ${wantGallery}, applied ${wantApplied}` || got();
+      });
+      expectNoErrors(page);
+      await page.context().close();
+    }
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+// ── Where a theme comes from decides where its animation starts ──
+
+const PLACES = { App: { canvasShowAuth: false, canvasAuthOnly: false }, 'App + sign-in': { canvasShowAuth: true, canvasAuthOnly: false }, 'Sign-in only': { canvasShowAuth: true, canvasAuthOnly: true } };
+const placeOf = (theme) => [...new Set(MODES.map((m) => theme[m].canvasShowAuth ? (theme[m].canvasAuthOnly ? 'Sign-in only' : 'App + sign-in') : theme[m].canvasAuthOnly ? 'nowhere' : 'App'))].join(' or ');
+const animated = (name, flags = {}) => themeFile(name, { canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${name} */ };`, ...flags });
+const galleryBackup = (...themes) => ({ isLibraryBackup: true, themes });
+const asFile = (theme, name = 'theme.json') => ({ name, text: JSON.stringify(theme) });
+const dropFiles = (page, files) => page.evaluate((all) => {
+  const data = new DataTransfer();
+  for (const { name, text } of all) data.items.add(new File([text], name, { type: 'application/json' }));
+  window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+}, files);
+const pasteText = (page, text) => page.evaluate((pasted) => {
+  document.activeElement?.blur();
+  const data = new DataTransfer();
+  data.setData('text', pasted);
+  window.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data }));
+}, text);
+const NOW_APP = /Animations run in the app only, not on the sign-in page/;
+const SIGN_IN_PAGE = /sign-in page/;
+
+// Brings themes in, says no to applying one, and gives what the question and the
+// notice said
+async function broughtIn(page, what, bring) {
+  let asked = '', said = '';
+  await page.evaluate(() => { document.getElementById('action-toast').innerText = ''; });
+  await bring();
+  await waitFor(`${what} imported`, async () => {
+    const now = await page.evaluate(() => {
+      const modal = document.getElementById('ask-modal');
+      return { ask: modal.style.display === 'flex' ? modal.innerText : '', toast: document.getElementById('action-toast').innerText, problem: document.getElementById('import-url-status').textContent };
+    });
+    if (now.ask) {
+      asked = now.ask;
+      await answerNo(page);
+      await showsDialog(page, '#ask-modal', 'hidden');
+      return 'asked';
+    }
+    said = now.toast;
+    return /^(Imported|Already)/.test(said) || said || now.problem || 'no notice';
+  });
+  return { asked, said };
+}
+
+const savedPlaces = async (admin) => Object.fromEntries(((await savedLibrary(admin)).snapshots || []).map((theme) => [theme.name, placeOf(theme)]));
+const expectPlaces = (admin, want) => waitFor('the places in the saved gallery', async () => {
+  const got = await savedPlaces(admin), wrong = Object.keys(want).filter((name) => got[name] !== want[name]);
+  return !wrong.length || wrong.map((name) => `${name}: ${got[name] || 'not there'}, not ${want[name]}`).join('; ');
+});
+
+test('a theme from a file, the clipboard, a link or anybody\'s address comes in with its animation in the app only, and the notice says so', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    const files = {}, want = {};
+    await serveFiles(page, files);
+    const pasted = async (theme) => {
+      await pasteText(page, JSON.stringify(theme));
+      await showsDialog(page, '#import-clipboard-modal');
+      await page.click('#clipboard-import-noapply-btn');
+    };
+    const loaded = (theme, name) => { files[name + '.json'] = JSON.stringify(theme); return importAddress(page, `https://example.test/${name}.json`); };
+    const linked = async (hash) => {
+      await page.goto(BASE + '/health');  // or only the address after the # would change
+      await page.goto(BASE + ROUTE + hash);
+      await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    };
+    const both = PLACES['App + sign-in'];
+    const cases = [
+      ['File silent', {}, (theme) => importFiles(page, THEME_FILES, [asFile(theme)])],
+      ['File both', both, (theme) => importFiles(page, THEME_FILES, [asFile(theme)])],
+      ['File sign-in', PLACES['Sign-in only'], (theme) => importFiles(page, THEME_FILES, [asFile(theme)])],
+      ['File app', PLACES.App, (theme) => importFiles(page, THEME_FILES, [asFile(theme)]), false],
+      ['File still', { ...both, canvasEnabled: false }, (theme) => importFiles(page, THEME_FILES, [asFile(theme)]), false],
+      ['Dropped', both, (theme) => dropFiles(page, [asFile(theme)])],
+      ['Pasted', both, pasted],
+      ['Pasted backup', both, (theme) => pasted(galleryBackup(theme))],
+      ['Address', both, loaded],
+      ['Address backup', both, (theme, name) => loaded(galleryBackup(theme), name)],
+      ['Linked address', both, async (theme, name) => {
+        files[name + '.json'] = JSON.stringify(theme);
+        await linked('#tdp-import=theme:' + encodeURIComponent(`https://example.test/${name}.json`));
+        await page.click('#import-url-load-btn');
+      }],
+      ['Link', both, async (theme) => {
+        await linked('#tdp-import=json:' + encodeURIComponent(Buffer.from(JSON.stringify(theme)).toString('base64url')));
+        await showsDialog(page, '#import-clipboard-modal');
+        await page.click('#clipboard-import-noapply-btn');
+      }],
+    ];
+    for (const [name, flags, bring, isChanged = true] of cases) {
+      const id = name.replace(/ /g, '-'), { asked, said } = await broughtIn(page, name, () => bring(animated(id, flags), id));
+      if (SIGN_IN_PAGE.test(asked)) throw new Error(`${name}: the question speaks of the sign-in page: ${asked}`);
+      if (NOW_APP.test(said) !== isChanged) throw new Error(`${name}: the notice says: ${said}`);
+      want[id] = 'App';
+    }
+    await expectPlaces(admin, want);
+  });
+});
+
+test('a theme that this project has published comes in as it is, and one from an address that only looks like that in the app only', async ({ admin }) => {
+  // One that sends everybody on, as a published file's address never does
+  const other = require('http').createServer((req, res) => res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }).end(JSON.stringify(animated('Sent on', PLACES['App + sign-in']))));
+  await new Promise((r) => other.listen(0, '127.0.0.1', r));
+  const REPO = 'silentoplayz/theme-designer-pro-presets', HOST = 'https://raw.githubusercontent.com/', COMMIT = '3e8c8c0a11b2c3d4e5f60718293a4b5c6d7e8f90';
+  const published = [
+    `${HOST}${REPO}/main/themes/ember.json`, `${HOST}${REPO}/refs/heads/main/themes/ember.json`, `${HOST}${REPO}/main/themes/ember.json?again=1`,
+    `https://github.com/${REPO}/blob/main/themes/ember.json`, `https://github.com/${REPO}/raw/refs/heads/main/themes/ember.json`, `${HOST}${REPO}/main/bundles/themes-all.json`,
+  ];
+  const others = [
+    // Somebody else's
+    `${HOST}somebody/theme-designer-pro-presets/main/themes/ember.json`, `${HOST}silentoplayz2/theme-designer-pro-presets/main/themes/ember.json`,
+    `${HOST}silentoplayz/theme-designer-pro-presets-2/main/themes/ember.json`, `${HOST}x/${REPO}/main/themes/ember.json`,
+    `https://github.com/somebody/theme-designer-pro-presets/blob/main/themes/ember.json`,
+    // Another host
+    `https://example.test/${REPO}/main/themes/ember.json`, `https://raw.githubusercontent.com.example.test/${REPO}/main/themes/ember.json`,
+    `https://raw-githubusercontent.com/${REPO}/main/themes/ember.json`, `https://raw.githubusercontent.com:8443/${REPO}/main/themes/ember.json`,
+    `https://example.test/ember.json?${HOST}${REPO}/main/themes/ember.json`, `https://example.test/ember.json#${HOST}${REPO}/main/themes/ember.json`,
+    // GitHub shows a commit of any fork, and a pull request's, under the original's address
+    `${HOST}${REPO}/${COMMIT}/themes/ember.json`, `https://github.com/${REPO}/blob/${COMMIT}/themes/ember.json`, `${HOST}${REPO}/refs/pull/12/head/themes/ember.json`,
+    `${HOST}${REPO}/main/../${COMMIT}/themes/ember.json`, `${HOST}${REPO}/main/..%2F${COMMIT}%2Fthemes%2Fember.json`,
+    // Another branch, and what isn't a published theme
+    `${HOST}${REPO}/dev/themes/ember.json`, `${HOST}${REPO}/main2/themes/ember.json`, `${HOST}${REPO}/refs/heads/main2/themes/ember.json`, `${HOST}${REPO}/refs/tags/main/themes/ember.json`,
+    `${HOST}${REPO}/main/tests/theme-format/ember.json`, `${HOST}${REPO}/main/themes/more/ember.json`,
+  ];
+  try {
+    await inDesigner(admin, {}, async (page) => {
+      const want = {};
+      let name, asks = 0;
+      await page.route((url) => /^https:$/.test(url.protocol) && !/^fonts\./.test(url.hostname), (route) => {
+        if (name === 'Sent on') return route.fulfill({ status: 302, headers: { Location: `http://127.0.0.1:${other.address().port}/ember.json`, 'Access-Control-Allow-Origin': '*' } });
+        asks++;
+        const theme = animated(name, PLACES['App + sign-in']);
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+          body: JSON.stringify(/themes-all/.test(route.request().url()) ? galleryBackup(theme) : theme) });
+      });
+      for (const [index, address] of [...published, ...others].entries()) {
+        const isOurs = index < published.length;
+        name = `Theme ${index}`;
+        const { asked, said } = await broughtIn(page, address, () => importAddress(page, address));
+        if (SIGN_IN_PAGE.test(asked) !== isOurs) throw new Error(`${address}: the question says: ${asked}`);
+        if (NOW_APP.test(said) === isOurs) throw new Error(`${address}: the notice says: ${said}`);
+        want[name] = isOurs ? 'App + sign-in' : 'App';
+      }
+      if (asks !== published.length + others.length) throw new Error(`${asks} addresses were asked for`);
+      name = 'Sent on';
+      const { asked, said } = await broughtIn(page, 'a published address that sends the request on', () => importAddress(page, published[0]));
+      if (SIGN_IN_PAGE.test(asked) || !NOW_APP.test(said)) throw new Error(`sent on: ${asked} | ${said}`);
+      await expectPlaces(admin, { ...want, 'Sent on': 'App' });
+    });
+  } finally {
+    other.close();
+  }
+});
+
+test('a gallery backup from disk comes in exactly as it was saved, and the question and the notice say what runs on the sign-in page', async ({ admin, user }) => {
+  const both = PLACES['App + sign-in'], only = PLACES['Sign-in only'], app = PLACES.App;
+  await inDesigner(admin, {}, async (page) => {
+    const picked = (...files) => broughtIn(page, 'the backup', () => importFiles(page, THEME_FILES, files.map((theme, i) => asFile(theme, `file-${i}.json`))));
+    const expect = (what, { asked, said }, question, notice) => {
+      if (question ? !question.test(asked) : SIGN_IN_PAGE.test(asked)) throw new Error(`${what} asked: ${asked || 'nothing'}`);
+      if (notice ? !notice.test(said) : SIGN_IN_PAGE.test(said)) throw new Error(`${what} says: ${said}`);
+    };
+    expect('one that runs there first', await picked(galleryBackup(animated('A', both), animated('B', app), animated('C', only), animated('D'))), /It also runs on the sign-in page/, /\| 3 animations run on the sign-in page too\.$/);
+    expect('one that runs there behind another', await picked(galleryBackup(animated('E', app), animated('F', both))), /Another theme of this import runs its script on the sign-in page too/, /\| 1 animation runs on the sign-in page too\.$/);
+    expect('one that runs there behind a theme without a script', await picked(galleryBackup(themeFile('G'), animated('H', both))), null, /\| 1 animation runs on the sign-in page too\.$/);
+    expect('one with none there', await picked(galleryBackup(animated('I', app), themeFile('J', { ...both, canvasEnabled: false }))), null, null);
+    await page.evaluate(() => { document.getElementById('action-toast').innerText = ''; });
+    // Together with a theme file, each goes by its own rule
+    const { said } = await broughtIn(page, 'a backup beside a theme file', () => dropFiles(page, [asFile(galleryBackup(animated('K', both)), 'backup.json'), asFile(animated('L', both), 'alone.json')]));
+    if (!/1 animation runs on the sign-in page too\./.test(said) || !NOW_APP.test(said)) throw new Error('a backup beside a theme file says: ' + said);
+    await expectPlaces(admin, { A: 'App + sign-in', B: 'App', C: 'Sign-in only', D: 'App + sign-in', E: 'App', F: 'App + sign-in', G: 'App + sign-in', H: 'App + sign-in', I: 'App', J: 'App + sign-in', K: 'App + sign-in', L: 'App' });
+
+    // A theme that is there already, but for the place, is no new one, and keeps its place. A backup brings it back
+    const known = await picked(animated('A', app));
+    if (!/^Already in library/.test(known.said) || SIGN_IN_PAGE.test(known.said)) throw new Error('the same theme in another place says: ' + known.said);
+    await pasteText(page, JSON.stringify(animated('B', both)));
+    await expectToast(page, /^Theme already exists/);
+    const count = async () => ((await savedLibrary(admin)).snapshots || []).filter(({ name }) => name === 'B').map(placeOf).join(', ');
+    if (await count() !== 'App') throw new Error('after a paste the gallery has B in: ' + await count());
+    await picked(galleryBackup(animated('B', both)));
+    await waitFor('both of a backup', async () => (await count()) === 'App + sign-in, App' || count());
+  });
+
+  // Where no animation gets to the sign-in page: a personal theme, and an instance without themes there
+  const without = async (what, token, query, read, want) => {
+    const page = await openWatchedDesigner(token, query);
+    for (const [name, theme] of [['Alone', animated('Alone', both)], ['Saved', galleryBackup(animated('Saved', both))]]) {
+      const { asked, said } = await broughtIn(page, `${what}: ${name}`, () => importFiles(page, THEME_FILES, [asFile(theme)]));
+      if (SIGN_IN_PAGE.test(asked) || !/Canvas FX script/.test(asked) || SIGN_IN_PAGE.test(said)) throw new Error(`${what}, ${name}: ${asked} | ${said}`);
+    }
+    await waitFor(`${what}: the saved gallery`, async () => {
+      const got = ((await read()).snapshots || []).map((theme) => `${theme.name} ${placeOf(theme)}`).join();
+      return got === want || got;
+    });
+    expectNoErrors(page);
+    await page.context().close();
+  };
+  try {
+    await without('a personal designer', user, '?scope=me', async () => (await api('GET', ROUTE + '/me/library.json', undefined, user)).json || {}, 'Saved App + sign-in,Alone App + sign-in');
+    await setValves(admin, { enable_auth_page_theming: false });
+    await without('a designer without sign-in theming', admin, '', () => savedLibrary(admin), 'Saved App + sign-in,Alone App');
+  } finally {
+    await setValves(admin, {});
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Community Themes installs what this project has published as it is, alone and with Install All, and a theme from another address in the app only', async ({ admin }) => {
+  const names = ['Alone', 'Together', 'Elsewhere'], both = PLACES['App + sign-in'];
+  const address = (name) => name === 'Elsewhere' ? themeUrl(name) : `${RAW}themes/${name.toLowerCase()}.json`;
+  const file = (name) => shelfTheme(name, { updateUrl: address(name) }, { canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${name} */ };`, ...both });
+  const files = {
+    [CATALOG]: { themes: names.map((name) => ({ name, version: '1.0.0', author: 'Someone', importUrl: address(name) })) },
+    [MANIFEST]: { manifestVersion: '1', themes: {} },
+    [BUNDLE]: galleryBackup(file('Together')),
+    ...Object.fromEntries(names.map((name) => [address(name), file(name)])),
+  };
+  let page;
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [] });
+    page = await openGallery(admin, files);
+    for (const [name, notice] of [['Alone', /Installed "Alone"$/], ['Elsewhere', /Installed "Elsewhere" \| Animations run in the app only, not on the sign-in page/]]) {
+      await page.click(`.community-card:has-text("${name}") .community-install-btn`);
+      await expectToast(page, notice);
+    }
+    await page.click('#community-install-all-btn');
+    await page.waitForSelector('#install-all-confirm-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#confirm-install-all-btn');
+    await expectToast(page, /Installed 1 theme$/);
+    await expectPlaces(admin, { Alone: 'App + sign-in', Together: 'App + sign-in', Elsewhere: 'App' });
+    expectNoErrors(page);
+  } finally {
+    if (page) await page.context().close();
+    await resetGallery(admin);
+  }
+});
+
+const CANVAS_THERE = /also runs? on the sign-in page, where a hostile script could read passwords/;
+
+// Whether a signed-out visitor's sign-in page runs the instance theme's animation
+async function runsSignedOut() {
+  const page = await openPage();
+  try {
+    await page.goto(BASE + '/auth');
+    await loaderReady(page);
+    await settle(1500);
+    return Boolean(await page.$('#owui-theme-canvas-bg'));
+  } finally {
+    await page.context().close();
+  }
+}
+
+test('a theme\'s first animation out of an update goes where the other modes have theirs, or comes in as from an import, and the question names the sign-in page when it runs there', async ({ admin }) => {
+  const OURS = `${RAW}themes/ember.json`, THEIRS = themeUrl('ember'), both = PLACES['App + sign-in'], app = PLACES.App;
+  const script = (n) => ({ canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${n} */ };` });
+  const none = { canvasEnabled: false, canvasScript: '' };
+  // The same in every mode, but for what `dark` says
+  const ember = (version, updateUrl, mode, dark = {}) => {
+    const theme = shelfTheme('Ember', { version, updateUrl }, mode);
+    return { ...theme, dark: { ...theme.dark, ...dark } };
+  };
+  const inUse = (theme) => ({ css: markerTheme('Ember').css, state: JSON.stringify({ ...Object.fromEntries(MODES.map((m) => [m, theme[m]])), _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) }) });
+  // what, its address, [the gallery's modes, its Dark], the author's modes, where both run then, whether the question names the page, whether the notice says App.
+  // `applied`: the applied theme's modes where they differ, and where those run then
+  const cases = [
+    ['somebody\'s first one', THEIRS, [{ ...none, ...both }], both, 'App', false, true, { signedOut: false }],
+    ['this project\'s first one', OURS, [{ ...none, ...both }], both, 'App + sign-in', true, false, { signedOut: true }],
+    ['this project\'s first one, published for the app', OURS, [{ ...none, ...both }], app, 'App', false, false],
+    ['this project\'s first one in a theme that is on App', OURS, [{ ...none, ...app }], both, 'App', false, true],
+    ['one that was switched off', THEIRS, [{ ...script('old'), ...both, canvasEnabled: false }], both, 'App', false, true],
+    ['the first one of three modes, with Dark\'s on both', THEIRS, [{ ...none, ...both }, { ...script('old'), ...both }], both, 'App + sign-in', true, false],
+    ['the first one of three modes, with Dark\'s in the app', OURS, [{ ...none, ...both }, { ...script('old'), ...app }], both, 'App', false, false],
+    ['another one, applied on both and in the gallery on App', THEIRS, [{ ...script('old'), ...app }], both, 'App', true, false, { applied: { ...script('old'), ...both }, runs: 'App + sign-in' }],
+    ['another one, applied on App and in the gallery on both', THEIRS, [{ ...script('old'), ...both }], both, 'App + sign-in', true, false, { applied: { ...script('old'), ...app }, runs: 'App' }],
+  ];
+  try {
+    for (const [what, address, [mode, dark], author, want, isNamed, isMoved, { applied, runs = want, signedOut } = {}] of cases) {
+      await saveLibrary(admin, { snapshots: [ember('1.0.0', address, mode, dark)] });
+      await saveTheme(admin, inUse(ember('1.0.0', address, applied || mode, dark)));
+      const page = await openGallery(admin, { [address]: ember('2.0.0', address, { ...script('new'), ...author }) }, { community: false });
+      await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+      await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+      const warning = await page.innerText('#update-canvas-warning');
+      if (!/Canvas FX animation script/.test(warning) || CANVAS_THERE.test(warning) !== isNamed) throw new Error(`${what}: the warning says: ${warning}`);
+      await page.click('#update-confirm-btn');
+      await waitFor(`${what}: the notice`, async () => /^Updated "Ember"/.test(await actionToast(page)) || actionToast(page));
+      if (NOW_APP.test(await actionToast(page)) !== isMoved) throw new Error(`${what}: the notice says: ${await actionToast(page)}`);
+      const got = async () => {
+        const theme = (await savedLibrary(admin)).snapshots[0], live = await savedState(admin);
+        const old = MODES.filter((m) => ![theme, live].every((one) => one[m].canvasScript === script('new').canvasScript));
+        return `${old.length ? `not updated: ${old}` : 'updated'}, gallery ${placeOf(theme)}, applied ${placeOf(live)}`;
+      };
+      await waitFor(`${what}: the update`, async () => (await got()) === `updated, gallery ${want}, applied ${runs}` || got());
+      expectNoErrors(page);
+      await page.context().close();
+      if (signedOut !== undefined && await runsSignedOut() !== signedOut) throw new Error(`${what}: the sign-in page ${signedOut ? 'runs nothing' : 'runs it'}`);
+    }
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('an update of a theme that was applied without some of its parts puts no script on the sign-in page unasked, whichever answer it gets', async ({ admin }) => {
+  const both = PLACES['App + sign-in'], url = `${RAW}themes/ember.json`, script = (n) => ({ canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${n} */ };` });
+  const ember = (version, mode) => shelfTheme('Ember', { version, updateUrl: url }, mode);
+  const inUse = (mode) => ({ css: markerTheme('Ember').css, state: JSON.stringify({ ...Object.fromEntries(MODES.map((m) => [m, ember('1.0.0', mode)[m]])), _activeThemeRef: Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }])) }) });
+  const none = { canvasEnabled: false, canvasScript: '' };
+  const cases = [
+    // The palette was kept off the sign-in page by hand. The first script's place is no part of that answer
+    ['a first script, sign-in choices kept', { ...none, ...both }, { ...none, ...both, themeShowAuth: false }, { ...script('new'), ...PLACES.App, gradientShowAuth: false, themeShowAuth: true }, false, false, 'new, App, palette off'],
+    ['a first script, sign-in choices given up', { ...none, ...both }, { ...none, ...both, themeShowAuth: false }, { ...script('new'), ...PLACES.App, gradientShowAuth: false, themeShowAuth: true }, true, false, 'new, App, palette on'],
+    // Applied without its animation, which the gallery has on both
+    ['a script that was left out, and stays out', { ...script('old'), ...both }, { ...none, ...both }, { ...script('new'), ...both }, false, true, 'none, App + sign-in, palette on'],
+    // Its author has that choice the same way by now, so only the script's place would change
+    ['a first script, and nothing to ask about', { ...none, ...both }, { ...none, ...both, themeShowAuth: false }, { ...script('new'), ...PLACES.App, themeShowAuth: false }, null, false, 'new, App, palette off'],
+    ['a script that was left out, and comes in', { ...script('old'), ...both }, { ...none, ...both }, { ...script('new'), ...both }, true, true, 'new, App + sign-in, palette on'],
+  ];
+  try {
+    for (const [what, inGallery, applied, author, isYes, isNamed, want] of cases) {
+      await saveLibrary(admin, { snapshots: [ember('1.0.0', inGallery)] });
+      await saveTheme(admin, inUse(applied));
+      const page = await openGallery(admin, { [url]: ember('2.0.0', author) }, { community: false });
+      await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+      await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+      await page.click('#update-confirm-btn');
+      if (isYes === null) await waitFor(`${what}: the notice`, async () => /^Updated "Ember"/.test(await actionToast(page)) || ((await page.isVisible('#ask-modal')) ? page.innerText('#ask-modal') : actionToast(page)));
+      else await showsDialog(page, '#ask-modal');
+      const asked = isYes === null ? 'left' : await page.innerText('#ask-modal');
+      if (!/left/i.test(asked) || CANVAS_THERE.test(asked) !== isNamed) throw new Error(`${what}: asked ${asked}`);
+      if (isYes) await page.click('#ask-modal-confirm-btn');
+      else if (isYes === false) await page.locator('#ask-modal').getByRole('button', { name: 'Keep as they are' }).click();
+      const got = async () => {
+        const live = await savedState(admin), text = live.dark.canvasEnabled ? /\* (\w+) \*/.exec(live.dark.canvasScript)?.[1] : 'none';
+        return `${text}, ${placeOf(live)}, palette ${live.dark.themeShowAuth ? 'on' : 'off'}`;
+      };
+      await waitFor(`${what}: the applied theme`, async () => (await got()) === want || got());
+      await waitFor(`${what}: the gallery`, async () => (await savedLibrary(admin)).snapshots[0].version === '2.0.0' || 'not updated');
+      expectNoErrors(page);
+      await page.context().close();
+    }
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Check for Updates, Update All and Community Themes say when a script would run on the sign-in page, and a first one of somebody\'s comes in for the app only', async ({ admin, user }) => {
+  const both = PLACES['App + sign-in'], script = (n) => ({ canvasEnabled: true, canvasScript: `self.onmessage = function () { /* ${n} */ };` }), none = { canvasEnabled: false, canvasScript: '', ...both };
+  const address = { Ours: `${RAW}themes/ours.json`, Listed: `${RAW}themes/listed.json`, Theirs: themeUrl('Theirs'), Quiet: themeUrl('Quiet') };
+  const shelf = (name, version, mode) => shelfTheme(name, { version, updateUrl: address[name] }, mode);
+  const newer = (name, mode = { ...script(name), ...both }) => shelf(name, '2.0.0', mode);
+  const listed = (names) => ({ [MANIFEST]: { manifestVersion: '1', themes: Object.fromEntries(names.map((n) => [n, { name: n, version: '2.0.0', updateUrl: address[n] }])) } });
+  const run = async (installed, files, work, theme = markerTheme('instance')) => {
+    await saveTheme(admin, theme);
+    await saveLibrary(admin, { snapshots: installed });
+    const page = await openGallery(admin, files, { community: Boolean(files[CATALOG]) });
+    try { await work(page); expectNoErrors(page); } finally { await page.context().close(); }
+  };
+  const results = async (page) => {
+    await page.click('#check-updates-btn');
+    await page.waitForSelector('#update-results-modal', { state: 'visible', timeout: WAIT_MS });
+    return page.innerText('#update-results-list');
+  };
+  const askedByAll = async (page) => {
+    await page.click('#update-all-btn');
+    await showsDialog(page, '#ask-modal');
+    return page.innerText('#ask-modal');
+  };
+  const expect = (what, said, ...wanted) => { for (const [pattern, isThere] of wanted) if (pattern.test(said) !== isThere) throw new Error(`${what} says: ${said}`); };
+  try {
+    // One of two comes in on both, and what somebody else serves in the app only
+    await run([shelf('Ours', '1.0.0', none), shelf('Theirs', '1.0.0', none)], { [address.Ours]: newer('Ours'), [address.Theirs]: newer('Theirs') }, async (page) => {
+      expect('Check for Updates', await results(page), [/2 of these updates add or change a Canvas FX script/, true], [/1 of them also runs on the sign-in page, where a hostile script/, true]);
+      expect('Update All', await askedByAll(page), [/Some of the scripts also run on the sign-in page/, true]);
+      await page.click('#ask-modal-confirm-btn');
+      await expectToast(page, /^Updated 2 theme\(s\)! \| Animations run in the app only/);
+      await expectPlaces(admin, { Ours: 'App + sign-in', Theirs: 'App' });
+    });
+    // None gets there, so nothing speaks of it
+    await run([shelf('Quiet', '1.0.0', { ...script('old'), ...PLACES.App }), shelf('Theirs', '1.0.0', none)], { [address.Quiet]: newer('Quiet'), [address.Theirs]: newer('Theirs') }, async (page) => {
+      expect('Check for Updates without one', await results(page), [/2 of these updates add or change a Canvas FX script/, true], [SIGN_IN_PAGE, false]);
+      expect('Update All without one', await askedByAll(page), [SIGN_IN_PAGE, false]);
+      await answerNo(page);
+      // A row of its own asks again, once the theme is there
+      await page.locator('#update-results-list .update-result-row', { hasText: 'Theirs' }).locator('button.btn-primary').click();
+      await showsDialog(page, '#ask-modal');
+      expect('a row', await page.innerText('#ask-modal'), [/Canvas FX script/, true], [SIGN_IN_PAGE, false]);
+      await page.click('#ask-modal-confirm-btn');
+      await expectToast(page, /^Updated "Theirs" to v2\.0\.0! \| Animations run in the app only/);
+      await expectPlaces(admin, { Quiet: 'App', Theirs: 'App' });
+    });
+    // Only its version is known yet: it may, where the theme isn't on App
+    await run([shelf('Listed', '1.0.0', none), shelf('Ours', '1.0.0', none)], { ...listed(['Listed', 'Ours']), [address.Listed]: newer('Listed'), [address.Ours]: newer('Ours') }, async (page) => {
+      expect('Check for Updates before the download', await results(page), [/2 updates have not been downloaded yet, so they may also add a Canvas FX script, on the sign-in page too/, true]);
+      expect('Update All before the download', await askedByAll(page), [/Some of the scripts may also run on the sign-in page/, true]);
+      await answerNo(page);
+      await page.locator('#update-results-list .update-result-row', { hasText: 'Listed' }).locator('button.btn-primary').click();
+      await showsDialog(page, '#ask-modal');
+      expect('a row after its download', await page.innerText('#ask-modal'), [/The script also runs on the sign-in page, where a hostile script could read passwords/, true]);
+      await page.click('#ask-modal-confirm-btn');
+      await expectPlaces(admin, { Listed: 'App + sign-in' });
+    });
+    await run([shelf('Listed', '1.0.0', { ...none, ...PLACES.App })], listed(['Listed']), async (page) => {
+      expect('Check for Updates of one on App', await results(page), [/may also add a Canvas FX script\./, true], [SIGN_IN_PAGE, false]);
+    });
+    // New CSS only: the theme's script stays the same, and the applied theme has one of the admin's own
+    const own = JSON.parse(markerTheme('Theirs', { ...script('own'), ...both }).state), refs = Object.fromEntries(MODES.map((m) => [m, { type: 'snapshot', id: 0 }]));
+    await run([shelf('Theirs', '1.0.0', { ...script('old'), ...PLACES.App })], { [address.Theirs]: newer('Theirs', { ...script('old'), ...both, customCssEnabled: true, customCSS: 'a { color: red }' }) }, async (page) => {
+      await results(page);
+      await page.locator('#update-results-list .update-result-row', { hasText: 'Theirs' }).locator('button.btn-primary').click();
+      await showsDialog(page, '#ask-modal');
+      expect('an update of the CSS alone', await page.innerText('#ask-modal'), [/changes custom CSS/, true], [/script/i, false], [SIGN_IN_PAGE, false]);
+      await answerNo(page);
+    }, { css: markerTheme('Theirs').css, state: JSON.stringify({ ...own, _activeThemeRef: refs }) });
+    // The Update button of Community Themes
+    const catalog = { [CATALOG]: { themes: ['Ours', 'Theirs'].map((name) => ({ name, version: '2.0.0', importUrl: address[name] })) }, ...listed(['Ours', 'Theirs']) };
+    await run([shelf('Ours', '1.0.0', none), shelf('Theirs', '1.0.0', none)], { ...catalog, [address.Ours]: newer('Ours'), [address.Theirs]: newer('Theirs') }, async (page) => {
+      for (const [name, isThere] of [['Ours', true], ['Theirs', false]]) {
+        await page.click(`.community-card:has-text("${name}") .community-install-btn`);
+        await showsDialog(page, '#ask-modal');
+        expect(`Community Themes for ${name}`, await page.innerText('#ask-modal'), [/Canvas FX script/, true], [SIGN_IN_PAGE, isThere]);
+        await page.click('#ask-modal-confirm-btn');
+        await expectToast(page, isThere ? /Updated "Ours" to v2\.0\.0$/ : /Updated "Theirs" to v2\.0\.0 \| Animations run in the app only/);
+      }
+      await expectPlaces(admin, { Ours: 'App + sign-in', Theirs: 'App' });
+    });
+    // Nothing of a personal theme runs there, so its author's choice stays, without a word
+    const theirs = shelf('Theirs', '1.0.0', none), { css, state } = markerTheme('mine');
+    const saved = await api('POST', ROUTE + '/me', { css, state, library: JSON.stringify({ snapshots: [theirs] }) }, user);
+    if (saved.status !== 200) throw new Error('Could not save a personal gallery: ' + JSON.stringify(saved.json));
+    const page = await openWatchedDesigner(user, '?scope=me', (p) => p.context().route(/themes\.example\.test/, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(newer('Theirs')) })));
+    await page.click('#snapshot-list .preset-btn[data-index="0"] .check-update-snapshot');
+    await page.waitForSelector('#update-modal', { state: 'visible', timeout: WAIT_MS });
+    expect('a personal update', await page.innerText('#update-canvas-warning'), [/Canvas FX animation script/, true], [SIGN_IN_PAGE, false]);
+    await page.click('#update-confirm-btn');
+    await expectToast(page, /^Updated "Theirs" to v2\.0\.0!$/);
+    await waitFor('the personal gallery', async () => {
+      const [theme] = ((await api('GET', ROUTE + '/me/library.json', undefined, user)).json || {}).snapshots || [];
+      return (theme.version === '2.0.0' && placeOf(theme) === 'App + sign-in') || `${theme.version} ${placeOf(theme)}`;
+    });
+    expectNoErrors(page);
+    await page.context().close();
+  } finally {
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('the contrast report rates the colors that pages get, with Manual Overrides on the palette\'s steps and the palette on or off', async ({ admin }) => {
+  const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950];
+  // Every step another color, half of them by their old name
+  const manualOverrides = STEPS.map((step, i) => `${i % 2 ? '--color-gray-' : '--app-base-'}${step}: rgb(${20 * i}, ${220 - 15 * i}, ${90 + 10 * i});`).join('\n');
+  const THEMES = { system: 'system', dark: 'dark', light: 'light', oled: 'oled-dark', her: 'her' };
+  // As the browser paints them
+  const paint = (page, colors) => page.evaluate((all) => {
+    const probe = document.body.appendChild(document.createElement('i')), canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }), brush = canvas.getContext('2d', { willReadFrequently: true });
+    const painted = all.map((color) => {
+      probe.style.color = '';
+      probe.style.color = color;
+      brush.fillStyle = getComputedStyle(probe).color;
+      brush.fillRect(0, 0, 1, 1);
+      return [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    });
+    probe.remove();
+    return painted;
+  }, colors);
+  const isClose = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 2);
+  try {
+    for (const paletteEnabled of [true, false]) {
+      await saveLibrary(admin, { snapshots: [] });
+      await saveTheme(admin, markerTheme('instance', { h: 200, c: 20, paletteEnabled, manualOverridesEnabled: true, manualOverrides }));
+      // The designer writes the CSS that pages get, from the state it opens with
+      const page = await openWatchedDesigner(admin);
+      await page.click('.tab[data-tab="lch"]');
+      await page.evaluate(() => { const s = document.getElementById('sl-c'); s.value = '21'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); });
+      await waitFor('the save', async () => (await savedState(admin)).dark.c === 21 || (await savedState(admin)).dark.c);
+      const app = await openPage({ token: admin });
+      await app.goto(BASE + '/');
+      await loaderReady(app);
+      // Up to 0.13.4 Open WebUI doesn't read the names that overrides set, as the README says
+      const isRead = await app.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-base-50') !== '');
+      const modes = !paletteEnabled && !isRead ? [] : await page.$$eval('.mode-btn[data-mode]', (buttons) => buttons.filter((b) => b.checkVisibility()).map((b) => b.dataset.mode));
+      if (modes.length && !['system', 'dark', 'light'].every((mode) => modes.includes(mode))) throw new Error('the designer has these modes: ' + modes);
+      for (const mode of modes) {
+        const how = `${mode}, palette ${paletteEnabled ? 'on' : 'off'}`;
+        await page.click(`.mode-btn[data-mode="${mode}"]`);
+        await page.waitForSelector(`.mode-btn.active[data-mode="${mode}"]`, { timeout: WAIT_MS });
+        await switchMode(app, THEMES[mode]);
+        const rows = await page.$$eval('#contrast-report .contrast-row', (all) => all.map((row) => {
+          const { color, backgroundColor } = row.querySelector('.contrast-swatch').style;
+          return { steps: row.querySelector('.contrast-steps').textContent.split(' on '), text: color, background: backgroundColor };
+        }));
+        if (rows.length !== 4) throw new Error(`${how}: ${rows.length} pairs`);
+        let last;
+        await waitFor(`${how}: the report's colors are those of a page`, async () => {
+          for (const { steps, text, background } of rows) {
+            const rated = await paint(page, [text, background]), sent = await paint(app, steps.map((step) => `var(--color-base-${step}, var(--color-gray-${step}))`));
+            last = `${steps.join(' on ')} is rated as ${rated.join(' on ')}, and pages get ${sent.join(' on ')}`;
+            if (!isClose(rated[0], sent[0]) || !isClose(rated[1], sent[1])) return last;
+          }
+          return true;
+        });
+        const note = await page.innerText('#contrast-report .contrast-note');
+        if (paletteEnabled ? !/12 lines of the Manual Variable Overrides set steps of this palette\. They do nothing while the palette is on/.test(note) : !/12 values above come from Manual Variable Overrides/.test(note)) throw new Error(`${how}: the note says: ${note}`);
+      }
+      expectNoErrors(page);
+      await app.context().close();
+      await page.context().close();
+    }
+  } finally {
     await leaveInstanceClean(admin);
   }
 });

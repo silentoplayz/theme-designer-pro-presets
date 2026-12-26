@@ -446,12 +446,11 @@ each mode's customCSS, changed:
 
 #=# designer: dark mode
 _shippedVars: 12 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "oklch(0.930 0.037 266)", "--color-gray-100": "oklch(0.890 0.037 266)", "--color-gray-200": "oklch(0.870 0.037 266)", "--color-gray-300": "oklch(0.800 0.037 266)", "--color-gray-400": "oklch(0.720 0.037 266)", "--color-gray-500": "oklch(0.640 0.037 266)", "--color-gray-600": "oklch(0.460 0.037 266)", "--color-gray-700": "oklch(0.370 0.037 266)", "--color-gray-800": "oklch(0.270 0.037 266)", "--color-gray-850": "oklch(0.220 0.037 266)", "--color-gray-900": "oklch(0.150 0.037 266)", "--color-gray-950": "oklch(0.110 0.037 266)"}
 accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #c9b8d6 on #160b24 = 10.21 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #faf5f0 on #1e1030 = 16.54 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #dce8ff on #050a1b = 15.98 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #9aa5bd on #050a1b = 7.97 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #dce8ff on #121a2c = 14.08 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #dce8ff on #010411 = 16.59 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
@@ -466,22 +465,21 @@ parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section
 parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
 
 #=# designer: light mode
-@shared 23013c1d28c9
+@shared e7800dec41fe
 
 #=# designer: oled mode
 _shippedVars: 12 overridden, defaults false
-getVariablesMap before overrides: {"--color-gray-50": "oklch(0.780 0.037 266)", "--color-gray-100": "oklch(0.740 0.037 266)", "--color-gray-200": "oklch(0.720 0.037 266)", "--color-gray-300": "oklch(0.650 0.037 266)", "--color-gray-400": "oklch(0.570 0.037 266)", "--color-gray-500": "oklch(0.490 0.037 266)", "--color-gray-600": "oklch(0.310 0.037 266)", "--color-gray-700": "oklch(0.220 0.037 266)", "--color-gray-800": "oklch(0.120 0.037 266)", "--color-gray-850": "oklch(0.070 0.037 266)", "--color-gray-900": "oklch(0.000 0.037 266)", "--color-gray-950": "oklch(0.000 0.037 266)"}
 accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #c9b8d6 on #160b24 = 10.21 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #faf5f0 on #1e1030 = 16.54 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #acb7d0 on #000001 = 10.43 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #6d778e on #000001 = 4.68 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #acb7d0 on #000108 = 10.36 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #acb7d0 on #000001 = 10.43 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
 #=# designer: her mode
-@shared 23013c1d28c9
+@shared e7800dec41fe
 
 #=# python: _css_balanced
 css True, custom section True
