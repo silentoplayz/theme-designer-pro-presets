@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.29.0
+version: 1.29.1
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -103,7 +103,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.29.0"
+VERSION = "1.29.1"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -910,16 +910,24 @@ def store_picture(scope: Scope, kind: str, page: str | None, data: bytes) -> Non
     write_together([(scope.file(kind, page), data)])
 
 
+def picture_files(scope: Scope) -> list:
+    """Where uploaded pictures can be: the sign-in page's, the one that versions
+    before 1.27.0 kept for all pages, and each page's."""
+    return [scope.file("sign_in_picture"), scope.file("page_picture"), *(scope.file("page_picture", page.key) for page in PAGES)]
+
+
 def reset(scope: Scope, wipe_library: bool) -> None:
-    """Deletes a theme: the instance's with its library, a user's own without,
-    unless asked. Pictures stay; the designer deletes those it uploaded."""
-    what = {"css": "theme CSS", "state": "theme state", "sections": "CSS sections"}
-    if scope == INSTANCE or wipe_library:
-        what["library"] = "theme gallery"  # last: when another can't be deleted, it is still there
+    """Deletes a theme: the instance's with its library and every uploaded
+    picture, a user's own without, unless asked."""
+    everything = scope == INSTANCE or wipe_library
+    files = {scope.file("css"): "theme CSS", scope.file("state"): "theme state", scope.file("sections"): "CSS sections"}
+    if everything:
+        files |= dict.fromkeys(picture_files(scope), "uploaded picture")
+        files[scope.file("library")] = "theme gallery"  # last: when another can't be deleted, it is still there
     with saving():
-        gallery_too = "library" in what or last_reset(scope).get("library") is True
-        for kind, name in what.items():
-            if delete_file(scope.file(kind)) and scope == INSTANCE:
+        gallery_too = everything or last_reset(scope).get("library") is True
+        for path, name in files.items():
+            if delete_file(path) and scope == INSTANCE:
                 log.info("[Theme Pro] Deleted %s file", name)
         mark = {"id": os.urandom(8).hex(), "library": gallery_too}
         with harmless("a browser that kept a copy can then bring the theme back", OSError):
@@ -2292,8 +2300,7 @@ async def open_stream(ask: Ask):
             yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, **({"uid": listener} if listener else {})})
             if edits is not None:
                 # Read only now: a save after this moment reaches the stream
-                for text in await asyncio.to_thread(what_is_saved, edits, ask.valves):
-                    yield text
+                yield await first_report(stream, edits, ask.valves)
             while (text := await stream.get()) is not None:
                 yield text
         finally:
@@ -2350,6 +2357,18 @@ def what_is_saved(scope: Scope, valves) -> list:
             told.append(("personal-theme-update", held["personal"]))
         return [message(name, {**data, "resync": True}) for name, data in told]
     return []
+
+
+async def first_report(stream, scope: Scope, valves) -> str:
+    """what_is_saved() for a stream that just opened, read again when a save was
+    announced meanwhile. The designer that made it would take the older version
+    for another designer's, and reload for nothing."""
+    for _ in range(5):
+        announced = stream.qsize()
+        told = await asyncio.to_thread(what_is_saved, scope, valves)
+        if stream.qsize() == announced:
+            break
+    return "".join(told)
 
 
 # ── Uploaded pictures ──
@@ -9617,7 +9636,7 @@ self.onmessage = (e) =&gt; {
                     <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps of everything in the four modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
                     <li><b>Reset Mode:</b> Puts the current mode back to its defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background, Surfaces and the auth page checkboxes. It also resets the Backgrounds tab, which every mode shares, and deletes its uploaded pictures. A confirmation dialog gives you the option to create a backup snapshot first.</li>
                     <li><b>Global Reset:</b> Resets all 4 modes to factory defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces, plus the Backgrounds tab and its uploaded pictures. Saved snapshots and preset libraries are kept. A confirmation dialog gives you the option to create a backup snapshot first.</li>
-                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme and your library.</li>
+                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>. Uploaded pictures aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
                     <li><b>JSON View:</b> Click the <b>{ } JSON</b> button in the header to view the current theme as formatted JSON in a modal. Includes a <b>Collapse/Expand</b> toggle for minified output and a <b>Copy to Clipboard</b> button. If a snapshot is active, the output includes its metadata (name, version, author, description, etc.).</li>
                     <li><b>Clipboard Import (JSON):</b> Pressing <b>Ctrl+V</b> with theme JSON on your clipboard, while you aren&rsquo;t typing in a field, opens an import dialog. The tool auto-detects the theme structure, checks for duplicates, and warns about embedded Canvas FX scripts for security review before importing. <b>Import Without Applying</b> adds the theme to your gallery without switching to it. Canvas FX, CSS and gradient preset backups can be pasted the same way.</li>
                     <li><b>Modal Shortcuts:</b> <b>Escape</b> closes the designer&rsquo;s dialogs and <b>Enter</b> confirms the primary action. <b>Backspace</b> also cancels most confirmation dialogs when you aren&rsquo;t typing in a field. An open dialog, and the Documentation panel, holds the keyboard focus: <b>Tab</b> moves only between its own controls, and closing it puts the focus back on the button that opened it, or, after a delete, on the same button of the theme now in its place. <b>Escape</b> or a click outside a JSON editor you typed in asks before it drops your edits.</li>
@@ -10170,7 +10189,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
             <div class="doc-inner">
                 <p>Toggling the function OFF in the admin panel automatically withdraws the theme CSS from <code>/static/custom.css</code>, marks the bootloader inactive, and broadcasts a cleanup event to all connected clients. <b>In most cases, no manual removal is needed.</b> However, if the cleanup didn't complete (e.g., the server crashed mid-toggle), follow these steps for a complete manual removal:</p>
                 <h4>Step 1: Purge Browser LocalStorage</h4>
-                <p>With the function on, the <b>Factory Reset</b> button in the <b>Danger Zone</b> section below wipes the instance theme, the library and this browser&rsquo;s main keys. To remove every key, personal and Launcher ones included, or once the function is off, open your Open WebUI instance, press <b>F12</b> to open Developer Tools, go to the <b>Console</b> tab, and paste:</p>
+                <p>With the function on, the <b>Factory Reset</b> button in the <b>Danger Zone</b> section below wipes the instance theme, the library, the uploaded pictures and this browser&rsquo;s main keys. To remove every key, personal and Launcher ones included, or once the function is off, open your Open WebUI instance, press <b>F12</b> to open Developer Tools, go to the <b>Console</b> tab, and paste:</p>
                 <div style="position: relative;">
                     <pre class="doc-pre" id="purge-localstorage-code"><code>[{{html:PURGE_KEYS}}
 ].forEach(k =&gt; {
@@ -10412,7 +10431,7 @@ const Dialog = (() => {
         { id: 'install-all-confirm-modal', sign: '⬇️', title: 'Install All Community Themes?', text: html`<span id="install-all-msg"></span>`, button: 'confirm-install-all-btn', label: 'Install All' },
 
         { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: 'This will wipe all active overrides across ALL modes.', gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
-        { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, and settings. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
+        { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, uploaded pictures, and settings. The backup doesn’t include the pictures. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
         { id: 'reset-modal', sign: '♻️', title: 'Reset Mode?', text: html`Are you sure you want to reset the <b><span id="reset-target-mode"></span></b> mode? All color overrides, locks, custom CSS, and Canvas FX for this mode will be wiped, and the Backgrounds tab goes back to its defaults in every mode.`, gap: '20px', button: 'confirm-reset-btn', label: 'Reset Mode', box: ['reset-backup-cb', 'Create a backup snapshot'] },
 
         { id: 'reset-all-confirm-modal', look: INFO, sign: '🔒', title: 'Reset Overrides', text: 'Cannot reset because all color variable overrides are currently locked. Would you like to unlock all variables now?', button: 'confirm-reset-all-confirm-btn', label: 'Unlock & Reset' },

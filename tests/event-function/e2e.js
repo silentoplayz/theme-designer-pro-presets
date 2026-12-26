@@ -535,6 +535,8 @@ test('a designer embedded in a page that runs its Canvas FX script doesn\'t run 
   const other = 'self.onmessage = function () { /* another */ };';
   await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: first }));
   const app = await openPage({ token: admin });
+  // The frame is opened by its cookie, which the app only gets with its first answer
+  if (!COOKIE_SESSIONS) await app.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
   await app.route(/^https:\/\/fonts\./, (route) => route.abort());  // the designer waits for these
   await app.goto(BASE + '/');
   await loaderReady(app);
@@ -9011,6 +9013,61 @@ test('a Factory Reset clears everything its designer kept in the browser, the ba
       reset(user, DESIGNER_KEYS.personal, 'owui_tdp_me_draft_mode', '?scope=me'),
     ]);
   } finally {
+    for (const context of browser.contexts()) await context.close();
+    await removePersonalTheme(user);
+    await resetGallery(admin);
+  }
+});
+
+test('a Factory Reset deletes the pictures uploaded with the theme, each designer its own, and its question says that no backup has them', async ({ admin, user }) => {
+  const png = Buffer.from(PNG_1PX, 'base64');
+  const ask = (path, token, method, body) => fetch(BASE + ROUTE + path, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'image/png' } : {}) }, body });
+  const upload = async (path, token) => {
+    const res = await ask(path, token, 'POST', png);
+    if (res.status !== 200) throw new Error(`could not upload to ${path}: ${res.status}`);
+    return (await res.json()).url;
+  };
+  // Every place a picture can have, and the one file versions before 1.27.0 kept for all pages
+  const pages = ['', '?page=workspace', '?page=notes', '?page=calendar', '?page=tasks', '?page=teams', '?page=channels', '?page=settings', '?page=automations', '?page=playground'];
+  const everyones = ['/auth-background', ...pages.map((page) => '/page-background' + page)], own = pages.map((page) => '/me/page-background' + page);
+  const there = async (paths, token) => (await Promise.all(paths.map(async (path) => (await ask(path, token, 'GET')).status === 200 ? path : null))).filter(Boolean);
+  const expect = async (when, paths, token, want) => {
+    const left = await there(paths, token);
+    if (left.length !== want) throw new Error(`${when}: ${left.length} pictures are on the server, not ${want}: ${left.join(', ')}`);
+  };
+  const theme = (name, auth, workspace) => markerTheme(name, { _hiddenBackgrounds: { ...(auth ? { auth: { url: auth, share: 100 } } : {}), pages: { workspace: { source: 'url', url: workspace, share: 100 } } } });
+  const reset = async (token, query) => {
+    const page = await openPage({ token });
+    await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
+    await page.route(/^https:\/\/fonts\./, (route) => route.abort());
+    await page.goto(BASE + ROUTE + query);
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await page.evaluate(() => { window.__tdpNotReloaded = true; document.getElementById('factory-reset-btn').click(); });
+    const question = await page.innerText('#factory-reset-modal');
+    if (!/uploaded pictures/i.test(question) || !/backup (doesn't|doesn’t) include/i.test(question)) throw new Error('the question says nothing of the pictures: ' + question.replace(/\s+/g, ' '));
+    await page.uncheck('#factory-backup-cb');
+    await page.click('#confirm-factory-reset-btn');
+    await waitFor('the reload after the reset', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded');
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    expectNoErrors(page);
+  };
+  try {
+    const [mine, theirs] = [await Promise.all(everyones.map((path) => upload(path, admin))), await Promise.all(own.map((path) => upload(path, user)))];
+    await saveTheme(admin, theme('instance', mine[0], mine[2]));
+    await saveTheme(user, theme('personal', null, theirs[1]), true);
+    await expect('before', everyones, admin, everyones.length);
+    await expect('before, of a user', own, user, own.length);
+    // A user's designer deletes their own and leaves the instance's
+    await reset(user, '?scope=me');
+    await expect('after the reset of a personal theme, of that user', own, user, 0);
+    await expect('after the reset of a personal theme, of the instance', everyones, admin, everyones.length);
+    // And the other way round
+    await saveTheme(user, theme('personal', null, await upload(own[1], user)), true);
+    await reset(admin, '');
+    await expect('after the reset of the instance\'s theme', everyones, admin, 0);
+    await expect('after the reset of the instance\'s theme, of a user with a theme of their own', own, user, 1);
+  } finally {
+    await Promise.all([...everyones.map((path) => ask(path, admin, 'DELETE')), ...own.map((path) => ask(path, user, 'DELETE'))]);
     for (const context of browser.contexts()) await context.close();
     await removePersonalTheme(user);
     await resetGallery(admin);

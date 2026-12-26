@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.29.0-blue)
+![Version](https://img.shields.io/badge/version-1.29.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -538,7 +538,7 @@ Disabling the function withdraws its theme immediately, but your saved themes, p
 
 **Step 1: Factory Reset (Purge All Data)**
 
-The easiest way to wipe all saved data is to open Theme Designer Pro, click the **📖 Docs** button in the header, and click the red **Factory Reset (Wipe All Data)** button under the Danger Zone section (Section 28). This permanently deletes the instance theme, snapshots, and presets on the server, and this browser's copies of them. Uploaded pictures and each user's personal theme stay until Step 2.
+The easiest way to wipe all saved data is to open Theme Designer Pro, click the **📖 Docs** button in the header, and click the red **Factory Reset (Wipe All Data)** button under the Danger Zone section (Section 28). This permanently deletes the instance theme, snapshots, presets, and uploaded pictures on the server, and this browser's copies of them. Each user's personal theme and pictures stay until Step 2.
 
 **Step 2: Remove Server Files**
 
@@ -559,6 +559,11 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.29.1
+
+- **Factory Reset deletes uploaded pictures too.** The pictures for the sign-in page and the other pages stayed on the server, though nothing showed them any more. A Factory Reset now deletes them with the theme. In a personal **Themes** tab it deletes your own and leaves the instance's. The question before it says so, since the backup it offers doesn't include pictures. If an earlier Factory Reset left some behind, the next one deletes those as well.
+- **The designer no longer reloads for nothing just after it opens.** On a busy server it could take its own first save for another designer's and reload about two seconds later. A theme update confirmed in those seconds wasn't installed, and a notice said that the gallery had changed.
 
 ## 📝 What's New in 1.29.0
 

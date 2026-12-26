@@ -907,6 +907,23 @@ def _(tdp, app):
             and [names.count("library-update") for names in told.values()] == [1, 0, 1] and len(waits) == 1)
 
 
+@promise("A live connection doesn't begin with a theme older than a save that was announced on it, or the designer that saved would reload")
+def _(tdp, app):
+    save(tdp, tdp.INSTANCE, css="before{}")
+    page, reads, library_tag = open_page(tdp, app), [], tdp.library_tag
+
+    def and_a_save_lands(scope):
+        reads.append(scope)
+        if len(reads) == 1:  # the theme has been read by now
+            save(tdp, scope, css="after{}")
+            tdp.say_theme_saved(app, scope, tdp.tags_of(scope, tdp.valves_now()))
+        return library_tag(scope)
+    with mock.patch.object(tdp, "library_tag", and_a_save_lands):
+        report = asyncio.run(tdp.first_report(page, tdp.INSTANCE, tdp.valves_now()))
+    saved = json.dumps(tdp.tags_of(tdp.INSTANCE, tdp.valves_now())["cssTag"])
+    return len(reads) == 2 and saved in report and report.count("event: ") == 2
+
+
 @promise("A file that is gone for a moment, as while a backup is put back, is read again the next time")
 def _(tdp, app):
     save(tdp, tdp.INSTANCE)
