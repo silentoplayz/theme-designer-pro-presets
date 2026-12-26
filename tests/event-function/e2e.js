@@ -4251,6 +4251,117 @@ test('a saved theme the designer can\'t read is not replaced by what it opens on
   }
 });
 
+// Makes Open WebUI fail to open the files whose path ends in `name`, as when a
+// network drive is away, until the function this returns is called. It runs as
+// root in the test containers, so a file's permissions wouldn't stop it. The
+// code runs as Open WebUI loads it for a function, which is then removed.
+async function keepFromOpening(admin, name) {
+  const run = async (lines) => {
+    const id = 'tdp_test_files';
+    const content = ['import builtins, io', ...lines, 'class Pipe:', '    def pipe(self, body: dict) -> str:', '        return ""'].join('\n');
+    const made = await api('POST', '/api/v1/functions/create', { id, name: 'Test files', content, meta: { description: 'End-to-end tests' } }, admin);
+    await api('DELETE', `/api/v1/functions/id/${id}/delete`, undefined, admin);
+    if (made.status !== 200) throw new Error('Could not change how Open WebUI opens files: ' + JSON.stringify(made.json));
+  };
+  await run(['real = io.open', 'def refuse(file, *args, **kwargs):', `    if str(file).endswith(${JSON.stringify(name)}):`,
+    '        raise PermissionError(13, "Permission denied", str(file))', '    return real(file, *args, **kwargs)',
+    'refuse.real = real', 'io.open = builtins.open = refuse']);
+  let back = null;
+  return () => back ||= run(['io.open = builtins.open = io.open.real']);
+}
+
+test('while a saved theme or gallery can\'t be read, its designer doesn\'t open and nothing is saved over it', async ({ admin, user }) => {
+  const problems = [];
+  const userId = (await api('GET', '/api/v1/auths/', undefined, user)).json.id;
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 40 }));
+    for (const personal of [false, true]) {
+      const token = personal ? user : admin, at = ROUTE + (personal ? '/me' : '');
+      const saved = async () => {
+        const state = await (await fetch(BASE + at + '/state.json', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })).json();
+        const library = (await api('GET', at + '/library.json', undefined, token)).json || {};
+        return `hue ${state.dark?.h}, gallery ${(library.snapshots || []).map((t) => t.name).join() || 'empty'}`;
+      };
+      for (const [what, file] of [['theme', 'open_theme_designer.json'], ['gallery', 'open_theme_designer_library.json']]) {
+        const label = `${personal ? 'personal' : 'instance'} ${what}`;
+        await saveTheme(token, markerTheme('kept', { h: 120 }), personal);
+        await api('POST', at, { css: '', state: '', library: JSON.stringify({ snapshots: [galleryTheme('Ember', 20)] }) }, token);
+        const before = await saved();
+        if (before !== 'hue 120, gallery Ember') throw new Error(`${label}: starts with ${before}`);
+        const giveBack = await keepFromOpening(admin, `/theme/${personal ? `users/${userId}/` : ''}${file}`);
+        try {
+          const page = await openPage({ token });
+          await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
+          // It can be read again by the time a designer that did open saves
+          await page.route((url) => url.pathname === at || url.pathname === ROUTE, async (route) => {
+            if (route.request().method() === 'POST') await giveBack();
+            await route.continue();
+          });
+          const answer = await page.goto(BASE + ROUTE + (personal ? '?scope=me' : ''));
+          const said = await page.evaluate(() => (document.getElementById('theme-designer-container') ? 'the designer' : document.body.innerText));
+          if (answer.status() !== 503 || !/can't be read right now/.test(said)) problems.push(`${label}: the page answers ${answer.status()} with ${said.slice(0, 80)}`);
+          await new Promise((r) => setTimeout(r, 2500));
+          await giveBack();
+          if (await saved() !== before) problems.push(`${label}: afterwards ${await saved()} is saved, not ${before}`);
+          await page.reload();
+          if (!await page.$('#theme-designer-container')) problems.push(`${label}: the designer doesn't open once the file can be read again`);
+          await page.context().close();
+        } finally {
+          await giveBack();
+        }
+      }
+    }
+    // No files at all is a fresh start, not a failed read
+    for (const token of [admin, user]) {
+      const personal = token === user;
+      await api('POST', ROUTE + (personal ? '/me' : ''), { reset: true, wipe_library: true }, token);
+      const res = await fetch(BASE + ROUTE + (personal ? '?scope=me' : ''), { headers: { Authorization: 'Bearer ' + token } });
+      if (res.status !== 200) problems.push(`with nothing saved, the ${personal ? 'personal' : 'instance'} designer answers ${res.status}`);
+    }
+  } finally {
+    await api('POST', ROUTE + '/me', { reset: true, wipe_library: true }, user);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+  if (problems.length) throw new Error(problems.join('; '));
+});
+
+test('changing Designer URL takes nothing of Open WebUI\'s own away, and the designer\'s earlier address stops answering', async ({ admin }) => {
+  // What answers at an address: the designer, or anything else by status and type
+  const at = async (path) => {
+    const res = await fetch(BASE + path, { headers: { Authorization: 'Bearer ' + admin, Accept: 'text/html, */*' }, cache: 'no-store' });
+    if (/id="theme-designer-container"/.test(await res.text())) return 'the designer';
+    return `${res.status} ${(res.headers.get('content-type') || '').split(';')[0]}`;
+  };
+  const OWN = ['/', '/api/v1/models', '/api/v1/auths/', '/api/v1/functions/'];
+  const before = [];
+  for (const path of OWN) before.push(await at(path));
+  await saveTheme(admin, markerTheme('instance'));
+  let from = ROUTE;
+  try {
+    // Open WebUI has its frontend at "/" and its list of models at the second one
+    for (const [url, base] of [['/', '/api/v1/'], ['/api/v1/models', null], ['/api/v1/looks', '/api/v1/looks'], [ROUTE, ROUTE]]) {
+      await setValves(admin, { designer_url: url });
+      await waitFor(`the designer leaving ${from} for ${url}`, async () => await at(from) !== 'the designer' && (!base || await at(base) === 'the designer'));
+      for (const [i, path] of OWN.entries()) {
+        const now = await at(path);
+        if (now !== before[i]) throw new Error(`with Designer URL changed to ${url}, ${path} answers ${now}, before ${before[i]}`);
+      }
+      // Pages opened before the change go on reading the theme where they did
+      const css = await (await fetch(BASE + ROUTE + '/theme.css', { cache: 'no-store' })).text();
+      if (!css.includes('--tdp-vars: instance')) throw new Error(`with Designer URL changed to ${url}, ${ROUTE}/theme.css answers ${JSON.stringify(css.slice(0, 60))}`);
+      if (base) from = base;
+    }
+    // An update puts its own routes in place of the last version's
+    await saveCode(admin, fs.readFileSync(FUNCTION_FILE, 'utf8').replace(/^VERSION = .*$/m, 'VERSION = "0.0.1-test"'));
+    await waitFor('the designer of the updated function', async () => {
+      const page = await (await fetch(BASE + ROUTE, { headers: { Authorization: 'Bearer ' + admin } })).text();
+      return page.includes('0.0.1-test') || 'the earlier version still answers';
+    });
+  } finally {
+    await installFunction(admin).catch(() => {});
+  }
+});
+
 test('Undo of a chat theme applied over a theme the designer can\'t read refuses instead of saving the defaults', async ({ admin }) => {
   const theme = markerTheme('instance');
   const chatMode = { h: 30, c: 12, l: 18, paletteEnabled: true };
