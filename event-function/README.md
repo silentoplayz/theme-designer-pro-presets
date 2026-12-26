@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.28.8-blue)
+![Version](https://img.shields.io/badge/version-1.28.9-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -254,7 +254,7 @@ Valves are configured in the Admin Panel under **Functions → Theme Designer Pr
 | Valve | Type | Default | Description |
 |---|---|---|---|
 | **AI Consultant Model** | `str` | `""` | The model the AI Consultant asks, by its ID. Empty: the System Model (the Task Model before Open WebUI 0.14.0) set under **Admin Settings > Interface**, local first, then external. An ID that isn't a model on this instance makes the AI Consultant answer with an error instead of falling back. Open WebUI asks the model as the signed-in person, so for users to use the AI button, they need access to this model, as they do for the System Model. |
-| **Designer URL** | `str` | `/api/v1/theme-designer` | URL path where the designer and all its sub-routes are served. Must start with `/api/v1/`: paths outside this prefix are auto-corrected to prevent the SPA catch-all from intercepting the route (a warning is logged), and characters other than letters, digits, `/`, `_`, `.` and `-` are removed. A path ending in `/me` is refused, with a warning logged once, and the default is used instead, because personal themes use that name. Changing this value re-registers the routes. Pages that were already open can keep fetching the theme and hearing live updates at the old URL until the next restart; the designer, saves and the library move to the new one. Uploaded sign-in and Other pages pictures move too: `state.json` and the designer point them at the new URL, saved themes included. |
+| **Designer URL** | `str` | `/api/v1/theme-designer` | URL path where the designer and all its sub-routes are served. Pick a path Open WebUI doesn't use itself: where it does, its own page or API answers instead of the designer. Must start with `/api/v1/`: paths outside this prefix are auto-corrected to prevent the SPA catch-all from intercepting the route (a warning is logged), and characters other than letters, digits, `/`, `_`, `.` and `-` are removed. A path ending in `/me` is refused, with a warning logged once, and the default is used instead, because personal themes use that name. Changing this value re-registers the routes. Pages that were already open can keep fetching the theme and hearing live updates at the old URL until the next restart; the designer, saves and the library move to the new one. Uploaded sign-in and Other pages pictures move too: `state.json` and the designer point them at the new URL, saved themes included. |
 
 > **Note:** Most valves default to their most permissive values. **Show In Admin Panel** and **Enable Canvas API Access** start off, and **Calm Chat Column** and **Draft Mode Default** start off too. Admins only need to change a valve to restrict a feature or turn one of those on.
 
@@ -331,6 +331,8 @@ Theme Designer Pro persists themes on the server and pushes changes to every con
 
    A library file that isn't a JSON object (cut short, or edited by hand) is renamed to `open_theme_designer_library.json.corrupt-<date>-<time>` when the designer opens, including the one the Launcher loads out of sight to apply a chat theme, so the next gallery save can't overwrite it. The server logs a warning, the next designer page you see says which file it kept, and the gallery starts empty.
 
+   A file that is there but can't be read, because a network drive is away or Open WebUI has no permission, never counts as missing. The designer answers 503 with a short page then and changes nothing, so it can't save its defaults or an empty gallery over the file. The server logs which file it was.
+
    Delivery is cached on file mtime plus the valves that affect post-processing, so the steady-state cost of serving either composed asset is a `stat()`.
 
    **FOUC prevention:** `/static/custom.css` carries a safe subset of the theme (palette variables + custom CSS, with structural and gradient rules deferred so the page doesn't flash through to the background before the canvas starts). Open WebUI already loads that file as a render-blocking stylesheet, so the subset applies before first paint. The bootloader then fetches the full CSS and applies the deferred rules. Canvas FX scripts are deliberately **not** inlined: they are the bulk of the state, and the composed asset is rebuilt and hashed on every request, so they arrive with the `/state.json` fetch a moment later. As a **Watchtower recovery** fallback the bootloader writes theme data through to `localStorage`, so a client can re-apply the last known theme before the server files are refetched.
@@ -386,8 +388,8 @@ All routes are registered under the configurable `designer_url` base (default: `
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `{designer_url}` | Admin | Serves the Theme Designer Pro HTML page |
-| GET | `{designer_url}?scope=me` | Signed in | Serves the designer on the signed-in user's personal theme (403 while personal themes are off: a short page for a browser, JSON otherwise) |
+| GET | `{designer_url}` | Admin | Serves the Theme Designer Pro HTML page (503 with a short page while the saved theme or gallery can't be read) |
+| GET | `{designer_url}?scope=me` | Signed in | Serves the designer on the signed-in user's personal theme (403 while personal themes are off: a short page for a browser, JSON otherwise; 503 as above) |
 | GET | `{designer_url}?apply=…` | As above | Opens the designer for a theme from a chat. A Launcher 2.0 token carries the theme's SHA-256: the designer waits for the chat's card to send the theme and applies it only if it has that hash, for the same user, within 30 days. An older token carries colors and applies them on load within five minutes. Anything else is ignored |
 | POST | `{designer_url}` | Admin | Saves CSS + state + library, broadcasts SSE update |
 | POST | `{designer_url}/consult` | Admin, or signed in with personal themes on | The AI Consultant: `{"description": "..."}` in, `{"hue", "chroma", "lightness", "gradient", "name", "model"}` out. One request every 3 seconds per user; 403 while **Enable AI Consultant** is off |
@@ -486,6 +488,10 @@ The fallback is automatic: Worker errors are caught, the Worker is terminated, a
   - _Fix:_ The event function registers its routes when it loads on a worker: at startup, when you turn it on, and when you save it. A 404 means it hasn't loaded on this worker since the last restart, for example because it was off at startup. Turn it on, or send a chat message to trigger `event()`.
   - _Also check:_ Ensure the `designer_url` valve matches the URL you're navigating to.
 
+- **The designer says "The saved theme or the gallery can't be read right now."**
+  - _Reason:_ A file in `DATA_DIR/theme/` is there, but Open WebUI couldn't read it. Nothing was changed.
+  - _Fix:_ Reload in a moment. If it stays, Open WebUI's log names the file and the reason. Check that its drive is connected and that Open WebUI may read it.
+
 - **My theme doesn't apply to other users.**
   - _Fix:_ If other pages update only after a reload, check your reverse proxy: see in-app Docs → Section 21. Also ensure the admin has published the theme from the designer (not left it in Draft mode). The bootloader serves the theme to all users on page load from `{designer_url}/theme.css`. If the theme files are missing from `DATA_DIR/theme/`, the bootloader has nothing to serve. Verify the endpoint works by navigating directly to `{designer_url}/theme.css` in your browser: it should return CSS content. A user with a personal theme sees theirs instead of the instance theme.
 
@@ -552,6 +558,15 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.28.9
+
+This release fixes two bugs that could do real damage, so please update even if you haven't run into them.
+
+- **A saved file that can't be read for a moment is no longer replaced.** If Open WebUI couldn't read the saved theme just as an admin opened the designer, for example because a network drive was away for a second, the designer opened on its default theme and saved that over everyone's. If it couldn't read the gallery, all your gallery themes and presets were replaced by an almost empty gallery, right then or with your next change to it. Opening the page was enough, without a click. The same could happen to a personal theme and its gallery. Now the designer doesn't open at such a moment. A short page says that the saved theme or the gallery can't be read right now, and your files stay as they are. Reload it a moment later. If the page stays, Open WebUI's log names the file.
+- **Changing Designer URL no longer takes Open WebUI's own pages away.** With **Designer URL** set to `/` and then to something else, all of Open WebUI's pages were gone until a restart. From Open WebUI 0.14.0 on, most of its API went with them, so you couldn't even change the setting back. An address Open WebUI uses itself, such as `/api/v1/models`, stopped working as soon as you saved the setting. Now a change only moves the designer. At an address Open WebUI uses itself, Open WebUI goes on answering instead of the designer, so pick another one.
+
+The update can't bring back a theme or gallery that was replaced earlier. If you have a backup of `DATA_DIR/theme/`, you can restore it from there.
 
 ## 📝 What's New in 1.28.8
 

@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.28.8
+version: 1.28.9
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -22,7 +22,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.28.8"
+VERSION = "1.28.9"
 ROUTE_PATH = "/api/v1/theme-designer"
 CSS_FILE_NAME = "open_theme_designer.css"
 
@@ -549,7 +549,7 @@ class Event:
             description=(
                 "🎨 **Theme Designer Pro**: "
                 "the URL path where the designer UI is served (by default `/api/v1/theme-designer`). "
-                "Change this to serve the designer at a custom path. "
+                "Change this to serve the designer at a custom path that Open WebUI doesn't use itself: where it does, its own page or API answers instead of the designer. "
                 "A path ending in /me is refused and the default is used, because personal themes use that name. "
                 "Takes effect when you save the valves."
             ),
@@ -4081,15 +4081,18 @@ class Event:
     def _read_theme_file(path: Path) -> str | None:
         """Read a theme file, or None if not found.
 
+        A file that is there but can't be read raises OSError. It must never
+        pass for a missing one: the designer would save its defaults over it.
+
         Bytes that aren't UTF-8 (a latin-1 editor, a restore tool) decode as
         U+FFFD: the rest of the theme still serves, and JSON this breaks goes
         through the same checks as any other damaged file instead of raising
         into callers that only expect OSError.
         """
-        if not path.exists():
-            return None
         try:
             return path.read_text(encoding="utf-8")
+        except (FileNotFoundError, NotADirectoryError):
+            return None
         except UnicodeDecodeError:
             if path not in Event._UNDECODABLE_WARNED:
                 if len(Event._UNDECODABLE_WARNED) > 256:
@@ -4643,6 +4646,17 @@ class Event:
             cids.update((q._tdp_cid, q) for q in cls._sse_clients if hasattr(q, "_tdp_cid"))
         cls._sse_cids = cids
 
+    @staticmethod
+    def _is_own_route(route) -> bool:
+        """Whether this function added a route: this load, an earlier one, or a
+        copy installed under another id. The path alone can't tell. Designer URL
+        can name an address of Open WebUI's own, and "/" left an empty path,
+        which its frontend and, on 0.14, most of its API have too."""
+        endpoint = getattr(route, "endpoint", None)
+        module = _re.sub(r"_[0-9a-f]{32}$", "", getattr(endpoint, "__module__", None) or "")
+        made_in = getattr(endpoint, "__qualname__", None) or ""
+        return module == f"function_{RELOAD_FUNCTION_ID}" or made_in.startswith("Event._register_route.")
+
     def _register_route(self, app) -> None:
         """Register the designer's routes, at the current designer URL, ahead
         of the SPA catch-all mount that would otherwise answer them."""
@@ -4706,7 +4720,8 @@ class Event:
                 }
             )
         app.routes[:] = [
-            r for r in app.routes if getattr(r, "path", "") not in stale_paths
+            r for r in app.routes
+            if getattr(r, "path", "") not in stale_paths or not Event._is_own_route(r)
         ]
 
         event_instance = self
@@ -4781,6 +4796,24 @@ class Event:
             "X-Frame-Options": "SAMEORIGIN",
         }
 
+        async def designer_response(apply, user_id=None):
+            """The designer, or a short page while a saved file can't be read.
+            Opened without it, the designer would start from its defaults or an
+            empty gallery and save those over the file on its own."""
+            try:
+                content = await asyncio.to_thread(event_instance._build_html, user_id=user_id, apply=apply)
+            except OSError as e:
+                log.warning("[Theme Pro] The designer didn't open, because a saved file can't be read: %s", e)
+                return HTMLResponse(
+                    content=Event._notice_page(
+                        "The saved theme or the gallery can't be read right now.",
+                        "Nothing was changed. Reload in a moment. If this stays, Open WebUI's log says which file it is.",
+                    ),
+                    status_code=503,
+                    headers=page_headers,
+                )
+            return HTMLResponse(content=content, headers=page_headers)
+
         async def theme_designer_page(request: Request):
             if not reload_active(request.app):
                 return _disabled()
@@ -4803,24 +4836,13 @@ class Event:
                 user = await event_instance._require_user(request)
                 if hasattr(user, "status_code"):
                     return user
-                return HTMLResponse(
-                    content=await asyncio.to_thread(
-                        event_instance._build_html,
-                        user_id=user.id,
-                        apply=event_instance._read_apply_token(apply_token, user.id, personal=True),
-                    ),
-                    headers=page_headers,
+                return await designer_response(
+                    event_instance._read_apply_token(apply_token, user.id, personal=True), user.id
                 )
             user = await event_instance._signed_in_user(request, ("admin",))
             if hasattr(user, "status_code"):
                 return user
-            return HTMLResponse(
-                content=await asyncio.to_thread(
-                    event_instance._build_html,
-                    apply=event_instance._read_apply_token(apply_token, user.id, personal=False),
-                ),
-                headers=page_headers,
-            )
+            return await designer_response(event_instance._read_apply_token(apply_token, user.id, personal=False))
 
         # -- POST /api/v1/theme-designer (admin only) ------------------------
 
@@ -6028,7 +6050,9 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
         """Assemble the full Theme Designer HTML with current valve config.
 
         With user_id, the designer edits that user's personal theme. Blocking
-        (file reads, delivery assembly): the route runs it in a thread.
+        (file reads, delivery assembly): the route runs it in a thread. Raises
+        OSError when the saved theme or gallery can't be read (see
+        designer_response).
         """
         html_content = r"""<!DOCTYPE html>
 <html lang="en" id="tool-html">
@@ -7519,7 +7543,7 @@ html[data-tdp-scope="me"] #nuclear-btn { display: none !important; }
                         <ul>
                             <li><b>Toggle:</b> Click the <b>Live / Draft</b> switch in the footer to enter Draft mode. A pulsing amber dot appears next to Draft, and the header badge changes from <b>Theme Active</b> to <b>Draft Active</b> (it reads <b>Theme Inactive</b> while the function is off; hover it to see who changes reach).</li>
                             <li><b>Starting in Draft:</b> The <b>Draft Mode Default</b> valve opens the instance designer in Draft mode on every load, reloads included, even after you publish. Without the valve, a reload keeps the tab in Draft while it holds a draft. The personal designer has no Draft mode, because only its owner sees the result.</li>
-                            <li><b>A Theme It Can&rsquo;t Read:</b> If the saved theme can&rsquo;t be read (a hand-edited or damaged <code>open_theme_designer.json</code>), the instance designer says so and opens in Draft mode, on this tab&rsquo;s Draft or the defaults. It does so on every load until the theme is replaced, and <b>Publish</b> asks before replacing it. The personal designer, which has no Draft mode, saves nothing until you change something. The server never stores a state that isn&rsquo;t a JSON object: a theme save with one is refused. <b>Undo</b> on a chat card that applied a theme over it can&rsquo;t put it back, and says so.</li>
+                            <li><b>A Theme It Can&rsquo;t Read:</b> If the saved theme can&rsquo;t be read (a hand-edited or damaged <code>open_theme_designer.json</code>), the instance designer says so and opens in Draft mode, on this tab&rsquo;s Draft or the defaults. It does so on every load until the theme is replaced, and <b>Publish</b> asks before replacing it. The personal designer, which has no Draft mode, saves nothing until you change something. The server never stores a state that isn&rsquo;t a JSON object: a theme save with one is refused. <b>Undo</b> on a chat card that applied a theme over it can&rsquo;t put it back, and says so. While the server can&rsquo;t open a saved theme or gallery file at all (a network drive that is away for a moment, say), neither designer opens: a short page says so, and nothing is changed.</li>
                             <li><b>Local-Only:</b> In Draft mode, theme CSS and state are <b>not</b> synced to the server or pushed to other users via SSE. Library changes (snapshots and presets) still save to the server at once, without the draft&rsquo;s CSS or state. An uploaded picture that the draft removes or resets stays on the server until you <b>Publish</b>, and uploading a picture waits for Live mode, since it would replace the published one at once. The designer page <i>is</i> your preview surface.</li>
                             <li><b>Draft Isolation:</b> In Draft mode, theme CSS and state are written to <code>sessionStorage</code>, which only this tab can read, and never sent to the server. Other pages read the theme from the server, so the draft&rsquo;s look stays in this tab. A library change made in Draft does reach the server, and other open designers reload to pick it up.</li>
                         </ul>
@@ -20739,11 +20763,8 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         # starts from straight back to every user. null means no saved theme.
         # A personal designer starts from the user's own theme, or from the
         # instance theme until they have one.
-        try:
-            own_state = self._load_state(user_id) if user_id else None
-            saved_state = own_state or self._load_state()
-        except OSError:
-            own_state = saved_state = None  # Reset race / unreadable data dir
+        own_state = self._load_state(user_id) if user_id else None
+        saved_state = own_state or self._load_state()
         if user_id and not own_state and saved_state:
             # The instance theme marks which gallery entries it came from by
             # their position in the admin's galleries. A user's gallery is
@@ -20763,10 +20784,7 @@ ${selector} #sidebar:not(.h-full) { background-color: ${bgSidebar} !important; }
         # The galleries too: the designer keeps them in memory, not in the
         # browser's storage, so they have to be there from its first line
         # (see _libraryStore). null means none saved yet.
-        try:
-            library = self._load_library_or_set_aside(user_id)[0]
-        except OSError:
-            library = None
+        library = self._load_library_or_set_aside(user_id)[0]
         # Not in the Launcher's hidden apply frame: nobody would see it there
         if not (apply and apply.get("kind") == "theme"):
             try:
