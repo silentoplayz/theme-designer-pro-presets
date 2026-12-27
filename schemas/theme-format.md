@@ -148,7 +148,7 @@ A gallery backup holds a list of themes:
 { "themes": [ { "name": "Harbor", "dark": { … }, "light": { … } } ], "isLibraryBackup": true, "version": "1.14.0" }
 ```
 
-Each theme in `themes` is read as above, with one addition: in a backup, a Her mode at lightness 0 reads as lightness 20. `version` is the Theme Designer Pro version that wrote the backup. [`everything.schema.json`](everything.schema.json) describes a backup that also holds Canvas FX scripts, CSS snippets and gradients.
+Each theme in `themes` is read as above, with one addition: in a backup from a version before 1.29.4, a Her mode at lightness 0 reads as lightness 20. `version` is the Theme Designer Pro version that wrote the backup. [`everything.schema.json`](everything.schema.json) describes a backup that also holds Canvas FX scripts, CSS snippets and gradients.
 
 ## Older files the designer still reads
 

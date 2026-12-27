@@ -9722,7 +9722,7 @@ self.onmessage = (e) =&gt; {
                     <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps of everything in the four modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
                     <li><b>Reset Mode:</b> Puts the current mode back to its defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background, Surfaces and the auth page checkboxes. It also resets the Backgrounds tab, which every mode shares, and deletes its uploaded pictures. A confirmation dialog gives you the option to create a backup snapshot first.</li>
                     <li><b>Global Reset:</b> Resets all 4 modes to factory defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces, plus the Backgrounds tab and its uploaded pictures. Saved snapshots and preset libraries are kept. A confirmation dialog gives you the option to create a backup snapshot first.</li>
-                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>. Uploaded pictures aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
+                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>: a file for each gallery, and the one with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on again. Uploaded pictures and the settings of the Backgrounds tab aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
                     <li><b>JSON View:</b> Click the <b>{ } JSON</b> button in the header to view the current theme as formatted JSON in a modal. Includes a <b>Collapse/Expand</b> toggle for minified output and a <b>Copy to Clipboard</b> button. If a snapshot is active, the output includes its metadata (name, version, author, description, etc.).</li>
                     <li><b>Clipboard Import (JSON):</b> Pressing <b>Ctrl+V</b> with theme JSON on your clipboard, while you aren&rsquo;t typing in a field, opens an import dialog. The tool auto-detects the theme structure, checks for duplicates, and warns about embedded Canvas FX scripts for security review before importing. <b>Import Without Applying</b> adds the theme to your gallery without switching to it. Canvas FX, CSS and gradient preset backups can be pasted the same way.</li>
                     <li><b>Modal Shortcuts:</b> <b>Escape</b> closes the designer&rsquo;s dialogs and <b>Enter</b> confirms the primary action. <b>Backspace</b> also cancels most confirmation dialogs when you aren&rsquo;t typing in a field. An open dialog, and the Documentation panel, holds the keyboard focus: <b>Tab</b> moves only between its own controls, and closing it puts the focus back on the button that opened it, or, after a delete, on the same button of the theme now in its place. <b>Escape</b> or a click outside a JSON editor you typed in asks before it drops your edits.</li>
@@ -10309,7 +10309,7 @@ location.reload();</code></pre>
         <details class="doc-accordion" open>
             <summary>26. Portability & Backups <i data-icon="chevron"></i></summary>
             <div class="doc-inner" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
-                <p style="margin:0; text-align:center;">Export your theme gallery snapshots, custom CSS presets, canvas animation scripts, and gradient presets to separate portable backup files at once, and restore them anytime with the import features in their tabs. The live theme is included only if you&rsquo;ve saved it as a snapshot, and valves aren&rsquo;t included. In a personal <b>Themes</b> tab, this exports your own library. For a full server backup, copy the <code>DATA_DIR/theme/</code> folder, including <code>users/</code>; it&rsquo;s also the only backup of uploaded pictures, which exports don&rsquo;t carry. Each backup file wraps its items in one key: <code>themes</code>, <code>css_presets</code>, <code>canvas_presets</code> or <code>gradient_presets</code>, and the theme format is described in the presets repository&rsquo;s <code>schemas/theme-format.md</code>. An imported file or bundle can be up to 16 MB, and a save to the server up to 64 MB, with the theme&rsquo;s CSS, its state and its sections up to 5 MB each.</p>
+                <p style="margin:0; text-align:center;">Export the theme in use, your theme gallery snapshots, custom CSS presets, canvas animation scripts, and gradient presets to separate portable backup files at once, and restore them anytime with the import features in their tabs. The file with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on. Uploaded pictures, the settings of the Backgrounds tab and valves aren&rsquo;t included. In a personal <b>Themes</b> tab, this exports your own theme and library. For a full server backup, copy the <code>DATA_DIR/theme/</code> folder, including <code>users/</code>. Each backup file wraps its items in one key: <code>themes</code>, <code>css_presets</code>, <code>canvas_presets</code> or <code>gradient_presets</code>, and the theme format is described in the presets repository&rsquo;s <code>schemas/theme-format.md</code>. An imported file or bundle can be up to 16 MB, and a save to the server up to 64 MB, with the theme&rsquo;s CSS, its state and its sections up to 5 MB each.</p>
 
                 <button class="btn" id="export-all-backups-btn" style="border:1px solid var(--border); padding:10px 24px; font-weight:600; border-radius:var(--radius-md); display:flex; align-items:center; gap:8px; cursor:pointer; transition:all 0.2s; margin-top: 8px; background:rgba(255, 255, 255, 0.03);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -10339,7 +10339,7 @@ location.reload();</code></pre>
         <details class="doc-accordion" open>
             <summary style="color: #ef4444;">28. Danger Zone <i data-icon="chevron"></i></summary>
             <div class="doc-inner" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
-                <p style="margin:0; text-align:center; color:var(--text-muted); font-size:0.75rem; line-height:1.6;">Permanently wipe <b>all</b> Theme Designer Pro data including your theme gallery, CSS snippets, canvas scripts, gradient presets, and active configuration. This action cannot be undone. In a personal <b>Themes</b> tab, it removes your personal theme and your library.</p>
+                <p style="margin:0; text-align:center; color:var(--text-muted); font-size:0.75rem; line-height:1.6;">Permanently wipe <b>all</b> Theme Designer Pro data including your theme gallery, CSS snippets, canvas scripts, gradient presets, and active configuration. A backup is offered first. It holds the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab. This action cannot be undone. In a personal <b>Themes</b> tab, it removes your personal theme and your library.</p>
                 <button class="btn" id="factory-reset-btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 10px 24px; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; width: 100%; max-width: 320px;">Factory Reset (Wipe All Data)</button>
             </div>
         </details>
@@ -10517,7 +10517,7 @@ const Dialog = (() => {
         { id: 'install-all-confirm-modal', sign: '⬇️', title: 'Install All Community Themes?', text: html`<span id="install-all-msg"></span>`, button: 'confirm-install-all-btn', label: 'Install All' },
 
         { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: 'This will wipe all active overrides across ALL modes.', gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
-        { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, uploaded pictures, and settings. The backup doesn’t include the pictures. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
+        { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, uploaded pictures, and settings. The backup holds the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
         { id: 'reset-modal', sign: '♻️', title: 'Reset Mode?', text: html`Are you sure you want to reset the <b><span id="reset-target-mode"></span></b> mode? All color overrides, locks, custom CSS, and Canvas FX for this mode will be wiped, and the Backgrounds tab goes back to its defaults in every mode.`, gap: '20px', button: 'confirm-reset-btn', label: 'Reset Mode', box: ['reset-backup-cb', 'Create a backup snapshot'] },
 
         { id: 'reset-all-confirm-modal', look: INFO, sign: '🔒', title: 'Reset Overrides', text: 'Cannot reset because all color variable overrides are currently locked. Would you like to unlock all variables now?', button: 'confirm-reset-all-confirm-btn', label: 'Unlock & Reset' },
@@ -11565,11 +11565,12 @@ const Format = (() => {
     }
 
     // The same for an entry of a gallery backup, which keeps whatever else it
-    // holds. The format has it that a Her at lightness 0 is one at 20 there.
-    function fromEntry(data) {
+    // holds. The format has it that a Her at lightness 0 is one at 20 there, but
+    // not in one from 1.29.4 or later: `isExact`.
+    function fromEntry(data, isExact = false) {
         if (!isEntry(data)) return null;
         const theme = withModes(isOld(data) ? upgrade(data) : data);
-        if (theme.her.l === 0) theme.her = { ...theme.her, l: 20 };
+        if (theme.her.l === 0 && !isExact) theme.her = { ...theme.her, l: 20 };
         return { ...theme, ...cleaned(theme, MODES, fullMode) };
     }
 
@@ -11718,6 +11719,7 @@ const Format = (() => {
     }
 
     const sameMode = (a, b) => !!a && !!b && differences(a, b).length === 0;
+    const sameModes = (a, b) => MODES.every((mode) => sameMode(a[mode], b[mode]));  // whatever their names
 
     function sameTheme(a, b) {
         const name = (theme) => String(theme.name || '').trim().toLowerCase();
@@ -11734,7 +11736,7 @@ const Format = (() => {
         finite, number, within, hex, balanced, token, objects, stableText,
         defaultLightness, freshMode, locked, cleanMode, fullMode, details, modeIn, allModes, isOld, isEntry, upgrade, fromFile, fromEntry, animates, inAppOnly, tidy,
         cleanThemes, repair, codePreset, codePresets, gradientPreset, gradientPresets, gradientText, fromPreset,
-        backgrounds, hidesAny, pictureUrlOk, differences, sameMode, sameTheme, copyFields,
+        backgrounds, hidesAny, pictureUrlOk, differences, sameMode, sameModes, sameTheme, copyFields,
     };
 })();
 """
@@ -11857,7 +11859,7 @@ const Gate = (() => {
         const checkSnippet = (css) => say("This CSS snippet can't be applied:", customProblem(css));
         const data = Shared.harmless('a file that is not JSON is a stylesheet or a script', () => JSON.parse(text), null);
         if (!data || typeof data !== 'object') return isCss ? checkSnippet(text) : null;
-        const themes = data.isLibraryBackup && Array.isArray(data.themes) ? data.themes.map(Format.fromEntry) : [Format.fromFile(data, '')];
+        const themes = data.isLibraryBackup && Array.isArray(data.themes) ? data.themes.map((entry) => Format.fromEntry(entry)) : [Format.fromFile(data, '')];
         const snippets = data.isCssBackup ? Format.codePresets(data.css_presets, 'code', 'Snippet') : [];
         return themes.map((theme) => theme && say("This theme's", themeProblem(theme))).find(Boolean)
             ?? snippets.map(({ code }) => checkSnippet(code)).find(Boolean) ?? null;
@@ -12741,7 +12743,14 @@ const Server = (() => {
         return answers.map((answer) => plainTag(answer.headers.get('ETag')));
     }
 
-    return { save, savedTags, tabId, mine, get isBusy() { return unanswered > 0; } };
+    // The theme saved now as pages get it, { text, tag }, or null when the server doesn't say
+    async function savedState() {
+        const answer = await send(`${root}/state.json`, { byCookie: true, cache: 'no-store' }).catch(() => null);
+        const text = answer?.ok ? await answer.text().catch(() => null) : null;
+        return text === null ? null : { text, tag: plainTag(answer.headers.get('ETag')) };
+    }
+
+    return { save, savedTags, savedState, tabId, mine, get isBusy() { return unanswered > 0; } };
 })();
 """
 
@@ -13050,7 +13059,7 @@ SAVES_JS = r"""
 // Every change's way to open pages and to the server.
 const Saves = (() => {
     'use strict';
-    const { Stored, LIVE_PARTS, harmless } = Shared;
+    const { Stored, LIVE_PARTS, plainTag, harmless } = Shared;
     const { $, html, fill } = Dom;
 
     // Where the last change is on its way to the server. Only this part writes
@@ -13258,10 +13267,34 @@ const Saves = (() => {
         onceSaved = null;
         if (!body) return;
         if ('stateTag' in body) {
-            Others.hold(kind, body);
+            hold(save.state, body);
             if (failed) failed.over = Others.heldTags(kind);  // an older save landed under the one that failed
         }
         if (save.number === sent && save.round === round) rememberSaved(body.css || save.css, save.state);
+    }
+
+    // ── For a backup ──
+
+    // The theme on the server as this page last knew it, { state, tag }. Its own
+    // text still has the parts that a setting switches off, which the server
+    // leaves out of its answers.
+    let known = CONFIG.personal && !CONFIG.hasOwnTheme ? null : { state: SAVED, tag: plainTag(CONFIG.held[kind]?.stateTag) };
+
+    function hold(state, said) {
+        known = { state, tag: plainTag(said.stateTag) };
+        Others.hold(kind, said);
+    }
+
+    // The themes for a full backup: `saved`, the one in use, and `here`, the
+    // one in this page when that is another, as in Draft. Someone without a theme
+    // of their own has neither: what their designer shows is the instance's.
+    async function forBackup() {
+        await flush();
+        const answer = await Server.savedState();
+        const newer = answer && answer.tag !== known?.tag ? themeIn(answer.text) : null;  // saved elsewhere since
+        const saved = Format.fromFile(newer || (known && themeIn(known.state)), 'Theme in use');
+        const here = hasOwnTheme() ? Format.fromFile(Theme.now.modes, draft ? 'Draft' : 'Unsaved theme') : null;
+        return { saved, here: saved && here && Format.sameModes(saved, here) ? null : here };
     }
 
     // ── Another designer's theme is newer ──
@@ -13435,7 +13468,7 @@ const Saves = (() => {
         const result = await line;
         if (result.failed) return Dialog.toast(result.status ? `Publish failed: ${result.reason}` : `Publish error: ${result.reason}`);
         unreadable = false;
-        if (result.body && 'stateTag' in result.body) Others.hold(kind, result.body);
+        if (result.body && 'stateTag' in result.body) hold(theme.state, result.body);
         Dialog.toast(`Published! Theme pushed to ${audience()}.`);
         const editedSince = Theme.stateText() !== theme.state;
         setDraft(false);
@@ -13571,6 +13604,8 @@ const Saves = (() => {
 
     // ── For the others ──
 
+    // One that is on its way to the server counts
+    const hasOwnTheme = () => !CONFIG.personal || CONFIG.hasOwnTheme || openedWith === null;
     function serverIsOff() { functionOff = true; showBadge(); }
     function serverIsBack() { functionOff = false; showBadge(); }
     function userActed() { touched = true; }
@@ -13596,7 +13631,7 @@ const Saves = (() => {
 
     return {
         take, publish, retry, setDraft, saveNow, quiet, flush, forget, close, stay, reopen, remember, audience,
-        opensOn, start, offerKept, startUntouched, userActed, fallBehind, refuses,
+        opensOn, start, offerKept, forBackup, startUntouched, userActed, fallBehind, refuses,
         hasOpened: () => { opened = Theme.now; },
         serverIsOff, serverIsBack, showBadge,
         whenSaved: () => line,
@@ -13604,8 +13639,7 @@ const Saves = (() => {
         get isHeld() { return failed !== null; },
         get isOff() { return functionOff; },
         get isUntouched() { return openedWith !== null; },
-        // One that is on its way to the server counts
-        get hasOwnTheme() { return !CONFIG.personal || CONFIG.hasOwnTheme || openedWith === null; },
+        get hasOwnTheme() { return hasOwnTheme(); },
         get isBehind() { return behind !== null; },
         get isUnreadable() { return unreadable; },
         get hasActed() { return touched; },
@@ -17909,17 +17943,42 @@ const Transfer = (() => {
         download(`owui-theme-${theme.name ? fileName(theme.name) : 'custom-theme'}-${today()}.json`, data);
     }
 
-    function backup(kind) {
+    function backup(kind, list = Library[kind]) {
         const { field, mark, name } = PRESET_KINDS[kind].backup;
-        download(`${name}-${today()}.json`, { [field]: Library[kind], [mark]: true, version: CONFIG.version });
+        download(`${name}-${today()}.json`, { [field]: list, [mark]: true, version: CONFIG.version });
     }
 
-    const filled = () => Object.keys(WAYS).filter((kind) => Library[kind].length);
+    // The gallery with these themes in front, since an import puts the first one
+    // on. One that the gallery has goes there with its own name, and not twice.
+    function inFront(themes) {
+        let list = Library.themes;
+        for (const theme of [...themes].reverse()) {
+            const entry = list.find((one) => Format.sameModes(theme, Format.allModes(one)));
+            list = [entry || theme, ...list.filter((one) => one !== entry)];
+        }
+        return list;
+    }
 
-    // A file for each gallery that isn't empty. Answers how many
-    function downloadBackups() {
-        filled().forEach(backup);
-        return filled().length;
+    // A full backup: the galleries that aren't empty, { themes: [...] }, with the
+    // theme in use among the themes, and what to say about it. The uploaded
+    // pictures and the settings of the Backgrounds tab fit in no gallery theme.
+    async function everything() {
+        const { saved, here } = await Saves.forBackup();
+        const galleries = Object.fromEntries(Object.keys(WAYS)
+            .map((kind) => [kind, kind === 'themes' ? inFront([saved, here].filter(Boolean)) : Library[kind]])
+            .filter(([, list]) => list.length));
+        const first = [saved && 'the theme in use', here && (Saves.isDraft ? 'your draft' : 'the unsaved theme in this designer')].filter(Boolean).join(' and ');
+        return { galleries, about: [
+            first && `The one with your themes starts with ${first}.`,
+            !saved && Saves.isUnreadable && 'The saved theme can’t be read, so it isn’t in there.',
+        ].filter(Boolean).join(' ') };
+    }
+
+    // A file for each of them. Answers how many, and the same about them
+    async function downloadBackups() {
+        const { galleries, about } = await everything(), kinds = Object.keys(galleries);
+        for (const kind of kinds) backup(kind, galleries[kind]);
+        return { count: kinds.length, about };
     }
 
     function exportAll(kind) {
@@ -17929,18 +17988,19 @@ const Transfer = (() => {
         if (done) Dialog.toast(done);
     }
 
-    function askExportEverything() {
-        const counts = filled().map((kind, i) => html`${i ? ', ' : ''}<b>${Library[kind].length}</b> ${WAYS[kind].noun}${Library[kind].length === 1 ? '' : 's'}`);
+    async function askExportEverything() {
+        const { galleries, about } = await everything();
+        const counts = Object.entries(galleries).map(([kind, { length }], i) => html`${i ? ', ' : ''}<b>${length}</b> ${WAYS[kind].noun}${length === 1 ? '' : 's'}`);
         fill($('export-all-backups-desc'), counts.length
-            ? html`Download separate <b>.json</b> backup files for: ${counts}.`
-            : html`No data available to export yet. Save some themes, CSS snippets, or canvas presets first.`);
+            ? html`Download separate <b>.json</b> backup files for: ${counts}. ${about} Uploaded pictures and the settings of the Backgrounds tab aren’t included.`
+            : html`No data available to export yet: your galleries are empty, and you have no theme of your own.`);
         Dialog.show('export-all-backups-modal');
     }
 
-    function exportEverything() {
+    async function exportEverything() {
         Dialog.hide('export-all-backups-modal');
-        const count = downloadBackups();
-        Dialog.toast(count ? `Exported ${count} library backup files successfully!` : 'Error: No data available to export.');
+        const { count } = await downloadBackups();
+        Dialog.toast(count ? `Exported ${some(count, 'backup file')} successfully!` : 'Error: No data available to export.');
     }
 
     // The CSS viewer's text, named after the gallery theme this mode is from
@@ -18049,10 +18109,16 @@ const Transfer = (() => {
 
     // ── In: themes, and backups of any gallery ──
 
+    // The themes of a backup, with null for one that is none, or null for another file
+    function listedThemes(data) {
+        const isExact = Updates.compare(data.version, '1.29.4') >= 0;
+        return listIn(data, 'themes')?.map((entry) => Format.fromEntry(entry, isExact)) ?? null;
+    }
+
     // The themes in a file, the last one first, with null for one that is none
     function themesIn(data, name) {
-        const listed = listIn(data, 'themes');
-        if (listed) return listed.map(Format.fromEntry).reverse();
+        const listed = listedThemes(data);
+        if (listed) return listed.reverse();
         if ((data.dark && data.light) || Format.isOld(data)) return [Format.fromFile(data, name.replace('.json', '').replace('owui-theme-', '').replace(/_/g, ' '))];
         const isOther = ['canvas', 'css', 'gradients'].some((kind) => data[PRESET_KINDS[kind].backup.mark]);
         return isOther ? [] : [null];
@@ -18254,7 +18320,7 @@ const Transfer = (() => {
         };
         if (['canvas', 'css', 'gradients'].some(isNew)) return false;
         const isTheme = !data.canvas_presets && !data.css_presets;
-        const themes = listIn(data, 'themes')?.map(Format.fromEntry) ?? (isTheme ? [Format.fromFile(data, OFFERED)] : []);
+        const themes = listedThemes(data) ?? (isTheme ? [Format.fromFile(data, OFFERED)] : []);
         const found = themes.filter(Boolean);
         return found.length > 0 && found.every((theme) => has(Library.themes, theme, isExact('elsewhere')));
     }
@@ -19200,14 +19266,22 @@ const Reset = (() => {
         Dialog.toast(withBackup ? 'All Modes Reset (Backup Saved).' : 'All Modes Reset.');
     }
 
+    // Up to four files, and the browser may ask before it allows more than one. A
+    // reload at once could lose the rest, so it waits for a yes, and the question
+    // says what the files hold.
+    async function backsUp() {
+        Dialog.hide('factory-reset-modal');
+        const { count, about } = await Transfer.downloadBackups();
+        const said = count ? `Your backup files are downloading. ${about} Wipe everything once they have saved?`
+            : 'There is nothing to back up: your galleries are empty, and you have no theme of your own. Wipe everything?';
+        return Dialog.confirm('Wipe everything?', said, 'Wipe everything');
+    }
+
     // The theme, the galleries and what this browser keeps. The page opens
     // anew whatever the server said: what was here is gone already.
     async function wipe() {
         Theme.finishEdits();
-        // Up to four files, and the browser may ask before it allows more than
-        // one. A reload at once could lose the rest.
-        if ($('factory-backup-cb').checked && Transfer.downloadBackups() > 0
-            && !await Dialog.confirm('Wipe everything?', 'Your backup files are downloading. Wipe everything once they have saved?', 'Wipe everything')) return;
+        if ($('factory-backup-cb').checked && !await backsUp()) return;
         Saves.close();
         Stored.wipe();
         // A save or an upload that still waits would land after the reset and

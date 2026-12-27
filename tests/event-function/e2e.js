@@ -2964,7 +2964,7 @@ test('a gallery save still waiting its half second, made here or sent as the des
       await page.evaluate(() => { document.getElementById('css-name-input').value = 'Mine'; });
       await press('confirm-save-css-btn');
     }
-    await press('export-all-backups-btn');  // an open dialog holds the reload off
+    await press('factory-reset-btn');  // an open dialog holds the reload off
     await page.waitForFunction(() => window.__tdpWaiting?.size > 0, null, { timeout: WAIT_MS }).catch(() => { throw new Error(`no gallery save was waiting, ${how}`); });
     page.saves.libraryPosted = 0;
     await saveGalleryElsewhere(admin, page, JSON.parse(library('Theirs')));
@@ -2972,7 +2972,7 @@ test('a gallery save still waiting its half second, made here or sent as the des
     await new Promise((r) => setTimeout(r, 700));
     if (page.saves.libraryPosted || await names() !== 'Theirs') throw new Error(`${how}: the page sent ${page.saves.libraryPosted} gallery saves over theirs, and the gallery is now ${await names()}`);
     const opened = () => page.evaluate(() => performance.timeOrigin).catch(() => 0), before = await opened();
-    await page.evaluate(() => { Dialog.hide('export-all-backups-modal'); });
+    await page.evaluate(() => { Dialog.hide('factory-reset-modal'); });
     await waitFor(`the reload that shows their gallery, ${how}`, async () => ![0, before].includes(await opened()) || 'not reloaded', 20000);
     await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
     await new Promise((r) => setTimeout(r, 1500));
@@ -9146,7 +9146,7 @@ test('a Factory Reset deletes the pictures uploaded with the theme, each designe
     await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
     await page.evaluate(() => { window.__tdpNotReloaded = true; document.getElementById('factory-reset-btn').click(); });
     const question = await page.innerText('#factory-reset-modal');
-    if (!/uploaded pictures/i.test(question) || !/backup (doesn't|doesn’t) include/i.test(question)) throw new Error('the question says nothing of the pictures: ' + question.replace(/\s+/g, ' '));
+    if (!/backup holds the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab/i.test(question)) throw new Error('the question doesn\'t say what the backup holds: ' + question.replace(/\s+/g, ' '));
     await page.uncheck('#factory-backup-cb');
     await page.click('#confirm-factory-reset-btn');
     await waitFor('the reload after the reset', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true) || 'not reloaded');
@@ -9536,6 +9536,163 @@ test('a page never replaces the last good copy of a theme with a damaged one', a
     await loseThemeFiles(admin, false, 'open_theme_designer.json');
     await opensOnCopy('only the state lost');
   } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+// ── The backup before a Factory Reset ──
+
+const NO_GALLERIES = JSON.stringify({ snapshots: [], canvas_presets: [], css_presets: [], gradient_presets: [] });
+
+// A theme whose four modes all differ, with something in every part of them
+function fullTheme(name, h) {
+  const theme = markerTheme(name, { canvasScript: `// ${name}\nself.onmessage = () => {};`, canvasEnabled: true, canvasShowAuth: true, customCSS: `.${name}{color:red}`, customCssEnabled: true,
+    gradientEnabled: true, gradientType: 'radial', surfacesEnabled: true, accent: '#123456', overrides: { '--color-gray-500': '#777777' }, manualOverrides: '--x: 1;', manualOverridesEnabled: true });
+  const state = JSON.parse(theme.state);
+  MODES.forEach((mode, i) => Object.assign(state[mode], { h: h + i, l: { oled: 0, her: 0 }[mode] ?? 20 + i }));  // a Her at 0 is black text on white
+  return { ...theme, state: JSON.stringify(state) };
+}
+const huesOf = (theme) => MODES.map((mode) => theme[mode]?.h).join(' ');
+
+// Presses Factory Reset with the backup ticked, as it is when the dialog opens,
+// or Export All Backups. Answers what it downloaded and what it asked
+async function backUpAndAsk(page, way = 'reset') {
+  const files = [];
+  const take = (download) => files.push(download.path().then((file) => JSON.parse(fs.readFileSync(file, 'utf8'))));
+  page.on('download', take);
+  let question;
+  if (way === 'reset') {
+    await clickById(page, 'factory-reset-btn');
+    if (!await page.isChecked('#factory-backup-cb')) throw new Error('the backup isn\'t ticked');
+    await clickById(page, 'confirm-factory-reset-btn');
+    await showsDialog(page, '#ask-modal');
+    question = await page.$eval('#ask-modal-msg', (p) => p.textContent);
+  } else {
+    await clickById(page, 'export-all-backups-btn');
+    await showsDialog(page, '#export-all-backups-modal');
+    question = await page.$eval('#export-all-backups-desc', (p) => p.textContent);
+    await clickById(page, 'confirm-export-all-backups-btn');
+  }
+  await new Promise((done) => setTimeout(done, 700));  // the files, which come one after the other
+  page.off('download', take);
+  const all = await Promise.all(files), listed = (field) => all.filter((file) => file[field]).flatMap((file) => file[field]);
+  return { count: all.length, themes: listed('themes'), file: JSON.stringify(all.find((file) => file.themes) || null), question };
+}
+async function wipeAfterBackup(page) {
+  const loads = page.loads.length;
+  await clickById(page, 'ask-modal-confirm-btn');
+  await waitFor('the reload after the Factory Reset', async () => page.loads.length > loads || 'not reloaded');
+  await designerSettled(page);
+}
+async function importBackup(page, text) {
+  await importFiles(page, THEME_FILES, [{ name: 'owui-themes-backup.json', text }]);
+  // A theme with an animation asks before it is put on
+  await waitFor('the import', async () => await page.isVisible('#ask-modal') || /Imported/.test(await actionToast(page)) || await actionToast(page));
+  if (await page.isVisible('#ask-modal')) await clickById(page, 'ask-modal-confirm-btn');
+}
+// The modes of two themes that differ, by the designer's own comparison
+const modesApart = (page, a, b) => page.evaluate(([a, b]) => Shared.MODES.filter((mode) => !Format.sameMode(a[mode], b[mode])).map((mode) => `${mode}: ${Format.differences(a[mode] || {}, b[mode] || {})}`), [a, b]);
+
+for (const personal of [false, true]) {
+  test(`the backup before a Factory Reset brings ${personal ? 'a personal theme' : 'the theme in use'} back in all four modes, with every gallery empty`, async ({ admin, user }) => {
+    const token = personal ? user : admin, saved = () => personal ? savedPersonalState(user) : savedState(admin);
+    try {
+      if (personal) await saveTheme(admin, markerTheme('instance', { h: 10 }));
+      await saveTheme(token, { ...fullTheme('inUse', 70), library: NO_GALLERIES }, personal);
+      const before = await saved();
+      const page = await openWatchedDesigner(token, personal ? '?scope=me' : '');
+      const exported = await backUpAndAsk(page, 'export');
+      if (!/for: 1 theme\. The one with your themes starts with the theme in use\. Uploaded pictures and/.test(exported.question)) throw new Error('Export All Backups offers: ' + exported.question);
+      const { count, themes, file, question } = await backUpAndAsk(page);
+      if (exported.file !== file) throw new Error('Export All Backups has other themes: ' + exported.themes.map((t) => t.name));
+      if (count !== 1 || themes.length !== 1 || themes[0].name !== 'Theme in use') throw new Error(`${count} files, with the themes ${themes.map((t) => t.name)}`);
+      if (!/starts with the theme in use\. Wipe/.test(question)) throw new Error('it asks: ' + question);
+      await wipeAfterBackup(page);
+      if (huesOf(await saved()) === huesOf(before)) throw new Error('nothing was wiped');
+      await importBackup(page, file);
+      await waitFor('the theme of the backup saved', async () => huesOf(await saved()) === huesOf(before) || huesOf(await saved()));
+      const apart = await modesApart(page, before, await saved());
+      if (apart.length) throw new Error('the theme came back with other settings: ' + apart.join('; '));
+      await importFiles(page, THEME_FILES, [{ name: 'again.json', text: file }]);
+      await waitFor('the notice about a second import', async () => /no duplicates imported/.test(await actionToast(page)) || await actionToast(page));
+      const { snapshots } = await savedGallery(token, personal);
+      if (snapshots.length !== 1) throw new Error('the gallery has ' + snapshots.map((t) => t.name));
+      expectNoErrors(page);
+    } finally {
+      await leaveUserClean(user);
+      await leaveInstanceClean(admin);
+    }
+  });
+}
+
+test('in the backup before a Factory Reset a theme in use that the gallery has comes first, and only once', async ({ admin }) => {
+  try {
+    await saveGalleryOf(admin, { First: 10, InUse: 77, Last: 30 }, { canvas_presets: [] });
+    await saveTheme(admin, markerTheme('instance', { h: 77 }));
+    const page = await openWatchedDesigner(admin);
+    const { themes, file } = await backUpAndAsk(page);
+    const names = themes.map((t) => t.name).join(' ');
+    if (names !== 'InUse First Last') throw new Error('the file has ' + names);
+    await wipeAfterBackup(page);
+    await importBackup(page, file);
+    await waitFor('the theme that was in use', async () => (await savedState(admin)).dark?.h === 77 || (await savedState(admin)).dark?.h);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('both full backups have the theme everyone sees and a draft or an unsaved theme beside it, and say so', async ({ admin, user }) => {
+  const asks = async (page, wanted, says) => {
+    for (const way of ['export', 'reset']) {
+      const { themes, question } = await backUpAndAsk(page, way);
+      const has = themes.map((t) => `${t.name} ${t.dark.h}`).join(', ');
+      if (has !== wanted) throw new Error(`the file of the ${way} has ${has} and not ${wanted}`);
+      if (!question.includes(`starts with ${says}. `)) throw new Error(`the ${way} asks: ${question}`);
+    }
+    await page.click('#ask-modal [data-dismiss]');
+  };
+  const slide = (page, h) => page.evaluate((value) => { const slider = document.getElementById('sl-h'); slider.value = value; for (const type of ['input', 'change']) slider.dispatchEvent(new Event(type, { bubbles: true })); }, h);
+  try {
+    await saveTheme(admin, { ...markerTheme('instance', { h: 50 }), library: NO_GALLERIES });
+    // A change of the last moment is saved first, and is the theme in use
+    const live = await openWatchedDesigner(admin);
+    await slide(live, 60);
+    await asks(live, 'Theme in use 60', 'the theme in use');
+    if ((await savedState(admin)).dark.h !== 60) throw new Error('a no to the question wiped the theme');
+    // A theme the server refuses stays in this page alone
+    await live.route((url) => url.pathname === ROUTE, (route) => route.request().method() === 'POST' ? route.fulfill({ status: 400, contentType: 'application/json', body: '{"error":"no"}' }) : route.continue());
+    await slide(live, 65);
+    await waitFor('the refusal', async () => /refused/.test(await actionToast(live)) || await actionToast(live));
+    await asks(live, 'Theme in use 60, Unsaved theme 65', 'the theme in use and the unsaved theme in this designer');
+    await live.close();
+    // In Draft, while another designer saves
+    const draft = await openWatchedDesigner(admin);
+    await draft.click('#draft-switch');
+    await slide(draft, 70);
+    await asks(draft, 'Theme in use 60, Draft 70', 'the theme in use and your draft');
+    await saveTheme(admin, markerTheme('instance', { h: 80 }));
+    await asks(draft, 'Theme in use 80, Draft 70', 'the theme in use and your draft');
+    expectNoErrors(draft);
+    await draft.close();
+    // A saved theme that nobody can read isn't in the file
+    await saveTheme(admin, { ...markerTheme('instance'), state: JSON.stringify({ note: 'damaged' }) });
+    const damaged = await openWatchedDesigner(admin);
+    const { question } = await backUpAndAsk(damaged);
+    if (!/The saved theme can’t be read, so it isn’t in there/.test(question)) throw new Error('about a damaged theme it asks: ' + question);
+    await damaged.click('#ask-modal [data-dismiss]');
+    await damaged.close();
+    // Someone without a theme of their own is told that there is nothing to back up
+    await saveTheme(admin, markerTheme('instance', { h: 80 }));
+    await api('POST', ROUTE + '/me', { css: '', state: '', library: NO_GALLERIES }, user);
+    const theirs = await openWatchedDesigner(user, '?scope=me');
+    const empty = await backUpAndAsk(theirs, 'export');
+    if (empty.count || !/No data available to export yet/.test(empty.question)) throw new Error(`without a theme of their own Export All Backups offers: ${empty.question}`);
+    const none = await backUpAndAsk(theirs);
+    if (none.count || !/nothing to back up/.test(none.question)) throw new Error(`without a theme of their own: ${none.count} files with ${none.themes.map((t) => t.name)}, and it asks: ${none.question}`);
+    expectNoErrors(theirs);
+  } finally {
+    await leaveUserClean(user);
     await leaveInstanceClean(admin);
   }
 });

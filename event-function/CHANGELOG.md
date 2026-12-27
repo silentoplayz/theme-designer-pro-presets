@@ -8,6 +8,8 @@ What changed in each version of the [event function](README.md), newest first. T
 - **The same goes for personal themes,** which until now came back only while there was no instance theme either. The designer now uses the copy that the user's pages keep, which is stored with the account it belongs to.
 - **The designer says so when it brings a theme back,** since a browser's copy can be older than the theme that was lost: check that it's the right one.
 - **A damaged theme file no longer replaces the last good copy in browsers.**
+- **Backups hold the theme in use.** The backup before a Factory Reset and **Export All Backups** had your galleries only, so a theme that wasn't saved to the gallery was gone after the reset. Now the file with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on again. In a personal **Themes** tab it is your own theme, if you have one. Both dialogs say what the files hold, and that uploaded pictures and the settings of the Backgrounds tab aren't included.
+- **A Her mode at lightness 0 comes back from a backup as it was,** and no longer at 20.
 - A Factory Reset and **Use instance theme** stay final, also for browsers that were closed at the time.
 
 ## 1.29.3 (2026-12-26)
