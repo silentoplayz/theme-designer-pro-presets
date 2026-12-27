@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.29.2-blue)
+![Version](https://img.shields.io/badge/version-1.29.3-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -559,6 +559,11 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.29.3
+
+- **The designer no longer reloads for nothing when you change something right after it opens.** On a slow connection or a busy server it could take the save it makes while opening for another designer's, and reload a second or two after your change was saved. The change was kept, but Undo and the notice on the screen, such as "Published!", were gone.
+- **The designer no longer reloads for nothing after Redis was away.** On an instance with several workers, a worker that gets Redis back tells its open pages what is saved now. When someone saved in that moment, their designer could hear of the version before it, take it for another designer's, and reload. A save made meanwhile now counts as the newer one.
 
 ## 📝 What's New in 1.29.2
 

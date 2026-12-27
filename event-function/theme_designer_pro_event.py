@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.29.2
+version: 1.29.3
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -103,7 +103,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.29.2"
+VERSION = "1.29.3"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -1455,6 +1455,8 @@ def say_theme_saved(app, scope: Scope, tags: dict, relay: bool = True,
     Pages fetch it themselves, and skip that when they hold these tags."""
     if not reload_active(app):
         return  # switched off while the caller waited for a thread: pages would take this for on again
+    if not resync and not settle:
+        said_by_a_save(say_theme_saved, scope)
     if scope == INSTANCE:
         known = {k: v for k, v in tags.items() if v}
         text = message("theme-update", {"v": int(time.time() * 1000), **known, **save_flags(origin, settle, resync), "spread": refetch_over(app)})
@@ -1467,13 +1469,24 @@ def say_library_saved(app, scope: Scope, tag: str | None, relay: bool = True,
                       origin: str | None = None, settle: bool = False, resync: bool = False) -> None:
     """Only designers listen for this one: another that is open would save its
     older copy over the new one, so it reloads."""
+    if not resync and not settle:
+        said_by_a_save(say_library_saved, scope)
     whose = "instance" if scope == INSTANCE else "me"
     tell(app, message("library-update", {"scope": whose, "tag": tag, **save_flags(origin, settle, resync)}), user=scope.user_id, relay=relay)
+
+
+def said_by_a_save(say, scope: Scope) -> None:
+    """For say_what_is_saved: what it has read of this is out of date. Not after
+    a save that a designer makes as it opens (settle): the others don't reload
+    for that one, so they still need to be told what they missed."""
+    if Last.said_by_saves is not None:
+        Last.said_by_saves.add((say, scope))
 
 
 def say_theme_is_reset(app) -> None:
     """Pages drop the theme as they do when the function is switched off, but
     designers go on saving: no theme-update would come to tell them to."""
+    said_by_a_save(say_theme_saved, INSTANCE)
     tell(app, message("theme-disable", {"reason": "reset", "spread": refetch_over(app)}))
 
 
@@ -2653,6 +2666,7 @@ class Last:
     canvas_fx = None     # Enable Canvas FX then
     index_cleaned = False
     streams_shared = False
+    said_by_saves = None  # what saves told pages while say_what_is_saved reads, as (say, scope)
 
 
 def run_at_once(moment: str, now: Now) -> None:
@@ -2918,7 +2932,10 @@ async def say_theme_changed(now: Now) -> None:
 @step
 async def say_what_is_saved(now: Now) -> None:
     """To the pages here, after this worker missed what the others said. A page
-    or designer that missed nothing holds these versions, and does nothing."""
+    or designer that missed nothing holds these versions, and does nothing.
+    What a save on this worker says meanwhile is newer and stands: the designer
+    that made it would take the older version for another designer's, and reload
+    for nothing."""
     app = now.app
     if not reload_active(app):
         return
@@ -2937,8 +2954,13 @@ async def say_what_is_saved(now: Now) -> None:
                 found.append((say_library_saved, scope, library_tag(scope)))
         return found
 
-    for say, scope, saved in await asyncio.to_thread(read_all):
-        say(app, scope, saved, relay=False, resync=True)
+    Last.said_by_saves = newer = set()
+    try:
+        for say, scope, saved in await asyncio.to_thread(read_all):
+            if (say, scope) not in newer:
+                say(app, scope, saved, relay=False, resync=True)
+    finally:
+        Last.said_by_saves = None
 
 
 @step
@@ -14050,18 +14072,25 @@ const Others = (() => {
 
     function hold(kind, said) {
         const tags = tagsIn(kind, said);
-        if (tags) held[kind] = tags;
+        if (!tags) return;
+        held[kind] = tags;
+        if (news[kind] === heldTags(kind)) delete news[kind];
     }
 
     // As one text, to compare
     const heldTags = (kind) => JSON.stringify(held[kind] || [null, null]);
 
     // The server says what is saved now, after a gap in which a message may
-    // have been lost. Anything but what this page holds is a save it missed.
-    function missed(kind, said) {
-        const saved = said.resync && tagsIn(kind, said);
-        return Boolean(saved && held[kind]) && heldTags(kind) !== JSON.stringify(saved);
+    // have been lost. Anything but what this page holds is a save it missed,
+    // until it holds that: it can be one of its own, whose answer is still on
+    // its way. What this page saves after that one is no news then, either.
+    const news = {};
+    function hear(kind, said) {
+        const tags = tagsIn(kind, said), saved = tags && JSON.stringify(tags);
+        if (saved && held[kind] && saved !== heldTags(kind)) news[kind] = saved;
+        else delete news[kind];
     }
+    const missed = (kind) => kind in news;
 
     // A save the page makes by itself while it opens carries `settle`, or two
     // open designers would reload each other for ever
@@ -14072,16 +14101,16 @@ const Others = (() => {
     // Notes the tags, also when nothing here changes with them, and reloads for
     // a save of another designer or one this page missed
     function heard(kind, said, concernsUs = true) {
-        if (!said.resync) hold(kind, said);
+        if (said.resync) hear(kind, said);
+        else hold(kind, said);
         if (!concernsUs) return;
         const fallBehind = () => { if (kind !== 'library') Saves.fallBehind(); };
         if (isTheirs(said)) {
             fallBehind();
             reload();
-        } else if (missed(kind, said)) {
-            // It can be one of this page's own, whose answer is still on its way
-            savesSettled().then(() => { if (missed(kind, said)) fallBehind(); });
-            reload(() => missed(kind, said));
+        } else if (said.resync && missed(kind)) {
+            savesSettled().then(() => { if (missed(kind)) fallBehind(); });
+            reload(() => missed(kind));
         }
     }
 
@@ -14107,10 +14136,8 @@ const Others = (() => {
         },
         'library-update'(said) {
             if (said.scope !== (CONFIG.personal ? 'me' : 'instance')) return;
-            const isMissed = () => missed('library', said);
             if (isTheirs(said)) Library.pause();
-            // It can be one of this page's own, whose answer is still on its way
-            else if (isMissed()) savesSettled().then(() => { if (isMissed()) Library.pause(); });
+            else if (said.resync) savesSettled().then(() => { if (missed('library')) Library.pause(); });
             heard('library', said, !Saves.isDraft && !Saves.isHeld);  // which say so when they pause, and don't reload
         },
     };

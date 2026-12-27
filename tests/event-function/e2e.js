@@ -10192,6 +10192,49 @@ test('a designer that opens in Draft doesn\'t take its own first gallery save fo
   }
 });
 
+test('a change made right after the designer opened doesn\'t make it reload for the save it opens with, and another designer\'s save still does', async ({ admin }) => {
+  try {
+    for (const part of ['state', 'library']) {
+      await saveTheme(admin, markerTheme('instance'));
+      await saveLibrary(admin, { snapshots: [shelfTheme('Ember')] });
+      let first = true, arrived, give;
+      const saved = new Promise((r) => { arrived = r; }), given = new Promise((r) => { give = r; });
+      const page = await openWatchedDesigner(admin, '', async (p) => {
+        await p.route((url) => url.pathname === ROUTE, async (route) => {
+          if (route.request().method() !== 'POST' || !route.request().postDataJSON()?.[part] || !first) return route.continue();
+          first = false;
+          const response = await route.fetch();
+          arrived();
+          await given;
+          await route.fulfill({ response }).catch(() => {});
+        });
+        // What the server says is saved reaches the page before the answer to that save does
+        await p.route((url) => url.pathname === ROUTE + '/events' && url.searchParams.has('_badge'), async (route) => { await saved; await route.continue().catch(() => {}); });
+        p.changed = (async () => {
+          await waitFor(`the page taking the ${part} for someone else's`, async () => (await p.evaluate(() => Others.willReload).catch(() => false)) || 'not yet');
+          give();
+          if (part === 'state') await typeInto(p, 'custom-css-editor', '/* at once */');
+          else await deleteCard(p, '#snapshot-list', 'Ember');
+        })();
+        p.changed.catch(() => {});  // thrown below
+      });
+      await page.changed;
+      await waitFor('the change saved', async () => part === 'state' ? (await savedState(admin)).dark.customCSS === '/* at once */' : (await libraryNames(admin)).join() === '');
+      await new Promise((r) => setTimeout(r, 6000));
+      if (page.loads.length > 1) throw new Error(`the designer reloaded for its own save of the ${part}`);
+      const notice = await toastText(page);
+      if (/elsewhere|another/i.test(notice)) throw new Error(`it says ${notice}`);
+      await api('POST', ROUTE, { ...markerTheme('theirs'), origin: 'anotherdesigner' }, admin);
+      await waitFor('the reload for another designer\'s theme', async () => page.loads.length > 1 || 'not reloaded');
+      expectNoErrors(page);
+      await page.context().close();
+    }
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
 test('"Save them" keeps the change behind a slow first save, and the page asks nothing about its own reload', async ({ admin, user }) => {
   const problems = [];
   try {

@@ -924,6 +924,39 @@ def _(tdp, app):
     return len(reads) == 2 and saved in report and report.count("event: ") == 2
 
 
+@promise("After a gap in Redis no page hears of a theme or gallery older than a save announced meanwhile, or the designer that saved would reload; all else is told")
+def _(tdp, app):
+    tdp.valves_now().allow_personal_themes = True
+    page, everyones, own = open_page(tdp, app, "u1"), tdp.INSTANCE, tdp.Scope("u1")
+    tags, library_tag, kept = (lambda scope: tdp.tags_of(scope, tdp.valves_now())), tdp.library_tag, []
+    usual = ["library-update", "library-update", "personal-theme-update", "theme-update"]
+    for announced, told in [  # while the others are read, and all that the page hears then
+        (lambda: None, usual),
+        (lambda: tdp.say_theme_saved(app, everyones, tags(everyones)), usual),
+        (lambda: tdp.say_theme_saved(app, own, tags(own)), usual),
+        (lambda: tdp.say_library_saved(app, own, library_tag(own)), usual),
+        (lambda: tdp.say_theme_is_reset(app), [*usual[:3], "theme-disable"]),
+        # Designers don't reload for a save that another makes as it opens, so they are still told what they missed
+        (lambda: tdp.say_theme_saved(app, everyones, tags(everyones), origin="x", settle=True), [*usual, "theme-update"]),
+        (lambda: None, usual),
+    ]:
+        for scope in (everyones, own):
+            save(tdp, scope, css="before{}")
+        reads = []
+
+        def and_a_save_lands(scope):
+            reads.append(scope)
+            tag = library_tag(scope)
+            if len(reads) == 2:  # all has been read by now
+                save(tdp, scope, css="after{}")
+                announced()
+            return tag
+        with mock.patch.object(tdp, "library_tag", and_a_save_lands):
+            asyncio.run(tdp.say_what_is_saved(tdp.Now(app)))
+        kept.append(sorted(heard(page)) == told and tdp.Last.said_by_saves is None)
+    return all(kept)
+
+
 @promise("A file that is gone for a moment, as while a backup is put back, is read again the next time")
 def _(tdp, app):
     save(tdp, tdp.INSTANCE)
