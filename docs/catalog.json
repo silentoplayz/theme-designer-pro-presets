@@ -242,7 +242,7 @@
       "file": "ascii_hallows_eve.json",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dateAdded": "2026-10-31T18:07:49-04:00",
       "modes": {
         "dark": {
@@ -252,7 +252,7 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true
         },
         "light": {
           "h": 266,
@@ -261,7 +261,7 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true
         },
         "oled": {
           "h": 266,
@@ -270,7 +270,7 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true
         },
         "her": {
           "h": 266,
@@ -279,7 +279,7 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_hallows_eve.json"
