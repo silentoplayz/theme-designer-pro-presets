@@ -102,6 +102,10 @@ A theme from a chat changes nothing until you press **Apply** on its card. **App
 
 ---
 
+## 📝 What's New in 2.1.5
+
+- **The animation of a theme for everyone runs in the app only, not on the sign-in page.** The designer has started new themes that way since 1.29.0, because a hostile script on the sign-in page could read a password. To show it there too, open the designer's **Canvas FX** tab and set **Shows on** to **App + sign-in**, or to **Sign-in only**. Themes you applied before stay as they are.
+
 ## 📝 What's New in 2.1.4
 
 - **The card shows the colors the theme gets.** For a theme with a lightness of 21 to 30, the preview was lighter than what **Apply** then gave you. The preview of Light had a gray page where Open WebUI's is white, and animations in it were told that gray.

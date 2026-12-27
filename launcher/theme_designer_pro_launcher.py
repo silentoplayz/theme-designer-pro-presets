@@ -3,7 +3,7 @@ title: Theme Designer Pro Launcher
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 2.1.4
+version: 2.1.5
 license: MIT
 required_open_webui_version: 0.13.4
 description: Builds a theme someone describes in a chat (palette, accents, gradient,
@@ -308,7 +308,9 @@ def _title(script: str) -> str:
 
 
 def _mode_data(h, c, l, accent="", gradient=None, canvas="", css="", accent2="", accent3="") -> dict:
-    """One mode with every field the theme format lists, defaults included."""
+    """One mode with every field the theme format lists, defaults included. As in the
+    designer, a new theme's animation runs in the app only: a hostile one could read a
+    password on the sign-in page. Shows on in the designer offers the other places."""
     g = gradient or {}
     return {
         "h": h, "c": c, "l": l, "paletteEnabled": True,
@@ -321,7 +323,7 @@ def _mode_data(h, c, l, accent="", gradient=None, canvas="", css="", accent2="",
         "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner",
         "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12",
         "gradientIntensity": 100 if g else 85, "gradientAnimation": False, "gradientAnimationSpeed": 8,
-        "themeShowAuth": True, "customCssShowAuth": True, "canvasShowAuth": True, "gradientShowAuth": True,
+        "themeShowAuth": True, "customCssShowAuth": True, "canvasShowAuth": False, "gradientShowAuth": True,
         "themeAuthOnly": False, "customCssAuthOnly": False, "canvasAuthOnly": False, "gradientAuthOnly": False,
     }
 

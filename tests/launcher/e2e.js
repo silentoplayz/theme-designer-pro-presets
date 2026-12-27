@@ -292,6 +292,24 @@ async function setUp() {
     await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
     const state = await instanceState(auth.admin);
     assert(state && state.dark.h === 230 && /Falling Leaves/.test(state.dark.canvasScript));
+    // Its animation runs in the app, and on the sign-in page only once Shows on says so
+    const animation = '#owui-theme-canvas-bg';
+    await page.locator(animation).waitFor({state: 'attached', timeout: 15000});
+    const atSignIn = async () => {
+      const visitor = await (await browser.newContext({viewport: {width: 1280, height: 800}, colorScheme: 'dark'})).newPage();
+      await visitor.goto(base + '/auth'); await visitor.locator('#auth-page').waitFor({timeout: 20000});
+      const runs = await visitor.locator(animation).waitFor({state: 'attached', timeout: 5000}).then(() => true, () => false);
+      await visitor.context().close();
+      return runs;
+    };
+    for (const mode of ['dark', 'light', 'oled', 'her']) assert.deepStrictEqual([state[mode].canvasShowAuth, state[mode].canvasAuthOnly], [false, false], mode);
+    assert.strictEqual(await atSignIn(), false, 'the animation runs on the sign-in page');
+    if (!COOKIE_SESSIONS) await page.context().addCookies([{name: 'token', value: auth.admin, url: base}]);
+    await page.goto(base + DESIGNER);
+    await page.locator('.tab[data-tab="canvas"]').click();
+    await page.locator('[data-shows-on="canvas"] [data-where-value="both"]').click();
+    for (let tries = 0; !(await instanceState(auth.admin)).dark.canvasShowAuth; tries++) { assert(tries < 40, 'the choice was not saved'); await page.waitForTimeout(250); }
+    assert.strictEqual(await atSignIn(), true, 'the animation is not on the sign-in page with "App + sign-in"');
     await page.context().close();
   });
 

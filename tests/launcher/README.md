@@ -10,7 +10,7 @@ They cover:
 - the card painting its preview in the colors the page gets once the theme is applied, in Dark and Light, for a theme lighter than usual (the arithmetic behind it is compared with the designer's in [`tests/previews`](../previews/))
 - a theme changed after signing, or another account opening the signed link, applying nothing
 - a still theme getting the gradient, and a theme for one mode leaving the others alone
-- an admin's theme "for everyone" changing the instance theme
+- an admin's theme "for everyone" changing the instance theme, with its animation in the app only until **Shows on** in the designer says otherwise
 - asking to open the designer still opening it in the chat
 - the card without **iframe Sandbox Allow Same Origin**: it previews and names the setting, and **Apply** stays off
 - the card on a phone-sized screen
