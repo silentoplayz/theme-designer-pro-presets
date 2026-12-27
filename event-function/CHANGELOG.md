@@ -2,6 +2,14 @@
 
 What changed in each version of the [event function](README.md), newest first. The [Launcher](../launcher/README.md) keeps its own.
 
+## 1.29.4 (2026-12-26)
+
+- **A theme that the server has lost comes back more reliably.** Every browser keeps a copy of the theme, and the designer saves it again when the server's files are gone. That worked only if the designer was the first page opened: any other page of Open WebUI deleted the copy. Now the copy stays until the designer is opened in that browser, also when the designer opened in Draft and was left again.
+- **The same goes for personal themes,** which until now came back only while there was no instance theme either. The designer now uses the copy that the user's pages keep, which is stored with the account it belongs to.
+- **The designer says so when it brings a theme back,** since a browser's copy can be older than the theme that was lost: check that it's the right one.
+- **A damaged theme file no longer replaces the last good copy in browsers.**
+- A Factory Reset and **Use instance theme** stay final, also for browsers that were closed at the time.
+
 ## 1.29.3 (2026-12-26)
 
 - **The designer no longer reloads for nothing when you change something right after it opens.** On a slow connection or a busy server it could take the save it makes while opening for another designer's, and reload a second or two after your change was saved. The change was kept, but Undo and the notice on the screen, such as "Published!", were gone.

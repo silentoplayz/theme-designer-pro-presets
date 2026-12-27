@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.29.3
+version: 1.29.4
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -103,7 +103,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.29.3"
+VERSION = "1.29.4"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -185,6 +185,13 @@ ON_WINDOW = (
 #
 # A row without a user or admin gate answers anyone who can reach the server:
 # the theme, the sign-in page's picture, and the stream that announces changes.
+#
+# state.json names the last reset of its theme in a header, "none" without one.
+# A browser's copy from before that reset is of a theme that was deleted. One
+# from after it is of a theme whose files the server has lost, and stays.
+LAST_RESET = "X-Theme-Last-Reset"
+
+
 class Row(NamedTuple):
     methods: str
     path: str
@@ -266,12 +273,15 @@ class Key(NamedTuple):
 
 
 BROWSER_KEYS = {
-    # a copy of the theme, for the first paint and for when the server is away
-    "theme": Key("owui_dev_theme_v1", "owui_tdp_me_theme_v1", wiped=True),
-    "theme_css": Key("owui_dev_theme_v1_css", "owui_tdp_me_theme_v1_css", wiped=True),
-    "copied_after": Key("owui_tdp_copied_after", "owui_tdp_me_copied_after", wiped=True),  # the last reset before that copy
-    "personal_css": Key("owui_tdp_personal_css"),
+    # A copy of the instance's theme and one of a personal theme, for the first
+    # paint, for when the server is away and for when it has lost its files. A
+    # personal designer's own copy is the one its pages have
+    "theme": Key("owui_dev_theme_v1", "owui_tdp_personal_state", wiped=True),
+    "theme_css": Key("owui_dev_theme_v1_css", "owui_tdp_personal_css", wiped=True),
+    "copied_after": Key("owui_tdp_copied_after", "owui_tdp_personal_after", wiped=True),  # the last reset before that copy
     "personal_state": Key("owui_tdp_personal_state"),
+    "personal_css": Key("owui_tdp_personal_css"),
+    "personal_after": Key("owui_tdp_personal_after"),
     "personal_owner": Key("owui_tdp_personal_uid"),
     # what every page remembers besides
     "account": Key("owui_tdp_account"),                   # who is signed in, by cookie
@@ -300,7 +310,11 @@ BROWSER_KEYS = {
     # Nothing writes these two any more. Factory Reset removes what old versions left
     "canvas_mode": Key("owui_canvas_last_mode", "owui_tdp_me_canvas_last_mode", wiped=True),
     "canvas_script": Key("owui_canvas_last_script", "owui_tdp_me_canvas_last_script", wiped=True),
+    # Every page removes these: a flag, and a second copy personal designers had
     "canvas_off": Key("owui_theme_valve_no_canvas"),
+    "designers_theme": Key("owui_tdp_me_theme_v1"),
+    "designers_css": Key("owui_tdp_me_theme_v1_css"),
+    "designers_after": Key("owui_tdp_me_copied_after"),
 }
 # It also reads two keys of Open WebUI's: `token`, sent back only to this
 # server, and `theme`, the mode in use, which the designer changes with the mode.
@@ -944,6 +958,10 @@ def last_reset(scope: Scope) -> dict:
         mark = json.loads(read_file(scope.file("reset")) or "{}")
         return mark if isinstance(mark, dict) else {}
     return {}
+
+
+def last_reset_id(scope: Scope) -> str:
+    return str(last_reset(scope).get("id") or "")
 
 
 def make_folder() -> None:
@@ -2015,11 +2033,16 @@ async def serve_theme(ask: Ask):
     """theme.css and state.json, the instance's or the sender's own."""
     from starlette.responses import PlainTextResponse
 
-    found = await asyncio.to_thread(delivered, ask.row.path.rpartition("/")[2], ask.scope, ask.valves)
+    name, headers = ask.row.path.rpartition("/")[2], {}
+    if name == "state.json":
+        # Read before the theme. With a reset in between, a browser marks its copy
+        # with the older one and lets it go, where the newer one would bring it back
+        headers[LAST_RESET] = await asyncio.to_thread(last_reset_id, ask.scope) or "none"
+    found = await asyncio.to_thread(delivered, name, ask.scope, ask.valves)
     if found is None:
-        return nothing_saved(ask.row)
+        return nothing_saved(ask.row, headers)
     private = "" if ask.scope == INSTANCE else "private, "  # a shared cache must not keep a user's own
-    headers = {"Cache-Control": private + "no-cache, must-revalidate", "ETag": found.tag}
+    headers |= {"Cache-Control": private + "no-cache, must-revalidate", "ETag": found.tag}
     if is_known(found.tag, ask):
         return PlainTextResponse("", status_code=304, headers=headers)
     return PlainTextResponse(found.body, media_type=media_type(ask.row), headers=headers)
@@ -2035,13 +2058,13 @@ def media_type(row: Row) -> str:
     return "text/css" if row.path.endswith(".css") else "application/json"
 
 
-def nothing_saved(row: Row):
+def nothing_saved(row: Row, headers: dict | None = None):
     """Not a 204: some proxies rewrite those. Pages read an empty answer, or
     {}, as "no theme", and any other failure as "ask again later"."""
     from starlette.responses import PlainTextResponse
 
     body = "" if row.path.endswith(".css") else "{}"
-    return PlainTextResponse(body, media_type=media_type(row), headers={"Cache-Control": "no-store"})
+    return PlainTextResponse(body, media_type=media_type(row), headers={"Cache-Control": "no-store", **(headers or {})})
 
 
 @handler
@@ -3579,6 +3602,52 @@ const Shared = (() => {
         },
     };
 
+    // ── This browser's copies of a theme ──
+    // One of the instance's and one of a personal theme. With its css a copy is
+    // worn until the server has answered. One without is of a theme that the
+    // server has lost: it stays for the designer, which brings it back.
+
+    const COPIES = {
+        instance: { css: 'theme_css', state: 'theme', after: 'copied_after' },
+        personal: { css: 'personal_css', state: 'personal_state', after: 'personal_after' },
+    };
+    const keep = (name, text) => text ? Stored.write(name, text) : Stored.drop(name);
+
+    // When storage is too full for one of them, none after it is written: the
+    // next page would start with this animation in an older theme's colors, and
+    // an older theme must not be marked with a newer reset.
+    // A personal theme's says whose it is, and nobody else sees it. Somebody
+    // else's goes first, or it would be left under this name.
+    function keepCopy({ css, stateText, after }, owner = null) {
+        const copy = COPIES[owner ? 'personal' : 'instance'];
+        if (owner && Stored.read('personal_owner') !== owner) dropOwn();
+        const texts = [[copy.css, css], [copy.state, stateText], [copy.after, after]];
+        if (owner) texts.unshift(['personal_owner', owner]);
+        return texts.every(([name, text]) => keep(name, text) !== false);
+    }
+
+    function dropCopy(copy) {
+        for (const name of Object.values(copy)) Stored.drop(name);
+        if (copy === COPIES.personal) Stored.drop('personal_owner');
+    }
+    const dropOwn = () => dropCopy(COPIES.personal);
+
+    // The server has no theme for this copy, so it isn't worn any more. `after`
+    // is the server's last reset. One that came after the copy deleted its theme;
+    // with the same one, or with none, the files are lost and the copy stays.
+    // Null when the server didn't say, as while the function is off: then only a
+    // copy stays that was left already, since switching off and on again is what
+    // people try when their theme is gone.
+    function takeOffCopy(whose, after) {
+        const copy = COPIES[whose], wasWorn = Stored.read(copy.css) !== null;
+        Stored.drop(copy.css);
+        const isGone = after === null ? wasWorn : isOlder(copy, after);
+        if (isGone || Stored.read(copy.state) === null) dropCopy(copy);
+    }
+
+    // Whether a copy is from before this reset
+    const isOlder = (copy, reset) => Boolean(reset) && Stored.read(copy.after) !== reset;
+
     // ── Requests to this server: the only code that sends the user's token ──
 
     // byCookie leaves the token out. The designer's saves go by the cookie its
@@ -3713,6 +3782,7 @@ const Shared = (() => {
 
     return {
         MODES, SIGN_IN_FLAGS, PAGES, note, harmless, guard, Stored, send, plainTag, openStream,
+        keepCopy, dropOwn, takeOffCopy, isOlder: (whose, reset) => isOlder(COPIES[whose], reset),
         LIVE_PARTS, mark, scriptTraits, ACCENT_TURNS, unsetAccent, GREYS, not, panels, frozen, loose,
     };
 })();
@@ -3811,7 +3881,7 @@ WORN_JS = r"""
 // and whose theme it is comes with them.
 const Worn = (() => {
     'use strict';
-    const { MODES, Stored, LIVE_PARTS, mark, note, harmless, guard, send, plainTag, frozen } = Shared;
+    const { MODES, Stored, LIVE_PARTS, mark, note, harmless, guard, send, plainTag, frozen, keepCopy, takeOffCopy, dropOwn } = Shared;
 
     const NO_SETTINGS = frozen({});
     let now = record({});
@@ -3860,17 +3930,18 @@ const Worn = (() => {
 
     const person = () => PAGE.personalThemes ? Account.user() : null;
 
-    // One file of a saved theme: { text, tag }, with an empty text when the
-    // server says there is none. Everything else says nothing about the theme:
-    // a proxy's error page, or its sign-in page, which comes with status 200,
-    // no connection, a sign-in that has run out.
+    // One file of a saved theme: { text, tag, after }, with an empty text when the
+    // server says there is none, and the last reset if it named one.
+    // Everything else says nothing about the theme: a proxy's error page, or its
+    // sign-in page, which comes with status 200, no connection, a sign-in that
+    // has run out.
     async function readFile(url, who) {
         try {
             const answer = await send(url, { cache: 'no-cache', byCookie: !who });
             if (who && answer.status === 401) return 'refused';
-            if ([204, 404, 410].includes(answer.status)) return { text: '', tag: null };
-            const isPage = /html/i.test(answer.headers.get('Content-Type'));
-            if (answer.ok && !isPage) return { text: await answer.text(), tag: plainTag(answer.headers.get('ETag')) };
+            if ([204, 404, 410].includes(answer.status)) return { text: '', tag: null, after: null };
+            const isPage = /html/i.test(answer.headers.get('Content-Type')), after = answer.headers.get({{js:LAST_RESET}});
+            if (answer.ok && !isPage) return { text: await answer.text(), tag: plainTag(answer.headers.get('ETag')), after: after === 'none' ? '' : after };
         } catch (error) {
             note('without an answer a page keeps its theme', error);
         }
@@ -3890,7 +3961,7 @@ const Worn = (() => {
         const hasState = state.text.trim() && state.text !== '{}';
         return {
             css: style.text.trim() ? style.text : '', stateText: hasState ? state.text : null,
-            cssTag: style.tag, stateTag: state.tag, personal: Boolean(who), fromServer: true,
+            cssTag: style.tag, stateTag: state.tag, after: state.after, personal: Boolean(who), fromServer: true,
         };
     }
 
@@ -3908,10 +3979,10 @@ const Worn = (() => {
         const asked = round, who = account = person();
         const own = who ? readTheme(who) : Promise.resolve(null);
         lastRead = own.then((theme) => theme && { who, cssTag: theme.cssTag, stateTag: theme.stateTag });
-        let theme = await own;
-        if (who && !theme) return;
-        if (!theme?.css) theme = await readTheme(null);
-        if (theme && asked === round && !isOff) guard('putting a theme on', () => change(theme, who));
+        const theirs = await own;
+        if (who && !theirs) return;
+        const theme = theirs?.css ? theirs : await readTheme(null);
+        if (theme && asked === round && !isOff) guard('putting a theme on', () => change(theme, who, theirs?.after));
     }
 
     // For when an answer on its way is older than the reason to ask
@@ -3928,22 +3999,22 @@ const Worn = (() => {
         setTimeout(() => { if (mine === round && !isOff) refresh(); }, Math.random() * ms);
     }
 
-    function change(theme, who) {
+    // `ownAfter` is the last reset of this person's own theme, for when they have none
+    function change(theme, who, ownAfter) {
         const style = document.getElementById(ELEMENTS.theme), had = now.css || style;
         wear(theme);
         stayAhead();
-        if (theme.personal) {
-            keepOwn(theme, who);
-        } else {
-            // Signed out, the copy waits for its owner. Signed in without a theme, there is none to wait for
-            if (who) dropOwn();
-            keep('theme_css', theme.css);
-            keep('theme', theme.stateText);
-            if (!theme.css) {
-                style?.remove();
-                // It still has the colors in it. With no theme before there are none to get rid of
-                if (had) Look.reloadSharedCss();
-            }
+        settings = settingsIn(now);
+        // One file lost or damaged is no reason to lose the last theme that was whole
+        const isWhole = theme.css && (settings.h !== undefined || MODES.some((mode) => settings[mode]));
+        if (isWhole) keepCopy(theme, theme.personal ? who : null);
+        else takeOffCopy(theme.personal ? 'personal' : 'instance', theme.after);
+        // Signed out, the copy waits for its owner
+        if (who && !theme.personal) takeOffOwn(who, ownAfter);
+        if (!theme.css) {
+            style?.remove();
+            // It still has the colors in it. With no theme before there are none to get rid of
+            if (had) Look.reloadSharedCss();
         }
         CanvasFx.start();
         Look.enforce();
@@ -3959,19 +4030,9 @@ const Worn = (() => {
 
     // ── This browser's copies ──
 
-    const keep = (name, text) => text ? Stored.write(name, text) : Stored.drop(name);
-
-    // The copy of a personal theme says whose it is, and nobody else sees it.
-    // When storage is too full for one of the three, none after it is written:
-    // the next page would start with this animation in an older theme's colors.
-    // Somebody else's goes first, or it would be left under this name.
-    function keepOwn({ css, stateText }, who) {
-        if (Stored.read('personal_owner') !== who) dropOwn();
-        [['personal_owner', who], ['personal_css', css], ['personal_state', stateText]].every(([name, text]) => keep(name, text) !== false);
-    }
-
-    function dropOwn() {
-        for (const name of ['personal_owner', 'personal_css', 'personal_state']) Stored.drop(name);
+    function takeOffOwn(who, after) {
+        if (Stored.read('personal_owner') === who) takeOffCopy('personal', after);
+        else dropOwn();
     }
 
     function ownCopy(who) {
@@ -4045,7 +4106,8 @@ const Worn = (() => {
         setToolThemeAside();
         const who = person();
         if (who && Stored.read('personal_owner') !== who) dropOwn();
-        wear(ownCopy(who) || { css: Stored.read('theme_css') || '', stateText: Stored.read('theme') || PAGE.state });
+        const css = Stored.read('theme_css');
+        wear(ownCopy(who) || { css: css || '', stateText: (css && Stored.read('theme')) || PAGE.state });
         refresh();
     }
 
@@ -4072,9 +4134,8 @@ const Worn = (() => {
     }
 
     function dropCopies() {
-        Stored.drop('theme_css');
-        Stored.drop('theme');
-        dropOwn();
+        takeOffCopy('instance', null);
+        takeOffCopy('personal', null);
     }
 
     return {
@@ -6357,7 +6418,8 @@ LOADER_JS = r"""
 
     // The order in which things start. One failing leaves the others running.
     function start() {
-        Stored.drop('canvas_off');  // older versions left it in browsers, where it kept animations off
+        // From older versions. The first kept animations off
+        for (const name of ['canvas_off', 'designers_theme', 'designers_css', 'designers_after']) Stored.drop(name);
         guard('the account', Account.start);
         if (PAGE.designer) {
             // The designer holds the theme itself and hands it over. Its page
@@ -6395,7 +6457,8 @@ LOADER = Template("LOADER_JS", LOADER_JS)
 LOADER_PARTS = (
     shared_script(False),
     Template("ACCOUNT_JS", ACCOUNT_JS).fill(WHO_AM_I=OPEN_WEBUI_API["account"]),
-    WORN_JS, LOOK_JS, LIVE_JS,
+    Template("WORN_JS", WORN_JS).fill(LAST_RESET=LAST_RESET),
+    LOOK_JS, LIVE_JS,
     Template("PICTURES_JS", PICTURES_JS).fill(OPEN_WEBUI_API=OPEN_WEBUI_API),
     CANVAS_CONTEXT_JS, CANVAS_JS,
 )
@@ -13030,7 +13093,7 @@ const Saves = (() => {
         { why: 'this page is about to open anew', holds: () => closing, instead: () => { missed = true; } },
         { why: 'Draft is on', holds: () => draft, instead: keepDraft },
         { why: 'another designer\'s theme is newer, and nobody edited this one since', holds: () => behind, instead: () => {} },
-        { why: 'a personal designer nobody changed anything in', holds: (theme) => theme.state === openedWith, instead: (theme) => remember('theme', theme.state) },
+        { why: 'a personal designer nobody changed anything in', holds: (theme) => theme.state === openedWith, instead: () => {} },
         { why: '"Save the changes this tab kept?" is open', holds: () => asking, instead: keepNewest },
         { why: 'a personal save failed and waits behind Retry', holds: () => failed, instead: (theme) => { keepNewest(theme); keepForRetry(); } },
         { why: 'the function is switched off', holds: () => functionOff, instead: (theme) => { keepNewest(theme); notSaved(); } },
@@ -13108,9 +13171,19 @@ const Saves = (() => {
 
     // ── In this browser ──
 
+    const sayFull = () => Dialog.toast('⚠️ This browser\'s storage is full, so its copy of the theme is out of date. Your changes still save to the server.');
+
     function remember(name, text) {
         if (name === 'theme' && !draft) markCopy();
-        if (!Stored.write(name, text)) Dialog.toast('⚠️ This browser\'s storage is full, so its copy of the theme is out of date. Your changes still save to the server.');
+        if (!Stored.write(name, text)) sayFull();
+    }
+
+    // As the server delivers it. What this page sent may hold rules that a
+    // setting takes out, and other tabs read this copy. A personal one is written
+    // only here: a change the server never took isn't a theme it can have lost.
+    function rememberSaved(css, state) {
+        if (!CONFIG.personal) remember('theme_css', css);
+        else if (!Shared.keepCopy({ css, stateText: state, after: CONFIG.resets.theme }, CONFIG.user)) sayFull();
     }
 
     // opensOn() asks for this once the server has no theme
@@ -13120,7 +13193,7 @@ const Saves = (() => {
     }
 
     function keepNewest(theme) {
-        remember('theme', theme.state);
+        if (!CONFIG.personal) remember('theme', theme.state);
         newest = theme;
         if (openedWith === null) return;
         openedWith = null;
@@ -13188,9 +13261,7 @@ const Saves = (() => {
             Others.hold(kind, body);
             if (failed) failed.over = Others.heldTags(kind);  // an older save landed under the one that failed
         }
-        // As the server delivers it. What this page sent may hold rules that a
-        // setting takes out, and other tabs read this copy.
-        if (save.number === sent && save.round === round) remember('theme_css', body.css || save.css);
+        if (save.number === sent && save.round === round) rememberSaved(body.css || save.css, save.state);
     }
 
     // ── Another designer's theme is newer ──
@@ -13376,6 +13447,7 @@ const Saves = (() => {
         } else {
             Backgrounds.deleteUnpublished(theme.state);
         }
+        markCopy();
         if (result.body) remember('theme_css', result.body.css || theme.css);
     }
 
@@ -13409,27 +13481,42 @@ const Saves = (() => {
         return Format.isEntry(data) ? data : null;
     };
 
+    // This browser's copy, for when the server has no theme or one nobody can
+    // read: it may be the last good one there is. But not one from before a reset,
+    // whoever made that and in which browser: opening the designer would undo it.
+    // Nor somebody else's. One from before there were modes never counted here.
+    function readCopy() {
+        const whose = CONFIG.personal ? 'personal' : 'instance';
+        if (CONFIG.personal && Stored.read('personal_owner') !== CONFIG.user) return null;
+        if (Shared.isOlder(whose, CONFIG.resets.theme)) {
+            Shared.takeOffCopy(whose, CONFIG.resets.theme);
+            return null;
+        }
+        const copy = themeIn(Stored.read('theme'));
+        return copy && !Format.isOld(copy) ? copy : null;
+    }
+
     // What the designer opens on: the theme, or null for the defaults, and where
-    // it is from: 'server', 'draft', 'kept' or 'browser'. This browser's own copy,
+    // it is from: 'server', 'draft', 'kept' or 'browser'. This browser's copy,
     // which can be older than what everyone sees, follows the server's here. It
-    // counts when the server has no theme or one nobody can read, as it may be the
-    // last good one there is. But not one from before a reset, whoever made that and
-    // in which browser: opening the designer would undo it.
+    // stays until a theme is saved: this page may be left in Draft.
+    let isRestored = false;  // the server has no such theme any more, only this browser
     function opensOn() {
         kept = readKept();
-        const isOlder = CONFIG.resets.theme && Stored.read('copied_after') !== CONFIG.resets.theme;
-        const own = isOlder ? null : themeIn(Stored.read('theme'));
+        const copy = readCopy();
         const text = kept?.confirmed ? kept.state : SAVED;
-        if (text) remember('theme', text);
-        else Stored.drop('theme');
         const drafted = readDraft();
+        // Someone without a theme of their own gets the instance's from the server
+        const hasNone = CONFIG.personal ? !CONFIG.hasOwnTheme : !SAVED;
+        isRestored = Boolean(copy && hasNone && !drafted && !kept?.confirmed);
+        if (isRestored) return { theme: copy, from: 'browser' };
         const opens = drafted || text;
         const theme = opens ? themeIn(opens) : null;
+        if (text && !CONFIG.personal && themeIn(text)) remember('theme', text);
         // Publish has to ask about the theme under a draft too
         unreadable = Boolean(opens && !theme) || Boolean(drafted && SAVED && !themeIn(SAVED));
         if (theme) return { theme, from: drafted ? 'draft' : kept?.confirmed ? 'kept' : 'server' };
-        // One from before there were modes never counted here
-        return own && !Format.isOld(own) ? { theme: own, from: 'browser' } : { theme: null, from: 'server' };
+        return copy ? { theme: copy, from: 'browser' } : { theme: null, from: 'server' };
     }
 
     // After Theme.open and before the first repaint, which saves. A theme this
@@ -13446,7 +13533,7 @@ const Saves = (() => {
         if (kept?.confirmed) userActed();
         if (unreadable && (CONFIG.personal || hidden)) startUntouched(Theme.stateText());
         else if (unreadable) setDraft(true);
-        else if (CONFIG.personal && !CONFIG.hasOwnTheme) startUntouched(kept?.confirmed ? SAVED || '' : Theme.stateText());
+        else if (CONFIG.personal && !CONFIG.hasOwnTheme) startUntouched(kept?.confirmed || isRestored ? SAVED || '' : Theme.stateText());
         if (Stored.read('draft') === '1' || CONFIG.draftModeDefault) setDraft(true);
         showBadge();
     }
@@ -13455,10 +13542,18 @@ const Saves = (() => {
     function offerKept() {
         if (kept?.confirmed) Dialog.toast('▶️ Saving the changes this tab kept when the server did not take them');
         else if (kept) askAboutKept(kept.state);
+        if (isRestored && !hidden) sayRestored();
         if (!unreadable) return;
         Dialog.toast(CONFIG.personal
             ? 'Your saved theme could not be read, so the designer is not showing it. Nothing is saved until you change something.'
             : 'The saved theme could not be read, so the designer is not showing it and opened in Draft mode. Publishing asks before replacing it.', 10000);
+    }
+
+    // Another browser may have had a newer one, and everybody gets this one
+    function sayRestored() {
+        const lost = CONFIG.personal ? 'The server had lost your theme' : 'The server had lost the saved theme';
+        Dialog.toast(draft ? `↩️ ${lost}. This is the copy this browser kept, as a draft. Publish it if it’s the right one.`
+            : `↩️ ${lost}. The copy this browser kept is in use again. Check that it’s the right one.`, 12000);
     }
 
     async function askAboutKept(state) {
@@ -13509,6 +13604,8 @@ const Saves = (() => {
         get isHeld() { return failed !== null; },
         get isOff() { return functionOff; },
         get isUntouched() { return openedWith !== null; },
+        // One that is on its way to the server counts
+        get hasOwnTheme() { return !CONFIG.personal || CONFIG.hasOwnTheme || openedWith === null; },
         get isBehind() { return behind !== null; },
         get isUnreadable() { return unreadable; },
         get hasActed() { return touched; },
@@ -18743,7 +18840,7 @@ const ChatThemes = (() => {
     // `linked` finds the gallery themes it came from: by then this theme, and
     // maybe others, stand before them.
     function rememberBefore(sha, linked) {
-        const ownTheme = !CONFIG.personal || CONFIG.hasOwnTheme, { modes, refs } = Theme.now;
+        const ownTheme = Saves.hasOwnTheme, { modes, refs } = Theme.now;
         const state = { themeData: modes, activeThemeRef: refs.theme, activeCanvasRef: refs.canvas, activeCssRef: refs.css, activeGradientRef: refs.gradient };
         Stored.write('before_chat', JSON.stringify(ownTheme && Saves.isUnreadable ? { unreadable: true } : { ownTheme, state, linked }), sha);
     }
@@ -18977,7 +19074,7 @@ const Personal = (() => {
 
     function offered() {
         const state = Stored.read('tool_state'), css = Stored.read('tool_css');
-        if (CONFIG.hasOwnTheme || Stored.read('tool_dismissed') || !state || !css || state === SAVED) return null;
+        if (Saves.hasOwnTheme || Stored.read('tool_dismissed') || !state || !css || state === SAVED) return null;
         return { css, state };
     }
     const answered = () => Stored.write('tool_dismissed', '1');
@@ -19035,7 +19132,7 @@ const Personal = (() => {
             tooltip: 'Remove your personal theme and go back to the theme everyone else sees',
         });
         const showButton = (on) => { button.style.display = on ? '' : 'none'; };
-        showButton(CONFIG.hasOwnTheme);
+        showButton(Saves.hasOwnTheme);
         button.addEventListener('click', useInstance);
         $('nuclear-btn').after(button);
         const tool = offered();
@@ -19472,10 +19569,8 @@ def designer_page(scope: Scope, valves, apply: dict | None = None) -> str:
 
 def resets_before(scope: Scope) -> dict:
     """What the designer needs to tell a theme that was reset from one whose
-    files were lost: only then may a browser's copy bring it back. A personal
-    designer's copy can be of the instance's theme, so that one's reset counts too."""
-    ids = [str(last_reset(whose).get("id") or "") for whose in dict.fromkeys((INSTANCE, scope))]
-    return {"theme": " ".join(ids).strip(), "library": last_reset(scope).get("library") is True}
+    files were lost: only then may a browser's copy bring it back."""
+    return {"theme": last_reset_id(scope), "library": last_reset(scope).get("library") is True}
 
 
 def theme_to_open(scope: Scope) -> str | None:
@@ -19500,6 +19595,7 @@ def render_designer(scope: Scope, valves, saved: str | None, has_own: bool, libr
     base, personal = route_base(valves), scope != INSTANCE
     config = {
         "personal": personal,
+        "user": scope.user_id,
         "hasOwnTheme": has_own,
         "version": VERSION,
         "base": base,
@@ -19564,18 +19660,20 @@ theme theme_css copied_after
 themes
 canvas_presets css_presets gradient_presets
 canvas_mode canvas_script
-last_author canvas_off ignored_updates
+last_author ignored_updates
 // who was signed in last
 account
 // the model and chat background addresses the theme looked up
 model_pictures chat_picture
 // personal themes, and the legacy Tool's theme kept aside
-personal_css personal_state personal_owner
+personal_css personal_state personal_after personal_owner
 tool_seen tool_state tool_css tool_dismissed
-// the personal designer's own copies
-own:theme own:theme_css own:copied_after own:themes
+// the personal designer's own
+own:last_author own:themes
 own:canvas_presets own:css_presets own:gradient_presets
-own:last_author own:canvas_mode own:canvas_script
+own:canvas_mode own:canvas_script
+// from older versions
+canvas_off designers_theme designers_css designers_after
 """
 
 

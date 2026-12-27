@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, themes saved on the server, live push to every open page (SSE), draft mode, and personal themes for every user.
 
-![Version](https://img.shields.io/badge/version-1.29.3-blue)
+![Version](https://img.shields.io/badge/version-1.29.4-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -383,7 +383,7 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
    | `open_theme_designer_library.json` | The gallery: saved themes and presets |
    | `open_theme_designer_library.json.corrupt-<date>-<time>` | A damaged gallery that was set aside (see below) |
    | `open_theme_designer_library.json.kept` | The names of those, until a designer has told you |
-   | `open_theme_designer_reset.json` | A mark that a Factory Reset or **Use instance theme** leaves. When theme files are lost, a designer opened in a browser that still has a copy brings the theme back, but not from a copy that is older than this mark |
+   | `open_theme_designer_reset.json` | A mark that a Factory Reset or **Use instance theme** leaves. A browser's copy from before it is deleted, and never brings the theme back |
    | `auth_background` | The picture uploaded for the sign-in page |
    | `page_background_<page>` | The pictures uploaded for other pages, such as `page_background_calendar`. A plain `page_background` is from before 1.27.0, when all pages shared one |
    | `.save.lock` | Held during a save, so that two workers never write at once |
@@ -410,7 +410,12 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
 
    Where a personal theme is worn, or a **Shows on** choice hides the colors or the custom CSS, the bootloader takes the theme's part of `custom.css` out of that page again.
 
-   **The browser's copy:** The bootloader keeps the last theme in `localStorage`, so a page has it while the server doesn't answer, during a container update for example. A personal theme's copy is stored with the account it belongs to and shown to nobody else. When the server answers that there is no theme, the page drops its copy.
+   **The browser's copy:** The bootloader keeps the last theme in `localStorage`, so a page has it while the server doesn't answer, during a container update for example. A personal theme's copy is stored with the account it belongs to and shown to nobody else. When the server answers that there is no theme, pages take it off. What becomes of the copy depends on why:
+
+   - **After a reset** (a Factory Reset, or **Use instance theme** for a personal theme) the copy is deleted, also in a browser that was closed at the time. The server names its last reset with every `state.json`, in the header `X-Theme-Last-Reset`, and a copy from before that never comes back.
+   - **When the server has lost the theme's files,** the copy stays, out of sight. The next designer opened in that browser opens on it, saves it again and says so, whatever pages were opened before. In Draft, that waits for **Publish**.
+
+   If several browsers have a copy, the first designer opened decides, even when another browser has a newer one. A copy holds the theme only: no gallery, no uploaded pictures, and no animations if **Enable Canvas FX** was off. To get rid of a theme, use a reset: files that are deleted by hand look like lost ones.
 
 4. **SSE Push Architecture:**
    When a theme is saved, the server writes the files and `say_theme_saved()` sends open pages a short message with the versions (ETags) of the CSS and the state, never the theme itself. Every page that shows another version fetches it, without a page refresh. In the browser you design in, other tabs follow a slider while it still moves, through a `BroadcastChannel`.
@@ -509,7 +514,7 @@ All routes are registered under the configurable `designer_url` base (default: `
 | POST | `{designer_url}/me` | Signed in | Saves the user's personal theme, library or both. `{"reset": true}` removes the theme and its uploaded pictures and keeps the library, unless `"wipe_library": true` comes with it (403 while personal themes are off) |
 | POST | `{designer_url}/consult` | Admin, or signed in with personal themes on | The AI Consultant: `{"description": "..."}` in, of which the first 500 characters count, `{"hue", "chroma", "lightness", "gradient", "name", "model"}` out. One request every 3 seconds per user, or 429; 403 while **Enable AI Consultant** is off |
 | GET | `{designer_url}/theme.css` | Public | The instance theme's CSS (empty when there is none) |
-| GET | `{designer_url}/state.json` | Public | The instance theme's state (`{}` when there is none) |
+| GET | `{designer_url}/state.json` | Public | The instance theme's state (`{}` when there is none). The header `X-Theme-Last-Reset` names the theme's last reset, or says `none` |
 | GET | `{designer_url}/me/theme.css` | Signed in | The user's personal theme CSS (empty when they have none, or personal themes are off; otherwise 401 without a valid sign-in) |
 | GET | `{designer_url}/me/state.json` | Signed in | The user's personal theme state (`{}` when they have none, or personal themes are off; otherwise 401 without a valid sign-in) |
 | GET | `{designer_url}/library.json` | Admin | The preset library: themes, canvas, CSS, gradients (`{}` when there is none, or when it can't be read at the moment) |
@@ -614,7 +619,7 @@ The fallback is automatic: an uncaught error in the Worker, at any time, ends th
 ## ❓ Troubleshooting & FAQ
 
 - **My theme disappears after a container recreate.**
-  - _If it stays gone:_ The theme is saved in `DATA_DIR/theme/`, which is `/app/backend/data/theme` in the Docker image. Keep that folder on a volume, for example with `-v open-webui:/app/backend/data`. If your container has no volume yet, copy `/app/backend/data` out of it first (`docker cp`) and into the volume afterwards: by default it also holds your accounts and chats, and they are gone with the old container. Also check that the function is still on: starting Open WebUI with `SAFE_MODE=true` turns every function off.
+  - _If it stays gone:_ The theme is saved in `DATA_DIR/theme/`, which is `/app/backend/data/theme` in the Docker image. Keep that folder on a volume, for example with `-v open-webui:/app/backend/data`. If your container has no volume yet, copy `/app/backend/data` out of it first (`docker cp`) and into the volume afterwards: by default it also holds your accounts and chats, and they are gone with the old container. Also check that the function is still on: starting Open WebUI with `SAFE_MODE=true` turns every function off. If the theme's files are gone, open the designer in a browser that has shown the theme: it still has a copy, and the designer saves it again. The gallery and uploaded pictures don't come back that way.
   - _If only the first page lacks it:_ `loader.js` and `custom.css` are put together in memory, and the function adds its part again on Open WebUI's startup events. A page loaded in the moment before that comes without the theme. Reload it.
 
 - **Valve changes aren't taking effect.**
@@ -724,7 +729,7 @@ Object.keys(localStorage)
 
 ## 📝 What's New
 
-The current version is **1.29.3**. Version 1.29 is a rewrite of the whole function. Your themes, gallery and settings stay as they are, and no published theme looks different.
+The current version is **1.29.4**. Version 1.29 is a rewrite of the whole function. Your themes, gallery and settings stay as they are, and no published theme looks different.
 
 - **You can see what it does before you install it.** The file starts with a guide to every address it answers, every file it writes, everything it keeps in a browser and every other site it asks. A test fails when the guide and the code don't agree.
 - **An animation starts in the app only,** in a new theme and in most themes you import. **Shows on** in the Canvas FX tab puts it on the sign-in page too.

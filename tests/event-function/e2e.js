@@ -8064,6 +8064,14 @@ async function deleteCard(page, list, name, dialog = '#delete-modal', confirm = 
 // there holds the page's load up for half a minute. `before` sets the page up.
 async function openWatchedDesigner(token, query = '', before) {
   const page = await openPage({ token });
+  await watchDesigner(page, token);
+  if (before) await before(page);
+  await page.goto(BASE + ROUTE + query);
+  await designerSettled(page);
+  return page;
+}
+
+async function watchDesigner(page, token) {
   await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
   await page.context().route(/^https:\/\/fonts\./, (route) => route.abort());
   Object.assign(page, { loads: [], posts: [], onTheWay: new Set(), lastSaveAt: 0, streams: 0 });
@@ -8083,10 +8091,6 @@ async function openWatchedDesigner(token, query = '', before) {
   page.on('requestfinished', answered);
   page.on('requestfailed', answered);
   page.on('response', (r) => { if (/\/events\?.*_badge=/.test(r.url())) page.streams++; });
-  if (before) await before(page);
-  await page.goto(BASE + ROUTE + query);
-  await designerSettled(page);
-  return page;
 }
 
 // Open, listening for other designers' saves, and done with the save it makes as it opens
@@ -9018,7 +9022,7 @@ test('a delete or rename dialog that has closed changes nothing more, however of
 const DESIGNER_KEYS = {
   instance: ['owui_dev_theme_v1', 'owui_dev_theme_v1_css', 'owui_theme_snapshots', 'owui_canvas_presets', 'owui_css_presets', 'owui_gradient_presets',
     'owui_canvas_last_mode', 'owui_canvas_last_script', 'owui_theme_last_metadata', 'owui_tdp_model_bg', 'owui_tdp_chat_bg'],
-  personal: ['owui_tdp_me_theme_v1', 'owui_tdp_me_theme_v1_css', 'owui_tdp_me_snapshots', 'owui_tdp_me_canvas_presets', 'owui_tdp_me_css_presets', 'owui_tdp_me_gradient_presets',
+  personal: ['owui_tdp_personal_state', 'owui_tdp_personal_css', 'owui_tdp_personal_after', 'owui_tdp_me_snapshots', 'owui_tdp_me_canvas_presets', 'owui_tdp_me_css_presets', 'owui_tdp_me_gradient_presets',
     'owui_tdp_me_canvas_last_mode', 'owui_tdp_me_canvas_last_script', 'owui_tdp_me_last_metadata', 'owui_tdp_model_bg', 'owui_tdp_chat_bg'],
 };
 
@@ -9245,12 +9249,12 @@ test('a Factory Reset stays when the designer is open in another browser, waits 
 // Deletes the saved themes and galleries on the server, the users' too, as when
 // its folder is lost: a function that Open WebUI loads does it. What a reset
 // left behind goes only when `all`.
-async function loseThemeFiles(admin, all) {
+async function loseThemeFiles(admin, all, name = 'open_theme_designer*') {
   const id = 'tdp_lost_files';
   const content = [
     'import glob, os',
     'from open_webui.env import DATA_DIR',
-    'for path in glob.glob(os.path.join(str(DATA_DIR), "theme", "**", "open_theme_designer*"), recursive=True):',
+    `for path in glob.glob(os.path.join(str(DATA_DIR), "theme", "**", "${name}"), recursive=True):`,
     `    if ${all ? 'True' : 'not path.endswith("_reset.json")'}:`,
     '        os.unlink(path)',
     'class Pipe:',
@@ -9309,6 +9313,229 @@ test('a theme whose files the server lost comes back from a browser that has a c
     if (light?.h !== 77) throw new Error(`the lost personal theme came back with hue ${light?.h}`);
   } finally {
     await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+// What this browser keeps of a theme: the hue of its state, and whether a page would start with it
+const copyOf = (page, kind) => page.evaluate(([state, css]) => {
+  const text = localStorage.getItem(state);
+  return { hue: text ? JSON.parse(text).dark?.h : null, worn: localStorage.getItem(css) !== null };
+}, { instance: ['owui_dev_theme_v1', 'owui_dev_theme_v1_css'], personal: ['owui_tdp_personal_state', 'owui_tdp_personal_css'] }[kind]);
+
+// A page of Open WebUI that watches what it shows from its first frame on, and
+// a designer when it goes to one. `/health` is a page without any script.
+async function openForLost(token) {
+  const page = await openThemed(token, async (p) => {
+    await watchDesigner(p, token);
+    await p.addInitScript(() => {
+      window.__tdpVars = [];
+      (function look() {
+        const now = document.documentElement && getComputedStyle(document.documentElement).getPropertyValue('--tdp-vars').trim();
+        if (now && !window.__tdpVars.includes(now)) window.__tdpVars.push(now);
+        requestAnimationFrame(look);
+      })();
+    });
+  });
+  page.home = async () => { await page.goto(BASE + '/'); await loaderReady(page); await page.settled(); };
+  page.away = () => page.goto(BASE + '/health');
+  page.designer = async (query = '') => { await page.goto(BASE + ROUTE + query); await designerSettled(page); };
+  return page;
+}
+
+test('a theme whose files the server lost comes back when the designer is opened, whatever was opened before it', async ({ admin }) => {
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  const hue = async () => (await savedState(admin)).dark?.h;
+  let off = false;
+  try {
+    // The server still names an earlier reset. No designer was opened in this browser since
+    await api('POST', ROUTE, { reset: true }, admin);
+    await saveTheme(admin, markerTheme('instance', { h: 77 }));
+    const page = await openForLost(admin);
+    await expectParts(page, allParts('instance'));
+    await loseThemeFiles(admin);
+    await page.home();
+    for (const visit of ['second', 'third']) {
+      await page.home();
+      await expectParts(page, allParts(''), `the ${visit} page since`);
+      const seen = await page.evaluate(() => window.__tdpVars);
+      if (seen.length) throw new Error(`the ${visit} page since still showed ${seen} for a moment`);
+    }
+    // What people try first
+    await toggle(); off = true;
+    await waitFor('the page to hear that the function is off', () => page.evaluate(() => window.__owuiThemeFunctionOff === true || 'not yet'));
+    await page.home();
+    await toggle(); off = false;
+    await page.home();
+    // A designer that opens in Draft saves nothing, and is left again
+    await setValves(admin, { draft_mode_default: true });
+    await waitFor('the function to have the setting', async () =>  // Open WebUI hands it over after it has answered
+      /"draftModeDefault": ?true/.test(await (await fetch(BASE + ROUTE, { headers: { Authorization: 'Bearer ' + admin } })).text()) || 'not yet');
+    await page.designer();
+    const [shown, saved] = [await page.evaluate(() => Theme.now.modes.dark.h), await hue()];
+    if (shown !== 77 || saved !== undefined) throw new Error(`in Draft the designer shows hue ${shown}, and the server has ${saved}`);
+    if (!/had lost the saved theme.*as a draft/.test(await actionToast(page))) throw new Error('in Draft it says: ' + await actionToast(page));
+    await setValves(admin, {});
+    await page.evaluate(() => sessionStorage.clear());
+    await page.home();
+    await page.designer();
+    if (await hue() !== 77) throw new Error(`the lost theme came back with hue ${await hue()}`);
+    if (!/had lost the saved theme.*in use again/.test(await actionToast(page))) throw new Error('nobody is told of it, the designer says: ' + await actionToast(page));
+    await page.home();
+    await page.designer();
+    if (/had lost/.test(await actionToast(page))) throw new Error('it is said again when the theme is there');
+    expectNoErrors(page);
+  } finally {
+    if (off) await toggle();
+    await setValves(admin, {});
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('no browser brings a theme back after a Factory Reset, open or closed at the time, and none keeps a copy', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 77 }));
+    const [open, closed, straight] = [await openForLost(admin), await openForLost(admin), await openForLost(admin)];
+    await Promise.all([closed.away(), straight.away()]);
+    await api('POST', ROUTE, { reset: true }, admin);
+    await expectParts(open, allParts(''), 'the page that was open');
+    await open.settled();
+    await closed.home();
+    for (const [page, which] of [[open, 'open'], [closed, 'closed']]) {
+      const { hue, worn } = await copyOf(page, 'instance');
+      if (hue !== null || worn) throw new Error(`the browser that was ${which} still has a copy with hue ${hue}`);
+    }
+    // Not even once the server has lost the note about the reset
+    await loseThemeFiles(admin, true);
+    for (const page of [open, closed]) {
+      await page.designer();
+      if ((await savedState(admin)).dark?.h === 77) throw new Error('the theme from before the reset is back');
+    }
+    await api('POST', ROUTE, { reset: true }, admin);
+    await straight.designer();  // whose copy no page has looked at
+    if ((await savedState(admin)).dark?.h === 77) throw new Error('a browser that went straight to the designer brought the theme back');
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('switching the function off takes the theme and this browser\'s copies away', async ({ admin, user }) => {
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  let off = false;
+  try {
+    await saveTheme(admin, markerTheme('instance', { h: 10 }));
+    await saveTheme(user, markerTheme('mine', { h: 77 }), true);
+    const [page, theirs] = [await openForLost(admin), await openForLost(user)];
+    await expectParts(theirs, allParts('mine'));
+    // Without personal themes everyone sees the instance's, and the copy waits
+    await setValves(admin, { allow_personal_themes: false });
+    await theirs.home();
+    await expectParts(theirs, allParts('instance'), 'with personal themes off');
+    await setValves(admin, {});
+    await theirs.home();
+    await expectParts(theirs, allParts('mine'), 'with personal themes on again');
+    await toggle(); off = true;
+    for (const [p, kind] of [[page, 'instance'], [theirs, 'personal'], [theirs, 'instance']]) {
+      await expectParts(p, allParts(''), 'with the function off');
+      const { hue, worn } = await copyOf(p, kind);
+      if (hue !== null || worn) throw new Error(`with the function off there is still a copy of the ${kind} theme`);
+    }
+  } finally {
+    if (off) await toggle();
+    await leaveUserClean(user);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a lost personal theme comes back in its owner\'s designer, and never in anybody else\'s or after Use instance theme', async ({ admin, user }) => {
+  const mine = async () => (await savedPersonalState(user)).dark?.h;
+  try {
+    await saveTheme(user, markerTheme('mine', { h: 77 }), true);
+    const [page, closed] = [await openForLost(user), await openForLost(user)];
+    await expectParts(page, allParts('mine'));
+    await closed.away();
+    await loseThemeFiles(admin, true);
+    await saveTheme(admin, markerTheme('instance', { h: 10 }));  // everyone else has a theme again
+    for (const visit of ['first', 'second']) {
+      await page.home();
+      await expectParts(page, allParts('instance'), `the ${visit} page since`);
+    }
+    // Somebody else in this very browser, straight to the designer
+    const other = await openForLost(admin);
+    const copies = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => /^owui_/.test(key)));
+    await other.away();
+    await other.evaluate((list) => list.forEach(([key, text]) => localStorage.setItem(key, text)), copies);
+    await other.designer('?scope=me');
+    const [shown, saved] = [await other.evaluate(() => Theme.now.modes.dark.h), await savedPersonalState(admin)];
+    if (shown === 77 || 'dark' in saved) throw new Error(`the admin's own designer shows hue ${shown}, and saved ${Object.keys(saved)}`);
+    await other.home();
+    const left = await other.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('owui_tdp_personal_')));
+    if (left.length) throw new Error('somebody else\'s browser keeps ' + left);
+
+    await page.designer('?scope=me');
+    await waitFor('the lost theme saved', async () => await mine() === 77 || `hue ${await mine()}`);
+    if (!/had lost your theme.*in use again/.test(await actionToast(page))) throw new Error('its owner is told: ' + await actionToast(page));
+    if (!await page.isVisible('#tdp-use-instance-btn')) throw new Error('there is no way back to the instance\'s theme');
+    await page.home();
+    if ((await copyOf(page, 'personal')).hue !== 77) throw new Error('the page has no copy of the theme that came back');
+
+    await api('POST', ROUTE + '/me', { reset: true }, user);
+    await page.home();
+    if ((await copyOf(page, 'personal')).hue !== null) throw new Error('a copy is left after Use instance theme');
+    await page.designer('?scope=me');
+    await closed.designer('?scope=me');
+    if (await mine() !== undefined) throw new Error(`after Use instance theme a designer saved hue ${await mine()}`);
+    for (const p of [page, closed, other]) expectNoErrors(p);
+  } finally {
+    await leaveUserClean(user);
+    await api('POST', ROUTE + '/me', { reset: true, wipe_library: true }, admin);
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('of two browsers with copies of a lost theme the one whose designer opens first decides, and the other takes that theme', async ({ admin }) => {
+  try {
+    await saveTheme(admin, markerTheme('older', { h: 77 }));
+    const older = await openForLost(admin);
+    await older.away();
+    await saveTheme(admin, markerTheme('newer', { h: 99 }));
+    const newer = await openForLost(admin);
+    await loseThemeFiles(admin, true);
+    await newer.home();
+    await older.designer();
+    if ((await savedState(admin)).dark?.h !== 77) throw new Error(`the first designer brought back hue ${(await savedState(admin)).dark?.h}`);
+    await newer.home();
+    const { hue } = await copyOf(newer, 'instance');
+    if (hue !== 77) throw new Error(`the other browser still keeps hue ${hue}`);
+    await newer.designer();
+    if ((await savedState(admin)).dark?.h !== 77) throw new Error('the other browser\'s designer replaced the theme');
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a page never replaces the last good copy of a theme with a damaged one', async ({ admin }) => {
+  const theme = markerTheme('instance', { h: 77 });
+  try {
+    await saveTheme(admin, theme);
+    const page = await openForLost(admin);
+    const opensOnCopy = async (what) => {
+      await page.home();
+      await page.home();
+      await expectParts(page, { vars: 'instance' }, 'with ' + what);
+      await page.designer();
+      const shown = await page.evaluate(() => Theme.now.modes.dark.h);
+      if (shown !== 77) throw new Error(`with ${what} the designer opened on hue ${shown} and not on this browser's copy`);
+    };
+    await saveTheme(admin, { ...theme, state: JSON.stringify({ note: 'damaged' }) });
+    await opensOnCopy('a damaged state');
+    if ((await savedState(admin)).note !== 'damaged') throw new Error('it was saved without anybody asking');
+    await page.evaluate(() => sessionStorage.clear());  // the Draft it opened in
+    await saveTheme(admin, theme);
+    await page.home();
+    await loseThemeFiles(admin, false, 'open_theme_designer.json');
+    await opensOnCopy('only the state lost');
+  } finally {
     await leaveInstanceClean(admin);
   }
 });
@@ -11329,7 +11556,7 @@ test('the designer\'s tab bar keeps its background with Canvas FX on, and the Do
     for (const [token, query] of [[admin, ''], [user, '?scope=me']]) {
       const page = await openWatchedDesigner(token, query);
       keys[query] = await page.$eval('#purge-localstorage-code', (code) => code.textContent);
-      const missing = ['owui_tdp_account', 'owui_dev_theme_v1', 'owui_tdp_me_theme_v1', 'owui_tdp_personal_css'].filter((key) => !keys[query].includes(`'${key}'`));
+      const missing = ['owui_tdp_account', 'owui_dev_theme_v1', 'owui_tdp_me_theme_v1', 'owui_tdp_personal_css', 'owui_tdp_personal_after'].filter((key) => !keys[query].includes(`'${key}'`));
       if (missing.length) throw new Error(`the Docs of ${query ? 'a personal' : 'the instance\'s'} designer leave out ${missing}`);
     }
     if (keys[''] !== keys['?scope=me']) throw new Error('the two designers name other keys');
