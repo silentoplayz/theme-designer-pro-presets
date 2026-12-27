@@ -138,7 +138,7 @@ Runs when someone opens a [theme submission](https://github.com/silentoplayz/the
 
 ### Event Function Tests ([`event-function-tests.yml`](.github/workflows/event-function-tests.yml))
 
-Runs on pushes to `main` and on pull requests that change `event-function/`, `tests/`, the theme schema or spec, the Studio's code or the website's preview, every Monday, and when started by hand. It checks that the theme format's spec, schema, designer and Studio agree ([`tests/theme-format/check.js`](tests/theme-format/check.js)), and that the website's preview shows the designer's own colors and gradients ([`tests/previews/`](tests/previews/)), then installs the event function on a throwaway Open WebUI, both the `main` image and v0.13.4, and drives real pages in headless Chrome ([`tests/event-function/e2e.js`](tests/event-function/e2e.js)). The weekly run catches a new Open WebUI release that breaks the function even when nothing here changed.
+Runs on pushes to `main` and on pull requests that change `event-function/`, `tests/`, the theme schema or spec, the Studio's code, the website's preview or the Launcher, every Monday, and when started by hand. It checks that the theme format's spec, schema, designer and Studio agree ([`tests/theme-format/check.js`](tests/theme-format/check.js)), and that the website's preview and the Launcher's card show the designer's own colors and gradients ([`tests/previews/`](tests/previews/)), then installs the event function on a throwaway Open WebUI, both the `main` image and v0.13.4, and drives real pages in headless Chrome ([`tests/event-function/e2e.js`](tests/event-function/e2e.js)). The weekly run catches a new Open WebUI release that breaks the function even when nothing here changed.
 
 ### Deploy to GitHub Pages ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml))
 
@@ -151,7 +151,7 @@ npm install
 npm test
 ```
 
-`npm test` runs `scripts/validate.js`, the theme format check, the comparison of the website's preview with the designer and the event function's audit. `npm run validate` runs the validation alone.
+`npm test` runs `scripts/validate.js`, the theme format check, the comparison of the previews with the designer and the event function's audit. `npm run validate` runs the validation alone.
 
 > [!NOTE]
 > Don't commit files you built locally. CI builds the bundles, manifest, badges, catalog and link-preview image on push, and a local copy causes merge conflicts on the next build. Run the build scripts to test if you need to, then discard what they changed before you commit.

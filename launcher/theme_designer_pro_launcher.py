@@ -3,7 +3,7 @@ title: Theme Designer Pro Launcher
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 2.1.3
+version: 2.1.4
 license: MIT
 required_open_webui_version: 0.13.4
 description: Builds a theme someone describes in a chat (palette, accents, gradient,
@@ -786,7 +786,7 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
 .tdp-source { margin-top: 8px; max-height: 280px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--chip); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; tab-size: 4; }
 /* The preview: a small Open WebUI page in the theme */
 .tdp-stage { position: absolute; inset: 0; overflow: hidden; background: var(--color-gray-900); }
-.tdp-stage.light-mode { background: var(--color-gray-50); }
+.tdp-stage.light-mode { background: var(--app-base-0); }
 .tdp-stage canvas, .tdp-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tdp-mock { position: absolute; inset: 0; transform-origin: 0 0; width: 720px; height: 405px; display: flex; color: var(--color-gray-100); font-size: 12px; pointer-events: none; }
 .tdp-stage.light-mode .tdp-mock { color: var(--color-gray-900); }
@@ -870,13 +870,23 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     var ac = m.c > 0 ? Math.min(.18, Math.max(.06, m.c / 250)) : 0;
     return 'oklch(' + (dark ? .74 : .56) + ' ' + ac.toFixed(3) + ' ' + ((m.h + shift + 360) % 360).toFixed(1) + ')';
   }
+  // The designer's rampLightness: up to 20% the whole ramp slides, above it the
+  // lightest step stays and the others close in on it
+  function rampLightness(base, l) {
+    if (!(l > .2)) return base + (l - .2);
+    var u = Math.min(1, (l - .2) / .8), rise = .25 * (1 - (1 - u) * (1 - u));
+    return .98 - (.98 - base) / .78 * (.78 - rise);
+  }
   function varsFor(key) {
     var m = T[key], dark = key === 'dark' || key === 'oled', v = {};
-    var c = (m.c || 0) / 1000, dl = (m.l == null ? 20 : m.l) / 100 - .2;
-    STEPS.forEach(function (s) {
-      var l = Math.max(0, Math.min(.98, LIGHTNESS[s] + dl));
-      v['--color-gray-' + s] = 'oklch(' + l.toFixed(3) + ' ' + c.toFixed(3) + ' ' + (c === 0 ? 0 : m.h) + ')';
-    });
+    var c = (m.c || 0) / 1000, l = (m.l == null ? 20 : m.l) / 100;
+    var shade = function (base, most) {
+      return 'oklch(' + Math.max(0, Math.min(most, rampLightness(base, l))).toFixed(3) + ' ' + c.toFixed(3) + ' ' + (c === 0 ? 0 : m.h) + ')';
+    };
+    STEPS.forEach(function (s) { v['--color-gray-' + s] = shade(LIGHTNESS[s], .98); });
+    // The two ends beyond the ramp: a light page is painted with the first
+    v['--app-base-0'] = shade(1, 1);
+    v['--app-base-1000'] = dark ? 'color-mix(in oklab, ' + v['--color-gray-900'] + ', black 60%)' : shade(0, 1);
     v['--tdp-accent'] = m.accent || accentOf(m, dark, 0);
     v['--tdp-accent-2'] = m.accent2 || accentOf(m, dark, 40);
     v['--tdp-accent-3'] = m.accent3 || accentOf(m, dark, -40);
@@ -892,14 +902,14 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     px.clearRect(0, 0, 1, 1); px.fillStyle = '#808080'; px.fillStyle = value; px.fillRect(0, 0, 1, 1);
     var d = px.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
   }
-  // The same payload the designer's bootloader sends a Canvas FX script
+  // The same payload the designer sends a Canvas FX script (CanvasContext.palette)
   function canvasTheme(key, vars) {
     var dark = key === 'dark' || key === 'oled', m = T[key];
     var hex = function (c) { return '#' + c.map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
     var ramp = {}, rampRgb = {};
-    STEPS.forEach(function (s) { rampRgb[s] = toRgb(vars['--color-gray-' + s]); ramp[s] = hex(rampRgb[s]); });
+    [0].concat(STEPS, 1000).forEach(function (s) { rampRgb[s] = toRgb(vars['--app-base-' + s] || vars['--color-gray-' + s]); ramp[s] = hex(rampRgb[s]); });
     var src = {
-      background: rampRgb[dark ? 900 : 50], surface: rampRgb[dark ? 850 : 100], text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
+      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100], text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
       accent: toRgb(vars['--tdp-accent']), accent2: toRgb(vars['--tdp-accent-2']), accent3: toRgb(vars['--tdp-accent-3'])
     };
     var colors = {}, rgb = {};

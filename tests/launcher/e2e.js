@@ -181,6 +181,43 @@ async function setUp() {
     await page.context().close();
   });
 
+  await test('the card shows the colors the page gets once the theme is applied, also for one lighter than usual', async () => {
+    const page = await pageFor(auth.user);
+    await ask(page, 'THEME ' + JSON.stringify({name: 'Pale Slate', hue: 250, chroma: 30, lightness: 30, background: '', glass: false, gradient: false}));
+    const card = await cardFrame(page);
+    // As this browser paints them, since a color can be written in many ways
+    const painted = () => {
+      const paint = document.createElement('canvas').getContext('2d');
+      return Object.fromEntries(Object.entries(window.shown()).map(([what, color]) => {
+        paint.fillStyle = color; paint.fillRect(0, 0, 1, 1);
+        return [what, [...paint.getImageData(0, 0, 1, 1).data].join()];
+      }));
+    };
+    await card.evaluate(() => {
+      const of = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+      window.shown = () => ({page: of('.tdp-stage', 'backgroundColor'), sidebar: of('.tdp-mock #sidebar', 'backgroundColor'), text: of('.tdp-mock', 'color')});
+    });
+    await card.getByRole('button', {name: 'Preview', exact: true}).click();
+    const onCard = {};
+    for (const mode of ['Dark', 'Light']) {
+      await card.getByRole('button', {name: mode, exact: true}).click();
+      onCard[mode] = await card.evaluate(painted);
+    }
+    await card.getByRole('button', {name: 'Apply theme'}).click();
+    await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
+    for (const [mode, name, steps] of [['Dark', 'dark', [900, 950, 100]], ['Light', 'light', [0, 50, 900]]]) {
+      await page.addInitScript(m => { try { localStorage.theme = m; } catch (e) {} }, name);  // after pageFor's own
+      await page.reload();
+      await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--app-base-0').trim(), null, {timeout: 20000});
+      await page.evaluate(([page_, sidebar, text]) => {
+        const step = n => getComputedStyle(document.documentElement).getPropertyValue('--app-base-' + n).trim();
+        window.shown = () => ({page: step(page_), sidebar: step(sidebar), text: step(text)});
+      }, steps);
+      assert.deepEqual({[mode]: onCard[mode]}, {[mode]: await page.evaluate(painted)});
+    }
+    await page.context().close();
+  });
+
   await test('a theme changed after signing, or another account\'s link, applies nothing', async () => {
     const before = JSON.stringify(await personalState(auth.user));
     const page = await pageFor(auth.user);

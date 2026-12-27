@@ -102,6 +102,10 @@ A theme from a chat changes nothing until you press **Apply** on its card. **App
 
 ---
 
+## 📝 What's New in 2.1.4
+
+- **The card shows the colors the theme gets.** For a theme with a lightness of 21 to 30, the preview was lighter than what **Apply** then gave you. The preview of Light had a gray page where Open WebUI's is white, and animations in it were told that gray.
+
 ## 📝 What's New in 2.1.3
 
 Security fixes, please update.

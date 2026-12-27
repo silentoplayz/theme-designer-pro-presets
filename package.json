@@ -19,7 +19,7 @@
     "presets"
   ],
   "scripts": {
-    "test": "node scripts/validate.js && node tests/theme-format/check.js && node tests/previews/website.js && python3 tests/event-function/audit.py",
+    "test": "node scripts/validate.js && node tests/theme-format/check.js && node tests/previews/website.js && node tests/previews/launcher.js && python3 tests/event-function/audit.py",
     "test:format": "node tests/theme-format/check.js",
     "validate": "node scripts/validate.js",
     "build": "node scripts/build-bundles.js",
