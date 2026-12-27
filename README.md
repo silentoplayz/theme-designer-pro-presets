@@ -30,14 +30,14 @@ Theme Designer Pro themes your whole [Open WebUI](https://github.com/open-webui/
 
 Theme Designer Pro is an event function for **Open WebUI v0.13.4 or later**.
 
-1. **Add the event function.** Get it from [its community page](https://openwebui.com/posts/b44c56ec-1fbd-4b42-9787-2a4facd5f047), or paste [`event-function/theme_designer_pro_event.py`](event-function/theme_designer_pro_event.py) into **Admin Panel > Functions > Create New Function**.
+1. **Add the event function.** Get it from [its community page](https://openwebui.com/posts/b44c56ec-1fbd-4b42-9787-2a4facd5f047), or create a function and paste in [`event-function/theme_designer_pro_event.py`](event-function/theme_designer_pro_event.py): **Settings > Functions > Create** on Open WebUI 0.14.0 and later, **Admin Panel > Functions > Create** before that.
 2. **Turn it on** in the Functions list.
-3. **Open the designer.** In **Settings**, choose **Themes** in the Admin section, or go to `/api/v1/theme-designer` for the full-screen designer.
+3. **Open the designer.** In **Settings**, choose the **Themes** tab after the admin **Interface** tab, or go to `/api/v1/theme-designer` for the full-screen designer. The **Themes** tab further up is for a theme of your own.
 
-To give every user a theme of their own, turn on the event function's **Allow Personal Themes** valve. Each user then gets a **Themes** tab in their own Settings.
+Every user gets a **Themes** tab in their own Settings too, for a theme that only they see. To keep everyone on the instance theme, turn off the event function's **Allow Personal Themes** valve.
 
 > [!WARNING]
-> **Behind nginx or another reverse proxy?** Add `proxy_buffering off;` to its location block. Without it, other pages see a theme change only after a reload.
+> **Behind a reverse proxy or a CDN?** Open pages get theme changes over a live connection, `/api/v1/theme-designer/events`, which must not be buffered. nginx doesn't buffer it, unless `proxy_ignore_headers` drops the `X-Accel-Buffering: no` the function sends. If something in between does, turn buffering off there (`proxy_buffering off;` in nginx). Until then an open page sees a change only after a reload, or when its tab comes back to the front.
 
 The [event function's README](event-function/README.md) covers every feature, valve and setting.
 
@@ -45,7 +45,7 @@ The [event function's README](event-function/README.md) covers every feature, va
 
 ## 📥 Importing presets
 
-The quickest way: choose **Install on my Open WebUI** on any preset in the [gallery](https://silentoplayz.github.io/theme-designer-pro-presets/gallery/) or any theme in the [Studio](https://silentoplayz.github.io/theme-designer-pro-presets/studio/). The first time, tell the site your Open WebUI address. It then opens your designer with the import ready, and you confirm it there. This needs Theme Designer Pro v1.11.0 or later.
+The quickest way: choose **Install on my Open WebUI** on any preset in the [gallery](https://silentoplayz.github.io/theme-designer-pro-presets/gallery/) or any theme in the [Studio](https://silentoplayz.github.io/theme-designer-pro-presets/studio/). The first time, tell the site your Open WebUI address. It then opens your designer with the import ready, and you confirm it there.
 
 By hand: every preset in the gallery has an import link. In Theme Designer Pro, open the **Import** dialog in the tab for that kind of preset (**Themes**, **Canvas FX** or **Gradient**), paste the link and choose **Load URL**. A regular GitHub page link works too: the designer turns it into the raw file link.
 
@@ -85,8 +85,8 @@ https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/b
 | Folder | What it is |
 |---|---|
 | [`event-function/`](event-function/) | **Theme Designer Pro**, the event function. The maintained version: the instance theme, personal themes, the designer in Settings, and live updates to every open page. Themes are served through Open WebUI's shared `/static/loader.js` and `/static/custom.css`, so it works alongside other plugins and adds nothing to the frontend build (it only removes the blocks that versions up to v1.6.2 wrote into `index.html`). |
-| [`skills/`](skills/) | **Open WebUI skills**: `theme-designer-pro` teaches a chat model to design a whole theme with the Launcher, and to write a new Canvas FX animation when the catalog has nothing that fits. Import it from **Workspace > Skills** (Open WebUI v0.12.0 or later). |
-| [`launcher/`](launcher/) | **Theme Designer Pro Launcher**, a companion Tool. It turns a description such as _"make my chat a koi pond"_ into a whole theme, with an animated background from this repository's catalog or a new one the chat model writes, and shows it in the chat as a card with a live preview and **Apply**. It also opens the designer inside a chat when asked. It needs the event function (v1.17.0 or later, and v1.18.0 or later to apply an animation the model wrote), and **iframe Sandbox Allow Same Origin** turned on in each user's **Settings > Interface**. |
+| [`skills/`](skills/) | **Open WebUI skills**: `theme-designer-pro` teaches a chat model to design a whole theme with the Launcher, and to write a new Canvas FX animation when the catalog has nothing that fits. Import it from **Workspace > Skills**. |
+| [`launcher/`](launcher/) | **Theme Designer Pro Launcher**, a companion Tool. It turns a description such as _"make my chat a koi pond"_ into a whole theme, with an animated background from this repository's catalog or a new one the chat model writes, and shows it in the chat as a card with a live preview and **Apply**. It also opens the designer inside a chat when asked. It needs the event function (v1.17.0 or later, and v1.18.0 or later to apply an animation the model wrote), and **iframe Sandbox Allow Same Origin** turned on in each user's **Settings > Preferences** (**Settings > Interface** before Open WebUI 0.14.0). |
 | [`tools/`](tools/) | **Theme Designer Pro Tool**, the original chat-based version, which kept themes in one browser. **Legacy:** it gets no more updates, and the event function covers what it did. |
 
 ### The presets
@@ -94,7 +94,7 @@ https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/b
 | Folder | What's in it |
 |---|---|
 | [`themes/`](themes/) | Complete themes as `.json`: a palette and settings for each mode (Dark, OLED, Light and Her), with any Canvas FX, gradient and custom CSS they use. Each has an `updateUrl`, so the designer can check it for updates. |
-| [`canvas-fx/`](canvas-fx/) | Animations as standalone `.js` files. They run behind the interface in a Web Worker on an OffscreenCanvas (or on the page itself when the browser can't), and each has settings at its top that you can tune with sliders, switches and color pickers, in the designer and in the Studio. Every animation here is tagged **Follows your theme** and draws in the theme's colors (Theme Designer Pro v1.12.0 or later). |
+| [`canvas-fx/`](canvas-fx/) | Animations as standalone `.js` files. They run behind the interface in a Web Worker on an OffscreenCanvas (or on the page itself when the browser can't, or the script uses `document`), and each has settings at its top that you can tune with sliders, switches and color pickers, in the designer and in the Studio. All of them draw in the theme's colors, except the two ASCII scenes, which have colors of their own. |
 | [`gradients/`](gradients/) | Gradient presets (linear, radial, conic or mesh), sorted by motion (`still/`, `animated/`) and then by type (`linear/`, `radial/`, `mesh/`). |
 | [`bundles/`](bundles/) | The presets combined into single files for one import each. Built by CI; see [`bundles/README.md`](bundles/README.md). |
 
@@ -102,11 +102,11 @@ https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/b
 
 | Path | What it is |
 |---|---|
-| [`docs/`](docs/) | The [website](https://silentoplayz.github.io/theme-designer-pro-presets/): the home page, the Studio and the preset gallery. [`docs/README.md`](docs/README.md) says how to run it locally. |
+| [`docs/`](docs/) | The [website](https://silentoplayz.github.io/theme-designer-pro-presets/): the home page, the Studio, the preset gallery and the documentation. [`docs/README.md`](docs/README.md) says how to run it locally. |
 | [`manifest.json`](manifest.json) | Every theme with its current version and update link, so the designer can check all themes for updates in one request. Built by CI. |
 | [`schemas/`](schemas/) | JSON schemas for themes, gradients, the Canvas FX and everything bundles, the manifest and the designer's CSS backups, and [`theme-format.md`](schemas/theme-format.md), the written spec of the theme format. |
-| [`scripts/`](scripts/) | Validation, the build scripts CI runs, the submission bot's scripts, and tools that split the designer's export files into presets. [`scripts/README.md`](scripts/README.md) describes each one. |
-| [`tests/`](tests/) | End-to-end tests of the event function and the Launcher on a throwaway Open WebUI in headless Chrome, a harness that screenshots and measures one Canvas FX script, and the check that the theme format's spec, schema, designer and Studio agree. |
+| [`scripts/`](scripts/) | Validation, the build scripts CI runs, the submission bot's scripts, tools that split the designer's export files into presets, and one that prints a map of the event function's file. [`scripts/README.md`](scripts/README.md) describes each one. |
+| [`tests/`](tests/) | End-to-end tests of the event function and the Launcher on a throwaway Open WebUI in headless Chrome, checks of the event function that need no Open WebUI, a harness that screenshots and measures one Canvas FX script, a comparison of the website's and the Launcher's previews with the designer, and the check that the theme format's spec, schema, designer and Studio agree. |
 | [`.github/`](.github/) | Issue forms (bug report, preset and theme submissions), the pull request template, the security policy, and the workflows below. |
 
 ---
@@ -123,7 +123,7 @@ Runs on pushes to `main` that change a preset or a script: `.js` in `canvas-fx/`
    - **Canvas FX:** the [house standard](canvas-fx/README.md): `init` and `resize` cases, no DOM access, no heartbeat, WebGL context loss handled, with warnings for no `theme` or `layout` case, no `requestAnimationFrame` loop, `'lighter'` drawing without a light theme check, a Description over more than one line, or more than 20 KB
    - **CSS** (every theme's custom CSS, in each mode): no rule on `#chat-input-container`, the square box inside the rounded input, with warnings for selectors that match nothing in current Open WebUI and for blanket `input`, `textarea` or `*` rules
    - **Themes:** a `name` no other theme uses, an `updateUrl` that matches the file's raw GitHub link, Dark and Light modes, and valid OKLCH color fields
-   - **Gradients:** the type, the stops (or mesh points), and the right subfolder
+   - **Gradients:** the type, the stops (or mesh points), and the right folder, `still/` or `animated/`
    - **Bundles:** flags that match what each bundle contains
    - **Skills:** Open WebUI's frontmatter rules, examples that still match the `canvas-fx/` scripts they copy, templates that meet the house standard, and no symbolic links
    - **Manifest:** `manifest.json` against its schema
@@ -138,7 +138,7 @@ Runs when someone opens a [theme submission](https://github.com/silentoplayz/the
 
 ### Event Function Tests ([`event-function-tests.yml`](.github/workflows/event-function-tests.yml))
 
-Runs on pushes to `main` and on pull requests that change `event-function/`, `tests/`, the theme schema or spec, the Studio's code, the website's preview or the Launcher, every Monday, and when started by hand. It checks that the theme format's spec, schema, designer and Studio agree ([`tests/theme-format/check.js`](tests/theme-format/check.js)), and that the website's preview and the Launcher's card show the designer's own colors and gradients ([`tests/previews/`](tests/previews/)), then installs the event function on a throwaway Open WebUI, both the `main` image and v0.13.4, and drives real pages in headless Chrome ([`tests/event-function/e2e.js`](tests/event-function/e2e.js)). The weekly run catches a new Open WebUI release that breaks the function even when nothing here changed.
+Runs on pushes to `main` and on pull requests that change `event-function/`, `tests/`, the theme schema or spec, the Studio's code, the website's preview or the Launcher, every Monday, and when started by hand. It checks that the theme format's spec, schema, designer and Studio agree ([`tests/theme-format/check.js`](tests/theme-format/check.js)), and that the website's preview and the Launcher's card show the designer's own colors and gradients ([`tests/previews/`](tests/previews/)), then installs the event function on a throwaway Open WebUI, the `main` image (the latest release), v0.13.4 and `dev`, where a failure only warns, and drives real pages in headless Chrome ([`tests/event-function/e2e.js`](tests/event-function/e2e.js)). The weekly run catches a new Open WebUI release that breaks the function even when nothing here changed.
 
 ### Deploy to GitHub Pages ([`deploy-pages.yml`](.github/workflows/deploy-pages.yml))
 

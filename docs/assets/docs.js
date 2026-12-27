@@ -11,6 +11,7 @@
   // The pages, in the sidebar's order: [key, file, title, one-line summary]
   const PAGES = [
     ['function', 'event-function/README.md', 'Theme Designer Pro', 'Install, use and configure the event function'],
+    ['changelog', 'event-function/CHANGELOG.md', 'Release notes', 'What changed in each version'],
     ['theme-format', 'schemas/theme-format.md', 'Theme format', 'Every field of a theme file'],
     ['canvas-fx', 'canvas-fx/README.md', 'Canvas FX scripts', 'Write an animated background'],
     ['launcher', 'launcher/README.md', 'Launcher Tool', 'Open the designer from a chat'],
@@ -105,6 +106,8 @@
   function render(md, file) {
     const html = DOMPurify.sanitize(marked.parse(md, { gfm: true }), { ADD_ATTR: ['target'] });
     content.innerHTML = html;
+    alerts(content);
+    rewriteLinks(content, file);
     const slug = slugger();
     content.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
       h.id = slug(h.textContent);
@@ -115,8 +118,6 @@
       a.textContent = '#';
       h.append(a);
     });
-    alerts(content);
-    rewriteLinks(content, file);
     content.querySelectorAll('table').forEach((t) => {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';
@@ -212,9 +213,11 @@
     else scrollTo(anchor);
   }
 
+  // GitHub's id of a heading that opens with an emoji starts with a hyphen,
+  // and the files link to it that way; the ids here leave it out
   function scrollTo(anchor) {
-    const el = anchor && document.getElementById(anchor);
-    if (el) { el.scrollIntoView(); mark(anchor); }
+    const el = anchor && (document.getElementById(anchor) || document.getElementById(anchor.replace(/^-/, '')));
+    if (el) { el.scrollIntoView(); mark(el.id); }
   }
 
   async function open(page, anchor) {

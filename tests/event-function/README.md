@@ -67,13 +67,13 @@ The themes they save are markers, not palettes: each CSS section sets one custom
 
 ## In CI
 
-[`event-function-tests.yml`](../../.github/workflows/event-function-tests.yml) runs them on every push and pull request that changes the function, the tests, the theme schema or the Studio, and weekly. It runs them against Open WebUI's latest release, the oldest one the function supports (v0.13.4), and the dev branch, where a failure warns of what the next release breaks without failing the run.
+[`event-function-tests.yml`](../../.github/workflows/event-function-tests.yml) runs them on every push to `main` and every pull request that changes the function, the tests, the theme schema or spec, the Studio, the website's preview or the Launcher, and weekly. It runs them against Open WebUI's latest release, the oldest one the function supports (v0.13.4), and the dev branch, where a failure warns of what the next release breaks without failing the run.
 
 ## Locally
 
 They need a fresh, throwaway Open WebUI. They sign up its first account as admin, install the function and overwrite its themes, so never point them at an instance you use.
 
-They work with Open WebUI 0.14.2 and later, where a browser is signed in only by cookies, and with older releases, where the token sits in the browser's storage. They tell the two apart by whether Open WebUI has a browser session refresh route. On 0.14.3 and later each test browser signs in through Open WebUI's own sign-in call, bringing the device cookie of the account's last sign-in so Open WebUI's limit of 15 sign-ins in 3 minutes isn't reached. The suite's own API token lasts 15 minutes on 0.14.2 and later, so the suite signs in again before a test when it has less than 5 left. The few checks that need a browser signed in without a cookie run only on older releases.
+They work with Open WebUI 0.14.2 and later, where a browser is signed in only by cookies, and with older releases, where the token sits in the browser's storage. They tell the two apart by whether Open WebUI has a browser session refresh route. On 0.14.2 and later each test browser signs in through Open WebUI's own sign-in call, bringing the device cookie of the account's last sign-in so Open WebUI's limit of 15 sign-ins per account in 3 minutes isn't reached. The suite's own API token lasts 15 minutes there, so the suite signs in again before a test when it has less than 5 left. The few checks that need a browser signed in without a cookie run only on older releases.
 
 A test of something Open WebUI added after 0.13.4 asks `since('0.13.5')`, or the release that added it, and on older ones checks what they do instead or leaves that part out, with the reason beside it. Markup a test adds to a page goes through `inItsColors`, because 0.13.4 has `gray-*`, `white` and `black` classes where later releases have `base-*`.
 
@@ -100,12 +100,13 @@ python3 tests/event-function/audit.py --prove    # also try contradictions, and 
 
 ## Golden check
 
-[`golden.py`](golden.py) proves a refactor kept the function's behavior. It runs the function's pure code over every theme in [`themes/`](../../themes) and the [theme format](../../schemas/theme-format.md)'s fixtures and compares the results with the files in [`golden/`](golden), one per theme plus one each for the theme-independent cases. It needs no Open WebUI, only node, Google Chrome, playwright-core and pydantic, and takes about 12 seconds.
+[`golden.py`](golden.py) proves a refactor kept the function's behavior. It runs the function's pure code over every theme in [`themes/`](../../themes) and the [theme format](../../schemas/theme-format.md)'s fixtures and compares the results with the files in [`golden/`](golden), one per theme plus a few for the cases that need no theme. One of those, `rules.txt`, has a section for each bug fixed before: what the fix makes the function do, on the smallest input that shows it. It also checks a list of promises that are either kept or broken, such as a save made from an older theme being refused before anything is written. It needs no Open WebUI, only node, Google Chrome, playwright-core and pydantic, and takes about 12 seconds.
 
 ```bash
 npm install --no-save playwright-core@1.56.1
 python3 tests/event-function/golden.py            # check
 python3 tests/event-function/golden.py --update   # write the golden files again
+python3 tests/event-function/golden.py --promises # only the promises, without a browser
 FUNCTION_FILE=<path> python3 tests/event-function/golden.py
 ```
 
@@ -117,4 +118,4 @@ It reads three parts out of the function file and runs them as they are:
 
 A difference fails it, printed once per distinct change with every theme it affects. A function it runs that has been renamed or removed fails it too, by name, rather than being skipped: point `golden.py` at the new name. When a change is meant to change the output, run `--update` and read the diff of `golden/` before committing it.
 
-It doesn't cover what needs Open WebUI's page or a browser's timing: the designer's DOM and event handlers, Canvas FX running, live updates over SSE, Redis, the routes themselves and the admin tab scripts. Those are the end-to-end tests above. Contrast ratios and colors come from Chrome's own color conversion, so a Chrome update could move one by a rounding step.
+Beyond the cases in `rules.txt`, it doesn't cover what needs Open WebUI's page or a browser's timing: the designer's DOM and event handlers, Canvas FX running, live updates over SSE, Redis, the routes themselves and the admin tab scripts. Those are the end-to-end tests above. Contrast ratios and colors come from Chrome's own color conversion, so a Chrome update could move one by a rounding step.

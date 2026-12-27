@@ -1,8 +1,8 @@
 # Canvas FX
 
-Animated backgrounds that run behind Open WebUI through Theme Designer Pro. Each file is one standalone script. The engine runs it in a Web Worker with an `OffscreenCanvas`, or on the page itself when the browser can't.
+Animated backgrounds that run behind Open WebUI through Theme Designer Pro. Each file is one standalone script. The engine runs it in a Web Worker with an `OffscreenCanvas`. It runs on the page itself when the browser has no `OffscreenCanvas`, when its code uses `document`, or when it fails in the worker.
 
-These scripts live behind a chat that people read for hours. Every one in this folder follows the house standard below: it takes its colors from the theme, stays quiet behind the chat column, and costs little when nobody is looking.
+These scripts live behind a chat that people read for hours. New ones follow the house standard below: they take their colors from the theme, stay quiet behind the chat column, and cost little when nobody is looking. Some in this folder are longer than it allows, and the two ASCII scenes (`ascii_big_fish.js` and `ascii_hallows_eve.js`) are ports that keep their own colors and have no `FOLLOW_THEME`.
 
 ## Importing
 
@@ -19,7 +19,7 @@ The engine sends messages to `self.onmessage`. A script handles `init` and `resi
 
 | Type | Payload | When |
 |---|---|---|
-| `init` | `{ canvas, width, height, dpr, reducedMotion, column, env, theme }` | Once, at start. `width` and `height` are in CSS pixels. `dpr` is the screen's pixel ratio, `reducedMotion` whether the viewer asked their system to reduce motion, `column` where the chat column sits, `theme` the palette (below). |
+| `init` | `{ canvas, width, height, dpr, reducedMotion, column, env, theme }` | Once, at start. `width` and `height` are in CSS pixels. `dpr` is the screen's pixel ratio, `reducedMotion` whether the viewer asked their system to reduce motion, `column` where the chat column sits, `env` where the script runs, `theme` the palette (all below). |
 | `resize` | `{ width, height, dpr }` | 150 ms after the window stops resizing, and after a zoom |
 | `theme` | `{ mode, dark, hue, chroma, colors, rgb, ramp }` | When the palette changes while the script runs |
 | `motion` | `{ reducedMotion }` | When the viewer turns reduce motion on or off |
@@ -28,15 +28,19 @@ The engine sends messages to `self.onmessage`. A script handles `init` and `resi
 | `mousedown`, `mouseup` | `{ x, y }` | On a press and release, and on a touch's start and end |
 | `click` | `{ x, y }` | On a click. Also fires after a `mousedown` and `mouseup` |
 | `touchstart`, `touchmove`, `touchend` | `{ touches: [{ x, y }, ...] }` | For multi-touch effects |
-| `context` | `{ messages, chars, estimatedTokens }` or `{ exactTokens, ... }` | At most every 2 s while the chat changes |
+| `context` | `{ messages, chars, estimatedTokens }` or `{ exactTokens, ... }` | At most every 2 s while the chat changes, and only to a script whose code has `'context'` in quotes |
 
 `column` is `{ x, width, left, right }` in CSS pixels: the column's center and width, and the left and right edges of the chat area around it, which leave out the sidebar. It is `null` on a page without a chat. With the sidebar open, the column sits right of the screen's center and the sidebar covers the screen's left edge.
 
-`theme.colors` holds `background`, `surface`, `text`, `muted`, `accent`, `accent2` and `accent3` as `#rrggbb`, and `theme.rgb` the same colors as `[r, g, b]` from 0 to 1, ready for a WebGL uniform. `theme.dark` is false in Light and Her.
+`env` is `{ authToken, baseUrl, locale, timezone }`. `authToken` is empty unless an admin turned on **Enable Canvas Api Access**, and always empty on Open WebUI 0.14.2 and later and for an isolated script.
 
-A theme can set its own accents per mode (Design Studio > Accent Colors). A set accent arrives in `colors.accent`, `accent2` or `accent3` (and `rgb`) in place of the generated one, so keep `FOLLOW_THEME` on rather than hard-coding a theme's colors. Theme CSS gets the same three as `var(--tdp-accent)`, `var(--tdp-accent-2)` and `var(--tdp-accent-3)`.
+`theme.colors` holds `background`, `surface`, `text`, `muted`, `accent`, `accent2` and `accent3` as `#rrggbb`, and `theme.rgb` the same colors as `[r, g, b]` from 0 to 1, ready for a WebGL uniform. `theme.dark` is false in Light and Her. `theme` is `null` in a browser that won't let a canvas be read, so keep the script's own colors for that.
+
+A theme can set its own accents per mode (Core Palette tab > Accent Colors). A set accent arrives in `colors.accent`, `accent2` or `accent3` (and `rgb`) in place of the generated one, so keep `FOLLOW_THEME` on rather than hard-coding a theme's colors. Theme CSS gets the same three as `var(--tdp-accent)`, `var(--tdp-accent-2)` and `var(--tdp-accent-3)`.
 
 The engine listens to nothing a script posts back, so a script needs no heartbeat.
+
+The **Calm Chat Column** valve is off by default. While it is off, the engine puts 0 in place of the number in the script's `const CENTER_CALM = ...;` line, so the animation shows at full strength across the page. Write that constant as a plain number on its own line, and design for both.
 
 ## The house standard
 
@@ -75,7 +79,7 @@ The engine listens to nothing a script posts back, so a script needs no heartbea
 - Handle `webglcontextlost` (call `preventDefault`) and rebuild on `webglcontextrestored`.
 - Report shader errors with `console.error`. A canvas that holds a WebGL context can't fall back to 2D.
 
-[`nebula_webgl.js`](nebula_webgl.js) follows every point and is the reference to copy. The designer's Docs tab has the full protocol and a minimal template.
+[`nebula_webgl.js`](nebula_webgl.js) follows every point and is the reference to copy. The **Docs** button at the top of the designer opens the full protocol and a minimal template.
 
 ## Context-aware scripts
 

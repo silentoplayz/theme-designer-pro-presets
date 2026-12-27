@@ -28,7 +28,7 @@ That is a complete theme. Every field left out takes its default, and the OLED a
 | `description` | string | A sentence or two for the gallery |
 | `author` | string | Who made it |
 | `version` | string | The theme's own version, such as `1.0.0`. The designer's update check compares it. |
-| `targetVersion` | string | The Theme Designer Pro version it was made with |
+| `targetVersion` | string | The Open WebUI version it was made for, such as `0.14.3` |
 | `repositoryUrl` | URL or `""` | Where its source lives |
 | `updateUrl` | URL or `""` | The raw JSON address the designer checks for a newer version. Every theme in this repository's gallery has one. |
 

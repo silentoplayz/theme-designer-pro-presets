@@ -24,7 +24,7 @@
     },
     "targetVersion": {
       "type": "string",
-      "description": "Theme Designer Pro version this was built for"
+      "description": "Open WebUI version this theme was made for"
     },
     "repositoryUrl": {
       "description": "URL to the theme's source repository, or empty for none",
