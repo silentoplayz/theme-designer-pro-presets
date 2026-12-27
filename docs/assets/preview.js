@@ -155,7 +155,8 @@
       fn = `radial-gradient(${shape} ${size} at ${gradientAt(x, animated, 'x', 0)} ${gradientAt(y, animated, 'y', 0)}, ${stopsStr})`;
     } else {
       const angle = firstOf(g.angle, g.gradientAngle, 135);
-      fn = `linear-gradient(${animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`}, ${stopsStr})`;
+      const direction = animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
+      fn = type === 'conic' ? `conic-gradient(from ${direction}, ${stopsStr})` : `linear-gradient(${direction}, ${stopsStr})`;
     }
     return { background: null, backgroundImage: fn, animated, speed };
   }
@@ -702,7 +703,7 @@
     ['What makes a good Canvas FX submission?',
       '<p>One that runs well in a Web Worker and fits any theme:</p><ul>' +
       '<li>no <code>document</code> or <code>window</code>: the canvas comes with <code>init</code></li>' +
-      '<li>a <code>requestAnimationFrame</code> loop, and a <code>heartbeat</code> message so the engine knows it\'s alive</li>' +
+      '<li>a <code>requestAnimationFrame</code> loop, and no heartbeat: the engine reads nothing a script posts back</li>' +
       '<li>handles <code>resize</code></li>' +
       '<li>its settings in a <code>CONFIG</code> object, so the designer can show them as sliders</li>' +
       '<li>colors from the theme\'s palette, so it suits every theme</li></ul>'],
@@ -1877,13 +1878,14 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     var d = px.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2]];
   };
-  // The same function as the designer's bootloader (theme_designer_pro_event.py)
+  // The same colors as CanvasContext.palette (theme_designer_pro_event.py)
   function buildCanvasTheme(readVar, toRgb, mode, hue, chroma, set) {
     var dark = mode === 'dark' || mode === 'oled';
     var hex = function(c) { return '#' + c.map(function(v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
     var ramp = {}, rampRgb = {};
-    [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950].forEach(function(s) {
-      rampRgb[s] = toRgb(readVar('--color-gray-' + s) || '#808080');
+    var ends = { 0: '#ffffff', 1000: '#000000' };
+    [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000].forEach(function(s) {
+      rampRgb[s] = toRgb(readVar('--color-base-' + s) || readVar('--color-gray-' + s) || ends[s] || '#808080');
       ramp[s] = hex(rampRgb[s]);
     });
     // Accents in the theme's hue, as colorful as the theme itself
@@ -1897,7 +1899,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? toRgb(v.toLowerCase()) : accent(dh);
     };
     var src = {
-      background: rampRgb[dark ? 900 : 50], surface: rampRgb[dark ? 850 : 100],
+      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100],
       text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
       accent: pick('accent', 0), accent2: pick('accent2', 40), accent3: pick('accent3', -40)
     };
