@@ -347,6 +347,17 @@ each mode's customCSS, changed:
 + /*[OWUI_CUSTOM_END]*/
 + 
 
+#=# 83d7d789b337
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
+contrast Main text on background: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b09cbf on #10071c = 7.81 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 978544a38129
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.000 250.0)", "--tdp-accent-2": "oklch(0.74 0.000 290.0)", "--tdp-accent-3": "oklch(0.74 0.000 210.0)"}
@@ -594,14 +605,3 @@ html[data-theme="oled-dark"] #sidebar:not(.h-full) { background-color: var(--col
 /*[OWUI_LIVE_SURFACES_END]*/
 /*[OWUI_STRUCTURAL_END]*/
 
-
-#=# e7800dec41fe
-_shippedVars: 12 overridden, defaults false
-accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #060c1d on #edf9ff = 18.18 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #5c667c on #edf9ff = 5.37 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #060c1d on #e0ebff = 16.23 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #060c1d on #edf9ff = 18.18 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode

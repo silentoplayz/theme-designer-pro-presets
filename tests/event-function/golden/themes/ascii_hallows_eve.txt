@@ -1,7 +1,7 @@
 # themes/ascii_hallows_eve.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 fa2756eba43d
+sha256 ba176dfd6cd4
 dark: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -19,18 +19,18 @@ true
 /* --- LIGHT MODE VARIABLES --- */
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]):not([style*="--app-bg"]) {
   --app-base-0: oklch(1.000 0.037 266) !important;
-  --app-base-50: oklch(0.980 0.037 266) !important;
-  --app-base-100: oklch(0.940 0.037 266) !important;
-  --app-base-200: oklch(0.920 0.037 266) !important;
-  --app-base-300: oklch(0.850 0.037 266) !important;
-  --app-base-400: oklch(0.770 0.037 266) !important;
-  --app-base-500: oklch(0.690 0.037 266) !important;
-  --app-base-600: oklch(0.510 0.037 266) !important;
-  --app-base-700: oklch(0.420 0.037 266) !important;
-  --app-base-800: oklch(0.320 0.037 266) !important;
-  --app-base-850: oklch(0.270 0.037 266) !important;
-  --app-base-900: oklch(0.200 0.037 266) !important;
-  --app-base-950: oklch(0.160 0.037 266) !important;
+  --app-base-50: #10071c !important;
+  --app-base-100: #160b24 !important;
+  --app-base-200: #1e1030 !important;
+  --app-base-300: #341f49 !important;
+  --app-base-400: #4a2e62 !important;
+  --app-base-500: #8a739c !important;
+  --app-base-600: #b09cbf !important;
+  --app-base-700: #c9b8d6 !important;
+  --app-base-800: #dbcedc !important;
+  --app-base-850: #e8dee1 !important;
+  --app-base-900: #f6eee6 !important;
+  --app-base-950: #faf5f0 !important;
   --app-base-1000: oklch(0.000 0.037 266) !important;
   --app-bg: oklch(1.000 0.037 266) !important;
   --app-fg: oklch(0.000 0.037 266) !important;
@@ -55,18 +55,18 @@ true
 @media (prefers-color-scheme: light) {
   html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
     --app-base-0: oklch(1.000 0.037 266) !important;
-    --app-base-50: oklch(0.980 0.037 266) !important;
-    --app-base-100: oklch(0.940 0.037 266) !important;
-    --app-base-200: oklch(0.920 0.037 266) !important;
-    --app-base-300: oklch(0.850 0.037 266) !important;
-    --app-base-400: oklch(0.770 0.037 266) !important;
-    --app-base-500: oklch(0.690 0.037 266) !important;
-    --app-base-600: oklch(0.510 0.037 266) !important;
-    --app-base-700: oklch(0.420 0.037 266) !important;
-    --app-base-800: oklch(0.320 0.037 266) !important;
-    --app-base-850: oklch(0.270 0.037 266) !important;
-    --app-base-900: oklch(0.200 0.037 266) !important;
-    --app-base-950: oklch(0.160 0.037 266) !important;
+    --app-base-50: #10071c !important;
+    --app-base-100: #160b24 !important;
+    --app-base-200: #1e1030 !important;
+    --app-base-300: #341f49 !important;
+    --app-base-400: #4a2e62 !important;
+    --app-base-500: #8a739c !important;
+    --app-base-600: #b09cbf !important;
+    --app-base-700: #c9b8d6 !important;
+    --app-base-800: #dbcedc !important;
+    --app-base-850: #e8dee1 !important;
+    --app-base-900: #f6eee6 !important;
+    --app-base-950: #faf5f0 !important;
     --app-base-1000: oklch(0.000 0.037 266) !important;
     --app-bg: oklch(1.000 0.037 266) !important;
     --app-fg: oklch(0.000 0.037 266) !important;
@@ -93,35 +93,11 @@ true
 /*[OWUI_PAL_LIGHT_END]*/
 /* --- LIGHT MODE MANUAL OVERRIDES --- */
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-  --app-base-50: #10071c !important;
-  --app-base-100: #160b24 !important;
-  --app-base-200: #1e1030 !important;
-  --app-base-300: #341f49 !important;
-  --app-base-400: #4a2e62 !important;
-  --app-base-500: #8a739c !important;
-  --app-base-600: #b09cbf !important;
-  --app-base-700: #c9b8d6 !important;
-  --app-base-800: #dbcedc !important;
-  --app-base-850: #e8dee1 !important;
-  --app-base-900: #f6eee6 !important;
-  --app-base-950: #faf5f0 !important;
   --color-white: #08040e !important;
   --color-black: #fbf6f2 !important;
 }
 @media (prefers-color-scheme: light) {
   html[data-theme="system"], :root[data-theme="system"] {
-    --app-base-50: #10071c !important;
-    --app-base-100: #160b24 !important;
-    --app-base-200: #1e1030 !important;
-    --app-base-300: #341f49 !important;
-    --app-base-400: #4a2e62 !important;
-    --app-base-500: #8a739c !important;
-    --app-base-600: #b09cbf !important;
-    --app-base-700: #c9b8d6 !important;
-    --app-base-800: #dbcedc !important;
-    --app-base-850: #e8dee1 !important;
-    --app-base-900: #f6eee6 !important;
-    --app-base-950: #faf5f0 !important;
     --color-white: #08040e !important;
     --color-black: #fbf6f2 !important;
   }
@@ -131,20 +107,20 @@ true
 /* --- DARK MODE VARIABLES --- */
 html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-theme="dark"]:not([style*="--app-bg"]) {
   --app-base-0: oklch(0.950 0.037 266) !important;
-  --app-base-50: oklch(0.930 0.037 266) !important;
-  --app-base-100: oklch(0.890 0.037 266) !important;
-  --app-base-200: oklch(0.870 0.037 266) !important;
-  --app-base-300: oklch(0.800 0.037 266) !important;
-  --app-base-400: oklch(0.720 0.037 266) !important;
-  --app-base-500: oklch(0.640 0.037 266) !important;
-  --app-base-600: oklch(0.460 0.037 266) !important;
-  --app-base-700: oklch(0.370 0.037 266) !important;
-  --app-base-800: oklch(0.270 0.037 266) !important;
-  --app-base-850: oklch(0.220 0.037 266) !important;
-  --app-base-900: oklch(0.150 0.037 266) !important;
-  --app-base-950: oklch(0.110 0.037 266) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.150 0.037 266), black 60%) !important;
-  --app-bg: oklch(0.150 0.037 266) !important;
+  --app-base-50: #faf5f0 !important;
+  --app-base-100: #f6eee6 !important;
+  --app-base-200: #e8dee1 !important;
+  --app-base-300: #dbcedc !important;
+  --app-base-400: #c9b8d6 !important;
+  --app-base-500: #b09cbf !important;
+  --app-base-600: #8a739c !important;
+  --app-base-700: #4a2e62 !important;
+  --app-base-800: #341f49 !important;
+  --app-base-850: #1e1030 !important;
+  --app-base-900: #160b24 !important;
+  --app-base-950: #10071c !important;
+  --app-base-1000: color-mix(in oklab, #160b24, black 60%) !important;
+  --app-bg: #160b24 !important;
   --app-fg: oklch(0.950 0.037 266) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -167,20 +143,20 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
     --app-base-0: oklch(0.950 0.037 266) !important;
-    --app-base-50: oklch(0.930 0.037 266) !important;
-    --app-base-100: oklch(0.890 0.037 266) !important;
-    --app-base-200: oklch(0.870 0.037 266) !important;
-    --app-base-300: oklch(0.800 0.037 266) !important;
-    --app-base-400: oklch(0.720 0.037 266) !important;
-    --app-base-500: oklch(0.640 0.037 266) !important;
-    --app-base-600: oklch(0.460 0.037 266) !important;
-    --app-base-700: oklch(0.370 0.037 266) !important;
-    --app-base-800: oklch(0.270 0.037 266) !important;
-    --app-base-850: oklch(0.220 0.037 266) !important;
-    --app-base-900: oklch(0.150 0.037 266) !important;
-    --app-base-950: oklch(0.110 0.037 266) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.150 0.037 266), black 60%) !important;
-    --app-bg: oklch(0.150 0.037 266) !important;
+    --app-base-50: #faf5f0 !important;
+    --app-base-100: #f6eee6 !important;
+    --app-base-200: #e8dee1 !important;
+    --app-base-300: #dbcedc !important;
+    --app-base-400: #c9b8d6 !important;
+    --app-base-500: #b09cbf !important;
+    --app-base-600: #8a739c !important;
+    --app-base-700: #4a2e62 !important;
+    --app-base-800: #341f49 !important;
+    --app-base-850: #1e1030 !important;
+    --app-base-900: #160b24 !important;
+    --app-base-950: #10071c !important;
+    --app-base-1000: color-mix(in oklab, #160b24, black 60%) !important;
+    --app-bg: #160b24 !important;
     --app-fg: oklch(0.950 0.037 266) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -205,6 +181,20 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 /*[OWUI_PAL_DARK_END]*/
 /* --- DARK MODE MANUAL OVERRIDES --- */
 html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --color-white: #fbf6f2 !important;
+  --color-black: #08040e !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"], :root[data-theme="system"] {
+    --color-white: #fbf6f2 !important;
+    --color-black: #08040e !important;
+  }
+}
+
+/*[OWUI_PAL_OLED_START]*/
+/* --- OLED DARK MODE VARIABLES --- */
+html.dark[data-theme="oled-dark"]:not([style*="--app-bg"]), html[data-theme="oled-dark"]:not([style*="--app-bg"]) {
+  --app-base-0: oklch(0.800 0.037 266) !important;
   --app-base-50: #faf5f0 !important;
   --app-base-100: #f6eee6 !important;
   --app-base-200: #e8dee1 !important;
@@ -217,46 +207,8 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
   --app-base-850: #1e1030 !important;
   --app-base-900: #160b24 !important;
   --app-base-950: #10071c !important;
-  --color-white: #fbf6f2 !important;
-  --color-black: #08040e !important;
-}
-@media (prefers-color-scheme: dark) {
-  html[data-theme="system"], :root[data-theme="system"] {
-    --app-base-50: #faf5f0 !important;
-    --app-base-100: #f6eee6 !important;
-    --app-base-200: #e8dee1 !important;
-    --app-base-300: #dbcedc !important;
-    --app-base-400: #c9b8d6 !important;
-    --app-base-500: #b09cbf !important;
-    --app-base-600: #8a739c !important;
-    --app-base-700: #4a2e62 !important;
-    --app-base-800: #341f49 !important;
-    --app-base-850: #1e1030 !important;
-    --app-base-900: #160b24 !important;
-    --app-base-950: #10071c !important;
-    --color-white: #fbf6f2 !important;
-    --color-black: #08040e !important;
-  }
-}
-
-/*[OWUI_PAL_OLED_START]*/
-/* --- OLED DARK MODE VARIABLES --- */
-html.dark[data-theme="oled-dark"]:not([style*="--app-bg"]), html[data-theme="oled-dark"]:not([style*="--app-bg"]) {
-  --app-base-0: oklch(0.800 0.037 266) !important;
-  --app-base-50: oklch(0.780 0.037 266) !important;
-  --app-base-100: oklch(0.740 0.037 266) !important;
-  --app-base-200: oklch(0.720 0.037 266) !important;
-  --app-base-300: oklch(0.650 0.037 266) !important;
-  --app-base-400: oklch(0.570 0.037 266) !important;
-  --app-base-500: oklch(0.490 0.037 266) !important;
-  --app-base-600: oklch(0.310 0.037 266) !important;
-  --app-base-700: oklch(0.220 0.037 266) !important;
-  --app-base-800: oklch(0.120 0.037 266) !important;
-  --app-base-850: oklch(0.070 0.037 266) !important;
-  --app-base-900: oklch(0.000 0.037 266) !important;
-  --app-base-950: oklch(0.000 0.037 266) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.000 0.037 266), black 60%) !important;
-  --app-bg: oklch(0.000 0.037 266) !important;
+  --app-base-1000: color-mix(in oklab, #160b24, black 60%) !important;
+  --app-bg: #160b24 !important;
   --app-fg: oklch(0.800 0.037 266) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -280,18 +232,6 @@ html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
 /*[OWUI_PAL_OLED_END]*/
 /* --- OLED DARK MODE MANUAL OVERRIDES --- */
 html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
-  --app-base-50: #faf5f0 !important;
-  --app-base-100: #f6eee6 !important;
-  --app-base-200: #e8dee1 !important;
-  --app-base-300: #dbcedc !important;
-  --app-base-400: #c9b8d6 !important;
-  --app-base-500: #b09cbf !important;
-  --app-base-600: #8a739c !important;
-  --app-base-700: #4a2e62 !important;
-  --app-base-800: #341f49 !important;
-  --app-base-850: #1e1030 !important;
-  --app-base-900: #160b24 !important;
-  --app-base-950: #10071c !important;
   --color-white: #fbf6f2 !important;
   --color-black: #08040e !important;
 }
@@ -300,18 +240,18 @@ html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
 /* --- HER MODE VARIABLES --- */
 html.her:not([style*="--app-bg"]), html[data-theme="her"]:not([style*="--app-bg"]) {
   --app-base-0: oklch(1.000 0.037 266) !important;
-  --app-base-50: oklch(0.980 0.037 266) !important;
-  --app-base-100: oklch(0.940 0.037 266) !important;
-  --app-base-200: oklch(0.920 0.037 266) !important;
-  --app-base-300: oklch(0.850 0.037 266) !important;
-  --app-base-400: oklch(0.770 0.037 266) !important;
-  --app-base-500: oklch(0.690 0.037 266) !important;
-  --app-base-600: oklch(0.510 0.037 266) !important;
-  --app-base-700: oklch(0.420 0.037 266) !important;
-  --app-base-800: oklch(0.320 0.037 266) !important;
-  --app-base-850: oklch(0.270 0.037 266) !important;
-  --app-base-900: oklch(0.200 0.037 266) !important;
-  --app-base-950: oklch(0.160 0.037 266) !important;
+  --app-base-50: #10071c !important;
+  --app-base-100: #160b24 !important;
+  --app-base-200: #1e1030 !important;
+  --app-base-300: #341f49 !important;
+  --app-base-400: #4a2e62 !important;
+  --app-base-500: #8a739c !important;
+  --app-base-600: #b09cbf !important;
+  --app-base-700: #c9b8d6 !important;
+  --app-base-800: #dbcedc !important;
+  --app-base-850: #e8dee1 !important;
+  --app-base-900: #f6eee6 !important;
+  --app-base-950: #faf5f0 !important;
   --app-base-1000: oklch(0.000 0.037 266) !important;
   --app-bg: oklch(1.000 0.037 266) !important;
   --app-fg: oklch(0.000 0.037 266) !important;
@@ -337,18 +277,6 @@ html.her, html[data-theme="her"] {
 /*[OWUI_PAL_HER_END]*/
 /* --- HER MODE MANUAL OVERRIDES --- */
 html.her, html[data-theme="her"] {
-  --app-base-50: #10071c !important;
-  --app-base-100: #160b24 !important;
-  --app-base-200: #1e1030 !important;
-  --app-base-300: #341f49 !important;
-  --app-base-400: #4a2e62 !important;
-  --app-base-500: #8a739c !important;
-  --app-base-600: #b09cbf !important;
-  --app-base-700: #c9b8d6 !important;
-  --app-base-800: #dbcedc !important;
-  --app-base-850: #e8dee1 !important;
-  --app-base-900: #f6eee6 !important;
-  --app-base-950: #faf5f0 !important;
   --color-white: #08040e !important;
   --color-black: #fbf6f2 !important;
 }
@@ -445,12 +373,12 @@ each mode's customCSS, changed:
 = vars + structural + gradient + custom
 
 #=# designer: dark mode
-_shippedVars: 12 overridden, defaults false
+_shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #dce8ff on #050a1b = 15.98 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9aa5bd on #050a1b = 7.97 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #dce8ff on #121a2c = 14.08 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #dce8ff on #010411 = 16.59 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #c9b8d6 on #160b24 = 10.21 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #faf5f0 on #1e1030 = 16.54 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
@@ -465,21 +393,21 @@ parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section
 parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
 
 #=# designer: light mode
-@shared e7800dec41fe
+@shared 83d7d789b337
 
 #=# designer: oled mode
-_shippedVars: 12 overridden, defaults false
+_shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #acb7d0 on #000001 = 10.43 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #6d778e on #000001 = 4.68 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #acb7d0 on #000108 = 10.36 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #acb7d0 on #000001 = 10.43 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #c9b8d6 on #160b24 = 10.21 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #faf5f0 on #1e1030 = 16.54 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
 #=# designer: her mode
-@shared e7800dec41fe
+@shared 83d7d789b337
 
 #=# python: _css_balanced
 css True, custom section True
@@ -649,7 +577,7 @@ data-theme 'her', class 'her'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-949 (873): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-877 (801): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, oled-dark, sections
 data-theme 'oled-dark', class 'dark'
