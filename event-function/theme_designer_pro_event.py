@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.29.1
+version: 1.29.2
 license: MIT
 required_open_webui_version: 0.13.4
 """
@@ -103,7 +103,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.29.1"
+VERSION = "1.29.2"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -917,15 +917,16 @@ def picture_files(scope: Scope) -> list:
 
 
 def reset(scope: Scope, wipe_library: bool) -> None:
-    """Deletes a theme: the instance's with its library and every uploaded
-    picture, a user's own without, unless asked."""
-    everything = scope == INSTANCE or wipe_library
+    """Deletes a theme and every picture uploaded for it: the instance's with its
+    library, a user's own without, unless asked. No theme in a library shows an
+    uploaded picture."""
+    with_library = scope == INSTANCE or wipe_library
     files = {scope.file("css"): "theme CSS", scope.file("state"): "theme state", scope.file("sections"): "CSS sections"}
-    if everything:
-        files |= dict.fromkeys(picture_files(scope), "uploaded picture")
+    files |= dict.fromkeys(picture_files(scope), "uploaded picture")
+    if with_library:
         files[scope.file("library")] = "theme gallery"  # last: when another can't be deleted, it is still there
     with saving():
-        gallery_too = everything or last_reset(scope).get("library") is True
+        gallery_too = with_library or last_reset(scope).get("library") is True
         for path, name in files.items():
             if delete_file(path) and scope == INSTANCE:
                 log.info("[Theme Pro] Deleted %s file", name)
@@ -8807,7 +8808,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>It Shows Before Open WebUI Draws,</b> from a copy in the browser, the same way the instance theme does.</li>
                     <li><b>Within Your Valves:</b> Canvas FX, Custom CSS, the Gradient Builder, Community Themes, URL import and the transparency styles apply as they do for the instance theme.</li>
                     <li><b>Saves Wait for a Real Change:</b> A personal theme starts from the instance theme and is saved only once the user changes something. Opening the tab, or switching it between modes, leaves them on the instance theme and its later updates.</li>
-                    <li><b>Use Instance Theme:</b> This button removes the personal theme and keeps the user&rsquo;s saved themes and presets. The personal designer has no Draft mode and no Global Reset.</li>
+                    <li><b>Use Instance Theme:</b> This button removes the personal theme and the pictures uploaded for it, and keeps the user&rsquo;s saved themes and presets. The personal designer has no Draft mode and no Global Reset.</li>
                     <li><b>Moving From the Legacy Tool:</b> The old Theme Designer Pro Tool kept a theme in each browser. The first time a page loads with this function, that theme is set aside, and when the user opens their personal <b>Themes</b> tab, the designer offers to start their personal theme from it. <b>Start from it</b> also saves it to their gallery as &ldquo;From the Theme Designer Pro Tool&rdquo;, so <b>Use instance theme</b> can&rsquo;t lose it. The offer shows only while the user has no personal theme, and after <b>Start from it</b> or <b>Not now</b> it doesn&rsquo;t come back in that browser.</li>
                     <li><b>Deleted Accounts:</b> When an account is deleted, from the Users page or by SCIM, its personal theme and library are removed, as long as the function is on.</li>
                     <li><b>Turning the Valve Off</b> puts everyone back on the instance theme and keeps their personal themes in case you turn it on again.</li>
@@ -18930,7 +18931,7 @@ const Personal = (() => {
 
     async function useInstance() {
         if (!await Dialog.confirm('Use the instance theme?',
-            'Remove your personal theme and use the instance theme again? Your saved themes stay in your gallery.', 'Use instance theme')) return;
+            'Remove your personal theme, with the pictures you uploaded for it, and use the instance theme again? Your saved themes stay in your gallery.', 'Use instance theme')) return;
         const sent = Saves.flush();
         Saves.close();
         await sent;

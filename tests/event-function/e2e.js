@@ -9019,6 +9019,64 @@ test('a Factory Reset clears everything its designer kept in the browser, the ba
   }
 });
 
+test('Use instance theme deletes the pictures uploaded for the personal theme, one that is still uploading too, and nobody else\'s, and says so before', async ({ admin, user }) => {
+  const png = Buffer.from(PNG_1PX, 'base64');
+  const pages = ['', '?page=workspace', '?page=notes', '?page=calendar', '?page=tasks', '?page=teams', '?page=channels', '?page=settings', '?page=automations', '?page=playground'];
+  const own = pages.map((page) => '/me/page-background' + page), everyones = ['/auth-background', '/page-background?page=workspace'];
+  const ask = (path, token, method, body) => fetch(BASE + ROUTE + path, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'image/png' } : {}) }, body });
+  const upload = async (path, token) => {
+    const res = await ask(path, token, 'POST', png);
+    if (res.status !== 200) throw new Error(`could not upload to ${path}: ${res.status}`);
+    return (await res.json()).url;
+  };
+  const expect = async (when, paths, token, want) => {
+    const left = (await Promise.all(paths.map(async (path) => (await ask(path, token, 'GET')).status === 200 ? path : null))).filter(Boolean);
+    if (left.length !== want) throw new Error(`${when}: ${left.length} pictures are on the server, not ${want}: ${left.join(', ')}`);
+  };
+  const gallery = JSON.stringify({ snapshots: [themeFile('Kept')] });
+  const galleryNow = async () => (await api('GET', ROUTE + '/me/library.json', undefined, user)).json?.snapshots?.map((t) => t.name).join() || 'empty';
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await Promise.all([...everyones.map((path) => upload(path, admin)), upload(own[1], admin)]);
+    const urls = await Promise.all(own.map((path) => upload(path, user)));
+    await saveTheme(user, markerTheme('personal', { _hiddenBackgrounds: { pages: { workspace: { source: 'url', url: urls[1], share: 100 } } } }), true);
+    await api('POST', ROUTE + '/me', { css: '', state: '', library: gallery }, user);
+    await expect('before', own, user, own.length);
+
+    const page = await openWatchedDesigner(user, '?scope=me');
+    // One more upload that is on its way when the button is pressed
+    await ask(own[2], user, 'DELETE');
+    let arrived = 0;
+    await page.route((url) => url.pathname === ROUTE + '/me/page-background', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      await new Promise((r) => setTimeout(r, 1500));
+      const response = await route.fetch();
+      if (response.status() === 200) arrived++;
+      await route.fulfill({ response }).catch(() => {});
+    });
+    await page.waitForSelector(pageRow('notes', 'file'), { state: 'attached', timeout: WAIT_MS });
+    await page.setInputFiles(pageRow('notes', 'file'), { name: 'slow.png', mimeType: 'image/png', buffer: png });
+    const loads = page.loads.length;
+    await clickById(page, 'tdp-use-instance-btn');
+    const question = await page.innerText('#ask-modal');
+    if (!/pictures you uploaded/i.test(question) || !/saved themes stay/i.test(question)) throw new Error('the question doesn\'t say what goes and what stays: ' + question.replace(/\s+/g, ' '));
+    await page.click('#ask-modal-confirm-btn');
+    await waitFor('the reload after it', async () => page.loads.length > loads || 'not reloaded');
+    await designerSettled(page);
+    if (arrived !== 1) throw new Error(`${arrived} uploads arrived before the reload, not 1`);
+    await expect('after it, of that user', own, user, 0);
+    await expect('after it, of the instance', everyones, admin, everyones.length);
+    await expect('after it, of another user', own, admin, 1);
+    if ((await savedPersonalState(user)).dark) throw new Error('the personal theme is still there');
+    if (await galleryNow() !== 'Kept') throw new Error('the gallery is now: ' + await galleryNow());
+    expectNoErrors(page);
+  } finally {
+    await Promise.all([...everyones.map((path) => ask(path, admin, 'DELETE')), ...own.flatMap((path) => [admin, user].map((token) => ask(path, token, 'DELETE')))]);
+    await leaveUserClean(user);
+    await resetGallery(admin);
+  }
+});
+
 test('a Factory Reset deletes the pictures uploaded with the theme, each designer its own, and its question says that no backup has them', async ({ admin, user }) => {
   const png = Buffer.from(PNG_1PX, 'base64');
   const ask = (path, token, method, body) => fetch(BASE + ROUTE + path, { method, headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'image/png' } : {}) }, body });

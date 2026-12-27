@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, with server-side persistence, SSE live push, draft mode, optional personal themes for every user, and real-time theme enforcement across all users.
 
-![Version](https://img.shields.io/badge/version-1.29.1-blue)
+![Version](https://img.shields.io/badge/version-1.29.2-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.13.4-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -141,7 +141,7 @@ A chat theme's custom CSS can't fetch anything: the designer refuses one with an
 ## 🛠️ Usage Instructions
 
 1. **Open the Designer:** In Open WebUI, open **Settings** and choose **Themes** in the Admin section, after **Interface**. You can also go straight to the designer URL (default: `/api/v1/theme-designer`), which shows it full screen. Before Open WebUI 0.14.0, **Show In Admin Panel** also adds a **Themes** page to the Admin Panel's top bar.
-   - **Personal themes:** with **Allow Personal Themes** on, every user, admins included, also gets a **Themes** tab in the *Personal* section of Settings, after **Interface**. It opens the same designer on their own theme, which only they see. Until they change something, they see the instance theme; their first change saves their personal theme. **Use instance theme** removes it again and keeps their saved themes.
+   - **Personal themes:** with **Allow Personal Themes** on, every user, admins included, also gets a **Themes** tab in the *Personal* section of Settings, after **Interface**. It opens the same designer on their own theme, which only they see. Until they change something, they see the instance theme; their first change saves their personal theme. **Use instance theme** removes it again, with the pictures uploaded for it, and keeps their saved themes.
 2. **Design your Theme:**
    - Use the **Segmented Toggle** to switch between System, Dark, OLED, Light, and Her mode design views
    - Use the **Themes** tab to browse, install, and manage community themes and saved snapshots
@@ -394,7 +394,7 @@ All routes are registered under the configurable `designer_url` base (default: `
 | GET | `{designer_url}?apply=…` | As above | Opens the designer for a theme from a chat. A Launcher 2.0 token carries the theme's SHA-256: the designer waits for the chat's card to send the theme and applies it only if it has that hash, for the same user, within 30 days. An older token carries colors and applies them on load within five minutes. Anything else is ignored |
 | POST | `{designer_url}` | Admin | Saves CSS + state + library, broadcasts SSE update |
 | POST | `{designer_url}/consult` | Admin, or signed in with personal themes on | The AI Consultant: `{"description": "..."}` in, `{"hue", "chroma", "lightness", "gradient", "name", "model"}` out. One request every 3 seconds per user; 403 while **Enable AI Consultant** is off |
-| POST | `{designer_url}/me` | Signed in | Saves the user's personal theme or library; `{"reset": true}` removes the theme and keeps the library (403 while personal themes are off) |
+| POST | `{designer_url}/me` | Signed in | Saves the user's personal theme or library; `{"reset": true}` removes the theme and its uploaded pictures and keeps the library (403 while personal themes are off) |
 | GET | `{designer_url}/theme.css` | Public | Serves generated theme CSS (empty if inactive or missing) |
 | GET | `{designer_url}/state.json` | Public | Serves saved theme state JSON (`{}` if inactive or missing) |
 | GET | `{designer_url}/me/theme.css` | Signed in | The user's personal theme CSS (empty when they have none, or personal themes are off; 401 when the request carries no valid sign-in) |
@@ -559,6 +559,10 @@ Delete the function from the Admin Panel under **Functions**. Nothing is left on
 > Upgrading from 1.6.2 or earlier? Those versions did patch `index.html`. Since 1.7.0 the function cleans that up automatically, on its first event after each start; to check by hand, look for `<!-- OWUI Theme Pro Bootloader -->` in `/app/build/index.html`. It should be gone.
 
 ---
+
+## 📝 What's New in 1.29.2
+
+- **Use instance theme deletes your uploaded pictures too.** In a personal **Themes** tab, the button removed your theme and left its pictures for Workspace, Notes and the other pages on the server, though nothing showed them any more. They now go with the theme, and the question before it says so. Your saved themes stay in your gallery, and the instance's pictures stay as they are. If the button left some behind earlier, using it again, or a Factory Reset in that tab, deletes those as well.
 
 ## 📝 What's New in 1.29.1
 
