@@ -6251,6 +6251,46 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   if (failures.length) throw new Error(`${failures.length} problems:\n        ${failures.join('\n        ')}`);
 });
 
+test('an animation picked in the Studio runs in the app only, and one that came with a theme stays where that theme has it', async () => {
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
+  const catalog = read('docs/catalog.json');
+  const fx = catalog.canvasFx.find((x) => fs.existsSync(path.join(REPO_ROOT, 'canvas-fx', x.file))).file;
+  const picked = fs.readFileSync(path.join(REPO_ROOT, 'canvas-fx', fx), 'utf8');
+  const both = (t) => MODES.every((m) => t[m]?.canvasEnabled && t[m].canvasScript && t[m].canvasScript !== picked && t[m].canvasShowAuth && !t[m].canvasAuthOnly);
+  const ownPalettes = (t) => MODES.some((m) => t[m].h !== t.dark.h || t[m].c !== t.dark.c);
+  const preset = catalog.themes.map((t) => t.file).find((f) => {
+    const theme = fs.existsSync(path.join(REPO_ROOT, 'themes', f)) && read('themes/' + f);
+    return theme && both(theme) && ownPalettes(theme);
+  });
+  const link = (theme) => 's=' + Buffer.from(JSON.stringify({ n: 'Shared', k: 1, m: Object.fromEntries(MODES.map((m) => [m, { h: 20, c: 30, l: 20, f: fx }])), ...theme })).toString('base64url');
+  const fresh = Object.fromEntries(MODES.map((m) => [m, PLACES.App])), fromGallery = read('themes/' + preset), every = read(FIXTURES + '/every-field.json');
+  // What each starts from, and the modes that get another animation: in a theme
+  // whose modes have palettes of their own, only the one that is open
+  const cases = [
+    ['a new theme', 'h=200', fresh, []],
+    ['one with an animation', 'fx=' + fx, fresh, MODES],
+    ['one from a shared link', link({}), fresh, MODES],
+    ['one from a shared link that started from a gallery theme', link({ p: preset }), fromGallery, MODES],
+    ['a gallery theme with another animation in Dark', `preset=${preset}&fx=${fx}`, fromGallery, ['dark']],
+    ['a gallery theme as it is', 'preset=' + preset, fromGallery, []],
+    ['a file that has it in other places', 'theme=' + encodeURIComponent(RAW + FIXTURES + '/every-field.json'), every, []],
+  ];
+  const server = await serveSite();
+  try {
+    const made = await studioDownloads(`http://127.0.0.1:${server.address().port}`, cases.map(([, hash]) => hash));
+    const place = ({ canvasShowAuth = true, canvasAuthOnly = false }) => `${canvasShowAuth}, ${canvasAuthOnly}`;
+    const wrong = cases.flatMap(([what, , from, changed], i) => MODES.flatMap((m) => {
+      const mode = made[i][m], isNew = changed.includes(m);
+      if (isNew !== (mode.canvasScript === picked)) return `${what}: ${m} has the wrong script`;
+      const want = place(isNew ? PLACES.App : from[m]);
+      return place(mode) === want ? [] : `${what}: ${m} has ${place(mode)}, not ${want}`;
+    }));
+    if (wrong.length) throw new Error(wrong.join('; '));
+  } finally {
+    server.close();
+  }
+});
+
 // ── The script that runs on every Open WebUI page: how it takes an update, and what it keeps when one fails ──
 
 const PROXY_PAGE = { contentType: 'text/html', body: '<!DOCTYPE html>\n<html><head><title>Bad Gateway</title></head><body>Bad Gateway</body></html>' };

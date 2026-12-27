@@ -37,11 +37,16 @@
     surfaceFadeOpacity: 100,
   };
 
+  // Where a new theme's animation runs, as in the designer: in the app only. A
+  // hostile one could read a password on the sign-in page. "Shows on" in the
+  // designer's Canvas FX tab offers the other places.
+  const IN_APP_ONLY = { canvasShowAuth: false, canvasAuthOnly: false };
+
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const clamp = (v, lo, hi, d) => { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 
   function blankMode(key, h, c) {
-    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: key === 'oled' ? 0 : 20 });
+    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: key === 'oled' ? 0 : 20 }, IN_APP_ONLY);
   }
 
   // ---- State ----
@@ -207,6 +212,13 @@
     });
   }
 
+  // An animation somebody picked. The one a gallery theme came with stays where
+  // its author put it.
+  function putFx(k, item, script) {
+    Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false }, IN_APP_ONLY);
+    state.refs[k] = { fx: item.file };
+  }
+
   async function applyFx(item) {
     const note = $('bg-note');
     note.textContent = 'Loading ' + UI.displayName(item) + '…';
@@ -218,10 +230,7 @@
       note.textContent = 'That script didn\'t load. Check your connection and try again.';
       return;
     }
-    targets().forEach((k) => {
-      Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false });
-      state.refs[k] = { fx: item.file };
-    });
+    targets().forEach((k) => putFx(k, item, script));
     syncBackground();
     render();
     queueSave();
@@ -825,8 +834,7 @@
     for (const [k, item, t] of pending) {
       try {
         const script = await UI.fetchCached(item.importUrl, false);
-        Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false });
-        state.refs[k] = { fx: item.file };
+        putFx(k, item, script);
         applyTune(k, t);
       } catch (e) {
         // Leave that mode without its script
