@@ -3,9 +3,10 @@
 /**
  * Keeps the website's live preview in step with the designer
  *
- * docs/assets/preview.js draws gradients and tells an animation the theme's
- * colors with code of its own. This runs that code and the designer's on the
- * same themes and fails on any difference. No browser is needed.
+ * docs/assets/preview.js draws gradients, paints the page and tells an
+ * animation the theme's colors with code of its own. This runs that code and
+ * the designer's on the same themes and fails on any difference. No browser is
+ * needed.
  *
  * Usage:
  *   node tests/previews/website.js
@@ -14,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ROOT, read, canvas, report, scriptColors, MODES, Format, Css } = require('./designer.js');
+const { ROOT, read, canvas, report, scale, scriptColors, MODES, Format, Css } = require('./designer.js');
 
 const PREVIEW = read('docs/assets/preview.js');
 const page = {
@@ -98,6 +99,28 @@ for (const name of MODES) {
     { chroma: 0, hue: 210, accent: wanted.colors.accent, accent2: wanted.colors.accent2, accent3: wanted.colors.accent3 });
 }
 
+// ── Manual Overrides ──
+
+// On a page the palette wins over them, for the colors it sets, and with the
+// palette off they set its steps
+const own = (vars) => Object.fromEntries(Object.entries(vars).filter(([name]) => /^--(color-gray-\d+|app-)/.test(name)));
+const comparablePage = (vars, name) => Object.fromEntries(Object.entries(own(vars)).filter(([key]) =>
+  name !== 'oled' || !(BLACK_IN_OLED.includes(Number(key.split('-').pop())) || key === '--app-bg')).sort());
+const samePage = (which, settings, name, raw = settings) => check(`${which}, ${name}: the colors of the page`,
+  comparablePage(Engine.modeVars(raw, name), name), comparablePage(scale(settings, name), name));
+
+const LINES = `--color-gray-50: #010101;\n--app-base-300: #030303;\n--color-gray-950: #090909;
+--app-base-0: #0a0a0a;\n--app-base-1000: #0b0b0b;\n--app-bg: #0c0c0c;\n--app-fg: #0d0d0d;\n--color-white: #0e0e0e;`;
+for (const name of MODES) {
+  const overridden = theme({ h: 266, c: 37, l: 20, manualOverrides: LINES, manualOverridesEnabled: true });
+  samePage('Manual Overrides of the palette', overridden, name);
+  sameColors('Manual Overrides of the palette', overridden, name);
+  check(`Manual Overrides of another variable, ${name}`, Engine.modeVars(overridden, name)['--color-white'], '#0e0e0e');
+  const plain = { ...overridden, paletteEnabled: false }, { vars } = Css.shipped(plain, name), found = Engine.modeVars(plain, name);
+  const set = ['--color-gray-50', '--color-gray-300', ...(name === 'oled' ? [] : ['--color-gray-950'])];
+  check(`Manual Overrides with the palette off, ${name}`, [...set.map((step) => found[step]), found['--app-base-0'], found['--app-base-300']], [...set.map((step) => vars[step]), '#0a0a0a', '#030303']);
+}
+
 // ── The gallery's themes ──
 
 for (const file of fs.readdirSync(path.join(ROOT, 'themes')).filter((name) => name.endsWith('.json'))) {
@@ -105,8 +128,8 @@ for (const file of fs.readdirSync(path.join(ROOT, 'themes')).filter((name) => na
   for (const name of MODES.filter((mode) => raw[mode])) {
     const settings = imported[name];
     if (settings.gradientEnabled) check(`${file}, ${name}: the gradient`, Engine.gradientLayers(raw[name], !Css.isDark(name)).backgroundImage, Css.gradientImage(settings, Css.isDark(name)));
-    // Manual Overrides are told apart by the browser's cascade, which isn't here
-    if (!settings.manualOverridesEnabled) check(`${file}, ${name}: what an animation is told`, comparable(told(raw[name], name), name), comparable(scriptColors(settings, name), name));
+    samePage(file, settings, name, raw[name]);
+    check(`${file}, ${name}: what an animation is told`, comparable(told(raw[name], name), name), comparable(scriptColors(settings, name), name));
   }
 }
 

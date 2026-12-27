@@ -27,6 +27,9 @@
     return 0.98 - (0.98 - baseL) / 0.78 * (0.78 - rise);
   }
 
+  // What the palette sets while it is on. Manual Overrides don't win over these.
+  const PALETTE_VARS = new Set(['--app-base-0', '--app-base-1000', '--app-bg', '--app-fg', ...STEPS.map((step) => `--color-gray-${step}`)]);
+
   // The accents a theme's CSS reads: [mode field, custom property, hue shift]
   const ACCENTS = [['accent', '--tdp-accent', 0], ['accent2', '--tdp-accent-2', 40], ['accent3', '--tdp-accent-3', -40]];
 
@@ -64,16 +67,19 @@
       vars[name] = set || accentColor(Number(h) || 0, paletteOn && mode ? Number(mode.c) || 0 : 0, dark, shift);
     });
 
-    // Manual variable overrides win over the generated palette. A step
-    // named the old way (--color-gray-900) or the base scale's way
-    // (--app-base-900) sets the same step, as in the designer.
+    // Manual variable overrides win over the accents and Open WebUI's own
+    // variables, but not over the palette: the designer's rule for that weighs
+    // more. With the palette off they set its steps too, named the old way
+    // (--color-gray-900) or the base scale's way (--app-base-900).
     const manual = {};
     if (mode && mode.manualOverridesEnabled !== false && typeof mode.manualOverrides === 'string') {
       mode.manualOverrides.split('\n').forEach((line) => {
         const t = line.trim();
         if (t.startsWith('--') && t.includes(':') && !/[{}]/.test(t)) {
           const idx = t.indexOf(':');
-          manual[t.slice(0, idx).trim().replace(/^--app-base-(\d+)$/, '--color-gray-$1')] = t.slice(idx + 1).replace(/;\s*$/, '').trim();
+          const named = t.slice(0, idx).trim(), step = named.replace(/^--app-base-/, '--color-gray-');
+          const name = PALETTE_VARS.has(step) ? step : named;
+          if (!(paletteOn && PALETTE_VARS.has(name))) manual[name] = t.slice(idx + 1).replace(/;\s*$/, '').trim();
         }
       });
     }
