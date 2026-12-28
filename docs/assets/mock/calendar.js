@@ -264,8 +264,8 @@ window.TDPMock.add({
       );
     }
 
-    // common/DatePicker.svelte: T.pickDate(button, '2026-12-27', (day) => ..., { min })
-    T.pickDate = (button, value, onPick, { min = '' } = {}) => T.popup(button, (box) => {
+    // common/DatePicker.svelte: a month whose days can be picked, in a box of your own
+    T.days = (box, value, onPick, { min = '' } = {}) => {
       let focus = value || iso(new Date());
       const toDate = (day) => new Date(day + 'T00:00');
       const draw = () => {
@@ -286,7 +286,7 @@ window.TDPMock.add({
       const go = (day) => { focus = day < min ? min : day; draw(); };
       draw();
       T.on(box, 'click', '[data-by]', (b) => { const d = toDate(focus); go(iso(new Date(d.getFullYear(), d.getMonth() + Number(b.dataset.by), 1))); });
-      T.on(box, 'click', '[data-day]', (b) => { T.closeMenu(); if (b.dataset.day !== value) onPick(b.dataset.day); });
+      T.on(box, 'click', '[data-day]', (b) => onPick(b.dataset.day));
       T.on(box, 'keydown', '[data-day]', (b, e) => {
         const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
         if (!by) return;
@@ -294,6 +294,10 @@ window.TDPMock.add({
         go(iso(plus(toDate(b.dataset.day), by)));
         box.querySelector('[tabindex="0"]').focus();
       });
+    };
+    // T.pickDate(button, '2026-12-27', (day) => ..., { min })
+    T.pickDate = (button, value, onPick, limits) => T.popup(button, (box) => {
+      T.days(box, value, (day) => { T.closeMenu(); if (day !== value) onPick(day); }, limits);
       if (document.hasFocus()) box.querySelector('[tabindex="0"]').focus();
     }, { align: 'start', cls: 'w-[calc(7*1.75rem_+_1rem_+_2px)] p-0.5' });
     T.sayDate = (day) => say(new Date(day + 'T00:00'), { month: 'short', day: 'numeric', year: 'numeric' });

@@ -144,6 +144,11 @@ function collect(used) {
     await page.waitForTimeout(1500);
     const version = await page.evaluate(() => fetch('/api/version').then((r) => r.json()).then((d) => d.version));
     const { css, rules, classes } = await page.evaluate(collect, [...words]);
+    // A newer Open WebUI may have done away with classes that the mock still has
+    const had = fs.existsSync(OUT) ? JSON.parse(/unshift\(([\s\S]*)\);\s*$/.exec(fs.readFileSync(OUT, 'utf8'))[1]) : '';
+    const has = (all, name) => new RegExp(`\\.${name.replace(/[^\w-]/g, '\\\\\\$&')}(?![\\w\\\\-])`).test(all);
+    const lost = [...words].filter((name) => name.length > 2 && has(had, name) && !has(css, name));
+    if (lost.length) console.warn(`Open WebUI has no rule any more for: ${lost.join('  ')}`);
     const text = `// Made by scripts/mock-css.js from the stylesheet of Open WebUI ${version}. Don't edit.\nwindow.TDPMock.css.unshift(${JSON.stringify(css).replace(/<\//g, '<\\/')});\n`;
     fs.writeFileSync(OUT + '.new', text);
     fs.renameSync(OUT + '.new', OUT);

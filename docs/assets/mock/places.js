@@ -79,7 +79,8 @@ window.TDPMock.add({
 #messages-container:has(> .folder-view) { padding: 0; overflow: hidden; }
 .no-composer main:not(.page-mode) > .input-wrap, .in-folder .tab-main > svg { display: none; }
 .folder-mark, .folder-crumb { display: flex; align-items: center; gap: 4px; }
-.panel-tab .folder-crumb svg { width: 0.625rem; height: 0.625rem; }
+.panel-tab .folder-crumb svg { width: 0.75rem; height: 0.75rem; stroke-width: 2; color: var(--color-base-400); }
+.dark .panel-tab .folder-crumb svg { color: var(--color-base-500); }
 .avatar.folder-face { width: 1rem; height: 1rem; }
 /* Users and Analytics take the whole page */
 .set-scroll:has(.set-own) { margin-top: 0; padding: 3px 20px 20px; }
@@ -130,6 +131,8 @@ window.TDPMock.add({
         on(box, 'click', '[data-emoji]', (b) => { T.closeMenu(); run(b.dataset.emoji); });
       }, { align: 'start' });
     }
+
+    T.pickEmoji = pickEmoji;
 
     // ── The sign-in page (routes/auth/+page.svelte), which lies outside of .app ──
     const auth = T.store('places:auth', { out: false, email: '' });
@@ -188,10 +191,10 @@ window.TDPMock.add({
 
     // ── The sidebar (layout/Sidebar.svelte) ──
     const side = document.querySelector('.side-scroll');
-    const SECTIONS = { pinned: 'Pinned', models: 'Models', channels: 'Channels', folders: 'Folders', chats: 'Chats' };
-    const PAGES = { library: ['Library', 'notes'], workspace: ['Workspace', 'workspace'], calendar: ['Calendar', 'calendar'], automations: ['Automations', 'clock'], playground: ['Playground', 'code'] };
+    const SECTIONS = { pinned: 'Pinned', teams: 'Teams', models: 'Models', channels: 'Channels', folders: 'Folders', chats: 'Chats' };
+    const PAGES = { library: ['Library', 'notes'], workspace: ['Workspace', 'workspace'], calendar: ['Calendar', 'calendar'], automations: ['Automations', 'clock'], tasks: ['Tasks', 'tasks'], playground: ['Playground', 'code'] };
     const DAY = ['Today', 'Yesterday', 'Previous 7 days', 'Previous 30 days'];
-    const looks = T.store('places:sidebar', { hidden: [], pins: ['library', 'workspace'], status: 'Active', sort: 'Last activity', folders: 'Manual' });
+    const looks = T.store('places:sidebar', { hidden: [], pins: ['library', 'workspace', 'tasks'], status: 'Active', sort: 'Last activity', folders: 'Manual' });
     const section = (id) => side.querySelector(`[data-section-id="${id}"]`);
     const rows = (id) => section(id).querySelector('.side-section-body');
 
@@ -214,14 +217,14 @@ window.TDPMock.add({
       if (at < 0) list.push(value); else list.splice(at, 1);
     }
     function checklist() {
-      return Object.keys(SECTIONS).filter((id) => ({ pinned: rows(id).children.length, channels: T.has('Channels'), folders: T.has('Folders') })[id] ?? true).map((id) => ({
+      return Object.keys(SECTIONS).filter((id) => ({ pinned: rows(id).children.length, teams: T.has('Teams'), channels: T.has('Channels'), folders: T.has('Folders') })[id] ?? true).map((id) => ({
         label: SECTIONS[id], on: !looks.hidden.includes(id), run() { toggle(looks.hidden, id); drawSections(); T.save(); return true; },
       }));
     }
 
     const HEAD_BUTTON = 'flex items-center justify-center w-7 h-7 rounded-lg text-base-300 hover:text-base-500 dark:text-base-600 dark:hover:text-base-400 transition-colors duration-100';
     function head(id) {
-      const add = { channels: 'Create Channel', folders: 'New Folder' }[id];
+      const add = { teams: 'Add', channels: 'Create Channel', folders: 'New Folder' }[id];
       return html`<div class="side-head flex items-center justify-between h-6 w-full ps-3.5 pe-1.5 shrink-0">
         <h2 class="flex min-w-0 flex-1 h-full"><button type="button" class="group flex min-w-0 flex-1 h-full items-center gap-1 text-start text-xs text-base-400 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400 transition-colors duration-100" id="sidebar-${id}-button" aria-expanded="true" data-fold="${id}"><span class="truncate">${SECTIONS[id]}</span><span class="sec-chev flex shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-100">${icon('p-chevron', 'size-[0.6875rem]')}</span></button></h2>
         <button type="button" class="${HEAD_BUTTON}" aria-label="More" data-tip="More" data-more="${id}">${icon('dots', 'size-3.5')}</button>
@@ -339,17 +342,21 @@ window.TDPMock.add({
         if (!all) rows('chats').prepend(...box.querySelector('.folder-children').children);
         box.remove();
         folders.list = folders.list.filter((other) => other !== f);
+        T.tasks.drop(f.id);
         arrange();
         T.save();
         T.toast('Folder deleted successfully');
       });
       const line = el(html`<label class="folder-all"><input type="checkbox" checked> Delete all contents inside this folder</label>`), check = line.firstElementChild;
       document.querySelector('.confirm-panel .cf-text').after(line);
+      // tasks/FolderTaskCount.svelte: they live only in folders, so they go with it either way
+      const tasks = T.has('Tasks') && T.tasks.count(f.id);
+      if (tasks) line.before(el(html`<div class="owui"><div class="mb-2 text-xs text-base-500">${tasks} tasks in this folder will be deleted too.</div></div>`));
     }
 
     on(side, 'click', '[data-fold]', (button) => { const box = section(button.dataset.fold); fold(box, !box.classList.contains('open')); });
     on(side, 'click', '[data-more]', (button) => T.menu(button, () => more(button.dataset.more), { align: 'start', cls: 'side-menu' }));
-    on(side, 'click', '[data-add]', (button) => show(button.dataset.add === 'channels' ? 'channel' : 'folder', { type: 'group', private: true }));
+    on(side, 'click', '[data-add]:not([data-add="teams"])', (button) => show(button.dataset.add === 'channels' ? 'channel' : 'folder', { type: 'group', private: true }));
     on(side, 'click', '[data-unfold]', (button) => { const box = button.closest('.side-folder'); fold(box, !box.classList.contains('open')); });
     on(side, 'click', '[data-folder-menu]', (button) => folderMenu(button, folder(button.closest('.side-folder').dataset.id)));
     on(side, 'click', '[data-channel-menu]', (button) => channelMenu(button, button.dataset.channelMenu, true));
@@ -514,16 +521,20 @@ window.TDPMock.add({
         arrange();
         chatsOf(f);
         T.save();
+        if (draft.team) window.dispatchEvent(new CustomEvent('tdp:folder', { detail: { folder: f.id, team: draft.team } }));
       });
       const button = box.querySelector('[aria-label="Change folder icon"]');
       button.addEventListener('click', () => pickEmoji(button, (emoji) => { draft.icon = emoji; fill(button, emoji); T.save(); }));
     };
 
+    // From a team's page: the window says 'tdp:folder' once there is one
+    T.newFolder = (team) => show('folder', { team });
+
     // ── A folder's page (chat/Placeholder/FolderPlaceholder.svelte), in the first tab ──
     // It stands where a chat does, so the message box stays below it
     const msgs = document.getElementById('messages-container');
     const PRIORITIES = ['No priority', 'Urgent', 'High', 'Medium', 'Low'];
-    const tabsNow = () => ['Overview', 'Chats', 'Knowledge', 'Library'].filter((name) => name !== 'Library' || T.has('Library'));
+    const tabsNow = () => ['Overview', 'Tasks', 'Chats', 'Knowledge', 'Library'].filter((name) => !['Tasks', 'Library'].includes(name) || T.has(name));
     // The bases of the workspace, whose page starts before this one
     const KNOWLEDGE = T.store('workspace').items.knowledge.map((it) => it.name);
     const openFolder = () => (window.__tdpChat.key().startsWith('folder:') ? folder(window.__tdpChat.key().slice(7)) : null);
@@ -546,19 +557,23 @@ window.TDPMock.add({
     function overview(f) {
       const part = (id, label, content) => html`<section><div class="flex h-6 items-center"><h3 class="flex h-full"><button type="button" class="group flex h-full items-center gap-1 text-xs text-base-400 transition-colors duration-100 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400" aria-expanded="${String(!(f.shut || []).includes(id))}" data-shut="${id}"><span>${label}</span><span class="sec-chev flex opacity-0 transition-all duration-100 group-hover:opacity-100 group-focus-visible:opacity-100">${icon('p-chevron', 'size-[0.6875rem]')}</span></button></h3></div>${!(f.shut || []).includes(id) && content}</section>`;
       const link = 'group -mx-2 flex h-7 items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] text-base-800 transition-colors hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0 w-full';
-      const chats = chatsIn(f);
+      const chats = chatsIn(f), tasks = T.has('Tasks') ? T.tasks.overview(f.id) : [];
+      // Whoever is in a team that it is shared with. teams.js has them
+      const teams = T.has('Teams') ? (T.stored('teams').list || []).filter((t) => !t.archived && t.items.folders.includes(f.id)) : [];
+      const people = [...new Set(teams.flatMap((t) => t.members.map((m) => m.who)))].filter((who) => who !== 'You').sort();
       return html`<div class="h-full overflow-y-auto scrollbar-hover"><div class="w-full px-2.5 text-sm md:px-3.5 pb-12"><div class="grid w-full gap-7 pt-1 @2xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div class="min-w-0">
           <div class="flex items-center gap-3"><button type="button" class="flex size-[1.875rem] shrink-0 items-center justify-center rounded-lg bg-base-1000/[0.035] text-base-500 transition-colors hover:text-base-700 dark:bg-base-0/[0.06] dark:text-base-400 dark:hover:text-base-200" aria-label="Change folder icon" data-tip="Change folder icon" data-do="icon">${f.icon || icon('p-folder', 'shrink-0 size-3.75')}</button><h2 class="min-w-0 truncate text-xl font-medium text-base-900 dark:text-base-0">${f.name}</h2></div>
           <textarea placeholder="Add a short summary…" aria-label="Summary" class="${AREA} grow-text mt-1.5" rows="1" data-field="summary">${f.summary}</textarea>
           <div class="mt-5 flex flex-col gap-4">
             ${part('description', 'Description', html`<textarea placeholder="Add description" aria-label="Description" class="${AREA} grow-text py-1.5" rows="1" data-field="description">${f.description}</textarea>`)}
+            ${tasks.length > 0 && part('tasks', 'Tasks', html`<ul class="py-0.5">${tasks}</ul>`)}
             ${chats.length > 0 && part('chats', 'Chats', html`<ul class="py-0.5">${chats.map((c) => html`<li class="group flex min-h-8 cursor-pointer items-center gap-2 py-[0.375rem] text-start text-[0.8125rem] leading-5 text-base-800 transition-colors hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0" data-chat="${c.key}"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('p-round', 'shrink-0 size-3.5')}</span><button type="button" class="min-w-0 truncate">${c.title}</button></li>`)}</ul>`)}
           </div>
         </div>
         <aside class="flex flex-col gap-4">
-          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Access</div><div class="flex h-7 items-center gap-2 text-[0.8125rem] text-base-800 dark:text-base-200" title="You · Owner"><span class="avatar sm"></span><span>1 user</span></div></div>
-          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Go to</div><button type="button" class="${link}" data-do="edit"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('settings', 'size-3.5')}</span>Edit Folder</button></div>
+          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Access</div><div class="flex h-7 items-center gap-2 text-[0.8125rem] text-base-800 dark:text-base-200" title="${['You · Owner', ...people.map((who) => who + ' · Can edit')].join('\n')}"><span class="flex -space-x-1.5">${['You', ...people].map((who) => T.avatar(who, 'size-5 ring-2 ring-base-0 dark:ring-base-900'))}</span><span>${people.length ? people.length + 1 + ' users' : '1 user'}</span></div></div>
+          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Go to</div>${T.has('Automations') && html`<button type="button" class="${link}" data-do="automations"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('clock', 'size-3.5')}</span>Automations</button>`}<button type="button" class="${link}" data-do="edit"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('gear', 'size-3.5')}</span>Edit Folder</button></div>
         </aside></div></div></div>`;
     }
     function searchBar(f, label, buttons) {
@@ -601,7 +616,7 @@ window.TDPMock.add({
           <button type="button" class="flex size-5 shrink-0 items-center justify-center text-base-300 transition hover:text-base-700 aria-expanded:text-base-700 dark:text-base-600 dark:hover:text-base-0 dark:aria-expanded:text-base-0" aria-label="Tabs" data-tip="Tabs" data-do="tabs">${icon('dots', 'size-3.5')}</button>
         </div>
         ${knobs && knobs()}
-        <div class="min-h-0 min-w-0 flex-1 overflow-hidden">${tab === 'Overview' ? overview(f) : html`<div class="folder-list scrollbar-hidden h-full min-h-0 min-w-0 overflow-y-auto px-3 pb-6 @container">${lists[tab](f)}</div>`}</div>
+        <div class="min-h-0 min-w-0 flex-1 overflow-hidden">${tab === 'Overview' ? overview(f) : tab === 'Tasks' ? T.tasks.view('folder:' + f.id) : html`<div class="folder-list scrollbar-hidden h-full min-h-0 min-w-0 overflow-y-auto px-3 pb-6 @container">${lists[tab](f)}</div>`}</div>
       </section></div>`;
     }
     // The page as it is now, and what the tab says of it
@@ -615,10 +630,12 @@ window.TDPMock.add({
       const tab = document.querySelector('.panel-tab:not(.page-tab)'), main = tab.querySelector('.tab-main');
       main.querySelectorAll('.folder-mark, .folder-crumb').forEach((x) => x.remove());
       tab.classList.toggle('in-folder', !!f);
-      document.body.classList.toggle('no-composer', !!f && /Knowledge|Library/.test(f.tab));
+      document.body.classList.toggle('no-composer', !!f && /Tasks|Knowledge|Library/.test(f.tab));
       if (!f) return;
+      const tasks = msgs.querySelector('.folder-view [data-tasks]');
+      if (tasks) T.tasks.refresh(tasks);
       main.prepend(el(html`<span class="folder-mark">${f.icon || icon('p-folder')}</span>`));
-      if (f.tab !== 'Overview') main.append(el(html`<span class="folder-crumb">${icon('p-chevron')}${f.tab}</span>`));
+      if (f.tab !== 'Overview') main.append(el(html`<span class="folder-crumb">${icon('right')}${f.tab}</span>`));
     }
     // After a chat moved in or out, or was renamed
     function chatsOf(f) {
@@ -626,6 +643,7 @@ window.TDPMock.add({
       if (openFolder() === f) drawFolder(f);
     }
     window.addEventListener('tdp:chat', () => folderTab(openFolder()));
+    window.addEventListener('tdp:tasks', () => { const f = openFolder(); if (f && msgs.querySelector('.folder-view') && !msgs.querySelector('.folder-view [data-tasks]')) drawFolder(f); });
     // What is sent from a folder's page starts a chat in it
     const send = window.__tdpChat.send;
     window.__tdpChat.send = (text, opts) => {
@@ -633,6 +651,7 @@ window.TDPMock.add({
       if (f) {
         const key = window.__tdpChat.start(text), row = side.querySelector(`[data-chat="${key}"]`);
         if (row) { folderBox(f.id).querySelector('.folder-children').prepend(row); arrange(); }
+        T.tasks.started(f.id, key, text);
         window.__tdpOpenChat(key);
       }
       send(text, opts);
@@ -649,6 +668,7 @@ window.TDPMock.add({
     const ACTS = {
       icon: (f, button) => pickEmoji(button, (emoji) => { f.icon = emoji; redrawFolder(f); }),
       edit: (f) => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description }),
+      automations: () => T.open('automations'),
       tabs: (f, button) => T.menu(button, tabsNow().map((name) => ({ label: name, on: !(f.hide || []).includes(name), run: again(f, () => { f.hide = f.hide || []; if (f.hide.includes(name) || f.hide.length < tabsNow().length - 1) toggle(f.hide, name); }) })), { align: 'start' }),
       filter: (f, button) => T.menu(button, [{ title: 'Priority' }, ...PRIORITIES.map((label, i) => ({ label, icon: bars(i), on: (f.only || []).includes(i), run: again(f, () => { f.only = f.only || []; toggle(f.only, i); }) }))]),
       display: (f, button) => T.menu(button, [

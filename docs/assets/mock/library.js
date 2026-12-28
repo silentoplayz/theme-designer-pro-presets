@@ -511,7 +511,7 @@
       // ── The text of a note: what the editor's own commands do ──
 
       const BLOCKS = 'p, h1, h2, h3, pre';
-      function prose(ed, changed) {
+      function prose(ed, changed, hint = 'Write something...') {
         let undo = [], redo = [], last = { html: ed.innerHTML, at: null }, typed = 0;
         const all = () => [...ed.querySelectorAll(BLOCKS)];
         const itemOf = (el) => el && el.closest('li');
@@ -655,7 +655,7 @@
           const first = ed.firstElementChild, empty = ed.children.length === 1 && first.localName === 'p' && !first.textContent;
           first.classList.toggle('is-editor-empty', empty);
           first.classList.toggle('is-empty', empty);
-          if (empty) first.dataset.placeholder = 'Write something...'; else { first.removeAttribute('data-placeholder'); if (!first.className) first.removeAttribute('class'); }
+          if (empty) first.dataset.placeholder = hint; else { first.removeAttribute('data-placeholder'); if (!first.className) first.removeAttribute('class'); }
         }
 
         // Undo and redo go through copies, since changes by hand break the browser's own
@@ -1161,6 +1161,8 @@
         find: itemOf, rename, menu: noteMenu, remove: askDelete, open: openItem, groupOf,
         items: (folder) => [...state.notes, ...state.canvases, ...state.artifacts].filter((it) => it.folder === folder).sort((a, b) => b.at - a.at),
         row: (it) => row(it, true), tabs,
+        // For the texts of tasks: the same editor, and the way from Markdown and back
+        toHtml, toMd, prose,
       };
 
       window.addEventListener('tdp:features', () => { const tab = T.active(); if (tab?.name === 'library' && !tab.params.note) T.redraw(tab); });

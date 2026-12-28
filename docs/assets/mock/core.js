@@ -29,8 +29,11 @@ window.TDPMock = (() => {
     calendar: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 10V6C3 4.89543 3.89543 4 5 4H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M7 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 10V6C21 4.89543 20.1046 4 19 4H18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     clock: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     code: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    tasks: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L20 6"></path><path d="M3.80002 5.79999L4.60002 6.59998L6.60001 4.59999"></path><path d="M3.80002 11.8L4.60002 12.6L6.60001 10.6"></path><path d="M3.80002 17.8L4.60002 18.6L6.60001 16.6"></path><path d="M9 12L20 12"></path><path d="M9 18L20 18"></path></svg>',
+    team: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 20V19C1 15.134 4.13401 12 8 12C11.866 12 15 15.134 15 19V20"></path><path d="M13 14C13 11.2386 15.2386 9 18 9C20.7614 9 23 11.2386 23 14V14.5"></path><path d="M8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12Z"></path><path d="M18 9C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6C15 7.65685 16.3431 9 18 9Z"></path></svg>',
     users: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     settings: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>',
+    gear: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"></path><path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"></path></svg>',
     signout: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 12H19M19 12L16 15M19 12L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M19 6V5C19 3.89543 18.1046 3 17 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     search: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"></path></svg>',
@@ -108,6 +111,31 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 .tdp-menu.page-popup { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
 .tdp-menu.choices { overflow-y: auto; max-width: calc(100vw - 1rem); scrollbar-width: thin; }
 .choices .mi { flex-shrink: 0; }
+.tdp-menu .mi[hidden] { display: none; }
+/* An icon that brings classes of Open WebUI's along, as the sign of a status does */
+.pm-icon { display: contents; }
+.tdp-menu.w-40 { width: 10rem; min-width: 0; }
+.tdp-menu.w-44 { width: 11rem; min-width: 0; }
+.tdp-menu.w-48 { width: 12rem; }
+.tdp-menu.w-52 { width: 13rem; }
+/* Some of its menus have smaller checks, and so have the lists beside them */
+:is(.thin-checks, .thin-checks ~ .submenu) .mi .pm-check { width: 0.75rem; height: 0.75rem; stroke-width: 1.5; }
+.tdp-menu.submenu:has(.pm-find) { max-width: 20rem; max-height: 20rem; overflow-y: auto; scrollbar-width: thin; }
+.submenu .pm-find { min-width: 15rem; }
+.submenu .pm-find:has([placeholder^="Find users"]) { min-width: 13.625rem; }
+.submenu:has(.pm-find) > * { flex-shrink: 0; }
+.pm-none { padding: 6px 8px; font-size: 0.75rem; color: var(--color-base-400); }
+.dark .pm-none { color: var(--color-base-500); }
+.pm-none[hidden] { display: none; }
+.pm-find { display: flex; align-items: center; gap: 8px; height: 1.6875rem; padding: 0 8px; color: var(--color-base-400); }
+.pm-find svg { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+.pm-find input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 0.8125rem; color: inherit; outline: none; }
+.pm-find input::placeholder { color: var(--color-base-400); }
+.tdp-menu .pm-count { margin-left: auto; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--color-base-400); }
+.dark .tdp-menu .pm-count, .dark .pm-find, .dark .pm-find input::placeholder { color: var(--color-base-500); }
+.dark .pm-find input { color: var(--color-base-100); }
+.light .pm-find input { color: var(--color-base-800); }
+.tdp-menu .mi[aria-checked] .pm-count + .pm-check { margin-left: 0; }
 .tdp-menu .mi:disabled { opacity: 0.5; cursor: default; background: none; }
 .page-menu .pm-title { padding: 6px 8px 2px; font-size: 0.75rem; color: var(--color-base-500); }
 .tdp-menu .pm-value { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-base-500); }
@@ -330,14 +358,16 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 
     // T.menu(button, [{ label, icon, hint, on, danger, run }, '-', { title }], { align: 'end' })
     // An item with `sub`, a list of the same kind, opens it beside itself, and its `value` is
-    // the gray text that says what is picked there. `toggle` draws a switch. `icon` is a
+    // the gray text that says what is picked there, `count` a number. { find: 'Find tags…' } is a field that
+    // leaves only the rows whose label holds what is typed. `toggle` draws a switch. `icon` is a
     // name or a T.html. `off` grays out what can't work in here. Where `run` returns true the menu stays open and is drawn anew:
     // give a function that returns the list, so that its checks and hints follow
     function menuRows(items, at) {
       return plain(items.map(function (item, i) {
         if (item === '-') return new Raw('<hr>');
+        if (item.find) return html`<div class="pm-find">${icon('search')}<input type="text" aria-label="${item.find}" placeholder="${item.find}" autocomplete="off"></div><div class="pm-none" hidden>No results</div>`;
         if (item.title) return html`<div class="pm-title">${item.title}</div>`;
-        return html`<button type="button"${item.off ? new Raw(' disabled') : ''} class="mi${item.danger ? ' danger' : ''}" role="${item.on === undefined ? 'menuitem' : 'menuitemcheckbox'}"${item.on === undefined ? '' : new Raw(' aria-checked="' + !!item.on + '"')} data-act="do:${at + i}"${item.sub ? html` data-sub="${i}" aria-haspopup="menu"` : ''}>${item.icon instanceof Raw ? item.icon : item.icon ? icon(item.icon) : ''}<span class="label">${item.label}</span>${item.hint ? html`<span class="kbd">${item.hint}</span>` : ''}${item.value ? html`<span class="pm-value">${item.value}</span>` : ''}${item.sub ? html`<span class="chev">${icon('right')}</span>` : ''}${item.toggle === undefined ? '' : html`<span class="tdp-switch${item.toggle ? ' on' : ''}"></span>`}${item.on ? icon('check', 'pm-check') : ''}</button>`;
+        return html`<button type="button"${item.off ? new Raw(' disabled') : ''} class="mi${item.danger ? ' danger' : ''}" role="${item.on === undefined ? 'menuitem' : 'menuitemcheckbox'}"${item.on === undefined ? '' : new Raw(' aria-checked="' + !!item.on + '"')} data-act="do:${at + i}"${item.sub ? html` data-sub="${i}" aria-haspopup="menu"` : ''}>${item.icon instanceof Raw ? html`<span class="owui pm-icon">${item.icon}</span>` : item.icon ? icon(item.icon) : ''}<span class="label">${item.label}</span>${item.hint ? html`<span class="kbd">${item.hint}</span>` : ''}${item.value ? html`<span class="pm-value">${item.value}</span>` : ''}${item.count === undefined ? '' : html`<span class="pm-count">${item.count}</span>`}${item.sub ? html`<span class="chev">${icon('right')}</span>` : ''}${item.toggle === undefined ? '' : html`<span class="tdp-switch${item.toggle ? ' on' : ''}"></span>`}${item.on ? icon('check', 'pm-check') : ''}</button>`;
       }));
     }
     // { align: 'start' } puts its left edge on the button's, 'end' the right ones
@@ -351,6 +381,13 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
         ctx.subs = {};
         items.forEach(function (item, i) { if (item.sub) ctx.subs[i] = function () { subOpen = i; return menuRows(item.sub, i + '.'); }; });
       }
+      // What a list's own field leaves of it. The list may be the submenu, and be drawn anew under the field
+      function narrow(list) {
+        var field = list.querySelector('.pm-find input'), q = field ? field.value.trim().toLowerCase() : '';
+        list.querySelectorAll('.mi').forEach(function (row) { row.hidden = !!q && row.querySelector('.label').textContent.toLowerCase().indexOf(q) < 0; });
+        if (field) list.querySelector('.pm-none').hidden = !!list.querySelector('.mi:not([hidden])');
+      }
+      function typed(e) { if (e.target.closest && e.target.closest('.pm-find')) narrow(e.target.closest('.tdp-menu')); }
       box.className = 'tdp-menu page-menu app-dropdown-menu select-none rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg ' + (ctx.cls || '');
       box.setAttribute('role', 'menu');
       fillBox();
@@ -359,7 +396,10 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
         if (!item.run || item.run() !== true) return false;
         fillBox();
         if (sub() && ctx.subs[subOpen]) {
+          var field = sub().querySelector('.pm-find input'), said = field ? field.value : '', top = sub().scrollTop;
           sub().innerHTML = ctx.subs[subOpen]();
+          if (field) { sub().querySelector('.pm-find input').value = said; narrow(sub()); }
+          sub().scrollTop = top;
           box.querySelector('[data-sub="' + subOpen + '"]').classList.add('hl');
           if (byKey) sub().querySelector('[data-act="do:' + act + '"]').focus();
         }
@@ -368,7 +408,8 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       // Up and Down walk through the rows, Right and Left go into a row's own list and back
       function keys(e) {
         var inSub = sub() && sub().contains(document.activeElement);
-        var rows = [].slice.call((inSub ? sub() : box).querySelectorAll('.mi:not(:disabled)')), at = rows.indexOf(document.activeElement), row = rows[at];
+        var rows = [].slice.call((inSub ? sub() : box).querySelectorAll('.mi:not(:disabled, [hidden])')), at = rows.indexOf(document.activeElement), row = rows[at];
+        if (/^Arrow(Left|Right)$/.test(e.key) && document.activeElement.matches('input')) return;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') rows[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + rows.length) % rows.length].focus();
         else if (e.key === 'ArrowRight' && row && row.dataset.sub) { row.click(); sub().querySelector('.mi').focus(); }
         else if (e.key === 'ArrowLeft' && inSub) box.querySelector('[data-sub="' + subOpen + '"]').focus();
@@ -377,7 +418,8 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
         e.preventDefault();
       }
       document.addEventListener('keydown', keys);
-      ctx.onClose = function () { document.removeEventListener('keydown', keys); if (closed) closed(); if (byKey && trigger.isConnected) trigger.focus(); };
+      document.addEventListener('input', typed);
+      ctx.onClose = function () { document.removeEventListener('keydown', keys); document.removeEventListener('input', typed); if (closed) closed(); if (byKey && trigger.isConnected) trigger.focus(); };
       if (byKey) box.querySelector('.mi').focus();
     }
     function menu(trigger, items, opts) {
@@ -515,11 +557,12 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
 
     // ── Links in the mock's texts. Each opens something here, or puts something on ──
-    //   /notes/start  /canvases/layers  /artifacts/contrast  /channels/help  /chats/oklch  /workspace/skills
+    //   /notes/start  /canvases/layers  /artifacts/contrast  /channels/help  /tasks/link-color  /teams/design
+    //   /chats/oklch  /workspace/skills
     //   /themes/koi_pond    the theme in the page around this frame
     //   /palette/192-20-18  the palette's hue, chroma and lightness there
     //   /site/gallery       a page of the website, in a tab of its own
-    var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'] };
+    var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'], tasks: ['task', 'id'] };
     function tell(data) { try { parent.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} }
     function wear(pick, said) {
       window.__tdpState.send();
@@ -530,6 +573,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       var kind = href.split('/')[1], id = href.split('/').slice(2).join('/'), params = {}, name = CONTENTS.themes[id];
       if (PLACES[kind]) { params[PLACES[kind][1]] = id; open(PLACES[kind][0], params, id); }
       else if (kind === 'chats') T.chat(id);
+      else if (kind === 'teams') T.chat('team:' + id);
       else if (kind === 'workspace') open('workspace', { kind: id });
       else if (kind === 'site') tell({ kind: 'site', to: id });
       else if (kind === 'palette') { var n = id.split('-').map(Number); wear({ h: n[0], c: n[1], l: n[2] }, 'Palette put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
@@ -624,7 +668,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       parts.push(part);
     },
     // From contents.js: what people find in the library, the workspace, the channels and the folders
-    contents: { notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], chats: [], themes: {} },
+    contents: { notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], themes: {} },
     style: () => css.join('\n').replace(/<\//g, '<\\/'),
     script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };

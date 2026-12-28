@@ -908,6 +908,8 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         view.append(root);
         listenToPage();
         fillPage();
+        // One of its items, as a team's page links it
+        if (!starting && params.id && find(S.kind, params.id)) openEditor(S.kind, params.id);
         return title();
       },
       shown() {

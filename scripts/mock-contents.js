@@ -147,8 +147,17 @@ const channels = list('channels', '.md').map((name) => {
   }
   return { name: base(name), people: split(head.people).map((who) => person(who, where)), unread: Number(head.unread || 0), private: head.private === 'yes', messages };
 });
+// The statuses a folder's tasks can have, 'In progress, In review (waiting blue)': Open WebUI's own by name, others with their sign and color
+const STATUSES = { Backlog: 'gray', 'To do': 'gray', 'In progress': 'amber', Done: 'violet', Canceled: 'gray' }, GLYPHS = { 'To do': 'todo', 'In progress': 'in_progress' };
+function statusesOf(text, where) {
+  return split(text).map((part) => {
+    const [, name, glyph, color] = /^([^(]+?)(?: \((\w+) (\w+)\))?$/.exec(part) || [];
+    if (!name || (!glyph && !STATUSES[name])) problems.push(`${where}: "${part}" is no status`);
+    return glyph ? { id: name.toLowerCase().replace(/ /g, '-'), name, glyph, color } : { id: GLYPHS[name] || (name || '').toLowerCase(), name, glyph: GLYPHS[name] || (name || '').toLowerCase(), color: STATUSES[name] };
+  });
+}
 // "Theme work" was there before the others
-const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, knowledge: split(head.knowledge) }; });
+const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, knowledge: split(head.knowledge), statuses: statusesOf(head.statuses, where) }; });
 const chats = list('chats', '.md').map((name) => {
   const where = `chats/${name}`, [head, body] = parse(read('chats', name), where), rows = [];
   need(head, ['title', 'days', 'made'], where);
@@ -162,12 +171,50 @@ const chats = list('chats', '.md').map((name) => {
   return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), rows, next };
 });
 
+// ── Tasks and teams ──
+
+// What follows the text of a task: '## Mia Chen, 1d' is a comment, '### You, 3h' an answer to it
+const tasks = list('tasks', '.md').map((name) => {
+  const where = `tasks/${name}`, [head, body] = parse(read('tasks', name), where), comments = [];
+  need(head, ['title', 'folder', 'number', 'status', 'by', 'age', 'made'], where);
+  const [text, ...said] = body.split(/^(?=###? .+, \d+[mhd]$)/m);
+  for (const part of said) {
+    const [, level, who, age, words] = /^(###?) (.+?), (\d+[mhd])\n([\s\S]*)$/.exec(part), one = { who: person(who, where), age: minutes(age, where), text: words.trim() };
+    if (level === '##') comments.push({ ...one, replies: [] }); else comments.at(-1).replies.push(one);
+  }
+  const home = folders.find((it) => it.id === head.folder), status = head.status, made = minutes(head.made, where);
+  if (!home) problems.push(`${where}: no folder "${head.folder}"`);
+  else if (!(home.statuses.length ? home.statuses.map((it) => it.id) : ['backlog', 'todo', 'in_progress', 'done', 'canceled']).includes(status)) problems.push(`${where}: "${home.name}" has no status "${status}"`);
+  if (head.priority && !['urgent', 'high', 'medium', 'low'].includes(head.priority)) problems.push(`${where}: "${head.priority}" is no priority`);
+  const out = { id: base(name), title: head.title, folder: head.folder, number: Number(head.number), status, priority: head.priority || '', by: person(head.by, where), for: head.for ? person(head.for, where) : '', due: head.due ? Number(head.due) : null,
+    tags: split(head.tags), age: minutes(head.age, where), made, since: head.since ? minutes(head.since, where) : made, md: text.trim(), comments };
+  if (out.made < out.age || out.made < out.since) problems.push(`${where}: changed before it was made`);
+  return out;
+}).sort((a, b) => a.made - b.made);
+for (const it of tasks) if (tasks.some((other) => other !== it && other.folder === it.folder && other.number === it.number)) problems.push(`tasks/${it.id}: its folder has another #${it.number}`);
+
+// What a team shares: the names of folders and of things in the workspace
+const SHARED = { folders: folders.map((it) => it.name), models: models.map((it) => it.name), knowledge: knowledge.map((it) => it.name), prompts: prompts.map((it) => it.name), skills: skills.map((it) => it.name), tools: tools.map((it) => it.name) };
+const teams = list('teams', '.md').map((name) => {
+  const where = `teams/${name}`, [head, body] = parse(read('teams', name), where), items = Object.fromEntries(Object.keys(SHARED).map((kind) => [kind, split(head[kind])]));
+  need(head, ['name', 'by', 'made', 'owners'], where);
+  for (const [kind, names] of Object.entries(items)) for (const one of names) if (!SHARED[kind].includes(one)) problems.push(`${where}: no "${one}" among the ${kind}`);
+  const pinned = split(head.pinned).map((text) => {
+    const [, one, name] = /^(\w+) (.+)$/.exec(text), kind = one === 'knowledge' ? one : one + 's';
+    if (!(items[kind] || []).includes(name)) problems.push(`${where}: "${text}" is pinned, but isn't shared with the team`);
+    return { kind, name };
+  });
+  const people = (text, role) => split(text).map((who) => ({ who: person(who, where), role }));
+  return { id: base(name), name: head.name, code: head.code || '', icon: head.icon || '', parent: head.parent || '', private: head.private === 'yes', made: minutes(head.made, where), about: body, members: [...people(head.owners, 'owner'), ...people(head.members, 'member')], pinned, items };
+}).sort((a, b) => b.made - a.made);
+for (const it of teams) if (it.parent && !teams.some((other) => other.id === it.parent)) problems.push(`teams/${it.id}: no team "${it.parent}"`);
+
 // ── Everything that points somewhere has to arrive ──
 
-const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, themes: {} };
+const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
-  channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)],
+  channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
   workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
 };
 const themeName = (id) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'themes', id + '.json'), 'utf8')).name; } catch (e) { return ''; } };
@@ -178,7 +225,7 @@ function follow(where, href) {
   else if (!known[kind] || !known[kind].includes(id)) problems.push(`${where}: "${href}" leads nowhere`);
 }
 const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...chats.map((it) => [`chats/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
-  ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
+  ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...tasks.map((it) => [`tasks/${it.id}`, [it, ...it.comments.flatMap((c) => [c, ...c.replies])].map((m) => m.md || m.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
 for (const [where, text] of texts) {
   for (const m of text.matchAll(/\]\((\/[^)\s]*)\)|data-go="(\/[^"$]*)"|theme: '(\w+)'/g)) follow(where, m[1] || m[2] || `/themes/${m[3]}`);
 }
@@ -203,7 +250,7 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, tasks, teams].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);

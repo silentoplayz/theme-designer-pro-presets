@@ -100,6 +100,24 @@ module.exports = {
     frame = await t.mode('light');
     t.is('behind it in Light', await drawn(frame, '#auth-page > div.absolute'), `${HILLS} 1 auto visible`);
   },
+  async 'Tasks shows its picture behind the page and each task, and Teams behind a team\'s page alone'(t) {
+    let frame = await tab(t);
+    await use(frame, 'tasks');
+    await use(frame, 'teams');
+    await close(frame);
+    await page(frame, 'tasks');
+    t.is('behind Tasks', await behind(frame), `${HILLS} 1 -1 visible`);
+    await page(frame, 'task', { id: 'link-color' }, 'link-color');
+    t.is('behind a task', await behind(frame), `${HILLS} 1 -1 visible`);
+    await page(frame, 'library');
+    t.is('behind the library', await behind(frame), 'none');
+    await frame.evaluate(() => window.__tdpPages.chat('team:design'));
+    t.is('behind a team', await behind(frame), `${HILLS} 1 -1 visible`);
+    frame = await t.mode('light');
+    t.is('behind it in Light', await behind(frame), `${HILLS} 1 -1 visible`);
+    await frame.evaluate(() => window.__tdpPages.chat('folder:theme-work'));
+    t.is('behind a folder', await behind(frame), 'none');
+  },
   async 'the Chat Background Image fades with its dimming, stays with the chat, and other pages can show it'(t) {
     let frame = await tab(t, 'p');
     t.is('the row without one', await says(frame, 'chat'), 'None set in Preferences');

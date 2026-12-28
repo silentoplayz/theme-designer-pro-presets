@@ -2814,6 +2814,44 @@ window.TDPMock.contents = {
    "knowledge": [
     "Brand guidelines",
     "Theme recipes"
+   ],
+   "statuses": [
+    {
+     "id": "backlog",
+     "name": "Backlog",
+     "glyph": "backlog",
+     "color": "gray"
+    },
+    {
+     "id": "todo",
+     "name": "To do",
+     "glyph": "todo",
+     "color": "gray"
+    },
+    {
+     "id": "in_progress",
+     "name": "In progress",
+     "glyph": "in_progress",
+     "color": "amber"
+    },
+    {
+     "id": "in-review",
+     "name": "In review",
+     "glyph": "waiting",
+     "color": "blue"
+    },
+    {
+     "id": "done",
+     "name": "Done",
+     "glyph": "done",
+     "color": "violet"
+    },
+    {
+     "id": "canceled",
+     "name": "Canceled",
+     "glyph": "canceled",
+     "color": "gray"
+    }
    ]
   },
   {
@@ -2825,7 +2863,8 @@ window.TDPMock.contents = {
    "description": "Scripts we've written or tuned. Every one has to pass the old laptop, on battery, with a long chat open.",
    "knowledge": [
     "Canvas FX guide"
-   ]
+   ],
+   "statuses": []
   },
   {
    "id": "help-desk",
@@ -2837,7 +2876,8 @@ window.TDPMock.contents = {
    "knowledge": [
     "Theme Designer Pro handbook",
     "Team handbook"
-   ]
+   ],
+   "statuses": []
   },
   {
    "id": "seasonal",
@@ -2848,7 +2888,8 @@ window.TDPMock.contents = {
    "description": "The themes that change on the first Monday of the month, and the ones we'd bring back.",
    "knowledge": [
     "Theme recipes"
-   ]
+   ],
+   "statuses": []
   }
  ],
  "chats": [
@@ -3134,6 +3175,654 @@ window.TDPMock.contents = {
     "How expensive are these effects on a laptop GPU?",
     "Can the gradient animate only when the chat is idle?"
    ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "wear-it-for-a-day",
+   "title": "Wear the new theme for a day, in both modes",
+   "folder": "theme-work",
+   "number": 34,
+   "status": "todo",
+   "priority": "medium",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": 5,
+   "tags": [
+    "release"
+   ],
+   "age": 1440,
+   "made": 1440,
+   "since": 1440,
+   "md": "Before it goes live, two of us have it on as our own theme. Nobody else sees it.\n\n- [ ] Download it from the gallery\n- [ ] Drop the file on your personal **Themes** tab\n- [ ] Read one old, long chat in Dark, one in Light\n- [ ] Open Settings, a menu and a dialog\n- [ ] Say one thing to take away\n\nThe rest of the list: [Before everyone sees it](/notes/before-publish)",
+   "comments": []
+  },
+  {
+   "id": "small-gray-text",
+   "title": "Make the small gray text easier to read in Light",
+   "folder": "theme-work",
+   "number": 33,
+   "status": "todo",
+   "priority": "urgent",
+   "by": "Priya Nair",
+   "for": "You",
+   "due": 1,
+   "tags": [
+    "contrast"
+   ],
+   "age": 300,
+   "made": 2880,
+   "since": 2880,
+   "md": "Dates and hints in Light are paler than the 4.5 to 1 that normal text needs. The palest gray there passes on no page, and that's Open WebUI's own.\n\n1. Open **Core Palette** and read the contrast report for Light\n2. Put in the snippet for pale text, the last one in [CSS we keep coming back to](/notes/css)\n3. Look at the dates in the Library, where it's worst",
+   "comments": [
+    {
+     "who": "Priya Nair",
+     "age": 300,
+     "text": "The report only measures the palette. A gradient or a picture behind the text isn't in it, so please look at the sidebar as well.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "id": "announce-it",
+   "title": "Announce the new theme before it's on",
+   "folder": "seasonal",
+   "number": 13,
+   "status": "todo",
+   "priority": "medium",
+   "by": "You",
+   "for": "Mia Chen",
+   "due": 10,
+   "tags": [
+    "writing"
+   ],
+   "age": 1440,
+   "made": 4320,
+   "since": 4320,
+   "md": "In [announcements](/channels/announcements), a day ahead. What it looks like, that nobody has to do anything, and that a theme of your own stays on.\n\nThe prompt **Announce a theme** in the [workspace](/workspace/prompts) writes a first version.",
+   "comments": []
+  },
+  {
+   "id": "speed-slider",
+   "title": "A slider for the speed of our dots",
+   "folder": "canvas-fx",
+   "number": 9,
+   "status": "todo",
+   "priority": "medium",
+   "by": "You",
+   "for": "Jonas Weber",
+   "due": 6,
+   "tags": [
+    "scripts"
+   ],
+   "age": 1440,
+   "made": 5760,
+   "since": 5760,
+   "md": "A number with a range in its comment becomes a slider in the designer. At the top of the script:\n\n```javascript\nconst SPEED = 16; // px per second (2-80)\n```\n\n`true` and `false` make a switch, a hex color a color picker.",
+   "comments": []
+  },
+  {
+   "id": "workspace-picture",
+   "title": "Try a picture behind the Workspace page",
+   "folder": "theme-work",
+   "number": 35,
+   "status": "backlog",
+   "priority": "",
+   "by": "Mia Chen",
+   "for": "",
+   "due": null,
+   "tags": [
+    "backgrounds"
+   ],
+   "age": 5760,
+   "made": 5760,
+   "since": 5760,
+   "md": "**Backgrounds** gives each page a picture of its own, for everyone. The Workspace is the plainest one we have.\n\nIt can be a file up to 5 MB or an address. **Dimming** is for all pages at once, and each picture has an **Opacity** of its own. Quiet pictures work best, the page is full of lists.",
+   "comments": []
+  },
+  {
+   "id": "snow-on-battery",
+   "title": "Snow uses too much battery on the old laptop",
+   "folder": "canvas-fx",
+   "number": 8,
+   "status": "in_progress",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "Jonas Weber",
+   "due": 2,
+   "tags": [
+    "performance"
+   ],
+   "age": 240,
+   "made": 7200,
+   "since": 2880,
+   "md": "Its fan starts after a minute. On battery that's an hour less.\n\n- Fewer flakes on a small screen\n- Draw each flake once into a small canvas, then stamp it with `drawImage`\n- No `shadowBlur`",
+   "comments": [
+    {
+     "who": "Jonas Weber",
+     "age": 240,
+     "text": "Stamping alone brought it from 9 ms to 3 ms a frame. Fewer flakes next.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "id": "update-the-function",
+   "title": "Update Theme Designer Pro",
+   "folder": "theme-work",
+   "number": 32,
+   "status": "todo",
+   "priority": "medium",
+   "by": "You",
+   "for": "You",
+   "due": 8,
+   "tags": [
+    "release"
+   ],
+   "age": 2880,
+   "made": 7200,
+   "since": 7200,
+   "md": "1. **Export All Backups** in the designer's Docs\n2. Copy the new version from [GitHub](/site/repo)\n3. **Settings > Functions**, open Theme Designer Pro, paste it over the old one and save\n\nNobody has to sign out, and no theme is lost. Open pages follow with their next load.",
+   "comments": []
+  },
+  {
+   "id": "light-background",
+   "title": "Give Light a background of its own",
+   "folder": "theme-work",
+   "number": 31,
+   "status": "in_progress",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": 3,
+   "tags": [
+    "gradient",
+    "light"
+   ],
+   "age": 180,
+   "made": 8640,
+   "since": 2880,
+   "md": "Light still shows the dark gradient, and every panel on top of it looks dirty.\n\n- Three pale colors, all of them paler than `#e0e0e0`\n- Direction 135, no movement\n- Or no gradient at all, if that looks better\n\nDark stays as it is. The numbers that work for us are in [Light mode without the washed-out look](/notes/light-mode).",
+   "comments": [
+    {
+     "who": "Mia Chen",
+     "age": 1440,
+     "text": "Try the hue of the palette first. A second color in Light gets loud quickly.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 180,
+       "text": "Two steps of the same hue it is. Looks calm."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "proxy-question",
+   "title": "Find out why one office sees changes only after a reload",
+   "folder": "help-desk",
+   "number": 24,
+   "status": "todo",
+   "priority": "low",
+   "by": "You",
+   "for": "Jonas Weber",
+   "due": 12,
+   "tags": [
+    "server"
+   ],
+   "age": 8640,
+   "made": 8640,
+   "since": 8640,
+   "md": "Everyone else gets a new theme at once. They sit behind a proxy of their own.\n\nMy guess: it holds the live stream back. nginx lets it through by itself, others may need buffering turned off for `/api/v1/theme-designer/events`.",
+   "comments": []
+  },
+  {
+   "id": "own-theme-guide",
+   "title": "One page on how to get a theme of your own",
+   "folder": "help-desk",
+   "number": 23,
+   "status": "in_progress",
+   "priority": "medium",
+   "by": "Priya Nair",
+   "for": "Priya Nair",
+   "due": 4,
+   "tags": [
+    "writing"
+   ],
+   "age": 120,
+   "made": 10080,
+   "since": 5760,
+   "md": "For people who have never opened the **Themes** tab in their settings. Five sentences and one picture, no more.\n\nMust be in there: only you see it, it follows you to your phone, and **Use instance theme** takes it off again.",
+   "comments": [
+    {
+     "who": "You",
+     "age": 2880,
+     "text": "Could you add that it stays on when we change the theme for everyone? That's the question I get most.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "id": "link-color",
+   "title": "A link color that passes on white",
+   "folder": "theme-work",
+   "number": 30,
+   "status": "in-review",
+   "priority": "medium",
+   "by": "You",
+   "for": "Mia Chen",
+   "due": 2,
+   "tags": [
+    "contrast",
+    "color"
+   ],
+   "age": 1200,
+   "made": 11520,
+   "since": 1440,
+   "md": "Our teal is too pale to be read as a link on white. [Contrast checker](/artifacts/contrast-checker) finds the nearest one that passes, with the same hue.\n\nLeave the accent field for Light empty as an alternative. The designer then makes a darker one by itself.",
+   "comments": [
+    {
+     "who": "Mia Chen",
+     "age": 1200,
+     "text": "Found one. It's the same hue with less lightness, 4.6 to 1. Can you look at it on your screen?",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "id": "grows-with-the-chat",
+   "title": "A plant that grows with the length of the chat",
+   "folder": "canvas-fx",
+   "number": 10,
+   "status": "backlog",
+   "priority": "low",
+   "by": "You",
+   "for": "",
+   "due": null,
+   "tags": [
+    "scripts",
+    "idea"
+   ],
+   "age": 15840,
+   "made": 15840,
+   "since": 15840,
+   "md": "A script with `'context'` in quotes is sent the number of messages and an estimate of the tokens. One leaf per message, and a flower once the chat gets long. It has to look finished at zero as well.\n\n`canvas-fx/context_mushroom_farm.js` on [GitHub](/site/repo) does something like it, so read that one first.",
+   "comments": []
+  },
+  {
+   "id": "back-to-ours",
+   "title": "Put our own colors back on the first Monday",
+   "folder": "seasonal",
+   "number": 14,
+   "status": "todo",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": 7,
+   "tags": [
+    "release"
+   ],
+   "age": 17280,
+   "made": 17280,
+   "since": 17280,
+   "md": "The designer has no timer, so one of us has to do it.\n\n1. Open the designer, tab **Themes**\n2. Click our teal in the gallery. That puts it on\n3. **Publish**, if the designer is on Draft\n\nThe seasonal one stays in the gallery for next year.",
+   "comments": []
+  },
+  {
+   "id": "next-month",
+   "title": "Choose next month's theme",
+   "folder": "seasonal",
+   "number": 12,
+   "status": "in_progress",
+   "priority": "medium",
+   "by": "Mia Chen",
+   "for": "Mia Chen",
+   "due": 9,
+   "tags": [
+    "gallery"
+   ],
+   "age": 420,
+   "made": 17280,
+   "since": 4320,
+   "md": "On the list so far:\n\n- [Sakura](/themes/ascii_wallpapers_sakura), cherry blossom from both sides\n- [Rosé Pine](/themes/rose_pine), again\n- [The Cyanotype](/themes/the_cyanotype), for people who read in Light\n\nWhat we had before, month by month: [A year of themes](/artifacts/seasons)",
+   "comments": []
+  },
+  {
+   "id": "quiet-teal",
+   "title": "Publish the quieter teal",
+   "folder": "theme-work",
+   "number": 28,
+   "status": "done",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": null,
+   "tags": [
+    "color",
+    "release"
+   ],
+   "age": 12960,
+   "made": 23040,
+   "since": 12960,
+   "md": "Hue 192, chroma 20, lightness 15 in Dark. In Light a chroma of 12 and a lightness of 20.\n\nIt's a draft now. **Publish** at the bottom of the designer shows it to everyone, and open pages change at once.",
+   "comments": []
+  },
+  {
+   "id": "blur-off",
+   "title": "Take the blur off the sidebar",
+   "folder": "theme-work",
+   "number": 26,
+   "status": "done",
+   "priority": "high",
+   "by": "You",
+   "for": "Jonas Weber",
+   "due": null,
+   "tags": [
+    "performance"
+   ],
+   "age": 18720,
+   "made": 30240,
+   "since": 18720,
+   "md": "Two laptops get warm with it. In **Surfaces**, the row **Sidebar**: leave the opacity at 70% and set the blur to 0.\n\nMenus keep theirs. They're open for a second, not all day.",
+   "comments": [
+    {
+     "who": "Jonas Weber",
+     "age": 18720,
+     "text": "Done. Nobody has noticed, which is the best thing that can happen to a change like this.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "id": "same-speed-everywhere",
+   "title": "Same speed on a 60 Hz and a 144 Hz screen",
+   "folder": "canvas-fx",
+   "number": 6,
+   "status": "done",
+   "priority": "medium",
+   "by": "Jonas Weber",
+   "for": "You",
+   "due": null,
+   "tags": [
+    "scripts"
+   ],
+   "age": 25920,
+   "made": 36000,
+   "since": 25920,
+   "md": "Move by the time that went by, not by a fixed step per frame, and never by more than a tenth of a second:\n\n```javascript\nlet last = 0;\nfunction frame(now) {\n  const seconds = Math.min((now - last) / 1000, 0.1);\n  last = now;\n  requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);\n```\n\nWithout the limit, everything jumps when you come back to the tab.",
+   "comments": []
+  },
+  {
+   "id": "theme-by-the-hour",
+   "title": "A theme that changes with the time of day",
+   "folder": "seasonal",
+   "number": 9,
+   "status": "canceled",
+   "priority": "low",
+   "by": "You",
+   "for": "Jonas Weber",
+   "due": null,
+   "tags": [
+    "canvas fx"
+   ],
+   "age": 48960,
+   "made": 59040,
+   "since": 48960,
+   "md": "Bright in the morning, dim at night.",
+   "comments": [
+    {
+     "who": "Jonas Weber",
+     "age": 48960,
+     "text": "The theme itself can't do that. An animation can: its script may look at the clock. [Midsummer](/themes/midsummer) in Light has a sky that follows the time where you are. And most people have their system switch between Dark and Light anyway.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 48960,
+       "text": "Fair. Closing this."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "try-a-restore",
+   "title": "Try a restore on the test instance",
+   "folder": "help-desk",
+   "number": 21,
+   "status": "todo",
+   "priority": "high",
+   "by": "Priya Nair",
+   "for": "You",
+   "due": -1,
+   "tags": [
+    "backup"
+   ],
+   "age": 4320,
+   "made": 67680,
+   "since": 67680,
+   "md": "We have backups, but nobody has ever put one back.\n\n1. Open the designer on the test instance\n2. Drop all files of the export on it, at once\n3. Check that every gallery is there and the first theme is on\n4. Write down what was missing. Uploaded pictures and the Backgrounds tab will be: [Backups](/notes/backup)",
+   "comments": []
+  },
+  {
+   "id": "upload-limit",
+   "title": "Let nginx take pictures of more than 1 MB",
+   "folder": "help-desk",
+   "number": 17,
+   "status": "done",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": null,
+   "tags": [
+    "server"
+   ],
+   "age": 217440,
+   "made": 217440,
+   "since": 217440,
+   "md": "Uploading a background fails with \"413 Request Entity Too Large\".\n\nnginx stops at 1 MB unless it's told otherwise:\n\n```\nclient_max_body_size 64M;\n```\n\nIt goes into the `server` block. Reload nginx after that.",
+   "comments": []
+  }
+ ],
+ "teams": [
+  {
+   "id": "design",
+   "name": "Design",
+   "code": "DES",
+   "icon": "🎨",
+   "parent": "",
+   "private": false,
+   "made": 475200,
+   "about": "What everybody sees when they open Open WebUI: the colors, the seasonal themes and what goes live when. We meet every other Monday, and one change a week is plenty.",
+   "members": [
+    {
+     "who": "You",
+     "role": "owner"
+    },
+    {
+     "who": "Mia Chen",
+     "role": "owner"
+    },
+    {
+     "who": "Jonas Weber",
+     "role": "member"
+    },
+    {
+     "who": "Priya Nair",
+     "role": "member"
+    }
+   ],
+   "pinned": [
+    {
+     "kind": "folders",
+     "name": "Theme work"
+    },
+    {
+     "kind": "knowledge",
+     "name": "Brand guidelines"
+    },
+    {
+     "kind": "models",
+     "name": "Theme Maker"
+    }
+   ],
+   "items": {
+    "folders": [
+     "Theme work",
+     "Seasonal themes"
+    ],
+    "models": [
+     "Color Coach",
+     "Theme Maker"
+    ],
+    "knowledge": [
+     "Brand guidelines",
+     "Theme recipes"
+    ],
+    "prompts": [
+     "Name a theme",
+     "Palette from a mood"
+    ],
+    "skills": [
+     "Contrast check",
+     "Light mode twin"
+    ],
+    "tools": [
+     "Palette Export"
+    ]
+   }
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "code": "HELP",
+   "icon": "🛟",
+   "parent": "",
+   "private": true,
+   "made": 361440,
+   "about": "Questions from the help channel end up here when nobody can answer them right away.",
+   "members": [
+    {
+     "who": "Priya Nair",
+     "role": "owner"
+    },
+    {
+     "who": "You",
+     "role": "member"
+    }
+   ],
+   "pinned": [
+    {
+     "kind": "folders",
+     "name": "Help desk"
+    },
+    {
+     "kind": "knowledge",
+     "name": "Theme Designer Pro handbook"
+    }
+   ],
+   "items": {
+    "folders": [
+     "Help desk"
+    ],
+    "models": [
+     "Theme Support"
+    ],
+    "knowledge": [
+     "Team handbook",
+     "Theme Designer Pro handbook"
+    ],
+    "prompts": [],
+    "skills": [
+     "Theme help"
+    ],
+    "tools": []
+   }
+  },
+  {
+   "id": "motion",
+   "name": "Motion",
+   "code": "FX",
+   "icon": "✨",
+   "parent": "design",
+   "private": false,
+   "made": 351360,
+   "about": "Everything that moves. A script goes in once it runs on the old laptop, on battery, with a long chat open.",
+   "members": [
+    {
+     "who": "Jonas Weber",
+     "role": "owner"
+    },
+    {
+     "who": "You",
+     "role": "member"
+    },
+    {
+     "who": "Mia Chen",
+     "role": "member"
+    }
+   ],
+   "pinned": [
+    {
+     "kind": "knowledge",
+     "name": "Canvas FX guide"
+    },
+    {
+     "kind": "folders",
+     "name": "Canvas FX"
+    }
+   ],
+   "items": {
+    "folders": [
+     "Canvas FX"
+    ],
+    "models": [
+     "Canvas FX Author"
+    ],
+    "knowledge": [
+     "Canvas FX guide"
+    ],
+    "prompts": [
+     "Canvas FX script"
+    ],
+    "skills": [
+     "Canvas FX script"
+    ],
+    "tools": []
+   }
+  },
+  {
+   "id": "accessibility",
+   "name": "Accessibility",
+   "code": "A11Y",
+   "icon": "👓",
+   "parent": "",
+   "private": false,
+   "made": 126720,
+   "about": "For everyone who reads in Light, zooms in, or has Accessibility Mode on. We try each theme before it goes live and say what can't be read.",
+   "members": [
+    {
+     "who": "Priya Nair",
+     "role": "owner"
+    },
+    {
+     "who": "Jonas Weber",
+     "role": "member"
+    }
+   ],
+   "pinned": [],
+   "items": {
+    "folders": [],
+    "models": [],
+    "knowledge": [
+     "Theme Designer Pro handbook"
+    ],
+    "prompts": [],
+    "skills": [
+     "Contrast check"
+    ],
+    "tools": []
+   }
   }
  ],
  "themes": {

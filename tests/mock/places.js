@@ -39,7 +39,7 @@ module.exports = {
   },
   async 'sections and pages leave the sidebar and come back, and a new mode keeps that'(t) {
     let frame = await openSidebar(t);
-    t.is('the sections', await heads(frame), ['Pinned', 'Models', 'Channels', 'Folders', 'Chats']);
+    t.is('the sections', await heads(frame), ['Pinned', 'Teams', 'Models', 'Channels', 'Folders', 'Chats']);
     await frame.click('[data-more="models"]');
     await frame.click('.side-menu .mi:has-text("Hide from sidebar")');
     await frame.click('#side-user');
@@ -49,12 +49,17 @@ module.exports = {
     await t.page.keyboard.up('Shift');
     await frame.press('body', 'Escape');
     frame = await t.mode('light');
-    t.is('the sections without Models', await heads(frame), ['Pinned', 'Channels', 'Folders', 'Chats']);
-    t.is('the pages', await pages(frame), ['New Chat', 'Search', 'Workspace', 'Calendar']);
+    t.is('the sections without Models', await heads(frame), ['Pinned', 'Teams', 'Channels', 'Folders', 'Chats']);
+    t.is('the pages', await pages(frame), ['New Chat', 'Search', 'Workspace', 'Tasks', 'Calendar']);
     await frame.click('#side-user');
     await frame.hover('.user-menu [data-sub="sidebar"]');
     await frame.click('[role="menuitemcheckbox"]:has-text("Models")');
-    t.is('the sections with Models', (await heads(frame)).length, 5);
+    t.is('the sections with Models', (await heads(frame)).length, 6);
+    // The page of a folder is still there after a rebuild
+    await frame.press('body', 'Escape');
+    await frame.evaluate(() => window.__tdpPages.chat('folder:theme-work'));
+    frame = await t.mode('dark');
+    t.is('the folder in a new mode', await frame.isVisible('.folder-view'), true);
   },
   async 'a new folder takes a chat, shows it on its page, and starts one from there'(t) {
     let frame = await openSidebar(t);

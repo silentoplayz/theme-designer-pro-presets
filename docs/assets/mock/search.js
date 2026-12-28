@@ -213,7 +213,7 @@ window.TDPMock.add({
     const CROSS = 'focus-ring flex h-[1.6875rem] shrink-0 items-center justify-center rounded-lg text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0';
     const PICKED = () => (T.contrast() ? ['bg-base-200', 'dark:bg-base-800'] : ['bg-base-1000/[0.035]', 'dark:bg-base-0/[0.045]']);
     const HOVER = ['hover:bg-base-50/40', 'dark:hover:bg-base-800/40'];
-    const MENU = 'app-dropdown-menu rounded-xl! p-0.5! border border-base-100 dark:border-base-800 z-50 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg [&>button]:flex [&>button]:w-full [&>button]:h-[1.6875rem] [&>button]:items-center [&>button]:gap-2 [&>button]:rounded-xl! [&>button]:px-2! [&>button]:text-[0.8125rem] [&>button:hover]:bg-base-50/60 dark:[&>button:hover]:bg-base-800/60 [&>button_svg]:size-3.5 [&>hr]:my-0.5 [&>hr]:mx-1';
+    const MENU = 'app-dropdown-menu rounded-xl! p-0.5! border border-base-100 dark:border-base-800 z-50 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg [&>button,&>.dropdown-items>button]:flex [&>button,&>.dropdown-items>button]:w-full [&>button,&>.dropdown-items>button]:h-[1.6875rem] [&>button,&>.dropdown-items>button]:items-center [&>button,&>.dropdown-items>button]:gap-2 [&>button,&>.dropdown-items>button]:rounded-xl! [&>button,&>.dropdown-items>button]:px-2! [&>button,&>.dropdown-items>button]:text-[0.8125rem] [&>button:hover,&>.dropdown-items>button:hover]:bg-base-50/60 dark:[&>button:hover,&>.dropdown-items>button:hover]:bg-base-800/60 [&>button_svg,&>.dropdown-items>button_svg]:size-3.5 [&>hr,&>.dropdown-items>hr]:my-0.5 [&>hr,&>.dropdown-items>hr]:mx-1';
     const RULE = html`<hr class="border-base-100 dark:border-base-800">`;
     let hits = [], suggesting = false, suggestion = -1, panel = '', opener = null;
     const previewOn = () => S.preview ?? window.innerWidth >= 768;
@@ -1173,8 +1173,8 @@ Notes ~ + ~ Allow users to create and manage notes.
 Channels ~ + ~ Allow users to use channels for shared conversations.
 >Encrypted channels ~ - ~ Allow temporary end-to-end encrypted chats in direct messages and private groups. Messages are not saved.
 >Model Response Mode ~ [Thread | Channel] ~ Choose where model responses to root-level channel mentions are posted.
-Teams ~ - ~ Allow users to form teams and share items with them.
-Tasks ~ - ~ Allow users to track work as tasks in folders and hand it to models and agents.
+Teams ~ + ~ Allow users to form teams and share items with them.
+Tasks ~ + ~ Allow users to track work as tasks in folders and hand it to models and agents.
 Canvas ~ + ~ Allow users to draw shared whiteboards of boxes, arrows and ink that models can read and edit.
 Artifacts ~ + ~ Allow users to save, share and reuse pages and small apps that models build.
 User Status ~ + ~ Show user status information in the app.
@@ -1192,7 +1192,7 @@ Folders ~ + ~ Allow users to organize chats into folders.
 >Folder Max File Count ~ # ? Leave empty for unlimited ~ Maximum number of files allowed per folder.
 Memories ~ + ~ Allow users to save memories for more personalized responses.
 >Memory System Context ~ + ~ Include saved memories in the system context.
-Comments ~ - ~ Allow users to comment on workspace items, notes, and chats they can access.
+Comments ~ + ~ Allow users to comment on workspace items, notes, and chats they can access.
 Message Rating ~ + ~ Let users rate assistant responses.
 Community Sharing ~ + ~ Allow users to share chats with the Open WebUI community.
 Response Watermark ~ = ? Enter a watermark for the response. Leave empty for none. ~ Append a watermark to assistant responses when configured.

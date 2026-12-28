@@ -69,7 +69,6 @@
       <div class="flex justify-between mt-0.5 mb-2 mx-0.5 max-w-full" dir="ltr">
         <div class="ms-1 self-end flex items-center">
           <button type="button" id="input-menu-button" class="bg-transparent hover:bg-base-100/40 text-base-700 dark:text-base-0 dark:hover:bg-base-800/40 rounded-full size-[1.875rem] flex justify-center items-center outline-hidden focus:outline-hidden shrink-0" aria-label="More" aria-haspopup="true" data-tip="More">${svg('plus-alt', 'size-5')}</button>
-          <div aria-hidden="true" class="flex self-center w-[0.0625rem] h-4 mx-1 bg-base-200/50 dark:bg-base-800/50 shrink-0"></div>
         </div>
         <div data-box="picks" class="flex flex-1 items-center min-w-0 overflow-x-auto scrollbar-none"></div>
         <div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
@@ -757,13 +756,7 @@
             input.setAttribute('aria-activedescendant', `model-option-${shown.findIndex((it) => it.name === at)}`);
             menus.place();
           }
-          function pick(name) {
-            st.model = chat.model = name;
-            T.closeMenu();
-            boxes.forEach((box) => box.update());
-            drawHome();
-            T.save();
-          }
+          const pick = (name) => { T.closeMenu(); withModel(name); };
           input.addEventListener('input', draw);
           input.addEventListener('keydown', (e) => {
             const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -926,7 +919,7 @@
           const call = st.call = st.call || { stage: 'listening', said: 0, muted: false };
           // A rebuild ends the reply that was read out
           call.stage = 'listening';
-          T.fill(view, html`<div class="flex h-full justify-center"><div class="max-w-lg w-full h-full max-h-[100dvh] flex flex-col justify-between px-3 pb-3 md:px-6 md:pb-6">
+          T.fill(view, html`<div class="flex h-full justify-center"><div class="max-w-lg w-full h-full max-h-[100dvh] flex flex-col justify-between px-3 pb-3 voice-page">
             <div class="flex justify-center items-center flex-1 h-full w-full max-h-full"><button type="button" data-call="interrupt"></button></div>
             <div class="flex flex-col items-center gap-4 pb-4 w-full"><div class="z-10 line-clamp-1 text-sm font-normal" role="status" aria-live="polite"><button type="button" data-call="interrupt" data-text></button></div>
             <div class="flex items-center justify-center gap-4 z-10"><button type="button" data-call="mute"></button><button type="button" data-call="end" aria-label="End call" class="p-3 rounded-full bg-base-50 dark:bg-base-900">${icon('xmark', 'size-5')}</button></div></div>
@@ -938,7 +931,7 @@
             face.setAttribute('aria-label', stage === 'speaking' ? 'Stop speaking' : 'Voice call');
             // Its size goes with the voice in the original, which a reply that is read out has none of here
             if (stage === 'speaking' && T.pref('Voice/Display Emoji in Call', false)) T.fill(face, html`<div class="transition-all rounded-full" style="font-size: 11rem; width: 100%; text-align: center">${MOODS[(call.said + MOODS.length - 1) % MOODS.length]}</div>`);
-            else T.fill(face, stage === 'listening' ? html`<div data-face class="size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat" style="background-image: url('${chat.logo}')"></div>` : icon('dots', 'size-44 text-base-900 dark:text-base-400'));
+            else T.fill(face, stage === 'listening' ? html`<div data-face class="size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat" style="background-image: url('${chat.logo}')"></div>` : icon('dots', 'voice-dots text-base-900 dark:text-base-400'));
             view.querySelector('[data-text]').textContent = stage === 'thinking' ? TEXT.thinking : muted ? 'Muted' : TEXT[stage];
             mute.className = muted ? 'p-3 rounded-full transition-colors duration-200 bg-red-500 text-white' : 'p-3 rounded-full transition-colors duration-200 bg-base-50 dark:bg-base-900';
             mute.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
@@ -957,7 +950,7 @@
             if (call.muted || view.closest('[hidden]')) { heard = 0; return; }
             level = heard > 8 && heard < 30 ? Math.floor(Math.random() * 4) : 0;
             const picture = view.querySelector('[data-face]');
-            picture.className = ['size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-44 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-48 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-52 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat'][level];
+            picture.style.width = picture.style.height = 10 + level + 'rem';
             if (heard < 38) return;
             to('thinking');
             chat.send(LINES[call.said++ % LINES.length]);
@@ -990,6 +983,14 @@
 
       // ── All of it, set going ──
 
+      function withModel(name) {
+        st.model = chat.model = name;
+        boxes.forEach((box) => box.update());
+        drawHome();
+        T.save();
+      }
+      // A new chat with a model of the workspace, as a team's page links it
+      T.chatWith = (name) => { T.chat('new'); withModel(name); };
       chat.model = st.model;
       const main = composer(wrap, { side: false, list: chat.list, key: chat.key, draft: chat.key, send: (text, opts) => chat.send(text, opts) });
       T.on(chat.list, 'click', '.followup', (hit) => follow(main, hit));

@@ -17,16 +17,16 @@ const palette = (t) => t.page.evaluate(() => ['h', 'c', 'l'].map((id) => Number(
 
 module.exports = {
   async 'a link opens the note, canvas, artifact, channel, chat or workspace it names'(t) {
-    const { notes, canvases, artifacts, channels, chats } = t.contents, frame = await t.mock();
+    const { notes, canvases, artifacts, channels, chats, tasks, teams } = t.contents, frame = await t.mock();
     const front = () => frame.evaluate(() => (document.querySelector('.page-tab.active, .page-tab [aria-selected="true"], .panel-tab .tab-main[aria-selected="true"]') || document.body).textContent.replace(/\s+/g, ' ').trim());
     const wrong = [];
-    for (const [kind, list] of Object.entries({ notes, canvases, artifacts, channels: channels.map((c) => ({ id: c.name, title: c.name })), chats: chats.map((c) => ({ id: c.key, title: c.title })) })) {
+    for (const [kind, list] of Object.entries({ notes, canvases, artifacts, channels: channels.map((c) => ({ id: c.name, title: c.name })), tasks: tasks.map((x) => ({ id: x.id, title: `#${x.number}` })), teams: teams.map((x) => ({ id: x.id, title: x.name })), chats: chats.map((c) => ({ id: c.key, title: c.title })) })) {
       for (const { id, title } of list) {
         await follow(frame, `/${kind}/${id}`);
         const at = await front();
         if (!at.includes(title)) wrong.push(`/${kind}/${id} is at "${at}"`);
         // A page each, or the row of tabs gets long
-        if (kind !== 'chats') await frame.evaluate(() => { const close = document.querySelector('.page-tab.active [aria-label^="Close"], .page-tab.active .tab-close'); if (close) close.click(); });
+        if (!['chats', 'teams'].includes(kind)) await frame.evaluate(() => { const close = document.querySelector('.page-tab.active [aria-label^="Close"], .page-tab.active .tab-close'); if (close) close.click(); });
       }
     }
     await follow(frame, '/workspace/skills');

@@ -31,7 +31,6 @@ window.TDPMock.add({
 .td-slider.bg-slide { flex-shrink: 0; width: 160px; }
 .td-slider.bg-slide input { height: 16px; }
 .td-slider.bg-slide input:disabled { cursor: default; }
-.bg-row.is-missing { opacity: 0.5; }
 .bg-val { flex-shrink: 0; width: 2.6rem; font-variant-numeric: tabular-nums; text-align: right; }
 .bg-row.has-place { flex-wrap: wrap; row-gap: 8px; padding-top: 10px; border-top: 1px solid var(--td-line); }
 .bg-place { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; padding-left: 54px; }
@@ -55,7 +54,7 @@ window.TDPMock.add({
 
     // The designer's list. What the mock calls them, where it has them
     const PAGES = [['workspace', 'Workspace', ['workspace']], ['notes', 'Library (Notes)', ['library', 'canvas', 'artifact']], ['calendar', 'Calendar', ['calendar']],
-      ['tasks', 'Tasks'], ['teams', 'Teams'], ['channels', 'Channels', ['channel']], ['settings', 'Settings', []], ['automations', 'Automations', ['automations']], ['playground', 'Playground', ['playground']]];
+      ['tasks', 'Tasks', ['tasks', 'task']], ['teams', 'Teams', []], ['channels', 'Channels', ['channel']], ['settings', 'Settings', []], ['automations', 'Automations', ['automations']], ['playground', 'Playground', ['playground']]];
 
     // ── The pictures ──
 
@@ -69,7 +68,9 @@ window.TDPMock.add({
     // The page in front of the chat. Beside each other, the chat shows, and so does its picture
     function pageInFront() {
       const page = main.classList.contains('page-mode') && T.active();
-      return page ? PAGES.find(([, , names]) => names && names.includes(page.name))?.[0] || 'other' : '';
+      if (page) return PAGES.find(([, , names]) => names.includes(page.name))?.[0] || 'other';
+      // A team stands where a chat does, and has the chat's picture for as long as it has none
+      return window.__tdpChat.key().startsWith('team:') && drawable('teams') ? 'teams' : '';
     }
 
     const CANVAS = '#owui-theme-canvas-bg:not([style*="display: none"])', WITH_ANIMATION = `body:has(> ${CANVAS})`;
@@ -124,6 +125,7 @@ window.TDPMock.add({
     }
     paint();
     window.addEventListener('tdp:page', paint);
+    window.addEventListener('tdp:chat', paint);
     window.addEventListener('tdp:picture', paint);
     new MutationObserver(paint).observe(main, { attributes: true, attributeFilter: ['class'] });
 
@@ -141,12 +143,12 @@ window.TDPMock.add({
 
     const slider = (name, value, off, data) => html`<label class="td-slider td-thin bg-slide"><input type="range" min="0" max="100" step="5" value="${value}" aria-label="${name}" ${T.raw(data)}${off ? T.raw(' disabled') : ''}></label><span class="bg-val">${value}%</span>`;
 
-    function pageRow([key, name, names]) {
+    function pageRow([key, name]) {
       const picture = pictureOf(key), isChat = picture?.source === 'chat', page = key === 'settings' ? 'Page, with the admin settings' : 'Page';
       return {
-        key, name, picture, isMissing: !names,
-        says: !names ? 'Page, not in this preview' : !picture ? `${page}, none set` : isChat ? `${page}, showing ${scope === 'p' ? 'your' : 'each person\'s own'} Chat Background Image` : page,
-        place: names && { hint: 'https://example.com/background.jpg', label: `${name} picture address`, chat: true },
+        key, name, picture,
+        says: !picture ? `${page}, none set` : isChat ? `${page}, showing ${scope === 'p' ? 'your' : 'each person\'s own'} Chat Background Image` : page,
+        place: { hint: 'https://example.com/background.jpg', label: `${name} picture address`, chat: true },
       };
     }
     const rows = () => [
@@ -166,7 +168,7 @@ window.TDPMock.add({
     function drawRows() {
       const list = host.querySelector('.bg-list'), all = rows();
       const at = list.contains(document.activeElement) && document.activeElement, held = at && [at.closest('.bg-row').dataset.bg, at.dataset.bgDo];
-      T.fill(list, html`${all.map(({ key, name, says, picture, place, isMissing }) => html`<div class="bg-row${place || isMissing ? ' has-place' : ''}${isMissing ? ' is-missing' : ''}" data-bg="${key}">
+      T.fill(list, html`${all.map(({ key, name, says, picture, place }) => html`<div class="bg-row${place ? ' has-place' : ''}" data-bg="${key}">
         <div class="bg-head"><span class="bg-thumb"></span><span class="bg-text"><span class="bg-name">${name}</span><span class="bg-kind">${says}</span></span></div>
         <div class="bg-controls"><span class="bg-label">Opacity</span>${slider(`Opacity of ${name}`, picture ? picture.share : 100, !picture, 'data-bg-share')}</div>
         ${place && placeMarkup(picture, place)}</div>`)}`);
