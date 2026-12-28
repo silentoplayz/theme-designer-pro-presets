@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The calendar, after components/calendar/ of Open WebUI 0.14.3: month, week and
  * day, which calendars show, and the dialogs for an event and for a calendar.

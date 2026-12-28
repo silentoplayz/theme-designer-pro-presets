@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * Automations, after components/automations/ and AutomationModal.svelte of Open
  * WebUI 0.14.3: the list, the page of one with its runs, and the dialog for a new one.

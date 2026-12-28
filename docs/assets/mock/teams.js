@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * Teams, after components/teams/ and admin/Users/Teams.svelte of Open WebUI 0.14.3: their
  * section in the sidebar, the page of one, its dialogs, and Settings > Teams.

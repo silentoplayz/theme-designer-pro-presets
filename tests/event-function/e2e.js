@@ -6333,7 +6333,6 @@ async function openStudio() {
     if (!file.startsWith(REPO_ROOT + path.sep) || !fs.existsSync(file)) return route.fulfill({ status: 404 });
     return route.fulfill({ status: 200, body: fs.readFileSync(file), headers: { 'Access-Control-Allow-Origin': '*' } });
   });
-  await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -9407,29 +9406,19 @@ const updateRows = (page) => page.$$eval('#update-results-list [data-update-inde
   return `${row.innerText.split('\n')[0]}: ${button.innerText}${button.disabled ? ', done' : ''}`;
 }));
 
-test('the designer asks Google for a font only while Enable Google Fonts is on, and has its text in Inter either way', async ({ admin }) => {
-  const isGoogles = (url) => /(^|\.)(googleapis|gstatic)\.com$/.test(new URL(url).hostname);
-  const inUse = (page) => page.evaluate(async () => {
+test('the designer asks Google for nothing, and has its text in Inter', async ({ admin }) => {
+  const page = await openGallery(admin, {}, { community: false });
+  const now = await page.evaluate(async () => {
     await document.fonts.ready;
     const family = (at) => getComputedStyle(document.querySelector(at)).fontFamily;
     return { inter: [...document.fonts].filter((f) => /Inter/.test(f.family)).map((f) => f.status).join(), text: family('body'), code: family('.slider-val') };
   });
-  try {
-    for (const on of [false, true, false]) {
-      await setValves(admin, { enable_google_fonts: on });
-      const page = await openGallery(admin, {}, { community: false });
-      const asked = page.asked.filter(isGoogles), now = await inUse(page);
-      if (on && !(asked.length === 1 && /family=JetBrains\+Mono&/.test(asked[0]))) throw new Error('switched on it asked Google for: ' + JSON.stringify(asked));
-      if (!on && asked.length) throw new Error('switched off it still asked Google for: ' + JSON.stringify(asked));
-      if (now.inter !== 'loaded' || !/^"?Inter/.test(now.text)) throw new Error(`${on ? 'on' : 'off'}, the text isn't in Open WebUI's Inter: ` + JSON.stringify(now));
-      if (!/JetBrains Mono.*monospace$/.test(now.code)) throw new Error('code has no font to fall back on: ' + now.code);
-      expectNoErrors(page);
-      await page.context().close();
-    }
-  } finally {
-    await setValves(admin, {});
-    await resetGallery(admin);
-  }
+  const asked = page.asked.filter((url) => /(^|\.)(google|googleapis|gstatic)\.com$/.test(new URL(url).hostname));
+  if (asked.length) throw new Error('it asked Google for: ' + JSON.stringify(asked));
+  if (now.inter !== 'loaded' || !/^"?Inter/.test(now.text)) throw new Error("the text isn't in Open WebUI's Inter: " + JSON.stringify(now));
+  if (!/monospace$/.test(now.code)) throw new Error('code has no font to fall back on: ' + now.code);
+  expectNoErrors(page);
+  await page.context().close();
 });
 
 test('a catalog entry with an object where text belongs doesn\'t keep the gallery from being drawn', async ({ admin }) => {

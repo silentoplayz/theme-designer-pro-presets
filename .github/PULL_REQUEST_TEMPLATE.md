@@ -16,6 +16,7 @@
 ### All Presets
 - [ ] Files are in the correct directory with `lowercase_with_underscores` naming
 - [ ] Ran `node scripts/validate.js` locally — no errors
+- [ ] It's my own work, or I may share it, and I share it under the [MIT License](https://github.com/silentoplayz/theme-designer-pro-presets/blob/main/LICENSE)
 
 ### Canvas FX (the [house standard](canvas-fx/README.md))
 - [ ] Runs in the worker: no `document`, `window`, `localStorage` or `alert`, and no heartbeat

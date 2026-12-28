@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The editor for code, after common/CodeEditor.svelte and chat/FileNav/FileCodeEditor.svelte of
  * Open WebUI 0.14.3. Both are CodeMirror. T.code(element, options) puts one into an element:

@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The keyboard shortcuts, after lib/shortcuts.ts and (app)/+layout.svelte. The keys are the
  * ones on Settings > Keyboard, a changed one included, and its first switch turns them all off.

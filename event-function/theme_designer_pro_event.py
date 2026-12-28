@@ -350,8 +350,6 @@ OPEN_WEBUI_FONT = "/assets/fonts/Inter-Variable.ttf"  # the designer's text
 # address and an address typed into Load from URL come on top, within Allowed
 # Import Domains. A picture a theme names by address is loaded by every page.
 OUTSIDE = {
-    # each time somebody opens the designer, while Enable Google Fonts is on
-    "code_font": "https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap",
     # when they look at Community Themes, or for updates
     "updates": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
     "catalog": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/docs/catalog.json",
@@ -501,10 +499,6 @@ class Valves(BaseModel):
     enable_theme_update_checks: bool = Field(
         default=True,
         description="Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL.",
-    )
-    enable_google_fonts: bool = Field(
-        default=False,
-        description="Load the designer's font for code, JetBrains Mono, from Google Fonts each time somebody opens the designer. When disabled, the designer asks Google for nothing and shows code in the device's own font. All other text uses Inter, which comes with Open WebUI.",
     )
     enable_community_themes: bool = Field(
         default=True,
@@ -3191,6 +3185,36 @@ class Event:
 # them, which is why they bring their own imports. The first reloads this file
 # on all workers when its code is saved. The second lets several plugins put
 # their pieces into loader.js and custom.css without overwriting each other.
+# They come from github.com/Classic298/open-webui-plugins under this license:
+#
+#   BSD 3-Clause License
+#
+#   Copyright (c) 2026, Classic298
+#
+#   Redistribution and use in source and binary forms, with or without
+#   modification, are permitted provided that the following conditions are met:
+#
+#   1. Redistributions of source code must retain the above copyright notice, this
+#      list of conditions and the following disclaimer.
+#
+#   2. Redistributions in binary form must reproduce the above copyright notice,
+#      this list of conditions and the following disclaimer in the documentation
+#      and/or other materials provided with the distribution.
+#
+#   3. Neither the name of the copyright holder nor the names of its
+#      contributors may be used to endorse or promote products derived from
+#      this software without specific prior written permission.
+#
+#   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+#   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+#   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+#   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+#   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+#   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+#   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+#   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+#   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+#   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import asyncio
 import logging
@@ -6061,7 +6085,7 @@ const SettingsTab = (() => {
 
     // What Settings' search box finds the tabs by
     const KEYWORDS = 'themes designer pro colors colours palette css canvas fx gradient appearance';
-    // Heroicons' swatch
+    // Heroicons' swatch: MIT License, Copyright (c) Tailwind Labs, Inc.
     const ICON = '<svg class="size-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg>';
     const STYLE = `
 .tdp-settings-panel { display: none; position: relative; min-height: 0; flex: 1 1 auto; flex-direction: column; }
@@ -8066,7 +8090,7 @@ DESIGNER_MARKUP = r"""<!DOCTYPE html>
             window.addEventListener('pagehide', () => around.removeEventListener('owui-theme-source', match));
         })();
     </script>
-{{raw:CODE_FONT}}    <style>
+    <style>
 /* Letters only: the symbols on buttons come from the device, as they always have */
 @font-face {
     font-family: 'Inter'; src: url('{{raw:TEXT_FONT}}'); font-weight: 100 900; font-display: swap;
@@ -8805,7 +8829,6 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><b>Enable Gradient Builder</b></td><td>On</td><td>Off: hides the Gradient tab. Gradients that are already saved keep being served.</td></tr>
                             <tr><td><b>Enable AI Consultant</b></td><td>On</td><td>Shows the <b>AI</b> button in the designer (see Section 5).</td></tr>
                             <tr><td><b>Enable Theme Update Checks</b></td><td>On</td><td>Off: hides the <b>Updates</b> button and each theme&rsquo;s update check, and the designer makes no update requests (see Section 15).</td></tr>
-                            <tr><td><b>Enable Google Fonts</b></td><td>Off</td><td>On: the designer loads its font for code, JetBrains Mono, from Google Fonts each time it opens. Off: it asks Google for nothing and shows code in the device&rsquo;s own font. All other text uses Inter, which comes with Open WebUI.</td></tr>
                             <tr><td><b>Enable Community Themes</b></td><td>On</td><td>Off: hides the Community Themes browser and skips its catalog fetch (see Section 20).</td></tr>
                             <tr><td><b>Enable Auth Page Theming</b></td><td>On</td><td>Off: hides every <b>Shows on</b> choice and sets each to <b>App</b>, so login pages keep Open WebUI&rsquo;s own look. Opening the designer while it&rsquo;s off saves them as <b>App</b>, so turning the valve back on leaves them there until you pick again.</td></tr>
                             <tr><td><b>Draft Mode Default</b></td><td>Off</td><td>On: the instance designer opens in Draft mode on every load, reloads included, even after you publish (see Section 9).</td></tr>
@@ -10214,7 +10237,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
                     <li><b>Canvas FX animations are lagging.</b> Heavy mathematically complex animations can drain resources. Ensure your browser supports <code>OffscreenCanvas</code> (indicated by the green <b>Background Worker</b> badge in the designer UI). Note: the badge is a pre-launch prediction (browser capability plus a static scan of the script source), so a script that only fails at runtime still falls back to the main thread without the badge changing. If your script runs on the main thread, keep animations simple. Even with Web Workers, massive particle counts or heavy calculations can still consume significant CPU/GPU resources.</li>
                     <li><b>My theme doesn't apply to other users.</b> Check first that you published it: a Draft never leaves the designer. A proxy that blocks some of the function&rsquo;s paths is the other common cause; see Section 21. The bootloader serves the theme to all users on page load from <code>{{html:BASE}}/theme.css</code>. If the theme files are missing from <code>DATA_DIR/theme/</code>, the bootloader has nothing to serve. Verify the endpoint works by navigating directly to <code>{{html:BASE}}/theme.css</code> in your browser; it should return CSS content. A user with a personal theme sees theirs instead of the instance theme: <b>Use instance theme</b> in their <b>Themes</b> tab puts them back, and turning <b>Allow Personal Themes</b> off puts everyone back without deleting anything.</li>
                     <li><b>Theme changes aren't appearing live on other devices/browsers.</b> A reverse proxy that buffers the live updates is the usual cause. See Section 21 for the fix. The function sends <code>X-Accel-Buffering: no</code>, which nginx honors unless <code>proxy_ignore_headers</code> removes it; <code>proxy_buffering off</code> also covers proxies and CDNs that ignore the header. Quick diagnostic: open DevTools &rarr; Network tab on the non-working device and check that the request to <code>{{html:BASE}}/events</code> stays open (pending).</li>
-                    <li><b>After setting security headers, the designer doesn&rsquo;t open in Settings, or Community Themes stay empty.</b> Open WebUI&rsquo;s hardening guide shows <code>XFRAME_OPTIONS=DENY</code> and a sample <code>CONTENT_SECURITY_POLICY</code>. On Open WebUI 0.14.0 and 0.14.1, set <code>XFRAME_OPTIONS=SAMEORIGIN</code> instead. In the policy, add <code>https://raw.githubusercontent.com</code> to <code>connect-src</code>, with any other address you import from, and <code>https:</code> to <code>img-src</code> if you use pictures from other sites. With <b>Enable Google Fonts</b> on, also add <code>https://fonts.googleapis.com</code> to <code>style-src</code>, and <code>font-src 'self' https://fonts.gstatic.com</code>.</li>
+                    <li><b>After setting security headers, the designer doesn&rsquo;t open in Settings, or Community Themes stay empty.</b> Open WebUI&rsquo;s hardening guide shows <code>XFRAME_OPTIONS=DENY</code> and a sample <code>CONTENT_SECURITY_POLICY</code>. On Open WebUI 0.14.0 and 0.14.1, set <code>XFRAME_OPTIONS=SAMEORIGIN</code> instead. In the policy, add <code>https://raw.githubusercontent.com</code> to <code>connect-src</code>, with any other address you import from, and <code>https:</code> to <code>img-src</code> if you use pictures from other sites.</li>
                     <li><b>Theme reverts after disabling the function.</b> Toggling the function OFF triggers the <code>function.disabling</code> lifecycle event, which broadcasts a <code>theme-disable</code> SSE event to strip the theme from all clients. The CSS fragment is withdrawn from <code>/static/custom.css</code> at the same time, while the loader fragment stays published in an inactive state so its SSE connection survives. When re-enabled, the <code>function.enabling</code> event republishes everything automatically. While the function is off, the designer, saves, the library, the AI Consultant and picture uploads answer 503 &ldquo;Theme Designer Pro is currently disabled&rdquo;, while <code>theme.css</code> and <code>state.json</code> answer empty and the live connection stays open.</li>
                     <li><b>Function toggle cleanup details.</b> The <code>theme-disable</code> SSE event removes 5 injected DOM elements by ID: <code>owui-dev-live-theme</code> (main CSS), <code>owui-theme-canvas-bg</code> (canvas), <code>owui-theme-bg-color</code> (background div), <code>owui-canvas-script-runner</code> (canvas script), and <code>owui-tdp-hidden-bg</code> (the Backgrounds tab&rsquo;s rules). It also clears the in-memory theme state, the localStorage cache, and this browser&rsquo;s copy of a personal theme, then reloads <code>/static/custom.css</code> so the palette drops out. A Factory Reset sends the same event marked as a reset, and pages then fetch whatever theme is left (a personal theme, or none) over the usual two-second spread instead of stripping it.</li>
                     <li><b>Live push stopped working after re-saving the function.</b> This should not happen: SSE connections are kept on <code>app.state</code> and survive function hot-reloads. If you do experience this, check that the SSE endpoint is reachable at <code>{{html:BASE}}/events</code>. The server sends a heartbeat every 15 seconds. After a dropped connection, the page reconnects in about 3 seconds; after an HTTP error, such as a proxy&rsquo;s 502, it waits longer each time, up to about 90 seconds.</li>
@@ -10284,7 +10307,7 @@ location.reload();</code></pre>
                 <p><b>Theme Designer Pro is an event function provided for educational and customization purposes. By using this function, you acknowledge and agree to the following:</b></p>
                 <ul>
                     <li><b>Compliance Responsibility:</b> As of Open WebUI v0.6.6+, the software license strictly prohibits altering, removing, obscuring, or replacing any "Open WebUI" branding (including the name, logo, or distinguishing visual identifiers) in deployments where <b>more than 50 people have direct access</b> within any rolling 30-day period, unless you have the copyright holder&rsquo;s written permission or an enterprise license.</li>
-                    <li><b>Administrative Burden:</b> The responsibility to ensure compliance with the Open WebUI License rests <b>entirely</b> with the server administrator. The license itself doesn&rsquo;t mention color palettes, but <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a> lists changing the color scheme to your own branding as not allowed without an enterprise license. If the branding clause applies to your deployment and you aren&rsquo;t sure about a theme, ask Open WebUI first. In any case, don&rsquo;t use the designer, its Style Overrides tab included, to hide, obscure or alter the Open WebUI logo and branding.</li>
+                    <li><b>Administrative Burden:</b> The responsibility to ensure compliance with the Open WebUI License rests <b>entirely</b> with the server administrator. The license itself doesn&rsquo;t mention color palettes, but <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a> lists changing the color scheme to your own branding as not allowed without an enterprise license. The same goes for adding your organization&rsquo;s name or logo, for example in a picture for the sign-in page. If the branding clause applies to your deployment and you aren&rsquo;t sure about a theme, ask Open WebUI first. In any case, don&rsquo;t use the designer, its Style Overrides tab included, to hide, obscure or alter the Open WebUI logo and branding.</li>
                     <li><b>Liability Waiver:</b> The author of Theme Designer Pro (@G30) shall not be held liable for any material breach of license, legal action, or service termination resulting from the use or misuse of this function on a hosted or distributed Open WebUI instance.</li>
                     <li><b>Exceptions:</b> The license allows branding changes in a deployment where 50 or fewer people have direct access in any rolling 30-day period, or with the copyright holder&rsquo;s written permission, or with an enterprise license.</li>
                 </ul>
@@ -10394,6 +10417,7 @@ const Dom = (() => {
 
     // ── Icons ──
 
+    // Some are Feather's: MIT License, Copyright (c) 2013-2023 Cole Bemis
     const ICONS = {
         chevron: html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
         search: html`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
@@ -19651,7 +19675,6 @@ DESIGNER = Template("DESIGNER_MARKUP", DESIGNER_MARKUP)
 DOCS = Template("DESIGNER_DOCS", DESIGNER_DOCS)
 NOTICE_PAGE = Template("NOTICE_MARKUP", NOTICE_MARKUP)
 SCRIPT_TAG = Template("a script", "<script>{{script:CODE}}</script>\n")
-STYLESHEET = Template("a stylesheet", '    <link href="{{attr:URL}}" rel="stylesheet">\n')
 
 # In this order, after SHARED_JS. Each is a script of its own, so that an error
 # in the browser's console names the part it is in.
@@ -19754,7 +19777,6 @@ def render_designer(scope: Scope, valves, saved: str | None, has_own: bool, libr
     return DESIGNER.fill(
         SCOPE=Source(' data-tdp-scope="me"' if personal else ""),
         TEXT_FONT=Source(OPEN_WEBUI_FONT),
-        CODE_FONT=STYLESHEET.fill(URL=OUTSIDE["code_font"]) if valves.enable_google_fonts else Source(),
         STYLE=Source(DESIGNER_STYLE),
         CONFIG=config,
         SAVED=saved,

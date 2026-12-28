@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The settings that change how everything looks, not only the chat: Font Family,
  * Accessibility Mode, Colors, Chat Background Image, the banners, the name of the

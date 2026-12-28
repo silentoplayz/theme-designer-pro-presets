@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * Settings > Functions, after admin/Functions.svelte and what it opens: the editor, the Valves of a
  * function or a tool (common/Valves.svelte) and the dialog behind the heart (ManifestModal.svelte).

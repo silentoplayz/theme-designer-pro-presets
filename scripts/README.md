@@ -342,4 +342,4 @@ npm run build:og
 # or: node scripts/render-og-image.js [--force]
 ```
 
-`--force` draws it even when nothing changed, for an edit to the site's colors or fonts that the template picks up without changing. It needs Google Chrome installed, which GitHub's Ubuntu runners have, and loads its fonts from Google Fonts.
+`--force` draws it even when nothing changed, for an edit to the site's colors or fonts that the template picks up without changing. It needs Google Chrome installed, which GitHub's Ubuntu runners have. The fonts are the website's own.

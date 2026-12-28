@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * What Settings > Preferences changes in the messages of a chat, after UserMessage.svelte,
  * ResponseMessage.svelte and StructuredOutputRenderer.svelte in chat/Messages/ of Open WebUI 0.14.3.

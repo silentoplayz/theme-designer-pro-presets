@@ -50,4 +50,27 @@ module.exports = {
     await t.page.mouse.click(...at);
     await t.until('Workspace', () => frame.evaluate(() => { const title = document.querySelector('.page-tab:not(.off) .t'); return title?.textContent === 'Models' || String(title?.textContent); }));
   },
+  async 'no page asks Google for anything: the fonts are the website\'s own, and the licenses of others are a click away'(t) {
+    const base = t.page.url(), asked = [];
+    t.page.on('request', (request) => asked.push(request.url()));
+    for (const [name, at] of Object.entries(PAGES)) {
+      await t.page.goto(new URL(at, base).href);
+      const got = await t.page.evaluate(async () => {
+        const loaded = await Promise.all(['400 16px Geist', '400 16px "Geist Mono"', 'italic 400 16px "Instrument Serif"'].map((font) => document.fonts.load(font).then((faces) => faces.length)));
+        const link = document.querySelector('a[href$="LICENSES.txt"]');
+        return { loaded, license: await fetch(link.href).then((r) => r.text()) };
+      });
+      t.is(`${name}: its fonts`, got.loaded, [1, 1, 1]);
+      t.is(`${name}: whose licenses`, ['Open WebUI Inc.', 'Tailwind Labs', 'Luca Burgio', 'Cole Bemis', 'Lucide Icons'].filter((who) => !got.license.includes('Copyright (c)') || !got.license.includes(who)), []);
+    }
+    t.is('what Google was asked for', asked.filter((url) => /(google|googleapis|gstatic)\.com$/.test(new URL(url).hostname)), []);
+  },
+  async 'the picture for links to the site can be drawn'(t) {
+    // scripts/render-og-image.js does it on GitHub, but only when the gallery has grown
+    await t.context.route('**/__og.html', (route) => route.fulfill({ contentType: 'text/html', path: require('path').join(__dirname, '../../scripts/og-image.html') }));
+    await t.page.goto(new URL('../__og.html', t.page.url()).href);
+    const og = () => t.page.evaluate(() => window.__og && (window.__og.error || window.__og.chips.length));
+    await t.until('the picture', async () => (await og()) !== undefined || 'not there');
+    t.is('its chips', await og(), 4);
+  },
 };

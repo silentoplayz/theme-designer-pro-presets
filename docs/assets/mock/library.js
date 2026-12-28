@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The Library: the list of notes (library/Library.svelte, notes/Notes.svelte,
  * notes/Notes/NoteItem.svelte) and the note editor (notes/NoteEditor.svelte,

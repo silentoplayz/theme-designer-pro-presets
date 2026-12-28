@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The message box and what hangs on it, after chat/MessageInput.svelte and its
  * folder in Open WebUI 0.14.3: typing, commands, attachments, the + and model

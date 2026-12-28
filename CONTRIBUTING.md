@@ -136,6 +136,12 @@ The form is for new themes: the bot turns down a name whose file is in `themes/`
 
 ---
 
+## 📜 License
+
+Whatever you contribute, by a form or a pull request, you share under this repository's [MIT License](LICENSE). Contribute only what you made yourself or may share under it. If it builds on someone else's work, name them and keep their license notice in the file.
+
+---
+
 ## 🔄 Curation Process
 
 1. **Submit** — via the automated [Theme Submission form](https://github.com/silentoplayz/theme-designer-pro-presets/issues/new?template=theme-submission.yml), the [preset submission form](https://github.com/silentoplayz/theme-designer-pro-presets/issues/new?template=preset-submission.yml) for an animation or a gradient, or a manual PR

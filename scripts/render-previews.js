@@ -75,12 +75,11 @@ async function render(themePath, outDir) {
     const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: SCALE });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    // The theme comes from disk and the site from the server; only the
-    // site's Google Fonts are fetched from outside
+    // The theme comes from disk and the site from the server, nothing from outside
     await page.route('**/*', (route) => {
       const url = route.request().url();
       if (url === themeUrl) return route.fulfill({ path: themePath, contentType: 'application/json' });
-      if (url.startsWith(site) || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url)) return route.continue();
+      if (url.startsWith(site)) return route.continue();
       return route.abort();
     });
     await page.goto(site + 'studio/#theme=' + encodeURIComponent(themeUrl));

@@ -165,3 +165,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit presets, the quality ba
 ## 📜 License
 
 [MIT](LICENSE). Free to use, change and share.
+
+Some parts are by others and keep their own license: the mock Open WebUI on the website contains code of Open WebUI, and the website also uses fonts and icons by others. [docs/LICENSES.txt](docs/LICENSES.txt) lists them. The event function contains two blocks by Classic298, with their license above them, and animations based on someone's work name it at their top.
+
+Theme Designer Pro is a community project and not an official product of Open WebUI Inc.

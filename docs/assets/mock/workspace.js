@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The workspace, after components/workspace/ of Open WebUI 0.14.3: models, knowledge,
  * prompts, skills and tools. One list serves all five, and each kind has its editor.

@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * Tasks, after components/tasks/ and the comments of Open WebUI 0.14.3: the list and
  * the board, the page of one task, and the dialogs for a new one and for a folder's statuses.

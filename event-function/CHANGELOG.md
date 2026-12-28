@@ -25,7 +25,7 @@ New:
 
 - **You can see what it does before you install it.** The file starts with a guide: every address it answers and who may use it, every file it writes, everything it keeps in the browser, and every other site it asks. A test compares the guide with the code and fails when they don't agree.
 - **Pages load about half the CSS.** Before compression, a published theme has 45 KB on average instead of 87, and with every row of the Surfaces tab in use 159 KB instead of 454.
-- **The designer no longer asks Google for its fonts,** which told Google the IP address of whoever opened it. Its text uses the copy of Inter that comes with Open WebUI, and code shows in the device's own font. The new setting **Enable Google Fonts** is off. It brings JetBrains Mono, the former font for code, back from Google.
+- **The designer no longer asks Google for its fonts,** which told Google the IP address of whoever opened it. Its text uses the copy of Inter that comes with Open WebUI, and code shows in the device's own font.
 - **AI Consultant Model is a list.** It offers the models of your instance by name, where you had to type an ID before. An ID you typed stays chosen. If there is no model with that ID, the list says "(not available)".
 - **OLED and Her are no longer sent to pages,** because Open WebUI 0.14 has neither mode. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. The designer has buttons for System, Dark and Light.
 - **The Show In Admin Panel setting is gone,** with the page it added. Open WebUI 0.14 has no such bar. The **Themes** tab in Settings is the way in.

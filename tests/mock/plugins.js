@@ -56,13 +56,13 @@ module.exports = {
     await button(frame, 'Valves').click();
     const shown = () => frame.locator('.fn-valves [data-do^="own:"]').evaluateAll((list) => list.map((e) => e.dataset.do.slice(4)));
     t.is('the valves', await shown(), names);
-    await frame.click('[data-do="own:enable_google_fonts"]');
-    await frame.click('[data-do="flip:enable_google_fonts"]');
+    await frame.click('[data-do="own:enable_canvas_api_access"]');
+    await frame.click('[data-do="flip:enable_canvas_api_access"]');
     await frame.click('[data-do="own:designer_url"]');
     t.is('what a custom one starts with', await frame.inputValue('[data-valve="designer_url"]'), '/api/v1/theme-designer');
     await frame.fill('[data-valve="designer_url"]', '/api/v1/colors');
     frame = await t.mode('light');
-    t.is('in a new mode', [await frame.inputValue('[data-valve="designer_url"]'), await frame.getAttribute('[data-do="flip:enable_google_fonts"]', 'aria-checked')], ['/api/v1/colors', 'true']);
+    t.is('in a new mode', [await frame.inputValue('[data-valve="designer_url"]'), await frame.getAttribute('[data-do="flip:enable_canvas_api_access"]', 'aria-checked')], ['/api/v1/colors', 'true']);
     await frame.click('[data-do="keepValves"]');
     await toast(t, frame, 'Valves updated successfully');
     await frame.locator('.fn-valves [data-do="close"]').click();

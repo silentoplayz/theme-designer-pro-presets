@@ -40,4 +40,4 @@ Three numbers make a palette: **hue** is the color, **chroma** how strong it is,
 2. The accent comes out of the palette by itself. At a chroma of 45 or more it's as strong as it gets, at 15 or less as quiet as it gets
 3. Going darker costs contrast, because the text gets darker along with the page. The numbers are in [Contrast in plain numbers](/notes/contrast)
 
-Starting from a company color? [Brand color to palette](/artifacts/brand-color) does the math.
+Starting from a company color? [Brand color to palette](/artifacts/brand-color) does the math. With more than 50 users, read `docs.openwebui.com/license` first: it counts your organization's own colors as branding, which needs an enterprise license.

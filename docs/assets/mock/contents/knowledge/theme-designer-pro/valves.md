@@ -11,6 +11,5 @@ Settings > Functions, then the gear of Theme Designer Pro. They count as soon as
 | Enable Auth Page Theming | on | on | |
 | Enable Community Themes | on | on | |
 | Enable Theme Update Checks | on | on | |
-| Enable Google Fonts | off | off | The designer then asks Google for nothing |
 | Enable Canvas API Access | off | off | It would hand scripts the viewer's sign-in. Off is no lock, so look at a script before you install it |
 | Allowed Import Domains | empty | raw.githubusercontent.com | Enough for the gallery and for updates |

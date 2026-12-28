@@ -13,8 +13,8 @@
  *
  * Called by the Validate & Build Bundles workflow. Needs playwright-core and
  * an installed Chrome (GitHub's Ubuntu runners have one); the workflow
- * installs playwright-core with --no-save. The template loads its fonts from
- * Google Fonts.
+ * installs playwright-core with --no-save. The fonts are the website's own,
+ * from docs/assets/fonts.
  *
  * Usage:
  *   node scripts/render-og-image.js [--force]
@@ -33,7 +33,7 @@ const STAMP_KEY = 'tdp-og';
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2',
 };
 
 // The chips the template draws, worked out the same way it does

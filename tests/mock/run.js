@@ -23,7 +23,7 @@ const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 
 const ROOT = path.join(__dirname, '..', '..');
 const RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 const contents = JSON.parse(/^window\.TDPMock\.contents = ([\s\S]*);$/m.exec(fs.readFileSync(path.join(ROOT, 'docs', 'assets', 'mock', 'contents.js'), 'utf8'))[1]);
 

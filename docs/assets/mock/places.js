@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The places around the chat: the sidebar with its sections, menus and dialogs,
  * a folder's page, channels, the user menu, the sign-in page, and Users and

@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The messages of the mock's chats and what they can do, with the markup of Open
  * WebUI 0.14.3: chat/Messages/, common/ToolCallDisplay.svelte, common/Collapsible.svelte,

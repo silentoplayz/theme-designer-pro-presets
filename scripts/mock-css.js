@@ -149,7 +149,7 @@ function collect(used) {
     const has = (all, name) => new RegExp(`\\.${name.replace(/[^\w-]/g, '\\\\\\$&')}(?![\\w\\\\-])`).test(all);
     const lost = [...words].filter((name) => name.length > 2 && has(had, name) && !has(css, name));
     if (lost.length) console.warn(`Open WebUI has no rule any more for: ${lost.join('  ')}`);
-    const text = `// Made by scripts/mock-css.js from the stylesheet of Open WebUI ${version}. Don't edit.\nwindow.TDPMock.css.unshift(${JSON.stringify(css).replace(/<\//g, '<\\/')});\n`;
+    const text = `// Made by scripts/mock-css.js from the stylesheet of Open WebUI ${version}. Don't edit.\n// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt\nwindow.TDPMock.css.unshift(${JSON.stringify(css).replace(/<\//g, '<\\/')});\n`;
     fs.writeFileSync(OUT + '.new', text);
     fs.renameSync(OUT + '.new', OUT);
     console.log(`${rules} rules for ${classes} classes of Open WebUI ${version}, ${Math.round(text.length / 1024)} KB`);

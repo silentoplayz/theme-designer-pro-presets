@@ -27,6 +27,8 @@ Its hue is 293. Use it for the grays with much less color, and keep the brand co
 
 Save it as a `.json` file and drop it on the designer. [Brand color to palette](/artifacts/brand-color) does the same for any other color.
 
+Before it goes on an instance with more than 50 users, read `docs.openwebui.com/license`. It counts a company's own colors as branding, and that needs an enterprise license.
+
 ## You
 Why isn't the accent the brand color in Dark?
 

@@ -1,3 +1,4 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
  * The playground, after components/playground/ of Open WebUI 0.14.3: a chat to put
  * together by hand, a text to go on with, and images. The answers are written here.
