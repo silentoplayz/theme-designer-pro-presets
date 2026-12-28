@@ -12151,6 +12151,15 @@ const Css = (() => {
     const hasGradient = (data) => data.gradientEnabled && FIELDS.gradientIntensity.read(data.gradientIntensity) > 0
         && (data.gradientType === 'mesh' ? data.gradientMeshPoints : data.gradientStops)?.length >= 2;
 
+    // A canvas, and the overview of a chat, put a grey of their own under the dots,
+    // which no palette reaches: the drawing library's. What lies under that is
+    // Open WebUI's, black in Dark, and gets the page's color. By a rule anything that
+    // clears it wins over, and as a fill, since a canvas exported as a picture takes it.
+    const drawings = (page) => [
+        [['.svelte-flow'], '--xy-background-color: transparent;'],
+        [['.canvas-board'], `background-color: ${page};`],
+    ];
+
     // The page behind everything, and with a background what gives way to it
     function background(mode, data, scope) {
         const fill = (color) => `background-color: ${color} !important;`;
@@ -12161,7 +12170,7 @@ const Css = (() => {
             (canvas ? rules(scope, [[['#owui-theme-bg-color'], 'background-color: transparent !important;']]) : '\n')
             + rules(scope, CLEARED)
             + rules(scope, [[[SETTINGS_TABS], fill(mode.sidebar)]]));
-        return '\n' + rules(scope, [[['body'], fill(mode.page)]])
+        return '\n' + rules(scope, [[['body'], fill(mode.page)], ...drawings(mode.page)])
             + (behind ? cleared() : '')
             + rules(scope, [[[SIDEBAR], fill(mode.sidebar)]]);
     }

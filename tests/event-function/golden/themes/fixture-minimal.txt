@@ -184,16 +184,22 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 /* --- LIGHT MODE Background Overrides --- */
 
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .svelte-flow { --xy-background-color: transparent; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .canvas-board { background-color: var(--color-base-0, #fff); }
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
 @media (prefers-color-scheme: light) {
 
 html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-0, #fff); }
 html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
 
 }
 /* --- DARK MODE Background Overrides --- */
 
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .svelte-flow { --xy-background-color: transparent; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -212,6 +218,8 @@ html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-
 @media (prefers-color-scheme: dark) {
 
 html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -430,9 +438,9 @@ her: removed
 #=# bootloader: enforceTheme default valves, /auth, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 217-217 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 225-225 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 242-242 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 250-250 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
 
 #=# bootloader: enforceTheme default valves, /auth, dark, flat css only
@@ -475,7 +483,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-280 (204): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-288 (212): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

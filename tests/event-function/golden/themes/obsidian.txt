@@ -172,7 +172,7 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 
 
 #=# designer: generateThemeSections structural
-@shared 75cc4c41b94e
+@shared 7137f3ba1a0b
 
 #=# designer: generateThemeSections gradient
 /*[OWUI_LIVE_GRADIENT_START]*/
@@ -456,7 +456,7 @@ her: removed
 = saved state
 
 #=# bootloader: enforceTheme default valves, /auth, dark, sections
-@shared fe80bc4d53b2
+@shared d5d8319aa5b1
 
 #=# bootloader: enforceTheme default valves, /auth, dark, flat css only
 data-theme 'dark', class 'dark'
@@ -498,7 +498,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-542 (466): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-550 (474): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

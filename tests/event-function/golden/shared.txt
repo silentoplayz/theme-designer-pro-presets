@@ -22,89 +22,6 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# 0d0438d17516
-/*[OWUI_STRUCTURAL_START]*/
-/* --- LIGHT MODE Background Overrides --- */
-
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
-/*[OWUI_CLEAR_CANVAS_START]*/
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #owui-theme-bg-color { background-color: transparent !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app > div, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container > *, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-page > div, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) main { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app .file-code-editor { --editor-bg: transparent !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container), :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #settings-tabs-container { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-/*[OWUI_CLEAR_CANVAS_END]*/
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-@media (prefers-color-scheme: light) {
-
-html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
-/*[OWUI_CLEAR_CANVAS_START]*/
-html[data-theme="system"] #owui-theme-bg-color { background-color: transparent !important; }
-html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
-html[data-theme="system"] .app > div, html[data-theme="system"] #theme-designer-container > *, html[data-theme="system"] #auth-page > div, html[data-theme="system"] main { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app .file-code-editor { --editor-bg: transparent !important; }
-html[data-theme="system"] body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
-html[data-theme="system"] .modal:has(> div > #settings-tabs-container), html[data-theme="system"] .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #settings-tabs-container { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-/*[OWUI_CLEAR_CANVAS_END]*/
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-
-}
-/* --- DARK MODE Background Overrides --- */
-
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
-/*[OWUI_CLEAR_CANVAS_START]*/
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #owui-theme-bg-color { background-color: transparent !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app > div, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container > *, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-page > div, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) main { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app .file-code-editor { --editor-bg: transparent !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container), :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #settings-tabs-container { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-/*[OWUI_CLEAR_CANVAS_END]*/
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-@media (prefers-color-scheme: dark) {
-
-html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
-/*[OWUI_CLEAR_CANVAS_START]*/
-html[data-theme="system"] #owui-theme-bg-color { background-color: transparent !important; }
-html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
-html[data-theme="system"] .app > div, html[data-theme="system"] #theme-designer-container > *, html[data-theme="system"] #auth-page > div, html[data-theme="system"] main { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .app .file-code-editor { --editor-bg: transparent !important; }
-html[data-theme="system"] body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
-html[data-theme="system"] .modal:has(> div > #settings-tabs-container), html[data-theme="system"] .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
-html[data-theme="system"] #settings-tabs-container { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-/*[OWUI_CLEAR_CANVAS_END]*/
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-
-}
-/*[OWUI_LIVE_SURFACES_START]*/
-/*[OWUI_LIVE_SURFACES_END]*/
-/*[OWUI_STRUCTURAL_END]*/
-
-
 #=# 0fd3e8e0a112
 each mode's customCSS, changed:
 - lines 1-1 (1): ':root {' .. ':root {'
@@ -444,11 +361,13 @@ her.customCssShowAuth: true -> false
 her.canvasShowAuth: true -> false
 _hiddenBackgrounds.auth: removed
 
-#=# 75cc4c41b94e
+#=# 7137f3ba1a0b
 /*[OWUI_STRUCTURAL_START]*/
 /* --- LIGHT MODE Background Overrides --- */
 
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .svelte-flow { --xy-background-color: transparent; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .canvas-board { background-color: var(--color-base-0, #fff); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -467,6 +386,8 @@ _hiddenBackgrounds.auth: removed
 @media (prefers-color-scheme: light) {
 
 html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-0, #fff); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -487,6 +408,8 @@ html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-
 /* --- DARK MODE Background Overrides --- */
 
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .svelte-flow { --xy-background-color: transparent; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -505,6 +428,8 @@ html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-
 @media (prefers-color-scheme: dark) {
 
 html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
 /*[OWUI_CLEAR_GRADIENT_START]*/
 
 html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
@@ -519,33 +444,6 @@ html[data-theme="system"] .modal:has(> div > #settings-tabs-container), html[dat
 html[data-theme="system"] .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
 html[data-theme="system"] #settings-tabs-container { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
 /*[OWUI_CLEAR_GRADIENT_END]*/
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-
-}
-/*[OWUI_LIVE_SURFACES_START]*/
-/*[OWUI_LIVE_SURFACES_END]*/
-/*[OWUI_STRUCTURAL_END]*/
-
-
-#=# 807f19762c91
-/*[OWUI_STRUCTURAL_START]*/
-/* --- LIGHT MODE Background Overrides --- */
-
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-@media (prefers-color-scheme: light) {
-
-html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
-html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
-
-}
-/* --- DARK MODE Background Overrides --- */
-
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
-:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
-@media (prefers-color-scheme: dark) {
-
-html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
 html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
 
 }
@@ -652,6 +550,97 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# b253dcc34b6c
+/*[OWUI_STRUCTURAL_START]*/
+/* --- LIGHT MODE Background Overrides --- */
+
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .svelte-flow { --xy-background-color: transparent; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .canvas-board { background-color: var(--color-base-0, #fff); }
+/*[OWUI_CLEAR_CANVAS_START]*/
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #owui-theme-bg-color { background-color: transparent !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app > div, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container > *, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-page > div, :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) main { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .app .file-code-editor { --editor-bg: transparent !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container), :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #settings-tabs-container { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+/*[OWUI_CLEAR_CANVAS_END]*/
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+@media (prefers-color-scheme: light) {
+
+html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-0, #fff); }
+/*[OWUI_CLEAR_CANVAS_START]*/
+html[data-theme="system"] #owui-theme-bg-color { background-color: transparent !important; }
+html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
+html[data-theme="system"] .app > div, html[data-theme="system"] #theme-designer-container > *, html[data-theme="system"] #auth-page > div, html[data-theme="system"] main { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app .file-code-editor { --editor-bg: transparent !important; }
+html[data-theme="system"] body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
+html[data-theme="system"] .modal:has(> div > #settings-tabs-container), html[data-theme="system"] .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #settings-tabs-container { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+/*[OWUI_CLEAR_CANVAS_END]*/
+html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+
+}
+/* --- DARK MODE Background Overrides --- */
+
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .svelte-flow { --xy-background-color: transparent; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
+/*[OWUI_CLEAR_CANVAS_START]*/
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #owui-theme-bg-color { background-color: transparent !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app > div, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container > *, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-page > div, :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) main { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .app .file-code-editor { --editor-bg: transparent !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container), :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #settings-tabs-container { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+/*[OWUI_CLEAR_CANVAS_END]*/
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+@media (prefers-color-scheme: dark) {
+
+html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
+/*[OWUI_CLEAR_CANVAS_START]*/
+html[data-theme="system"] #owui-theme-bg-color { background-color: transparent !important; }
+html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme="system"] #auth-container { background-color: transparent !important; background-image: none !important; position: relative; }
+html[data-theme="system"] .app > div, html[data-theme="system"] #theme-designer-container > *, html[data-theme="system"] #auth-page > div, html[data-theme="system"] main { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #theme-designer-container :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #auth-page :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])):where(:not(#auth-login-card *)) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app :where(nav, .sticky:not([class*="bg-base-1000"]), [class*="bg-gradient"]:not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b), [class*="bg-linear-to"]:not(.bg-cover + div):not(.sidebar-bg-gradient-to-t):not(.sidebar-bg-gradient-to-b):not(#navbar-bg-gradient-to-b)) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .app .file-code-editor { --editor-bg: transparent !important; }
+html[data-theme="system"] body:has(#settings-tabs-container) .app > * { visibility: hidden !important; opacity: 0 !important; }
+html[data-theme="system"] .modal:has(> div > #settings-tabs-container), html[data-theme="system"] .modal:has(> div > #settings-tabs-container) > div { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] .modal:has(> div > #settings-tabs-container) :where([class^="bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class^="dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"]), [class*=" dark:bg-base-"]:not(button):not(a):not(input):not(select):not(label):not(span):not(img):not(.chat-user *):not([class*="rounded"]):not(#message-input-container *):not([data-composer-id] *):not(.sticky[class*="bg-base-1000"])) { background-color: transparent !important; background-image: none !important; }
+html[data-theme="system"] #settings-tabs-container { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+/*[OWUI_CLEAR_CANVAS_END]*/
+html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+
+}
+/*[OWUI_LIVE_SURFACES_START]*/
+/*[OWUI_LIVE_SURFACES_END]*/
+/*[OWUI_STRUCTURAL_END]*/
+
+
 #=# b4ac6c107f1f
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#5dff8a", "--tdp-accent-2": "#0f5a2a", "--tdp-accent-3": "#5dff8a"}
@@ -750,17 +739,6 @@ each mode's customCSS, changed:
 + }
 + 
 
-#=# c3ab04b2b60b
-structural of default valves, changed:
-- lines 5-18 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
-+ 
-- lines 23-36 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
-+ 
-- lines 43-56 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
-+ 
-- lines 61-74 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
-+ 
-
 #=# d1db72b67f73
 each mode's customCSS, changed:
 - lines 1-1 (1): ':root {' .. ':root {'
@@ -826,6 +804,29 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# d5d8319aa5b1
+data-theme 'dark', class 'dark'
+/theme.css, changed:
+- lines 253-253 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
++ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
+- lines 278-278 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
++ :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
+- lines 304-304 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
++ :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
+- lines 329-329 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
++ :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
+
+#=# d8d5fd5cbf1b
+structural of default valves, changed:
+- lines 7-20 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
++ 
+- lines 27-40 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
++ 
+- lines 49-62 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
++ 
+- lines 69-82 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
++ 
+
 #=# de241d94c135
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#a8741a", "--tdp-accent-2": "#f6d77a", "--tdp-accent-3": "#8a6a2c"}
@@ -870,18 +871,6 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# fe80bc4d53b2
-data-theme 'dark', class 'dark'
-/theme.css, changed:
-- lines 245-245 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
-+ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 270-270 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
-+ :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 296-296 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
-+ :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 321-321 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
-+ :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-
 #=# ff541c14b2d3
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#6a5aa8", "--tdp-accent-2": "#f3c9c6", "--tdp-accent-3": "#8a80b4"}
@@ -892,3 +881,38 @@ contrast Main text on sidebar: #151222 on #f7f3fd = 16.81 (aaa true, aa true, aa
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
+
+#=# fff893cf47fc
+/*[OWUI_STRUCTURAL_START]*/
+/* --- LIGHT MODE Background Overrides --- */
+
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body { background-color: var(--color-base-0, #fff) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .svelte-flow { --xy-background-color: transparent; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) .canvas-board { background-color: var(--color-base-0, #fff); }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+@media (prefers-color-scheme: light) {
+
+html[data-theme="system"] body { background-color: var(--color-base-0, #fff) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-0, #fff); }
+html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-50, var(--color-gray-50)) !important; }
+
+}
+/* --- DARK MODE Background Overrides --- */
+
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .svelte-flow { --xy-background-color: transparent; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+@media (prefers-color-scheme: dark) {
+
+html[data-theme="system"] body { background-color: var(--color-base-900, var(--color-gray-900)) !important; }
+html[data-theme="system"] .svelte-flow { --xy-background-color: transparent; }
+html[data-theme="system"] .canvas-board { background-color: var(--color-base-900, var(--color-gray-900)); }
+html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-base-950, var(--color-gray-950)) !important; }
+
+}
+/*[OWUI_LIVE_SURFACES_START]*/
+/*[OWUI_LIVE_SURFACES_END]*/
+/*[OWUI_STRUCTURAL_END]*/
+

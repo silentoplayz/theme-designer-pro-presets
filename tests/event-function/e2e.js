@@ -5717,6 +5717,44 @@ test('the Library shows the Notes picture, as a single note does, and Tasks has 
   }
 });
 
+// Since 0.14.1. The drawing library paints a grey of its own under the dots in Dark
+test('a canvas shows the gradient or the picture behind it, and without one the page\'s color', async ({ admin }) => {
+  if (!await since('0.14.1')) return;
+  const made = await api('POST', '/api/v1/canvases/create', { title: 'A canvas', data: { nodes: { a: { type: 'text', x: 0, y: 0, width: 160, height: 60, text: 'A box', shape: 'rectangle' } }, edges: {} } }, admin);
+  if (!made.json || !made.json.id) throw new Error('Could not make a canvas: ' + made.status);
+  const NONE = 'rgba(0, 0, 0, 0)';
+  // Saves a theme, has the designer write its real CSS, and reads what the canvas is painted with
+  const painted = async (theme, isDone) => {
+    await saveTheme(admin, theme);
+    await (await openDesigner(admin)).context().close();
+    const page = await openPage({ token: admin });
+    await page.goto(`${BASE}/canvases/${made.json.id}`);
+    await loaderReady(page);
+    await page.waitForSelector('.svelte-flow__node', { timeout: WAIT_MS });
+    await waitFor('the canvas', async () => {
+      const [dots, board, body, box] = await page.evaluate(() => ['.svelte-flow__background', '.canvas-board', 'body', '.svelte-flow__node .rounded-lg']
+        .map((sel) => getComputedStyle(document.querySelector(sel)).backgroundColor));
+      const picture = await pageBackdrop(page);
+      return isDone({ dots, board, body, box, picture }) || { dots, board, body, box, picture: picture.slice(0, 60) };
+    });
+    await page.context().close();
+  };
+  const gradient = { gradientEnabled: true, gradientType: 'linear', gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] };
+  const url = await uploadPagePicture(admin, PNG_1PX, 'notes');
+  try {
+    // A box keeps its fill, so that its text can be read
+    await painted(markerTheme('instance', gradient), ({ dots, board, box }) => dots === NONE && board === NONE && box !== NONE);
+    // Filled and not clear, because a canvas exported as a picture takes this color
+    await painted(markerTheme('instance', { h: 250, c: 40 }), ({ dots, board, body }) => dots === NONE && board === body && body !== NONE);
+    await painted(hidingBackgrounds(markerTheme('instance', { h: 250, c: 40 }), { pages: { notes: { source: 'url', url, share: 60 } } }),
+      ({ dots, board, picture }) => dots === NONE && board === NONE && picture.includes('blob:'));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await deletePagePictures(admin);
+    await api('DELETE', `/api/v1/canvases/${made.json.id}/delete`, undefined, admin);
+  }
+});
+
 test('a team\'s page keeps the chat\'s background until Teams has a picture of its own', async ({ admin }) => {
   const teams = await uploadPagePicture(admin, PNG_1PX, 'teams');
   // Whether the theme hides Open WebUI's background image
