@@ -14,7 +14,7 @@ Before you update:
 - **From 1.6.2 or older,** install 1.29.4 first. Those versions wrote into Open WebUI's `index.html`, and 1.29.4 is the last one that takes that out again.
 - **From 1.20.6 or older,** restart Open WebUI once after the update, so that pages which are open hear of changes.
 - **With a Launcher from before 2.0,** update it too. Its links to a few colors change nothing any more, and the designer says so.
-- **If you installed 1.30.0 on December 27,** paste the file once more. The colored bars of the palette sliders and the see-through canvases came in on the 28th, under the same number.
+- **If you installed 1.30.0 on December 27 or 28,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that fight each other across tabs.
 - **If yours says 1.29 to 1.32,** update as well, though the number goes down. Those were steps on the way here, on December 26 and 27, and this version has everything they had.
 
 After you update, open the instance designer once. It saves your theme again with this version's CSS, and pages get that. If it opens in Draft, click **Publish**. A personal theme follows when its owner opens their own designer. Two kinds of themes can look different then:
@@ -51,8 +51,15 @@ Nothing gets lost:
 In the designer:
 
 - **Hue, Chroma and Lightness have colored bars,** as in the Studio on the website. Each shows what it changes, and Chroma and Lightness do so in the hue you picked.
+- **Animated gradients move on their cards** in the Gradient tab, so you see what they do before you pick one. They keep still if your device asks for less motion.
 - **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.
 - **The Themes tabs in Settings open at full size at once.** In Firefox, their text, buttons and cards grew into place each time.
+- **Two open designers no longer fight over a theme.** With one open in a second tab, every change of yours was followed by that tab's older version: a gradient you had just switched off flashed up again, a gradient set to **Sign-in only** stayed on every page, and the instance theme covered people's own themes for up to half a minute. Now a designer sends nothing until you change something in it, and pages follow only the latest change.
+- **Tabs drawer in the Surfaces tab works.** On a narrow screen the drawer stayed solid at every setting.
+- **"Shows on" works at once** on the pages you have open, not only after the next load.
+- **Many open tabs no longer slow Open WebUI down.** Over plain HTTP a browser allows six connections to a server, and every tab held one or more for hearing of theme changes. A tab in the background now gives its own back after ten seconds, and catches up when you return to it.
+- **The palette starts as Open WebUI's own colors,** so switching on **Core Palette** changes nothing by itself. Dark used to turn slightly lighter. The two darkest grays, `--app-base-900` and `--app-base-950`, are now slightly darker in every theme that doesn't set them, as they are in Open WebUI since 0.14.
+- **Reset Mode and Global Reset switch the palette off** along with everything else. The first change to a slider or a color switches it back on.
 - **Your own theme no longer shows through the admin designer in Settings.** An admin with a theme of their own saw both at once. Now it shows the instance theme alone, and a draft without the published theme behind it.
 - **The designer no longer reloads for nothing** when you change something right after it opens, or after Redis was away. With several workers, a designer that missed a save in that time reloads when the next one opens.
 - **An update asks before it replaces accents you changed,** and leaves a palette alone that you copied from another mode.

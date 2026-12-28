@@ -80,7 +80,7 @@ The [Tool variant](../tools/) runs inside a chat's iframe. This one is a page of
 - 💾 **Session Persistence:** A reload brings you back to the tab of the designer you were on, in each browser tab.
 - ⏪ **Legacy Data Migration:** Galleries that old versions kept in the browser move to the server when the designer opens. A theme in the single-palette format from before modes (a top-level `h`, `c` and `l`, and neither a `dark` nor a `light` mode) can still be read from a file, a paste, a library backup or an install link.
 - 🔌 **Function Lifecycle Integration:** Switching the function off takes the theme's CSS out of the shared `custom.css`, tells every open page to drop the theme (`theme-disable`), and clears its copies in `localStorage`, without a refresh. The loader script stays, idle, to keep the live connection. Switching the function back on publishes the theme to every page again.
-- ☢️ **Safe Nuclear & Factory Resets:** **Reset Mode** puts the current mode back to the designer's defaults, a neutral palette with nothing else on, and **Global Reset** does the same for every mode. Both also reset the Backgrounds tab and delete its uploaded pictures, keep your galleries, and offer to save a snapshot first. **Factory Reset**, in the Danger Zone at the end of the **📖 Docs** page, deletes everything that designer holds: its theme, its galleries and its uploaded pictures. In the instance designer, other people's personal themes stay. It offers to download a backup first, the same as **Export All Backups**: the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab.
+- ☢️ **Safe Nuclear & Factory Resets:** **Reset Mode** puts the current mode back to the designer's defaults, Open WebUI's own look with everything off, and **Global Reset** does the same for every mode. Both also reset the Backgrounds tab and delete its uploaded pictures, keep your galleries, and offer to save a snapshot first. **Factory Reset**, in the Danger Zone at the end of the **📖 Docs** page, deletes everything that designer holds: its theme, its galleries and its uploaded pictures. In the instance designer, other people's personal themes stay. It offers to download a backup first, the same as **Export All Backups**: the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab.
 
 ---
 
@@ -356,7 +356,7 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
    One self-contained script (about 2,650 lines, 130 KB before compression) that runs on every page of Open WebUI, signed in or not. Its parts:
 
    - **Theme state:** The page starts with the copy of the theme that this browser keeps in `localStorage`, or without one with the state inlined into the loader. Then it fetches `/theme.css` and `/state.json` from the server, or with **Allow Personal Themes** on, the signed-in user's `/me/theme.css` and `/me/state.json` first. CSS and state are applied together or not at all, so a page never shows one theme's colors with another's animation, and an answer that something newer has overtaken is dropped.
-   - **Live connection:** One Server-Sent Events stream per page, from `/events`. See item 4.
+   - **Live connection:** One Server-Sent Events stream per visible page, from `/events`. See item 4.
    - **Theme enforcement:** The theme sits in one `<style>` element in `<head>`, and comes back when something removes it. The bootloader wraps `window.applyTheme()`, which Open WebUI calls after each mode switch, and calls any earlier one first. It also follows navigation, the system's light or dark setting and mode changes in other tabs, and puts the stored mode back when another script writes a different one on `<html>`.
    - **Background pictures:** Fades Open WebUI's own chat, model and folder backgrounds, and draws the theme's pictures, as the **Backgrounds** tab sets them.
    - **Canvas FX engine:** Runs a script in one of three ways:
@@ -434,7 +434,7 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
 
    **Reconnecting:**
    - The browser opens a dropped stream again after 3 seconds. After an HTTP error, such as a proxy's 502, it gives up, so the page opens a new one itself: after about 3 seconds at first, then waiting longer each time, up to a minute or so.
-   - A page that comes back to the front opens its stream again if the system closed it, as iOS does with an installed app, and checks its theme.
+   - A tab in the background closes its stream after 10 seconds, since a browser allows only six connections to a server over plain HTTP, for all its tabs together. A page that comes back to the front opens its stream again, also when the system closed it, as iOS does with an installed app, and checks its theme.
    - The server sends a comment every 15 seconds, so that proxies don't end a quiet connection.
    - Each worker holds up to 8,192 streams. A page over that limit tries again every minute, and checks for missed saves each time.
    - Streams are kept on `app.state`, so they survive an update of the function. When Open WebUI stops, they are ended first, so open pages don't hold up a restart.

@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.024 80) !important;
   --app-base-800: oklch(0.320 0.024 80) !important;
   --app-base-850: oklch(0.270 0.024 80) !important;
-  --app-base-900: oklch(0.200 0.024 80) !important;
-  --app-base-950: oklch(0.160 0.024 80) !important;
+  --app-base-900: oklch(0.180 0.024 80) !important;
+  --app-base-950: oklch(0.140 0.024 80) !important;
   --app-base-1000: oklch(0.000 0.024 80) !important;
   --app-bg: oklch(1.000 0.024 80) !important;
   --app-fg: oklch(0.000 0.024 80) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.024 80) !important;
     --app-base-800: oklch(0.320 0.024 80) !important;
     --app-base-850: oklch(0.270 0.024 80) !important;
-    --app-base-900: oklch(0.200 0.024 80) !important;
-    --app-base-950: oklch(0.160 0.024 80) !important;
+    --app-base-900: oklch(0.180 0.024 80) !important;
+    --app-base-950: oklch(0.140 0.024 80) !important;
     --app-base-1000: oklch(0.000 0.024 80) !important;
     --app-bg: oklch(1.000 0.024 80) !important;
     --app-fg: oklch(0.000 0.024 80) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.350 0.040 68) !important;
   --app-base-800: oklch(0.250 0.040 68) !important;
   --app-base-850: oklch(0.200 0.040 68) !important;
-  --app-base-900: oklch(0.130 0.040 68) !important;
-  --app-base-950: oklch(0.090 0.040 68) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.130 0.040 68), black 60%) !important;
-  --app-bg: oklch(0.130 0.040 68) !important;
+  --app-base-900: oklch(0.110 0.040 68) !important;
+  --app-base-950: oklch(0.070 0.040 68) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.110 0.040 68), black 60%) !important;
+  --app-bg: oklch(0.110 0.040 68) !important;
   --app-fg: oklch(0.930 0.040 68) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.350 0.040 68) !important;
     --app-base-800: oklch(0.250 0.040 68) !important;
     --app-base-850: oklch(0.200 0.040 68) !important;
-    --app-base-900: oklch(0.130 0.040 68) !important;
-    --app-base-950: oklch(0.090 0.040 68) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.130 0.040 68), black 60%) !important;
-    --app-bg: oklch(0.130 0.040 68) !important;
+    --app-base-900: oklch(0.110 0.040 68) !important;
+    --app-base-950: oklch(0.070 0.040 68) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.110 0.040 68), black 60%) !important;
+    --app-bg: oklch(0.110 0.040 68) !important;
     --app-fg: oklch(0.930 0.040 68) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -239,10 +239,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ffb346", "--tdp-accent-2": "#f7c479", "--tdp-accent-3": "#ff8a00"}
-contrast Main text on background: #f4ddc6 on #110400 = 15.37 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b09a84 on #110400 = 7.49 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #f4ddc6 on #0d0200 = 15.60 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b09a84 on #0d0200 = 7.61 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #f4ddc6 on #221202 = 13.85 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f4ddc6 on #080100 = 15.77 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #f4ddc6 on #050000 = 15.90 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 22 len 2 LANE_GAP number 14 8..40 step 1 label "Lane gap" section "" hint "distance between lanes, in px (8-40)"
@@ -269,10 +269,10 @@ parseSettings: line 28 at 18 len 3 MAX_LANES number 256 0..768 step 1 label "Max
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#944e00", "--tdp-accent-2": "#c76a00", "--tdp-accent-3": "#a34a00"}
-contrast Main text on background: #130c03 on #fff7e7 = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0e0801 on #fff7e7 = 18.70 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #6d6557 on #fff7e7 = 5.40 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #130c03 on #f4eada = 16.30 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #130c03 on #fff7e7 = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0e0801 on #f4eada = 16.73 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0e0801 on #fff7e7 = 18.70 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 22 len 2 LANE_GAP number 14 8..40 step 1 label "Lane gap" section "" hint "distance between lanes, in px (8-40)"
@@ -310,10 +310,10 @@ parseSettings: same as dark mode
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ac430e", "--tdp-accent-2": "#c76a00", "--tdp-accent-3": "#a34a00"}
-contrast Main text on background: #170903 on #fff3e6 = 17.84 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #130601 on #fff3e6 = 18.23 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #756257 on #fff3e6 = 5.28 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #170903 on #fce6d9 = 16.21 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #170903 on #fff3e6 = 17.84 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #130601 on #fce6d9 = 16.56 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #130601 on #fff3e6 = 18.23 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as light mode

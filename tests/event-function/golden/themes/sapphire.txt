@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.022 250) !important;
   --app-base-800: oklch(0.320 0.022 250) !important;
   --app-base-850: oklch(0.270 0.022 250) !important;
-  --app-base-900: oklch(0.200 0.022 250) !important;
-  --app-base-950: oklch(0.160 0.022 250) !important;
+  --app-base-900: oklch(0.180 0.022 250) !important;
+  --app-base-950: oklch(0.140 0.022 250) !important;
   --app-base-1000: oklch(0.000 0.022 250) !important;
   --app-bg: oklch(1.000 0.022 250) !important;
   --app-fg: oklch(0.000 0.022 250) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.022 250) !important;
     --app-base-800: oklch(0.320 0.022 250) !important;
     --app-base-850: oklch(0.270 0.022 250) !important;
-    --app-base-900: oklch(0.200 0.022 250) !important;
-    --app-base-950: oklch(0.160 0.022 250) !important;
+    --app-base-900: oklch(0.180 0.022 250) !important;
+    --app-base-950: oklch(0.140 0.022 250) !important;
     --app-base-1000: oklch(0.000 0.022 250) !important;
     --app-bg: oklch(1.000 0.022 250) !important;
     --app-fg: oklch(0.000 0.022 250) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.390 0.036 258) !important;
   --app-base-800: oklch(0.290 0.036 258) !important;
   --app-base-850: oklch(0.240 0.036 258) !important;
-  --app-base-900: oklch(0.170 0.036 258) !important;
-  --app-base-950: oklch(0.130 0.036 258) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.170 0.036 258), black 60%) !important;
-  --app-bg: oklch(0.170 0.036 258) !important;
+  --app-base-900: oklch(0.150 0.036 258) !important;
+  --app-base-950: oklch(0.110 0.036 258) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.150 0.036 258), black 60%) !important;
+  --app-bg: oklch(0.150 0.036 258) !important;
   --app-fg: oklch(0.970 0.036 258) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.390 0.036 258) !important;
     --app-base-800: oklch(0.290 0.036 258) !important;
     --app-base-850: oklch(0.240 0.036 258) !important;
-    --app-base-900: oklch(0.170 0.036 258) !important;
-    --app-base-950: oklch(0.130 0.036 258) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.170 0.036 258), black 60%) !important;
-    --app-bg: oklch(0.170 0.036 258) !important;
+    --app-base-900: oklch(0.150 0.036 258) !important;
+    --app-base-950: oklch(0.110 0.036 258) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.150 0.036 258), black 60%) !important;
+    --app-bg: oklch(0.150 0.036 258) !important;
     --app-fg: oklch(0.970 0.036 258) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -290,20 +290,20 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.144 258.0)", "--tdp-accent-2": "oklch(0.74 0.144 298.0)", "--tdp-accent-3": "oklch(0.74 0.144 218.0)"}
-contrast Main text on background: #e0f0ff on #060f1f = 16.50 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9dacc2 on #060f1f = 8.32 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #e0f0ff on #030b1a = 16.95 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #9dacc2 on #030b1a = 8.54 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #e0f0ff on #142030 = 14.13 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #e0f0ff on #010715 = 17.34 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #e0f0ff on #000411 = 17.63 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): 952 chars, sha256 c002b25c81f1
 
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.088 250.0)", "--tdp-accent-2": "oklch(0.56 0.088 290.0)", "--tdp-accent-3": "oklch(0.56 0.088 210.0)"}
-contrast Main text on background: #060e16 on #eefaff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #040a12 on #eefaff = 18.68 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #5d6773 on #eefaff = 5.41 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #060e16 on #e1edfa = 16.35 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #060e16 on #eefaff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #040a12 on #e1edfa = 16.74 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #040a12 on #eefaff = 18.68 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): 976 chars, sha256 fa243ab6c4a9
 
@@ -320,10 +320,10 @@ buildGradientCss(.scope): 980 chars, sha256 ba86cebc324a
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.096 275.0)", "--tdp-accent-2": "oklch(0.56 0.096 315.0)", "--tdp-accent-3": "oklch(0.56 0.096 235.0)"}
-contrast Main text on background: #0a0c18 on #f3f8ff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #070813 on #f3f8ff = 18.69 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #626574 on #f3f8ff = 5.42 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0a0c18 on #e6eafc = 16.26 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0a0c18 on #f3f8ff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #070813 on #e6eafc = 16.65 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #070813 on #f3f8ff = 18.69 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): 976 chars, sha256 46e4362bb61e
 

@@ -3698,6 +3698,9 @@ const Shared = (() => {
     // itself, but gives up after an HTTP error, such as a proxy's 502 during a
     // restart. Then this waits, longer each time and never as long as the next
     // page, so that a server coming back isn't met by all of them at once.
+    // Over plain http a browser has six connections to a server, for all its
+    // tabs. With each of them on a stream Open WebUI would stand still, so one
+    // that nobody sees has none. Whoever opened it does so again with reopen().
     //   url   makes the address, a new one for each connection
     //   on    what to do for each message, by its name, and for `open`
     function openStream(url, on) {
@@ -3707,9 +3710,11 @@ const Shared = (() => {
             clearTimeout(timer);
             timer = setTimeout(open, ms);
         }
+        const isUnseen = () => document.visibilityState === 'hidden';
         function open() {
             clearTimeout(timer);
             stream?.close();
+            if (isUnseen()) return void (stream = null);
             const mine = stream = new EventSource(url());
             mine.addEventListener('open', () => { failures = 0; });
             mine.addEventListener('error', () => {
@@ -3721,12 +3726,16 @@ const Shared = (() => {
                     run((data && harmless('a message nobody can read says enough by its name', () => JSON.parse(data))) || {})));
             }
         }
+        let unseen = 0;  // ends by closing it. Someone who only looks something up is back before
+        document.addEventListener('visibilitychange', () => {
+            clearTimeout(unseen);
+            if (isUnseen()) unseen = setTimeout(() => { clearTimeout(timer); stream?.close(); }, 10000);
+        });
         open();
         return {
             reopen: open,
-            close: () => { clearTimeout(timer); stream.close(); },
-            pause: (ms) => { stream.close(); openIn(ms); },
-            get isClosed() { return stream.readyState === EventSource.CLOSED; },
+            pause: (ms) => { stream?.close(); openIn(ms); },
+            get isClosed() { return !stream || stream.readyState === EventSource.CLOSED; },
         };
     }
 
@@ -3924,7 +3933,7 @@ const Worn = (() => {
     let now = record({});
     let settings = null;   // the state of `now`, read when somebody first asks
     let css = '';          // the css of `now`, with what a designer sent ahead of its save in it
-    let preview = null;    // the last of that: { parts, personal, at }
+    let preview = 0;       // while there is something of that: ends by asking the server
     let isOff = !PAGE.active;
 
     let account = null;    // whom the theme was last asked for, null for nobody
@@ -4014,6 +4023,7 @@ const Worn = (() => {
     // stays as it is.
     async function refresh() {
         const asked = round, who = account = person();
+        if (preview) return;  // which goes before all that is saved until its end, and that asks anew
         const own = who ? readTheme(who) : Promise.resolve(null);
         lastRead = own.then((theme) => theme && { who, cssTag: theme.cssTag, stateTag: theme.stateTag });
         const theirs = await own;
@@ -4047,7 +4057,6 @@ const Worn = (() => {
         else takeOffCopy(theme.personal ? 'personal' : 'instance', theme.after);
         // Signed out, the copy waits for its owner
         if (who && !theme.personal) takeOffOwn(who, ownAfter);
-        stayAhead();
         if (!css) {
             style?.remove();
             // It still has the colors in it. With no theme before there are none to get rid of
@@ -4102,38 +4111,33 @@ const Worn = (() => {
     }
 
     // Each step of a slider goes on top of the one before, and a whole theme in
-    // the place of the one that is worn
+    // the place of the one that is worn. The designer says when the save that
+    // holds the last of it is there, or that none comes. Until then nothing read
+    // from the server counts: an earlier save would show what has changed since.
+    // One that was closed says nothing, so half a minute is enough.
     function showAhead({ whole, ...parts }) {
         if (!whole && !css) return;
         const next = patched(whole ? whole.css : css, parts);
-        // It shows these colors already. With a save, then, and not ahead of one
-        if (next === css && !whole) {
-            preview = null;
-            return;
-        }
-        // A step after a whole theme that isn't saved yet belongs to that one
-        preview = { parts, whole: whole || preview?.whole, personal: now.personal, at: Date.now() };
+        if (next === css && !whole) return;
+        clearTimeout(preview);
+        preview = setTimeout(endPreview, 30000);
         round++;
-        if (whole) wearAhead(whole);
+        // Without tags: whatever the server says is saved, this page has to ask for it
+        if (whole) wear(record({ css: whole.css, stateText: whole.state, personal: now.personal }));
         css = next;
         if (whole) CanvasFx.start();
         Look.enforce();
     }
 
-    // Without tags: whatever the server says is saved, this page has to ask for it
-    const wearAhead = ({ css, state }) => wear(record({ css, stateText: state, personal: now.personal }));
+    function dropPreview() {
+        clearTimeout(preview);
+        preview = 0;
+    }
 
-    // An earlier save can arrive when the designer has moved on. What was sent
-    // ahead stays on top of it until the save that holds it, half a minute at most.
-    function stayAhead() {
-        if (!preview || (!css && !preview.whole)) return;
-        const { parts, whole, personal, at } = preview;
-        if ((css && patched(css, parts) === css) || personal !== now.personal || Date.now() - at > 30000) {
-            preview = null;
-            return;
-        }
-        if (whole) wearAhead(whole);
-        css = patched(css, parts);
+    function endPreview() {
+        if (!preview) return;
+        dropPreview();
+        refreshAnew();
     }
 
     // ── What happens to the page ──
@@ -4158,6 +4162,7 @@ const Worn = (() => {
     function followAccount() {
         const who = isOff ? account : person();
         if (who === account) return;
+        dropPreview();
         const copy = ownCopy(who);
         if (copy) wear(copy);
         refreshAnew();
@@ -4166,7 +4171,7 @@ const Worn = (() => {
     function takeOff() {
         round++;
         isOff = true;
-        preview = null;
+        dropPreview();
         // Not whose it was either: whichever message says that the function is on
         // again has this page ask for everything anew
         wear({});
@@ -4183,10 +4188,9 @@ const Worn = (() => {
     }
 
     return {
-        start, wear, showAhead, refresh, refreshAnew, refreshWithin, followAccount, isCurrent, takeOff,
-        endPreview() { preview = null; refreshAnew(); },
+        start, wear, showAhead, endPreview, refresh, refreshAnew, refreshWithin, followAccount, isCurrent, takeOff,
         // Tags say "this page has it already", which is not so while a reset is under way
-        forgetTags() { now = record({ ...now, cssTag: null, stateTag: null }); preview = null; },
+        forgetTags() { now = record({ ...now, cssTag: null, stateTag: null }); dropPreview(); },
         comeBack() { isOff = false; },
         get now() { return now; },
         get css() { return css; },
@@ -4256,7 +4260,7 @@ const Look = (() => {
         // The rules that clear Open WebUI's panels say what they clear them
         // for. Where none of that shows, the panels keep their color.
         const clearFor = { CANVAS: shown.canvas && here.canvasEnabled !== false, GRADIENT: shown.gradient };
-        const sections = Worn.settings._cssSections;
+        const sections = Worn.css === Worn.now.css && Worn.settings._cssSections;  // these are as it was saved
         if (typeof sections?.vars === 'string') return withoutBodyBefore(joined(sections, shown, clearFor));
         return cutOut(withoutBodyBefore(Worn.css), shown, clearFor);
     }
@@ -4623,8 +4627,12 @@ const Live = (() => {
 
     // From a designer in this page or another tab, ahead of the save. A sign-in
     // page waits for that: what a theme may do there the server decides
+    const heard = new Map();  // designer -> its last change
     function onChange(change) {
-        const { kind, revert, ...parts } = change || {};
+        const { kind, revert, from, step, ...parts } = change || {};
+        // The page around a designer hears many of them twice, and the second time late
+        if (step <= heard.get(from)) return;
+        heard.set(from, step);
         if (Worn.isOff || Look.onSignInPage() || (kind === 'personal') !== Worn.now.personal) return;
         if (revert) Worn.endPreview();
         else Worn.showAhead(parts);
@@ -6401,7 +6409,7 @@ DESIGNER_STYLE = r"""/* What the designer page looks like. Each part has one pla
     --accent: #3b82f6;
     --accent-knob: #ffffff;
     --panel-tint: rgba(0, 0, 0, 0.45);
-    --bg-deep: oklch(0.20 0 0);
+    --bg-deep: oklch(0.18 0 0);
     --bg-surface: oklch(0.24 0 0);
     --bg-elevated: oklch(0.28 0 0);
     --border: #3f3f46;
@@ -7314,6 +7322,7 @@ body.light-mode .preset-btn:hover, body#tool-body.washed-out .preset-btn:hover {
 body.light-mode .gradient-preset-chip { background: var(--bg-surface); border-color: var(--border); }
 body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--lm-shadow); }
 .gradient-preset-swatch { width: 100%; height: 40px; border-radius: 11px 11px 0 0; }
+@media (prefers-reduced-motion: reduce) { .gradient-preset-swatch { animation: none !important; } }
 .gradient-preset-label {
     width: 100%; padding: 4px 8px 10px; overflow: hidden;
     color: var(--text-muted); font-size: 0.72rem; font-weight: 700; text-align: center; text-overflow: ellipsis;
@@ -8802,7 +8811,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <ul>
                     <li><b>Global Modes:</b> Switch between <b>Dark</b>, <b>Light</b> and <b>System</b> with the buttons in the header. Settings, variables, and CSS are managed entirely separately for each mode. System mode proxies to your OS preference (see Section 8). In Live mode, picking a mode also switches Open WebUI itself, in your other tabs and in Settings around the embedded designer; in Draft mode it switches only the designer.</li>
                     <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Sync All</b> on, changes them too, and OLED always takes lightness 0.</li>
-                    <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default.</li>
+                    <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default. The defaults are Open WebUI&rsquo;s own colors, so a palette you haven&rsquo;t changed looks the same switched on or off. Your first change to it switches it on.</li>
                     <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Sync copies them with the palette.</li>
                     <li><b>Tonal Ramp:</b> Below the sliders, the OKLCH Tonal Ramp visualizes the generated 12-step color scale. Click any block in the ramp to copy its hex value to your clipboard.</li>
 
@@ -9585,8 +9594,8 @@ self.onmessage = (e) =&gt; {
                     <li><b>Extract from Image:</b> Click the <b>Extract</b> button to upload an image, or <b>paste an image directly from your clipboard (Ctrl+V)</b>. The designer finds the image&rsquo;s <b>dominant color</b>, ignoring near-black, near-white and grey pixels, and applies its hue and chroma to the current mode. It also resets lightness to 20% and clears unlocked overrides; locked variables stay as they are. An image with no colored pixels at all shows an error instead.</li>
                     <li><b>Randomize:</b> Generates a cohesive random palette. Locked variables will remain unaffected.</li>
                     <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps of everything in the four modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
-                    <li><b>Reset Mode:</b> Puts the current mode back to its defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background, Surfaces and the auth page checkboxes. It also resets the Backgrounds tab, which every mode shares, and deletes its uploaded pictures. A confirmation dialog gives you the option to create a backup snapshot first.</li>
-                    <li><b>Global Reset:</b> Resets every mode to factory defaults: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces, plus the Backgrounds tab and its uploaded pictures. Saved snapshots and preset libraries are kept. A confirmation dialog gives you the option to create a backup snapshot first.</li>
+                    <li><b>Reset Mode:</b> Puts the current mode back to its defaults, with every switch off, the palette&rsquo;s too: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background, Surfaces and the auth page checkboxes. It also resets the Backgrounds tab, which every mode shares, and deletes its uploaded pictures. A confirmation dialog gives you the option to create a backup snapshot first.</li>
+                    <li><b>Global Reset:</b> Resets every mode to factory defaults, with every switch off: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces, plus the Backgrounds tab and its uploaded pictures. Saved snapshots and preset libraries are kept. A confirmation dialog gives you the option to create a backup snapshot first.</li>
                     <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>: a file for each gallery, and the one with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on again. Uploaded pictures and the settings of the Backgrounds tab aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
                     <li><b>JSON View:</b> Click the <b>{ } JSON</b> button in the header to view the current theme as formatted JSON in a modal. Includes a <b>Collapse/Expand</b> toggle for minified output and a <b>Copy to Clipboard</b> button. If a snapshot is active, the output includes its metadata (name, version, author, description, etc.).</li>
                     <li><b>Clipboard Import (JSON):</b> Pressing <b>Ctrl+V</b> with theme JSON on your clipboard, while you aren&rsquo;t typing in a field, opens an import dialog. The tool auto-detects the theme structure, checks for duplicates, and warns about embedded Canvas FX scripts for security review before importing. <b>Import Without Applying</b> adds the theme to your gallery without switching to it. Canvas FX, CSS and gradient preset backups can be pasted the same way.</li>
@@ -9690,13 +9699,13 @@ self.onmessage = (e) =&gt; {
                             <tr><td><span class="doc-code-inline">--app-base-700</span></td><td>42% Lightness</td></tr>
                             <tr><td><span class="doc-code-inline">--app-base-800</span></td><td>32% Lightness</td></tr>
                             <tr><td><span class="doc-code-inline">--app-base-850</span></td><td>27% Lightness</td></tr>
-                            <tr><td><span class="doc-code-inline">--app-base-900</span></td><td>20% Lightness</td></tr>
-                            <tr><td><span class="doc-code-inline">--app-base-950</span></td><td>16% Lightness</td></tr>
-                            <tr><td><span class="doc-code-inline">--app-base-1000</span></td><td>0% Lightness in Light; in Dark, the background (900) 60% toward black</td></tr>
+                            <tr><td><span class="doc-code-inline">--app-base-900</span></td><td>18% Lightness</td></tr>
+                            <tr><td><span class="doc-code-inline">--app-base-950</span></td><td>14% Lightness</td></tr>
+                            <tr><td><span class="doc-code-inline">--app-base-1000</span></td><td>0% Lightness; in Dark with a chroma above 0, the background (900) 60% toward black</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p>These are the defaults, at a Lightness slider of 20%. Below 20%, the slider shifts every step by the same amount (step + slider &minus; 20), kept between 0% and 98% (0% and 100% for the two ends). Above 20%, step 50 stays at 98% and the other steps close in on it, so text never runs into the background: at 100%, Dark&rsquo;s 900 step (its background) reaches 45%, with body text still at about 7:1 contrast, and Light&rsquo;s darkest text stays at about 12:1 on white. With the palette off a mode sets none of these, and Open WebUI's own colors show. OLED starts at a slider of 0%, so its 900 and 950 steps are 0%, pure black.</p>
+                <p>These are the defaults, at a Lightness slider of 20%. Below 20%, the slider shifts every step by the same amount (step + slider &minus; 20), kept between 0% and 98% (0% and 100% for the two ends). Above 20%, step 50 stays at 98% and the other steps close in on it, so text never runs into the background: at 100%, Dark&rsquo;s 900 step (its background) reaches 44%, with body text still at about 7:1 contrast, and Light&rsquo;s darkest text stays at about 12:1 on white. With the palette off a mode sets none of these, and Open WebUI's own colors show. OLED starts at a slider of 0%, so its 900 and 950 steps are 0%, pure black.</p>
                 <p>Every mode also defines its three accents, for theme CSS: <span class="doc-code-inline">--tdp-accent</span>, <span class="doc-code-inline">--tdp-accent-2</span> and <span class="doc-code-inline">--tdp-accent-3</span>. Each is the color set under <b>Accent Colors</b>, or the generated <code>oklch(0.74 C H)</code> on Dark and <code>oklch(0.56 C H)</code> on Light, where H is the hue (then 40&deg; more, and 40&deg; less) and C is four times the palette&rsquo;s chroma, kept between 0.06 and 0.18, or 0 for a neutral theme or a mode with its palette off.</p>
             </div>
         </details>
@@ -9740,7 +9749,7 @@ self.onmessage = (e) =&gt; {
                 <details class="doc-sub-accordion">
                     <summary>Quick Presets <i data-icon="chevron"></i></summary>
                     <div class="doc-sub-inner">
-                        <p>The builder includes 12 ready-to-use gradient presets. Clicking a preset turns the gradient on and applies its colors, type and direction, sets its strength and the animation speed to 8 seconds, and for a mesh preset, places its own points and base color:</p>
+                        <p>The builder includes 12 ready-to-use gradient presets. An animated one, built-in or your own, moves on its card. Clicking a preset turns the gradient on and applies its colors, type and direction, sets its strength and the animation speed to 8 seconds, and for a mesh preset, places its own points and base color:</p>
                         <div class="doc-table-wrap">
                             <table class="doc-table">
                                 <thead>
@@ -11743,10 +11752,11 @@ const Color = (() => {
 
     // ── The palette's ramp ──
 
-    // The twelve steps of the palette, with their lightness at 20%
+    // The twelve steps of the palette, with their lightness at 20%: Open WebUI's
+    // own, so that a palette nobody has changed looks like none
     const RAMP = {
         50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69,
-        600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.20, 950: 0.16,
+        600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14,
     };
     const STEPS = Object.keys(RAMP).map(Number);
 
@@ -11873,9 +11883,9 @@ const Color = (() => {
     // The lightness of a palette step, 0 to 1. What is neither oklch() nor hex
     // counts as the default background.
     function lightness(color) {
-        if (!color) return 0.20;
+        if (!color) return RAMP[900];
         if (color.startsWith('#')) return luminance(color);
-        if (!color.startsWith('oklch(')) return 0.20;
+        if (!color.startsWith('oklch(')) return RAMP[900];
         const [first] = color.replace(/^oklch\(\s*/, '').split(/[\s/)]/);
         return first.endsWith('%') ? parseFloat(first) / 100 : parseFloat(first);
     }
@@ -11968,10 +11978,14 @@ const Css = (() => {
     const scoped = (scope, selectors) => selectors.map((selector) => `${scope} ${selector}`).join(', ');
 
     // A table of rules, [selectors, declarations] each, for one scope. The
-    // declarations are a text, or a list to give each a line of its own.
-    const rules = (scope, table) => table.map(([selectors, declarations]) => Array.isArray(declarations)
-        ? `${scoped(scope, selectors)} {\n${lines(declarations)}}\n`
-        : `${scoped(scope, selectors)} { ${declarations} }\n`).join('');
+    // declarations are a text, or a list to give each a line of its own. A third
+    // entry names the cascade layer of a rule.
+    const rules = (scope, table) => table.map(([selectors, declarations, layer]) => {
+        const rule = Array.isArray(declarations)
+            ? `${scoped(scope, selectors)} {\n${lines(declarations)}}\n`
+            : `${scoped(scope, selectors)} { ${declarations} }\n`;
+        return layer ? `@layer ${layer} {\n${rule}}\n` : rule;
+    }).join('');
     const lines = (declarations) => declarations.map((declaration) => `  ${declaration} !important;\n`).join('');
 
     const block = (selector, vars, indent = '') => Object.keys(vars).length
@@ -11990,7 +12004,8 @@ const Css = (() => {
     function baseScale(colors, data, isDark) {
         const own = ownColors(data), deep = colors['--color-gray-900'];
         const white = own['--app-base-0'] ?? endColor(data, 1);
-        const black = own['--app-base-1000'] ?? (isDark ? `color-mix(in oklab, ${deep}, black 60%)` : endColor(data, 0));
+        const isTinted = Format.number(data.c) > 0 || data.overrides?.['--color-gray-900'];
+        const black = own['--app-base-1000'] ?? (isDark && isTinted ? `color-mix(in oklab, ${deep}, black 60%)` : endColor(data, 0));
         return {
             '--app-base-0': white,
             ...Object.fromEntries(STEPS.map((step) => [`--app-base-${step}`, colors[`--color-gray-${step}`]])),
@@ -12238,9 +12253,11 @@ const Css = (() => {
         Composer: ({ glass }) => [[[':is(#message-input-container, [data-composer-id^="note-chat-input-"])'], glass]],
         // Below 768px tabs open in a drawer, whose own solid panel gives way. On
         // a wider screen this is .absolute, and each tab in it is a page or a chat.
+        // Open WebUI colors that panel with !important in Tailwind's last layer.
+        // Among such rules the first layer wins, so this one goes into that.
         Panel: ({ glass }) => [
             [['#controls-container:not(.absolute)'], glass],
-            [[':has(> div > #controls-container:not(.absolute))'], 'background-color: transparent !important;'],
+            [[':has(> div > #controls-container:not(.absolute))'], 'background-color: transparent !important;', 'properties'],
         ],
         Cards: ({ glass, more }) => [
             [onPages(CARD), glass],
@@ -12322,8 +12339,12 @@ const Css = (() => {
 
     const byPosition = (stops) => [...stops].sort((a, b) => a.position - b.position);
 
-    // The gradient itself, as background-image takes it. A preview is always
-    // still, and draws a linear one at an `angle` that fits its own shape.
+    // An animation goes with it, wherever the gradient is drawn
+    const motion = (data) => data.gradientAnimation
+        ? [`animation: owui-gradient-shift ${FIELDS.gradientAnimationSpeed.read(data.gradientAnimationSpeed)}s ease-in-out infinite`] : [];
+
+    // The gradient itself, as background-image takes it. What one works on in the
+    // builder is `still`, and a strip draws a linear one at an `angle` that fits its shape.
     function gradientImage(data, isDark, { still = false, angle = setting(data, 'gradientAngle') } = {}) {
         const moves = !still && !!data.gradientAnimation;
         const faded = (color) => fadedColor(data, color, isDark);
@@ -12348,7 +12369,7 @@ const Css = (() => {
             ...(data.gradientType === 'mesh' ? [`background-color: ${meshBase(data, isDark)}`] : []),
             `background-image: ${gradientImage(data, isDark)}`,
             'background-attachment: fixed',
-            ...(data.gradientAnimation ? [`animation: owui-gradient-shift ${FIELDS.gradientAnimationSpeed.read(data.gradientAnimationSpeed)}s ease-in-out infinite`] : []),
+            ...motion(data),
         ];
     }
 
@@ -12471,7 +12492,7 @@ const Css = (() => {
     return {
         sections, joined, whole: (modes) => joined(sections(modes)), minify, isDark,
         variables, baseScale, accents, shipped, defaultStep, isDefault, stepName, declarations,
-        hasCanvas, hasGradient, gradient, gradientBody, gradientImage, fadedColor, meshBase,
+        hasCanvas, hasGradient, gradient, gradientBody, gradientImage, MOTION, motion, fadedColor, meshBase,
         custom, withoutKeyframes, hidesGradient,
     };
 })();
@@ -13025,9 +13046,11 @@ const Saves = (() => {
         const hold = HOLDS.find((row) => row.holds(theme));
         if (hold) return hold.instead(theme);
         keepNewest(theme);
-        showAhead(theme);
-        dropWaiting();
         const settle = !touched, unedited = !opened || Theme.isStill(opened);
+        // What a designer opens with is no change. By now it can be an older theme
+        // than the one that is saved, and other tabs would go back to it
+        if (!unedited || ahead !== null) showAhead(theme);
+        dropWaiting();
         const leave = () => {
             dropWaiting();
             lastLeft = Date.now();
@@ -13138,9 +13161,14 @@ const Saves = (() => {
         if (text === ahead && !isWhole) return;
         ahead = text;
         besides = rest;
-        const change = { kind, ...parts, ...(isWhole && { whole: { css, state } }) };
-        if (isWhole) showAround(change);
-        channel?.postMessage(change);
+        say({ ...parts, ...(isWhole && { whole: { css, state } }) }, isWhole);
+    }
+
+    let step = 0;
+    function say(change, isWhole) {
+        const said = { kind, from: Server.tabId, step: ++step, ...change };
+        if (isWhole) showAround(said);
+        channel?.postMessage(said);
     }
 
     // The page around this one can be seen through it. Told at once, it changes in
@@ -13156,15 +13184,17 @@ const Saves = (() => {
         const { modes, backgrounds } = Theme.now;
         return [
             ...Object.entries(sections).map(([section, css]) => LIVE_PARTS.reduce((left, [of, name]) => of === section ? withoutRegion(left, name) : left, css)),
-            ...Object.values(modes).flatMap(({ canvasEnabled, canvasScript }) => [canvasEnabled, canvasScript]),
+            ...Object.values(modes).flatMap((data) => [data.canvasEnabled, data.canvasScript, ...Object.values(Shared.SIGN_IN_FLAGS).flat().map((flag) => data[flag])]),
             backgrounds,
         ];
     }
 
-    // Those pages go back to the saved theme
+    // Those pages show what is saved again: the last change is by now, or won't be
+    const endAhead = () => say({ revert: true }, true);
     function takeBack() {
+        if (ahead === null) return;
         ahead = besides = null;
-        channel?.postMessage({ kind, revert: true });
+        endAhead();
     }
 
     // ── To the server ──
@@ -13196,6 +13226,7 @@ const Saves = (() => {
         if (Server.mine && !hidden && !asking && save.state === newest?.state) Stored.drop('unsaved');
         onceSaved?.(save.state);
         onceSaved = null;
+        if (ahead !== null && save.number === sent && !waiting) endAhead();
         if (!body) return;
         if ('stateTag' in body) {
             hold(save.state, body);
@@ -13340,6 +13371,7 @@ const Saves = (() => {
         if (on !== draft) moveCopies(on);
         if (on && !draft) {
             dropWaiting();  // it is left to Publish
+            takeBack();
             round++;
         }
         if (state) Stored.write('theme', state);
@@ -14282,6 +14314,7 @@ const Others = (() => {
             const stream = openStream(() => `${CONFIG.base}/events?_badge=${Date.now()}${CONFIG.personal ? '&scope=me' : ''}`, MESSAGES);
             // As on every page: if the person stays after all, it comes back
             window.addEventListener('beforeunload', () => stream.pause(3000));
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream.isClosed) stream.reopen(); });
         };
         if (document.readyState === 'complete') listen();
         else window.addEventListener('load', () => setTimeout(listen, 100));
@@ -14369,7 +14402,7 @@ const Screen = (() => {
 
     const FIXED = {
         dark: {
-            '--bg-deep': 'var(--app-base-900, oklch(0.20 0 0))', '--bg-surface': 'var(--app-base-850, oklch(0.23 0 0))',
+            '--bg-deep': 'var(--app-base-900, oklch(0.18 0 0))', '--bg-surface': 'var(--app-base-850, oklch(0.23 0 0))',
             '--bg-elevated': 'var(--app-base-800, oklch(0.26 0 0))', '--border': 'var(--app-base-800, oklch(0.26 0 0))',
             '--text-main': 'var(--app-base-50, #fafafa)', '--text-muted': 'var(--app-base-400, #a1a1aa)',
         },
@@ -14475,8 +14508,17 @@ const Palette = (() => {
     // Any of h, c and l, inside an edit. The ramp moves with them, so the steps
     // set by hand go, but for the locked ones.
     function setBase(data, base) {
-        Object.assign(data, base);
+        turnOn(data, () => Object.assign(data, base));
         for (const step of Object.keys(data.overrides)) if (!data.locks[step]) delete data.overrides[step];
+    }
+
+    // Off and as it starts, as after a reset, nobody has decided against it. So its
+    // first color switches it on, or a slider would move for nothing
+    function turnOn(data, edit) {
+        const isStart = () => Css.isDefault(data, Theme.shown) && !Object.keys(data.overrides).length;
+        const wasStart = isStart();
+        edit();
+        if (wasStart && !isStart()) data.paletteEnabled = true;
     }
 
     const startBase = (name) => ({ h: FIELDS.h.start, c: FIELDS.c.start, l: Format.defaultLightness(name) });
@@ -14776,7 +14818,7 @@ const Palette = (() => {
         $('image-input').addEventListener('change', (event) => fromImage(event.target.files[0]));
 
         onPick($('variable-grid'), (data, { value, dataset }) => {
-            data.overrides[dataset.var] = value;
+            turnOn(data, () => { data.overrides[dataset.var] = value; });
             data.locks[dataset.var] = true;
         });
         $('variable-grid').addEventListener('click', ({ target }) => {
@@ -15688,16 +15730,16 @@ const Gradient = (() => {
             : { preset: Library.gradients[which], ref: { type, index: Number(which) } };
     }
 
-    // How a preset looks on its card, at full strength. Kept, because every
-    // tick of any slider draws the gallery.
+    // How a preset looks on its card, at full strength, and moving if it is an
+    // animated one. Kept, because every tick of any slider draws the gallery.
     const swatches = new WeakMap();
     function swatchOf(preset) {
         if (swatches.has(preset)) return swatches.get(preset);
         const data = { ...Format.fromPreset(preset), gradientIntensity: 100 };
         if (!preset.meshPoints && data.gradientType === 'mesh') data.gradientType = 'linear';
         const isMesh = data.gradientType === 'mesh';
-        const image = isMesh || data.gradientStops.length ? Css.gradientImage(data, true, { still: true, angle: 90 }) : 'none';
-        const style = `${isMesh ? `background-color:${data.gradientMeshBgColor};` : ''}background-image: ${image};`;
+        const image = isMesh || data.gradientStops.length ? Css.gradientImage(data, true, { angle: 90 }) : 'none';
+        const style = [...(isMesh ? [`background-color: ${data.gradientMeshBgColor}`] : []), `background-image: ${image}`, ...Css.motion(data)].join('; ');
         swatches.set(preset, style);
         return style;
     }
@@ -15711,6 +15753,17 @@ const Gradient = (() => {
             <div class="selected-check">✓</div>
         </div>`;
 
+    // Cards that are drawn anew go on where the ones before them were
+    let since = null;
+    const motions = () => $('gradient-preset-gallery').getAnimations({ subtree: true }).filter(({ animationName }) => animationName === 'owui-gradient-shift');
+    function startMotion() {
+        // The theme's own CSS has these only while its gradient moves
+        const style = document.createElement('style');
+        style.textContent = Css.MOTION;
+        document.head.append(style);
+        $('gradient-preset-gallery').addEventListener('animationstart', () => { since = motions()[0]?.startTime ?? null; });
+    }
+
     function showPresets() {
         const all = [
             ...Object.entries(PRESETS).map(([id, preset]) => ({ item: `builtin:${id}`, preset })),
@@ -15722,9 +15775,10 @@ const Gradient = (() => {
             is: ({ preset }, type) => (preset.type || 'linear') === type,
         });
         const chosen = itemOf(Theme.now.refs.gradient[Theme.shown]);
-        fill($('gradient-preset-gallery'), !list.length && search
+        const isNew = fill($('gradient-preset-gallery'), !list.length && search
             ? html`<div style="grid-column:1/-1; text-align:center; padding:20px 0; color:var(--text-muted); font-size:0.7rem;">No presets match "${search}"</div>`
             : html`${list.map((entry) => cardMarkup(entry, chosen))}`);
+        if (isNew && since !== null) for (const one of motions()) one.startTime = since;
     }
 
     function apply(item) {
@@ -15962,6 +16016,7 @@ const Gradient = (() => {
         startCenterPad();
         startMeshPad();
         startDialogs();
+        startMotion();
     }
 
     return { start, show, showPresets };
@@ -19179,7 +19234,8 @@ const Reset = (() => {
     const each = (modes, value) => Object.fromEntries(modes.map((mode) => [mode, value(mode)]));
     // An animation starts in the app only, as a hostile one could read a password
     // on the sign-in page. A saved theme that doesn't say shows it on both
-    const defaults = (mode) => Format.freshMode({ l: Format.defaultLightness(mode), canvasShowAuth: false });
+    // Every part is off. A theme that doesn't name its palette means it to be on
+    const defaults = (mode) => Format.freshMode({ l: Format.defaultLightness(mode), paletteEnabled: false, canvasShowAuth: false });
     const freshModes = () => each(ALL_MODES, defaults);
 
     // The theme as it is, in front of the gallery

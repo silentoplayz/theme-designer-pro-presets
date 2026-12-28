@@ -30,8 +30,8 @@ true
   --app-base-700: oklch(0.420 0.018 125) !important;
   --app-base-800: oklch(0.320 0.018 125) !important;
   --app-base-850: oklch(0.270 0.018 125) !important;
-  --app-base-900: oklch(0.200 0.018 125) !important;
-  --app-base-950: oklch(0.160 0.018 125) !important;
+  --app-base-900: oklch(0.180 0.018 125) !important;
+  --app-base-950: oklch(0.140 0.018 125) !important;
   --app-base-1000: oklch(0.000 0.018 125) !important;
   --app-bg: oklch(1.000 0.018 125) !important;
   --app-fg: oklch(0.000 0.018 125) !important;
@@ -66,8 +66,8 @@ true
     --app-base-700: oklch(0.420 0.018 125) !important;
     --app-base-800: oklch(0.320 0.018 125) !important;
     --app-base-850: oklch(0.270 0.018 125) !important;
-    --app-base-900: oklch(0.200 0.018 125) !important;
-    --app-base-950: oklch(0.160 0.018 125) !important;
+    --app-base-900: oklch(0.180 0.018 125) !important;
+    --app-base-950: oklch(0.140 0.018 125) !important;
     --app-base-1000: oklch(0.000 0.018 125) !important;
     --app-bg: oklch(1.000 0.018 125) !important;
     --app-fg: oklch(0.000 0.018 125) !important;
@@ -106,10 +106,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.390 0.025 265) !important;
   --app-base-800: oklch(0.290 0.025 265) !important;
   --app-base-850: oklch(0.240 0.025 265) !important;
-  --app-base-900: oklch(0.170 0.025 265) !important;
-  --app-base-950: oklch(0.130 0.025 265) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.170 0.025 265), black 60%) !important;
-  --app-bg: oklch(0.170 0.025 265) !important;
+  --app-base-900: oklch(0.150 0.025 265) !important;
+  --app-base-950: oklch(0.110 0.025 265) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.150 0.025 265), black 60%) !important;
+  --app-bg: oklch(0.150 0.025 265) !important;
   --app-fg: oklch(0.970 0.025 265) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -142,10 +142,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.390 0.025 265) !important;
     --app-base-800: oklch(0.290 0.025 265) !important;
     --app-base-850: oklch(0.240 0.025 265) !important;
-    --app-base-900: oklch(0.170 0.025 265) !important;
-    --app-base-950: oklch(0.130 0.025 265) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.170 0.025 265), black 60%) !important;
-    --app-bg: oklch(0.170 0.025 265) !important;
+    --app-base-900: oklch(0.150 0.025 265) !important;
+    --app-base-950: oklch(0.110 0.025 265) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.150 0.025 265), black 60%) !important;
+    --app-bg: oklch(0.150 0.025 265) !important;
     --app-fg: oklch(0.970 0.025 265) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -240,10 +240,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.100 265.0)", "--tdp-accent-2": "oklch(0.74 0.100 305.0)", "--tdp-accent-3": "oklch(0.74 0.100 225.0)"}
-contrast Main text on background: #e6efff on #0a0f1a = 16.56 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #a3abbb on #0a0f1a = 8.30 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #e6efff on #060b16 = 17.01 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #a3abbb on #060b16 = 8.53 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #e6efff on #191f2b = 14.27 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #e6efff on #040711 = 17.40 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #e6efff on #02040d = 17.70 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 23 len 2 FIREFLY_COUNT number 60 5..120 step 1 label "Firefly count" section "" hint "fireflies drifting over the meadow (5-120)"
@@ -266,10 +266,10 @@ parseSettings: line 21 at 23 len 4 FOLLOW_THEME bool true label "Follow theme" s
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.072 125.0)", "--tdp-accent-2": "oklch(0.56 0.072 165.0)", "--tdp-accent-3": "oklch(0.56 0.072 85.0)"}
-contrast Main text on background: #0b0f06 on #f5fbee = 18.35 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #080a04 on #f5fbee = 18.87 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #64685d on #f5fbee = 5.41 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0b0f06 on #e8ede1 = 16.25 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0b0f06 on #f5fbee = 18.35 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #080a04 on #e8ede1 = 16.71 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #080a04 on #f5fbee = 18.87 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 23 len 1 PREVIEW_CYCLE number 0 0..600 step 1 label "Preview cycle" section "" hint "seconds per preview day; 0 follows the clock (0-600)"
@@ -324,10 +324,10 @@ parseSettings: line 32 at 15 len 2 SPRITE number 64 0..192 step 1 label "Sprite"
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.120 78.0)", "--tdp-accent-2": "oklch(0.56 0.120 118.0)", "--tdp-accent-3": "oklch(0.56 0.120 38.0)"}
-contrast Main text on background: #100700 on #fdf0dc = 17.74 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0b0400 on #fdf0dc = 18.10 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #6a5f4e on #fdf0dc = 5.56 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #100700 on #f0e3cf = 15.77 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #100700 on #fdf0dc = 17.74 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0b0400 on #f0e3cf = 16.09 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0b0400 on #fdf0dc = 18.10 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 22 len 3 EMBER_COUNT number 150 30..400 step 1 label "Ember count" section "" hint "embers in the air at once (30-400)"

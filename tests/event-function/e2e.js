@@ -1723,6 +1723,178 @@ test('a palette slider leaves a page that shows another theme alone', async ({ a
   }
 });
 
+// Notes every change of what `look` says about a page, one that lasts a single frame included
+function film(page, look) {
+  return page.evaluate((source) => {
+    const now = new Function('return (' + source + ')()');
+    window.__tdpFilm = [];
+    (function next() {
+      const said = String(now());
+      if (said !== window.__tdpFilm.at(-1)) window.__tdpFilm.push(said);
+      requestAnimationFrame(next);
+    })();
+  }, look.toString());
+}
+const HUE = () => /([\d.]+)\)$/.exec(getComputedStyle(document.documentElement).getPropertyValue('--app-base-900').trim())?.[1];
+const HAS_GRADIENT = () => getComputedStyle(document.body).backgroundImage.includes('gradient') ? 'gradient' : 'none';
+const huedTheme = (h, more = {}) => ({ css: '/* made anew by the designer */', state: JSON.stringify(Object.fromEntries(MODES.map((mode) => [mode, { h, c: 60, l: 30, paletteEnabled: true, autoScope: false, ...more }]))) });
+const slideHue = (page, to) => page.evaluate((v) => {
+  document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  const s = document.getElementById('sl-h');
+  s.value = String(v);
+  for (const type of ['input', 'change']) s.dispatchEvent(new Event(type, { bubbles: true }));
+}, to);
+// Holds what a page sends to be saved, from now on
+async function delaySaves(page, ms) {
+  await page.route((u) => u.pathname === ROUTE || u.pathname === ROUTE + '/me', async (route) => {
+    if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, ms));
+    await route.continue().catch(() => {});
+  });
+}
+
+test('a gradient switched off right after it was switched on goes at once and doesn\'t come back, and "Sign-in only" hides it at once', async ({ admin }) => {
+  await saveTheme(admin, huedTheme(200, { gradientType: 'linear', gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  const designer = await openDesigner(admin);
+  const app = await designer.context().newPage();
+  await app.goto(BASE + '/');
+  await loaderReady(app);
+  await waitFor('the page without a gradient', async () => await app.evaluate(HAS_GRADIENT) === 'none' || 'gradient');
+  await film(app, HAS_GRADIENT);
+  const click = (selector) => designer.evaluate((s) => { document.dispatchEvent(new Event('pointerdown', { bubbles: true })); document.querySelector(s).click(); }, selector);
+  // A page that reads the theme between two saves gets the first of them
+  const readNow = () => app.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await click('#toggle-gradient-bg');
+  await waitFor('the gradient saved', async () => (await savedState(admin)).dark?.gradientEnabled === true || 'not yet');
+  await delaySaves(designer, 3500);
+  await click('#toggle-gradient-bg');
+  for (let i = 0; i < 4; i++) { await new Promise((r) => setTimeout(r, 250)); await readNow(); }
+  await waitFor('the gradient saved as off', async () => (await savedState(admin)).dark?.gradientEnabled === false || 'not yet');
+  await new Promise((r) => setTimeout(r, 2500));
+  await click('#toggle-gradient-bg');
+  // Within 3s, while the save is held
+  await waitFor('the gradient on the page', async () => await app.evaluate(HAS_GRADIENT) === 'gradient' || 'none', 3000);
+  await new Promise((r) => setTimeout(r, 2500));
+  await click('[data-where="gradient"] [data-where-value="auth"]');
+  await waitFor('it gone from the page', async () => await app.evaluate(HAS_GRADIENT) === 'none' || 'gradient', 3000);
+  if ((await savedState(admin)).dark.gradientAuthOnly) throw new Error('it went with the save only');
+  for (let i = 0; i < 4; i++) { await readNow(); await new Promise((r) => setTimeout(r, 1500)); }
+  const seen = await app.evaluate(() => window.__tdpFilm);
+  if (seen.join() !== 'none,gradient,none,gradient,none') throw new Error('the page had: ' + seen.join(', then '));
+});
+
+test('a designer that opens in another tab leaves the theme saved meanwhile on every page, a personal one too', async ({ admin }) => {
+  await saveTheme(admin, huedTheme(200));
+  await saveTheme(admin, huedTheme(300), true);
+  try {
+    const designer = await openPage({ token: admin });
+    await designer.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await designer.goto(BASE + ROUTE + '?scope=me');
+    await designer.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await new Promise((r) => setTimeout(r, 2000));
+    const app = await designer.context().newPage(), late = await designer.context().newPage();
+    await app.goto(BASE + '/');
+    await loaderReady(app);
+    await waitFor('the own theme', async () => await app.evaluate(HUE) === '300' || await app.evaluate(HUE));
+    await film(app, HUE);
+    // This one is made with the theme as it is now, and arrives once a newer one is saved
+    let arrives;
+    const saved = new Promise((r) => { arrives = r; });
+    await late.route((u) => u.pathname === ROUTE, async (route) => {
+      if (route.request().method() !== 'GET') return route.continue().catch(() => {});
+      const page = await route.fetch();
+      await saved;
+      await route.fulfill({ response: page }).catch(() => {});
+    });
+    const opening = late.goto(BASE + ROUTE + '?scope=me');
+    await new Promise((r) => setTimeout(r, 1000));
+    await slideHue(designer, 40);
+    await waitFor('the newer theme on the page', async () => await app.evaluate(HUE) === '40' || await app.evaluate(HUE));
+    await new Promise((r) => setTimeout(r, 1000));
+    arrives();
+    await opening;
+    await new Promise((r) => setTimeout(r, 6000));
+    const seen = await app.evaluate(() => window.__tdpFilm);
+    if (seen.join() !== '300,40') throw new Error('the page had the hues ' + seen.join(', then '));
+  } finally {
+    await removePersonalTheme(admin);
+  }
+});
+
+test('a tab nobody looks at gives its connection back, so that many of them leave Open WebUI its own, and hears of everything again in front', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('before'));
+  const page = await openThemed(admin, (p) => p.addInitScript(() => {
+    const Original = window.EventSource;
+    window.__tdpStreams = [];
+    window.EventSource = class extends Original { constructor(...args) { super(...args); window.__tdpStreams.push(this); } };
+  }));
+  const open = () => page.evaluate(() => window.__tdpStreams.filter((s) => s.readyState !== 2).length);
+  if (await open() !== 1) throw new Error(`the page has ${await open()} streams`);
+  await setVisibility(page, 'hidden');
+  await new Promise((r) => setTimeout(r, 3000));
+  if (await open() !== 1) throw new Error('its stream went after a look at another tab');
+  await setVisibility(page, 'visible');
+  await setVisibility(page, 'hidden');
+  await waitFor('its stream closed', async () => await open() === 0 || 'open');
+  await saveTheme(admin, markerTheme('after'));
+  await setVisibility(page, 'visible');
+  await expectParts(page, { vars: 'after' }, 'the theme saved meanwhile');
+  if (await open() !== 1) throw new Error(`${await open()} streams in front again`);
+  await saveTheme(admin, markerTheme('later'));
+  await expectParts(page, { vars: 'later' }, 'a theme saved after that');
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+});
+
+test('a reset leaves the palette off, switching it on changes no color of Open WebUI\'s, and its first change switches it on', async ({ admin }) => {
+  const STEPS_READ = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000];
+  // Each step as the pixel it makes, and the page, the sidebar and the text as they are painted
+  const colors = async (mode) => {
+    const page = await openThemed(admin, (p) => p.addInitScript((m) => localStorage.setItem('theme', m), mode));
+    const said = await page.evaluate((steps) => {
+      const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), probe = document.body.appendChild(document.createElement('i'));
+      const pixel = (color) => { paint.clearRect(0, 0, 1, 1); paint.fillStyle = color; paint.fillRect(0, 0, 1, 1); return paint.getImageData(0, 0, 1, 1).data.join(); };
+      const step = (n) => { probe.style.color = `var(--color-base-${n})`; return pixel(getComputedStyle(probe).color); };
+      const { backgroundColor, color } = getComputedStyle(document.body), sidebar = document.getElementById('sidebar');
+      return JSON.stringify({ steps: steps.map((n) => `${n}: ${step(n)}`), page: pixel(backgroundColor), text: pixel(color), sidebar: sidebar && pixel(getComputedStyle(sidebar).backgroundColor) });
+    }, STEPS_READ);
+    await page.context().close();
+    return said;
+  };
+  await saveTheme(admin, huedTheme(200));
+  const designer = await openDesigner(admin);
+  const isOn = () => designer.isChecked('#toggle-palette-enabled');
+  const click = (id) => designer.evaluate((i) => document.getElementById(i).click(), id);
+  for (const [button, confirm] of [['reset-mode-btn', 'confirm-reset-btn'], ['nuclear-btn', 'confirm-nuclear-btn']]) {
+    await slideHue(designer, 120);
+    await waitFor('the palette in use', async () => await isOn() || 'off');
+    await click(button);
+    await click(confirm);
+    await waitFor(`the palette off after ${button}`, async () => !await isOn() || 'on', 3000);
+  }
+  await waitFor('the reset saved', async () => (await savedState(admin)).light?.paletteEnabled === false || 'not yet');
+  const own = [await colors('dark'), await colors('light')];
+  // Both modes: the button of Light, then the switch again
+  await click('toggle-palette-enabled');
+  await designer.click('.mode-btn[data-mode="light"]');
+  await click('toggle-palette-enabled');
+  await waitFor('both palettes saved as on', async () => { const { dark, light } = await savedState(admin); return (dark.paletteEnabled && light.paletteEnabled) || 'not yet'; });
+  const on = [await colors('dark'), await colors('light')];
+  if (own.join('\n') !== on.join('\n')) throw new Error(`Open WebUI has\n${own.join('\n')}\nand with the palette on\n${on.join('\n')}`);
+
+  // Off once more, and then a slider, a step's own color: each switches an untouched one on, and leaves one alone that somebody made
+  for (const change of ['slider', 'step']) {
+    await click('nuclear-btn');
+    await click('confirm-nuclear-btn');
+    await waitFor('the palette off', async () => !await isOn() || 'on', 3000);
+    if (change === 'slider') await slideHue(designer, 90);
+    else await designer.evaluate(() => { const field = document.querySelector('#variable-grid .var-picker'); field.value = '#ff8800'; for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true })); });
+    if (!await isOn()) throw new Error(`a ${change} left the palette off`);
+    await click('toggle-palette-enabled');
+    await slideHue(designer, 45);
+    if (await isOn()) throw new Error('a slider switched a palette on that was switched off with its colors');
+  }
+  expectNoErrors(designer);
+});
+
 // A code save whose source ends every open stream when it runs, as a restart does
 const END_STREAMS = '\nfrom open_webui.main import app as _tdp_app\n' +
   'end_streams(Now(_tdp_app))\n';
@@ -2157,6 +2329,31 @@ test('a page open as a tab is a page under Surfaces: Cards and panels reaches th
   const narrow = await look(600);
   if (narrow.drawer === 'rgba(0, 0, 0, 0)' || narrow.drawer === 'no drawer') throw new Error('the Tabs drawer lost its fill: ' + narrow.drawer);
   if (!gridTook(narrow)) throw new Error('the calendar grid in the drawer ignores Cards and panels: ' + narrow.grid);
+});
+
+test('Tabs drawer under Surfaces makes the drawer of a narrow screen see-through', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const designer = await openDesigner(admin);
+  await designer.evaluate(() => {
+    document.getElementById('toggle-surfaces').click();
+    const slider = document.getElementById('sl-surfacePanelOpacity');
+    slider.value = '20';
+    for (const type of ['input', 'change']) slider.dispatchEvent(new Event(type, { bubbles: true }));
+  });
+  await waitFor('the value saved', async () => (await savedState(admin)).dark?.surfacePanelOpacity === 20 || 'not yet');
+  await designer.context().close();
+  const page = await openPage({ token: admin });
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.goto(BASE + '/calendar');
+  await loaderReady(page);
+  await page.waitForSelector('.modal #controls-container', { timeout: WAIT_MS });
+  // Everything the drawer is made of, from the list of tabs to the dialog's panel
+  const fills = await page.evaluate(() => {
+    const out = [];
+    for (let el = document.getElementById('controls-container'); !el.matches('.modal'); el = el.parentElement) out.push(getComputedStyle(el).backgroundColor);
+    return out;
+  });
+  if (!/[/,] 0\.2\)$/.test(fills[0]) || fills.slice(1).some((it) => it !== 'rgba(0, 0, 0, 0)')) throw new Error('the fills from the inside out: ' + fills.join(' | '));
 });
 
 test('a tab shows the background, alone or in a split view', async ({ admin }) => {
@@ -12074,6 +12271,30 @@ test('the designer\'s tab bar keeps its background with Canvas FX on, and the Do
     await leaveUserClean(user);
     await leaveInstanceClean(admin);
   }
+});
+
+test('an animated gradient preset moves on its card, and goes on where it was when the cards are drawn anew', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await page.click('.tab[data-tab="bg"]');
+    const card = (name) => page.locator(`.gradient-preset-chip[data-tooltip="${name}"] .gradient-preset-swatch`);
+    const look = (name) => card(name).evaluate((swatch) => getComputedStyle(swatch).backgroundImage);
+    const motion = (name) => card(name).evaluate((swatch) => swatch.getAnimations().map(({ playState, startTime }) => ({ playState, startTime })));
+    await waitFor('Aurora to move', async () => { const [one] = await motion('Aurora'); return (one?.playState === 'running' && one.startTime !== null) || JSON.stringify(one); });
+    const [before, still] = [await look('Aurora'), await look('Midnight')];
+    await waitFor('another look of Aurora', async () => await look('Aurora') !== before || 'the same');
+    if (await look('Midnight') !== still || (await motion('Midnight')).length) throw new Error('Midnight, which is still, moves');
+
+    // The theme's own gradient is still now, and brings no keyframes along
+    const [{ startTime }] = await motion('Aurora');
+    await card('Aurora').evaluate((swatch) => { swatch.dataset.old = '1'; });
+    await page.click('.gradient-preset-chip[data-tooltip="Midnight"]');
+    if (await card('Aurora').evaluate((swatch) => 'old' in swatch.dataset)) throw new Error('the cards were not drawn anew');
+    const [after] = await motion('Aurora');
+    if (after?.startTime !== startTime) throw new Error(`Aurora started over: ${startTime}, then ${after?.startTime}`);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if ((await motion('Aurora')).length) throw new Error('it moves for somebody who asked for less motion');
+  });
 });
 
 test('Random gives a mesh a base color that is nearly black', async ({ admin }) => {

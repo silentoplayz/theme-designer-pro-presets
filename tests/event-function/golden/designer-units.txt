@@ -375,20 +375,20 @@ false -> null
 "#a1b2c3d" -> null -> null
 
 #=# getEffectiveLightness
-"undefined" -> 0.2
-null -> 0.2
-"" -> 0.2
-" " -> 0.2
-0 -> 0.2
+"undefined" -> 0.18
+null -> 0.18
+"" -> 0.18
+" " -> 0.18
+0 -> 0.18
 -1 -> {"threw": "TypeError: colorStr.startsWith is not a function"}
 1.5 -> {"threw": "TypeError: colorStr.startsWith is not a function"}
-null -> 0.2
+null -> 0.18
 null -> {"threw": "TypeError: colorStr.startsWith is not a function"}
-"12" -> 0.2
-" 7 " -> 0.2
-"abc" -> 0.2
+"12" -> 0.18
+" 7 " -> 0.18
+"abc" -> 0.18
 true -> {"threw": "TypeError: colorStr.startsWith is not a function"}
-false -> 0.2
+false -> 0.18
 [] -> {"threw": "TypeError: colorStr.startsWith is not a function"}
 {} -> {"threw": "TypeError: colorStr.startsWith is not a function"}
 [1] -> {"threw": "TypeError: colorStr.startsWith is not a function"}
@@ -396,16 +396,16 @@ false -> 0.2
 "#fff" -> null
 "#FFAA00" -> 0.6903333333333332
 "#12345" -> 0.14304313725490195
-"rgb(1, 2, 3)" -> 0.2
-"rgb(" -> 0.2
+"rgb(1, 2, 3)" -> 0.18
+"rgb(" -> 0.18
 "oklch(0.5 0.1 200)" -> 0.5
-"var(--x)" -> 0.2
-"url(x)" -> 0.2
-"image-set(x)" -> 0.2
-"red; } body { color: red" -> 0.2
-"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -> 0.2
-"\n" -> 0.2
-"color-mix(in srgb, red 50%, transparent)" -> 0.2
+"var(--x)" -> 0.18
+"url(x)" -> 0.18
+"image-set(x)" -> 0.18
+"red; } body { color: red" -> 0.18
+"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -> 0.18
+"\n" -> 0.18
+"color-mix(in srgb, red 50%, transparent)" -> 0.18
 
 #=# _parensBalanced
 "" -> true
@@ -683,25 +683,25 @@ null -> null
 #=# designerChromeColors
 "dark" -> 0 -> "page #000000, panel #000000, dialog #010101, raised #060606, tint rgba(0, 0, 0, 0.45) | text #b7b7b7 10.10 | muted #777777 4.66 | accent #3b82f6 5.68, as text 5.71, knob #ffffff 3.68 | meets targets"
 "dark" -> 5 -> "page #000000, panel #000000, dialog #060606, raised #0f0f0f, tint rgba(0, 0, 0, 0.45) | text #c7c7c7 11.34 | muted #868686 5.57 | accent #3b82f6 5.51, as text 5.71, knob #ffffff 3.68 | meets targets"
-"dark" -> 10 -> "page #030303, panel #020202, dialog #0f0f0f, raised #1b1b1b, tint rgba(0, 0, 0, 0.45) | text #d7d7d7 11.97 | muted #959595 6.40 | accent #3b82f6 5.21, as text 5.61, knob #ffffff 3.68 | meets targets"
-"dark" -> 15 -> "page #0b0b0b, panel #060606, dialog #1b1b1b, raised #262626, tint rgba(0, 0, 0, 0.45) | text #e8e8e8 12.35 | muted #a4a4a4 6.91 | accent #3b82f6 4.68, as text 5.35, knob #ffffff 3.68 | meets targets"
-"dark" -> 20 -> "page #161616, panel #0c0c0c, dialog #262626, raised #333333, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 11.90 | muted #b4b4b4 7.30 | accent #3b82f6 4.11, as text 4.92, knob #ffffff 3.68 | meets targets"
-"dark" -> 25 -> "page #1d1d1d, panel #101010, dialog #2d2d2d, raised #393939, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 10.87 | muted #b7b7b7 6.87 | accent #3b82f6 3.74, as text 4.58, knob #ffffff 3.68 | meets targets"
-"dark" -> 30 -> "page #242424, panel #141414, dialog #333333, raised #404040, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.76 | muted #b9b9b9 6.44 | accent #60a5fa 4.97, as text 6.11, knob #18181b 6.97 | meets targets"
-"dark" -> 35 -> "page #2a2a2a, panel #171717, dialog #3a3a3a, raised #454545, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.03 | muted #bbbbbb 5.92 | accent #60a5fa 4.47, as text 5.65, knob #18181b 6.97 | meets targets"
-"dark" -> 40 -> "page #303030, panel #1a1a1a, dialog #404040, raised #4b4b4b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 8.21 | muted #bdbdbd 5.52 | accent #60a5fa 4.08, as text 5.19, knob #18181b 6.97 | meets targets"
-"dark" -> 45 -> "page #363636, panel #1e1e1e, dialog #454545, raised #505050, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.59 | muted #bfbfbf 5.21 | accent #60a5fa 3.77, as text 4.75, knob #18181b 6.97 | meets targets"
-"dark" -> 50 -> "page #3b3b3b, panel #202020, dialog #4a4a4a, raised #555555, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.02 | muted #c1c1c1 4.92 | accent #93c5fd 4.91, as text 6.21, knob #18181b 9.82 | meets targets"
-"dark" -> 55 -> "page #404040, panel #232323, dialog #4f4f4f, raised #595959, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.60 | muted #c3c3c3 4.65 | accent #93c5fd 4.54, as text 5.75, knob #18181b 9.82 | meets targets"
-"dark" -> 60 -> "page #444444, panel #252525, dialog #535353, raised #5d5d5d, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.20 | muted #d4d4d8 5.20 | accent #93c5fd 4.27, as text 5.40, knob #18181b 9.82 | meets targets"
-"dark" -> 65 -> "page #484848, panel #282828, dialog #565656, raised #616161, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.83 | muted #d4d4d8 4.97 | accent #93c5fd 4.07, as text 5.07, knob #18181b 9.82 | meets targets"
-"dark" -> 70 -> "page #4c4c4c, panel #2a2a2a, dialog #5a5a5a, raised #646464, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.57 | muted #d4d4d8 4.67 | accent #93c5fd 3.82, as text 4.76, knob #18181b 9.82 | meets targets"
-"dark" -> 75 -> "page #4f4f4f, panel #2b2b2b, dialog #5c5c5c, raised #666666, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.41 | muted #d4d4d8 4.52 | accent #93c5fd 3.71, as text 4.54, knob #18181b 9.82 | meets targets"
-"dark" -> 80 -> "page #515151, panel #2d2d2d, dialog #5e5e5e, raised #686868, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.25 | muted #e4e4e7 5.11 | accent #bfdbfe 4.56, as text 5.59, knob #18181b 12.47 | meets targets"
-"dark" -> 85 -> "page #535353, panel #2e2e2e, dialog #606060, raised #6a6a6a, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.09 | muted #e4e4e7 4.96 | accent #bfdbfe 4.43, as text 5.41, knob #18181b 12.47 | meets targets"
-"dark" -> 90 -> "page #545454, panel #2e2e2e, dialog #616161, raised #6b6b6b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.02 | muted #e4e4e7 4.88 | accent #bfdbfe 4.36, as text 5.33, knob #18181b 12.47 | meets targets"
-"dark" -> 95 -> "page #555555, panel #2f2f2f, dialog #626262, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.81 | accent #bfdbfe 4.29, as text 5.25, knob #18181b 12.47 | meets targets"
-"dark" -> 100 -> "page #555555, panel #2f2f2f, dialog #636363, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.73 | accent #bfdbfe 4.23, as text 5.25, knob #18181b 12.47 | meets targets"
+"dark" -> 10 -> "page #020202, panel #010101, dialog #0f0f0f, raised #1b1b1b, tint rgba(0, 0, 0, 0.45) | text #d7d7d7 11.97 | muted #959595 6.40 | accent #3b82f6 5.21, as text 5.64, knob #ffffff 3.68 | meets targets"
+"dark" -> 15 -> "page #070707, panel #040404, dialog #1b1b1b, raised #262626, tint rgba(0, 0, 0, 0.45) | text #e8e8e8 12.35 | muted #a4a4a4 6.91 | accent #3b82f6 4.68, as text 5.48, knob #ffffff 3.68 | meets targets"
+"dark" -> 20 -> "page #121212, panel #0a0a0a, dialog #262626, raised #333333, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 11.90 | muted #b4b4b4 7.30 | accent #3b82f6 4.11, as text 5.09, knob #ffffff 3.68 | meets targets"
+"dark" -> 25 -> "page #181818, panel #0d0d0d, dialog #2d2d2d, raised #393939, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 10.87 | muted #b7b7b7 6.87 | accent #3b82f6 3.74, as text 4.83, knob #ffffff 3.68 | meets targets"
+"dark" -> 30 -> "page #1f1f1f, panel #111111, dialog #333333, raised #404040, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.76 | muted #b9b9b9 6.44 | accent #60a5fa 4.97, as text 6.48, knob #18181b 6.97 | meets targets"
+"dark" -> 35 -> "page #262626, panel #151515, dialog #3a3a3a, raised #454545, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.03 | muted #bbbbbb 5.92 | accent #60a5fa 4.47, as text 5.95, knob #18181b 6.97 | meets targets"
+"dark" -> 40 -> "page #2c2c2c, panel #181818, dialog #404040, raised #4b4b4b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 8.21 | muted #bdbdbd 5.52 | accent #60a5fa 4.08, as text 5.49, knob #18181b 6.97 | meets targets"
+"dark" -> 45 -> "page #313131, panel #1b1b1b, dialog #454545, raised #505050, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.59 | muted #bfbfbf 5.21 | accent #60a5fa 3.77, as text 5.12, knob #18181b 6.97 | meets targets"
+"dark" -> 50 -> "page #373737, panel #1e1e1e, dialog #4a4a4a, raised #555555, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.02 | muted #c1c1c1 4.92 | accent #60a5fa 3.49, as text 4.68, knob #18181b 6.97 | meets targets"
+"dark" -> 55 -> "page #3c3c3c, panel #212121, dialog #4f4f4f, raised #595959, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.60 | muted #c3c3c3 4.65 | accent #93c5fd 4.54, as text 6.12, knob #18181b 9.82 | meets targets"
+"dark" -> 60 -> "page #404040, panel #232323, dialog #535353, raised #5d5d5d, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.20 | muted #d4d4d8 5.20 | accent #93c5fd 4.27, as text 5.75, knob #18181b 9.82 | meets targets"
+"dark" -> 65 -> "page #444444, panel #252525, dialog #565656, raised #616161, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.83 | muted #d4d4d8 4.97 | accent #93c5fd 4.07, as text 5.40, knob #18181b 9.82 | meets targets"
+"dark" -> 70 -> "page #484848, panel #282828, dialog #5a5a5a, raised #646464, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.57 | muted #d4d4d8 4.67 | accent #93c5fd 3.82, as text 5.07, knob #18181b 9.82 | meets targets"
+"dark" -> 75 -> "page #4a4b4b, panel #292929, dialog #5c5c5c, raised #666666, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.41 | muted #d4d4d8 4.52 | accent #93c5fd 3.71, as text 4.85, knob #18181b 9.82 | meets targets"
+"dark" -> 80 -> "page #4d4d4d, panel #2a2a2a, dialog #5e5e5e, raised #686868, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.25 | muted #e4e4e7 5.11 | accent #93c5fd 3.60, as text 4.69, knob #18181b 9.82 | meets targets"
+"dark" -> 85 -> "page #4f4f4f, panel #2b2b2b, dialog #606060, raised #6a6a6a, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.09 | muted #e4e4e7 4.96 | accent #93c5fd 3.49, as text 4.54, knob #18181b 9.82 | meets targets"
+"dark" -> 90 -> "page #505050, panel #2c2c2c, dialog #616161, raised #6b6b6b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.02 | muted #e4e4e7 4.88 | accent #bfdbfe 4.36, as text 5.67, knob #18181b 12.47 | meets targets"
+"dark" -> 95 -> "page #515151, panel #2d2d2d, dialog #626262, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.81 | accent #bfdbfe 4.29, as text 5.59, knob #18181b 12.47 | meets targets"
+"dark" -> 100 -> "page #515151, panel #2d2d2d, dialog #636363, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.73 | accent #bfdbfe 4.23, as text 5.59, knob #18181b 12.47 | meets targets"
 "light" -> 0 -> "page #b7b7b7, panel #dfdfdf, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 8.83 | muted #3f3f46 5.21 | accent #1e3a8a 5.16, as text 5.16, knob #ffffff 10.36 | meets targets"
 "light" -> 5 -> "page #c7c7c7, panel #e6e6e6, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 10.48 | muted #52525b 4.57 | accent #1e40af 5.16, as text 5.16, knob #ffffff 8.72 | meets targets"
 "light" -> 10 -> "page #d7d7d7, panel #ededed, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 12.31 | muted #52525b 5.37 | accent #1d4ed8 4.66, as text 4.66, knob #ffffff 6.70 | meets targets"
@@ -725,25 +725,25 @@ null -> null
 "light" -> 100 -> "page #f8f8f8, panel #fcfcfc, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 16.68 | muted #52525b 7.28 | accent #2563eb 4.87, as text 4.87, knob #ffffff 5.17 | meets targets"
 "oled" -> 0 -> "page #000000, panel #000000, dialog #010101, raised #060606, tint rgba(0, 0, 0, 0.45) | text #b7b7b7 10.10 | muted #777777 4.66 | accent #3b82f6 5.68, as text 5.71, knob #ffffff 3.68 | meets targets"
 "oled" -> 5 -> "page #000000, panel #000000, dialog #060606, raised #0f0f0f, tint rgba(0, 0, 0, 0.45) | text #c7c7c7 11.34 | muted #868686 5.57 | accent #3b82f6 5.51, as text 5.71, knob #ffffff 3.68 | meets targets"
-"oled" -> 10 -> "page #030303, panel #020202, dialog #0f0f0f, raised #1b1b1b, tint rgba(0, 0, 0, 0.45) | text #d7d7d7 11.97 | muted #959595 6.40 | accent #3b82f6 5.21, as text 5.61, knob #ffffff 3.68 | meets targets"
-"oled" -> 15 -> "page #0b0b0b, panel #060606, dialog #1b1b1b, raised #262626, tint rgba(0, 0, 0, 0.45) | text #e8e8e8 12.35 | muted #a4a4a4 6.91 | accent #3b82f6 4.68, as text 5.35, knob #ffffff 3.68 | meets targets"
-"oled" -> 20 -> "page #161616, panel #0c0c0c, dialog #262626, raised #333333, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 11.90 | muted #b4b4b4 7.30 | accent #3b82f6 4.11, as text 4.92, knob #ffffff 3.68 | meets targets"
-"oled" -> 25 -> "page #1d1d1d, panel #101010, dialog #2d2d2d, raised #393939, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 10.87 | muted #b7b7b7 6.87 | accent #3b82f6 3.74, as text 4.58, knob #ffffff 3.68 | meets targets"
-"oled" -> 30 -> "page #242424, panel #141414, dialog #333333, raised #404040, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.76 | muted #b9b9b9 6.44 | accent #60a5fa 4.97, as text 6.11, knob #18181b 6.97 | meets targets"
-"oled" -> 35 -> "page #2a2a2a, panel #171717, dialog #3a3a3a, raised #454545, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.03 | muted #bbbbbb 5.92 | accent #60a5fa 4.47, as text 5.65, knob #18181b 6.97 | meets targets"
-"oled" -> 40 -> "page #303030, panel #1a1a1a, dialog #404040, raised #4b4b4b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 8.21 | muted #bdbdbd 5.52 | accent #60a5fa 4.08, as text 5.19, knob #18181b 6.97 | meets targets"
-"oled" -> 45 -> "page #363636, panel #1e1e1e, dialog #454545, raised #505050, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.59 | muted #bfbfbf 5.21 | accent #60a5fa 3.77, as text 4.75, knob #18181b 6.97 | meets targets"
-"oled" -> 50 -> "page #3b3b3b, panel #202020, dialog #4a4a4a, raised #555555, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.02 | muted #c1c1c1 4.92 | accent #93c5fd 4.91, as text 6.21, knob #18181b 9.82 | meets targets"
-"oled" -> 55 -> "page #404040, panel #232323, dialog #4f4f4f, raised #595959, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.60 | muted #c3c3c3 4.65 | accent #93c5fd 4.54, as text 5.75, knob #18181b 9.82 | meets targets"
-"oled" -> 60 -> "page #444444, panel #252525, dialog #535353, raised #5d5d5d, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.20 | muted #d4d4d8 5.20 | accent #93c5fd 4.27, as text 5.40, knob #18181b 9.82 | meets targets"
-"oled" -> 65 -> "page #484848, panel #282828, dialog #565656, raised #616161, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.83 | muted #d4d4d8 4.97 | accent #93c5fd 4.07, as text 5.07, knob #18181b 9.82 | meets targets"
-"oled" -> 70 -> "page #4c4c4c, panel #2a2a2a, dialog #5a5a5a, raised #646464, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.57 | muted #d4d4d8 4.67 | accent #93c5fd 3.82, as text 4.76, knob #18181b 9.82 | meets targets"
-"oled" -> 75 -> "page #4f4f4f, panel #2b2b2b, dialog #5c5c5c, raised #666666, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.41 | muted #d4d4d8 4.52 | accent #93c5fd 3.71, as text 4.54, knob #18181b 9.82 | meets targets"
-"oled" -> 80 -> "page #515151, panel #2d2d2d, dialog #5e5e5e, raised #686868, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.25 | muted #e4e4e7 5.11 | accent #bfdbfe 4.56, as text 5.59, knob #18181b 12.47 | meets targets"
-"oled" -> 85 -> "page #535353, panel #2e2e2e, dialog #606060, raised #6a6a6a, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.09 | muted #e4e4e7 4.96 | accent #bfdbfe 4.43, as text 5.41, knob #18181b 12.47 | meets targets"
-"oled" -> 90 -> "page #545454, panel #2e2e2e, dialog #616161, raised #6b6b6b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.02 | muted #e4e4e7 4.88 | accent #bfdbfe 4.36, as text 5.33, knob #18181b 12.47 | meets targets"
-"oled" -> 95 -> "page #555555, panel #2f2f2f, dialog #626262, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.81 | accent #bfdbfe 4.29, as text 5.25, knob #18181b 12.47 | meets targets"
-"oled" -> 100 -> "page #555555, panel #2f2f2f, dialog #636363, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.73 | accent #bfdbfe 4.23, as text 5.25, knob #18181b 12.47 | meets targets"
+"oled" -> 10 -> "page #020202, panel #010101, dialog #0f0f0f, raised #1b1b1b, tint rgba(0, 0, 0, 0.45) | text #d7d7d7 11.97 | muted #959595 6.40 | accent #3b82f6 5.21, as text 5.64, knob #ffffff 3.68 | meets targets"
+"oled" -> 15 -> "page #070707, panel #040404, dialog #1b1b1b, raised #262626, tint rgba(0, 0, 0, 0.45) | text #e8e8e8 12.35 | muted #a4a4a4 6.91 | accent #3b82f6 4.68, as text 5.48, knob #ffffff 3.68 | meets targets"
+"oled" -> 20 -> "page #121212, panel #0a0a0a, dialog #262626, raised #333333, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 11.90 | muted #b4b4b4 7.30 | accent #3b82f6 4.11, as text 5.09, knob #ffffff 3.68 | meets targets"
+"oled" -> 25 -> "page #181818, panel #0d0d0d, dialog #2d2d2d, raised #393939, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 10.87 | muted #b7b7b7 6.87 | accent #3b82f6 3.74, as text 4.83, knob #ffffff 3.68 | meets targets"
+"oled" -> 30 -> "page #1f1f1f, panel #111111, dialog #333333, raised #404040, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.76 | muted #b9b9b9 6.44 | accent #60a5fa 4.97, as text 6.48, knob #18181b 6.97 | meets targets"
+"oled" -> 35 -> "page #262626, panel #151515, dialog #3a3a3a, raised #454545, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 9.03 | muted #bbbbbb 5.92 | accent #60a5fa 4.47, as text 5.95, knob #18181b 6.97 | meets targets"
+"oled" -> 40 -> "page #2c2c2c, panel #181818, dialog #404040, raised #4b4b4b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 8.21 | muted #bdbdbd 5.52 | accent #60a5fa 4.08, as text 5.49, knob #18181b 6.97 | meets targets"
+"oled" -> 45 -> "page #313131, panel #1b1b1b, dialog #454545, raised #505050, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.59 | muted #bfbfbf 5.21 | accent #60a5fa 3.77, as text 5.12, knob #18181b 6.97 | meets targets"
+"oled" -> 50 -> "page #373737, panel #1e1e1e, dialog #4a4a4a, raised #555555, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 7.02 | muted #c1c1c1 4.92 | accent #60a5fa 3.49, as text 4.68, knob #18181b 6.97 | meets targets"
+"oled" -> 55 -> "page #3c3c3c, panel #212121, dialog #4f4f4f, raised #595959, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.60 | muted #c3c3c3 4.65 | accent #93c5fd 4.54, as text 6.12, knob #18181b 9.82 | meets targets"
+"oled" -> 60 -> "page #404040, panel #232323, dialog #535353, raised #5d5d5d, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 6.20 | muted #d4d4d8 5.20 | accent #93c5fd 4.27, as text 5.75, knob #18181b 9.82 | meets targets"
+"oled" -> 65 -> "page #444444, panel #252525, dialog #565656, raised #616161, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.83 | muted #d4d4d8 4.97 | accent #93c5fd 4.07, as text 5.40, knob #18181b 9.82 | meets targets"
+"oled" -> 70 -> "page #484848, panel #282828, dialog #5a5a5a, raised #646464, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.57 | muted #d4d4d8 4.67 | accent #93c5fd 3.82, as text 5.07, knob #18181b 9.82 | meets targets"
+"oled" -> 75 -> "page #4a4b4b, panel #292929, dialog #5c5c5c, raised #666666, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.41 | muted #d4d4d8 4.52 | accent #93c5fd 3.71, as text 4.85, knob #18181b 9.82 | meets targets"
+"oled" -> 80 -> "page #4d4d4d, panel #2a2a2a, dialog #5e5e5e, raised #686868, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.25 | muted #e4e4e7 5.11 | accent #93c5fd 3.60, as text 4.69, knob #18181b 9.82 | meets targets"
+"oled" -> 85 -> "page #4f4f4f, panel #2b2b2b, dialog #606060, raised #6a6a6a, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.09 | muted #e4e4e7 4.96 | accent #93c5fd 3.49, as text 4.54, knob #18181b 9.82 | meets targets"
+"oled" -> 90 -> "page #505050, panel #2c2c2c, dialog #616161, raised #6b6b6b, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 5.02 | muted #e4e4e7 4.88 | accent #bfdbfe 4.36, as text 5.67, knob #18181b 12.47 | meets targets"
+"oled" -> 95 -> "page #515151, panel #2d2d2d, dialog #626262, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.81 | accent #bfdbfe 4.29, as text 5.59, knob #18181b 12.47 | meets targets"
+"oled" -> 100 -> "page #515151, panel #2d2d2d, dialog #636363, raised #6c6c6c, tint rgba(0, 0, 0, 0.45) | text #f8f8f8 4.94 | muted #e4e4e7 4.73 | accent #bfdbfe 4.23, as text 5.59, knob #18181b 12.47 | meets targets"
 "her" -> 0 -> "page #b7b7b7, panel #dfdfdf, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 8.83 | muted #3f3f46 5.21 | accent #1e3a8a 5.16, as text 5.16, knob #ffffff 10.36 | meets targets"
 "her" -> 5 -> "page #c7c7c7, panel #e6e6e6, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 10.48 | muted #52525b 4.57 | accent #1e40af 5.16, as text 5.16, knob #ffffff 8.72 | meets targets"
 "her" -> 10 -> "page #d7d7d7, panel #ededed, dialog #ffffff, tint rgba(255, 255, 255, 0.55) | text #18181b 12.31 | muted #52525b 5.37 | accent #1d4ed8 4.66, as text 4.66, knob #ffffff 6.70 | meets targets"
@@ -777,10 +777,10 @@ null -> null
 "her" -> "oklch(0.56 0.000 320.0)"
 
 #=# getDefaultColorForStep
-"dark" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.200 0.000 0)", "oklch(0.160 0.000 0)"]
-"light" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.200 0.000 0)", "oklch(0.160 0.000 0)"]
+"dark" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.180 0.000 0)", "oklch(0.140 0.000 0)"]
+"light" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.180 0.000 0)", "oklch(0.140 0.000 0)"]
 "oled" -> ["oklch(0.780 0.000 0)", "oklch(0.740 0.000 0)", "oklch(0.720 0.000 0)", "oklch(0.650 0.000 0)", "oklch(0.570 0.000 0)", "oklch(0.490 0.000 0)", "oklch(0.310 0.000 0)", "oklch(0.220 0.000 0)", "oklch(0.120 0.000 0)", "oklch(0.070 0.000 0)", "oklch(0.000 0.000 0)", "oklch(0.000 0.000 0)"]
-"her" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.200 0.000 0)", "oklch(0.160 0.000 0)"]
+"her" -> ["oklch(0.980 0.000 0)", "oklch(0.940 0.000 0)", "oklch(0.920 0.000 0)", "oklch(0.850 0.000 0)", "oklch(0.770 0.000 0)", "oklch(0.690 0.000 0)", "oklch(0.510 0.000 0)", "oklch(0.420 0.000 0)", "oklch(0.320 0.000 0)", "oklch(0.270 0.000 0)", "oklch(0.180 0.000 0)", "oklch(0.140 0.000 0)"]
 
 #=# validateModeData
 {} -> {"overrides": {}, "locks": {}}
@@ -1214,8 +1214,8 @@ null -> []
   --app-base-700: oklch(0.420 0.000 0) !important;
   --app-base-800: oklch(0.320 0.000 0) !important;
   --app-base-850: oklch(0.270 0.000 0) !important;
-  --app-base-900: oklch(0.200 0.000 0) !important;
-  --app-base-950: oklch(0.160 0.000 0) !important;
+  --app-base-900: oklch(0.180 0.000 0) !important;
+  --app-base-950: oklch(0.140 0.000 0) !important;
   --app-base-1000: oklch(0.000 0.000 0) !important;
   --app-bg: oklch(1.000 0.000 0) !important;
   --app-fg: oklch(0.000 0.000 0) !important;
@@ -1250,8 +1250,8 @@ null -> []
     --app-base-700: oklch(0.420 0.000 0) !important;
     --app-base-800: oklch(0.320 0.000 0) !important;
     --app-base-850: oklch(0.270 0.000 0) !important;
-    --app-base-900: oklch(0.200 0.000 0) !important;
-    --app-base-950: oklch(0.160 0.000 0) !important;
+    --app-base-900: oklch(0.180 0.000 0) !important;
+    --app-base-950: oklch(0.140 0.000 0) !important;
     --app-base-1000: oklch(0.000 0.000 0) !important;
     --app-bg: oklch(1.000 0.000 0) !important;
     --app-fg: oklch(0.000 0.000 0) !important;

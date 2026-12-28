@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.022 256) !important;
   --app-base-800: oklch(0.320 0.022 256) !important;
   --app-base-850: oklch(0.270 0.022 256) !important;
-  --app-base-900: oklch(0.200 0.022 256) !important;
-  --app-base-950: oklch(0.160 0.022 256) !important;
+  --app-base-900: oklch(0.180 0.022 256) !important;
+  --app-base-950: oklch(0.140 0.022 256) !important;
   --app-base-1000: oklch(0.000 0.022 256) !important;
   --app-bg: oklch(1.000 0.022 256) !important;
   --app-fg: oklch(0.000 0.022 256) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.022 256) !important;
     --app-base-800: oklch(0.320 0.022 256) !important;
     --app-base-850: oklch(0.270 0.022 256) !important;
-    --app-base-900: oklch(0.200 0.022 256) !important;
-    --app-base-950: oklch(0.160 0.022 256) !important;
+    --app-base-900: oklch(0.180 0.022 256) !important;
+    --app-base-950: oklch(0.140 0.022 256) !important;
     --app-base-1000: oklch(0.000 0.022 256) !important;
     --app-bg: oklch(1.000 0.022 256) !important;
     --app-fg: oklch(0.000 0.022 256) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.390 0.036 262) !important;
   --app-base-800: oklch(0.290 0.036 262) !important;
   --app-base-850: oklch(0.240 0.036 262) !important;
-  --app-base-900: oklch(0.170 0.036 262) !important;
-  --app-base-950: oklch(0.130 0.036 262) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.170 0.036 262), black 60%) !important;
-  --app-bg: oklch(0.170 0.036 262) !important;
+  --app-base-900: oklch(0.150 0.036 262) !important;
+  --app-base-950: oklch(0.110 0.036 262) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.150 0.036 262), black 60%) !important;
+  --app-bg: oklch(0.150 0.036 262) !important;
   --app-fg: oklch(0.970 0.036 262) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.390 0.036 262) !important;
     --app-base-800: oklch(0.290 0.036 262) !important;
     --app-base-850: oklch(0.240 0.036 262) !important;
-    --app-base-900: oklch(0.170 0.036 262) !important;
-    --app-base-950: oklch(0.130 0.036 262) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.170 0.036 262), black 60%) !important;
-    --app-bg: oklch(0.170 0.036 262) !important;
+    --app-base-900: oklch(0.150 0.036 262) !important;
+    --app-base-950: oklch(0.110 0.036 262) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.150 0.036 262), black 60%) !important;
+    --app-bg: oklch(0.150 0.036 262) !important;
     --app-fg: oklch(0.970 0.036 262) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -239,10 +239,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.144 262.0)", "--tdp-accent-2": "oklch(0.74 0.144 302.0)", "--tdp-accent-3": "oklch(0.74 0.144 222.0)"}
-contrast Main text on background: #e1efff on #070f1f = 16.40 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9fabc2 on #070f1f = 8.27 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #e1efff on #040b1a = 16.85 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #9fabc2 on #040b1a = 8.50 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #e1efff on #161f30 = 14.14 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #e1efff on #020715 = 17.24 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #e1efff on #010411 = 17.52 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 23 len 3 STAR_COUNT number 120 40..300 step 1 label "Star count" section "" hint "number of stars (40-300)"
@@ -272,10 +272,10 @@ parseSettings: line 32 at 15 len 2 SPRITE number 64 0..192 step 1 label "Sprite"
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.088 256.0)", "--tdp-accent-2": "oklch(0.56 0.088 296.0)", "--tdp-accent-3": "oklch(0.56 0.088 216.0)"}
-contrast Main text on background: #070e17 on #effaff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #040912 on #effaff = 18.79 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #5e6773 on #effaff = 5.40 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #070e17 on #e2ecfa = 16.24 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #070e17 on #effaff = 18.25 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #040912 on #e2ecfa = 16.73 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #040912 on #effaff = 18.79 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 23 len 3 STAR_COUNT number 100 40..300 step 1 label "Star count" section "" hint "number of stars (40-300)"
@@ -316,10 +316,10 @@ parseSettings: same as dark mode
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.088 296.0)", "--tdp-accent-2": "oklch(0.56 0.088 336.0)", "--tdp-accent-3": "oklch(0.56 0.088 256.0)"}
-contrast Main text on background: #0e0b16 on #f9f6ff = 18.23 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0a0711 on #f9f6ff = 18.69 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #676472 on #f9f6ff = 5.40 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0e0b16 on #ece9f9 = 16.32 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0e0b16 on #f9f6ff = 18.23 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0a0711 on #ece9f9 = 16.73 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0a0711 on #f9f6ff = 18.69 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as light mode

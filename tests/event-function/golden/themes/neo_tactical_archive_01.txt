@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.008 230) !important;
   --app-base-800: oklch(0.320 0.008 230) !important;
   --app-base-850: oklch(0.270 0.008 230) !important;
-  --app-base-900: oklch(0.200 0.008 230) !important;
-  --app-base-950: oklch(0.160 0.008 230) !important;
+  --app-base-900: oklch(0.180 0.008 230) !important;
+  --app-base-950: oklch(0.140 0.008 230) !important;
   --app-base-1000: oklch(0.000 0.008 230) !important;
   --app-bg: oklch(1.000 0.008 230) !important;
   --app-fg: oklch(0.000 0.008 230) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.008 230) !important;
     --app-base-800: oklch(0.320 0.008 230) !important;
     --app-base-850: oklch(0.270 0.008 230) !important;
-    --app-base-900: oklch(0.200 0.008 230) !important;
-    --app-base-950: oklch(0.160 0.008 230) !important;
+    --app-base-900: oklch(0.180 0.008 230) !important;
+    --app-base-950: oklch(0.140 0.008 230) !important;
     --app-base-1000: oklch(0.000 0.008 230) !important;
     --app-bg: oklch(1.000 0.008 230) !important;
     --app-fg: oklch(0.000 0.008 230) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.360 0.016 235) !important;
   --app-base-800: oklch(0.260 0.016 235) !important;
   --app-base-850: oklch(0.210 0.016 235) !important;
-  --app-base-900: oklch(0.140 0.016 235) !important;
-  --app-base-950: oklch(0.100 0.016 235) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.140 0.016 235), black 60%) !important;
-  --app-bg: oklch(0.140 0.016 235) !important;
+  --app-base-900: oklch(0.120 0.016 235) !important;
+  --app-base-950: oklch(0.080 0.016 235) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.120 0.016 235), black 60%) !important;
+  --app-bg: oklch(0.120 0.016 235) !important;
   --app-fg: oklch(0.940 0.016 235) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.360 0.016 235) !important;
     --app-base-800: oklch(0.260 0.016 235) !important;
     --app-base-850: oklch(0.210 0.016 235) !important;
-    --app-base-900: oklch(0.140 0.016 235) !important;
-    --app-base-950: oklch(0.100 0.016 235) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.140 0.016 235), black 60%) !important;
-    --app-bg: oklch(0.140 0.016 235) !important;
+    --app-base-900: oklch(0.120 0.016 235) !important;
+    --app-base-950: oklch(0.080 0.016 235) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.120 0.016 235), black 60%) !important;
+    --app-bg: oklch(0.120 0.016 235) !important;
     --app-fg: oklch(0.940 0.016 235) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -239,10 +239,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.064 235.0)", "--tdp-accent-2": "oklch(0.74 0.064 275.0)", "--tdp-accent-3": "oklch(0.74 0.064 195.0)"}
-contrast Main text on background: #dbe7ee on #040a0f = 15.80 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #98a3aa on #040a0f = 7.73 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #dbe7ee on #02060a = 16.14 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #98a3aa on #02060a = 7.89 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #dbe7ee on #111a1f = 14.00 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #dbe7ee on #010407 = 16.32 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #dbe7ee on #000204 = 16.50 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 24 len 2 CONTOURS number 14 4..30 step 1 label "Contours" section "" hint "contour levels (4-30)"
@@ -264,10 +264,10 @@ parseSettings: line 20 at 24 len 4 FOLLOW_THEME bool true label "Follow theme" s
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.060 230.0)", "--tdp-accent-2": "oklch(0.56 0.060 270.0)", "--tdp-accent-3": "oklch(0.56 0.060 190.0)"}
-contrast Main text on background: #0a0e10 on #f3fafd = 18.37 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #060a0c on #f3fafd = 18.84 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #62676a on #f3fafd = 5.43 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0a0e10 on #e6ecf0 = 16.27 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0a0e10 on #f3fafd = 18.37 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #060a0c on #e6ecf0 = 16.68 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #060a0c on #f3fafd = 18.84 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -286,10 +286,10 @@ parseSettings: same as dark mode
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.56 0.088 75.0)", "--tdp-accent-2": "oklch(0.56 0.088 115.0)", "--tdp-accent-3": "oklch(0.56 0.088 35.0)"}
-contrast Main text on background: #130c04 on #fff7e9 = 18.24 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0e0802 on #fff7e9 = 18.72 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #6e6558 on #fff7e9 = 5.38 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #130c04 on #f4e9db = 16.20 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #130c04 on #fff7e9 = 18.24 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0e0802 on #f4e9db = 16.62 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0e0802 on #fff7e9 = 18.72 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode

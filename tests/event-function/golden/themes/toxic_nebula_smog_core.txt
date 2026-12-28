@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.016 300) !important;
   --app-base-800: oklch(0.320 0.016 300) !important;
   --app-base-850: oklch(0.270 0.016 300) !important;
-  --app-base-900: oklch(0.200 0.016 300) !important;
-  --app-base-950: oklch(0.160 0.016 300) !important;
+  --app-base-900: oklch(0.180 0.016 300) !important;
+  --app-base-950: oklch(0.140 0.016 300) !important;
   --app-base-1000: oklch(0.000 0.016 300) !important;
   --app-bg: oklch(1.000 0.016 300) !important;
   --app-fg: oklch(0.000 0.016 300) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.016 300) !important;
     --app-base-800: oklch(0.320 0.016 300) !important;
     --app-base-850: oklch(0.270 0.016 300) !important;
-    --app-base-900: oklch(0.200 0.016 300) !important;
-    --app-base-950: oklch(0.160 0.016 300) !important;
+    --app-base-900: oklch(0.180 0.016 300) !important;
+    --app-base-950: oklch(0.140 0.016 300) !important;
     --app-base-1000: oklch(0.000 0.016 300) !important;
     --app-bg: oklch(1.000 0.016 300) !important;
     --app-fg: oklch(0.000 0.016 300) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.380 0.040 300) !important;
   --app-base-800: oklch(0.280 0.040 300) !important;
   --app-base-850: oklch(0.230 0.040 300) !important;
-  --app-base-900: oklch(0.160 0.040 300) !important;
-  --app-base-950: oklch(0.120 0.040 300) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.160 0.040 300), black 60%) !important;
-  --app-bg: oklch(0.160 0.040 300) !important;
+  --app-base-900: oklch(0.140 0.040 300) !important;
+  --app-base-950: oklch(0.100 0.040 300) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.140 0.040 300), black 60%) !important;
+  --app-bg: oklch(0.140 0.040 300) !important;
   --app-fg: oklch(0.960 0.040 300) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.380 0.040 300) !important;
     --app-base-800: oklch(0.280 0.040 300) !important;
     --app-base-850: oklch(0.230 0.040 300) !important;
-    --app-base-900: oklch(0.160 0.040 300) !important;
-    --app-base-950: oklch(0.120 0.040 300) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.160 0.040 300), black 60%) !important;
-    --app-bg: oklch(0.160 0.040 300) !important;
+    --app-base-900: oklch(0.140 0.040 300) !important;
+    --app-base-950: oklch(0.100 0.040 300) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.140 0.040 300), black 60%) !important;
+    --app-bg: oklch(0.140 0.040 300) !important;
     --app-fg: oklch(0.960 0.040 300) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -239,10 +239,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#7dff5a", "--tdp-accent-2": "#c6f53a", "--tdp-accent-3": "#b47bff"}
-contrast Main text on background: #efe6ff on #10091c = 16.17 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #aba2be on #10091c = 8.02 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #efe6ff on #0c0517 = 16.61 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #aba2be on #0c0517 = 8.23 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #efe6ff on #20182d = 14.17 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #efe6ff on #080312 = 16.89 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #efe6ff on #05010e = 17.14 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 21 len 2 CELL_COUNT number 32 4..60 step 1 label "Cell count" section "" hint "most cells alive at once; the oldest fades away to make room (4-60)"
@@ -264,10 +264,10 @@ parseSettings: line 20 at 21 len 9 COLOR_C color "#a08cf0" quote ' label "Color 
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#107823", "--tdp-accent-2": "#62740a", "--tdp-accent-3": "#623a96"}
-contrast Main text on background: #0e0c13 on #faf6ff = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0a080f on #faf6ff = 18.67 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #67646e on #faf6ff = 5.43 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0e0c13 on #ece9f5 = 16.23 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0e0c13 on #faf6ff = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0a080f on #ece9f5 = 16.63 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0a080f on #faf6ff = 18.67 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -286,10 +286,10 @@ parseSettings: same as dark mode
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#0b7530", "--tdp-accent-2": "#62740a", "--tdp-accent-3": "#9043a1"}
-contrast Main text on background: #120a12 on #fff4ff = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0d070e on #fff4ff = 18.63 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #6c626d on #fff4ff = 5.45 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #120a12 on #f2e7f3 = 16.24 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #120a12 on #fff4ff = 18.22 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d070e on #f2e7f3 = 16.61 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d070e on #fff4ff = 18.63 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode

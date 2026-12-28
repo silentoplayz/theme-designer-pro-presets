@@ -37,8 +37,8 @@ true
   --app-base-700: oklch(0.599 0.012 40) !important;
   --app-base-800: oklch(0.531 0.012 40) !important;
   --app-base-850: oklch(0.497 0.012 40) !important;
-  --app-base-900: oklch(0.449 0.012 40) !important;
-  --app-base-950: oklch(0.422 0.012 40) !important;
+  --app-base-900: oklch(0.436 0.012 40) !important;
+  --app-base-950: oklch(0.409 0.012 40) !important;
   --app-base-1000: oklch(0.313 0.012 40) !important;
   --app-bg: oklch(0.994 0.012 40) !important;
   --app-fg: oklch(0.313 0.012 40) !important;
@@ -73,8 +73,8 @@ true
     --app-base-700: oklch(0.599 0.012 40) !important;
     --app-base-800: oklch(0.531 0.012 40) !important;
     --app-base-850: oklch(0.497 0.012 40) !important;
-    --app-base-900: oklch(0.449 0.012 40) !important;
-    --app-base-950: oklch(0.422 0.012 40) !important;
+    --app-base-900: oklch(0.436 0.012 40) !important;
+    --app-base-950: oklch(0.409 0.012 40) !important;
     --app-base-1000: oklch(0.313 0.012 40) !important;
     --app-bg: oklch(0.994 0.012 40) !important;
     --app-fg: oklch(0.313 0.012 40) !important;
@@ -113,10 +113,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.360 0.030 200) !important;
   --app-base-800: oklch(0.260 0.030 200) !important;
   --app-base-850: oklch(0.210 0.030 200) !important;
-  --app-base-900: oklch(0.140 0.030 200) !important;
-  --app-base-950: oklch(0.100 0.030 200) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.140 0.030 200), black 60%) !important;
-  --app-bg: oklch(0.140 0.030 200) !important;
+  --app-base-900: oklch(0.120 0.030 200) !important;
+  --app-base-950: oklch(0.080 0.030 200) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.120 0.030 200), black 60%) !important;
+  --app-bg: oklch(0.120 0.030 200) !important;
   --app-fg: oklch(0.940 0.030 200) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -149,10 +149,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.360 0.030 200) !important;
     --app-base-800: oklch(0.260 0.030 200) !important;
     --app-base-850: oklch(0.210 0.030 200) !important;
-    --app-base-900: oklch(0.140 0.030 200) !important;
-    --app-base-950: oklch(0.100 0.030 200) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.140 0.030 200), black 60%) !important;
-    --app-bg: oklch(0.140 0.030 200) !important;
+    --app-base-900: oklch(0.120 0.030 200) !important;
+    --app-base-950: oklch(0.080 0.030 200) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.120 0.030 200), black 60%) !important;
+    --app-bg: oklch(0.120 0.030 200) !important;
     --app-fg: oklch(0.940 0.030 200) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -328,15 +328,15 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 1 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.120 200.0)", "--tdp-accent-2": "oklch(0.74 0.120 240.0)", "--tdp-accent-3": "oklch(0.74 0.120 160.0)"}
-contrast Main text on background: #cfebec on #000d0e = 15.74 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #8ca8a9 on #000d0e = 7.79 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #cfebec on #00080a = 16.12 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #8ca8a9 on #00080a = 7.98 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #cfebec on #051c1e = 14.06 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #cfebec on #000506 = 16.35 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #cfebec on #000304 = 16.50 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): 927 chars, sha256 3718f090f47c
 
 #=# designer: light mode
-@shared 16a3c7ccfb3b
+@shared 42585b0626a5
 
 #=# designer: oled mode
 _shippedVars: 1 overridden, defaults false
@@ -349,7 +349,7 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): 927 chars, sha256 3718f090f47c
 
 #=# designer: her mode
-@shared 16a3c7ccfb3b
+@shared 42585b0626a5
 
 #=# python: _css_balanced
 css True, custom section True

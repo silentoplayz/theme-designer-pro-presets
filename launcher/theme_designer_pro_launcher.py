@@ -916,7 +916,7 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
 
   // ---- The palette, as the designer and the presets website generate it ----
   var STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950];
-  var LIGHTNESS = { 50: .98, 100: .94, 200: .92, 300: .85, 400: .77, 500: .69, 600: .51, 700: .42, 800: .32, 850: .27, 900: .2, 950: .16 };
+  var LIGHTNESS = { 50: .98, 100: .94, 200: .92, 300: .85, 400: .77, 500: .69, 600: .51, 700: .42, 800: .32, 850: .27, 900: .18, 950: .14 };
   function accentOf(m, dark, shift) {
     var ac = m.c > 0 ? Math.min(.18, Math.max(.06, m.c / 250)) : 0;
     return 'oklch(' + (dark ? .74 : .56) + ' ' + ac.toFixed(3) + ' ' + ((m.h + shift + 360) % 360).toFixed(1) + ')';
@@ -937,7 +937,7 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     STEPS.forEach(function (s) { v['--color-gray-' + s] = shade(LIGHTNESS[s], .98); });
     // The two ends beyond the ramp: a light page is painted with the first
     v['--app-base-0'] = shade(1, 1);
-    v['--app-base-1000'] = dark ? 'color-mix(in oklab, ' + v['--color-gray-900'] + ', black 60%)' : shade(0, 1);
+    v['--app-base-1000'] = dark && c > 0 ? 'color-mix(in oklab, ' + v['--color-gray-900'] + ', black 60%)' : shade(0, 1);
     v['--tdp-accent'] = m.accent || accentOf(m, dark, 0);
     v['--tdp-accent-2'] = m.accent2 || accentOf(m, dark, 40);
     v['--tdp-accent-3'] = m.accent3 || accentOf(m, dark, -40);

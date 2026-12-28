@@ -15,7 +15,7 @@
   const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950];
   const LIGHTNESS_MAP = {
     50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69,
-    600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.2, 950: 0.16,
+    600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14,
   };
 
   // The designer's rampLightness: up to the 20% default the slider slides the
@@ -116,7 +116,7 @@
     const end = (x) => `oklch(${Math.max(0, Math.min(1, rampLightness(x, rampL))).toFixed(3)} ${c.toFixed(3)} ${c === 0 ? 0 : h})`;
     vars['--app-base-0'] = manual['--app-base-0'] || end(1);
     STEPS.forEach((step) => { vars[`--app-base-${step}`] = vars[`--color-gray-${step}`]; });
-    vars['--app-base-1000'] = manual['--app-base-1000'] || (dark ? `color-mix(in oklab, ${vars['--color-gray-900']}, black 60%)` : end(0));
+    vars['--app-base-1000'] = manual['--app-base-1000'] || (dark && (c > 0 || ov['--color-gray-900']) ? `color-mix(in oklab, ${vars['--color-gray-900']}, black 60%)` : end(0));
     const pageColor = (name, computed) => { vars[name] = (!paletteOn && manual[name]) || computed; };
     pageColor('--app-bg', dark ? vars['--color-gray-900'] : vars['--app-base-0']);
     pageColor('--app-fg', dark ? vars['--app-base-0'] : vars['--app-base-1000']);

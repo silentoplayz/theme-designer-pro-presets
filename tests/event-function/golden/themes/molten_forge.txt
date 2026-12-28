@@ -29,8 +29,8 @@ true
   --app-base-700: oklch(0.420 0.018 55) !important;
   --app-base-800: oklch(0.320 0.018 55) !important;
   --app-base-850: oklch(0.270 0.018 55) !important;
-  --app-base-900: oklch(0.200 0.018 55) !important;
-  --app-base-950: oklch(0.160 0.018 55) !important;
+  --app-base-900: oklch(0.180 0.018 55) !important;
+  --app-base-950: oklch(0.140 0.018 55) !important;
   --app-base-1000: oklch(0.000 0.018 55) !important;
   --app-bg: oklch(1.000 0.018 55) !important;
   --app-fg: oklch(0.000 0.018 55) !important;
@@ -65,8 +65,8 @@ true
     --app-base-700: oklch(0.420 0.018 55) !important;
     --app-base-800: oklch(0.320 0.018 55) !important;
     --app-base-850: oklch(0.270 0.018 55) !important;
-    --app-base-900: oklch(0.200 0.018 55) !important;
-    --app-base-950: oklch(0.160 0.018 55) !important;
+    --app-base-900: oklch(0.180 0.018 55) !important;
+    --app-base-950: oklch(0.140 0.018 55) !important;
     --app-base-1000: oklch(0.000 0.018 55) !important;
     --app-bg: oklch(1.000 0.018 55) !important;
     --app-fg: oklch(0.000 0.018 55) !important;
@@ -105,10 +105,10 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --app-base-700: oklch(0.370 0.030 38) !important;
   --app-base-800: oklch(0.270 0.030 38) !important;
   --app-base-850: oklch(0.220 0.030 38) !important;
-  --app-base-900: oklch(0.150 0.030 38) !important;
-  --app-base-950: oklch(0.110 0.030 38) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.150 0.030 38), black 60%) !important;
-  --app-bg: oklch(0.150 0.030 38) !important;
+  --app-base-900: oklch(0.130 0.030 38) !important;
+  --app-base-950: oklch(0.090 0.030 38) !important;
+  --app-base-1000: color-mix(in oklab, oklch(0.130 0.030 38), black 60%) !important;
+  --app-bg: oklch(0.130 0.030 38) !important;
   --app-fg: oklch(0.950 0.030 38) !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
@@ -141,10 +141,10 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --app-base-700: oklch(0.370 0.030 38) !important;
     --app-base-800: oklch(0.270 0.030 38) !important;
     --app-base-850: oklch(0.220 0.030 38) !important;
-    --app-base-900: oklch(0.150 0.030 38) !important;
-    --app-base-950: oklch(0.110 0.030 38) !important;
-    --app-base-1000: color-mix(in oklab, oklch(0.150 0.030 38), black 60%) !important;
-    --app-bg: oklch(0.150 0.030 38) !important;
+    --app-base-900: oklch(0.130 0.030 38) !important;
+    --app-base-950: oklch(0.090 0.030 38) !important;
+    --app-base-1000: color-mix(in oklab, oklch(0.130 0.030 38), black 60%) !important;
+    --app-bg: oklch(0.130 0.030 38) !important;
     --app-fg: oklch(0.950 0.030 38) !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
@@ -239,10 +239,10 @@ each mode's customCSS, changed:
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ff7a1a", "--tdp-accent-2": "#d2300c", "--tdp-accent-3": "#ffb238"}
-contrast Main text on background: #fbe2da on #160703 = 15.94 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b69f97 on #160703 = 7.88 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #fbe2da on #110402 = 16.31 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b69f97 on #110402 = 8.06 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #fbe2da on #271610 = 14.06 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #fbe2da on #0c0201 = 16.58 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #fbe2da on #080100 = 16.75 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 22 len 1 FLOW_SPEED number 1 0..3 step 1 label "Flow speed" section "" hint "how fast the lava churns; 0 holds it still (0-3)"
@@ -265,10 +265,10 @@ parseSettings: line 21 at 22 len 9 COLOR_CORE color "#ffd890" quote ' label "Col
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#d4560a", "--tdp-accent-2": "#a01f0a", "--tdp-accent-3": "#e08a0c"}
-contrast Main text on background: #130b06 on #fff6ed = 18.23 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #0f0704 on #fff6ed = 18.68 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #6f645c on #fff6ed = 5.38 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #130b06 on #f5e8e0 = 16.23 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #130b06 on #fff6ed = 18.23 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0f0704 on #f5e8e0 = 16.63 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0f0704 on #fff6ed = 18.68 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: line 6 at 22 len 1 FLOW_SPEED number 1 0..3 step 1 label "Flow speed" section "" hint "how fast the lava churns; 0 holds it still (0-3)"
@@ -302,10 +302,10 @@ parseSettings: same as dark mode
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#c94e0c", "--tdp-accent-2": "#981c0e", "--tdp-accent-3": "#d27f0a"}
-contrast Main text on background: #160908 on #fff3f1 = 17.96 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #110605 on #fff3f1 = 18.39 (aaa true, aa true, aaLarge true)
 contrast Muted text on background: #726160 on #fff3f1 = 5.38 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #160908 on #fae6e4 = 16.26 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #160908 on #fff3f1 = 17.96 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #110605 on #fae6e4 = 16.64 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #110605 on #fff3f1 = 18.39 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as light mode
