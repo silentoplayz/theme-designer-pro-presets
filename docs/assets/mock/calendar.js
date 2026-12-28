@@ -43,28 +43,74 @@ window.TDPMock.add({
     const weekOf = (d, first = 0) => plus(midnight(d), -((d.getDay() - first + 7) % 7));
     const monthOf = (d, first) => weekOf(new Date(d.getFullYear(), d.getMonth(), 1), first);
 
-    // ── What is in it, placed around today ──
+    // ── What is in it: a year of a team that looks after its themes ──
 
-    let made = 0;
-    function sample(calendar, title, day, from, to, more) {
-      const at = (hours) => plus(midnight(new Date()), day).setMinutes(hours * 60);
-      return { id: 'sample-' + ++made, calendar, title, start: at(from), end: at(to), allDay: false, place: '', text: '', alert: 10, repeat: '', ...more };
+    // Placed by weekday, so that every month looks like one, whenever somebody comes by: meetings on
+    // working days, a day or two between things, and less the further ahead one looks
+    function samples() {
+      const now = midnight(new Date()), found = [];
+      const last = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      // The office is closed then
+      const off = (d) => (d.getMonth() === 11 && [24, 25, 26, 31].includes(d.getDate())) || (!d.getMonth() && d.getDate() === 1);
+      // The second Tuesday of a month is nth(month, 2, 2), the last one nth(month, -1, 2)
+      const nth = (month, n, weekday) => (n > 0 ? plus(month, (weekday - month.getDay() + 7) % 7 + (n - 1) * 7) : plus(last(month), -((last(month).getDay() - weekday + 7) % 7)));
+      function put(calendar, title, day, from, to, more = {}) {
+        const { known = 60, ...rest } = more, at = (hours) => plus(day, 0).setMinutes(hours * 60);
+        // Nobody has planned that far ahead yet
+        if (day > plus(now, known)) return;
+        found.push({ id: 'sample-' + (found.length + 1), calendar, title, start: at(from), end: at(to), allDay: false, place: '', text: '', alert: 10, repeat: '', ...rest });
+      }
+      const allDay = (calendar, title, day, days, more) => put(calendar, title, day, 0, days * 24 - 1 / 60, { allDay: true, alert: -1, known: 200, ...more });
+
+      const LIVE = { 0: 'Back to our own colors', 2: 'Spring theme goes live', 5: 'Summer theme goes live', 8: 'Autumn theme goes live', 11: 'Winter theme goes live' };
+      const CALLS = ['Which fonts the gallery loads.', 'How far the script for the sign-in page is.', 'What the old laptop says to the new gradient.'];
+      const LUNCHES = [[2, 5, 'Café on the corner'], [4, 3, 'The noodle place'], [3, 3, 'Canteen']];
+      // One of these a month
+      const TEAM = [
+        ['Light mode review', 3, 2, 14, 15, { text: 'Dates and hints first, they are the palest.' }],
+        ['Palette workshop', 4, 4, 9, 12, { place: 'Studio', text: 'Bring a photo whose colors you like.' }],
+        ['Canvas FX demo', 2, 4, 16, 16.5, { text: 'Jonas shows what runs on the old laptop.' }],
+        ['Themes for new colleagues', 1, 4, 10, 10.5, { text: 'How to get a theme of your own.' }],
+        ['Backup, and a restore to try it', 2, 2, 9, 9.5, { text: 'On the test instance, never on ours.' }],
+        ['Fonts for the headings', 1, 3, 13, 14],
+        ['Old laptop test', 4, 5, 10, 11, { text: 'On battery, with a long chat open.' }],
+      ];
+      const OWN = [
+        ['Haircut', 2, 6, 10, 10.75], ['Dentist', 3, 2, 16, 17, { alert: 60 }], ['Hike with Mia', 3, 0, 9, 14],
+        ['Bike to the repair shop', 1, 5, 8, 8.5], ['Dinner with Priya and Jonas', 3, 5, 19, 21], ['Concert', 3, 5, 20, 22.5, { alert: 120 }],
+      ];
+
+      for (let m = -13; m < 5; m++) {
+        const month = new Date(now.getFullYear(), now.getMonth() + m, 1), n = month.getFullYear() * 12 + month.getMonth();
+        const work = (title, week, weekday, from, to, more) => { let day = nth(month, week, weekday); while (off(day)) day = plus(day, -7); put('team', title, day, from, to, more); };
+        const first = nth(month, 1, 1);
+        put('team', LIVE[month.getMonth()] || 'Theme of the month goes live', off(first) ? plus(first, 1) : first, 9, 9.5, { text: 'Save the one before it to the gallery first.', known: 120 });
+        work('Readability check', 2, 3, 15.5, 16.5, { text: 'With Priya: what can\'t be read in the new theme?', known: 45 });
+        work('Call with Jonas', 3, 4, 11, 11.5, { text: CALLS[n % 3], known: 30 });
+        work('Gallery update', -1, 2, 14, 16, { known: 90 });
+        const [title, ...when] = TEAM[n % 7], [week, weekday, place] = LUNCHES[n % 3], [what, k, on, ...rest] = OWN[n % 6];
+        work(title, ...when);
+        const lunch = nth(month, week, weekday);
+        if (!off(lunch)) put('personal', 'Lunch with Mia', lunch, 12, 13, { place, known: 20 });
+        put('personal', what, nth(month, k, on), ...rest);
+        if (month.getMonth() === 7) allDay('personal', 'Vacation', nth(month, 2, 1), 5);
+        if (month.getMonth() === 11) allDay('team', 'Office closed', new Date(month.getFullYear(), 11, 24), 2);
+        if (!month.getMonth()) allDay('team', 'New Year\'s Day', month, 1);
+      }
+      // Every other Monday
+      for (let day = weekOf(plus(now, -390), 1); day < plus(now, 90); day = plus(day, 7)) {
+        if (Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 6048e5) % 2 === 0 && !off(day)) put('team', 'Design review', day, 10, 11, { place: 'Studio', known: 90 });
+      }
+      // Something for the days ahead, where there is nothing yet
+      let free = plus(now, 1);
+      while (free.getDay() % 6 === 0 || off(free) || found.some((e) => sameDay(new Date(e.start), free))) free = plus(free, 1);
+      put('personal', 'Pick a font for the headings', free, 13, 13.5);
+      return found;
     }
     const st = T.store('calendar', {
       view: 'month', date: Date.now(), hidden: [], scroll: null, form: null, next: 1,
       calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e' }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
-      events: [
-        sample('team', 'Light mode review', -8, 14, 15),
-        sample('team', 'Call with Jonas', -3, 11, 11.5, { text: 'Which fonts the gallery loads.' }),
-        sample('team', 'Design review', 0, 10, 11, { place: 'Studio', text: 'Priya shows the new sidebar.' }),
-        sample('personal', 'Pick a font for the headings', 0, 13, 13.5),
-        sample('team', 'Contrast check with Priya', 0, 15.5, 16.5),
-        sample('team', 'Gallery update', 1, 14, 16),
-        sample('personal', 'Dentist', 1, 15, 16, { alert: 60 }),
-        sample('personal', 'Lunch with Mia', 2, 12, 13, { place: 'Café on the corner' }),
-        sample('team', 'Theme week', 3, 0, 48 - 1 / 60, { allDay: true }),
-        sample('team', 'Palette workshop', 6, 9, 12, { place: 'Studio', text: 'Bring a photo whose colors you like.' })
-      ]
+      events: samples()
     });
     const calendarOf = (id) => st.calendars.find((c) => c.id === id) || st.calendars[0];
     const own = () => st.calendars.filter((c) => !c.system);

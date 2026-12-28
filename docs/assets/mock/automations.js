@@ -117,19 +117,18 @@ window.TDPMock.add({
     // ── What is there, with runs before today ──
 
     const before = (days, time = '00:00') => { const d = new Date(); d.setDate(d.getDate() - days); return d.setHours(...time.split(':'), 0, 0); };
-    // The last days a daily run at six and one on Mondays at nine were due
-    const daily = Number(Date.now() < before(0, '18:00')), monday = (new Date().getDay() + 6) % 7, weekly = monday || (Date.now() < before(0, '09:00') ? 7 : 0);
+    // One run for each time a schedule was due, the latest first. `failed` is which of them went wrong
+    const ran = (rule, chat, failed) => times(rule, new Date(rule.start + 'T00:00').getTime(), Date.now()).reverse().map((at, i) => ({ id: `${chat}-${i}`, at, ...(failed.includes(i) ? { ok: false, error: 'The model did not answer in time' } : { ok: true, chat }) }));
+    const monthly = newRule({ unit: 'MONTHLY', monthDay: 15, time: '18:00', start: iso(new Date(before(230))) }), fridays = newRule({ unit: 'WEEKLY', days: ['FR'], time: '16:00', start: iso(new Date(before(330))) });
     const sample = (id, name, prompt, more) => ({ id, name, type: 'prompt', prompt, code: '', model: MODELS[0], to: { folder: '', channel: '', fresh: true, thread: true }, expires: '', active: true, created: before(20, '14:05'), updated: before(9, '16:40'), runs: [], ...more });
     const st = T.store('automations', {
       query: '', show: '', owner: false, status: '', tab: 'overview', runQuery: '', runStatus: '', oldest: false, drafts: {}, open: {}, form: null, next: 1,
       list: [
-        sample('contrast', 'Contrast check of new themes', 'Look at the themes that were added today and check the contrast of their text.\n\nList every pair of colors below 4.5 to 1.\n\nFor each one, suggest the nearest lightness that passes.\n\nKeep the hue and the chroma as they are.\n\nEnd with a short summary for the team.', {
-          rules: [newRule({ time: '18:00', start: iso(new Date(before(20))) })],
-          runs: [{ id: 1, at: before(daily, '18:00'), ok: true, chat: 'oklch' }, { id: 2, at: before(daily + 1, '18:00'), ok: false, error: 'The model did not answer in time' }]
+        sample('contrast', 'Contrast check of new themes', 'Look at the themes that were added this month and check the contrast of their text.\n\nList every pair of colors below 4.5 to 1.\n\nFor each one, suggest the nearest lightness that passes.\n\nKeep the hue and the chroma as they are.\n\nEnd with a short summary for the team.', {
+          rules: [monthly], runs: ran(monthly, 'oklch', [1]), created: before(230, '14:05')
         }),
         sample('digest', 'Weekly theme digest', 'Sum up what is new in the gallery this week in five lines. Name the theme you would try first, and why.', {
-          rules: [newRule({ unit: 'WEEKLY', days: ['MO'], start: iso(new Date(before(20))) })],
-          runs: [{ id: 3, at: before(weekly, '09:00'), ok: true, chat: 'digest' }, { id: 4, at: before(weekly + 7, '09:00'), ok: true, chat: 'digest' }]
+          rules: [fridays], runs: ran(fridays, 'digest', [9, 31]), created: before(330, '10:20')
         }),
         sample('notes', 'Release notes draft', 'Collect what changed this month and write a draft of the release notes.', {
           rules: [newRule({ unit: 'MONTHLY', time: '16:00', start: iso(new Date(before(20))) })], to: { folder: '', channel: 'design', fresh: true, thread: true }, active: false

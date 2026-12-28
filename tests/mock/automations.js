@@ -62,14 +62,14 @@ module.exports = {
     await frame.click('[data-name="design"]');
     frame = await t.mode('light');
     t.is('the name', await frame.inputValue('[aria-label="Name"]'), 'Digest for the team');
-    t.is('the days', await text(frame, '[data-do="days"]'), ['Mo, Th']);
+    t.is('the days', await text(frame, '[data-do="days"]'), ['Th, Fr']);
     await frame.click('[data-do="save"]');
     await frame.click('[aria-label="Back"]');
-    t.is('the row', (await text(frame, '[data-open="digest"] .truncate')).slice(0, 2), ['Digest for the team', 'Mo, Th at 7:15 AM · #design']);
+    t.is('the row', (await text(frame, '[data-open="digest"] .truncate')).slice(0, 2), ['Digest for the team', 'Th, Fr at 7:15 AM · #design']);
     await frame.evaluate(() => window.__tdpPages.open('calendar'));
     await frame.click('[aria-label="Next"]');
     const days = await frame.evaluate(() => [...document.querySelectorAll('[data-event]')].filter((e) => e.textContent.includes('7:15AM')).map((e) => new Date(Number(e.closest('[role="presentation"]').querySelector('[data-slot]').dataset.slot)).getDay()));
-    if (!days.length || days.some((d) => d !== 1 && d !== 4)) throw new Error('the calendar has it on the days ' + days);
+    if (!days.length || days.some((d) => d !== 4 && d !== 5)) throw new Error('the calendar has it on the days ' + days);
   },
   async 'a schedule turned into text says the same'(t) {
     const frame = await t.open('automations', { id: 'notes' });
