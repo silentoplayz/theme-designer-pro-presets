@@ -63,15 +63,16 @@
   @view-transition { navigation: auto; }
 }
 
-/* Where there is room, Home and Docs are drawn larger, as the browser's own zoom would.
-   The header is as large on the other pages, or it would jump from one to the next */
+/* Where there is room, the pages are drawn larger, as the browser's own zoom would. In here
+   the window's height is 100dvh / var(--zoom). The mock of a full-screen preview keeps its size */
 @media (min-width: 1400px) { :root { --zoom: 1.1; } }
 @media (min-width: 1536px) { :root { --zoom: 1.2; } }
-.site-header,
-body:is([data-page='home'], [data-page='docs']) > :is(main, .site-footer, .toast) {
+.site-header, main, .site-footer, .toast, .drawer, .install-dialog, .preview-topbar, .preview-status {
   zoom: var(--zoom);
   --header-h: 64px;
 }
+/* Narrower than this, a larger panel would take its width from the Studio's mock */
+@media (max-width: 1919px) { main.studio { --zoom: 1; --header-h: inherit; } }
 
 /* ---------- Base ---------- */
 
@@ -1646,8 +1647,8 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   inset: 0 0 0 auto;
   width: min(560px, 100vw);
   max-width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: calc(100dvh / var(--zoom));
+  max-height: calc(100dvh / var(--zoom));
   margin: 0;
   padding: 0;
   border: 0;
@@ -1818,7 +1819,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   display: flex;
   align-items: center;
   gap: 14px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw / var(--zoom) - 32px);
   padding: 7px 8px 7px 8px;
   background: color-mix(in oklch, var(--surface) 84%, transparent);
   backdrop-filter: blur(16px);
@@ -2172,7 +2173,7 @@ iframe { color-scheme: normal; }
 @media (min-width: 1081px) {
   .studio .viewport {
     aspect-ratio: auto;
-    height: max(460px, calc(100dvh - var(--header-h) - 150px));
+    height: max(460px, calc(100dvh / var(--zoom) - var(--header-h) - 150px));
   }
 }
 

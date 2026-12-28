@@ -2,14 +2,14 @@
 const PAGES = { home: '../', docs: '../docs/', gallery: '../gallery/', studio: '../studio/' };
 
 module.exports = {
-  async 'Home and Docs are larger where there is room, nothing sticks out, and the header is the same on every page'(t) {
+  async 'the pages are larger where there is room, nothing sticks out, and the header is the same on every page'(t) {
     const base = t.page.url(), lines = Array.from({ length: 60 }, (_, i) => `<h2>Section ${i}</h2><p>Text</p>`).join('');
     // Docs loads these two from elsewhere: a long page with many sections stands in for its text
     await t.context.route('https://cdnjs.cloudflare.com/**', (route) => route.fulfill({
       headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/javascript',
       body: /marked/.test(route.request().url()) ? `window.marked = { parse: () => ${JSON.stringify(lines)} };` : 'window.DOMPurify = { sanitize: (html) => html };',
     }));
-    for (const [width, zoom] of [[1300, 1], [1400, 1.1], [1536, 1.2], [2560, 1.2]]) {
+    for (const [width, zoom] of [[1300, 1], [1400, 1.1], [1536, 1.2], [1920, 1.2], [2560, 1.2]]) {
       await t.page.setViewportSize({ width, height: 800 });
       const headers = new Set();
       for (const [name, at] of Object.entries(PAGES)) {
@@ -20,16 +20,34 @@ module.exports = {
           window.scrollTo({ top: 1200, behavior: 'instant' });
           const side = document.querySelector('.docs-side'), page = document.documentElement;
           return {
-            header: [box('.site-header'), box('.brand'), box('.nav')].join(' '), content: document.querySelector('.site-footer .container')?.getBoundingClientRect().width, // the Studio has none
+            header: [box('.site-header'), box('.brand'), box('.nav')].join(' '), content: Math.round(document.querySelector('.site-footer .container, .studio-panel').getBoundingClientRect().width),
             wider: page.scrollWidth - page.clientWidth, below: side ? Math.max(0, Math.round(side.getBoundingClientRect().bottom - innerHeight)) : 0,
           };
         });
         headers.add(got.header);
         t.is(`${name} at ${width}: what sticks out to the right, and below`, [got.wider, got.below], [0, 0]);
-        if (width === 2560 && got.content) t.is(`${name}: the width of its content`, Math.round(got.content), Math.round(1264 * (name === 'gallery' ? 1 : zoom)));
+        // The Studio's panel, and the other pages where the window is wider than they get
+        if (name === 'studio') t.is(`the panel at ${width}`, got.content, width < 1920 ? 420 : 504);
+        else if (width >= 1920) t.is(`${name}: the width of its content`, got.content, 1517);
       }
       t.is(`the header at ${width}`, headers.size, 1);
       t.is(`its height at ${width}`, Number([...headers][0].split(' ')[0].split(',')[2]), Math.round(64 * zoom));
     }
+  },
+  async 'in a wide window the gallery\'s drawer ends with the window, and a click in the Studio\'s mock lands where the mouse is'(t) {
+    const base = t.page.url();
+    await t.page.setViewportSize({ width: 2560, height: 1200 });
+    await t.page.goto(new URL(PAGES.gallery, base).href);
+    await t.page.locator('.card-title').first().click({ force: true }); // the whole card opens it
+    await t.until('the drawer', () => t.page.evaluate(() => { const r = document.querySelector('.drawer').getBoundingClientRect(); return [r.top, r.right, r.bottom].map(Math.round).join() === '0,2560,1200' || [r.top, r.right, r.bottom]; }));
+    await t.page.goto(new URL(PAGES.studio, base).href);
+    const frame = await t.mock(), part = await frame.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-page="workspace"]')].find((e) => e.getClientRects().length).getBoundingClientRect();
+      return [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight];
+    });
+    // By the mouse: Playwright's own clicks miss in a frame that is scaled
+    const at = await t.page.evaluate(([x, y]) => { const r = [...document.querySelectorAll('.studio .viewport iframe')].pop().getBoundingClientRect(); return [r.left + x * r.width, r.top + y * r.height]; }, part);
+    await t.page.mouse.click(...at);
+    await t.until('Workspace', () => frame.evaluate(() => { const title = document.querySelector('.page-tab:not(.off) .t'); return title?.textContent === 'Models' || String(title?.textContent); }));
   },
 };
