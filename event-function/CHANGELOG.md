@@ -4,7 +4,7 @@ What changed in each version of the [event function](README.md), newest first. T
 
 To see what changed in the code, open [the file's history](https://github.com/silentoplayz/theme-designer-pro-presets/commits/main/event-function/theme_designer_pro_event.py) on GitHub and pick a version. Open WebUI's own comparison stops at 5,000 lines, and this file has more than 19,000.
 
-## 1.30.0 (2026-12-27)
+## 1.30.0 (2026-12-28)
 
 The function has been rewritten from scratch, for **Open WebUI 0.14.0 or later**, and many old bugs are fixed on the way. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update.
 
@@ -14,6 +14,7 @@ Before you update:
 - **From 1.6.2 or older,** install 1.29.4 first. Those versions wrote into Open WebUI's `index.html`, and 1.29.4 is the last one that takes that out again.
 - **From 1.20.6 or older,** restart Open WebUI once after the update, so that pages which are open hear of changes.
 - **With a Launcher from before 2.0,** update it too. Its links to a few colors change nothing any more, and the designer says so.
+- **If you installed 1.30.0 on December 27,** paste the file once more. The colored bars of the palette sliders and the see-through canvases came in on the 28th, under the same number.
 - **If yours says 1.29 to 1.32,** update as well, though the number goes down. Those were steps on the way here, on December 26 and 27, and this version has everything they had.
 
 After you update, open the instance designer once. It saves your theme again with this version's CSS, and pages get that. If it opens in Draft, click **Publish**. A personal theme follows when its owner opens their own designer. Two kinds of themes can look different then:
@@ -49,6 +50,7 @@ Nothing gets lost:
 
 In the designer:
 
+- **Hue, Chroma and Lightness have colored bars,** as in the Studio on the website. Each shows what it changes, and Chroma and Lightness do so in the hue you picked.
 - **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.
 - **The Themes tabs in Settings open at full size at once.** In Firefox, their text, buttons and cards grew into place each time.
 - **Your own theme no longer shows through the admin designer in Settings.** An admin with a theme of their own saw both at once. Now it shows the instance theme alone, and a draft without the published theme behind it.
@@ -67,6 +69,7 @@ On every page:
 
 - **No more flicker for people with a theme of their own.** Every page that loaded showed them the instance theme's colors first. Now it has theirs from the start. For this the server sets a cookie, `owui_tdp_own_theme`, in the browser of anyone with a personal theme. The README says what is in it.
 - **A theme goes on in one step.** The page around the designer and your other tabs got its colors at once, and the animation, custom CSS and see-through panels up to two seconds later. The animation also started twice in Settings.
+- **Canvases show the theme.** In Dark, a layer of gray lay over the animation, gradient or picture behind a canvas, and with neither of them the canvas stayed gray whatever the palette was. The same goes for the overview of a chat. Boxes on a canvas stay solid, so that their text can be read.
 - **A person's own Theme Colors in Open WebUI win over every color that Manual Overrides set.**
 - **A theme's custom CSS goes when the theme does.** Open pages kept the rules of the theme they were loaded with until their next reload.
 - **Surfaces show in the app** when both the animation and the gradient are set to **Sign-in only**.
