@@ -47,7 +47,8 @@
 
   --max: 1200px;
   --gutter: clamp(16px, 4vw, 32px);
-  --header-h: 64px;
+  --zoom: 1;
+  --header-h: calc(64px * var(--zoom));
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
@@ -60,6 +61,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
+}
+
+/* Where there is room, Home and Docs are drawn larger, as the browser's own zoom would.
+   The header is as large on the other pages, or it would jump from one to the next */
+@media (min-width: 1400px) { :root { --zoom: 1.1; } }
+@media (min-width: 1536px) { :root { --zoom: 1.2; } }
+.site-header,
+body:is([data-page='home'], [data-page='docs']) > :is(main, .site-footer, .toast) {
+  zoom: var(--zoom);
+  --header-h: 64px;
 }
 
 /* ---------- Base ---------- */
@@ -2257,7 +2268,7 @@ iframe { color-scheme: normal; }
 /* ---------- Docs ---------- */
 
 .docs { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; padding-block: calc(var(--header-h) + 32px) 72px; }
-.docs-side { position: sticky; top: calc(var(--header-h) + 20px); max-height: calc(100dvh - var(--header-h) - 40px); display: flex; flex-direction: column; min-height: 0; }
+.docs-side { position: sticky; top: calc(var(--header-h) + 20px); max-height: calc(100dvh / var(--zoom) - var(--header-h) - 40px); display: flex; flex-direction: column; min-height: 0; }
 .docs-side-toggle { display: none; }
 .docs-side-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
 .docs-pages { display: grid; gap: 2px; }

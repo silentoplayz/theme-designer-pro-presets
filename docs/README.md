@@ -55,7 +55,7 @@ npm run build:catalog
 | `studio/index.html` | The Studio: a palette for each mode, a gradient or Canvas FX background with the animation's own settings, a live preview, and a theme file to download or copy |
 | `gallery/index.html` | The preset gallery: type tabs, search, sort, filters, the detail drawer and the full-screen preview |
 | `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a filter |
-| `assets/site.css` | All styling for every page |
+| `assets/site.css` | All styling for every page. `--zoom` makes Home, Docs and every page's header larger where there is room |
 | `assets/palette.js` | The site's own palette. Every color in `site.css` comes from one hue and one chroma, which the home page's sliders change and the browser remembers |
 | `assets/preview.js` | The preview engine: the designer's palette and gradient math, the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
 | `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails that play on hover, the install dialog, copying, the header |
