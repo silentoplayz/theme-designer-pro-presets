@@ -72,8 +72,7 @@
   const svg = (name, classes) => icons[name].replace('<svg', `<svg class="${classes}"`);
 
   // MessageInput.svelte. Every id in it is the main chat's: a side chat renames them
-  // data-composer-id is on the card, as in Open WebUI 0.14.3. The dev version has it on the form,
-  // where the designer's Surfaces would color the row below a side chat's box as well
+  // data-composer-id is on the card, as in Open WebUI 0.14.3. The dev version has it on the form
   const box = `
 <div class="bg-transparent"><div class="max-w-[58rem] px-2 mx-auto inset-x-0"><div>
   <input type="file" data-box="picker" hidden multiple tabindex="-1" aria-hidden="true">

@@ -12247,7 +12247,10 @@ const Css = (() => {
     const FADES_OF_LISTS = `:is(#sidebar, ${SETTINGS_TABS}) :is(${LIST_FADES.join(', ')})`;
     const TITLE_FADE = '#navbar-bg-gradient-to-b';     // under a chat's title bar
     const DIMMING = '.bg-cover + div';                 // the layer that darkens a chat's background picture; not a fade
-    const COMPOSERS = ['#message-input-container *', '[data-composer-id] *'];  // in a chat, and in a chat's tab or a note
+    // The message box of a chat in a tab or a note. After 0.14.3 its data-composer-id
+    // went to the form, which also holds what waits above the box and the row below it.
+    const SIDE_COMPOSER = '[id^="note-chat-input-"][id$="-wrapper"]';
+    const COMPOSERS = ['#message-input-container *', `${SIDE_COMPOSER} *`, '[data-composer-id]:not(form) *'];  // the last is a channel's
 
     // ── Making room for a background ──
     // An animation and a gradient lie behind the page, so whatever the page
@@ -12357,8 +12360,7 @@ const Css = (() => {
             [[SIDEBAR, SETTINGS_TABS], glass],
             [[FADES_OF_LISTS], `display: ${opacity === 100 ? 'block' : 'none'} !important;`],  // solid, they would show on glass
         ],
-        // The second is the chat in a note
-        Composer: ({ glass }) => [[[':is(#message-input-container, [data-composer-id^="note-chat-input-"])'], glass]],
+        Composer: ({ glass }) => [[[`:is(#message-input-container, ${SIDE_COMPOSER})`], glass]],
         // Below 768px tabs open in a drawer, whose own solid panel gives way. On
         // a wider screen this is .absolute, and each tab in it is a page or a chat.
         // Open WebUI colors that panel with !important in Tailwind's last layer.

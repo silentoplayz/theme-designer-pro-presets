@@ -116,8 +116,9 @@ window.TDPSurfaces = (() => {
   const SETTINGS_TABS = '#settings-tabs-container';
   const PAGE_TAB = '[id^="chat-panel-page%3A"]';
   const onPages = (selector, state = '') => ['.app', `#controls-container ${PAGE_TAB}`].map((page) => `${page} :where(${selector})${state}`);
+  const SIDE_COMPOSER = '[id^="note-chat-input-"][id$="-wrapper"]';
   const NOT_THE_PAGES = [
-    '#sidebar *', '#messages-container *', '[id^="note-messages-"] *', '#message-input-container *', '[data-composer-id] *',
+    '#sidebar *', '#messages-container *', '[id^="note-messages-"] *', '#message-input-container *', `${SIDE_COMPOSER} *`, '[data-composer-id]:not(form) *',
     `#controls-container *${not(`${PAGE_TAB} *`)}`, '#auth-page *',
   ];
   const POINTED_AT = '[class*="hover:bg-"]:hover';
@@ -139,7 +140,7 @@ window.TDPSurfaces = (() => {
       [['#sidebar:not(.h-full)', SETTINGS_TABS], glass],
       [[`:is(#sidebar, ${SETTINGS_TABS}) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b)`], `display: ${opacity === 100 ? 'block' : 'none'} !important;`],
     ],
-    Composer: ({ glass }) => [[[':is(#message-input-container, [data-composer-id^="note-chat-input-"])'], glass]],
+    Composer: ({ glass }) => [[[`:is(#message-input-container, ${SIDE_COMPOSER})`], glass]],
     Panel: ({ glass }) => [
       [['#controls-container:not(.absolute)'], glass],
       [[':has(> div > #controls-container:not(.absolute))'], 'background-color: transparent !important;', 'properties'],

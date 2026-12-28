@@ -24,7 +24,7 @@ After you update, open the instance designer once. It saves your theme again wit
 New:
 
 - **You can see what it does before you install it.** The file starts with a guide: every address it answers and who may use it, every file it writes, everything it keeps in the browser, and every other site it asks. A test compares the guide with the code and fails when they don't agree.
-- **Pages load about half the CSS.** Before compression, a published theme has 45 KB on average instead of 87, and with every row of the Surfaces tab in use 159 KB instead of 454.
+- **Pages load about half the CSS.** Before compression, a published theme has 45 KB on average instead of 87, and with every row of the Surfaces tab in use 164 KB instead of 454.
 - **The designer no longer asks Google for its fonts,** which told Google the IP address of whoever opened it. Its text uses the copy of Inter that comes with Open WebUI, and code shows in the device's own font.
 - **AI Consultant Model is a list.** It offers the models of your instance by name, where you had to type an ID before. An ID you typed stays chosen. If there is no model with that ID, the list says "(not available)".
 - **OLED and Her are no longer sent to pages,** because Open WebUI 0.14 has neither mode. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. The designer has buttons for System, Dark and Light.
@@ -80,6 +80,7 @@ On every page:
 - **Canvases show the theme.** In Dark, a layer of gray lay over the animation, gradient or picture behind a canvas, and with neither of them the canvas stayed gray whatever the palette was. The same goes for the overview of a chat. Boxes on a canvas stay solid, so that their text can be read.
 - **A person's own Theme Colors in Open WebUI win over every color that Manual Overrides set.**
 - **A theme's custom CSS goes when the theme does.** Open pages kept the rules of the theme they were loaded with until their next reload.
+- **Composer in the Surfaces tab colors the message box alone,** also in a chat opened as a tab and in a note, where Open WebUI's dev version after 0.14.3 showed it as a square behind the box and the row below it. **Cards and panels** reaches the messages waiting above the box there again.
 - **Surfaces show in the app** when both the animation and the gradient are set to **Sign-in only**.
 - **An animation that fails right after its start rests** until its mode gets another one, or the page is loaded again. It was started again with every repaint.
 - **A proxy's sign-in or error page is no longer taken for the theme.**

@@ -1285,13 +1285,8 @@ test('a person\'s own Theme Colors win over the palette, and without them the pa
   });
 });
 
-test('with a gradient on, a chat opened as a tab keeps its composer\'s fills, as the main chat does', async ({ admin }) => {
-  await removePersonalTheme(admin);
-  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear',
-    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
-  // The designer writes the theme's real CSS
-  const designer = await openDesigner(admin);
-  await designer.context().close();
+// A chat with another one open as a tab beside it: run(page) gets it with the tab in front
+async function withChatTab(admin, run) {
   const now = Math.floor(Date.now() / 1000);
   const chat = async (title, content) => {
     const user = { id: 'u1', parentId: null, childrenIds: ['a1'], role: 'user', content: 'Hello', timestamp: now };
@@ -1316,6 +1311,21 @@ test('with a gradient on, a chat opened as a tab keeps its composer\'s fills, as
     await loaderReady(page);
     await page.click('[role="tab"][id^="chat-panel-chat%3A"]', { timeout: WAIT_MS });
     await page.waitForSelector('[data-composer-id^="note-chat-input-"]', { timeout: WAIT_MS });
+    return await run(page);
+  } finally {
+    await api('DELETE', `/api/v1/chats/${main}`, undefined, admin);
+    await api('DELETE', `/api/v1/chats/${other}`, undefined, admin);
+  }
+}
+
+test('with a gradient on, a chat opened as a tab keeps its composer\'s fills, as the main chat does', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance', { gradientEnabled: true, gradientType: 'linear',
+    gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  await withChatTab(admin, async (page) => {
     // Parts of a composer that ask for a fill and were left without one
     const cleared = (sel) => page.evaluate((sel) => {
       const root = document.querySelector(sel);
@@ -1327,10 +1337,36 @@ test('with a gradient on, a chat opened as a tab keeps its composer\'s fills, as
       const tab = await cleared('[data-composer-id^="note-chat-input-"]');
       return tab && tab.asked > 0 && !tab.cleared.length || JSON.stringify(tab);
     });
-  } finally {
-    await api('DELETE', `/api/v1/chats/${main}`, undefined, admin);
-    await api('DELETE', `/api/v1/chats/${other}`, undefined, admin);
+  });
+});
+
+test('Surfaces glaze the message box of a chat opened as a tab, not the form around it, and Cards and panels reaches what waits above a box', async ({ admin }) => {
+  await removePersonalTheme(admin);
+  await saveTheme(admin, markerTheme('instance', { surfacesEnabled: true, surfaceComposerOpacity: 40, surfaceCardsOpacity: 20 }));
+  // The designer writes the theme's real CSS
+  const designer = await openDesigner(admin);
+  await designer.context().close();
+  const seen = await withChatTab(admin, (page) => page.evaluate(() => {
+    const bg = (el) => getComputedStyle(el).backgroundColor, clear = 'rgba(0, 0, 0, 0)';
+    const look = (box) => {
+      const form = box.closest('form');
+      // Queued messages, as MessageInput.svelte draws them
+      const queue = document.createElement('div');
+      queue.className = 'mb-1 mx-2 py-0.5 px-1.5 rounded-2xl bg-base-0 dark:bg-base-900/60 border border-base-100 dark:border-base-800/50';
+      form.prepend(queue);
+      const around = [];
+      for (let el = box.parentElement; form.contains(el); el = el.parentElement) if (bg(el) !== clear) around.push(`${el.tagName} ${bg(el)}`);
+      const got = { box: bg(box), around, queue: bg(queue) };
+      queue.remove();
+      return got;
+    };
+    return { chat: look(document.getElementById('message-input-container')), tab: look(document.querySelector('[id^="note-chat-input-"][id$="-wrapper"]')) };
+  }));
+  for (const [where, got] of Object.entries(seen)) {
+    if (!/\/ 0\.4\)$/.test(got.box)) throw new Error(`${where}: the message box ignores Composer: ${JSON.stringify(seen)}`);
+    if (got.around.length) throw new Error(`${where}: Composer colors what is around the box: ${JSON.stringify(seen)}`);
   }
+  if (!/\/ 0\.2\)$/.test(seen.chat.queue)) throw new Error('the queued messages ignore Cards and panels: ' + JSON.stringify(seen));
 });
 
 test('Surfaces\' Dialog fill reaches a dialog\'s panel but not the backdrop a phone\'s drawer draws', async ({ admin }) => {
