@@ -101,6 +101,31 @@ code, kbd { font-family: var(--mono); font-size: 0.88em; }
   border-radius: 6px;
 }
 
+/* The glow and the grid at the top of every page */
+.page-bg {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 900px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 18% 12%, oklch(0.6 0.2 var(--h) / 0.28), transparent 70%),
+    radial-gradient(45% 45% at 85% 20%, oklch(0.6 0.2 calc(var(--h) + 60) / 0.2), transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+.page-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, oklch(1 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(1 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 50% 20%, #000, transparent);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000, transparent);
+}
+
 .container {
   width: 100%;
   max-width: calc(var(--max) + var(--gutter) * 2);
@@ -365,30 +390,6 @@ p { text-wrap: pretty; }
   padding-top: clamp(48px, 8vw, 96px);
   padding-bottom: clamp(40px, 6vw, 80px);
   isolation: isolate;
-}
-
-.hero-bg {
-  position: absolute;
-  inset: calc(var(--header-h) * -1) 0 auto 0;
-  height: 900px;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 50% at 18% 12%, oklch(0.6 0.2 var(--h) / 0.28), transparent 70%),
-    radial-gradient(45% 45% at 85% 20%, oklch(0.6 0.2 calc(var(--h) + 60) / 0.2), transparent 70%);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
-}
-.hero-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, oklch(1 0 0 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(70% 60% at 50% 20%, #000, transparent);
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000, transparent);
 }
 
 .hero-copy {
