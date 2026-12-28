@@ -18,7 +18,7 @@ required_open_webui_version: 0.14.0
 # have a theme of their own if you allow it, and serves the page where themes
 # are designed. It is long because that page is in here too.
 #
-# You don't have to read all of it. Part 1 is about 300 lines and lists what
+# You don't have to read all of it. Part 1 is about 350 lines and lists what
 # the function does to your server and to your users' browsers. Those lists are
 # not a description of the code, they are what the code runs from: a route, a
 # file name, a storage key, an outside address or a lifecycle step that isn't
@@ -46,7 +46,7 @@ required_open_webui_version: 0.14.0
 #   Search for              Found only in
 #   ----------------------  ---------------------------------------------------
 #   Route(                  route_for, ask_who_first, asset_register
-#   with open(              read_file, locked, serve_picture
+#   with open(              read_file, locked, serve_picture, take_out_old_script
 #   os.replace              write_together
 #   os.rename               library_or_set_aside
 #   os.unlink               delete_file, write_together
@@ -190,6 +190,11 @@ ON_WINDOW = (
 # from after it is of a theme whose files the server has lost, and stays.
 LAST_RESET = "X-Theme-Last-Reset"
 
+# A page sends a name of its own along when it asks for a theme, and the answer
+# brings it back. One with another name, or none, is a copy that something in
+# between has kept, whatever the headers say, and the page asks past it.
+ASKED = "X-Theme-Asked"
+
 
 class Row(NamedTuple):
     methods: str
@@ -258,7 +263,9 @@ FILES = {
 # that dies in the middle of a save can leave a tmp*.tmp, which nothing removes.
 SET_ASIDE = ".corrupt-%Y%m%d-%H%M%S"
 LOCK_FILE = ".save.lock"
-# No file of Open WebUI's own is touched.
+# One file of Open WebUI's own is changed, and only to undo a change of ours:
+# the Theme Designer Pro Tool and versions of this file before 1.7 wrote into
+# its index.html, and clean_old_index takes that out. Nothing is ever added.
 
 
 # 1.4  Browser storage
@@ -395,8 +402,9 @@ LIFECYCLE = {
         # First what mustn't wait: while a step waits, new code can be loaded,
         # and its pieces and routes must not be replaced by this older load's
         "move_routes add_to_pages start_relay watch_for_exit "
-        "say_picture_changed say_valves_changed say_theme_changed"
+        "say_picture_changed say_valves_changed clean_old_index say_theme_changed"
     ),
+    "a page loads while it is on": "clean_old_index",
     "switched off": "say_theme_is_off",
     "switched on": "announce_again",
     "an account was deleted": "delete_account_files",
@@ -1961,9 +1969,15 @@ async def answer(row: Row, request):
         if refusal is None:
             continue
         if row.if_refused == EMPTY or (row.if_refused == EMPTY_BUT_401 and refusal.status_code != 401):
-            return nothing_saved(row)
+            return nothing_saved(row, asked_as(request))
         return refusal
     return await HANDLERS[row.handler](ask)
+
+
+def asked_as(request) -> dict:
+    """The name the page asked by, as a header of the answer (ASKED)."""
+    name = request.headers.get(ASKED, "")
+    return {ASKED: name} if re.fullmatch(r"[a-z0-9]{1,32}", name) else {}
 
 
 OURS = "_theme_designer_pro"  # an attribute of every route that this file makes
@@ -2070,7 +2084,7 @@ async def serve_theme(ask: Ask):
     """theme.css and state.json, the instance's or the sender's own."""
     from starlette.responses import PlainTextResponse
 
-    name, headers = ask.row.path.rpartition("/")[2], {}
+    name, headers = ask.row.path.rpartition("/")[2], asked_as(ask.request)
     if name == "state.json":
         # Read before the theme. With a reset in between, a browser marks its copy
         # with the older one and lets it go, where the newer one would bring it back
@@ -2748,6 +2762,7 @@ class Last:
     told = False         # open pages know of the theme, and of the address it is at
     valves = None        # the settings acted on
     canvas_fx = None     # Enable Canvas FX then
+    index = None         # the index.html it looked through
     said_by_saves = None  # what saves told pages while say_what_is_saved reads, as (say, scope)
 
 
@@ -2798,6 +2813,8 @@ def ask_who_first(app) -> None:
         return next(r for r in app.routes if getattr(r, ASSET_ROUTE_ATTR, None) == CUSTOM_CSS_PATH)
 
     async def endpoint(request):
+        if reload_active(app):
+            await run("a page loads while it is on", Now(app))
         _page_of.set(owner_of_page(request))
         answer = await shared().endpoint(request)
         answer.headers["Vary"] = "Cookie"
@@ -2853,6 +2870,58 @@ def start_relay(now: Now) -> None:
     if redis_url() and not running and not worker.stopped:
         worker.relay = asyncio.get_running_loop().create_task(hear_other_workers(now.app))
         worker.relay_exec = RELOAD_EXEC_ID
+
+
+@step
+async def clean_old_index(now: Now) -> None:
+    """Takes out what the Theme Designer Pro Tool, which this function replaced,
+    and versions before 1.7 wrote into Open WebUI's page. Their script puts the
+    browser's copy of the instance's theme on every two seconds, over anybody's
+    own. It outlives the Tool, and one that is switched on, or loaded again after
+    a restart, writes it anew. So this looks again with every page: one stat, as
+    long as the file is the same."""
+    await asyncio.to_thread(take_out_old_script)
+
+
+# Where each of those blocks starts and ends. The first had no mark at its end,
+# so it goes up to the end of its script.
+OLD_INDEX_MARKS = (
+    ("<!-- OWUI Theme Pro Bootloader -->", "</script>"),
+    ('<style id="owui-server-theme">', "</style><!-- /owui-server-theme -->"),
+    ('<script type="application/json" id="owui-theme-state">', "</script><!-- /owui-theme-state -->"),
+)
+
+
+def without_old_blocks(text: str) -> str:
+    """Every copy of each block goes, with the line break after it. One whose
+    end is missing stays: nobody can say how much of the page belongs to it."""
+    for start, end in OLD_INDEX_MARKS:
+        while (at := text.find(start)) >= 0 and (until := text.find(end, at)) >= 0:
+            text = text[:at] + text[until + len(end):].removeprefix("\n")
+    return text
+
+
+def take_out_old_script() -> None:
+    from open_webui.env import FRONTEND_BUILD_DIR
+
+    path = os.path.join(FRONTEND_BUILD_DIR, "index.html")
+    found = stamp(path)
+    if found is None or found == Last.index:
+        return
+    Last.index = found  # tried once: a page nobody may write to stays as it is
+    try:
+        with open(path, encoding="utf-8", newline="") as f:  # not read_file: it replaces what it can't read
+            text = f.read()
+        cleaned = without_old_blocks(text)
+        if cleaned == text:
+            return
+        mode = os.stat(path).st_mode
+        write_together([(path, cleaned)])
+        os.chmod(path, mode)  # another program, such as nginx, may be the one that serves it
+        log.info("[Theme Pro] Took the script of the Theme Designer Pro Tool, or of a version before 1.7, out of %s", path)
+    except Exception as e:  # pages must load all the same
+        warn_once("index", "%s holds the script of the Theme Designer Pro Tool, or of a version before 1.7, and it could not "
+                  "be taken out: %s. It puts the instance's theme over people's own", path, e)
 
 
 # ── Stopping ──
@@ -3976,6 +4045,18 @@ const Worn = (() => {
 
     const person = () => PAGE.personalThemes ? Account.user() : null;
 
+    // Never the copy of a CDN or proxy that keeps every .css for a while, whatever
+    // the headers say: after a save it would put the theme from before back on.
+    // Such an answer brings back the name of an earlier request. A new address is
+    // one that nothing on the way has a copy of.
+    async function askServer(url, who) {
+        const name = Math.random().toString(36).slice(2);
+        const ask = (address, cache) => send(address, { cache, byCookie: !who, headers: { [{{js:ASKED}}]: name } });
+        const answer = await ask(url, 'no-cache');
+        const isCopy = (answer.ok || [404, 410].includes(answer.status)) && answer.headers.get({{js:ASKED}}) !== name;
+        return isCopy ? ask(`${url}?_=${name}`, 'no-store') : answer;
+    }
+
     // One file of a saved theme: { text, tag, after }, with an empty text when the
     // server says there is none, and the last reset if it named one.
     // Everything else says nothing about the theme: a proxy's error page, or its
@@ -3983,7 +4064,7 @@ const Worn = (() => {
     // has run out.
     async function readFile(url, who) {
         try {
-            const answer = await send(url, { cache: 'no-cache', byCookie: !who });
+            const answer = await askServer(url, who);
             if (who && answer.status === 401) return 'refused';
             if ([204, 404, 410].includes(answer.status)) return { text: '', tag: null, after: null };
             const isPage = /html/i.test(answer.headers.get('Content-Type')), after = answer.headers.get({{js:LAST_RESET}});
@@ -6314,7 +6395,7 @@ LOADER = Template("LOADER_JS", LOADER_JS)
 LOADER_PARTS = (
     shared_script(False),
     Template("ACCOUNT_JS", ACCOUNT_JS).fill(WHO_AM_I=OPEN_WEBUI_API["account"]),
-    Template("WORN_JS", WORN_JS).fill(LAST_RESET=LAST_RESET),
+    Template("WORN_JS", WORN_JS).fill(LAST_RESET=LAST_RESET, ASKED=ASKED),
     LOOK_JS, LIVE_JS,
     Template("PICTURES_JS", PICTURES_JS).fill(OPEN_WEBUI_API=OPEN_WEBUI_API),
     CANVAS_CONTEXT_JS, CANVAS_JS,
@@ -8680,7 +8761,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <p>Theme Designer Pro is an <b>Event Function</b> that themes your whole Open WebUI instance: color palettes, gradients, animated Canvas FX backgrounds and custom CSS. Admins design the instance theme every user sees, from the <b>Themes</b> tab in the Admin section of Settings or at <code>{{html:BASE}}</code> directly. With the <b>Allow Personal Themes</b> valve on, every user can also design a personal theme of their own (see Section 4). Themes are saved on the server and reach every open page live.</p>
                 <ul>
                     <li><b>Who Can Open It:</b> Only administrators can open the instance designer and save the instance theme. With <b>Allow Personal Themes</b> on, every signed-in user except a pending account can open the same designer on their own theme, at <code>{{html:BASE}}?scope=me</code> or from their <b>Themes</b> tab in Settings.</li>
-                    <li><b>How the Theme Reaches Pages:</b> Theme Designer Pro never writes to Open WebUI&rsquo;s files. It publishes a script into <code>/static/loader.js</code> and a safe subset of the theme CSS into <code>/static/custom.css</code> through a shared registry, composed fresh on every request (see Section 23). That subset holds the palette and your custom CSS, so they paint before Open WebUI draws its interface. Someone with a theme of their own gets that one&rsquo;s: the signed cookie <code>owui_tdp_own_theme</code>, which only requests for <code>/static</code> carry, says whose page asks. The state JSON, without Canvas FX scripts, is inlined into the loader too. On each load, the bootloader fetches <code>{{html:BASE}}/theme.css</code> and <code>{{html:BASE}}/state.json</code> for the full theme. <code>localStorage</code> keeps the last theme seen, applied before that fetch completes and kept as an offline fallback, so on a browser that has seen the theme before, the background animation starts at once; on a first visit it starts when <code>state.json</code> arrives. A personal theme keeps its own copy, tagged with the account it belongs to.</li>
+                    <li><b>How the Theme Reaches Pages:</b> Theme Designer Pro adds nothing to Open WebUI&rsquo;s files. It publishes a script into <code>/static/loader.js</code> and a safe subset of the theme CSS into <code>/static/custom.css</code> through a shared registry, composed fresh on every request (see Section 23). That subset holds the palette and your custom CSS, so they paint before Open WebUI draws its interface. Someone with a theme of their own gets that one&rsquo;s: the signed cookie <code>owui_tdp_own_theme</code>, which only requests for <code>/static</code> carry, says whose page asks. The state JSON, without Canvas FX scripts, is inlined into the loader too. On each load, the bootloader fetches <code>{{html:BASE}}/theme.css</code> and <code>{{html:BASE}}/state.json</code> for the full theme. <code>localStorage</code> keeps the last theme seen, applied before that fetch completes and kept as an offline fallback, so on a browser that has seen the theme before, the background animation starts at once; on a first visit it starts when <code>state.json</code> arrives. A personal theme keeps its own copy, tagged with the account it belongs to.</li>
                     <li><b>Theme Files:</b> The instance theme is saved in <code>DATA_DIR/theme/</code> as <code>open_theme_designer.css</code>, <code>open_theme_designer.json</code>, <code>open_theme_designer_sections.json</code> (structured CSS sections) and <code>open_theme_designer_library.json</code>. Personal themes use the same names in <code>DATA_DIR/theme/users/&lt;user id&gt;/</code>. Uploaded pictures are saved beside them as <code>auth_background</code> (the sign-in page picture) and <code>page_background_&lt;page&gt;</code> (each page&rsquo;s picture in the Backgrounds tab, such as <code>page_background_notes</code>; a theme saved before each page had its own keeps one <code>page_background</code>), and a personal theme keeps its own page pictures in its folder. Saves hold <code>DATA_DIR/theme/.save.lock</code> so two workers never write at once. A theme file with bytes that aren&rsquo;t UTF-8 is read with those bytes replaced, and the server logs a warning once per file; the next save that changes the theme writes it back as UTF-8. A library file that isn&rsquo;t a JSON object is renamed to <code>open_theme_designer_library.json.corrupt-&lt;date&gt;-&lt;time&gt;</code> when the designer opens, including the one the Launcher loads out of sight to apply a chat theme, so the next gallery save can&rsquo;t overwrite it, and the next designer page you see says which file it kept.</li>
                     <li><b>Live Push via SSE:</b> Theme changes are broadcast to <b>all connected users in real time</b> using Server-Sent Events. Each save pushes a short version token to every open tab, and each page refetches the CSS and state after a random delay of up to 2 seconds, or skips it when its ETags show it already has that version. The channel at <code>{{html:BASE}}/events</code> reconnects 3 seconds after a dropped connection, waits longer after an HTTP error such as a proxy&rsquo;s 502 (doubling each time to a minute, then randomized by up to half either way, so at most about 90 seconds), and survives function hot-reloads. A personal theme save reaches only that user&rsquo;s own pages, on every device they&rsquo;re signed in on: each page claims its connection with its own sign-in token, so it works even when Open WebUI&rsquo;s sign-in cookie is missing. With several workers, Redis carries the updates between them (see Section 22). Each worker accepts up to 8,192 connections; a page over that limit retries a minute later, fetching any change it missed each time, and still gets the theme on every load. A page whose connection comes back fetches what it missed over up to 2 seconds, so a restart doesn&rsquo;t send every page at once.</li>
                     <li><b>Several Designers at Once:</b> Each open designer holds the theme and the gallery in memory. When one saves a change, every other designer showing the same theme reloads to show it, in another tab or window, in Settings or at <code>{{html:BASE}}</code>. A designer doesn&rsquo;t reload while you&rsquo;re typing in one of its editors, while it&rsquo;s saving or while it has a dialog open, and waits for that first, so what you typed is saved before it reloads. A save carries the whole theme, so the last save wins: a designer that saves while it waits replaces the other designer&rsquo;s change with its own copy of every setting. It reloads at most once every 5 seconds, so a change made in several saves, as a Global Reset can be, ends in one more reload once that time is up. In Draft mode, it shows a message instead and keeps your draft. The save a designer makes on its own as it opens changes nothing for the others: an identical one is skipped, and any other is marked so they don&rsquo;t reload for it. A designer whose live connection was cut, or refused by a proxy while Open WebUI restarted, reconnects on its own and reloads if a save landed while it was away.</li>
@@ -10024,6 +10105,7 @@ self.onmessage = (e) =&gt; {
             <div class="doc-inner">
                 <p>If Open WebUI is behind a reverse proxy (nginx, Caddy, Apache, Traefik, etc.), the live updates at <code>{{html:BASE}}/events</code> need to stream through it. The function sends <code>X-Accel-Buffering: no</code> with them, so stock nginx streams them even with buffering on. Turn buffering off anyway if your proxy or CDN ignores that header, or if <code>proxy_ignore_headers</code> removes it: otherwise open pages only see a theme change after a reload. The theme itself, <code>theme.css</code> and <code>state.json</code>, loads fine either way.</p>
                 <p>Two more settings matter. Picture uploads are up to 5 MB and theme saves up to 64 MB, so raise nginx&rsquo;s <code>client_max_body_size</code> (1 MB by default), for example to <code>64m</code>, or larger saves fail with 413. A proxy that only passes certain paths must pass everything under <code>{{html:BASE}}</code> (the designer, saves, <code>/events</code>, <code>/events/bind</code>, <code>/theme.css</code>, <code>/state.json</code>, <code>/library.json</code>, <code>/consult</code>, <code>/me</code> and its routes, <code>/auth-background</code> and <code>/page-background</code>) plus <code>/static/loader.js</code> and <code>/static/custom.css</code>.</p>
+                <p>A cache in front of Open WebUI, such as a CDN&rsquo;s, must not keep any of these paths. The function&rsquo;s answers say so in their headers, and a CDN goes by them unless a rule of yours overrides them, such as one that keeps every <code>.css</code> and <code>.js</code> file. Pages notice an old copy of a theme and ask past it, but with an old <code>loader.js</code> they go on with the function&rsquo;s former version after an update. Leave the paths above out of such a rule, and clear the cache once if they were in it.</p>
                 <p>The proxy must also forward the host the browser asked for. Saves, picture uploads, <code>/consult</code> and <code>/events/bind</code> refuse a request sent by a page on another origin. Over plain HTTP, browsers don&rsquo;t say where a request came from, so the check compares the page&rsquo;s host with the <code>Host</code> header the proxy forwards. Since 0.14.2 Open WebUI makes the same check itself, for every write that carries the sign-in cookie, and it counts the port too. Keep <code>proxy_set_header Host $http_host;</code> as below, since nginx otherwise forwards its upstream&rsquo;s address. If Open WebUI&rsquo;s <code>WEBUI_URL</code> is set, it must be the address people open, port included. Otherwise those requests answer 403, with &ldquo;Invalid request origin.&rdquo; from Open WebUI or &ldquo;Changes must come from Open WebUI&rsquo;s own pages&rdquo; from the function.</p>
 
                 <div class="doc-subheading">⚠️ Why This Matters</div>
@@ -10110,7 +10192,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
             <summary><span>23. Sharing <code>loader.js</code> and <code>custom.css</code> With Other Plugins</span> <i data-icon="chevron"></i></summary>
             <div class="doc-inner">
                 <p>Open WebUI loads exactly two admin-extensible assets on every page: <code>/static/loader.js</code> (a script that as a rule runs before the interface is drawn) and <code>/static/custom.css</code> (a render-blocking stylesheet). Any plugin that wants to reach the page before it paints needs one of them, and neither can have a single owner.</p>
-                <p>Theme Designer Pro writes neither of them, nor any other file of Open WebUI&rsquo;s. It publishes a fragment into a shared registry on <code>app.state</code>, and a route composes every registered plugin's fragment into the response <b>per request</b>. What follows from this:</p>
+                <p>Theme Designer Pro writes neither of them, and adds nothing to any other file of Open WebUI&rsquo;s. (From its <code>index.html</code> it takes out the script that the old Theme Designer Pro Tool, or a version before 1.7, left there: that one puts the instance theme over personal ones.) It publishes a fragment into a shared registry on <code>app.state</code>, and a route composes every registered plugin's fragment into the response <b>per request</b>. What follows from this:</p>
                 <ul>
                     <li><b>Order does not matter.</b> A plugin that loads after this one needs no cooperation from it, and vice versa. Fragments are composed fresh on every request, not written once at install.</li>
                     <li><b>Your own edits to those files are served too.</b> If you have hand-written content in <code>static/custom.css</code> or <code>static/loader.js</code>, it is served first, followed by each plugin's fragment. The file on disk is never changed: when it&rsquo;s served, any block wrapped in a registered plugin&rsquo;s markers is left out and the rest is served as written. A symlinked file is ignored rather than served.</li>
@@ -12638,17 +12720,20 @@ const Server = (() => {
         return { failed: true, status, reason: body?.error || `HTTP ${status}`, again: status >= 500 || TRY_LATER.includes(status) };
     }
 
+    // One file of the theme saved now, at a new address each time: a CDN may have
+    // a copy of the last one
+    const savedFile = (name) => send(`${root}/${name}?_=${Date.now()}`, { byCookie: true, cache: 'no-store' }).catch(() => null);
+
     // The tags of the theme saved now, [css, state], or null when the server doesn't say
     async function savedTags() {
-        const answers = await Promise.all(['theme.css', 'state.json'].map((file) =>
-            send(`${root}/${file}`, { byCookie: true, cache: 'no-store' }).catch(() => null)));
+        const answers = await Promise.all(['theme.css', 'state.json'].map(savedFile));
         if (!answers.every((answer) => answer?.ok)) return null;
         return answers.map((answer) => plainTag(answer.headers.get('ETag')));
     }
 
     // The theme saved now as pages get it, { text, tag }, or null when the server doesn't say
     async function savedState() {
-        const answer = await send(`${root}/state.json`, { byCookie: true, cache: 'no-store' }).catch(() => null);
+        const answer = await savedFile('state.json');
         const text = answer?.ok ? await answer.text().catch(() => null) : null;
         return text === null ? null : { text, tag: plainTag(answer.headers.get('ETag')) };
     }

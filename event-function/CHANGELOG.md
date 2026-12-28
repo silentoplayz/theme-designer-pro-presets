@@ -11,10 +11,9 @@ The function has been rewritten from scratch, for **Open WebUI 0.14.0 or later**
 Before you update:
 
 - **On Open WebUI 0.13,** stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py). It has the rewrite too, and gets no more updates.
-- **From 1.6.2 or older,** install 1.29.4 first. Those versions wrote into Open WebUI's `index.html`, and 1.29.4 is the last one that takes that out again.
 - **From 1.20.6 or older,** restart Open WebUI once after the update, so that pages which are open hear of changes.
 - **With a Launcher from before 2.0,** update it too. Its links to a few colors change nothing any more, and the designer says so.
-- **If you installed 1.30.0 on December 27 or 28,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that fight each other across tabs.
+- **If you installed 1.30.0 on December 27 or 28,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that go away again: because of the old Tool, a designer in another tab, or a CDN.
 - **If yours says 1.29 to 1.32,** update as well, though the number goes down. Those were steps on the way here, on December 26 and 27, and this version has everything they had.
 
 After you update, open the instance designer once. It saves your theme again with this version's CSS, and pages get that. If it opens in Draft, click **Publish**. A personal theme follows when its owner opens their own designer. Two kinds of themes can look different then:
@@ -55,6 +54,8 @@ In the designer:
 - **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.
 - **The Themes tabs in Settings open at full size at once.** In Firefox, their text, buttons and cards grew into place each time.
 - **Two open designers no longer fight over a theme.** With one open in a second tab, every change of yours was followed by that tab's older version: a gradient you had just switched off flashed up again, a gradient set to **Sign-in only** stayed on every page, and the instance theme covered people's own themes for up to half a minute. Now a designer sends nothing until you change something in it, and pages follow only the latest change.
+- **The old Theme Designer Pro Tool no longer takes your theme off.** Its script, which it writes into Open WebUI's `index.html`, puts the instance theme on every two seconds: a personal theme, or any change to one, was gone again after a moment. The script even outlives the Tool. The function now takes it out, and looks again with every page. Earlier versions did so once per start, and the first 1.30.0 not at all.
+- **A cache in front of Open WebUI no longer brings the old theme back.** A CDN or proxy with a rule that keeps every `.css` file answered pages with the theme from before a save, for as long as it kept the file: a change you made in a **Themes** tab showed for a moment and then went, although it was saved. Pages now notice an old copy and ask past it. Leave the function's paths out of such a rule all the same ([README](README.md#-installation), under Caches), or pages go on with the former version of its script after an update.
 - **Tabs drawer in the Surfaces tab works.** On a narrow screen the drawer stayed solid at every setting.
 - **"Shows on" works at once** on the pages you have open, not only after the next load.
 - **Many open tabs no longer slow Open WebUI down.** Over plain HTTP a browser allows six connections to a server, and every tab held one or more for hearing of theme changes. A tab in the background now gives its own back after ten seconds, and catches up when you return to it.

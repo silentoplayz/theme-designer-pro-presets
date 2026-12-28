@@ -124,9 +124,10 @@ You can also import a single preset by pasting its file's GitHub URL into the Im
 > **No sandbox flags required.** Unlike the Tool variant, this event function serves a page of its own, so the designer needs no "Same Origin" setting. Only the optional Launcher below does.
 
 > [!WARNING]
-> **Running behind nginx or another reverse proxy?** Check three things:
+> **Running behind nginx, Cloudflare or another reverse proxy?** Check four things:
 >
 > - **Streaming.** Open pages hear of theme changes over a live stream. It sends `X-Accel-Buffering: no` and `Content-Encoding: identity`, so stock nginx passes it on at once, even with `proxy_buffering` on. Add `proxy_buffering off;` (or your proxy's equivalent) when your proxy or CDN ignores that header, or when nginx has `proxy_ignore_headers` set to drop it. Without streaming, other users and devices see a change only after they reload.
+> - **Caches.** The function's answers say that nothing in between may keep them, and a CDN goes by that unless a rule of yours overrides it, such as one that keeps every `.css` and `.js` file. Pages notice an old copy of a theme and ask past it. An old copy of `/static/loader.js` they can't notice, and go on with the function's former version after an update. So leave `/static/loader.js`, `/static/custom.css` and everything under `/api/` out of such rules, and clear the cache once if they were in one.
 > - **Size limits.** Picture uploads go up to 5 MB and theme saves up to 64 MB. nginx allows 1 MB by default, so set `client_max_body_size 64M;`.
 > - **The host name, over plain HTTP.** If Open WebUI's **WebUI URL** setting (`WEBUI_URL`) is set, it must be the address people open, port included. If it is empty, the proxy must forward the host and port the browser asked for (`proxy_set_header Host $http_host;`). Otherwise saves and uploads answer 403 (see the [routes section](#-api-routes)).
 >
@@ -647,9 +648,9 @@ The fallback is automatic: an uncaught error in the Worker, at any time, ends th
   - _The other badges:_ "Isolated Frame" marks a script that starts with `/* tdp:isolated */` and runs in a sandboxed frame. "Won't Run (No OffscreenCanvas)" means that this browser can't run such a script.
   - _The badge is a prediction:_ A script that fails while it runs moves to the main thread without the badge changing. An isolated script that fails stops instead.
 
-- **Leftover blocks in `index.html` after upgrading from 1.6.2 or earlier.**
-  - _Reason:_ Those versions wrote into Open WebUI's `index.html`, and versions 1.7.0 to 1.29.4 took that out again. From 1.30.0 on the function no longer looks for it. Every update of Open WebUI brings a fresh `index.html`, so only an instance that ran such an old version on its present Open WebUI can still have them.
-  - _Fix:_ Install [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py) once, which removes the blocks on its first event, and then the current one.
+- **A theme goes on and is gone again a second or two later.**
+  - _Reason:_ The old [Theme Designer Pro Tool](../tools/) is, or was, on the same Open WebUI. It writes a script into Open WebUI's `index.html` that puts the browser's copy of the instance theme on every two seconds, over a personal theme and over a change that isn't saved yet. The script stays there after the Tool is switched off or deleted. Versions of this function before 1.7 left a similar one.
+  - _Fix:_ This function takes the script out by itself, with the next thing that happens on the instance or the next page that loads. Reload the pages you have open. Turn the Tool off as well, or it writes its script again whenever Open WebUI loads it. If the server log says that the script could not be taken out, Open WebUI may not write to its `index.html`: update or recreate the container, which brings a fresh one.
 
 - **The theme is still there after I deleted the function.**
   - _Reason:_ Open WebUI doesn't tell a function about its own deletion. Deleted while on, it stays in memory and goes on serving its whole theme.
@@ -751,7 +752,7 @@ The current version is **1.30.0**, a rewrite of the whole function. It needs Ope
 - **An animation starts in the app only,** in a new theme and in most themes you import. **Shows on** in the Canvas FX tab puts it on the sign-in page too.
 - **A change made right before you leave is saved,** and a Factory Reset stays a reset: another open designer or a browser's copy can't bring the old theme back.
 - **Resets delete uploaded pictures too:** a Factory Reset those of its theme, **Use instance theme** your own.
-- **Coming from 1.20.6 or older,** restart Open WebUI once after the update. From 1.6.2 or older, install 1.29.4 first.
+- **Coming from 1.20.6 or older,** restart Open WebUI once after the update.
 
 The [release notes](CHANGELOG.md) have every change in every version.
 

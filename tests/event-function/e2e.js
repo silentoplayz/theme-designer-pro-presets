@@ -1820,6 +1820,97 @@ test('a designer that opens in another tab leaves the theme saved meanwhile on e
   }
 });
 
+// Like a CDN with a rule for every .css: the first answer of an address is the only one, whatever its headers say
+async function keepCss(context) {
+  const kept = new Map();
+  await context.route((u) => /\.css$/.test(u.pathname) && u.pathname.startsWith(ROUTE), async (route) => {
+    const url = route.request().url();
+    if (!kept.has(url)) {
+      // Not compressed, since Playwright doesn't unpack every kind
+      const answer = await route.fetch({ headers: { ...route.request().headers(), 'accept-encoding': 'identity' } });
+      kept.set(url, { status: answer.status(), headers: answer.headers(), body: await answer.body() });
+    }
+    await route.fulfill(kept.get(url)).catch(() => {});
+  });
+}
+
+// With its color in the css already, and not only once a designer has opened it
+const colored = (h) => ({ ...huedTheme(h), css: `:root { --app-base-900: oklch(0.3 0.06 ${h}) !important; }` });
+for (const personal of [true, false]) {
+  test(`behind a CDN that keeps every .css, ${personal ? 'a personal' : 'the instance'} theme changed in Settings stays on, after a reload too`, async ({ admin }) => {
+    await saveTheme(admin, colored(200));
+    if (personal) await saveTheme(admin, colored(300), true);
+    const before = personal ? '300' : '200';
+    try {
+      const page = await openPage({ token: admin });
+      await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+      await keepCss(page.context());
+      await page.goto(BASE + '/');
+      await loaderReady(page);
+      await waitFor('the saved theme', async () => await page.evaluate(HUE) === before || await page.evaluate(HUE));
+      await openSettings(page);
+      await page.click(`#settings-tabs-container .tdp-settings-tab[data-tdp-key="${personal ? 'personal' : 'admin'}"]`, { timeout: WAIT_MS });
+      const designer = () => page.frames().find((f) => f.url().includes('embed=settings') && f.url().includes('scope=me') === personal);
+      await waitFor('the designer', async () => Boolean(designer()) || 'none');
+      await designer().waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+      await new Promise((r) => setTimeout(r, 1500));
+      await film(page, HUE);
+      await slideHue(designer(), 40);
+      await waitFor('the new color on the page', async () => await page.evaluate(HUE) === '40' || await page.evaluate(HUE));
+      await new Promise((r) => setTimeout(r, 4000));
+      const seen = await page.evaluate(() => window.__tdpFilm);
+      if (seen.join() !== `${before},40`) throw new Error('the page had the hues ' + seen.join(', then '));
+      await page.reload();
+      await loaderReady(page);
+      await new Promise((r) => setTimeout(r, 2500));
+      if (await page.evaluate(HUE) !== '40') throw new Error(`after a reload the page has the hue ${await page.evaluate(HUE)}`);
+    } finally {
+      await removePersonalTheme(admin);
+    }
+  });
+}
+
+test('the script of the old Theme Designer Pro Tool leaves the page, and a personal theme stays on beside the Tool', async ({ admin }) => {
+  const id = 'theme_designer_pro_tool', inPage = async () => (await (await fetch(BASE + '/')).text()).includes('owui-theme-bootloader');
+  await saveTheme(admin, colored(200));
+  await saveTheme(admin, colored(300), true);
+  try {
+    const made = await api('POST', '/api/v1/tools/create', { id, name: 'Theme Designer Pro', meta: { description: 'x' },
+      content: fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'theme_designer_pro.py'), 'utf8') }, admin);
+    if (made.status !== 200) throw new Error('Could not install the Tool: ' + JSON.stringify(made.json));
+    await waitFor('the page without its script', async () => !await inPage() || 'still in it', 5000);
+    const page = await openThemed(admin);
+    await waitFor('the own theme', async () => await page.evaluate(HUE) === '300' || await page.evaluate(HUE));
+    await film(page, HUE);
+    await settle(4500);  // it did this every two seconds
+    const seen = await page.evaluate(() => window.__tdpFilm);
+    if (seen.join() !== '300') throw new Error('the page had the hues ' + seen.join(', then '));
+  } finally {
+    await api('DELETE', `/api/v1/tools/id/${id}/delete`, undefined, admin);
+    await removePersonalTheme(admin);
+  }
+});
+
+test('with nothing in between that keeps copies, a page asks for each file of a theme at its own address only', async ({ admin }) => {
+  await saveTheme(admin, colored(200));
+  const page = await openPage({ token: admin }), asked = [];
+  page.on('request', (r) => { if (/\/(theme\.css|state\.json)/.test(r.url())) asked.push(r.url()); });
+  const settled = async (what, hue) => {
+    await waitFor(what, async () => await page.evaluate(HUE) === hue || await page.evaluate(HUE));
+    await new Promise((r) => setTimeout(r, 1500));
+  };
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await settled('the theme', '200');
+  await page.reload();  // the browser has both files, and the server says they are still right
+  await loaderReady(page);
+  await settled('the theme after a reload', '200');
+  await saveTheme(admin, colored(40));
+  await settled('the next theme', '40');
+  const past = asked.filter((url) => url.includes('?'));
+  if (past.length || asked.length < 6) throw new Error(`${asked.length} requests, past a copy: ${past.join(' ') || 'none'}`);
+});
+
 test('a tab nobody looks at gives its connection back, so that many of them leave Open WebUI its own, and hears of everything again in front', async ({ admin }) => {
   await saveTheme(admin, markerTheme('before'));
   const page = await openThemed(admin, (p) => p.addInitScript(() => {

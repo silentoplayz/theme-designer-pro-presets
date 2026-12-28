@@ -964,6 +964,27 @@ def _(tdp, app):
     return ask.valves is tdp.Event.instance.valves
 
 
+@promise("The script that the Theme Designer Pro Tool leaves in index.html is taken out each time it is there, and nothing else changes, the file's permissions neither")
+def _(tdp, app):
+    page = Path(sys.modules["open_webui.env"].FRONTEND_BUILD_DIR) / "index.html"
+    plain = "<!doctype html>\r\n<html>\n<head>\n<script>theirs()</script>\n%s</head>\n<body>h\u00e9</body></html>"
+    tool = (ROOT / "tools" / "theme_designer_pro.py").read_text(encoding="utf-8")
+    script = tool.split('BOOTLOADER_SCRIPT = """', 1)[1].split('"""', 1)[0]
+    try:
+        for left in ("", "x"):  # a second time, after the Tool was loaded again
+            page.write_bytes((plain % (left + script)).encode())
+            page.chmod(0o640)
+            tdp.take_out_old_script()
+            now = page.read_bytes().decode()
+            if "owui-theme-bootloader" in now or "".join(now.split()) != "".join((plain % left).split()) or "\r\n" not in now or page.stat().st_mode & 0o777 != 0o640:
+                return False
+        clean = page.stat()
+        tdp.take_out_old_script()
+        return page.stat().st_ino == clean.st_ino  # left alone
+    finally:
+        page.unlink(missing_ok=True)
+
+
 @promise("Marks without a counterpart leave the css as it is, and it is read once")
 def _(tdp, app):
     css, started = "/*[OWUI_STRUCTURAL_START]*/" * 5_500, time.perf_counter()
