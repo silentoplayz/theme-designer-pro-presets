@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { followsTheme } = require('../../scripts/canvas-script.js');
 const { ROOT, read, canvas, report, scale, scriptColors, Format, Css } = require('./designer.js');
 
 // The site shows no other modes
@@ -142,6 +143,15 @@ for (const file of fs.readdirSync(path.join(ROOT, 'themes')).filter((name) => na
     samePage(file, settings, name, raw[name]);
     check(`${file}, ${name}: what an animation is told`, told(raw[name], name), scriptColors(settings, name));
   }
+}
+
+// ── The palette's sliders ──
+
+const slid = { h: 283, c: 25, l: 15, overrides: { '--color-gray-900': '#28162a', '--color-gray-50': '#fdf2e9' }, locks: { '--color-gray-50': true } };
+Engine.setBase(slid, { h: 159 });
+check('a slider replaces the shades set by hand, but for the locked ones', { ...slid, overrides: { ...slid.overrides } }, { h: 159, c: 25, l: 15, overrides: { '--color-gray-50': '#fdf2e9' }, locks: { '--color-gray-50': true } });
+for (const file of fs.readdirSync(path.join(ROOT, 'canvas-fx')).filter((name) => name.endsWith('.js'))) {
+  check(`${file}: whether it follows the theme`, Engine.followsTheme(read(`canvas-fx/${file}`)), followsTheme(read(`canvas-fx/${file}`)));
 }
 
 // ── The scripts of the frame ──

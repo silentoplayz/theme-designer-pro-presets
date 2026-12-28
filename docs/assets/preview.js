@@ -41,6 +41,22 @@
     return `oklch(${dark ? 0.74 : 0.56} ${ac.toFixed(3)} ${((h + shift + 360) % 360).toFixed(1)})`;
   }
 
+  // Changes any of h, c and l of a mode. The shades set by hand go with it, but
+  // for the locked ones, as with the designer's sliders (its setBase)
+  function setBase(mode, base) {
+    Object.assign(mode, base);
+    Object.keys(mode.overrides || {}).forEach((step) => {
+      if (!(mode.locks && mode.locks[step] === true)) delete mode.overrides[step];
+    });
+  }
+
+  // Whether an animation takes the theme's colors, as scripts/canvas-script.js tells
+  function followsTheme(source) {
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+    return /(?:case|===)\s*['"]theme['"]/.test(code)
+      && /\.(?:colors|rgb|ramp|hue)\b|\{[^{}]*\b(?:colors|rgb|ramp|hue)\b[^{}]*\}\s*=/.test(code);
+  }
+
   // modeKey ('dark' or 'light', Dark when left out) only decides how light the
   // generated accents are
   function themeVars(mode, modeKey) {
@@ -2817,6 +2833,8 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
 
   window.TDPEngine = {
     themeVars,
+    setBase,
+    followsTheme,
     gradientLayers,
     applyGradientToEl,
     buildMockSrcdoc,
@@ -3192,7 +3210,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       designer = {
         now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, own: !!(theme[shown].canvasEnabled || theme[shown].gradientEnabled) }),
         tune(palette) {
-          Object.assign(theme[shown], palette);
+          setBase(theme[shown], palette);
           return themeVars(theme[shown], shown);
         },
         setMode: (key) => { if (pills) pickPill(pills, key); },

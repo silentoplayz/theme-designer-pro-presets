@@ -55,6 +55,8 @@
   // ---- State ----
   // Each mode keeps a full designer mode object, plus two references the
   // page uses to show which gradient or script is picked and to share links.
+  // came: for each mode of the preset it started from, the background and the
+  // number of shades set by hand.
   const start = window.TDPSite.get();
   let state = freshState(start.h, start.c);
   let catalog = null;
@@ -63,7 +65,7 @@
   function freshState(h, c) {
     const modes = {};
     MODES.forEach((k) => { modes[k] = blankMode(k, h, c); });
-    return { name: '', author: '', preset: '', linked: true, mode: 'dark', modes, refs: {} };
+    return { name: '', author: '', preset: '', linked: true, mode: 'dark', modes, refs: {}, came: {} };
   }
 
   function cur() { return state.modes[state.mode]; }
@@ -135,12 +137,28 @@
     $('ramp').innerHTML = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950']
       .map((s) => `<i style="background:${vars['--color-gray-' + s]}" title="--color-gray-${s}"></i>`).join('');
     document.documentElement.style.setProperty('--studio-h', m.h);
+    syncPaletteNote();
+  }
+
+  // What keeps the sliders from showing much, so that they don't look broken
+  let follows = { script: '', theme: false };
+  function syncPaletteNote() {
+    const m = cur(), kind = bgKind(m);
+    if (kind === 'fx' && follows.script !== m.canvasScript) follows = { script: m.canvasScript, theme: E.followsTheme(m.canvasScript) };
+    const over = kind === 'gradient' && m.gradientIntensity >= 50 ? 'The gradient covers most of the page'
+      : kind === 'fx' && !follows.theme ? 'This animation keeps its own colors' : '';
+    const note = $('palette-note');
+    note.textContent = [
+      Object.keys(m.overrides || {}).length ? 'These shades were picked by hand. Moving a slider replaces them.' : '',
+      over && over + ', so the sliders show less here. Pick None under Background to see the palette on the page.',
+    ].filter(Boolean).join(' ');
+    note.classList.toggle('hidden', !note.textContent);
   }
 
   function setPalette(key, value) {
     targets().forEach((k) => {
       if (key === 'l' && k === 'oled') return;
-      state.modes[k][key] = value;
+      E.setBase(state.modes[k], { [key]: value });
     });
     syncPalette();
     recolor();
@@ -156,7 +174,7 @@
   $('randomize').addEventListener('click', () => {
     const hue = Math.floor(Math.random() * 360);
     const chroma = 10 + Math.floor(Math.random() * 55);
-    targets().forEach((k) => { state.modes[k].h = hue; state.modes[k].c = chroma; });
+    targets().forEach((k) => E.setBase(state.modes[k], { h: hue, c: chroma }));
     syncPalette();
     recolor();
     window.TDPSite.set({ h: hue, c: chroma }, false);
@@ -187,8 +205,8 @@
       MODES.forEach((k) => {
         if (k === state.mode) return;
         const m = state.modes[k];
-        m.h = src.h; m.c = src.c;
-        if (k !== 'oled') m.l = src.l;
+        const base = { h: src.h, c: src.c, l: k === 'oled' ? m.l : src.l };
+        if (Object.keys(base).some((key) => base[key] !== m[key])) E.setBase(m, base);
         copyBackground(src, m);
         state.refs[k] = clone(ref());
       });
@@ -211,6 +229,27 @@
     if (m.canvasEnabled && m.canvasScript) return 'fx';
     if (m.gradientEnabled) return 'gradient';
     return 'none';
+  }
+
+  // The background the theme came with, which its tile or its row brings back
+  const OWN_FIELDS = BG_FIELDS.concat(Object.keys(IN_APP_ONLY));
+  function ownBackground(kind) {
+    const came = state.came[state.mode];
+    return came && bgKind(came.background) === kind ? came.background : null;
+  }
+  // Whether it is the one in use
+  function isOwn(kind) {
+    return !!ownBackground(kind) && bgKind(cur()) === kind && !ref().gradient && !ref().fx;
+  }
+  function applyOwn() {
+    targets().forEach((k) => {
+      if (!state.came[k]) return;
+      Object.assign(state.modes[k], clone(state.came[k].background));
+      state.refs[k] = {};
+    });
+    syncBackground();
+    render();
+    queueSave();
   }
 
   function applyGradient(g, modes = targets()) {
@@ -297,8 +336,9 @@
   });
 
   $('grad-pick').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-file]');
+    const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.own) { applyOwn(); return; }
     const g = (catalog.gradients || []).find((x) => x.file === b.dataset.file);
     if (!g) return;
     applyGradient(g);
@@ -310,6 +350,7 @@
   $('gi').addEventListener('input', (e) => {
     targets().forEach((k) => { state.modes[k].gradientIntensity = Number(e.target.value); });
     $('gi-out').textContent = e.target.value + '%';
+    syncPaletteNote();
   });
   $('gi').addEventListener('change', () => { render(); queueSave(); });
   $('ga').addEventListener('change', (e) => {
@@ -319,8 +360,9 @@
   });
 
   $('fx-pick').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-file]');
+    const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.dataset.own) { applyOwn(); return; }
     const item = (catalog.canvasFx || []).find((x) => x.file === b.dataset.file);
     if (item) applyFx(item);
   });
@@ -332,12 +374,13 @@
   });
 
   function renderGradientPicker() {
-    const picked = ref().gradient;
-    $('grad-pick').innerHTML = (catalog.gradients || []).map((g) =>
-      `<button type="button" data-file="${UI.esc(g.file)}" aria-pressed="${g.file === picked}" title="${UI.esc(g.name)}">
-        <span class="grad" style="${UI.esc(UI.gradientStyle(g))}"></span><span class="grad-name">${UI.esc(g.name)}</span>
-      </button>`
-    ).join('');
+    const picked = ref().gradient, own = ownBackground('gradient');
+    const tile = (g, name, title, on, data) =>
+      `<button type="button" ${data} aria-pressed="${on}" title="${UI.esc(title)}">
+        <span class="grad" style="${UI.esc(UI.gradientStyle(g))}"></span><span class="grad-name">${UI.esc(name)}</span>
+      </button>`;
+    $('grad-pick').innerHTML = (own ? tile(own, 'Theme\'s own', 'The gradient this theme comes with', isOwn('gradient'), 'data-own="1"') : '') +
+      (catalog.gradients || []).map((g) => tile(g, g.name, g.name, g.file === picked, `data-file="${UI.esc(g.file)}"`)).join('');
   }
 
   function renderFxList() {
@@ -346,7 +389,16 @@
     const list = (catalog.canvasFx || [])
       .filter((x) => !q || (x.name + ' ' + x.file + ' ' + (x.description || '')).toLowerCase().includes(q))
       .sort((a, b) => UI.displayName(a).localeCompare(UI.displayName(b)));
-    $('fx-pick').innerHTML = list.length ? list.map((x) => {
+    // The animation the theme comes with, by the title in its script
+    const own = ownBackground('fx');
+    const title = own && ((own.canvasScript.match(/^[\s/*]*Title:\s*(.+?)\s*$/m) || [])[1] || 'Its animation');
+    const ownRow = own && (!q || (title + ' theme\'s own').toLowerCase().includes(q)) ?
+      `<button type="button" role="option" data-own="1" aria-selected="${isOwn('fx')}">
+        <span class="fx-dot" style="--h1:${UI.hashNum(title, 1) % 360}"></span>
+        <span class="fx-row-name">${UI.esc(title)}</span>
+        <span class="fx-row-tag">Theme's own</span>
+      </button>` : '';
+    $('fx-pick').innerHTML = ownRow + (list.length ? list.map((x) => {
       const blocked = UI.fxBlocked(x);
       const tags = UI.fxTags(x).filter((t) => t !== 'Interactive');
       return `<button type="button" role="option" data-file="${UI.esc(x.file)}" aria-selected="${x.file === picked}" ${blocked ? 'disabled' : ''}>
@@ -354,7 +406,7 @@
         <span class="fx-row-name">${UI.esc(UI.displayName(x))}</span>
         <span class="fx-row-tag">${UI.esc(blocked || tags.join(' · '))}</span>
       </button>`;
-    }).join('') : '<p class="studio-hint" style="padding:12px">No animation matches that search.</p>';
+    }).join('') : ownRow ? '' : '<p class="studio-hint" style="padding:12px">No animation matches that search.</p>');
   }
 
   function syncBackground() {
@@ -372,15 +424,11 @@
     }
     renderSettings();
     const note = $('bg-note');
-    const r = ref();
-    const fromPreset = state.preset && bgKind(m) !== 'none' && !r.gradient && !r.fx;
     // A script that handles the context message, as the gallery's preview tells
     const reacts = bgKind(m) === 'fx' && /(case|===)\s*['"]context['"]/.test(m.canvasScript);
-    note.textContent = [
-      fromPreset ? 'This background comes from the preset you started from.' : '',
-      reacts ? 'This animation reacts to the chat. Click a follow-up under the last reply in the preview to see it.' : '',
-    ].filter(Boolean).join(' ');
-    note.classList.toggle('hidden', !note.textContent);
+    note.textContent = reacts ? 'This animation reacts to the chat. Click a follow-up under the last reply in the preview to see it.' : '';
+    note.classList.toggle('hidden', !reacts);
+    syncPaletteNote();
   }
 
   // ---- Animation settings ----
@@ -660,7 +708,13 @@
       mode: state.mode,
       modes,
       refs: {},
+      came: {},
     };
+    MODES.forEach((k) => {
+      const background = {};
+      OWN_FIELDS.forEach((f) => { background[f] = clone(modes[k][f]); });
+      state.came[k] = { background, shades: Object.keys(modes[k].overrides || {}).length };
+    });
     if (overrides) applyShared(overrides);
     // Old submission links still work once the theme is merged
     const merged = submitted && (catalog.themes || []).some((t) => t.file === file.split('/').pop());
@@ -668,13 +722,13 @@
     if (submitted && ![...$('preset').options].some((o) => o.value === file)) {
       $('preset').add(new Option((theme.name || 'Untitled theme') + (merged ? ' (as submitted)' : ' (not in the gallery yet)'), file));
     }
-    const extras = [];
-    if (MODES.some((k) => modes[k].customCssEnabled && modes[k].customCSS)) extras.push('custom CSS');
-    if (MODES.some((k) => Object.keys(modes[k].overrides || {}).length || (modes[k].manualOverridesEnabled && modes[k].manualOverrides))) extras.push('color overrides');
+    const css = MODES.some((k) => modes[k].customCssEnabled && modes[k].customCSS);
+    const manual = MODES.some((k) => modes[k].manualOverridesEnabled && modes[k].manualOverrides);
     const lead = !submitted ? `Started from ${theme.name}.`
       : merged ? `Previewing ${theme.name || 'this theme'} as it was submitted.`
         : `Previewing ${theme.name || 'this theme'}, which isn't in the gallery yet.`;
-    note.textContent = extras.length ? `${lead} Its ${extras.join(' and ')} ${extras.length > 1 || extras[0] !== 'custom CSS' ? 'are' : 'is'} kept, and can be changed in the designer.` : lead;
+    const kept = [css && 'custom CSS', manual && 'color overrides'].filter(Boolean).join(' and ');
+    note.textContent = kept ? `${lead} Its ${kept} stay${kept === 'custom CSS' ? 's' : ''} as ${kept === 'custom CSS' ? 'it is' : 'they are'}. Colors set there don't follow the sliders, and can be changed in the designer.` : lead;
     bgTab = null;
     syncAll();
     render();
@@ -813,7 +867,12 @@
       const e = { h: m.h, c: m.c, l: m.l };
       if (r.gradient) Object.assign(e, { g: r.gradient, gi: m.gradientIntensity, ga: m.gradientAnimation ? 1 : 0 });
       else if (r.fx) e.f = r.fx;
-      else if (state.preset && bgKind(m) !== 'none') e.keep = 1;
+      else if (state.preset && bgKind(m) !== 'none') {
+        e.keep = 1;
+        if (bgKind(m) === 'gradient') Object.assign(e, { gi: m.gradientIntensity, ga: m.gradientAnimation ? 1 : 0 });
+      }
+      // The sliders replaced the preset's own shades
+      if (state.came[k] && Object.keys(m.overrides || {}).length < state.came[k].shades) e.r = 1;
       if ((e.f || e.keep) && r.cfg && Object.keys(r.cfg).length) e.t = r.cfg;
       out.m[k] = e;
     });
@@ -847,7 +906,15 @@
       m.h = clamp(e.h, 0, 360, m.h);
       m.c = clamp(e.c, 0, 150, m.c);
       m.l = clamp(e.l, 0, 100, m.l);
-      if (e.keep) { applyTune(k, e.t); return; }
+      if (e.r) E.setBase(m, {});
+      if (e.keep) {
+        if (e.gi != null) {
+          m.gradientIntensity = clamp(e.gi, 0, 100, m.gradientIntensity);
+          m.gradientAnimation = !!e.ga;
+        }
+        applyTune(k, e.t);
+        return;
+      }
       Object.assign(m, { canvasEnabled: false, canvasScript: '', gradientEnabled: false });
       state.refs[k] = {};
       if (e.g) {
