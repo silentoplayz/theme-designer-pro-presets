@@ -10,7 +10,9 @@ const https = require('https');
 module.exports = (BASE) => {
   // Through node's http module, not fetch: fetch sends Sec-Fetch-Mode, which
   // newer Open WebUI takes for a browser and answers with cookies and a
-  // same-origin check instead of a bearer token
+  // same-origin check instead of a bearer token. Each request has a connection
+  // of its own: Open WebUI closes one left idle for 5 seconds, and a suite that
+  // is busy just then would send the next request into it ("socket hang up")
   function api(method, url, body, token) {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -18,7 +20,7 @@ module.exports = (BASE) => {
     if (data !== undefined) headers['Content-Length'] = Buffer.byteLength(data);
     const target = new URL(BASE + url);
     return new Promise((resolve, reject) => {
-      const req = (target.protocol === 'https:' ? https : http).request(target, { method, headers }, (res) => {
+      const req = (target.protocol === 'https:' ? https : http).request(target, { method, headers, agent: false }, (res) => {
         const chunks = [];
         res.on('data', (c) => chunks.push(c));
         res.on('end', () => {
@@ -63,6 +65,7 @@ module.exports = (BASE) => {
       const res = await context.request.post(signinUrl.href, {
         headers: { Origin: BASE },
         data: { email: account.email, password: account.password },
+        maxRetries: 2, // Playwright keeps connections, so this one can go into a closed one, see api()
       });
       if (res.ok()) {
         const fresh = (await context.cookies(signinUrl.href)).find((c) => c.name === 'device_cookie');

@@ -3,16 +3,10 @@ title: Theme Designer Pro Launcher
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 2.1.3
+version: 2.2.0
 license: MIT
 required_open_webui_version: 0.13.4
-description: Builds a theme someone describes in a chat (palette, accents, gradient,
-  frosted glass, custom CSS, and an animated Canvas FX background from the catalog or
-  newly written by the chat model) and shows it as a card with a live preview, Apply and
-  Undo. Also opens the designer inside a chat when asked. Users get their own personal
-  theme when the event function's Allow Personal Themes valve is on; admins can also
-  change the instance theme. Requires the Theme Designer Pro event function v1.17.0 or
-  later, and v1.18.0 for animations the chat model writes.
+description: Describe a theme in a chat and get it as a card with a live preview, Apply and Undo. Needs the Theme Designer Pro event function 1.17.0 or later, and 1.18.0 for animations the chat model writes.
 """
 
 import asyncio
@@ -26,6 +20,7 @@ import time
 from urllib.parse import quote
 
 from fastapi.responses import HTMLResponse
+from open_webui.env import VERSION as OPEN_WEBUI_VERSION
 from pydantic import BaseModel, Field
 
 # Must match the event function's THEME_TOKEN_PREFIX: it checks what this signs.
@@ -33,9 +28,12 @@ THEME_TOKEN_PREFIX = "tdp-apply.v2."
 # A card's Apply button works for this long after the chat built the theme.
 THEME_TOKEN_SECONDS = 30 * 24 * 3600
 MODES = ("all", "dark", "oled", "light", "her")
+DESIGNER_URL = "/api/v1/theme-designer"
+CATALOG_URL = "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/canvas-fx-all.json"
 
-# A script the chat model wrote starts with this line, and Theme Designer Pro
-# 1.18.0 and later run such a script isolated: no cookies, no requests, no page
+# A script the chat model wrote starts with this line, and so does one from a
+# catalog other than ours. Theme Designer Pro 1.18.0 and later run such a script
+# isolated: no cookies, no requests, no page
 ISOLATED_MARK = "/* tdp:isolated */"
 ANIMATION_MAX_BYTES = 40 * 1024
 CSS_MAX_BYTES = 16 * 1024
@@ -103,6 +101,17 @@ GLASS_LIGHT = """:root {
 """
 
 
+def _is_open_webui(release: str) -> bool:
+    """Whether the Open WebUI this runs in is that release or a later one."""
+    numbers = lambda version: [int(n) for n in re.findall(r"\d+", version)[:3]]
+    return numbers(OPEN_WEBUI_VERSION) >= numbers(release)
+
+
+def _settings_tab() -> str:
+    """The tab of Settings that has iframe Sandbox Allow Same Origin."""
+    return "Preferences" if _is_open_webui("0.14.0") else "Interface"
+
+
 def _hsl_hex(hue: float, sat: float, lit: float) -> str:
     r, g, b = colorsys.hls_to_rgb((hue % 360) / 360, lit / 100, sat / 100)
     return "#%02x%02x%02x" % tuple(round(v * 255) for v in (r, g, b))
@@ -129,13 +138,30 @@ def _words(text: str) -> set:
     return {w[:-1] if len(w) > 4 and w.endswith("s") else w for w in words}
 
 
+# While one of these patterns runs, nothing else does on this worker. So none may
+# start over at each place of a long text (tests/launcher/check.py tries it).
+
+
 def _strip_js_comments(code: str) -> str:
-    return re.sub(r"(^|\s)//.*$", r"\1", re.sub(r"/\*[\s\S]*?\*/", "", code), flags=re.M)
+    closed = code.rfind("*/") + 2  # a /* behind this has no end to look for
+    code = re.sub(r"/\*[\s\S]*?\*/", "", code[:closed]) + code[closed:]
+    return re.sub(r"(^|\s)//.*$", r"\1", code, flags=re.M)
+
+
+def _has_header(code: str) -> bool:
+    """Whether it opens with /** and names a Title: and then a Description: in there."""
+    comment = re.match(r"\s*/\*\*([\s\S]*?)\*/", code)
+    title = comment and re.search(r"Title:\s*\S", comment[1])
+    return bool(title and re.search(r"Description:\s*\S", comment[1][title.end():]))
+
+
+def _without_brackets(title: str) -> str:
+    return re.sub(r"\s*\(.*?\)", "", title.strip()[:200])
 
 
 # A setting the designer turns into a slider, switch or color picker: a top-level
 # UPPER_CASE constant with a literal value, above the first function
-SETTING_LINE = re.compile(r"""^(?:const|let|var)\s+[A-Z][A-Z0-9_]*\s*=\s*(?:-?\d*\.?\d+(?:e-?\d+)?|true|false|['"]#[0-9a-fA-F]{3,8}['"])\s*;""")
+SETTING_LINE = re.compile(r"""^(?:const|let|var)\s+[A-Z][A-Z0-9_]*\s*=\s*(?:-?(?:\d+(?:\.\d+)?|\.\d+)(?:e-?\d+)?|true|false|['"]#[0-9a-fA-F]{3,8}['"])\s*;""")
 FROM_TEMPLATE = " Start from the theme-designer-pro skill's templates/animation.js (read it with read_skill_file) and change what it draws."
 
 
@@ -152,7 +178,7 @@ def _animation_problem(code: str) -> str:
     runtime's: no requests of any kind."""
     if len(code.encode("utf-8")) > ANIMATION_MAX_BYTES:
         return f"it is over {ANIMATION_MAX_BYTES // 1024} KB; keep it between 4 and 20 KB"
-    if not re.match(r"\s*/\*\*[\s\S]*?Title:\s*\S[\s\S]*?Description:\s*\S[\s\S]*?\*/", code):
+    if not _has_header(code):
         return "it doesn't open with the header block: /** with a Title: line and a Description: line */"
     body = _strip_js_comments(code)
     if "onmessage" not in body:
@@ -304,11 +330,13 @@ def _gradient_from(colors: str):
 
 def _title(script: str) -> str:
     found = re.search(r"Title:\s*(.+)", script)
-    return re.sub(r"\s*\(.*?\)", "", found.group(1).strip())[:48] if found else "Custom animation"
+    return _without_brackets(found.group(1))[:48] if found else "Custom animation"
 
 
 def _mode_data(h, c, l, accent="", gradient=None, canvas="", css="", accent2="", accent3="") -> dict:
-    """One mode with every field the theme format lists, defaults included."""
+    """One mode with every field the theme format lists, defaults included. As in the
+    designer, a new theme's animation runs in the app only: a hostile one could read a
+    password on the sign-in page. Shows on in the designer offers the other places."""
     g = gradient or {}
     return {
         "h": h, "c": c, "l": l, "paletteEnabled": True,
@@ -321,7 +349,7 @@ def _mode_data(h, c, l, accent="", gradient=None, canvas="", css="", accent2="",
         "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner",
         "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12",
         "gradientIntensity": 100 if g else 85, "gradientAnimation": False, "gradientAnimationSpeed": 8,
-        "themeShowAuth": True, "customCssShowAuth": True, "canvasShowAuth": True, "gradientShowAuth": True,
+        "themeShowAuth": True, "customCssShowAuth": True, "canvasShowAuth": False, "gradientShowAuth": True,
         "themeAuthOnly": False, "customCssAuthOnly": False, "canvasAuthOnly": False, "gradientAuthOnly": False,
     }
 
@@ -329,8 +357,8 @@ def _mode_data(h, c, l, accent="", gradient=None, canvas="", css="", accent2="",
 class Tools:
     class Valves(BaseModel):
         designer_url: str = Field(
-            default="/api/v1/theme-designer",
-            description="Route where the Theme Designer Pro event function serves its page. Must match the event function's designer_url valve.",
+            default=DESIGNER_URL,
+            description="Path where the Theme Designer Pro event function serves its page. Must match the event function's designer_url valve, which is always under /api/v1/.",
         )
         background_animations: bool = Field(
             default=True,
@@ -345,8 +373,8 @@ class Tools:
             description="Let the chat model add its own CSS to a theme. It can't load anything: no @import, and url(), image-set() and src() only with quoted data: URLs such as url(\"data:...\").",
         )
         canvas_catalog_url: str = Field(
-            default="https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/canvas-fx-all.json",
-            description="Canvas FX bundle the animated backgrounds come from, fetched by the server. Only scripts from here ever run; the chat model only names one.",
+            default=CATALOG_URL,
+            description="Canvas FX bundle the animated backgrounds come from, fetched by the server. The chat model only names one. Scripts from any address but the default run isolated, like those the chat model writes, and need Theme Designer Pro 1.18.0.",
         )
         iframe_height: int = Field(
             default=800,
@@ -361,7 +389,13 @@ class Tools:
         self.valves = self.Valves()
 
     def _designer_url(self, personal: bool, apply_token: str = "") -> str:
-        url = self.valves.designer_url.rstrip("/")
+        # Only an address the event function would serve, as its route_base has it:
+        # this one goes into the pages a chat shows
+        url = re.sub(r"[^a-zA-Z0-9/_.-]", "", self.valves.designer_url.rstrip("/"))
+        if not url.startswith("/api/v1/"):
+            url = "/api/v1" + (url if url.startswith("/") else "/" + url)
+        if url.endswith("/me"):
+            url = DESIGNER_URL
         params = []
         if personal:
             params.append("scope=me")
@@ -399,7 +433,8 @@ class Tools:
             try:
                 import aiohttp
 
-                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
+                # trust_env: through the server's proxy, if it has one, as Open WebUI's own requests go
+                async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10), trust_env=True) as session:
                     async with session.get(url) as response:
                         response.raise_for_status()
                         data = json.loads(await response.text())
@@ -411,6 +446,8 @@ class Tools:
                 if not name or not script or name.lower() in CATALOG_SKIP:
                     continue
                 found = re.search(r"Description:\s*(.+)", script)
+                if url != CATALOG_URL:
+                    script = ISOLATED_MARK + "\n" + script
                 presets.append((name, found.group(1).strip() if found else "", script))
             _catalog.update(at=time.time(), url=url, presets=presets)
             return presets
@@ -423,7 +460,7 @@ class Tools:
         presets = await self._presets()
         best, best_score = None, 0
         for name, description, script in presets:
-            label = re.sub(r"\s*\(.*?\)", "", name).lower()
+            label = _without_brackets(name).lower()
             # How much of the request it covers first; a word in its name breaks ties
             covered = words & (_words(label) | _words(description))
             score = (10 if label in str(wanted).lower() else 0) + 4 * len(covered) + len(words & _words(label))
@@ -444,8 +481,7 @@ class Tools:
         Do NOT use this when the user asks for a theme, describes colors, a mood, a place or an
         aesthetic; use create_theme for that.
 
-        Parameters:
-        - my_theme: For admins only. True opens the admin's own personal theme; False (default) opens the
+        :param my_theme: For admins only. True opens the admin's own personal theme; False (default) opens the
           instance theme every user sees. Users always get their own personal theme.
         """
         personal = __user__.get("role") != "admin" or bool(my_theme)
@@ -487,37 +523,43 @@ class Tools:
         Trigger phrases: "give me a blue theme", "make my chat a koi pond", "a cozy autumn theme",
         "something cyberpunk with rain", "change my theme to red", "ocean vibe".
 
-        Parameters:
-        - name: A short, evocative theme name shown on the card (e.g. "Honu Lagoon", "Warm Copper").
-        - hue: Palette hue angle (0-360). 0=red, 25=orange, 50=yellow, 90=chartreuse, 120=green, 165=teal,
+        :param name: A short, evocative theme name shown on the card (e.g. "Honu Lagoon", "Warm Copper").
+        :param hue: Palette hue angle (0-360). 0=red, 25=orange, 50=yellow, 90=chartreuse, 120=green, 165=teal,
           200=cyan, 220=blue, 260=indigo, 290=purple, 330=pink/magenta.
-        - chroma: Palette colorfulness (0-60). 3-8=muted/neutral, 10-25=balanced, 30-60=vivid.
-        - lightness: Dark mode base lightness (5-30). 5-10=very dark, 12-18=standard, 20-30=lighter. Light mode
+        :param chroma: Palette colorfulness (0-60). 3-8=muted/neutral, 10-25=balanced, 30-60=vivid.
+        :param lightness: Dark mode base lightness (5-30). 5-10=very dark, 12-18=standard, 20-30=lighter. Light mode
           is made to match.
-        - description: One sentence for the card about how the theme looks.
-        - accent: Optional "#rrggbb" for links, focus rings and highlights; empty picks one from the hue.
-        - background: An animated background from Theme Designer Pro's catalog, described in a few words, such
+        :param description: One sentence for the card about how the theme looks.
+        :param accent: Optional "#rrggbb" for links, focus rings and highlights; empty picks one from the hue.
+        :param background: An animated background from Theme Designer Pro's catalog, described in a few words, such
           as "koi pond", "deep ocean with jellyfish", "falling leaves", "rain and lightning", "aurora",
           "starry constellations", "matrix rain", "snow", "fireflies", "embers", "synthwave sun", "lava lamp".
           The closest one is used. Empty for a still background.
-        - animation_code: A complete new Canvas FX script you wrote, for a background the catalog doesn't have.
+        :param animation_code: A complete new Canvas FX script you wrote, for a background the catalog doesn't have.
           Used instead of `background`. Follow the theme-designer-pro skill's Canvas FX reference: a header
           with Title and Description, a self.onmessage switch with 'init', 'resize' and 'theme' cases, colors
           from the theme, transparent canvas, calm behind the chat column. No document, window, storage or
           network: it runs isolated and can only draw.
-        - glass: Frosted, see-through panels so the background shows through (default True).
-        - custom_css: Extra CSS for the theme, after the glass. Use Open WebUI's own element ids and the theme's
+        :param glass: Frosted, see-through panels so the background shows through (default True).
+        :param custom_css: Extra CSS for the theme, after the glass. Use Open WebUI's own element ids and the theme's
           variables (--color-gray-50 to --color-gray-950, --tdp-accent). No @import; url(), image-set() and src() only with quoted data: URLs, such as url("data:image/png;base64,..."); close every comment and string.
-        - gradient: A gradient background when there is no animated background (default True).
-        - gradient_colors: Optional comma-separated "#rrggbb" colors (2-8) for the gradient, dark to light or
+        :param gradient: A gradient background when there is no animated background (default True).
+        :param gradient_colors: Optional comma-separated "#rrggbb" colors (2-8) for the gradient, dark to light or
           as they should run; empty makes one from the hue.
-        - accent2, accent3: Optional "#rrggbb" second and third accents (animations use all three).
-        - mode: Which mode(s) to build for. "all" (default), "dark", "oled", "light" or "her".
-        - everyone: For admins only. True builds it for the instance theme every user sees, and only when the
+        :param accent2: Optional "#rrggbb" second accent. Animations use all three.
+        :param accent3: Optional "#rrggbb" third accent.
+        :param mode: Which mode(s) to build for. "all" (default), "dark", "light", or "oled" for a black Dark mode.
+        :param everyone: For admins only. True builds it for the instance theme every user sees, and only when the
           admin clearly asks for that (e.g. "for everyone"). Default False: the user's own theme.
         """
         personal = __user__.get("role") != "admin" or not everyone
         mode = mode if mode in MODES else "all"
+        # Open WebUI had modes for these two: OLED Dark until 0.13.5, Her until 0.14.0
+        is_black = mode == "oled"
+        if is_black and _is_open_webui("0.13.5"):
+            mode = "dark"
+        if mode == "her" and _is_open_webui("0.14.0"):
+            mode = "light"
         name = " ".join(str(name or "").split())[:60] or "Chat theme"
         description = " ".join(str(description or "").split())[:240]
         h = max(0, min(360, int(hue)))
@@ -575,10 +617,10 @@ class Tools:
             "description": description or "Made in a chat with the Theme Designer Pro Launcher.",
             "author": "",
             "version": "1.0.0",
-            "targetVersion": "1.18.0" if written else "1.17.0",
+            "targetVersion": OPEN_WEBUI_VERSION,
             "repositoryUrl": "",
             "updateUrl": "",
-            "dark": _mode_data(h, c, l, accent, dark_gradient, script, dark_css, accent2, accent3),
+            "dark": _mode_data(h, c, 0 if is_black else l, accent, dark_gradient, script, dark_css, accent2, accent3),
             "oled": _mode_data(h, c, 0, accent, dark_gradient, script, dark_css, accent2, accent3),
             "light": _mode_data(h, light_c, 20, la, light_gradient, script, light_css, la2, la3),
             "her": _mode_data(h, light_c, 20, la, light_gradient, script, light_css, la2, la3),
@@ -589,7 +631,7 @@ class Tools:
 
         parts = []
         if animation:
-            parts.append(re.sub(r"\s*\(.*?\)", "", animation[0]) + (" (new)" if written else ""))
+            parts.append(_without_brackets(animation[0]) + (" (new)" if written else ""))
         elif gradient:
             parts.append("gradient")
         if glass:
@@ -603,6 +645,7 @@ class Tools:
             "sha": sha,
             "applyUrl": self._designer_url(personal, token) if token else "",
             "designerUrl": self._designer_url(personal),
+            "settings": _settings_tab(),
             "theme": text,
         }
 
@@ -635,7 +678,7 @@ class Tools:
     async def _embed(self, frame_url: str, popout_url: str, result: str) -> tuple:
         """The designer in a frame, shown in the chat."""
         h = self.valves.iframe_height
-        scale = self.valves.iframe_scale
+        scale = min(4, max(0.1, self.valves.iframe_scale or 1))
         inner_h = int(h / scale)
         inner_w_pct = 100 / scale
 
@@ -717,7 +760,7 @@ class Tools:
         </a>
     </div>
     <div class="notice" id="tdp-sandbox-notice" hidden>
-        To open the designer here, turn on <b>Settings &gt; Interface &gt; iframe Sandbox Allow Same Origin</b>,
+        To open the designer here, turn on <b>Settings &gt; {_settings_tab()} &gt; iframe Sandbox Allow Same Origin</b>,
         then ask again. You can also use <b>Pop out</b> above.
     </div>
     <div class="frame-container" id="tdp-frame">
@@ -732,7 +775,13 @@ class Tools:
         // sends the designer no sign-in and it could only show an error.
         if (window.origin === 'null') {{
             document.getElementById('tdp-frame').remove();
-            document.getElementById('tdp-sandbox-notice').hidden = false;
+            const notice = document.getElementById('tdp-sandbox-notice');
+            notice.hidden = false;
+            // Nor can Open WebUI measure this page then: it has to say its height,
+            // and once more after Open WebUI has sized the frame on load
+            const tell = () => parent.postMessage({{ type: 'iframe:height', height: Math.ceil(notice.getBoundingClientRect().bottom) + 4 }}, '*');
+            new ResizeObserver(tell).observe(notice);
+            addEventListener('load', () => setTimeout(tell, 300));
         }}
     </script>
 </body>
@@ -786,7 +835,7 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
 .tdp-source { margin-top: 8px; max-height: 280px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--chip); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; tab-size: 4; }
 /* The preview: a small Open WebUI page in the theme */
 .tdp-stage { position: absolute; inset: 0; overflow: hidden; background: var(--color-gray-900); }
-.tdp-stage.light-mode { background: var(--color-gray-50); }
+.tdp-stage.light-mode { background: var(--app-base-0); }
 .tdp-stage canvas, .tdp-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tdp-mock { position: absolute; inset: 0; transform-origin: 0 0; width: 720px; height: 405px; display: flex; color: var(--color-gray-100); font-size: 12px; pointer-events: none; }
 .tdp-stage.light-mode .tdp-mock { color: var(--color-gray-900); }
@@ -847,7 +896,9 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
   var $ = function (id) { return document.getElementById(id); };
   var card = $('card'), applyBtn = $('apply'), previewBtn = $('preview'), undoBtn = $('undo'), note = $('note');
   var sameOrigin = window.origin !== 'null';
-  var doneKey = 'owui_tdp_chat_applied_' + D.sha;
+  var isolated = T.dark.canvasScript.indexOf('/* tdp:isolated */') === 0;
+  // The same theme can have a card for one mode and another for the other
+  var doneKey = 'owui_tdp_chat_applied_' + D.sha + (D.mode === 'all' ? '' : '-' + D.mode);
   var store = function (fn) { try { return fn(sessionStorage); } catch (e) { return null; } };
 
   $('name').textContent = D.name;
@@ -870,13 +921,23 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     var ac = m.c > 0 ? Math.min(.18, Math.max(.06, m.c / 250)) : 0;
     return 'oklch(' + (dark ? .74 : .56) + ' ' + ac.toFixed(3) + ' ' + ((m.h + shift + 360) % 360).toFixed(1) + ')';
   }
+  // The designer's rampLightness: up to 20% the whole ramp slides, above it the
+  // lightest step stays and the others close in on it
+  function rampLightness(base, l) {
+    if (!(l > .2)) return base + (l - .2);
+    var u = Math.min(1, (l - .2) / .8), rise = .25 * (1 - (1 - u) * (1 - u));
+    return .98 - (.98 - base) / .78 * (.78 - rise);
+  }
   function varsFor(key) {
     var m = T[key], dark = key === 'dark' || key === 'oled', v = {};
-    var c = (m.c || 0) / 1000, dl = (m.l == null ? 20 : m.l) / 100 - .2;
-    STEPS.forEach(function (s) {
-      var l = Math.max(0, Math.min(.98, LIGHTNESS[s] + dl));
-      v['--color-gray-' + s] = 'oklch(' + l.toFixed(3) + ' ' + c.toFixed(3) + ' ' + (c === 0 ? 0 : m.h) + ')';
-    });
+    var c = (m.c || 0) / 1000, l = (m.l == null ? 20 : m.l) / 100;
+    var shade = function (base, most) {
+      return 'oklch(' + Math.max(0, Math.min(most, rampLightness(base, l))).toFixed(3) + ' ' + c.toFixed(3) + ' ' + (c === 0 ? 0 : m.h) + ')';
+    };
+    STEPS.forEach(function (s) { v['--color-gray-' + s] = shade(LIGHTNESS[s], .98); });
+    // The two ends beyond the ramp: a light page is painted with the first
+    v['--app-base-0'] = shade(1, 1);
+    v['--app-base-1000'] = dark ? 'color-mix(in oklab, ' + v['--color-gray-900'] + ', black 60%)' : shade(0, 1);
     v['--tdp-accent'] = m.accent || accentOf(m, dark, 0);
     v['--tdp-accent-2'] = m.accent2 || accentOf(m, dark, 40);
     v['--tdp-accent-3'] = m.accent3 || accentOf(m, dark, -40);
@@ -892,14 +953,14 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     px.clearRect(0, 0, 1, 1); px.fillStyle = '#808080'; px.fillStyle = value; px.fillRect(0, 0, 1, 1);
     var d = px.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
   }
-  // The same payload the designer's bootloader sends a Canvas FX script
+  // The same payload the designer sends a Canvas FX script (CanvasContext.palette)
   function canvasTheme(key, vars) {
     var dark = key === 'dark' || key === 'oled', m = T[key];
     var hex = function (c) { return '#' + c.map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
     var ramp = {}, rampRgb = {};
-    STEPS.forEach(function (s) { rampRgb[s] = toRgb(vars['--color-gray-' + s]); ramp[s] = hex(rampRgb[s]); });
+    [0].concat(STEPS, 1000).forEach(function (s) { rampRgb[s] = toRgb(vars['--app-base-' + s] || vars['--color-gray-' + s]); ramp[s] = hex(rampRgb[s]); });
     var src = {
-      background: rampRgb[dark ? 900 : 50], surface: rampRgb[dark ? 850 : 100], text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
+      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100], text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
       accent: toRgb(vars['--tdp-accent']), accent2: toRgb(vars['--tdp-accent-2']), accent3: toRgb(vars['--tdp-accent-3'])
     };
     var colors = {}, rgb = {};
@@ -1080,8 +1141,8 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
         if (e.source !== frame.contentWindow || !m || m.tdpChatTheme !== D.sha) return;
         if (m.status === 'ready') {
           // 1.17.0 would run an animation the model wrote without isolating it
-          if (D.written && action === 'apply' && older(m.version, '1.18.0')) {
-            finish(new Error('Update Theme Designer Pro to 1.18.0 or later to apply an animation the model wrote. This Open WebUI has ' + (m.version ? 'version ' + m.version : 'an older version') + '.'));
+          if (isolated && action === 'apply' && older(m.version, '1.18.0')) {
+            finish(new Error('Update Theme Designer Pro to 1.18.0 or later to apply this animation, which runs isolated. This Open WebUI has ' + (m.version ? 'version ' + m.version : 'an older version') + '.'));
             return;
           }
           frame.contentWindow.postMessage({ tdpChatTheme: D.sha, action: action, theme: D.theme }, '*');
@@ -1109,7 +1170,7 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     say('This Open WebUI has no WEBUI_SECRET_KEY, so a theme from a chat can’t be applied. Ask an admin.', true);
   } else if (!sameOrigin) {
     applyBtn.disabled = true;
-    say('To apply themes from the chat, turn on Settings › Interface › iframe Sandbox Allow Same Origin, then reload.', false);
+    say('To apply themes from the chat, turn on Settings › ' + D.settings + ' › iframe Sandbox Allow Same Origin, then reload.', false);
   } else if (store(function (s) { return s.getItem(doneKey); }) === '1') {
     state(true);
   }

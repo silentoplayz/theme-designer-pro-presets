@@ -253,7 +253,7 @@ jobs:
               `| **Pull Request** | ${prUrl} |`,
               `| **Preview** | [Open it in the Studio](${previewUrl}) |`,
               ``,
-              `The preview shows your theme on a mock Open WebUI in every mode, without installing anything.`,
+              `The preview shows your theme on a mock Open WebUI in Dark and Light, without installing anything.`,
               ``
             ];
 

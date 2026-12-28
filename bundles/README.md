@@ -1,6 +1,6 @@
 # Bundles
 
-Pre-built import-ready JSON files generated from the individual presets in this repository. Download any bundle and import it directly into Theme Designer Pro for one-click bulk loading.
+Pre-built import-ready JSON files generated from the individual presets in this repository. Import one into Theme Designer Pro to load all its presets at once.
 
 ## Available Bundles
 
@@ -17,17 +17,17 @@ Pre-built import-ready JSON files generated from the individual presets in this 
 
 1. Download the bundle `.json` file you want
 2. Open **Theme Designer Pro** in Open WebUI
-3. Click **Import** and select the file
-4. All presets from the bundle are loaded at once
+3. In the **Themes** tab, choose **Import**, then **Import File**, and select the file. This dialog takes every bundle; the ones in the **Canvas FX** and **Gradient** tabs take only their own kind
+4. All presets from the bundle are added to your galleries
 
-You can also paste a bundle's raw GitHub URL directly into the import modal's URL field — Theme Designer Pro will auto-convert it.
+You can also paste a bundle's GitHub address into the same dialog and choose **Load URL**. Both the raw file's address and the regular GitHub page's work.
 
 ## Regenerating
 
-After adding or modifying presets, regenerate bundles from the repo root:
+The [CI workflow](../.github/workflows/build-bundles.yml) builds all bundles again on every push to `main` that changes a preset, a schema or a script. To try a bundle before you push, build them yourself from the repo root, then discard the result with `git checkout bundles/`:
 
 ```bash
 node scripts/build-bundles.js
 ```
 
-> **Note**: Bundle files are checked into git so users can download them directly from GitHub without cloning the repo. The [CI workflow](../.github/workflows/build-bundles.yml) automatically regenerates all bundles on push to `main` — you generally don't need to run this manually.
+> **Note**: Bundle files are checked into git so users can download them directly from GitHub without cloning the repo. Don't commit bundles you built locally: they cause merge conflicts on the next build.

@@ -4,93 +4,80 @@
 Line numbers drift with every edit, so nothing (people or agents) should
 navigate this file by remembered line numbers. Run this instead:
 
-    python3 scripts/map-function.py            # region table
-    python3 scripts/map-function.py --symbols  # plus every def / JS function
-    python3 scripts/map-function.py --region designer-js --symbols
+    python3 scripts/map-function.py                    # parts, and the scripts and pages in them
+    python3 scripts/map-function.py --symbols          # plus every function and class
+    python3 scripts/map-function.py --only THEME_JS --symbols
 
-Regions are found by anchors in the source, not by fixed offsets.
+Parts are found by the headings in the file, "# PART 6   LIVE CONNECTION".
 """
 
 import argparse
+import ast
 import re
-import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "event-function" / "theme_designer_pro_event.py"
-
-# (name, start-anchor regex, end-anchor regex or None = next region's start)
-REGIONS = [
-    ("header", r"^\"\"\"", r"^RELOAD_STATE_ATTR"),
-    ("live-reload+shared-assets", r"^RELOAD_STATE_ATTR", r"^class Event:"),
-    ("valves", r"^    class Valves\(BaseModel\):", r"^    BOOTLOADER_SCRIPT|^    def __init__"),
-    ("bootloader-js", r'<script id="owui-theme-bootloader">', r"^    </script>"),
-    ("python-core", r"^    def __init__\(self\):", r"^    def _register_route"),
-    ("routes", r"^    def _register_route", r"^    async def _handle_css_save"),
-    ("save+apply+ai-consult", r"^    async def _handle_css_save", r"^    def _build_html"),
-    ("designer-css", r"^    def _build_html", r'data-tab="themes"'),
-    ("designer-html", r'data-tab="themes"', r'<script type="text/plain" id="bootloader-src">'),
-    ("designer-js", r'<script type="text/plain" id="bootloader-src">', r"^</script>"),
-    ("html-postprocess", r"^</script>", r"^    def _strip_canvas_from_state"),
-    ("css-postprocess", r"^    def _strip_canvas_from_state", r"^    def _redis_url"),
-    ("redis+sse+lifecycle", r"^    def _redis_url", r"^    async def event\("),
-    ("event-entry", r"^    async def event\(", None),
-]
-
-PY_DEF = re.compile(r"^(\s*)(?:async\s+)?def\s+(\w+)")
-JS_FN = re.compile(r"^\s*(?:async\s+)?function\s+(\w+)\s*\(|^\s*(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>")
+PART = re.compile(r"^# (PART \d+)\s+(.+)")
+JS_FUNCTION = re.compile(r"^\s*(?:async\s+)?function\*?\s+(\w+)\s*\(|^\s*const\s+(\w+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|\w+)\s*=>")
 
 
-def find(lines, pattern, start=0):
-    rx = re.compile(pattern)
-    for i in range(start, len(lines)):
-        if rx.search(lines[i]):
-            return i
-    return None
+def browser_constants(tree):
+    """{first line: (name, last line)} of the scripts, styles and pages, which are raw strings."""
+    return {node.lineno: (node.targets[0].id, node.end_lineno) for node in tree.body
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str) and node.end_lineno - node.lineno > 2}
+
+
+def python_symbols(tree):
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield node.lineno, f"{'class' if isinstance(node, ast.ClassDef) else 'def'} {node.name}"
+            for inner in node.body if isinstance(node, ast.ClassDef) else ():
+                if isinstance(inner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    yield inner.lineno, f"def {node.name}.{inner.name}"
+
+
+def browser_symbols(lines, first, last):
+    for number in range(first, last + 1):
+        found = JS_FUNCTION.match(lines[number - 1])
+        if found:
+            yield number, f"fn {found.group(1) or found.group(2)}"
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--symbols", action="store_true", help="list defs / JS functions per region")
-    ap.add_argument("--region", help="only this region")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--symbols", action="store_true", help="list functions and classes too")
+    ap.add_argument("--only", help="one part or constant, such as 'PART 6' or THEME_JS")
     ap.add_argument("--file", default=str(SRC))
     args = ap.parse_args()
 
-    lines = Path(args.file).read_text(encoding="utf-8").splitlines()
-    print(f"{args.file}: {len(lines)} lines")
-    m = re.search(r'^VERSION = "([^"]+)"', "\n".join(lines), re.M)
-    print(f"VERSION {m.group(1) if m else '?'}\n")
+    source = Path(args.file).read_text(encoding="utf-8")
+    lines, tree = source.splitlines(), ast.parse(source)
+    version = re.search(r'^VERSION = "([^"]+)"', source, re.M)
+    print(f"{args.file}: {len(lines)} lines\nVERSION {version.group(1) if version else '?'}\n")
 
-    # Regions are in file order, so each start anchor is searched for after
-    # the previous region's start: generic anchors like ^</script> occur
-    # more than once.
-    spans = []
-    cursor = 0
-    for name, s_rx, e_rx in REGIONS:
-        s = find(lines, s_rx, cursor)
-        if s is None:
-            print(f"!! anchor for region {name!r} not found: {s_rx}", file=sys.stderr)
-            continue
-        e = find(lines, e_rx, s + 1) if e_rx else len(lines) - 1
-        cursor = s + 1
-        spans.append((name, s, e if e is not None else len(lines) - 1))
+    constants = browser_constants(tree)
+    inside = {n for first, (_, last) in constants.items() for n in range(first, last + 1)}
+    starts = [(n, *found.groups()) for n, line in enumerate(lines, 1) if n not in inside and (found := PART.match(line))]
+    if not starts:
+        raise SystemExit("no headings like '# PART 1   NAME' in this file")
+    symbols = list(python_symbols(tree)) if args.symbols else []
 
-    print(f"{'region':28} {'start':>6} {'end':>6} {'lines':>6}")
-    for name, s, e in spans:
-        if args.region and name != args.region:
-            continue
-        print(f"{name:28} {s + 1:>6} {e + 1:>6} {e - s + 1:>6}")
-        if not args.symbols:
-            continue
-        js = name in ("bootloader-js", "designer-js")
-        for i in range(s, e + 1):
-            if js:
-                mm = JS_FN.match(lines[i])
-                if mm:
-                    print(f"    {i + 1:>6}  fn {mm.group(1) or mm.group(2)}")
-            else:
-                mm = PY_DEF.match(lines[i])
-                if mm and len(mm.group(1)) <= 8:
-                    print(f"    {i + 1:>6}  def {mm.group(2)}")
+    print(f"{'':44}{'start':>6} {'end':>6} {'lines':>6}")
+    for (first, part, title), following in zip(starts, [*starts[1:], (len(lines) + 1, "", "")]):
+        last = following[0] - 1
+        whole = not args.only or args.only == part
+        if whole:
+            print(f"{part + '  ' + title.strip():44}{first:>6} {last:>6} {last - first + 1:>6}")
+            for number, name in symbols:
+                if first <= number <= last:
+                    print(f"    {number:>6}  {name}")
+        for begin, (name, end) in constants.items():
+            if first <= begin <= last and (whole or args.only == name):
+                print(f"  {name:42}{begin:>6} {end:>6} {end - begin + 1:>6}")
+                if args.symbols and name.endswith("_JS"):
+                    for number, symbol in browser_symbols(lines, begin, end):
+                        print(f"    {number:>6}  {symbol}")
 
 
 if __name__ == "__main__":

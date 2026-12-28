@@ -8,11 +8,11 @@ The theme format also has a written spec, [`theme-format.md`](theme-format.md): 
 
 | Schema | Describes |
 |---|---|
-| `theme.schema.json` | Individual theme preset — per-mode OKLCH colors, overrides, CSS, canvas settings |
+| `theme.schema.json` | Individual theme preset: for each mode its OKLCH colors, accents, overrides, CSS, Canvas FX, gradient and Surfaces settings, and where each shows |
 | `canvas-preset.schema.json` | Canvas FX backup bundle (`isCanvasBackup` format) |
 | `css-preset.schema.json` | The designer's own CSS backup files (`isCssBackup` format); the gallery ships no CSS presets |
 | `gradient-preset.schema.json` | Individual gradient preset — linear, radial, conic, and mesh types |
-| `everything.schema.json` | Combined bundle with all preset types in a single file |
+| `everything.schema.json` | Combined bundle with any of the preset types in a single file, each list with its backup flag |
 | `manifest.schema.json` | Centralized theme update manifest for bulk version checking |
 
 ## Usage

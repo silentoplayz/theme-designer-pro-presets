@@ -43,6 +43,9 @@ jobs:
         with:
           ref: main
 
+      - name: Give each script and style an address that changes with it
+        run: node scripts/stamp-site.js docs
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

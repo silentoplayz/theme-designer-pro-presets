@@ -108,6 +108,15 @@ async function setUp() {
 
   const honu = {name: 'Honu Lagoon', hue: 190, chroma: 30, lightness: 16, description: 'A turquoise lagoon where koi glide under frosted glass.', background: 'koi pond', glass: true};
 
+  await test('the model gets a description of each parameter, apart from the tool\'s own', async () => {
+    const {specs} = (await api('GET', '/api/v1/tools/id/theme_designer_pro_launcher', auth.admin)).json;
+    assert.deepEqual(specs.map(s => s.name).sort(), ['create_theme', 'open_theme_designer']);
+    for (const {name, description, parameters} of specs) {
+      assert(description.length < 1200, `${name} has ${description.length} characters`);
+      for (const [param, {description: said}] of Object.entries(parameters.properties)) assert(said && said.length > 10, `${name}: ${param} has "${said}"`);
+    }
+  });
+
   await test('a described theme shows a card, not the designer, with the catalog animation and glass', async () => {
     const page = await pageFor(auth.user);
     await ask(page, 'THEME ' + JSON.stringify(honu));
@@ -181,6 +190,43 @@ async function setUp() {
     await page.context().close();
   });
 
+  await test('the card shows the colors the page gets once the theme is applied, also for one lighter than usual', async () => {
+    const page = await pageFor(auth.user);
+    await ask(page, 'THEME ' + JSON.stringify({name: 'Pale Slate', hue: 250, chroma: 30, lightness: 30, background: '', glass: false, gradient: false}));
+    const card = await cardFrame(page);
+    // As this browser paints them, since a color can be written in many ways
+    const painted = () => {
+      const paint = document.createElement('canvas').getContext('2d');
+      return Object.fromEntries(Object.entries(window.shown()).map(([what, color]) => {
+        paint.fillStyle = color; paint.fillRect(0, 0, 1, 1);
+        return [what, [...paint.getImageData(0, 0, 1, 1).data].join()];
+      }));
+    };
+    await card.evaluate(() => {
+      const of = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+      window.shown = () => ({page: of('.tdp-stage', 'backgroundColor'), sidebar: of('.tdp-mock #sidebar', 'backgroundColor'), text: of('.tdp-mock', 'color')});
+    });
+    await card.getByRole('button', {name: 'Preview', exact: true}).click();
+    const onCard = {};
+    for (const mode of ['Dark', 'Light']) {
+      await card.getByRole('button', {name: mode, exact: true}).click();
+      onCard[mode] = await card.evaluate(painted);
+    }
+    await card.getByRole('button', {name: 'Apply theme'}).click();
+    await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
+    for (const [mode, name, steps] of [['Dark', 'dark', [900, 950, 100]], ['Light', 'light', [0, 50, 900]]]) {
+      await page.addInitScript(m => { try { localStorage.theme = m; } catch (e) {} }, name);  // after pageFor's own
+      await page.reload();
+      await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--app-base-0').trim(), null, {timeout: 20000});
+      await page.evaluate(([page_, sidebar, text]) => {
+        const step = n => getComputedStyle(document.documentElement).getPropertyValue('--app-base-' + n).trim();
+        window.shown = () => ({page: step(page_), sidebar: step(sidebar), text: step(text)});
+      }, steps);
+      assert.deepEqual({[mode]: onCard[mode]}, {[mode]: await page.evaluate(painted)});
+    }
+    await page.context().close();
+  });
+
   await test('a theme changed after signing, or another account\'s link, applies nothing', async () => {
     const before = JSON.stringify(await personalState(auth.user));
     const page = await pageFor(auth.user);
@@ -210,18 +256,45 @@ async function setUp() {
     await admin.context().close();
   });
 
-  await test('a still theme gets the gradient, and one mode only changes that mode', async () => {
-    const page = await pageFor(auth.user);
-    await ask(page, 'THEME ' + JSON.stringify({name: 'Ember Glow', hue: 25, chroma: 40, lightness: 14, background: '', glass: false, mode: 'oled'}));
-    const card = await cardFrame(page);
-    assert.equal(await card.locator('#sub').textContent(), 'Your theme · gradient');
-    const before = await personalState(auth.user);
-    await card.getByRole('button', {name: 'Apply theme'}).click();
-    await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
-    const after = await personalState(auth.user);
-    assert(after.oled.h === 25 && after.oled.gradientEnabled && !after.oled.canvasEnabled && !after.oled.customCssEnabled);
-    assert.equal(JSON.stringify(after.dark), JSON.stringify(before.dark), 'Dark is untouched');
-    assert.equal(await card.locator('#note').textContent(), 'Applied to oled mode.');
+  await test('a still theme gets the gradient, and one for a single mode changes that mode, whatever a card for the other one did', async () => {
+    const page = await pageFor(auth.user), ember = {name: 'Ember Glow', hue: 25, chroma: 40, lightness: 14, background: '', glass: false};
+    let before = await personalState(auth.user);
+    for (const [i, [mode, other]] of [['light', 'dark'], ['dark', 'light']].entries()) {
+      await ask(page, 'THEME ' + JSON.stringify({...ember, mode}));
+      const card = await cardFrame(page, i);
+      assert.equal(await card.locator('#sub').textContent(), 'Your theme · gradient');
+      await card.getByRole('button', {name: 'Apply theme'}).click();
+      await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
+      const after = await personalState(auth.user);
+      assert(after[mode].h === 25 && after[mode].gradientEnabled && !after[mode].canvasEnabled && !after[mode].customCssEnabled);
+      // Run alone, the first of the two starts without a theme of the user's own
+      if (before) assert.equal(JSON.stringify(after[other]), JSON.stringify(before[other]), `${other} is untouched`);
+      assert.equal(await card.locator('#note').textContent(), `Applied to ${mode} mode.`);
+      before = after;
+    }
+    await page.context().close();
+  });
+
+  await test('a theme for a mode Open WebUI no longer has goes to the one people see: a black Dark for OLED, Light for Her', async () => {
+    const page = await pageFor(auth.user), {version} = (await api('GET', '/api/version')).json;
+    for (const [i, [asked, mode, other, ground]] of [['oled', 'dark', 'light', [0, 0, 0]], ['her', 'light', 'dark']].entries()) {
+      const before = await personalState(auth.user);
+      await ask(page, 'THEME ' + JSON.stringify({name: 'Night Shift', hue: 140, chroma: 20, lightness: 14, background: '', glass: false, mode: asked}));
+      const card = await cardFrame(page, i), data = await cardData(card);
+      assert.equal(data.mode, mode);
+      // The theme says which Open WebUI it was made for
+      assert.equal(JSON.parse(data.theme).targetVersion, version);
+      await card.getByRole('button', {name: 'Apply theme'}).click();
+      await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
+      const after = await personalState(auth.user);
+      assert.equal(after[mode].h, 140);
+      assert.equal(JSON.stringify(after[other]), JSON.stringify(before[other]), `${other} is untouched`);
+      if (ground) await page.waitForFunction((want) => {
+        const c = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d');
+        c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-base-900'); c.fillRect(0, 0, 1, 1);
+        return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].join() === want.join();
+      }, ground, {timeout: 15000});
+    }
     await page.context().close();
   });
 
@@ -255,6 +328,24 @@ async function setUp() {
     await card.getByRole('button', {name: 'Applied'}).waitFor({timeout: 45000});
     const state = await instanceState(auth.admin);
     assert(state && state.dark.h === 230 && /Falling Leaves/.test(state.dark.canvasScript));
+    // Its animation runs in the app, and on the sign-in page only once Shows on says so
+    const animation = '#owui-theme-canvas-bg';
+    await page.locator(animation).waitFor({state: 'attached', timeout: 15000});
+    const atSignIn = async () => {
+      const visitor = await (await browser.newContext({viewport: {width: 1280, height: 800}, colorScheme: 'dark'})).newPage();
+      await visitor.goto(base + '/auth'); await visitor.locator('#auth-page').waitFor({timeout: 20000});
+      const runs = await visitor.locator(animation).waitFor({state: 'attached', timeout: 5000}).then(() => true, () => false);
+      await visitor.context().close();
+      return runs;
+    };
+    for (const mode of ['dark', 'light', 'oled', 'her']) assert.deepStrictEqual([state[mode].canvasShowAuth, state[mode].canvasAuthOnly], [false, false], mode);
+    assert.strictEqual(await atSignIn(), false, 'the animation runs on the sign-in page');
+    if (!COOKIE_SESSIONS) await page.context().addCookies([{name: 'token', value: auth.admin, url: base}]);
+    await page.goto(base + DESIGNER);
+    await page.locator('.tab[data-tab="canvas"]').click();
+    await page.locator('[data-shows-on="canvas"] [data-where-value="both"]').click();
+    for (let tries = 0; !(await instanceState(auth.admin)).dark.canvasShowAuth; tries++) { assert(tries < 40, 'the choice was not saved'); await page.waitForTimeout(250); }
+    assert.strictEqual(await atSignIn(), true, 'the animation is not on the sign-in page with "App + sign-in"');
     await page.context().close();
   });
 
@@ -274,14 +365,34 @@ async function setUp() {
       await ask(page, 'THEME ' + JSON.stringify(honu));
       const card = await cardFrame(page);
       assert(await card.getByRole('button', {name: 'Apply theme'}).isDisabled());
-      assert(/iframe Sandbox Allow Same Origin/.test(await card.locator('#note').textContent()));
+      assert(/turn on Settings › Preferences › iframe Sandbox Allow Same Origin/.test(await card.locator('#note').textContent()));
       await card.getByRole('button', {name: 'Preview', exact: true}).click();
       await card.locator('#big .tdp-stage').waitFor();
       await page.waitForTimeout(1500);
       await (await card.frameElement()).screenshot({path: out + '/no-same-origin.png'});
       // Open WebUI 0.11 itself sets `args` on every cross-origin embed without catching it; 0.12 catches it
       assert.deepEqual(page.errors.filter(e => !/named property 'args'/.test(e)), []);
+      await ask(page, 'open the designer');
+      let notice = null;
+      for (let i = 0; i < 120 && !notice; i++) {
+        for (const f of page.frames()) if (await f.locator('#tdp-sandbox-notice').isVisible().catch(() => false)) notice = await f.locator('#tdp-sandbox-notice').innerText();
+        await page.waitForTimeout(250);
+      }
+      assert(/turn on Settings > Preferences > iframe Sandbox Allow Same Origin/.test(notice), String(notice));
       await page.context().close();
+      // The frame is as tall as the note, however many lines that takes
+      const phone = await pageFor(auth.user, {width: 320, height: 700});
+      await ask(phone, 'open the designer');
+      let shown = null;
+      for (let i = 0; i < 60 && !(shown && Math.abs(shown.frame - shown.needs) < 8); i++) {
+        for (const f of phone.frames()) {
+          const needs = await f.evaluate(() => { const n = document.getElementById('tdp-sandbox-notice'); return n && !n.hidden && n.getBoundingClientRect().bottom; }).catch(() => null);
+          if (needs) shown = {needs, frame: (await (await f.frameElement()).boundingBox()).height};
+        }
+        await phone.waitForTimeout(250);
+      }
+      assert(shown && Math.abs(shown.frame - shown.needs) < 8, 'the frame doesn\'t fit the note: ' + JSON.stringify(shown));
+      await phone.context().close();
     } finally {
       await api('POST', '/api/v1/users/user/settings/update', auth.user, {ui: {iframeSandboxAllowSameOrigin: true, models: ['theme-bot-tools']}});
     }

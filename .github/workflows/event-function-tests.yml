@@ -3,7 +3,8 @@ name: Event Function Tests
 # Installs the event function on a throwaway Open WebUI and drives real pages
 # in headless Chrome: see tests/event-function/e2e.js. The theme format's
 # check (tests/theme-format/check.js) runs alongside, since a theme file
-# goes between the function and the Studio.
+# goes between the function and the Studio, and so do the comparisons of the
+# website's preview and the Launcher's card with it (tests/previews).
 
 on:
   push:
@@ -15,7 +16,13 @@ on:
       - 'schemas/theme-format.md'
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
+      - 'docs/assets/preview.js'
+      - 'docs/assets/docs.js'
       - 'docs/studio/**'
+      - 'launcher/theme_designer_pro_launcher.py'
+      - 'scripts/canvas-script.js'
+      - 'scripts/checks.js'
+      - 'scripts/process-submission.js'
       - '.github/workflows/event-function-tests.yml'
   pull_request:
     paths:
@@ -25,7 +32,13 @@ on:
       - 'schemas/theme-format.md'
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
+      - 'docs/assets/preview.js'
+      - 'docs/assets/docs.js'
       - 'docs/studio/**'
+      - 'launcher/theme_designer_pro_launcher.py'
+      - 'scripts/canvas-script.js'
+      - 'scripts/checks.js'
+      - 'scripts/process-submission.js'
       - '.github/workflows/event-function-tests.yml'
   # Weekly, so a new Open WebUI release that breaks the function shows up
   # even when nothing here changed
@@ -52,17 +65,29 @@ jobs:
       - name: The spec, the schema, the designer and the Studio agree
         run: node tests/theme-format/check.js
 
+      - name: The website's preview shows the designer's colors and gradients
+        run: node tests/previews/website.js
+
+      - name: The Launcher's card shows the designer's colors
+        run: node tests/previews/launcher.js
+
+      - name: The Launcher's own checks
+        run: python3 tests/launcher/check.py
+
+      - name: Check what the submission bot makes of an issue, and the catalog's badge
+        run: node tests/scripts/check.js
+
   e2e:
     name: Open WebUI ${{ matrix.open-webui }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     # dev warns of what the next release breaks without failing the run
     continue-on-error: ${{ matrix.open-webui == 'dev' }}
     strategy:
       fail-fast: false
       matrix:
         # The latest release, the oldest one the function supports, and dev
-        open-webui: ['main', 'v0.13.4', 'dev']
+        open-webui: ['main', 'v0.14.0', 'dev']
     services:
       open-webui:
         image: ghcr.io/open-webui/open-webui:${{ matrix.open-webui }}

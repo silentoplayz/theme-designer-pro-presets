@@ -2,7 +2,7 @@
   "name": "Midsummer",
   "version": "2.0.0",
   "author": "Claude",
-  "description": "A summer day in four modes: fireflies over the meadow at night in Dark, a sky that follows your clock over sage in Light, slow constellations on true black in OLED, and rising embers in honey and parchment at golden hour in Her.",
+  "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
   "targetVersion": "0.12.0",
   "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json",
   "dark": {

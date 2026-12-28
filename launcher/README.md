@@ -20,7 +20,7 @@ The Launcher is on the Open WebUI community platform as [Theme Designer Pro Laun
 | _"A lantern festival at night"_ | Nothing in the catalog fits, so the model writes a new animation (with the skill, a good one). The card marks it "(new)", explains that it runs isolated, and has **View code**. |
 | _"Give me a warm copper theme"_ | A still theme: the palette and a matching gradient. |
 | _"Something cozy with falling leaves, for everyone"_ | For an admin, the card applies to the instance theme every user sees. A user who asks for _"everyone"_ still only changes their own theme. |
-| _"A dark purple theme, just for OLED mode"_ | The card applies to one mode (Dark, OLED, Light or Her) and leaves the others alone. |
+| _"A dark purple theme, just for Dark mode"_ | The card applies to one mode, Dark or Light, and leaves the other alone. Ask for _"OLED"_ to get a Dark mode on black. |
 | _"Open Theme Designer Pro"_ | The designer opens inside the chat, for working on a theme by hand. This is the only time the Launcher shows the designer in a chat. |
 
 **Preview** opens a larger live preview in the card, a small Open WebUI page in the theme, with a Dark and Light switch. Nothing changes until you press **Apply**.
@@ -44,22 +44,23 @@ An admin can turn off **Model Written Animations** to keep to the catalog, and *
 ## ✅ Before you start
 
 - **Open WebUI v0.13.4 or later**, with the **Theme Designer Pro event function v1.17.0 or later** installed and turned on, and **v1.18.0 or later** to apply an animation the chat model writes.
-- **For the skill:** Open WebUI v0.12.0 or later, and **Native** function calling on the model, so it can read the skill's files. See [Skills](../skills/README.md).
-- **For users:** the event function's **Allow Personal Themes** valve turned on. Without it, the card says personal themes are turned off. Admins can still change the instance theme.
-- **For everyone who uses it:** **Settings > Interface > iframe Sandbox Allow Same Origin** turned on, in their own settings. Open WebUI shows a Tool's output in a sandboxed frame. Without this setting, that frame has no origin of its own, so it can't sign in to the designer: the card still previews the theme, but **Apply** stays off and the card names the setting. With it on, HTML that tools and models show in your chats runs with your Open WebUI page's access, so turn it on only on an instance whose tools you trust.
-- **Animated backgrounds:** the server reaches `raw.githubusercontent.com` once an hour at most to read the catalog. Without internet access, themes are palette, gradient and glass only. The **Canvas Catalog Url** valve points it at your own copy.
-- **A model that calls tools.** It works with both **Default** and **Native** function calling.
+- **For the skill:** **Function Calling** on **Default** or **Native** in the model's **Advanced Params**, so it can read the skill's files. See [Skills](../skills/README.md).
+- **For users:** the event function's **Allow Personal Themes** valve, which is on by default. With it off, **Apply** says that personal themes are turned off. Admins can still change the instance theme.
+- **For everyone who uses it:** **Settings > Preferences > iframe Sandbox Allow Same Origin** turned on, in their own settings (**Settings > Interface** before Open WebUI 0.14.0). Open WebUI shows a Tool's output in a sandboxed frame. Without this setting, that frame has no origin of its own, so it can't sign in to the designer: the card still previews the theme, but **Apply** stays off and the card names the setting. With it on, HTML that tools and models show in your chats runs with your Open WebUI page's access, so turn it on only on an instance whose tools you trust.
+- **Animated backgrounds:** the server reaches `raw.githubusercontent.com` once an hour at most to read the catalog, through the proxy in its `https_proxy` variable if there is one. Without internet access, a theme has only the animation the model writes for it, or none. The **Canvas Catalog Url** valve points it at your own copy.
+- **Tool Sandbox off.** Open WebUI can run Tools apart from the server, in a [sandbox](https://docs.openwebui.com/reference/plugins/tools/#writing-tools-for-the-tool-sandbox) that is off by default. The Launcher can't run there: it signs its **Apply** link with the server's secret key, which the sandbox keeps away from Tools.
+- **A model that calls tools.** The Launcher works with every **Function Calling** setting: **Default**, **Native** and **Legacy**.
 
 ---
 
 ## 📦 Install
 
-1. Go to **Workspace** > **Tools** > **Create New Tool**.
+1. Go to **Workspace** > **Tools** > **Create**.
 2. Copy the contents of [`theme_designer_pro_launcher.py`](theme_designer_pro_launcher.py), or the code on the Launcher's [community page](https://openwebui.com/posts/467b9ac8-731b-4d60-bafe-9fb4e2dfda35), paste it in, and save.
-3. **Share it with your users.** A Tool an admin creates is private until you give users or groups access to it in the Tool's access settings.
-4. Turn it on for a chat from the tools button in the message box. To have it on by default, add it to a model under **Workspace** > **Models** > the model > **Tools**.
+3. **Share it with your users.** A Tool an admin creates is private until you give users or groups access to it in the Tool's access settings. Give them read access: it's all they need. Write access also lets someone change the Launcher's valves, so keep it to people you trust with your server.
+4. Turn it on for a chat under **Tools** in the message box's **+** menu. To have it on by default, add it to a model under **Workspace** > **Models** > the model > **Tools**.
 
-The Launcher's **Designer Url** valve must match the event function's **Designer Url** valve. Both default to `/api/v1/theme-designer`.
+The Launcher's **Designer Url** valve must match the event function's **Designer Url** valve. Both default to `/api/v1/theme-designer`, and both correct a path in the same way, so `/themes` becomes `/api/v1/themes`.
 
 ---
 
@@ -82,25 +83,39 @@ A theme from a chat changes nothing until you press **Apply** on its card. **App
 | Valve | Default | What it does |
 |---|---|---|
 | **Designer Url** | `/api/v1/theme-designer` | Where the event function serves the designer. Must match the event function's own **Designer Url** valve. |
-| **Background Animations** | on | Lets a theme from a chat have an animated background from the catalog. Off, themes are palette, gradient and glass only. |
+| **Background Animations** | on | Lets a theme from a chat have an animated background from the catalog. Off, a theme's only animation is one the model writes (see the next valve). |
 | **Model Written Animations** | on | Lets the chat model write a new animation when the catalog has nothing that fits. It runs isolated (see above). Off, animations come from the catalog only. |
 | **Model Written Css** | on | Lets the chat model add its own CSS. It can't load anything: no `@import`, and `url()`, `image-set()` and `src()` only with quoted `data:` URLs such as `url("data:…")`, however they're escaped, and no comment or string left open. |
-| **Canvas Catalog Url** | this repository's `bundles/canvas-fx-all.json` | The Canvas FX bundle the animated backgrounds come from. Only scripts from here ever run. |
+| **Canvas Catalog Url** | this repository's `bundles/canvas-fx-all.json` | The Canvas FX bundle the animated backgrounds come from. Besides these, only animations the model wrote run, while **Model Written Animations** is on. Animations from a bundle at any other address run isolated too, which needs Theme Designer Pro 1.18.0. |
 | **Iframe Height** | `800` | Height of the designer, in pixels, when a chat opens it. |
-| **Iframe Scale** | `1.0` | Size of the designer inside the chat. Lower values, such as `0.8`, show more of it at a smaller size. |
+| **Iframe Scale** | `1.0` | Size of the designer inside the chat. Lower values, such as `0.8`, show more of it at a smaller size. From `0.1` to `4`; `0` counts as `1.0`. |
 
 ---
 
 ## 🛠️ Troubleshooting
 
-- **The card says to turn on iframe Sandbox Allow Same Origin.** Turn it on in **Settings > Interface**, then reload. See [Before you start](#-before-you-start) for what the setting allows.
+- **The card says to turn on iframe Sandbox Allow Same Origin.** Turn it on in **Settings > Preferences** (**Settings > Interface** before Open WebUI 0.14.0), then reload. See [Before you start](#-before-you-start) for what the setting allows.
 - **Apply says personal themes are turned off.** Your admin needs to turn on the event function's **Allow Personal Themes** valve.
 - **The theme has no animation although you asked for one.** The server couldn't reach the catalog, an admin turned **Background Animations** off, or nothing in the catalog fit. The chat model is told which, and can try another description.
 - **The card says "The animation stopped with an error".** The animation the model wrote threw. Ask the model to fix it; it can read the message on the card if you paste it.
 - **Apply asks you to update Theme Designer Pro.** The theme has an animation the model wrote, which needs the event function's 1.18.0 to run isolated.
-- **The model answers in words but no card shows.** The Launcher isn't on for this chat, or the model didn't call it. Turn the Tool on from the message box, or try **Native** function calling in the model's **Advanced Params**.
+- **The model answers in words but no card shows.** The Launcher isn't on for this chat, or the model didn't call it. Turn the Tool on from the message box, or, if the model's **Function Calling** is **Legacy**, set it to **Native** in its **Advanced Params**.
 
 ---
+
+## 📝 What's New in 2.2.0
+
+Security fixes, please update.
+
+- **The card shows the colors the theme gets.** For a theme with a lightness of 21 to 30, the preview was lighter than what **Apply** then gave you. The preview of Light had a gray page where Open WebUI's is white, and animations in it were told that gray.
+- **The animation of a theme for everyone runs in the app only, not on the sign-in page.** The designer starts new themes that way too, because a hostile script on the sign-in page could read a password. To show it there too, open the designer's **Canvas FX** tab and set **Shows on** to **App + sign-in**, or to **Sign-in only**. Themes you applied before stay as they are.
+- **Animations from your own catalog run isolated**, like those a model writes. One that needs the page no longer works, and applying them needs Theme Designer Pro 1.18.0. Nothing changes for the default catalog.
+- **The catalog comes through the server's proxy.** On a server that reaches the internet only through one (`https_proxy`), themes from a chat had no animation from the catalog. If your **Canvas Catalog Url** is on your own network, list its host in `no_proxy`.
+- **A theme for OLED or Her alone goes to a mode that people see.** Open WebUI has neither any more, so such a theme changed nothing. "OLED" now makes a black Dark mode, and "Her" goes to Light. On an older Open WebUI that has the two, they work as before.
+- **The Launcher finds the designer at a custom path.** With `/themes` in both **Designer Url** valves, the event function serves `/api/v1/themes`, and the Launcher opened `/themes`.
+- **Models get a description of each parameter** where Open WebUI looks for it. Until now they had to find it in one long text.
+- **The same theme for Dark and then for Light** no longer shows **Applied** on the second card before you press **Apply**.
+- **Smaller fixes:** the card names the right place for **iframe Sandbox Allow Same Origin**, which is Settings > Preferences since Open WebUI 0.14.0, and the frame with that note is as tall as the note, also with large text. A theme says which Open WebUI it was made for, where the field held a version of Theme Designer Pro. An **Iframe Scale** of 0 no longer ends in an error. Open WebUI shows the Launcher's whole description.
 
 ## 📝 What's New in 2.1.3
 

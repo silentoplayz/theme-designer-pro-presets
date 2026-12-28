@@ -54,11 +54,11 @@ body { a: b }
 "{\"dark\": {\"canvasEnabled\": true, \"canvasScript\": \"x\", \"canvasShowAuth\": true, \"canvasAuthOnly\": true" -> "{\"dark\":{\"canvasEnabled\":true,\"canvasShowAuth\":true,\"canvasAuthOnly\":true},\"light\":5}"
 "not json" -> "not json"
 "[1]" -> "[1]"
-"{\"her\": {\"canvasScript\": \"\"}}" -> "{\"her\": {\"canvasScript\": \"\"}}"
+"{\"her\": {\"canvasScript\": \"\"}}" -> "{}"
 "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[" -> "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["
-"{\"dark\": {\"themeShowAuth\": true}, \"_hiddenBackgrounds\": {\"auth\": {\"url\": \"/x\"}, \"chat\": 50}}" -> "{\"dark\": {\"themeShowAuth\": true}, \"_hiddenBackgrounds\": {\"auth\": {\"url\": \"/x\"}, \"chat\": 50}}"
-"{\"_hiddenBackgrounds\": 5}" -> "{\"_hiddenBackgrounds\": 5}"
-"{\"_cssSections\": {\"vars\": \"x\"}, \"oled\": {\"canvasScript\": \"y\"}}" -> "{\"_cssSections\":{\"vars\":\"x\"},\"oled\":{}}"
+"{\"dark\": {\"themeShowAuth\": true}, \"_hiddenBackgrounds\": {\"auth\": {\"url\": \"/x\"}, \"chat\": 50}}" -> "{\"dark\":{\"themeShowAuth\":true},\"_hiddenBackgrounds\":{\"auth\":{\"url\":\"/x\"},\"chat\":50}}"
+"{\"_hiddenBackgrounds\": 5}" -> "{\"_hiddenBackgrounds\":5}"
+"{\"_cssSections\": {\"vars\": \"x\"}, \"oled\": {\"canvasScript\": \"y\"}}" -> "{\"_cssSections\":{\"vars\":\"x\"}}"
 
 #=# _postprocess_state canvas_fx=True auth_theming=False
 "{\"dark\": {\"canvasEnabled\": true, \"canvasScript\": \"x\", \"canvasShowAuth\": true, \"canvasAuthOnly\": true" -> "{\"dark\":{\"canvasEnabled\":true,\"canvasScript\":\"x\",\"canvasShowAuth\":false,\"canvasAuthOnly\":false,\"themeShowAuth\":false,\"customCssShowAuth\":false,\"gradientShowAuth\":false,\"themeAuthOnly\":false,\"customCssAuthOnly\":false,\"gradientAuthOnly\":false},\"light\":5}"
@@ -123,12 +123,6 @@ null -> null
 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" -> 9537c5fdf120482f7d58d25e9ed583f52c02b4e304ea814db1633ad565aed7e9
 "ok_id-1" -> ok_id-1
 
-#=# _strip_bootloader
-"<head>X<style id=\"owui-server-theme\">s</style><!-- /owui-server-theme -->\n<script type=\"application/json\" id=\"owui-theme-state\">{}</script><!-- /owui-theme-state -->Y<!-- OWUI Theme Pro Bootloader --><script>unclosed</head>"
-
-#=# _strip_all_theme_blocks
-"<head><!-- OWUI Theme Pro Bootloader -->\n<script>a</script>\nX<!-- OWUI Theme Pro Bootloader --><script>b</script>Y<!-- OWUI Theme Pro Bootloader --><script>unclosed</head>"
-
 #=# asset_strip_block
 "abc"
 "a"
@@ -174,9 +168,9 @@ next designer: library gone, told open_theme_designer_library.json.corrupt-STAMP
 one after: library gone, told None
 
 #=# _bind_stream
-old-cid -> True, user u1, mapped ['gone-cid', 'old-cid']
-gone-cid -> False, user None, mapped ['old-cid']
-none -> False, user None, mapped ['old-cid']
+one-cid -> True, user u1, mapped ['one-cid', 'other-cid']
+other-cid -> True, user u1, mapped ['one-cid', 'other-cid']
+none -> False, user None, mapped ['one-cid', 'other-cid']
 
 #=# _is_json_object
 '{"a": 1}' -> True

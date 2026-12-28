@@ -4,8 +4,8 @@
  * Render Theme Previews
  *
  * Opens a theme in the site's Studio (docs/studio/) in headless Chrome and
- * saves one screenshot of the mock Open WebUI per mode the theme defines,
- * so a reviewer sees the theme without opening the preview link.
+ * saves a screenshot of the mock Open WebUI in Dark and one in Light, so a
+ * reviewer sees the theme without opening the preview link.
  *
  * Called by the theme-submission GitHub Actions workflow. Needs
  * playwright-core and an installed Chrome (GitHub's Ubuntu runners have one);
@@ -25,13 +25,17 @@ const http = require('http');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const MODES = ['dark', 'oled', 'light', 'her'];
-const LABELS = { dark: 'Dark', oled: 'OLED', light: 'Light', her: 'Her' };
+// The modes that the Studio shows
+const MODES = ['dark', 'light'];
+const LABELS = { dark: 'Dark', light: 'Light' };
 // The Studio only opens themes from this repo, so the theme is served under
 // a repo URL and answered from disk
 const REPO_RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/';
 // How long a Canvas FX script gets to draw before the screenshot
 const SETTLE_MS = 3500;
+// Pixels for each CSS pixel. The browser is told as well: the preview's frame
+// runs in a process of its own, which doesn't hear it from the page
+const SCALE = 1.5;
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -66,9 +70,9 @@ async function render(themePath, outDir) {
   const site = `http://127.0.0.1:${server.address().port}/`;
   const themeUrl = REPO_RAW + 'preview/themes/' + path.basename(themePath);
   // Runners have no GPU, so WebGL scripts draw through SwiftShader
-  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--force-device-scale-factor=${SCALE}`] });
   try {
-    const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.5 });
+    const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: SCALE });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     // The theme comes from disk and the site from the server; only the

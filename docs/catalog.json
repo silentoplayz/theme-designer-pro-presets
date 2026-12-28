@@ -5,7 +5,7 @@
     {
       "name": "Aether Nebula",
       "file": "aether_nebula_flow.json",
-      "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Every mode designed, Light and Her included.",
+      "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Designed for Dark and Light alike.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -52,7 +52,7 @@
     {
       "name": "Amber Command: 1979",
       "file": "amber_command_1979.json",
-      "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light and Her print the same terminal in amber ink on warm paper.",
+      "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light prints the same terminal in amber ink on warm paper.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -99,7 +99,7 @@
     {
       "name": "Amethyst",
       "file": "amethyst.json",
-      "description": "Violet glass over a deep amethyst gradient in Dark, pale lilac in Light, orchid in Her. Headings, links and the input ring take the stone's violet.",
+      "description": "Violet glass over a deep amethyst gradient in Dark, pale lilac in Light. Headings, links and the input ring take the stone's violet.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -146,7 +146,7 @@
     {
       "name": "Apollo Analogue Futurism",
       "file": "apollo_analogue_futurism.json",
-      "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light and Her are cream and warm beige panels with dark lettering.",
+      "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light has cream panels with dark lettering.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -193,7 +193,7 @@
     {
       "name": "ASCII Big Fish Eat Little Fish",
       "file": "ascii_big_fish.json",
-      "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, true black on OLED, a pale lagoon in Light and sea glass in Her. MIT licensed, copyright 2026 drewdi.",
+      "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "dateAdded": "2026-10-29T20:40:26-04:00",
@@ -238,11 +238,208 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_big_fish.json"
     },
     {
+      "name": "ASCII Cloud Drift",
+      "file": "ascii_cloud_drift.json",
+      "description": "A sky painted in character tiles: puffy clouds drift past at three depths under a slow sun while flocks of birds flap across, quiet behind the chat, with a hot-air balloon rising through now and then. A golden sun and a red balloon in a twilight blue sky in Dark, and a pale day sky in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 230,
+          "c": 34,
+          "l": 18,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 215,
+          "c": 30,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 230,
+          "c": 34,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 20,
+          "c": 18,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_cloud_drift.json"
+    },
+    {
+      "name": "ASCII Dragon",
+      "file": "ascii_dragon.json",
+      "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 231,
+          "c": 37,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f6fd",
+            "--color-gray-100": "#eef0fb",
+            "--color-gray-200": "#dde0f3",
+            "--color-gray-300": "#cbd1eb",
+            "--color-gray-400": "#b4bce0",
+            "--color-gray-500": "#9ba3cc",
+            "--color-gray-600": "#757ead",
+            "--color-gray-700": "#36407a",
+            "--color-gray-800": "#252e5c",
+            "--color-gray-850": "#151c3e",
+            "--color-gray-900": "#0e142e",
+            "--color-gray-950": "#0a0e24"
+          }
+        },
+        "light": {
+          "h": 231,
+          "c": 37,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0a0e24",
+            "--color-gray-100": "#0e142e",
+            "--color-gray-200": "#151c3e",
+            "--color-gray-300": "#252e5c",
+            "--color-gray-400": "#36407a",
+            "--color-gray-500": "#757ead",
+            "--color-gray-600": "#9ba3cc",
+            "--color-gray-700": "#b4bce0",
+            "--color-gray-800": "#cbd1eb",
+            "--color-gray-850": "#dde0f3",
+            "--color-gray-900": "#eef0fb",
+            "--color-gray-950": "#f5f6fd"
+          }
+        },
+        "oled": {
+          "h": 231,
+          "c": 37,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f6fd",
+            "--color-gray-100": "#eef0fb",
+            "--color-gray-200": "#dde0f3",
+            "--color-gray-300": "#cbd1eb",
+            "--color-gray-400": "#b4bce0",
+            "--color-gray-500": "#9ba3cc",
+            "--color-gray-600": "#757ead",
+            "--color-gray-700": "#36407a",
+            "--color-gray-800": "#252e5c",
+            "--color-gray-850": "#151c3e",
+            "--color-gray-900": "#0e142e",
+            "--color-gray-950": "#0a0e24"
+          }
+        },
+        "her": {
+          "h": 231,
+          "c": 37,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0a0e24",
+            "--color-gray-100": "#0e142e",
+            "--color-gray-200": "#151c3e",
+            "--color-gray-300": "#252e5c",
+            "--color-gray-400": "#36407a",
+            "--color-gray-500": "#757ead",
+            "--color-gray-600": "#9ba3cc",
+            "--color-gray-700": "#b4bce0",
+            "--color-gray-800": "#cbd1eb",
+            "--color-gray-850": "#dde0f3",
+            "--color-gray-900": "#eef0fb",
+            "--color-gray-950": "#f5f6fd"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_dragon.json"
+    },
+    {
+      "name": "ASCII Fireflies",
+      "file": "ascii_fireflies.json",
+      "description": "A night meadow painted in characters: fireflies wander and blink over swaying grass and wildflowers under a tree and twinkling stars, quiet behind the chat, with the whole meadow flashing in sync now and then. Yellow-green lights, violet flowers and green grass in a deep forest night in Dark, and a soft dusk in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 155,
+          "c": 28,
+          "l": 10,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 120,
+          "c": 20,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 155,
+          "c": 28,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 45,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_fireflies.json"
+    },
+    {
       "name": "ASCII Hallow's Eve",
       "file": "ascii_hallows_eve.json",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "dateAdded": "2026-10-31T18:07:49-04:00",
       "modes": {
         "dark": {
@@ -252,7 +449,21 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#faf5f0",
+            "--color-gray-100": "#f6eee6",
+            "--color-gray-200": "#e8dee1",
+            "--color-gray-300": "#dbcedc",
+            "--color-gray-400": "#c9b8d6",
+            "--color-gray-500": "#b09cbf",
+            "--color-gray-600": "#8a739c",
+            "--color-gray-700": "#4a2e62",
+            "--color-gray-800": "#341f49",
+            "--color-gray-850": "#1e1030",
+            "--color-gray-900": "#160b24",
+            "--color-gray-950": "#10071c"
+          }
         },
         "light": {
           "h": 266,
@@ -261,7 +472,21 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#10071c",
+            "--color-gray-100": "#160b24",
+            "--color-gray-200": "#1e1030",
+            "--color-gray-300": "#341f49",
+            "--color-gray-400": "#4a2e62",
+            "--color-gray-500": "#8a739c",
+            "--color-gray-600": "#b09cbf",
+            "--color-gray-700": "#c9b8d6",
+            "--color-gray-800": "#dbcedc",
+            "--color-gray-850": "#e8dee1",
+            "--color-gray-900": "#f6eee6",
+            "--color-gray-950": "#faf5f0"
+          }
         },
         "oled": {
           "h": 266,
@@ -270,7 +495,21 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#faf5f0",
+            "--color-gray-100": "#f6eee6",
+            "--color-gray-200": "#e8dee1",
+            "--color-gray-300": "#dbcedc",
+            "--color-gray-400": "#c9b8d6",
+            "--color-gray-500": "#b09cbf",
+            "--color-gray-600": "#8a739c",
+            "--color-gray-700": "#4a2e62",
+            "--color-gray-800": "#341f49",
+            "--color-gray-850": "#1e1030",
+            "--color-gray-900": "#160b24",
+            "--color-gray-950": "#10071c"
+          }
         },
         "her": {
           "h": 266,
@@ -279,15 +518,3242 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#10071c",
+            "--color-gray-100": "#160b24",
+            "--color-gray-200": "#1e1030",
+            "--color-gray-300": "#341f49",
+            "--color-gray-400": "#4a2e62",
+            "--color-gray-500": "#8a739c",
+            "--color-gray-600": "#b09cbf",
+            "--color-gray-700": "#c9b8d6",
+            "--color-gray-800": "#dbcedc",
+            "--color-gray-850": "#e8dee1",
+            "--color-gray-900": "#f6eee6",
+            "--color-gray-950": "#faf5f0"
+          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_hallows_eve.json"
     },
     {
+      "name": "ASCII Honu Lagoon",
+      "file": "ascii_honu_lagoon.json",
+      "description": "A Hawaiian lagoon painted in character tiles: green sea turtles glide past, little yellow fish dart in schools and sea grass sways over sand and rocks under a rippling surface, quiet behind the chat, with a pod of spinner dolphins racing by now and then. Green turtles, golden fish and coral in deep teal water in Dark, and a bright shallow lagoon in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 195,
+          "c": 38,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 185,
+          "c": 30,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 195,
+          "c": 38,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 160,
+          "c": 22,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_honu_lagoon.json"
+    },
+    {
+      "name": "ASCII Jellyfish",
+      "file": "ascii_jellyfish.json",
+      "description": "The deep sea painted in character tiles: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down, quiet behind the chat, with a bloom of tiny jellies rising together now and then. Cyan, violet and pink jellies in a midnight ocean in Dark, and pale shallows in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 260,
+          "c": 40,
+          "l": 10,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 225,
+          "c": 30,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 260,
+          "c": 40,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 310,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_jellyfish.json"
+    },
+    {
+      "name": "ASCII Koi Pond",
+      "file": "ascii_koi_pond.json",
+      "description": "A koi pond seen from above, painted in character tiles: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, while rain rings spread on the water, quiet behind the chat, with a dragonfly landing on a pad now and then. Orange, gold and white koi, pink lotus and green pads in dark jade water, and a pale pond in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 175,
+          "c": 30,
+          "l": 14,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 155,
+          "c": 24,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 175,
+          "c": 30,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 30,
+          "c": 18,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_koi_pond.json"
+    },
+    {
+      "name": "ASCII Moonlit",
+      "file": "ascii_moonlit.json",
+      "description": "A quiet late night painted in character tiles and kept dim for low strain: a full moon with a faint halo, thin clouds, sparse stars, dark hills and a still lake holding the moon's broken reflection, with a shooting star slipping past now and then. A subdued, low-contrast palette of moonlight, slate and sage, with chat text softened a touch, and a misty grey dawn in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 250,
+          "c": 12,
+          "l": 10,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 240,
+          "c": 10,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 250,
+          "c": 12,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 30,
+          "c": 10,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_moonlit.json"
+    },
+    {
+      "name": "ASCII Murmuration",
+      "file": "ascii_murmuration.json",
+      "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 258,
+          "c": 32,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf5f0",
+            "--color-gray-100": "#fbeee6",
+            "--color-gray-200": "#efdedc",
+            "--color-gray-300": "#e4ced2",
+            "--color-gray-400": "#d4b8c4",
+            "--color-gray-500": "#bc9ead",
+            "--color-gray-600": "#97768a",
+            "--color-gray-700": "#5a3550",
+            "--color-gray-800": "#3f243f",
+            "--color-gray-850": "#24122e",
+            "--color-gray-900": "#1a0d24",
+            "--color-gray-950": "#140a1e"
+          }
+        },
+        "light": {
+          "h": 258,
+          "c": 32,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#140a1e",
+            "--color-gray-100": "#1a0d24",
+            "--color-gray-200": "#24122e",
+            "--color-gray-300": "#3f243f",
+            "--color-gray-400": "#5a3550",
+            "--color-gray-500": "#97768a",
+            "--color-gray-600": "#bc9ead",
+            "--color-gray-700": "#d4b8c4",
+            "--color-gray-800": "#e4ced2",
+            "--color-gray-850": "#efdedc",
+            "--color-gray-900": "#fbeee6",
+            "--color-gray-950": "#fdf5f0"
+          }
+        },
+        "oled": {
+          "h": 258,
+          "c": 32,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf5f0",
+            "--color-gray-100": "#fbeee6",
+            "--color-gray-200": "#efdedc",
+            "--color-gray-300": "#e4ced2",
+            "--color-gray-400": "#d4b8c4",
+            "--color-gray-500": "#bc9ead",
+            "--color-gray-600": "#97768a",
+            "--color-gray-700": "#5a3550",
+            "--color-gray-800": "#3f243f",
+            "--color-gray-850": "#24122e",
+            "--color-gray-900": "#1a0d24",
+            "--color-gray-950": "#140a1e"
+          }
+        },
+        "her": {
+          "h": 258,
+          "c": 32,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#140a1e",
+            "--color-gray-100": "#1a0d24",
+            "--color-gray-200": "#24122e",
+            "--color-gray-300": "#3f243f",
+            "--color-gray-400": "#5a3550",
+            "--color-gray-500": "#97768a",
+            "--color-gray-600": "#bc9ead",
+            "--color-gray-700": "#d4b8c4",
+            "--color-gray-800": "#e4ced2",
+            "--color-gray-850": "#efdedc",
+            "--color-gray-900": "#fbeee6",
+            "--color-gray-950": "#fdf5f0"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_murmuration.json"
+    },
+    {
+      "name": "ASCII Paper Boats",
+      "file": "ascii_paper_boats.json",
+      "description": "Paper boats painted in character tiles: plain and colored boats bob on rows of rolling waves while soft rain falls and splashes, quiet behind the chat, with a paper crane flapping across the sky now and then. Cream, gold, red and teal paper on a rainy blue evening in Dark, and a pale rainy day in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 215,
+          "c": 30,
+          "l": 16,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 205,
+          "c": 24,
+          "l": 22,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 215,
+          "c": 30,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 30,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_paper_boats.json"
+    },
+    {
+      "name": "ASCII Reef",
+      "file": "ascii_reef.json",
+      "description": "A reef painted in character tiles: kelp sways over coral and sand while schools of fish swim past and bubbles rise, quiet behind the chat, with a whale gliding by far behind now and then. Golden fish, pink coral and green kelp in deep blue water in Dark, and a bright lagoon in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 215,
+          "c": 40,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 190,
+          "c": 30,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 215,
+          "c": 40,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 170,
+          "c": 22,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_reef.json"
+    },
+    {
+      "name": "ASCII Revelation",
+      "file": "ascii_revelation.json",
+      "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 351,
+          "c": 38,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#faf3ec",
+            "--color-gray-100": "#f6ebe0",
+            "--color-gray-200": "#eadacf",
+            "--color-gray-300": "#ddcabe",
+            "--color-gray-400": "#cdb4a8",
+            "--color-gray-500": "#b6978d",
+            "--color-gray-600": "#946c64",
+            "--color-gray-700": "#5a2420",
+            "--color-gray-800": "#3c1716",
+            "--color-gray-850": "#1e0a0c",
+            "--color-gray-900": "#140608",
+            "--color-gray-950": "#0e0305"
+          }
+        },
+        "light": {
+          "h": 351,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0e0305",
+            "--color-gray-100": "#140608",
+            "--color-gray-200": "#1e0a0c",
+            "--color-gray-300": "#3c1716",
+            "--color-gray-400": "#5a2420",
+            "--color-gray-500": "#946c64",
+            "--color-gray-600": "#b6978d",
+            "--color-gray-700": "#cdb4a8",
+            "--color-gray-800": "#ddcabe",
+            "--color-gray-850": "#eadacf",
+            "--color-gray-900": "#f6ebe0",
+            "--color-gray-950": "#faf3ec"
+          }
+        },
+        "oled": {
+          "h": 351,
+          "c": 38,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#faf3ec",
+            "--color-gray-100": "#f6ebe0",
+            "--color-gray-200": "#eadacf",
+            "--color-gray-300": "#ddcabe",
+            "--color-gray-400": "#cdb4a8",
+            "--color-gray-500": "#b6978d",
+            "--color-gray-600": "#946c64",
+            "--color-gray-700": "#5a2420",
+            "--color-gray-800": "#3c1716",
+            "--color-gray-850": "#1e0a0c",
+            "--color-gray-900": "#140608",
+            "--color-gray-950": "#0e0305"
+          }
+        },
+        "her": {
+          "h": 351,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0e0305",
+            "--color-gray-100": "#140608",
+            "--color-gray-200": "#1e0a0c",
+            "--color-gray-300": "#3c1716",
+            "--color-gray-400": "#5a2420",
+            "--color-gray-500": "#946c64",
+            "--color-gray-600": "#b6978d",
+            "--color-gray-700": "#cdb4a8",
+            "--color-gray-800": "#ddcabe",
+            "--color-gray-850": "#eadacf",
+            "--color-gray-900": "#f6ebe0",
+            "--color-gray-950": "#faf3ec"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_revelation.json"
+    },
+    {
+      "name": "ASCII Snow Village",
+      "file": "ascii_snow_village.json",
+      "description": "A winter village painted in character tiles: pines and cabins with lit windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths, quiet behind the chat, with a fox trotting through now and then. Amber windows, red cabins and green pines over a deep blue night in Dark, and a pale snowy day in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 250,
+          "c": 30,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 220,
+          "c": 26,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 250,
+          "c": 30,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 15,
+          "c": 18,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_snow_village.json"
+    },
+    {
+      "name": "ASCII Specter",
+      "file": "ascii_specter.json",
+      "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 218,
+          "c": 20,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0f4f8",
+            "--color-gray-100": "#e6ecf4",
+            "--color-gray-200": "#d3dbe6",
+            "--color-gray-300": "#c1cad7",
+            "--color-gray-400": "#a8b4c4",
+            "--color-gray-500": "#919dae",
+            "--color-gray-600": "#6e7a8c",
+            "--color-gray-700": "#334055",
+            "--color-gray-800": "#242d3c",
+            "--color-gray-850": "#141a24",
+            "--color-gray-900": "#0d1219",
+            "--color-gray-950": "#090c12"
+          }
+        },
+        "light": {
+          "h": 218,
+          "c": 20,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#090c12",
+            "--color-gray-100": "#0d1219",
+            "--color-gray-200": "#141a24",
+            "--color-gray-300": "#242d3c",
+            "--color-gray-400": "#334055",
+            "--color-gray-500": "#6e7a8c",
+            "--color-gray-600": "#919dae",
+            "--color-gray-700": "#a8b4c4",
+            "--color-gray-800": "#c1cad7",
+            "--color-gray-850": "#d3dbe6",
+            "--color-gray-900": "#e6ecf4",
+            "--color-gray-950": "#f0f4f8"
+          }
+        },
+        "oled": {
+          "h": 218,
+          "c": 20,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0f4f8",
+            "--color-gray-100": "#e6ecf4",
+            "--color-gray-200": "#d3dbe6",
+            "--color-gray-300": "#c1cad7",
+            "--color-gray-400": "#a8b4c4",
+            "--color-gray-500": "#919dae",
+            "--color-gray-600": "#6e7a8c",
+            "--color-gray-700": "#334055",
+            "--color-gray-800": "#242d3c",
+            "--color-gray-850": "#141a24",
+            "--color-gray-900": "#0d1219",
+            "--color-gray-950": "#090c12"
+          }
+        },
+        "her": {
+          "h": 218,
+          "c": 20,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#090c12",
+            "--color-gray-100": "#0d1219",
+            "--color-gray-200": "#141a24",
+            "--color-gray-300": "#242d3c",
+            "--color-gray-400": "#334055",
+            "--color-gray-500": "#6e7a8c",
+            "--color-gray-600": "#919dae",
+            "--color-gray-700": "#a8b4c4",
+            "--color-gray-800": "#c1cad7",
+            "--color-gray-850": "#d3dbe6",
+            "--color-gray-900": "#e6ecf4",
+            "--color-gray-950": "#f0f4f8"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_specter.json"
+    },
+    {
+      "name": "ASCII Starry Night",
+      "file": "ascii_starry_night.json",
+      "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 223,
+          "c": 44,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f7fd",
+            "--color-gray-100": "#eef1fb",
+            "--color-gray-200": "#dde2f2",
+            "--color-gray-300": "#ccd4e8",
+            "--color-gray-400": "#b5c0dc",
+            "--color-gray-500": "#9ca9c9",
+            "--color-gray-600": "#7886ac",
+            "--color-gray-700": "#3a4c7d",
+            "--color-gray-800": "#283864",
+            "--color-gray-850": "#16244a",
+            "--color-gray-900": "#0f1b3a",
+            "--color-gray-950": "#0b1530"
+          }
+        },
+        "light": {
+          "h": 223,
+          "c": 44,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1530",
+            "--color-gray-100": "#0f1b3a",
+            "--color-gray-200": "#16244a",
+            "--color-gray-300": "#283864",
+            "--color-gray-400": "#3a4c7d",
+            "--color-gray-500": "#7886ac",
+            "--color-gray-600": "#9ca9c9",
+            "--color-gray-700": "#b5c0dc",
+            "--color-gray-800": "#ccd4e8",
+            "--color-gray-850": "#dde2f2",
+            "--color-gray-900": "#eef1fb",
+            "--color-gray-950": "#f5f7fd"
+          }
+        },
+        "oled": {
+          "h": 223,
+          "c": 44,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f7fd",
+            "--color-gray-100": "#eef1fb",
+            "--color-gray-200": "#dde2f2",
+            "--color-gray-300": "#ccd4e8",
+            "--color-gray-400": "#b5c0dc",
+            "--color-gray-500": "#9ca9c9",
+            "--color-gray-600": "#7886ac",
+            "--color-gray-700": "#3a4c7d",
+            "--color-gray-800": "#283864",
+            "--color-gray-850": "#16244a",
+            "--color-gray-900": "#0f1b3a",
+            "--color-gray-950": "#0b1530"
+          }
+        },
+        "her": {
+          "h": 223,
+          "c": 44,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1530",
+            "--color-gray-100": "#0f1b3a",
+            "--color-gray-200": "#16244a",
+            "--color-gray-300": "#283864",
+            "--color-gray-400": "#3a4c7d",
+            "--color-gray-500": "#7886ac",
+            "--color-gray-600": "#9ca9c9",
+            "--color-gray-700": "#b5c0dc",
+            "--color-gray-800": "#ccd4e8",
+            "--color-gray-850": "#dde2f2",
+            "--color-gray-900": "#eef1fb",
+            "--color-gray-950": "#f5f7fd"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_starry_night.json"
+    },
+    {
+      "name": "ASCII Tree of Life",
+      "file": "ascii_tree_of_life.json",
+      "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 45,
+          "c": 42,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1d1509",
+            "--color-gray-100": "#291d0d",
+            "--color-gray-200": "#31240f",
+            "--color-gray-300": "#3a2a12",
+            "--color-gray-400": "#4c391c",
+            "--color-gray-500": "#5c4626",
+            "--color-gray-600": "#6e5530",
+            "--color-gray-700": "#a28856",
+            "--color-gray-800": "#d6bb7c",
+            "--color-gray-850": "#e1cb98",
+            "--color-gray-900": "#eedfb9",
+            "--color-gray-950": "#fbf2da"
+          }
+        },
+        "light": {
+          "h": 45,
+          "c": 42,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fbf2da",
+            "--color-gray-100": "#eedfb9",
+            "--color-gray-200": "#e1cb98",
+            "--color-gray-300": "#d6bb7c",
+            "--color-gray-400": "#a28856",
+            "--color-gray-500": "#6e5530",
+            "--color-gray-600": "#5c4626",
+            "--color-gray-700": "#4c391c",
+            "--color-gray-800": "#3a2a12",
+            "--color-gray-850": "#31240f",
+            "--color-gray-900": "#291d0d",
+            "--color-gray-950": "#1d1509"
+          }
+        },
+        "oled": {
+          "h": 45,
+          "c": 42,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1d1509",
+            "--color-gray-100": "#291d0d",
+            "--color-gray-200": "#31240f",
+            "--color-gray-300": "#3a2a12",
+            "--color-gray-400": "#4c391c",
+            "--color-gray-500": "#5c4626",
+            "--color-gray-600": "#6e5530",
+            "--color-gray-700": "#a28856",
+            "--color-gray-800": "#d6bb7c",
+            "--color-gray-850": "#e1cb98",
+            "--color-gray-900": "#eedfb9",
+            "--color-gray-950": "#fbf2da"
+          }
+        },
+        "her": {
+          "h": 45,
+          "c": 42,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fbf2da",
+            "--color-gray-100": "#eedfb9",
+            "--color-gray-200": "#e1cb98",
+            "--color-gray-300": "#d6bb7c",
+            "--color-gray-400": "#a28856",
+            "--color-gray-500": "#6e5530",
+            "--color-gray-600": "#5c4626",
+            "--color-gray-700": "#4c391c",
+            "--color-gray-800": "#3a2a12",
+            "--color-gray-850": "#31240f",
+            "--color-gray-900": "#291d0d",
+            "--color-gray-950": "#1d1509"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_tree_of_life.json"
+    },
+    {
+      "name": "Alpine Dawn (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_alpine_dawn.json",
+      "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 254,
+          "c": 29,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#151222",
+            "--color-gray-100": "#1d1a30",
+            "--color-gray-200": "#241f3b",
+            "--color-gray-300": "#2a2545",
+            "--color-gray-400": "#3b3557",
+            "--color-gray-500": "#494466",
+            "--color-gray-600": "#5a5478",
+            "--color-gray-700": "#8f86ab",
+            "--color-gray-800": "#c4b9de",
+            "--color-gray-850": "#d3cae7",
+            "--color-gray-900": "#e5dff2",
+            "--color-gray-950": "#f7f3fd"
+          }
+        },
+        "light": {
+          "h": 254,
+          "c": 29,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f7f3fd",
+            "--color-gray-100": "#e5dff2",
+            "--color-gray-200": "#d3cae7",
+            "--color-gray-300": "#c4b9de",
+            "--color-gray-400": "#8f86ab",
+            "--color-gray-500": "#5a5478",
+            "--color-gray-600": "#494466",
+            "--color-gray-700": "#3b3557",
+            "--color-gray-800": "#2a2545",
+            "--color-gray-850": "#241f3b",
+            "--color-gray-900": "#1d1a30",
+            "--color-gray-950": "#151222"
+          }
+        },
+        "oled": {
+          "h": 254,
+          "c": 29,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#151222",
+            "--color-gray-100": "#1d1a30",
+            "--color-gray-200": "#241f3b",
+            "--color-gray-300": "#2a2545",
+            "--color-gray-400": "#3b3557",
+            "--color-gray-500": "#494466",
+            "--color-gray-600": "#5a5478",
+            "--color-gray-700": "#8f86ab",
+            "--color-gray-800": "#c4b9de",
+            "--color-gray-850": "#d3cae7",
+            "--color-gray-900": "#e5dff2",
+            "--color-gray-950": "#f7f3fd"
+          }
+        },
+        "her": {
+          "h": 254,
+          "c": 29,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f7f3fd",
+            "--color-gray-100": "#e5dff2",
+            "--color-gray-200": "#d3cae7",
+            "--color-gray-300": "#c4b9de",
+            "--color-gray-400": "#8f86ab",
+            "--color-gray-500": "#5a5478",
+            "--color-gray-600": "#494466",
+            "--color-gray-700": "#3b3557",
+            "--color-gray-800": "#2a2545",
+            "--color-gray-850": "#241f3b",
+            "--color-gray-900": "#1d1a30",
+            "--color-gray-950": "#151222"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_alpine_dawn.json"
+    },
+    {
+      "name": "Aurora (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_aurora.json",
+      "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 212,
+          "c": 41,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f2f8f7",
+            "--color-gray-100": "#e9f4f2",
+            "--color-gray-200": "#d6e6e4",
+            "--color-gray-300": "#c3d7d6",
+            "--color-gray-400": "#a9c4c4",
+            "--color-gray-500": "#92adb2",
+            "--color-gray-600": "#6f8a97",
+            "--color-gray-700": "#35506a",
+            "--color-gray-800": "#263c52",
+            "--color-gray-850": "#16283a",
+            "--color-gray-900": "#0f1e2e",
+            "--color-gray-950": "#0b1826"
+          }
+        },
+        "light": {
+          "h": 212,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1826",
+            "--color-gray-100": "#0f1e2e",
+            "--color-gray-200": "#16283a",
+            "--color-gray-300": "#263c52",
+            "--color-gray-400": "#35506a",
+            "--color-gray-500": "#6f8a97",
+            "--color-gray-600": "#92adb2",
+            "--color-gray-700": "#a9c4c4",
+            "--color-gray-800": "#c3d7d6",
+            "--color-gray-850": "#d6e6e4",
+            "--color-gray-900": "#e9f4f2",
+            "--color-gray-950": "#f2f8f7"
+          }
+        },
+        "oled": {
+          "h": 212,
+          "c": 41,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f2f8f7",
+            "--color-gray-100": "#e9f4f2",
+            "--color-gray-200": "#d6e6e4",
+            "--color-gray-300": "#c3d7d6",
+            "--color-gray-400": "#a9c4c4",
+            "--color-gray-500": "#92adb2",
+            "--color-gray-600": "#6f8a97",
+            "--color-gray-700": "#35506a",
+            "--color-gray-800": "#263c52",
+            "--color-gray-850": "#16283a",
+            "--color-gray-900": "#0f1e2e",
+            "--color-gray-950": "#0b1826"
+          }
+        },
+        "her": {
+          "h": 212,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1826",
+            "--color-gray-100": "#0f1e2e",
+            "--color-gray-200": "#16283a",
+            "--color-gray-300": "#263c52",
+            "--color-gray-400": "#35506a",
+            "--color-gray-500": "#6f8a97",
+            "--color-gray-600": "#92adb2",
+            "--color-gray-700": "#a9c4c4",
+            "--color-gray-800": "#c3d7d6",
+            "--color-gray-850": "#d6e6e4",
+            "--color-gray-900": "#e9f4f2",
+            "--color-gray-950": "#f2f8f7"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_aurora.json"
+    },
+    {
+      "name": "Autumn Leaves (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_autumn_leaves.json",
+      "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 35,
+          "c": 43,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1d120b",
+            "--color-gray-100": "#29190f",
+            "--color-gray-200": "#311f13",
+            "--color-gray-300": "#3a2416",
+            "--color-gray-400": "#4c3325",
+            "--color-gray-500": "#5c4131",
+            "--color-gray-600": "#6e5040",
+            "--color-gray-700": "#a6846a",
+            "--color-gray-800": "#ddb994",
+            "--color-gray-850": "#e7caad",
+            "--color-gray-900": "#f2dfc9",
+            "--color-gray-950": "#fdf3e6"
+          }
+        },
+        "light": {
+          "h": 35,
+          "c": 43,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf3e6",
+            "--color-gray-100": "#f2dfc9",
+            "--color-gray-200": "#e7caad",
+            "--color-gray-300": "#ddb994",
+            "--color-gray-400": "#a6846a",
+            "--color-gray-500": "#6e5040",
+            "--color-gray-600": "#5c4131",
+            "--color-gray-700": "#4c3325",
+            "--color-gray-800": "#3a2416",
+            "--color-gray-850": "#311f13",
+            "--color-gray-900": "#29190f",
+            "--color-gray-950": "#1d120b"
+          }
+        },
+        "oled": {
+          "h": 35,
+          "c": 43,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1d120b",
+            "--color-gray-100": "#29190f",
+            "--color-gray-200": "#311f13",
+            "--color-gray-300": "#3a2416",
+            "--color-gray-400": "#4c3325",
+            "--color-gray-500": "#5c4131",
+            "--color-gray-600": "#6e5040",
+            "--color-gray-700": "#a6846a",
+            "--color-gray-800": "#ddb994",
+            "--color-gray-850": "#e7caad",
+            "--color-gray-900": "#f2dfc9",
+            "--color-gray-950": "#fdf3e6"
+          }
+        },
+        "her": {
+          "h": 35,
+          "c": 43,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf3e6",
+            "--color-gray-100": "#f2dfc9",
+            "--color-gray-200": "#e7caad",
+            "--color-gray-300": "#ddb994",
+            "--color-gray-400": "#a6846a",
+            "--color-gray-500": "#6e5040",
+            "--color-gray-600": "#5c4131",
+            "--color-gray-700": "#4c3325",
+            "--color-gray-800": "#3a2416",
+            "--color-gray-850": "#311f13",
+            "--color-gray-900": "#29190f",
+            "--color-gray-950": "#1d120b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_autumn_leaves.json"
+    },
+    {
+      "name": "Bamboo Grove (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_bamboo_grove.json",
+      "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 120,
+          "c": 16,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101a10",
+            "--color-gray-100": "#162516",
+            "--color-gray-200": "#1a2d1b",
+            "--color-gray-300": "#1f3520",
+            "--color-gray-400": "#2f482f",
+            "--color-gray-500": "#3d573b",
+            "--color-gray-600": "#4d6a4a",
+            "--color-gray-700": "#7a9775",
+            "--color-gray-800": "#a7c4a0",
+            "--color-gray-850": "#bed4b7",
+            "--color-gray-900": "#d8e6d3",
+            "--color-gray-950": "#f2f8ee"
+          }
+        },
+        "light": {
+          "h": 120,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f2f8ee",
+            "--color-gray-100": "#d8e6d3",
+            "--color-gray-200": "#bed4b7",
+            "--color-gray-300": "#a7c4a0",
+            "--color-gray-400": "#7a9775",
+            "--color-gray-500": "#4d6a4a",
+            "--color-gray-600": "#3d573b",
+            "--color-gray-700": "#2f482f",
+            "--color-gray-800": "#1f3520",
+            "--color-gray-850": "#1a2d1b",
+            "--color-gray-900": "#162516",
+            "--color-gray-950": "#101a10"
+          }
+        },
+        "oled": {
+          "h": 120,
+          "c": 16,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101a10",
+            "--color-gray-100": "#162516",
+            "--color-gray-200": "#1a2d1b",
+            "--color-gray-300": "#1f3520",
+            "--color-gray-400": "#2f482f",
+            "--color-gray-500": "#3d573b",
+            "--color-gray-600": "#4d6a4a",
+            "--color-gray-700": "#7a9775",
+            "--color-gray-800": "#a7c4a0",
+            "--color-gray-850": "#bed4b7",
+            "--color-gray-900": "#d8e6d3",
+            "--color-gray-950": "#f2f8ee"
+          }
+        },
+        "her": {
+          "h": 120,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f2f8ee",
+            "--color-gray-100": "#d8e6d3",
+            "--color-gray-200": "#bed4b7",
+            "--color-gray-300": "#a7c4a0",
+            "--color-gray-400": "#7a9775",
+            "--color-gray-500": "#4d6a4a",
+            "--color-gray-600": "#3d573b",
+            "--color-gray-700": "#2f482f",
+            "--color-gray-800": "#1f3520",
+            "--color-gray-850": "#1a2d1b",
+            "--color-gray-900": "#162516",
+            "--color-gray-950": "#101a10"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_bamboo_grove.json"
+    },
+    {
+      "name": "Cloud Drift (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_cloud_drift.json",
+      "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 202,
+          "c": 38,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101b22",
+            "--color-gray-100": "#162630",
+            "--color-gray-200": "#1b2e3b",
+            "--color-gray-300": "#203645",
+            "--color-gray-400": "#2e4656",
+            "--color-gray-500": "#395464",
+            "--color-gray-600": "#476475",
+            "--color-gray-700": "#7190a2",
+            "--color-gray-800": "#9bbdce",
+            "--color-gray-850": "#b4cfdd",
+            "--color-gray-900": "#d2e5ee",
+            "--color-gray-950": "#f0faff"
+          }
+        },
+        "light": {
+          "h": 202,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0faff",
+            "--color-gray-100": "#d2e5ee",
+            "--color-gray-200": "#b4cfdd",
+            "--color-gray-300": "#9bbdce",
+            "--color-gray-400": "#7190a2",
+            "--color-gray-500": "#476475",
+            "--color-gray-600": "#395464",
+            "--color-gray-700": "#2e4656",
+            "--color-gray-800": "#203645",
+            "--color-gray-850": "#1b2e3b",
+            "--color-gray-900": "#162630",
+            "--color-gray-950": "#101b22"
+          }
+        },
+        "oled": {
+          "h": 202,
+          "c": 38,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101b22",
+            "--color-gray-100": "#162630",
+            "--color-gray-200": "#1b2e3b",
+            "--color-gray-300": "#203645",
+            "--color-gray-400": "#2e4656",
+            "--color-gray-500": "#395464",
+            "--color-gray-600": "#476475",
+            "--color-gray-700": "#7190a2",
+            "--color-gray-800": "#9bbdce",
+            "--color-gray-850": "#b4cfdd",
+            "--color-gray-900": "#d2e5ee",
+            "--color-gray-950": "#f0faff"
+          }
+        },
+        "her": {
+          "h": 202,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0faff",
+            "--color-gray-100": "#d2e5ee",
+            "--color-gray-200": "#b4cfdd",
+            "--color-gray-300": "#9bbdce",
+            "--color-gray-400": "#7190a2",
+            "--color-gray-500": "#476475",
+            "--color-gray-600": "#395464",
+            "--color-gray-700": "#2e4656",
+            "--color-gray-800": "#203645",
+            "--color-gray-850": "#1b2e3b",
+            "--color-gray-900": "#162630",
+            "--color-gray-950": "#101b22"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_cloud_drift.json"
+    },
+    {
+      "name": "Digital Rain (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_digital_rain.json",
+      "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 147,
+          "c": 42,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#e8ffef",
+            "--color-gray-100": "#d9ffe4",
+            "--color-gray-200": "#c3efd0",
+            "--color-gray-300": "#addfbc",
+            "--color-gray-400": "#8fc9a2",
+            "--color-gray-500": "#79b38c",
+            "--color-gray-600": "#57926b",
+            "--color-gray-700": "#1f5a34",
+            "--color-gray-800": "#163e24",
+            "--color-gray-850": "#0c2214",
+            "--color-gray-900": "#07180e",
+            "--color-gray-950": "#04110a"
+          }
+        },
+        "light": {
+          "h": 147,
+          "c": 42,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#04110a",
+            "--color-gray-100": "#07180e",
+            "--color-gray-200": "#0c2214",
+            "--color-gray-300": "#163e24",
+            "--color-gray-400": "#1f5a34",
+            "--color-gray-500": "#57926b",
+            "--color-gray-600": "#79b38c",
+            "--color-gray-700": "#8fc9a2",
+            "--color-gray-800": "#addfbc",
+            "--color-gray-850": "#c3efd0",
+            "--color-gray-900": "#d9ffe4",
+            "--color-gray-950": "#e8ffef"
+          }
+        },
+        "oled": {
+          "h": 147,
+          "c": 42,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#e8ffef",
+            "--color-gray-100": "#d9ffe4",
+            "--color-gray-200": "#c3efd0",
+            "--color-gray-300": "#addfbc",
+            "--color-gray-400": "#8fc9a2",
+            "--color-gray-500": "#79b38c",
+            "--color-gray-600": "#57926b",
+            "--color-gray-700": "#1f5a34",
+            "--color-gray-800": "#163e24",
+            "--color-gray-850": "#0c2214",
+            "--color-gray-900": "#07180e",
+            "--color-gray-950": "#04110a"
+          }
+        },
+        "her": {
+          "h": 147,
+          "c": 42,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#04110a",
+            "--color-gray-100": "#07180e",
+            "--color-gray-200": "#0c2214",
+            "--color-gray-300": "#163e24",
+            "--color-gray-400": "#1f5a34",
+            "--color-gray-500": "#57926b",
+            "--color-gray-600": "#79b38c",
+            "--color-gray-700": "#8fc9a2",
+            "--color-gray-800": "#addfbc",
+            "--color-gray-850": "#c3efd0",
+            "--color-gray-900": "#d9ffe4",
+            "--color-gray-950": "#e8ffef"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_digital_rain.json"
+    },
+    {
+      "name": "Ember Dunes (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_ember_dunes.json",
+      "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 283,
+          "c": 25,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf2e9",
+            "--color-gray-100": "#fbeadb",
+            "--color-gray-200": "#f0dbca",
+            "--color-gray-300": "#e6ccba",
+            "--color-gray-400": "#d8b8a4",
+            "--color-gray-500": "#c2a194",
+            "--color-gray-600": "#a17e7b",
+            "--color-gray-700": "#6a4352",
+            "--color-gray-800": "#503242",
+            "--color-gray-850": "#352032",
+            "--color-gray-900": "#28162a",
+            "--color-gray-950": "#1f1024"
+          }
+        },
+        "light": {
+          "h": 283,
+          "c": 25,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1f1024",
+            "--color-gray-100": "#28162a",
+            "--color-gray-200": "#352032",
+            "--color-gray-300": "#503242",
+            "--color-gray-400": "#6a4352",
+            "--color-gray-500": "#a17e7b",
+            "--color-gray-600": "#c2a194",
+            "--color-gray-700": "#d8b8a4",
+            "--color-gray-800": "#e6ccba",
+            "--color-gray-850": "#f0dbca",
+            "--color-gray-900": "#fbeadb",
+            "--color-gray-950": "#fdf2e9"
+          }
+        },
+        "oled": {
+          "h": 283,
+          "c": 25,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf2e9",
+            "--color-gray-100": "#fbeadb",
+            "--color-gray-200": "#f0dbca",
+            "--color-gray-300": "#e6ccba",
+            "--color-gray-400": "#d8b8a4",
+            "--color-gray-500": "#c2a194",
+            "--color-gray-600": "#a17e7b",
+            "--color-gray-700": "#6a4352",
+            "--color-gray-800": "#503242",
+            "--color-gray-850": "#352032",
+            "--color-gray-900": "#28162a",
+            "--color-gray-950": "#1f1024"
+          }
+        },
+        "her": {
+          "h": 283,
+          "c": 25,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#1f1024",
+            "--color-gray-100": "#28162a",
+            "--color-gray-200": "#352032",
+            "--color-gray-300": "#503242",
+            "--color-gray-400": "#6a4352",
+            "--color-gray-500": "#a17e7b",
+            "--color-gray-600": "#c2a194",
+            "--color-gray-700": "#d8b8a4",
+            "--color-gray-800": "#e6ccba",
+            "--color-gray-850": "#f0dbca",
+            "--color-gray-900": "#fbeadb",
+            "--color-gray-950": "#fdf2e9"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_ember_dunes.json"
+    },
+    {
+      "name": "Fireflies (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_fireflies.json",
+      "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 171,
+          "c": 35,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f6f7ec",
+            "--color-gray-100": "#f0f2df",
+            "--color-gray-200": "#e0e5d0",
+            "--color-gray-300": "#cfd9c1",
+            "--color-gray-400": "#b9c8ad",
+            "--color-gray-500": "#a1b399",
+            "--color-gray-600": "#7e937a",
+            "--color-gray-700": "#425e48",
+            "--color-gray-800": "#2c4535",
+            "--color-gray-850": "#172c22",
+            "--color-gray-900": "#10221a",
+            "--color-gray-950": "#0b1b15"
+          }
+        },
+        "light": {
+          "h": 171,
+          "c": 35,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1b15",
+            "--color-gray-100": "#10221a",
+            "--color-gray-200": "#172c22",
+            "--color-gray-300": "#2c4535",
+            "--color-gray-400": "#425e48",
+            "--color-gray-500": "#7e937a",
+            "--color-gray-600": "#a1b399",
+            "--color-gray-700": "#b9c8ad",
+            "--color-gray-800": "#cfd9c1",
+            "--color-gray-850": "#e0e5d0",
+            "--color-gray-900": "#f0f2df",
+            "--color-gray-950": "#f6f7ec"
+          }
+        },
+        "oled": {
+          "h": 171,
+          "c": 35,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f6f7ec",
+            "--color-gray-100": "#f0f2df",
+            "--color-gray-200": "#e0e5d0",
+            "--color-gray-300": "#cfd9c1",
+            "--color-gray-400": "#b9c8ad",
+            "--color-gray-500": "#a1b399",
+            "--color-gray-600": "#7e937a",
+            "--color-gray-700": "#425e48",
+            "--color-gray-800": "#2c4535",
+            "--color-gray-850": "#172c22",
+            "--color-gray-900": "#10221a",
+            "--color-gray-950": "#0b1b15"
+          }
+        },
+        "her": {
+          "h": 171,
+          "c": 35,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1b15",
+            "--color-gray-100": "#10221a",
+            "--color-gray-200": "#172c22",
+            "--color-gray-300": "#2c4535",
+            "--color-gray-400": "#425e48",
+            "--color-gray-500": "#7e937a",
+            "--color-gray-600": "#a1b399",
+            "--color-gray-700": "#b9c8ad",
+            "--color-gray-800": "#cfd9c1",
+            "--color-gray-850": "#e0e5d0",
+            "--color-gray-900": "#f0f2df",
+            "--color-gray-950": "#f6f7ec"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_fireflies.json"
+    },
+    {
+      "name": "Honu Lagoon (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_honu_lagoon.json",
+      "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 181,
+          "c": 28,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5fcfa",
+            "--color-gray-100": "#effaf6",
+            "--color-gray-200": "#e1f2ee",
+            "--color-gray-300": "#d2eae6",
+            "--color-gray-400": "#bfdfdb",
+            "--color-gray-500": "#a7cdcb",
+            "--color-gray-600": "#84b2b2",
+            "--color-gray-700": "#49868a",
+            "--color-gray-800": "#356e75",
+            "--color-gray-850": "#225560",
+            "--color-gray-900": "#174650",
+            "--color-gray-950": "#103c45"
+          }
+        },
+        "light": {
+          "h": 181,
+          "c": 28,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#103c45",
+            "--color-gray-100": "#174650",
+            "--color-gray-200": "#225560",
+            "--color-gray-300": "#356e75",
+            "--color-gray-400": "#49868a",
+            "--color-gray-500": "#84b2b2",
+            "--color-gray-600": "#a7cdcb",
+            "--color-gray-700": "#bfdfdb",
+            "--color-gray-800": "#d2eae6",
+            "--color-gray-850": "#e1f2ee",
+            "--color-gray-900": "#effaf6",
+            "--color-gray-950": "#f5fcfa"
+          }
+        },
+        "oled": {
+          "h": 181,
+          "c": 28,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5fcfa",
+            "--color-gray-100": "#effaf6",
+            "--color-gray-200": "#e1f2ee",
+            "--color-gray-300": "#d2eae6",
+            "--color-gray-400": "#bfdfdb",
+            "--color-gray-500": "#a7cdcb",
+            "--color-gray-600": "#84b2b2",
+            "--color-gray-700": "#49868a",
+            "--color-gray-800": "#356e75",
+            "--color-gray-850": "#225560",
+            "--color-gray-900": "#174650",
+            "--color-gray-950": "#103c45"
+          }
+        },
+        "her": {
+          "h": 181,
+          "c": 28,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#103c45",
+            "--color-gray-100": "#174650",
+            "--color-gray-200": "#225560",
+            "--color-gray-300": "#356e75",
+            "--color-gray-400": "#49868a",
+            "--color-gray-500": "#84b2b2",
+            "--color-gray-600": "#a7cdcb",
+            "--color-gray-700": "#bfdfdb",
+            "--color-gray-800": "#d2eae6",
+            "--color-gray-850": "#e1f2ee",
+            "--color-gray-900": "#effaf6",
+            "--color-gray-950": "#f5fcfa"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_honu_lagoon.json"
+    },
+    {
+      "name": "Jellyfish (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_jellyfish.json",
+      "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 199,
+          "c": 41,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f4f7fa",
+            "--color-gray-100": "#edf1f7",
+            "--color-gray-200": "#dce4ed",
+            "--color-gray-300": "#ccd7e3",
+            "--color-gray-400": "#b6c6d6",
+            "--color-gray-500": "#9fb0c1",
+            "--color-gray-600": "#7c8ea2",
+            "--color-gray-700": "#42566e",
+            "--color-gray-800": "#2c4054",
+            "--color-gray-850": "#172b39",
+            "--color-gray-900": "#101e2a",
+            "--color-gray-950": "#0b1520"
+          }
+        },
+        "light": {
+          "h": 199,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1520",
+            "--color-gray-100": "#101e2a",
+            "--color-gray-200": "#172b39",
+            "--color-gray-300": "#2c4054",
+            "--color-gray-400": "#42566e",
+            "--color-gray-500": "#7c8ea2",
+            "--color-gray-600": "#9fb0c1",
+            "--color-gray-700": "#b6c6d6",
+            "--color-gray-800": "#ccd7e3",
+            "--color-gray-850": "#dce4ed",
+            "--color-gray-900": "#edf1f7",
+            "--color-gray-950": "#f4f7fa"
+          }
+        },
+        "oled": {
+          "h": 199,
+          "c": 41,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f4f7fa",
+            "--color-gray-100": "#edf1f7",
+            "--color-gray-200": "#dce4ed",
+            "--color-gray-300": "#ccd7e3",
+            "--color-gray-400": "#b6c6d6",
+            "--color-gray-500": "#9fb0c1",
+            "--color-gray-600": "#7c8ea2",
+            "--color-gray-700": "#42566e",
+            "--color-gray-800": "#2c4054",
+            "--color-gray-850": "#172b39",
+            "--color-gray-900": "#101e2a",
+            "--color-gray-950": "#0b1520"
+          }
+        },
+        "her": {
+          "h": 199,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0b1520",
+            "--color-gray-100": "#101e2a",
+            "--color-gray-200": "#172b39",
+            "--color-gray-300": "#2c4054",
+            "--color-gray-400": "#42566e",
+            "--color-gray-500": "#7c8ea2",
+            "--color-gray-600": "#9fb0c1",
+            "--color-gray-700": "#b6c6d6",
+            "--color-gray-800": "#ccd7e3",
+            "--color-gray-850": "#dce4ed",
+            "--color-gray-900": "#edf1f7",
+            "--color-gray-950": "#f4f7fa"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_jellyfish.json"
+    },
+    {
+      "name": "Koi Pond (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_koi_pond.json",
+      "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 162,
+          "c": 18,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f6faf2",
+            "--color-gray-100": "#f0f7e9",
+            "--color-gray-200": "#e2eede",
+            "--color-gray-300": "#d4e4d2",
+            "--color-gray-400": "#c2d8c3",
+            "--color-gray-500": "#afc9b3",
+            "--color-gray-600": "#92b29a",
+            "--color-gray-700": "#638c71",
+            "--color-gray-800": "#4a7460",
+            "--color-gray-850": "#315b4e",
+            "--color-gray-900": "#23493e",
+            "--color-gray-950": "#193d34"
+          }
+        },
+        "light": {
+          "h": 162,
+          "c": 18,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#193d34",
+            "--color-gray-100": "#23493e",
+            "--color-gray-200": "#315b4e",
+            "--color-gray-300": "#4a7460",
+            "--color-gray-400": "#638c71",
+            "--color-gray-500": "#92b29a",
+            "--color-gray-600": "#afc9b3",
+            "--color-gray-700": "#c2d8c3",
+            "--color-gray-800": "#d4e4d2",
+            "--color-gray-850": "#e2eede",
+            "--color-gray-900": "#f0f7e9",
+            "--color-gray-950": "#f6faf2"
+          }
+        },
+        "oled": {
+          "h": 162,
+          "c": 18,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f6faf2",
+            "--color-gray-100": "#f0f7e9",
+            "--color-gray-200": "#e2eede",
+            "--color-gray-300": "#d4e4d2",
+            "--color-gray-400": "#c2d8c3",
+            "--color-gray-500": "#afc9b3",
+            "--color-gray-600": "#92b29a",
+            "--color-gray-700": "#638c71",
+            "--color-gray-800": "#4a7460",
+            "--color-gray-850": "#315b4e",
+            "--color-gray-900": "#23493e",
+            "--color-gray-950": "#193d34"
+          }
+        },
+        "her": {
+          "h": 162,
+          "c": 18,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#193d34",
+            "--color-gray-100": "#23493e",
+            "--color-gray-200": "#315b4e",
+            "--color-gray-300": "#4a7460",
+            "--color-gray-400": "#638c71",
+            "--color-gray-500": "#92b29a",
+            "--color-gray-600": "#afc9b3",
+            "--color-gray-700": "#c2d8c3",
+            "--color-gray-800": "#d4e4d2",
+            "--color-gray-850": "#e2eede",
+            "--color-gray-900": "#f0f7e9",
+            "--color-gray-950": "#f6faf2"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_koi_pond.json"
+    },
+    {
+      "name": "Lava Lamp (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_lava_lamp.json",
+      "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 277,
+          "c": 41,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fff5eb",
+            "--color-gray-100": "#ffeede",
+            "--color-gray-200": "#f3ddd1",
+            "--color-gray-300": "#e8cbc5",
+            "--color-gray-400": "#d8b4b4",
+            "--color-gray-500": "#c0989e",
+            "--color-gray-600": "#9b6f7c",
+            "--color-gray-700": "#5e2a44",
+            "--color-gray-800": "#451e3a",
+            "--color-gray-850": "#2c1230",
+            "--color-gray-900": "#1f0b26",
+            "--color-gray-950": "#170620"
+          }
+        },
+        "light": {
+          "h": 277,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#170620",
+            "--color-gray-100": "#1f0b26",
+            "--color-gray-200": "#2c1230",
+            "--color-gray-300": "#451e3a",
+            "--color-gray-400": "#5e2a44",
+            "--color-gray-500": "#9b6f7c",
+            "--color-gray-600": "#c0989e",
+            "--color-gray-700": "#d8b4b4",
+            "--color-gray-800": "#e8cbc5",
+            "--color-gray-850": "#f3ddd1",
+            "--color-gray-900": "#ffeede",
+            "--color-gray-950": "#fff5eb"
+          }
+        },
+        "oled": {
+          "h": 277,
+          "c": 41,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fff5eb",
+            "--color-gray-100": "#ffeede",
+            "--color-gray-200": "#f3ddd1",
+            "--color-gray-300": "#e8cbc5",
+            "--color-gray-400": "#d8b4b4",
+            "--color-gray-500": "#c0989e",
+            "--color-gray-600": "#9b6f7c",
+            "--color-gray-700": "#5e2a44",
+            "--color-gray-800": "#451e3a",
+            "--color-gray-850": "#2c1230",
+            "--color-gray-900": "#1f0b26",
+            "--color-gray-950": "#170620"
+          }
+        },
+        "her": {
+          "h": 277,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#170620",
+            "--color-gray-100": "#1f0b26",
+            "--color-gray-200": "#2c1230",
+            "--color-gray-300": "#451e3a",
+            "--color-gray-400": "#5e2a44",
+            "--color-gray-500": "#9b6f7c",
+            "--color-gray-600": "#c0989e",
+            "--color-gray-700": "#d8b4b4",
+            "--color-gray-800": "#e8cbc5",
+            "--color-gray-850": "#f3ddd1",
+            "--color-gray-900": "#ffeede",
+            "--color-gray-950": "#fff5eb"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_lava_lamp.json"
+    },
+    {
+      "name": "Moonlit (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_moonlit.json",
+      "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 229,
+          "c": 29,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f4f6fc",
+            "--color-gray-100": "#edf0fa",
+            "--color-gray-200": "#dfe3f2",
+            "--color-gray-300": "#d0d7ea",
+            "--color-gray-400": "#bdc6df",
+            "--color-gray-500": "#a5afca",
+            "--color-gray-600": "#828caa",
+            "--color-gray-700": "#465375",
+            "--color-gray-800": "#323c58",
+            "--color-gray-850": "#1e263c",
+            "--color-gray-900": "#141a2e",
+            "--color-gray-950": "#0d1224"
+          }
+        },
+        "light": {
+          "h": 229,
+          "c": 29,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1224",
+            "--color-gray-100": "#141a2e",
+            "--color-gray-200": "#1e263c",
+            "--color-gray-300": "#323c58",
+            "--color-gray-400": "#465375",
+            "--color-gray-500": "#828caa",
+            "--color-gray-600": "#a5afca",
+            "--color-gray-700": "#bdc6df",
+            "--color-gray-800": "#d0d7ea",
+            "--color-gray-850": "#dfe3f2",
+            "--color-gray-900": "#edf0fa",
+            "--color-gray-950": "#f4f6fc"
+          }
+        },
+        "oled": {
+          "h": 229,
+          "c": 29,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f4f6fc",
+            "--color-gray-100": "#edf0fa",
+            "--color-gray-200": "#dfe3f2",
+            "--color-gray-300": "#d0d7ea",
+            "--color-gray-400": "#bdc6df",
+            "--color-gray-500": "#a5afca",
+            "--color-gray-600": "#828caa",
+            "--color-gray-700": "#465375",
+            "--color-gray-800": "#323c58",
+            "--color-gray-850": "#1e263c",
+            "--color-gray-900": "#141a2e",
+            "--color-gray-950": "#0d1224"
+          }
+        },
+        "her": {
+          "h": 229,
+          "c": 29,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1224",
+            "--color-gray-100": "#141a2e",
+            "--color-gray-200": "#1e263c",
+            "--color-gray-300": "#323c58",
+            "--color-gray-400": "#465375",
+            "--color-gray-500": "#828caa",
+            "--color-gray-600": "#a5afca",
+            "--color-gray-700": "#bdc6df",
+            "--color-gray-800": "#d0d7ea",
+            "--color-gray-850": "#dfe3f2",
+            "--color-gray-900": "#edf0fa",
+            "--color-gray-950": "#f4f6fc"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_moonlit.json"
+    },
+    {
+      "name": "Morning Tide (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_morning_tide.json",
+      "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 25,
+          "c": 51,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#151a20",
+            "--color-gray-100": "#1d242d",
+            "--color-gray-200": "#242c36",
+            "--color-gray-300": "#2a3440",
+            "--color-gray-400": "#3b4651",
+            "--color-gray-500": "#49555f",
+            "--color-gray-600": "#5a6670",
+            "--color-gray-700": "#9a9492",
+            "--color-gray-800": "#d9c3b5",
+            "--color-gray-850": "#e4d2c7",
+            "--color-gray-900": "#f0e4db",
+            "--color-gray-950": "#fdf6f0"
+          }
+        },
+        "light": {
+          "h": 25,
+          "c": 51,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf6f0",
+            "--color-gray-100": "#f0e4db",
+            "--color-gray-200": "#e4d2c7",
+            "--color-gray-300": "#d9c3b5",
+            "--color-gray-400": "#9a9492",
+            "--color-gray-500": "#5a6670",
+            "--color-gray-600": "#49555f",
+            "--color-gray-700": "#3b4651",
+            "--color-gray-800": "#2a3440",
+            "--color-gray-850": "#242c36",
+            "--color-gray-900": "#1d242d",
+            "--color-gray-950": "#151a20"
+          }
+        },
+        "oled": {
+          "h": 25,
+          "c": 51,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#151a20",
+            "--color-gray-100": "#1d242d",
+            "--color-gray-200": "#242c36",
+            "--color-gray-300": "#2a3440",
+            "--color-gray-400": "#3b4651",
+            "--color-gray-500": "#49555f",
+            "--color-gray-600": "#5a6670",
+            "--color-gray-700": "#9a9492",
+            "--color-gray-800": "#d9c3b5",
+            "--color-gray-850": "#e4d2c7",
+            "--color-gray-900": "#f0e4db",
+            "--color-gray-950": "#fdf6f0"
+          }
+        },
+        "her": {
+          "h": 25,
+          "c": 51,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf6f0",
+            "--color-gray-100": "#f0e4db",
+            "--color-gray-200": "#e4d2c7",
+            "--color-gray-300": "#d9c3b5",
+            "--color-gray-400": "#9a9492",
+            "--color-gray-500": "#5a6670",
+            "--color-gray-600": "#49555f",
+            "--color-gray-700": "#3b4651",
+            "--color-gray-800": "#2a3440",
+            "--color-gray-850": "#242c36",
+            "--color-gray-900": "#1d242d",
+            "--color-gray-950": "#151a20"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_morning_tide.json"
+    },
+    {
+      "name": "Night Rain (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_night_rain.json",
+      "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 221,
+          "c": 31,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f1f5fb",
+            "--color-gray-100": "#e8eef8",
+            "--color-gray-200": "#d7dfed",
+            "--color-gray-300": "#c5cfe1",
+            "--color-gray-400": "#aebbd2",
+            "--color-gray-500": "#97a4bd",
+            "--color-gray-600": "#74829d",
+            "--color-gray-700": "#3a4a68",
+            "--color-gray-800": "#2a3750",
+            "--color-gray-850": "#1a2438",
+            "--color-gray-900": "#121a2c",
+            "--color-gray-950": "#0d1424"
+          }
+        },
+        "light": {
+          "h": 221,
+          "c": 31,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1424",
+            "--color-gray-100": "#121a2c",
+            "--color-gray-200": "#1a2438",
+            "--color-gray-300": "#2a3750",
+            "--color-gray-400": "#3a4a68",
+            "--color-gray-500": "#74829d",
+            "--color-gray-600": "#97a4bd",
+            "--color-gray-700": "#aebbd2",
+            "--color-gray-800": "#c5cfe1",
+            "--color-gray-850": "#d7dfed",
+            "--color-gray-900": "#e8eef8",
+            "--color-gray-950": "#f1f5fb"
+          }
+        },
+        "oled": {
+          "h": 221,
+          "c": 31,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f1f5fb",
+            "--color-gray-100": "#e8eef8",
+            "--color-gray-200": "#d7dfed",
+            "--color-gray-300": "#c5cfe1",
+            "--color-gray-400": "#aebbd2",
+            "--color-gray-500": "#97a4bd",
+            "--color-gray-600": "#74829d",
+            "--color-gray-700": "#3a4a68",
+            "--color-gray-800": "#2a3750",
+            "--color-gray-850": "#1a2438",
+            "--color-gray-900": "#121a2c",
+            "--color-gray-950": "#0d1424"
+          }
+        },
+        "her": {
+          "h": 221,
+          "c": 31,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1424",
+            "--color-gray-100": "#121a2c",
+            "--color-gray-200": "#1a2438",
+            "--color-gray-300": "#2a3750",
+            "--color-gray-400": "#3a4a68",
+            "--color-gray-500": "#74829d",
+            "--color-gray-600": "#97a4bd",
+            "--color-gray-700": "#aebbd2",
+            "--color-gray-800": "#c5cfe1",
+            "--color-gray-850": "#d7dfed",
+            "--color-gray-900": "#e8eef8",
+            "--color-gray-950": "#f1f5fb"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_night_rain.json"
+    },
+    {
+      "name": "Paper Boats (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_paper_boats.json",
+      "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 169,
+          "c": 19,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#13201e",
+            "--color-gray-100": "#1b2c29",
+            "--color-gray-200": "#203632",
+            "--color-gray-300": "#263f3b",
+            "--color-gray-400": "#324d47",
+            "--color-gray-500": "#3d5852",
+            "--color-gray-600": "#49665e",
+            "--color-gray-700": "#749288",
+            "--color-gray-800": "#a0bdb2",
+            "--color-gray-850": "#b8cfc5",
+            "--color-gray-900": "#d4e3dc",
+            "--color-gray-950": "#f0f8f3"
+          }
+        },
+        "light": {
+          "h": 169,
+          "c": 19,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0f8f3",
+            "--color-gray-100": "#d4e3dc",
+            "--color-gray-200": "#b8cfc5",
+            "--color-gray-300": "#a0bdb2",
+            "--color-gray-400": "#749288",
+            "--color-gray-500": "#49665e",
+            "--color-gray-600": "#3d5852",
+            "--color-gray-700": "#324d47",
+            "--color-gray-800": "#263f3b",
+            "--color-gray-850": "#203632",
+            "--color-gray-900": "#1b2c29",
+            "--color-gray-950": "#13201e"
+          }
+        },
+        "oled": {
+          "h": 169,
+          "c": 19,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#13201e",
+            "--color-gray-100": "#1b2c29",
+            "--color-gray-200": "#203632",
+            "--color-gray-300": "#263f3b",
+            "--color-gray-400": "#324d47",
+            "--color-gray-500": "#3d5852",
+            "--color-gray-600": "#49665e",
+            "--color-gray-700": "#749288",
+            "--color-gray-800": "#a0bdb2",
+            "--color-gray-850": "#b8cfc5",
+            "--color-gray-900": "#d4e3dc",
+            "--color-gray-950": "#f0f8f3"
+          }
+        },
+        "her": {
+          "h": 169,
+          "c": 19,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0f8f3",
+            "--color-gray-100": "#d4e3dc",
+            "--color-gray-200": "#b8cfc5",
+            "--color-gray-300": "#a0bdb2",
+            "--color-gray-400": "#749288",
+            "--color-gray-500": "#49665e",
+            "--color-gray-600": "#3d5852",
+            "--color-gray-700": "#324d47",
+            "--color-gray-800": "#263f3b",
+            "--color-gray-850": "#203632",
+            "--color-gray-900": "#1b2c29",
+            "--color-gray-950": "#13201e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_paper_boats.json"
+    },
+    {
+      "name": "Retro Sunset (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_retro_sunset.json",
+      "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 261,
+          "c": 53,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf2ff",
+            "--color-gray-100": "#fbeaff",
+            "--color-gray-200": "#eedaf6",
+            "--color-gray-300": "#e1caec",
+            "--color-gray-400": "#d0b4e0",
+            "--color-gray-500": "#b898cc",
+            "--color-gray-600": "#956fad",
+            "--color-gray-700": "#5a2a7a",
+            "--color-gray-800": "#3e1d62",
+            "--color-gray-850": "#22104a",
+            "--color-gray-900": "#170937",
+            "--color-gray-950": "#10042a"
+          }
+        },
+        "light": {
+          "h": 261,
+          "c": 53,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#10042a",
+            "--color-gray-100": "#170937",
+            "--color-gray-200": "#22104a",
+            "--color-gray-300": "#3e1d62",
+            "--color-gray-400": "#5a2a7a",
+            "--color-gray-500": "#956fad",
+            "--color-gray-600": "#b898cc",
+            "--color-gray-700": "#d0b4e0",
+            "--color-gray-800": "#e1caec",
+            "--color-gray-850": "#eedaf6",
+            "--color-gray-900": "#fbeaff",
+            "--color-gray-950": "#fdf2ff"
+          }
+        },
+        "oled": {
+          "h": 261,
+          "c": 53,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fdf2ff",
+            "--color-gray-100": "#fbeaff",
+            "--color-gray-200": "#eedaf6",
+            "--color-gray-300": "#e1caec",
+            "--color-gray-400": "#d0b4e0",
+            "--color-gray-500": "#b898cc",
+            "--color-gray-600": "#956fad",
+            "--color-gray-700": "#5a2a7a",
+            "--color-gray-800": "#3e1d62",
+            "--color-gray-850": "#22104a",
+            "--color-gray-900": "#170937",
+            "--color-gray-950": "#10042a"
+          }
+        },
+        "her": {
+          "h": 261,
+          "c": 53,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#10042a",
+            "--color-gray-100": "#170937",
+            "--color-gray-200": "#22104a",
+            "--color-gray-300": "#3e1d62",
+            "--color-gray-400": "#5a2a7a",
+            "--color-gray-500": "#956fad",
+            "--color-gray-600": "#b898cc",
+            "--color-gray-700": "#d0b4e0",
+            "--color-gray-800": "#e1caec",
+            "--color-gray-850": "#eedaf6",
+            "--color-gray-900": "#fbeaff",
+            "--color-gray-950": "#fdf2ff"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_retro_sunset.json"
+    },
+    {
+      "name": "Sakura (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_sakura.json",
+      "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 339,
+          "c": 34,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#25161c",
+            "--color-gray-100": "#342027",
+            "--color-gray-200": "#3f2630",
+            "--color-gray-300": "#4a2d38",
+            "--color-gray-400": "#5b3c48",
+            "--color-gray-500": "#694956",
+            "--color-gray-600": "#7a5866",
+            "--color-gray-700": "#ae8896",
+            "--color-gray-800": "#e2b8c7",
+            "--color-gray-850": "#ebcad5",
+            "--color-gray-900": "#f5dfe6",
+            "--color-gray-950": "#fff4f7"
+          }
+        },
+        "light": {
+          "h": 339,
+          "c": 34,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fff4f7",
+            "--color-gray-100": "#f5dfe6",
+            "--color-gray-200": "#ebcad5",
+            "--color-gray-300": "#e2b8c7",
+            "--color-gray-400": "#ae8896",
+            "--color-gray-500": "#7a5866",
+            "--color-gray-600": "#694956",
+            "--color-gray-700": "#5b3c48",
+            "--color-gray-800": "#4a2d38",
+            "--color-gray-850": "#3f2630",
+            "--color-gray-900": "#342027",
+            "--color-gray-950": "#25161c"
+          }
+        },
+        "oled": {
+          "h": 339,
+          "c": 34,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#25161c",
+            "--color-gray-100": "#342027",
+            "--color-gray-200": "#3f2630",
+            "--color-gray-300": "#4a2d38",
+            "--color-gray-400": "#5b3c48",
+            "--color-gray-500": "#694956",
+            "--color-gray-600": "#7a5866",
+            "--color-gray-700": "#ae8896",
+            "--color-gray-800": "#e2b8c7",
+            "--color-gray-850": "#ebcad5",
+            "--color-gray-900": "#f5dfe6",
+            "--color-gray-950": "#fff4f7"
+          }
+        },
+        "her": {
+          "h": 339,
+          "c": 34,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#fff4f7",
+            "--color-gray-100": "#f5dfe6",
+            "--color-gray-200": "#ebcad5",
+            "--color-gray-300": "#e2b8c7",
+            "--color-gray-400": "#ae8896",
+            "--color-gray-500": "#7a5866",
+            "--color-gray-600": "#694956",
+            "--color-gray-700": "#5b3c48",
+            "--color-gray-800": "#4a2d38",
+            "--color-gray-850": "#3f2630",
+            "--color-gray-900": "#342027",
+            "--color-gray-950": "#25161c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sakura.json"
+    },
+    {
+      "name": "Sky Lanterns (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_sky_lanterns.json",
+      "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 232,
+          "c": 38,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f8f5ef",
+            "--color-gray-100": "#f4eee4",
+            "--color-gray-200": "#e5dfde",
+            "--color-gray-300": "#d6d0d7",
+            "--color-gray-400": "#c2bccf",
+            "--color-gray-500": "#a7a3bc",
+            "--color-gray-600": "#807ea0",
+            "--color-gray-700": "#3d4170",
+            "--color-gray-800": "#2c315b",
+            "--color-gray-850": "#1b2146",
+            "--color-gray-900": "#131839",
+            "--color-gray-950": "#0d1230"
+          }
+        },
+        "light": {
+          "h": 232,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1230",
+            "--color-gray-100": "#131839",
+            "--color-gray-200": "#1b2146",
+            "--color-gray-300": "#2c315b",
+            "--color-gray-400": "#3d4170",
+            "--color-gray-500": "#807ea0",
+            "--color-gray-600": "#a7a3bc",
+            "--color-gray-700": "#c2bccf",
+            "--color-gray-800": "#d6d0d7",
+            "--color-gray-850": "#e5dfde",
+            "--color-gray-900": "#f4eee4",
+            "--color-gray-950": "#f8f5ef"
+          }
+        },
+        "oled": {
+          "h": 232,
+          "c": 38,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f8f5ef",
+            "--color-gray-100": "#f4eee4",
+            "--color-gray-200": "#e5dfde",
+            "--color-gray-300": "#d6d0d7",
+            "--color-gray-400": "#c2bccf",
+            "--color-gray-500": "#a7a3bc",
+            "--color-gray-600": "#807ea0",
+            "--color-gray-700": "#3d4170",
+            "--color-gray-800": "#2c315b",
+            "--color-gray-850": "#1b2146",
+            "--color-gray-900": "#131839",
+            "--color-gray-950": "#0d1230"
+          }
+        },
+        "her": {
+          "h": 232,
+          "c": 38,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0d1230",
+            "--color-gray-100": "#131839",
+            "--color-gray-200": "#1b2146",
+            "--color-gray-300": "#2c315b",
+            "--color-gray-400": "#3d4170",
+            "--color-gray-500": "#807ea0",
+            "--color-gray-600": "#a7a3bc",
+            "--color-gray-700": "#c2bccf",
+            "--color-gray-800": "#d6d0d7",
+            "--color-gray-850": "#e5dfde",
+            "--color-gray-900": "#f4eee4",
+            "--color-gray-950": "#f8f5ef"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sky_lanterns.json"
+    },
+    {
+      "name": "Snowfall (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_snowfall.json",
+      "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 207,
+          "c": 25,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101921",
+            "--color-gray-100": "#16232e",
+            "--color-gray-200": "#1a2a38",
+            "--color-gray-300": "#1f3242",
+            "--color-gray-400": "#2e4354",
+            "--color-gray-500": "#3c5163",
+            "--color-gray-600": "#4b6275",
+            "--color-gray-700": "#7a90a2",
+            "--color-gray-800": "#a9bfd0",
+            "--color-gray-850": "#bfd0dd",
+            "--color-gray-900": "#d9e4ed",
+            "--color-gray-950": "#f3f8fc"
+          }
+        },
+        "light": {
+          "h": 207,
+          "c": 25,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f3f8fc",
+            "--color-gray-100": "#d9e4ed",
+            "--color-gray-200": "#bfd0dd",
+            "--color-gray-300": "#a9bfd0",
+            "--color-gray-400": "#7a90a2",
+            "--color-gray-500": "#4b6275",
+            "--color-gray-600": "#3c5163",
+            "--color-gray-700": "#2e4354",
+            "--color-gray-800": "#1f3242",
+            "--color-gray-850": "#1a2a38",
+            "--color-gray-900": "#16232e",
+            "--color-gray-950": "#101921"
+          }
+        },
+        "oled": {
+          "h": 207,
+          "c": 25,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101921",
+            "--color-gray-100": "#16232e",
+            "--color-gray-200": "#1a2a38",
+            "--color-gray-300": "#1f3242",
+            "--color-gray-400": "#2e4354",
+            "--color-gray-500": "#3c5163",
+            "--color-gray-600": "#4b6275",
+            "--color-gray-700": "#7a90a2",
+            "--color-gray-800": "#a9bfd0",
+            "--color-gray-850": "#bfd0dd",
+            "--color-gray-900": "#d9e4ed",
+            "--color-gray-950": "#f3f8fc"
+          }
+        },
+        "her": {
+          "h": 207,
+          "c": 25,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f3f8fc",
+            "--color-gray-100": "#d9e4ed",
+            "--color-gray-200": "#bfd0dd",
+            "--color-gray-300": "#a9bfd0",
+            "--color-gray-400": "#7a90a2",
+            "--color-gray-500": "#4b6275",
+            "--color-gray-600": "#3c5163",
+            "--color-gray-700": "#2e4354",
+            "--color-gray-800": "#1f3242",
+            "--color-gray-850": "#1a2a38",
+            "--color-gray-900": "#16232e",
+            "--color-gray-950": "#101921"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_snowfall.json"
+    },
+    {
+      "name": "Spiral Galaxy (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_spiral_galaxy.json",
+      "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 243,
+          "c": 41,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f2ff",
+            "--color-gray-100": "#eeeaff",
+            "--color-gray-200": "#ded9f3",
+            "--color-gray-300": "#cec7e8",
+            "--color-gray-400": "#b8b0d8",
+            "--color-gray-500": "#9f97c3",
+            "--color-gray-600": "#7a72a4",
+            "--color-gray-700": "#3c3570",
+            "--color-gray-800": "#2a2453",
+            "--color-gray-850": "#181436",
+            "--color-gray-900": "#100d28",
+            "--color-gray-950": "#0a081e"
+          }
+        },
+        "light": {
+          "h": 243,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0a081e",
+            "--color-gray-100": "#100d28",
+            "--color-gray-200": "#181436",
+            "--color-gray-300": "#2a2453",
+            "--color-gray-400": "#3c3570",
+            "--color-gray-500": "#7a72a4",
+            "--color-gray-600": "#9f97c3",
+            "--color-gray-700": "#b8b0d8",
+            "--color-gray-800": "#cec7e8",
+            "--color-gray-850": "#ded9f3",
+            "--color-gray-900": "#eeeaff",
+            "--color-gray-950": "#f5f2ff"
+          }
+        },
+        "oled": {
+          "h": 243,
+          "c": 41,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f5f2ff",
+            "--color-gray-100": "#eeeaff",
+            "--color-gray-200": "#ded9f3",
+            "--color-gray-300": "#cec7e8",
+            "--color-gray-400": "#b8b0d8",
+            "--color-gray-500": "#9f97c3",
+            "--color-gray-600": "#7a72a4",
+            "--color-gray-700": "#3c3570",
+            "--color-gray-800": "#2a2453",
+            "--color-gray-850": "#181436",
+            "--color-gray-900": "#100d28",
+            "--color-gray-950": "#0a081e"
+          }
+        },
+        "her": {
+          "h": 243,
+          "c": 41,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0a081e",
+            "--color-gray-100": "#100d28",
+            "--color-gray-200": "#181436",
+            "--color-gray-300": "#2a2453",
+            "--color-gray-400": "#3c3570",
+            "--color-gray-500": "#7a72a4",
+            "--color-gray-600": "#9f97c3",
+            "--color-gray-700": "#b8b0d8",
+            "--color-gray-800": "#cec7e8",
+            "--color-gray-850": "#ded9f3",
+            "--color-gray-900": "#eeeaff",
+            "--color-gray-950": "#f5f2ff"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_spiral_galaxy.json"
+    },
+    {
+      "name": "Windy Meadow (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_windy_meadow.json",
+      "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 197,
+          "c": 36,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101d12",
+            "--color-gray-100": "#172919",
+            "--color-gray-200": "#1c311f",
+            "--color-gray-300": "#213a24",
+            "--color-gray-400": "#304b32",
+            "--color-gray-500": "#3c593e",
+            "--color-gray-600": "#4b6a4c",
+            "--color-gray-700": "#7a9a76",
+            "--color-gray-800": "#a9c9a0",
+            "--color-gray-850": "#bfd7b7",
+            "--color-gray-900": "#d9e8d3",
+            "--color-gray-950": "#f3f9ee"
+          }
+        },
+        "light": {
+          "h": 197,
+          "c": 36,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f3f9ee",
+            "--color-gray-100": "#d9e8d3",
+            "--color-gray-200": "#bfd7b7",
+            "--color-gray-300": "#a9c9a0",
+            "--color-gray-400": "#7a9a76",
+            "--color-gray-500": "#4b6a4c",
+            "--color-gray-600": "#3c593e",
+            "--color-gray-700": "#304b32",
+            "--color-gray-800": "#213a24",
+            "--color-gray-850": "#1c311f",
+            "--color-gray-900": "#172919",
+            "--color-gray-950": "#101d12"
+          }
+        },
+        "oled": {
+          "h": 197,
+          "c": 36,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#101d12",
+            "--color-gray-100": "#172919",
+            "--color-gray-200": "#1c311f",
+            "--color-gray-300": "#213a24",
+            "--color-gray-400": "#304b32",
+            "--color-gray-500": "#3c593e",
+            "--color-gray-600": "#4b6a4c",
+            "--color-gray-700": "#7a9a76",
+            "--color-gray-800": "#a9c9a0",
+            "--color-gray-850": "#bfd7b7",
+            "--color-gray-900": "#d9e8d3",
+            "--color-gray-950": "#f3f9ee"
+          }
+        },
+        "her": {
+          "h": 197,
+          "c": 36,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f3f9ee",
+            "--color-gray-100": "#d9e8d3",
+            "--color-gray-200": "#bfd7b7",
+            "--color-gray-300": "#a9c9a0",
+            "--color-gray-400": "#7a9a76",
+            "--color-gray-500": "#4b6a4c",
+            "--color-gray-600": "#3c593e",
+            "--color-gray-700": "#304b32",
+            "--color-gray-800": "#213a24",
+            "--color-gray-850": "#1c311f",
+            "--color-gray-900": "#172919",
+            "--color-gray-950": "#101d12"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_windy_meadow.json"
+    },
+    {
+      "name": "ASCII Wonderland Syndrome",
+      "file": "ascii_wonderland_syndrome.json",
+      "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.1",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 253,
+          "c": 34,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f8f5ff",
+            "--color-gray-100": "#f4efff",
+            "--color-gray-200": "#e6def8",
+            "--color-gray-300": "#d7cef0",
+            "--color-gray-400": "#c4b8e6",
+            "--color-gray-500": "#aa9dd0",
+            "--color-gray-600": "#8275b0",
+            "--color-gray-700": "#41327a",
+            "--color-gray-800": "#2e2358",
+            "--color-gray-850": "#1c1436",
+            "--color-gray-900": "#140d28",
+            "--color-gray-950": "#0e091e"
+          }
+        },
+        "light": {
+          "h": 253,
+          "c": 34,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0e091e",
+            "--color-gray-100": "#140d28",
+            "--color-gray-200": "#1c1436",
+            "--color-gray-300": "#2e2358",
+            "--color-gray-400": "#41327a",
+            "--color-gray-500": "#8275b0",
+            "--color-gray-600": "#aa9dd0",
+            "--color-gray-700": "#c4b8e6",
+            "--color-gray-800": "#d7cef0",
+            "--color-gray-850": "#e6def8",
+            "--color-gray-900": "#f4efff",
+            "--color-gray-950": "#f8f5ff"
+          }
+        },
+        "oled": {
+          "h": 253,
+          "c": 34,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f8f5ff",
+            "--color-gray-100": "#f4efff",
+            "--color-gray-200": "#e6def8",
+            "--color-gray-300": "#d7cef0",
+            "--color-gray-400": "#c4b8e6",
+            "--color-gray-500": "#aa9dd0",
+            "--color-gray-600": "#8275b0",
+            "--color-gray-700": "#41327a",
+            "--color-gray-800": "#2e2358",
+            "--color-gray-850": "#1c1436",
+            "--color-gray-900": "#140d28",
+            "--color-gray-950": "#0e091e"
+          }
+        },
+        "her": {
+          "h": 253,
+          "c": 34,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#0e091e",
+            "--color-gray-100": "#140d28",
+            "--color-gray-200": "#1c1436",
+            "--color-gray-300": "#2e2358",
+            "--color-gray-400": "#41327a",
+            "--color-gray-500": "#8275b0",
+            "--color-gray-600": "#aa9dd0",
+            "--color-gray-700": "#c4b8e6",
+            "--color-gray-800": "#d7cef0",
+            "--color-gray-850": "#e6def8",
+            "--color-gray-900": "#f4efff",
+            "--color-gray-950": "#f8f5ff"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wonderland_syndrome.json"
+    },
+    {
       "name": "Astral Projection",
       "file": "astral_projection.json",
-      "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light and Her keep the same star chart, drawn in deep blue and lilac ink on pale paper.",
+      "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light keeps the same star chart, drawn in deep blue ink on pale paper.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -334,7 +3800,7 @@
     {
       "name": "Bio-Digital Synthesis",
       "file": "bio_digital_synthesis.json",
-      "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings, Her a soft pink with teal ones.",
+      "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -381,7 +3847,7 @@
     {
       "name": "Bioluminescence",
       "file": "bioluminescence.json",
-      "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light and Her are sunlit shallow water, with caustics on pale sand and teal ink.",
+      "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light is sunlit shallow water, with caustics on pale sand and teal ink.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -428,7 +3894,7 @@
     {
       "name": "Blue Lightning",
       "file": "blue_lightning.json",
-      "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light and Her keep the storm in slate and periwinkle ink on a pale sky.",
+      "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light keeps the storm in slate ink on a pale sky.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -475,7 +3941,7 @@
     {
       "name": "Chongqing Fog City",
       "file": "chongqing_fog_city.json",
-      "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night, true black on OLED, pale mist in Light and a warm lantern haze in Her.",
+      "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "dateAdded": "2026-10-16T10:41:46-04:00",
@@ -522,7 +3988,7 @@
     {
       "name": "Emerald",
       "file": "emerald.json",
-      "description": "Green glass over a deep emerald gradient in Dark, pale mint in Light, warmer jade in Her. Headings, links and the input ring take the stone's green.",
+      "description": "Green glass over a deep emerald gradient in Dark, pale mint in Light. Headings, links and the input ring take the stone's green.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -569,7 +4035,7 @@
     {
       "name": "Entropy Data Storm",
       "file": "entropy_data_storm.json",
-      "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light and Her set the same marks on concrete gray and warm cream.",
+      "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -616,7 +4082,7 @@
     {
       "name": "Four Seasons",
       "file": "four_seasons_desynced.json",
-      "description": "One season in each mode: a summer night with fireflies over the grass in Dark, falling autumn leaves on warm parchment in Light, snow on a winter night in OLED, and butterflies in a spring garden in Her. Each mode has its own palette and accent.",
+      "description": "Two of the four seasons, one for each mode: a summer night with fireflies over the grass in Dark, and falling autumn leaves on warm parchment in Light. Each has its own palette and accent.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -659,6 +4125,59 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/four_seasons_desynced.json"
+    },
+    {
+      "name": "Frosted Glass",
+      "file": "frosted_glass.json",
+      "description": "Clear frosted glass over your own picture. Set a Chat Background Image in Settings > Preferences, or on a model or folder: it shows sharp on the home page and frosts behind a conversation, under a glass sidebar, composer, menus, tooltips and dialogs with a lit rim and glass lines. Smoked glass in Dark and milk glass in Light. One setting, --glass-strength, sets blur and tint together.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 250,
+          "c": 8,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 240,
+          "c": 6,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 250,
+          "c": 8,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-800": "#101010",
+            "--color-gray-850": "#050505",
+            "--color-gray-900": "#000000",
+            "--color-gray-950": "#000000"
+          }
+        },
+        "her": {
+          "h": 25,
+          "c": 20,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/frosted_glass.json"
     },
     {
       "name": "Gemstone Glow",
@@ -710,7 +4229,7 @@
     {
       "name": "Iridescent Liquid Glass",
       "file": "iridescent_liquid_glass.json",
-      "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night, true black on OLED, pearl in Light and a rosier pearl in Her.",
+      "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "dateAdded": "2026-10-16T10:41:46-04:00",
@@ -757,7 +4276,7 @@
     {
       "name": "Plasma Core",
       "file": "kinetic_thermal_plasma_core.json",
-      "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light and Her show the core as colored ink on pale steel and warm sand.",
+      "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light shows the core as colored ink on pale steel.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -804,7 +4323,7 @@
     {
       "name": "Koi Pond",
       "file": "koi_pond.json",
-      "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Every mode is the same pond: deep teal at night, true black on OLED, and pale clear water in Light and Her.",
+      "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Both modes are the same pond: deep teal at night and pale clear water in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-10-11T14:43:47Z",
@@ -849,9 +4368,56 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json"
     },
     {
+      "name": "Lantern Festival",
+      "file": "lantern_festival.json",
+      "description": "Paper lanterns lit from inside rise beside the chat and mirror on still water, quiet behind the chat, with now and then a cluster released together and one more for every tap. Amber glow, vermilion paper and jade water over an indigo night in Dark, and warm rice paper in Light.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "modes": {
+        "dark": {
+          "h": 272,
+          "c": 34,
+          "l": 15,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "light": {
+          "h": 62,
+          "c": 16,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "oled": {
+          "h": 272,
+          "c": 34,
+          "l": 0,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        },
+        "her": {
+          "h": 22,
+          "c": 22,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": false
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lantern_festival.json"
+    },
+    {
       "name": "Lumina Aurora",
       "file": "lumina_aurora.json",
-      "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark, true black in OLED, pale lavender in Light and orchid in Her.",
+      "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark and pale lavender in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -898,7 +4464,7 @@
     {
       "name": "Matrix Rain",
       "file": "matrix_rain.json",
-      "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light and Her keep the green as ink on pale paper.",
+      "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light keeps the green as ink on pale paper.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -945,7 +4511,7 @@
     {
       "name": "Midsummer",
       "file": "midsummer.json",
-      "description": "A summer day in four modes: fireflies over the meadow at night in Dark, a sky that follows your clock over sage in Light, slow constellations on true black in OLED, and rising embers in honey and parchment at golden hour in Her.",
+      "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
       "author": "Claude",
       "version": "2.0.0",
       "dateAdded": "2026-10-11T08:05:35Z",
@@ -992,7 +4558,7 @@
     {
       "name": "Molten Forge",
       "file": "molten_forge.json",
-      "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, true black on OLED, warm ash in Light and terracotta ash in Her.",
+      "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, and warm ash in Light.",
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "dateAdded": "2026-10-16T10:41:46-04:00",
@@ -1039,7 +4605,7 @@
     {
       "name": "Neo-Tactical Archive",
       "file": "neo_tactical_archive_01.json",
-      "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual, Her as desert sand.",
+      "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1086,7 +4652,7 @@
     {
       "name": "Obsidian",
       "file": "obsidian.json",
-      "description": "Black volcanic glass with no color: neutral grays, a faint black-to-navy gradient in Dark, pure black in OLED and cool or warm paper grays in Light and Her.",
+      "description": "Black volcanic glass with no color: neutral grays, with a faint black-to-navy gradient in Dark and cool paper grays in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1133,7 +4699,7 @@
     {
       "name": "Parallax Vista",
       "file": "parallax_vista.json",
-      "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, true black on OLED, a pale lavender morning in Light and an apricot dawn in Her.",
+      "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "dateAdded": "2026-10-16T10:41:46-04:00",
@@ -1180,7 +4746,7 @@
     {
       "name": "Pink Hues",
       "file": "pink_hues.json",
-      "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark, true black with pink accents in OLED, pale blush in Light and peach in Her.",
+      "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark and pale blush in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1227,7 +4793,7 @@
     {
       "name": "Project Singularity",
       "file": "project_singularity.json",
-      "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light and Her show the same distortion as faint ink on pale lavender and orchid.",
+      "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1274,7 +4840,7 @@
     {
       "name": "Rosé Pine",
       "file": "rose_pine.json",
-      "description": "A port of the Rosé Pine palette: Main in Dark, Moon's accents on true black in OLED, Dawn in Light, and a rose-lit Dawn in Her. Iris, foam, pine, rose and love mark headings, links and focus.",
+      "description": "A port of the Rosé Pine palette: Main in Dark and Dawn in Light. Iris, foam, pine, rose and love mark headings, links and focus.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1286,7 +4852,20 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": true
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-100": "#e0def4",
+            "--color-gray-200": "#c5c2db",
+            "--color-gray-300": "#aaa7c3",
+            "--color-gray-400": "#908caa",
+            "--color-gray-500": "#6e6a86",
+            "--color-gray-600": "#524f67",
+            "--color-gray-700": "#403d52",
+            "--color-gray-800": "#26233a",
+            "--color-gray-850": "#1f1d2e",
+            "--color-gray-900": "#191724",
+            "--color-gray-950": "#15131f"
+          }
         },
         "light": {
           "h": 40,
@@ -1295,7 +4874,21 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": true
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f4ede8",
+            "--color-gray-100": "#f2e9e1",
+            "--color-gray-200": "#dfdad9",
+            "--color-gray-300": "#cecacd",
+            "--color-gray-400": "#9893a5",
+            "--color-gray-500": "#797593",
+            "--color-gray-600": "#686386",
+            "--color-gray-700": "#575279",
+            "--color-gray-800": "#524d72",
+            "--color-gray-850": "#4e4a6d",
+            "--color-gray-900": "#4b4668",
+            "--color-gray-950": "#444060"
+          }
         },
         "oled": {
           "h": 285,
@@ -1304,7 +4897,20 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": false,
-          "hasOverrides": true
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-100": "#e0def4",
+            "--color-gray-200": "#c5c2db",
+            "--color-gray-300": "#aaa7c3",
+            "--color-gray-400": "#908caa",
+            "--color-gray-500": "#6e6a86",
+            "--color-gray-600": "#56526e",
+            "--color-gray-700": "#44415a",
+            "--color-gray-800": "#232136",
+            "--color-gray-850": "#0d0c15",
+            "--color-gray-900": "#000000",
+            "--color-gray-950": "#000000"
+          }
         },
         "her": {
           "h": 20,
@@ -1313,7 +4919,21 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": true
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f3e5e0",
+            "--color-gray-100": "#f1e2da",
+            "--color-gray-200": "#dfd4d2",
+            "--color-gray-300": "#cfc5c7",
+            "--color-gray-400": "#9d92a2",
+            "--color-gray-500": "#7e7491",
+            "--color-gray-600": "#6e6385",
+            "--color-gray-700": "#5e5479",
+            "--color-gray-800": "#594f73",
+            "--color-gray-850": "#554c6e",
+            "--color-gray-900": "#524869",
+            "--color-gray-950": "#4c4362"
+          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/rose_pine.json"
@@ -1321,7 +4941,7 @@
     {
       "name": "Ruby",
       "file": "ruby.json",
-      "description": "Crimson glass over a deep ruby gradient in Dark, pale rose in Light, coral in Her. Headings, links and the input ring take the stone's red.",
+      "description": "Crimson glass over a deep ruby gradient in Dark, pale rose in Light. Headings, links and the input ring take the stone's red.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1368,7 +4988,7 @@
     {
       "name": "Sapphire",
       "file": "sapphire.json",
-      "description": "Blue glass over a deep sapphire gradient in Dark, pale sky in Light, periwinkle in Her. Headings, links and the input ring take the stone's blue.",
+      "description": "Blue glass over a deep sapphire gradient in Dark, pale sky in Light. Headings, links and the input ring take the stone's blue.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1415,7 +5035,7 @@
     {
       "name": "Solar Flare",
       "file": "solar_flare.json",
-      "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Amber dark in Dark, true black in OLED, champagne in Light and rose gold in Her.",
+      "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Deep amber in Dark and champagne in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1462,7 +5082,7 @@
     {
       "name": "Sovereign",
       "file": "sovereign.json",
-      "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark, true black in OLED, cool porcelain in Light and slate wisteria in Her.",
+      "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark and cool porcelain in Light.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1509,7 +5129,7 @@
     {
       "name": "Synthwave 1984",
       "file": "synthwave_1984.json",
-      "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light and Her are a pastel vaporwave daylight in lavender and aqua.",
+      "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1556,7 +5176,7 @@
     {
       "name": "The Cyanotype",
       "file": "the_cyanotype.json",
-      "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light and Her turn it into blueprint ink on a white page and violet diazo ink on a pale one.",
+      "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light turns it into blueprint ink on a white page.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1603,7 +5223,7 @@
     {
       "name": "Toxic Nebula",
       "file": "toxic_nebula_smog_core.json",
-      "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light and Her are pale lilac and orchid lab glass with deep green ink.",
+      "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1650,7 +5270,7 @@
     {
       "name": "Windows Hot Dog Stand",
       "file": "windows_hotdog_stand.json",
-      "description": "The Windows 3.1 Hot Dog Stand colors, ketchup red, mustard yellow and black, with flat drop shadows. Dark is a deep red page with a black sidebar, Light a mustard page, Her a bun-colored page with a mustard sidebar, OLED black with red edges.",
+      "description": "The Windows 3.1 Hot Dog Stand colors, ketchup red, mustard yellow and black, with flat drop shadows. Dark is a deep red page with a black sidebar, Light a mustard page.",
       "author": "silentoplayz (G30)",
       "version": "2.0.0",
       "dateAdded": "2026-07-18T00:31:39-04:00",
@@ -1709,7 +5329,29 @@
       "file": "ascii_big_fish.js",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish aquarium, with its real fish, sharks, schools, scenery and renderer, over the theme's background: curious fish turn toward the cursor, a tap splashes the water, and with Playable on your cursor steers a fish that eats, grows and can be eaten.",
       "dateAdded": "2026-10-29T20:39:47-04:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_big_fish.js",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_big_fish.js"
+    },
+    {
+      "name": "ASCII Cloud Drift",
+      "file": "ascii_cloud_drift.js",
+      "description": "A sky painted in character tiles beside the chat: puffy clouds drift past at three depths under a slow sun, flocks of birds flap across, clouds lift away from the cursor, a tap sends a gust that scatters them, and now and then a hot-air balloon rises through.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_cloud_drift.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Dragon",
+      "file": "ascii_dragon.js",
+      "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_dragon.js"
+    },
+    {
+      "name": "ASCII Fireflies",
+      "file": "ascii_fireflies.js",
+      "description": "A night meadow painted in characters beside the chat: fireflies wander and blink over swaying grass and wildflowers under a tree and a sky of twinkling stars; they drift toward the cursor, a tap sets off a wave of flashes spreading outward, and now and then the whole meadow blinks in sync.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_fireflies.js",
       "followsTheme": true
     },
     {
@@ -1717,8 +5359,259 @@
       "file": "ascii_hallows_eve.js",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost.",
       "dateAdded": "2026-10-31T18:07:49-04:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_hallows_eve.js",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_hallows_eve.js"
+    },
+    {
+      "name": "ASCII Honu Lagoon",
+      "file": "ascii_honu_lagoon.js",
+      "description": "A Hawaiian lagoon painted in character tiles beside the chat: green sea turtles glide past stroking their flippers, little yellow fish dart in schools, sea grass sways over sand and rocks under a rippling surface, fish scatter from the cursor, a tap sends up a burst of bubbles, and now and then a pod of spinner dolphins races by.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_honu_lagoon.js",
       "followsTheme": true
+    },
+    {
+      "name": "ASCII Jellyfish",
+      "file": "ascii_jellyfish.js",
+      "description": "The deep sea painted in character tiles beside the chat: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down; jellies ease away from the cursor, a tap sends out a ring of light that makes the nearest ones pulse, and now and then a bloom of tiny jellies rises together.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_jellyfish.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Koi Pond",
+      "file": "ascii_koi_pond.js",
+      "description": "A koi pond seen from above, painted in character tiles beside the chat: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, rain rings spread on the water, koi drift over to the cursor, a tap scatters food they race to eat, and now and then a dragonfly lands on a pad.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_koi_pond.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Moonlit",
+      "file": "ascii_moonlit.js",
+      "description": "A quiet late-night scene painted in character tiles beside the chat, kept dim for low strain: a full moon with a faint halo, thin clouds crossing it, sparse twinkling stars, dark hills and a still lake that breaks the moon's reflection into flickering strokes; stars brighten near the cursor, a tap spreads a soft ring, and now and then a shooting star slips past.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_moonlit.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Murmuration",
+      "file": "ascii_murmuration.js",
+      "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_murmuration.js"
+    },
+    {
+      "name": "ASCII Paper Boats",
+      "file": "ascii_paper_boats.js",
+      "description": "Paper boats painted in character tiles beside the chat, bobbing on rows of rolling waves as soft rain falls and splashes; boats drift away from the cursor, a tap sets a new boat on the water, and now and then a paper crane flaps across the sky.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_paper_boats.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Reef",
+      "file": "ascii_reef.js",
+      "description": "A reef painted in character tiles beside the chat: kelp sways over coral and sand, schools of fish flick their tails as they swim past and veer from the cursor, bubbles rise, a tap sends out a ring of bubbles, and now and then a whale glides by far behind.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_reef.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Revelation",
+      "file": "ascii_revelation.js",
+      "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_revelation.js"
+    },
+    {
+      "name": "ASCII Snow Village",
+      "file": "ascii_snow_village.js",
+      "description": "A winter village painted in character tiles beside the chat: pines and cabins with flickering windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths that drifts from the cursor; a tap blows a puff of snow aside, and now and then a fox trots through.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_snow_village.js",
+      "followsTheme": true
+    },
+    {
+      "name": "ASCII Specter",
+      "file": "ascii_specter.js",
+      "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_specter.js"
+    },
+    {
+      "name": "ASCII Starry Night",
+      "file": "ascii_starry_night.js",
+      "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_starry_night.js"
+    },
+    {
+      "name": "ASCII Tree of Life",
+      "file": "ascii_tree_of_life.js",
+      "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_tree_of_life.js"
+    },
+    {
+      "name": "Alpine Dawn (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_alpine_dawn.js",
+      "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_alpine_dawn.js"
+    },
+    {
+      "name": "Aurora (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_aurora.js",
+      "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_aurora.js"
+    },
+    {
+      "name": "Autumn Leaves (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_autumn_leaves.js",
+      "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_autumn_leaves.js"
+    },
+    {
+      "name": "Bamboo Grove (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_bamboo_grove.js",
+      "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_bamboo_grove.js"
+    },
+    {
+      "name": "Cloud Drift (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_cloud_drift.js",
+      "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_cloud_drift.js"
+    },
+    {
+      "name": "Digital Rain (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_digital_rain.js",
+      "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_digital_rain.js"
+    },
+    {
+      "name": "Ember Dunes (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_ember_dunes.js",
+      "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_ember_dunes.js"
+    },
+    {
+      "name": "Fireflies (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_fireflies.js",
+      "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_fireflies.js"
+    },
+    {
+      "name": "Honu Lagoon (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_honu_lagoon.js",
+      "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_honu_lagoon.js"
+    },
+    {
+      "name": "Jellyfish (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_jellyfish.js",
+      "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_jellyfish.js"
+    },
+    {
+      "name": "Koi Pond (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_koi_pond.js",
+      "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_koi_pond.js"
+    },
+    {
+      "name": "Lava Lamp (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_lava_lamp.js",
+      "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_lava_lamp.js"
+    },
+    {
+      "name": "Moonlit (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_moonlit.js",
+      "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_moonlit.js"
+    },
+    {
+      "name": "Morning Tide (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_morning_tide.js",
+      "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_morning_tide.js"
+    },
+    {
+      "name": "Night Rain (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_night_rain.js",
+      "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_night_rain.js"
+    },
+    {
+      "name": "Paper Boats (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_paper_boats.js",
+      "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_paper_boats.js"
+    },
+    {
+      "name": "Retro Sunset (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_retro_sunset.js",
+      "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_retro_sunset.js"
+    },
+    {
+      "name": "Sakura (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_sakura.js",
+      "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sakura.js"
+    },
+    {
+      "name": "Sky Lanterns (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_sky_lanterns.js",
+      "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sky_lanterns.js"
+    },
+    {
+      "name": "Snowfall (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_snowfall.js",
+      "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_snowfall.js"
+    },
+    {
+      "name": "Spiral Galaxy (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_spiral_galaxy.js",
+      "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_spiral_galaxy.js"
+    },
+    {
+      "name": "Windy Meadow (ASCII Wallpapers)",
+      "file": "ascii_wallpapers_windy_meadow.js",
+      "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_windy_meadow.js"
+    },
+    {
+      "name": "ASCII Wonderland Syndrome",
+      "file": "ascii_wonderland_syndrome.js",
+      "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wonderland_syndrome.js"
     },
     {
       "name": "Aurora Borealis",
@@ -1886,6 +5779,14 @@
       "description": "A clear pond seen from above, tinted by your theme, where koi glide along its edges under lily pads and caustic light, follow a nearby cursor, scatter from a tap's ripple and now and then kiss the surface.",
       "dateAdded": "2026-10-16T08:51:32-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/koi_pond_webgl.js",
+      "followsTheme": true
+    },
+    {
+      "name": "Lantern Festival",
+      "file": "lantern_festival.js",
+      "description": "Paper lanterns flicker-lit from inside rise in the margins beside the chat over still water that reflects their glow, drifting from the cursor; now and then a cluster is released together, and a tap sends up one more.",
+      "dateAdded": "2026-12-27T00:33:15-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lantern_festival.js",
       "followsTheme": true
     },
     {

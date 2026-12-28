@@ -24,7 +24,7 @@
     },
     "targetVersion": {
       "type": "string",
-      "description": "Theme Designer Pro version this was built for"
+      "description": "Open WebUI version this theme was made for"
     },
     "repositoryUrl": {
       "description": "URL to the theme's source repository, or empty for none",
@@ -112,7 +112,7 @@
         "manualOverrides": {
           "type": "string",
           "default": "",
-          "description": "Palette steps set as text, one '--app-base-N: value;' per line (the older '--color-gray-N' names set the same steps)"
+          "description": "Palette steps set as text, one '--app-base-N: value;' per line (the older '--color-gray-N' names set the same steps, '--color-white' and '--color-black' set 0 and 1000). While the palette is on, only 0 and 1000 win over it"
         },
         "manualOverridesEnabled": {
           "type": "boolean",

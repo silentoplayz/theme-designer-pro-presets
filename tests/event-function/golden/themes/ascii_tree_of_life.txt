@@ -1,0 +1,389 @@
+# themes/ascii_tree_of_life.txt - written by golden.py --update, do not edit
+
+#=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
+sha256 ae3dc93f1c6a
+dark: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+light: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+her: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+
+#=# designer: normalizeSnapshot
+same as imported
+
+#=# designer: isThemeDuplicate of itself
+true
+
+#=# designer: generateThemeSections vars
+/*[OWUI_VARS_START]*/
+/*[OWUI_PAL_LIGHT_START]*/
+/* --- LIGHT MODE VARIABLES --- */
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]):not([style*="--app-bg"]) {
+  --app-base-0: #fff9ea !important;
+  --app-base-50: #fbf2da !important;
+  --app-base-100: #eedfb9 !important;
+  --app-base-200: #e1cb98 !important;
+  --app-base-300: #d6bb7c !important;
+  --app-base-400: #a28856 !important;
+  --app-base-500: #6e5530 !important;
+  --app-base-600: #5c4626 !important;
+  --app-base-700: #4c391c !important;
+  --app-base-800: #3a2a12 !important;
+  --app-base-850: #31240f !important;
+  --app-base-900: #291d0d !important;
+  --app-base-950: #1d1509 !important;
+  --app-base-1000: #171107 !important;
+  --app-bg: #fff9ea !important;
+  --app-fg: #171107 !important;
+  --color-gray-50: var(--app-base-50) !important;
+  --color-gray-100: var(--app-base-100) !important;
+  --color-gray-200: var(--app-base-200) !important;
+  --color-gray-300: var(--app-base-300) !important;
+  --color-gray-400: var(--app-base-400) !important;
+  --color-gray-500: var(--app-base-500) !important;
+  --color-gray-600: var(--app-base-600) !important;
+  --color-gray-700: var(--app-base-700) !important;
+  --color-gray-800: var(--app-base-800) !important;
+  --color-gray-850: var(--app-base-850) !important;
+  --color-gray-900: var(--app-base-900) !important;
+  --color-gray-950: var(--app-base-950) !important;
+}
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --tdp-accent: #a8741a !important;
+  --tdp-accent-2: #f6d77a !important;
+  --tdp-accent-3: #8a6a2c !important;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
+    --app-base-0: #fff9ea !important;
+    --app-base-50: #fbf2da !important;
+    --app-base-100: #eedfb9 !important;
+    --app-base-200: #e1cb98 !important;
+    --app-base-300: #d6bb7c !important;
+    --app-base-400: #a28856 !important;
+    --app-base-500: #6e5530 !important;
+    --app-base-600: #5c4626 !important;
+    --app-base-700: #4c391c !important;
+    --app-base-800: #3a2a12 !important;
+    --app-base-850: #31240f !important;
+    --app-base-900: #291d0d !important;
+    --app-base-950: #1d1509 !important;
+    --app-base-1000: #171107 !important;
+    --app-bg: #fff9ea !important;
+    --app-fg: #171107 !important;
+    --color-gray-50: var(--app-base-50) !important;
+    --color-gray-100: var(--app-base-100) !important;
+    --color-gray-200: var(--app-base-200) !important;
+    --color-gray-300: var(--app-base-300) !important;
+    --color-gray-400: var(--app-base-400) !important;
+    --color-gray-500: var(--app-base-500) !important;
+    --color-gray-600: var(--app-base-600) !important;
+    --color-gray-700: var(--app-base-700) !important;
+    --color-gray-800: var(--app-base-800) !important;
+    --color-gray-850: var(--app-base-850) !important;
+    --color-gray-900: var(--app-base-900) !important;
+    --color-gray-950: var(--app-base-950) !important;
+  }
+  html[data-theme="system"], :root[data-theme="system"] {
+    --tdp-accent: #a8741a !important;
+    --tdp-accent-2: #f6d77a !important;
+    --tdp-accent-3: #8a6a2c !important;
+  }
+}
+
+/*[OWUI_PAL_LIGHT_END]*/
+/* --- LIGHT MODE MANUAL OVERRIDES --- */
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --color-white: #fff9ea !important;
+  --color-black: #171107 !important;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"], :root[data-theme="system"] {
+    --color-white: #fff9ea !important;
+    --color-black: #171107 !important;
+  }
+}
+
+/*[OWUI_PAL_DARK_START]*/
+/* --- DARK MODE VARIABLES --- */
+html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-theme="dark"]:not([style*="--app-bg"]) {
+  --app-base-0: #171107 !important;
+  --app-base-50: #1d1509 !important;
+  --app-base-100: #291d0d !important;
+  --app-base-200: #31240f !important;
+  --app-base-300: #3a2a12 !important;
+  --app-base-400: #4c391c !important;
+  --app-base-500: #5c4626 !important;
+  --app-base-600: #6e5530 !important;
+  --app-base-700: #a28856 !important;
+  --app-base-800: #d6bb7c !important;
+  --app-base-850: #e1cb98 !important;
+  --app-base-900: #eedfb9 !important;
+  --app-base-950: #fbf2da !important;
+  --app-base-1000: #fff9ea !important;
+  --app-bg: #eedfb9 !important;
+  --app-fg: #171107 !important;
+  --color-gray-50: var(--app-base-50) !important;
+  --color-gray-100: var(--app-base-100) !important;
+  --color-gray-200: var(--app-base-200) !important;
+  --color-gray-300: var(--app-base-300) !important;
+  --color-gray-400: var(--app-base-400) !important;
+  --color-gray-500: var(--app-base-500) !important;
+  --color-gray-600: var(--app-base-600) !important;
+  --color-gray-700: var(--app-base-700) !important;
+  --color-gray-800: var(--app-base-800) !important;
+  --color-gray-850: var(--app-base-850) !important;
+  --color-gray-900: var(--app-base-900) !important;
+  --color-gray-950: var(--app-base-950) !important;
+}
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --tdp-accent: #a8741a !important;
+  --tdp-accent-2: #f6d77a !important;
+  --tdp-accent-3: #8a6a2c !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
+    --app-base-0: #171107 !important;
+    --app-base-50: #1d1509 !important;
+    --app-base-100: #291d0d !important;
+    --app-base-200: #31240f !important;
+    --app-base-300: #3a2a12 !important;
+    --app-base-400: #4c391c !important;
+    --app-base-500: #5c4626 !important;
+    --app-base-600: #6e5530 !important;
+    --app-base-700: #a28856 !important;
+    --app-base-800: #d6bb7c !important;
+    --app-base-850: #e1cb98 !important;
+    --app-base-900: #eedfb9 !important;
+    --app-base-950: #fbf2da !important;
+    --app-base-1000: #fff9ea !important;
+    --app-bg: #eedfb9 !important;
+    --app-fg: #171107 !important;
+    --color-gray-50: var(--app-base-50) !important;
+    --color-gray-100: var(--app-base-100) !important;
+    --color-gray-200: var(--app-base-200) !important;
+    --color-gray-300: var(--app-base-300) !important;
+    --color-gray-400: var(--app-base-400) !important;
+    --color-gray-500: var(--app-base-500) !important;
+    --color-gray-600: var(--app-base-600) !important;
+    --color-gray-700: var(--app-base-700) !important;
+    --color-gray-800: var(--app-base-800) !important;
+    --color-gray-850: var(--app-base-850) !important;
+    --color-gray-900: var(--app-base-900) !important;
+    --color-gray-950: var(--app-base-950) !important;
+  }
+  html[data-theme="system"], :root[data-theme="system"] {
+    --tdp-accent: #a8741a !important;
+    --tdp-accent-2: #f6d77a !important;
+    --tdp-accent-3: #8a6a2c !important;
+  }
+}
+
+/*[OWUI_PAL_DARK_END]*/
+/* --- DARK MODE MANUAL OVERRIDES --- */
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --color-white: #171107 !important;
+  --color-black: #fff9ea !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"], :root[data-theme="system"] {
+    --color-white: #171107 !important;
+    --color-black: #fff9ea !important;
+  }
+}
+
+/*[OWUI_VARS_END]*/
+
+
+
+#=# designer: generateThemeSections structural
+@shared 0d0438d17516
+
+#=# designer: generateThemeSections gradient
+/*[OWUI_LIVE_GRADIENT_START]*/
+/*[OWUI_LIVE_GRADIENT_END]*/
+
+
+#=# designer: generateThemeSections custom
+@shared 4446ab017331
+
+#=# designer: generateCoreCSS
+= vars + structural + gradient + custom
+
+#=# designer: dark mode
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#a8741a", "--tdp-accent-2": "#f6d77a", "--tdp-accent-3": "#8a6a2c"}
+contrast Main text on background: #1d1509 on #eedfb9 = 13.66 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #4c391c on #eedfb9 = 8.32 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #1d1509 on #e1cb98 = 11.34 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #1d1509 on #fbf2da = 16.17 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": true, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
+parseSettings: line 27 at 21 len 5 PAUSED bool false label "Paused" section "" hint "hold the scene still, as the original's Pause"
+parseSettings: line 28 at 21 len 2 FPS number 30 10..60 step 1 label "Fps" section "" hint "frames a second; the original draws 30 (10-60)"
+parseSettings: line 29 at 21 len 1 TIME_SCALE number 1 0.25..3 step 0.01 label "Time scale" section "" hint "how fast the scene moves (0.25-3)"
+parseSettings: line 30 at 21 len 2 CELL_SIZE number 14 8..24 step 1 label "Cell size" section "" hint "height of one character cell in px, as the original (8-24)"
+parseSettings: line 31 at 21 len 3 MAX_DPR number 1.5 1..2 step 0.01 label "Max dpr" section "" hint "sharpest pixel ratio drawn; the original stops at 1.5 (1-2)"
+parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Center calm" section "" hint "how much solid shapes dissolve behind the chat; 1 is the original (0-1)"
+parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
+parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
+parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
+
+#=# designer: light mode
+@shared de241d94c135
+
+#=# designer: oled mode
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#a8741a", "--tdp-accent-2": "#f6d77a", "--tdp-accent-3": "#8a6a2c"}
+contrast Main text on background: #1d1509 on #eedfb9 = 13.66 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #4c391c on #eedfb9 = 8.32 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #1d1509 on #e1cb98 = 11.34 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #1d1509 on #fbf2da = 16.17 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": true, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# designer: her mode
+@shared de241d94c135
+
+#=# python: _css_balanced
+css True, custom section True
+
+#=# python: _postprocess_sections default valves: vars
+= designer vars
+
+#=# python: _postprocess_sections default valves: structural
+= designer structural
+
+#=# python: _postprocess_sections default valves: gradient
+= designer gradient
+
+#=# python: _postprocess_sections default valves: custom
+= designer custom
+
+#=# python: _postprocess_css default valves
+= its _postprocess_sections, joined
+
+#=# python: /theme.css default valves
+= _postprocess_css
+
+#=# python: _safe_subset_css default valves
+vars + custom, changed:
++ @supports (--tdp-instance: 1) {
++ /* structural rules deferred to bootloader */
++ /* gradient rules deferred to bootloader */
++ }
++ 
+
+#=# python: _custom_css_fragment default valves
+_safe_subset_css, changed:
++ /* owui-theme-designer-pro:start */
++ /* owui-theme-designer-pro:end */
+
+#=# python: _postprocess_sections canvas_fx=off default valves: structural
+@shared c3ab04b2b60b
+
+#=# python: /theme.css canvas_fx=off default valves
+= its _postprocess_sections, joined
+
+#=# python: /state.json changes to the saved state, canvas_fx=on auth_theming=on
+state otherwise unchanged
+
+#=# python: /state.json canvas_fx=on auth_theming=on default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections default valves
+rest = changes to the saved state, canvas_fx=on auth_theming=on
+
+#=# python: /state.json changes to the saved state, canvas_fx=on auth_theming=off
+@shared 63ce8f0e56f6
+
+#=# python: /state.json canvas_fx=on auth_theming=off default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections default valves
+rest = changes to the saved state, canvas_fx=on auth_theming=off
+
+#=# python: /state.json changes to the saved state, canvas_fx=off auth_theming=on
+@shared 1dc6abdaf939
+
+#=# python: /state.json canvas_fx=off auth_theming=on default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections canvas_fx=off default valves
+rest = changes to the saved state, canvas_fx=off auth_theming=on
+
+#=# python: /state.json changes to the saved state, canvas_fx=off auth_theming=off
+@shared 6f010f913f2d
+
+#=# python: /state.json canvas_fx=off auth_theming=off default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections canvas_fx=off default valves
+rest = changes to the saved state, canvas_fx=off auth_theming=off
+
+#=# python: _strip_canvas_scripts
+dark.canvasScript: removed
+light.canvasScript: removed
+oled: removed
+her: removed
+
+#=# python: no sections file: _safe_subset_css default valves
+= _safe_subset_css default valves
+
+#=# python: no sections file: /state.json
+= saved state
+
+#=# bootloader: enforceTheme default valves, /auth, dark, sections
+data-theme 'dark', class 'dark'
+= /theme.css
+
+#=# bootloader: enforceTheme default valves, /auth, dark, flat css only
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /auth, light, sections
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /auth, light, flat css only
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, sections
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, flat css only
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, personal theme
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, sections
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, flat css only
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, personal theme
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme every valve flipped, /auth, dark, sections
+data-theme 'dark', class 'dark'
+/theme.css, changed:
+- lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
+- lines 77-642 (566): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+
+#=# bootloader: enforceTheme every valve flipped, /auth, light, sections
+data-theme 'light', class 'light'
+= the page of: every valve flipped, /auth, dark, sections
+
+#=# bootloader: enforceTheme every valve flipped, /, dark, sections
+data-theme 'dark', class 'dark'
+= /theme.css
+
+#=# bootloader: enforceTheme every valve flipped, /, light, sections
+data-theme 'light', class 'light'
+= the page of: every valve flipped, /, dark, sections

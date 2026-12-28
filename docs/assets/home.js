@@ -13,25 +13,61 @@
     { id: 'fireflies', label: 'Fireflies', fx: 'firefly_meadow.js' },
     { id: 'ocean', label: 'Deep ocean', fx: 'deep_ocean.js' },
     { id: 'chrome', label: 'Liquid chrome', fx: 'liquid_chrome_webgl.js', webgl: true },
-    { id: 'gradient', label: 'Mesh gradient', gradient: 'electric_aurora.json' },
+    // The chat's text needs a dark mesh behind it in Dark, and a bright one in Light
+    { id: 'gradient', label: 'Mesh gradient', gradient: 'twilight_garden.json', gradientInLight: 'electric_aurora.json' },
   ].filter((b) => !b.webgl || UI.hasWebGL);
+  const gradientOf = (bg) => (state.mode === 'light' && bg.gradientInLight) || bg.gradient || '';
 
   const palette = window.TDPSite.get();
   const state = {
     h: palette.h,
     c: palette.c,
+    l: 20,
     mode: 'dark',
-    bg: UI.reducedMotion.matches ? 'none' : 'fireflies',
+    bg: BACKGROUNDS.find((b) => b.id === (UI.reducedMotion.matches ? 'none' : 'fireflies')),
+    // A gallery theme picked in the preview's own Themes tab: { file, modes },
+    // and whether its palette has been changed since
+    theme: null,
+    tuned: false,
   };
+  const OWN = { id: 'own' };  // the background the theme came with
 
   let catalog = null;
   let mountToken = 0;
   let onScreen = true;
   const viewport = $('demo-viewport');
-  const stage = UI.mockStage(viewport, $('demo-msg'), 'Open WebUI with the theme you are building');
+  const stage = UI.mockStage(viewport, $('demo-msg'), 'A mock Open WebUI in the colors and background chosen below', {
+    designer: {
+      catalog: () => catalog,
+      now: () => ({
+        h: state.h, c: state.c, l: state.l,
+        theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientOf(state.bg),
+        own: state.bg === OWN && !!(ownFx() || ownGradient()),
+      }),
+      pick(what) {
+        if (what.mode) setMode(what.mode);
+        else if (what.theme) pickTheme(what.theme);
+        else if (what.palette) { Object.assign(state, what.palette); onPalette(false); }
+        else setBackground(BACKGROUNDS.find((b) => (what.none ? b.id === 'none' : what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
+          (what.fx ? { fx: what.fx.file } : { gradient: what.gradient.file }));
+      },
+    },
+  });
+
+  function ownMode() {
+    return state.theme && (state.theme.modes[state.mode] || state.theme.modes.dark);
+  }
+  function ownFx() {
+    const m = ownMode();
+    return m && m.canvasEnabled && m.canvasScript && m.canvasScript.trim() ? m.canvasScript : null;
+  }
+  function ownGradient() {
+    const m = ownMode();
+    return m && m.gradientEnabled ? E.gradientLayers(m, state.mode === 'light') : null;
+  }
 
   function mode() {
-    return { h: state.h, c: state.c, l: 20 };
+    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l });
   }
 
   function findItem(list, file) {
@@ -40,29 +76,33 @@
 
   async function mount() {
     const token = ++mountToken;
-    const bg = BACKGROUNDS.find((b) => b.id === state.bg) || BACKGROUNDS[0];
-    let canvasScript = null;
-    let gradient = null;
+    const bg = state.bg;
+    const own = ownMode();
+    let failed = false;
+    let canvasScript = bg === OWN ? ownFx() : null;
+    let gradient = bg === OWN ? ownGradient() : null;
     try {
       if (bg.fx) {
         const item = findItem('canvasFx', bg.fx);
         if (item) canvasScript = await UI.fetchCached(item.importUrl, false);
       } else if (bg.gradient) {
-        const item = findItem('gradients', bg.gradient);
-        if (item) gradient = E.gradientLayers(await UI.fetchCached(item.importUrl, true));
+        const item = findItem('gradients', gradientOf(bg));
+        if (item) gradient = E.gradientLayers(await UI.fetchCached(item.importUrl, true), state.mode === 'light');
       }
     } catch (e) {
       // Offline or rate-limited: show the theme without the background
+      failed = true;
     }
     if (token !== mountToken) return;
     stage.show({
       modeKey: state.mode,
-      vars: E.modeVars(mode(), state.mode),
-      customCSS: '',
+      vars: E.themeVars(mode(), state.mode),
+      customCSS: own && own.customCssEnabled !== false ? own.customCSS || '' : '',
       canvasScript,
       gradient,
       transparent: false,
     });
+    if (failed) stage.loadFailed();
   }
 
   function unmount() {
@@ -70,7 +110,7 @@
   }
 
   function pushVars() {
-    stage.pushVars(E.modeVars(mode(), state.mode));
+    stage.pushVars(E.themeVars(mode(), state.mode));
   }
 
   // Stop the animation while the demo is off screen
@@ -78,8 +118,7 @@
     const visible = entries[0].isIntersecting;
     if (visible === onScreen) return;
     onScreen = visible;
-    const bg = BACKGROUNDS.find((b) => b.id === state.bg);
-    if (!bg || !bg.fx) return;
+    if (!state.bg.fx && !(state.bg === OWN && ownFx())) return;
     if (visible) mount();
     else { mountToken++; unmount(); }
   }, { threshold: 0 }).observe(viewport);
@@ -100,14 +139,26 @@
 
   // The Studio picks up where the demo leaves off
   function updateStudioLink() {
-    const bg = BACKGROUNDS.find((b) => b.id === state.bg) || {};
-    const p = new URLSearchParams({ h: Math.round(state.h), c: Math.round(state.c) });
+    const bg = state.bg;
+    const p = new URLSearchParams();
+    if (state.theme) p.set('preset', state.theme.file);
+    if (!state.theme || state.tuned) {
+      p.set('h', Math.round(state.h));
+      p.set('c', Math.round(state.c));
+      if (state.l !== 20 || state.theme) p.set('l', Math.round(state.l));
+    }
+    if (bg.id === 'none' && state.theme) p.set('bg', 'none');
     if (bg.fx) p.set('fx', bg.fx);
     if (bg.gradient) p.set('gradient', bg.gradient);
     $('to-studio').href = 'studio/#' + p.toString();
   }
 
   function onPalette(persist) {
+    state.tuned = true;
+    showPalette(persist);
+  }
+
+  function showPalette(persist) {
     syncControls();
     updateStudioLink();
     window.TDPSite.set({ h: state.h, c: state.c }, persist);
@@ -120,40 +171,97 @@
   chroma.addEventListener('change', () => onPalette(true));
 
   $('reset-hue').addEventListener('click', () => {
+    const had = state.theme;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
-    state.h = p.h;
-    state.c = p.c;
+    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false });
+    if (state.bg === OWN) state.bg = BACKGROUNDS[0];
     syncControls();
-    pushVars();
+    syncChips();
+    updateStudioLink();
+    renderRamp();
+    if (had) mount();
+    else pushVars();
   });
+
+  function setMode(key) {
+    if (key === state.mode) return;
+    state.mode = key;
+    $('mode-seg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.mode === key ? 'true' : 'false'));
+    takeThemePalette();
+    mount();
+  }
 
   $('mode-seg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
-    if (!b || b.dataset.mode === state.mode) return;
-    state.mode = b.dataset.mode;
-    $('mode-seg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    if (b) setMode(b.dataset.mode);
+  });
+
+  // ---- Picked in the preview's Themes tab ----
+
+  // A theme has a palette for each mode, until one of its sliders is moved
+  function takeThemePalette() {
+    const m = ownMode();
+    if (!m || state.tuned) return;
+    for (const [key, max, or] of [['h', 360, 250], ['c', 150, 0], ['l', 100, 20]]) {
+      const v = Number(m[key]);
+      state[key] = m[key] != null && isFinite(v) ? Math.max(0, Math.min(max, v)) : or;
+    }
+    showPalette(false);
+  }
+
+  let themeToken = 0;
+  async function pickTheme(item) {
+    const token = ++themeToken;
+    let modes;
+    try {
+      modes = await UI.fetchCached(item.importUrl, true);
+    } catch (e) {
+      if (token === themeToken) stage.loadFailed();
+      return;
+    }
+    if (token !== themeToken) return;
+    state.theme = { file: item.file, modes };
+    state.tuned = false;
+    state.bg = OWN;
+    takeThemePalette();
+    syncChips();
     mount();
+  }
+
+  function setBackground(bg) {
+    if (bg === state.bg) return;
+    state.bg = bg;
+    syncChips();
+    updateStudioLink();
+    mount();
+  }
+
+  const showThemes = $('show-themes');  // missing when the browser still has the page from before this link
+  if (showThemes) showThemes.addEventListener('click', () => {
+    viewport.scrollIntoView({ behavior: UI.reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    stage.openThemes();
   });
 
   const chips = $('bg-chips');
   chips.innerHTML = BACKGROUNDS.map((b) =>
-    `<button type="button" class="chip" data-bg="${b.id}" aria-pressed="${b.id === state.bg}">${UI.esc(b.label)}</button>`
+    `<button type="button" class="chip" data-bg="${b.id}" aria-pressed="${b === state.bg}">${UI.esc(b.label)}</button>`
   ).join('');
   chips.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-bg]');
-    if (!b || b.dataset.bg === state.bg) return;
-    state.bg = b.dataset.bg;
-    chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    updateStudioLink();
-    mount();
+    if (b) setBackground(BACKGROUNDS.find((x) => x.id === b.dataset.bg));
   });
+  function syncChips() {
+    chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.bg === state.bg.id ? 'true' : 'false'));
+  }
 
   // Another tab or the reset button changed the site palette
   document.addEventListener('tdp-palette', (e) => {
     renderRamp();
     renderLayers();
-    if (e.detail.h !== state.h || e.detail.c !== state.c) {
+    paintLooks();
+    // The page's own chroma ends at 80, a theme's at 150
+    if (e.detail.h !== state.h || e.detail.c !== Math.min(state.c, 80)) {
       state.h = e.detail.h;
       state.c = e.detail.c;
       syncControls();
@@ -180,9 +288,39 @@
       // Each bar stands as tall as its shade is light
       const l = parseFloat(String(v).replace('oklch(', ''));
       if (isFinite(l)) el.style.height = Math.round(28 + l * 72) + '%';
-      el.title = `--color-gray-${el.dataset.step}: ${v}`;
+      el.title = `--app-base-${el.dataset.step}: ${v}`;
     });
-    $('ramp-values').innerHTML = `Hue <b>${Math.round(state.h)}°</b> · Chroma <b>${(state.c / 1000).toFixed(3)}</b> · Lightness <b>20%</b>`;
+    $('ramp-values').innerHTML = `Hue <b>${Math.round(state.h)}°</b> · Chroma <b>${(state.c / 1000).toFixed(3)}</b> · Lightness <b>${Math.round(state.l)}%</b>`;
+  }
+
+  // ---- Surfaces looks ----
+
+  // [opacity in %, blur in px] of three layers, copied from SURFACE_LOOKS in the
+  // event function. Solid is a layer's `start` in SURFACE_LAYERS there.
+  const LOOKS = [
+    { name: 'Solid', desc: "Open WebUI's own look", side: [100, 0], menu: [100, 0], input: [5, 8] },
+    { name: 'Frosted', desc: 'Panels soften what is behind them', side: [70, 16], menu: [80, 20], input: [35, 16] },
+    { name: 'Glass', desc: 'The background shows through, blurred', side: [40, 24], menu: [65, 28], input: [20, 20] },
+    { name: 'Clear', desc: 'The page is see-through; menus and dialogs stay readable', side: [0, 0], menu: [55, 20], input: [0, 4] },
+  ];
+  const looks = $('looks');  // missing when the browser still has the page from before this section
+  const pane = (name, [opacity, blur]) => {
+    const filter = blur ? `blur(${blur}px) saturate(1.2)` : 'none';
+    return `<i class="look-pane look-${name}" style="background-color:color-mix(in srgb, var(--look-${name}) ${opacity}%, transparent);-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></i>`;
+  };
+  if (looks) looks.innerHTML = LOOKS.map((l) => `
+    <div class="look">
+      <div class="look-stage" aria-hidden="true">${pane('side', l.side)}${pane('menu', l.menu)}${pane('input', l.input)}</div>
+      <div class="look-text"><b>${l.name}</b><span>${l.desc}</span></div>
+    </div>`).join('');
+
+  // Each layer has the step of the palette that Open WebUI gives it in Dark
+  function paintLooks() {
+    if (!looks) return;
+    const vars = E.themeVars(mode(), 'dark');
+    looks.style.setProperty('--look-side', vars['--color-gray-950']);
+    looks.style.setProperty('--look-menu', vars['--color-gray-850']);
+    looks.style.setProperty('--look-input', vars['--color-gray-850']);
   }
 
   // ---- Instance and personal ----
@@ -196,7 +334,7 @@
         <div class="thumb" style="border-radius:14px;border:1px solid var(--line)">${UI.miniHTML(inst, 'dark')}</div>
       </div>
       <div class="layer">
-        <div class="layer-label"><b>Personal theme</b><span class="tag">just you</span></div>
+        <div class="layer-label"><b>Personal theme</b><span class="tag">only you</span></div>
         <div class="thumb" style="border-radius:14px;border:1px solid var(--line)">${UI.miniHTML(personal, 'dark')}</div>
       </div>`;
   }
@@ -210,6 +348,7 @@
   })();
 
   renderRamp();
+  paintLooks();
   renderLayers();
 
   // ---- Catalog-driven pieces ----
@@ -274,6 +413,7 @@
   UI.loadCatalog()
     .then((c) => {
       catalog = c;
+      stage.designerChanged();
       renderCounts();
       renderFx();
       renderGradients();

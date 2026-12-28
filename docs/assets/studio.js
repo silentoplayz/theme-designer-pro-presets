@@ -9,7 +9,10 @@
   const UI = window.TDPUI;
   const $ = (id) => document.getElementById(id);
 
+  // The modes of a theme file. Open WebUI has only Dark and Light since 0.14.0,
+  // so the Studio edits those two, and OLED and Her go along with them.
   const MODES = ['dark', 'light', 'oled', 'her'];
+  const WITH = { dark: ['dark', 'oled'], light: ['light', 'her'] };
 
   // The designer's DEFAULT_MODE_DATA (theme_designer_pro_event.py)
   const DEFAULT_MODE = {
@@ -37,11 +40,16 @@
     surfaceFadeOpacity: 100,
   };
 
+  // Where a new theme's animation runs, as in the designer: in the app only. A
+  // hostile one could read a password on the sign-in page. "Shows on" in the
+  // designer's Canvas FX tab offers the other places.
+  const IN_APP_ONLY = { canvasShowAuth: false, canvasAuthOnly: false };
+
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const clamp = (v, lo, hi, d) => { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 
   function blankMode(key, h, c) {
-    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: key === 'oled' ? 0 : 20 });
+    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: key === 'oled' ? 0 : 20 }, IN_APP_ONLY);
   }
 
   // ---- State ----
@@ -63,21 +71,40 @@
 
   // Changes to a linked theme go to every mode. OLED keeps its own
   // lightness, since its point is going darker than Dark.
-  function targets() { return state.linked ? MODES : [state.mode]; }
+  function targets() { return state.linked ? MODES : WITH[state.mode]; }
 
   // ---- Preview ----
 
   const viewport = $('studio-viewport');
-  const stage = UI.mockStage(viewport, $('studio-msg'), 'Open WebUI with your theme', { wide: true, fill: true });
+  // The Themes tab in the preview's Settings changes the same design
+  const stage = UI.mockStage(viewport, $('studio-msg'), 'Open WebUI with your theme', {
+    wide: true, fill: true,
+    designer: {
+      catalog: () => catalog,
+      now: () => {
+        const m = cur(), r = ref(), kind = bgKind(m);
+        return {
+          h: m.h, c: m.c, l: m.l, theme: state.preset,
+          fx: kind === 'fx' && r.fx || '', gradient: kind === 'gradient' && r.gradient || '', own: kind !== 'none',
+        };
+      },
+      pick(what) {
+        if (what.mode) setMode(what.mode);
+        else if (what.palette) Object.keys(what.palette).forEach((key) => setPalette(key, what.palette[key]));
+        else if (what.theme) loadPreset(what.theme.file);
+        else pickBackground(what);
+      },
+    },
+  });
 
   function previewOpts(key) {
     const m = state.modes[key];
     return {
       modeKey: key,
-      vars: E.modeVars(m, key),
+      vars: E.themeVars(m, key),
       customCSS: m.customCssEnabled ? m.customCSS || '' : '',
       canvasScript: m.canvasEnabled && m.canvasScript ? m.canvasScript : null,
-      gradient: m.gradientEnabled ? E.gradientLayers(m, key === 'light' || key === 'her') : null,
+      gradient: m.gradientEnabled ? E.gradientLayers(m, key === 'light') : null,
       transparent: false,
     };
   }
@@ -91,7 +118,7 @@
   }
 
   function recolor() {
-    stage.pushVars(E.modeVars(cur(), state.mode));
+    stage.pushVars(E.themeVars(cur(), state.mode));
   }
 
   // ---- Palette controls ----
@@ -112,8 +139,7 @@
 
   function setPalette(key, value) {
     targets().forEach((k) => {
-      if (key === 'l' && k === 'oled' && state.mode !== 'oled') return;
-      if (key === 'l' && state.mode === 'oled' && k !== 'oled') return;
+      if (key === 'l' && k === 'oled') return;
       state.modes[k][key] = value;
     });
     syncPalette();
@@ -141,24 +167,28 @@
 
   $('mode-seg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
-    if (!b || b.dataset.mode === state.mode) return;
-    state.mode = b.dataset.mode;
+    if (b) setMode(b.dataset.mode);
+  });
+
+  function setMode(key) {
+    if (key === state.mode) return;
+    state.mode = key;
     // The Background buttons show the new mode's own choice
     bgTab = null;
     syncAll();
     render();
-  });
+  }
 
   $('linked').addEventListener('change', (e) => {
     state.linked = e.target.checked;
-    // Linking copies the current mode's palette and background to the rest
+    // Linking copies this mode's palette and background to the other
     if (state.linked) {
       const src = cur();
       MODES.forEach((k) => {
         if (k === state.mode) return;
         const m = state.modes[k];
         m.h = src.h; m.c = src.c;
-        if (k !== 'oled' && state.mode !== 'oled') m.l = src.l;
+        if (k !== 'oled') m.l = src.l;
         copyBackground(src, m);
         state.refs[k] = clone(ref());
       });
@@ -183,8 +213,8 @@
     return 'none';
   }
 
-  function applyGradient(g) {
-    targets().forEach((k) => {
+  function applyGradient(g, modes = targets()) {
+    modes.forEach((k) => {
       const m = state.modes[k];
       Object.assign(m, {
         gradientEnabled: true,
@@ -207,6 +237,13 @@
     });
   }
 
+  // An animation somebody picked. The one a gallery theme came with stays where
+  // its author put it.
+  function putFx(k, item, script) {
+    Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false }, IN_APP_ONLY);
+    state.refs[k] = { fx: item.file };
+  }
+
   async function applyFx(item) {
     const note = $('bg-note');
     note.textContent = 'Loading ' + UI.displayName(item) + '…';
@@ -216,12 +253,10 @@
       script = await UI.fetchCached(item.importUrl, false);
     } catch (e) {
       note.textContent = 'That script didn\'t load. Check your connection and try again.';
+      stage.loadFailed();
       return;
     }
-    targets().forEach((k) => {
-      Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false });
-      state.refs[k] = { fx: item.file };
-    });
+    targets().forEach((k) => putFx(k, item, script));
     syncBackground();
     render();
     queueSave();
@@ -232,6 +267,20 @@
       Object.assign(state.modes[k], { canvasEnabled: false, canvasScript: '', gradientEnabled: false });
       state.refs[k] = {};
     });
+  }
+
+  // One picked in the preview's Themes tab: the buttons here follow
+  function pickBackground(what) {
+    bgTab = null;
+    if (what.fx) {
+      applyFx(what.fx);
+      return;
+    }
+    if (what.gradient) applyGradient(what.gradient);
+    else clearBackground();
+    syncBackground();
+    render();
+    queueSave();
   }
 
   let bgTab = null;
@@ -329,7 +378,7 @@
     const reacts = bgKind(m) === 'fx' && /(case|===)\s*['"]context['"]/.test(m.canvasScript);
     note.textContent = [
       fromPreset ? 'This background comes from the preset you started from.' : '',
-      reacts ? 'This animation reacts to the chat: click a follow-up under the last reply in the preview, and it changes as the answer streams in.' : '',
+      reacts ? 'This animation reacts to the chat. Click a follow-up under the last reply in the preview to see it.' : '',
     ].filter(Boolean).join(' ');
     note.classList.toggle('hidden', !note.textContent);
   }
@@ -597,11 +646,12 @@
       theme = await UI.fetchCached(item.importUrl, true);
     } catch (e) {
       note.textContent = 'That theme didn\'t load. Check your connection and try again.';
+      stage.loadFailed();
       return;
     }
     const modes = {};
     MODES.forEach((k) => { modes[k] = readMode(theme, k); });
-    const same = MODES.every((k) => modes[k].h === modes.dark.h && modes[k].c === modes.dark.c);
+    const same = modes.light.h === modes.dark.h && modes.light.c === modes.dark.c;
     state = {
       name: theme.name ? theme.name + (submitted ? '' : ' (remix)') : '',
       author: state.author,
@@ -624,7 +674,7 @@
     const lead = !submitted ? `Started from ${theme.name}.`
       : merged ? `Previewing ${theme.name || 'this theme'} as it was submitted.`
         : `Previewing ${theme.name || 'this theme'}, which isn't in the gallery yet.`;
-    note.textContent = extras.length ? `${lead} Its ${extras.join(' and ')} come along in the download.` : lead;
+    note.textContent = extras.length ? `${lead} Its ${extras.join(' and ')} ${extras.length > 1 || extras[0] !== 'custom CSS' ? 'are' : 'is'} kept, and can be changed in the designer.` : lead;
     bgTab = null;
     syncAll();
     render();
@@ -693,7 +743,7 @@
   });
 
   $('copy-json').addEventListener('click', (e) => {
-    UI.copyText(JSON.stringify(buildTheme(), null, 2), e.currentTarget, 'Theme JSON copied. Paste it into the designer.');
+    UI.copyText(JSON.stringify(buildTheme(), null, 2), e.currentTarget, 'Theme JSON copied. Click an empty spot in the designer and paste.');
   });
 
   $('install').addEventListener('click', () => UI.installTheme(buildTheme()));
@@ -702,8 +752,8 @@
     const note = $('install-note');
     const t = UI.installTarget();
     note.innerHTML = t
-      ? `Installs to <b>${UI.esc(UI.hostOf(t))}</b>, ${t.scope === 'instance' ? 'the instance theme' : 'your own theme'}. <button type="button" class="linklike" data-install-setup>Change</button>`
-      : 'The first time, you tell this site where your Open WebUI is. <button type="button" class="linklike" data-install-setup>Set it now</button>';
+      ? `Opens ${t.scope === 'instance' ? 'the instance designer' : 'your personal designer'} on <b>${UI.esc(UI.hostOf(t))}</b>. <button type="button" class="linklike" data-install-setup>Change</button>`
+      : 'The first install asks for your Open WebUI address. <button type="button" class="linklike" data-install-setup>Enter it now</button>';
     note.querySelector('[data-install-setup]').addEventListener('click', () => UI.openInstallSetup());
   }
   document.addEventListener('tdp-install-target', renderInstallNote);
@@ -739,8 +789,8 @@
     }
     const json = JSON.stringify(theme, null, 2);
     UI.copyText(json, e.currentTarget, 'Theme JSON copied. Paste it into the form\'s Theme JSON field.');
-    note.innerHTML = 'This theme is too long to fill in through a link' + (MODES.some((k) => state.modes[k].canvasEnabled) ? ', because of its Canvas FX script' : '') +
-      ', so its JSON is on your clipboard. Paste it into the form\'s <b>Theme JSON</b> field. <button type="button" class="linklike" id="submit-copy-again">Copy it again</button>';
+    note.innerHTML = 'This theme is too long for a link' + (MODES.some((k) => state.modes[k].canvasEnabled) ? ', because of its Canvas FX script' : '') +
+      '. Its JSON is on your clipboard: paste it into the form\'s <b>Theme JSON</b> field. <button type="button" class="linklike" id="submit-copy-again">Copy it again</button>';
     note.classList.remove('hidden');
     $('submit-copy-again').addEventListener('click', (ev) => UI.copyText(json, ev.currentTarget, 'Theme JSON copied again.'));
     openTab(base);
@@ -803,15 +853,9 @@
       if (e.g) {
         const g = (catalog.gradients || []).find((x) => x.file === e.g);
         if (g) {
-          const was = state.linked;
-          const mode = state.mode;
-          state.linked = false;
-          state.mode = k;
-          applyGradient(g);
+          applyGradient(g, [k]);
           m.gradientIntensity = clamp(e.gi, 0, 100, m.gradientIntensity);
           m.gradientAnimation = !!e.ga;
-          state.linked = was;
-          state.mode = mode;
         }
       } else if (e.f) {
         const item = (catalog.canvasFx || []).find((x) => x.file === e.f);
@@ -825,8 +869,7 @@
     for (const [k, item, t] of pending) {
       try {
         const script = await UI.fetchCached(item.importUrl, false);
-        Object.assign(state.modes[k], { canvasEnabled: true, canvasScript: script, gradientEnabled: false });
-        state.refs[k] = { fx: item.file };
+        putFx(k, item, script);
         applyTune(k, t);
       } catch (e) {
         // Leave that mode without its script
@@ -892,11 +935,14 @@
     } else if (hash.get('fx')) {
       const item = (catalog.canvasFx || []).find((x) => x.file === hash.get('fx'));
       if (item && !UI.fxBlocked(item)) await applyFx(item);
+    } else if (hash.get('bg') === 'none') {
+      clearBackground();
     }
     if (hash.get('h')) {
       targets().forEach((k) => {
         state.modes[k].h = clamp(hash.get('h'), 0, 360, state.modes[k].h);
         if (hash.get('c')) state.modes[k].c = clamp(hash.get('c'), 0, 150, state.modes[k].c);
+        if (hash.get('l') && k !== 'oled') state.modes[k].l = clamp(hash.get('l'), 0, 100, state.modes[k].l);
       });
     }
     if (location.hash) history.replaceState(null, '', location.pathname);

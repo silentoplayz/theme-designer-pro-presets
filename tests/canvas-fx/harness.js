@@ -11,7 +11,7 @@ const [scriptPath, outDir] = process.argv.slice(2);
 const script = fs.readFileSync(scriptPath, 'utf8');
 fs.mkdirSync(outDir, { recursive: true });
 
-// Palettes shaped like the engine's theme payload (buildCanvasTheme)
+// Palettes shaped like the engine's theme payload (CanvasContext.palette)
 const rgbOf = (hex) => [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) / 2.55) / 100);
 function payload(mode, dark, hue, colors, ramp) {
 	const rgb = {};

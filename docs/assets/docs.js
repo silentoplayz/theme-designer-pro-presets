@@ -10,10 +10,11 @@
 
   // The pages, in the sidebar's order: [key, file, title, one-line summary]
   const PAGES = [
-    ['function', 'event-function/README.md', 'Theme Designer Pro', 'Install, use and configure the event function'],
+    ['function', 'event-function/README.md', 'Event function', 'Install, use and configure Theme Designer Pro'],
+    ['changelog', 'event-function/CHANGELOG.md', 'Release notes', 'What changed in each version'],
     ['theme-format', 'schemas/theme-format.md', 'Theme format', 'Every field of a theme file'],
     ['canvas-fx', 'canvas-fx/README.md', 'Canvas FX scripts', 'Write an animated background'],
-    ['launcher', 'launcher/README.md', 'Launcher Tool', 'Open the designer from a chat'],
+    ['launcher', 'launcher/README.md', 'Launcher Tool', 'Make a theme or open the designer from a chat'],
     ['contributing', 'CONTRIBUTING.md', 'Make a preset', 'Share a theme, script or gradient'],
   ];
   const BY_FILE = Object.fromEntries(PAGES.map((p) => [p[1], p[0]]));
@@ -102,9 +103,73 @@
     });
   }
 
+  // ---- Diagrams ----
+
+  // GitHub draws the files' mermaid blocks, so this does too. The library is
+  // large: it loads once a diagram is near the screen. Until then, and if it
+  // doesn't load, a diagram stays as its text.
+  const MERMAID = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js';
+  const MERMAID_HASH = 'sha512-vVGqEG+fvZZAmwA11LG1aLNuXQnraqZPVkL17zv1/0qDtAmoPl70hXI6oZZI4IL57LgjerTteCCpTs1pKIWLmw==';
+  let mermaidLoading = null, drawn = 0;
+
+  // The site's colors as the library reads them, which knows no oklch()
+  function siteColor(name) {
+    const probe = content.appendChild(document.createElement('i'));
+    probe.style.color = 'var(' + name + ')';
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }), brush = canvas.getContext('2d');
+    brush.fillStyle = getComputedStyle(probe).color;
+    brush.fillRect(0, 0, 1, 1);
+    probe.remove();
+    return '#' + [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function loadMermaid() {
+    if (mermaidLoading) return mermaidLoading;
+    mermaidLoading = new Promise((loaded, failed) => {
+      const script = Object.assign(document.createElement('script'), { src: MERMAID, integrity: MERMAID_HASH, crossOrigin: 'anonymous', onload: loaded });
+      script.onerror = () => { script.remove(); mermaidLoading = null; failed(new Error('mermaid didn\'t load')); };
+      document.head.append(script);
+    }).then(() => {
+      window.mermaid.initialize({
+        startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme: 'base',
+        fontFamily: getComputedStyle(document.body).fontFamily, flowchart: { subGraphTitleMargin: { top: 6, bottom: 18 } },
+        themeVariables: {
+          darkMode: true, background: siteColor('--bg-2'), primaryColor: siteColor('--surface-2'), primaryTextColor: siteColor('--text-2'), primaryBorderColor: siteColor('--accent-strong'),
+          lineColor: siteColor('--muted'), clusterBkg: siteColor('--surface'), clusterBorder: siteColor('--line-2'), titleColor: siteColor('--text'), edgeLabelBackground: siteColor('--bg-2'),
+        },
+      });
+      return window.mermaid;
+    });
+    return mermaidLoading;
+  }
+
+  async function drawDiagram(block) {
+    try {
+      const mermaid = await loadMermaid(), { svg } = await mermaid.render('doc-diagram-' + ++drawn, block.textContent);
+      const box = document.createElement('div');
+      box.className = 'doc-diagram';
+      box.innerHTML = svg;
+      // On a phone it scrolls sideways rather than shrink until nobody can read it
+      const drawing = box.querySelector('svg');
+      drawing.style.minWidth = Math.min(640, parseFloat(drawing.style.maxWidth) || 0) + 'px';
+      block.replaceWith(box);
+    } catch (e) {
+      console.warn('A diagram stays as text:', e);
+    }
+  }
+
+  const nearDiagrams = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e) => {
+    nearDiagrams.unobserve(e.target);
+    drawDiagram(e.target);
+  }), { rootMargin: '800px' });
+
   function render(md, file) {
     const html = DOMPurify.sanitize(marked.parse(md, { gfm: true }), { ADD_ATTR: ['target'] });
     content.innerHTML = html;
+    alerts(content);
+    rewriteLinks(content, file);
+    nearDiagrams.disconnect();
+    content.querySelectorAll('pre > code.language-mermaid').forEach((code) => nearDiagrams.observe(code.parentElement));
     const slug = slugger();
     content.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
       h.id = slug(h.textContent);
@@ -115,8 +180,6 @@
       a.textContent = '#';
       h.append(a);
     });
-    alerts(content);
-    rewriteLinks(content, file);
     content.querySelectorAll('table').forEach((t) => {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';
@@ -212,9 +275,11 @@
     else scrollTo(anchor);
   }
 
+  // GitHub's id of a heading that opens with an emoji starts with a hyphen,
+  // and the files link to it that way; the ids here leave it out
   function scrollTo(anchor) {
-    const el = anchor && document.getElementById(anchor);
-    if (el) { el.scrollIntoView(); mark(anchor); }
+    const el = anchor && (document.getElementById(anchor) || document.getElementById(anchor.replace(/^-/, '')));
+    if (el) { el.scrollIntoView(); mark(el.id); }
   }
 
   async function open(page, anchor) {

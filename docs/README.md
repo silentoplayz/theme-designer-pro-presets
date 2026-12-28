@@ -1,8 +1,8 @@
 # Theme Designer Pro website
 
-The **[Theme Designer Pro website](https://silentoplayz.github.io/theme-designer-pro-presets/)**: a home page with a live demo and install steps, the **[Studio](https://silentoplayz.github.io/theme-designer-pro-presets/studio/)**, where you design a theme in the browser and download it for the designer, and the **[preset gallery](https://silentoplayz.github.io/theme-designer-pro-presets/gallery/)**, where you can search, filter and **live-preview** every theme, Canvas FX animation and gradient in this repository before importing it. It's plain HTML, CSS and JavaScript, with no build step and no dependencies.
+The **[Theme Designer Pro website](https://silentoplayz.github.io/theme-designer-pro-presets/)**: a home page with a live demo and install steps, the **[Studio](https://silentoplayz.github.io/theme-designer-pro-presets/studio/)**, where you design a theme in the browser and download it for the designer, the **[preset gallery](https://silentoplayz.github.io/theme-designer-pro-presets/gallery/)**, where you can search, filter and **live-preview** every theme, Canvas FX animation and gradient in this repository before importing it, and the **[documentation](https://silentoplayz.github.io/theme-designer-pro-presets/docs/)**. It's plain HTML, CSS and JavaScript, with no build step. The pages load their fonts from Google Fonts, and the documentation loads `marked` and `DOMPurify` from cdnjs.
 
-The [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) workflow publishes this directory to GitHub Pages on every push that touches `docs/**`.
+The [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) workflow publishes this directory to GitHub Pages after every successful bundle build, and on every push to `main` that touches `docs/`, `event-function/`, `launcher/`, `tools/` or the workflow itself. On the way it gives each script and stylesheet an address that changes with it ([`scripts/stamp-site.js`](../scripts/stamp-site.js)), so a browser never runs a page with old and new ones mixed.
 
 ---
 
@@ -22,7 +22,7 @@ python3 -m http.server 8000
 > `catalog.json` is committed to the repo, so a fresh clone runs right away. You don't need to build anything first.
 
 > [!NOTE]
-> **Previews need an internet connection.** Canvas FX scripts, themes and gradients load from `raw.githubusercontent.com` when you preview them. On `localhost`, the Open WebUI logo inside the mock chat shows as a broken image: the browser won't let the sandboxed preview frame load anything from your own machine. It shows on the published site.
+> **Previews and the documentation need an internet connection.** Canvas FX scripts, themes, gradients and the documentation's Markdown load from this repository's `main` branch on `raw.githubusercontent.com`, not from your copy. On `localhost`, the Open WebUI logo inside the mock chat shows as a broken image: the browser won't let the sandboxed preview frame load anything from your own machine. It shows on the published site.
 
 ### Hard-refresh after editing
 
@@ -32,7 +32,7 @@ Browsers cache the scripts and the stylesheet hard. If a change doesn't show, ha
 
 ## 🔄 Regenerating `catalog.json`
 
-Both pages draw from `catalog.json`, a list of every preset that [`scripts/build-catalog.js`](../scripts/build-catalog.js) builds. **CI rebuilds it** on every push to `main` that touches presets or scripts, so you don't normally edit it by hand.
+The home page, the Studio and the gallery draw from `catalog.json`, a list of every preset that [`scripts/build-catalog.js`](../scripts/build-catalog.js) builds. **CI rebuilds it** on every push to `main` that changes presets, schemas or scripts, so you don't normally edit it by hand.
 
 To preview presets you just added, before you push:
 
@@ -54,13 +54,15 @@ npm run build:catalog
 | `index.html` | The home page: live demo, features, install steps. Also forwards old gallery links (`/#canvasFx?q=…`) to the gallery. |
 | `studio/index.html` | The Studio: a palette for each mode, a gradient or Canvas FX background with the animation's own settings, a live preview, and a theme file to download or copy |
 | `gallery/index.html` | The preset gallery: type tabs, search, sort, filters, the detail drawer and the full-screen preview |
-| `assets/site.css` | All styling for both pages |
+| `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a filter |
+| `assets/site.css` | All styling for every page |
 | `assets/palette.js` | The site's own palette. Every color in `site.css` comes from one hue and one chroma, which the home page's sliders change and the browser remembers |
-| `assets/preview.js` | The preview engine: the designer's palette and gradient math, the mock Open WebUI chat, and the full-screen preview |
-| `assets/ui.js` | Pieces both pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails that play on hover, copying, the header |
+| `assets/preview.js` | The preview engine: the designer's palette and gradient math, the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
+| `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails that play on hover, the install dialog, copying, the header |
 | `assets/home.js` | The home page's demo, palette ramp and preset strips |
 | `assets/studio.js` | The Studio's state, controls, animation settings, share links and export. Its theme file has the same shape as the designer's own export, so it imports like any other |
 | `assets/gallery.js` | The gallery's filtering, cards, drawer and shareable links |
+| `assets/docs.js` | The list of Markdown files the documentation shows, and how it draws them and their links |
 | `catalog.json` | Generated list of every preset (see above) |
 | `og-preview.png` | The image shown when someone shares a link to the site, drawn by [`scripts/render-og-image.js`](../scripts/render-og-image.js) from [`scripts/og-image.html`](../scripts/og-image.html). Its counts come from `catalog.json`, and the bundle build draws it again whenever they change. |
 
@@ -78,7 +80,7 @@ The visitor still chooses **Load URL** or confirms the import, so the designer's
 
 ### Animation settings
 
-The Studio reads the settings at the top of a Canvas FX script, either a `CONFIG` object (one line or many) or a block of constants, and shows each number as a slider, each `true`/`false` as a switch and each `'#rrggbb'` as a color. A range written in the setting's comment, such as `(0.5-3)`, sets the slider's range; without one it's sized from the default. A change rewrites only that value in the script, so the downloaded theme carries the tuned copy. Scripts that follow the theme's colors have a `followTheme` setting, and the preview passes them the palette the way the designer does, so they recolor as the sliders move.
+The Studio reads the settings at the top of a Canvas FX script, either a `CONFIG` object (one line or many) or a block of constants, and shows each number as a slider, each `true`/`false` as a switch and each `'#rrggbb'` as a color. A range written in the setting's comment, such as `(0.5-3)`, sets the slider's range; without one it's sized from the default. A change rewrites only that value in the script, so the downloaded theme carries the tuned copy. Scripts that follow the theme's colors have a `FOLLOW_THEME` setting, and the preview passes them the palette the way the designer does, so they recolor as the sliders move.
 
 ### Studio links
 
@@ -94,7 +96,7 @@ studio/#theme=https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-
                                        ← a theme file in this repository, even one not in the gallery yet
 ```
 
-A shared design carries palette numbers, preset file names and any changed animation settings, never script text, so a link can only load scripts from this repository. A `#theme=` link only opens raw files from this repository, too. The Theme Submission Bot puts one in its reply and in the pull request, pointing at the submission's commit, so the submitter and the reviewer can see the theme in every mode before it's merged. The link keeps working after the merge. Without a link, the Studio reopens the last design from this browser.
+A shared design carries its name and author, palette numbers, preset file names and any changed animation settings, never script text, so a link can only load scripts from this repository. A `#theme=` link only opens raw files from this repository, too. The Theme Submission Bot puts one in its reply and in the pull request, pointing at the submission's commit, so the submitter and the reviewer can see the theme in every mode before it's merged. The link keeps working after the merge. Without a link, the Studio reopens the last design from this browser.
 
 ### Gallery links
 
@@ -112,10 +114,10 @@ gallery/#gradients?p=electric_aurora.json     ← opens that preset's details
 
 The previews show how a preset looks **inside Open WebUI** without running the real app:
 
-- **Themes** render on a mock chat whose layout and sizes are copied from the Open WebUI source: sidebar, message bubbles, code blocks and the input bar. Sidebar chats are clickable, and mode pills switch between Dark, OLED, Light and Her. A preset that styles something the mock doesn't have has nothing to paint, so previews are labelled *Approximate*.
+- **Themes** render on a mock chat whose layout and sizes are copied from the Open WebUI source: sidebar, message bubbles, code blocks and the input bar. Sidebar chats are clickable, and mode pills switch between Dark and Light, the two modes Open WebUI has. A theme file holds OLED and Her too, for versions before 0.14.0. A preset that styles something the mock doesn't have has nothing to paint, so previews are labelled *Approximate*.
 - **Canvas FX** run in a real Web Worker on an `OffscreenCanvas`, the same way the designer runs them, with mouse and touch input passed in. There's deliberately **no fallback that runs them on the page itself**, so browsers without `OffscreenCanvas` see a notice instead. In the gallery, a script plays when you hover its card (or tap its play button), one at a time.
-- **Gradients** use the designer's own `buildGradientCss` math: intensity, linear, radial, mesh and animation.
-- Every preview runs in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
+- **Gradients** use the designer's own math: intensity, linear, radial, conic, mesh and animation.
+- The mock chat and the thumbnails that play on hover run in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
 
 The home page's demo uses the same mock. Its sliders send the new palette into the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
 

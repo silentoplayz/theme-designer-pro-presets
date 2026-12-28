@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { followsTheme } = require('./canvas-script');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -114,6 +115,8 @@ function buildThemes() {
         hasGradient: !!(m.gradientEnabled && m.gradientStops && m.gradientStops.length > 0),
         hasOverrides: !!(m.overrides && Object.keys(m.overrides).length > 0),
       };
+      // The steps a theme sets itself, which its card is drawn with
+      if (entry.modes[mode].hasOverrides) entry.modes[mode].overrides = m.overrides;
     }
 
     // Strip empty optional fields for cleaner output
@@ -153,10 +156,7 @@ function buildCanvasFx() {
     if (!entries[entries.length - 1].description) {
       delete entries[entries.length - 1].description;
     }
-    // Scripts that handle the engine's palette channel
-    if (/case\s*['"]theme['"]|type\s*===?\s*['"]theme['"]/.test(source)) {
-      entries[entries.length - 1].followsTheme = true;
-    }
+    if (followsTheme(source)) entries[entries.length - 1].followsTheme = true;
   }
 
   console.log(`  ✓ canvasFx — ${entries.length} entries`);

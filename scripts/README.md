@@ -7,12 +7,16 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `build-bundles.js` | Regenerate all import-ready bundles from individual presets |
 | `build-catalog.js` | Generate `docs/catalog.json` for the GitHub Pages preset gallery |
 | `build-manifest.js` | Generate `manifest.json` for bulk theme update checking |
-| `extract-curated.js` | Generate theme JSON files from the 8 built-in curated presets |
+| `extract-curated.js` | Generate theme JSON files from the legacy Tool's 8 curated presets |
 | `extract-presets.js` | Split bulk export files into individual preset files |
+| `map-function.py` | Print a map of the event function's file: its parts, and the scripts and pages in them, with their line numbers |
 | `process-submission.js` | Process GitHub Issue theme submissions (used by CI) |
-| `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image per mode (used by CI) |
+| `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image in Dark and one in Light (used by CI) |
 | `render-og-image.js` | Draw the site's link-preview image with the gallery's current counts (used by CI) |
+| `stamp-site.js` | Give the website's scripts and styles addresses that change with their content (used by CI) |
 | `update-badges.js` | Update shields.io badge counts in `README.md` |
+| `canvas-script.js` | What a Canvas FX script's source says about it, for `build-catalog.js` and `checks.js`. Needs no package |
+| `checks.js` | The rules for a theme, a script and custom CSS, for `validate.js` and `process-submission.js` |
 | `validate.js` | Validate all preset files against JSON schemas (via Ajv) and quality rules |
 
 ---
@@ -97,14 +101,15 @@ node scripts/extract-presets.js ~/exports/theme-designer-pro/
 1. **Review the files** — check the filename mapping printed at the end
 2. **Rename anything** you don't like — the generated names are a starting point
 3. **Delete presets** you don't want in the gallery
-4. **Regenerate bundles** — `npm run build`
-5. **Commit and push** when you're happy with the curation
+4. **Give each theme its `updateUrl`**, the raw GitHub address its file will have
+5. **Validate**: `npm run validate`
+6. **Commit and push the presets** when you're happy with the curation. CI builds the bundles, manifest, badges and catalog, so don't commit those
 
 ---
 
 ## `extract-curated.js`
 
-Generates theme JSON files from the 8 hardcoded curated presets built into Theme Designer Pro.
+Generates theme JSON files from the 8 curated presets of the [legacy Tool](../tools/). The script has its own copy of them.
 
 ### Usage
 
@@ -118,7 +123,7 @@ node scripts/extract-curated.js [--force]
 |---|---|---|
 | `--force` | No | Overwrite existing theme files (by default, existing files are skipped) |
 
-Each curated preset (Midnight, Emerald, Amber, Amethyst, Ruby, Sapphire, Topaz, Obsidian) generates a complete theme file in `themes/` with all 4 modes and gradient configuration.
+Each curated preset (Midnight, Emerald, Amber, Amethyst, Ruby, Sapphire, Topaz, Obsidian) generates a complete theme file in `themes/` with all 4 modes and gradient configuration. Five of them (Emerald, Amethyst, Ruby, Sapphire and Obsidian) are in the gallery with newer designs, which `--force` replaces with the old ones.
 
 ---
 
@@ -148,7 +153,7 @@ Bundles are checked into git so users can download them directly from GitHub wit
 
 ### When To Run
 
-Run this after any changes to preset files — adding, removing, or modifying presets in any directory. Note: the [CI workflow](../.github/workflows/build-bundles.yml) runs this automatically on push to `main`.
+The [CI workflow](../.github/workflows/build-bundles.yml) runs this on every push to `main` that changes a preset, a schema or a script. Run it yourself only to try a bundle before you push, then discard the result: a bundle you commit causes merge conflicts on the next build.
 
 ---
 
@@ -169,11 +174,13 @@ npm run validate
 
 | Category | Hard Errors | Warnings |
 |---|---|---|
-| Canvas FX | Missing `onmessage` handler or `init`/`resize` case, DOM access (`document`, `window`, `localStorage`, `alert`), a heartbeat, WebGL without `webglcontextlost` | No theme support, no `layout` case, `'lighter'` without a light-theme check, a multi-line Description, over 20 KB |
-| CSS (presets and theme custom CSS) | A rule on `#chat-input-container` | Selectors that match nothing in current Open WebUI, blanket `input`, `textarea` or `*` rules |
-| Themes | Invalid JSON, missing `name`, missing `dark`/`light` modes, OKLCH `h`/`c`/`l` fields (via JSON Schema) | — |
-| Gradients | Invalid JSON, missing `name`/`type`, invalid type, wrong subdirectory, missing stops/meshPoints | — |
-| Bundles | Invalid JSON, backup flag without matching array | — |
+| Canvas FX | Missing `onmessage` handler or `init`/`resize` case, DOM access (`document`, `window`, `localStorage`, `alert`), a heartbeat, a request to the network, WebGL without `webglcontextlost` | No theme support, no `layout` case, no `requestAnimationFrame` loop, `'lighter'` without a light-theme check, a multi-line Description, over 20 KB |
+| CSS (every theme's custom CSS, in each mode that has it on) | A rule on `#chat-input-container`, anything loaded from another address | Selectors that match nothing in current Open WebUI, blanket `input`, `textarea` or `*` rules |
+| Themes | Invalid JSON, a `name` that is missing or that another theme has, an `updateUrl` that is missing or isn't the file's raw GitHub address, missing `dark`/`light` modes, OKLCH `h`/`c`/`l` fields (via JSON Schema), a Canvas FX script that uses the page (`document`, `window`, `localStorage`, `alert`), `eval` or `Function` | Missing `description`, `author` or `version` |
+| Gradients | Invalid JSON, missing `name`/`type`, invalid type, not in `still/` or `animated/` as its `animation` says, missing stops/meshPoints | — |
+| Bundles | Invalid JSON, backup flag without matching array, `everything.json` or `canvas-fx-all.json` against its schema | An array without its backup flag |
+| Skills | Open WebUI's frontmatter rules, an example that no longer matches the `canvas-fx/` script it copies, a template that breaks the Canvas FX rules above, symbolic links | The Canvas FX warnings above, for a template |
+| Manifest | Invalid JSON, `manifest.json` against its schema | None |
 
 Exits with code `1` if any hard errors are found. Warnings are printed but don't fail the build.
 
@@ -198,25 +205,27 @@ A `manifest.json` at the repo root with this structure:
 {
   "manifestVersion": "1.0",
   "generated": "2026-06-16T12:00:00.000Z",
-  "manifestUrl": "https://github.com/silentoplayz/.../manifest.json",
+  "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/.../manifest.json",
   "themes": {
     "sovereign": {
       "name": "Sovereign",
       "version": "1.0.0",
-      "updateUrl": "https://github.com/silentoplayz/.../themes/sovereign.json",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/.../themes/sovereign.json",
       "file": "themes/sovereign.json"
     }
   }
 }
 ```
 
-Themes without a `version` field default to `"0.0.0"`. Empty `author` and `description` fields are omitted for cleaner output.
+Themes without a `version` field default to `"0.0.0"`. Empty `author` and `description` fields are omitted for cleaner output. `generated` stays as it was when no theme changed.
 
 ---
 
 ## `process-submission.js`
 
-Parses a GitHub Issue body (from the `theme-submission` issue template), extracts and validates the embedded theme JSON, generates a clean filename, adds repository metadata (`updateUrl`, `version`), and writes the theme file to `themes/`.
+Parses a GitHub Issue body (from the `theme-submission` issue template), extracts the embedded theme JSON, generates a clean filename, adds repository metadata (`updateUrl`, `version`), and writes the theme file to `themes/`.
+
+Before it writes anything, the theme has to pass what `validate.js` checks in every theme, with a name that no theme in the gallery has. Otherwise it writes nothing, and the workflow answers in the issue with what to fix. A name without a letter from a to z or a digit gives the file `theme_<issue number>.json`.
 
 This script is called automatically by the [`theme-submission.yml`](../.github/workflows/theme-submission.yml) GitHub Actions workflow — it is not intended to be run manually.
 
@@ -273,7 +282,7 @@ npm run build:badges
 # or: node scripts/update-badges.js
 ```
 
-No output if badges are already correct. Prints `✅ README badges updated` when changes are made.
+Prints the counts, then `✅ README badges updated`, or `ℹ️  Badges already up to date` when nothing changed.
 
 ---
 
@@ -294,12 +303,28 @@ A single `docs/catalog.json` containing metadata for every preset in the reposit
 
 | Section | Data Included |
 |---|---|
-| `themes` | Name, description, author, version, per-mode OKLCH colors, feature flags (CSS, FX, gradient, overrides), import URL |
-| `canvasFx` | Name (from JSDoc `Title:` or filename), description, import URL |
+| `themes` | Name, description, author, version, per-mode OKLCH colors, the gray steps a theme sets itself, feature flags (CSS, FX, gradient, overrides), import URL |
+| `canvasFx` | Name (from JSDoc `Title:` or filename), description, whether it draws in the theme's colors, import URL |
 | `gradients` | Name, type (linear/radial/conic/mesh), animated flag, color stops, and the angle, intensity, speed, radial and mesh settings the site needs to draw it exactly, import URL |
 | `bundles` | Name, description, import URL |
 
-The catalog is rebuilt automatically by CI on every push to `main`. The static site in `docs/` fetches this file at runtime to draw the gallery, the home page's preset strips and the Studio's pickers.
+Each entry also has its file and the date it was added. CI rebuilds the catalog on every push to `main` that changes a preset, a schema or a script. The static site in `docs/` fetches this file at runtime to draw the gallery, the home page's preset strips and the Studio's pickers.
+
+---
+
+## `stamp-site.js`
+
+Adds a short hash of each script's and stylesheet's content to its address in the website's pages, as in `assets/ui.js?v=1a2b3c4d`. GitHub Pages lets a browser keep every file for ten minutes, each on its own, so right after an update a page could run a new script beside an old one, and its preview broke until the next reload.
+
+The deployment runs it on its own copy of `docs/`. The pages in the repository stay without stamps, so don't run it on `docs/` itself.
+
+### Usage
+
+```bash
+node scripts/stamp-site.js <folder of the website>
+```
+
+It stops with an error when a page names a script or a stylesheet that isn't there.
 
 ---
 

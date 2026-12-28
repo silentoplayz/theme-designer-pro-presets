@@ -135,8 +135,8 @@
   function modeDots(item, current) {
     const modes = UI.presentModes(item.modes);
     if (modes.length < 2) return '';
-    return `<span class="mode-dots" role="group" aria-label="Show mode">${modes.map((m) =>
-      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === current}" title="${m === 'oled' ? 'OLED' : m[0].toUpperCase() + m.slice(1)}" aria-label="${m}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
+    return `<span class="mode-dots" role="group" aria-label="Mode to preview">${modes.map((m) =>
+      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === current}" title="${m[0].toUpperCase() + m.slice(1)}" aria-label="${m}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
     ).join('')}</span>`;
   }
 
@@ -270,7 +270,7 @@
   $('drawer-share').addEventListener('click', (e) => {
     if (!drawerItem) return;
     const url = location.href.split('#')[0] + hashFor(drawerItem.file);
-    UI.copyText(url, e.currentTarget, 'Link to this preset copied');
+    UI.copyText(url, e.currentTarget, 'Gallery link copied');
   });
 
   function modeTable(item) {
@@ -280,7 +280,7 @@
       return `<div class="mode-cell">
         <div class="mode-cell-sw" style="background:${UI.modeSwatch(d, m)}"></div>
         <div class="mode-cell-body">
-          <span class="mode-cell-name">${m === 'oled' ? 'OLED' : m}</span>
+          <span class="mode-cell-name">${m}</span>
           <span class="mode-cell-val">H ${Math.round(d.h)} · C ${(d.c / 1000).toFixed(3)} · L ${d.l}%</span>
           ${flags.length ? `<div class="mode-cell-flags">${flags.map((f) => `<span class="badge">${f}</span>`).join('')}</div>` : ''}
         </div>
@@ -309,8 +309,8 @@
           <h2 class="drawer-title" id="drawer-title">${UI.esc(name)}</h2>
           <div class="drawer-meta">${meta.join('')}${extra}</div>
         </div>
-        ${modes.length > 1 ? `<div class="seg" id="drawer-modes" role="group" aria-label="Show mode">${modes.map((m, i) =>
-          `<button type="button" data-mode="${m}" aria-pressed="${i === 0}">${m === 'oled' ? 'OLED' : m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
+        ${modes.length > 1 ? `<div class="seg" id="drawer-modes" role="group" aria-label="Mode to preview">${modes.map((m, i) =>
+          `<button type="button" data-mode="${m}" aria-pressed="${i === 0}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
         ${item.description ? `<p class="drawer-desc">${UI.esc(item.description)}</p>` : ''}
         <div class="drawer-actions">
           <button type="button" class="btn btn-primary" data-act="install">${ICONS.install}Install on my Open WebUI</button>
@@ -328,8 +328,8 @@
           <span class="drawer-label">Or import it by hand</span>
           <ol class="howto">
             <li>Copy the import link above.</li>
-            <li>In Theme Designer Pro, open <b>Import</b> and paste the link.</li>
-            <li>Choose <b>Load URL</b>.</li>
+            <li>In the designer, open the tab for this kind of preset (<b>Themes</b>, <b>Canvas FX</b> or <b>Gradient</b>) and click the upload icon in the gallery's toolbar. Bundles go in <b>Themes</b>.</li>
+            <li>Paste the link and choose <b>Load URL</b>.</li>
           </ol>
         </div>
         <div class="drawer-section">
@@ -369,8 +369,8 @@
     if (!note) return;
     const t = UI.installTarget();
     note.innerHTML = t
-      ? `Installs to <b>${UI.esc(UI.hostOf(t))}</b>, ${t.scope === 'instance' ? 'the instance theme' : 'your own theme'}. <button type="button" class="linklike" data-install-setup>Change</button>`
-      : 'The first time, you tell this site where your Open WebUI is. <button type="button" class="linklike" data-install-setup>Set it now</button>';
+      ? `Opens ${t.scope === 'instance' ? 'the instance designer' : 'your personal designer'} on <b>${UI.esc(UI.hostOf(t))}</b>. <button type="button" class="linklike" data-install-setup>Change</button>`
+      : 'The first install asks for your Open WebUI address. <button type="button" class="linklike" data-install-setup>Enter it now</button>';
     note.querySelector('[data-install-setup]').addEventListener('click', () => UI.openInstallSetup());
   }
   document.addEventListener('tdp-install-target', renderInstallNote);

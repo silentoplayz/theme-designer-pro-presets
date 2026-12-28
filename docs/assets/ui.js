@@ -6,7 +6,9 @@
   const ROOT = document.body.getAttribute('data-root') || './';
   const REPO = 'https://github.com/silentoplayz/theme-designer-pro-presets';
   const RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/';
-  const MODE_ORDER = ['dark', 'oled', 'light', 'her'];
+  // The modes Open WebUI has. A theme file holds OLED and Her too, for versions
+  // before 0.14.0, and the site offers neither.
+  const MODE_ORDER = ['dark', 'light'];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
@@ -110,18 +112,19 @@
   }
 
   function modeSwatch(mode, modeKey) {
-    const vars = window.TDPEngine.modeVars(mode, modeKey);
-    if (modeKey === 'light' || modeKey === 'her') return vars['--color-gray-100'];
-    return vars['--color-gray-900'];
+    const vars = window.TDPEngine.themeVars(mode, modeKey);
+    return vars[modeKey === 'light' ? '--color-gray-100' : '--color-gray-900'];
   }
 
   // A small Open WebUI drawn with the theme's own ramp
   function miniHTML(mode, modeKey) {
-    const vars = window.TDPEngine.modeVars(mode, modeKey);
+    const vars = window.TDPEngine.themeVars(mode, modeKey);
     // A theme with a moving background gets a glow in its hue, as a hint of it
     const fx = mode && (mode.hasFX || mode.hasGradient);
     const glow = fx ? `--mh:${Math.round(mode.h || 0)};` : '';
-    return `<div class="mini${fx ? ' has-fx' : ''}" data-mode="${modeKey}" style="${esc(glow + varsStyle(vars))}" aria-hidden="true">
+    // One with colors of its own can be dark in Light, so its page isn't white
+    const own = mode && mode.overrides && mode.overrides['--color-gray-50'];
+    return `<div class="mini${fx ? ' has-fx' : ''}${own ? ' has-own' : ''}" data-mode="${modeKey}" style="${esc(glow + varsStyle(vars))}" aria-hidden="true">
       <div class="mini-side"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="mini-main">
         <div class="mini-bubble"></div>
@@ -178,42 +181,9 @@
     if (/webgpu/.test(f)) tags.push('WebGPU');
     else if (/webgl/.test(f) || /\(webgl\)/i.test(item.name || '')) tags.push('WebGL');
     if (/^context_/.test(f)) tags.push('Reacts to chat');
-    if (item.followsTheme) tags.push('Follows your theme');
+    if (item.followsTheme) tags.push('Follows theme');
     if (/^(tap_|touch_)|bubble_pop/.test(f)) tags.push('Interactive');
     return tags;
-  }
-
-  // The script runs inside a sandboxed, opaque-origin frame, in a Worker on
-  // an OffscreenCanvas: the same model as the designer and the full preview.
-  function fxSrcdoc(script) {
-    const json = JSON.stringify(script).replace(/</g, '\\u003c');
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#07070a}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas>
-<script type="application/json" id="src">${json}<\/script>
-<script>
-(function(){
-  var c=document.getElementById('c');
-  var src=JSON.parse(document.getElementById('src').textContent);
-  // Wait for a size: a script started at 0x0 can divide by it
-  var go=function(){
-  if(!innerWidth||!innerHeight){requestAnimationFrame(go);return}
-  var w=innerWidth,h=innerHeight;c.width=w;c.height=h;
-  try{
-    var url=URL.createObjectURL(new Blob([src],{type:'application/javascript'}));
-    var wk=new Worker(url);
-    var off=c.transferControlToOffscreen();
-    wk.postMessage({type:'init',canvas:off,width:w,height:h,env:{authToken:'',baseUrl:'',locale:navigator.language,timezone:'UTC'}},[off]);
-    var p=function(m){try{wk.postMessage(m)}catch(e){}};
-    var raf=null,mv=null;
-    addEventListener('mousemove',function(e){mv={type:'mousemove',x:e.clientX,y:e.clientY};if(!raf)raf=requestAnimationFrame(function(){raf=null;if(mv){p(mv);mv=null}})},{passive:true});
-    addEventListener('mousedown',function(e){p({type:'mousedown',x:e.clientX,y:e.clientY})},true);
-    addEventListener('mouseup',function(e){p({type:'mouseup',x:e.clientX,y:e.clientY})},true);
-    addEventListener('click',function(e){p({type:'click',x:e.clientX,y:e.clientY})},true);
-    addEventListener('resize',function(){if(innerWidth&&innerHeight)p({type:'resize',width:innerWidth,height:innerHeight})});
-  }catch(e){}
-  };
-  go();
-})();
-<\/script></body></html>`;
   }
 
   const scriptCache = new Map();
@@ -227,7 +197,8 @@
     return scriptCache.get(url);
   }
 
-  const supportsFx = typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.transferControlToOffscreen;
+  // The Docs page has no previews, so no engine either
+  const supportsFx = !!window.TDPEngine && window.TDPEngine.supportsFx;
 
   // One script plays at a time across the page
   const live = {
@@ -242,12 +213,7 @@
       try {
         const script = await fetchScript(url);
         if (token !== this.token) return;
-        const frame = document.createElement('iframe');
-        frame.setAttribute('sandbox', 'allow-scripts');
-        frame.setAttribute('title', 'Canvas FX preview');
-        frame.setAttribute('tabindex', '-1');
-        frame.srcdoc = fxSrcdoc(script);
-        thumb.appendChild(frame);
+        window.TDPEngine.mountEngineFrame(thumb, script);
         thumb.classList.add('is-live');
         setPlayLabel(thumb, true);
       } catch (e) {
@@ -332,6 +298,48 @@
     });
   }
 
+  // ---- The Themes tab in the mock's Settings ----
+  // The mock's designer has no gallery of its own: a page tells it what there
+  // is to pick and what is in use, and carries out what is picked in it.
+
+  const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
+  const listsOf = new WeakMap();
+  function designerLists(catalog) {
+    if (!catalog) return null;
+    if (!listsOf.has(catalog)) {
+      const byName = (a, b) => a.name.localeCompare(b.name);
+      const ramp = (t, key) => {
+        const vars = window.TDPEngine.themeVars((t.modes || {})[key] || (t.modes || {}).dark || null, key);
+        return STEPS.map((s) => vars['--color-gray-' + s]);
+      };
+      listsOf.set(catalog, {
+        themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
+        fx: (catalog.canvasFx || []).map((x) => ({ file: x.file, name: displayName(x), tags: fxTags(x).join(' · '), off: fxBlocked(x) })).sort(byName),
+        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), style: gradientStyle(g) })).sort(byName),
+      });
+    }
+    return listsOf.get(catalog);
+  }
+
+  // What somebody picked, as the presets themselves: { mode }, { palette },
+  // { theme }, { fx }, { gradient } or { none }. Null for anything else.
+  function designerPick(pick, catalog) {
+    const p = pick && typeof pick === 'object' ? pick : {};
+    if (p.mode === 'dark' || p.mode === 'light') return { mode: p.mode };
+    if (p.none) return { none: true };
+    for (const [kind, list] of [['theme', 'themes'], ['fx', 'canvasFx'], ['gradient', 'gradients']]) {
+      const item = p[kind] && ((catalog && catalog[list]) || []).find((x) => x.file === p[kind]);
+      if (item) return { [kind]: item };
+    }
+    const palette = {};
+    for (const [key, max] of [['h', 360], ['c', 150], ['l', 100]]) {
+      if (typeof p[key] === 'number' && p[key] >= 0 && p[key] <= max) palette[key] = p[key];
+    }
+    return Object.keys(palette).length ? { palette } : null;
+  }
+
+  const LOAD_FAILED = 'That preset didn\'t load. Check your connection and try again.';
+
   // ---- A live mock Open WebUI inside a viewport (home demo and Studio) ----
 
   const sourceCache = new Map();
@@ -380,8 +388,24 @@
     let chat = 'default';
     let collapsed = false;
     let mock = null;
+    // `designer`: { catalog(), now(), pick(what) } of the page, for the Themes tab
+    let ready = false, held = [];  // what a frame is told before it listens waits for it
+    const lists = () => designerLists(o.designer.catalog());
+    const tell = (data) => {
+      if (!frame || !frame.contentWindow) return;
+      try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer' }, data), '*'); } catch (e) {}
+    };
     window.addEventListener('message', (e) => {
       if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.__tdpPreview) return;
+      if (e.data.kind === 'ready') {
+        ready = true;
+        if (o.designer) tell({ lists: lists(), now: o.designer.now() });
+        held.splice(0).forEach(tell);
+      }
+      if (e.data.kind === 'designer' && o.designer) {
+        const picked = designerPick(e.data.pick, o.designer.catalog());
+        if (picked) o.designer.pick(picked);
+      }
       if (e.data.kind === 'chatchange' && typeof e.data.chat === 'string') chat = e.data.chat;
       if (e.data.kind === 'sidebarchange') collapsed = !!e.data.collapsed;
       if (e.data.kind === 'mockstate' && e.data.state) mock = e.data.state;
@@ -393,9 +417,13 @@
       show(opts) {
         const old = frame;
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
+        if (o.designer) built.designer = { now: o.designer.now(), lists: mock && mock.settings && mock.settings.tab ? lists() : null };
         const fresh = window.TDPEngine.mountMockFrame(viewport, window.TDPEngine.buildMockSrcdoc(built));
         fresh.setAttribute('title', title || 'Open WebUI preview');
+        const hadFocus = old && document.activeElement === old;
         frame = fresh;
+        ready = false;
+        if (hadFocus) fresh.focus();
         let timer = null;
         const done = () => {
           window.removeEventListener('message', onReady);
@@ -412,12 +440,27 @@
       clear() {
         if (frame) frame.remove();
         frame = null;
+        ready = false;
         if (msg) msg.hidden = false;
       },
       // Recolor the running mock without rebuilding it
       pushVars(vars) {
         if (!frame || !frame.contentWindow) return;
         try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
+        if (o.designer) tell({ now: o.designer.now() });
+      },
+      // The catalog is here, or something in use changed without a rebuild
+      designerChanged() {
+        if (o.designer) tell({ lists: lists(), now: o.designer.now() });
+      },
+      loadFailed() {
+        const data = { failed: LOAD_FAILED, now: o.designer.now() };
+        if (ready) tell(data);
+        else held.push(data);
+      },
+      openThemes() {
+        if (ready) tell({ open: true });
+        else held.push({ open: true });
       },
     };
   }
@@ -508,21 +551,21 @@
       setupDialog.setAttribute('closedby', 'any');
       setupDialog.innerHTML = `
         <form method="dialog" class="install-form">
-          <h2 class="h3" id="install-title">Install on your Open WebUI</h2>
-          <p class="muted">Tell this site where your Open WebUI is, once. Installing then opens your designer with the import ready, and you confirm it there.</p>
+          <h2 class="h3" id="install-title">Where to install</h2>
+          <p class="muted">Install opens the designer on your Open WebUI. Nothing is imported until you confirm it there. You enter the address once.</p>
           <label class="field">
-            <span class="field-label">Your Open WebUI address</span>
+            <span class="field-label">Open WebUI address</span>
             <input class="input" name="base" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="chat.example.com" required>
           </label>
           <fieldset class="install-scope">
-            <legend class="field-label">Install to</legend>
-            <label class="radio"><input type="radio" name="scope" value="me" checked><span><b>My theme</b><small>Your personal theme. Needs the Allow Personal Themes valve on.</small></span></label>
-            <label class="radio"><input type="radio" name="scope" value="instance"><span><b>The instance theme</b><small>The theme everyone sees. Admins only.</small></span></label>
+            <legend class="field-label">Designer to open</legend>
+            <label class="radio"><input type="radio" name="scope" value="me" checked><span><b>Personal</b><small>For a theme only you see. Needs the Allow Personal Themes valve, which is on by default.</small></span></label>
+            <label class="radio"><input type="radio" name="scope" value="instance"><span><b>Instance</b><small>For the theme users get unless they've made their own. Admins only.</small></span></label>
           </fieldset>
-          <p class="studio-hint">Needs Theme Designer Pro v1.11.0 or later on your Open WebUI. Sign in there in this browser first. The address stays in this browser and is never sent anywhere else. If your admin moved the designer, paste its full address.</p>
+          <p class="studio-hint">Sign in to your Open WebUI in this browser first. Type http:// before the address if it has no https. If an admin changed the Designer URL valve, paste the designer's full address. The address is saved in this browser only. Needs Theme Designer Pro v1.11.0 or later.</p>
           <p class="install-error hidden" role="alert"></p>
           <div class="cta-row">
-            <button class="btn btn-primary" value="save">Save and install</button>
+            <button class="btn btn-primary" value="save">Save</button>
             <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
           </div>
         </form>`;
@@ -613,6 +656,7 @@
     ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
+    designerLists, designerPick, LOAD_FAILED,
     gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, mockStage, wireFxThumbs, live, hashNum,
     installTarget, openInstallSetup, installPreset, installTheme, hostOf, installLink, normalizeBase,
   };

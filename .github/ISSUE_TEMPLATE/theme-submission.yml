@@ -9,7 +9,7 @@ body:
 
         Paste your exported theme JSON below. A bot will automatically validate it, generate a clean filename, and open a pull request — **no git required**.
 
-        **How to export:** In Theme Designer Pro → Theme Library → select your theme → click the **↓ Export** button → copy the JSON contents.
+        **How to export:** In Theme Designer Pro's **Themes** tab, press **↓** (Export theme) on your theme's card in the Theme Gallery, then copy the file's contents.
 
   - type: input
     id: name

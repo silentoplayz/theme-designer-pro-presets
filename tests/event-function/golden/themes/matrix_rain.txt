@@ -1,7 +1,7 @@
 # themes/matrix_rain.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 cc254353ca3d
+sha256 3003ba4c72d8
 dark: added from DEFAULT_MODE_DATA: accent accent2 accent3 gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: accent accent2 accent3 gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accent accent2 accent3 gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -167,90 +167,12 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 }
 
 /*[OWUI_PAL_DARK_END]*/
-/*[OWUI_PAL_OLED_START]*/
-/* --- OLED DARK MODE VARIABLES --- */
-html.dark[data-theme="oled-dark"]:not([style*="--app-bg"]), html[data-theme="oled-dark"]:not([style*="--app-bg"]) {
-  --app-base-0: oklch(0.800 0.040 148) !important;
-  --app-base-50: oklch(0.780 0.040 148) !important;
-  --app-base-100: oklch(0.740 0.040 148) !important;
-  --app-base-200: oklch(0.720 0.040 148) !important;
-  --app-base-300: oklch(0.650 0.040 148) !important;
-  --app-base-400: oklch(0.570 0.040 148) !important;
-  --app-base-500: oklch(0.490 0.040 148) !important;
-  --app-base-600: oklch(0.310 0.040 148) !important;
-  --app-base-700: oklch(0.220 0.040 148) !important;
-  --app-base-800: oklch(0.120 0.040 148) !important;
-  --app-base-850: oklch(0.070 0.040 148) !important;
-  --app-base-900: oklch(0.000 0.040 148) !important;
-  --app-base-950: oklch(0.000 0.040 148) !important;
-  --app-base-1000: color-mix(in oklab, oklch(0.000 0.040 148), black 60%) !important;
-  --app-bg: oklch(0.000 0.040 148) !important;
-  --app-fg: oklch(0.800 0.040 148) !important;
-  --color-gray-50: var(--app-base-50) !important;
-  --color-gray-100: var(--app-base-100) !important;
-  --color-gray-200: var(--app-base-200) !important;
-  --color-gray-300: var(--app-base-300) !important;
-  --color-gray-400: var(--app-base-400) !important;
-  --color-gray-500: var(--app-base-500) !important;
-  --color-gray-600: var(--app-base-600) !important;
-  --color-gray-700: var(--app-base-700) !important;
-  --color-gray-800: var(--app-base-800) !important;
-  --color-gray-850: var(--app-base-850) !important;
-  --color-gray-900: var(--app-base-900) !important;
-  --color-gray-950: var(--app-base-950) !important;
-}
-html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
-  --tdp-accent: oklch(0.74 0.160 148.0) !important;
-  --tdp-accent-2: oklch(0.74 0.160 188.0) !important;
-  --tdp-accent-3: oklch(0.74 0.160 108.0) !important;
-}
-
-/*[OWUI_PAL_OLED_END]*/
-/*[OWUI_PAL_HER_START]*/
-/* --- HER MODE VARIABLES --- */
-html.her:not([style*="--app-bg"]), html[data-theme="her"]:not([style*="--app-bg"]) {
-  --app-base-0: oklch(1.000 0.024 172) !important;
-  --app-base-50: oklch(0.980 0.024 172) !important;
-  --app-base-100: oklch(0.940 0.024 172) !important;
-  --app-base-200: oklch(0.920 0.024 172) !important;
-  --app-base-300: oklch(0.850 0.024 172) !important;
-  --app-base-400: oklch(0.770 0.024 172) !important;
-  --app-base-500: oklch(0.690 0.024 172) !important;
-  --app-base-600: oklch(0.510 0.024 172) !important;
-  --app-base-700: oklch(0.420 0.024 172) !important;
-  --app-base-800: oklch(0.320 0.024 172) !important;
-  --app-base-850: oklch(0.270 0.024 172) !important;
-  --app-base-900: oklch(0.200 0.024 172) !important;
-  --app-base-950: oklch(0.160 0.024 172) !important;
-  --app-base-1000: oklch(0.000 0.024 172) !important;
-  --app-bg: oklch(1.000 0.024 172) !important;
-  --app-fg: oklch(0.000 0.024 172) !important;
-  --color-gray-50: var(--app-base-50) !important;
-  --color-gray-100: var(--app-base-100) !important;
-  --color-gray-200: var(--app-base-200) !important;
-  --color-gray-300: var(--app-base-300) !important;
-  --color-gray-400: var(--app-base-400) !important;
-  --color-gray-500: var(--app-base-500) !important;
-  --color-gray-600: var(--app-base-600) !important;
-  --color-gray-700: var(--app-base-700) !important;
-  --color-gray-800: var(--app-base-800) !important;
-  --color-gray-850: var(--app-base-850) !important;
-  --color-gray-900: var(--app-base-900) !important;
-  --color-gray-950: var(--app-base-950) !important;
-}
-html.her, html[data-theme="her"] {
-  --tdp-accent: oklch(0.56 0.096 172.0) !important;
-  --tdp-accent-2: oklch(0.56 0.096 212.0) !important;
-  --tdp-accent-3: oklch(0.56 0.096 132.0) !important;
-}
-
-/*[OWUI_PAL_HER_END]*/
 /*[OWUI_VARS_END]*/
 
 
 
 #=# designer: generateThemeSections structural
-@shared 5c7c3356ef71
+@shared 0d0438d17516
 
 #=# designer: generateThemeSections gradient
 /*[OWUI_LIVE_GRADIENT_START]*/
@@ -304,33 +226,11 @@ each mode's customCSS, changed:
 + & {
 - lines 191-191 (1): 'html { scrollbar-color: var(--mx-line) transparent; }' .. 'html { scrollbar-color: var(--mx-line) transparent; }'
 + & { scrollbar-color: var(--mx-line) transparent; }
-- lines 193-193 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
 + 
 + }
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html.dark[data-theme="oled-dark"], html[data-theme="oled-dark"] {
-+ & {
-- lines 239-239 (1): 'html { scrollbar-color: var(--mx-line) transparent; }' .. 'html { scrollbar-color: var(--mx-line) transparent; }'
-+ & { scrollbar-color: var(--mx-line) transparent; }
-- lines 241-241 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html.her, html[data-theme="her"] {
-+ & {
-- lines 287-287 (1): 'html { scrollbar-color: var(--mx-line) transparent; }' .. 'html { scrollbar-color: var(--mx-line) transparent; }'
-+ & { scrollbar-color: var(--mx-line) transparent; }
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
 + 
 
 #=# designer: generateCoreCSS
@@ -447,7 +347,7 @@ _safe_subset_css, changed:
 + /* owui-theme-designer-pro:end */
 
 #=# python: _postprocess_sections canvas_fx=off default valves: structural
-@shared 467e5a9b90c5
+@shared c3ab04b2b60b
 
 #=# python: /theme.css canvas_fx=off default valves
 = its _postprocess_sections, joined
@@ -487,8 +387,8 @@ rest = changes to the saved state, canvas_fx=off auth_theming=off
 #=# python: _strip_canvas_scripts
 dark.canvasScript: removed
 light.canvasScript: removed
-oled.canvasScript: removed
-her.canvasScript: removed
+oled: removed
+her: removed
 
 #=# python: no sections file: _safe_subset_css default valves
 = _safe_subset_css default valves
@@ -504,28 +404,12 @@ data-theme 'dark', class 'dark'
 data-theme 'dark', class 'dark'
 = the page of: default valves, /auth, dark, sections
 
-#=# bootloader: enforceTheme default valves, /auth, oled-dark, sections
-data-theme 'oled-dark', class 'dark'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /auth, oled-dark, flat css only
-data-theme 'oled-dark', class 'dark'
-= the page of: default valves, /auth, dark, sections
-
 #=# bootloader: enforceTheme default valves, /auth, light, sections
 data-theme 'light', class 'light'
 = the page of: default valves, /auth, dark, sections
 
 #=# bootloader: enforceTheme default valves, /auth, light, flat css only
 data-theme 'light', class 'light'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /auth, her, sections
-data-theme 'her', class 'her'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /auth, her, flat css only
-data-theme 'her', class 'her'
 = the page of: default valves, /auth, dark, sections
 
 #=# bootloader: enforceTheme default valves, /, dark, sections
@@ -540,18 +424,6 @@ data-theme 'dark', class 'dark'
 data-theme 'dark', class 'dark'
 = the page of: default valves, /auth, dark, sections
 
-#=# bootloader: enforceTheme default valves, /, oled-dark, sections
-data-theme 'oled-dark', class 'dark'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /, oled-dark, flat css only
-data-theme 'oled-dark', class 'dark'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /, oled-dark, personal theme
-data-theme 'oled-dark', class 'dark'
-= the page of: default valves, /auth, dark, sections
-
 #=# bootloader: enforceTheme default valves, /, light, sections
 data-theme 'light', class 'light'
 = the page of: default valves, /auth, dark, sections
@@ -564,48 +436,20 @@ data-theme 'light', class 'light'
 data-theme 'light', class 'light'
 = the page of: default valves, /auth, dark, sections
 
-#=# bootloader: enforceTheme default valves, /, her, sections
-data-theme 'her', class 'her'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /, her, flat css only
-data-theme 'her', class 'her'
-= the page of: default valves, /auth, dark, sections
-
-#=# bootloader: enforceTheme default valves, /, her, personal theme
-data-theme 'her', class 'her'
-= the page of: default valves, /auth, dark, sections
-
 #=# bootloader: enforceTheme every valve flipped, /auth, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-610 (534): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
-
-#=# bootloader: enforceTheme every valve flipped, /auth, oled-dark, sections
-data-theme 'oled-dark', class 'dark'
-= the page of: every valve flipped, /auth, dark, sections
+- lines 77-412 (336): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'
-= the page of: every valve flipped, /auth, dark, sections
-
-#=# bootloader: enforceTheme every valve flipped, /auth, her, sections
-data-theme 'her', class 'her'
 = the page of: every valve flipped, /auth, dark, sections
 
 #=# bootloader: enforceTheme every valve flipped, /, dark, sections
 data-theme 'dark', class 'dark'
 = /theme.css
 
-#=# bootloader: enforceTheme every valve flipped, /, oled-dark, sections
-data-theme 'oled-dark', class 'dark'
-= the page of: every valve flipped, /, dark, sections
-
 #=# bootloader: enforceTheme every valve flipped, /, light, sections
 data-theme 'light', class 'light'
-= the page of: every valve flipped, /, dark, sections
-
-#=# bootloader: enforceTheme every valve flipped, /, her, sections
-data-theme 'her', class 'her'
 = the page of: every valve flipped, /, dark, sections

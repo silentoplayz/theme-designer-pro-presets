@@ -195,19 +195,19 @@
   x.font = '600 68px Geist';
   x.letterSpacing = '-2.4px';
   x.fillStyle = ok(0.97, 0.005, SITE_H);
-  x.fillText('Make Open WebUI', L - 3, 230);
-  x.fillText('look like', L - 3, 308);
-  const lw = x.measureText('look like ').width;
+  x.fillText('A', L - 3, 230);
+  const aw = x.measureText('A ').width;
+  x.fillText('inside Open WebUI', L - 3, 308);
   x.letterSpacing = '-0.5px';
   x.font = 'italic 400 80px "Instrument Serif"';
   x.fillStyle = ok(0.8, 0.14, SITE_H);
-  x.fillText('yours.', L - 3 + lw, 308);
+  x.fillText('theme designer', L - 3 + aw, 230);
   x.letterSpacing = '0px';
 
   x.font = '400 25px Geist';
   x.fillStyle = ok(0.84, 0.012, SITE_H);
-  x.fillText('Palettes from one hue, animated Canvas FX,', L, 378);
-  x.fillText('gradients and custom CSS for Open WebUI.', L, 412);
+  x.fillText('Palettes, gradients, animated backgrounds,', L, 378);
+  x.fillText('see-through panels and custom CSS.', L, 412);
 
   // chips
   let cx = L;

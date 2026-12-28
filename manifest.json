@@ -1,13 +1,13 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-10-31T22:08:17.103Z",
+  "generated": "2026-12-28T00:44:35.065Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "themes": {
     "aether_nebula_flow": {
       "name": "Aether Nebula",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Every mode designed, Light and Her included.",
+      "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Designed for Dark and Light alike.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/aether_nebula_flow.json",
       "file": "themes/aether_nebula_flow.json"
     },
@@ -15,7 +15,7 @@
       "name": "Amber Command: 1979",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light and Her print the same terminal in amber ink on warm paper.",
+      "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light prints the same terminal in amber ink on warm paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/amber_command_1979.json",
       "file": "themes/amber_command_1979.json"
     },
@@ -23,7 +23,7 @@
       "name": "Amethyst",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Violet glass over a deep amethyst gradient in Dark, pale lilac in Light, orchid in Her. Headings, links and the input ring take the stone's violet.",
+      "description": "Violet glass over a deep amethyst gradient in Dark, pale lilac in Light. Headings, links and the input ring take the stone's violet.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/amethyst.json",
       "file": "themes/amethyst.json"
     },
@@ -31,7 +31,7 @@
       "name": "Apollo Analogue Futurism",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light and Her are cream and warm beige panels with dark lettering.",
+      "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light has cream panels with dark lettering.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/apollo_analogue_futurism.json",
       "file": "themes/apollo_analogue_futurism.json"
     },
@@ -39,23 +39,327 @@
       "name": "ASCII Big Fish Eat Little Fish",
       "version": "1.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, true black on OLED, a pale lagoon in Light and sea glass in Her. MIT licensed, copyright 2026 drewdi.",
+      "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_big_fish.json",
       "file": "themes/ascii_big_fish.json"
     },
+    "ascii_cloud_drift": {
+      "name": "ASCII Cloud Drift",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A sky painted in character tiles: puffy clouds drift past at three depths under a slow sun while flocks of birds flap across, quiet behind the chat, with a hot-air balloon rising through now and then. A golden sun and a red balloon in a twilight blue sky in Dark, and a pale day sky in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_cloud_drift.json",
+      "file": "themes/ascii_cloud_drift.json"
+    },
+    "ascii_dragon": {
+      "name": "ASCII Dragon",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_dragon.json",
+      "file": "themes/ascii_dragon.json"
+    },
+    "ascii_fireflies": {
+      "name": "ASCII Fireflies",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A night meadow painted in characters: fireflies wander and blink over swaying grass and wildflowers under a tree and twinkling stars, quiet behind the chat, with the whole meadow flashing in sync now and then. Yellow-green lights, violet flowers and green grass in a deep forest night in Dark, and a soft dusk in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_fireflies.json",
+      "file": "themes/ascii_fireflies.json"
+    },
     "ascii_hallows_eve": {
       "name": "ASCII Hallow's Eve",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_hallows_eve.json",
       "file": "themes/ascii_hallows_eve.json"
     },
+    "ascii_honu_lagoon": {
+      "name": "ASCII Honu Lagoon",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A Hawaiian lagoon painted in character tiles: green sea turtles glide past, little yellow fish dart in schools and sea grass sways over sand and rocks under a rippling surface, quiet behind the chat, with a pod of spinner dolphins racing by now and then. Green turtles, golden fish and coral in deep teal water in Dark, and a bright shallow lagoon in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_honu_lagoon.json",
+      "file": "themes/ascii_honu_lagoon.json"
+    },
+    "ascii_jellyfish": {
+      "name": "ASCII Jellyfish",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The deep sea painted in character tiles: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down, quiet behind the chat, with a bloom of tiny jellies rising together now and then. Cyan, violet and pink jellies in a midnight ocean in Dark, and pale shallows in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_jellyfish.json",
+      "file": "themes/ascii_jellyfish.json"
+    },
+    "ascii_koi_pond": {
+      "name": "ASCII Koi Pond",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A koi pond seen from above, painted in character tiles: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, while rain rings spread on the water, quiet behind the chat, with a dragonfly landing on a pad now and then. Orange, gold and white koi, pink lotus and green pads in dark jade water, and a pale pond in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_koi_pond.json",
+      "file": "themes/ascii_koi_pond.json"
+    },
+    "ascii_moonlit": {
+      "name": "ASCII Moonlit",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A quiet late night painted in character tiles and kept dim for low strain: a full moon with a faint halo, thin clouds, sparse stars, dark hills and a still lake holding the moon's broken reflection, with a shooting star slipping past now and then. A subdued, low-contrast palette of moonlight, slate and sage, with chat text softened a touch, and a misty grey dawn in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_moonlit.json",
+      "file": "themes/ascii_moonlit.json"
+    },
+    "ascii_murmuration": {
+      "name": "ASCII Murmuration",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_murmuration.json",
+      "file": "themes/ascii_murmuration.json"
+    },
+    "ascii_paper_boats": {
+      "name": "ASCII Paper Boats",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Paper boats painted in character tiles: plain and colored boats bob on rows of rolling waves while soft rain falls and splashes, quiet behind the chat, with a paper crane flapping across the sky now and then. Cream, gold, red and teal paper on a rainy blue evening in Dark, and a pale rainy day in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_paper_boats.json",
+      "file": "themes/ascii_paper_boats.json"
+    },
+    "ascii_reef": {
+      "name": "ASCII Reef",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A reef painted in character tiles: kelp sways over coral and sand while schools of fish swim past and bubbles rise, quiet behind the chat, with a whale gliding by far behind now and then. Golden fish, pink coral and green kelp in deep blue water in Dark, and a bright lagoon in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_reef.json",
+      "file": "themes/ascii_reef.json"
+    },
+    "ascii_revelation": {
+      "name": "ASCII Revelation",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_revelation.json",
+      "file": "themes/ascii_revelation.json"
+    },
+    "ascii_snow_village": {
+      "name": "ASCII Snow Village",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A winter village painted in character tiles: pines and cabins with lit windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths, quiet behind the chat, with a fox trotting through now and then. Amber windows, red cabins and green pines over a deep blue night in Dark, and a pale snowy day in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_snow_village.json",
+      "file": "themes/ascii_snow_village.json"
+    },
+    "ascii_specter": {
+      "name": "ASCII Specter",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_specter.json",
+      "file": "themes/ascii_specter.json"
+    },
+    "ascii_starry_night": {
+      "name": "ASCII Starry Night",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_starry_night.json",
+      "file": "themes/ascii_starry_night.json"
+    },
+    "ascii_tree_of_life": {
+      "name": "ASCII Tree of Life",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_tree_of_life.json",
+      "file": "themes/ascii_tree_of_life.json"
+    },
+    "ascii_wallpapers_alpine_dawn": {
+      "name": "Alpine Dawn (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_alpine_dawn.json",
+      "file": "themes/ascii_wallpapers_alpine_dawn.json"
+    },
+    "ascii_wallpapers_aurora": {
+      "name": "Aurora (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_aurora.json",
+      "file": "themes/ascii_wallpapers_aurora.json"
+    },
+    "ascii_wallpapers_autumn_leaves": {
+      "name": "Autumn Leaves (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_autumn_leaves.json",
+      "file": "themes/ascii_wallpapers_autumn_leaves.json"
+    },
+    "ascii_wallpapers_bamboo_grove": {
+      "name": "Bamboo Grove (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_bamboo_grove.json",
+      "file": "themes/ascii_wallpapers_bamboo_grove.json"
+    },
+    "ascii_wallpapers_cloud_drift": {
+      "name": "Cloud Drift (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_cloud_drift.json",
+      "file": "themes/ascii_wallpapers_cloud_drift.json"
+    },
+    "ascii_wallpapers_digital_rain": {
+      "name": "Digital Rain (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_digital_rain.json",
+      "file": "themes/ascii_wallpapers_digital_rain.json"
+    },
+    "ascii_wallpapers_ember_dunes": {
+      "name": "Ember Dunes (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_ember_dunes.json",
+      "file": "themes/ascii_wallpapers_ember_dunes.json"
+    },
+    "ascii_wallpapers_fireflies": {
+      "name": "Fireflies (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_fireflies.json",
+      "file": "themes/ascii_wallpapers_fireflies.json"
+    },
+    "ascii_wallpapers_honu_lagoon": {
+      "name": "Honu Lagoon (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_honu_lagoon.json",
+      "file": "themes/ascii_wallpapers_honu_lagoon.json"
+    },
+    "ascii_wallpapers_jellyfish": {
+      "name": "Jellyfish (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_jellyfish.json",
+      "file": "themes/ascii_wallpapers_jellyfish.json"
+    },
+    "ascii_wallpapers_koi_pond": {
+      "name": "Koi Pond (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_koi_pond.json",
+      "file": "themes/ascii_wallpapers_koi_pond.json"
+    },
+    "ascii_wallpapers_lava_lamp": {
+      "name": "Lava Lamp (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_lava_lamp.json",
+      "file": "themes/ascii_wallpapers_lava_lamp.json"
+    },
+    "ascii_wallpapers_moonlit": {
+      "name": "Moonlit (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_moonlit.json",
+      "file": "themes/ascii_wallpapers_moonlit.json"
+    },
+    "ascii_wallpapers_morning_tide": {
+      "name": "Morning Tide (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_morning_tide.json",
+      "file": "themes/ascii_wallpapers_morning_tide.json"
+    },
+    "ascii_wallpapers_night_rain": {
+      "name": "Night Rain (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_night_rain.json",
+      "file": "themes/ascii_wallpapers_night_rain.json"
+    },
+    "ascii_wallpapers_paper_boats": {
+      "name": "Paper Boats (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_paper_boats.json",
+      "file": "themes/ascii_wallpapers_paper_boats.json"
+    },
+    "ascii_wallpapers_retro_sunset": {
+      "name": "Retro Sunset (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_retro_sunset.json",
+      "file": "themes/ascii_wallpapers_retro_sunset.json"
+    },
+    "ascii_wallpapers_sakura": {
+      "name": "Sakura (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sakura.json",
+      "file": "themes/ascii_wallpapers_sakura.json"
+    },
+    "ascii_wallpapers_sky_lanterns": {
+      "name": "Sky Lanterns (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sky_lanterns.json",
+      "file": "themes/ascii_wallpapers_sky_lanterns.json"
+    },
+    "ascii_wallpapers_snowfall": {
+      "name": "Snowfall (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_snowfall.json",
+      "file": "themes/ascii_wallpapers_snowfall.json"
+    },
+    "ascii_wallpapers_spiral_galaxy": {
+      "name": "Spiral Galaxy (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_spiral_galaxy.json",
+      "file": "themes/ascii_wallpapers_spiral_galaxy.json"
+    },
+    "ascii_wallpapers_windy_meadow": {
+      "name": "Windy Meadow (ASCII Wallpapers)",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_windy_meadow.json",
+      "file": "themes/ascii_wallpapers_windy_meadow.json"
+    },
+    "ascii_wonderland_syndrome": {
+      "name": "ASCII Wonderland Syndrome",
+      "version": "1.0.1",
+      "author": "silentoplayz (G30)",
+      "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wonderland_syndrome.json",
+      "file": "themes/ascii_wonderland_syndrome.json"
+    },
     "astral_projection": {
       "name": "Astral Projection",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light and Her keep the same star chart, drawn in deep blue and lilac ink on pale paper.",
+      "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light keeps the same star chart, drawn in deep blue ink on pale paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/astral_projection.json",
       "file": "themes/astral_projection.json"
     },
@@ -63,7 +367,7 @@
       "name": "Bio-Digital Synthesis",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings, Her a soft pink with teal ones.",
+      "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bio_digital_synthesis.json",
       "file": "themes/bio_digital_synthesis.json"
     },
@@ -71,7 +375,7 @@
       "name": "Bioluminescence",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light and Her are sunlit shallow water, with caustics on pale sand and teal ink.",
+      "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light is sunlit shallow water, with caustics on pale sand and teal ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bioluminescence.json",
       "file": "themes/bioluminescence.json"
     },
@@ -79,7 +383,7 @@
       "name": "Blue Lightning",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light and Her keep the storm in slate and periwinkle ink on a pale sky.",
+      "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light keeps the storm in slate ink on a pale sky.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json",
       "file": "themes/blue_lightning.json"
     },
@@ -87,7 +391,7 @@
       "name": "Chongqing Fog City",
       "version": "1.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night, true black on OLED, pale mist in Light and a warm lantern haze in Her.",
+      "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json",
       "file": "themes/chongqing_fog_city.json"
     },
@@ -95,7 +399,7 @@
       "name": "Emerald",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Green glass over a deep emerald gradient in Dark, pale mint in Light, warmer jade in Her. Headings, links and the input ring take the stone's green.",
+      "description": "Green glass over a deep emerald gradient in Dark, pale mint in Light. Headings, links and the input ring take the stone's green.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/emerald.json",
       "file": "themes/emerald.json"
     },
@@ -103,7 +407,7 @@
       "name": "Entropy Data Storm",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light and Her set the same marks on concrete gray and warm cream.",
+      "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json",
       "file": "themes/entropy_data_storm.json"
     },
@@ -111,9 +415,17 @@
       "name": "Four Seasons",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "One season in each mode: a summer night with fireflies over the grass in Dark, falling autumn leaves on warm parchment in Light, snow on a winter night in OLED, and butterflies in a spring garden in Her. Each mode has its own palette and accent.",
+      "description": "Two of the four seasons, one for each mode: a summer night with fireflies over the grass in Dark, and falling autumn leaves on warm parchment in Light. Each has its own palette and accent.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/four_seasons_desynced.json",
       "file": "themes/four_seasons_desynced.json"
+    },
+    "frosted_glass": {
+      "name": "Frosted Glass",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Clear frosted glass over your own picture. Set a Chat Background Image in Settings > Preferences, or on a model or folder: it shows sharp on the home page and frosts behind a conversation, under a glass sidebar, composer, menus, tooltips and dialogs with a lit rim and glass lines. Smoked glass in Dark and milk glass in Light. One setting, --glass-strength, sets blur and tint together.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/frosted_glass.json",
+      "file": "themes/frosted_glass.json"
     },
     "gemstone_glow": {
       "name": "Gemstone Glow",
@@ -127,7 +439,7 @@
       "name": "Iridescent Liquid Glass",
       "version": "1.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night, true black on OLED, pearl in Light and a rosier pearl in Her.",
+      "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/iridescent_liquid_glass.json",
       "file": "themes/iridescent_liquid_glass.json"
     },
@@ -135,7 +447,7 @@
       "name": "Plasma Core",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light and Her show the core as colored ink on pale steel and warm sand.",
+      "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light shows the core as colored ink on pale steel.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/kinetic_thermal_plasma_core.json",
       "file": "themes/kinetic_thermal_plasma_core.json"
     },
@@ -143,15 +455,23 @@
       "name": "Koi Pond",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Every mode is the same pond: deep teal at night, true black on OLED, and pale clear water in Light and Her.",
+      "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Both modes are the same pond: deep teal at night and pale clear water in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json",
       "file": "themes/koi_pond.json"
+    },
+    "lantern_festival": {
+      "name": "Lantern Festival",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Paper lanterns lit from inside rise beside the chat and mirror on still water, quiet behind the chat, with now and then a cluster released together and one more for every tap. Amber glow, vermilion paper and jade water over an indigo night in Dark, and warm rice paper in Light.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lantern_festival.json",
+      "file": "themes/lantern_festival.json"
     },
     "lumina_aurora": {
       "name": "Lumina Aurora",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark, true black in OLED, pale lavender in Light and orchid in Her.",
+      "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark and pale lavender in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lumina_aurora.json",
       "file": "themes/lumina_aurora.json"
     },
@@ -159,7 +479,7 @@
       "name": "Matrix Rain",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light and Her keep the green as ink on pale paper.",
+      "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light keeps the green as ink on pale paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/matrix_rain.json",
       "file": "themes/matrix_rain.json"
     },
@@ -167,7 +487,7 @@
       "name": "Midsummer",
       "version": "2.0.0",
       "author": "Claude",
-      "description": "A summer day in four modes: fireflies over the meadow at night in Dark, a sky that follows your clock over sage in Light, slow constellations on true black in OLED, and rising embers in honey and parchment at golden hour in Her.",
+      "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json",
       "file": "themes/midsummer.json"
     },
@@ -175,7 +495,7 @@
       "name": "Molten Forge",
       "version": "1.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, true black on OLED, warm ash in Light and terracotta ash in Her.",
+      "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, and warm ash in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/molten_forge.json",
       "file": "themes/molten_forge.json"
     },
@@ -183,7 +503,7 @@
       "name": "Neo-Tactical Archive",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual, Her as desert sand.",
+      "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json",
       "file": "themes/neo_tactical_archive_01.json"
     },
@@ -191,7 +511,7 @@
       "name": "Obsidian",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Black volcanic glass with no color: neutral grays, a faint black-to-navy gradient in Dark, pure black in OLED and cool or warm paper grays in Light and Her.",
+      "description": "Black volcanic glass with no color: neutral grays, with a faint black-to-navy gradient in Dark and cool paper grays in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/obsidian.json",
       "file": "themes/obsidian.json"
     },
@@ -199,7 +519,7 @@
       "name": "Parallax Vista",
       "version": "1.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, true black on OLED, a pale lavender morning in Light and an apricot dawn in Her.",
+      "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/parallax_vista.json",
       "file": "themes/parallax_vista.json"
     },
@@ -207,7 +527,7 @@
       "name": "Pink Hues",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark, true black with pink accents in OLED, pale blush in Light and peach in Her.",
+      "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark and pale blush in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pink_hues.json",
       "file": "themes/pink_hues.json"
     },
@@ -215,7 +535,7 @@
       "name": "Project Singularity",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light and Her show the same distortion as faint ink on pale lavender and orchid.",
+      "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json",
       "file": "themes/project_singularity.json"
     },
@@ -223,7 +543,7 @@
       "name": "Rosé Pine",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A port of the Rosé Pine palette: Main in Dark, Moon's accents on true black in OLED, Dawn in Light, and a rose-lit Dawn in Her. Iris, foam, pine, rose and love mark headings, links and focus.",
+      "description": "A port of the Rosé Pine palette: Main in Dark and Dawn in Light. Iris, foam, pine, rose and love mark headings, links and focus.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/rose_pine.json",
       "file": "themes/rose_pine.json"
     },
@@ -231,7 +551,7 @@
       "name": "Ruby",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Crimson glass over a deep ruby gradient in Dark, pale rose in Light, coral in Her. Headings, links and the input ring take the stone's red.",
+      "description": "Crimson glass over a deep ruby gradient in Dark, pale rose in Light. Headings, links and the input ring take the stone's red.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ruby.json",
       "file": "themes/ruby.json"
     },
@@ -239,7 +559,7 @@
       "name": "Sapphire",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Blue glass over a deep sapphire gradient in Dark, pale sky in Light, periwinkle in Her. Headings, links and the input ring take the stone's blue.",
+      "description": "Blue glass over a deep sapphire gradient in Dark, pale sky in Light. Headings, links and the input ring take the stone's blue.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sapphire.json",
       "file": "themes/sapphire.json"
     },
@@ -247,7 +567,7 @@
       "name": "Solar Flare",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Amber dark in Dark, true black in OLED, champagne in Light and rose gold in Her.",
+      "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Deep amber in Dark and champagne in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/solar_flare.json",
       "file": "themes/solar_flare.json"
     },
@@ -255,7 +575,7 @@
       "name": "Sovereign",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark, true black in OLED, cool porcelain in Light and slate wisteria in Her.",
+      "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark and cool porcelain in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json",
       "file": "themes/sovereign.json"
     },
@@ -263,7 +583,7 @@
       "name": "Synthwave 1984",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light and Her are a pastel vaporwave daylight in lavender and aqua.",
+      "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/synthwave_1984.json",
       "file": "themes/synthwave_1984.json"
     },
@@ -271,7 +591,7 @@
       "name": "The Cyanotype",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light and Her turn it into blueprint ink on a white page and violet diazo ink on a pale one.",
+      "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light turns it into blueprint ink on a white page.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_cyanotype.json",
       "file": "themes/the_cyanotype.json"
     },
@@ -279,7 +599,7 @@
       "name": "Toxic Nebula",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light and Her are pale lilac and orchid lab glass with deep green ink.",
+      "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json",
       "file": "themes/toxic_nebula_smog_core.json"
     },
@@ -287,7 +607,7 @@
       "name": "Windows Hot Dog Stand",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "The Windows 3.1 Hot Dog Stand colors, ketchup red, mustard yellow and black, with flat drop shadows. Dark is a deep red page with a black sidebar, Light a mustard page, Her a bun-colored page with a mustard sidebar, OLED black with red edges.",
+      "description": "The Windows 3.1 Hot Dog Stand colors, ketchup red, mustard yellow and black, with flat drop shadows. Dark is a deep red page with a black sidebar, Light a mustard page.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/windows_hotdog_stand.json",
       "file": "themes/windows_hotdog_stand.json"
     }

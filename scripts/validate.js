@@ -3,9 +3,8 @@
 /**
  * Validate Presets Against JSON Schemas
  *
- * Uses Ajv (JSON Schema draft-07) for structural validation, plus
- * supplementary manual checks for rules schemas cannot express
- * (DOM-access guards, file-path conventions, updateUrl matching, etc.).
+ * Holds every file to the rules in checks.js, and to where it belongs
+ * (file-path conventions, copies that have to match, backup flags).
  *
  * Exits with code 1 if any validation errors are found.
  *
@@ -15,11 +14,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const Ajv = require('ajv');
-const addFormats = require('ajv-formats');
+const { checkSchema, checkCanvasScript, checkTheme } = require('./checks');
 
 const ROOT = path.resolve(__dirname, '..');
-const SCHEMAS_DIR = path.join(ROOT, 'schemas');
 
 let errors = 0;
 let warnings = 0;
@@ -39,77 +36,13 @@ function pass(file) {
   checked++;
 }
 
-// ── Schema Setup ──
-
-const ajv = new Ajv({ allErrors: true, strict: false });
-addFormats(ajv);
-
-// Load and compile schemas
-// Schema loading order matters: referenced schemas must be registered before
-// schemas that use $ref to point to them (e.g. everything.schema.json refs
-// gradient-preset.schema.json and theme.schema.json).
-const referencedSchemas = ['gradient-preset.schema.json', 'theme.schema.json'];
-const topLevelSchemas = {
-  theme: 'theme.schema.json',
-  gradient: 'gradient-preset.schema.json',
-  canvas: 'canvas-preset.schema.json',
-  css: 'css-preset.schema.json',
-  manifest: 'manifest.schema.json',
-  // everything must be last — it $refs gradient and theme schemas
-  everything: 'everything.schema.json',
-};
-
-// Pre-register referenced schemas by filename so $ref resolves
-for (const filename of referencedSchemas) {
-  const schemaPath = path.join(SCHEMAS_DIR, filename);
-  if (fs.existsSync(schemaPath)) {
-    try {
-      const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-      schema.$id = filename; // ajv resolves $ref by $id
-      ajv.addSchema(schema);
-    } catch (e) {
-      console.error(`Failed to load referenced schema ${filename}: ${e.message}`);
-    }
-  }
+// Runs a check of checks.js on a file, which counts as fine if it found no error
+function check(file, run) {
+  const before = errors, about = (mode) => mode ? `${file} (${mode})` : file;
+  run({ fail: (what, mode) => fail(about(mode), what), warn: (what, mode) => warn(about(mode), what) });
+  if (errors === before) pass(file);
 }
-
-// Compile validators for each schema
-const validators = {};
-for (const [key, filename] of Object.entries(topLevelSchemas)) {
-  const schemaPath = path.join(SCHEMAS_DIR, filename);
-  if (fs.existsSync(schemaPath)) {
-    try {
-      const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
-      // Skip if already added as a referenced schema
-      if (referencedSchemas.includes(filename)) {
-        validators[key] = ajv.getSchema(filename);
-      } else {
-        validators[key] = ajv.compile(schema);
-      }
-    } catch (e) {
-      console.error(`Failed to compile schema ${filename}: ${e.message}`);
-    }
-  }
-}
-
-/**
- * Run schema validation and report errors.
- * Returns true if valid, false if errors were found.
- */
-function validateSchema(data, schemaKey, file) {
-  const validate = validators[schemaKey];
-  if (!validate) return true; // Schema not available, skip
-
-  const valid = validate(data);
-  if (!valid) {
-    for (const err of validate.errors) {
-      const location = err.instancePath || '(root)';
-      fail(file, `schema: ${location} ${err.message}`);
-    }
-    return false;
-  }
-  return true;
-}
+const validateSchema = (data, key, file) => checkSchema(data, key, { fail: (what) => fail(file, what) });
 
 // ── Skills ──
 // Open WebUI skills in skills/<name>/, imported straight from this repository.
@@ -153,7 +86,7 @@ function validateSkills() {
         }
       }
       if (rel.includes(`${path.sep}templates${path.sep}`) && file.full.endsWith('.js')) {
-        checkCanvasScript(rel, fs.readFileSync(file.full, 'utf8'));
+        check(rel, (report) => checkCanvasScript(fs.readFileSync(file.full, 'utf8'), report));
       }
     }
     if (errors === before) pass(label);
@@ -161,14 +94,6 @@ function validateSkills() {
 }
 
 // ── Canvas FX Validation ──
-// The house standard is in canvas-fx/README.md. Failures break it outright;
-// warnings are worth a look.
-
-// Comments removed, as the engine removes them before it checks for `document`
-function stripJsComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
-}
-
 function validateCanvasFx() {
   const dir = path.join(ROOT, 'canvas-fx');
   if (!fs.existsSync(dir)) return;
@@ -176,99 +101,7 @@ function validateCanvasFx() {
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
   console.log(`\n🎨 Canvas FX: ${files.length} scripts`);
 
-  for (const f of files) checkCanvasScript(f, fs.readFileSync(path.join(dir, f), 'utf8'));
-}
-
-// One script against the house standard
-function checkCanvasScript(f, content) {
-    const code = stripJsComments(content);
-    const before = errors;
-
-    if (!code.includes('onmessage')) {
-      fail(f, 'missing self.onmessage handler');
-      return;
-    }
-    if (!/['"]init['"]/.test(code)) {
-      fail(f, 'missing an init case (it receives the canvas)');
-    }
-    if (!/['"]resize['"]/.test(code)) {
-      fail(f, 'missing a resize case');
-    }
-    if (/setInterval\([\s\S]{0,160}?heartbeat/.test(code)) {
-      fail(f, 'sends a heartbeat, which the engine ignores; remove the setInterval');
-    }
-    // The engine moves a script whose code says `document` anywhere, strings
-    // included, to the main thread; the other globals only count when used
-    const used = (re) => re.test(code);
-    const dom = used(/(^|[^.\w$])document\b/) ? 'document'
-      : used(/(^|[^.\w$])window\s*[.[]/) ? 'window'
-      : used(/(^|[^.\w$])localStorage\b/) ? 'localStorage'
-      : used(/(^|[^.\w$])alert\s*\(/) ? 'alert' : null;
-    if (dom) {
-      fail(f, `uses \`${dom}\`, which moves it out of the worker`);
-    }
-    if (/getContext\(\s*['"]webgl2?['"]/.test(code) && !code.includes('webglcontextlost')) {
-      fail(f, 'uses WebGL without handling webglcontextlost');
-    }
-
-    if (!code.includes('requestAnimationFrame')) {
-      warn(f, 'no requestAnimationFrame render loop');
-    }
-    if (!/['"]theme['"]/.test(code)) {
-      warn(f, "doesn't follow the theme (no theme case)");
-    }
-    if (!/['"]layout['"]/.test(code)) {
-      warn(f, "doesn't follow the chat column (no layout case)");
-    }
-    if (code.includes("'lighter'") && !/\.dark\b/.test(code)) {
-      warn(f, "draws with 'lighter' without checking for a light theme");
-    }
-    if (/\*\s*Description:\s*.+\n(\s*\*\s{3,}\S)/.test(content)) {
-      warn(f, 'the Description runs over more than one line');
-    }
-    if (Buffer.byteLength(content) > 20 * 1024) {
-      warn(f, `is ${Math.round(Buffer.byteLength(content) / 1024)} KB, over the 20 KB budget`);
-    }
-
-    if (errors === before) pass(f);
-}
-
-// ── CSS checks for theme custom CSS ──
-// Selectors that match nothing, or the wrong thing, on current Open WebUI.
-const DEAD_SELECTORS = [
-  [/(^|[^:\w-])\.bg-blue-(500|600)\b/, '.bg-blue-500/600 matches almost nothing in current Open WebUI'],
-  [/(^|[^:\w-])\.bg-gray-850\b/, '.bg-gray-850 only exists as dark:bg-gray-850'],
-  [/(^|[^:\w-])\.bg-black\b/, '.bg-black hits light-mode buttons and the image viewer, not dark surfaces'],
-  [/(^|[^:\w-])\.message-content\b/, '.message-content no longer exists'],
-];
-
-function cssSelectors(css) {
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  const out = [];
-  const re = /([^{}]+)\{/g;
-  let m;
-  while ((m = re.exec(clean))) {
-    m[1].split(',').map(s => s.trim()).filter(s => s && !s.startsWith('@') && !/^(from|to|\d+%)$/.test(s)).forEach(s => out.push(s));
-  }
-  return out;
-}
-
-function checkCss(label, css) {
-  const before = errors;
-  const selectors = cssSelectors(css);
-  if (selectors.some(s => s.includes('#chat-input-container'))) {
-    fail(label, 'styles #chat-input-container, the square box inside the rounded input; style #message-input-container instead');
-  }
-  for (const [re, why] of DEAD_SELECTORS) {
-    if (selectors.some(s => re.test(s))) warn(label, why);
-  }
-  if (selectors.some(s => /(^|[\s>+~,(])(input|textarea)(?![\w-])(?![^\s]*\[)/.test(s) && !/[#.][\w-]/.test(s))) {
-    warn(label, 'a bare input or textarea rule restyles every field in Settings and hides checkbox states');
-  }
-  if (/(^|[\s,{])\*\s*\{[^}]*!important/.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))) {
-    warn(label, 'a * rule with !important reaches every element, focus rings included');
-  }
-  return errors === before;
+  for (const f of files) check(f, (report) => checkCanvasScript(fs.readFileSync(path.join(dir, f), 'utf8'), report));
 }
 
 // ── Theme Validation ──
@@ -291,62 +124,7 @@ function validateThemes() {
       continue;
     }
 
-    // Schema validation
-    validateSchema(data, 'theme', f);
-
-    // Supplementary manual checks beyond schema scope
-
-    // Must have updateUrl pointing to raw GitHub
-    if (!data.updateUrl) {
-      fail(f, 'missing required "updateUrl" field');
-      continue;
-    }
-    const expectedUrl = `https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/${f}`;
-    if (data.updateUrl !== expectedUrl) {
-      fail(f, `updateUrl does not match expected raw GitHub URL`);
-      continue;
-    }
-
-    // Must have both dark and light (schema enforces h/c/l within each mode)
-    if (!data.dark || !data.light) {
-      fail(f, 'missing required "dark" and/or "light" mode configuration (both are required)');
-      continue;
-    }
-
-    // ── Quality warnings for important metadata fields ──
-    if (!data.name || !data.name.trim()) {
-      warn(f, 'missing "name" — themes should have a display name');
-    }
-
-    if (!data.description || !data.description.trim()) {
-      warn(f, 'missing "description" — add a brief summary for the gallery');
-    }
-
-    if (!data.author || !data.author.trim()) {
-      warn(f, 'missing "author" — attribution helps the community');
-    }
-
-    if (!data.version || !data.version.trim()) {
-      warn(f, 'missing "version" — use semver (e.g. "1.0.0") for update tracking');
-    }
-
-    // ── Custom CSS in each mode ──
-    for (const mode of ['dark', 'light', 'oled', 'her']) {
-      const m = data[mode];
-      if (m && m.customCSS && m.customCSS.trim() && m.customCssEnabled !== false) checkCss(`${f} (${mode})`, m.customCSS);
-    }
-
-    // ── Duplicate name detection ──
-    if (data.name && data.name.trim()) {
-      const normalized = data.name.trim().toLowerCase();
-      if (seenNames.has(normalized)) {
-        fail(f, `duplicate theme name "${data.name}" (also in ${seenNames.get(normalized)})`);
-      } else {
-        seenNames.set(normalized, f);
-      }
-    }
-
-    pass(f);
+    check(f, (report) => checkTheme(f, data, seenNames, report));
   }
 }
 

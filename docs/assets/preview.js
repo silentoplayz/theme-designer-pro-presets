@@ -27,6 +27,11 @@
     return 0.98 - (0.98 - baseL) / 0.78 * (0.78 - rise);
   }
 
+  // What the palette sets while it is on. Manual Overrides don't win over these.
+  const PALETTE_VARS = new Set(['--app-bg', '--app-fg', ...STEPS.map((step) => `--color-gray-${step}`)]);
+  // Its two ends, which they do set, and the old names for them
+  const END_NAMES = { '--color-white': '--app-base-0', '--color-black': '--app-base-1000' };
+
   // The accents a theme's CSS reads: [mode field, custom property, hue shift]
   const ACCENTS = [['accent', '--tdp-accent', 0], ['accent2', '--tdp-accent-2', 40], ['accent3', '--tdp-accent-3', -40]];
 
@@ -36,8 +41,8 @@
     return `oklch(${dark ? 0.74 : 0.56} ${ac.toFixed(3)} ${((h + shift + 360) % 360).toFixed(1)})`;
   }
 
-  // modeKey ('dark', 'oled', 'light' or 'her', Dark when left out) only
-  // decides how light the generated accents are
+  // modeKey ('dark' or 'light', Dark when left out) only decides how light the
+  // generated accents are
   function themeVars(mode, modeKey) {
     const vars = {};
     const paletteOn = !mode || mode.paletteEnabled !== false;
@@ -58,22 +63,28 @@
 
     // The theme's accents for its CSS: a mode's own '#rrggbb', or the one
     // the designer generates from the hue (as buildCanvasTheme does)
-    const dark = modeKey !== 'light' && modeKey !== 'her';
+    const dark = modeKey !== 'light';
     ACCENTS.forEach(([key, name, shift]) => {
       const set = mode && typeof mode[key] === 'string' && /^#[0-9a-fA-F]{6}$/.test(mode[key]) ? mode[key].toLowerCase() : '';
       vars[name] = set || accentColor(Number(h) || 0, paletteOn && mode ? Number(mode.c) || 0 : 0, dark, shift);
+      // For the frame to tell Canvas FX: Manual Overrides change the CSS alone
+      vars[name.replace('--tdp-', '--tdp-set-')] = set;
     });
 
-    // Manual variable overrides win over the generated palette. A step
-    // named the old way (--color-gray-900) or the base scale's way
-    // (--app-base-900) sets the same step, as in the designer.
+    // Manual variable overrides win over the accents and Open WebUI's own
+    // variables, but not over the palette: the designer's rule for that weighs
+    // more. With the palette off they set its steps too, named the old way
+    // (--color-gray-900) or the base scale's way (--app-base-900).
     const manual = {};
     if (mode && mode.manualOverridesEnabled !== false && typeof mode.manualOverrides === 'string') {
       mode.manualOverrides.split('\n').forEach((line) => {
         const t = line.trim();
         if (t.startsWith('--') && t.includes(':') && !/[{}]/.test(t)) {
           const idx = t.indexOf(':');
-          manual[t.slice(0, idx).trim().replace(/^--app-base-(\d+)$/, '--color-gray-$1')] = t.slice(idx + 1).replace(/;\s*$/, '').trim();
+          const named = t.slice(0, idx).trim(), step = named.replace(/^--app-base-/, '--color-gray-');
+          const name = PALETTE_VARS.has(step) ? step : named, value = t.slice(idx + 1).replace(/;\s*$/, '').trim();
+          if (!(paletteOn && PALETTE_VARS.has(name))) manual[name] = value;
+          if (END_NAMES[name]) manual[END_NAMES[name]] = value;
         }
       });
     }
@@ -87,15 +98,16 @@
     vars['--app-base-0'] = manual['--app-base-0'] || end(1);
     STEPS.forEach((step) => { vars[`--app-base-${step}`] = vars[`--color-gray-${step}`]; });
     vars['--app-base-1000'] = manual['--app-base-1000'] || (dark ? `color-mix(in oklab, ${vars['--color-gray-900']}, black 60%)` : end(0));
-    vars['--app-bg'] = dark ? vars['--color-gray-900'] : vars['--app-base-0'];
-    vars['--app-fg'] = dark ? vars['--app-base-0'] : vars['--app-base-1000'];
+    const pageColor = (name, computed) => { vars[name] = (!paletteOn && manual[name]) || computed; };
+    pageColor('--app-bg', dark ? vars['--color-gray-900'] : vars['--app-base-0']);
+    pageColor('--app-fg', dark ? vars['--app-base-0'] : vars['--app-base-1000']);
     return vars;
   }
 
   // ---- Gradient CSS (mirrors the designer's buildGradientCss) ----
 
-  // Strength (saved as intensity / gradientIntensity) fades a color toward
-  // what lies behind the gradient; 100 leaves it as picked
+  // Strength (saved as intensity / gradientIntensity) fades every color toward
+  // the page's, a mesh's base color too; 100 leaves them as picked
   function gradientBackdrop(dark) {
     return dark ? 'var(--color-base-900, var(--color-gray-900, #171717))' : 'var(--color-base-0, #ffffff)';
   }
@@ -105,7 +117,6 @@
     if (!(pct < 100)) return color;
     return `color-mix(in oklab, ${color} ${pct}%, ${behind})`;
   }
-
 
   // The designer's gradientDrift: an animated gradient sways around its
   // layout through custom properties the keyframes move
@@ -120,30 +131,50 @@
     return `calc(${value}% ${sign} var(--owui-gradient-d${axis}, 0%))`;
   }
 
+  // The sidebar over a gradient: its dark end (a mesh's base color, or the
+  // darkest stop) at 75%, so that the gradient shines through. With Strength it
+  // fades back to the sidebar's own color, and to a solid one.
+  const HEX = /^#(?:[0-9a-f]{3}){1,2}$/i;
+  const channels = (hex) => [1, 3, 5].map((i) => parseInt((hex.length === 4 ? hex.replace(/\w/g, '$&$&') : hex).slice(i, i + 2), 16));
+  function sidebarOver(darkEnd, strength, light) {
+    if (!(strength < 100) && HEX.test(darkEnd)) return `rgba(${channels(darkEnd).join(', ')}, 0.75)`;
+    const own = light ? 'var(--color-base-50, var(--color-gray-50))' : 'var(--color-base-950, var(--color-gray-950))';
+    return `color-mix(in srgb, ${gradientStrengthColor(darkEnd, strength, own)} ${Math.round(100 - Math.min(100, strength) / 4)}%, transparent)`;
+  }
+
+  // As in the designer, a color that can't be measured is passed over
+  function darkestStop(stops) {
+    const brightness = ({ color }) => { const [r, g, b] = channels(color); return 0.299 * r + 0.587 * g + 0.114 * b; };
+    const measured = stops.filter((s) => HEX.test(s.color));
+    return measured.length ? measured.reduce((a, b) => (brightness(b) < brightness(a) ? b : a)).color : stops[0].color;
+  }
+
   // Accepts a full gradient preset object (raw file) or a theme mode's gradient* fields.
   // light: draw it for a Light or Her mode, which fades toward white.
+  // null: there is nothing to draw, as with a Strength of 0.
   function gradientLayers(g, light) {
     const type = g.type || g.gradientType || 'linear';
     const intensity = firstOf(g.intensity, g.gradientIntensity, 100);
-    const behind = gradientBackdrop(!light);
+    if (Number(intensity) <= 0) return null;
+    const faded = (color) => gradientStrengthColor(color, intensity, gradientBackdrop(!light));
     const animated = !!(g.animation || g.gradientAnimation || g.animated);
     const speed = firstOf(g.speed, g.gradientAnimationSpeed, 8);
 
     if (type === 'mesh') {
       const points = g.meshPoints || g.gradientMeshPoints || [];
       if (points.length < 2) return null;
-      const bg = g.meshBgColor || g.gradientMeshBgColor || '#0a0a12';
+      const base = g.meshBgColor || g.gradientMeshBgColor || '#0a0a12', bg = faded(base);
       const layers = points
-        .map((p, i) => `radial-gradient(at ${gradientAt(p.x, animated, 'x', i)} ${gradientAt(p.y, animated, 'y', i)}, ${gradientStrengthColor(p.color, intensity, bg)} 0%, transparent ${p.spread}%)`)
+        .map((p, i) => `radial-gradient(at ${gradientAt(p.x, animated, 'x', i)} ${gradientAt(p.y, animated, 'y', i)}, ${faded(p.color)} 0%, transparent ${p.spread}%)`)
         .join(', ');
-      return { background: bg, backgroundImage: layers, animated, speed };
+      return { background: bg, backgroundImage: layers, animated, speed, sidebar: sidebarOver(base, intensity, light) };
     }
 
     const stops = g.stops || g.gradientStops || [];
     if (stops.length < 2) return null;
-    const stopsStr = [...stops]
-      .sort((a, b) => (a.position || 0) - (b.position || 0))
-      .map((s) => `${gradientStrengthColor(s.color, intensity, behind)} ${s.position || 0}%`)
+    const inOrder = [...stops].sort((a, b) => (a.position || 0) - (b.position || 0));
+    const stopsStr = inOrder
+      .map((s) => `${faded(s.color)} ${s.position || 0}%`)
       .join(', ');
 
     let fn;
@@ -155,9 +186,10 @@
       fn = `radial-gradient(${shape} ${size} at ${gradientAt(x, animated, 'x', 0)} ${gradientAt(y, animated, 'y', 0)}, ${stopsStr})`;
     } else {
       const angle = firstOf(g.angle, g.gradientAngle, 135);
-      fn = `linear-gradient(${animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`}, ${stopsStr})`;
+      const direction = animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
+      fn = type === 'conic' ? `conic-gradient(from ${direction}, ${stopsStr})` : `linear-gradient(${direction}, ${stopsStr})`;
     }
-    return { background: null, backgroundImage: fn, animated, speed };
+    return { background: null, backgroundImage: fn, animated, speed, sidebar: sidebarOver(darkestStop(inOrder), intensity, light) };
   }
 
   function firstOf() {
@@ -174,51 +206,75 @@
 
   // ---- Canvas FX engine (Worker-only, mirrors the designer's protocol) ----
   //
-  // Scripts run in a Web Worker from a Blob URL with an OffscreenCanvas —
-  // the same execution model the designer uses. There is deliberately no
-  // main-thread eval fallback here: on browsers without OffscreenCanvas the
-  // preview shows a notice instead of executing gallery code in page scope.
+  // Scripts run in a Web Worker from a Blob URL with an OffscreenCanvas, the
+  // same execution model the designer uses, in a sandboxed frame without an
+  // origin, as on a gallery card. There is deliberately no main-thread eval
+  // fallback here: on browsers without OffscreenCanvas the preview shows a
+  // notice instead of executing gallery code in page scope.
+
+  const supportsFx = typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.transferControlToOffscreen;
+
+  // The frame hands its worker the pointer and what the page sends it, and says
+  // what went wrong
+  function engineSrcdoc(scriptText) {
+    return `<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style><canvas id="c"></canvas>
+<script type="application/json" id="src">${JSON.stringify(scriptText).replace(/</g, '\\u003c')}<\/script>
+<script>
+(function () {
+  var canvas = document.getElementById('c'), worker = null, waiting = [];
+  var say = function (text) { parent.postMessage({ __tdpEngine: true, error: text }, '*'); };
+  var post = function (m, t) { if (worker) { try { worker.postMessage(m, t); } catch (e) {} } else waiting.push(m); };
+  addEventListener('message', function (e) { if (e.source === parent && e.data && e.data.__tdpEngine === true) post(e.data.message); });
+  addEventListener('resize', function () { if (worker && innerWidth && innerHeight) post({ type: 'resize', width: innerWidth, height: innerHeight }); });
+  var raf = null, move = null;
+  addEventListener('mousemove', function (e) {
+    move = { type: 'mousemove', x: e.clientX, y: e.clientY };
+    if (!raf) raf = requestAnimationFrame(function () { raf = null; post(move); });
+  }, { passive: true });
+  ['mousedown', 'mouseup', 'click'].forEach(function (type) {
+    addEventListener(type, function (e) { post({ type: type, x: e.clientX, y: e.clientY }); }, true);
+  });
+  // A script started at 0x0 can divide by it
+  (function start() {
+    if (!innerWidth || !innerHeight) { requestAnimationFrame(start); return; }
+    try { worker = new Worker(URL.createObjectURL(new Blob([JSON.parse(document.getElementById('src').textContent)], { type: 'application/javascript' }))); }
+    catch (e) { say('Could not start the animation worker: ' + e.message); return; }
+    worker.onerror = function (e) { say('Script error: ' + (e.message || 'the animation failed to run.')); };
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    var off = canvas.transferControlToOffscreen();
+    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }, [off]);
+    waiting.splice(0).forEach(function (m) { post(m); });
+  })();
+})();
+<\/script>`;
+  }
+
+  // On a gallery card, in its details and under the full-screen mock chat
+  function mountEngineFrame(parentEl, scriptText) {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts');
+    frame.setAttribute('title', 'Canvas FX preview');
+    frame.setAttribute('tabindex', '-1');
+    frame.srcdoc = engineSrcdoc(scriptText);
+    parentEl.appendChild(frame);
+    return frame;
+  }
 
   function startCanvasEngine(scriptText, stage, statusFn) {
-    if (typeof HTMLCanvasElement === 'undefined' || !HTMLCanvasElement.prototype.transferControlToOffscreen) {
+    if (!supportsFx) {
       statusFn('Live Canvas FX preview needs a browser with OffscreenCanvas support (Chrome, Edge, Firefox, Safari 17+).');
       return null;
     }
 
-    const canvas = document.createElement('canvas');
-    canvas.className = 'preview-canvas';
-    canvas.width = stage.clientWidth;
-    canvas.height = stage.clientHeight;
-    stage.appendChild(canvas);
-
-    const blob = new Blob([scriptText], { type: 'application/javascript' });
-    const objectURL = URL.createObjectURL(blob);
-    let worker;
-    try {
-      worker = new Worker(objectURL);
-    } catch (err) {
-      URL.revokeObjectURL(objectURL);
-      canvas.remove();
-      statusFn('Could not start the animation worker: ' + err.message);
-      return null;
-    }
-
-    worker.onerror = (e) => {
-      statusFn('Script error: ' + (e.message || 'the animation failed to run.'));
-    };
-
-    const offscreen = canvas.transferControlToOffscreen();
-    const post = (msg, transfer) => { try { worker.postMessage(msg, transfer); } catch (_) { /* worker gone */ } };
-    post(
-      {
-        type: 'init',
-        canvas: offscreen,
-        width: stage.clientWidth,
-        height: stage.clientHeight,
-        env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-      },
-      [offscreen]
-    );
+    const frame = mountEngineFrame(stage, scriptText);
+    frame.className = 'preview-canvas';
+    // What the page sends before the frame listens waits for it
+    let early = [];
+    const send = (message) => frame.contentWindow && frame.contentWindow.postMessage({ __tdpEngine: true, message }, '*');
+    const post = (message) => { if (early) early.push(message); else send(message); };
+    frame.addEventListener('load', () => { const held = early || []; early = null; held.forEach(send); }, { once: true });
+    const onSaid = (e) => { if (e.source === frame.contentWindow && e.data && e.data.__tdpEngine === true) statusFn(String(e.data.error)); };
+    window.addEventListener('message', onSaid);
 
     // rAF-coalesced pointer pump + immediate click/touch, per the engine contract
     let pendingMove = null;
@@ -253,7 +309,6 @@
       post({ type: 'touchend', touches: c });
       if (c[0]) post({ type: 'mouseup', x: c[0].x, y: c[0].y });
     };
-    const onResize = () => post({ type: 'resize', width: stage.clientWidth, height: stage.clientHeight });
     const onBridge = (e) => {
       const d = e.data;
       if (!d || d.__tdpPreview !== true) return;
@@ -285,7 +340,6 @@
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('resize', onResize);
 
     return {
       sendContext(detail) {
@@ -300,11 +354,9 @@
         window.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('touchend', onTouchEnd);
-        window.removeEventListener('resize', onResize);
+        window.removeEventListener('message', onSaid);
         if (rafId) cancelAnimationFrame(rafId);
-        worker.terminate();
-        URL.revokeObjectURL(objectURL);
-        canvas.remove();
+        frame.remove();  // and its worker with it
       },
     };
   }
@@ -328,15 +380,17 @@
 
   // Icons the mock's dialogs and newer menus use, copied from the DOM of
   // Open WebUI's dev branch (Settings nav, user menu, tab menus, toasts)
-  // The Admin pages of Settings on dev, row by row: title, control (a
-  // switch's state, a value, or none) and description, as an admin sees
-  // them on a fresh instance
-  const ADMIN_SETTINGS = {"General": [{"t": "Community Sharing", "c": true, "d": "Allow users to share chats with the Open WebUI community."}, {"t": "Message Rating", "c": true, "d": "Let users rate assistant responses."}, {"t": "Folders", "c": true, "d": "Allow users to organize chats into folders."}, {"t": "Memories", "c": true, "d": "Allow users to save memories for more personalized responses."}, {"t": "Memory System Context", "c": true, "d": "Include saved memories in the system context."}, {"t": "Load selected skills on demand", "c": false, "d": "Load selected and model-attached skills when needed instead of including instructions upfront. Explicit skill mentions still load immediately. Requires built-in skill tools; otherwise instructions load upfront."}, {"t": "Notes", "c": true, "d": "Allow users to create and manage notes."}, {"t": "Comments", "c": false, "d": "Allow users to comment on workspace items, notes, and chats they can access."}, {"t": "Notifications", "c": true, "d": "Enable in-app notifications for all users. Webhook delivery is configured separately."}, {"t": "Channels", "c": true, "d": "Allow users to use channels for shared conversations."}, {"t": "Encrypted channels", "c": false, "d": "Allow temporary end-to-end encrypted chats in direct messages and private groups. Messages are not saved."}, {"t": "Model Response Mode", "c": "Thread", "d": "Choose where model responses to root-level channel mentions are posted."}, {"t": "Apps", "c": false, "d": "Allow admins to connect external apps to Open WebUI."}, {"t": "Calendar", "c": true, "d": "Allow users to access calendar features."}, {"t": "Automations", "c": true, "d": "Allow users to create and run automations."}, {"t": "Automation Webhooks", "c": true, "d": "Allow automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text."}, {"t": "User Webhooks", "c": false, "d": "Allow users to configure webhooks from their account."}, {"t": "User Status", "c": true, "d": "Show user status information in the app."}], "Authentication": [{"t": "Default User Role", "c": "pending", "d": "Role assigned to new users when they create an account."}, {"t": "Default Group", "c": "None", "d": "Group assigned to new users by default."}, {"t": "Login Form", "c": true, "d": "Show email and password sign-in on the login page. Set up SSO or LDAP before disabling. Disabling also blocks local sign-ups; password API access is unchanged."}, {"t": "New Sign Ups", "c": false, "d": "Allow new users to create accounts."}, {"t": "API Keys", "c": false, "d": "Allow users to create API keys for programmatic access."}, {"t": "Require an authenticator for all users", "c": false, "d": "Changes sign out all devices. Users enroll on their next sign-in."}, {"t": "Admin Details", "c": true, "d": "Show admin contact details while an account waits for approval."}, {"t": "LDAP", "c": false, "d": "Allow users to authenticate with an LDAP directory."}, {"t": "OAuth / OIDC", "c": true, "d": "Allow users to authenticate with an OAuth / OIDC provider."}, {"t": "OAuth Signup", "c": false, "d": "Allow users to create accounts through OAuth."}, {"t": "Merge Accounts by Email", "c": false, "d": "Link OAuth sign-ins to existing accounts with the same email."}, {"t": "Auto Redirect", "c": false, "d": "Send users directly to the OAuth provider from the sign-in page."}, {"t": "Role Mapping", "c": false, "d": "Map OAuth claims to Open WebUI roles."}, {"t": "Group Mapping", "c": false, "d": "Map OAuth claims to Open WebUI groups."}, {"t": "Update Email", "c": false, "d": "Refresh the account email from OAuth on sign-in."}, {"t": "Update Name", "c": false, "d": "Refresh the account name from OAuth on sign-in."}, {"t": "Update Picture", "c": false, "d": "Refresh the profile picture from OAuth on sign-in."}], "Interface": [{"t": "Visible controls", "c": "Show", "d": "Choose which controls appear for users. Hiding a control keeps its current setting and underlying feature available. Administrators always see available controls."}, {"t": "Context Compaction", "c": false, "d": "Summarize older chat history when the conversation context grows large."}, {"t": "Tool Call Labels", "c": false, "d": "Ask the model to include short labels for running and completed tool calls."}, {"t": "Tool Permissions Experimental", "c": false, "d": "Show tool permission choices in the chat input menu."}, {"t": "Tool Search Experimental", "c": false, "d": "Leave large tool definitions out of the request and let the model look them up on demand. Reduces prompt size when many tools are enabled."}, {"t": "Title Generation", "c": true, "d": "Allow automatic names for new chats."}, {"t": "Voice Mode Prompt", "c": true, "d": "Apply voice-specific instructions while voice mode is active."}, {"t": "Follow Up Generation", "c": true, "d": "Show suggested next questions after assistant responses."}, {"t": "Tags Generation", "c": true, "d": "Create chat tags from conversation content."}, {"t": "Retrieval Query Generation", "c": true, "d": "Rewrite user requests for knowledge retrieval."}, {"t": "Web Search Query Generation", "c": true, "d": "Rewrite user requests into web-search queries."}, {"t": "Autocomplete Generation", "c": false, "d": "Suggest completions while users type chat messages."}], "Connections": [{"t": "OpenAI API", "c": false, "d": ""}, {"t": "Ollama API", "c": false, "d": ""}, {"t": "Cache Base Model List", "c": false, "d": "Base Model List Cache speeds up access by fetching base models only at startup or on settings save—faster, but may not show recent base model changes."}], "Sub-agents": [{"t": "Enable sub-agents", "c": false, "d": "Allow the AI to delegate tasks to sub-agents. Each sub-agent creates a real chat with full tool access. Uses additional LLM calls."}], "Documents": [{"t": "Content Extraction Engine", "c": "Default", "d": "Choose how uploaded documents are parsed before indexing."}, {"t": "PDF Extract Images (OCR)", "c": false, "d": "Extract images from PDFs so OCR can process image-only pages."}, {"t": "PDF Loader Mode", "c": "Page", "d": "Page mode creates one document per page. Single mode keeps pages together for chunking across boundaries."}, {"t": "Bypass Embedding and Retrieval", "c": false, "d": "Use segmented retrieval for focused and relevant context."}, {"t": "Text Splitter", "c": "Default (Character)", "d": "Choose how extracted text is split before indexing."}, {"t": "Markdown Header Text Splitter", "c": true, "d": "Split documents by markdown headers before character or token splitting."}, {"t": "Embedding Model Engine", "c": "Default (SentenceTransformers)", "d": "Provider used to generate document embeddings."}, {"t": "Embedding Batch Size", "c": null, "d": "Number of items processed per embedding batch."}, {"t": "Full Text Threshold Type", "c": "Default (Character)", "d": "Choose how file size is measured."}, {"t": "Always Use Full Text", "c": false, "d": "Include complete documents regardless of the full text threshold."}, {"t": "Hybrid Search", "c": false, "d": "Combine semantic and keyword retrieval."}, {"t": "Reranking Batch Size", "c": null, "d": "Number of results processed per reranking batch."}, {"t": "Google Drive", "c": false, "d": "Allow Google Drive as a document source."}, {"t": "OneDrive", "c": false, "d": "Allow OneDrive as a document source."}, {"t": "Reset Upload Directory", "c": "Reset", "d": "Delete uploaded files from the upload directory."}, {"t": "Reset Vector Storage/Knowledge", "c": "Reset", "d": "Clear vector storage and knowledge indexing data."}, {"t": "Reindex Knowledge and Memory Vectors", "c": "Reindex", "d": "Rebuild vectors for existing knowledge files, knowledge search, and memories."}], "Web Search": [{"t": "Web Search", "c": true, "d": "Allow users to search the web from chats."}, {"t": "Web Search Confirmation", "c": false, "d": "Require users to confirm before using Web Search."}, {"t": "Web Search Engine", "c": "Select a engine", "d": "Choose the provider used for web search queries."}, {"t": "Bypass Embedding and Retrieval", "c": false, "d": "Use segmented retrieval for focused and relevant content extraction."}, {"t": "Bypass Web Loader", "c": false, "d": "Use search results without fetching page contents."}, {"t": "Trust Proxy Environment", "c": true, "d": "Use proxy environment variables to fetch page contents."}, {"t": "Web Loader Engine", "c": "Default", "d": "Choose how web result pages are fetched and read."}, {"t": "Verify SSL Certificate", "c": true, "d": "Validate SSL certificates when fetching web content."}], "Audio": [{"t": "Call mode", "c": "Standard", "d": ""}, {"t": "Speech-to-Text Engine", "c": "Whisper (Local)", "d": "Choose the transcription provider used for audio input."}, {"t": "Text-to-Speech Engine", "c": "Web API", "d": "Choose the speech provider used for assistant audio output."}, {"t": "Response Splitting", "c": "Punctuation", "d": "Control how message text is split for TTS requests. 'Punctuation' splits into sentences, 'paragraphs' splits into paragraphs, and 'none' keeps the message as a single string."}], "Images & Videos": [{"t": "Image Generation", "c": true, "d": "Allow users to generate images from prompts."}, {"t": "Image Edit", "c": false, "d": "Allow users to edit existing images."}, {"t": "OpenAI gpt-image-2", "c": true, "d": ""}, {"t": "Default Generation Model", "c": "First available", "d": "Used when the chat or model doesn't pick an image model."}, {"t": "Image Prompt Generation", "c": true, "d": "Only for models using legacy function calling: rewrites the chat into an image prompt. With native function calling, the model writes the prompt itself."}, {"t": "Video Generation", "c": false, "d": "Allow users to generate videos from prompts."}], "Database": [{"t": "Import Config", "c": "Import", "d": "Import admin configuration from a JSON export file."}, {"t": "Export Config", "c": "Export", "d": "Download the current admin configuration as JSON."}, {"t": "Database", "c": null, "d": "Download the application database when supported."}, {"t": "All Chats", "c": "Export", "d": "Download every user's chat history as JSON."}, {"t": "Users", "c": "Export", "d": "Download all users as CSV."}]};
+  // The pages of Settings on a fresh Open WebUI 0.14.3, as its admin sees them.
+  // s: a section's heading. t: a row's label, c: its control (a switch's state,
+  // a choice, a small field, a key or a button's text), f: a wide field's
+  // placeholder, b: a badge, d: the description. Pages with lists are written
+  // out further down, in the mock's script.
+  const SETTINGS_PAGES = {"p:Preferences":[{"s":"Theme & Language"},{"t":"Theme","c":"@mode","d":"Choose the color theme used by the interface."},{"t":"Colors","c":"@colors","d":"Pick a background and text color for the current mode. The rest of the palette is mixed from them."},{"t":"Language","c":{"sel":"English (US)"},"d":"Choose the language used for interface text. Couldn't find your language? Help us translate Open WebUI!"},{"s":"Display"},{"t":"UI Scale","c":"Default","d":"Set a local zoom level for the app interface."},{"t":"Font Family","c":"Default","d":"Use a local font family for the app interface."},{"t":"Accessibility Mode","c":false,"d":"Enable accessibility-focused visual enhancements."},{"t":"Display Chat Title in Tab","c":true,"d":"Use the active chat title as the browser tab title."},{"t":"Allow User Location","c":false,"d":"Share your current location with features that can use it."},{"t":"Haptic Feedback (Android)","c":false,"d":"Use device vibration feedback on supported Android devices."},{"t":"Copy Formatted Text","c":false,"d":"Copy rich formatted content instead of plain text."},{"t":"Toast Notifications for New Updates","c":true,"d":"Show update toasts to admins when new versions are available."},{"t":"Show \"What's New\" Modal on Login","c":true,"d":"Open the changelog modal after sign-in when enabled."},{"s":"Chat"},{"t":"Enable Message Queue","c":true,"d":"Queue outgoing messages instead of interrupting active responses."},{"t":"Chat Direction","c":"Auto","d":"Choose automatic, left-to-right, or right-to-left text flow."},{"t":"Landing Page Mode","c":"Default","d":"Choose whether the app opens to the default home or chat view."},{"t":"Chat Background Image","c":"Upload","d":"Upload or reset the image shown behind chat content."},{"t":"Chat Bubble UI","c":true,"d":"Render messages in compact bubble containers."},{"t":"Widescreen Mode","c":false,"d":"Use a wider chat layout on large displays."},{"t":"Temporary Chat by Default","c":false,"d":"Start new chats as temporary unless changed."},{"t":"Fade Effect for Streaming Text","c":true,"d":"Fade streaming text as it arrives."},{"t":"Render Markdown in User Messages","c":true,"d":"Format Markdown syntax in your own messages."},{"t":"Render Markdown in Assistant Messages","c":true,"d":"Format Markdown syntax in assistant responses."},{"t":"Render Markdown in Previews","c":true,"d":"Format Markdown in previews and compact content surfaces."},{"t":"Title Auto-Generation","c":true,"d":"Generate chat titles automatically from conversation content."},{"t":"Follow-Up Auto-Generation","c":true,"d":"Generate suggested follow-up prompts after responses."},{"t":"Chat Tags Auto-Generation","c":true,"d":"Generate tags for chats automatically."},{"t":"Auto-Copy Response to Clipboard","c":false,"d":"Copy the latest assistant response when it completes."},{"t":"Response Auto-Scroll","c":true,"d":"Follow assistant responses as they are generated."},{"t":"Scroll On Branch Change","c":true,"d":"Scroll to the active branch when switching response branches."},{"t":"Insert Suggestion Prompt to Input","c":false,"d":"Place selected suggestion text into the composer."},{"t":"Keep Follow-Up Prompts in Chat","c":false,"d":"Keep generated follow-up prompts visible in the chat."},{"t":"Insert Follow-Up Prompt to Input","c":false,"d":"Insert selected follow-up prompts directly into the composer."},{"t":"Regenerate Menu","c":true,"d":"Show the regenerate action menu for assistant responses."},{"t":"Always Collapse Code Blocks","c":false,"d":"Collapse code blocks by default."},{"t":"Always Expand Details","c":false,"d":"Open detail blocks by default."},{"t":"Collapse Intermediate Steps","c":false,"d":"When a reply with tool calls finishes, fold its steps into one row above the final answer."},{"t":"Chat Hover Previews","c":true,"d":"Show a floating preview of recent messages when hovering a chat in the sidebar."},{"t":"Display Multi-model Responses in Tabs","c":false,"d":"Group multi-model responses into tabs."},{"t":"Stylized PDF Export","c":true,"d":"Use styled formatting when exporting chats to PDF."},{"t":"Floating Quick Actions","c":true,"d":"Show the floating quick-action toolbar in chat."},{"s":"Input"},{"t":"Enter Key Behavior","c":"Enter to Send","d":"Choose whether Enter sends immediately or uses Ctrl+Enter."},{"t":"Show Input Selections","c":false,"d":"Show selected tools, skills, filters, and capabilities beside the + menu. Hiding them preserves your selections."},{"t":"Rich Text Input for Chat","c":true,"d":"Use the rich composer instead of a plain textarea."},{"t":"Show Formatting Toolbar","c":false,"d":"Show formatting controls in the rich text composer."},{"t":"Insert Prompt as Rich Text","c":false,"d":"Paste inserted prompts as rich text when possible."},{"t":"Paste Large Text as File","c":false,"d":"Convert long pasted text into a file attachment."},{"s":"Previews"},{"t":"Open Previews Automatically","c":true,"d":"Open a preview beside the chat when a model writes a page."},{"t":"iframe Sandbox Allow Scripts","c":true,"d":"Allow scripts inside sandboxed iframes."},{"t":"iframe Sandbox Allow Same Origin","c":false,"d":"Allow previews to access same-origin browser APIs inside the sandbox."},{"t":"iframe Sandbox Allow Forms","c":true,"d":"Allow forms inside sandboxed previews."},{"t":"iframe Sandbox Allow Downloads","c":true,"d":"Allow downloads inside sandboxed iframes."},{"s":"Voice"},{"t":"Allow Voice Interruption in Call","c":false,"d":"Let speech interrupt the assistant during a voice call."},{"t":"Display Emoji in Call","c":false,"d":"Show emoji feedback in the call interface."},{"s":"File"},{"t":"Default Upload Mode","c":"Relevant passages","d":"Attach files with full content or focused retrieval by default."},{"t":"Image Compression","c":false,"d":"Compress uploaded images before sending or storage."}],"p:Keyboard":[{"s":"Shortcuts"},{"t":"Enable Keyboard Shortcuts","c":true,"d":"When disabled, keyboard shortcuts will not trigger any actions."},{"s":"Global"},{"t":"Voice Note","c":{"k":"Ctrl+Alt+M"},"d":"Record a voice note in a side panel tab."},{"t":"Quick Open","c":{"k":"Ctrl+P"},"d":"Find and open a file in the side panel."},{"t":"Files","c":{"k":"Ctrl+Shift+E"},"d":"Open the Files tab in the side panel."},{"t":"Desktop","c":{"k":"Ctrl+Alt+D"},"d":"Open the Desktop tab for the connected machine."},{"t":"Git","c":{"k":"Ctrl+Shift+G"},"d":"Open the Git tab for the current repository."},{"t":"New Chat Tab","c":{"k":"Ctrl+Alt+O"},"d":"Open a new chat in a side panel tab."},{"t":"New Note","c":{"k":"Ctrl+Alt+Shift+N"},"d":"Create a note and open it in a new tab."},{"t":"New Canvas","c":{"k":"Ctrl+Alt+Shift+C"},"d":"Create a canvas and open it in a new tab."},{"t":"Comments","c":{"k":"Ctrl+Shift+Y"},"d":"Open the Comments tab in the side panel."},{"t":"New File","c":{"k":"Ctrl+Alt+N"},"d":"Create a new file in a side panel tab."},{"t":"New Terminal","c":{"k":"Ctrl+`"},"d":"Open a new terminal in a side panel tab."},{"t":"New Browser","c":{"k":"Ctrl+Shift+B"},"d":"Open a new browser in a side panel tab."},{"t":"Close Tab","c":{"k":"Ctrl+W"},"d":"Close the active side panel tab."},{"t":"Next Tab","c":{"k":"Ctrl+Shift+]"},"d":"Switch to the next side panel tab."},{"t":"Previous Tab","c":{"k":"Ctrl+Shift+["},"d":"Switch to the previous side panel tab."},{"t":"Toggle Split","c":{"k":"Ctrl+\\"},"d":"Switch the side panel between full width and split view."},{"t":"Search","c":{"k":"Ctrl+K"},"d":"Search your chats."},{"t":"Open Settings","c":{"k":"Ctrl+."},"d":"Open settings."},{"t":"Show Shortcuts","c":{"k":"Ctrl+/"},"d":"Show all keyboard shortcuts."},{"t":"Toggle Sidebar","c":{"k":"Ctrl+Shift+S"},"d":"Show or hide the sidebar."},{"t":"Toggle Controls","c":{"k":"Unassigned"},"d":"Show or hide the side panel next to the chat."},{"t":"Close Modal","c":{"k":"Esc"},"d":"Close the open dialog."},{"s":"Chat"},{"t":"New Chat","c":{"k":"Ctrl+Shift+O"},"d":"Start a new chat."},{"t":"New Temporary Chat","c":{"k":"Ctrl+Shift+'"},"d":"Start a new chat that isn't saved to your history."},{"t":"Delete Chat","c":{"k":"Ctrl+Shift+Backspace"},"d":"Delete the current chat."},{"t":"Open Model Selector","c":{"k":"Ctrl+Shift+M"},"d":"Open the model selector to switch models."},{"t":"Toggle Dictation","c":{"k":"Ctrl+Shift+L"},"d":"Start or stop voice dictation in the chat input."},{"t":"Navigate to Previous Chat","c":{"k":"Unassigned"},"d":"Go to the chat above the current one in the sidebar."},{"t":"Navigate to Next Chat","c":{"k":"Unassigned"},"d":"Go to the chat below the current one in the sidebar."},{"s":"Input"},{"t":"Focus Chat Input","c":{"k":"Shift+Esc"},"d":"Move the cursor to the chat input."},{"t":"Clear Input Selections","c":{"k":"Esc"},"d":"Remove the model override, deselect tools and filters, and turn off web search, image generation, and code interpreter. Only active when the chat input is in focus."},{"t":"Accept Autocomplete Generation / Jump to Prompt Variable","c":{"k":"Tab"},"d":"Accept the suggested completion, or jump to the next variable in a prompt."},{"t":"Prevent File Creation","c":{"k":"Ctrl + Shift + V"},"d":"Paste long text into the message instead of attaching it as a file. Only active when \"Paste Large Text as File\" setting is toggled on."},{"t":"Attach File From Knowledge","c":{"k":"#"},"d":"Type # to attach a file or document from your knowledge."},{"t":"Add Custom Prompt","c":{"k":"/"},"d":"Type / to insert one of your saved prompts."},{"t":"Talk to Model","c":{"k":"@"},"d":"Type @ to send your message to a different model."},{"s":"Message"},{"t":"Generate Message Pair","c":{"k":"Ctrl+Shift+Enter"},"d":"Add your message and a model response to the chat as a new pair. Only active when the chat input is in focus."},{"t":"Regenerate Response","c":{"k":"Ctrl+R"},"d":"Generate a new version of the last response."},{"t":"Allow Tool Call","c":{"k":"Ctrl+Alt+Enter"},"d":"Approve the pending tool call. Only active when a tool call is waiting for approval."},{"t":"Deny Tool Call","c":{"k":"Ctrl+Alt+Backspace"},"d":"Reject the pending tool call. Only active when a tool call is waiting for approval."},{"t":"Stop Generating","c":{"k":"Esc"},"d":"Stop the response that's being generated. Only active when the chat input is in focus and an LLM is generating a response."},{"t":"Edit Last Message","c":{"k":"↑"},"d":"Edit the last message you sent. Only can be triggered when the chat input is in focus."},{"t":"Copy Last Response","c":{"k":"Ctrl+Shift+C"},"d":"Copy the last response to the clipboard."},{"t":"Copy Last Code Block","c":{"k":"Ctrl+Shift+;"},"d":"Copy the last code block to the clipboard."},{"s":"Voice"},{"t":"Toggle Mute","c":{"k":"M"},"d":"Mute or unmute your microphone. Only active during Voice Mode."}],"p:Audio":[{"s":"Speech-to-Text"},{"t":"Speech-to-Text Engine","c":{"sel":"Default"},"d":"Choose the engine used to transcribe voice input."},{"t":"Language","c":{"i":"e.g. en"},"d":"Set a speech recognition language or leave it blank to detect automatically."},{"t":"Instant Auto-Send After Voice Transcription","c":false,"d":"Send transcribed voice input immediately after speech recognition finishes."},{"s":"Text-to-Speech"},{"t":"Text-to-Speech Engine","c":{"sel":"Default"},"d":"Choose the engine used to read assistant responses aloud."},{"t":"Auto-Playback Response","c":false,"d":"Play assistant responses aloud automatically."},{"t":"Speech Playback Speed","c":{"i":""},"d":"Adjust how quickly spoken responses are played."},{"s":"Voice"},{"t":"Allow non-local voices","c":false,"d":"Include voices that are not provided by a local speech service."}],"p:Personalization":[{"s":"Personalization"},{"t":"Memory","c":true,"d":"You can personalize your interactions with LLMs by adding memories through the 'Add Memory' button below, making them more helpful and tailored to you.","b":"EXPERIMENTAL"}],"p:Notifications":[{"s":"Notifications"},{"t":"Browser Notifications","c":false,"d":"Allow browser notifications for completed responses."},{"t":"Notification Sound","c":true,"d":"Play a sound when a response is ready."},{"t":"Notification sound style","c":{"sel":"Chime"},"d":"Choose a sound and use the play button to preview it."}],"p:Data Controls":[{"s":"Chats"},{"t":"Import Chats","c":"Import","d":"Import chat history from a JSON export file."},{"t":"Export Chats","c":"Export","d":"Download your chat history as a JSON export."},{"t":"Shared Chats","c":"Manage","d":"Review and manage chats you have shared."},{"t":"Archive All Chats","c":"Archive All","d":"Move every chat into the archive after confirmation."},{"t":"Delete All Chats","c":"Delete All","d":"Permanently delete every chat after confirmation."},{"s":"Files"},{"t":"Manage Files","c":"Manage","d":"Open the file manager for uploaded files."}],"a:Authentication":[{"s":"User Access"},{"t":"Default User Role","c":{"sel":"pending"},"d":"Role assigned to new users when they create an account."},{"t":"Default Group","c":{"sel":"None"},"d":"Group assigned to new users by default."},{"t":"Login Form","c":true,"d":"Show email and password sign-in on the login page. Set up SSO or LDAP before disabling. Disabling also blocks local sign-ups; password API access is unchanged."},{"t":"New Sign Ups","c":false,"d":"Allow new users to create accounts."},{"t":"API Keys","c":false,"d":"Allow users to create API keys for programmatic access."},{"t":"Browser Session Max Age","f":"4w","d":"How long users can stay signed in to the browser, even while active. Use s, m, h, d or w. Set -1 or 0 to use SESSION_MAX_AGE."},{"t":"Require reauthentication","c":true,"d":"Ask users to confirm their identity before sensitive actions such as creating API keys or signing in on a new device."},{"t":"Reauthentication window","f":"5m","d":"How long a verified sign-in counts for sensitive actions. Enter a duration such as 5m or 1h."},{"s":"Multi-factor authentication"},{"t":"Require an authenticator for all users","c":false,"d":"Changes sign out all devices. Users enroll on their next sign-in."},{"s":"Pending Accounts"},{"t":"Admin Details","c":true,"d":"Show admin contact details while an account waits for approval."},{"t":"Admin Contact Email","f":"Leave empty to use first admin user","d":"Email shown in the pending account overlay."},{"t":"Pending User Overlay Title","f":"Enter a title for the pending user info overlay. Leave empty for default.","d":"Custom title shown while an account waits for approval."},{"t":"Pending User Overlay Content","f":"Enter content for the pending user info overlay. Leave empty for default.","d":"Custom message shown while an account waits for approval."},{"s":"LDAP"},{"t":"LDAP","c":false,"d":"Allow users to authenticate with an LDAP directory."},{"s":"OAuth / OIDC"},{"t":"OAuth / OIDC","c":true,"d":"Allow users to authenticate with an OAuth / OIDC provider. Restart all Open WebUI instances to apply changes to the provider connection settings."},{"t":"Provider Name","f":"SSO","d":"Display name shown for the OAuth provider."},{"t":"Provider URL","f":"https://accounts.google.com/.well-known/openid-configuration","d":"OpenID discovery URL for this provider."},{"t":"Client ID","f":"Enter Client ID","d":"OAuth client identifier from the provider."},{"t":"Enter Client Secret","f":"Enter Client Secret","d":"OAuth client secret from the provider."},{"t":"Redirect URI","f":"Enter Redirect URI","d":"Callback URI registered with the provider."},{"t":"Scopes","f":"openid email profile","d":"OAuth scopes requested during sign-in."},{"t":"Email Claim","f":"email","d":"Claim used as the user email address."},{"t":"Username Claim","f":"name","d":"Claim used as the display name."},{"t":"Picture Claim","f":"picture","d":"Claim used as the profile picture URL."},{"t":"Sub Claim","f":"sub","d":"Claim used as the stable user identifier."},{"t":"OAuth Signup","c":false,"d":"Allow users to create accounts through OAuth."},{"t":"Merge Accounts by Email","c":false,"d":"Link OAuth sign-ins to existing accounts with the same email."},{"t":"Auto Redirect","c":false,"d":"Send users directly to the OAuth provider from the sign-in page."},{"t":"Allowed Domains","f":"* (all domains)","d":"Email domains allowed to sign in with OAuth."},{"t":"Role Mapping","c":false,"d":"Map OAuth claims to Open WebUI roles."},{"t":"Group Mapping","c":false,"d":"Map OAuth claims to Open WebUI groups."},{"t":"Update Email","c":false,"d":"Refresh the account email from OAuth on sign-in."},{"t":"Update Name","c":false,"d":"Refresh the account name from OAuth on sign-in."},{"t":"Update Picture","c":false,"d":"Refresh the profile picture from OAuth on sign-in."}],"a:Features":[{"s":"Features"},{"t":"Notes","c":true,"d":"Allow users to create and manage notes."},{"t":"Channels","c":false,"d":"Allow users to use channels for shared conversations."},{"t":"Teams","c":false,"d":"Allow users to form teams and share items with them."},{"t":"Tasks","c":false,"d":"Allow users to track work as tasks in folders and hand it to models and agents."},{"t":"Canvas","c":true,"d":"Allow users to draw shared whiteboards of boxes, arrows and ink that models can read and edit."},{"t":"Artifacts","c":true,"d":"Allow users to save, share and reuse pages and small apps that models build."},{"t":"User Status","c":true,"d":"Show user status information in the app."},{"t":"Calendar","c":true,"d":"Allow users to access calendar features."},{"t":"Calendar Subscriptions","c":true,"d":"Allow users to subscribe to calendars from an iCal link. The server fetches the link in the background."},{"t":"Calendar Publishing","c":true,"d":"Allow users to publish a calendar as an iCal link. Anyone with the link can see its events."},{"t":"CalDAV Calendars","c":true,"d":"Allow users to connect calendars on a CalDAV server, such as iCloud, Fastmail or Nextcloud. Changes go both ways."},{"t":"Automations","c":true,"d":"Allow users to create and run automations."},{"t":"Automation Webhooks","c":true,"d":"Allow automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text."},{"t":"Automation Code Timeout","c":{"i":""},"d":"Seconds a code automation may run each time, not counting time spent waiting on tools. A scheduled run also stops before its next run is due."},{"t":"Apps","c":false,"d":"Allow admins to connect external apps to Open WebUI."},{"t":"Tether","c":true,"d":"Allow users to connect their computers with the Tether desktop app."},{"s":"Chats"},{"t":"Folders","c":true,"d":"Allow users to organize chats into folders."},{"t":"Folder Max File Count","c":{"i":"Leave empty for unlimited"},"d":"Maximum number of files allowed per folder."},{"t":"Memories","c":true,"d":"Allow users to save memories for more personalized responses."},{"t":"Memory System Context","c":true,"d":"Include saved memories in the system context."},{"t":"Comments","c":false,"d":"Allow users to comment on workspace items, notes, and chats they can access."},{"t":"Message Rating","c":true,"d":"Let users rate assistant responses."},{"t":"Community Sharing","c":true,"d":"Allow users to share chats with the Open WebUI community."},{"t":"Response Watermark","f":"Enter a watermark for the response. Leave empty for none.","d":"Append a watermark to assistant responses when configured."},{"t":"Chat Read Limit","c":{"i":"No limit"},"d":"Maximum characters returned when a model reads a previous chat. The newest messages are kept. Leave empty for no limit."},{"t":"Context Compaction","c":false,"d":"Summarize older chat history when the conversation context grows large."},{"s":"Notifications"},{"t":"Notifications","c":true,"d":"Enable in-app notifications for all users. Webhook delivery is configured separately."},{"t":"User Webhooks","c":false,"d":"Allow users to configure webhooks from their account."},{"s":"Tools"},{"t":"Tool Output Limit","c":{"i":"No limit"},"d":"Maximum characters of a tool result sent to the model. Longer results are cut off. With a machine connected, results from tools outside it are saved there in full. Leave empty for no limit."},{"t":"Tool Sandbox","c":false,"d":"Run workspace tools in a sandbox instead of the server process. Sandboxed tools can import only standard modules and reach the network through http_request, so tools that import other packages stop working."},{"t":"Tool Call Labels","c":false,"d":"Ask the model to include short labels for running and completed tool calls."},{"t":"Programmatic Tool Calling Experimental","c":false,"d":"Let the model write a short program that calls its tools, so only the program's output returns to the chat. Saves tokens and model calls when a task needs many tool calls."},{"t":"Visualization Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Tool description sent to the model for the Visualizations built-in tool. Controls when and how it draws. Leave empty to use the default."},{"t":"Tool Permissions Experimental","c":false,"d":"Show tool permission choices in the chat input menu."},{"t":"Tool Search Experimental","c":false,"d":"Leave large tool definitions out of the request and let the model look them up on demand. Reduces prompt size when many tools are enabled."},{"s":"Skills"},{"t":"Load selected skills on demand","c":false,"d":"Load selected and model-attached skills when needed instead of including instructions upfront. Explicit skill mentions still load immediately. Requires built-in skill tools; otherwise instructions load upfront."},{"t":"Skill Read Limit","c":{"i":"Default"},"d":"Maximum characters per skill read. Longer instructions open as a preview. Leave empty to use the default."},{"t":"Skill Preview Length","c":{"i":"Default"},"d":"Characters shown when instructions exceed the read limit. Cannot exceed that limit. Leave empty to use the default."}],"a:System Model":[{"s":"Model"},{"s":"Chats"},{"t":"Title Generation","c":true,"d":"Allow automatic names for new chats."},{"t":"Title Generation Model","c":{"sel":"Default"},"d":"Default uses the System Model, or the chat model when none is set."},{"t":"Title Generation Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Shapes the short label generated for each chat."},{"t":"Follow Up Generation","c":true,"d":"Show suggested next questions after assistant responses."},{"t":"Follow Up Generation Model","c":{"sel":"Default"},"d":"Default uses the System Model, or the chat model when none is set."},{"t":"Follow Up Generation Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Guides the suggestions shown after an assistant response."},{"t":"Tags Generation","c":true,"d":"Create chat tags from conversation content."},{"t":"Tags Generation Model","c":{"sel":"Default"},"d":"Default uses the System Model, or the chat model when none is set."},{"t":"Tags Generation Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Controls how chat tags are inferred."},{"s":"Search"},{"t":"Retrieval Query Generation","c":true,"d":"Rewrite user requests for knowledge retrieval."},{"t":"Query Generation Model","c":{"sel":"Default"},"d":"Default uses the System Model, or the chat model when none is set."},{"t":"Query Generation Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Shared prompt for retrieval and web-search query rewriting."},{"s":"Input"},{"t":"Autocomplete Generation","c":false,"d":"Suggest completions while users type chat messages."},{"s":"Prompts"},{"t":"Image Prompt Generation Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Rewrites user intent into an image-generation prompt."},{"t":"Voice Mode Prompt","c":true,"d":"Apply voice-specific instructions while voice mode is active."},{"t":"Prompt Template","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Defines the behavior used for spoken conversations."},{"t":"Tools Function Calling Prompt","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Guides how the assistant formats tool and function calls."}],"a:Interface":[{"s":"Visibility"},{"t":"Visible controls","c":"Show","d":"Choose which controls appear for users. Hiding a control keeps its current setting and underlying feature available. Administrators always see available controls."},{"s":"Customization"},{"t":"Default Interface Settings","d":"Set system-wide interface defaults for every account. Personal settings override these defaults."},{"t":"Banners","c":"+","d":"Create announcements shown to users in the app."},{"t":"UI Translations","c":"+","d":"Replace interface text for everyone, per language. Use the original English text as the key."}],"a:Database":[{"s":"Config"},{"t":"Import Config","c":"Import","d":"Import admin configuration from a JSON export file."},{"t":"Export Config","c":"Export","d":"Download the current admin configuration as JSON."},{"s":"Export"},{"t":"Database","c":"Database","d":"Download the application database when supported."},{"t":"All Chats","c":"Export","d":"Download every user's chat history as JSON."},{"t":"Users","c":"Export","d":"Download all users as CSV."}],"a:Subagents":[{"s":"Subagents"},{"t":"Enable subagents","c":false,"d":"Allow the AI to delegate tasks to subagents. Each subagent creates a real chat with full tool access. Uses additional LLM calls."}],"a:Documents":[{"s":"Content Extraction"},{"t":"Content Extraction Engine","c":{"sel":"Default"},"d":"Choose how uploaded documents are parsed before indexing."},{"t":"Supported Media MIME Types","f":"image/*, video/*","d":"Media upload MIME types the content extraction engine may process."},{"t":"PDF Extract Images (OCR)","c":false,"d":"Extract images from PDFs so OCR can process image-only pages."},{"t":"PDF Loader Mode","c":{"sel":"Page"},"d":"Page mode creates one document per page. Single mode keeps pages together for chunking across boundaries."},{"t":"Bypass Embedding and Retrieval","c":false,"d":"Use segmented retrieval for focused and relevant context."},{"t":"Text Splitter","c":{"sel":"Default (Character)"},"d":"Choose how extracted text is split before indexing."},{"t":"Markdown Header Text Splitter","c":true,"d":"Split documents by markdown headers before character or token splitting."},{"t":"Chunk Size","c":{"i":"Enter Chunk Size"},"d":"Maximum size for each text chunk."},{"t":"Chunk Overlap","c":{"i":"Enter Chunk Overlap"},"d":"Overlap preserved between neighboring chunks."},{"t":"Chunk Min Size Target","c":{"i":"Enter Chunk Min Size Target"},"d":"Merge chunks smaller than this threshold when possible. Set to 0 to disable merging."},{"s":"Embedding"},{"t":"Embedding Model Engine","c":{"sel":"Default (SentenceTransformers)"},"d":"Provider used to generate document embeddings."},{"t":"Embedding Model","f":"Set embedding model (e.g. sentence-transformers/all-MiniLM-L6-v2)","d":"After changing the embedding model, reindex knowledge, knowledge search, and memory vectors for changes to take effect. Model used to generate embeddings. Reindex knowledge after changing this."},{"t":"Embedding Batch Size","c":{"i":""},"d":"Number of items processed per embedding batch."},{"s":"Retrieval"},{"t":"Full Text Threshold Type","c":{"sel":"Default (Character)"},"d":"Choose how file size is measured."},{"t":"Full Text Threshold (Characters)","c":{"i":""},"d":"Include the complete extracted text of each uploaded file up to this character count. Only larger files switch to retrieval; text is never truncated at this threshold. Set to 0 to always use retrieval. Explicit full-context selections still take priority."},{"t":"Always Use Full Text","c":false,"d":"Include complete documents regardless of the full text threshold."},{"t":"Hybrid Search","c":false,"d":"Combine semantic and keyword retrieval."},{"t":"Reranking Batch Size","c":{"i":""},"d":"Number of results processed per reranking batch."},{"t":"Top K","c":{"i":"Enter Top K"},"d":"Maximum number of chunks passed to the model. With hybrid search, also the number of candidates retrieved per query for the reranker."},{"t":"RAG Template","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Prompt template used when retrieved context is injected."},{"t":"Vector Database","c":"View","d":"Browse the collections and chunks stored in the vector database."},{"s":"Files"},{"t":"Allowed File Extensions","f":"e.g. pdf, docx, txt","d":"Comma-separated upload extensions. Leave empty for all file types."},{"t":"Max Upload Size","c":{"i":"Leave empty for unlimited"},"d":"Maximum file size in MB. Leave empty for unlimited."},{"t":"Max Upload Count","c":{"i":"Leave empty for unlimited"},"d":"Maximum number of files that can be used at once in chat."},{"t":"Knowledge Batch Upload Limit","c":{"i":"Leave empty for unlimited"},"d":"Maximum files per upload batch. Leave empty for no limit."},{"t":"Knowledge File Size Limit","c":{"i":"Leave empty for unlimited"},"d":"Maximum file size in MB per knowledge base. Leave empty for no limit."},{"t":"Knowledge File Count Limit","c":{"i":"Leave empty for unlimited"},"d":"Maximum total files per knowledge base. Leave empty for no limit."},{"t":"Image Compression Width","c":{"i":"Leave empty for no compression"},"d":"Width in pixels to compress images to. Leave empty for no compression."},{"t":"Image Compression Height","c":{"i":"Leave empty for no compression"},"d":"Height in pixels to compress images to. Leave empty for no compression."},{"s":"Integration"},{"t":"Google Drive","c":false,"d":"Allow Google Drive as a document source."},{"t":"OneDrive","c":false,"d":"Allow OneDrive as a document source."},{"s":"Danger Zone"},{"t":"Reset Upload Directory","c":"Reset","d":"Delete uploaded files from the upload directory."},{"t":"Reset Vector Storage/Knowledge","c":"Reset","d":"Clear vector storage and knowledge indexing data."},{"t":"Reindex Vectors","c":"Reindex","d":"Rebuild memory, knowledge, and file vectors with the current embedding model."}],"a:Web Search":[{"s":"Search"},{"t":"Web Search","c":false,"d":"Allow users to search the web from chats."},{"t":"Bypass Embedding and Retrieval","c":false,"d":"Use segmented retrieval for focused and relevant content extraction."},{"t":"Trust Proxy Environment","c":true,"d":"Use proxy environment variables to fetch page contents."},{"s":"Loader"},{"t":"Web Loader Engine","c":{"sel":"Default"},"d":"Choose how web result pages are fetched and read."},{"t":"Timeout","f":"Timeout","d":"Maximum time to wait while loading web content."},{"t":"Verify SSL Certificate","c":true,"d":"Validate SSL certificates when fetching web content."},{"t":"Concurrent Requests","f":"Concurrent Requests","d":"Limit parallel web loader requests."},{"t":"Youtube Language","f":"Enter language codes","d":"Preferred transcript language codes, separated by commas."},{"t":"Youtube Proxy URL","f":"Enter proxy URL (e.g. https://user:password@host:port)","d":"Proxy URL used for Youtube loader requests."}],"a:Images & Videos":[{"s":"Images"},{"t":"Image Generation","c":false,"d":"Allow users to generate images from prompts."},{"t":"Image Edit","c":false,"d":"Allow users to edit existing images."},{"s":"Videos"},{"t":"Video Generation","c":false,"d":"Allow users to generate videos from prompts."}],"a:Audio":[{"s":"Voice calls"},{"t":"Call mode","c":{"sel":"Standard"}},{"s":"Speech-to-Text"},{"t":"Speech-to-Text Engine","c":{"sel":"Whisper (Local)"},"d":"Choose the transcription provider used for audio input."},{"t":"Supported MIME Types","f":"e.g., audio/wav,audio/mpeg,video/* (leave blank for defaults)","d":"Comma-separated audio or video MIME types accepted for upload."},{"t":"STT Model","f":"Set whisper model","d":"Click here to learn more about faster-whisper and see the available models. Open WebUI uses faster-whisper internally."},{"s":"Text-to-Speech"},{"t":"Text-to-Speech Engine","c":{"sel":"Web API"},"d":"Choose the speech provider used for assistant audio output."},{"t":"Response Splitting","c":{"sel":"Punctuation"},"d":"Control how message text is split for TTS requests. 'Punctuation' splits into sentences, 'paragraphs' splits into paragraphs, and 'none' keeps the message as a single string."}],"a:Code Execution":[{"s":"Code Execution"},{"t":"Enable Code Execution","c":true,"d":"Allow models to run generated code and return execution results."},{"t":"Code Execution Engine","c":{"sel":"Select an engine"},"d":"Choose the runtime used for generated code blocks."},{"s":"Code Interpreter"},{"t":"Enable Code Interpreter","c":true,"d":"Allow models to use the code interpreter tool during chats."},{"t":"Code Interpreter Engine","c":{"sel":"Select an engine"},"d":"Choose the runtime used by the code interpreter tool."},{"t":"Code Interpreter Prompt Template","f":"Leave empty to use the default prompt, or enter a custom prompt","d":"Leave empty to use the default prompt, or enter a custom prompt."}]};
   const SHARE_ICONS = {
     'share:lock': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>',
     'share:link': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>'
   };
-  const DEV_ICONS = {"set:back": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.75 19.5 8.25 12l7.5-7.5\"></path></svg>", "set:search": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z\"></path></svg>", "set:p:General": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Interface": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" fill=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75\"></path></svg>", "set:p:Notifications": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M19 8C20.6569 8 22 6.65685 22 5C22 3.34315 20.6569 2 19 2C17.3431 2 16 3.34315 16 5C16 6.65685 17.3431 8 19 8Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 12V15C21 18.3137 18.3137 21 15 21H9C5.68629 21 3 18.3137 3 15V9C3 5.68629 5.68629 3 9 3H12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Keyboard": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 19V5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19Z\"></path><path d=\"M8 14L12 10L16 14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Personalization": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 8L16 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 8L8 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 16C9 16 10 17 12 17C14 17 15 16 15 16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 8L12 13L11 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Audio": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M1 13.8571V10.1429C1 9.03829 1.89543 8.14286 3 8.14286H5.9C6.09569 8.14286 6.28708 8.08544 6.45046 7.97772L12.4495 4.02228C13.1144 3.5839 14 4.06075 14 4.85714V19.1429C14 19.9392 13.1144 20.4161 12.4495 19.9777L6.45046 16.0223C6.28708 15.9146 6.09569 15.8571 5.9 15.8571H3C1.89543 15.8571 1 14.9617 1 13.8571Z\"></path><path d=\"M17.5 7.5C17.5 7.5 19 9 19 11.5C19 14 17.5 15.5 17.5 15.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20.5 4.5C20.5 4.5 23 7 23 11.5C23 16 20.5 18.5 20.5 18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Data Controls": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M4 6V12C4 12 4 15 11 15C18 15 18 12 18 12V6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M11 3C18 3 18 6 18 6C18 6 18 9 11 9C4 9 4 6 4 6C4 6 4 3 11 3Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M11 21C4 21 4 18 4 18V12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 21C20.1046 21 21 20.1046 21 19C21 17.8954 20.1046 17 19 17C18.6357 17 18.2942 17.0974 18 17.2676C17.4022 17.6134 17 18.2597 17 19C17 19.7403 17.4022 20.3866 18 20.7324C18.2942 20.9026 18.6357 21 19 21Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 22C20.6569 22 22 20.6569 22 19C22 17.3431 20.6569 16 19 16C17.3431 16 16 17.3431 16 19C16 20.6569 17.3431 22 19 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-dasharray=\"0.3 2\"></path></svg>", "set:p:Usage": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M20 20H4V4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 16.5L12 9L15 12L19.5 7.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Archived Chats": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z\"></path></svg>", "set:p:Account": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4.271 18.3457C4.271 18.3457 6.50002 15.5 12 15.5C17.5 15.5 19.7291 18.3457 19.7291 18.3457\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:About": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 11.5V16.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 7.51L12.01 7.49889\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:General": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Authentication": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M16 12H17.4C17.7314 12 18 12.2686 18 12.6V19.4C18 19.7314 17.7314 20 17.4 20H6.6C6.26863 20 6 19.7314 6 19.4V12.6C6 12.2686 6.26863 12 6.6 12H8M16 12V8C16 6.66667 15.2 4 12 4C8.8 4 8 6.66667 8 8V12M16 12H8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Interface": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M2 21L17 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 21L22 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 16.4V3.6C2 3.26863 2.26863 3 2.6 3H21.4C21.7314 3 22 3.26863 22 3.6V16.4C22 16.7314 21.7314 17 21.4 17H2.6C2.26863 17 2 16.7314 2 16.4Z\"></path></svg>", "set:a:Connections": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Models": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 7.5C4 5.57 7.58 4 12 4s8 1.57 8 3.5S16.42 11 12 11 4 9.43 4 7.5Z\"></path><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 7.5v4C4 13.43 7.58 15 12 15s8-1.57 8-3.5v-4\"></path><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4 11.5v4C4 17.43 7.58 19 12 19s8-1.57 8-3.5v-4\"></path></svg>", "set:a:Sub-agents": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4.271 18.3457C4.271 18.3457 6.50002 15.5 12 15.5C17.5 15.5 19.7291 18.3457 19.7291 18.3457\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Integrations": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M10.0503 10.6066L2.97923 17.6777C2.19818 18.4587 2.19818 19.725 2.97923 20.5061V20.5061C3.76027 21.2871 5.0266 21.2871 5.80765 20.5061L12.8787 13.435\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M10.0502 10.6066C9.20638 8.45358 9.37134 5.6286 11.1109 3.88909C12.8504 2.14957 16.0606 1.76777 17.8284 2.82843L14.7877 5.8691L14.5051 8.98014L17.6161 8.69753L20.6568 5.65685C21.7175 7.42462 21.3357 10.6349 19.5961 12.3744C17.8566 14.1139 15.0316 14.2789 12.8786 13.435\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Documents": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z\"></path></svg>", "set:a:Web Search": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418\"></path></svg>", "set:a:Audio": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M1 13.8571V10.1429C1 9.03829 1.89543 8.14286 3 8.14286H5.9C6.09569 8.14286 6.28708 8.08544 6.45046 7.97772L12.4495 4.02228C13.1144 3.5839 14 4.06075 14 4.85714V19.1429C14 19.9392 13.1144 20.4161 12.4495 19.9777L6.45046 16.0223C6.28708 15.9146 6.09569 15.8571 5.9 15.8571H3C1.89543 15.8571 1 14.9617 1 13.8571Z\"></path><path d=\"M17.5 7.5C17.5 7.5 19 9 19 11.5C19 14 17.5 15.5 17.5 15.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20.5 4.5C20.5 4.5 23 7 23 11.5C23 16 20.5 18.5 20.5 18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Images & Videos": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 7.6V20.4C21 20.7314 20.7314 21 20.4 21H7.6C7.26863 21 7 20.7314 7 20.4V7.6C7 7.26863 7.26863 7 7.6 7H20.4C20.7314 7 21 7.26863 21 7.6Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M18 4H4.6C4.26863 4 4 4.26863 4 4.6V18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 16.8L12.4444 15L21 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16.5 13C15.6716 13 15 12.3284 15 11.5C15 10.6716 15.6716 10 16.5 10C17.3284 10 18 10.6716 18 11.5C18 12.3284 17.3284 13 16.5 13Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Legacy": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m8.25 4.5 7.5 7.5-7.5 7.5\"></path></svg>", "set:a:Analytics": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 4.5h14.25M3 9h9.75M3 13.5h5.25m5.25-.75L17.25 9m0 0L21 12.75M17.25 9v12\"></path></svg>", "set:a:Database": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12V18C5 18 5 21 12 21C19 21 19 18 19 18V12\"></path><path d=\"M5 6V12C5 12 5 15 12 15C19 15 19 12 19 12V6\"></path><path d=\"M12 3C19 3 19 6 19 6C19 6 19 9 12 9C5 9 5 6 5 6C5 6 5 3 12 3Z\"></path></svg>", "user:Update your status": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16.5 14.5C16.5 14.5 15 16.5 12 16.5C9 16.5 7.5 14.5 7.5 14.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15.5 9C15.2239 9 15 8.77614 15 8.5C15 8.22386 15.2239 8 15.5 8C15.7761 8 16 8.22386 16 8.5C16 8.77614 15.7761 9 15.5 9Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8.5 9C8.22386 9 8 8.77614 8 8.5C8 8.22386 8.22386 8 8.5 8C8.77614 8 9 8.22386 9 8.5C9 8.77614 8.77614 9 8.5 9Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Workspace": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M13.9922 17H16.9922M19.9922 17H16.9922M16.9922 17V14M16.9922 17V20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 9.4V4.6C4 4.26863 4.26863 4 4.6 4H9.4C9.73137 4 10 4.26863 10 4.6V9.4C10 9.73137 9.73137 10 9.4 10H4.6C4.26863 10 4 9.73137 4 9.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path><path d=\"M4 19.4V14.6C4 14.2686 4.26863 14 4.6 14H9.4C9.73137 14 10 14.2686 10 14.6V19.4C10 19.7314 9.73137 20 9.4 20H4.6C4.26863 20 4 19.7314 4 19.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path><path d=\"M14 9.4V4.6C14 4.26863 14.2686 4 14.6 4H19.4C19.7314 4 20 4.26863 20 4.6V9.4C20 9.73137 19.7314 10 19.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path></svg>", "user:Notes": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 17L20 17\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 21L20 21\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 7L15 7\" stroke=\"currentColor\" stroke-linecap=\"round\"></path></svg>", "user:Calendar": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 10V6C3 4.89543 3.89543 4 5 4H7\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 2V6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 10V6C21 4.89543 20.1046 4 19 4H18.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Automations": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 6L12 12L18 12\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Playground": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M13.5 6L10 18.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6.5 8.5L3 12L6.5 15.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17.5 8.5L21 12L17.5 15.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Admin Panel": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Settings": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z\"></path><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\"></path></svg>", "user:Sign Out": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 12H19M19 12L16 15M19 12L16 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 6V5C19 3.89543 18.1046 3 17 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "newtab:New Chat": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><!----><path d=\"M8 10L12 10L16 10\"></path><path d=\"M8 14L10 14L12 14\"></path><!----><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z\"></path><!----></svg>", "newtab:Overview": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z\"></path></svg>", "tabchat:Share": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M20 13V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 15V3M12 3L8.5 6.5M12 3L15.5 6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Download": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M6 20L18 20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Rename": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Copy": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184\"></path></svg>", "tabchat:Archive": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z\"></path></svg>", "tabchat:Delete": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0\"></path></svg>", "tabchat:Tags": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M4 12 L8 7 H21 V17 H8 L4 12 Z\" stroke=\"currentColor\" fill=\"none\"></path><circle cx=\"10\" cy=\"12\" r=\"0.75\" fill=\"currentColor\" stroke=\"currentColor\"></circle></svg>", "toast:check": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z\"></path></svg>", "toast:x": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"></line><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"></line></svg>"};
+  const DEV_ICONS = {"set:back": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.75 19.5 8.25 12l7.5-7.5\"></path></svg>", "set:search": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z\"></path></svg>", "user:Update your status": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16.5 14.5C16.5 14.5 15 16.5 12 16.5C9 16.5 7.5 14.5 7.5 14.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15.5 9C15.2239 9 15 8.77614 15 8.5C15 8.22386 15.2239 8 15.5 8C15.7761 8 16 8.22386 16 8.5C16 8.77614 15.7761 9 15.5 9Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8.5 9C8.22386 9 8 8.77614 8 8.5C8 8.22386 8.22386 8 8.5 8C8.77614 8 9 8.22386 9 8.5C9 8.77614 8.77614 9 8.5 9Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Workspace": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M13.9922 17H16.9922M19.9922 17H16.9922M16.9922 17V14M16.9922 17V20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 9.4V4.6C4 4.26863 4.26863 4 4.6 4H9.4C9.73137 4 10 4.26863 10 4.6V9.4C10 9.73137 9.73137 10 9.4 10H4.6C4.26863 10 4 9.73137 4 9.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path><path d=\"M4 19.4V14.6C4 14.2686 4.26863 14 4.6 14H9.4C9.73137 14 10 14.2686 10 14.6V19.4C10 19.7314 9.73137 20 9.4 20H4.6C4.26863 20 4 19.7314 4 19.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path><path d=\"M14 9.4V4.6C14 4.26863 14.2686 4 14.6 4H19.4C19.7314 4 20 4.26863 20 4.6V9.4C20 9.73137 19.7314 10 19.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z\" stroke=\"currentColor\" stroke-width=\"1.5\"></path></svg>", "user:Notes": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 17L20 17\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 21L20 21\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 7L15 7\" stroke=\"currentColor\" stroke-linecap=\"round\"></path></svg>", "user:Calendar": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 10V6C3 4.89543 3.89543 4 5 4H7\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 2V6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 10V6C21 4.89543 20.1046 4 19 4H18.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Automations": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 6L12 12L18 12\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Playground": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M13.5 6L10 18.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6.5 8.5L3 12L6.5 15.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17.5 8.5L21 12L17.5 15.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Admin Panel": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "user:Settings": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z\"></path><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 12a3 3 0 11-6 0 3 3 0 016 0z\"></path></svg>", "user:Sign Out": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M12 12H19M19 12L16 15M19 12L16 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 6V5C19 3.89543 18.1046 3 17 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "newtab:New Chat": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><!----><path d=\"M8 10L12 10L16 10\"></path><path d=\"M8 14L10 14L12 14\"></path><!----><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z\"></path><!----></svg>", "newtab:Overview": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 6.75V15m6-6v8.25m.503 3.498 4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 0 0-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0Z\"></path></svg>", "tabchat:Share": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M20 13V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 15V3M12 3L8.5 6.5M12 3L15.5 6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Download": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M6 20L18 20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Rename": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke-width=\"1.5\"><path d=\"M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "tabchat:Copy": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184\"></path></svg>", "tabchat:Archive": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z\"></path></svg>", "tabchat:Delete": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0\"></path></svg>", "tabchat:Tags": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M4 12 L8 7 H21 V17 H8 L4 12 Z\" stroke=\"currentColor\" fill=\"none\"></path><circle cx=\"10\" cy=\"12\" r=\"0.75\" fill=\"currentColor\" stroke=\"currentColor\"></circle></svg>", "toast:check": "<svg aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z\"></path></svg>", "toast:x": "<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"></line><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"></line></svg>", "set:p:Preferences": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75\"></path></svg>", "set:p:Keyboard": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M9 6V18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 6V18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 6C9 4.34315 7.65685 3 6 3C4.34315 3 3 4.34315 3 6C3 7.65685 4.34315 9 6 9H18C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 18C9 19.6569 7.65685 21 6 21C4.34315 21 3 19.6569 3 18C3 16.3431 4.34315 15 6 15H18C19.6569 15 21 16.3431 21 18C21 19.6569 19.6569 21 18 21C16.3431 21 15 19.6569 15 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Audio": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M1 13.8571V10.1429C1 9.03829 1.89543 8.14286 3 8.14286H5.9C6.09569 8.14286 6.28708 8.08544 6.45046 7.97772L12.4495 4.02228C13.1144 3.5839 14 4.06075 14 4.85714V19.1429C14 19.9392 13.1144 20.4161 12.4495 19.9777L6.45046 16.0223C6.28708 15.9146 6.09569 15.8571 5.9 15.8571H3C1.89543 15.8571 1 14.9617 1 13.8571Z\"></path><path d=\"M17.5 7.5C17.5 7.5 19 9 19 11.5C19 14 17.5 15.5 17.5 15.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20.5 4.5C20.5 4.5 23 7 23 11.5C23 16 20.5 18.5 20.5 18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Profile": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M7 18V17C7 14.2386 9.23858 12 12 12V12C14.7614 12 17 14.2386 17 17V18\" stroke-linecap=\"round\"></path><path d=\"M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><circle cx=\"12\" cy=\"12\" r=\"10\"></circle></svg>", "set:p:Personalization": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 8L16 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 8L8 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 16C9 16 10 17 12 17C14 17 15 16 15 16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 8L12 13L11 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Themes": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"size-3.5\" aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z\"></path></svg>", "set:p:Notifications": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M19 8C20.6569 8 22 6.65685 22 5C22 3.34315 20.6569 2 19 2C17.3431 2 16 3.34315 16 5C16 6.65685 17.3431 8 19 8Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 12V15C21 18.3137 18.3137 21 15 21H9C5.68629 21 3 18.3137 3 15V9C3 5.68629 5.68629 3 9 3H12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Archived Chats": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M7 6L17 6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 9L17 9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 17H15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 12H2.6C2.26863 12 2 12.2686 2 12.6V21.4C2 21.7314 2.26863 22 2.6 22H21.4C21.7314 22 22 21.7314 22 21.4V12.6C22 12.2686 21.7314 12 21.4 12H21M3 12V2.6C3 2.26863 3.26863 2 3.6 2H20.4C20.7314 2 21 2.26863 21 2.6V12M3 12H21\"></path></svg>", "set:p:Data Controls": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M8.5 11.5L11.5 14.5L16.5 9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M5 18L3.13036 4.91253C3.05646 4.39524 3.39389 3.91247 3.90398 3.79912L11.5661 2.09641C11.8519 2.03291 12.1481 2.03291 12.4339 2.09641L20.096 3.79912C20.6061 3.91247 20.9435 4.39524 20.8696 4.91252L19 18C18.9293 18.495 18.5 21.5 12 21.5C5.5 21.5 5.07071 18.495 5 18Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:p:Usage": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M16 20V12M16 12L19 15M16 12L13 15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 14L12 6L15 9L20 4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:General": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Authentication": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"2 2 20 20\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M16 12H17.4C17.7314 12 18 12.2686 18 12.6V19.4C18 19.7314 17.7314 20 17.4 20H6.6C6.26863 20 6 19.7314 6 19.4V12.6C6 12.2686 6.26863 12 6.6 12H8M16 12V8C16 6.66667 15.2 4 12 4C8.8 4 8 6.66667 8 8V12M16 12H8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Users": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z\"></path></svg>", "set:a:Groups": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z\"></path></svg>", "set:a:Features": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path d=\"M14 20.4V14.6C14 14.2686 14.2686 14 14.6 14H20.4C20.7314 14 21 14.2686 21 14.6V20.4C21 20.7314 20.7314 21 20.4 21H14.6C14.2686 21 14 20.7314 14 20.4Z\"></path><path d=\"M3 20.4V14.6C3 14.2686 3.26863 14 3.6 14H9.4C9.73137 14 10 14.2686 10 14.6V20.4C10 20.7314 9.73137 21 9.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z\"></path><path d=\"M14 9.4V3.6C14 3.26863 14.2686 3 14.6 3H20.4C20.7314 3 21 3.26863 21 3.6V9.4C21 9.73137 20.7314 10 20.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z\"></path><path d=\"M3 9.4V3.6C3 3.26863 3.26863 3 3.6 3H9.4C9.73137 3 10 3.26863 10 3.6V9.4C10 9.73137 9.73137 10 9.4 10H3.6C3.26863 10 3 9.73137 3 9.4Z\"></path></svg>", "set:a:System Model": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z\"></path></svg>", "set:a:Interface": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M2 19V5C2 3.89543 2.89543 3 4 3H20C21.1046 3 22 3.89543 22 5V19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19Z\"></path><path d=\"M2 7L22 7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M5 5.01L5.01 4.99889\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 5.01L8.01 4.99889\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M11 5.01L11.01 4.99889\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Analytics": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M16 16L16 8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 16L12 11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 16L8 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z\"></path></svg>", "set:a:Database": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path d=\"M5 12V18C5 18 5 21 12 21C19 21 19 18 19 18V12\"></path><path d=\"M5 6V12C5 12 5 15 12 15C19 15 19 12 19 12V6\"></path><path d=\"M12 3C19 3 19 6 19 6C19 6 19 9 12 9C5 9 5 6 5 6C5 6 5 3 12 3Z\"></path></svg>", "set:a:Connections": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M8 15.4V8.6C8 8.26863 8.26863 8 8.6 8H15.4C15.7314 8 16 8.26863 16 8.6V15.4C16 15.7314 15.7314 16 15.4 16H8.6C8.26863 16 8 15.7314 8 15.4Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20 4.6V19.4C20 19.7314 19.7314 20 19.4 20H4.6C4.26863 20 4 19.7314 4 19.4V4.6C4 4.26863 4.26863 4 4.6 4H19.4C19.7314 4 20 4.26863 20 4.6Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17 4V2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 4V2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 4V2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 20V22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 20V22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17 20V22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20 17H22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20 12H22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20 7H22\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 17H2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 12H2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 7H2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Models": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M13.084 17.204 12 21l-1.084-3.796a6 6 0 0 0-4.12-4.12L3 12l3.796-1.084a6 6 0 0 0 4.12-4.12L12 3l1.084 3.796a6 6 0 0 0 4.12 4.12L21 12l-3.796 1.084a6 6 0 0 0-4.12 4.12Z\"></path></svg>", "set:a:Subagents": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M1 20V19C1 15.134 4.13401 12 8 12V12C11.866 12 15 15.134 15 19V20\" stroke-linecap=\"round\"></path><path d=\"M13 14V14C13 11.2386 15.2386 9 18 9V9C20.7614 9 23 11.2386 23 14V14.5\" stroke-linecap=\"round\"></path><path d=\"M8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M18 9C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6C15 7.65685 16.3431 9 18 9Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Integrations": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M4 14V18.4C4 18.7314 4.26863 19 4.6 19H10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 14V18.4C19 18.7314 18.7314 19 18.4 19H14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M14 5H18.4C18.7314 5 19 5.26863 19 5.6V10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 10V5.6C4 5.26863 4.26863 5 4.6 5H10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M14 19V20C14 21.1046 13.1046 22 12 22C10.8954 22 10 21.1046 10 20V19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 10H5C6.10457 10 7 10.8954 7 12C7 13.1046 6.10457 14 5 14H4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 10H20C21.1046 10 22 10.8954 22 12C22 13.1046 21.1046 14 20 14H19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M14 5V4C14 2.89543 13.1046 2 12 2C10.8954 2 10 2.89543 10 4V5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Documents": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 10L16 10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 18L16 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 14L12 14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Web Search": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2.5 12.5L8 14.5L7 18L8 21\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17 20.5L16.5 18L14 17V13.5L17 12.5L21.5 13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M19 5.5L18.5 7L15 7.5V10.5L17.5 9.5H19.5L21.5 10.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2.5 10.5L5 8.5L7.5 8L9.5 5L8.5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Images & Videos": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 16L10 13L21 18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 10C14.8954 10 14 9.10457 14 8C14 6.89543 14.8954 6 16 6C17.1046 6 18 6.89543 18 8C18 9.10457 17.1046 10 16 10Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Audio": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><path d=\"M1 13.8571V10.1429C1 9.03829 1.89543 8.14286 3 8.14286H5.9C6.09569 8.14286 6.28708 8.08544 6.45046 7.97772L12.4495 4.02228C13.1144 3.5839 14 4.06075 14 4.85714V19.1429C14 19.9392 13.1144 20.4161 12.4495 19.9777L6.45046 16.0223C6.28708 15.9146 6.09569 15.8571 5.9 15.8571H3C1.89543 15.8571 1 14.9617 1 13.8571Z\"></path><path d=\"M17.5 7.5C17.5 7.5 19 9 19 11.5C19 14 17.5 15.5 17.5 15.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20.5 4.5C20.5 4.5 23 7 23 11.5C23 16 20.5 18.5 20.5 18.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Functions": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" class=\"size-3.5\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5\"></path></svg>", "set:a:Code Execution": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\" stroke-width=\"2\" class=\"size-3.5\"><path d=\"M13 16H18\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6 8L10 12L6 16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 18V6C2 4.89543 2.89543 4 4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Pipelines": "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" class=\"size-3.5\" stroke-width=\"2\"><rect width=\"7\" height=\"5\" rx=\"0.6\" transform=\"matrix(0 -1 -1 0 22 21)\"></rect><rect width=\"7\" height=\"5\" rx=\"0.6\" transform=\"matrix(0 -1 -1 0 7 15.5)\"></rect><rect width=\"7\" height=\"5\" rx=\"0.6\" transform=\"matrix(0 -1 -1 0 22 10)\"></rect><path d=\"M17 17.5H13.5C12.3954 17.5 11.5 16.6046 11.5 15.5V8.5C11.5 7.39543 12.3954 6.5 13.5 6.5H17\"></path><path d=\"M11.5 12H7\"></path></svg>", "set:p:About": "<svg aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" stroke-width=\"2\"><path d=\"M12 11.5V16.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 7.51L12.01 7.49889\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>", "set:a:Themes": "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"size-3.5\" aria-hidden=\"true\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z\"></path></svg>"};
 
   const SVG = {
     // Sidebar/icons/EditPencil.svelte — sidebar "New Chat"
@@ -641,14 +695,13 @@
     ['Can I combine a Canvas FX script with a gradient background?',
       '<p>Yes. Each mode has its own gradient and its own Canvas FX, and both can be on. The gradient paints the page, and the animation draws on a canvas above it.</p>' +
       '<p>A script that clears its canvas each frame, rather than filling it, lets the gradient show through between its shapes. One that paints a full background covers it.</p>'],
-    ['What happens to the palette in OLED mode?',
-      '<p>OLED is a mode of its own, with its own palette. It starts at lightness <code>0</code>, so the darkest steps are pure black and the pixels behind them switch off.</p>' +
-      '<p>A theme file without an OLED mode gets Dark\'s palette at lightness <code>0</code>, so every theme has one.</p>'],
+    ['Can Dark and Light have different palettes?',
+      '<p>Yes. Each mode has its own hue, chroma and lightness, and its own background. A palette that glows in the dark is often too strong on white, so Light usually wants less chroma.</p>' +
+      '<p>In the Studio, switch off <b>Same palette in both modes</b> and design them one by one.</p>'],
     ['Do regenerated responses keep the same theme variables?',
       '<p>They do. The theme lives on the page, not in a message: every response, regenerated or not, reads the same <code>--color-gray-*</code> variables. Switch branches with the pager and nothing changes but the text.</p>'],
     ['Which mode should I preview first for a new preset?',
-      '<p>The one most of your users use. On most instances that\'s Dark, so start there, then check Light: a palette that looks right in the dark can wash out text once the surfaces turn pale.</p>' +
-      '<p>OLED and Her follow from Dark and Light if the preset leaves them out.</p>'],
+      '<p>The one most of your users use. On most instances that\'s Dark, so start there, then check Light: a palette that looks right in the dark can wash out text once the surfaces turn pale.</p>'],
     ['Why OKLCH instead of HSL for the ramp?',
       '<p>In OKLCH, equal steps of lightness look equal. In HSL a yellow and a blue at the same lightness look nothing alike, so a ramp built on it jumps in brightness as the hue moves.</p>' +
       '<p>Open WebUI\'s own grays are OKLCH too, so a ramp at the default hue and chroma matches them exactly, and every hue you pick keeps the same contrast between steps.</p>'],
@@ -702,7 +755,7 @@
     ['What makes a good Canvas FX submission?',
       '<p>One that runs well in a Web Worker and fits any theme:</p><ul>' +
       '<li>no <code>document</code> or <code>window</code>: the canvas comes with <code>init</code></li>' +
-      '<li>a <code>requestAnimationFrame</code> loop, and a <code>heartbeat</code> message so the engine knows it\'s alive</li>' +
+      '<li>a <code>requestAnimationFrame</code> loop, and no heartbeat: the engine reads nothing a script posts back</li>' +
       '<li>handles <code>resize</code></li>' +
       '<li>its settings in a <code>CONFIG</code> object, so the designer can show them as sliders</li>' +
       '<li>colors from the theme\'s palette, so it suits every theme</li></ul>'],
@@ -720,19 +773,10 @@
     // max-w-3xl chat column, 0.9375rem prose (markdown-prose), size-7
     // rounded-2xl avatars, rounded-3xl gray-850 user bubbles, and the
     // translucent shadowed rounded-3xl input shell (MessageInput.svelte).
-    const isLight = opts.modeKey === 'light' || opts.modeKey === 'her';
+    const isLight = opts.modeKey === 'light';
     const safeCSS = String(opts.customCSS || '').replace(/<\//g, '<\\/');
-    const htmlClass = opts.modeKey === 'her' ? 'her' : isLight ? 'light' : 'dark';
-    const dataTheme = opts.modeKey === 'oled' ? 'oled-dark' : htmlClass;
-    // OLED renders on true black in Open WebUI (gray-800..950 forced to
-    // #101010/#050505/#000/#000) — apply the same values over any palette.
+    const htmlClass = isLight ? 'light' : 'dark';
     const varsOut = Object.assign({}, opts.vars);
-    if (opts.modeKey === 'oled') {
-      ['800', '850', '900', '950'].forEach((step, i) => {
-        varsOut[`--color-gray-${step}`] = varsOut[`--app-base-${step}`] = ['#101010', '#050505', '#000000', '#000000'][i];
-      });
-      varsOut['--app-bg'] = '#000000';
-    }
     // A theme from before the base scale (only --color-gray-*) still paints
     // its steps
     STEPS.forEach((step) => { if (!varsOut[`--app-base-${step}`] && varsOut[`--color-gray-${step}`]) varsOut[`--app-base-${step}`] = varsOut[`--color-gray-${step}`]; });
@@ -783,11 +827,12 @@
 
     const hasInnerFx = !!(opts.canvasScript || opts.gradient);
     const effectsOn = opts.transparent || hasInnerFx;
+    const sidebarOverFx = opts.gradient ? opts.gradient.sidebar : `color-mix(in srgb, ${sidebarBg} 72%, transparent)`;
     const structural = effectsOn
       ? `
   ${opts.transparent ? 'body { background: transparent !important; }' : ''}
   .app, main, nav { background: transparent !important; }
-  #sidebar { background: color-mix(in srgb, ${sidebarBg} 72%, transparent) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #sidebar { background: ${sidebarOverFx} !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
   #message-input-container { background: color-mix(in srgb, ${isLight ? 'var(--color-base-0)' : 'var(--color-base-900)'} 72%, transparent) !important; }
   .chat-user .bubble { background: transparent; }`
       : '';
@@ -800,7 +845,7 @@ ${g.animated ? GRADIENT_KEYFRAMES : ''}`
       : '';
 
     return `<!DOCTYPE html>
-<html class="${htmlClass}" data-theme="${dataTheme}">
+<html class="${htmlClass}" data-theme="${htmlClass}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 :root {
@@ -1159,7 +1204,7 @@ nav.is-new .nav-chat-menu { display: none; }
 .code-block.folded .cb-editor { display: none; }
 .msg-action.on { color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
 /* ModelControls.svelte: a w-70 dropdown, at most 21rem tall */
-#controls-pane.controls-pop { position: fixed; z-index: 9999; width: 17.5rem; max-width: calc(100vw - 2rem); max-height: min(21rem, calc(100dvh - 2rem)); overflow-y: auto; padding: 2px; border-radius: 12px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); background: var(--color-base-${isLight ? '0' : '850'}); color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); scrollbar-width: thin; }
+#controls-pane.controls-pop { position: fixed; z-index: 9999; width: 17.5rem; max-width: calc(100vw - 2rem); max-height: min(21rem, var(--room, 100dvh)); overflow-y: auto; padding: 2px; border-radius: 12px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); background: var(--color-base-${isLight ? '0' : '850'}); color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); scrollbar-width: thin; }
 #controls-pane.controls-pop[hidden] { display: none; }
 .controls-pop .cc-top { display: flex; align-items: center; gap: 8px; width: 100%; height: 1.6875rem; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 0.8125rem; cursor: pointer; }
 .controls-pop .cc-top span:first-child { flex: 1; text-align: left; }
@@ -1254,57 +1299,112 @@ nav.is-new .nav-chat-menu { display: none; }
 .sp-time.r { text-align: right; }
 .sm-foot { display: flex; justify-content: space-between; align-items: center; height: 32px; padding: 0 12px; font-size: 0.6875rem; color: var(--color-base-500); flex-shrink: 0; }
 .sm-keys { display: flex; gap: 14px; }
-/* SettingsModal.svelte: rounded-4xl bg-base-0 dark:bg-base-900, a 15rem nav */
-@media (min-width: 640px) { .modal.tdp-modal { padding: 16px; --tdp-modal-gap: 2rem; } }
-@media (min-width: 1024px) { .modal.tdp-modal { padding: 24px; --tdp-modal-gap: 3rem; } }
-.set-panel { margin: auto; width: 100%; height: calc(100dvh - var(--tdp-modal-gap)); display: flex; border-radius: 32px; border: 1px solid var(--color-base-${isLight ? '100' : '850'}); background: var(--color-base-${isLight ? '0' : '900'}); color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
-.set-nav { width: 15rem; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid ${isLight ? 'color-mix(in oklab, var(--color-base-100) 30%, transparent)' : 'color-mix(in oklab, var(--color-base-0) 2%, transparent)'}; }
-.set-back, .set-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 4px 4px 0; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '500'}); cursor: pointer; flex-shrink: 0; }
-.set-back svg, .set-search svg { width: 12px; height: 12px; }
-.set-search { background: ${isLight ? 'color-mix(in oklab, var(--color-base-50) 70%, transparent)' : 'color-mix(in oklab, var(--color-base-0) 3%, transparent)'}; cursor: text; margin-bottom: 2px; }
-.set-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; font: inherit; }
-.set-items { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: none; }
-.set-group { margin: 6px 4px 2px; padding: 0 8px; font-size: 0.625rem; color: var(--color-base-${isLight ? '600' : '500'}); }
-.set-group.admin { margin-top: 14px; padding-top: 10px; border-top: 1px solid ${isLight ? 'color-mix(in oklab, var(--color-base-100) 50%, transparent)' : 'color-mix(in oklab, var(--color-base-0) 4%, transparent)'}; }
-.set-sub { margin: 2px 4px; padding: 0 8px; font-size: 0.625rem; color: var(--color-base-${isLight ? '600' : '500'}); }
-.set-item { display: flex; align-items: center; gap: 6px; width: calc(100% - 8px); height: 28px; margin: 0 4px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; text-align: left; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; transition: color 0.075s; }
-.set-item:hover { color: var(--color-base-${isLight ? '700' : '300'}); }
-.set-item.active { font-weight: 500; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; background: ${isLight ? 'var(--color-base-50)' : 'color-mix(in oklab, var(--color-base-0) 4%, transparent)'}; }
+/* SettingsModal.svelte: since 0.14.0 a page of its own over the whole window,
+   with a nav like the sidebar's. The app behind it stays out of sight, but not
+   the theme's animation or gradient */
+.modal.tdp-modal.page { padding: 0; background: none; overflow: hidden; }
+body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
+.set-panel { position: relative; width: 100%; height: 100dvh; display: flex; background: ${effectsOn ? 'transparent' : bg}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; }
+/* --tdp-inset: the gallery's toolbar floats over the top of its preview */
+.set-nav { width: 245px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; padding-top: calc(4px + var(--tdp-inset, 0px)); border-right: 1px solid ${borderSubtle}; background: ${effectsOn ? sidebarOverFx : sidebarBg}; ${effectsOn ? 'backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);' : ''} }
+.set-back, .set-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 4px 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; flex-shrink: 0; }
+.set-back:hover { color: var(--color-base-${isLight ? '900' : '100'}); }
+.set-back svg, .set-search svg { width: 14px; height: 14px; }
+.set-search { margin-top: 0; border: 1px solid ${isLight ? 'color-mix(in oklab, var(--color-base-100) 50%, transparent)' : 'color-mix(in oklab, var(--color-base-0) 4%, transparent)'}; background: ${isLight ? 'var(--color-base-0)' : 'var(--color-base-900)'}; cursor: text; color: var(--color-base-${isLight ? '400' : '600'}); }
+.set-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--color-base-${isLight ? '700' : '300'}); font: inherit; }
+.set-search input::placeholder { color: var(--color-base-${isLight ? '300' : '700'}); }
+.set-items { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: none; }
+.set-group { margin: 10px 0 4px; padding: 0 8px; font-size: 0.6875rem; color: var(--color-base-${isLight ? '500' : '400'}); }
+.set-group:first-child { margin-top: 4px; }
+.set-group.admin { margin-top: 8px; padding-top: 12px; border-top: 1px solid ${isLight ? 'color-mix(in oklab, var(--color-base-100) 40%, transparent)' : 'color-mix(in oklab, var(--color-base-0) 2.5%, transparent)'}; }
+.set-item { display: flex; align-items: center; gap: 6px; width: 100%; height: 28px; margin-bottom: 1px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; text-align: left; color: var(--color-base-${isLight ? '700' : '300'}); cursor: pointer; }
+.set-item:hover { color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
+.set-item.active { color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; background: ${activeItem}; }
 .set-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+.set-item .set-dot { width: 6px; height: 6px; margin-left: auto; border-radius: 9999px; background: #22c55e; }
+.set-item.legacy svg { width: 10px; height: 10px; margin: 0 2px; }
+.set-item.legacy[aria-expanded="true"] svg { transform: rotate(90deg); }
 .set-legacy[hidden] { display: none; }
-.set-legacy .set-item { padding-left: 22px; }
-.set-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 16px 20px 16px; }
-.set-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.set-title { margin-bottom: 16px; font-size: 0.875rem; font-weight: 500; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
-.set-rows { display: flex; flex-direction: column; gap: 10px; }
-.set-sec { margin-top: 6px; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '500'}); }
-.set-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.set-t { font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); }
-.set-d { margin-top: 6px; font-size: 0.6875rem; color: ${isLight ? 'var(--color-base-500)' : 'color-mix(in oklab, var(--color-base-500) 80%, transparent)'}; }
+.set-legacy .set-item { padding-left: 16px; }
+.set-about { flex-shrink: 0; padding: 4px 8px 8px; }
+.set-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding-top: var(--tdp-inset, 0px); }
+.set-crumbs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 28px; margin-top: 8px; padding: 0 20px; font-size: 0.8125rem; color: var(--color-base-${isLight ? '600' : '400'}); }
+.set-crumbs svg { width: 12px; height: 12px; color: var(--color-base-${isLight ? '400' : '600'}); }
+.set-crumbs b { font-weight: 400; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
+.set-scroll { flex: 1; min-height: 0; margin-top: 12px; padding: 24px max(20px, calc((100% - 58rem) / 2)); overflow-y: auto; scrollbar-width: thin; }
+.set-rows { display: flex; flex-direction: column; gap: 8px; }
+.set-sec { margin: 24px 0 4px; font-size: 0.8125rem; font-weight: 450; color: var(--color-base-${isLight ? '900' : '100'}); }
+.set-sec:first-child { margin-top: 0; }
+.set-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; }
+.set-t { font-size: 0.75rem; color: var(--color-base-${isLight ? '800' : '200'}); }
+.set-d { margin-top: 2px; font-size: 0.6875rem; color: var(--color-base-${isLight ? '500' : '400'}); }
 .set-v { margin-top: 4px; font-size: 0.75rem; color: var(--color-base-${isLight ? '700' : '300'}); }
 .set-val { font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; white-space: nowrap; }
 .set-val:hover { color: var(--color-base-${isLight ? '900' : '100'}); }
 .set-val.danger { color: oklch(0.637 0.237 25.331); }
-.set-select { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); font-size: 0.75rem; color: var(--color-base-${isLight ? '700' : '200'}); white-space: nowrap; cursor: pointer; }
+.set-select { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--color-base-${isLight ? '100' : '850'}); background: ${isLight ? 'var(--color-base-0)' : 'color-mix(in oklab, var(--color-base-850) 60%, transparent)'}; font-size: 0.75rem; color: var(--color-base-${isLight ? '700' : '200'}); white-space: nowrap; }
 .set-select svg { width: 0.625rem; height: 0.625rem; }
 .set-colors { display: flex; gap: 8px; }
 .set-colors i { width: 20px; height: 20px; border-radius: 9999px; border: 1px solid var(--color-base-${isLight ? '200' : '700'}); }
 .set-colors .bg { background: var(--app-bg, var(--color-base-900)); }
 .set-colors .fg { background: var(--app-fg, var(--color-base-0)); }
-.set-input { display: block; width: 100%; margin-top: 8px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); outline: none; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; }
-.set-input::placeholder { color: var(--color-base-${isLight ? '400' : '500'}); }
+.set-input { display: block; width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--color-base-${isLight ? '100' : '850'}); outline: none; background: transparent; color: inherit; font: inherit; font-size: 0.75rem; }
+.set-input.small { width: 9rem; margin: 0; text-align: right; }
+.set-input::placeholder { color: var(--color-base-${isLight ? '400' : '600'}); }
 .set-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: 0.5625rem; font-weight: 600; letter-spacing: 0.04em; color: oklch(0.795 0.184 86.047); background: color-mix(in oklab, oklch(0.795 0.184 86.047) 15%, transparent); }
 .set-count { margin-left: 4px; color: var(--color-base-500); }
 .set-empty { padding: 28px 0; text-align: center; font-size: 0.75rem; color: var(--color-base-500); }
-.set-keys { margin-top: 6px; font-size: 0.75rem; }
-.set-keyhead, .set-key { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
-.set-keyhead { color: var(--color-base-500); border-bottom: 1px solid var(--color-base-${isLight ? '100' : '800'}); }
-.set-keygroup { margin: 10px 0 2px; color: var(--color-base-500); font-size: 0.6875rem; }
-.set-key span:first-child { color: var(--color-base-${isLight ? '700' : '300'}); }
 .set-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-.set-stats div { padding: 10px; border-radius: 12px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); }
+.set-stats div { padding: 10px; border-radius: 12px; border: 1px solid var(--color-base-${isLight ? '100' : '850'}); }
 .set-stats b { display: block; font-size: 1rem; font-weight: 500; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
 .set-stats span { font-size: 0.6875rem; color: var(--color-base-500); }
+.set-table { display: grid; grid-template-columns: 6rem 1fr 6rem 8rem; gap: 10px; padding: 8px 0; font-size: 0.75rem; border-bottom: 1px solid var(--color-base-${isLight ? '50' : '850'}); color: var(--color-base-${isLight ? '700' : '300'}); }
+.set-table.head { font-size: 0.625rem; text-transform: uppercase; color: var(--color-base-500); }
+/* The Themes tabs of Theme Designer Pro: the designer's own look, in the
+   colors of the theme it shows. Its blue stays blue (--accent there) */
+.td { color-scheme: ${isLight ? 'light' : 'dark'}; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 10px 14px 0; --td-accent: ${isLight ? '#2563eb' : '#3b82f6'}; --td-line: ${isLight ? 'rgb(0 0 0 / 0.08)' : 'rgb(255 255 255 / 0.08)'}; --td-deep: ${isLight ? 'var(--color-base-50)' : 'color-mix(in srgb, var(--color-base-950) 70%, transparent)'}; --td-text: var(--color-base-${isLight ? '800' : '200'}); }
+:where(.td) button { font: inherit; color: inherit; cursor: pointer; }
+:where(.td) :focus-visible { outline: 2px solid var(--td-accent); outline-offset: 2px; }
+.td-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 28px; font-size: 0.75rem; color: var(--td-text); }
+.td-badge { padding: 4px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--td-accent) 45%, transparent); background: color-mix(in srgb, var(--td-accent) 18%, transparent); font-weight: 600; color: var(--color-base-${isLight ? '800' : '100'}); }
+.td-modes { display: flex; gap: 2px; margin: 0 auto; }
+.td-modes button { min-width: 120px; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; }
+.td-modes button[aria-checked="true"] { background: ${isLight ? 'rgb(0 0 0 / 0.06)' : 'rgb(255 255 255 / 0.08)'}; }
+.td-tabs { display: flex; gap: 2px; flex-shrink: 0; padding: 5px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); overflow-x: auto; scrollbar-width: none; }
+.td-tabs button { flex: 1 0 auto; padding: 9px 12px; border: 0; border-radius: 11px; background: transparent; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; color: var(--color-base-${isLight ? '600' : '400'}); }
+.td-tabs button:hover { color: var(--td-text); }
+.td-tabs button[aria-selected="true"] { background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.09)'}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; ${isLight ? 'box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);' : ''} }
+.td-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 20px; scrollbar-width: thin; }
+.td-title { margin: 4px 0 14px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-base-${isLight ? '700' : '300'}); }
+.td-title span { font-weight: 600; color: var(--color-base-500); }
+.td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.td-card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 66px; padding: 12px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); font-size: 0.6875rem; text-align: center; color: var(--td-text); }
+.td-card:hover { border-color: ${isLight ? 'rgb(0 0 0 / 0.2)' : 'rgb(255 255 255 / 0.22)'}; }
+.td-card[aria-pressed="true"] { border-color: var(--td-accent); }
+.td-card[aria-pressed="true"]::after { content: '\\2713'; position: absolute; right: 9px; bottom: 7px; font-size: 0.625rem; font-weight: 700; color: var(--td-accent); }
+.td-card:disabled { opacity: 0.5; cursor: default; }
+.td-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.td-card small { font-size: 0.5625rem; font-weight: 400; color: var(--color-base-500); }
+.td-ramp { display: flex; height: 18px; border-radius: 5px; overflow: hidden; }
+.td-ramp i { flex: 1; }
+.td-tags { padding: 5px 6px; border: 1px solid var(--td-line); border-radius: 8px; font-size: 0.5625rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-base-${isLight ? '600' : '400'}); }
+.td-grad { height: 30px; border-radius: 8px; background-size: 200% 200%; }
+.td-box { padding: 20px; border: 1px solid var(--td-line); border-radius: 18px; background: var(--td-deep); }
+.td-pal { display: grid; grid-template-columns: auto 1fr 1fr; gap: 22px 20px; align-items: center; }
+.td-pal .wide { grid-column: 2 / 4; }
+.td-pal .half { grid-column: span 1; }
+.td-aa { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--td-line); background: ${bg}; font-size: 0.6875rem; font-weight: 700; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
+.td-slider { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--td-text); }
+.td-slider span { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.td-slider output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
+.td-slider input { display: block; width: 100%; height: 18px; margin: 0; accent-color: var(--td-accent); cursor: pointer; }
+.td-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+.td-btn { padding: 7px 14px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.6875rem; font-weight: 700; }
+.td-steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
+.td-steps i { display: grid; place-items: center; height: 40px; border: 1px solid var(--td-line); border-radius: 8px; font: 700 0.6875rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.td-note { max-width: 46rem; font-size: 0.8125rem; line-height: 1.6; color: var(--td-text); }
+.td-note p { margin: 0 0 10px; }
+.td-note small { font-size: 0.75rem; color: var(--color-base-500); }
 .set-model { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 0.8125rem; }
 .set-model img { width: 1.5rem; height: 1.5rem; border-radius: 9999px; }
 .set-model span:nth-child(2) { flex: 1; }
@@ -1316,7 +1416,14 @@ nav.is-new .nav-chat-menu { display: none; }
 .set-save { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; font: inherit; font-size: 0.75rem; cursor: pointer; background: var(--color-base-${isLight ? '900' : '100'}); color: var(--color-base-${isLight ? '0' : '900'}); }
 @media (max-width: 767px) {
   .set-panel { flex-direction: column; }
-  .set-nav { width: 100%; max-height: 40%; border-right: 0; border-bottom: 1px solid var(--color-base-${isLight ? '100' : '800'}); }
+  /* On a phone the tabs are one row to scroll through, without their headings */
+  .set-nav { width: 100%; border-right: 0; border-bottom: 1px solid var(--color-base-${isLight ? '50' : '850'}); }
+  .set-main { padding-top: 0; }
+  .set-search, .set-group, .set-item.legacy, .set-legacy { display: none; }
+  .set-items { flex: none; display: flex; overflow: auto hidden; padding: 0 8px 4px; }
+  .set-item { width: auto; flex-shrink: 0; }
+  .set-item .set-dot { margin-left: 2px; }
+  .set-about { display: none; }
   .sm-preview { display: none; }
   .set-stats { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1780,7 +1887,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
             'How do I import one of these presets into my instance?',
             'Which presets look best with structural transparency enabled?',
             'Can I combine a Canvas FX script with a gradient background?',
-            'What happens to the palette in OLED mode?',
+            'Can Dark and Light have different palettes?',
           ],
         },
         {
@@ -1819,6 +1926,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
   <!-- channel/Thread.svelte: a 420px pane beside the channel -->
   <aside class="side-pane thread-pane" id="thread-pane" hidden aria-label="Thread"></aside>
 </div>
+<script type="application/json" id="tdp-designer">${JSON.stringify(opts.designer || null).replace(/</g, '\\u003c')}</script>
 <script type="application/json" id="tdp-state">${JSON.stringify(opts.initialState || null).replace(/</g, '\\u003c')}</script>
 <script>
 // What you change in the mock (renamed, pinned, cloned or moved chats, your
@@ -1838,7 +1946,9 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
   window.__tdpState = {
     saved: saved || {},
     add: function (name, get) { parts[name] = get; },
-    save: function () { if (!queued) { queued = true; setTimeout(post, 0); } }
+    save: function () { if (!queued) { queued = true; setTimeout(post, 0); } },
+    // At once, for what makes the page build this anew
+    send: post
   };
   // The sidebar's rows are restored as markup before anything binds to them
   var side = document.querySelector('.sidebar-panel .side-scroll');
@@ -1877,13 +1987,14 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     var d = px.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2]];
   };
-  // The same function as the designer's bootloader (theme_designer_pro_event.py)
+  // The same colors as CanvasContext.palette (theme_designer_pro_event.py)
   function buildCanvasTheme(readVar, toRgb, mode, hue, chroma, set) {
-    var dark = mode === 'dark' || mode === 'oled';
+    var dark = mode === 'dark';
     var hex = function(c) { return '#' + c.map(function(v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
     var ramp = {}, rampRgb = {};
-    [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950].forEach(function(s) {
-      rampRgb[s] = toRgb(readVar('--color-gray-' + s) || '#808080');
+    var ends = { 0: '#ffffff', 1000: '#000000' };
+    [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000].forEach(function(s) {
+      rampRgb[s] = toRgb(readVar('--color-base-' + s) || readVar('--color-gray-' + s) || ends[s] || '#808080');
       ramp[s] = hex(rampRgb[s]);
     });
     // Accents in the theme's hue, as colorful as the theme itself
@@ -1897,7 +2008,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? toRgb(v.toLowerCase()) : accent(dh);
     };
     var src = {
-      background: rampRgb[dark ? 900 : 50], surface: rampRgb[dark ? 850 : 100],
+      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100],
       text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
       accent: pick('accent', 0), accent2: pick('accent2', 40), accent3: pick('accent3', -40)
     };
@@ -1933,10 +2044,9 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     var theme = function () {
       try {
         var cs = getComputedStyle(document.documentElement);
-        var dt = document.documentElement.getAttribute('data-theme');
-        var mode = dt === 'oled-dark' ? 'oled' : dt === 'her' || dt === 'light' ? dt : 'dark';
-        // A set accent reaches the frame as a hex --tdp-accent, a generated one as oklch()
-        var set = { accent: cs.getPropertyValue('--tdp-accent').trim(), accent2: cs.getPropertyValue('--tdp-accent-2').trim(), accent3: cs.getPropertyValue('--tdp-accent-3').trim() };
+        var mode = document.documentElement.getAttribute('data-theme');
+        // Empty for a generated accent
+        var set = { accent: cs.getPropertyValue('--tdp-set-accent').trim(), accent2: cs.getPropertyValue('--tdp-set-accent-2').trim(), accent3: cs.getPropertyValue('--tdp-set-accent-3').trim() };
         var t = buildCanvasTheme(function (n) { return cs.getPropertyValue(n).trim(); }, toRgb, mode,
           parseFloat(cs.getPropertyValue('--tdp-hue')) || 0, parseFloat(cs.getPropertyValue('--tdp-chroma')) || 0, set);
         lastTheme = JSON.stringify(t);
@@ -2151,7 +2261,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       html: user('Can you turn our brand teal into a full gray ramp?') +
         ai('Response Speed: 97.4 t/s | Total Duration: 1.9s | Eval Count: 171 | Session: 1402 tokens',
           '<p>Sure. Keep the hue and drop the chroma low, and the twelve steps stay readable in every mode:</p>' +
-          '<ul><li><b>Hue</b>: 192, your teal</li><li><b>Chroma</b>: 0.022 for surfaces, the accent keeps its full color</li><li><b>Lightness</b>: 18% for Dark, 0% for OLED</li></ul>',
+          '<ul><li><b>Hue</b>: 192, your teal</li><li><b>Chroma</b>: 0.022 for surfaces, the accent keeps its full color</li><li><b>Lightness</b>: 18% for Dark, 20% for Light</li></ul>',
           ['Show it on Light mode', 'Pick an accent that pairs with it'])
     },
     digest: {
@@ -2168,7 +2278,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       title: 'Launch checklist',
       html: user('What should I check before I submit a theme?') +
         ai('Response Speed: 95.8 t/s | Total Duration: 1.7s | Eval Count: 158 | Session: 1290 tokens',
-          '<ol><li>Each mode reads well: Dark, OLED, Light and Her</li>' +
+          '<ol><li>Both modes read well, Dark and Light</li>' +
           '<li>Text keeps its contrast over the background</li>' +
           '<li>The Canvas FX runs smoothly on a laptop</li>' +
           '<li>The preview link from the submission bot looks right</li></ol>',
@@ -3281,12 +3391,14 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
   function placeControls() {
     if (pane.hidden) return;
     var r = ctrlBtn.getBoundingClientRect();
-    var w = pane.offsetWidth, h = pane.offsetHeight;
-    var left = Math.max(16, Math.min(r.right + 8 - w, window.innerWidth - w - 16));
-    var top = r.top - 4 - h;
-    if (top < 8) top = Math.min(r.bottom + 4, window.innerHeight - h - 8);
+    var left = Math.max(16, Math.min(r.right + 8 - pane.offsetWidth, window.innerWidth - pane.offsetWidth - 16));
+    // Held by the edge at the button, it grows away from it as its sections open
+    var room = { above: r.top - 12, below: window.innerHeight - r.bottom - 12 };
+    var above = room.above >= room.below;
     pane.style.left = left + 'px';
-    pane.style.top = Math.max(8, top) + 'px';
+    pane.style.top = above ? 'auto' : r.bottom + 4 + 'px';
+    pane.style.bottom = above ? window.innerHeight - r.top + 4 + 'px' : 'auto';
+    pane.style.setProperty('--room', Math.max(room.above, room.below) + 'px');
   }
   function setControls(open) {
     pane.hidden = !open;
@@ -3542,7 +3654,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     M.close();
     return m;
   }
-  function closeModal() { if (openModal) { openModal.remove(); openModal = null; } }
+  function closeModal() { if (openModal) { openModal.remove(); openModal = null; if (window.__tdpState) window.__tdpState.save(); } }
   window.addEventListener('keydown', function (e) {
     if (openModal && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); }
   }, true);
@@ -3611,159 +3723,294 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     if (b) b.addEventListener('click', function (e) { e.stopPropagation(); search(); });
   });
 
-  // ---- Settings: the grouped nav and each personal page's rows ----
+  // ---- Settings (SettingsModal.svelte): a page over the whole window ----
   var NAV = [
-    ['Personal', [['Basics', ['General', 'Interface', 'Notifications', 'Keyboard']], ['Preferences', ['Personalization', 'Audio']], ['Data', ['Data Controls', 'Usage', 'Archived Chats']], ['Profile', ['Account', 'About']]]],
-    ['Admin', [['System', ['General', 'Authentication', 'Interface']], ['AI', ['Connections', 'Models', 'Sub-agents']], ['Tools', ['Integrations', 'Documents', 'Web Search', 'Audio', 'Images & Videos', 'Legacy']], ['Quality', ['Analytics']], ['Data', ['Database']]]]
+    ['Personal', ['p:Preferences', 'p:Keyboard', 'p:Audio', 'p:Profile', 'p:Personalization', 'p:Themes', 'p:Notifications']],
+    ['Data', ['p:Archived Chats', 'p:Data Controls', 'p:Usage']],
+    ['System', ['a:General', 'a:Authentication', 'a:Users', 'a:Groups', 'a:Features', 'a:System Model', 'a:Interface', 'a:Themes', 'a:Analytics', 'a:Database']],
+    ['AI', ['a:Connections', 'a:Models', 'a:Subagents']],
+    ['Capabilities', ['a:Integrations', 'a:Documents', 'a:Web Search', 'a:Images & Videos', 'a:Audio', 'a:Functions', 'Legacy']]
   ];
-  var LEGACY = ['Code Execution', 'Pipelines'];
-  var ADMIN = ${JSON.stringify(ADMIN_SETTINGS)};
-  function adminPage(name) {
-    if (name === 'Models') return row('Models <span class="set-count">1</span>', '', val('Actions')) + '<div class="set-model"><img src="' + LOGO + '" alt=""><span>Preview Model</span><span class="set-tag">Private</span>' + sw(true) + '</div>' + sec('Router Models') + sec('Model Defaults');
-    if (name === 'Integrations') return sec('Tools') + row('External Tool Servers', '', val('+')) + '<div class="set-empty">No tool server connections configured.</div>' +
-      sec('Machines') + row('Open Terminal', '', val('+')) + '<div class="set-empty">No machines configured.</div>' +
-      sec('Knowledge') + row('External Knowledge Sources <span class="set-badge">EXPERIMENTAL</span>', '', val('+')) + '<div class="set-empty">No external knowledge sources configured.</div>';
-    if (name === 'Analytics') return row('Overview', '', '<span class="set-select">Last 7 days' + I.chevronDown + '</span>') +
-      '<div class="set-stats">' + [['1,834', 'Tokens'], ['28', 'Messages'], ['9', 'Chats'], ['1', 'Users'], ['1', 'Models']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
-    var list = ADMIN[name];
-    if (!list) return '<div class="set-d">Kept for existing setups.</div>';
-    return list.map(function (r) { return row(esc(r.t), esc(r.d), r.c === true || r.c === false ? sw(r.c) : (r.c ? val(esc(r.c)) : '')); }).join('');
-  }
+  var LEGACY = ['a:Code Execution', 'a:Pipelines'];
+  var ROWS = ${JSON.stringify(SETTINGS_PAGES)};
   function sw(on) { return '<span class="tdp-switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + !!on + '"></span>'; }
   function row(t, d, ctl) { return '<div class="set-row"><div class="set-line"><div class="set-t">' + t + '</div>' + (ctl || '') + '</div>' + (d ? '<div class="set-d">' + d + '</div>' : '') + '</div>'; }
-  function val(v) { return '<span class="set-val" role="button">' + v + '</span>'; }
+  function field(t, d, hint, value) { return '<div class="set-row"><div class="set-t">' + t + '</div><input class="set-input" placeholder="' + esc(hint || '') + '" value="' + esc(value || '') + '">' + (d ? '<div class="set-d">' + d + '</div>' : '') + '</div>'; }
+  function val(v) { return '<span class="set-val' + (/^Delete/.test(v) ? ' danger' : '') + '" role="button">' + v + '</span>'; }
+  function select(v) { return '<span class="set-select">' + v + I.chevronDown + '</span>'; }
   function sec(t) { return '<div class="set-sec">' + t + '</div>'; }
-  function themeLabel() {
-    var h = document.documentElement;
-    if (h.classList.contains('her')) return '🌷 Her';
-    if (h.classList.contains('light')) return '☀️ Light';
-    return '🌑 Dark';
+  function empty(t) { return '<div class="set-empty">' + t + '</div>'; }
+  function badge(t) { return ' <span class="set-badge">' + t + '</span>'; }
+  function stats(list) { return '<div class="set-stats">' + list.map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>'; }
+  function isLightNow() { return document.documentElement.classList.contains('light'); }
+  function control(c) {
+    if (c === '@mode') return select(isLightNow() ? '☀️ Light' : '🌑 Dark');
+    if (c === '@colors') return '<span class="set-colors"><i class="bg"></i><i class="fg"></i></span>';
+    if (typeof c === 'boolean') return sw(c);
+    if (typeof c === 'string') return val(esc(c));
+    if (!c) return '';
+    if (c.sel) return select(esc(c.sel));
+    if (c.k) return '<span class="kbd">' + esc(c.k) + '</span>';
+    return '<input class="set-input small" placeholder="' + esc(c.i || '') + '">';
   }
+  function rowsOf(id) {
+    return (ROWS[id] || []).map(function (r) {
+      if (r.s) return sec(esc(r.s));
+      if (r.f !== undefined) return field(esc(r.t), esc(r.d || ''), r.f);
+      return row(esc(r.t) + (r.b ? badge(r.b) : ''), esc(r.d || ''), control(r.c));
+    }).join('');
+  }
+  // Pages with a list or a table, which are more than rows
   var PAGES = {
-    'p:General': function () {
-      return sec('WebUI Settings') +
-        row('Theme', 'Choose the color theme used by the interface.', '<span class="set-select">' + themeLabel() + I.chevronDown + '</span>') +
-        row('Colors', 'Pick a background and text color for the current mode. The rest of the palette is mixed from them.', '<span class="set-colors"><i class="bg"></i><i class="fg"></i></span>') +
-        row('Language', 'Choose the language used for interface text.<br>Couldn\\'t find your language? <u>Help us translate Open WebUI!</u>', '<span class="set-select">English (US)' + I.chevronDown + '</span>') +
-        '<div class="set-row"><div class="set-t">System Prompt</div><input class="set-input" placeholder="Enter system prompt here"><div class="set-d">Set the default system prompt for new chats.</div></div>' +
-        sec('Advanced Parameters') + row('Model parameters', 'Show or hide custom generation parameters.', val('Show'));
-    },
-    'p:Interface': function () {
-      var rows = [['UI', null], ['UI Scale', 'Set a local zoom level for the app interface.', 'Default'], ['Font Family', 'Use a local font family for the app interface.', 'Default'],
-        ['Accessibility Mode', 'Enable accessibility-focused visual enhancements.', false], ['Display Chat Title in Tab', 'Use the active chat title as the browser tab title.', true],
-        ['Allow User Location', 'Share your current location with features that can use it.', false], ['Haptic Feedback (Android)', 'Use device vibration feedback on supported Android devices.', false],
-        ['Copy Formatted Text', 'Copy rich formatted content instead of plain text.', false], ['Toast Notifications for New Updates', 'Show update toasts to admins when new versions are available.', true],
-        ['Show "What\\'s New" Modal on Login', 'Open the changelog modal after sign-in when enabled.', true], ['Chat', null],
-        ['Enable Message Queue', 'Queue outgoing messages instead of interrupting active responses.', true], ['Chat Direction', 'Choose automatic, left-to-right, or right-to-left text flow.', 'Auto'],
-        ['Landing Page Mode', 'Choose whether the app opens to the default home or chat view.', 'Default'], ['Chat Background Image', 'Upload or reset the image shown behind chat content.', 'Upload'],
-        ['Chat Bubble UI', 'Render messages in compact bubble containers.', true], ['Widescreen Mode', 'Use a wider chat layout on large displays.', false],
-        ['Temporary Chat by Default', 'Start new chats as temporary unless changed.', false], ['Fade Effect for Streaming Text', 'Fade streaming text as it arrives.', true],
-        ['Render Markdown in User Messages', 'Format Markdown syntax in your own messages.', true], ['Render Markdown in Assistant Messages', 'Format Markdown syntax in assistant responses.', true]];
-      return rows.map(function (r) { return r[1] === null ? sec(r[0]) : row(r[0], r[1], typeof r[2] === 'boolean' ? sw(r[2]) : val(r[2])); }).join('');
-    },
-    'p:Notifications': function () {
-      return row('Browser Notifications', 'Allow browser notifications for completed responses.', sw(false)) +
-        row('Notification Sound', 'Play a sound when a response is ready.', sw(true)) +
-        row('Notification sound style', 'Choose a sound and use the play button to preview it.', '<span class="set-select">Chime' + I.chevronDown + '</span>');
-    },
-    'p:Keyboard': function () {
-      var groups = [['Tabs', [['New Chat Tab', 'Ctrl+Alt+O'], ['Close Tab', 'Ctrl+W'], ['Next Tab', 'Ctrl+Shift+]'], ['Previous Tab', 'Ctrl+Shift+['], ['Toggle Split', 'Ctrl+\\\\']]],
-        ['Chat', [['New Chat', 'Ctrl+Shift+O'], ['New Temporary Chat', "Ctrl+Shift+'"], ['Delete Chat', 'Ctrl+Shift+Backspace'], ['Open Model Selector', 'Ctrl+Shift+M']]],
-        ['Global', [['Search', 'Ctrl+K'], ['Open Settings', 'Ctrl+.'], ['Show Shortcuts', 'Ctrl+/'], ['Toggle Sidebar', 'Ctrl+Shift+S'], ['Close Modal', 'Esc']]]];
-      return row('Enable Keyboard Shortcuts', 'When disabled, keyboard shortcuts will not trigger any actions.', sw(true)) +
-        '<div class="set-keys"><div class="set-keyhead"><span>Command</span><span>Key</span></div>' +
-        groups.map(function (g) { return '<div class="set-keygroup">' + g[0] + '</div>' + g[1].map(function (k) { return '<div class="set-key"><span>' + esc(k[0]) + '</span><span class="kbd">' + esc(k[1]) + '</span></div>'; }).join(''); }).join('') + '</div>';
-    },
-    'p:Personalization': function () {
-      return sec('Memory') + row('Memory <span class="set-badge">EXPERIMENTAL</span>', 'You can personalize your interactions with LLMs by adding memories through the \\'Add Memory\\' button below, making them more helpful and tailored to you.', sw(true)) +
-        row('Saved Memories <span class="set-count">0</span>', '', val('Actions')) + '<div class="set-empty">Memories accessible by LLMs will be shown here.</div>';
-    },
-    'p:Audio': function () {
-      return sec('STT Settings') + row('Speech-to-Text Engine', 'Choose the engine used to transcribe voice input.', '<span class="set-select">Default' + I.chevronDown + '</span>') +
-        '<div class="set-row"><div class="set-t">Language</div><input class="set-input" placeholder="e.g. en"><div class="set-d">Set a speech recognition language or leave it blank to detect automatically.</div></div>' +
-        row('Instant Auto-Send After Voice Transcription', 'Send transcribed voice input immediately after speech recognition finishes.', sw(false)) +
-        sec('TTS Settings') + row('Text-to-Speech Engine', 'Choose the engine used to read assistant responses aloud.', '<span class="set-select">Default' + I.chevronDown + '</span>') +
-        row('Auto-Playback Response', 'Play assistant responses aloud automatically.', sw(false)) +
-        row('Speech Playback Speed', 'Adjust how quickly spoken responses are played.', val('1x')) +
-        row('Set Voice', 'Choose the browser voice used for speech output.', '<span class="set-select">Default' + I.chevronDown + '</span>') +
-        row('Allow non-local voices', 'Include voices that are not provided by a local speech service.', sw(false));
-    },
-    'p:Data Controls': function () {
-      return sec('Chats') + row('Import Chats', 'Import chat history from a JSON export file.', val('Import')) + row('Export Chats', 'Download your chat history as a JSON export.', val('Export')) +
-        row('Shared Chats', 'Review and manage chats you have shared.', val('Manage')) + row('Archive All Chats', 'Move every chat into the archive after confirmation.', val('Archive All')) +
-        row('Delete All Chats', 'Permanently delete every chat after confirmation.', '<span class="set-val danger" role="button">Delete All</span>') +
-        sec('Files') + row('Manage Files', 'Open the file manager for uploaded files.', val('Manage'));
-    },
-    'p:Usage': function () {
-      var stats = [['12,480', 'Lifetime tokens'], ['2,418', 'Peak tokens'], ['18m', 'Longest active chat'], ['3', 'Current streak'], ['9', 'Longest streak']];
-      return sec('Overview') + '<div class="set-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div>' +
-        sec('Activity insights') + row('Models', '', val('1')) + row('User messages', '', val('14 · 50%')) + row('Assistant messages', '', val('14 · 50%')) + row('Total chats', '', val('9')) +
-        '<div class="set-d">Token counts are estimates and may not reflect actual API usage</div>';
-    },
-    'p:Archived Chats': function () { return row('Archived Chats <span class="set-count">0</span>', '', val('Actions')) + '<div class="set-empty">You have no archived conversations.</div>'; },
-    'p:Account': function () {
+    'p:Personalization': function () { return rowsOf('p:Personalization') + row('Saved Memories <span class="set-count">0</span>', '', val('Actions')) + empty('Memories accessible by LLMs will be shown here.'); },
+    'p:Profile': function () {
       return sec('Profile') + '<div class="set-profile"><span class="avatar"></span><div><div class="set-t">You</div><div class="set-links">Upload Photo · Remove · Initials · Gravatar</div></div></div>' +
-        '<div class="set-row"><div class="set-t">Name</div><input class="set-input" value="You"><div class="set-d">Set the display name shown across your account.</div></div>' +
-        '<div class="set-row"><div class="set-t">Bio</div><input class="set-input" placeholder="Share your background and interests"><div class="set-d">Add optional profile context visible where profiles are shown.</div></div>' +
-        row('Gender', 'Choose the gender value stored on your profile.', '<span class="set-select">Prefer not to say' + I.chevronDown + '</span>') +
-        row('User Variables <span class="set-count">0</span>', 'Use these in model system prompts as {{user.variables.key_name}}.', val('Add')) +
+        field('Name', 'Set the display name shown across your account.', 'Enter your name', 'You') +
+        field('Bio', 'Add optional profile context visible where profiles are shown.', 'Share your background and interests') +
+        row('Gender', 'Choose the gender value stored on your profile.', select('Prefer not to say')) +
         sec('Password') + row('Change Password', 'Update the password used for email and password sign-in.', val('Show'));
     },
+    'p:Archived Chats': function () { return empty('You have no archived conversations.'); },
+    'p:Usage': function () {
+      return sec('Overview') + stats([['12,480', 'Lifetime tokens'], ['2,418', 'Peak tokens'], ['18m', 'Longest active chat'], ['3', 'Current streak'], ['9', 'Longest streak']]) +
+        sec('Activity') + row('Models', '', val('1')) + row('User messages', '', val('14 · 50%')) + row('Assistant messages', '', val('14 · 50%')) + row('Total chats', '', val('9')) +
+        '<div class="set-d">Token counts are estimates and may not reflect actual API usage</div>';
+    },
     'p:About': function () {
-      return '<div class="set-row"><div class="set-t">Open WebUI Version</div><div class="set-v">v0.13.5</div><div class="set-v"><u>See what\\'s new</u></div><div class="set-d">View the installed version and check release updates.</div></div>' +
+      return sec('About') + '<div class="set-row"><div class="set-t">Open WebUI Version</div><div class="set-v">v0.14.3 · Released under the <u>Open WebUI License</u></div><div class="set-v"><u>See what\\'s new</u></div></div>' +
         '<div class="set-d set-links">GitHub · Enterprise · Careers · Sponsor · Discord · Reddit · X</div>' +
-        '<div class="set-v">Emoji graphics provided by Twemoji, licensed under CC-BY 4.0.</div><div class="set-v">Copyright (c) 2026 <u>Open WebUI Inc.</u> All rights reserved.</div>';
-    }
+        '<div class="set-v"><u>Third-party notices</u></div><div class="set-v">Created by <u>Tim J. Baek</u> · Per aspera ad astra</div>' +
+        '<div class="set-v">Copyright (c) 2026 <u>Open WebUI Inc.</u> All rights reserved.</div>';
+    },
+    'a:General': function () {
+      return sec('General') + row('Version', 'v0.14.3', val('See what\\'s new')) + row('Help', 'Discover how to use Open WebUI and seek support from the community.', '<span class="set-links">Documentation · Discord · X · GitHub</span>') +
+        row('License', 'Upgrade to a licensed plan for enhanced capabilities, including custom theming and branding, and dedicated support.') +
+        field('WebUI URL', 'Enter the public URL of your WebUI. This URL will be used to generate links in the notifications.', 'e.g.) "http://localhost:3000"') +
+        sec('Events') + row('Webhooks', 'Send product events as JSON to external services. Chat destinations receive readable messages.', val('+')) + empty('No event webhooks configured.');
+    },
+    'a:Users': function () {
+      return '<div class="set-table head"><span>Role</span><span>Name</span><span>Groups</span><span>Last Active</span></div>' +
+        '<div class="set-table"><span>Admin</span><span>You</span><span>0</span><span>a minute ago</span></div>' +
+        '<div class="set-d">ⓘ Click on the user role button to change a user\\'s role.</div>';
+    },
+    'a:Groups': function () {
+      return row('Everyone', 'applies to all users with the "user" role', val('Default permissions')) + empty('No groups found<br>Use groups to organize your users and assign permissions.');
+    },
+    'a:Analytics': function () {
+      return row('Analytics', '', select('Last 7 days')) + stats([['1,834', 'Tokens'], ['28', 'Messages'], ['9', 'Chats'], ['1', 'Users'], ['1', 'Models']]) +
+        '<div class="set-d">Message counts are based on assistant responses. Token counts are estimates and may not reflect actual API usage</div>';
+    },
+    'a:Connections': function () {
+      return sec('Connections') + row('https://api.openai.com/v1', 'OpenAI-Compatible · Chat Completions', sw(true)) + row('http://host.docker.internal:11434', 'Ollama', sw(true)) + row('Advanced', '', val('Show'));
+    },
+    'a:Models': function () {
+      return row('Models <span class="set-count">1</span>', '', val('Actions')) + '<div class="set-model"><img src="' + LOGO + '" alt=""><span>Preview Model</span><span class="set-tag">Private</span>' + sw(true) + '</div>' + row('Router Models', '', val('+')) + row('Model Defaults', '', val('Show')) + row('Advanced', '', val('Show'));
+    },
+    'a:Integrations': function () {
+      return sec('Tools') + row('Connectors', '', val('+')) + empty('No connectors configured.') + sec('Machines') + row('Open Terminal', '', val('+')) + empty('No machines configured.') +
+        sec('Knowledge') + row('External Knowledge Sources' + badge('EXPERIMENTAL'), '', val('+')) + empty('No external knowledge sources configured.');
+    },
+    'a:Functions': function () { return row('Theme Designer Pro' + badge('EVENT'), 'Adds the Themes tabs to Settings.', sw(true)); },
+    'a:Pipelines': function () { return sec('Source') + empty('Pipelines Not Detected'); }
   };
-  function navHtml(sel, q) {
-    var out = '';
-    NAV.forEach(function (top, ti) {
-      var scope = ti === 0 ? 'p' : 'a', block = '';
-      top[1].forEach(function (g) {
-        var items = g[1].filter(function (n) { return !q || n.toLowerCase().indexOf(q) !== -1 || (n === 'Legacy' && LEGACY.some(function (l) { return l.toLowerCase().indexOf(q) !== -1; })); });
-        if (!items.length) return;
-        block += '<div class="set-sub">' + g[0] + '</div>' + items.map(function (n) {
-          var id = scope + ':' + n;
-          if (n === 'Legacy') {
-            return '<button type="button" class="set-item legacy" data-legacy>' + D['set:a:Legacy'] + '<span>Legacy</span></button>' +
-              '<div class="set-legacy"' + (q || sel.indexOf('a:Code') === 0 || sel === 'a:Pipelines' ? '' : ' hidden') + '>' + LEGACY.map(function (l) {
-                return '<button type="button" class="set-item' + (sel === 'a:' + l ? ' active' : '') + '" data-tab="a:' + l + '">' + (l === 'Pipelines' ? I.code : I.terminal) + '<span>' + l + '</span></button>';
-              }).join('') + '</div>';
-          }
-          return '<button type="button" class="set-item' + (sel === id ? ' active' : '') + '" data-tab="' + id + '">' + (D['set:' + id] || '') + '<span>' + n + '</span></button>';
-        }).join('');
-      });
-      if (block) out += '<div class="set-group' + (ti ? ' admin' : '') + '">' + top[0] + '</div>' + block;
-    });
-    return out;
+
+  // ---- The Themes tabs of Theme Designer Pro ----
+  // What there is to pick, and what is in use, comes from the page around this
+  // preview. A pick goes there too, so this and the page's own controls agree.
+  var designer = { part: 'themes', of: 'a', lists: null, now: {} };
+  try { designer = Object.assign(designer, JSON.parse(document.getElementById('tdp-designer').textContent)); } catch (e) {}
+  var PARTS = [['themes', '🎭 Themes'], ['lch', '🎨 Core Palette'], ['custom', '✏️ Style Overrides'], ['canvas', '✨ Canvas FX'], ['bg', '🌈 Gradient'], ['surfaces', '🪟 Surfaces'], ['backgrounds', '🖼️ Backgrounds']];
+  var TOLD = {
+    custom: ['Style Overrides', 'Write CSS for whatever the palette doesn\\'t reach, and keep your snippets in a gallery. Manual Overrides set single colors by name.'],
+    surfaces: ['Surfaces', 'Set how solid the sidebar, the message box, menus and dialogs are, and how much they blur what is behind them. Solid, Frosted, Glass and Clear are four looks to start from.'],
+    backgrounds: ['Backgrounds', 'Put a picture behind pages such as Workspace, Calendar or Settings, and set how strongly a chat\\'s own background image and a model\\'s show through.']
+  };
+  var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
+  function title(name, count) { return '<div class="td-title">' + name + (count ? ' <span>| ' + count + '</span>' : '') + '</div>'; }
+  function card(kind, file, inside, off) {
+    return '<button type="button" class="td-card" data-pick="' + kind + '" data-file="' + esc(file) + '" aria-pressed="false"' + (off ? ' disabled title="' + esc(off) + '"' : '') + '>' + inside + '</button>';
   }
-  function settings(tab) {
-    var sel = tab || 'p:General';
-    var m = modal('set-panel', '<div class="set-nav"><button type="button" class="set-back">' + D['set:back'] + '<span>Back</span></button>' +
-      '<label class="set-search">' + D['set:search'] + '<input placeholder="Search" autocomplete="off"></label><div class="set-items"></div></div>' +
-      '<div class="set-main"><div class="set-scroll"></div><div class="set-foot"><button type="button" class="set-save">Save</button></div></div>');
-    var items = m.querySelector('.set-items'), main = m.querySelector('.set-scroll'), q = m.querySelector('.set-search input');
-    function draw() {
-      items.innerHTML = navHtml(sel, q.value.trim().toLowerCase());
-      var title = sel.slice(2);
-      var page = PAGES[sel];
-      main.innerHTML = '<div class="set-title">' + title + '</div><div class="set-rows">' +
-        (page ? page() : adminPage(title)) + '</div>';
-      m.querySelector('.set-foot').style.display = /^p:(General|Interface|Notifications|Personalization|Audio|Account)$/.test(sel) || sel[0] === 'a' ? '' : 'none';
+  function slider(key, name, max) {
+    return '<label class="td-slider' + (key === 'h' ? ' wide' : ' half') + '"><span>' + name + '<output data-out="' + key + '"></output></span><input type="range" min="0" max="' + max + '" step="1" data-slide="' + key + '"></label>';
+  }
+  function partHtml() {
+    var l = designer.lists, mode = isLightNow() ? 'light' : 'dark', told = TOLD[designer.part];
+    if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
+    if (designer.part === 'lch') {
+      return title('Core Palette') + '<div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
+        '<div class="td-row"><button type="button" class="td-btn" data-random>✦ Randomize</button></div></div>' +
+        '<div style="height:22px"></div>' + title('OKLCH Tonal Ramp') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i>'; }).join('') + '</div>';
     }
-    items.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-tab]');
-      if (b) { sel = b.dataset.tab; draw(); main.scrollTop = 0; return; }
-      if (e.target.closest('[data-legacy]')) { var l = items.querySelector('.set-legacy'); l.hidden = !l.hidden; }
+    if (!l) return '<div class="set-empty">Loading the gallery…</div>';
+    if (designer.part === 'canvas') {
+      return title('Canvas FX', l.fx.length) + '<div class="td-grid">' + card('none', '', '<b>None</b>') + l.fx.map(function (x) {
+        return card('fx', x.file, '<span class="td-tags">' + esc(x.off || x.tags || 'Animation') + '</span><b>' + esc(x.name) + '</b>', x.off);
+      }).join('') + '</div>';
+    }
+    if (designer.part === 'bg') {
+      return title('Gradient', l.gradients.length) + '<div class="td-grid">' + card('none', '', '<b>None</b>') + l.gradients.map(function (x) {
+        return card('gradient', x.file, '<span class="td-grad" style="' + esc(x.style) + '"></span><b>' + esc(x.name) + '</b>');
+      }).join('') + '</div>';
+    }
+    return title('Theme Gallery', l.themes.length) + '<div class="td-grid">' + l.themes.map(function (x) {
+      return card('theme', x.file, '<span class="td-ramp">' + x[mode].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</span><b>' + esc(x.name) + ' <small>v' + esc(x.version) + '</small></b>');
+    }).join('') + '</div>';
+  }
+  function themesPage(scope) {
+    var mode = isLightNow() ? 'light' : 'dark';
+    return '<div class="td"><div class="td-head">' + (scope === 'p' ? '<span class="td-badge" data-tip="Only you see this theme">My theme</span>' : '') +
+      '<div class="td-modes" role="radiogroup" aria-label="Theme mode">' + [['dark', '🌑 Dark'], ['light', '☀️ Light']].map(function (m) { return '<button type="button" role="radio" data-mode="' + m[0] + '" aria-checked="' + (m[0] === mode) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="td-tabs" role="tablist" aria-label="Designer sections">' + PARTS.map(function (p) { return '<button type="button" role="tab" data-part="' + p[0] + '" aria-selected="' + (p[0] === designer.part) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="td-body" role="tabpanel">' + partHtml() + '</div></div>';
+  }
+  // Marks what is in use, without drawing anything again
+  function showNow(host) {
+    var now = designer.now || {};
+    host.querySelectorAll('.td-card').forEach(function (b) {
+      var k = b.dataset.pick;
+      b.setAttribute('aria-pressed', k === 'none' ? !now.fx && !now.gradient && !now.own : !!now[k] && now[k] === b.dataset.file);
     });
+    ['h', 'c', 'l'].forEach(function (k) {
+      var input = host.querySelector('[data-slide="' + k + '"]'), v = Number(now[k]);
+      if (!input || !isFinite(v)) return;
+      if (Number(input.value) !== v) input.value = v;
+      host.querySelector('[data-out="' + k + '"]').textContent = k === 'h' ? Math.round(v) + '°' : k === 'c' ? (v / 1000).toFixed(3) : Math.round(v) + '%';
+    });
+  }
+
+  function navHtml(sel, q) {
+    function item(id, label) {
+      var on = sel === id, dot = id.slice(2) === 'Themes' && id[0] === designer.of;
+      return '<button type="button" class="set-item' + (on ? ' active' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tab="' + id + '">' + (D['set:' + id] || '') + '<span>' + (label || id.slice(2)) + '</span>' + (dot ? '<i class="set-dot" data-tip="In use"></i>' : '') + '</button>';
+    }
+    function has(id) { return !q || id.replace(/^[pa]:/, '').toLowerCase().indexOf(q) !== -1; }
+    var out = '';
+    NAV.forEach(function (group) {
+      var legacy = LEGACY.filter(has), open = !!q || LEGACY.indexOf(sel) !== -1;
+      var items = group[1].map(function (id) {
+        if (id !== 'Legacy') return has(id) ? item(id) : '';
+        if (!legacy.length) return '';
+        return '<button type="button" class="set-item legacy" data-legacy aria-expanded="' + open + '">' + I.chevronRight + '<span>Legacy</span></button><div class="set-legacy"' + (open ? '' : ' hidden') + '>' + legacy.map(function (l) { return item(l); }).join('') + '</div>';
+      }).join('');
+      if (items) out += '<div class="set-group' + (group[0] === 'System' && !q ? ' admin' : '') + '">' + group[0] + '</div>' + items;
+    });
+    return out || '<div class="set-group">No matches</div>';
+  }
+  // The open page: its tab, and how to draw it again
+  var shown = null;
+  function settings(tab, was) {
+    var sel = tab || 'p:Preferences';
+    var m = modal('set-panel', '<div class="set-nav"><button type="button" class="set-back">' + D['set:back'] + '<span>Back</span></button>' +
+      '<label class="set-search">' + D['set:search'] + '<input placeholder="Search" aria-label="Search" autocomplete="off"></label><div class="set-items"></div>' +
+      '<div class="set-about"></div></div><div class="set-main"></div>');
+    m.classList.add('page');
+    m.setAttribute('aria-label', 'Settings');
+    var items = m.querySelector('.set-items'), about = m.querySelector('.set-about'), main = m.querySelector('.set-main'), q = m.querySelector('.set-search input');
+    function scroller() { return main.querySelector('.td-body') || main.querySelector('.set-scroll'); }
+    function save() { if (window.__tdpState) window.__tdpState.save(); }
+    function nav() {
+      var top = items.scrollTop, left = items.scrollLeft;
+      items.innerHTML = navHtml(sel, q.value.trim().toLowerCase());
+      about.innerHTML = '<button type="button" class="set-item' + (sel === 'p:About' ? ' active' : '') + '" data-tab="p:About">' + D['set:p:About'] + '<span>About</span></button>';
+      items.scrollTop = top;
+      items.scrollLeft = left;
+    }
+    function draw() {
+      var isTheme = sel.slice(2) === 'Themes';
+      nav();
+      main.innerHTML = isTheme ? themesPage(sel[0]) :
+        '<nav class="set-crumbs" aria-label="Breadcrumb"><span>Settings</span>' + I.chevronRight + '<b>' + sel.slice(2) + '</b></nav><div class="set-scroll"><div class="set-rows">' + (PAGES[sel] ? PAGES[sel]() : rowsOf(sel)) + '</div></div>';
+      var at = null;
+      scroller().addEventListener('scroll', function () { clearTimeout(at); at = setTimeout(save, 150); }, { passive: true });
+      if (isTheme) showNow(main);
+      save();
+    }
+    function go(id) { sel = id; draw(); }
+    m.querySelector('.set-nav').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (b) { go(b.dataset.tab); return; }
+      var l = e.target.closest('[data-legacy]');
+      if (l) { var box = items.querySelector('.set-legacy'); box.hidden = !box.hidden; l.setAttribute('aria-expanded', !box.hidden); }
+    });
+    function pick(change) {
+      if (designer.of !== sel[0]) { designer.of = sel[0]; nav(); }
+      if (window.__tdpState) window.__tdpState.send();
+      try { parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: change }, '*'); } catch (e) {}
+    }
     main.addEventListener('click', function (e) {
       var s = e.target.closest('.tdp-switch');
-      if (s) { var on = !s.classList.contains('on'); s.classList.toggle('on', on); s.setAttribute('aria-checked', on); }
+      if (s) { var on = !s.classList.contains('on'); s.classList.toggle('on', on); s.setAttribute('aria-checked', on); return; }
+      var b = e.target.closest('.td button');
+      if (!b || b.disabled) return;
+      if (b.dataset.part) {
+        designer.part = b.dataset.part;
+        draw();
+        main.querySelector('[data-part="' + designer.part + '"]').focus({ preventScroll: true });
+      } else if (b.dataset.mode) {
+        if (b.getAttribute('aria-checked') !== 'true') pick({ mode: b.dataset.mode });
+      } else if (b.dataset.random !== undefined) {
+        pick({ h: Math.floor(Math.random() * 360), c: 10 + Math.floor(Math.random() * 55) });
+      } else if (b.dataset.pick && b.getAttribute('aria-pressed') !== 'true') {
+        var change = {};
+        change[b.dataset.pick] = b.dataset.file || true;
+        pick(change);
+      }
     });
-    q.addEventListener('input', draw);
+    main.addEventListener('input', function (e) {
+      if (!e.target.dataset.slide) return;
+      var change = {};
+      change[e.target.dataset.slide] = Number(e.target.value);
+      pick(change);
+    });
+    q.addEventListener('input', nav);
     m.querySelector('.set-back').addEventListener('click', closeModal);
-    m.querySelector('.set-save').addEventListener('click', function () { toast('Settings saved successfully!'); });
+    // Where its lists have yet to go back to. Until then that is where they are,
+    // or the next rebuild would open them at the top.
+    var ahead = was ? { top: was.top || 0, nav: was.nav || 0, left: was.left || 0 } : null;
+    shown = {
+      panel: m,
+      state: function () { return Object.assign({ tab: sel }, ahead || { top: scroller().scrollTop, nav: items.scrollTop, left: items.scrollLeft }); },
+      now: function () { if (sel.slice(2) === 'Themes') showNow(main); },
+      draw: draw
+    };
     draw();
+    if (was) {
+      // A frame that was just added can run this before it has a size to scroll in
+      (function back() {
+        if (!window.innerHeight) { requestAnimationFrame(back); return; }
+        items.scrollTop = ahead.nav;
+        items.scrollLeft = ahead.left;
+        scroller().scrollTop = ahead.top;
+        ahead = null;
+      })();
+      var on = main.querySelector('.td-card[aria-pressed="true"]');
+      if (on && document.hasFocus()) on.focus({ preventScroll: true });
+    } else {
+      // On a phone the tab that opens can be further along the row
+      var open = items.querySelector('.active');
+      if (open) items.scrollLeft = open.offsetLeft - items.offsetLeft - 60;
+    }
+  }
+  function isOpen() { return !!shown && openModal === shown.panel; }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== parent || !d || d.__tdpPreview !== true || d.kind !== 'designer') return;
+    if (d.now) designer.now = d.now;
+    if (d.failed) toast(d.failed);
+    var waited = !designer.lists;
+    if (d.lists) designer.lists = d.lists;
+    if (d.open) settings('p:Themes');
+    else if (isOpen() && waited && d.lists) shown.draw();
+    else if (isOpen()) shown.now();
+  });
+  // A rebuild for another mode, theme or animation opens Settings where it was
+  function reopenSettings() {
+    if (!window.__tdpState) return;
+    var was = window.__tdpState.saved.settings || {};
+    if (was.part) designer.part = was.part;
+    if (was.of) designer.of = was.of;
+    window.__tdpState.add('settings', function () { return Object.assign({ part: designer.part, of: designer.of }, isOpen() ? shown.state() : {}); });
+    if (was.tab) settings(was.tab, was);
   }
   window.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); settings(); }
@@ -3800,6 +4047,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     m.querySelector('.sh-copy').addEventListener('click', function () { closeModal(); toast('Copying to clipboard was successful!'); });
   }
   window.__tdpDialogs = { settings: settings, search: search, toast: toast, confirm: confirmBox, share: share };
+  reopenSettings();
 })();
 
 // Channels (channel/Channel.svelte, Navbar.svelte, Messages.svelte,
@@ -3834,17 +4082,17 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       members: 4, created: 'October 1, 2026',
       msgs: [
         m('maya', '2:14 PM', '14:14', 'Morning! The new <b>Koi Pond</b> theme just landed in the gallery 🎏', { reacts: [{ e: '👍', n: 3, mine: true }, { e: '🎨', n: 2 }] }),
-        m('maya', '2:15 PM', '14:15', 'Light mode keeps the pond-water gradient; Dark and OLED run the canvas.'),
+        m('maya', '2:15 PM', '14:15', 'Light mode keeps the pond-water gradient; Dark runs the canvas.'),
         m('jonas', '2:20 PM', '14:20', 'Looks great. Does the canvas follow the theme hue now?', {
           thread: [
             m('maya', '2:22 PM', '14:22', 'It does. Twelve of the gallery animations pick up the accent now.'),
             m('you', '2:24 PM', '14:24', 'And they recolor live while you drag the hue slider.'),
-            m('maya', '2:40 PM', '14:40', 'Even OLED gets its own palette ✨')
+            m('maya', '2:40 PM', '14:40', 'Even Light gets its own palette ✨')
           ], last: '5 minutes ago'
         }),
         m('you', '2:31 PM', '14:31', '<span class="mention">@Preview Model</span> suggest an accent for a teal palette?'),
         m('model', '2:31 PM', '14:31', 'Try a warm coral around <code>oklch(0.72 0.14 30)</code>: it sits across the wheel from teal and stays readable in every mode.'),
-        m('jonas', '2:38 PM', '14:38', 'Pinning the release checklist: palette, OLED pass, light-mode contrast, submit.', { pinned: true })
+        m('jonas', '2:38 PM', '14:38', 'Pinning the release checklist: palette, dark pass, light-mode contrast, submit.', { pinned: true })
       ],
       typing: { u: 'maya', t: '2:45 PM', hm: '14:45', text: 'Shipping it after lunch 🚀' }
     },
@@ -4178,6 +4426,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       var px = Number(d.px);
       if (!isFinite(px) || px < 0) return;
       inset = px;
+      root.style.setProperty('--tdp-inset', px + 'px');
       apply();
     } else if (d.kind === 'textscale') {
       // Interface.svelte's UI Scale slider — setTextScale(scale) upstream
@@ -4223,17 +4472,8 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     applyGradientToEl,
     buildMockSrcdoc,
     mountMockFrame,
-    modeVars(mode, modeKey) {
-      const vars = themeVars(mode, modeKey);
-      if (modeKey === 'oled') {
-        vars['--color-gray-800'] = vars['--app-base-800'] = '#101010';
-        vars['--color-gray-850'] = vars['--app-base-850'] = '#050505';
-        vars['--color-gray-900'] = vars['--app-base-900'] = '#000000';
-        vars['--color-gray-950'] = vars['--app-base-950'] = '#000000';
-        vars['--app-bg'] = '#000000';
-      }
-      return vars;
-    },
+    supportsFx,
+    mountEngineFrame,
   };
 
   // The home page has no full-screen preview
@@ -4253,6 +4493,42 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
   let currentSidebarCollapsed = false; // ditto, so switching modes keeps the rail state
   let currentMockState = null; // ditto, for what was changed inside the mock
   let currentTextScale = 1; // UI Scale slider value, reapplied to rebuilt frames
+  let turn = 0; // an answer that comes after the next preview was opened, or none, is dropped
+
+  // The Themes tab in the mock's Settings. A theme, animation or gradient
+  // picked there is previewed in place of this one, in the same mock.
+  let designer = null; // { now(), tune(palette), setMode(key) } of what is shown
+  let catalog = null;
+  function catalogThen(use) {
+    if (catalog) use(catalog);
+    else window.TDPUI.loadCatalog().then((c) => { catalog = c; use(c); }).catch(() => {});
+  }
+  // For a frame that opens on Settings again, so that nothing is loaded in front of the viewer
+  function designerData(now) {
+    const open = currentMockState && currentMockState.settings && currentMockState.settings.tab;
+    return { now, lists: open ? window.TDPUI.designerLists(catalog) : null };
+  }
+  function tellDesigner(win, data) {
+    try { win.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer', now: designer.now() }, data), '*'); } catch (e) {}
+  }
+  function onDesigner(win, data) {
+    if (!designer) return;
+    catalogThen((all) => {
+      if (!designer) return;
+      const what = window.TDPUI.designerPick(data.pick, all);
+      if (!what) return;
+      if (what.mode) designer.setMode(what.mode);
+      else if (what.palette) {
+        const vars = designer.tune(what.palette);
+        try { win.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
+        tellDesigner(win);
+      }
+      else if (what.theme) previewTheme(what.theme, true);
+      else if (what.fx) previewCanvasFx(what.fx, true);
+      else if (what.gradient) previewGradient(what.gradient, true);
+      else previewNothing();
+    });
+  }
 
   function setStatus(msg) {
     statusEl.textContent = msg || '';
@@ -4260,8 +4536,10 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
   }
 
   function closePreview() {
+    turn++;
     if (active && active.destroy) active.destroy();
     active = null;
+    designer = null;
     stage.innerHTML = '';
     stage.style.background = '';
     controlsEl.innerHTML = '';
@@ -4271,11 +4549,17 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     document.body.style.overflow = '';
   }
 
-  function openOverlay(title) {
-    currentMockChat = 'default';
-    currentSidebarCollapsed = false;
-    currentMockState = null;
-    currentTextScale = 1;
+  // `kept`: picked in the mock's own Themes tab, so the mock stays as it is
+  function openOverlay(title, kept) {
+    if (active && active.destroy) active.destroy();
+    active = null;
+    if (!kept) {
+      currentMockChat = 'default';
+      currentSidebarCollapsed = false;
+      currentMockState = null;
+      currentTextScale = 1;
+    }
+    stage.style.background = '';
     titleEl.textContent = title;
     stage.innerHTML = '';
     controlsEl.innerHTML = '';
@@ -4283,7 +4567,30 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    closeBtn.focus();
+    if (!kept) closeBtn.focus();
+  }
+
+  // Opens the overlay and loads what it shows. One picked in the mock's Themes
+  // tab stays out of sight until it is there. Null when it is no longer wanted.
+  async function loadFor(item, asJSON, what, kept) {
+    const mine = ++turn;
+    if (!kept) {
+      openOverlay(item.name || what.name);
+      setStatus(what.loading);
+    }
+    let loaded;
+    try {
+      loaded = await fetchRaw(item.importUrl, asJSON);
+    } catch (err) {
+      if (mine !== turn) return null;
+      if (!kept) throw err;
+      Array.from(stage.querySelectorAll('iframe')).forEach((f) => tellDesigner(f.contentWindow, { failed: window.TDPUI.LOAD_FAILED }));
+      return null;
+    }
+    if (mine !== turn) return null;
+    if (kept) openOverlay(item.name || what.name, true);
+    setStatus('');
+    return loaded;
   }
 
   // The topbar floats over the stage and wraps on narrow screens, so the mock
@@ -4319,9 +4626,13 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     if (e.data.kind === 'chatchange' && typeof e.data.chat === 'string') currentMockChat = e.data.chat;
     if (e.data.kind === 'sidebarchange') currentSidebarCollapsed = !!e.data.collapsed;
     if (e.data.kind === 'mockstate' && e.data.state) currentMockState = e.data.state;
+    if (e.data.kind === 'designer') onDesigner(e.source, e.data);
     if (e.data.kind === 'status' && typeof e.data.text === 'string') setStatus(e.data.text);
     // a frame just mounted (including after a mode-pill rebuild) — answer it
-    if (e.data.kind === 'ready') requestAnimationFrame(() => { sendTopInset(e.source); if (currentTextScale !== 1) sendTextScale(e.source); });
+    if (e.data.kind === 'ready') {
+      requestAnimationFrame(() => { sendTopInset(e.source); if (currentTextScale !== 1) sendTextScale(e.source); });
+      catalogThen((all) => { if (designer) tellDesigner(e.source, { lists: window.TDPUI.designerLists(all) }); });
+    }
   });
   document.addEventListener(
     'keydown',
@@ -4381,7 +4692,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     labels.forEach((label) => {
       const b = document.createElement('button');
       b.className = 'preview-pill' + (label === activeLabel ? ' active' : '');
-      b.textContent = label === 'oled' ? 'OLED' : label.charAt(0).toUpperCase() + label.slice(1);
+      b.textContent = label.charAt(0).toUpperCase() + label.slice(1);
       b.addEventListener('click', () => {
         wrap.querySelectorAll('.preview-pill').forEach((p) => p.classList.remove('active'));
         b.classList.add('active');
@@ -4392,54 +4703,71 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     return wrap;
   }
 
-  // Non-theme previews have no palette of their own; OLED overlays the exact
-  // values Open WebUI applies for oled-dark (Settings/General.svelte L182-186)
-  // on the designer's default ramp.
-  function defaultModeVars(modeKey) {
-    const vars = themeVars(null, modeKey);
-    if (modeKey === 'oled') {
-      vars['--color-gray-800'] = '#101010';
-      vars['--color-gray-850'] = '#050505';
-      vars['--color-gray-900'] = '#000000';
-      vars['--color-gray-950'] = '#000000';
-    }
-    return vars;
+  function pickPill(wrap, label) {
+    const pill = Array.from(wrap.children).find((b) => b.textContent.toLowerCase() === label);
+    if (pill && !pill.classList.contains('active')) pill.click();
   }
+  const modeNow = (kept) => (kept && designer ? designer.mode() : 'dark');
 
   // Shared: mount the mock UI over an effect layer, with mode pills
-  function mockOverEffect(defaultMode) {
-    let frame = null;
+  const plain = { h: 250, c: 0, l: 20 }; // the designer's start, which is Open WebUI's own grey
+  let effectPalette = null; // null until something is picked or changed in the mock's Themes tab
+  function mockOverEffect(defaultMode, inUse, kept) {
+    const before = kept && designer ? designer.now() : null;
+    effectPalette = before && { h: before.h, c: before.c, l: before.l };
+    let frame = null, shown = defaultMode;
     const renderMode = (modeKey) => {
       if (frame) frame.remove();
+      shown = modeKey;
       // The mock body is transparent here, so the stage is the effect's
-      // backdrop — it must match the app's body: true black for OLED, white
-      // for light (scripts that don't paint a background rely on it, and the
-      // light sidebar's gray-50 wash only reads correctly over white).
-      stage.style.background = modeKey === 'oled' ? '#000000' : modeKey === 'light' ? '#ffffff' : '';
+      // backdrop — it must match the app's body: white for light (scripts
+      // that don't paint a background rely on it, and the light sidebar's
+      // gray-50 wash only reads correctly over white).
+      stage.style.background = modeKey === 'light' ? '#ffffff' : '';
       frame = mountMockFrame(
         stage,
-        buildMockSrcdoc({ modeKey, vars: defaultModeVars(modeKey), customCSS: '', transparent: true, initialChat: currentMockChat, initialCollapsed: currentSidebarCollapsed, initialState: currentMockState })
+        buildMockSrcdoc({ modeKey, vars: themeVars(effectPalette, modeKey), customCSS: '', transparent: true, designer: designerData(designer.now()), initialChat: currentMockChat, initialCollapsed: currentSidebarCollapsed, initialState: currentMockState })
       );
     };
-    controlsEl.appendChild(pillGroup(['dark', 'oled', 'light'], defaultMode, renderMode));
+    const pills = pillGroup(['dark', 'light'], defaultMode, renderMode);
+    controlsEl.appendChild(pills);
+    designer = {
+      now: () => Object.assign({}, plain, effectPalette, inUse),
+      tune(palette) {
+        effectPalette = Object.assign({}, plain, effectPalette, palette);
+        return themeVars(effectPalette, shown);
+      },
+      setMode: (key) => pickPill(pills, key),
+      mode: () => shown,
+    };
     renderMode(defaultMode);
     return { remove: () => { if (frame) frame.remove(); } };
   }
 
   // ---- Per-type preview flows ----
 
-  async function previewGradient(item) {
-    openOverlay(item.name || 'Gradient');
-    setStatus('Loading gradient…');
+  // No background at all: what None in the mock's Themes tab shows
+  function previewNothing() {
+    turn++;
+    const mode = modeNow(true);
+    openOverlay('No background', true);
+    const mock = mockOverEffect(mode, {}, true);
+    active = { destroy: () => mock.remove() };
+    addMockNote();
+  }
+
+  async function previewGradient(item, kept) {
     try {
-      const g = await fetchRaw(item.importUrl, true);
+      const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
+      if (!g) return;
+      const mode = modeNow(kept);
       const layers = gradientLayers(g);
       if (!layers) throw new Error('gradient has no renderable stops');
       const bgEl = document.createElement('div');
       bgEl.className = 'preview-gradient-bg';
       applyGradientToEl(bgEl, layers);
       stage.appendChild(bgEl);
-      const mock = mockOverEffect('dark');
+      const mock = mockOverEffect(mode, { gradient: item.file }, kept);
       active = { destroy: () => mock.remove() };
       addMockNote();
       setStatus('');
@@ -4448,15 +4776,14 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     }
   }
 
-  async function previewCanvasFx(item) {
-    openOverlay(item.name || 'Canvas FX');
-    setStatus('Loading script…');
+  async function previewCanvasFx(item, kept) {
     try {
-      const src = await fetchRaw(item.importUrl, false);
-      setStatus('');
+      const src = await loadFor(item, false, { name: 'Canvas FX', loading: 'Loading script…' }, kept);
+      if (src === null) return;
+      const mode = modeNow(kept);
       const engine = startCanvasEngine(src, stage, setStatus);
       if (!engine) return;
-      const mock = mockOverEffect('dark');
+      const mock = mockOverEffect(mode, { fx: item.file }, kept);
       active = { destroy() { engine.destroy(); mock.remove(); } };
 
       const hint = document.createElement('span');
@@ -4491,24 +4818,33 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     }
   }
 
-  async function previewTheme(item) {
-    openOverlay(item.name || 'Theme');
-    setStatus('Loading theme…');
+  async function previewTheme(item, kept) {
     try {
-      const theme = await fetchRaw(item.importUrl, true);
-      setStatus('');
-      const present = ['dark', 'oled', 'light', 'her'].filter((m) => theme[m] && typeof theme[m] === 'object');
+      const theme = await loadFor(item, true, { name: 'Theme', loading: 'Loading theme…' }, kept);
+      if (!theme) return;
+      const present = ['dark', 'light'].filter((m) => theme[m] && typeof theme[m] === 'object');
       if (present.length === 0) throw new Error('no mode data found');
 
-      let frame = null;
+      const first = present.includes(modeNow(kept)) ? modeNow(kept) : present[0];
+      let frame = null, shown = first, pills = null;
+      designer = {
+        now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, own: !!(theme[shown].canvasEnabled || theme[shown].gradientEnabled) }),
+        tune(palette) {
+          Object.assign(theme[shown], palette);
+          return themeVars(theme[shown], shown);
+        },
+        setMode: (key) => { if (pills) pickPill(pills, key); },
+        mode: () => shown,
+      };
 
       const renderMode = (modeKey) => {
         if (frame) { frame.remove(); frame = null; }
+        shown = modeKey;
         setStatus('');
 
         const mode = theme[modeKey];
         const hasCanvas = mode.canvasEnabled && mode.canvasScript && mode.canvasScript.trim();
-        const gLayers = mode.gradientEnabled ? gradientLayers(mode, modeKey === 'light' || modeKey === 'her') : null;
+        const gLayers = mode.gradientEnabled ? gradientLayers(mode, modeKey === 'light') : null;
 
         frame = mountMockFrame(
           stage,
@@ -4518,6 +4854,7 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
             customCSS: mode.customCssEnabled !== false ? mode.customCSS || '' : '',
             canvasScript: hasCanvas ? mode.canvasScript : null,
             gradient: gLayers,
+            designer: designerData(designer.now()),
             initialChat: currentMockChat,
             initialCollapsed: currentSidebarCollapsed,
             initialState: currentMockState,
@@ -4526,9 +4863,10 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
       };
 
       if (present.length > 1) {
-        controlsEl.appendChild(pillGroup(present, present[0], renderMode));
+        pills = pillGroup(present, first, renderMode);
+        controlsEl.appendChild(pills);
       }
-      renderMode(present[0]);
+      renderMode(first);
       addMockNote();
 
       active = {

@@ -7,7 +7,8 @@
  * schemas/theme.schema.json, and built into the designer (the event function)
  * and the Studio (docs/assets/studio.js). This reads the field lists,
  * defaults and limits out of all four and fails on any difference, so a field
- * added to one is added to the others in the same change.
+ * added to one is added to the others in the same change. The designer's come
+ * from running the part of it that holds them, Format, on its own.
  *
  * What a file goes through on its way between the Studio and the designer is
  * tested end to end in tests/event-function/e2e.js.
@@ -18,12 +19,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const Ajv = require('ajv');
 const addFormats = require('ajv-formats');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = (process.env.CHECK_ROOT || path.join(__dirname, '..', '..'));
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const DESIGNER = read('event-function/theme_designer_pro_event.py');
+const DESIGNER = fs.readFileSync(process.env.FUNCTION_FILE || path.join(ROOT, 'event-function/theme_designer_pro_event.py'), 'utf8');
 const STUDIO = read('docs/assets/studio.js');
 const SPEC = read('schemas/theme-format.md');
 const SCHEMA = JSON.parse(read('schemas/theme.schema.json'));
@@ -49,6 +51,17 @@ function literal(source, name, file) {
   throw new Error(`${name} never closes in ${file}`);
 }
 
+// The settings of a mode, one row each, from the designer's own code. Its
+// scripts are raw strings in the function file: NAME_JS = r"""..."""
+function designerFields() {
+  const script = (name) => {
+    const found = new RegExp(`^${name} = r"""([\\s\\S]*?)"""`, 'm').exec(DESIGNER);
+    if (!found) throw new Error(`${name} not found in the designer`);
+    return found[1].replace(/\{\{js:\w+\}\}/g, '{}');  // values the server fills in, which Format doesn't use
+  };
+  return vm.runInNewContext(`${script('SHARED_JS')}\n${script('FORMAT_JS')}\nFormat.FIELDS`, { console });
+}
+
 // A schema property with its $ref followed, keeping the property's own keys
 function prop(p) {
   if (!p || !p.$ref) return p;
@@ -70,7 +83,9 @@ console.log('Checking the theme format...');
 
 // ── The mode's fields and their defaults ──
 
-const designerDefaults = literal(DESIGNER, 'DEFAULT_MODE_DATA', 'the designer');
+const FIELDS = designerFields();
+const pick = (keep, value) => Object.fromEntries(Object.entries(FIELDS).filter(([, row]) => keep(row)).map(([k, row]) => [k, value(row)]));
+const designerDefaults = pick(() => true, (row) => row.start);
 const studioDefaults = literal(STUDIO, 'DEFAULT_MODE', 'the Studio');
 const schemaFields = Object.keys(MODE);
 
@@ -90,7 +105,7 @@ schemaFields.forEach((k) => {
 
 // ── The limits the designer holds values to on import ──
 
-const bounds = literal(DESIGNER, '_MODE_NUM_BOUNDS', 'the designer');
+const bounds = pick((row) => 'lo' in row, (row) => [row.lo, row.hi]);
 Object.entries(bounds).forEach(([k, [lo, hi]]) => {
   const p = prop(MODE[k]);
   if (!p) return;
@@ -101,7 +116,7 @@ Object.entries(bounds).forEach(([k, [lo, hi]]) => {
 schemaFields.filter((k) => prop(MODE[k]).type === 'number' && !(k in bounds) && !prop(MODE[k]).$ref)
   .forEach((k) => fail(`${k} is a number with no limits in the designer`));
 
-const enums = literal(DESIGNER, '_MODE_ENUMS', 'the designer');
+const enums = pick((row) => 'choices' in row, (row) => row.choices);
 Object.entries(enums).forEach(([k, values]) => {
   if (MODE[k] && !same(sorted(values), sorted(MODE[k].enum || []))) {
     fail(`${k} takes ${values.join(', ')} in the designer, ${(MODE[k].enum || []).join(', ')} in the schema`);
@@ -120,17 +135,19 @@ if (GRADIENT.speed.minimum !== speedLo || GRADIENT.speed.maximum !== speedHi) {
 }
 
 // The switches the designer reads as true or false
-const switches = /\[\s*('paletteEnabled'[\s\S]*?)\]\s*\.forEach\(k => \{ if \(d\[k\] !== undefined\) d\[k\] = !!d\[k\]/.exec(DESIGNER);
-if (!switches) fail('the designer\'s list of switches wasn\'t found');
-else {
-  const designerSwitches = switches[1].match(/'(\w+)'/g).map((s) => s.slice(1, -1));
-  const schemaSwitches = schemaFields.filter((k) => [].concat(MODE[k].type).includes('boolean'));
-  sameKeys('switches', designerSwitches, schemaSwitches, 'the designer', 'the schema');
-}
+sameKeys('switches', Object.keys(pick((row) => typeof row.start === 'boolean', () => 0)),
+  schemaFields.filter((k) => [].concat(MODE[k].type).includes('boolean')), 'the designer', 'the schema');
+
+// Each row's own limits are what it holds a value to
+Object.entries(FIELDS).forEach(([k, row]) => {
+  if ('lo' in row && !(row.read(row.lo - 1e6) === row.lo && row.read(row.hi + 1e6) === row.hi)) fail(`${k} isn't held to its limits by the designer`);
+  if ('choices' in row && row.read('something else') !== row.start) fail(`${k} takes any value in the designer`);
+  if (typeof row.start === 'boolean' && row.read(1) !== true) fail(`${k} isn't read as a switch by the designer`);
+});
 
 // ── The file's own fields ──
 
-const exporter = /window\.exportSnapshot = [\s\S]*?const data = \{([\s\S]*?)\};/.exec(DESIGNER);
+const exporter = /function exportTheme\([\s\S]*?const data = \{([\s\S]*?)\};/.exec(DESIGNER);
 if (!exporter) fail('the designer\'s theme export wasn\'t found');
 else {
   const exported = [...exporter[1].matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
@@ -153,7 +170,7 @@ if (!specVersion || !schemaVersion || specVersion[1] !== schemaVersion[1]) {
 const ajv = new Ajv({ allErrors: true, strict: false });
 addFormats(ajv);
 const valid = ajv.compile(SCHEMA);
-const fixtures = path.join(__dirname, 'fixtures');
+const fixtures = path.join(ROOT, 'tests', 'theme-format', 'fixtures');
 fs.readdirSync(fixtures).filter((f) => f.endsWith('.json')).forEach((f) => {
   const theme = JSON.parse(fs.readFileSync(path.join(fixtures, f), 'utf8'));
   if (!valid(theme)) fail(`fixtures/${f} doesn't match the schema: ${ajv.errorsText(valid.errors)}`);

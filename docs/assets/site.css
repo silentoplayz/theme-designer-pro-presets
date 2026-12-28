@@ -320,9 +320,11 @@ p { text-wrap: pretty; }
 
 .menu-btn { display: none; }
 
+/* The gallery's three buttons and the menu need this much with their text */
+@media (max-width: 920px) { .gh-link span { display: none; } }
+
 @media (max-width: 820px) {
   .nav { display: none; }
-  .gh-link span { display: none; }
   .menu-btn { display: inline-grid; }
   .site-header.menu-open .nav {
     display: flex;
@@ -612,6 +614,7 @@ p { text-wrap: pretty; }
 
 .seg {
   display: inline-flex;
+  width: fit-content; /* also in a column, which would stretch it */
   padding: 3px;
   gap: 2px;
   border-radius: var(--r-pill);
@@ -726,6 +729,21 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 }
 .text-link svg { width: 16px; height: 16px; transition: translate 0.2s var(--ease); }
 .text-link:hover svg { translate: 3px 0; }
+/* A word of the lede that opens something on this page */
+.lede-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.lede-link:hover { color: var(--accent); }
 
 .panel {
   position: relative;
@@ -835,6 +853,38 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 @media (prefers-reduced-motion: reduce) {
   .grad, .thumb-grad { animation: none !important; }
 }
+
+/* Surfaces looks: a sidebar, a menu and the message input over a picture, at
+   real size, so that the looks' own opacity and blur are what you see */
+.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+.look { display: grid; gap: 10px; align-content: start; container-type: inline-size; }
+.look-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+  background:
+    radial-gradient(circle at 24% 26%, oklch(0.78 0.15 calc(var(--h) + 50)) 0 9cqw, transparent 9.3cqw),
+    radial-gradient(circle at 12% 84%, oklch(0.7 0.17 var(--h)) 0 12cqw, transparent 12.3cqw),
+    radial-gradient(circle at 60% 36%, oklch(0.72 0.17 calc(var(--h) - 40)) 0 10cqw, transparent 10.3cqw),
+    radial-gradient(circle at 90% 22%, oklch(0.8 0.14 var(--h)) 0 8cqw, transparent 8.3cqw),
+    radial-gradient(circle at 74% 88%, oklch(0.78 0.15 calc(var(--h) + 50)) 0 10cqw, transparent 10.4cqw),
+    linear-gradient(160deg, oklch(0.42 0.13 var(--h)), oklch(0.3 0.1 calc(var(--h) + 50)));
+}
+.look-pane { position: absolute; border: 1px solid oklch(1 0 0 / 0.14); }
+/* The lines on a pane stand for its text */
+.look-side::before, .look-menu::before {
+  content: '';
+  position: absolute;
+  inset: 12% 22% 12% 12%;
+  background: repeating-linear-gradient(oklch(1 0 0 / 0.34) 0 4px, transparent 4px 15px);
+}
+.look-side { inset: 0 auto 0 0; width: 34%; border-width: 0 1px 0 0; border-radius: var(--r-md) 0 0 var(--r-md); }
+.look-menu { top: 12%; right: 6%; width: 38%; height: 46%; border-radius: 12px; }
+.look-input { left: 41%; right: 6%; bottom: 10%; height: 20%; border-radius: 999px; }
+.look-text { display: grid; gap: 2px; font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
+.look-text b { color: var(--text); font-weight: 500; }
 
 /* Instance vs personal */
 .layers {
@@ -1099,6 +1149,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   width: 100%;
   height: 100%;
   border: 0;
+  background: #07070a;
   z-index: 1;
 }
 
@@ -1167,7 +1218,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   background: var(--bg-m);
   transition: background-color 0.3s;
 }
-.mini[data-mode='light'], .mini[data-mode='her'] {
+.mini[data-mode='light'] {
   --bg-m: #fff;
   --side-m: var(--color-gray-50);
   --bubble-m: var(--color-gray-50);
@@ -1176,12 +1227,21 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   --input-m: #fff;
   --edge-m: var(--color-gray-100);
 }
+.mini.has-own[data-mode='light'] {
+  --bg-m: var(--color-gray-50);
+  --side-m: var(--color-gray-100);
+  --bubble-m: var(--color-gray-100);
+  --input-m: var(--color-gray-100);
+  --edge-m: var(--color-gray-200);
+  --line-m: var(--color-gray-300);
+  --line-m2: var(--color-gray-200);
+}
 .mini.has-fx .mini-main {
   background:
     radial-gradient(90% 70% at 70% 100%, oklch(0.62 0.17 var(--mh) / 0.35), transparent 70%),
     radial-gradient(50% 50% at 20% 10%, oklch(0.7 0.15 calc(var(--mh) + 40) / 0.18), transparent 70%);
 }
-.mini.has-fx[data-mode='light'] .mini-main, .mini.has-fx[data-mode='her'] .mini-main {
+.mini.has-fx[data-mode='light'] .mini-main {
   background: radial-gradient(90% 70% at 70% 100%, oklch(0.8 0.12 var(--mh) / 0.35), transparent 70%);
 }
 .mini-side {
@@ -1724,7 +1784,8 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 }
 .preview-overlay.open { display: block; animation: fade-in 0.25s ease; }
 .preview-stage { position: absolute; inset: 0; overflow: hidden; }
-.preview-stage .preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+/* The page hears the pointer and hands it on */
+.preview-stage .preview-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; border: 0; pointer-events: none; }
 .preview-stage .preview-gradient-bg { position: absolute; inset: 0; z-index: 0; }
 .preview-stage .preview-frame {
   position: absolute;
@@ -1908,7 +1969,7 @@ iframe { color-scheme: normal; }
 .studio-export { background: var(--bg); }
 .studio-export .howto { margin-top: 4px; }
 
-.seg-wide { display: flex; }
+.seg-wide { display: flex; width: auto; }
 .seg-wide button { flex: 1; }
 
 .range-light {
@@ -2248,6 +2309,8 @@ iframe { color-scheme: normal; }
 .doc-body p > img + img { margin-left: 4px; }
 .doc-body code { font-family: var(--mono); font-size: 0.86em; padding: 0.12em 0.4em; border-radius: 6px; background: var(--surface-2); color: var(--text); }
 .doc-body pre { overflow-x: auto; padding: 16px 18px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg-2); font-size: 0.85rem; line-height: 1.55; }
+.doc-diagram { overflow-x: auto; padding: 18px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--bg-2); }
+.doc-diagram svg { display: block; margin: 0 auto; height: auto; }
 .doc-body pre code { padding: 0; background: none; font-size: inherit; color: var(--text-2); }
 .doc-body blockquote { padding: 12px 16px; border-left: 3px solid var(--line-2); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: oklch(1 0 0 / 0.02); color: var(--text-2); }
 .doc-body blockquote > * + * { margin-top: 0.7em; }

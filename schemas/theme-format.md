@@ -28,7 +28,7 @@ That is a complete theme. Every field left out takes its default, and the OLED a
 | `description` | string | A sentence or two for the gallery |
 | `author` | string | Who made it |
 | `version` | string | The theme's own version, such as `1.0.0`. The designer's update check compares it. |
-| `targetVersion` | string | The Theme Designer Pro version it was made with |
+| `targetVersion` | string | The Open WebUI version it was made for, such as `0.14.3` |
 | `repositoryUrl` | URL or `""` | Where its source lives |
 | `updateUrl` | URL or `""` | The raw JSON address the designer checks for a newer version. Every theme in this repository's gallery has one. |
 
@@ -49,7 +49,7 @@ Each mode is an object with the fields below. Only `h`, `c` and `l` are required
 | `accent3` | `#rrggbb` or `""` | `""` | The third accent. Empty, it is generated the same way at `h` − 40. |
 | `overrides` | object | `{}` | Colors set for single palette steps, such as `"--color-gray-50": "#f8f9ff"`. Names are custom properties, values CSS colors of at most 64 characters. |
 | `locks` | object | `{}` | Palette steps kept when the palette is regenerated, each `true` or `false` |
-| `manualOverrides` | string | `""` | Palette steps written as CSS, one `--app-base-N: value;` per line. The older `--color-gray-N` names set the same steps |
+| `manualOverrides` | string | `""` | Palette steps written as CSS, one `--app-base-N: value;` per line. The older `--color-gray-N` names set the same steps, and `--color-white` and `--color-black` set 0 and 1000. While the palette is on, only 0 and 1000 win over it |
 | `manualOverridesEnabled` | boolean | false | Whether `manualOverrides` applies |
 
 The accents, set or generated, reach Canvas FX scripts as `colors.accent`, `accent2` and `accent3` in the theme payload, and the mode's CSS as `--tdp-accent`, `--tdp-accent-2` and `--tdp-accent-3`.
@@ -78,7 +78,7 @@ The accents, set or generated, reach Canvas FX scripts as `colors.accent`, `acce
 | `gradientRadialSize` | `closest-side`, `closest-corner`, `farthest-side` or `farthest-corner` | `farthest-corner` | How far a radial gradient reaches |
 | `gradientMeshPoints` | list of up to 32 `{ "color", "x", "y", "spread" }` | `[]` | Colors of a mesh gradient, each value 0 to 100 |
 | `gradientMeshBgColor` | CSS color | `#0a0a12` | The color behind a mesh gradient's points |
-| `gradientIntensity` | number, 0 to 100 | 100 | Strength: how strongly the gradient shows, in percent. Below 100 each color fades toward the mode's background, or a mesh's base color |
+| `gradientIntensity` | number, 0 to 100 | 100 | Strength: how strongly the gradient shows, in percent. Below 100 each color, a mesh's base color too, fades toward the mode's background |
 | `gradientAnimation` | boolean | false | Whether the gradient moves |
 | `gradientAnimationSpeed` | number, 2 to 30 | 8 | Seconds for one cycle of the movement |
 
@@ -115,7 +115,7 @@ The Show fields decide what a sign-in page shows. The Only fields take a part of
 |---|---|---|---|
 | `themeShowAuth` | boolean | true | The palette shows on the sign-in pages |
 | `customCssShowAuth` | boolean | true | The custom CSS shows on the sign-in pages |
-| `canvasShowAuth` | boolean | true | The Canvas FX animation runs on the sign-in pages |
+| `canvasShowAuth` | boolean | true | The Canvas FX animation runs on the sign-in pages. A theme started in the designer or the Studio has it off, and so do one from the Launcher and one imported from a file, the clipboard or an address, whatever it says here. Themes published in this repository and gallery backups from disk keep it. |
 | `gradientShowAuth` | boolean | true | The gradient shows on the sign-in pages |
 | `themeAuthOnly` | boolean | false | The palette stays off the app's pages |
 | `customCssAuthOnly` | boolean | false | The custom CSS stays off the app's pages |
@@ -148,7 +148,7 @@ A gallery backup holds a list of themes:
 { "themes": [ { "name": "Harbor", "dark": { … }, "light": { … } } ], "isLibraryBackup": true, "version": "1.14.0" }
 ```
 
-Each theme in `themes` is read as above, with one addition: in a backup, a Her mode at lightness 0 reads as lightness 20. `version` is the Theme Designer Pro version that wrote the backup. [`everything.schema.json`](everything.schema.json) describes a backup that also holds Canvas FX scripts, CSS snippets and gradients.
+Each theme in `themes` is read as above, with one addition: in a backup from a version before 1.29.4, a Her mode at lightness 0 reads as lightness 20. `version` is the Theme Designer Pro version that wrote the backup. [`everything.schema.json`](everything.schema.json) describes a backup that also holds Canvas FX scripts, CSS snippets and gradients.
 
 ## Older files the designer still reads
 

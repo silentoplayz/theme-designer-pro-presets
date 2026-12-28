@@ -1,0 +1,194 @@
+#!/usr/bin/env node
+
+/**
+ * The scripts that take in themes and describe the gallery
+ *
+ * Gives process-submission.js issues as people write them, and holds what it
+ * makes of them to what validate.js would say of the file. Compares the
+ * catalog's "follows the theme" with the designer's badge on every animation.
+ * Nothing is written into the repository, and nothing goes over the network.
+ *
+ * Usage:
+ *   node tests/scripts/check.js
+ */
+
+const assert = require('assert');
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const { isBuiltin } = require('module');
+const os = require('os');
+const path = require('path');
+const { ROOT, Shared } = require('../previews/designer.js');
+const { prepare } = require(path.join(ROOT, 'scripts/process-submission.js'));
+const { checkTheme } = require(path.join(ROOT, 'scripts/checks.js'));
+const { followsTheme } = require(path.join(ROOT, 'scripts/canvas-script.js'));
+
+let failed = 0, done = 0;
+function test(name, run) {
+  done++;
+  try { run(); } catch (e) { failed++; console.error(`  ✗ ${name}\n      ${e.message.split('\n').join('\n      ')}`); }
+}
+
+const mode = (more) => ({ h: 200, c: 10, l: 16, ...more });
+const whole = (more, inModes) => ({ name: 'Reef', dark: mode(inModes), light: mode(inModes), ...more });
+// An issue as GitHub makes it of the form
+const issue = (theme, { name = 'Coral Reef', author = '@diver' } = {}) => ['### Theme Name', '', name, '', '### Theme JSON', '', '```json',
+  typeof theme === 'string' ? theme : JSON.stringify(theme, null, 2), '```', '', '### Description', '', 'Blue and warm.', '', '### Author Credit', '', author, '',
+  '### Submission Checklist', '', '- [x] I have tested this theme'].join('\n');
+const published = new Map([['ember.json', whole({ name: 'Ember' })], ['deep_sea.json', whole({ name: 'The Deep Sea' })]]);
+const submit = (theme, form) => prepare({ body: issue(theme, form), author: 'diver', number: '123', published });
+
+// ── What the bot makes of an issue ──
+
+test('a whole theme becomes a file that the validation passes', () => {
+  const made = submit(whole({ version: '2.0.0', oled: mode(), author: 'someone', updateUrl: 'https://example.test/x.json' }));
+  assert.deepEqual([made.errors, made.warnings, made.filename, made.modes], [[], [], 'coral_reef.json', ['dark', 'light', 'oled']]);
+  const { name, author, version, description } = made.data, said = [];
+  assert.deepEqual({ name, author, version, description }, { name: 'Coral Reef', author: '@diver', version: '2.0.0', description: 'Blue and warm.' });
+  checkTheme(made.filename, made.data, new Map(), { fail: (what) => said.push(what), warn: (what) => said.push(what) });
+  assert.deepEqual(said, []);
+});
+
+test('Dark and Light are enough, and a name without a letter from a to z still gets a file', () => {
+  assert.deepEqual(submit(whole()).warnings, []);
+  assert.equal(submit(whole(), { name: '深海' }).filename, 'theme_123.json');
+  assert.equal(submit(whole(), { name: 'Crème Brûlée // Nº 5' }).filename, 'creme_brulee_n_5.json');
+});
+
+const refused = [
+  ['no JSON', '{ "name": ', /^Invalid JSON: /],
+  ['null', 'null', /isn't a theme.*Export theme/],
+  ['a list', '[1, 2]', /isn't a theme.*Export theme/],
+  ['a text', '"Reef"', /isn't a theme.*Export theme/],
+  ['a backup of the gallery', { isLibraryBackup: true, themes: [whole()] }, /backup of a gallery.*Export theme/],
+  ['a backup of the animations', { isCanvasBackup: true, canvas_presets: [] }, /backup of a gallery.*Export theme/],
+  ['a theme without Light', { name: 'Reef', dark: mode() }, /^Missing `light`: a theme needs both a Dark and a Light mode$/],
+  ['a theme without modes', { name: 'Reef', dark: null, light: 3 }, /^Missing `dark` and `light`/],
+  ['a hue as text', whole({ dark: { ...mode(), h: '200' } }), /^schema: \/dark\/h must be number$/],
+  ['a mode without a lightness', whole({ light: { h: 1, c: 1 } }), /^schema: \/light must have required property 'l'$/],
+  ['the name of a theme in the gallery', whole(), /already has a theme named "The Deep Sea" \(`themes\/deep_sea\.json`\)/, { name: 'the deep sea' }],
+  ['a name that makes the same file', whole(), /already has a theme named "The Deep Sea" \(`themes\/deep_sea\.json`\)/, { name: 'Deep Sea!' }],
+  ['CSS for the box inside the message input', whole({}, { customCSS: '#chat-input-container { color: red }', customCssEnabled: true }), /^styles #chat-input-container.* \(dark, light\)$/],
+];
+for (const [name, theme, why, form] of refused) {
+  test(`refused, and says why: ${name}`, () => {
+    const made = submit(theme, form);
+    assert.equal(made.errors.length, 1, `it said ${JSON.stringify(made.errors)}`);
+    assert.match(made.errors[0], why);
+    assert.equal(made.data, undefined);
+  });
+}
+
+test('a script that needs a page is refused, however it is written, and one that only speaks of a page is not', () => {
+  const said = (code) => submit(whole({}, { canvasEnabled: true, canvasScript: `self.onmessage = (e) => { ${code} };` })).errors.join();
+  for (const [code, name] of [['document.title = 1', 'document'], ['const d = self.document', 'document'], ['window.x = 1', 'window'], ['window["x"] = 1', 'window'],
+    ['localStorage.x = 1', 'localStorage'], ['self["localStorage"]', 'localStorage'], ['alert (1)', 'alert'], ['eval (e.data)', 'eval'], ['new Function ("x")', 'Function']]) {
+    assert.ok(said(code).startsWith(`the Canvas FX script uses \`${name}\``) && said(code).endsWith('(dark, light)'), `${code}: ${JSON.stringify(said(code))}`);
+  }
+  for (const code of ['/* unlike window.x or document.title */', '// no eval() here\n', 'evaluate(1); medieval(2)', 'const windows = [1]; windows[0]']) assert.equal(said(code), '', code);
+});
+
+test('nothing may be loaded from elsewhere, by a script or by custom CSS', () => {
+  const script = (code) => submit(whole({}, { canvasEnabled: true, canvasScript: `self.onmessage = () => { ${code} };` })).errors.join();
+  for (const code of ["fetch('/api/v1/chats')", "self.fetch('https://example.test')", "importScripts('x.js')", "import('x.js')", "new WebSocket('wss://example.test')", 'new XMLHttpRequest()']) {
+    assert.match(script(code), /^the Canvas FX script loads something from the network.*\(dark, light\)$/, code);
+  }
+  for (const code of ['prefetch(1)', 'sky.fetch(1)', "// fetch('x')\n", "const by = 'https://example.test'"]) assert.equal(script(code), '', code);
+  const css = (customCSS) => submit(whole({}, { customCSS, customCssEnabled: true })).errors.join();
+  for (const rule of ['@import "x.css";', '.a { background: url( "https://example.test/a.png") }', '.a { background: url(//example.test/a.png) }']) {
+    assert.match(css(rule), /^custom CSS loads something from another address.*\(dark, light\)$/, rule);
+  }
+  for (const rule of ['.a { background: url("data:image/png;base64,AA==") }', '/* url(https://example.test) */ .a { color: red }']) assert.equal(css(rule), '', rule);
+});
+
+test('the screenshots of a submitted theme use buttons that the Studio has', () => {
+  const wanted = /^const MODES = (\[.*\]);$/m.exec(fs.readFileSync(path.join(ROOT, 'scripts/render-previews.js'), 'utf8'))[1].match(/\w+/g);
+  const studio = fs.readFileSync(path.join(ROOT, 'docs/studio/index.html'), 'utf8');
+  const buttons = [...studio.matchAll(/data-mode="(\w+)"/g)].map((found) => found[1]);
+  assert.deepEqual(wanted, [...new Set(buttons)]);
+});
+
+test('what can be better is a warning', () => {
+  const made = submit(whole({}, { customCSS: '.bg-black { color: red }', customCssEnabled: true }), { author: '' });
+  assert.deepEqual(made.errors, []);
+  assert.deepEqual(made.warnings.map((what) => what.replace(/^(\S+).*( \(.*\))$/, '$1$2')), ['.bg-black (dark, light)']);
+});
+
+test('the bot ends well on an issue it refuses, so that the workflow can answer', () => {
+  const output = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tdp-submission-')), 'output');
+  const before = fs.readdirSync(path.join(ROOT, 'themes')).length;
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/process-submission.js')], { encoding: 'utf8', env: { ...process.env, ISSUE_BODY: issue('null'), ISSUE_NUMBER: '1', ISSUE_AUTHOR: 'diver', GITHUB_OUTPUT: output } });
+  assert.equal(run.status, 0, run.stderr);
+  const said = fs.readFileSync(output, 'utf8');
+  fs.rmSync(path.dirname(output), { recursive: true });
+  assert.match(said, /^result<<(EOF_\w+)\nfailure\n\1\nerrors<<(EOF_\w+)\nThe JSON isn't a theme\./);
+  assert.equal(fs.readdirSync(path.join(ROOT, 'themes')).length, before);
+});
+
+// ── "Follows theme" in the catalog ──
+
+test('the catalog and the designer agree on which animations take the theme\'s colors', () => {
+  const dir = path.join(ROOT, 'canvas-fx'), files = fs.readdirSync(dir).filter((file) => file.endsWith('.js'));
+  const follows = (is) => files.filter((file) => is(fs.readFileSync(path.join(dir, file), 'utf8')));
+  assert.deepEqual(follows(followsTheme), follows((source) => Shared.scriptTraits(source).theme));
+  // The second asks only whether the theme is dark
+  assert.deepEqual(['aurora_borealis.js', 'ascii_starry_night.js'].map((file) => follows(followsTheme).includes(file)), [true, false]);
+});
+
+// ── The build on GitHub ──
+
+test('the website asks for its scripts and styles by an address that changes with them, and only with them', () => {
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
+  try {
+    fs.cpSync(path.join(ROOT, 'docs'), copy, { recursive: true });
+    const run = () => assert.strictEqual(spawnSync(process.execPath, [path.join(ROOT, 'scripts/stamp-site.js'), copy]).status, 0);
+    const pages = ['index.html', 'docs/index.html', 'gallery/index.html', 'studio/index.html'];
+    const read = () => pages.map((page) => fs.readFileSync(path.join(copy, page), 'utf8'));
+    const plain = read();
+    run();
+    const first = read();
+    first.forEach((html, i) => {
+      const own = html.match(/<(?:script|link)\b[^>]*assets\/[^"]+\.(?:js|css)[^"]*"/g);
+      assert(own.length >= 4 && own.every((tag) => /\?v=[0-9a-f]{8}"$/.test(tag)), `${pages[i]}: ${own}`);
+      assert.strictEqual(html.replace(/\?v=[0-9a-f]{8}"/g, '"'), plain[i], `${pages[i]} changed elsewhere too`);
+    });
+    run();
+    assert.deepStrictEqual(read(), first, 'a second run changes something');
+    fs.appendFileSync(path.join(copy, 'assets/ui.js'), '\n');
+    run();
+    const stamps = (html) => Object.fromEntries([...html.matchAll(/assets\/([^"?]+)\?v=(\w+)/g)].map((m) => [m[1], m[2]]));
+    const [before, after] = [stamps(first[0]), stamps(read()[0])];
+    assert.deepStrictEqual(Object.keys(before).filter((file) => before[file] !== after[file]), ['ui.js']);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test('every page of the website has the same menu', () => {
+  const menus = ['', 'gallery/', 'studio/', 'docs/'].map((page) => {
+    const [header, nav] = /<nav class="nav"[^>]*>(.*?)<\/nav>.*?<\/header>/s.exec(fs.readFileSync(path.join(ROOT, 'docs', page, 'index.html'), 'utf8'));
+    assert.match(header, /<span>GitHub<\/span>/, `docs/${page} has no GitHub button`);
+    const links = [...nav.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)];
+    assert.deepStrictEqual(links.filter(([, , here]) => here).map(([, href]) => href), ['./'], `docs/${page} marks another page`);
+    return links.map(([, href, , text]) => `${text}: ${new URL(href, 'https://site.test/' + page)}`);
+  });
+  for (const menu of menus) assert.deepStrictEqual(menu, menus[0]);
+  assert.ok(menus[0].length >= 5);
+});
+
+test('what the build job runs before it installs anything needs no package', () => {
+  const steps = fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8').split(/^  build:$/m)[1].split(/npm (?:ci|install)/)[0];
+  const scripts = [...steps.matchAll(/node (scripts\/[\w-]+\.js)/g)].map(([, file]) => path.join(ROOT, file)), asked = new Set();
+  assert.ok(scripts.length >= 4, `it runs ${scripts.length} scripts`);
+  for (const file of scripts) {  // which grows with the files they load
+    for (const [, name] of fs.readFileSync(file, 'utf8').matchAll(/require\(['"]([^'"]+)['"]\)/g)) {
+      const next = name.startsWith('.') ? require.resolve(path.resolve(path.dirname(file), name)) : null;
+      if (!next) asked.add(name);
+      else if (next.endsWith('.js') && !scripts.includes(next)) scripts.push(next);
+    }
+  }
+  assert.deepEqual([...asked].filter((name) => !isBuiltin(name)), []);
+});
+
+console.log(failed ? `\n❌ Scripts: ${failed} of ${done} checks failed` : `✅ Scripts: ${done} checks passed`);
+process.exit(failed ? 1 : 0);
