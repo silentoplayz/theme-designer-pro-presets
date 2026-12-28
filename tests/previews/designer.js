@@ -59,4 +59,4 @@ function report(what, checks) {
   process.exit(failures.length ? 1 : 0);
 }
 
-module.exports = { ROOT, read, canvas, report, scale, scriptColors, MODES, Shared, Format, Css };
+module.exports = { ROOT, DESIGNER, read, canvas, report, scale, scriptColors, MODES, Shared, Format, Css };

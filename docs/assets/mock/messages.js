@@ -59,18 +59,19 @@
     return html.replace(/<(\/?)b>/g, '<$1strong>').replace(/<code>/g, '<code role="button" tabindex="0" class="codespan cursor-pointer">');
   }
 
-  // Markdown, for the texts in mock/contents/: headings, lists, quotes, tables, code and paragraphs
+  // Markdown, for the texts in mock/contents/ and the settings of functions and tools: headings, lines, lists, quotes, tables, code and paragraphs
   function marks(text) {
     return esc(text).split(/(`[^`]+`)/).map((part, i) => (i % 2 ? `<code>${part.slice(1, -1)}</code>` : part
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
   }
   function markdown(text) {
-    const lines = text.split('\n'), ITEM = /^(?:[-*]|\d+\.) +/, SPECIAL = /^(?:#{1,4} |```|\||> ?|[-*] |\d+\. )/;
+    const lines = text.split('\n'), ITEM = /^(?:[-*]|\d+\.) +/, SPECIAL = /^(?:#{1,4} |```|\||> ?|[-*] |\d+\. |---$)/;
     let out = '', i = 0;
     const take = (test) => { const from = i++; while (i < lines.length && test(lines[i])) i++; return lines.slice(from, i); };
     while (i < lines.length) {
       const line = lines[i], head = line.match(/^(#{1,4}) +(.*)/);
       if (!line.trim()) i++;
+      else if (line === '---') { out += '<hr>'; i++; }
       else if (/^```/.test(line)) { out += code(line.slice(3).trim() || 'text', take((l) => !/^```/.test(l)).slice(1).join('\n')); i++; }
       else if (head) { out += `<h${head[1].length}>${marks(head[2])}</h${head[1].length}>`; i++; }
       else if (/^\|/.test(line)) {
@@ -116,7 +117,7 @@
       `</div></div><div class="rounded-t-2xl -mt-8 rounded-b-2xl overflow-hidden"><div class="pt-6.5 bg-base-0 dark:bg-base-1000"></div><div class="cm-editor"><div class="cm-scroller"><div class="cm-gutters" aria-hidden="true">${lineNumbers(text)}</div><div class="cm-content" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code Editor" tabindex="0">${highlight(text, lang)}</div></div></div></div></div></div>`;
   }
   function table(head, rows) {
-    return `<div class="relative w-full group mb-2"><div class="scrollbar-hidden relative overflow-x-auto max-w-full"><table class="w-full text-sm text-start text-base-500 dark:text-base-400 max-w-full rounded-xl"><thead class="text-xs text-base-700 uppercase dark:text-base-400 border-none"><tr>` +
+    return `<div class="relative w-full group mb-2"><div class="scrollbar-hidden relative overflow-x-auto max-w-full"><table dir="auto" class="w-full text-sm text-start text-base-500 dark:text-base-400 max-w-full rounded-xl"><thead class="text-xs text-base-700 uppercase dark:text-base-400 border-none"><tr>` +
       head.map((cell) => `<th scope="col" class="px-2.5! py-2! cursor-pointer border-b border-base-100! dark:border-base-800!"><div class="gap-1.5 text-start"><div class="shrink-0 break-normal">${cell}</div></div></th>`).join('') +
       '</tr></thead><tbody>' +
       rows.map((row, i) => `<tr class="text-xs">${row.map((cell) => `<td class="px-3! py-2! text-base-900 dark:text-base-0 w-max ${i < rows.length - 1 ? 'border-b border-base-50! dark:border-base-850!' : ''}"><div class="break-normal">${cell}</div></td>`).join('')}</tr>`).join('') +
@@ -132,13 +133,13 @@
   // Collapsible.svelte with the model's reasoning
   function thought(t) {
     if (!t) return '';
-    return `<div class="w-full space-y-2"><button type="button" data-do="fold" aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition block text-start"><div class="w-full flex items-center justify-between gap-2"><div>Thought for ${t.seconds} seconds</div>${chevron(2.75)}</div></button><div hidden><div class="mb-1.5"><div class="markdown-prose"><blockquote><p>${prose(t.body)}</p></blockquote></div></div></div></div>`;
+    return `<div class="w-full space-y-2"><button type="button" data-do="fold" data-detail aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition block text-start"><div class="w-full flex items-center justify-between gap-2"><div>Thought for ${t.seconds} seconds</div>${chevron(2.75)}</div></button><div hidden><div class="mb-1.5"><div class="markdown-prose"><blockquote><p>${prose(t.body)}</p></blockquote></div></div></div></div>`;
   }
   // ToolCallDisplay.svelte. state: pending, running, denied, or done when there is none
   function toolCall(name, args, output, state) {
     const title = state === 'pending' ? `Allow ${name}?` : state === 'denied' ? `Denied ${name}` : state === 'running' ? `Executing ${name}...` : `View Result from ${name}`;
     const label = (text) => `<div class="text-[0.625rem] uppercase tracking-wider font-normal text-base-400 dark:text-base-500 mb-1.5 px-1">${text}</div>`;
-    return `<div class="w-full" data-tool="${name}" data-args="${esc(JSON.stringify(args))}"><div role="button" tabindex="0" data-do="fold" aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition w-full min-w-0 cursor-pointer"><div class="w-full min-w-0 max-w-full font-normal flex items-center gap-1.5 ${state === 'running' ? 'shimmer' : ''}">${state === 'pending' ? svg('wrench', 'size-3.5 shrink-0') : ''}<div class="flex-1 min-w-0 flex items-baseline gap-1.5"><div class="min-w-0 line-clamp-1"><span class="@md:hidden">${name}</span><span class="hidden @md:inline font-normal">${title}</span></div>${state === 'denied' ? `<div class="shrink-0 self-center">${svg('x', 'size-4')}</div>` : ''}</div>` +
+    return `<div class="w-full" data-tool="${name}" data-args="${esc(JSON.stringify(args))}"><div role="button" tabindex="0" data-do="fold" data-detail aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition w-full min-w-0 cursor-pointer"><div class="w-full min-w-0 max-w-full font-normal flex items-center gap-1.5 ${state === 'running' ? 'shimmer' : ''}">${state === 'pending' ? svg('wrench', 'size-3.5 shrink-0') : ''}<div class="flex-1 min-w-0 flex items-baseline gap-1.5"><div class="min-w-0 line-clamp-1"><span class="@md:hidden">${name}</span><span class="hidden @md:inline font-normal">${title}</span></div>${state === 'denied' ? `<div class="shrink-0 self-center">${svg('x', 'size-4')}</div>` : ''}</div>` +
       (state === 'pending' ? '<span class="flex gap-1 shrink-0"><button type="button" data-do="allow" class="tool-call-allow-button text-[0.6875rem] px-2.5 py-0.5 rounded-md text-base-600 dark:text-base-300 bg-base-100 dark:bg-base-0/8 hover:bg-base-200 dark:hover:bg-base-0/12 transition-colors duration-100">Allow</button><button type="button" data-do="deny" class="tool-call-deny-button text-[0.6875rem] px-2 py-0.5 rounded-md text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-300 transition-colors duration-100">Deny</button></span>' : chevron(3.5)) +
       `</div></div><div hidden><div class="border border-base-50 dark:border-base-850/30 rounded-2xl my-1.5 p-2.5 space-y-2"><div>${label('Input')}<div class="px-1 space-y-0.5">` +
       Object.entries(args).map(([key, value]) => `<div class="flex gap-2 text-xs py-0.5"><span class="font-normal text-base-600 dark:text-base-400 shrink-0">${key}</span><span class="text-base-800 dark:text-base-200 break-all">${esc(value)}</span></div>`).join('') + '</div></div>' +
@@ -147,11 +148,11 @@
   }
   // Markdown/ConsecutiveDetailsGroup.svelte
   function toolGroup(names, inside) {
-    return `<div class="w-full min-w-0"><div role="button" tabindex="0" data-do="fold" aria-expanded="false" class="flex-1 min-w-0 py-0.5 text-start text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition cursor-pointer"><div class="flex items-center gap-1.5 min-w-0"><div class="flex-1 min-w-0 flex items-center gap-1.5"><div class="min-w-0 line-clamp-1"><span class="text-base-500">Explored</span> <span class="text-base-400 dark:text-base-500">${names}</span></div></div>${chevron(3.5, false)}</div></div><div hidden><div class="mb-1">${inside}</div></div></div>`;
+    return `<div class="w-full min-w-0"><div role="button" tabindex="0" data-do="fold" data-detail aria-expanded="false" class="flex-1 min-w-0 py-0.5 text-start text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition cursor-pointer"><div class="flex items-center gap-1.5 min-w-0"><div class="flex-1 min-w-0 flex items-center gap-1.5"><div class="min-w-0 line-clamp-1"><span class="text-base-500">Explored</span> <span class="text-base-400 dark:text-base-500">${names}</span></div></div>${chevron(3.5, false)}</div></div><div hidden><div class="mb-1">${inside}</div></div></div>`;
   }
   // SubagentResultRow.svelte
   function subagent(title, time, result) {
-    return `<div class="w-full min-w-0 text-[0.90625rem]"><button type="button" data-do="fold" aria-expanded="false" class="group flex max-w-full min-w-0 items-center gap-1.5 py-0.5 text-start text-base-500 transition hover:text-base-700 dark:hover:text-base-300"><span class="min-w-0 truncate">Subagent finished · ${title}</span><span class="shrink-0 text-xs tabular-nums">${time}</span><span class="fold-chevron">${svg('down', 'size-3 shrink-0 transition opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100', 3.5)}</span></button><div hidden class="my-1 border-s border-base-100 ps-2.5 text-base-500 dark:border-base-800 dark:text-base-400"><div class="markdown-prose-xs max-w-none break-words">${prose(result)}</div></div></div>`;
+    return `<div data-subagent class="w-full min-w-0 text-[0.90625rem]"><button type="button" data-do="fold" aria-expanded="false" class="group flex max-w-full min-w-0 items-center gap-1.5 py-0.5 text-start text-base-500 transition hover:text-base-700 dark:hover:text-base-300"><span class="min-w-0 truncate">Subagent finished · ${title}</span><span class="shrink-0 text-xs tabular-nums">${time}</span><span class="fold-chevron">${svg('down', 'size-3 shrink-0 transition opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100', 3.5)}</span></button><div hidden class="my-1 border-s border-base-100 ps-2.5 text-base-500 dark:border-base-800 dark:text-base-400"><div class="markdown-prose-xs max-w-none break-words">${prose(result)}</div></div></div>`;
   }
   function favicon(source, cls) {
     return `<img src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="hsl(${source.hue} 60% 48%)"/><path d="M8 3.5a4.5 4.5 0 0 1 0 9z" fill="#fff"/></svg>`)}" alt="" class="${cls}">`;
@@ -208,7 +209,7 @@
   function followUps(items) {
     if (!items || !items.length) return '';
     return '<div class="followups-wrap my-2.5"><div class="mt-4"><div class="text-sm font-normal">Follow up</div><div class="flex flex-col text-start gap-1 mt-1.5">' +
-      items.map((q) => `<button type="button" data-tip="${esc(q)}" aria-label="Follow up: ${esc(q)}" class="followup py-1 bg-transparent text-start text-sm flex items-center gap-2 text-base-500 dark:text-base-400 hover:text-base-1000 dark:hover:text-base-0 transition cursor-pointer w-full"><div class="line-clamp-1">${esc(q)}</div></button>`).join('<hr class="border-base-100/30 dark:border-base-850/30">') +
+      items.map((q) => `<button type="button" data-tip="${esc(q)}" aria-label="Follow up: ${esc(q)}" class="followup py-1 bg-transparent text-start text-sm flex items-center gap-2 text-base-500 dark:text-base-400 hover:text-base-1000 dark:hover:text-base-0 transition cursor-pointer w-full"><div dir="auto" class="line-clamp-1 [text-align:match-parent]">${esc(q)}</div></button>`).join('<hr class="border-base-100/30 dark:border-base-850/30">') +
       '</div></div></div>';
   }
   function row(date, message) {
@@ -233,7 +234,7 @@
   }
   function aiRowMulti(versions) {
     const n = versions.length;
-    return row(false, `<div class="flex w-full" id="${messageId()}"><div class="shrink-0 me-2 hidden @lg:flex mt-0.5"><img aria-hidden="true" src="${LOGO}" class="size-6 assistant-message-profile-image rounded-lg! object-cover rounded-2xl" alt="profile" draggable="false"></div><div class="flex-auto w-0 ps-1 relative"><h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"><span id="response-message-model-name" class="ai-model line-clamp-1 text-base-1000 dark:text-base-0">Preview Model</span></h3><div class="branches">` +
+    return row(false, `<div class="flex w-full" id="${messageId()}"><div class="shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5"><img aria-hidden="true" src="${LOGO}" class="size-6 assistant-message-profile-image rounded-lg! object-cover rounded-2xl" alt="profile" draggable="false"></div><div class="flex-auto w-0 ps-1 relative"><h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"><span id="response-message-model-name" class="ai-model line-clamp-1 text-base-1000 dark:text-base-0">Preview Model</span></h3><div class="branches">` +
       versions.map((v, i) => `<div class="branch"${i ? ' hidden' : ''}>${aiVersion(v).replace(pager(0, 1), pager(i, n))}</div>`).join('') +
       '</div></div></div>');
   }
@@ -292,6 +293,9 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
 [data-do="fold"][aria-expanded="true"] .fold-chevron svg { rotate: 180deg; opacity: 1; }
 .submit:not(:disabled) { background: var(--color-base-1000); color: var(--color-base-0); }
 .dark .submit:not(:disabled) { background: var(--color-base-0); color: var(--color-base-1000); }
+/* TextToken.svelte: words fade in as they come */
+@keyframes fade-in-token { from { opacity: 0; } }
+.fade-in-token { animation: fade-in-token 100ms ease-out; }
 ::highlight(floating-selection) { background-color: #fbbf2466; }
 /* CodeMirror, with its own theme in Light and One Dark in Dark */
 .cm-scroller { display: flex; overflow-x: auto; font-family: monospace; font-size: 0.875rem; line-height: 1.4; color: oklch(0.373 0.034 259.733); }
@@ -323,6 +327,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
     css,
     run(T) {
       const draw = window.__tdpDraw, chat = window.__tdpChat, html = T.html, raw = T.raw;
+      const pref = (label, start) => T.pref('Chat/' + label, start);
       const icon = (name, cls, stroke) => raw(draw.svg(name, cls, stroke));
 
       const rowOf = (el) => el.closest('.message-listitem');
@@ -406,6 +411,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       function write(text, more, begin) {
         const row = rowOf(text), list = row.parentElement, before = text.innerHTML, words = chat.pieces(more);
         let at = 0;
+        const born = [];
         chat.stop(list);
         text.innerHTML = before + more;
         chat.save(keyOf(list), list.innerHTML);
@@ -419,29 +425,36 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           chat.reply(list, null);
           save(list);
         };
-        const reply = { timer: setTimeout(tick, 600), keep: () => end(text.innerHTML) };
+        const reply = { timer: setTimeout(tick, 600), keep: () => end(before + words.slice(0, at).join('')) };
         function tick() {
-          const low = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+          const low = chat.follows(list);
           start();
           at += 2;
-          text.innerHTML = before + words.slice(0, at).join('');
+          text.innerHTML = before + chat.fading(words, at, born);
           if (low) list.scrollTop = list.scrollHeight;
           if (at < words.length) reply.timer = setTimeout(tick, 32); else end(before + more);
         }
         chat.reply(list, reply);
       }
 
+      const tokensOf = (version, kind) => Number((new RegExp(kind + '_tokens: ([\\d,]+)').exec(version.querySelector('[data-do="info"]').dataset.tip) || ['', '0'])[1].replace(/,/g, ''));
+      // Collapse Intermediate Steps puts them into a row (chat-settings.js), and this takes them out
+      function unfold(version) {
+        const row = version.querySelector('.steps');
+        if (row) row.replaceWith(...row.lastElementChild.childNodes);
+      }
       const mainText = (version) => texts(version)[0] || version.querySelector('.msg-text');
       // One more version of a reply: with another text, and the tools and sources of the one shown
       function addLike(row, body) {
+        unfold(shown(row));
         const old = shown(row), text = mainText(old), around = [...text.parentElement.children], at = around.indexOf(text);
         const outer = (list) => list.map((el) => el.outerHTML).join('');
-        const asked = Number((/prompt_tokens: ([\d,]+)/.exec(old.querySelector('[data-do="info"]').dataset.tip) || ['', '0'])[1].replace(/,/g, ''));
+        const asked = tokensOf(old, 'prompt');
         const tokens = Math.ceil(T.el(html`<div>${raw(body)}</div>`).textContent.length / 4);
         return add(row, draw.aiVersion({
           stats: `Eval Count: ${tokens} | Session: ${asked + tokens} tokens`, body,
           before: outer(around.slice(0, at)), after: outer(around.slice(at + 1)),
-          fups: [...old.querySelectorAll('.followup')].map((q) => q.dataset.tip),
+          fups: pref('Follow-Up Auto-Generation', true) ? [...old.querySelectorAll('.followup')].map((q) => q.dataset.tip) : [],
         }));
       }
 
@@ -499,6 +512,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           if (n.matches('strong, b')) return `**${inline(n)}**`;
           if (n.matches('code')) return '`' + n.textContent + '`';
           if (n.matches('br')) return '\n';
+          if (n.matches('blockquote')) return inline(n).replace(/^/gm, '> ') + '\n\n';
           if (n.matches('[data-citation]')) return n.dataset.citation.split(',').map((i) => `[${i}]`).join('');
           return inline(n);
         }).join('');
@@ -546,11 +560,17 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         field.focus();
         save(row.parentElement);
       }
+      // A question in the place of the one in this row, which stays as another version
+      function askInstead(row, question) {
+        add(row, draw.userVersion(T.esc(question), Boolean(row.previousElementSibling)));
+        chat.answer(question, { list: row.parentElement, key: keyOf(row.parentElement), again: true });
+      }
       function grow(field) { field.style.height = ''; field.style.height = field.scrollHeight + 'px'; }
       function endEdit(button, how) {
         const row = rowOf(button), version = shown(row), form = version.querySelector('.edit-form'), source = form.querySelector('textarea').value.trim();
         const list = row.parentElement;
         form.remove();
+        unfold(version);
         if (how !== 'close' && source) {
           const user = version.querySelector('.chat-user'), content = user ? rendered(source, version).replace(/^<p>([\s\S]*?)<\/p>$/, '$1') : rendered(source, version);
           if (how === 'save') texts(version).forEach((text, i) => { if (i) text.remove(); else text.innerHTML = content; });
@@ -663,7 +683,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       function openSource(number) {
         const source = draw.sources[number - 1];
         closeCard();
-        T.modal(html`<div class="m-auto max-w-full w-[56rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex justify-between dark:text-base-300 px-4.5 pt-3 pb-2"><div class="text-sm font-medium self-center flex items-center"><div class="w-fit line-clamp-1">${source.url}</div></div><button type="button" data-close class="self-center rounded-lg py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0" aria-label="Close citation modal">${icon('x', 'size-4')}</button></div><div class="flex flex-col md:flex-row w-full px-5 pb-5 md:space-x-4"><div class="flex flex-col w-full dark:text-base-200 overflow-y-auto max-h-[22rem] scrollbar-thin gap-1"><div class="text-sm font-normal dark:text-base-300 flex items-center gap-2 w-fit mb-1">Content<div class="text-sm my-1 dark:text-base-400 flex items-center gap-2 w-fit"><span class="px-1 rounded-sm font-normal ${source.match >= 80 ? 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200' : 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200'}">${source.match}.00%</span></div></div><div class="text-sm prose dark:prose-invert markdown-prose-sm min-w-full max-w-full"><p>${source.text}</p></div></div></div></div>`)
+        T.modal(html`<div class="m-auto max-w-full w-[56rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex justify-between dark:text-base-300 px-4.5 pt-3 pb-2"><div class="text-sm font-medium self-center flex items-center"><div class="w-fit line-clamp-1">${source.url}</div></div><button type="button" data-close class="self-center rounded-lg py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0" aria-label="Close citation modal">${icon('x', 'size-4')}</button></div><div class="flex flex-col md:flex-row w-full px-5 pb-5 md:space-x-4"><div class="flex flex-col w-full dark:text-base-200 overflow-y-auto max-h-[22rem] scrollbar-thin gap-1"><div class="text-sm font-normal dark:text-base-300 flex items-center gap-2 w-fit mb-1">Content<div class="text-sm my-1 dark:text-base-400 flex items-center gap-2 w-fit"><span class="px-1 rounded-sm font-normal ${source.match >= 80 ? 'bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200' : 'bg-yellow-200 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200'}">${source.match}.00%</span></div></div>${pref('Render Markdown in Previews', true) ? html`<div class="text-sm prose dark:prose-invert markdown-prose-sm min-w-full max-w-full"><p>${source.text}</p></div>` : html`<pre class="text-sm dark:text-base-400 whitespace-pre-line">${source.text}</pre>`}</div></div></div>`)
           .querySelector('[data-close]').addEventListener('click', T.closeModal);
       }
       T.on(document, 'mouseover', '[data-citation]', (pill) => cardSoon(200, () => openCard(pill)));
@@ -678,7 +698,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       document.body.append(bar);
       function closeBar() {
         bar.hidden = true;
-        picked = null;
+        picked = asking = null;
         if (window.CSS && CSS.highlights) CSS.highlights.delete('floating-selection');
       }
       function openBar(content) {
@@ -686,8 +706,16 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         bar.hidden = false;
         place(bar.firstElementChild, picked.getBoundingClientRect(), 12);
       }
-      function quote(question) {
-        const text = picked.toString().split('\n').map((line) => '> ' + line).join('\n') + '\n\n' + question;
+      // The visitor's own actions, from Manage beside the setting
+      const own = () => ((T.store('search') || {}).lists || {}).actions || [];
+      let asking = null;
+      function prompt(text, input) {
+        const said = picked.toString();
+        put(text.replace('{{INPUT_CONTENT}}', () => input || '').replace('{{CONTENT}}', () => said).replace('{{SELECTED_CONTENT}}', () => quoted(said)));
+      }
+      const quoted = (text) => text.split('\n').map((line) => '> ' + line).join('\n');
+      function quote(question) { put(quoted(picked.toString()) + '\n\n' + question); }
+      function put(text) {
         closeBar();
         window.getSelection().removeAllRanges();
         if (window.__tdpComposer && window.__tdpComposer.quote) window.__tdpComposer.quote(text);
@@ -698,20 +726,28 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         // The field takes the selection away, so it is painted
         if (window.CSS && CSS.highlights) CSS.highlights.set('floating-selection', new Highlight(picked));
         field.addEventListener('input', () => { button.disabled = !field.value.trim(); });
-        field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && field.value.trim()) quote(field.value.trim()); });
+        field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && field.value.trim()) button.click(); });
         field.focus();
       }
       document.addEventListener('selectionchange', () => {
         if (bar.contains(document.activeElement)) return;
         const selection = window.getSelection(), range = selection.rangeCount && selection.getRangeAt(0);
         const at = range && range.commonAncestorContainer, reply = at && (at.nodeType === 1 ? at : at.parentElement).closest('.chat-assistant');
-        if (!reply || !selection.toString().trim()) { if (picked) closeBar(); return; }
+        if (!reply || !selection.toString().trim() || !pref('Floating Quick Actions', true)) { if (picked) closeBar(); return; }
         picked = range.cloneRange();
-        openBar(html`<div class="flex flex-row flex-wrap shrink-0 p-0.5 bg-base-0 dark:bg-base-850 dark:text-base-100 text-medium rounded-xl shadow-xl border border-base-100 dark:border-base-800">${[['ask', 'Ask'], ['explain', 'Explain']].map(([name, label]) => html`<button type="button" data-ask="${name}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition">${icon(name, 'size-3 shrink-0')}<div class="shrink-0">${label}</div></button>`)}</div>`);
+        openBar(html`<div class="flex flex-row flex-wrap shrink-0 p-0.5 bg-base-0 dark:bg-base-850 dark:text-base-100 text-medium rounded-xl shadow-xl border border-base-100 dark:border-base-800">${own().length ? own().map(({ label }, i) => html`<button type="button" data-own="${i}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition"><div class="shrink-0">${label}</div></button>`) : [['ask', 'Ask'], ['explain', 'Explain']].map(([name, label]) => html`<button type="button" data-ask="${name}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition">${icon(name, 'size-3 shrink-0')}<div class="shrink-0">${label}</div></button>`)}</div>`);
       });
       bar.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+      T.on(bar, 'click', '[data-own]', (hit) => {
+        const action = own()[hit.dataset.own];
+        if (!action.text.includes('{{INPUT_CONTENT}}')) { prompt(action.text); return; }
+        askField();
+        asking = action;
+      });
       T.on(bar, 'click', '[data-ask]', (hit) => {
+        const { text } = asking || {};
         if (hit.dataset.ask === 'ask') askField();
+        else if (text && hit.dataset.ask === 'send') prompt(text, bar.querySelector('input').value.trim());
         else quote(hit.dataset.ask === 'send' ? bar.querySelector('input').value.trim() : 'Explain');
       });
       document.addEventListener('mousedown', (e) => { if (picked && !bar.contains(e.target)) closeBar(); });
@@ -727,6 +763,8 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         e.stopImmediatePropagation();
         if (card) closeCard(); else if (picked) closeBar(); else endEdit(form, 'close');
       }, true);
+
+      window.__tdpMessages = { markdown, collapse, unfold, askInstead, chevron: draw.chevron, tokens: (version) => tokensOf(version, 'completion') };
 
       // ── What the buttons of a message do ──
 
@@ -766,7 +804,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           const text = texts(shown(row)).pop();
           if (text) write(text, MORE[text.querySelectorAll('[data-more]').length % MORE.length]);
         },
-        regenerate: regenerateMenu,
+        regenerate(button, row) { if (pref('Regenerate Menu', true)) regenerateMenu(button); else regenerate(row, 'again'); },
         remove(button, row, e) {
           const list = row.parentElement, gone = shown(row), all = versions(row);
           const go = () => {

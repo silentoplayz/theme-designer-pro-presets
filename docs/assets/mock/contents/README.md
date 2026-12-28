@@ -12,10 +12,13 @@ People copy from these files, so everything in them has to be true and has to wo
 | `models/*.md` | a model, its text is the system prompt | `name`, `by`, `age`, `about`, `base`, `tags`, `temperature`, `knowledge`, `tools`, `skills`, `start` with `\|` between the suggestions |
 | `prompts/*.md`, `skills/*.md` | a prompt, a skill | `name`, `by`, `age`, `about`, `tags`, `on: no` |
 | `tools/*.py` | a tool | its own lines at the top. Who made it, and when, is in `_about.md` |
+| `functions/` | only `_about.md`, for Theme Designer Pro in Settings > Functions | |
 | `knowledge/<name>/` | a knowledge base with its files | `_about.md` |
 | `channels/*.md` | what was said in a channel before today | `people`, `unread`, `private: yes` |
 | `folders/*.md` | a folder, its text is the description | `name`, `icon`, `summary`, `knowledge` |
 | `chats/*.md` | a chat | `title`, `folder`, `days`, `made` |
+
+Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock.
 
 `age` and `made` say how long ago something changed and was made: `40m`, `5h`, `12d`. An item with the name of one that `workspace.js` holds adds to that one.
 

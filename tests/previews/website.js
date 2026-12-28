@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { followsTheme } = require('../../scripts/canvas-script.js');
-const { ROOT, read, canvas, report, scale, scriptColors, Format, Css } = require('./designer.js');
+const { ROOT, DESIGNER, read, canvas, report, scale, scriptColors, Shared, Format, Css } = require('./designer.js');
 
 // The site shows no other modes
 const MODES = ['dark', 'light'];
@@ -29,6 +29,7 @@ const page = {
 };
 page.window = page;
 const Engine = vm.runInNewContext(`${SCRIPTS.join('\n')}\nwindow.TDPEngine`, page);
+const Surfaces = page.TDPSurfaces, Gradient = page.TDPGradient;
 
 const checks = [];
 const check = (name, found, wanted) => checks.push({ name, found, wanted });
@@ -65,6 +66,80 @@ for (const type of ['linear', 'radial', 'conic', 'mesh']) {
       if (strength) check(`${which}, as a preset`, Engine.gradientLayers(preset).backgroundImage, Css.gradientImage(settings, true));
     }
   }
+}
+
+// ── Surfaces ──
+
+check('the layers of the Surfaces', Surfaces.LAYERS, Format.SURFACE_LAYERS);
+check('the looks of the Surfaces', Surfaces.LOOKS, Format.SURFACE_LOOKS);
+check('the settings of the Surfaces and their limits', { surfacesEnabled: false, ...Object.fromEntries(Surfaces.SLIDERS.map(({ field, max, start }) => [field, [0, max, start]])) },
+  Object.fromEntries(Format.SURFACE_FIELDS.map((field) => [field, 'lo' in Format.FIELDS[field] ? [Format.FIELDS[field].lo, Format.FIELDS[field].hi, Format.FIELDS[field].start] : Format.FIELDS[field].start])));
+check('texts of the Surfaces tab that the designer has another way', Object.values(Surfaces.SAYS).filter((text) => !DESIGNER.includes(text)), []);
+
+// The rules of the designer's for a mode, without those for the places that only the mock has
+function sameSurfaces(which, settings, raw = settings) {
+  const css = Css.sections(Object.fromEntries(['dark', 'light', 'oled', 'her'].map((name) => [name, settings]))).structural;
+  const rules = css.slice(...Shared.region(css, 'LIVE_SURFACES')).split('/* --- Surfaces --- */\n').slice(1).map((part) => part.split(/^(?:@media|\/\*)/m)[0].trim());
+  // Light, Light by System, Dark, Dark by System
+  for (const [i, name] of [[0, 'light'], [2, 'dark']]) check(`${which}, ${name}: the rules of the Surfaces`, Surfaces.css(raw, name, {}).trim(), rules[i] || '');
+  const read = Surfaces.read(raw);
+  check(`${which}: the settings of the Surfaces`, Surfaces.SLIDERS.map(({ field }) => read[field]), Surfaces.SLIDERS.map(({ field }) => settings[field]));
+  check(`${which}: the same out of a link`, Surfaces.decode(Surfaces.code(raw)), read);
+}
+sameSurfaces('Surfaces off', theme({}));
+sameSurfaces('Surfaces on, as they start', theme({ surfacesEnabled: true }));
+for (const { key } of Format.SURFACE_LOOKS) {
+  sameSurfaces(`the look ${key}`, theme(Surfaces.picked(key)));
+  check(`the look ${key} by its name`, [Surfaces.now(Surfaces.picked(key)).look, Surfaces.code(theme(Surfaces.picked(key)))], [key, key]);
+}
+for (const field of Format.SURFACE_FIELDS.slice(1)) {
+  const { hi } = Format.FIELDS[field];
+  for (const value of [0, hi / 2, hi]) sameSurfaces(`${field} at ${value}`, theme({ surfacesEnabled: true, [field]: value }));
+}
+// As a file can have them
+const odd = { surfacesEnabled: 1, surfaceSidebarOpacity: '30', surfaceSidebarBlur: 99, surfaceMenuOpacity: -5, surfaceMenuBlur: null, surfaceCardsOpacity: 33.5, surfaceFadeOpacity: 'much' };
+sameSurfaces('odd values', Format.cleanMode(theme(odd)), odd);
+check('what is no pick of the Surfaces', ['velvet', {}, null, { surfaceSidebarOpacity: '5' }, { h: 3 }].map((pick) => Surfaces.picked(pick)), [null, null, null, null, null]);
+check('a pick beyond the limits', Surfaces.picked({ surfaceSidebarBlur: 400, customCSS: 'x' }), { surfaceSidebarBlur: 40 });
+check('no code of the Surfaces', ['', 'velvet', '2-3', '1-<b>', 7, undefined].map((text) => Surfaces.decode(text)), [null, null, null, null, null, null]);
+// ── The gradient builder ──
+// Its settings are cleaned as the designer cleans a mode's, whatever they are
+
+const FIELDS = Object.keys(Gradient.clean({}));
+const gradientOf = (settings) => Object.fromEntries(FIELDS.map((name) => [name, settings[name]]));
+check('a new gradient', Gradient.clean({}), gradientOf(Format.freshMode()));
+const many = (count, one) => Array.from({ length: count }, (_, i) => one(i));
+const ODD = {
+  gradientEnabled: [true, false, 1, 'true', null], gradientAnimation: [true, 0, 'yes', {}], gradientType: ['linear', 'radial', 'mesh', 'conic', 'constructor', 'Linear', 7, null],
+  gradientAngle: [0, 360, 361, -20, 12.4, '90', 'x', null, NaN, Infinity], gradientIntensity: [0, 100, 140, -1, 33.3, '50', null], gradientAnimationSpeed: [1, 2, 30, 31, 7.5, '12', 'fast', null],
+  gradientRadialPosX: [0, 100, 101, -4, 20.6, '30', null], gradientRadialPosY: [0, 100, 250, 'top', null], gradientRadialShape: ['circle', 'ellipse', 'square', null, '); }'], gradientRadialSize: ['closest-side', 'farthest-side', 'closest-corner', 'big', null],
+  gradientMeshBgColor: ['#fff', '#A0B0C0', 'red', 'rgb(1, 2, 3)', 'oklch(0.5 0.1 200)', 'red;} body { display: none', 'url(x)', '', null, 5],
+  gradientStops: [[], null, 'x', {}, [{ color: '#fff' }], [{ color: '#fff', position: 150 }, { color: '#000', position: '40' }, { position: 3 }, null, 'x', { color: 'a}b', position: 5 }], many(50, (i) => ({ color: '#123456', position: i }))],
+  gradientMeshPoints: [[], null, [{ color: '#fff' }, { color: '#000', x: -5, y: 140, spread: 400 }, { color: '#111', x: '20', y: 'a', spread: null }, 4], many(50, (i) => ({ color: '#123456', x: i, y: i, spread: i }))],
+};
+for (const [name, values] of Object.entries(ODD)) {
+  for (const value of values) {
+    const which = `${name} as ${JSON.stringify(value)?.slice(0, 60)}`, wanted = gradientOf(Format.cleanMode({ ...Format.freshMode(), [name]: value }));
+    check(`${which}, cleaned`, Gradient.clean({ [name]: value }), wanted);
+    check(`${which}, out of a link`, Gradient.long(Gradient.short({ [name]: value })), wanted);
+  }
+}
+
+// A preset as the designer takes it, its card in the gallery, and the preview that stands still
+const inDesigner = (raw) => gradientOf({ ...Format.freshMode(), ...Format.fromPreset(raw), gradientEnabled: true });
+const { gradients: listed } = JSON.parse(read('docs/catalog.json'));
+const files = fs.readdirSync(path.join(ROOT, 'gradients'), { recursive: true }).filter((name) => name.endsWith('.json'));
+check('presets compared', files.length > 0, true);
+for (const place of files) {
+  const file = path.basename(place), raw = JSON.parse(read(`gradients/${place}`)), settings = Gradient.fromPreset(raw);
+  check(`${file}: its settings`, settings, inDesigner(raw));
+  const full = { ...Format.freshMode(), ...settings, gradientIntensity: 100 };
+  check(`${file}: its card`, /background-image: (.*?);/.exec(Gradient.card(raw))[1], Css.gradientImage(full, true, { angle: 90 }));
+  check(`${file}: the preview above its colors`, Gradient.layers(Gradient.inStrip({ ...full, gradientAnimation: false }), true).backgroundImage, Css.gradientImage(full, false, { still: true, angle: 90 }));
+  check(`${file}: out of a link`, Gradient.long(Gradient.short(settings)), settings);
+  check(`${file}: the same from the catalog`, Gradient.fromPreset(listed.find((item) => item.file === file) || {}), settings);
+  check(`${file}: found again`, Gradient.presetOf({ ...settings, gradientIntensity: 12 }, [{ file: 'other.json', type: 'mesh' }, { ...raw, file }]), file);
+  check(`${file}: another one once it is changed`, Gradient.presetOf({ ...settings, gradientStops: [], gradientMeshPoints: [] }, [{ ...raw, file }]), '');
 }
 
 // ── What an animation is told ──

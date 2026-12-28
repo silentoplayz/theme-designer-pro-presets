@@ -6,7 +6,7 @@ description: Turns a hue, chroma and lightness into the twelve grays of Theme De
 
 import math
 
-STEPS = {50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.2, 950: 0.16}
+STEPS = {50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14}
 
 
 def _lightness(base: float, lightness: float) -> float:

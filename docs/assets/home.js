@@ -4,6 +4,8 @@
 
   const E = window.TDPEngine;
   const UI = window.TDPUI;
+  const Surfaces = window.TDPSurfaces;
+  const G = window.TDPGradient;
   const $ = (id) => document.getElementById(id);
 
   // ---- Live demo ----
@@ -29,8 +31,11 @@
     // and whether its palette has been changed since
     theme: null,
     tuned: false,
+    // The same for its Surfaces: null as long as nobody has changed them
+    surfaces: null,
   };
   const OWN = { id: 'own' };  // the background the theme came with
+  // One made in the preview's Gradient tab is { settings }, with own: true over the theme's own animation
 
   let catalog = null;
   let mountToken = 0;
@@ -41,13 +46,15 @@
       catalog: () => catalog,
       now: () => ({
         h: state.h, c: state.c, l: state.l,
-        theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientOf(state.bg),
-        own: state.bg === OWN && !!(ownFx() || ownGradient()),
+        theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientFile(),
+        own: state.bg === OWN && !!(ownFx() || ownGradient()), gradientSettings: gradientNow(), surfaces: Surfaces.now(mode()),
       }),
       pick(what) {
         if (what.mode) setMode(what.mode);
         else if (what.theme) pickTheme(what.theme);
         else if (what.palette) { Object.assign(state, what.palette); onPalette(false); }
+        else if (what.surfaces) setSurfaces(what.surfaces);
+        else if (what.gradientSettings) changeGradient(what.gradientSettings);
         else setBackground(BACKGROUNDS.find((b) => (what.none ? b.id === 'none' : what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
           (what.fx ? { fx: what.fx.file } : { gradient: what.gradient.file }));
       },
@@ -67,7 +74,32 @@
   }
 
   function mode() {
-    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l });
+    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l }, state.surfaces);
+  }
+
+  // What the builder in the preview's Themes tab shows, also while there is none
+  function gradientNow() {
+    const bg = state.bg, item = findItem('gradients', gradientOf(bg));
+    if (bg.settings) return bg.settings;
+    return item ? G.fromPreset(item) : G.clean(bg === OWN ? ownMode() : null);
+  }
+  function gradientFile() {
+    const { settings } = state.bg;
+    return settings ? (settings.gradientEnabled && G.presetOf(settings, catalog && catalog.gradients)) || '' : gradientOf(state.bg);
+  }
+  function changeGradient(change) {
+    const was = state.bg, settings = { ...gradientNow(), ...change }, on = settings.gradientEnabled;
+    const own = was === OWN || !!was.own, fx = on ? '' : was.fx || '';
+    state.bg = { settings, own, fx, id: fx ? was.id : on || own ? '' : 'none' };
+    syncChips();
+    updateStudioLink();
+    // It takes the place of an animation
+    if (was.fx && on) { mount(); return; }
+    stage.pushCss('theme-gradient', G.css(madeGradient()));
+  }
+  function madeGradient() {
+    const { settings } = state.bg;
+    return settings.gradientEnabled ? E.gradientLayers(settings, state.mode === 'light') : null;
   }
 
   function findItem(list, file) {
@@ -79,8 +111,8 @@
     const bg = state.bg;
     const own = ownMode();
     let failed = false;
-    let canvasScript = bg === OWN ? ownFx() : null;
-    let gradient = bg === OWN ? ownGradient() : null;
+    let canvasScript = bg === OWN || bg.own ? ownFx() : null;
+    let gradient = bg === OWN ? ownGradient() : bg.settings ? madeGradient() : null;
     try {
       if (bg.fx) {
         const item = findItem('canvasFx', bg.fx);
@@ -100,6 +132,7 @@
       customCSS: own && own.customCssEnabled !== false ? own.customCSS || '' : '',
       canvasScript,
       gradient,
+      surfaces: Surfaces.css(mode(), state.mode),
       transparent: false,
     });
     if (failed) stage.loadFailed();
@@ -118,7 +151,7 @@
     const visible = entries[0].isIntersecting;
     if (visible === onScreen) return;
     onScreen = visible;
-    if (!state.bg.fx && !(state.bg === OWN && ownFx())) return;
+    if (!state.bg.fx && !((state.bg === OWN || state.bg.own) && ownFx())) return;
     if (visible) mount();
     else { mountToken++; unmount(); }
   }, { threshold: 0 }).observe(viewport);
@@ -150,6 +183,8 @@
     if (bg.id === 'none' && state.theme) p.set('bg', 'none');
     if (bg.fx) p.set('fx', bg.fx);
     if (bg.gradient) p.set('gradient', bg.gradient);
+    if (state.surfaces) p.set('surfaces', Surfaces.code(state.surfaces));
+    if (bg.settings && bg.settings.gradientEnabled) p.set('gradient', gradientFile() || JSON.stringify(G.short(bg.settings)));
     $('to-studio').href = 'studio/#' + p.toString();
   }
 
@@ -171,10 +206,10 @@
   chroma.addEventListener('change', () => onPalette(true));
 
   $('reset-hue').addEventListener('click', () => {
-    const had = state.theme;
+    const had = state.theme || state.surfaces;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
-    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false });
+    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false, surfaces: null });
     if (state.bg === OWN) state.bg = BACKGROUNDS[0];
     syncControls();
     syncChips();
@@ -223,6 +258,7 @@
     if (token !== themeToken) return;
     state.theme = { file: item.file, modes };
     state.tuned = false;
+    state.surfaces = null;
     state.bg = OWN;
     takeThemePalette();
     syncChips();
@@ -235,6 +271,12 @@
     syncChips();
     updateStudioLink();
     mount();
+  }
+
+  function setSurfaces(change) {
+    state.surfaces = Object.assign(Surfaces.read(mode()), change);
+    updateStudioLink();
+    stage.pushCss('theme-surfaces', Surfaces.css(mode(), state.mode));
   }
 
   const showThemes = $('show-themes');  // missing when the browser still has the page from before this link
@@ -295,22 +337,10 @@
 
   // ---- Surfaces looks ----
 
-  // [opacity in %, blur in px] of three layers, copied from SURFACE_LOOKS in the
-  // event function. Solid is a layer's `start` in SURFACE_LAYERS there.
-  const LOOKS = [
-    { name: 'Solid', desc: "Open WebUI's own look", side: [100, 0], menu: [100, 0], input: [5, 8] },
-    { name: 'Frosted', desc: 'Panels soften what is behind them', side: [70, 16], menu: [80, 20], input: [35, 16] },
-    { name: 'Glass', desc: 'The background shows through, blurred', side: [40, 24], menu: [65, 28], input: [20, 20] },
-    { name: 'Clear', desc: 'The page is see-through; menus and dialogs stay readable', side: [0, 0], menu: [55, 20], input: [0, 4] },
-  ];
   const looks = $('looks');  // missing when the browser still has the page from before this section
-  const pane = (name, [opacity, blur]) => {
-    const filter = blur ? `blur(${blur}px) saturate(1.2)` : 'none';
-    return `<i class="look-pane look-${name}" style="background-color:color-mix(in srgb, var(--look-${name}) ${opacity}%, transparent);-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></i>`;
-  };
-  if (looks) looks.innerHTML = LOOKS.map((l) => `
+  if (looks) looks.innerHTML = Surfaces.LOOKS.map((l) => `
     <div class="look">
-      <div class="look-stage" aria-hidden="true">${pane('side', l.side)}${pane('menu', l.menu)}${pane('input', l.input)}</div>
+      ${UI.lookStage(l)}
       <div class="look-text"><b>${l.name}</b><span>${l.desc}</span></div>
     </div>`).join('');
 

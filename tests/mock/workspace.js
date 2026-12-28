@@ -104,4 +104,27 @@ module.exports = {
     t.is('the button in Share Chat', await frame.getByRole('button', { name: 'Share to Open WebUI Community' }).isDisabled(), true);
     t.is('the notices', await frame.evaluate(() => [...document.querySelectorAll('[data-sonner-toast]')].map((e) => e.textContent.trim())), []);
   },
+  async 'the Launcher is among the tools, with the settings of its file, a heart that says where to support it, and its version'(t) {
+    let frame = await t.open('workspace', { kind: 'tools' });
+    const packed = t.contents.workspace.tools.find((it) => it.id === 'theme_designer_pro_launcher'), launcher = () => row(frame, packed.name);
+    t.is('its version', await launcher().getByText('v' + packed.version).count(), 1);
+    await launcher().locator('[aria-label="Support"]').click();
+    await t.until('the support dialog', async () => (await frame.locator('.fn-valves').innerText()).includes('Show your support!'));
+    await frame.locator('.fn-valves [aria-label="Close"]').click();
+    t.is('tools without an address for that have a heart', await row(frame, 'Contrast Meter').locator('[aria-label="Support"]').count(), 0);
+
+    await launcher().locator('[aria-label="Valves"]').click();
+    const titles = () => frame.locator('.fn-valves [data-do^="own:"]').count();
+    t.is('its settings', await titles(), packed.valves.length);
+    const first = packed.valves[0];
+    await frame.locator(`.fn-valves [data-do="own:${first.key}"]`).click();
+    await frame.getByRole('button', { name: 'Save', exact: true }).click();
+    frame = await t.mode('light');
+    t.is('the settings in another mode', [await titles(), await frame.locator(`.fn-valves [data-do="own:${first.key}"]`).innerText()], [packed.valves.length, 'Custom']);
+    await frame.locator('.fn-valves [aria-label="Close"]').click();
+
+    await launcher().click();
+    await frame.getByRole('button', { name: /^Production/ }).click();
+    t.is('its version in the editor', await frame.locator('.tdp-menu [role="menuitemradio"]').getAttribute('aria-label'), 'Production');
+  },
 };

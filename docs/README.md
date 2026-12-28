@@ -52,12 +52,13 @@ npm run build:catalog
 | File | Purpose |
 |---|---|
 | `index.html` | The home page: live demo, features, install steps. Also forwards old gallery links (`/#canvasFx?q=…`) to the gallery. |
-| `studio/index.html` | The Studio: a palette for each mode, a gradient or Canvas FX background with the animation's own settings, a live preview, and a theme file to download or copy |
+| `studio/index.html` | The Studio: a palette for each mode, a background made of a gradient, a Canvas FX animation or both, the gradient builder, the animation's own settings, Surfaces, a live preview, and a theme file to download or copy |
 | `gallery/index.html` | The preset gallery: type tabs, search, sort, filters, the detail drawer and the full-screen preview |
 | `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a filter |
 | `assets/site.css` | All styling for every page. `--zoom` makes the pages larger where there is room: 20% from 1536 px of width, in the Studio from 1920 |
 | `assets/palette.js` | The site's own palette. Every color in `site.css` comes from one hue and one chroma, which the home page's sliders change and the browser remembers |
-| `assets/preview.js` | The preview engine: the designer's palette and gradient math, the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
+| `assets/preview.js` | The preview engine: the designer's palette math, the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
+| `assets/mock/gradient.js` | Gradients: the designer's math and limits, the short form they have in a link, and the builder, which is in the Studio's panel and in the **Gradient** tab of the mock's Settings |
 | `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails that play on hover, the install dialog, copying, the header |
 | `assets/home.js` | The home page's demo, palette ramp and preset strips |
 | `assets/studio.js` | The Studio's state, controls, animation settings, share links and export. Its theme file has the same shape as the designer's own export, so it imports like any other |
@@ -89,14 +90,17 @@ The Studio opens with whatever a link hands it, so other pages can send a preset
 ```
 studio/#preset=synthwave_1984.json     ← start from a theme
 studio/#gradient=electric_aurora.json  ← use a gradient
+studio/#gradient={"o":1,"a":20,…}       ← use one somebody made, as the home page demo sends
 studio/#fx=firefly_meadow.js           ← use a Canvas FX script
 studio/#h=200&c=40                     ← a hue and chroma, as the home page demo sends
+studio/#preset=sapphire.json&surfaces=glass
+                                       ← a look of Surfaces, alone or with any of these
 studio/#s=…                            ← a whole design, from its share button
 studio/#theme=https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/<commit>/themes/<file>.json
                                        ← a theme file in this repository, even one not in the gallery yet
 ```
 
-A shared design carries its name and author, palette numbers, preset file names and any changed animation settings, never script text, so a link can only load scripts from this repository. A `#theme=` link only opens raw files from this repository, too. The Theme Submission Bot puts one in its reply and in the pull request, pointing at the submission's commit, so the submitter and the reviewer can see the theme in every mode before it's merged. The link keeps working after the merge. Without a link, the Studio reopens the last design from this browser.
+A shared design carries its name and author, palette numbers, preset file names, any changed animation settings and Surfaces, and the colors and settings of a gradient somebody changed, never script text, so a link can only load scripts from this repository. A gradient out of a link is cleaned the way the designer cleans one out of a file. A `#theme=` link only opens raw files from this repository, too. The Theme Submission Bot puts one in its reply and in the pull request, pointing at the submission's commit, so the submitter and the reviewer can see the theme in every mode before it's merged. The link keeps working after the merge. Without a link, the Studio reopens the last design from this browser.
 
 ### Gallery links
 
@@ -116,17 +120,21 @@ The previews show how a preset looks **inside Open WebUI** without running the r
 
 - **Themes** render on a mock of Open WebUI 0.14.3 that you can use: write in the chat, open its tabs, notes, workspace, calendar, channels and settings, and switch between Dark and Light, the two modes Open WebUI has. Nothing leaves the browser and no model runs, so its answers are written beforehand. A theme file holds OLED and Her too, for versions before 0.14.0. A preset that styles something the mock doesn't have has nothing to paint there.
 - **Canvas FX** run in a real Web Worker on an `OffscreenCanvas`, the same way the designer runs them, with mouse and touch input passed in. There's deliberately **no fallback that runs them on the page itself**, so browsers without `OffscreenCanvas` see a notice instead. In the gallery, a script plays when you hover its card (or tap its play button), one at a time.
-- **Gradients** use the designer's own math: intensity, linear, radial, conic, mesh and animation.
+- **Gradients** use the designer's own math: intensity, linear, radial, conic, mesh and animation. `npm test` compares the two.
 - The mock chat and the thumbnails that play on hover run in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
 
-The home page's demo uses the same mock. Its sliders send the new palette into the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
+The home page's demo uses the same mock. Its sliders, and those of Surfaces, change the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
 
 ### Working on the mock
 
 - `assets/preview.js` holds the chat, the sidebar and Settings, and builds the frame. Each page is a file in `assets/mock/`, on the framework in `core.js`, whose first lines explain it.
 - The pages use Open WebUI's own markup and class names. Its rules for them are in `assets/mock/open-webui.js`, taken out of a running Open WebUI. After using a class for the first time, run `node scripts/mock-css.js http://address-of-an-open-webui`.
+- `surfaces.js` has the layers, looks and rules of the designer's **Surfaces** tab, for the mock and for the Studio's sidebar. `npm test` compares them with the event function. Where the mock's markup differs from Open WebUI's, add the place to `HERE`.
+- `assets/mock/gradient.js` runs in the frame and on the page around it, so its `run` uses nothing but what it is given. A change in the builder goes to the page, which sends back the rules of one `<style>` (`{ kind: 'css', id, css }`), and the frame stays as it is.
 - A plain `<select>` is enough for a dropdown. `core.js` opens its list inside the frame and in the theme's colors, where the browser's own would lie over the page around it.
 - What people find in it, such as the notes, small apps, skills, tools and the history of the channels, is one file each in [`assets/mock/contents/`](assets/mock/contents/README.md). Run `node scripts/mock-contents.js` after a change there. People copy from these files, so everything in them has to be true and work.
+- Theme Designer Pro in Settings > Functions and its Launcher in the workspace's Tools show the code that is on `main` right now: the page loads it from GitHub when somebody opens it. Their versions and valves are packed by the same script, so run it after a change to either file, too. `npm test` fails until then.
+- The pages are written as they look with every setting at its start. `assets/mock/display.js` has what Accessibility Mode changes in them, in one table, and `T.has('Notes')` tells a page what is switched off in Settings > Features.
 - `node tests/mock/run.js` tries everything out in Chrome, and with `TEST_BROWSER=firefox` in Firefox. It needs `playwright-core`.
 
 See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) to submit presets that show up here.

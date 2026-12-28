@@ -166,6 +166,8 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     function save() { window.__tdpState.save(); }
     // An object of the page's own. Change it as you like and call T.save()
     function store(name, initial) { return stores[name] || (stores[name] = initial); }
+    // Another page's, to look at. Before that page has started there is nothing in it
+    function stored(name) { return stores[name] || {}; }
 
     // ── Tabs, as in chat/Tabs.svelte: the chat first, then a page each ──
 
@@ -193,11 +195,11 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     function select(tab) {
       // Split, the chat stays in view beside the last page
       if (!tab && split) tab = active;
-      if (active && active !== tab && active.page.leave) active.page.leave(active.view);
+      if (active && active !== tab && active.page.leave && !active.barred) active.page.leave(active.view);
       if (tab) tab.used = Date.now();
       active = tab || null;
       mark();
-      if (active && active.page.shown) active.page.shown(active.view);
+      if (active && active.page.shown && !active.barred) active.page.shown(active.view);
       M.close();
       save();
       window.dispatchEvent(new CustomEvent('tdp:page', { detail: active && active.name }));
@@ -210,6 +212,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     function draw(tab, params) {
       tab.params = params || {};
       tab.view.firstElementChild.innerHTML = '';
+      // chat/Tabs/Page.svelte: the page may have been switched off in Settings > Features
+      tab.barred = !T.allowed(tab.name, tab.params);
+      if (tab.barred) { fill(tab.view.firstElementChild, html`<div class="p-4 text-sm">You do not have permission to access this resource.</div>`); title(tab, tab.title || tab.page.title); return; }
       var named = tab.page.draw(tab.view.firstElementChild, tab.params, tab);
       title(tab, typeof named === 'string' ? named : tab.page.title);
     }
@@ -487,19 +492,25 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     function avatar(name, cls) {
       return html`<span aria-hidden="true" class="page-avatar rounded-full! ${cls}" style="background: linear-gradient(135deg, ${FACES[name] || FACES.You})">${name === 'You' ? '' : name.charAt(0)}</span>`;
     }
+    // T.who('Mia Chen'): a person's name. Your own is the one in Settings > Profile (display.js)
+    function who(name) { return name === T.me ? html`<span data-me>${name}</span>` : name; }
     // T.toggle(on, 'Enabled: Summarize', data) is common/Switch.svelte, data its attributes as a T.html.
     // T.flip(button) moves it over and returns what it is now
     var SWITCH = { true: 'bg-base-900 dark:bg-base-0', false: 'bg-base-300 dark:bg-base-700' };
+    // In Accessibility Mode it says that it has the focus, and is darker while it is off (display.js)
+    var FOCUS = 'focus:outline focus:outline-2 focus:outline-base-800! focus:dark:outline-base-200!', OFF = 'bg-base-600 dark:bg-base-500';
     function toggle(on, label, data) {
       var state = on ? 'checked' : 'unchecked';
-      return html`<button type="button" role="switch" aria-label="${label}" aria-checked="${String(!!on)}" data-state="${state}" ${data} class="focus-ring relative h-4 min-h-4 w-7 shrink-0 cursor-pointer rounded-full mx-[0.0625rem] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SWITCH[!!on]}"><span data-state="${state}" class="pointer-events-none absolute top-[0.125rem] block h-3 w-3 shrink-0 rounded-full transition-all duration-150 data-[state=checked]:start-[0.875rem] data-[state=checked]:bg-base-0 data-[state=checked]:dark:bg-base-1000 data-[state=unchecked]:start-[0.125rem] data-[state=unchecked]:bg-base-0 data-[state=unchecked]:dark:bg-base-500"></span></button>`;
+      return html`<button type="button" role="switch" aria-label="${label}" aria-checked="${String(!!on)}" data-state="${state}" ${data} class="focus-ring relative h-4 min-h-4 w-7 shrink-0 cursor-pointer rounded-full mx-[0.0625rem] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SWITCH[!!on]}" data-hc="${on ? FOCUS : FOCUS + ' ' + OFF}" data-lc="${on ? '' : SWITCH.false}"><span data-state="${state}" class="pointer-events-none absolute top-[0.125rem] block h-3 w-3 shrink-0 rounded-full transition-all duration-150 data-[state=checked]:start-[0.875rem] data-[state=checked]:bg-base-0 data-[state=checked]:dark:bg-base-1000 data-[state=unchecked]:start-[0.125rem] data-[state=unchecked]:bg-base-0 data-[state=unchecked]:dark:bg-base-500" data-hc="data-[state=unchecked]:dark:bg-base-900" data-lc="data-[state=unchecked]:dark:bg-base-500"></span></button>`;
     }
     function flip(button) {
       var on = button.getAttribute('aria-checked') !== 'true', state = on ? 'checked' : 'unchecked';
       button.setAttribute('aria-checked', String(on));
       button.dataset.state = button.firstElementChild.dataset.state = state;
-      SWITCH[!on].split(' ').forEach(function (c) { button.classList.remove(c); });
+      (SWITCH[!on] + ' ' + OFF).split(' ').forEach(function (c) { button.classList.remove(c); });
       SWITCH[on].split(' ').forEach(function (c) { button.classList.add(c); });
+      button.dataset.lc = on ? '' : SWITCH.false;
+      button.dataset.hc = on ? FOCUS : FOCUS + ' ' + OFF;
       return on;
     }
 
@@ -535,9 +546,32 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       go(link.getAttribute('href'));
     });
 
+    // T.pref('Chat/Widescreen Mode', false) is what that row of Settings > Preferences says: true, false or the
+    // name that is picked. The last one is what it starts with there, for as long as nobody changed it.
+    // What an admin set for everyone (Settings > Interface) comes before that. T.pref('General/...', x, 'a:General')
+    // asks another page. The window says 'tdp:pref' after a change, with { page, key, value } as its detail
+    function pref(key, start, page) {
+      var values = (stores.search || {}).values || {}, own = values[page || 'p:Preferences'] || {}, all = page ? {} : values.defaults || {};
+      return key in own ? own[key] : key in all ? all[key] : start;
+    }
+
+    // T.latest('launcher/...py') is a promise of that file as it is on GitHub now. The page around has it
+    var waiting = {};
+    function latest(source) {
+      waiting[source] = waiting[source] || new Promise(function (done, failed) {
+        window.addEventListener('message', function heard(e) {
+          if (e.source !== parent || !e.data || e.data.__tdpPreview !== true || e.data.kind !== 'code' || e.data.source !== source) return;
+          window.removeEventListener('message', heard);
+          if (e.data.failed) { delete waiting[source]; failed(new Error('no answer from GitHub')); } else done(e.data.text);
+        });
+        tell({ kind: 'code', source: source });
+      });
+      return waiting[source];
+    }
+
     var T = {
-      esc: esc, contents: CONTENTS, go: go, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
-      store: store, save: save,
+      esc: esc, pref: pref, latest: latest, contents: CONTENTS, go: go, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
+      store: store, stored: stored, save: save,
       page: function (name, def) { pages[name] = def; },
       open: open, close: function (tab) { close(tab || active); }, title: function (text, tab) { title(tab || active, text); save(); },
       redraw: function (tab, params) { tab = tab || active; draw(tab, params || tab.params); save(); },
@@ -546,7 +580,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       split: toggleSplit,
       menu: menu, popup: popup, closeMenu: function () { M.close(); },
       modal: modal, closeModal: function () { D.closeModal(); },
-      confirm: confirm, toast: toast, avatar: avatar, toggle: toggle, flip: flip, settings: D.settings,
+      confirm: confirm, toast: toast, avatar: avatar, who: who, toggle: toggle, flip: flip, settings: D.settings,
       me: 'You',
       // 'now', '3h', '2d': what Open WebUI writes beside a row, for days before today
       ago: function (days) { return days < 7 ? days + 'd' : Math.floor(days / 7) + 'w'; }
@@ -563,6 +597,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       if (!hit || e.target.closest('.add, .sec-chev')) return;
       open(hit.dataset.page, hit.dataset.params ? JSON.parse(hit.dataset.params) : undefined, hit.dataset.own);
       document.body.classList.remove('sidebar-open');
+    });
+    window.addEventListener('tdp:features', function () {
+      tabs.forEach(function (tab) { if (tab.barred === T.allowed(tab.name, tab.params)) draw(tab, tab.params); });
     });
     // Each chat opens in the first tab
     var openChat = window.__tdpOpenChat;
@@ -587,7 +624,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       parts.push(part);
     },
     // From contents.js: what people find in the library, the workspace, the channels and the folders
-    contents: { notes: [], canvases: [], artifacts: [], workspace: {}, channels: [], folders: [], chats: [], themes: {} },
+    contents: { notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], chats: [], themes: {} },
     style: () => css.join('\n').replace(/<\//g, '<\\/'),
     script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };

@@ -41,17 +41,6 @@ window.TDPMock.add({
 @media (min-width: 48rem) { .ws-files { width: 17.5rem; } .ws-files.skill { width: 16rem; } .ws-back { display: none; } }
 /* Too narrow for both: the files, or the one that is open */
 @media (max-width: 47.99rem) { .ws-files:has(+ .ws-open), .ws-files + .ws-none { display: none; } }
-/* A plain text field in the place of CodeMirror, in the colors of FileCodeEditor.svelte and CodeEditor.svelte */
-.ws-code { display: flex; overflow: auto; font: 0.8125rem/1.4 'JetBrains Mono', 'Fira Code', ui-monospace, monospace; background: var(--color-base-0); color: var(--color-base-700); }
-.dark .ws-code { background: color-mix(in oklab, var(--color-base-900) 50%, var(--color-base-950)); color: var(--color-base-300); }
-.ws-code.python { font: 0.6875rem/1.4 monospace; color: var(--color-base-1000); }
-.dark .ws-code.python { background: var(--color-base-1000); color: #abb2bf; }
-.ws-lines { padding: 0.5rem 0.875rem 0.5rem 0.375rem; text-align: right; white-space: pre; user-select: none; opacity: 0.5; }
-.ws-text { display: grid; flex: 1; align-content: start; padding: 0.5rem 0.25rem 0.5rem 0; }
-.ws-text > * { grid-area: 1 / 1; margin: 0; padding: 0; font: inherit; white-space: pre; }
-.ws-text textarea { overflow: hidden; resize: none; outline: none; background: none; color: transparent; caret-color: var(--color-base-500); }
-.ws-code .s { color: #a11; } .ws-code .k { color: #708; } .ws-code .d { color: #00f; } .ws-code .h { font-weight: 700; text-decoration: underline; }
-.dark .ws-code .s { color: #98c379; } .dark .ws-code .k { color: #c678dd; } .dark .ws-code .d { color: #61afef; } .dark .ws-code .h { color: #e06c75; text-decoration: none; }
 `,
   run(T) {
     const { html, icon } = T;
@@ -90,6 +79,8 @@ window.TDPMock.add({
     function sample(kind, name, owner, minutes, more) {
       const it = { ...blank(kind), name, owner, at: Date.now() - minutes * 6e4, ...more };
       it.id = it.id || slug(name, kind === 'tools' ? '_' : '-');
+      // Its code is on GitHub, and comes once somebody opens it
+      if (it.source) delete it.text;
       if (kind === 'prompts') it.command = slug(name);
       return it;
     }
@@ -168,17 +159,6 @@ window.TDPMock.add({
       back?.focus();
       T.toast(message);
     };
-    function ago(at) {
-      const seconds = (Date.now() - at) / 1000, minutes = Math.round(seconds / 60), hours = Math.round(seconds / 3600), days = Math.round(seconds / 86400);
-      if (seconds < 45) return 'a few seconds ago';
-      if (seconds < 90) return 'a minute ago';
-      if (minutes < 45) return minutes + ' minutes ago';
-      if (minutes < 90) return 'an hour ago';
-      if (hours < 22) return hours + ' hours ago';
-      if (hours < 36) return 'a day ago';
-      return days < 26 ? days + ' days ago' : 'a month ago';
-    }
-    const fullDate = (at) => new Date(at).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' ' + new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     // The color of a tag, as utils/tags.ts takes it from the name
     const DOTS = ['bg-gray-400 dark:bg-gray-500', 'bg-blue-500', 'bg-violet-500', 'bg-pink-500', 'bg-red-500', 'bg-amber-500', 'bg-green-500', 'bg-teal-500'];
     const dotOf = (tag) => (tag ? DOTS[[...new TextEncoder().encode(tag)].reduce((a, b) => a + b, 0) % 8] : 'border border-dashed border-base-400');
@@ -257,12 +237,12 @@ window.TDPMock.add({
       }[kind];
       const button = {
         prompts: () => html`<button class="${ROW_BUTTON}" type="button" data-tip="Copy Prompt" aria-label="Copy Prompt" data-do="copyPrompt:${it.id}">${icon('clipboard', 'size-4')}</button>`,
-        tools: () => html`<button class="${ROW_BUTTON}" type="button" data-tip="Valves" aria-label="Valves" data-do="valves:${it.id}">${icon('valves', 'size-4')}</button>`,
+        tools: () => html`${it.funding && html`<button class="${ROW_BUTTON}" type="button" data-tip="Support" aria-label="Support" data-do="support">${icon('heart', 'size-4')}</button>`}<button class="${ROW_BUTTON}" type="button" data-tip="Valves" aria-label="Valves" data-do="valves:${it.id}">${icon('valves', 'size-4')}</button>`,
       }[kind];
       return html`<div class="${GRID} min-h-12 rounded-lg py-1.5 hover:bg-base-1000/[0.03] dark:hover:bg-base-0/[0.03] group cursor-pointer text-start ${it.hidden ? 'opacity-50 dark:opacity-50' : ''}" data-row="${it.id}" role="presentation">
 <div class="flex min-w-0 items-center gap-2">${kind === 'models' || kind === 'tools' ? picture(it.on ? 'size-7 shrink-0 rounded-lg object-cover' : 'size-7 shrink-0 rounded-lg object-cover opacity-50') : ''}<div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 flex-1 items-center overflow-hidden ${kind === 'models' ? 'gap-1' : 'gap-2'}">${open}${beside ? beside() : ''}</div><div class="mt-0.5 min-w-0"><div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">${second(kind, it)}</div></div></div></div>
-<div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400"><span class="flex w-full min-w-0 items-center gap-2">${T.avatar(it.owner, 'size-5')}<span class="min-w-0 truncate">${it.owner}</span></span></div>
-<div class="@max-[36rem]:hidden min-w-0"><div class="shrink-0 truncate text-xs leading-5 text-base-500 dark:text-base-400"><span data-tip="${fullDate(it.at)}">${ago(it.at)}</span></div></div>
+<div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400"><span class="flex w-full min-w-0 items-center gap-2">${T.avatar(it.owner, 'size-5')}<span class="min-w-0 truncate">${T.who(it.owner)}</span></span></div>
+<div class="@max-[36rem]:hidden min-w-0"><div class="shrink-0 truncate text-xs leading-5 text-base-500 dark:text-base-400"><span data-tip="${T.fullDate(it.at)}">${T.fromNow(it.at)}</span></div></div>
 <div class="flex min-w-0 items-center justify-end gap-1.5">${button ? button() : ''}<button class="${ROW_BUTTON}" type="button" aria-label="More" data-do="menu:${it.id}">${icon('more', 'size-4')}</button>${kind === 'knowledge' ? '' : html`<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div>`}</div></div>`;
     }
     function table() {
@@ -284,7 +264,7 @@ window.TDPMock.add({
 ${kind === 'models' ? html`<button type="button" class="${ROUND}" aria-label="Actions" title="Actions" data-do="actions">${icon('more', 'size-3.5')}</button>` : ''}
 ${kind === 'knowledge' ? plus : html`<div class="flex h-6.5 shrink-0 items-center overflow-hidden rounded-full border border-base-100 bg-base-50/60 text-base-500 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400">${plus}<button type="button" class="focus-ring flex h-full items-center justify-center border-s border-base-100 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0 w-5" aria-label="Open create menu" title="Open create menu" data-do="createMenu">${icon('down', 'size-2.5')}</button></div>`}
 </div></div><div data-table></div></div>
-${k.discover ? html`<div class="mt-6 px-2 pb-8"><div class="mb-0.5 text-[0.6875rem] font-normal text-base-400 dark:text-base-600">Made by Open WebUI Community</div><div class="min-w-0 py-1"><div class="line-clamp-1 text-[0.8125rem] font-normal text-base-700 dark:text-base-200">Discover a ${k.one.toLowerCase()}</div><div class="line-clamp-1 text-xs text-base-500 dark:text-base-500">${k.discover}</div></div></div>` : ''}`);
+${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.5 text-[0.6875rem] font-normal text-base-400 dark:text-base-600">Made by Open WebUI Community</div><div class="min-w-0 py-1"><div class="line-clamp-1 text-[0.8125rem] font-normal text-base-700 dark:text-base-200">Discover a ${k.one.toLowerCase()}</div><div class="line-clamp-1 text-xs text-base-500 dark:text-base-500">${k.discover}</div></div></div>` : ''}`);
       table();
     }
 
@@ -293,16 +273,16 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8"><div class="mb-0.5 text-[0.6875r
     function rowMenu(kind, it) {
       const edit = { label: 'Edit', icon: 'edit', run: () => openEditor(kind, it.id) };
       const access = { label: 'Access', icon: 'lock', run: () => openDialog({ type: 'access', kind, id: it.id }) };
-      const share = { label: 'Share', icon: 'share', off: true }; // it leads to openwebui.com
+      const share = T.has('Community Sharing') ? [{ label: 'Share', icon: 'share', off: true }] : []; // it leads to openwebui.com
       const clone = { label: 'Clone', icon: 'copy', run: () => cloneItem(kind, it) };
       const exports = (kind === 'skills' ? ['Export .skill', 'Export JSON', 'Export ZIP'] : ['Export']).map((label) => ({ label, icon: 'download', run: noFiles }));
       const remove = { label: 'Delete', icon: 'trash', run: () => removeItem(kind, it) };
       if (kind === 'knowledge') return [access, ...exports, remove];
-      if (kind !== 'models') return [edit, access, share, clone, ...exports, '-', remove];
+      if (kind !== 'models') return [edit, access, ...share, clone, ...exports, '-', remove];
       return [edit, access,
         { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run() { it.hidden = !it.hidden; table(); T.toast(`Model ${it.id} is now ${it.hidden ? 'hidden' : 'visible'}`); } },
-        { label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: 'pin', run() { it.pinned = !it.pinned; pins(); T.save(); } },
-        clone, '-', { label: 'Copy Link', icon: 'link', run: () => toClipboard('/?model=' + it.id, 'Copied link to clipboard') }, ...exports, share, '-', remove];
+        ...(T.shown('Models/Keep in Sidebar') ? [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: 'pin', run() { it.pinned = !it.pinned; pins(); T.save(); } }] : []),
+        clone, '-', { label: 'Copy Link', icon: 'link', run: () => toClipboard('/?model=' + it.id, 'Copied link to clipboard') }, ...exports, ...share, '-', remove];
     }
     function cloneItem(kind, it) {
       const twin = { ...copy(it), owner: T.me, on: true, hidden: false, pinned: false, access: nobody() };
@@ -468,7 +448,7 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
       const d = e.draft, half = 'grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]';
       const label = (text, tip) => html`<span class="${DOTTED}" data-tip="${tip}">${text}</span>`;
       return html`<div class="flex h-full min-h-0 w-full flex-col">
-<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version('Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${accessButton()}</div></div>
+<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version('Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
 <div class="min-h-0 w-full flex-1 overflow-y-auto px-1 scrollbar-hover"><div class="w-full px-1">
 <div class="flex min-w-0 w-full flex-col gap-3"><div class="relative mt-2 w-full h-20"><div aria-hidden="true" class="[mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)] absolute inset-0 h-full w-full rounded-xl bg-base-100 dark:bg-base-850"></div></div>
 <div class="relative flex min-w-0 flex-1 items-center gap-3.5 px-3 md:px-5 pb-1 -mt-9"><div class="relative flex size-12 shrink-0 items-center overflow-hidden rounded-xl bg-transparent ring-1 ring-base-200/70 dark:ring-base-0/10">${picture('size-full object-cover')}</div><div class="min-w-0 w-full flex-1">${field('name', d.name, 'Model Name', 'w-full min-w-0 bg-transparent text-base leading-tight text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-0 dark:placeholder:text-base-700 md:text-lg')}<input data-bind="id" class="block w-full bg-transparent py-0.5 text-xs text-base-500 outline-hidden placeholder:text-base-300 dark:text-base-500 dark:placeholder:text-base-700" placeholder="Model ID" aria-label="Model ID" value="${d.id}"${T.raw(e.id ? ' disabled' : '')}></div></div>
@@ -515,36 +495,60 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
 
     // ── A skill or a tool: its text ──
 
-    // As much of the colors as a short text needs: Python's words and strings, Markdown's headings
-    function colors(text, kind) {
-      const rule = kind === 'tools' ? /("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*")|\b(class|def|async|await|return|for|in|if|else|import|from|pass|self)\b|(?<=def |class )(\w+)/g : /^(#+ .*)$/gm;
-      let at = 0;
-      const out = [...text.matchAll(rule)].flatMap((m) => {
-        const before = text.slice(at, m.index);
-        at = m.index + m[0].length;
-        return [before, html`<span class="${kind !== 'tools' ? 'h' : m[1] ? 's' : m[2] ? 'k' : 'd'}">${m[0]}</span>`];
+    // Where the editor from code.js goes, once the page around it is there
+    const CODE = html`<div class="h-full min-h-0 w-full" data-code-host></div>`;
+    let codeField = null;
+    function mountCode() {
+      const host = box.querySelector('[data-code-host]'), e = S.edit, d = e?.draft;
+      if (!host) return;
+      if (e.kind === 'knowledge') {
+        const { text } = find('knowledge', e.id).files.find((f) => f.name === e.file);
+        codeField = T.code(host, { text: e.editing ?? text, kind: 'markdown', readOnly: e.editing === null, label: 'File content', hint: 'Add content here', onInput(now) { e.editing = now; touched(); } });
+        return;
+      }
+      let latest; // the text on GitHub. The draft has one of its own only where it differs
+      codeField = T.code(host, {
+        text: d.text, source: d.source, ...(e.kind === 'skills' && { kind: 'markdown', label: 'Skill Instructions', hint: 'Enter skill instructions in markdown...' }),
+        onInput(text) {
+          if (text === latest) delete d.text; else d.text = text;
+          const at = box.querySelector('[data-size]');
+          if (at) at.firstChild.data = size(text);
+          touched();
+        },
+        onLoad(text) { latest = text; follow(e, text); },
       });
-      return [...out, text.slice(at), '\n'];
     }
-    const lineNumbers = (text) => text.split('\n').map((_, i) => i + 1).join('\n');
-    const code = (text, kind, readOnly) => html`<div class="ws-code h-full min-h-0 w-full ${kind === 'tools' ? 'python' : ''}"><div class="ws-lines" aria-hidden="true">${lineNumbers(text)}</div><div class="ws-text"><pre aria-hidden="true">${colors(text, kind)}</pre><textarea data-code spellcheck="false" wrap="off" aria-label="${kind === 'knowledge' ? 'File content' : 'Content'}"${T.raw(readOnly ? ' readonly' : '')}>&#10;${text}</textarea></div></div>`;
+    const header = (text) => Object.fromEntries([...(/^\s*"""([^]*?)"""/.exec(text)?.[1] || '').matchAll(/^(\w+):[ \t]*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
+    // GitHub can be ahead of what this page was packed with. A description of one's own stays
+    function follow(e, text) {
+      const { version, description } = header(text), was = JSON.parse(e.was), packed = T.contents.workspace.tools.find((it) => it.source === e.draft.source);
+      for (const it of [e.id && find('tools', e.id), e.id && was, e.draft].filter(Boolean)) {
+        if (version) it.version = version;
+        if (description && it.about === packed.about) it.about = description;
+      }
+      e.was = JSON.stringify(was);
+      box.querySelector('[data-bind="about"]').value = e.draft.about;
+      touched();
+    }
+    // A tool from GitHub has no text of its own until somebody changes it
+    const hasText = (d) => (d.text === undefined ? Boolean(d.source) : Boolean(d.text.trim()));
     const size = (text) => { const bytes = new Blob([text]).size; return bytes < 1024 ? bytes.toFixed(1) + ' B' : (bytes / 1024).toFixed(1) + ' KB'; };
     const fileRow = (name, text, on, more) => html`<div role="presentation" class="flex h-7 min-w-0 items-center rounded-xl ${on ? 'bg-base-100 dark:bg-base-0/8' : 'hover:bg-base-100 dark:hover:bg-base-0/8'}"><button type="button" data-do="file:${name}" class="flex h-full min-w-0 flex-1 items-center gap-1.5 ps-5 pe-1 text-start text-xs">${icon(name === 'SKILL.md' ? 'markdown' : 'file', 'shrink-0 size-3.5 text-base-400 dark:text-base-500')}<span class="min-w-0 flex-1 truncate">${name}</span><span class="shrink-0 text-[0.6875rem] text-base-400" data-size>${size(text)}</span></button>${more ? html`<button type="button" aria-label="More" data-do="fileMenu:${name}" class="me-1 flex size-5 shrink-0 items-center justify-center text-base-400">${icon('more', 'shrink-0 size-3')}</button>` : html`<span class="w-2"></span>`}</div>`;
     const idText = (d) => html`<div class="shrink-0 truncate font-mono" data-id>${d.id}</div>`;
 
     function skillEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${accessButton()}</div></div>
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
 <div class="shrink-0 pb-2 px-1">${field('name', d.name, 'Skill Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">${field('about', d.about, 'Skill Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}${idText(d)}</div></div>
 <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03] md:flex-row"><div class="ws-files skill border-e border-base-50 p-1.5 dark:border-base-850/30"><div class="mb-1 flex h-7">${version('Current', 'flex h-7 max-w-full items-center gap-2 rounded-lg bg-transparent px-2 text-xs text-base-500 transition hover:text-base-900 dark:hover:text-base-100')}</div>${fileRow('SKILL.md', d.text, true)}</div>
-<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-0 dark:bg-base-900"><div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs"><span class="min-w-0 flex-1 truncate text-base-500">SKILL.md</span><button type="button" class="${SMALL}" data-do="copyText">Copy</button><button type="button" class="${SMALL}" data-do="noFiles">Download</button></div><div class="min-h-0 flex-1">${code(d.text, 'skills')}</div></div></div>
+<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-0 dark:bg-base-900"><div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs"><span class="min-w-0 flex-1 truncate text-base-500">SKILL.md</span><button type="button" class="${SMALL}" data-do="copyText">Copy</button><button type="button" class="${SMALL}" data-do="noFiles">Download</button></div><div class="min-h-0 flex-1">${CODE}</div></div></div>
 <div class="flex shrink-0 justify-end gap-3 py-2">${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create')}</div></div>`;
     }
     function toolEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version('Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${accessButton()}</div></div>
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version('Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
 <div class="flex shrink-0 items-center gap-2.5 pb-2 px-1">${picture('size-9 shrink-0 rounded-lg object-cover')}<div class="min-w-0 w-full flex-1">${field('name', d.name, 'Tool Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="flex min-w-0 items-center gap-2 text-xs text-base-500">${idText(d)}${field('about', d.about, 'Tool Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}</div></div></div>
-<div class="min-h-0 flex-1 overflow-hidden rounded-lg">${code(d.text, 'tools')}</div>
+<div class="min-h-0 flex-1 overflow-hidden rounded-lg">${CODE}</div>
 <div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs text-base-500"><div class="min-w-[min(14rem,100%)] flex-1">Warning: Tools can execute arbitrary code. Only install tools from sources you trust.</div><div class="ms-auto flex min-w-0 max-w-full shrink-0 items-center gap-3">${note('Describe this change')}${saveButton('Save', e.id && !dirty())}</div></div></div>`;
     }
 
@@ -561,7 +565,8 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
       const found = it.files.filter((f) => f.name.toLowerCase().includes((e.q || '').toLowerCase()));
       const mode = (label, on, act) => html`<button type="button" data-do="${act}" class="shrink-0 px-1 py-0.5 ${on ? '' : 'text-base-400'}" aria-pressed="${String(on)}">${label}</button>`;
       T.fill(box.querySelector('[data-files]'), html`<div class="ws-files flex h-full min-h-0 flex-col border-e border-base-50 dark:border-base-850/30"><div class="flex shrink-0 items-center p-1.5">${icon('search', 'mx-1 size-3.5 shrink-0 text-base-400')}<input data-file-search class="h-7 min-w-0 flex-1 bg-transparent px-1 text-xs outline-none" aria-label="Search Files" placeholder="Search Files" value="${e.q || ''}"><button type="button" data-do="addMenu" class="px-1 py-1.5 rounded-xl bg-transparent transition text-xs flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Add Content">${icon('plus', 'w-4 h-4')}</button></div><div class="min-h-0 flex-1 overflow-auto p-1.5"><div class="mb-1 px-2 py-1 text-xs text-base-400">All files</div>${found.length ? found.map((f) => fileRow(f.name, f.text, f === open, true)) : html`<div class="px-2 py-1 text-xs text-base-500">No files</div>`}</div></div>
-${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0 dark:bg-base-900"><div class="flex h-8 shrink-0 items-center gap-1 px-2.5 text-xs"><button type="button" class="ws-back flex shrink-0 items-center gap-1 whitespace-nowrap pe-1 text-base-500" aria-label="Back to files" data-do="file:">${icon('left', 'size-3.5')}Back</button><span class="min-w-0 flex-1 truncate text-base-500">${open.name}</span>${mode('Preview', !e.indexed, 'indexed')}${mode('Indexed text', e.indexed, 'indexed:1')}${e.editing === null ? html`<button type="button" class="${QUIET}" data-do="editFile">Edit</button>` : html`<button type="button" class="${QUIET}" data-do="cancelFile">Cancel</button><button type="button" class="${MAIN}" data-do="saveFile">Save</button>`}</div><div class="min-h-0 flex-1">${code(e.editing ?? open.text, 'knowledge', e.editing === null)}</div></div>` : html`<div class="ws-none flex min-w-0 flex-1 items-center justify-center bg-base-0 text-xs text-base-400 dark:bg-base-900">Select a file to preview</div>`}`);
+${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0 dark:bg-base-900"><div class="flex h-8 shrink-0 items-center gap-1 px-2.5 text-xs"><button type="button" class="ws-back flex shrink-0 items-center gap-1 whitespace-nowrap pe-1 text-base-500" aria-label="Back to files" data-do="file:">${icon('left', 'size-3.5')}Back</button><span class="min-w-0 flex-1 truncate text-base-500">${open.name}</span>${mode('Preview', !e.indexed, 'indexed')}${mode('Indexed text', e.indexed, 'indexed:1')}${e.editing === null ? html`<button type="button" class="${QUIET}" data-do="editFile">Edit</button>` : html`<button type="button" class="${QUIET}" data-do="cancelFile">Cancel</button><button type="button" class="${MAIN}" data-do="saveFile">Save</button>`}</div><div class="min-h-0 flex-1">${CODE}</div></div>` : html`<div class="ws-none flex min-w-0 flex-1 items-center justify-center bg-base-0 text-xs text-base-400 dark:bg-base-900">Select a file to preview</div>`}`);
+      mountCode();
       T.save();
     }
 
@@ -587,7 +592,6 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       },
       knowledge: ({ draft: d }) => html`<div class="w-[42rem] rounded-3xl ${PANEL}"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-2"><h3 class="text-sm font-medium">Create a knowledge base</h3><button class="self-center shrink-0 ms-2" type="button" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="flex flex-col px-4 pb-3"><div class="w-full flex flex-col gap-2.5"><div><label for="knowledge-name" class="block text-xs text-base-500 mb-2">What are you working on?</label><input id="knowledge-name" data-bind="name" value="${d.name}" class="w-full mt-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Name your knowledge base"></div><div><label for="knowledge-description" class="block text-xs text-base-500 mb-2">What are you trying to achieve?</label><textarea id="knowledge-description" data-bind="about" class="w-full mt-1 resize-none text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" rows="6" placeholder="Describe your knowledge base and objectives">${d.about}</textarea></div></div><div class="mt-2">${accessControl(d.access)}</div><div class="flex justify-end pt-3 gap-2"><button type="button" class="${QUIET}" data-do="closeDialog">Cancel</button><button type="button" class="${MAIN}" data-do="saveKnowledge">Create Knowledge</button></div></div></div>`,
       prompt: (d) => html`<div class="${PANEL} !w-[calc(100vw-2rem)] sm:!w-[calc(100vw-3rem)] lg:!w-[calc(100vw-4rem)] !max-w-[80rem] h-[min(54rem,calc(100dvh-4rem))] max-h-[calc(100dvh-4rem)] flex flex-col rounded-3xl"><div class="h-full min-h-0 w-full min-w-0 overflow-hidden px-5 pt-3 pb-1">${promptForm(d.draft, true, d.title)}</div></div>`,
-      valves: () => html`<div class="w-[30rem] rounded-3xl ${PANEL}">${dialogHead('Valves', 'pb-1')}<div class="flex w-full flex-col px-4 pb-3 dark:text-base-200"><div class="text-xs">No valves</div><div class="flex justify-end pt-2.5 text-sm font-normal"><button type="button" class="${MAIN}" data-do="saveValves">Save</button></div></div></div>`,
       text: ({ draft: d }) => html`<div class="${PANEL} flex h-full w-full flex-col rounded-3xl"><div class="flex justify-end px-4 pt-3"><button type="button" class="${CLOSE}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 px-5 py-4 dark:text-base-200">${field('name', d.name, 'Title', 'w-full text-3xl bg-transparent outline-hidden')}<textarea data-bind="text" aria-label="Content" class="w-full min-h-0 flex-1 bg-transparent outline-none resize-none text-base leading-relaxed placeholder:text-base-300 dark:placeholder:text-base-600" placeholder="Write something...">${d.text}</textarea></div><div class="flex justify-end p-4"><button type="button" class="${MAIN}" data-do="saveText">Save</button></div></div>`,
     };
     T.addAccess = DIALOGS.addAccess;
@@ -662,10 +666,11 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         T.fill(hit, icon('check', 'size-4'));
         setTimeout(() => { if (hit.isConnected) T.fill(hit, icon('clipboard', 'size-4')); }, 2000);
       },
-      valves: (id) => openDialog({ type: 'valves', id }),
+      valves: (id) => T.valves('tools', id),
+      support: () => T.support(),
 
       access: () => openDialog({ type: 'access', kind: S.edit.kind, id: S.edit.id }),
-      version: (name, hit) => T.menu(hit, [{ label: uuidOf(S.edit.id), icon: html`<span class="owui">${T.avatar(find(S.edit.kind, S.edit.id)?.owner || T.me, '')}</span>`, value: name, hint: ago(find(S.edit.kind, S.edit.id)?.at || Date.now()), on: true }], { align: 'start' }),
+      version: (_, hit) => T.versionMenu(hit, find(S.edit.kind, S.edit.id)),
       save() {
         const e = S.edit, d = e.draft, one = KINDS[e.kind].one;
         if (e.kind === 'models') {
@@ -675,8 +680,15 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
           if (keep('models', d, e.id, e.id ? 'Model updated successfully' : 'Model created successfully!')) { S.edit = null; show(); }
           return;
         }
-        if (e.kind === 'prompts' ? !promptReady(d) : !(d.name.trim() && d.id && d.text.trim()) && !bad('Please fill in all fields.')) return;
-        if (keep(e.kind, d, e.id, `${one} ${e.id ? 'updated' : 'created'} successfully`)) openEditor(e.kind, d.id);
+        if (e.kind === 'prompts' ? !promptReady(d) : !(d.name.trim() && d.id && hasText(d)) && !bad('Please fill in all fields.')) return;
+        if (e.kind === 'tools' && d.text !== undefined) d.version = header(d.text).version || '';
+        if (!keep(e.kind, d, e.id, `${one} ${e.id ? 'updated' : 'created'} successfully`)) return;
+        if (!e.id) return openEditor(e.kind, d.id);
+        // What was open stays open, with one's place in the text and what Ctrl+Z knows
+        Object.assign(e, { was: JSON.stringify(d), note: '' });
+        box.querySelector('[data-note]').value = '';
+        T.title(title(), tab);
+        touched();
       },
       custom() {
         const e = S.edit, now = e.draft.about;
@@ -723,7 +735,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         files();
       } }]),
       indexed(on) { S.edit.indexed = !!on; files(); },
-      editFile() { S.edit.editing = find('knowledge', S.edit.id).files.find((f) => f.name === S.edit.file).text; S.edit.indexed = true; files(); box.querySelector('[data-code]').focus(); },
+      editFile() { S.edit.editing = find('knowledge', S.edit.id).files.find((f) => f.name === S.edit.file).text; S.edit.indexed = true; files(); codeField.focus(); },
       cancelFile() { S.edit.editing = null; files(); },
       saveFile() {
         find('knowledge', S.edit.id).files.find((f) => f.name === S.edit.file).text = S.edit.editing;
@@ -762,7 +774,6 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         T.closeModal();
         show();
       },
-      saveValves() { T.closeModal(); T.toast('Valves updated successfully'); },
       saveText() {
         const d = S.dialog.draft, it = find('knowledge', S.edit.id);
         if (!d.name.trim() || !d.text.trim()) return bad('Please fill in all fields.');
@@ -772,7 +783,6 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         T.toast('File added successfully.');
       },
     };
-    const uuidOf = (id) => [...(id || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(7, '0').slice(0, 7);
 
     // After every change in an editor: what may be saved, what the JSON says
     function touched() {
@@ -837,13 +847,6 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         if (key === 'text') grow(hit.parentNode);
         touched();
       });
-      T.on(root, 'input', '[data-code]', (hit) => {
-        const kind = S.edit.kind, code = hit.closest('.ws-code');
-        T.fill(code.querySelector('pre'), colors(hit.value, kind));
-        code.querySelector('.ws-lines').textContent = lineNumbers(hit.value);
-        if (kind === 'knowledge') S.edit.editing = hit.value; else { S.edit.draft.text = hit.value; const at = box.querySelector('[data-size]'); if (at) at.textContent = size(hit.value); }
-        touched();
-      });
       T.on(root, 'input', '[data-file-search]', (hit) => {
         S.edit.q = hit.value;
         files();
@@ -885,7 +888,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       box.className = `pb-1 flex-1 min-w-0 max-h-full overflow-y-auto overflow-x-hidden ${e?.kind === 'models' ? '' : 'px-3'}`;
       if (!e) return list();
       T.fill(box, EDITORS[e.kind](e));
-      if (e.kind === 'knowledge') files();
+      if (e.kind === 'knowledge') files(); else mountCode();
       grow(box);
     }
     function show() {
@@ -899,7 +902,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       draw(view, params, own) {
         tab = own;
         // A rebuild goes on where one was, a new tab starts with the models
-        if (params.kind || !starting) { S.kind = params.kind || 'models'; S.edit = null; }
+        if (!starting) { S.kind = params.kind || 'models'; S.edit = null; }
         root = T.el(html`<div id="workspace-layout" class="flex flex-1 min-w-0 w-full h-full max-h-full transition-width duration-200 ease-in-out max-w-full"><div class="flex h-full min-w-0 flex-1 flex-col"><nav class="px-1.5 pb-0.5 md:px-2.5 drag-region select-none"><div class="flex items-center gap-0.5 md:gap-1"><div class="flex w-full items-center"><div class="flex min-w-0 me-1.5 items-center gap-0.5 md:gap-1 scrollbar-none overflow-x-auto w-fit text-center text-sm font-normal bg-transparent py-1 touch-auto pointer-events-auto" data-kinds></div></div></div></nav><div id="workspace-container"></div></div></div>`);
         box = root.querySelector('#workspace-container');
         view.append(root);
@@ -913,7 +916,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       },
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'f' || e.ctrlKey || e.metaKey || e.altKey || !box?.offsetParent || S.edit || S.dialog) return;
+      if (e.key !== 'f' || !T.shortcuts() || e.ctrlKey || e.metaKey || e.altKey || !box?.offsetParent || S.edit || S.dialog) return;
       if (e.target.closest?.('input, textarea, select') || document.querySelector('.modal, .tdp-menu')) return;
       e.preventDefault();
       DO.filter();

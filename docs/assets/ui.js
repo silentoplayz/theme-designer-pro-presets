@@ -298,6 +298,20 @@
     });
   }
 
+  // ---- Looks of the Surfaces ----
+
+  // A sidebar, a menu and the message box over a picture, each at the look's own opacity
+  // and blur. The colors are --look-side, --look-menu and --look-input of what is around.
+  // `size` is that of the picture, 1 as large as the real thing
+  function lookStage({ layers }, size = 1) {
+    const pane = (name, key) => {
+      const [opacity, blur] = (layers && layers[key]) || window.TDPSurfaces.LAYERS.find((layer) => layer.key === key).start;
+      const filter = blur ? `blur(${blur * size}px) saturate(1.2)` : 'none';
+      return `<i class="look-pane look-${name}" style="background-color:color-mix(in srgb, var(--look-${name}) ${opacity}%, transparent);-webkit-backdrop-filter:${filter};backdrop-filter:${filter}"></i>`;
+    };
+    return `<span class="look-stage" aria-hidden="true">${pane('side', 'Sidebar')}${pane('menu', 'Menu')}${pane('input', 'Composer')}</span>`;
+  }
+
   // ---- The Themes tab in the mock's Settings ----
   // The mock's designer has no gallery of its own: a page tells it what there
   // is to pick and what is in use, and carries out what is picked in it.
@@ -315,22 +329,27 @@
       listsOf.set(catalog, {
         themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
         fx: (catalog.canvasFx || []).map((x) => ({ file: x.file, name: displayName(x), tags: fxTags(x).join(' · '), off: fxBlocked(x) })).sort(byName),
-        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), style: gradientStyle(g) })).sort(byName),
+        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), type: g.type || 'linear', card: window.TDPGradient.card(g) })).sort(byName),
       });
     }
     return listsOf.get(catalog);
   }
 
   // What somebody picked, as the presets themselves: { mode }, { palette },
-  // { theme }, { fx }, { gradient } or { none }. Null for anything else.
+  // { theme }, { fx }, { gradient }, { surfaces } or { none: 'fx' or 'gradient' }, or as { gradientSettings }
+  // what they changed in the gradient's builder. Null for anything else.
   function designerPick(pick, catalog) {
     const p = pick && typeof pick === 'object' ? pick : {};
     if (p.mode === 'dark' || p.mode === 'light') return { mode: p.mode };
-    if (p.none) return { none: true };
+    if (p.none) return { none: p.none === 'fx' || p.none === 'gradient' ? p.none : true };
+    const gradientSettings = window.TDPGradient.changes(p.gradientSettings);
+    if (Object.keys(gradientSettings).length) return { gradientSettings };
     for (const [kind, list] of [['theme', 'themes'], ['fx', 'canvasFx'], ['gradient', 'gradients']]) {
       const item = p[kind] && ((catalog && catalog[list]) || []).find((x) => x.file === p[kind]);
       if (item) return { [kind]: item };
     }
+    const surfaces = p.surfaces && window.TDPSurfaces.picked(p.surfaces);
+    if (surfaces) return { surfaces };
     const palette = {};
     for (const [key, max] of [['h', 360], ['c', 150], ['l', 100]]) {
       if (typeof p[key] === 'number' && p[key] >= 0 && p[key] <= max) palette[key] = p[key];
@@ -344,6 +363,7 @@
       home: ROOT, install: ROOT + '#install', gallery: ROOT + 'gallery/', studio: ROOT + 'studio/', docs: ROOT + 'docs/',
       repo: REPO, discussions: REPO + '/discussions', submit: REPO + '/issues/new?template=theme-submission.yml',
       launcher: REPO + '/tree/main/launcher', format: REPO + '/blob/main/schemas/theme-format.md', 'canvas-fx': REPO + '/blob/main/canvas-fx/README.md',
+      support: 'https://buymeacoffee.com/iamg30',
     };
     if (Object.hasOwn(pages, to)) window.open(pages[to], '_blank', 'noopener');
   }
@@ -399,18 +419,20 @@
     let collapsed = false;
     let mock = null;
     // `designer`: { catalog(), now(), pick(what) } of the page, for the Themes tab
-    let ready = false, held = [];  // what a frame is told before it listens waits for it
+    let ready = false, held = [], styles = {};  // what a frame is told before it listens waits for it
     const lists = () => designerLists(o.designer.catalog());
     const tell = (data) => {
       if (!frame || !frame.contentWindow) return;
       try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer' }, data), '*'); } catch (e) {}
     };
+    const sendCss = (id) => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'css', id, css: styles[id] }, '*'); } catch (e) {} };
     window.addEventListener('message', (e) => {
       if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.__tdpPreview) return;
       if (e.data.kind === 'ready') {
         ready = true;
         if (o.designer) tell({ lists: lists(), now: o.designer.now() });
         held.splice(0).forEach(tell);
+        Object.keys(styles).forEach(sendCss);
       }
       if (e.data.kind === 'site') openSite(e.data.to);
       if (e.data.kind === 'designer' && o.designer) {
@@ -427,6 +449,7 @@
       // drawn, so a rebuild never flashes an empty box
       show(opts) {
         const old = frame;
+        held = held.filter((data) => data.kind !== 'css');  // it is in this one already
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
         if (o.designer) built.designer = { now: o.designer.now(), lists: mock && mock.settings && mock.settings.tab ? lists() : null };
         const fresh = window.TDPEngine.mountMockFrame(viewport, window.TDPEngine.buildMockSrcdoc(built));
@@ -434,6 +457,7 @@
         const hadFocus = old && document.activeElement === old;
         frame = fresh;
         ready = false;
+        styles = {};
         if (hadFocus) fresh.focus();
         let timer = null;
         const done = () => {
@@ -458,6 +482,14 @@
       pushVars(vars) {
         if (!frame || !frame.contentWindow) return;
         try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
+        if (o.designer) tell({ now: o.designer.now() });
+      },
+      // The same for the rules in one <style> of it, such as theme-gradient
+      pushCss(id, css) {
+        if (!frame || !frame.contentWindow) return;
+        styles[id] = css;
+        if (!ready) return;
+        sendCss(id);
         if (o.designer) tell({ now: o.designer.now() });
       },
       // The catalog is here, or something in use changed without a rebuild
@@ -667,7 +699,7 @@
     ROOT, REPO, RAW, openSite, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
-    designerLists, designerPick, LOAD_FAILED,
+    lookStage, designerLists, designerPick, LOAD_FAILED,
     gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, mockStage, wireFxThumbs, live, hashNum,
     installTarget, openInstallSetup, installPreset, installTheme, hostOf, installLink, normalizeBase,
   };

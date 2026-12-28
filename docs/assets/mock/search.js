@@ -174,7 +174,7 @@ window.TDPMock.add({
         context: note.by === T.me ? 'Personal note' : 'Shared note', pinned: !!document.querySelector(`.side-scroll [data-own="${CSS.escape(note.id)}"]`) }));
       const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: m.at || sentAt(m.hm), mine: m.who === T.me, context: '#' + name });
       const messages = Object.entries(channels).flatMap(([name, c]) => c.messages.flatMap((m) => [said(name, m), ...m.thread.map((reply) => said(name, reply, m.id))]));
-      return [...chats, ...notes, ...messages];
+      return [...chats, ...(T.has('Notes') ? notes : []), ...(T.has('Channels') ? messages : [])];
     }
 
     const FILTER = /^(tag|folder|pinned|shared|archived):(.*)$/;
@@ -211,7 +211,7 @@ window.TDPMock.add({
     const WORDS = { tag: 'search for tags', folder: 'search for folders', pinned: 'search for pinned chats', shared: 'search for shared chats', archived: 'search for archived chats' };
     const QUIET = 'focus-ring flex h-[1.6875rem] shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[0.6875rem] font-normal text-base-500 hover:bg-base-1000/[0.035] hover:text-base-700 dark:text-base-400 dark:hover:bg-base-0/[0.045] dark:hover:text-base-200';
     const CROSS = 'focus-ring flex h-[1.6875rem] shrink-0 items-center justify-center rounded-lg text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0';
-    const PICKED = ['bg-base-1000/[0.035]', 'dark:bg-base-0/[0.045]'];
+    const PICKED = () => (T.contrast() ? ['bg-base-200', 'dark:bg-base-800'] : ['bg-base-1000/[0.035]', 'dark:bg-base-0/[0.045]']);
     const HOVER = ['hover:bg-base-50/40', 'dark:hover:bg-base-800/40'];
     const MENU = 'app-dropdown-menu rounded-xl! p-0.5! border border-base-100 dark:border-base-800 z-50 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg [&>button]:flex [&>button]:w-full [&>button]:h-[1.6875rem] [&>button]:items-center [&>button]:gap-2 [&>button]:rounded-xl! [&>button]:px-2! [&>button]:text-[0.8125rem] [&>button:hover]:bg-base-50/60 dark:[&>button:hover]:bg-base-800/60 [&>button_svg]:size-3.5 [&>hr]:my-0.5 [&>hr]:mx-1';
     const RULE = html`<hr class="border-base-100 dark:border-base-800">`;
@@ -235,7 +235,7 @@ window.TDPMock.add({
       const d = S.dialog;
       T.fill(slot('tools'), html`${d.q && html`<button type="button" class="${CROSS}" aria-label="Clear search" data-do="clearSearch">${icon('xmark', 'size-3')}</button>`}
 <button type="button" class="${QUIET}" aria-label="Content type: ${KINDS[d.kind]?.[0] || 'Everything'}" aria-expanded="${String(panel === 'types')}" data-do="panel:types">${KINDS[d.kind]?.[0] || 'Everything'}${icon('down', 'size-2.5')}</button>
-<button type="button" class="${QUIET} ${/^(filters|view|location)$/.test(panel) && PICKED.join(' ')}" aria-label="Filters" aria-expanded="${String(/^(filters|view|location)$/.test(panel))}" data-do="panel:filters">${icon('sliders', 'size-3.5')}</button>
+<button type="button" class="${QUIET} ${/^(filters|view|location)$/.test(panel) && PICKED().join(' ')}" aria-label="Filters" aria-expanded="${String(/^(filters|view|location)$/.test(panel))}" data-do="panel:filters">${icon('sliders', 'size-3.5')}</button>
 <button type="button" class="${CROSS}" aria-label="Close search" data-do="close">${icon('xmark', 'size-3.5')}</button>`);
       const chip = (act, label, text) => html`<button type="button" class="${QUIET} !h-[1.375rem] max-w-48 bg-base-50/60 dark:bg-base-800/40" data-do="${act}" aria-label="${label}"><span class="truncate">${text}</span>${icon('xmark', 'size-2.5 shrink-0')}</button>`;
       T.fill(slot('chips'), (d.sharing !== 'all' || d.scope) && html`<div class="-mt-1 flex flex-wrap items-center gap-1 px-3 pb-1.5">${d.sharing !== 'all' && chip('sharing:all', 'Remove sharing filter', SHARING[d.sharing])}${d.scope && chip('scope:', 'Remove location filter', scopeName(d.scope))}</div>`);
@@ -259,7 +259,7 @@ window.TDPMock.add({
     const check = icon('check', 'ms-auto size-3.5 shrink-0');
     const option = (act, label, on, name) => html`<button type="button" data-do="${act}" ${on !== undefined && html`aria-pressed="${String(on)}"`}>${name && icon(name, 'size-3.5')}<span class="min-w-0 truncate">${label}</span>${on && check}</button>`;
     const PANELS = {
-      types: () => html`<div class="absolute top-10 end-12 z-10"><div class="${MENU} min-w-32 font-normal">${option('kind:all', 'Everything')}${Object.entries(KINDS).map(([kind, [label, name]]) => option('kind:' + kind, label, undefined, name))}</div></div>`,
+      types: () => html`<div class="absolute top-10 end-12 z-10"><div class="${MENU} min-w-32 font-normal">${option('kind:all', 'Everything')}${Object.entries(KINDS).filter(([kind]) => ({ message: T.has('Channels'), note: T.has('Notes') })[kind] ?? true).map(([kind, [label, name]]) => option('kind:' + kind, label, undefined, name))}</div></div>`,
       filters() {
         const d = S.dialog, sub = (name, label, value) => html`<button type="button" data-do="panel:${name}" data-sub aria-haspopup="menu" aria-expanded="${String(panel === name)}" class="focus-ring flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-[0.8125rem] font-normal"><span>${label}</span><span class="ms-auto truncate text-base-500 dark:text-base-400">${value}</span>${icon('right', 'size-3.5 shrink-0 text-base-400')}</button>`;
         const groups = [['Folders', 'chat', folders.list.map((f) => 'folder:' + f.name)], ['Channels', 'message', Object.keys(channels).map((name) => 'channel:' + name)]];
@@ -274,7 +274,7 @@ ${list && html`<div data-sub-list class="${MENU} w-52 max-h-64 overflow-y-auto s
     function drawPanel() {
       const list = suggestions(), input = field();
       suggestion = Math.min(suggestion, list.length - 1);
-      T.fill(slot('panel'), panel ? PANELS[panel]() : list.length > 0 && html`<div id="workspace-search-suggestions" class="absolute start-6 top-10 z-10 w-64 max-w-[calc(100%-2rem)]" role="listbox" aria-label="Search options"><div class="${MENU} max-h-64 overflow-y-auto scrollbar-hover font-normal">${list.map((item, i) => html`<button type="button" id="search-suggestion-${i}" role="option" aria-selected="${String(i === suggestion)}" tabindex="-1" class="${i === suggestion && PICKED.join(' ')}" data-suggestion="${i}"><span class="min-w-0 truncate">${item.label}</span>${item.about && html`<span class="ms-auto truncate text-[0.6875rem] text-base-500 dark:text-base-400">${item.about}</span>`}</button>`)}</div></div>`);
+      T.fill(slot('panel'), panel ? PANELS[panel]() : list.length > 0 && html`<div id="workspace-search-suggestions" class="absolute start-6 top-10 z-10 w-64 max-w-[calc(100%-2rem)]" role="listbox" aria-label="Search options"><div class="${MENU} max-h-64 overflow-y-auto scrollbar-hover font-normal">${list.map((item, i) => html`<button type="button" id="search-suggestion-${i}" role="option" aria-selected="${String(i === suggestion)}" tabindex="-1" class="${i === suggestion && PICKED().join(' ')}" data-suggestion="${i}"><span class="min-w-0 truncate">${item.label}</span>${item.about && html`<span class="ms-auto truncate text-[0.6875rem] text-base-500 dark:text-base-400">${item.about}</span>`}</button>`)}</div></div>`);
       input.setAttribute('aria-expanded', String(list.length > 0 || hits.length > 0));
       input.setAttribute('aria-controls', list.length ? 'workspace-search-suggestions' : 'workspace-search-results');
       input.setAttribute('aria-activedescendant', list.length ? suggestion >= 0 ? 'search-suggestion-' + suggestion : '' : picked() ? 'search-result-' + S.dialog.at : '');
@@ -328,7 +328,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       list.querySelectorAll('[data-hit]').forEach((row, i) => {
         const is = i === S.dialog.at;
         row.setAttribute('aria-selected', String(is));
-        PICKED.forEach((c) => row.classList.toggle(c, is));
+        PICKED().forEach((c) => row.classList.toggle(c, is));
         HOVER.forEach((c) => row.classList.toggle(c, !is));
       });
       T.fill(slot('preview'), on && html`<section class="flex w-full min-w-0 flex-col border-base-100/60 sm:w-[45%] sm:border-s dark:border-base-800/40" aria-label="Result preview"><div class="flex h-8 shrink-0 items-center justify-between px-2 text-[0.6875rem] text-base-500 dark:text-base-400"><button type="button" class="${QUIET}" data-do="preview">${icon('arrow-left', 'size-3')}<span>Back</span></button><span>${KINDS[hit.kind][0]}</span></div>${hit.kind === 'chat' ? chatPreview(hit) : textPreview(hit)}</section>`);
@@ -450,7 +450,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       return html`<div class="${PANEL} w-[42rem] rounded-3xl"><div class="flex justify-between dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm font-medium self-center">Share Chat</div><button type="button" class="${CLOSE}" aria-label="Close" data-do="close">${icon('xmark', 'size-4')}</button></div>
 <div class="px-5 pt-1 pb-5 w-full flex flex-col"><div class="text-xs dark:text-base-300">${share.link ? html`You have shared this chat before. Click here to <button type="button" class="underline" data-do="deleteLink">delete this link</button> and create a new shared link.` : 'Your link is private until you choose who can view it.'}</div>
 <div class="mt-3">${share.mode === 'Allow replies' && html`<p class="mb-3 text-xs text-base-500">People who can reply may get access to this chat’s machine and files.</p>`}${T.accessControl(share.access, true)}${given && html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-sharing>${['Clone only', 'Allow replies'].map((mode) => html`<option ${share.mode === mode && 'selected'}>${mode}</option>`)}</select></label>`}</div>
-<div class="flex flex-wrap justify-end gap-1 mt-3"><button type="button" class="${SECOND} pointer-events-none" disabled>Share to Open WebUI Community</button><button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
+<div class="flex flex-wrap justify-end gap-1 mt-3">${T.has('Community Sharing') && html`<button type="button" class="${SECOND} pointer-events-none" disabled>Share to Open WebUI Community</button>`}<button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
     };
     DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d)}</div>`;
     function changeAccess(change) {
@@ -515,6 +515,9 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       const above = [];
       return rows.filter((row) => {
         const depth = row.marks.length, over = above[depth - 1];
+        const needs = row.page === 'p:Keyboard' && { 'New Note': 'Notes', 'New Canvas': 'Canvas' }[row.label];
+        if (needs && !T.has(needs)) return false;
+        if (/^p:(Preferences|Audio|Data Controls)$/.test(row.page) && !T.shown(row.label === 'Archive All Chats' ? 'Chat/Archive' : 'Settings/' + row.label)) return false;
         const shows = !depth || (!!over && over.shows && isOn(over.row, values) === (row.marks[depth - 1] === '>'));
         if (isSwitch(row)) above[depth] = { row, shows };
         return shows;
@@ -530,7 +533,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       switch: (row, value, data) => html`<div class="flex items-center gap-2">${value && row.more && button('row:' + row.label, row.more)}${T.toggle(value, row.label, data)}</div>`,
       pick: (row, value, data) => selectBox(row.options, value, data),
       cycle: (row, value, data) => html`<button type="button" class="${LINK}" data-do="cycle" ${data}>${value}</button>`,
-      act: (row, value, data) => html`<button type="button" class="${LINK}" data-do="row:${row.label}" id="${idOf(row)}">${row.name === 'Reindex' && reindexing ? 'Stop' : row.name}</button>`,
+      act: (row, value, data) => html`<button type="button" class="${LINK}" data-do="row:${row.label}" id="${idOf(row)}">${row.name === 'Reindex' && reindexing ? 'Stop' : row.label === 'Chat Background Image' ? T.picture.name() : row.name}</button>`,
       number: (row, value, data) => html`<input type="number" class="h-7 w-28! ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       short: (row, value, data) => html`<input type="text" class="h-7 w-24 text-end ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       scale: (row) => html`<button type="button" class="${LINK}" data-do="scale" id="${idOf(row)}">${scaleName()}</button>`,
@@ -705,7 +708,7 @@ Path ~ " ? Path` },
     const facts = (list) => list.map(([name, value]) => html`<div class="flex min-h-7 items-center justify-between gap-2.5"><span class="${NAME}">${name}</span><span class="text-xs text-base-900 dark:text-base-0">${value}</span></div>`);
     const goes = (where, text) => html`<button type="button" class="focus-ring inline cursor-pointer rounded text-base-800 underline underline-offset-2 dark:text-base-200" data-do="${where}">${text}</button>`;
     const BLOCKS = {
-      profile: () => html`<div><div class="w-full h-20 rounded-xl bg-base-100 dark:bg-base-850 [mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)]"></div><div class="relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 px-3 -mt-9"><div class="mb-2 flex items-center gap-4"><span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-base ring-1 ring-inset ring-base-200 dark:ring-base-0/10">${T.avatar(T.me, 'size-10')}${S.face && html`<span class="absolute text-white">Y</span>`}</span><div class="flex flex-col gap-1"><span class="${NAME}">${T.me}</span><div class="flex flex-wrap items-center gap-2 text-[0.6875rem]">${button('noFiles', 'Upload Photo', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:', 'Remove', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:Y', 'Initials', PHOTO)}</div></div></div><button type="button" class="flex items-center gap-1.5 rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="noFiles">${icon('plus', 'size-3')}Add banner</button></div></div>`,
+      profile: () => html`<div><div class="w-full h-20 rounded-xl bg-base-100 dark:bg-base-850 [mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)]"></div><div class="relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 px-3 -mt-9"><div class="mb-2 flex items-center gap-4"><span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-base ring-1 ring-inset ring-base-200 dark:ring-base-0/10">${T.avatar(T.me, 'size-10')}${S.face && html`<span class="absolute text-white">${T.initials()}</span>`}</span><div class="flex flex-col gap-1"><span class="${NAME}" data-me>${T.me}</span><div class="flex flex-wrap items-center gap-2 text-[0.6875rem]">${button('noFiles', 'Upload Photo', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:', 'Remove', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:initials', 'Initials', PHOTO)}</div></div></div><button type="button" class="flex items-center gap-1.5 rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="noFiles">${icon('plus', 'size-3')}Add banner</button></div></div>`,
       memories: () => html`<div><div class="mb-1 flex items-center justify-between"><div class="${NAME}">Saved Memories <span class="ms-1 text-base-500 dark:text-base-400">${S.lists.memories.length}</span></div>${iconButton('memoryMenu', 'Actions', 'more', ROUND)}</div>${S.lists.memories.length ? html`<ul class="flex min-w-0 flex-col">${S.lists.memories.map((it, i) => html`<li class="group flex min-w-0 items-center rounded-lg hover:bg-base-50/60 dark:hover:bg-base-0/[0.03]"><button type="button" class="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-start" title="${it.v.Memory}" data-do="edit:memories:${i}">${icon('document', 'size-3.5 shrink-0 text-base-400')}<span class="flex-1 truncate ${NAME}">${it.v.Memory}</span>${it.v.Type && html`<span class="${NOTE}">${it.v.Type}</span>`}</button>${iconButton('edit:memories:' + i, 'Edit', 'edit')}${iconButton('dropMemory:' + i, 'Delete', 'trash')}</li>`)}</ul>` : html`<div class="min-h-16 ${NOTE}">Memories accessible by LLMs will be shown here.</div>`}</div>`,
       version: () => html`<div class="${NAME}">Version<div class="mt-1">v0.14.3</div></div><div class="${NAME}">Help<div class="mt-1 ${NOTE}">Discover how to use Open WebUI and seek support from the community.</div></div><div class="${NAME}">License<div class="mt-1 ${NOTE}">Upgrade to a licensed plan for enhanced capabilities, including custom theming and branding, and dedicated support.</div></div>`,
       locked: () => html`<div class="rounded-lg bg-yellow-500/10 px-2 py-1.5 text-[0.6875rem] text-yellow-700 dark:text-yellow-200">These settings are read from environment variables and cannot be edited here while ENABLE_OAUTH_PERSISTENT_CONFIG is disabled.</div>`,
@@ -734,7 +737,6 @@ ${!list.length ? none('You have no archived conversations.') : html`<div role="t
         const list = allModels().filter((it) => typed(it.name));
         return html`<div>${searchRow('Search Models', iconButton('modelsMenu', 'Actions', 'more', ROUND))}<div class="space-y-px">${list.map((it) => html`<div class="group/setting-row flex items-center gap-2.5 w-full py-0.5 rounded-lg"><img src="${window.__tdpChat.logo}" alt="" class="rounded-md size-5 object-cover ${it.on ? '' : 'opacity-50'}"><div class="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-normal leading-4 ${it.on && !it.hidden ? '' : 'opacity-50'}"><span class="min-w-0 truncate text-base-800 dark:text-base-200">${it.name}</span><span class="shrink-0 ${NOTE}">${(it.base ? it.open : it.access.open) ? 'Public' : 'Private'}</span></div>${iconButton('modelMenu:' + it.id, 'More Options', 'more')}${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="modelOn:${it.id}"`)}</div>`)}${!list.length && none('No models found')}</div></div>`;
       },
-      functions: () => html`<div class="flex min-h-8 items-center gap-2.5">${icon('code', 'size-4 text-base-500')}<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 ${NAME}">Theme Designer Pro<span class="${PILL}">Event</span></div><div class="truncate ${NOTE}">Adds the Themes tabs to Settings.</div></div>${T.toggle(S.designer !== false, 'Theme Designer Pro', html`data-do="designer"`)}</div>`,
     };
 
     // ── More dialogs ──
@@ -799,6 +801,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       'Manage Files': () => open({ type: 'files', q: '', picked: [] }),
       'Vector Database': () => open({ type: 'vectors', q: '' }),
       'Floating Quick Actions': () => open({ type: 'actions' }),
+      'Chat Background Image': () => T.picture.press(repaint),
       'Image Compression': () => open({ type: 'form', list: 'size', draft: { ...S.size } }),
       'Archive All Chats': () => T.confirm('Archive All Chats', 'Are you sure you want to archive all chats? This action cannot be undone.', () => { chatRows().forEach((row) => row.setAttribute('data-archived', '')); away(); sideChanged(); repaint(); }),
       'Delete All Chats': () => T.confirm('Delete All Chats', 'Are you sure you want to delete all chats? This action cannot be undone.', () => { chatRows().forEach((row) => row.remove()); S.shared = {}; away(); sideChanged(); repaint(); }),
@@ -820,13 +823,13 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       cycle(_, hit) { const { row, values } = rowAt(hit); change(hit, row.steps[(row.steps.indexOf(valueOf(row, values)) + 1) % row.steps.length]); },
       scale() { setScale(S.scale === 1 ? 1.1 : 1); repaint(); },
       scaleBy(by) { setScale(S.scale + Number(by)); repaint(); },
-      resetColors() { delete S.colors[mode()]; repaint(); },
+      resetColors() { delete S.colors[mode()]; repaint(); changed('p:Preferences', 'Theme & Language/Colors'); },
       record(key) { recording = key; repaint(); },
-      unbind(key) { valuesOf('p:Keyboard')[key] = ''; repaint(); },
-      resetKeys() { S.values['p:Keyboard'] = {}; repaint(); },
-      face(to) { S.face = to; repaint(); },
+      unbind(key) { bind(key, ''); repaint(); },
+      // The switch above them stays
+      resetKeys() { ROWS['p:Keyboard'].filter((row) => row.type === 'keys').forEach((row) => delete valuesOf('p:Keyboard')[row.key]); bind(); repaint(); },
+      face(to) { S.face = to; repaint(); changed('p:Profile', 'face', to); },
       usage(every) { S.usage = every; repaint(); },
-      designer(_, hit) { S.designer = T.flip(hit); T.save(); },
 
       add(name, hit) {
         const { menu } = LISTS[name];
@@ -850,12 +853,12 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
         ask('Confirm your action', LISTS[list].sure || SURE, () => { S.lists[list].splice(i, 1); repaint(); T.toast(LISTS[list].deleted); }, 'Delete');
       },
       addEntry(name) {
-        S.lists[name].push({ banners: { type: 'Info', text: '', on: true }, translations: { key: '', text: '' }, actions: { id: 'new-button', label: 'New Button', text: '{{CONTENT}}\n\n\n{{INPUT_CONTENT}}' } }[name]);
+        S.lists[name].push({ banners: { id: 'banner-' + Date.now(), type: 'Info', text: '', on: true }, translations: { key: '', text: '' }, actions: { id: 'new-button', label: 'New Button', text: '{{CONTENT}}\n\n\n{{INPUT_CONTENT}}' } }[name]);
         repaint();
         document.querySelector(`.set-form [data-entry="${name}:${S.lists[name].length - 1}:${name === 'translations' ? 'key' : 'text'}"]`)?.focus();
       },
-      dropEntry(arg) { const { name, i } = at(arg); S.lists[name].splice(i, 1); repaint(); },
-      keepEntry(i, hit) { S.lists.banners[i].on = T.flip(hit); foot(); T.save(); },
+      dropEntry(arg) { const { name, i } = at(arg); S.lists[name].splice(i, 1); repaint(); changed('a:Interface', name); },
+      keepEntry(i, hit) { S.lists.banners[i].on = T.flip(hit); foot(); changed('a:Interface', 'banners'); T.save(); },
       ownActions() { S.lists.actions = S.lists.actions.length ? [] : [{ id: 'ask', label: 'Ask', text: '{{SELECTED_CONTENT}}\n\n\n{{INPUT_CONTENT}}' }, { id: 'explain', label: 'Explain', text: '{{SELECTED_CONTENT}}\n\n\nExplain' }]; repaint(); },
 
       memoryMenu: (_, hit) => T.menu(hit, [{ label: 'Add Memory', icon: 'plus', run: () => openForm('memories', null) }, { label: 'Clear memory', icon: 'trash', run: () => T.confirm('Clear Memory', 'Are you sure you want to clear all memories? This action cannot be undone.', () => { S.lists.memories = []; repaint(); T.toast('Memory cleared successfully'); }) }]),
@@ -924,7 +927,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       if (name === 'p:Keyboard') return button('resetKeys', 'Reset Defaults');
       return (COUNTED.includes(name) || PLAIN.includes(name)) && html`<div class="flex items-center gap-2">${n > 0 && button('save:' + name, `${n} ${n === 1 ? 'Change' : 'Changes'}`, 'h-7 shrink-0 rounded-lg px-2 text-xs text-base-500 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-0')}${button('save:' + name, 'Save', MAIN)}</div>`;
     }
-    D.foot = (name) => html`<div class="owui set-form set-foot">${footOf(name)}</div>`.text;
+    D.foot = (name) => ROWS[name] ? html`<div class="owui set-form set-foot">${footOf(name)}</div>`.text : '';
     function foot() { T.fill(document.querySelector('.set-foot'), footOf(page())); }
 
     // ── Changing a value ──
@@ -933,7 +936,10 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       const scope = hit.closest('[data-scope]').dataset.scope;
       return { row: ROWS[scope].find((row) => row.key === hit.dataset.key), values: valuesOf(scope) };
     }
+    const changed = (page, key, value) => window.dispatchEvent(new CustomEvent('tdp:pref', { detail: { page, key, value } }));
     const EFFECTS = {
+      // The name goes with it, and the field is empty the next time
+      'Font Family'() { delete valuesOf('p:Preferences')['Display/']; },
       Theme(value) {
         S.system = value.endsWith('System');
         const to = S.system ? (isSystem() ? mode() : mode() === 'dark' ? 'light' : 'dark') : value.endsWith('Light') ? 'light' : 'dark';
@@ -946,6 +952,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       const { row, values } = rowAt(hit), form = hit.closest('.modal.owui');
       if (value === row.value) delete values[row.key]; else values[row.key] = value;
       if (row.page === 'p:Preferences') EFFECTS[row.label]?.(value);
+      changed(row.page, row.key, value);
       if (isSwitch(row) || row.options) repaint();
       else if (form) form.querySelector('[data-do="keep"]').disabled = missing(S.dialog);
       else foot();
@@ -955,20 +962,26 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     inForm('click', '[data-key][role=switch]', (hit) => change(hit, T.flip(hit)));
     inForm('input', ':is(input, textarea, select)[data-key]', (hit) => change(hit, hit.value));
     inForm('click', '[data-do]', (hit) => { const [name, ...rest] = hit.dataset.do.split(':'); DO[name](rest.join(':'), hit); });
-    inForm('input', '[data-entry]', (hit) => { const { name, i, key } = at(hit.dataset.entry); S.lists[name][i][key] = hit.value; foot(); T.save(); });
+    inForm('input', '[data-entry]', (hit) => { const { name, i, key } = at(hit.dataset.entry); S.lists[name][i][key] = hit.value; foot(); changed('a:Interface', name); T.save(); });
     inForm('input', '[data-find]', (hit) => { (hit.closest('.modal.owui') ? S.dialog : S)[hit.dataset.find] = hit.value; repaint(); });
     inForm('input', '[data-scale]', (hit) => { setScale(hit.value); document.querySelector('.set-form [data-do="scale"]').textContent = scaleName(); });
-    inForm('input', '[data-well]', (hit) => { S.colors = { ...S.colors, [mode()]: { ...PAGE_COLORS[mode()], ...S.colors?.[mode()], [hit.dataset.well]: hit.value } }; T.save(); });
+    inForm('input', '[data-well]', (hit) => { S.colors = { ...S.colors, [mode()]: { ...PAGE_COLORS[mode()], ...S.colors?.[mode()], [hit.dataset.well]: hit.value } }; changed('p:Preferences', 'Theme & Language/Colors'); T.save(); });
     inForm('change', '[data-well]', repaint);
     inForm('keydown', 'input[data-key]', (hit, e) => { if (e.key === 'Enter' && hit.closest('.modal.owui')) DO.keep(); });
+    function bind(key, chord) {
+      if (key) valuesOf('p:Keyboard')[key] = chord;
+      window.dispatchEvent(new CustomEvent('tdp:pref', { detail: { page: 'p:Keyboard', key, value: chord } }));
+    }
+    // What mock/shortcuts.js listens for: the keys that stand beside a label
+    D.hotkey = (label) => { const row = ROWS['p:Keyboard'].find((it) => it.label === label); return valueOf(row, valuesOf('p:Keyboard')); };
     // A new shortcut: the next keys that aren't only Ctrl, Alt and the like
     window.addEventListener('keydown', (e) => {
       if (!recording) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) return;
-      const chord = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Meta', e.key === ' ' ? 'Space' : e.key.length === 1 ? e.key.toUpperCase() : e.key].filter(Boolean).join('+');
-      if (e.key !== 'Tab') valuesOf('p:Keyboard')[recording] = chord;
+      const chord = T.chordOf(e);
+      if (!chord) return;
+      if (e.key !== 'Tab') bind(recording, chord);
       recording = '';
       repaint();
     }, true);
@@ -1407,7 +1420,7 @@ New Browser ~ ^Ctrl+Shift+B ~ Open a new browser in a side panel tab.
 Close Tab ~ ^Ctrl+W ~ Close the active side panel tab.
 Next Tab ~ ^Ctrl+Shift+] ~ Switch to the next side panel tab.
 Previous Tab ~ ^Ctrl+Shift+[ ~ Switch to the previous side panel tab.
-Toggle Split ~ ^Ctrl+\ ~ Switch the side panel between full width and split view.
+Toggle Split ~ ^Ctrl+\\ ~ Switch the side panel between full width and split view.
 Search ~ ^Ctrl+K ~ Search your chats.
 Open Settings ~ ^Ctrl+. ~ Open settings.
 Show Shortcuts ~ ^Ctrl+/ ~ Show all keyboard shortcuts.
@@ -1449,8 +1462,6 @@ Toggle Mute ~ !M ~ Mute or unmute your microphone. Only active during Voice Mode
 {about}
 == a:Groups
 {groups}
-== a:Functions
-{functions}
 `;
     TABLE.trim().split(/^== /m).filter(Boolean).forEach((text) => { const name = text.slice(0, text.indexOf('\n')); ROWS[name] = parse(name, text.slice(name.length)); });
     // The defaults an admin sets for everyone are the same rows again, from Display on

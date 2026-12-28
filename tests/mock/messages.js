@@ -23,6 +23,19 @@ module.exports = {
     await frame.click(last + '[data-do="previous"]');
     if ((await frame.textContent(last + '.msg-text')).startsWith('With')) throw new Error('the first version does not come back');
   },
+  async 'a follow-up that was asked is not offered again'(t) {
+    const frame = await t.mock(), last = `.message-listitem:last-child ${shown} `, asked = [];
+    for (let i = 0; i < 9; i++) {
+      const before = await rows(frame);
+      asked.push((await frame.locator(last + '.followup').last().textContent()).trim());
+      await frame.locator(last + '.followup').last().click();
+      await t.until('the reply', async () => await rows(frame) === before + 2 || rows(frame));
+      await written(t, frame);
+      const offered = (await frame.locator(last + '.followup').allTextContents()).map((it) => it.trim()), again = offered.filter((it) => asked.includes(it));
+      if (again.length) throw new Error(`offered again after ${i + 1} questions: ${again}`);
+      if (!offered.length) break;
+    }
+  },
   async 'an earlier message keeps what followed each of its versions'(t) {
     const frame = await open(t, 'research'), first = `.message-listitem:first-child ${shown} `;
     await frame.hover(first + '.msg-text');

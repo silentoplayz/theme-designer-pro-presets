@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'assets', 'mock', 'contents');
@@ -93,14 +94,41 @@ const knowledge = fs.readdirSync(path.join(DIR, 'knowledge')).sort().map((slug) 
   const where = `knowledge/${slug}/_about.md`, [head] = parse(read('knowledge', slug, '_about.md') + '\n', where);
   return { ...owned(head, where), files: fs.readdirSync(path.join(DIR, 'knowledge', slug)).filter((name) => name !== '_about.md').sort().map((name) => ({ name, text: read('knowledge', slug, name) })) };
 });
-// A tool says what it is in the lines at its top, as Open WebUI reads them. Who made it and when is in _about.md
-const [made] = parse(read('tools', '_about.md') + '\n', 'tools/_about.md');
-const tools = list('tools', '.py').map((name) => {
-  const text = read('tools', name), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
-  need(head, ['title', 'version', 'description'], `tools/${name}`);
-  const [by, age] = split(made[base(name)]);
-  return { name: head.title, owner: person(by, `tools/${name}`), minutes: minutes(age, `tools/${name}`), about: head.description, version: head.version, text };
-});
+// Tools and functions say what they are in the lines at their top, as Open WebUI reads them. Who made one
+// and when is in _about.md. The code of these two isn't packed: the mock gets it from GitHub when it is opened
+const FROM_REPO = { theme_designer_pro: 'event-function/theme_designer_pro_event.py', theme_designer_pro_launcher: 'launcher/theme_designer_pro_launcher.py' };
+// The fields of a class Valves, as Open WebUI's dialog gets them
+const VALVES = `
+import ast, json, sys
+out = {}
+for path in sys.argv[1:]:
+    tree, found = ast.parse(open(path, encoding="utf-8").read()), []
+    names = {t.id: n.value for n in tree.body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)}
+    value = lambda node: ast.literal_eval(names.get(node.id, node) if isinstance(node, ast.Name) else node)
+    for cls in ast.walk(tree):
+        if isinstance(cls, ast.ClassDef) and cls.name == "Valves":
+            for field in cls.body:
+                if isinstance(field, ast.AnnAssign):
+                    said = {k.arg: value(k.value) for k in field.value.keywords}
+                    found.append({"key": field.target.id, "title": field.target.id.title().replace("_", " "), "type": field.annotation.id,
+                                  "default": said["default"], "about": said.get("description", ""), **({"input": said["json_schema_extra"]["input"]} if "json_schema_extra" in said else {})})
+    out[path] = found
+print(json.dumps(out))
+`;
+function plugins(dir) {
+  const [made] = parse(read(dir, '_about.md') + '\n', `${dir}/_about.md`);
+  const files = Object.keys(made).map((id) => [id, FROM_REPO[id] || path.relative(ROOT, path.join(DIR, dir, id + '.py'))]);
+  for (const name of list(dir, '.py')) if (!made[base(name)]) problems.push(`${dir}/${name}: isn't in _about.md`);
+  const valves = JSON.parse(execFileSync('python3', ['-c', VALVES, ...files.map(([, file]) => file)], { cwd: ROOT, encoding: 'utf8' }));
+  return files.map(([id, file]) => {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, ''), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
+    need(head, ['title', 'version', 'description'], file);
+    const [by, age, type] = split(made[id]);
+    return { id, name: head.title, owner: person(by, file), minutes: minutes(age, file), about: head.description, version: head.version, valves: valves[file],
+      ...(type && { type }), ...(head.funding_url && { funding: head.funding_url }), ...(FROM_REPO[id] ? { source: file } : { text }) };
+  });
+}
+const tools = plugins('tools'), functions = plugins('functions');
 
 // ── Channels, folders and chats ──
 
@@ -136,7 +164,7 @@ const chats = list('chats', '.md').map((name) => {
 
 // ── Everything that points somewhere has to arrive ──
 
-const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, channels, folders, chats, themes: {} };
+const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)],
@@ -175,9 +203,9 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, channels, folders, chats].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
-  if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/. Run: node scripts/mock-contents.js'); process.exit(1); }
+  if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);
 } else {
   fs.writeFileSync(OUT, text);

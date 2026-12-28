@@ -29,4 +29,4 @@ folder: canvas-fx
 
 ## Both?
 
-A gradient and an animation can run together in the designer. (The Studio takes one at a time.) The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order.
+A gradient and an animation can run together. The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order.

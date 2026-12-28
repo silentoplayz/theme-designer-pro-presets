@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio · Theme Designer Pro</title>
-  <meta name="description" content="Set the palette and background of an Open WebUI theme and see it on a mock Open WebUI as you go. Install it through Theme Designer Pro or download the file.">
+  <meta name="description" content="Set the palette, the background and the Surfaces of an Open WebUI theme and see it on a mock Open WebUI as you go. Install it through Theme Designer Pro or download the file.">
   <meta name="theme-color" content="#121218">
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
   <link rel="canonical" href="https://silentoplayz.github.io/theme-designer-pro-presets/studio/">
@@ -69,7 +69,7 @@
       <div class="studio-head">
         <span class="eyebrow">Studio</span>
         <h1 class="h2">Design a theme <span class="ital">in the browser</span></h1>
-        <p class="muted">The Studio covers the palette and the background. Surfaces, custom CSS and background pictures are in the designer, once you've installed the theme.</p>
+        <p class="muted">The Studio covers the palette, the background and Surfaces. Custom CSS and background pictures are in the designer, once you've installed the theme.</p>
       </div>
 
       <section class="studio-sec">
@@ -125,11 +125,7 @@
         </div>
         <div id="bg-gradient" class="hidden">
           <div class="grad-pick" id="grad-pick"></div>
-          <label class="field" style="margin-top:14px">
-            <span class="field-label">Strength <output id="gi-out"></output></span>
-            <input class="range" id="gi" type="range" min="0" max="100" step="1">
-          </label>
-          <label class="switch" style="margin-top:10px"><input type="checkbox" id="ga"><span class="switch-ui" aria-hidden="true"></span><span>Animate</span></label>
+          <div id="gradient-builder"></div>
         </div>
         <div id="bg-fx" class="hidden">
           <label class="search" style="width:100%;margin-top:12px">
@@ -146,6 +142,21 @@
           </details>
         </div>
         <p class="studio-hint hidden" id="bg-note"></p>
+      </section>
+
+      <section class="studio-sec">
+        <div class="studio-sec-head">
+          <h2 class="studio-label">Surfaces</h2>
+          <label class="switch"><input type="checkbox" id="surfaces-on"><span class="switch-ui" aria-hidden="true"></span><span>Enabled</span></label>
+        </div>
+        <div class="look-pick" id="look-pick" role="group" aria-label="Look"></div>
+        <p class="studio-hint" id="surfaces-note"></p>
+        <details class="fx-settings hidden" id="surface-settings">
+          <summary><span>Fine-tune each layer</span></summary>
+          <p class="studio-hint">Opacity is how much of Open WebUI's own color covers a layer. Blur softens what shows through it.</p>
+          <div class="fx-settings-body" id="surface-rows"></div>
+          <button type="button" class="chip" id="surfaces-reset" style="height:28px">Reset all</button>
+        </details>
       </section>
 
       <section class="studio-sec">
@@ -186,9 +197,13 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="../assets/mock/core.js"></script>
+  <script src="../assets/mock/display.js"></script>
   <script src="../assets/mock/contents.js"></script>
   <script src="../assets/mock/open-webui.js"></script>
   <script src="../assets/mock/inter.js"></script>
+  <script src="../assets/mock/gradient.js"></script>
+  <script src="../assets/mock/code.js"></script>
+  <script src="../assets/mock/plugins.js"></script>
   <script src="../assets/mock/library.js"></script>
   <script src="../assets/mock/boards.js"></script>
   <script src="../assets/mock/workspace.js"></script>
@@ -197,8 +212,11 @@
   <script src="../assets/mock/automations.js"></script>
   <script src="../assets/mock/composer.js"></script>
   <script src="../assets/mock/messages.js"></script>
+  <script src="../assets/mock/chat-settings.js"></script>
   <script src="../assets/mock/places.js"></script>
+  <script src="../assets/mock/surfaces.js"></script>
   <script src="../assets/mock/search.js"></script>
+  <script src="../assets/mock/shortcuts.js"></script>
   <script src="../assets/preview.js"></script>
   <script src="../assets/ui.js"></script>
   <script src="../assets/studio.js"></script>

@@ -12,7 +12,8 @@
  * them look like the original, and a theme's CSS reaches them as it does there:
  * the rules keep their cascade layers, which any rule of a theme wins over.
  * Each rule is limited to `.owui`, the mock's frame around such markup, through
- * :where(), which leaves its weight as it was.
+ * :where(), which leaves its weight as it was. Only those of Accessibility Mode
+ * (html.high-contrast) are not: they are for menus outside of it, too.
  */
 const fs = require('fs');
 const path = require('path');
@@ -51,7 +52,21 @@ function collect(used) {
   };
   const STATES = new Set(['dark', 'light', 'group', 'peer']);
   const note = (text) => { for (const m of text.matchAll(/var\((--[\w-]+)/g)) vars.add(m[1]); };
+  // Accessibility Mode's rules start at <html>: `html.high-contrast.dark :is(.a, .b) c`. Of a list
+  // in them only what is in use stays, and '' is a rule for nothing in here
+  function contrast(selector) {
+    if (!/^html[^\s]*high-contrast/.test(selector)) return '';
+    const inUse = (s) => classesOf(s.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')).every((c) => isUsed.has(c) || STATES.has(c) || c === 'high-contrast');
+    const all = parts(selector.replace(/^(html[^\s]*) /, '$1,')), below = all[1];
+    const from = below.search(/:is\(/);
+    if (from < 0) return inUse(below) && !/#(?!sidebar)/.test(below) ? selector : '';
+    let to = from + 4;
+    for (let depth = 1; depth; to++) if (below[to] === '\\') to++; else depth += below[to] === '(' ? 1 : below[to] === ')' ? -1 : 0;
+    const list = parts(below.slice(from + 4, to - 1)).filter(inUse);
+    return list.length && inUse(below.slice(0, from) + below.slice(to)) ? `${all[0]} ${below.slice(0, from)}:is(${list.join(', ')})${below.slice(to)}` : '';
+  }
   function keep(rule) {
+    const high = parts(rule.selectorText).map(contrast).filter(Boolean);
     const kept = parts(rule.selectorText).filter((s) => {
       if (/^(html|body|:root|:host|::backdrop|\.app(?![\w-]))/.test(s) || s.includes('::-webkit-scrollbar')) return false;
       const classes = classesOf(s);
@@ -59,12 +74,12 @@ function collect(used) {
       if (!classes.length) return !/#|\[data-|\[dir=/.test(s);
       return classes.every((c) => isUsed.has(c) || STATES.has(c));
     });
-    if (!kept.length) return '';
+    if (!kept.length && !high.length) return '';
     const inner = [...rule.cssRules || []].map(text).join('');
     const own = rule.style.cssText;
     if (!own && !inner) return '';
     note(own);
-    return kept.map((s) => (s === '&' || s.includes('&') ? s : `:where(.owui) ${s}`)).join(',') + `{${own}${inner}}`;
+    return [...kept.map((s) => (s === '&' || s.includes('&') ? s : `:where(.owui) ${s}`)), ...high].join(',') + `{${own}${inner}}`;
   }
   // A rule inside another one, as `&:hover`, belongs to it
   function nested(rule) {

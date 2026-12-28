@@ -4,11 +4,11 @@ const start = async (t, file) => {
   await t.until('the theme', async () => { const got = await t.page.textContent('#preset-note'); return got.startsWith('Started from') || got; });
   return t.mock();
 };
-const slide = (t, id, value) => t.page.locator('#' + id).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, value);
+const slide = (t, css, value) => t.page.locator(css).evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, value);
 const ramp = (t) => t.page.evaluate(() => [...document.querySelectorAll('#ramp i')].map((i) => getComputedStyle(i).backgroundColor));
 const inMock = async (t) => (await t.mock()).evaluate(() => ['50', '300', '700', '950'].map((s) => getComputedStyle(document.documentElement).getPropertyValue('--color-base-' + s).trim()));
 const changed = (a, b) => a.filter((x, i) => x !== b[i]).length;
-const chosen = (t) => t.page.evaluate(() => [...document.querySelectorAll('#bg-seg [aria-pressed="true"], #bg-gradient:not(.hidden) [aria-pressed="true"], #bg-fx:not(.hidden) [aria-selected="true"]')].map((b) => (b.querySelector('.grad-name, .fx-row-tag') || b).textContent.trim()));
+const chosen = (t) => t.page.evaluate(() => [...document.querySelectorAll('#bg-seg [aria-pressed="true"], #bg-gradient:not(.hidden) #grad-pick [aria-pressed="true"], #bg-fx:not(.hidden) [aria-selected="true"]')].map((b) => (b.querySelector('.grad-name, .fx-row-tag') || b).textContent.trim()));
 const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('palette-note'); return n.classList.contains('hidden') ? '' : n.textContent; });
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
@@ -17,8 +17,8 @@ module.exports = {
     await start(t, 'ascii_wallpapers_ember_dunes.json');
     has('the hint', await hint(t), 'Moving a slider replaces them');
     const panel = await ramp(t), page = await inMock(t);
-    await slide(t, 'h', 159);
-    await slide(t, 'c', 136);
+    await slide(t, '#h', 159);
+    await slide(t, '#c', 136);
     t.is('the shades that changed in the panel', changed(panel, await ramp(t)), 12);
     await t.until('the shades in the mock', async () => { const n = changed(page, await inMock(t)); return n === 4 || n; });
     if ((await hint(t)).includes('by hand')) throw new Error('the hint still speaks of shades picked by hand');
@@ -33,7 +33,7 @@ module.exports = {
     const bars = (at, name, key) => at.evaluate(([n, k]) => ['h', 'c', 'l'].map((id) => getComputedStyle(document.querySelector(k.replace('$', id))).getPropertyValue(n).replace(/\s+/g, '')), [name, key]);
     await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="lch"]').click(); });
     for (const hue of [30, 200]) {
-      await slide(t, 'h', hue);
+      await slide(t, '#h', hue);
       // The website glides to a new hue, so its bars are asked again too
       await t.until('the bars at ' + hue, async () => {
         const studio = await bars(t.page, '--track', '#$'), got = await bars(await t.mock(), '--bar', '[data-slide="$"]');
@@ -53,16 +53,16 @@ module.exports = {
     await t.page.click('#grad-pick [data-own]');
     await t.until('its own again', async () => (await look()) === own);
     t.is('what is selected at the end', await chosen(t), ['Gradient', 'Theme\'s own']);
-    await slide(t, 'gi', 20);
+    await slide(t, '#gradient-builder [data-set="gradientIntensity"]', 20);
     t.is('the hint at a strength of 20%', await hint(t), '');
     await t.page.reload();
-    await t.until('the strength after a reload', async () => { const got = await t.page.textContent('#gi-out'); return got === '20%' || got; });
+    await t.until('the strength after a reload', async () => { const got = await t.page.textContent('#gradient-builder [data-for="gradientIntensity"] output'); return got === '20%' || got; });
     t.is('what is selected after a reload', await chosen(t), ['Gradient', 'Theme\'s own']);
   },
   async 'a theme\'s own animation is the first in the list, also when searched for, and None shows the palette'(t) {
     await start(t, 'ascii_wallpapers_ember_dunes.json');
     t.is('what is selected', await chosen(t), ['Canvas FX', 'Theme\'s own']);
-    t.is('the first row', await t.page.textContent('#fx-pick button:first-child .fx-row-name'), 'Ember Dunes (ASCII Wallpapers)');
+    t.is('the first row after None', await t.page.textContent('#fx-pick button:nth-child(2) .fx-row-name'), 'Ember Dunes (ASCII Wallpapers)');
     has('the hint', await hint(t), 'keeps its own colors');
     await t.page.fill('#fx-search', 'ember dunes');
     await t.until('the search', async () => { const n = await t.page.locator('#fx-pick button').count(); return n === 2 || n; });
@@ -71,6 +71,50 @@ module.exports = {
     await t.page.click('#bg-seg [data-bg="fx"]');
     await t.page.click('#fx-pick [data-own]');
     t.is('what is selected at the end', await chosen(t), ['Canvas FX', 'Theme\'s own']);
+  },
+  async 'a gradient and an animation can both be on, each list has a None of its own, and a reload keeps both'(t) {
+    const page = async () => (await t.mock()).evaluate(() => ({ gradient: getComputedStyle(document.body).backgroundImage.includes('gradient('), fx: document.querySelectorAll('canvas').length > 0 }));
+    const shows = (what, want) => t.until(what, async () => { const got = JSON.stringify(await page()); return got === JSON.stringify(want) || got; });
+    const on = () => t.page.evaluate(() => [...document.querySelectorAll('#bg-seg .is-on')].map((b) => b.dataset.bg));
+    await t.page.click('#bg-seg [data-bg="gradient"]');
+    await t.page.click('#grad-pick [data-file="neon_drift.json"]');
+    await shows('the gradient', { gradient: true, fx: false });
+    await t.page.click('#bg-seg [data-bg="fx"]');
+    await t.page.click('#fx-pick [data-file="firefly_meadow.js"]');
+    await shows('both', { gradient: true, fx: true });
+    t.is('what is marked as on', await on(), ['gradient', 'fx']);
+    has('the note', await t.page.textContent('#bg-note'), 'drawn over the gradient');
+
+    await t.page.reload();
+    await shows('both after a reload', { gradient: true, fx: true });
+    t.is('what is on after a reload', await on(), ['gradient', 'fx']);
+
+    // The mock's Themes tab changes the same two
+    const card = (part, pick) => t.mock().then((frame) => frame.evaluate(([p, css]) => { window.__tdpDialogs.settings('p:Themes'); document.querySelector(`[data-part="${p}"]`).click(); const hit = document.querySelector(css), was = hit.getAttribute('aria-pressed'); hit.click(); return was; }, [part, pick]));
+    t.is('None among its animations, before', await card('canvas', '.td-card[data-pick="none"]'), 'false');
+    await shows('only the gradient', { gradient: true, fx: false });
+    t.is('None among its animations, after', await card('canvas', '.td-card[data-pick="none"]'), 'true');
+    await card('canvas', '.td-card[data-file="firefly_meadow.js"]');
+    await shows('both again', { gradient: true, fx: true });
+    await t.page.click('#bg-seg [data-bg="gradient"]');
+    await t.page.click('#grad-pick [data-off]');
+    await shows('only the animation', { gradient: false, fx: true });
+    t.is('what is on then', await on(), ['fx']);
+    await t.page.click('#bg-seg [data-bg="none"]');
+    await shows('neither', { gradient: false, fx: false });
+  },
+  async 'a theme that comes with an animation keeps it under another gradient, and a link says both'(t) {
+    await start(t, 'ascii_wallpapers_ember_dunes.json');
+    await t.page.click('#bg-seg [data-bg="gradient"]');
+    await t.page.click('#grad-pick [data-file="neon_drift.json"]');
+    const state = () => t.page.evaluate(() => [[...document.querySelectorAll('#bg-seg .is-on')].map((b) => b.dataset.bg), document.querySelector('#fx-pick [data-own]').getAttribute('aria-selected'), document.querySelector('#grad-pick [aria-pressed="true"]').dataset.file]);
+    const want = [['gradient', 'fx'], 'true', 'neon_drift.json'];
+    t.is('what is on', await state(), want);
+    await t.page.waitForTimeout(400); // a save waits that long
+    const saved = await t.page.evaluate(() => localStorage.getItem('tdp-studio'));
+    await t.page.evaluate(() => localStorage.clear());
+    await t.page.goto(t.page.url().split('#')[0] + '?link#s=' + Buffer.from(saved).toString('base64url'));
+    await t.until('the design of the link', async () => { const got = JSON.stringify(await state().catch(() => null)); return got === JSON.stringify(want) || got; });
   },
   async 'a design keeps its animation when the page is left while that is still loading'(t) {
     await start(t, 'sapphire.json');

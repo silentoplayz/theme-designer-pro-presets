@@ -6,7 +6,7 @@ An admin finds it in Settings > Themes, in the Admin section. With personal them
 - **Core Palette**: hue, chroma, lightness, accents, single colors with a lock, the contrast report
 - **Style Overrides**: custom CSS
 - **Canvas FX**: animations
-- **Gradient**: up to 16 colors, still or moving
+- **Gradient**: linear, radial or a mesh of points, up to 16 colors, still or moving, and a gallery of presets
 - **Surfaces**: opacity and blur of nine layers
 - **Backgrounds**: pictures for pages
 

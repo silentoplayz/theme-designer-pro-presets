@@ -1,7 +1,7 @@
 // The sidebar, folders, channels, the user menu, the sign-in page and two pages of Settings (docs/assets/mock/places.js)
 const text = (frame, selector) => frame.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent).map((e) => e.textContent.replace(/\s+/g, ' ').trim()), selector);
 const heads = (frame) => text(frame, '.side-section > .side-head h2');
-const pages = (frame) => text(frame, '.side-pages .side-item');
+const pages = (frame) => text(frame, '.side-pages .side-item .label');
 async function openSidebar(t) {
   const frame = await t.mock();
   // Playwright scrolls the page while a menu still opens, and Chrome gives a click to a page that scrolls

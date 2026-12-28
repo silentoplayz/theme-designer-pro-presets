@@ -123,106 +123,15 @@
     return vars;
   }
 
-  // ---- Gradient CSS (mirrors the designer's buildGradientCss) ----
+  // ---- Gradients (mock/gradient.js) ----
 
-  // Strength (saved as intensity / gradientIntensity) fades every color toward
-  // the page's, a mesh's base color too; 100 leaves them as picked
-  function gradientBackdrop(dark) {
-    return dark ? 'var(--color-base-900, var(--color-gray-900, #171717))' : 'var(--color-base-0, #ffffff)';
-  }
-
-  function gradientStrengthColor(color, strength, behind) {
-    const pct = Math.max(0, Math.min(100, Number(strength)));
-    if (!(pct < 100)) return color;
-    return `color-mix(in oklab, ${color} ${pct}%, ${behind})`;
-  }
-
-  // The designer's gradientDrift: an animated gradient sways around its
-  // layout through custom properties the keyframes move
-  const GRADIENT_KEYFRAMES = "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; } " +
-    "@property --owui-gradient-dx { syntax: '<percentage>'; inherits: false; initial-value: 0%; } " +
-    "@property --owui-gradient-dy { syntax: '<percentage>'; inherits: false; initial-value: 0%; } " +
-    '@keyframes tdp-preview-gradient-shift { 0%, 100% { --owui-gradient-turn: -20deg; --owui-gradient-dx: -6%; --owui-gradient-dy: 6%; } ' +
-    '50% { --owui-gradient-turn: 20deg; --owui-gradient-dx: 6%; --owui-gradient-dy: -6%; } }';
-  function gradientAt(value, animated, axis, i) {
-    if (!animated) return `${value}%`;
-    const sign = (axis === 'x' ? i % 2 : (i >> 1) % 2) ? '-' : '+';
-    return `calc(${value}% ${sign} var(--owui-gradient-d${axis}, 0%))`;
-  }
-
-  // What lies over a gradient is tinted with its dark end (a mesh's base color,
-  // or the darkest stop), so that the gradient shines through: the sidebar at
-  // 75%, the fade under a chat's title at 90% and 50%. With Strength they fade
-  // back to the color and the alpha they have without a gradient.
-  const HEX = /^#(?:[0-9a-f]{3}){1,2}$/i;
-  const channels = (hex) => [1, 3, 5].map((i) => parseInt((hex.length === 4 ? hex.replace(/\w/g, '$&$&') : hex).slice(i, i + 2), 16));
-  function overGradient(darkEnd, strength, light) {
-    const page = gradientBackdrop(!light), side = light ? 'var(--color-base-50, var(--color-gray-50))' : 'var(--color-base-950, var(--color-gray-950))';
-    const tint = (alpha, own, ownAlpha) => {
-      if (!(strength < 100) && HEX.test(darkEnd)) return `rgba(${channels(darkEnd).join(', ')}, ${alpha})`;
-      const percent = Math.round(ownAlpha * 100 + (alpha - ownAlpha) * Math.min(100, strength));
-      return `color-mix(in srgb, ${gradientStrengthColor(darkEnd, strength, own)} ${percent}%, transparent)`;
-    };
-    return { sidebar: tint(0.75, side, 1), title: [tint(0.9, page, 0.9), tint(0.5, page, 0.5)] };
-  }
-
-  // As in the designer, a color that can't be measured is passed over
-  function darkestStop(stops) {
-    const brightness = ({ color }) => { const [r, g, b] = channels(color); return 0.299 * r + 0.587 * g + 0.114 * b; };
-    const measured = stops.filter((s) => HEX.test(s.color));
-    return measured.length ? measured.reduce((a, b) => (brightness(b) < brightness(a) ? b : a)).color : stops[0].color;
-  }
-
-  // Accepts a full gradient preset object (raw file) or a theme mode's gradient* fields.
-  // light: draw it for a Light or Her mode, which fades toward white.
-  // null: there is nothing to draw, as with a Strength of 0.
-  function gradientLayers(g, light) {
-    const type = g.type || g.gradientType || 'linear';
-    const intensity = firstOf(g.intensity, g.gradientIntensity, 100);
-    if (Number(intensity) <= 0) return null;
-    const faded = (color) => gradientStrengthColor(color, intensity, gradientBackdrop(!light));
-    const animated = !!(g.animation || g.gradientAnimation || g.animated);
-    const speed = firstOf(g.speed, g.gradientAnimationSpeed, 8);
-
-    if (type === 'mesh') {
-      const points = g.meshPoints || g.gradientMeshPoints || [];
-      if (points.length < 2) return null;
-      const base = g.meshBgColor || g.gradientMeshBgColor || '#0a0a12', bg = faded(base);
-      const layers = points
-        .map((p, i) => `radial-gradient(at ${gradientAt(p.x, animated, 'x', i)} ${gradientAt(p.y, animated, 'y', i)}, ${faded(p.color)} 0%, transparent ${p.spread}%)`)
-        .join(', ');
-      return { background: bg, backgroundImage: layers, animated, speed, ...overGradient(base, intensity, light) };
-    }
-
-    const stops = g.stops || g.gradientStops || [];
-    if (stops.length < 2) return null;
-    const inOrder = [...stops].sort((a, b) => (a.position || 0) - (b.position || 0));
-    const stopsStr = inOrder
-      .map((s) => `${faded(s.color)} ${s.position || 0}%`)
-      .join(', ');
-
-    let fn;
-    if (type === 'radial') {
-      const shape = firstOf(g.radialShape, g.gradientRadialShape, 'ellipse');
-      const size = firstOf(g.radialSize, g.gradientRadialSize, 'farthest-corner');
-      const x = firstOf(g.radialPosX, g.gradientRadialPosX, 50);
-      const y = firstOf(g.radialPosY, g.gradientRadialPosY, 50);
-      fn = `radial-gradient(${shape} ${size} at ${gradientAt(x, animated, 'x', 0)} ${gradientAt(y, animated, 'y', 0)}, ${stopsStr})`;
-    } else {
-      const angle = firstOf(g.angle, g.gradientAngle, 135);
-      const direction = animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
-      fn = type === 'conic' ? `conic-gradient(from ${direction}, ${stopsStr})` : `linear-gradient(${direction}, ${stopsStr})`;
-    }
-    return { background: null, backgroundImage: fn, animated, speed, ...overGradient(darkestStop(inOrder), intensity, light) };
-  }
-
-  function firstOf() {
-    for (const v of arguments) if (v != null) return v;
-  }
+  const GRADIENT = window.TDPGradient;
+  const { layers: gradientLayers, css: gradientCss } = GRADIENT;
 
   function applyGradientToEl(el, layers) {
     el.style.background = '';
     el.style.animation = '';
+    if (!layers) return;
     if (layers.background) el.style.backgroundColor = layers.background;
     el.style.backgroundImage = layers.backgroundImage;
     if (layers.animated) el.style.animation = `tdp-preview-gradient-shift ${layers.speed}s ease-in-out infinite`;
@@ -475,6 +384,7 @@
   // The mock's pages (mock/core.js), and what draws its messages (mock/messages.js)
   const PAGES = window.TDPMock;
   const DRAW = PAGES.draw(LOGO);
+  const SURFACES = window.TDPSurfaces;
 
   // What Preview Model answers when a follow-up is clicked, in the order new
   // follow-ups are offered. Every follow-up in the mock chats has an answer.
@@ -487,7 +397,7 @@
       '<p>A theme with a Canvas FX script asks before it runs, since the script runs for everyone who sees the theme.</p>'],
     ['Which presets look best with Surfaces on?',
       '<p>The ones with something behind the interface to show: a Canvas FX animation or a gradient. The chat lets both through anyway. <b>Surfaces</b> does the same for the sidebar, the menus and the dialogs, each with its own opacity and blur.</p>' +
-      '<p>Dark palettes with little chroma carry it best, because text stays readable over a busy background.</p>'],
+      '<p>Dark palettes with little chroma carry it best, because text stays readable over a busy background. To compare the four looks here, open <b>Settings</b>, then <b>Themes</b>, and pick one in the <b>Surfaces</b> tab.</p>'],
     ['Can I combine a Canvas FX script with a gradient background?',
       '<p>Yes. Each mode has its own gradient and its own Canvas FX, and both can be on. The gradient paints the page, and the animation draws on a canvas above it.</p>' +
       '<p>A script that clears its canvas each frame, rather than filling it, lets the gradient show through between its shapes. One that paints a full background covers it.</p>'],
@@ -616,7 +526,7 @@
   }
 
   function buildMockSrcdoc(opts) {
-    // opts: { modeKey, vars, customCSS, transparent, ... }.
+    // opts: { modeKey, vars, customCSS, surfaces, transparent, ... }.
     // Layout metrics mirror Open WebUI's components: 245px sidebar
     // (stores/index.ts), 13px sidebar rows, text-xs time-range labels,
     // max-w-3xl chat column, 0.9375rem prose (markdown-prose), size-7
@@ -660,26 +570,15 @@
     const proseText = isLight ? 'var(--color-base-700)' : 'var(--color-base-300)';
     const ageText = isLight ? 'var(--color-base-400)' : 'var(--color-base-500)';
 
-    const hasInnerFx = !!(opts.canvasScript || opts.gradient);
-    const effectsOn = opts.transparent || hasInnerFx;
+    const effectsOn = opts.transparent || !!opts.canvasScript;
     const structural = effectsOn
       ? `
   ${opts.transparent ? 'body { background: transparent !important; }' : ''}
-  .app, main, main nav { background: transparent !important; }
-  ${opts.gradient ? `#sidebar:not(.h-full), #settings-tabs-container { background: ${opts.gradient.sidebar} !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-  :is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { --tw-gradient-from: ${opts.gradient.sidebar} !important; }
-  #navbar-bg-gradient-to-b { --tw-gradient-from: ${opts.gradient.title[0]} !important; --tw-gradient-via: ${opts.gradient.title[1]} !important; }` : ''}`
-      : '';
-    // In-iframe gradient: body background layers, exactly like the designer's
-    // gradient section (emitted before custom CSS so cascade order matches)
-    const g = opts.gradient;
-    const gradientCSS = g
-      ? `body { ${g.background ? `background-color: ${g.background} !important;` : ''} background-image: ${g.backgroundImage} !important; background-attachment: fixed !important; ${g.animated ? `animation: tdp-preview-gradient-shift ${g.speed}s ease-in-out infinite;` : ''} }
-${g.animated ? GRADIENT_KEYFRAMES : ''}`
+  .app, main, main nav { background: transparent !important; }`
       : '';
 
     return `<!DOCTYPE html>
-<html class="${htmlClass}" data-theme="${htmlClass}">
+<html dir="ltr" class="${htmlClass}" data-theme="${htmlClass}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 :root {
@@ -698,7 +597,7 @@ ${baseLines}
 html { font-size: calc(1rem * var(--app-text-scale, 1)); }
 html, body { height: 100%; }
 html { font-variant-ligatures: no-contextual; }
-body { background: ${bg}; font-family: -apple-system, BlinkMacSystemFont, 'Inter', ui-sans-serif, 'Segoe UI', Roboto, sans-serif; color: ${proseText}; overflow: hidden; font-size: 0.9375rem; -webkit-font-smoothing: antialiased; }
+body { background: ${bg}; font-family: var(--app-font-family, -apple-system), BlinkMacSystemFont, 'Inter', ui-sans-serif, 'Segoe UI', Roboto, sans-serif; color: ${proseText}; overflow: hidden; font-size: 0.9375rem; -webkit-font-smoothing: antialiased; }
 .app { display: flex; height: 100vh; position: relative; }
 
 /* Sidebar.svelte: w-[var(--sidebar-width)]=245px, border-e, px-1 rows,
@@ -859,8 +758,8 @@ nav.is-new .nav-chat-menu { display: none; }
 /* ConfirmDialog: w-[32rem] rounded-3xl bg-base-0 dark:bg-base-950 */
 .modal.tdp-modal.bare { padding: 0; }
 .confirm-panel { margin: auto 8px; width: 32rem; max-width: calc(100% - 16px); padding: 20px; border-radius: 24px; border: 1px solid var(--color-base-${isLight ? '0' : '900'}); background: var(--color-base-${isLight ? '0' : '950'}); box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
-.cf-title { margin-bottom: 10px; font-size: 0.875rem; font-weight: 500; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-200)'}; }
-.cf-text { font-size: 0.875rem; color: ${isLight ? 'var(--color-base-500)' : 'var(--color-base-300)'}; }
+.cf-title { margin-bottom: 10px; font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-200)'}; }
+.cf-text { display: flow-root; font-size: 0.875rem; line-height: 1.25rem; color: var(--color-base-500); }
 .cf-bar { display: flex; gap: 6px; margin-top: 20px; }
 .cf-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 8px; font: inherit; font-size: 0.75rem; cursor: pointer; background: var(--color-base-${isLight ? '100' : '850'}); color: ${isLight ? 'var(--color-base-800)' : 'var(--color-base-0)'}; }
 .cf-btn.yes { background: var(--color-base-${isLight ? '900' : '100'}); color: var(--color-base-${isLight ? '0' : '900'}); }
@@ -895,16 +794,17 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .set-legacy .set-item { padding-left: 16px; }
 .set-about { flex-shrink: 0; padding: 4px 8px 8px; }
 .set-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.set-crumbs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 28px; margin-top: 8px; padding: 0 20px; font-size: 0.8125rem; color: var(--color-base-${isLight ? '600' : '400'}); }
+.set-crumbs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 28px; margin-top: 8px; padding: 0 20px; font-size: 0.8125rem; line-height: 1.5; color: var(--color-base-${isLight ? '600' : '400'}); }
 .set-crumbs svg { width: 12px; height: 12px; color: var(--color-base-${isLight ? '400' : '600'}); }
 .set-crumbs b { font-weight: 400; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
 .set-scroll { flex: 1; min-height: 0; margin-top: 12px; padding: clamp(0px, calc((100% - 58rem) / 2), 24px) max(20px, calc((100% - 58rem) / 2)); overflow-y: auto; scrollbar-width: thin; }
+.set-scroll.wide { margin: 4px 0 12px; padding: 0 20px; }
 .set-foot { display: flex; justify-content: flex-end; flex-shrink: 0; padding: 12px 12px 12px 20px; }
 .set-foot:empty { display: none; }
 .set-empty { padding: 28px 0; text-align: center; font-size: 0.75rem; color: var(--color-base-500); }
 /* The Themes tabs of Theme Designer Pro: the designer's own look, in the
    colors of the theme it shows. Its blue stays blue (--accent there) */
-.td { color-scheme: ${isLight ? 'light' : 'dark'}; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 10px 14px 0; --td-accent: ${isLight ? '#2563eb' : '#3b82f6'}; --td-line: ${isLight ? 'rgb(0 0 0 / 0.08)' : 'rgb(255 255 255 / 0.08)'}; --td-deep: ${isLight ? 'var(--color-base-50)' : 'color-mix(in srgb, var(--color-base-950) 70%, transparent)'}; --td-text: var(--color-base-${isLight ? '800' : '200'}); }
+.td { color-scheme: ${isLight ? 'light' : 'dark'}; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 10px 12px 0; --td-accent: ${isLight ? '#2563eb' : '#3b82f6'}; --td-line: ${isLight ? 'rgb(0 0 0 / 0.08)' : 'rgb(255 255 255 / 0.08)'}; --td-deep: ${isLight ? 'var(--color-base-50)' : 'color-mix(in srgb, var(--color-base-950) 70%, transparent)'}; --td-text: var(--color-base-${isLight ? '800' : '200'}); }
 :where(.td) button { font: inherit; color: inherit; cursor: pointer; }
 :where(.td) :focus-visible { outline: 2px solid var(--td-accent); outline-offset: 2px; }
 .td-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 28px; font-size: 0.75rem; color: var(--td-text); }
@@ -912,13 +812,14 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .td-modes { display: flex; gap: 2px; margin: 0 auto; }
 .td-modes button { min-width: 120px; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; }
 .td-modes button[aria-checked="true"] { background: ${isLight ? 'rgb(0 0 0 / 0.06)' : 'rgb(255 255 255 / 0.08)'}; }
-.td-tabs { display: flex; gap: 2px; flex-shrink: 0; padding: 5px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); overflow-x: auto; scrollbar-width: none; }
-.td-tabs button { flex: 1 0 auto; padding: 9px 12px; border: 0; border-radius: 11px; background: transparent; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; color: var(--color-base-${isLight ? '600' : '400'}); }
+.td-tabs { display: flex; flex-shrink: 0; padding: 6px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); overflow-x: auto; scrollbar-width: none; }
+.td-tabs button { flex: 1 0 auto; padding: 14px 18px; border: 0; border-radius: 12px; background: transparent; font-size: 1rem; line-height: 1.2; font-weight: 700; white-space: nowrap; color: var(--color-base-${isLight ? '600' : '400'}); }
+@media (max-width: 1370px) { .td-tabs button { padding: 9px 12px; font-size: 0.8125rem; } }  /* so that all seven fit */
 .td-tabs button:hover { color: var(--td-text); }
 .td-tabs button[aria-selected="true"] { background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.09)'}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; ${isLight ? 'box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);' : ''} }
 .td-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 20px; scrollbar-width: thin; }
-.td-title { margin: 4px 0 14px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-base-${isLight ? '700' : '300'}); }
-.td-title span { font-weight: 600; color: var(--color-base-500); }
+.td-title { margin: 4px 0 24px; font-size: 0.95rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--color-base-${isLight ? '600' : '400'}); }
+.td-title span { opacity: 0.5; }
 .td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
 .td-card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 66px; padding: 12px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); font-size: 0.6875rem; text-align: center; color: var(--td-text); }
 .td-card:hover { border-color: ${isLight ? 'rgb(0 0 0 / 0.2)' : 'rgb(255 255 255 / 0.22)'}; }
@@ -930,8 +831,7 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .td-ramp { display: flex; height: 18px; border-radius: 5px; overflow: hidden; }
 .td-ramp i { flex: 1; }
 .td-tags { padding: 5px 6px; border: 1px solid var(--td-line); border-radius: 8px; font-size: 0.5625rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-base-${isLight ? '600' : '400'}); }
-.td-grad { height: 30px; border-radius: 8px; background-size: 200% 200%; }
-.td-box { padding: 20px; border: 1px solid var(--td-line); border-radius: 18px; background: var(--td-deep); }
+.td-box { padding: 36px; border: 1px solid var(--td-line); border-radius: 18px; background: var(--td-deep); }
 .td-pal { display: grid; grid-template-columns: auto 1fr 1fr; gap: 22px 20px; align-items: center; }
 .td-pal .wide { grid-column: 2 / 4; }
 .td-pal .half { grid-column: span 1; }
@@ -955,6 +855,7 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .td-note small { font-size: 0.75rem; color: var(--color-base-500); }
 @media (max-width: 767px) {
   .set-panel { flex-direction: column; }
+  .set-crumbs, .set-scroll.wide { padding-inline: 16px; }
   /* On a phone the tabs are one row to scroll through, without their headings */
   .set-nav { width: 100%; border-right: 0; border-bottom: 1px solid var(--color-base-${isLight ? '50' : '850'}); }
   .set-main { padding-top: 0; }
@@ -1114,8 +1015,11 @@ ${PAGES.style()}
 <style>
 ${structural}
 </style>
+<style id="theme-surfaces">
+${opts.surfaces || ''}
+</style>
 <style id="theme-gradient">
-${gradientCSS}
+${gradientCss(opts.gradient)}
 </style>
 <style id="theme-customCss">
 ${safeCSS}
@@ -1140,8 +1044,8 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
          and the folders, and makes them work -->
     <div class="side-scroll">
       <div class="side-pages" id="pinned-menu-items-list">
-        <div class="side-item" id="sidebar-new-chat-button" data-chat="new">${SVG.editPencil} <span class="label">New Chat</span></div>
-        <div class="side-item" id="sidebar-search-button" role="button">${SVG.search} <span class="label">Search</span></div>
+        <div class="side-item" id="sidebar-new-chat-button" data-chat="new">${SVG.editPencil} <span class="label">New Chat</span><span class="kbd" data-hotkey="New Chat"></span></div>
+        <div class="side-item" id="sidebar-search-button" role="button">${SVG.search} <span class="label">Search</span><span class="kbd" data-hotkey="Search"></span></div>
       </div>
       <div class="side-section open" data-section-id="pinned">
         <div class="side-section-body">
@@ -1171,7 +1075,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
       </div>
     </div>
     <div class="side-inbox" id="side-inbox" hidden>No notifications found.</div>
-    <div class="side-foot"><div class="side-user" id="side-user" role="button" aria-label="User menu"><span class="avatar-wrap"><span class="avatar"></span><span class="status-dot"></span></span> You</div></div>
+    <div class="side-foot"><div class="side-user" id="side-user" role="button" aria-label="User menu"><span class="avatar-wrap"><span class="avatar"></span><span class="status-dot"></span></span> <span data-me>You</span></div></div>
   </div>
   <main>
     <nav data-panel-tab-bar><span class="nav-btn nav-toggle" data-tip="Open Sidebar">${SVG.panel}</span><div class="panel-tab-strip" role="tablist" aria-label="Tabs"><div class="panel-tab"><span class="tab-main" role="tab" aria-selected="true">${SVG.tabChat}<span id="nav-title">Theme preview chat</span></span><span class="nav-chat-menu" id="chat-context-menu-button" role="button" aria-label="Chat actions">${SVG.dots}</span></div><span class="tab-new" role="button" aria-label="New tab" data-tip="New tab">${SVG.tabPlus}</span></div><span class="right" id="nav-right"><span class="nav-btn nav-newchat" data-tip="New Chat">${SVG.chatPlus}</span><span class="nav-btn temp-chat" id="temporary-chat-button" role="button" aria-label="Temporary Chat" aria-pressed="false" data-tip="Temporary Chat"><span class="off">${SVG.chatBubbleDotted}</span><span class="on">${SVG.chatBubbleDottedChecked}</span></span><span class="nav-btn nav-status" role="button" aria-label="Status" data-tip="Status">${SVG.status}</span><span class="nav-btn nav-split" role="button" aria-label="Split screen" data-tip="Split screen">${SVG.split}</span></span></nav>
@@ -1506,13 +1410,14 @@ ${DRAW.script()}
   Object.assign(CHATS, ${JSON.stringify(MORE_CHATS).replace(/</g, '\\u003c')});
 
   var mainEl = document.querySelector('main');
-  function openChat(key) {
+  // back: a rebuild of the frame opens it, with everything as it was
+  function openChat(key, back) {
     var chat = CHATS[key];
     if (!chat) return;
     stopReply();
     var was = CHATS[currentKey] || {};
-    // Another new chat is an ordinary one again
-    if (key === 'new' && (currentKey === 'new' || was.temporary) && window.__tdpTemp) window.__tdpTemp(false);
+    // Another new chat is an ordinary one again, or the other way around with Temporary Chat by Default
+    if (key === 'new' && !back && window.__tdpTemp) window.__tdpTemp(pref('Temporary Chat by Default', false));
     if (was.temporary && key !== currentKey) delete CHATS[currentKey];
     currentKey = key;
     document.querySelectorAll('.side-scroll [data-chat].active').forEach(function (a) { a.classList.remove('active', 'selected'); });
@@ -1575,9 +1480,11 @@ ${DRAW.script()}
       .replace(/^&gt; .*(\\n&gt; .*)*\\n*/gm, function (lines) { return '<blockquote>' + lines.trim().replace(/^&gt; /gm, '') + '</blockquote>'; }).replace(/\\n/g, '<br>');
   }
   function textLength(html) { var d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').length; }
+  // With the tags closed that are still open
+  function whole(html) { var d = document.createElement('div'); d.innerHTML = html; return d.innerHTML; }
   function askedHere(list) {
     var out = {};
-    list.querySelectorAll('.chat-user').forEach(function (el) { out[(el.textContent || '').trim()] = true; });
+    list.querySelectorAll('.chat-user .msg-text').forEach(function (el) { out[(el.textContent || '').trim()] = true; });
     return out;
   }
   // The next questions not yet asked in this chat, after the one just asked
@@ -1607,7 +1514,18 @@ ${DRAW.script()}
     }
     return out;
   }
-  function nearBottom(list) { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
+  function pref(label, start) { var T = window.__tdpPages; return T ? T.pref('Chat/' + label, start) : start; }
+  // Whether a list goes along with the reply that is written into it
+  function follows(list) { return pref('Response Auto-Scroll', true) && list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
+  // The first so many pieces, of which the last fade in (TextToken.svelte). born keeps when each one came
+  function fading(parts, shown, born) {
+    if (!pref('Fade Effect for Streaming Text', true)) return parts.slice(0, shown).join('');
+    var now = performance.now();
+    return parts.slice(0, shown).map(function (part, i) {
+      var age = Math.round(now - (born[i] = born[i] || now));
+      return age < 100 && part.charAt(0) !== '<' ? '<span class="fade-in-token" style="animation-delay:-' + age + 'ms">' + part + '</span>' : part;
+    }).join('');
+  }
 
   // The reply that streams into a list is kept on the list. The message box
   // hears of it through tdp:reply
@@ -1639,7 +1557,7 @@ ${DRAW.script()}
     if (!opts || !opts.again) list.insertAdjacentHTML('beforeend', user(said(q), asked > 0));
     if (files) list.lastElementChild.querySelector('.bubble-row').insertAdjacentHTML('beforebegin', files);
     if (!q) list.lastElementChild.querySelector('.bubble-row').remove();
-    var fups = nextFollowUps(at < 0 ? asked * 3 : at, list);
+    var fups = pref('Follow-Up Auto-Generation', true) ? nextFollowUps(at < 0 ? asked * 3 : at, list) : [];
     var promptTokens = Math.ceil(contextNow(list).chars / 4);
     var tokens = Math.ceil(textLength(body) / 4);
     var speed = 92 + Math.random() * 24;
@@ -1664,9 +1582,9 @@ ${DRAW.script()}
     row.classList.add('streaming');
     var prose = row.querySelector('.markdown-prose');
     list.scrollTop = list.scrollHeight;
-    var parts = pieces(body), shown = 0, html = '';
+    var parts = pieces(body), shown = 0, born = [];
     function finish() {
-      var stick = nearBottom(list);
+      var stick = follows(list);
       row.outerHTML = done;
       setReply(list, null);
       if (stick) list.scrollTop = list.scrollHeight;
@@ -1677,24 +1595,18 @@ ${DRAW.script()}
       } }));
     }
     function tick() {
-      var stick = nearBottom(list);
-      for (var n = 0; n < 2 && shown < parts.length; n++) html += parts[shown++];
-      prose.innerHTML = html;
+      var stick = follows(list);
+      shown = Math.min(shown + 2, parts.length);
+      prose.innerHTML = fading(parts, shown, born);
       if (stick) list.scrollTop = list.scrollHeight;
       if (shown < parts.length) list.tdpReply.timer = setTimeout(tick, 32);
       else finish();
     }
     setReply(list, {
       timer: setTimeout(tick, 550),
-      keep: function () { row.outerHTML = reply(stats, shown ? prose.innerHTML : '', null); store(list.innerHTML); }
+      keep: function () { row.outerHTML = reply(stats, whole(parts.slice(0, shown).join('')), null); store(list.innerHTML); }
     });
   }
-
-  msgs.addEventListener('click', function (e) {
-    var f = e.target && e.target.closest ? e.target.closest('.followup') : null;
-    if (!f || !msgs.contains(f) || msgs.tdpReply) return;
-    answer((f.getAttribute('data-tip') || f.textContent || '').trim());
-  });
 
   // A chat of the visitor's own, with a row under Today. A temporary one has
   // none, and is gone once another chat opens
@@ -1718,6 +1630,8 @@ ${DRAW.script()}
     return key;
   }
   function titleOf(q) {
+    // Without a title of the model's own it is the message, as utils/middleware.py cuts it
+    if (!pref('Title Auto-Generation', true) && q.trim()) return q.trim().length > 100 ? q.trim().slice(0, 100).trim() + '...' : q.trim();
     var t = q.replace(/[\`*#$@/]/g, '').trim().split(/\\s+/).slice(0, 6).join(' ').slice(0, 40).replace(/[?.!,:;\\s]+$/, '');
     return t.charAt(0).toUpperCase() + t.slice(1) || 'New Chat';
   }
@@ -1743,7 +1657,7 @@ ${DRAW.script()}
     // For mock/messages.js: what it changed in a chat, a reply it writes, and a fork up to one message
     save: function (key, html) { CHATS[key].html = html; grown[key] = true; window.__tdpState.save(); },
     reply: setReply,
-    pieces: pieces,
+    pieces: pieces, fading: fading, follows: follows,
     fork: function (html) { openChat(startChat(navTitle.textContent + ' (fork)', html || msgs.innerHTML)); }
   };
 
@@ -1754,6 +1668,8 @@ ${DRAW.script()}
     var chars = 0;
     list = list || msgs;
     list.querySelectorAll('.chat-user, .chat-assistant').forEach(function (el) { chars += (el.textContent || '').length; });
+    // The text without its Markdown stands beside the other (mock/chat-settings.js)
+    list.querySelectorAll('.raw-text').forEach(function (el) { chars -= el.textContent.length; });
     return { messages: list.querySelectorAll('.message-listitem').length, chars: chars, estimatedTokens: Math.ceil(chars / 4) };
   }
   var lastContext = '', contextTimer = 0;
@@ -1788,7 +1704,7 @@ ${DRAW.script()}
 
   var initial = document.body.getAttribute('data-initial-chat');
   // Channels are set up by a later script, so they open once it has run
-  if (initial && initial !== 'default') setTimeout(function () { openChat(initial); }, 0);
+  if (initial && initial !== 'default') setTimeout(function () { openChat(initial, true); }, 0);
   else sendContext(true);
 })();
 
@@ -1833,6 +1749,7 @@ ${DRAW.script()}
     try { parent.postMessage({ __tdpPreview: true, kind: 'sidebarchange', collapsed: on }, '*'); } catch (e) {}
   }
 
+  window.__tdpSidebar = function () { setCollapsed(!app.classList.contains('collapsed')); };
   toggle.addEventListener('click', function (e) { e.stopPropagation(); setCollapsed(true); });
 
   // The rail expands when you click the logo or empty space, but its action
@@ -2023,6 +1940,10 @@ ${DRAW.script()}
 
   // ---- Sidebar menus, the Chats header's More and the reaction picker ----
 
+  // Settings > Features may have switched it off (mock/display.js)
+  function has(name) { return !window.__tdpPages || window.__tdpPages.has(name); }
+  // The same of Settings > Interface > Visible controls
+  function shown(name) { return !window.__tdpPages || window.__tdpPages.shown(name); }
   function mi(act, ico, label, more) {
     return '<button type="button" class="mi" data-act="do:' + act + '">' + (ico || '') + '<span class="label">' + label + '</span>' + (more || '') + '</button>';
   }
@@ -2040,8 +1961,8 @@ ${DRAW.script()}
         '<hr>' +
         mi('pin', pinned ? I.pinSlash : I.pin, pinned ? 'Unpin' : 'Pin') +
         mi('clone', I.copy, 'Clone') +
-        '<button type="button" class="mi sub" data-act="do:move" data-sub="move">' + I.folder + '<span class="label">Move</span></button>' +
-        mi('archive', I.archiveBox, ctx.archived() ? 'Unarchive' : 'Archive') +
+        (has('Folders') ? '<button type="button" class="mi sub" data-act="do:move" data-sub="move">' + I.folder + '<span class="label">Move</span></button>' : '') +
+        (shown('Chat/Archive') ? mi('archive', I.archiveBox, ctx.archived() ? 'Unarchive' : 'Archive') : '') +
         mi('delete', I.trash, 'Delete');
     },
     // Sidebar/UserMenu.svelte, an admin with user status on
@@ -2051,16 +1972,16 @@ ${DRAW.script()}
       el.style.width = ctx.width + 'px';
       var st = ctx.status();
       el.innerHTML =
-        '<button type="button" class="mi who" data-act="do:profile"><span class="ico"><span class="avatar"></span></span><span class="label">You</span><span class="active-users" data-tip="Active Users"><i></i>1</span></button>' +
-        (st
+        '<button type="button" class="mi who" data-act="do:profile"><span class="ico"><span class="avatar"></span></span><span class="label" data-me>You</span><span class="active-users" data-tip="Active Users"><i></i>1</span></button>' +
+        (!has('User Status') ? '' : st
           ? '<button type="button" class="mi status" data-act="do:status"><span class="ico">' + st.emoji + '</span><span class="label">' + st.text + '</span><span class="clear" data-act="do:clear-status" data-tip="Clear status">' + I.xMark + '</span></button>'
           : '<button type="button" class="mi status" data-act="do:status"><span class="ico">' + I.emojiFace + '</span><span class="label">Update your status</span></button>') +
-        '<hr>' +
-        ['Workspace', 'Library', 'Calendar', 'Automations', 'Playground'].map(function (name) { return mi('page:' + name.toLowerCase(), D['user:' + (name === 'Library' ? 'Notes' : name)], name, ctx.pin(name.toLowerCase())); }).join('') +
+        (has('User Status') ? '<hr>' : '') +
+        ['Workspace', 'Library', 'Calendar', 'Automations', 'Playground'].filter(function (name) { return /^[WP]/.test(name) || has(name); }).map(function (name) { return mi('page:' + name.toLowerCase(), D['user:' + (name === 'Library' ? 'Notes' : name)], name, ctx.pin(name.toLowerCase())); }).join('') +
         '<button type="button" class="mi sub" data-act="do:sidebar" data-sub="sidebar">' + I.panel + '<span class="label">Sidebar</span><span class="chev">' + I.chevronRightAlt + '</span></button>' +
         '<hr>' +
         mi('users', D['user:Admin Panel'], 'User Management') +
-        mi('settings', D['user:Settings'], 'Settings', '<span class="kbd">Ctrl+.</span>') +
+        mi('settings', D['user:Settings'], 'Settings', '<span class="kbd" data-hotkey="Open Settings"></span>') +
         mi('signout', D['user:Sign Out'], 'Sign Out');
     },
     emoji: function (el) {
@@ -2435,7 +2356,7 @@ ${DRAW.script()}
     el.className = 'tdp-menu chat-menu app-dropdown-menu select-none rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 shadow-lg';
     el.innerHTML = M.item('share', D['tabchat:Share'], 'Share') + subItem('download', D['tabchat:Download'], 'Download') +
       M.item('rename', D['tabchat:Rename'], 'Rename') + M.item('copy', D['tabchat:Copy'], 'Copy') + '<hr>' +
-      M.item('archive', D['tabchat:Archive'], 'Archive') + M.item('delete', D['tabchat:Delete'], 'Delete') + '<hr>' +
+      (!window.__tdpPages || window.__tdpPages.shown('Chat/Archive') ? M.item('archive', D['tabchat:Archive'], 'Archive') : '') + M.item('delete', D['tabchat:Delete'], 'Delete') + '<hr>' +
       subItem('tags', D['tabchat:Tags'], 'Tags');
   });
   // Tags.svelte: the chat's tags, an input that adds one on Enter
@@ -2547,7 +2468,7 @@ ${DRAW.script()}
     if (window.__tdpState) window.__tdpState.save();
   }
   window.addEventListener('keydown', function (e) {
-    if (openModal && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!window.__tdpDialogs.escape()) closeModal(); }
+    if (openModal && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!window.__tdpDialogs.escape() && !(isOpen() && openModal === shown.panel && shown.escape())) closeModal(); }
   }, true);
 
   ['sidebar-search-button', 'rail-search-button'].forEach(function (id) {
@@ -2564,9 +2485,14 @@ ${DRAW.script()}
     ['Capabilities', ['a:Integrations', 'a:Documents', 'a:Web Search', 'a:Images & Videos', 'a:Audio', 'a:Functions', 'Legacy']]
   ];
   var LEGACY = ['a:Code Execution', 'a:Pipelines'];
+  // fullWidthTabs there: the others are as wide as a chat
+  var WIDE = ['p:Archived Chats', 'p:Usage', 'a:Analytics', 'a:Models', 'a:Users', 'a:Groups', 'a:Functions'];
   function isLightNow() { return document.documentElement.classList.contains('light'); }
   // The pages but Themes, from mock/search.js and mock/places.js
   var PAGES = {};
+  // The designer's tabs that have a file in mock/: draw(place, { lists, pick, mark }), show(now), and
+  // escape() if there is something to close first. One that needs no catalog says so with \`alone\`
+  var TABS = {};
 
   // ---- The Themes tabs of Theme Designer Pro ----
   // What there is to pick, and what is in use, comes from the page around this
@@ -2576,9 +2502,9 @@ ${DRAW.script()}
   var PARTS = [['themes', '🎭 Themes'], ['lch', '🎨 Core Palette'], ['custom', '✏️ Style Overrides'], ['canvas', '✨ Canvas FX'], ['bg', '🌈 Gradient'], ['surfaces', '🪟 Surfaces'], ['backgrounds', '🖼️ Backgrounds']];
   var TOLD = {
     custom: ['Style Overrides', 'Write CSS for whatever the palette doesn\\'t reach, and keep your snippets in a gallery. Manual Overrides set single colors by name.'],
-    surfaces: ['Surfaces', 'Set how solid the sidebar, the message box, menus and dialogs are, and how much they blur what is behind them. Solid, Frosted, Glass and Clear are four looks to start from.'],
     backgrounds: ['Backgrounds', 'Put a picture behind pages such as Workspace, Calendar or Settings, and set how strongly a chat\\'s own background image and a model\\'s show through.']
   };
+  function ownTab() { var tab = TABS[designer.part]; return tab && (designer.lists || tab.alone) ? tab : null; }
   var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
   function title(name, count) { return '<div class="td-title">' + name + (count ? ' <span>| ' + count + '</span>' : '') + '</div>'; }
   function card(kind, file, inside, off) {
@@ -2589,6 +2515,7 @@ ${DRAW.script()}
   }
   function partHtml() {
     var l = designer.lists, mode = isLightNow() ? 'light' : 'dark', told = TOLD[designer.part];
+    if (ownTab()) return '';
     if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
     if (designer.part === 'lch') {
       return title('Core Palette') + '<div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
@@ -2597,13 +2524,8 @@ ${DRAW.script()}
     }
     if (!l) return '<div class="set-empty">Loading the gallery…</div>';
     if (designer.part === 'canvas') {
-      return title('Canvas FX', l.fx.length) + '<div class="td-grid">' + card('none', '', '<b>None</b>') + l.fx.map(function (x) {
+      return title('Canvas FX', l.fx.length) + '<div class="td-grid">' + card('none', 'fx', '<b>None</b>') + l.fx.map(function (x) {
         return card('fx', x.file, '<span class="td-tags">' + esc(x.off || x.tags || 'Animation') + '</span><b>' + esc(x.name) + '</b>', x.off);
-      }).join('') + '</div>';
-    }
-    if (designer.part === 'bg') {
-      return title('Gradient', l.gradients.length) + '<div class="td-grid">' + card('none', '', '<b>None</b>') + l.gradients.map(function (x) {
-        return card('gradient', x.file, '<span class="td-grad" style="' + esc(x.style) + '"></span><b>' + esc(x.name) + '</b>');
       }).join('') + '</div>';
     }
     return title('Theme Gallery', l.themes.length) + '<div class="td-grid">' + l.themes.map(function (x) {
@@ -2622,7 +2544,8 @@ ${DRAW.script()}
     var now = designer.now || {};
     host.querySelectorAll('.td-card').forEach(function (b) {
       var k = b.dataset.pick;
-      b.setAttribute('aria-pressed', k === 'none' ? !now.fx && !now.gradient && !now.own : !!now[k] && now[k] === b.dataset.file);
+      // None has the part it empties in place of a file
+      b.setAttribute('aria-pressed', k === 'none' ? !(now.on || now)[b.dataset.file] : !!now[k] && now[k] === b.dataset.file);
     });
     ['h', 'c', 'l'].forEach(function (k) {
       var input = host.querySelector('[data-slide="' + k + '"]'), v = Number(now[k]);
@@ -2631,6 +2554,7 @@ ${DRAW.script()}
       if (k === 'h') host.style.setProperty('--td-hue', v);
       host.querySelector('[data-out="' + k + '"]').textContent = k === 'h' ? Math.round(v) + '°' : k === 'c' ? (v / 1000).toFixed(3) : Math.round(v) + '%';
     });
+    if (ownTab()) ownTab().show(now);
   }
 
   function navHtml(sel, q) {
@@ -2638,7 +2562,7 @@ ${DRAW.script()}
       var on = sel === id, dot = id.slice(2) === 'Themes' && id[0] === designer.of;
       return '<button type="button" class="set-item' + (on ? ' active' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tab="' + id + '">' + (D['set:' + id] || '') + '<span>' + (label || id.slice(2)) + '</span>' + (dot ? '<i class="set-dot" data-tip="In use"></i>' : '') + '</button>';
     }
-    function has(id) { return !q || id.replace(/^[pa]:/, '').toLowerCase().indexOf(q) !== -1; }
+    function has(id) { return (id !== 'p:Personalization' || window.__tdpPages.has('Memories')) && (id !== 'p:Usage' || window.__tdpPages.shown('Settings/Usage')) && (!q || id.replace(/^[pa]:/, '').toLowerCase().indexOf(q) !== -1); }
     var out = '';
     NAV.forEach(function (group) {
       var legacy = LEGACY.filter(has), open = !!q || LEGACY.indexOf(sel) !== -1;
@@ -2675,9 +2599,11 @@ ${DRAW.script()}
       var isTheme = sel.slice(2) === 'Themes';
       nav();
       main.innerHTML = isTheme ? themesPage(sel[0]) :
-        '<nav class="set-crumbs" aria-label="Breadcrumb"><span>Settings</span>' + I.chevronRight + '<b>' + sel.slice(2) + '</b></nav><div class="set-scroll">' + PAGES[sel]() + '</div>' + window.__tdpDialogs.foot(sel);
+        '<nav class="set-crumbs" aria-label="Breadcrumb"><span>Settings</span>' + I.chevronRight + '<b>' + sel.slice(2) + '</b></nav><div class="set-scroll' + (WIDE.indexOf(sel) !== -1 ? ' wide' : '') + '">' + PAGES[sel]() + '</div>' + window.__tdpDialogs.foot(sel);
+      if (!isTheme && PAGES[sel].drawn) PAGES[sel].drawn();
       var at = null;
       scroller().addEventListener('scroll', function () { clearTimeout(at); at = setTimeout(save, 150); }, { passive: true });
+      if (isTheme && ownTab()) ownTab().draw(main.querySelector('.td-body'), { lists: designer.lists, pick: pick, mark: function () { showNow(main); } });
       if (isTheme) showNow(main);
       save();
     }
@@ -2695,9 +2621,10 @@ ${DRAW.script()}
       var l = e.target.closest('[data-legacy]');
       if (l) { var box = items.querySelector('.set-legacy'); box.hidden = !box.hidden; l.setAttribute('aria-expanded', !box.hidden); }
     });
-    function pick(change) {
+    // isLive: the page answers without building this frame anew
+    function pick(change, isLive) {
       if (designer.of !== sel[0]) { designer.of = sel[0]; nav(); }
-      if (window.__tdpState) window.__tdpState.send();
+      if (window.__tdpState && !isLive) window.__tdpState.send();
       try { parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: change }, '*'); } catch (e) {}
     }
     main.addEventListener('click', function (e) {
@@ -2723,7 +2650,9 @@ ${DRAW.script()}
       change[e.target.dataset.slide] = Number(e.target.value);
       pick(change);
     });
+    main.addEventListener('tdp:pick', function (e) { pick(e.detail); });
     q.addEventListener('input', nav);
+    window.addEventListener('tdp:features', function () { if (m.isConnected) nav(); });
     m.querySelector('.set-back').addEventListener('click', closeModal);
     // Where its lists have yet to go back to. Until then that is where they are,
     // or the next rebuild would open them at the top.
@@ -2732,6 +2661,7 @@ ${DRAW.script()}
       panel: m,
       state: function () { return Object.assign({ tab: sel }, ahead || { top: scroller().scrollTop, nav: items.scrollTop, left: items.scrollLeft }); },
       now: function () { if (sel.slice(2) === 'Themes') showNow(main); },
+      escape: function () { var tab = sel.slice(2) === 'Themes' && ownTab(); return !!tab && !!tab.escape && tab.escape(); },
       draw: draw
     };
     draw();
@@ -2773,10 +2703,6 @@ ${DRAW.script()}
     window.__tdpState.add('settings', function () { return Object.assign({ part: designer.part, of: designer.of }, isOpen() ? shown.state() : {}); });
     if (was.tab) settings(was.tab, was);
   }
-  window.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); settings(); }
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); window.__tdpDialogs.search(); }
-  });
   // common/ConfirmDialog.svelte: a w-[32rem] rounded-3xl box, Cancel and Confirm
   function confirmBox(title, text, onYes, label) {
     var m = modal('confirm-panel bg-base-0 dark:bg-base-900', '<div class="cf-title">' + esc(title) + '</div><div class="cf-text">' + esc(text) + '</div>' +
@@ -2795,10 +2721,10 @@ ${DRAW.script()}
     atStake: function () { return !!designer.now.changed; }, settings: settings, toast: toast, confirm: confirmBox, modal: modal, closeModal: closeModal, tags: TAGS,
     // mock/places.js and mock/search.js add the pages, the list's fades, search, share, escape
     // and foot. Then Settings is opened again if it was open
-    pages: PAGES, fades: '', reopen: reopenSettings };
+    pages: PAGES, parts: TABS, fades: '', reopen: reopenSettings };
 })();
 
-// What the page around this frame says: the text size and the palette
+// What the page around this frame says: the text size, the palette and other parts of the theme
 (function () {
   var root = document.documentElement;
   window.addEventListener('message', function (e) {
@@ -2813,10 +2739,14 @@ ${DRAW.script()}
       // The home page's hue slider recolors the mock without rebuilding it
       Object.keys(d.vars).forEach(function (k) {
         var v = d.vars[k];
-        if (/^--(color-gray-\\d+|app-base-\\d+|app-bg|app-fg|tdp-accent(-2|-3)?)$/.test(k) && typeof v === 'string' && !/[;{}<]/.test(v)) root.style.setProperty(k, v);
+        if (/^--(color-gray-\\d+|app-base-\\d+|app-bg|app-fg|tdp-accent(-2|-3)?)$/.test(k) && typeof v === 'string' && !/[;{}<]/.test(v)) { if (!window.__tdpHold || !window.__tdpHold(k, v)) root.style.setProperty(k, v); }
         else if (/^--tdp-(hue|chroma)$/.test(k) && isFinite(Number(v))) root.style.setProperty(k, String(Number(v)));
       });
       window.dispatchEvent(new Event('tdp-palette'));
+    } else if (d.kind === 'css' && /^theme-/.test(d.id) && typeof d.css === 'string') {
+      // A part of the theme, such as the gradient, while somebody changes it
+      var style = document.getElementById(d.id);
+      if (style && style.tagName === 'STYLE') style.textContent = d.css;
     }
   });
 })();
@@ -2842,6 +2772,18 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     stage.appendChild(frame);
     return frame;
   }
+
+  // The code of Theme Designer Pro and its Launcher, for the editor in the mock. It comes from GitHub, so
+  // it is the latest there. This page keeps it, as the frame is built anew all the time
+  const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || [])].map((it) => it.source).filter(Boolean);
+  const code = {};
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.__tdpPreview !== true || d.kind !== 'code' || !SOURCES.includes(d.source)) return;
+    code[d.source] = code[d.source] || fetch(window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
+    const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'code', source: d.source }, data), '*'); } catch (err) {} };
+    code[d.source].then((text) => answer({ text }), () => { delete code[d.source]; answer({ failed: true }); });
+  });
 
   // ---- Shared with the home page and the gallery cards ----
 
@@ -2881,7 +2823,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
 
   // The Themes tab in the mock's Settings. A theme, animation or gradient
   // picked there is previewed in place of this one, in the same mock.
-  let designer = null; // { now(), tune(palette), setMode(key) } of what is shown
+  let designer = null; // { now(), tune(palette), surface(change), gradient(settings), setMode(key), mode() } of what is shown
   let catalog = null;
   function catalogThen(use) {
     if (catalog) use(catalog);
@@ -2905,6 +2847,15 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       else if (what.palette) {
         const vars = designer.tune(what.palette);
         try { win.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
+        tellDesigner(win);
+      }
+      else if (what.surfaces) {
+        const css = designer.surface(what.surfaces);
+        try { win.postMessage({ __tdpPreview: true, kind: 'css', id: 'theme-surfaces', css }, '*'); } catch (e) {}
+        tellDesigner(win);
+      }
+      else if (what.gradientSettings) {
+        designer.gradient(what.gradientSettings);
         tellDesigner(win);
       }
       else if (what.theme) previewTheme(what.theme, true);
@@ -3101,9 +3052,14 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   // Shared: mount the mock UI over an effect layer, with mode pills and what else goes in the box
   const plain = { h: 250, c: 0, l: 20 }; // the designer's start, which is Open WebUI's own grey
   let effectPalette = null; // null until something is picked or changed in the mock's Themes tab
-  function mockOverEffect(defaultMode, inUse, kept, controls = []) {
+  // inUse(gradient) says what is picked. `behind` is there when the effect is a gradient:
+  // { settings, paint(settings, light) }
+  function mockOverEffect(defaultMode, inUse, kept, controls = [], behind = null) {
     const before = kept && designer ? designer.now() : null;
     effectPalette = before && { h: before.h, c: before.c, l: before.l };
+    let surfaces = SURFACES.read(before && before.surfaces);
+    // Without one, the builder keeps the last, turned off
+    let gradient = behind ? behind.settings : GRADIENT.clean({ ...(before && before.gradientSettings), gradientEnabled: false });
     let frame = null, shown = defaultMode;
     const renderMode = (modeKey) => {
       if (frame) frame.remove();
@@ -3113,16 +3069,30 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       // that don't paint a background rely on it, and the light sidebar's
       // gray-50 wash only reads correctly over white).
       stage.style.background = modeKey === 'light' ? '#ffffff' : '';
-      frame = mountMock({ modeKey, vars: themeVars(effectPalette, modeKey), transparent: true });
+      if (behind) behind.paint(gradient, modeKey === 'light');
+      frame = mountMock({ modeKey, vars: themeVars(effectPalette, modeKey), surfaces: SURFACES.css(surfaces, modeKey), transparent: true });
     };
     const pills = pillGroup(['dark', 'light'], defaultMode, renderMode);
     controlsEl.append(pills, ...controls);
     addMockNote();
     designer = {
-      now: () => Object.assign({}, plain, effectPalette, inUse),
+      now: () => Object.assign({}, plain, effectPalette, inUse(gradient), { gradientSettings: gradient, surfaces: SURFACES.now(surfaces) }),
       tune(palette) {
         effectPalette = Object.assign({}, plain, effectPalette, palette);
         return themeVars(effectPalette, shown);
+      },
+      surface(change) {
+        surfaces = Object.assign({}, surfaces, change);
+        return SURFACES.css(surfaces, shown);
+      },
+      gradient(settings) {
+        gradient = { ...gradient, ...settings };
+        if (behind) behind.paint(gradient, shown === 'light');
+        else if (gradient.gradientEnabled) { // in place of the animation
+          turn++;
+          openOverlay(MADE, true);
+          showGradient(gradient, modeNow(true), true);
+        }
       },
       setMode: (key) => pickPill(pills, key),
       mode: () => shown,
@@ -3138,7 +3108,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     turn++;
     const mode = modeNow(true);
     openOverlay('No background', true);
-    const mock = mockOverEffect(mode, {}, true);
+    const mock = mockOverEffect(mode, () => ({}), true);
     active = { destroy: () => mock.remove() };
   }
 
@@ -3147,18 +3117,32 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
       if (!g) return;
       const mode = modeNow(kept);
-      const layers = gradientLayers(g);
-      if (!layers) throw new Error('gradient has no renderable stops');
-      const bgEl = document.createElement('div');
-      bgEl.className = 'preview-gradient-bg';
-      applyGradientToEl(bgEl, layers);
-      stage.appendChild(bgEl);
-      const mock = mockOverEffect(mode, { gradient: item.file }, kept);
-      active = { destroy: () => mock.remove() };
+      const settings = GRADIENT.fromPreset(g);
+      if (!gradientLayers(settings)) throw new Error('gradient has no renderable stops');
+      showGradient(settings, mode, kept);
       setStatus('');
     } catch (err) {
       setStatus('Could not load this gradient: ' + err.message);
     }
+  }
+
+  // A preset, or what somebody makes of one in the builder of the mock's Themes tab
+  const MADE = 'Your gradient';
+  function showGradient(settings, mode, kept) {
+    const bgEl = document.createElement('div');
+    bgEl.className = 'preview-gradient-bg';
+    stage.appendChild(bgEl);
+    const keepPace = GRADIENT.paced(bgEl);
+    const itemOf = (gradient) => (catalog ? catalog.gradients : []).find((g) => g.file === GRADIENT.presetOf(gradient, catalog.gradients));
+    const mock = mockOverEffect(mode, (gradient) => ({ gradient: gradient.gradientEnabled && (itemOf(gradient) || {}).file || '', on: { gradient: gradient.gradientEnabled } }), kept, [], {
+      settings,
+      paint(gradient, light) {
+        applyGradientToEl(bgEl, gradient.gradientEnabled ? gradientLayers(gradient, light) : null);
+        keepPace();
+        if (catalog) titleEl.textContent = (itemOf(gradient) || { name: MADE }).name;
+      },
+    });
+    active = { destroy: () => mock.remove() };
   }
 
   async function previewCanvasFx(item, kept) {
@@ -3194,7 +3178,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
         controls.push(wrap);
       }
 
-      const mock = mockOverEffect(mode, { fx: item.file }, kept, controls);
+      const mock = mockOverEffect(mode, () => ({ fx: item.file }), kept, controls);
       active = { destroy() { engine.destroy(); mock.remove(); } };
     } catch (err) {
       setStatus('Could not load this script: ' + err.message);
@@ -3211,10 +3195,16 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       const first = present.includes(modeNow(kept)) ? modeNow(kept) : present[0];
       let frame = null, shown = first, pills = null;
       designer = {
-        now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, own: !!(theme[shown].canvasEnabled || theme[shown].gradientEnabled) }),
+        now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
         tune(palette) {
           setBase(theme[shown], palette);
           return themeVars(theme[shown], shown);
+        },
+        surface: (change) => SURFACES.css(Object.assign(theme[shown], change), shown),
+        gradient(settings) {
+          Object.assign(theme[shown], settings);
+          const css = gradientCss(theme[shown].gradientEnabled ? gradientLayers(theme[shown], shown === 'light') : null);
+          try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'css', id: 'theme-gradient', css }, '*'); } catch (e) {}
         },
         setMode: (key) => { if (pills) pickPill(pills, key); },
         mode: () => shown,
@@ -3235,6 +3225,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
           customCSS: mode.customCssEnabled !== false ? mode.customCSS || '' : '',
           canvasScript: hasCanvas ? mode.canvasScript : null,
           gradient: gLayers,
+          surfaces: SURFACES.css(mode, modeKey),
         });
       };
 

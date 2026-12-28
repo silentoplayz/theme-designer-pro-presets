@@ -12,7 +12,7 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "## A gradient\n\n- Costs next to nothing, looks the same on every device\n- Good for a theme that people have open all day\n- Turn **Strength** down before you give up on one. Below 100% every color fades toward the page\n- [Sapphire](/themes/sapphire), [Emerald](/themes/emerald) and [Amethyst](/themes/amethyst) are gradients with glass on top\n\n## An animation (Canvas FX)\n\n- Runs beside the page, so typing stays smooth, but the device still has to draw it\n- Line drawings and particles are light. Full-screen shaders are the heaviest\n- It should be something you stop seeing after a minute. If you're still watching it, it's too busy\n- **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default\n- [Koi Pond](/themes/koi_pond) and [ASCII Moonlit](/themes/ascii_moonlit) stay calm, [Matrix Rain](/themes/matrix_rain) doesn't try to\n\n## A picture\n\n- Not part of a theme file. Each person sets a **Chat Background Image** in Open WebUI's **Settings > Preferences**\n- The designer's **Backgrounds** tab decides how much of it shows, and can give the workspace, the calendar or the sign-in page a picture of its own\n- [Frosted Glass](/themes/frosted_glass) is made for this: bring your own picture, it brings the glass\n\n## Both?\n\nA gradient and an animation can run together in the designer. (The Studio takes one at a time.) The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order."
+   "md": "## A gradient\n\n- Costs next to nothing, looks the same on every device\n- Good for a theme that people have open all day\n- Turn **Strength** down before you give up on one. Below 100% every color fades toward the page\n- [Sapphire](/themes/sapphire), [Emerald](/themes/emerald) and [Amethyst](/themes/amethyst) are gradients with glass on top\n\n## An animation (Canvas FX)\n\n- Runs beside the page, so typing stays smooth, but the device still has to draw it\n- Line drawings and particles are light. Full-screen shaders are the heaviest\n- It should be something you stop seeing after a minute. If you're still watching it, it's too busy\n- **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default\n- [Koi Pond](/themes/koi_pond) and [ASCII Moonlit](/themes/ascii_moonlit) stay calm, [Matrix Rain](/themes/matrix_rain) doesn't try to\n\n## A picture\n\n- Not part of a theme file. Each person sets a **Chat Background Image** in Open WebUI's **Settings > Preferences**\n- The designer's **Backgrounds** tab decides how much of it shows, and can give the workspace, the calendar or the sign-in page a picture of its own\n- [Frosted Glass](/themes/frosted_glass) is made for this: bring your own picture, it brings the glass\n\n## Both?\n\nA gradient and an animation can run together. The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order."
   },
   {
    "id": "backup",
@@ -970,7 +970,7 @@ window.TDPMock.contents = {
    "age": 15840,
    "made": 246240,
    "folder": "theme-work",
-   "html": "<main>\n<h1>Brand color to palette</h1>\n<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI.</p>\n<div class=\"row\"><input type=\"color\" id=\"color\" aria-label=\"Your color\"><input type=\"text\" id=\"hex\" size=\"9\" aria-label=\"Your color as hex\"><span class=\"row\" id=\"strength\" role=\"group\" aria-label=\"How strong\"><button data-c=\"8\">Hint</button><button data-c=\"20\">Normal</button><button data-c=\"34\">Strong</button></span></div>\n<h2>Dark</h2><div id=\"dark\"></div>\n<h2>Light</h2><div id=\"light\"></div>\n<h2>Take it along</h2>\n<div class=\"row\"><button id=\"put\">Put the palette on</button><button id=\"copy\">Copy as a theme file</button><small id=\"said\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It gives your color to links and to the message box while you type. The palette alone sets only the grays.</small></p>\n<pre class=\"card\" id=\"file\" tabindex=\"0\"></pre>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst STEPS = { 50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.2, 950: 0.16 };\nconst toHex = (rgb) => '#' + rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('');\nfunction fromOklch(l, c, h) {\n  const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);\n  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3, M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;\n  return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];\n}\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nfunction toOklch(hex) {\n  const [r, g, b] = linear(hex), L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);\n  const l = 0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, x = 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, y = 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S;\n  return [l, Math.hypot(x, y), (Math.atan2(y, x) * 180 / Math.PI + 360) % 360];\n}\nconst bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\n// Open WebUI shows no accent by itself\nconst CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };\nlet color = '#7c3aed', chroma = 20;\n// The color itself where it can be read on the page, else the nearest lightness that can\nfunction accent(page, up) {\n  const [l, c, h] = toOklch(color);\n  let hex = color;\n  for (let i = 0; ratio(hex, page) < 4.5 && i < 100; i++) hex = toHex(fromOklch(l + (up ? 1 : -1) * i / 100, c, h));\n  return hex;\n}\nfunction mode(name, h, c, l) {\n  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));\n  const page = name === 'dark' ? steps[900] : toHex(fromOklch(1, c / 1000, h)), hex = accent(page, name === 'dark');\n  $(name).innerHTML = `<div style=\"display:flex;border-radius:10px;overflow:hidden\">${Object.entries(steps).map(([step, s]) => `<span title=\"${step}: ${s}\" style=\"flex:1;height:34px;background:${s}\"></span>`).join('')}</div>\n    <div class=\"card row\" style=\"margin-top:8px;background:${page};color:${name === 'dark' ? steps[100] : steps[700]}\"><span>Text on your page, <span style=\"color:${hex};text-decoration:underline\">a link in your color</span>, <span style=\"color:${name === 'dark' ? steps[500] : steps[600]}\">and the small print</span></span></div>\n    <p style=\"margin-top:6px\"><small>Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${(Math.floor(ratio(hex, page) * 100) / 100).toFixed(2)}${hex === color ? ', your color as it is' : ', your color ' + (name === 'dark' ? 'lighter' : 'darker') + ', so that it can be read'}.</small></p>`;\n  return { h, c, l, accent: hex };\n}\nfunction draw() {\n  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;\n  $('color').value = color;\n  if (document.activeElement !== $('hex')) $('hex').value = color;\n  document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));\n  const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);\n  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark, ...CSS }, light: { ...light, ...CSS } }, null, 2);\n  $('put').dataset.go = `/palette/${dark.h}-${dark.c}-${dark.l}`;\n}\n$('color').oninput = (e) => { color = e.target.value; draw(); };\n$('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };\n$('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };\n$('copy').onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents($('file'));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  $('said').textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';\n};\ndraw();\n</script>"
+   "html": "<main>\n<h1>Brand color to palette</h1>\n<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI.</p>\n<div class=\"row\"><input type=\"color\" id=\"color\" aria-label=\"Your color\"><input type=\"text\" id=\"hex\" size=\"9\" aria-label=\"Your color as hex\"><span class=\"row\" id=\"strength\" role=\"group\" aria-label=\"How strong\"><button data-c=\"8\">Hint</button><button data-c=\"20\">Normal</button><button data-c=\"34\">Strong</button></span></div>\n<h2>Dark</h2><div id=\"dark\"></div>\n<h2>Light</h2><div id=\"light\"></div>\n<h2>Take it along</h2>\n<div class=\"row\"><button id=\"put\">Put the palette on</button><button id=\"copy\">Copy as a theme file</button><small id=\"said\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It gives your color to links and to the message box while you type. The palette alone sets only the grays.</small></p>\n<pre class=\"card\" id=\"file\" tabindex=\"0\"></pre>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst STEPS = { 50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14 };\nconst toHex = (rgb) => '#' + rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('');\nfunction fromOklch(l, c, h) {\n  const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);\n  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3, M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;\n  return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];\n}\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nfunction toOklch(hex) {\n  const [r, g, b] = linear(hex), L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);\n  const l = 0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, x = 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, y = 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S;\n  return [l, Math.hypot(x, y), (Math.atan2(y, x) * 180 / Math.PI + 360) % 360];\n}\nconst bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\n// Open WebUI shows no accent by itself\nconst CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };\nlet color = '#7c3aed', chroma = 20;\n// The color itself where it can be read on the page, else the nearest lightness that can\nfunction accent(page, up) {\n  const [l, c, h] = toOklch(color);\n  let hex = color;\n  for (let i = 0; ratio(hex, page) < 4.5 && i < 100; i++) hex = toHex(fromOklch(l + (up ? 1 : -1) * i / 100, c, h));\n  return hex;\n}\nfunction mode(name, h, c, l) {\n  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));\n  const page = name === 'dark' ? steps[900] : toHex(fromOklch(1, c / 1000, h)), hex = accent(page, name === 'dark');\n  $(name).innerHTML = `<div style=\"display:flex;border-radius:10px;overflow:hidden\">${Object.entries(steps).map(([step, s]) => `<span title=\"${step}: ${s}\" style=\"flex:1;height:34px;background:${s}\"></span>`).join('')}</div>\n    <div class=\"card row\" style=\"margin-top:8px;background:${page};color:${name === 'dark' ? steps[100] : steps[700]}\"><span>Text on your page, <span style=\"color:${hex};text-decoration:underline\">a link in your color</span>, <span style=\"color:${name === 'dark' ? steps[500] : steps[600]}\">and the small print</span></span></div>\n    <p style=\"margin-top:6px\"><small>Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${(Math.floor(ratio(hex, page) * 100) / 100).toFixed(2)}${hex === color ? ', your color as it is' : ', your color ' + (name === 'dark' ? 'lighter' : 'darker') + ', so that it can be read'}.</small></p>`;\n  return { h, c, l, accent: hex };\n}\nfunction draw() {\n  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;\n  $('color').value = color;\n  if (document.activeElement !== $('hex')) $('hex').value = color;\n  document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));\n  const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);\n  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark, ...CSS }, light: { ...light, ...CSS } }, null, 2);\n  $('put').dataset.go = `/palette/${dark.h}-${dark.c}-${dark.l}`;\n}\n$('color').oninput = (e) => { color = e.target.value; draw(); };\n$('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };\n$('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };\n$('copy').onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents($('file'));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  $('said').textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';\n};\ndraw();\n</script>"
   },
   {
    "id": "contrast-checker",
@@ -1330,7 +1330,7 @@ window.TDPMock.contents = {
      },
      {
       "name": "designer-tour.md",
-      "text": "# A tour of the designer\n\nAn admin finds it in Settings > Themes, in the Admin section. With personal themes on, everyone has a Themes tab of their own.\n\n- **Themes**: your gallery and the community's themes\n- **Core Palette**: hue, chroma, lightness, accents, single colors with a lock, the contrast report\n- **Style Overrides**: custom CSS\n- **Canvas FX**: animations\n- **Gradient**: up to 16 colors, still or moving\n- **Surfaces**: opacity and blur of nine layers\n- **Backgrounds**: pictures for pages\n\nAt the top: AI (a few words become a palette), Updates, JSON, CSS and Docs. At the bottom: Live / Draft, Undo, Redo and Sync.\n\nEverything saves by itself. In Live, everyone sees a change at once, so switch to Draft before you try things.\n"
+      "text": "# A tour of the designer\n\nAn admin finds it in Settings > Themes, in the Admin section. With personal themes on, everyone has a Themes tab of their own.\n\n- **Themes**: your gallery and the community's themes\n- **Core Palette**: hue, chroma, lightness, accents, single colors with a lock, the contrast report\n- **Style Overrides**: custom CSS\n- **Canvas FX**: animations\n- **Gradient**: linear, radial or a mesh of points, up to 16 colors, still or moving, and a gallery of presets\n- **Surfaces**: opacity and blur of nine layers\n- **Backgrounds**: pictures for pages\n\nAt the top: AI (a few words become a palette), Updates, JSON, CSS and Docs. At the bottom: Live / Draft, Undo, Redo and Sync.\n\nEverything saves by itself. In Live, everyone sees a change at once, so switch to Draft before you try things.\n"
      },
      {
       "name": "install.md",
@@ -1354,7 +1354,7 @@ window.TDPMock.contents = {
     "files": [
      {
       "name": "glass.md",
-      "text": "# Glass\n\nA blurred panel needs a tint, or text on it gets lost over a bright picture.\n\nIn **Surfaces**, start from the look **Frosted** or **Glass** and change one row at a time:\n\n- Sidebar: 70% opacity, 12 px blur\n- Menus and tooltips: 85%, 16 px. People read small text in them\n- Dialogs: 90%, 20 px. Settings is one big dialog\n- Leave **Buttons** solid\n\nGlass needs something behind it. Over a plain page it only costs power.\n"
+      "text": "# Glass\n\nA blurred panel needs a tint, or text on it gets lost over a bright picture.\n\nIn **Surfaces**, start from the look **Frosted** or **Glass** and change one row at a time:\n\n- Sidebar: 70% opacity, 12 px blur\n- Menus and tooltips: 85%, 16 px. People read small text in them\n- Dialogs: 90%, 20 px. Settings isn't one of them. It's a page, and the list at its side goes by the Sidebar row\n- Leave **Buttons** solid\n\nGlass needs something behind it. Over a plain page it only costs power.\n"
      },
      {
       "name": "gradients.md",
@@ -1520,39 +1520,261 @@ window.TDPMock.contents = {
   ],
   "tools": [
    {
+    "id": "contrast_meter",
     "name": "Contrast Meter",
     "owner": "You",
     "minutes": 420,
     "about": "Measures the contrast of two colors, and finds the nearest color that passes",
     "version": "1.3.0",
+    "valves": [],
     "text": "\"\"\"\ntitle: Contrast Meter\nversion: 1.3.0\ndescription: Measures the contrast of two colors, and finds the nearest color that passes\n\"\"\"\n\n\ndef _channels(color: str) -> list:\n    \"\"\"'#2dd4bf' or '#fff' as three numbers from 0 to 1.\"\"\"\n    digits = color.strip().lstrip(\"#\")\n    if len(digits) == 3:\n        digits = \"\".join(digit * 2 for digit in digits)\n    if len(digits) != 6:\n        raise ValueError(f\"{color} is no hex color such as #2dd4bf\")\n    return [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]\n\n\ndef _light(channels: list) -> float:\n    \"\"\"The relative luminance of WCAG 2.\"\"\"\n    r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels)\n    return 0.2126 * r + 0.7152 * g + 0.0722 * b\n\n\ndef _ratio(a: list, b: list) -> float:\n    low, high = sorted((_light(a), _light(b)))\n    return (high + 0.05) / (low + 0.05)\n\n\nclass Tools:\n    async def contrast(self, text: str, background: str) -> str:\n        \"\"\"\n        Measure the contrast of a text color on a background.\n        :param text: The color of the text, as hex.\n        :param background: The color behind it, as hex.\n        \"\"\"\n        ratio = _ratio(_channels(text), _channels(background))\n        # Rounded down: 4.499 doesn't pass\n        shown = int(ratio * 100) / 100\n        levels = [(\"normal text\", 4.5), (\"large text\", 3), (\"strict, AAA\", 7)]\n        return f\"{shown:.2f} to 1. \" + \", \".join(f\"{name}: {'passes' if ratio >= least else 'fails'}\" for name, least in levels)\n\n    async def nearest_passing(self, text: str, background: str, least: float = 4.5) -> str:\n        \"\"\"\n        Find the color nearest to the text color that can be read on the background.\n        :param text: The color of the text, as hex.\n        :param background: The color behind it, as hex.\n        :param least: The contrast it has to reach. 4.5 is for normal text, 3 for large text.\n        \"\"\"\n        start, behind = _channels(text), _channels(background)\n        for step in range(101):\n            for end in (1, 0):  # toward white, then toward black\n                # Rounded as the answer is, or it could end up just under\n                color = [round((v + (end - v) * step / 100) * 255) for v in start]\n                if _ratio([v / 255 for v in color], behind) >= least:\n                    return \"#\" + \"\".join(f\"{v:02x}\" for v in color)\n        return \"No color reaches that on this background.\"\n"
    },
    {
+    "id": "theme_designer_pro_launcher",
+    "name": "Theme Designer Pro Launcher",
+    "owner": "You",
+    "minutes": 1440,
+    "about": "Describe a theme in a chat and get it as a card with a live preview, Apply and Undo. Needs the Theme Designer Pro event function 1.17.0 or later, and 1.18.0 for animations the chat model writes.",
+    "version": "2.2.0",
+    "valves": [
+     {
+      "key": "designer_url",
+      "title": "Designer Url",
+      "type": "str",
+      "default": "/api/v1/theme-designer",
+      "about": "Path where the Theme Designer Pro event function serves its page. Must match the event function's designer_url valve, which is always under /api/v1/."
+     },
+     {
+      "key": "background_animations",
+      "title": "Background Animations",
+      "type": "bool",
+      "default": true,
+      "about": "Let a theme from a chat have an animated Canvas FX background from the catalog below. Off, themes are palette, gradient and glass only."
+     },
+     {
+      "key": "model_written_animations",
+      "title": "Model Written Animations",
+      "type": "bool",
+      "default": true,
+      "about": "Let the chat model write a new animation when nothing in the catalog fits. It runs isolated, with no access to the account, the page or the network, and needs Theme Designer Pro 1.18.0. Off, animations come from the catalog only."
+     },
+     {
+      "key": "model_written_css",
+      "title": "Model Written Css",
+      "type": "bool",
+      "default": true,
+      "about": "Let the chat model add its own CSS to a theme. It can't load anything: no @import, and url(), image-set() and src() only with quoted data: URLs such as url(\"data:...\")."
+     },
+     {
+      "key": "canvas_catalog_url",
+      "title": "Canvas Catalog Url",
+      "type": "str",
+      "default": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/canvas-fx-all.json",
+      "about": "Canvas FX bundle the animated backgrounds come from, fetched by the server. The chat model only names one. Scripts from any address but the default run isolated, like those the chat model writes, and need Theme Designer Pro 1.18.0."
+     },
+     {
+      "key": "iframe_height",
+      "title": "Iframe Height",
+      "type": "int",
+      "default": 800,
+      "about": "Height of the designer in pixels when a chat opens it."
+     },
+     {
+      "key": "iframe_scale",
+      "title": "Iframe Scale",
+      "type": "float",
+      "default": 1,
+      "about": "Scale factor for the designer page inside the chat. Lower values fit more content but make it smaller. 1.0 = native size."
+     }
+    ],
+    "funding": "https://buymeacoffee.com/iamg30",
+    "source": "launcher/theme_designer_pro_launcher.py"
+   },
+   {
+    "id": "palette_export",
     "name": "Palette Export",
     "owner": "Jonas Weber",
     "minutes": 7200,
     "about": "Turns a hue, chroma and lightness into the twelve grays of Theme Designer Pro, as CSS variables",
     "version": "1.0.0",
-    "text": "\"\"\"\ntitle: Palette Export\nversion: 1.0.0\ndescription: Turns a hue, chroma and lightness into the twelve grays of Theme Designer Pro, as CSS variables\n\"\"\"\n\nimport math\n\nSTEPS = {50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.2, 950: 0.16}\n\n\ndef _lightness(base: float, lightness: float) -> float:\n    \"\"\"Up to 20% the whole ramp slides. Above it step 50 stays, and the rest closes in on it.\"\"\"\n    if lightness <= 0.2:\n        return base + lightness - 0.2\n    part = min(1, (lightness - 0.2) / 0.8)\n    rise = 0.25 * (1 - (1 - part) ** 2)\n    return 0.98 - (0.98 - base) / 0.78 * (0.78 - rise)\n\n\ndef _hex(l: float, c: float, h: float) -> str:\n    a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))\n    x, y, z = ((l + 0.3963377774 * a + 0.2158037573 * b) ** 3, (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, (l - 0.0894841775 * a - 1.291485548 * b) ** 3)\n    rgb = (\n        4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,\n        -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,\n        -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,\n    )\n    rgb = [min(1, max(0, v)) for v in rgb]\n    return \"#\" + \"\".join(f\"{round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)):02x}\" for v in rgb)\n\n\nclass Tools:\n    async def export(self, hue: float, chroma: float, lightness: float = 20) -> str:\n        \"\"\"\n        Write a palette as CSS variables, the way Theme Designer Pro builds it.\n        :param hue: 0 to 360. 25 is red, 145 green, 250 blue, 310 purple.\n        :param chroma: 0 to 150, in thousandths. 0 is gray, 20 a clear tint, 40 strong.\n        :param lightness: 0 to 100. 20 is where the designer starts.\n        \"\"\"\n        lines = []\n        for step, base in STEPS.items():\n            l = min(0.98, max(0, _lightness(base, lightness / 100)))\n            lines.append(f\"  --app-base-{step}: {_hex(l, chroma / 1000, hue)};\")\n        return \":root {\\n\" + \"\\n\".join(lines) + \"\\n}\"\n"
+    "valves": [],
+    "text": "\"\"\"\ntitle: Palette Export\nversion: 1.0.0\ndescription: Turns a hue, chroma and lightness into the twelve grays of Theme Designer Pro, as CSS variables\n\"\"\"\n\nimport math\n\nSTEPS = {50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14}\n\n\ndef _lightness(base: float, lightness: float) -> float:\n    \"\"\"Up to 20% the whole ramp slides. Above it step 50 stays, and the rest closes in on it.\"\"\"\n    if lightness <= 0.2:\n        return base + lightness - 0.2\n    part = min(1, (lightness - 0.2) / 0.8)\n    rise = 0.25 * (1 - (1 - part) ** 2)\n    return 0.98 - (0.98 - base) / 0.78 * (0.78 - rise)\n\n\ndef _hex(l: float, c: float, h: float) -> str:\n    a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))\n    x, y, z = ((l + 0.3963377774 * a + 0.2158037573 * b) ** 3, (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, (l - 0.0894841775 * a - 1.291485548 * b) ** 3)\n    rgb = (\n        4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,\n        -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,\n        -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,\n    )\n    rgb = [min(1, max(0, v)) for v in rgb]\n    return \"#\" + \"\".join(f\"{round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)):02x}\" for v in rgb)\n\n\nclass Tools:\n    async def export(self, hue: float, chroma: float, lightness: float = 20) -> str:\n        \"\"\"\n        Write a palette as CSS variables, the way Theme Designer Pro builds it.\n        :param hue: 0 to 360. 25 is red, 145 green, 250 blue, 310 purple.\n        :param chroma: 0 to 150, in thousandths. 0 is gray, 20 a clear tint, 40 strong.\n        :param lightness: 0 to 100. 20 is where the designer starts.\n        \"\"\"\n        lines = []\n        for step, base in STEPS.items():\n            l = min(0.98, max(0, _lightness(base, lightness / 100)))\n            lines.append(f\"  --app-base-{step}: {_hex(l, chroma / 1000, hue)};\")\n        return \":root {\\n\" + \"\\n\".join(lines) + \"\\n}\"\n"
    },
    {
-    "name": "Team Calendar",
-    "owner": "Mia Chen",
-    "minutes": 23040,
-    "about": "Says who is away in a week, from a list in its settings",
-    "version": "2.1.0",
-    "text": "\"\"\"\ntitle: Team Calendar\nversion: 2.1.0\ndescription: Says who is away in a week, from a list in its settings\n\"\"\"\n\nimport json\n\nfrom pydantic import BaseModel, Field\n\n\nclass Tools:\n    class Valves(BaseModel):\n        away: str = Field(default='{\"32\": [\"Mia Chen\"], \"33\": [\"Mia Chen\", \"Jonas Weber\"], \"52\": [\"everyone\"]}', description=\"Weeks of the year with who is away, as JSON\")\n\n    def __init__(self):\n        self.valves = self.Valves()\n\n    async def who_is_away(self, week: int) -> str:\n        \"\"\"\n        Say who is away in a week, to pick a good one for a new theme.\n        :param week: The week of the year, 1 to 53.\n        \"\"\"\n        names = json.loads(self.valves.away).get(str(week), [])\n        return f\"Away in week {week}: {', '.join(names)}.\" if names else f\"Everybody is here in week {week}.\"\n"
-   },
-   {
+    "id": "theme_file",
     "name": "Theme File",
     "owner": "Jonas Weber",
     "minutes": 18720,
     "about": "Writes a theme file that Theme Designer Pro can import, and says what is wrong with one",
     "version": "1.1.0",
+    "valves": [],
     "text": "\"\"\"\ntitle: Theme File\nversion: 1.1.0\ndescription: Writes a theme file that Theme Designer Pro can import, and says what is wrong with one\n\"\"\"\n\nimport json\nimport re\n\nRANGES = {\"h\": (0, 360), \"c\": (0, 150), \"l\": (0, 100)}\n\n\nclass Tools:\n    async def make_theme(self, name: str, hue: float, chroma: float, lightness: float = 16, accent: str = \"\", description: str = \"\") -> str:\n        \"\"\"\n        Write a complete theme file for Theme Designer Pro. Save it as .json and drop it on the designer.\n        :param name: The name the gallery shows.\n        :param hue: 0 to 360.\n        :param chroma: 0 to 150. 8 to 30 suits most themes.\n        :param lightness: How light Dark is, 0 to 100. 20 is where the designer starts.\n        :param accent: A color such as #2dd4bf for custom CSS and animations, or empty to have it made from the hue.\n        :param description: One sentence on how it looks.\n        \"\"\"\n        mode = {\"h\": hue, \"accent\": accent.lower()}\n        theme = {\n            \"name\": name,\n            \"description\": description,\n            \"version\": \"1.0.0\",\n            \"dark\": {**mode, \"c\": chroma, \"l\": lightness},\n            # Light wants less color, and its page turns gray below 20. An accent\n            # that glows on black is too pale here, so the designer makes one\n            \"light\": {**mode, \"c\": round(chroma * 0.6), \"l\": 20, \"accent\": \"\"},\n        }\n        problems = self._problems(theme)\n        return \"Not written: \" + \"; \".join(problems) if problems else json.dumps(theme, indent=2, ensure_ascii=False)\n\n    async def check_theme(self, theme: str) -> str:\n        \"\"\"\n        Check a theme file for what would keep Theme Designer Pro from reading it as meant.\n        :param theme: The text of the file.\n        \"\"\"\n        try:\n            data = json.loads(theme)\n        except ValueError as error:\n            return f\"This isn't JSON: {error}\"\n        problems = self._problems(data)\n        return \"Problems: \" + \"; \".join(problems) if problems else \"Nothing wrong with it.\"\n\n    def _problems(self, theme) -> list:\n        if not isinstance(theme, dict):\n            return [\"a theme is one object in { }\"]\n        found = [] if isinstance(theme.get(\"name\"), str) and theme[\"name\"].strip() else [\"it has no name\"]\n        for mode in (\"dark\", \"light\"):\n            data = theme.get(mode)\n            if not isinstance(data, dict):\n                found.append(f\"{mode} is missing\")\n                continue\n            for key, (low, high) in RANGES.items():\n                value = data.get(key)\n                if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:\n                    found.append(f\"{mode}.{key} has to be a number from {low} to {high}\")\n            for key in (\"accent\", \"accent2\", \"accent3\"):\n                if data.get(key) and not re.fullmatch(r\"#[0-9a-fA-F]{6}\", str(data[key])):\n                    found.append(f\"{mode}.{key} has to look like #2dd4bf\")\n        return found\n"
+   },
+   {
+    "id": "team_calendar",
+    "name": "Team Calendar",
+    "owner": "Mia Chen",
+    "minutes": 23040,
+    "about": "Says who is away in a week, from a list in its settings",
+    "version": "2.1.0",
+    "valves": [
+     {
+      "key": "away",
+      "title": "Away",
+      "type": "str",
+      "default": "{\"32\": [\"Mia Chen\"], \"33\": [\"Mia Chen\", \"Jonas Weber\"], \"52\": [\"everyone\"]}",
+      "about": "Weeks of the year with who is away, as JSON"
+     }
+    ],
+    "text": "\"\"\"\ntitle: Team Calendar\nversion: 2.1.0\ndescription: Says who is away in a week, from a list in its settings\n\"\"\"\n\nimport json\n\nfrom pydantic import BaseModel, Field\n\n\nclass Tools:\n    class Valves(BaseModel):\n        away: str = Field(default='{\"32\": [\"Mia Chen\"], \"33\": [\"Mia Chen\", \"Jonas Weber\"], \"52\": [\"everyone\"]}', description=\"Weeks of the year with who is away, as JSON\")\n\n    def __init__(self):\n        self.valves = self.Valves()\n\n    async def who_is_away(self, week: int) -> str:\n        \"\"\"\n        Say who is away in a week, to pick a good one for a new theme.\n        :param week: The week of the year, 1 to 53.\n        \"\"\"\n        names = json.loads(self.valves.away).get(str(week), [])\n        return f\"Away in week {week}: {', '.join(names)}.\" if names else f\"Everybody is here in week {week}.\"\n"
    }
   ]
  },
+ "functions": [
+  {
+   "id": "theme_designer_pro",
+   "name": "Theme Designer Pro",
+   "owner": "You",
+   "minutes": 1440,
+   "about": "Instance-wide theme designer for Open WebUI. Replaces the built-in dark and light modes with fully custom themes for all users, and optionally lets each user design a personal theme of their own. Registers an interactive UI at /api/v1/theme-designer, also opened from a Themes tab in Open WebUI's Admin Settings, and persists themes server-side, publishing them through the Shared Assets Protocol so every user sees the admin's theme from the first paint.",
+   "version": "1.30.0",
+   "valves": [
+    {
+     "key": "enable_canvas_fx",
+     "title": "Enable Canvas Fx",
+     "type": "bool",
+     "default": true,
+     "about": "Allow Canvas FX (JavaScript background animations). When disabled, the Canvas FX tab is hidden and running animations are suppressed."
+    },
+    {
+     "key": "calm_chat_column",
+     "title": "Calm Chat Column",
+     "type": "bool",
+     "default": false,
+     "about": "Let animations fade behind the chat, each by its own Center Calm setting. When disabled, every script's Center Calm counts as 0, so animations show at full strength across the whole page. Takes effect on the next page load."
+    },
+    {
+     "key": "enable_custom_css",
+     "title": "Enable Custom Css",
+     "type": "bool",
+     "default": true,
+     "about": "Allow the Style Overrides (custom CSS) editor. When disabled, the Style Overrides tab is hidden."
+    },
+    {
+     "key": "enable_gradient_builder",
+     "title": "Enable Gradient Builder",
+     "type": "bool",
+     "default": true,
+     "about": "Allow the Gradient Background builder. When disabled, the Gradient tab is hidden."
+    },
+    {
+     "key": "enable_ai_consultant",
+     "title": "Enable Ai Consultant",
+     "type": "bool",
+     "default": true,
+     "about": "Show the AI Consultant in the designer: describe a theme in words, and a model on this instance picks its colors and gradient. Admins can always use it; users can when personal themes are on. Each request is one call to the model set in AI Consultant Model, or the System Model."
+    },
+    {
+     "key": "enable_theme_update_checks",
+     "title": "Enable Theme Update Checks",
+     "type": "bool",
+     "default": true,
+     "about": "Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL."
+    },
+    {
+     "key": "enable_google_fonts",
+     "title": "Enable Google Fonts",
+     "type": "bool",
+     "default": false,
+     "about": "Load the designer's font for code, JetBrains Mono, from Google Fonts each time somebody opens the designer. When disabled, the designer asks Google for nothing and shows code in the device's own font. All other text uses Inter, which comes with Open WebUI."
+    },
+    {
+     "key": "enable_community_themes",
+     "title": "Enable Community Themes",
+     "type": "bool",
+     "default": true,
+     "about": "Show the Community Themes browser in the Themes tab. When disabled, the community themes grid is hidden and its catalog isn't fetched.\n\n---\n\n#### 🖌️ UX Policy"
+    },
+    {
+     "key": "enable_auth_page_theming",
+     "title": "Enable Auth Page Theming",
+     "type": "bool",
+     "default": true,
+     "about": "Allow theming the login/signup pages. When disabled, every 'Shows on' choice is hidden and set to App."
+    },
+    {
+     "key": "draft_mode_default",
+     "title": "Draft Mode Default",
+     "type": "bool",
+     "default": false,
+     "about": "Open the designer in Draft mode by default. When enabled, the designer starts in Draft mode on every fresh page load, preventing accidental live changes."
+    },
+    {
+     "key": "show_in_admin_settings",
+     "title": "Show In Admin Settings",
+     "type": "bool",
+     "default": true,
+     "about": "Add a Themes tab to the Admin section of Open WebUI's Settings, after Interface, that opens this designer inside Settings. The designer stays available at its own URL either way."
+    },
+    {
+     "key": "allow_personal_themes",
+     "title": "Allow Personal Themes",
+     "type": "bool",
+     "default": true,
+     "about": "Let every user design a personal theme from a Themes tab in their own Settings. A personal theme replaces the instance theme for that user only and follows them to every browser, within the limits the other valves set. Off: everyone sees the instance theme."
+    },
+    {
+     "key": "auto_sync",
+     "title": "Auto Sync",
+     "type": "bool",
+     "default": true,
+     "about": "Skip the dialogs that ask what to copy. The designer's Sync button then copies everything to the other modes at once, and a click on a theme in the gallery applies it at once: to every mode while the 'Sync All' switch in the footer is on, else only to the mode on screen.\n\n---\n\n#### 🔒 Security"
+    },
+    {
+     "key": "enable_canvas_api_access",
+     "title": "Enable Canvas Api Access",
+     "type": "bool",
+     "default": false,
+     "about": "**Off is no lock.** With this OFF, a Canvas FX script can still call the API as whoever is viewing, because the browser sends their sign-in along by itself, and before Open WebUI 0.14.2 it can also read their token. Only a script marked `/* tdp:isolated */` is cut off. This setting decides whether scripts are handed the token.\n\n⚠️ **Gives every Canvas FX script each viewer's own Open WebUI auth token.** Not just yours: Canvas FX scripts are JavaScript that runs on **every user's page**, so with this ON a script receives whichever user is viewing and can call the API as them — read their chats, change their settings, act with their permissions.\n\nWorth knowing before enabling:\n- Scripts that reference `document` run on the **main thread**, where a Web Worker's isolation does not apply.\n- Themes you import or install from the community can carry scripts, and an installed theme can **replace its script later** through its update URL. Enabling this means trusting every one of those authors on an ongoing basis, not just today.\n\nOnly turn this on if you wrote or fully audited every Canvas FX script in every installed theme. Leave OFF (the default) unless a script genuinely needs authenticated API calls — with it off, `env.authToken` is an empty string and everything else about Canvas FX works normally.\n\n**On Open WebUI 0.14.2 and later** the browser keeps the sign-in in a cookie that scripts can't read, so `env.authToken` is empty even with this ON. A script that needs the API calls it with `fetch(url, { credentials: 'include' })`."
+    },
+    {
+     "key": "enable_url_import",
+     "title": "Enable Url Import",
+     "type": "bool",
+     "default": true,
+     "about": "Show the 'Load from URL' import controls in the designer. This is a UI convenience guard (the fetch runs in the browser of whoever uses the designer), not a server-enforced security boundary."
+    },
+    {
+     "key": "allowed_import_domains",
+     "title": "Allowed Import Domains",
+     "type": "str",
+     "default": "",
+     "about": "Comma-separated domains the designer may fetch from for URL imports, theme update checks and Community Themes (e.g. 'raw.githubusercontent.com, openwebui.com'). Empty = allow any. Enforced in the browser as a guardrail against typos and mistakes, not a security control.\n\n---\n\n#### 🛠️ Advanced"
+    },
+    {
+     "key": "designer_url",
+     "title": "Designer Url",
+     "type": "str",
+     "default": "/api/v1/theme-designer",
+     "about": "🎨 **Theme Designer Pro**: the URL path where the designer UI is served (by default `/api/v1/theme-designer`). Change this to serve the designer at a custom path that Open WebUI doesn't use itself: where it does, its own page or API answers instead of the designer. A path ending in /me is refused and the default is used, because personal themes use that name. Takes effect when you save the valves."
+    },
+    {
+     "key": "ai_consultant_model",
+     "title": "Ai Consultant Model",
+     "type": "str",
+     "default": "",
+     "about": "The model that the AI Consultant asks. Default: the System Model.",
+     "input": {
+      "type": "select",
+      "options": "consultant_models"
+     }
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "source": "event-function/theme_designer_pro_event.py"
+  }
+ ],
  "channels": [
   {
    "name": "announcements",

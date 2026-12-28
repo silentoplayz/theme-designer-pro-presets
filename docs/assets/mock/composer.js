@@ -71,7 +71,7 @@
           <button type="button" id="input-menu-button" class="bg-transparent hover:bg-base-100/40 text-base-700 dark:text-base-0 dark:hover:bg-base-800/40 rounded-full size-[1.875rem] flex justify-center items-center outline-hidden focus:outline-hidden shrink-0" aria-label="More" aria-haspopup="true" data-tip="More">${svg('plus-alt', 'size-5')}</button>
           <div aria-hidden="true" class="flex self-center w-[0.0625rem] h-4 mx-1 bg-base-200/50 dark:bg-base-800/50 shrink-0"></div>
         </div>
-        <div class="flex flex-1 items-center min-w-0 overflow-x-auto scrollbar-none"></div>
+        <div data-box="picks" class="flex flex-1 items-center min-w-0 overflow-x-auto scrollbar-none"></div>
         <div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
           <div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]"><button type="button" id="model-selector-model-button" aria-haspopup="listbox" class="focus-ring relative w-full outline-hidden focus:outline-hidden"><div class="flex w-full min-w-0 text-start px-0.5 bg-transparent items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200 justify-between placeholder-base-400"><span class="name min-w-0 flex-1 truncate" data-box="model"></span>${svg('down', 'ms-1 size-2.5 shrink-0 self-center')}</div></button></div>
           <button type="button" id="chat-controls-button" class="controls me-2 flex shrink-0 items-center justify-center text-base-500 transition-colors hover:text-base-700 dark:text-base-400 dark:hover:text-base-200" aria-label="Model controls" data-tip="Model controls">${svg('knobs', 'size-4')}</button>
@@ -107,6 +107,8 @@
   .input-wrap { width: 100%; }
   main > .input-wrap, .side-box { padding-bottom: 0.5rem; }
   .home-page { flex: 1 0 auto; display: grid; }
+  .box-picks svg { stroke-width: 1.75; }
+  .box-picks svg.size-3\\.5 { stroke-width: 2; }
   .activity-list { height: 11.4rem; }
   .box-bar { min-height: 14%; }
   .box-fly { animation: box-fly 0.15s cubic-bezier(0.33, 1, 0.68, 1); }
@@ -129,6 +131,7 @@
 `,
     run(T) {
       const { html } = T, chat = window.__tdpChat, menus = window.__tdpMenus;
+      const pref = (key, start) => T.pref(key, start), lands = () => pref('Chat/Landing Page Mode', 'Default') === 'Chat';
       const icon = (name, classes) => T.icon('box-' + name, classes);
       const wrap = document.querySelector('.input-wrap'), blank = wrap.cloneNode(true);
       const phone = () => window.matchMedia('(max-width: 767px)').matches;
@@ -142,7 +145,7 @@
       // after this part, so it is asked for only when it is needed
       const made = (kind) => ((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on);
       const notes = () => ((T.store('library') || {}).notes || []).map((note) => note.title);
-      const models = () => [...BASE, ...made('models').map(({ name, about }) => ({ name, about }))];
+      const models = () => [...BASE, ...made('models').map(({ name, about, prompts }) => ({ name, about, prompts }))];
       const FILES = [['palette-notes.md', 2148], ['brand-guidelines.pdf', 418304], ['dark-mode-screenshot.png', 96512], ['theme-export.json', 5321]];
       const EMOJI = 'smile 😄 smiley 😃 grin 😁 joy 😂 sweat_smile 😅 wink 😉 blush 😊 heart_eyes 😍 thinking 🤔 sunglasses 😎 cry 😢 tada 🎉 rocket 🚀 fire 🔥 sparkles ✨ star ⭐ heart ❤️ blue_heart 💙 green_heart 💚 purple_heart 💜 thumbsup 👍 thumbsdown 👎 clap 👏 wave 👋 eyes 👀 pray 🙏 art 🎨 rainbow 🌈 sunny ☀️ crescent_moon 🌙 cloud ☁️ bulb 💡 bug 🐛 memo 📝 pushpin 📌 white_check_mark ✅ warning ⚠️ question ❓ coffee ☕ pizza 🍕'
         .split(' ').reduce((all, word, i, words) => (i % 2 ? all : [...all, [word, words[i + 1]]]), []);
@@ -172,7 +175,7 @@
           <div class="flex min-w-0 flex-1 items-center justify-between dark:text-base-100"><div class="min-w-0 flex-1 truncate pe-1 font-normal">${file.name}</div><div class="max-w-[35%] shrink-0 truncate text-[0.6875rem] capitalize text-base-500">${file.size ? sizeOf(file.size) : file.type}</div></div>
         </div>${removable && html`<div class="absolute -top-[3px] -end-[3px] flex">${remove}</div>`}</div>`;
       }
-      const sentFiles = (files) => html`<div class="owui"><div class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap">${files.map((file) => html`<div class="self-end">${chip(file)}</div>`)}</div></div>`.text;
+      const sentFiles = (files) => html`<div class="owui"><div class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap">${files.map((file) => html`<div class="sent-file self-end">${chip(file)}</div>`)}</div></div>`.text;
 
       // A picked picture is kept small, since it travels along on every new mode
       function thumbnail(source, width, height) {
@@ -227,9 +230,17 @@
       function composer(root, place) {
         const part = (name) => root.querySelector(`[data-box="${name}"]`);
         const edit = root.querySelector('[contenteditable]'), end = part('end'), head = part('head');
-        const box = { root, place, edit, load, focus, insert, setText, attach, record, model, toggleStatus };
+        const box = { root, place, edit, load, look, focus, insert, setText, attach, record, model, toggleStatus };
         let files = [], at = '';
 
+        // Its width and direction, as Settings > Preferences has them
+        function look() {
+          const wide = pref('Chat/Widescreen Mode', false), way = pref('Chat/Chat Direction', 'Auto'), shell = root.querySelector('[data-composer-id]');
+          const column = root.querySelector('.bg-transparent').firstElementChild;
+          column.classList.toggle('max-w-full', wide);
+          column.classList.toggle('max-w-[58rem]', !wide);
+          if (way === 'Auto') shell.removeAttribute('dir'); else shell.setAttribute('dir', way);
+        }
         function blankText() { return !edit.textContent.trim() && !edit.querySelector('.mention') && edit.children.length < 2; }
         // The browser edits the paragraphs itself. This puts back what a browser
         // leaves behind, and what an empty box shows
@@ -238,7 +249,7 @@
           if (empty) {
             const follow = !busy && place.list.querySelector('.message-listitem:last-child .followup');
             const hint = follow ? (follow.dataset.tip || follow.textContent).trim() : '';
-            const label = !place.side && place.key() === 'new' ? 'How can I help you today?' : 'Send a Message';
+            const label = !place.side && place.key() === 'new' && !lands() ? 'How can I help you today?' : 'Send a Message';
             let p = edit.firstElementChild;
             if (!p || p.tagName !== 'P' || edit.childNodes.length > 1 || p.textContent) {
               const here = document.activeElement === edit;
@@ -290,6 +301,13 @@
           part('model').textContent = modelNow().name;
           root.querySelector('[aria-haspopup="listbox"]').setAttribute('aria-label', 'Selected model: ' + modelNow().name);
         }
+        // Show Input Selections: what the + menu has on, beside it
+        function drawPicks() {
+          const on = pref('Input/Show Input Selections', false);
+          const number = (kind, ico) => { const n = made(kind).filter((it) => st.on[it.name]).length; return n > 0 && html`<button type="button" data-picks="${kind}" class="translate-y-[0.5px] px-1 flex gap-1 items-center text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 rounded-lg self-center transition" aria-label="Available ${kind === 'tools' ? 'Tools' : 'Skills'}" data-tip="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}">${icon(ico, 'size-4')}<span data-input-label class="text-sm">${n}</span></button>`; };
+          const pill = (key, ico, label, size = 'size-4') => st.on[key] && html`<button type="button" data-unpick="${key}" aria-pressed="true" aria-label="${key === 'code' ? 'Disable ' : ''}${label}" data-tip="${label}" class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20">${icon(ico, size)}</button>`;
+          T.fill(part('picks'), on && html`<div class="box-picks ms-1 flex gap-1.5 shrink-0">${number('tools', 'wrench')}${number('skills', 'cube')}${pill('web', 'globe', 'Web Search')}${pill('image', 'image', 'Image')}${pill('code', 'terminal', 'Code Interpreter', 'size-3.5')}</div>`);
+        }
         function keep() {
           if (blankText() && !files.length && !at) delete st.drafts[place.draft()];
           else st.drafts[place.draft()] = { text: edit.innerHTML, files, at };
@@ -340,12 +358,15 @@
           if (phone()) edit.blur(); else edit.focus();
         }
 
+        let shift = false;
         edit.addEventListener('input', changed);
+        ['keydown', 'keyup'].forEach((type) => edit.addEventListener(type, (e) => { shift = e.shiftKey; }));
         edit.addEventListener('keydown', (e) => {
           if (e.isComposing) return;
           if (popup && popup.box === box && popup.key(e)) return;
           const busy = chat.busy(place.list), empty = blankText();
-          if (e.key === 'Enter' && !e.shiftKey && !phone()) { e.preventDefault(); send(); }
+          const sends = pref('Input/Enter Key Behavior', 'Enter to Send') === 'Enter to Send' ? !phone() : e.ctrlKey || e.metaKey;
+          if (e.key === 'Enter' && !e.shiftKey && sends) { e.preventDefault(); send(); }
           else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertParagraph'); changed(); }
           else if (e.key === 'Escape' && (busy || at)) { e.preventDefault(); e.stopPropagation(); if (busy) chat.stop(place.list); else model(''); }
           else if (e.key === 'Tab' && !e.shiftKey && empty && edit.querySelector('[data-suggestion]')) { e.preventDefault(); insert(edit.firstElementChild.dataset.suggestion); }
@@ -357,8 +378,11 @@
         });
         edit.addEventListener('paste', (e) => {
           e.preventDefault();
-          const { files: pasted } = e.clipboardData;
-          if (pasted.length) take(pasted); else insert(e.clipboardData.getData('text/plain'));
+          const { files: pasted } = e.clipboardData, text = e.clipboardData.getData('text/plain');
+          if (pasted.length) take(pasted);
+          // PASTED_TEXT_CHARACTER_LIMIT. With Shift it goes in as text
+          else if (text.length > 1000 && !shift && pref('Input/Paste Large Text as File', false)) attach([{ name: `Pasted_Text_${Date.now()}.txt`, size: new Blob([text]).size, type: 'File' }]);
+          else insert(text);
         });
         edit.addEventListener('blur', () => { if (popup && popup.box === box) suggest(null); });
         // A click beside the text goes into it, as in the original
@@ -381,6 +405,8 @@
           keep();
           focus();
         });
+        T.on(root, 'click', '[data-unpick]', (hit) => { st.on[hit.dataset.unpick] = false; boxes.forEach((other) => other.update()); T.save(); });
+        T.on(root, 'click', '[data-picks]', (hit) => available(hit.dataset.picks));
         T.on(root, 'click', '[aria-label="Send message"]', send);
         T.on(root, 'click', '[aria-label="Stop"]', () => chat.stop(place.list));
         T.on(root, 'click', '[aria-label="Voice mode"], [aria-label="Return to call"]', () => {
@@ -468,9 +494,11 @@
           timer = setInterval(tick, 100);
         }
 
-        box.update = () => { tidy(); drawHead(); drawStatus(); };
+        box.update = () => { tidy(); drawHead(); drawStatus(); drawPicks(); };
         boxes.push(box);
+        look();
         load();
+        drawPicks();
         if (st.recording && st.recording.draft === place.draft()) record(st.recording.kind, st.recording.since);
         return box;
       }
@@ -495,7 +523,7 @@
         ].filter(Boolean);
       }
       const skill = (it) => ({ label: it.name, hint: it.id, icon: 'cube', run: (box) => mention(box, it) });
-      const inFolders = (q) => ['Folders', folders().filter((name) => has(name, q)).map(attached('Folder', 'folder'))];
+      const inFolders = (q) => ['Folders', (T.has('Folders') ? folders() : []).filter((name) => has(name, q)).map(attached('Folder', 'folder'))];
       const inKnowledge = (q) => ['Knowledge', made('knowledge').map((it) => it.name).filter((name) => has(name, q)).map(attached('Knowledge', 'database'))];
       const inFiles = (q) => ['Files', q ? FILES.filter(([name]) => has(name, q)).map(([name, size]) => ({ label: name, icon: 'page', run: (box) => box.attach([{ name, size, type: 'File' }]) })) : []];
       const inSkills = (q) => ['Skills', made('skills').filter((it) => has(it.name + ' ' + it.about, q)).map(skill)];
@@ -611,7 +639,7 @@
       const switchRow = (key, ico, label) => html`<div role="menuitemcheckbox" tabindex="0" data-switch="${key}" aria-checked="${String(!!st.on[key])}" class="${ROW}">${icon(ico, 'size-3.5 shrink-0')}<div class="flex-1 truncate">${label}</div><div class="shrink-0 flex" inert>${T.toggle(st.on[key], label)}</div></div>`;
       const pickRow = (i, ico, label, first) => html`<button type="button" role="menuitem" data-pick="${i}" class="h-[1.6875rem] px-2 rounded-xl w-full text-start flex justify-between items-center text-[0.8125rem] font-normal hover:bg-base-50/40 dark:hover:bg-base-800/40 ${first && 'bg-base-50/40 dark:bg-base-800/40 dark:text-base-100 selected-command-option-button'}"><div class="text-base-1000 dark:text-base-100 flex items-center gap-1.5 min-w-0">${icon(ico, 'size-3.5 shrink-0')}<div class="line-clamp-1 flex-1">${label}</div></div></button>`;
       const LISTS = {
-        library: ['Library', () => notes().map((name) => ({ name, type: 'Note' })), 'No library items found'],
+        library: ['Library', () => (T.has('Notes') ? notes() : []).map((name) => ({ name, type: 'Note' })), 'No library items found'],
         files: ['Files', () => FILES.map(([name, size]) => ({ name, size, type: 'File' })), 'No files found'],
         knowledge: ['Knowledge', () => made('knowledge').map(({ name }) => ({ name, type: 'Knowledge' })), 'No knowledge bases found.'],
         chats: ['Chats', () => chats().map((name) => ({ name, type: 'Chat' })), 'No chats found'],
@@ -624,7 +652,7 @@
           const PAGES = {
             root: () => html`${row('upload', 'clip', 'Upload Files')}${row('capture', 'capture', 'Capture', next)}${row('attachments', 'attachments', 'Attachments', next)}<div class="h-px mx-1 my-1 bg-base-100 dark:bg-base-800"></div>${row('tools', 'wrench', html`Tools${count(made('tools').length)}`, next)}${row('skills', 'cube', html`Skills${count(made('skills').length)}`, next)}${switchRow('image', 'image', 'Image')}${switchRow('web', 'globe', 'Web Search')}${switchRow('code', 'terminal', 'Code Interpreter')}`,
             capture: () => html`${back('root', 'Capture')}${row('record', 'mic', 'Record')}${row('audio', 'capture-audio', 'Capture Audio')}${row('screenshot', 'camera', 'Screenshot')}`,
-            attachments: () => html`${back('root', 'Attachments')}${row('webpage', 'globe', 'Attach Webpage')}${row('library', 'page-edit', 'Attach from Library', next)}${row('files', 'page-up', 'Attach Files', next)}${row('knowledge', 'database', 'Attach Knowledge', next)}${row('chats', 'history', 'Reference Chats', next)}`,
+            attachments: () => html`${back('root', 'Attachments')}${row('webpage', 'globe', 'Attach Webpage')}${T.has('Library') && row('library', 'page-edit', 'Attach from Library', next)}${row('files', 'page-up', 'Attach Files', next)}${row('knowledge', 'database', 'Attach Knowledge', next)}${row('chats', 'history', 'Reference Chats', next)}`,
             tools: () => html`<div class="flex shrink-0 items-center rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40">${back('root', html`Tools${count(made('tools').length)}`)}<button type="button" data-go="gear" class="me-1.5 p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition" aria-label="Settings">${icon('gear', 'size-3.5')}</button></div>${field('Search tools')}`,
             skills: () => html`${back('root', html`Skills${count(made('skills').length)}`)}${field('Search skills')}`,
           };
@@ -667,11 +695,19 @@
           T.on(menu, 'click', '[data-switch]', (hit) => {
             st.on[hit.dataset.switch] = T.flip(hit.querySelector('[role="switch"]'));
             hit.setAttribute('aria-checked', String(st.on[hit.dataset.switch]));
+            boxes.forEach((other) => other.update());
             T.save();
           });
           arrows(menu);
           show('root', '');
         }, { align: 'start', cls: 'w-70 p-0.5', onClose() { if (byKey) button.focus(); } });
+      }
+      // SkillsModal.svelte, and the same for tools
+      function available(kind) {
+        const name = kind === 'tools' ? 'Tools' : 'Skills';
+        const dialog = T.modal(html`<div class="m-auto max-w-full w-[42rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex justify-between dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm font-medium self-center">Available ${name}</div><button type="button" data-close class="self-center rounded-lg py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0" aria-label="Close">${icon('xmark', 'size-4')}</button></div>
+          <div class="px-4 pb-1 text-xs text-base-500">${name}</div><div class="px-4 pb-4 text-sm dark:text-base-300">${made(kind).filter((it) => st.on[it.name]).map((it) => html`<div class="mb-0.5 truncate"><div class="text-sm font-normal dark:text-base-100 text-base-800 truncate">${it.name}</div>${it.about && html`<div class="text-xs text-base-500 truncate">${it.about}</div>`}</div>`)}</div></div>`);
+        T.on(dialog, 'click', '[data-close]', () => T.closeModal(dialog));
       }
       // Up and Down walk through the rows of a menu, from its search field too
       function arrows(menu) {
@@ -709,7 +745,7 @@
           const home = chat.key() === 'new' && wrap.contains(button);
           T.fill(menu, html`<div class="my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input id="model-search-input" class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="model-selector-list" placeholder="Search a model" aria-label="Search In Models"><button type="button" data-gear class="focus-ring flex h-[1.375rem] w-5 shrink-0 items-center justify-center rounded-lg transition-colors duration-100 text-base-500 hover:bg-base-50/40 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-100" aria-label="Settings" data-tip="Settings">${icon('gear', 'size-3')}</button></div>
             <div class="min-h-0 flex-1 overflow-y-auto max-h-72" id="model-selector-list" role="listbox" aria-label="Available models"></div>
-            ${home ? html`<div class="flex shrink-0 items-center justify-end px-2 leading-none py-1"><button type="button" data-default class="focus-ring text-[0.65rem] font-normal leading-none text-base-500 underline-offset-2 transition-colors duration-100 hover:text-base-700 hover:underline dark:text-base-500 dark:hover:text-base-300">Set as default</button></div>` : html`<div class="pb-1"></div>`}`);
+            ${home && T.shown('Models/Set as default') ? html`<div class="flex shrink-0 items-center justify-end px-2 leading-none py-1"><button type="button" data-default class="focus-ring text-[0.65rem] font-normal leading-none text-base-500 underline-offset-2 transition-colors duration-100 hover:text-base-700 hover:underline dark:text-base-500 dark:hover:text-base-300">Set as default</button></div>` : html`<div class="pb-1"></div>`}`);
           const input = menu.querySelector('input'), list = menu.querySelector('[role="listbox"]');
           function draw() {
             shown = models().filter((it) => has(it.name, input.value));
@@ -749,11 +785,11 @@
 
       // ── The + in the tab bar (layout/Tabs.svelte) ──
 
-      const key = (text) => html`<span class="hidden md:inline-flex items-center self-center ms-auto"><span class="inline-flex min-h-[1.125rem] shrink-0 items-center justify-center rounded-full bg-base-100 px-[0.3125rem] py-0.5 text-[0.625rem] font-medium leading-none text-base-500 dark:bg-base-0/6 dark:text-base-500">${text}</span></span>`;
+      const key = (name) => html`<span class="hidden md:inline-flex items-center self-center ms-auto"><span class="inline-flex min-h-[1.125rem] shrink-0 items-center justify-center rounded-full bg-base-100 px-[0.3125rem] py-0.5 text-[0.625rem] font-medium leading-none text-base-500 dark:bg-base-0/6 dark:text-base-500" data-hotkey="${name}"></span></span>`;
       const tabRow = (go, ico, label, keys) => html`<button type="button" role="menuitem" data-act="do:${go}" class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/60 dark:hover:bg-base-800/60 rounded-xl text-start">${icon(ico, 'size-3.5')}<span class="flex-1 text-start">${label}</span>${key(keys)}</button>`;
       menus.register('newtab', { align: 'start', gap: 4, pad: 16 }, (el) => {
         el.className = 'tdp-menu owui page-popup';
-        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'Ctrl+Alt+O')}${window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'Ctrl+Alt+Shift+N')}</div>`);
+        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'New Chat Tab')}${T.has('Notes') && window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'New Note')}</div>`);
         arrows(el);
       });
       window.__tdpNewTab = (act) => {
@@ -761,11 +797,6 @@
         else if (document.querySelector('.split-nav [aria-expanded="true"]')) T.open('side-chat', {});
         else window.__tdpOpenChat('new');
       };
-      document.addEventListener('keydown', (e) => {
-        if (!e.ctrlKey || !e.altKey) return;
-        if (e.code === 'KeyO' && !e.shiftKey) { e.preventDefault(); window.__tdpOpenChat('new'); }
-        if (e.code === 'KeyN' && e.shiftKey && window.__tdpNewNote) { e.preventDefault(); window.__tdpNewNote(); }
-      });
 
       // ── Home (Placeholder.svelte, Activity.svelte) ──
 
@@ -787,29 +818,68 @@
         sort: ['Sort by', [['', 'Newest'], ['last_activity', 'Last activity']]],
       };
       const agent = (name) => models().some((it) => it.name === name);
-      const fits = (it) => (!st.show || it.kind === st.show) && (!st.from || (st.from === 'me' ? it.by === 'You' : st.from === 'agents' ? agent(it.by) : it.by !== 'You' && !agent(it.by)));
+      const fits = (it) => (!it.page || T.allowed(it.page, it.params || {})) && (!st.show || it.kind === st.show) && (!st.from || (st.from === 'me' ? it.by === 'You' : st.from === 'agents' ? agent(it.by) : it.by !== 'You' && !agent(it.by)));
       function ageOf(since) {
         const minutes = Math.floor((Date.now() - since) / 6e4);
         return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
       }
+      const hello = () => T.raw(greeting().replace('You', '<span data-me>You</span>'));
       function greeting() {
         const hour = new Date().getHours(), of = [[5, 'Up late, You?'], [7, 'Up early, You?'], [11, 'Good morning, You.'], [13, 'Hello, You.'], [17, 'Good afternoon, You.'], [24, 'Good evening, You.']];
         return of.find(([until]) => hour < until)[1];
       }
       const homePart = (name) => chat.list.querySelector(`[data-home="${name}"]`);
+      function activity(rows, fill) {
+        return html`<div class="w-full px-1 text-left ${fill && 'flex h-full flex-col'}"><div class="mb-1 -mx-1 flex items-center justify-between"><h3 id="activity-heading" class="text-xs text-base-400 dark:text-base-500">Activity</h3><button type="button" data-activity-menu class="flex items-center justify-center size-5 rounded-lg transition-colors duration-100 ${st.show || st.from ? 'text-base-500 dark:text-base-400' : 'text-base-300 hover:text-base-500 dark:text-base-600 dark:hover:text-base-400'}" aria-label="More" aria-haspopup="true" data-tip="More">${T.icon('dots', 'size-3.5')}</button></div>
+          ${!rows.length && html`<p class="h-[1.6875rem] flex items-center text-[0.8125rem] text-base-400 dark:text-base-500">No activity</p>`}
+          <ul aria-labelledby="activity-heading" class="${fill && 'activity-list flex flex-col'}">${rows.map((it) => html`<li class="${fill && 'max-h-8 min-h-0 flex-1'}"><a role="link" tabindex="0" ${it.chat ? html`data-chat="${it.chat}"` : html`data-page="${it.page}"`} class="group flex items-center gap-2 ${fill ? 'h-full' : 'h-[1.6875rem]'} -mx-2 px-2 rounded-lg text-[0.8125rem] cursor-pointer transition-colors duration-75 hover:bg-base-50 dark:hover:bg-base-850"><span class="flex size-3.75 shrink-0 items-center justify-center">${agent(it.by) ? html`<img aria-hidden="true" alt="" draggable="false" src="${chat.logo}" class="size-3.75 rounded-full! object-cover">` : T.avatar(it.by, 'size-3.75 text-[0.5rem]')}</span><span dir="auto" class="flex-1 min-w-0 truncate text-base-400 dark:text-base-500 transition-colors duration-75 group-hover:text-base-600 dark:group-hover:text-base-300"><span class="text-base-800 dark:text-base-200">${T.who(it.by)}</span> ${it.did} <span class="text-base-600 dark:text-base-300">${it.what}</span></span><span class="shrink-0 text-xs tabular-nums text-base-400 dark:text-base-600">${it.age}</span></a></li>`)}</ul></div>`;
+      }
+      // Suggestions.svelte: what a model of the workspace suggests to begin with, in the place of Activity
+      function suggested(prompts, fill) {
+        return html`<div class="${fill && 'flex h-full flex-col'}"><div class="mb-1 flex gap-1 text-xs font-normal items-center text-base-600 dark:text-base-400"><h3 id="suggestions-heading">Suggested</h3></div>
+          <div class="${fill ? 'min-h-0 flex-1' : 'h-36'} w-full"><div role="list" aria-labelledby="suggestions-heading" class="${fill ? 'max-h-full' : 'max-h-36 grid grid-cols-2'} overflow-auto scrollbar-none items-start">${prompts.map((prompt) => html`<div role="listitem" class="contents"><button type="button" data-suggestion="${prompt.text}" class="flex flex-col flex-1 shrink-0 w-full justify-between px-1 py-1.5 rounded-lg bg-transparent transition-colors hover:text-base-950 dark:hover:text-base-0 group"><div class="flex flex-col text-start leading-snug"><div class="text-sm font-normal group-hover:text-base-950 dark:text-base-300 dark:group-hover:text-base-0 transition line-clamp-1">${prompt.title || prompt.text}</div><div class="text-xs text-base-600 group-hover:text-base-900 dark:text-base-400 dark:group-hover:text-base-100 font-normal line-clamp-1">${prompt.sub || 'Prompt'}</div></div></button></div>`)}</div></div></div>`;
+      }
       function drawHome() {
         if (!homePart('greeting')) return;
-        const model = modelNow();
-        T.fill(homePart('temporary'), document.body.classList.contains('temp-chat') && html`<div class="w-full flex justify-center mb-0.5"><div class="flex items-center gap-1.5 text-base-500 text-xs my-1 w-fit" data-tip="This chat won't appear in history and your messages will not be saved.">${icon('eye-off', 'size-3.5')}Temporary Chat</div></div>`);
-        T.fill(homePart('greeting'), html`<div class="w-full flex flex-col justify-center items-center">${model.about
-          ? html`<div class="flex flex-row justify-center gap-2.5 @sm:gap-3 w-fit px-5 max-w-xl"><div class="flex shrink-0 justify-center"><div class="flex -space-x-4 mb-0.5"><img src="${chat.logo}" alt="" class="size-9 @sm:size-10 rounded-[25%]" draggable="false"></div></div><h2 class="text-2xl @sm:text-2xl line-clamp-1 flex items-center"><span class="line-clamp-1">${model.name}</span></h2></div><div class="mt-1 flex"><div class="mt-0.5 px-2 text-sm font-normal text-base-500 dark:text-base-400 line-clamp-2 max-w-xl">${model.about}</div></div>`
-          : html`<h2 class="px-5 max-w-xl text-2xl line-clamp-1">${greeting()}</h2>`}</div>`);
+        const model = modelNow(), inChat = !!homePart('face'), hint = html`<div class="flex items-center gap-1.5 text-base-500 text-xs ${inChat ? 'mt-1' : 'my-1'} w-fit" data-tip="This chat won't appear in history and your messages will not be saved.">${icon('eye-off', 'size-3.5')}Temporary Chat</div>`;
+        T.fill(homePart('temporary'), document.body.classList.contains('temp-chat') && html`<div class="w-full flex ${inChat ? 'justify-start' : 'justify-center'} mb-0.5">${hint}</div>`);
+        if (inChat) {
+          T.fill(homePart('face'), model.about && html`<div class="flex -space-x-4 mb-0.5"><img src="${chat.logo}" class="size-[2.7rem] rounded-xl" alt="" draggable="false"></div>`);
+          T.fill(homePart('greeting'), html`<div><h2 class="line-clamp-1">${model.about ? model.name : hello()}</h2>${model.about ? html`<div class="mt-0.5 text-base font-normal text-base-500 dark:text-base-400 line-clamp-3">${model.about}</div>` : html`<div class="text-base-400 dark:text-base-500 line-clamp-1">How can I help you today?</div>`}</div>`);
+        } else {
+          T.fill(homePart('greeting'), html`<div class="w-full flex flex-col justify-center items-center">${model.about
+            ? html`<div class="flex flex-row justify-center gap-2.5 @sm:gap-3 w-fit px-5 max-w-xl"><div class="flex shrink-0 justify-center"><div class="flex -space-x-4 mb-0.5"><img src="${chat.logo}" alt="" class="size-9 @sm:size-10 rounded-[25%]" draggable="false"></div></div><h2 class="text-2xl @sm:text-2xl line-clamp-1 flex items-center"><span class="line-clamp-1">${model.name}</span></h2></div><div class="mt-1 flex"><div class="mt-0.5 px-2 text-sm font-normal text-base-500 dark:text-base-400 line-clamp-2 max-w-xl">${model.about}</div></div>`
+            : html`<h2 class="px-5 max-w-xl text-2xl line-clamp-1">${hello()}</h2>`}</div>`);
+        }
         const own = st.replied.map((it) => ({ by: it.by, did: 'replied in', what: it.title, chat: it.key, age: ageOf(it.at), kind: 'chats' }));
-        const rows = [...own, ...ACTIVITY.filter((it) => !own.some((mine) => mine.chat === it.chat && it.chat))].filter(fits).slice(0, 7);
-        T.fill(homePart('activity'), html`<div class="w-full px-1 text-left flex h-full flex-col"><div class="mb-1 -mx-1 flex items-center justify-between"><h3 id="activity-heading" class="text-xs text-base-400 dark:text-base-500">Activity</h3><button type="button" data-activity-menu class="flex items-center justify-center size-5 rounded-lg transition-colors duration-100 ${st.show || st.from ? 'text-base-500 dark:text-base-400' : 'text-base-300 hover:text-base-500 dark:text-base-600 dark:hover:text-base-400'}" aria-label="More" aria-haspopup="true" data-tip="More">${T.icon('dots', 'size-3.5')}</button></div>
-          ${!rows.length && html`<p class="h-[1.6875rem] flex items-center text-[0.8125rem] text-base-400 dark:text-base-500">No activity</p>`}
-          <ul aria-labelledby="activity-heading" class="activity-list flex flex-col">${rows.map((it) => html`<li class="max-h-8 min-h-0 flex-1"><a role="link" tabindex="0" ${it.chat ? html`data-chat="${it.chat}"` : html`data-page="${it.page}"`} class="group flex items-center gap-2 h-full -mx-2 px-2 rounded-lg text-[0.8125rem] cursor-pointer transition-colors duration-75 hover:bg-base-50 dark:hover:bg-base-850"><span class="flex size-3.75 shrink-0 items-center justify-center">${agent(it.by) ? html`<img aria-hidden="true" alt="" draggable="false" src="${chat.logo}" class="size-3.75 rounded-full! object-cover">` : T.avatar(it.by, 'size-3.75 text-[0.5rem]')}</span><span dir="auto" class="flex-1 min-w-0 truncate text-base-400 dark:text-base-500 transition-colors duration-75 group-hover:text-base-600 dark:group-hover:text-base-300"><span class="text-base-800 dark:text-base-200">${it.by}</span> ${it.did} <span class="text-base-600 dark:text-base-300">${it.what}</span></span><span class="shrink-0 text-xs tabular-nums text-base-400 dark:text-base-600">${it.age}</span></a></li>`)}</ul></div>`);
+        const rows = [...own, ...ACTIVITY.filter((it) => !own.some((mine) => mine.chat === it.chat && it.chat))].filter(fits);
+        T.fill(homePart('activity'), model.prompts && model.prompts.length ? suggested(model.prompts, !inChat) : activity(rows.slice(0, inChat ? 5 : 7), !inChat));
       }
+      T.on(chat.list, 'click', '[data-suggestion].group', ({ dataset }) => {
+        if (pref('Chat/Insert Suggestion Prompt to Input', false)) main.setText(dataset.suggestion); else main.place.send(dataset.suggestion);
+      });
+      // ChatPlaceholder.svelte is Home with Landing Page Mode at Chat. The message box stays below it
+      const HOMES = { home: window.__tdpChats.new.html, landing: `<div class="owui home-page"><div class="@container flex h-full w-full pt-2.5"><div class="m-auto w-full max-w-[58rem] px-8 lg:px-20">
+        <div class="flex justify-start" data-home="face"></div>
+        <div data-home="temporary"></div>
+        <div class="mt-2 mb-4 text-3xl text-base-800 dark:text-base-100 text-start flex items-center gap-4" data-home="greeting"></div>
+        <div class="w-full min-h-[10.5rem]" data-home="activity"></div>
+      </div></div></div>` };
+      function layHome() {
+        const chats = window.__tdpChats, now = lands() ? HOMES.landing : HOMES.home;
+        if (chats.new.html === now) return;
+        chats.new.html = now;
+        if (chat.key() !== 'new') return;
+        const focused = wrap.contains(document.activeElement);
+        chat.list.after(wrap);
+        chat.list.innerHTML = now;
+        const slot = chat.list.querySelector('.ph-input-slot');
+        if (slot) slot.append(wrap);
+        drawHome();
+        main.update();
+        if (focused) main.focus();
+      }
+      window.addEventListener('tdp:features', drawHome);
       T.on(chat.list, 'click', '[data-activity-menu]', (button) => T.menu(button, Object.entries(CHOICES).map(([name, [label, choices]]) => ({
         label, value: choices.find(([value]) => value === st[name])[1],
         sub: choices.map(([value, text]) => ({ label: text, on: value === st[name], run() { st[name] = value; drawHome(); T.save(); } })),
@@ -822,12 +892,12 @@
         title: 'New Chat 1', icon: 'chat',
         draw(view, params, tab) {
           if (params.key && !chat.title(params.key)) delete params.key;
-          T.fill(view, html`<div class="flex h-full min-h-0 flex-col"><div class="side-list @container flex-1 min-h-0 overflow-y-auto scrollbar-thin py-2"></div><div class="side-box shrink-0"></div></div>`);
+          T.fill(view, html`<div class="flex h-full min-h-0 flex-col"><div id="note-messages-side" class="side-list @container flex-1 min-h-0 overflow-y-auto scrollbar-thin py-2"></div><div class="side-box shrink-0"></div></div>`);
           const list = view.querySelector('.side-list'), root = blank.cloneNode(true);
           root.className = 'owui';
           root.querySelector('#chat-controls-button').remove();
           root.querySelectorAll('[id]').forEach((el) => { el.id = el.id === 'message-input-container' ? 'side-chat-input-wrapper' : 'side-' + el.id; });
-          root.querySelector('[data-composer-id]').dataset.composerId = 'side-chat-input';
+          root.querySelector('[data-composer-id]').dataset.composerId = 'note-chat-input-side';
           view.querySelector('.side-box').append(root);
           if (params.key) list.innerHTML = chat.html(params.key);
           else T.fill(list, html`<div class="flex min-h-full flex-1 items-center justify-center px-6"><div class="max-w-56 text-center"><div class="text-sm font-normal text-base-600 dark:text-base-300">New Chat</div><div class="mt-1.5 text-xs leading-relaxed text-base-400 dark:text-base-500">Messages are saved to your chats.</div></div></div>`);
@@ -838,7 +908,7 @@
               chat.answer(text, { ...opts, list, key: params.key });
             },
           });
-          T.on(list, 'click', '.followup', (hit) => { if (!chat.busy(list)) box.place.send((hit.dataset.tip || hit.textContent).trim()); });
+          T.on(list, 'click', '.followup', (hit) => follow(box, hit));
           list.scrollTop = list.scrollHeight;
           return params.key ? chat.title(params.key) : 'New Chat 1';
         },
@@ -847,6 +917,7 @@
       // ── Voice mode (MessageInput/CallOverlay.svelte) ──
 
       const LINES = ['Hey, does this theme work in Light too?', 'And how do I get a warmer gray?', 'Is the small text still easy to read?', 'Thanks, that helps!'];
+      const MOODS = ['😄', '🎨', '👀', '😊'];
       const TEXT = { listening: 'Listening...', thinking: 'Thinking...', speaking: 'Tap to interrupt' };
       const hangUp = () => { st.call = null; boxes.forEach((box) => box.update()); T.save(); };
       T.page('voice', {
@@ -865,7 +936,9 @@
           function draw() {
             const { stage, muted } = call;
             face.setAttribute('aria-label', stage === 'speaking' ? 'Stop speaking' : 'Voice call');
-            T.fill(face, stage === 'listening' ? html`<div data-face class="size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat" style="background-image: url('${chat.logo}')"></div>` : icon('dots', 'size-44 text-base-900 dark:text-base-400'));
+            // Its size goes with the voice in the original, which a reply that is read out has none of here
+            if (stage === 'speaking' && T.pref('Voice/Display Emoji in Call', false)) T.fill(face, html`<div class="transition-all rounded-full" style="font-size: 11rem; width: 100%; text-align: center">${MOODS[(call.said + MOODS.length - 1) % MOODS.length]}</div>`);
+            else T.fill(face, stage === 'listening' ? html`<div data-face class="size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat" style="background-image: url('${chat.logo}')"></div>` : icon('dots', 'size-44 text-base-900 dark:text-base-400'));
             view.querySelector('[data-text]').textContent = stage === 'thinking' ? TEXT.thinking : muted ? 'Muted' : TEXT[stage];
             mute.className = muted ? 'p-3 rounded-full transition-colors duration-200 bg-red-500 text-white' : 'p-3 rounded-full transition-colors duration-200 bg-base-50 dark:bg-base-900';
             mute.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
@@ -889,7 +962,7 @@
             to('thinking');
             chat.send(LINES[call.said++ % LINES.length]);
           }, 110);
-          const keys = (e) => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !view.closest('[hidden]') && !e.target.closest('input, textarea, [contenteditable]')) toggle(); };
+          const keys = (e) => { if (e.key.toLowerCase() === 'm' && T.shortcuts() && !e.ctrlKey && !e.metaKey && !view.closest('[hidden]') && !e.target.closest('input, textarea, [contenteditable]')) toggle(); };
           function toggle() { call.muted = !call.muted; draw(); T.save(); }
           function stop() {
             clearInterval(timer);
@@ -905,10 +978,21 @@
         },
       });
 
+      // ── A follow-up question: into the box, or right into the chat. Below an earlier reply it starts another branch ──
+
+      function follow(box, hit) {
+        const { list } = box.place, question = (hit.dataset.tip || hit.textContent).trim(), next = hit.closest('.message-listitem').nextElementSibling;
+        if (chat.busy(list)) return;
+        if (pref('Chat/Insert Follow-Up Prompt to Input', false)) box.setText(question);
+        else if (next) window.__tdpMessages.askInstead(next, question);
+        else box.place.send(question);
+      }
+
       // ── All of it, set going ──
 
       chat.model = st.model;
       const main = composer(wrap, { side: false, list: chat.list, key: chat.key, draft: chat.key, send: (text, opts) => chat.send(text, opts) });
+      T.on(chat.list, 'click', '.followup', (hit) => follow(main, hit));
       const tabIcon = () => { document.querySelector('.panel-tab .tab-main svg').outerHTML = (chat.key() === 'new' ? T.icon('home') : T.icon('chat')).text; };
       window.addEventListener('tdp:chat', () => {
         tabIcon();
@@ -941,6 +1025,11 @@
         if (popup && !typed(popup.box.edit)) suggest(null);
       });
       window.addEventListener('resize', () => suggest(null));
+      window.addEventListener('tdp:pref', () => {
+        boxes.forEach((box) => { box.look(); box.update(); });
+        layHome();
+      });
+      layHome();
       tabIcon();
       temporary();
     },

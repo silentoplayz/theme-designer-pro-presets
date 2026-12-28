@@ -143,6 +143,7 @@ window.TDPMock.add({
       root.classList.toggle('auth-clear', away && behind.length > 0);
       root.classList.toggle('signed-out', away);
     }
+    window.addEventListener('tdp-effects', () => effects(auth.out));  // a gradient came or went (gradient.js)
     function signOut() {
       auth.out = true;
       T.closeMenu();
@@ -183,7 +184,7 @@ window.TDPMock.add({
       T.save();
     }
     // The app's shortcuts have nothing to open there
-    window.addEventListener('keydown', (e) => { if (auth.out && (e.ctrlKey || e.metaKey) && /^[.k]$/i.test(e.key)) e.stopImmediatePropagation(); }, true);
+    window.addEventListener('keydown', (e) => { if (auth.out && (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && e.key === 'Escape'))) e.stopImmediatePropagation(); }, true);
 
     // ── The sidebar (layout/Sidebar.svelte) ──
     const side = document.querySelector('.side-scroll');
@@ -213,7 +214,7 @@ window.TDPMock.add({
       if (at < 0) list.push(value); else list.splice(at, 1);
     }
     function checklist() {
-      return Object.keys(SECTIONS).filter((id) => id !== 'pinned' || rows(id).children.length).map((id) => ({
+      return Object.keys(SECTIONS).filter((id) => ({ pinned: rows(id).children.length, channels: T.has('Channels'), folders: T.has('Folders') })[id] ?? true).map((id) => ({
         label: SECTIONS[id], on: !looks.hidden.includes(id), run() { toggle(looks.hidden, id); drawSections(); T.save(); return true; },
       }));
     }
@@ -353,6 +354,10 @@ window.TDPMock.add({
     on(side, 'click', '[data-folder-menu]', (button) => folderMenu(button, folder(button.closest('.side-folder').dataset.id)));
     on(side, 'click', '[data-channel-menu]', (button) => channelMenu(button, button.dataset.channelMenu, true));
     on(document.body, 'keydown', ':is(.sidebar-panel, .sidebar-rail) [role=button]', (row, e) => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); row.click(); } });
+    window.addEventListener('tdp:features', () => {
+      const f = openFolder();
+      if (f && T.has('Folders')) drawFolder(f); else if (f) T.chat('new');
+    });
     window.addEventListener('tdp:side', () => { arrange(); folders.list.forEach(chatsOf); });
 
     // A chat dragged onto a folder, Pinned or Chats goes there
@@ -518,7 +523,7 @@ window.TDPMock.add({
     // It stands where a chat does, so the message box stays below it
     const msgs = document.getElementById('messages-container');
     const PRIORITIES = ['No priority', 'Urgent', 'High', 'Medium', 'Low'];
-    const TABS = ['Overview', 'Chats', 'Knowledge', 'Library'];
+    const tabsNow = () => ['Overview', 'Chats', 'Knowledge', 'Library'].filter((name) => name !== 'Library' || T.has('Library'));
     // The bases of the workspace, whose page starts before this one
     const KNOWLEDGE = T.store('workspace').items.knowledge.map((it) => it.name);
     const openFolder = () => (window.__tdpChat.key().startsWith('folder:') ? folder(window.__tdpChat.key().slice(7)) : null);
@@ -585,7 +590,7 @@ window.TDPMock.add({
       return [...groups].map(([name, some]) => html`<div class="w-full px-2 pb-1 text-xs text-base-500 dark:text-base-500">${name}</div><ul class="mb-3 flex flex-col gap-y-0.5" aria-label="${name}">${some.map(T.library.row)}</ul>`);
     }
     function folderPage(f) {
-      const shown = TABS.filter((name) => !(f.hide || []).includes(name)), tab = shown.includes(f.tab) ? f.tab : shown[0];
+      const shown = tabsNow().filter((name) => !(f.hide || []).includes(name)), tab = shown.includes(f.tab) ? f.tab : shown[0];
       const knobs = {
         Chats: () => searchBar(f, 'Search Chats', html`<button type="button" class="${ROUND}" aria-label="Filter" data-tip="Filter" data-do="filter">${icon('filter', 'size-3.75')}${(f.only || []).length > 0 && html`<span class="absolute -top-0.5 -end-0.5 size-1.5 rounded-full bg-sky-500"></span>`}</button><button type="button" class="${ROUND}" aria-label="Display options" data-tip="Display options" data-do="display">${icon('p-knobs', 'size-3.75')}</button>`),
         Knowledge: () => searchBar(f, 'Search Knowledge', html`<button type="button" class="${ROUND}" aria-label="Add knowledge" data-tip="Add knowledge" data-do="knowledge">${icon('p-plus', 'size-3.5')}</button>`),
@@ -644,7 +649,7 @@ window.TDPMock.add({
     const ACTS = {
       icon: (f, button) => pickEmoji(button, (emoji) => { f.icon = emoji; redrawFolder(f); }),
       edit: (f) => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description }),
-      tabs: (f, button) => T.menu(button, TABS.map((name) => ({ label: name, on: !(f.hide || []).includes(name), run: again(f, () => { f.hide = f.hide || []; if (f.hide.includes(name) || f.hide.length < TABS.length - 1) toggle(f.hide, name); }) })), { align: 'start' }),
+      tabs: (f, button) => T.menu(button, tabsNow().map((name) => ({ label: name, on: !(f.hide || []).includes(name), run: again(f, () => { f.hide = f.hide || []; if (f.hide.includes(name) || f.hide.length < tabsNow().length - 1) toggle(f.hide, name); }) })), { align: 'start' }),
       filter: (f, button) => T.menu(button, [{ title: 'Priority' }, ...PRIORITIES.map((label, i) => ({ label, icon: bars(i), on: (f.only || []).includes(i), run: again(f, () => { f.only = f.only || []; toggle(f.only, i); }) }))]),
       display: (f, button) => T.menu(button, [
         { title: 'Ordering' }, ...['Updated', 'Title', 'Priority'].map((label) => ({ label, on: (f.sort || 'Updated') === label, run: again(f, () => { f.sort = label; }) })),
@@ -766,7 +771,7 @@ window.TDPMock.add({
         <div class="flex w-full">
           <div class="w-6 shrink-0">${first ? html`<div class="mt-0.5">${face(m.who, 'size-6')}</div>` : html`<div class="-mx-1 mt-1 translate-y-px flex items-center justify-center text-[0.6875rem] leading-4 tabular-nums hover-reveal text-base-500 dark:text-base-400">${m.hm}</div>`}</div>
           <div class="flex-auto w-0 ps-3">
-            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${m.who}</div><div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${place !== 'main' && sentOn(m) ? `${sentOn(m)} at ` : ''}${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
+            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${T.who(m.who)}</div><div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${place !== 'main' && sentOn(m) ? `${sentOn(m)} at ` : ''}${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
             ${(m.files || []).map((name) => html`<div class="my-1 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-base-50/30 bg-base-0 p-2 text-xs dark:border-base-800/30 dark:bg-base-850">${icon('p-clip', 'size-4')}<span class="truncate">${name}</span></div>`)}
             ${c.edit === m.id && place !== 'pinned' ? html`<div class="py-2"><textarea class="grow-text bg-transparent outline-hidden w-full resize-none text-sm leading-[1.375rem]" rows="1" aria-label="Message" data-edit>${c.editing}</textarea><div class="mt-2 mb-1 flex justify-end text-sm font-normal"><div class="flex space-x-1.5"><button type="button" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-100" data-act="cancel">Cancel</button><button type="button" class="${BUTTON}" data-act="save">Save</button></div></div></div>`
               : html`<div class="min-w-full"><div class="markdown-prose ch-prose">${/^<(p|ul|ol|div|blockquote|h\d)\b/.test(m.text) ? T.raw(m.text) : html`<p dir="auto">${T.raw(m.text)}</p>`}${m.edited && html`<span class="text-base-500 text-[0.625rem] ps-1 self-center">(edited)</span>`}</div></div>`}
@@ -957,7 +962,7 @@ window.TDPMock.add({
     on(document.body, 'keydown', '[data-channel] :is([data-draft], [data-edit])', (field, e) => {
       const x = acting(field), editing = 'edit' in field.dataset;
       if (e.isComposing) return;
-      if (e.key === 'Enter' && (editing ? e.ctrlKey || e.metaKey : !e.shiftKey)) { e.preventDefault(); CHANNEL_ACTS[editing ? 'save' : 'send'](x); }
+      if (e.key === 'Enter' && (editing || T.pref('Input/Enter Key Behavior', 'Enter to Send') !== 'Enter to Send' ? e.ctrlKey || e.metaKey : !e.shiftKey)) { e.preventDefault(); CHANNEL_ACTS[editing ? 'save' : 'send'](x); }
       if (e.key === 'Escape' && (editing || x.c.reply)) { e.preventDefault(); e.stopPropagation(); CHANNEL_ACTS[editing ? 'cancel' : 'noreply'](x); }
     });
 
@@ -1022,7 +1027,7 @@ window.TDPMock.add({
       const list = users.list.filter((u) => (u.name + ' ' + u.email).toLowerCase().includes(q) && (!users.role || u.role === users.role))
         .sort((a, b) => (users.down ? -1 : 1) * (by(a) < by(b) ? -1 : by(a) > by(b) ? 1 : 0));
       return list.map((u) => html`<tr class="dark:border-base-850 text-xs">
-        <td class="px-3 py-1.5 font-normal text-base-900 dark:text-base-0 max-w-48"><div class="flex items-center gap-2">${face(u.name, 'size-5.5')}<div class="font-normal truncate">${u.name}</div>${u.seen < 5 && html`<span class="relative flex size-1.5"><span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-green-500"></span></span>`}</div></td>
+        <td class="px-3 py-1.5 font-normal text-base-900 dark:text-base-0 max-w-48"><div class="flex items-center gap-2">${face(u.name, 'size-5.5')}<div class="font-normal truncate">${T.who(u.name)}</div>${u.seen < 5 && html`<span class="relative flex size-1.5"><span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-green-500"></span></span>`}</div></td>
         <td class="px-3 py-1.5 min-w-[5rem] w-20"><button type="button" class="-ms-1.25 inline-flex items-center rounded-xs px-1.25 py-px text-xs font-normal leading-4 capitalize transition ${ROLES[u.role]}" data-role="${u.name}"><span class="sr-only">Change User Role</span>${u.role}</button></td>
         <td class="px-3 py-1.5 max-w-48 truncate">${u.email}</td><td class="px-3 py-1.5 tabular-nums">${u.groups}</td><td class="px-3 py-1.5">${seen(u.seen)}</td>
         <td class="px-3 py-1.5">${new Date(Date.now() - u.made * 864e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</td>
@@ -1161,7 +1166,7 @@ window.TDPMock.add({
     document.querySelector('.brand').append(fadeTop);
     // Without the wrapper Open WebUI's rules wouldn't reach them. preview.js tints all of them over a gradient
     const bare = (content) => html`<div class="owui" style="display:contents">${content}</div>`;
-    if (!/page/.test(document.body.dataset.effects)) document.querySelector('main > nav').prepend(el(bare(html`<div id="navbar-bg-gradient-to-b" class="bg-linear-to-b via-40% to-97% from-base-0/90 via-base-0/50 to-transparent dark:from-base-900/90 dark:via-base-900/50 dark:to-transparent pointer-events-none absolute inset-0 -bottom-10 z-[-1] md:hidden"></div>`)));
+    if (!/page/.test(document.body.dataset.effects)) document.querySelector('main > nav').prepend(el(bare(html`<div class="contents md:hidden"><div id="navbar-bg-gradient-to-b" class="bg-linear-to-b via-40% to-97% from-base-0/90 via-base-0/50 to-transparent dark:from-base-900/90 dark:via-base-900/50 dark:to-transparent pointer-events-none absolute inset-0 -bottom-10 z-[-1]"></div></div>`)));
     window.__tdpDialogs.fades = bare(html`<div class="hidden sidebar-bg-gradient-to-b bg-linear-to-b from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 top-0 h-6"></div><div class="hidden sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 bottom-0 h-6"></div>`).text;
     document.querySelector('.side-foot').prepend(el(html`<div class="sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"></div>`));
     // preview.js draws these for the mouse only

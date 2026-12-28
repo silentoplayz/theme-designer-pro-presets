@@ -77,6 +77,7 @@
       const { html, raw, icon } = T;
       const HOUR = 36e5, DAY = 24 * HOUR;
       const SECTIONS = { notes: 'Notes', canvases: 'Canvas', artifacts: 'Artifacts' };
+      const sectionsNow = () => Object.keys(SECTIONS).filter((id) => T.has(SECTIONS[id]));
       const EMPTY = {
         canvases: ['No canvases yet', 'Draw boxes, arrows and sketches with your team and your models, on one shared whiteboard.'],
         artifacts: ['No artifacts yet', 'Ask a model to build something you want to keep, such as a tracker, a dashboard or a game.'],
@@ -317,7 +318,7 @@
           </div>
           <div class="ms-2 flex shrink-0 items-center justify-end gap-3">
             ${note.tags && html`<div class="hidden @md:flex">${tagButton(note)}</div>`}
-            <div class="hidden max-w-44 shrink-0 truncate text-end text-[0.6875rem] leading-5 text-base-500 dark:text-base-500 md:block"><span class="flex min-w-0 max-w-44 items-center gap-1.75">${T.avatar(note.by, 'size-4 shrink-0')}<span class="min-w-0 max-w-24 truncate">${note.by}</span></span></div>
+            <div class="hidden max-w-44 shrink-0 truncate text-end text-[0.6875rem] leading-5 text-base-500 dark:text-base-500 md:block"><span class="flex min-w-0 max-w-44 items-center gap-1.75">${T.avatar(note.by, 'size-4 shrink-0')}<span class="min-w-0 max-w-24 truncate">${T.who(note.by)}</span></span></div>
             <div class="date-slot relative flex w-14 shrink-0 items-center justify-end">
               <span class="row-date flex shrink-0"><time class="w-14 text-end text-[0.6875rem] whitespace-nowrap tabular-nums text-base-400 dark:text-base-500" datetime="${new Date(note.at).toISOString()}">${shortDate(note.at)}</time></span>
               <div class="note-menu absolute inset-y-0 end-0 flex items-center"><button type="button" data-more class="flex size-5 shrink-0 items-center justify-center rounded-lg text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-200" aria-label="More">${icon('n-dots', 'size-3.5')}</button></div>
@@ -366,6 +367,7 @@
       const round = (name, label, glyph, cls) => html`<button type="button" data-do="${name}" class="${ROUND}" aria-label="${label}" title="${label}">${icon(glyph, cls)}</button>`;
 
       function drawList(view) {
+        if (!T.has(SECTIONS[state.section])) state.section = sectionsNow()[0];
         const notes = state.section === 'notes', what = notes ? 'Search Notes' : 'Search ' + state.section;
         const root = T.el(html`<div class="flex flex-1 min-w-0 w-full h-full max-h-full max-w-full"><div class="flex h-full min-w-0 flex-1 flex-col">
           <nav class="px-1.5 pb-0.5 md:px-2.5 select-none"><div class="flex items-center gap-0.5 md:gap-1"><div data-part="sections" class="flex min-w-0 me-1.5 items-center gap-0.5 md:gap-1 scrollbar-none overflow-x-auto w-fit text-center text-sm font-normal bg-transparent py-1"></div></div></nav>
@@ -392,7 +394,7 @@
 
         function update() {
           const filters = chips();
-          T.fill(part('sections'), Object.keys(SECTIONS).map((id) => html`<a draggable="false" href="/library/${id}" data-section="${id}"${id === state.section ? raw(' aria-current="page"') : ''} class="min-w-fit px-1 text-sm inline-flex items-center gap-1 ${id === state.section ? 'text-base-900 dark:text-base-100' : 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"><span>${SECTIONS[id]}</span> <span class="text-sm opacity-60">${state[id].length}</span></a>`));
+          T.fill(part('sections'), sectionsNow().map((id) => html`<a draggable="false" href="/library/${id}" data-section="${id}"${id === state.section ? raw(' aria-current="page"') : ''} class="min-w-fit px-1 text-sm inline-flex items-center gap-1 ${id === state.section ? 'text-base-900 dark:text-base-100' : 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"><span>${SECTIONS[id]}</span> <span class="text-sm opacity-60">${state[id].length}</span></a>`));
           root.querySelector('.note-find').hidden = !state.query;
           T.fill(part('chips'), notes && filters.length ? html`<div class="flex flex-wrap items-center gap-1 px-1 pb-0.5">${filters}<button type="button" data-do="unfilter" class="flex size-5 items-center justify-center rounded-full text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Clear filters" title="Clear filters">${icon('x', 'size-3')}</button></div>` : '');
           T.fill(part('rows'), rows());
@@ -942,12 +944,12 @@
         // A chat has the text of an item right in it, without the editor's paragraph
         const spoken = (md) => toHtml(md).replace(/<li><p>(.*?)<\/p>/g, '<li>$1');
         function message(said, i) {
-          if (said.me) return html`<div role="listitem" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full user-message group"><div class="flex-auto w-0 max-w-full ps-1"><div class="chat-user w-full min-w-full"><div class="flex justify-end pb-1"><div class="rounded-3xl max-w-[90%] px-4 py-1.5 bg-base-50 dark:bg-base-850"><div class="markdown-prose"><p dir="auto">${said.text}</p></div></div></div></div></div></div></div>`;
+          if (said.me) return html`<div role="listitem" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full user-message group"><div class="flex-auto w-0 max-w-full ps-1"><div class="chat-user w-full min-w-full"><div class="bubble-row flex justify-end pb-1"><div class="rounded-3xl max-w-[90%] px-4 py-1.5 bg-base-50 dark:bg-base-850"><div class="markdown-prose msg-text"><p dir="auto">${said.text.split('\n').map((line, n) => html`${n ? raw('<br>') : ''}${line}`)}</p></div></div></div></div></div></div></div>`;
           return html`<div role="listitem" aria-live="polite" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full">
             <div class="shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5"><img alt="" draggable="false" src="${document.querySelector('.brand-dot img').src}" class="size-6 assistant-message-profile-image rounded-lg! object-cover rounded-2xl"></div>
             <div class="flex-auto w-0 ps-1 relative">
-              <h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"><span class="line-clamp-1 text-base-1000 dark:text-base-0">${said.by}</span></h3>
-              <div class="chat-assistant w-full min-w-full"><div class="w-full flex flex-col relative"><div class="markdown-prose" data-said="${i}">${raw(spoken(said.text))}</div></div></div>
+              <h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"><span class="line-clamp-1 text-base-1000 dark:text-base-0">${T.who(said.by)}</span></h3>
+              <div class="chat-assistant w-full min-w-full"><div class="w-full flex flex-col relative"><div class="markdown-prose msg-text" data-said="${i}">${raw(spoken(said.text))}</div></div></div>
               <div data-actions class="flex items-center justify-start overflow-x-auto whitespace-nowrap buttons text-base-600/80 dark:text-base-500/70 mt-0.5">
                 ${!note.readOnly && html`<button type="button" data-insert="${i}" aria-label="Insert into note" data-tip="Insert into note" class="${ACTION}">${icon('n-insert', 'size-4')}</button>`}
                 <button type="button" data-copy aria-label="Copy" data-tip="Copy" class="${ACTION} copy-response-button">${icon('n-copied', 'size-4')}</button>
@@ -956,7 +958,7 @@
           </div></div>`;
         }
         function talk() {
-          if (chat.said.length) return html`<div class="pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden px-2" data-scroll><div class="w-full pt-4">${chat.said.map(message)}</div></div>`;
+          if (chat.said.length) return html`<div class="pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden px-2" id="note-messages-${note.id}" data-scroll><div class="w-full pt-4">${chat.said.map(message)}</div></div>`;
           return html`<div class="flex min-h-20 flex-1 flex-col overflow-y-auto px-5 pb-8"><div class="mt-auto w-full"><div class="mb-2 text-[0.75rem] text-base-300 dark:text-base-700">Suggested prompts</div><div class="flex flex-col">${PROMPTS.map((prompt) => html`<button type="button" data-prompt class="flex min-h-8 w-full items-center justify-between py-1 text-start text-[0.8125rem] leading-5 text-base-500 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"><span class="min-w-0 truncate">${prompt}</span></button>`)}</div></div></div>`;
         }
         function composer() {
@@ -1052,7 +1054,8 @@
         T.on(box, 'keydown', '[role=textbox]', (field, e) => {
           if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
           e.preventDefault();
-          send(chat.draft);
+          if (T.pref('Input/Enter Key Behavior', 'Enter to Send') !== 'Enter to Send' && !e.ctrlKey && !e.metaKey) document.execCommand('insertParagraph');
+          else send(chat.draft);
         });
         T.on(box, 'paste', '[role=textbox]', (field, e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
         root.append(box);
@@ -1160,6 +1163,7 @@
         row: (it) => row(it, true), tabs,
       };
 
+      window.addEventListener('tdp:features', () => { const tab = T.active(); if (tab?.name === 'library' && !tab.params.note) T.redraw(tab); });
       T.page('library', {
         title: 'Notes',
         icon: 'notes',
@@ -1181,7 +1185,7 @@
       // The list's own keys: / goes to the search, F opens the filter
       document.addEventListener('keydown', (e) => {
         const tab = T.active(), key = { '/': '[data-search]', f: '[aria-label=Filter]' }[e.key];
-        if (!key || !tab || tab.name !== 'library' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+        if (!key || !T.shortcuts() || !tab || tab.name !== 'library' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
         if (e.target.closest('input, textarea, [contenteditable=true]') || document.querySelector('.tdp-modal, .tdp-menu')) return;
         const hit = tab.view.querySelector(key);
         if (!hit) return;
