@@ -769,7 +769,8 @@ nav.is-new .nav-chat-menu { display: none; }
    with a nav like the sidebar's. The app behind it stays out of sight, but not
    the theme's animation or gradient */
 .modal.tdp-modal.page { padding: 0; background: none; overflow: hidden; }
-body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
+/* its parts too: some ask to be visible, as a message's buttons do in Accessibility Mode */
+body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .app * { visibility: hidden !important; }
 .set-panel { position: relative; width: 100%; height: 100dvh; display: flex; background: ${effectsOn ? 'transparent' : bg}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; }
 .set-nav { width: 245px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; padding-top: 4px; border-right: 1px solid ${borderSubtle}; background: ${sidebarBg}; }
 .set-back, .set-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 4px 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; flex-shrink: 0; }

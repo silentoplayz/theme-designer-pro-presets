@@ -108,6 +108,17 @@ module.exports = {
     }
   },
 
+  'Settings hides all of the chat behind it, its buttons in Accessibility Mode included': async (t) => {
+    const frame = await t.mock();
+    const shown = () => frame.evaluate(() => [...document.querySelectorAll('.app *')].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
+    await settings(frame, 'p:Preferences');
+    await row(frame, 'Accessibility Mode').click();
+    t.is('what shows of the chat behind Settings', await shown(), 0);
+    await close(frame);
+    t.is('that the chat is back once Settings is closed', await shown() > 100, true);
+    t.is('the buttons of a message', await frame.locator('.message-listitem [aria-label="Edit"]').first().isVisible(), true);
+  },
+
   'Accessibility Mode lasts through a rebuild and everything it swaps is in the mock': async (t) => {
     let frame = await t.mock();
     await settings(frame, 'p:Preferences');
