@@ -13230,16 +13230,21 @@ test('the website\'s full-screen preview runs an animation as a gallery card doe
 
 test('the Themes tab in the website\'s preview works: its picks reach the page\'s own controls and stay through a rebuild, on the home page, in the Studio and in the gallery', async () => {
   const site = await serveSite(), home = `http://127.0.0.1:${site.address().port}/`;
-  // The home page draws its preview smaller than it is, where Playwright's own clicks miss
-  const tap = async (page, selector) => {
-    const frame = await mock(page);
-    await frame.waitForSelector(selector, { state: 'attached', timeout: WAIT_MS });
-    await frame.evaluate((s) => document.querySelector(s).click(), selector);
-  };
-  const slide = async (page, key, value) => (await mock(page)).evaluate(([k, v]) => {
+  // The home page draws its preview smaller than it is, where Playwright's own clicks miss. What the page changed just
+  // before builds the frame anew: one that went away before the click is looked up again
+  const inMock = (page, what, run, arg) => waitFor(what, async () => (await mock(page)).evaluate(run, arg)
+    .catch((e) => (/detached|destroyed/.test(e.message) ? e.message : Promise.reject(e))));
+  const tap = (page, selector) => inMock(page, 'a click on ' + selector, (s) => {
+    const hit = document.querySelector(s);
+    if (hit) hit.click();
+    return Boolean(hit) || 'not there';
+  }, selector);
+  const slide = (page, key, value) => inMock(page, 'the slider ' + key, ([k, v]) => {
     const input = document.querySelector(`[data-slide="${k}"]`);
+    if (!input) return 'not there';
     input.value = v;
     input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
   }, [key, value]);
   // What the tab marks as in use, and the color the preview has for it
   const shows = async (page, want) => waitFor(JSON.stringify(want), async () => {
@@ -13264,10 +13269,10 @@ test('the Themes tab in the website\'s preview works: its picks reach the page\'
     await mock(page);
     await page.click('#show-themes');
     await shows(page, { part: 'themes', mode: 'dark', picked: '' });
-    await waitFor('the list scrolled to 300', async () => (await mock(page)).evaluate(() => { const list = document.querySelector('.td-body'); list.scrollTop = 300; return list.scrollTop === 300 || list.scrollHeight; }));
+    await inMock(page, 'the list scrolled to 300', () => { const list = document.querySelector('.td-body'); if (list) list.scrollTop = 300; return list?.scrollTop === 300 || String(list?.scrollHeight); });
     await tap(page, '[data-file="emerald.json"]');
     await shows(page, { picked: 'emerald.json', hue: emerald.dark.h });
-    await waitFor('the list where it was, at 300', async () => { const top = await (await mock(page)).evaluate(() => document.querySelector('.td-body').scrollTop); return Math.abs(top - 300) <= 2 || top; });
+    await inMock(page, 'the list where it was, at 300', () => { const top = document.querySelector('.td-body')?.scrollTop; return Math.abs(top - 300) <= 2 || String(top); });
     const controls = () => page.evaluate(() => [document.getElementById('hue').value, document.querySelector('#mode-seg [aria-pressed="true"]').dataset.mode, document.querySelector('#bg-chips [aria-pressed="true"]')?.dataset.bg || '', document.getElementById('to-studio').hash].join(' '));
     const has = async (want) => waitFor('the page\'s controls', async () => { const got = await controls(); return got === want || `${got}, not ${want}`; });
     await has(`${emerald.dark.h} dark  #preset=emerald.json`);
