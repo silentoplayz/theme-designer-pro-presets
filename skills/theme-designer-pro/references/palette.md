@@ -8,7 +8,7 @@ Theme Designer Pro builds every gray in Open WebUI (backgrounds, panels, borders
 |---|---|---|
 | `hue` | 0 to 360 | The color the grays lean toward. 0 red, 25 orange, 50 yellow, 90 chartreuse, 120 green, 165 teal, 200 cyan, 220 blue, 260 indigo, 290 purple, 330 pink. |
 | `chroma` | 0 to 60 | How strongly the grays lean, in thousandths of OKLCH chroma. 0 to 4 is neutral gray; 6 to 12 a quiet tint; 14 to 28 clearly colored; 30 to 60 vivid, which suits a bold or playful theme and tires the eye on a theme for long work. |
-| `lightness` | 5 to 30 | How light Dark mode is. 20 matches Open WebUI's own dark grays; 12 to 16 is a deep, rich dark; 5 to 10 is near black; 22 to 30 a softer, lighter dark. |
+| `lightness` | 5 to 30 | How light Dark mode is. 20 is close to Open WebUI's own dark grays; 12 to 16 is a deep, rich dark; 5 to 10 is near black; 22 to 30 a softer, lighter dark. |
 
 OLED mode takes the same hue and chroma at lightness 0, true black. Light and Her modes take the same hue at 60% of the chroma, at Open WebUI's own light grays, so one set of numbers makes all four modes. Use `mode` when the user asks for one mode only.
 

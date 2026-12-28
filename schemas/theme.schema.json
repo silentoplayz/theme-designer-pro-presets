@@ -77,7 +77,7 @@
           "minimum": 0,
           "maximum": 100,
           "default": 20,
-          "description": "OKLCH lightness percentage (0–100); 20 matches Open WebUI's own grays"
+          "description": "OKLCH lightness percentage (0–100); 20 is close to Open WebUI's own grays"
         },
         "paletteEnabled": {
           "type": "boolean",

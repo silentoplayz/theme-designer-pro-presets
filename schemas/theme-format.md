@@ -42,7 +42,7 @@ Each mode is an object with the fields below. Only `h`, `c` and `l` are required
 |---|---|---|---|
 | `h` | number, 0 to 360 | 250 | Hue of the gray palette, in OKLCH degrees |
 | `c` | number, 0 to 150 | 0 | Chroma, in thousandths: 18 is an OKLCH chroma of 0.018 |
-| `l` | number, 0 to 100 | 20 | How light the palette is, in OKLCH percent. At 20 it matches Open WebUI's own grays, and every step moves with it. |
+| `l` | number, 0 to 100 | 20 | How light the palette is, in OKLCH percent. 20 gives Open WebUI's own grays, only that its Dark page and sidebar are a little darker since 0.14.0. Every step moves with it. |
 | `paletteEnabled` | boolean | true | Off, the mode keeps Open WebUI's own grays and ignores `h`, `c` and `l` |
 | `accent` | `#rrggbb` or `""` | `""` | The mode's first accent. Empty, it is generated from the palette: the hue `h` at OKLCH lightness 0.74 on Dark and OLED or 0.56 on Light and Her, with a chroma of `c` / 250 kept between 0.06 and 0.18, or 0 when `c` is 0 or the palette is off. |
 | `accent2` | `#rrggbb` or `""` | `""` | The second accent. Empty, it is generated the same way at `h` + 40. |
