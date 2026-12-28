@@ -6593,6 +6593,19 @@ input[type="range"]::-moz-range-thumb {
     background: #fff; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); cursor: pointer;
 }
 input[type="range"]::-moz-range-track { background: transparent; border: none; height: 6px; }
+/* Hue, Chroma and Lightness show what they change, as in the Studio on the website. --hue is the mode's own */
+#tool-body :is(#sl-h, #sl-c, #sl-l) {
+    height: 10px; border-radius: 5px !important; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.25) !important;
+}
+#tool-body #sl-h { background: linear-gradient(90deg in oklch longer hue, oklch(0.7 0.16 0), oklch(0.7 0.16 359.9)) !important; }
+#tool-body #sl-c { background: linear-gradient(90deg, oklch(0.6 0 var(--hue)), oklch(0.6 0.2 var(--hue))) !important; }
+#tool-body #sl-l { background: linear-gradient(90deg, oklch(0.16 0.03 var(--hue)), oklch(0.98 0.03 var(--hue))) !important; }
+:is(#sl-h, #sl-c, #sl-l)::-webkit-slider-thumb {
+    width: 22px; height: 22px; border-color: #fff; background: oklch(0.7 0.16 var(--hue)); box-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+:is(#sl-h, #sl-c, #sl-l)::-moz-range-thumb {
+    width: 16px; height: 16px; border-color: #fff; background: oklch(0.7 0.16 var(--hue)); box-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
 
 /* Fields. What turns the browser's own focus ring off gets this one, which has
    at least 3:1 on the page, the panels and the dialogs */
@@ -10913,11 +10926,12 @@ const Controls = (() => {
     //   tip       what a double-click on the label does
     //   edit      what a move does, for one that changes more than its setting
     //   wheel     it also turns with the mouse wheel
+    //   inHue     its bar and handle are drawn in the mode's hue
     //   only      the switch without which it does nothing
     //   otherwise what it shows for a theme from before its setting. All have Hue, Chroma and Lightness
     const to = (unit) => (value) => value + unit;
     const paletteSlider = (field, label, show) => ({
-        id: field, field, label, show, tip: 'Double-click to reset', wheel: true,
+        id: field, field, label, show, tip: 'Double-click to reset', wheel: true, inHue: true,
         edit: (data, value) => Palette.setBase(data, { [field]: value }),
     });
     const slider = (id, field, label, unit, more = {}) => ({
@@ -10975,11 +10989,12 @@ const Controls = (() => {
     }
 
     function showSliders(data) {
-        for (const { input, value, field, show, only, otherwise } of built) {
+        for (const { input, value, field, show, only, otherwise, inHue } of built) {
             const now = data[field] ?? otherwise;
             input.value = now;
             value.textContent = show(now);
             if (only) input.disabled = !data[only];
+            if (inHue) input.style.setProperty('--hue', data.h);
         }
     }
 

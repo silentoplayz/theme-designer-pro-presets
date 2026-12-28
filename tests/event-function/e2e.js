@@ -11414,6 +11414,27 @@ test('a designer opens with nothing to undo, and a double-click on Hue, Chroma o
   }
 });
 
+test('the bars of Hue, Chroma and Lightness show the colors of the mode in front, after a move, an Undo and in another mode', async ({ admin }) => {
+  const theme = markerTheme('instance', { h: 40, c: 60 }), state = JSON.parse(theme.state);
+  state.light.h = 300;
+  await saveTheme(admin, { ...theme, state: JSON.stringify(state) });
+  const page = await openDesigner(admin);
+  const shows = (hue) => waitFor('bars in the hue ' + hue, async () => {
+    const bars = await page.evaluate(() => ['h', 'c', 'l'].map((id) => getComputedStyle(document.getElementById('sl-' + id)).backgroundImage));
+    return bars[0].includes('longer hue') && bars.slice(1).every((bar) => new RegExp(`^linear-gradient\\(90deg, oklch\\([\\d.]+ [\\d.]+ ${hue}\\), oklch\\([\\d.]+ [\\d.]+ ${hue}\\)\\)$`).test(bar)) || bars;
+  });
+  await shows(40);
+  await page.evaluate(() => { const s = document.getElementById('sl-h'); s.value = '200'; s.dispatchEvent(new Event('input')); s.dispatchEvent(new Event('change')); });
+  await shows(200);
+  await page.keyboard.press('Control+z');
+  await shows(40);
+  await page.click('.mode-btn[data-mode="light"]');
+  await shows(300);
+  expectNoErrors(page);
+  await page.context().close();
+  await saveTheme(admin, markerTheme('instance'));
+});
+
 test('Ctrl+Z on a slider, a switch or a color undoes one change, and in a text only the typing', async ({ admin }) => {
   try {
     await saveTheme(admin, themeWithModes({ dark: { h: 120, c: 30, l: 30, customCSS: '', gradientEnabled: true, gradientType: 'mesh', gradientMeshBgColor: '#112233',
