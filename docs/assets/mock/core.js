@@ -106,6 +106,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 .submenu .pm-check { width: 0.75rem; height: 0.75rem; }
 .page-menu .pm-check { width: 0.875rem; height: 0.875rem; margin-left: auto; }
 .tdp-menu.page-popup { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.tdp-menu.choices { overflow-y: auto; max-width: calc(100vw - 1rem); scrollbar-width: thin; }
+.choices .mi { flex-shrink: 0; }
+.choices .mi:disabled { opacity: 0.5; cursor: default; }
 .page-menu .pm-title { padding: 6px 8px 2px; font-size: 0.75rem; color: var(--color-base-500); }
 .tdp-menu .pm-value { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-base-500); }
 .dark .tdp-menu .pm-value { color: var(--color-base-400); }
@@ -387,6 +390,66 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     function popup(trigger, draw, opts) {
       M.show('popup-' + (opts && opts.align || 'end'), trigger, null, Object.assign({ draw: draw }, opts));
     }
+    // The list of a <select>. A browser draws its own over the edge of the mock and in its own colors, so
+    // every one in here opens as common/Select.svelte does, and never past the window. The <select> stays
+    // the control: it holds the value and says `change`
+    M.register('choices', { align: 'start', gap: 4, pad: 16 }, function (box, ctx) {
+      var select = ctx.trigger, at = select.getBoundingClientRect(), typed = '', last = 0;
+      var covered = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tdp-inset')) || 0;
+      drawMenu(box, ctx);
+      box.setAttribute('role', 'listbox');
+      box.setAttribute('aria-label', select.getAttribute('aria-label') || select.labels[0] && select.labels[0].textContent.trim() || '');
+      box.style.minWidth = at.width + 'px';
+      box.style.maxHeight = 'min(18rem, ' + Math.floor(Math.max(window.innerHeight - at.bottom, at.top - covered) - 12) + 'px)';
+      var rows = [].slice.call(box.querySelectorAll('.mi')), chosen = rows[select.selectedIndex] || rows[0];
+      rows.forEach(function (row, i) {
+        row.setAttribute('role', 'option');
+        row.removeAttribute('aria-checked');
+        row.setAttribute('aria-selected', String(i === select.selectedIndex));
+        row.disabled = select.options[i].disabled;
+      });
+      box.scrollTop = chosen.offsetTop - (box.clientHeight - chosen.offsetHeight) / 2;
+      chosen.focus({ preventScroll: true });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') return M.close();
+        var to = e.key === 'Home' ? rows[0] : e.key === 'End' ? rows[rows.length - 1] : null;
+        if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          typed = e.timeStamp - last < 700 ? typed + e.key.toLowerCase() : e.key.toLowerCase();
+          last = e.timeStamp;
+          to = rows.filter(function (row) { return row.textContent.trim().toLowerCase().indexOf(typed) === 0; })[0];
+        }
+        if (to) { e.preventDefault(); to.focus(); }
+      });
+    });
+    function choose(select) {
+      // What a page draws anew on a change has another one in its place
+      function now() { return select.isConnected ? select : select.id && document.getElementById(select.id); }
+      M.show('choices', select, null, {
+        trigger: select, cls: 'choices',
+        items: [].map.call(select.options, function (option, i) {
+          return { label: option.text, on: option.selected, run: function () {
+            if (i === select.selectedIndex) return;
+            select.selectedIndex = i;
+            ['input', 'change'].forEach(function (type) { select.dispatchEvent(new Event(type, { bubbles: true })); });
+          } };
+        }),
+        onClose: function () { document.removeEventListener('scroll', M.place, true); if (now()) now().focus({ preventScroll: true }); }
+      });
+      document.addEventListener('scroll', M.place, true);
+    }
+    document.addEventListener('mousedown', function (e) {
+      var select = e.target.closest && e.target.closest('select');
+      if (!select || e.button || select.disabled) return;
+      e.preventDefault();
+      select.focus({ preventScroll: true });
+      choose(select);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!e.target.matches || !e.target.matches('select') || [' ', 'Enter', 'ArrowDown', 'ArrowUp', 'F4'].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      choose(e.target);
+    });
+
     // A dialog with Open WebUI's markup inside, its panel included. Returns its element;
     // T.closeModal() closes it. onClose runs however it is closed, but not when the frame is built anew.
     // The focus goes back to where it was, unless something else took it

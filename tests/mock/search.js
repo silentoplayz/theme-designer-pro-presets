@@ -77,6 +77,21 @@ module.exports = {
     is('the shortcut', await frame.locator('[data-do="record:Global/Quick Open"]').innerText(), 'Ctrl+Shift+Y');
   },
 
+  'About says what the mock is, as the line under the Studio\'s does, and leads to what it names': async (t) => {
+    const frame = await t.mock(), about = () => frame.evaluate(() => window.__tdpDialogs.settings('p:About'));
+    await about();
+    const line = (await t.page.innerText('.studio-note')).replace(/\s+/g, ' ').trim(), said = (await frame.innerText('.set-main')).replace(/\s+/g, ' ');
+    t.is('the same text', said.includes(line) || said, true);
+    for (const [name, tab] of [['its Library', 'Start here'], ['the workspace', 'Models'], ['a channel', 'help']]) {
+      await about();
+      await frame.locator('.set-main').getByRole('button', { name }).click();
+      t.is(name, await frame.evaluate(() => [document.querySelectorAll('.modal').length, document.querySelector('.panel-tab:not(.off)').textContent.trim()]), [0, tab]);
+    }
+    await about();
+    await frame.locator('.set-main').getByRole('button', { name: 'Themes tab' }).click();
+    t.is('the Themes tab', await frame.innerText('.set-item.active'), 'Themes');
+  },
+
   'What Settings asks about happens after a yes, with Settings still open': async (t) => {
     const frame = await t.mock(), yes = () => frame.locator('.confirm-panel .yes').click();
     const chats = () => frame.evaluate(() => [...document.querySelectorAll('.side-scroll .side-item[data-chat]:not([data-chat="new"])')].filter((row) => row.offsetParent).length);
