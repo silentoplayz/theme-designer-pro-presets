@@ -23,8 +23,7 @@ module.exports = {
     await t.until('the shades in the mock', async () => { const n = changed(page, await inMock(t)); return n === 4 || n; });
     if ((await hint(t)).includes('by hand')) throw new Error('the hint still speaks of shades picked by hand');
     const now = await ramp(t);
-    await t.page.waitForTimeout(400); // it saves 300 ms after a change
-    await t.page.reload();
+    await t.page.reload(); // at once: what isn't saved yet goes out with the page
     await t.until('the shades after a reload', async () => { const n = changed(now, await ramp(t)); return n === 0 || n; });
     // In a new mode of the same theme too
     await t.mode('light');
@@ -56,7 +55,6 @@ module.exports = {
     t.is('what is selected at the end', await chosen(t), ['Gradient', 'Theme\'s own']);
     await slide(t, 'gi', 20);
     t.is('the hint at a strength of 20%', await hint(t), '');
-    await t.page.waitForTimeout(400);
     await t.page.reload();
     await t.until('the strength after a reload', async () => { const got = await t.page.textContent('#gi-out'); return got === '20%' || got; });
     t.is('what is selected after a reload', await chosen(t), ['Gradient', 'Theme\'s own']);
@@ -73,6 +71,24 @@ module.exports = {
     await t.page.click('#bg-seg [data-bg="fx"]');
     await t.page.click('#fx-pick [data-own]');
     t.is('what is selected at the end', await chosen(t), ['Canvas FX', 'Theme\'s own']);
+  },
+  async 'a design keeps its animation when the page is left while that is still loading'(t) {
+    await start(t, 'sapphire.json');
+    await t.page.click('#bg-seg [data-bg="fx"]');
+    await t.page.click('#fx-pick [data-file="firefly_meadow.js"]');
+    const picked = () => t.page.evaluate(() => { const row = document.querySelector('#bg-fx:not(.hidden) [aria-selected="true"]'); return row?.dataset.file === 'firefly_meadow.js' || String(row?.dataset.file); });
+    await t.until('the animation', picked);
+    await t.page.reload();
+    await t.until('the animation after a reload', picked);
+    // A slow connection: the script comes only after the next reload
+    let asked = 0;
+    const held = (route) => { asked++; if (asked > 1) return route.fallback(); };
+    await t.page.route('**/canvas-fx/firefly_meadow.js', held);
+    await t.page.reload();
+    await t.until('the script asked for', async () => asked === 1 || asked);
+    await t.page.waitForTimeout(700); // longer than a save waits
+    await t.page.reload();
+    await t.until('the animation after that', picked);
   },
   async 'a theme without a background of its own, and a blank one, get no such tile'(t) {
     await start(t, 'sapphire.json');

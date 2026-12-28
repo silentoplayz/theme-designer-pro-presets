@@ -60,7 +60,8 @@ async function setUp(browser, base, size) {
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|raw\.githubusercontent)/, (route) => route.abort());
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|NS_ERROR|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  // 2152398850 is Firefox's number for a download that ended because the page was left
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|NS_ERROR|Failed to load resource|status=2152398850/.test(m.text())) errors.push(m.text()); });
   await page.goto(base + 'studio/');
   // The Studio builds its first frame anew once its presets are there, so the
   // frame has to stay the same for a moment

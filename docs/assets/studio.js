@@ -301,6 +301,7 @@
     } catch (e) {
       note.textContent = 'That script didn\'t load. Check your connection and try again.';
       stage.loadFailed();
+      partial = true;
       return;
     }
     targets().forEach((k) => putFx(k, item, script));
@@ -703,6 +704,7 @@
     } catch (e) {
       note.textContent = 'That theme didn\'t load. Check your connection and try again.';
       stage.loadFailed();
+      partial = true;
       return;
     }
     const modes = {};
@@ -948,19 +950,32 @@
         putFx(k, item, script);
         applyTune(k, t);
       } catch (e) {
-        // Leave that mode without its script
+        partial = true; // that mode goes without its script
       }
     }
   }
 
   const STORE = 'tdp-studio';
   let saveTimer = null;
+  // A design is never saved over with a part of itself: not before it is back, and not
+  // when something of it didn't load. Firefox also says so of whatever is still on its way
+  // when the page is left. A change to what came is saved again
+  let started = false;
+  let partial = false;
   function queueSave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      try { localStorage.setItem(STORE, JSON.stringify(sharedState())); } catch (e) {}
-    }, 300);
+    saveTimer = setTimeout(save, 300);
   }
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (!started) return;
+    try { localStorage.setItem(STORE, JSON.stringify(sharedState())); } catch (e) {}
+  }
+  // What still waits goes out when the page is left. A phone may only say that it is hidden
+  const saveWaiting = () => { if (saveTimer) save(); };
+  window.addEventListener('pagehide', saveWaiting);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveWaiting(); });
 
   // ---- Sync everything to the state ----
 
@@ -982,6 +997,7 @@
       catalog = await UI.loadCatalog();
     } catch (e) {
       catalog = { themes: [], gradients: [], canvasFx: [] };
+      partial = true;
     }
     $('preset').insertAdjacentHTML('beforeend', (catalog.themes || [])
       .slice().sort((a, b) => a.name.localeCompare(b.name))
@@ -1029,5 +1045,8 @@
   }
 
   syncAll();
-  boot();
+  boot().finally(() => {
+    started = true;
+    if (partial) saveTimer = clearTimeout(saveTimer);
+  });
 })();
