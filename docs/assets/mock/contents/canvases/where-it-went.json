@@ -1,0 +1,184 @@
+{
+ "title": "Where did my theme go?",
+ "by": "Priya Nair",
+ "age": "8d",
+ "made": "279d",
+ "folder": "help-desk",
+ "nodes": [
+  {
+   "id": "a",
+   "kind": "",
+   "color": 2,
+   "x": 250,
+   "y": 0,
+   "w": 240,
+   "h": 56,
+   "text": "My theme doesn’t show"
+  },
+  {
+   "id": "q1",
+   "kind": "",
+   "color": 0,
+   "x": 250,
+   "y": 110,
+   "w": 240,
+   "h": 56,
+   "text": "Does anyone see it?"
+  },
+  {
+   "id": "n1",
+   "kind": "sticky",
+   "color": 1,
+   "x": -70,
+   "y": 94,
+   "w": 230,
+   "h": 88,
+   "text": "Nobody\nPublish the draft, then look whether the function is on"
+  },
+  {
+   "id": "q2",
+   "kind": "",
+   "color": 0,
+   "x": 250,
+   "y": 230,
+   "w": 240,
+   "h": 56,
+   "text": "Does it come after a reload?"
+  },
+  {
+   "id": "n2",
+   "kind": "sticky",
+   "color": 2,
+   "x": -70,
+   "y": 205,
+   "w": 230,
+   "h": 106,
+   "text": "Yes\nThe proxy holds back live updates, or several workers run without REDIS_URL"
+  },
+  {
+   "id": "q3",
+   "kind": "",
+   "color": 0,
+   "x": 250,
+   "y": 350,
+   "w": 240,
+   "h": 56,
+   "text": "Is it one person?"
+  },
+  {
+   "id": "n3",
+   "kind": "sticky",
+   "color": 3,
+   "x": -70,
+   "y": 334,
+   "w": 230,
+   "h": 88,
+   "text": "Yes\nTheir own theme is on, or their own Colors in Settings"
+  },
+  {
+   "id": "q4",
+   "kind": "",
+   "color": 0,
+   "x": 250,
+   "y": 470,
+   "w": 240,
+   "h": 56,
+   "text": "Is only a part missing?"
+  },
+  {
+   "id": "n4",
+   "kind": "sticky",
+   "color": 5,
+   "x": -70,
+   "y": 454,
+   "w": 230,
+   "h": 88,
+   "text": "The animation\nEnable Canvas FX in the valves, then the switch for this mode"
+  },
+  {
+   "id": "n5",
+   "kind": "sticky",
+   "color": 6,
+   "x": 580,
+   "y": 454,
+   "w": 230,
+   "h": 88,
+   "text": "Only on the sign-in page\nShows on, and the valve Enable Auth Page Theming"
+  },
+  {
+   "id": "n6",
+   "kind": "",
+   "color": 4,
+   "x": 250,
+   "y": 600,
+   "w": 240,
+   "h": 76,
+   "text": "None of these?\nPut what you see in",
+   "link": "help",
+   "href": "/channels/help"
+  },
+  {
+   "id": "n7",
+   "kind": "sticky",
+   "color": 1,
+   "x": 580,
+   "y": 85,
+   "w": 230,
+   "h": 106,
+   "text": "Gone since the last update of the container\nThere was no volume on /app/backend/data"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "q1"
+  },
+  {
+   "from": "q1",
+   "to": "n1",
+   "label": "no"
+  },
+  {
+   "from": "q1",
+   "to": "q2",
+   "label": "yes"
+  },
+  {
+   "from": "q1",
+   "to": "n7"
+  },
+  {
+   "from": "q2",
+   "to": "n2",
+   "label": "yes"
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "label": "no"
+  },
+  {
+   "from": "q3",
+   "to": "n3",
+   "label": "yes"
+  },
+  {
+   "from": "q3",
+   "to": "q4",
+   "label": "no"
+  },
+  {
+   "from": "q4",
+   "to": "n4"
+  },
+  {
+   "from": "q4",
+   "to": "n5"
+  },
+  {
+   "from": "q4",
+   "to": "n6",
+   "label": "no"
+  }
+ ]
+}

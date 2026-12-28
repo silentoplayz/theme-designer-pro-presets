@@ -1,0 +1,167 @@
+{
+ "title": "What lies over what",
+ "by": "You",
+ "age": "14d",
+ "made": "262d",
+ "folder": "canvas-fx",
+ "nodes": [
+  {
+   "id": "g",
+   "kind": "group",
+   "color": 0,
+   "x": -24,
+   "y": -44,
+   "w": 408,
+   "h": 716,
+   "text": "Closest to you"
+  },
+  {
+   "id": "menus",
+   "kind": "",
+   "color": 6,
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 64,
+   "text": "Menus, dialogs, tooltips\nSolid, until Surfaces makes them glass"
+  },
+  {
+   "id": "text",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 84,
+   "w": 360,
+   "h": 64,
+   "text": "Text, buttons, code blocks\nKeep their own colors"
+  },
+  {
+   "id": "box",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 168,
+   "w": 360,
+   "h": 64,
+   "text": "The message box\nSee-through with a light blur from the start"
+  },
+  {
+   "id": "side",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 252,
+   "w": 360,
+   "h": 64,
+   "text": "The sidebar\nKeeps its color. A gradient tints it"
+  },
+  {
+   "id": "page",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 336,
+   "w": 360,
+   "h": 64,
+   "text": "The chat and the pages\nTurn clear once there is something behind them"
+  },
+  {
+   "id": "fx",
+   "kind": "",
+   "color": 5,
+   "x": 0,
+   "y": 420,
+   "w": 360,
+   "h": 64,
+   "text": "Canvas FX\nThe animation, on a canvas of its own"
+  },
+  {
+   "id": "grad",
+   "kind": "",
+   "color": 4,
+   "x": 0,
+   "y": 504,
+   "w": 360,
+   "h": 64,
+   "text": "Gradient\nFades toward the page with Strength"
+  },
+  {
+   "id": "bg",
+   "kind": "",
+   "color": 2,
+   "x": 0,
+   "y": 588,
+   "w": 360,
+   "h": 64,
+   "text": "The page color\nStep 900 of the palette in Dark, 0 in Light"
+  },
+  {
+   "id": "far",
+   "kind": "text",
+   "color": 0,
+   "x": 4,
+   "y": 666,
+   "w": 200,
+   "h": 28,
+   "text": "Farthest away"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 450,
+   "y": 330,
+   "w": 270,
+   "h": 124,
+   "text": "Can’t see your background?\nLook for something solid in front of it. In custom CSS, a rule with a background on the page is the usual one."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 5,
+   "x": 450,
+   "y": 214,
+   "w": 270,
+   "h": 100,
+   "text": "Want a glass sidebar?\nSurfaces, then the Sidebar row: 70% opacity with 12 px of blur is a good start."
+  },
+  {
+   "id": "s3",
+   "kind": "sticky",
+   "color": 4,
+   "x": 450,
+   "y": 470,
+   "w": 270,
+   "h": 112,
+   "text": "An animation covers the gradient?\nThen its script paints a full background. One that only clears its canvas lets the gradient through."
+  },
+  {
+   "id": "s4",
+   "kind": "sticky",
+   "color": 2,
+   "x": 450,
+   "y": 598,
+   "w": 270,
+   "h": 72,
+   "text": "Everything reads the palette, so start down here."
+  }
+ ],
+ "edges": [
+  {
+   "from": "s1",
+   "to": "page"
+  },
+  {
+   "from": "s2",
+   "to": "side"
+  },
+  {
+   "from": "s3",
+   "to": "fx"
+  },
+  {
+   "from": "s4",
+   "to": "bg"
+  }
+ ]
+}

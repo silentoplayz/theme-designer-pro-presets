@@ -59,6 +59,33 @@
     return html.replace(/<(\/?)b>/g, '<$1strong>').replace(/<code>/g, '<code role="button" tabindex="0" class="codespan cursor-pointer">');
   }
 
+  // Markdown, for the texts in mock/contents/: headings, lists, quotes, tables, code and paragraphs
+  function marks(text) {
+    return esc(text).split(/(`[^`]+`)/).map((part, i) => (i % 2 ? `<code>${part.slice(1, -1)}</code>` : part
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
+  }
+  function markdown(text) {
+    const lines = text.split('\n'), ITEM = /^(?:[-*]|\d+\.) +/, SPECIAL = /^(?:#{1,4} |```|\||> ?|[-*] |\d+\. )/;
+    let out = '', i = 0;
+    const take = (test) => { const from = i++; while (i < lines.length && test(lines[i])) i++; return lines.slice(from, i); };
+    while (i < lines.length) {
+      const line = lines[i], head = line.match(/^(#{1,4}) +(.*)/);
+      if (!line.trim()) i++;
+      else if (/^```/.test(line)) { out += code(line.slice(3).trim() || 'text', take((l) => !/^```/.test(l)).slice(1).join('\n')); i++; }
+      else if (head) { out += `<h${head[1].length}>${marks(head[2])}</h${head[1].length}>`; i++; }
+      else if (/^\|/.test(line)) {
+        const cells = take((l) => /^\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((cell) => marks(cell.trim())));
+        out += table(cells[0], cells.slice(2));
+      } else if (/^> ?/.test(line)) out += `<blockquote>${markdown(take((l) => /^> ?/.test(l)).map((l) => l.replace(/^> ?/, '')).join('\n'))}</blockquote>`;
+      else if (ITEM.test(line)) {
+        const tag = /^\d/.test(line) ? 'ol' : 'ul', items = [];
+        take((l) => ITEM.test(l) || /^ {2,}\S/.test(l)).forEach((l) => { if (ITEM.test(l)) items.push([l.replace(ITEM, '')]); else items[items.length - 1].push(l.replace(/^ {2,3}/, '')); });
+        out += `<${tag}>${items.map(([first, ...rest]) => `<li>${marks(first)}${rest.length ? markdown(rest.join('\n')) : ''}</li>`).join('')}</${tag}>`;
+      } else out += `<p>${take((l) => l.trim() && !SPECIAL.test(l)).map(marks).join('<br>')}</p>`;
+    }
+    return out;
+  }
+
   // Colors as the code editor has them: One Dark in Dark, CodeMirror's own in Light
   function highlight(code, lang) {
     const KEYWORDS = / (?:const|let|var|function|return|if|else|for|while|def|class|import|from|as|await|async|new|this|true|false|null|None|True|False|export|default|yield|try|except|catch|finally|with|lambda|pass|raise|elif) /;
@@ -234,12 +261,12 @@
     }]);
   }
 
-  const drawing = [esc, svg, prose, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, research];
+  const drawing = [esc, svg, prose, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, research];
   let LOGO = '';
   window.TDPMock.draw = (logo) => {
     LOGO = logo;
     return {
-      from, userRow, aiRow, aiRowMulti, code, table, prose,
+      from, userRow, aiRow, aiRowMulti, code, table, prose, marks, markdown,
       // The same functions as text, for the frame
       script: () => `window.__tdpDraw = (() => {
 const LOGO = ${JSON.stringify(LOGO)}, ICONS = ${JSON.stringify(ICONS)}, SOLID = ${JSON.stringify(SOLID)}, SOURCES = ${JSON.stringify(SOURCES)};

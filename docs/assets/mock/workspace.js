@@ -134,6 +134,16 @@ window.TDPMock.add({
         ],
       },
     });
+    // From contents.js: more of each, and the whole of what is only sketched above. A name that is
+    // there already takes what is new about it, and a knowledge base keeps its files
+    if (!S.filled) {
+      S.filled = true;
+      Object.entries(T.contents.workspace).forEach(([kind, list]) => list.forEach(({ name, owner, minutes, files, ...more }) => {
+        const old = S.items[kind].find((it) => it.name === name);
+        if (!old) { S.items[kind].push(sample(kind, name, owner, minutes, { ...more, ...(files && { files }) })); return; }
+        Object.assign(old, more, files && { files: [...old.files.filter((file) => !files.some((f) => f.name === file.name)), ...files].sort((a, b) => a.name.localeCompare(b.name)) });
+      }));
+    }
     const KINDS = {
       models: { label: 'Models', one: 'Model', none: 'models', discover: 'Discover, download, and explore model presets', deleted: (it) => `Deleted ${it.id}` },
       knowledge: { label: 'Knowledge', one: 'Knowledge', none: 'knowledge', deleted: () => 'Knowledge deleted successfully.' },

@@ -28,7 +28,7 @@ if (!/^https?:/.test(BASE || '')) {
 // Everything in the sources that could be a class. Some have signs in them that
 // end a class elsewhere, as data-[state=checked]:start-0, so both splits count
 const words = new Set();
-for (const file of fs.readdirSync(DIR).filter((name) => name.endsWith('.js') && ![path.basename(OUT), 'inter.js'].includes(name))) {
+for (const file of fs.readdirSync(DIR).filter((name) => name.endsWith('.js') && ![path.basename(OUT), 'inter.js', 'contents.js'].includes(name))) {
   const source = fs.readFileSync(path.join(DIR, file), 'utf8');
   for (const end of [/[\s"'`<>=\\]+/, /[\s"'`]+/]) for (const word of source.split(end)) words.add(word);
 }

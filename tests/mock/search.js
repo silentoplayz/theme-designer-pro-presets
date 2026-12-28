@@ -7,8 +7,8 @@ module.exports = {
     await frame.locator('#sidebar-search-button').click();
     const field = frame.locator('[data-search-input]'), hits = () => frame.locator('[data-hit]').allInnerTexts();
     await field.pressSequentially('color');
-    const kinds = await frame.evaluate(() => [...new Set([...document.querySelectorAll('[data-hit]')].map((row) => (row.innerText.match(/Personal chat|note|#\w+/) || [])[0]))].sort());
-    is('what "color" finds', kinds, ['#general', 'Personal chat', 'note']);
+    const kinds = await frame.evaluate(() => [...new Set([...document.querySelectorAll('[data-hit]')].map((row) => (row.innerText.match(/Personal chat|(Personal|Shared) note|Theme work|#general/) || [''])[0]))].filter(Boolean).sort());
+    is('what "color" finds', kinds, ['#general', 'Personal chat', 'Personal note', 'Shared note', 'Theme work']);
 
     await field.fill('');
     await field.pressSequentially('ta');

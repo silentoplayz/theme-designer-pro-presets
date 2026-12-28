@@ -12,29 +12,30 @@ module.exports = {
   async 'the list searches, filters by tag, sorts, renames and deletes'(t) {
     const frame = await t.open('library');
     const all = await names(frame);
-    t.is('the notes', all.length, 6);
+    t.is('the notes', all.length, 6 + t.contents.notes.length);
     await frame.fill('[placeholder="Search Notes"]', 'chroma of 0.02');
     await t.until('the search', async () => (await names(frame)).join() === 'Color study: teal' || names(frame));
     await frame.fill('[placeholder="Search Notes"]', '');
     await frame.click('[aria-label="Filter"]');
     await frame.hover('.mi:has-text("Tags")');
     await frame.click('.submenu .mi:has-text("design")');
-    t.is('the notes about design', await names(frame), ['Meeting with Mia', 'Font pairings']);
+    t.is('the notes about design', await names(frame), all.filter((name) => ['Meeting with Mia', 'Font pairings'].includes(name) || t.contents.notes.some((it) => it.title === name && it.tags.includes('design'))));
     await t.page.keyboard.press('Escape');
     await frame.click('[data-do="unfilter"]');
     await frame.click('[data-sort="title"]');
-    t.is('the notes by title', await names(frame), [...all].sort());
+    // Each group of days for itself, as in Open WebUI
+    t.is('the groups that are out of order', await frame.evaluate((s) => [...new Set([...document.querySelectorAll(s)].map((row) => row.closest('ul')))].map((group) => [...group.querySelectorAll('[data-row-link]')].map((row) => row.textContent.trim())).filter((titles) => titles.join() !== [...titles].sort((a, b) => a.localeCompare(b)).join()), V + '[data-row-link]'), []);
     await frame.hover('[data-id="ideas"]');
     await frame.click('[data-id="ideas"] [data-more]');
     await choose(frame, 'Rename');
     await frame.fill('[data-rename-input]', 'A few ideas');
     await frame.press('[data-rename-input]', 'Enter');
-    t.is('the first by title', (await names(frame))[0], 'A few ideas');
+    t.is('its new title', (await names(frame)).includes('A few ideas'), true);
     await frame.hover('[data-id="ideas"]');
     await frame.click('[data-id="ideas"] [data-more]');
     await choose(frame, 'Delete');
     await frame.click('.confirm-panel [data-do="yes"]');
-    t.is('the notes left', (await names(frame)).length, 5);
+    t.is('the notes left', (await names(frame)).length, 5 + t.contents.notes.length);
   },
   async 'the editor turns Markdown into headings and lists, ticks, joins, formats and undoes'(t) {
     const frame = await t.mock(), keys = t.page.keyboard;
@@ -80,6 +81,6 @@ module.exports = {
     await choose(frame, 'Delete');
     await frame.click('.confirm-panel [data-do="yes"]');
     t.is('the tabs after Delete', await tabs(frame), ['Notes']);
-    t.is('the notes left', (await names(frame)).length, 5);
+    t.is('the notes left', (await names(frame)).length, 5 + t.contents.notes.length);
   },
 };

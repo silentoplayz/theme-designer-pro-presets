@@ -1,0 +1,189 @@
+{
+ "title": "From an idea to the gallery",
+ "by": "Mia Chen",
+ "age": "36d",
+ "made": "244d",
+ "folder": "theme-work",
+ "nodes": [
+  {
+   "id": "g1",
+   "kind": "group",
+   "color": 0,
+   "x": -24,
+   "y": -40,
+   "w": 268,
+   "h": 530,
+   "text": "For you"
+  },
+  {
+   "id": "g2",
+   "kind": "group",
+   "color": 4,
+   "x": 336,
+   "y": -40,
+   "w": 308,
+   "h": 530,
+   "text": "For everybody"
+  },
+  {
+   "id": "a0",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 0,
+   "w": 220,
+   "h": 60,
+   "text": "Find a theme that is close\nStart from it in the Studio"
+  },
+  {
+   "id": "a1",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 100,
+   "w": 220,
+   "h": 60,
+   "text": "Set the palette\nHue first, then chroma"
+  },
+  {
+   "id": "a2",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 200,
+   "w": 220,
+   "h": 60,
+   "text": "Do Light on its own\nSame hue, less chroma"
+  },
+  {
+   "id": "a3",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 300,
+   "w": 220,
+   "h": 60,
+   "text": "Add one background\nA gradient or an animation"
+  },
+  {
+   "id": "a4",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 400,
+   "w": 220,
+   "h": 60,
+   "text": "Live with it for a week\nYou’ll turn something down"
+  },
+  {
+   "id": "b0",
+   "kind": "",
+   "color": 0,
+   "x": 360,
+   "y": 0,
+   "w": 260,
+   "h": 60,
+   "text": "Name and describe it\nA sentence on how it looks"
+  },
+  {
+   "id": "b1",
+   "kind": "",
+   "color": 0,
+   "x": 360,
+   "y": 100,
+   "w": 260,
+   "h": 60,
+   "text": "Submit to the gallery\nThe button in the Studio fills the form"
+  },
+  {
+   "id": "b2",
+   "kind": "",
+   "color": 0,
+   "x": 360,
+   "y": 200,
+   "w": 260,
+   "h": 60,
+   "text": "A bot checks it\nAnd links a preview for you"
+  },
+  {
+   "id": "b3",
+   "kind": "",
+   "color": 0,
+   "x": 360,
+   "y": 300,
+   "w": 260,
+   "h": 60,
+   "text": "A person reviews it\nContrast, both modes, no lag"
+  },
+  {
+   "id": "b4",
+   "kind": "",
+   "color": 4,
+   "x": 360,
+   "y": 400,
+   "w": 260,
+   "h": 72,
+   "text": "It’s in the gallery\nRaise its version with every change,\nor nobody is offered the update"
+  },
+  {
+   "id": "w",
+   "kind": "sticky",
+   "color": 1,
+   "x": 710,
+   "y": 0,
+   "w": 230,
+   "h": 132,
+   "text": "What gets turned down\nThemes that lag, look unfinished, copy another one, break Open WebUI or load things from elsewhere."
+  },
+  {
+   "id": "x",
+   "kind": "sticky",
+   "color": 3,
+   "x": 710,
+   "y": 200,
+   "w": 230,
+   "h": 76,
+   "text": "The rules in full are",
+   "link": "on the website",
+   "href": "/site/docs"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "from": "a2",
+   "to": "a3"
+  },
+  {
+   "from": "a3",
+   "to": "a4"
+  },
+  {
+   "from": "b0",
+   "to": "b1"
+  },
+  {
+   "from": "b1",
+   "to": "b2"
+  },
+  {
+   "from": "b2",
+   "to": "b3"
+  },
+  {
+   "from": "b3",
+   "to": "b4"
+  },
+  {
+   "from": "a4",
+   "to": "b0"
+  }
+ ]
+}

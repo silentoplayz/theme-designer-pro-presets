@@ -14,6 +14,7 @@
  *   t.mode('light')     picks a mode, which builds the frame anew
  *   t.until(what, fn)   waits until fn returns true, and says what it returned last
  *   t.is(what, got, want)
+ *   t.contents          what docs/assets/mock/contents/ holds, as the mock is given it
  */
 const fs = require('fs');
 const http = require('http');
@@ -23,6 +24,8 @@ const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const ROOT = path.join(__dirname, '..', '..');
 const RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+const contents = JSON.parse(/^window\.TDPMock\.contents = ([\s\S]*);$/m.exec(fs.readFileSync(path.join(ROOT, 'docs', 'assets', 'mock', 'contents.js'), 'utf8'))[1]);
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -74,7 +77,7 @@ async function setUp(browser, base, size) {
     return found;
   };
   return {
-    page, mock, until, errors, context,
+    page, mock, until, errors, context, contents,
     async open(name, params) { const frame = await mock(); await frame.evaluate(([n, p]) => { window.__tdpPages.open(n, p); }, [name, params]); return frame; },
     async mode(key) {
       const before = await mock();

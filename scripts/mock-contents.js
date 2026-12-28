@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+/**
+ * Packs what people find in the website's mock Open WebUI, one file per item in
+ * docs/assets/mock/contents/, into docs/assets/mock/contents.js.
+ *
+ *   node scripts/mock-contents.js           writes it
+ *   node scripts/mock-contents.js --check   fails when it isn't up to date
+ *
+ * contents/README.md says how the files are written. A mistake in one stops this
+ * script: a link to nowhere, a theme that isn't in the gallery, a missing field,
+ * an example that can't be read.
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const DIR = path.join(ROOT, 'docs', 'assets', 'mock', 'contents');
+const OUT = path.join(DIR, '..', 'contents.js');
+
+const PEOPLE = ['You', 'Mia Chen', 'Jonas Weber', 'Priya Nair', 'Preview Model'];
+const SITE = ['home', 'install', 'gallery', 'studio', 'docs', 'submit', 'discussions', 'repo', 'launcher', 'format', 'canvas-fx'];
+// What the mock's own files hold besides these
+const BUILT_IN = {
+  notes: ['palette', 'mia', 'teal', 'fonts', 'ideas', 'checklist'],
+  channels: ['general', 'design', 'theme-lab'],
+  chats: ['default', 'oklch', 'research', 'fx', 'gradient', 'transparency', 'notes', 'brand', 'digest', 'launch'],
+};
+
+const problems = [];
+const list = (dir, end) => (fs.existsSync(path.join(DIR, dir)) ? fs.readdirSync(path.join(DIR, dir)).filter((name) => name.endsWith(end)).sort() : []);
+const read = (...at) => fs.readFileSync(path.join(DIR, ...at), 'utf8').replace(/\r/g, '');
+const split = (text) => (text || '').split(',').map((part) => part.trim()).filter(Boolean);
+
+// '40m', '5h', '12d' in minutes
+function minutes(text, where) {
+  const m = /^(\d+)([mhd])$/.exec(text || '');
+  if (!m) problems.push(`${where}: "${text}" is no age such as 40m, 5h or 12d`);
+  return m ? m[1] * { m: 1, h: 60, d: 1440 }[m[2]] : 0;
+}
+// The lines between two --- at the top, and what follows them
+function parse(text, where) {
+  const m = /^---\n([\s\S]*?)\n---\n+([\s\S]*)$/.exec(text);
+  if (!m) { problems.push(`${where}: no head between two ---`); return [{}, text]; }
+  const head = {};
+  for (const line of m[1].split('\n')) {
+    const at = line.indexOf(':');
+    head[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+  }
+  return [head, m[2].trimEnd()];
+}
+function need(head, keys, where) { for (const key of keys) if (!head[key]) problems.push(`${where}: "${key}" is missing`); }
+function person(name, where) { if (!PEOPLE.includes(name)) problems.push(`${where}: nobody here is called "${name}"`); return name; }
+const base = (name) => name.replace(/\.\w+$/, '');
+
+function shelf(dir, end, read1) {
+  return list(dir, end).map((name) => {
+    const where = `${dir}/${name}`, [head, body] = read1 ? read1(read(dir, name), where) : parse(read(dir, name), where);
+    need(head, ['title', 'by', 'age', 'made'], where);
+    const out = { id: base(name), title: head.title, by: person(head.by, where), age: minutes(head.age, where), made: minutes(head.made, where), folder: head.folder || '' };
+    if (out.made < out.age) problems.push(`${where}: changed before it was made`);
+    return [out, head, body, where];
+  });
+}
+
+const notes = shelf('notes', '.md').map(([out, head, body]) => ({ ...out, tags: split(head.tags), readOnly: head.readOnly === 'yes', md: body }));
+const artifacts = shelf('artifacts', '.html', (text, where) => {
+  const m = /^<!--\n([\s\S]*?)\n-->\n([\s\S]*)$/.exec(text);
+  if (!m) problems.push(`${where}: no comment with its title at the top`);
+  return parse(m ? `---\n${m[1]}\n---\n${m[2]}` : text, where);
+}).map(([out, , body]) => ({ ...out, html: body }));
+const canvases = shelf('canvases', '.json', (text) => { const { nodes, edges, ...head } = JSON.parse(text); return [head, { nodes, edges }]; })
+  .map(([out, , body, where]) => {
+    const ids = new Set(body.nodes.map((node) => node.id));
+    for (const edge of body.edges) if (!ids.has(edge.from) || !ids.has(edge.to)) problems.push(`${where}: an arrow from ${edge.from} to ${edge.to}`);
+    return { ...out, ...body };
+  });
+
+// ── The workspace ──
+
+const owned = (head, where) => { need(head, ['name', 'by', 'age'], where); return { name: head.name, owner: person(head.by, where), minutes: minutes(head.age, where), ...(head.about && { about: head.about }), ...(head.tags && { tags: split(head.tags) }), ...(head.on === 'no' && { on: false }) }; };
+const each = (dir, make) => list(dir, '.md').map((name) => { const where = `${dir}/${name}`, [head, body] = parse(read(dir, name), where); return make(owned(head, where), head, body, where); });
+
+const models = each('models', (item, head, body) => ({
+  ...item, base: head.base || 'Preview Model', system: body,
+  ...(head.temperature && { params: { temperature: Number(head.temperature) } }),
+  knowledge: split(head.knowledge), tools: split(head.tools), skills: split(head.skills),
+  prompts: (head.start || '').split('|').map((text) => text.trim()).filter(Boolean).map((text) => ({ title: '', subtitle: '', text })),
+}));
+const prompts = each('prompts', (item, head, body) => ({ ...item, text: body }));
+const skills = each('skills', (item, head, body) => ({ ...item, text: body + '\n' }));
+const knowledge = fs.readdirSync(path.join(DIR, 'knowledge')).sort().map((slug) => {
+  const where = `knowledge/${slug}/_about.md`, [head] = parse(read('knowledge', slug, '_about.md') + '\n', where);
+  return { ...owned(head, where), files: fs.readdirSync(path.join(DIR, 'knowledge', slug)).filter((name) => name !== '_about.md').sort().map((name) => ({ name, text: read('knowledge', slug, name) })) };
+});
+// A tool says what it is in the lines at its top, as Open WebUI reads them. Who made it and when is in _about.md
+const [made] = parse(read('tools', '_about.md') + '\n', 'tools/_about.md');
+const tools = list('tools', '.py').map((name) => {
+  const text = read('tools', name), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
+  need(head, ['title', 'version', 'description'], `tools/${name}`);
+  const [by, age] = split(made[base(name)]);
+  return { name: head.title, owner: person(by, `tools/${name}`), minutes: minutes(age, `tools/${name}`), about: head.description, version: head.version, text };
+});
+
+// ── Channels, folders and chats ──
+
+const clock = (hm) => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const channels = list('channels', '.md').map((name) => {
+  const where = `channels/${name}`, [head, body] = parse(read('channels', name), where), messages = [];
+  need(head, ['people'], where);
+  let last = Infinity;
+  for (const part of body.split(/^(?=###? .+, \d+d \d\d:\d\d)/m)) {
+    const m = /^(###?) (.+?), (\d+)d (\d\d:\d\d)(, pinned)?\n([\s\S]*)$/.exec(part);
+    if (!m) { problems.push(`${where}: can't read "${part.slice(0, 60)}"`); continue; }
+    const reacts = [], text = m[6].replace(/^\+ (.*)$/m, (all, found) => { for (const one of split(found)) { const [e, n, mine] = one.split(' '); reacts.push({ e, n: Number(n), ...(mine && { mine: true }) }); } return ''; }).trim();
+    const said = { who: person(m[2], where), days: Number(m[3]), hm: m[4], t: clock(m[4]), text, reacts, ...(m[5] && { pinned: true }) };
+    const at = said.days * 1440 - said.hm.split(':').reduce((h, min) => h * 60 + Number(min), 0);
+    if (m[1] === '##') { if (at > last) problems.push(`${where}: "${text.slice(0, 40)}" is older than what stands above it`); last = at; messages.push({ ...said, thread: [] }); } else messages.at(-1).thread.push(said);
+  }
+  return { name: base(name), people: split(head.people).map((who) => person(who, where)), unread: Number(head.unread || 0), private: head.private === 'yes', messages };
+});
+// "Theme work" was there before the others
+const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, knowledge: split(head.knowledge) }; });
+const chats = list('chats', '.md').map((name) => {
+  const where = `chats/${name}`, [head, body] = parse(read('chats', name), where), rows = [];
+  need(head, ['title', 'days', 'made'], where);
+  let next = [];
+  for (const part of body.split(/^(?=## (?:You|Preview Model|Next)$)/m)) {
+    const [, who, text] = /^## (.*)\n+([\s\S]*)$/.exec(part) || [];
+    if (!who) problems.push(`${where}: can't read "${part.slice(0, 60)}"`);
+    else if (who === 'Next') next = text.trim().split('\n').map((line) => line.replace(/^- /, ''));
+    else rows.push({ you: who === 'You', text: text.trim() });
+  }
+  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), rows, next };
+});
+
+// ── Everything that points somewhere has to arrive ──
+
+const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, channels, folders, chats, themes: {} };
+const known = {
+  notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
+  channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)],
+  workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
+};
+const themeName = (id) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'themes', id + '.json'), 'utf8')).name; } catch (e) { return ''; } };
+function follow(where, href) {
+  const [, kind, id] = /^\/(\w+)\/(.+)$/.exec(href) || [];
+  if (kind === 'themes') { contents.themes[id] = themeName(id); if (!contents.themes[id]) problems.push(`${where}: no theme "${id}" in the gallery`); }
+  else if (kind === 'palette') { const n = id.split('-').map(Number); if (n.length !== 3 || !(n[0] <= 360 && n[1] <= 150 && n[2] <= 100)) problems.push(`${where}: "${href}" is no hue-chroma-lightness`); }
+  else if (!known[kind] || !known[kind].includes(id)) problems.push(`${where}: "${href}" leads nowhere`);
+}
+const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...chats.map((it) => [`chats/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
+  ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
+for (const [where, text] of texts) {
+  for (const m of text.matchAll(/\]\((\/[^)\s]*)\)|data-go="(\/[^"$]*)"|theme: '(\w+)'/g)) follow(where, m[1] || m[2] || `/themes/${m[3]}`);
+}
+// People copy the examples, so each has to be what it says it is
+const examples = [...texts, ...skills.map((it) => [`skills: ${it.name}`, it.text]), ...knowledge.flatMap((it) => it.files.map((file) => [`knowledge: ${file.name}`, file.text]))];
+for (const [where, text] of examples) for (const [, kind, code] of text.matchAll(/^```(json|javascript)\n([\s\S]*?)^```/gm)) {
+  try { if (kind === 'json') JSON.parse(code); else new vm.Script(code); } catch (e) { problems.push(`${where}: an example can't be read, ${e.message}`); }
+}
+for (const [where, html] of artifacts.map((it) => [`artifacts/${it.id}`, it.html])) for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  try { new vm.Script(code); } catch (e) { problems.push(`${where}: its script can't be read, ${e.message}`); }
+}
+const onShelves = [...BUILT_IN.notes, ...[...notes, ...canvases, ...artifacts].map((it) => it.id)];
+for (const id of new Set(onShelves.filter((id, i) => onShelves.indexOf(id) !== i))) problems.push(`Two things in the library are called "${id}"`);
+const folderIds = ['theme-work', ...folders.map((it) => it.id)];
+for (const it of [...notes, ...canvases, ...artifacts, ...chats]) if (it.folder && !folderIds.includes(it.folder)) problems.push(`"${it.title}": no folder "${it.folder}"`);
+const shelves = { tools: [...tools.map((it) => it.name), 'Team Calendar'], skills: skills.map((it) => it.name), knowledge: knowledge.map((it) => it.name) };
+for (const it of models) for (const kind of Object.keys(shelves)) for (const name of it[kind]) if (!shelves[kind].includes(name)) problems.push(`models: ${it.name} uses "${name}", which isn't among the ${kind}`);
+for (const it of folders) for (const name of it.knowledge) if (!shelves.knowledge.includes(name)) problems.push(`folders/${it.id}: no knowledge "${name}"`);
+
+if (problems.length) {
+  console.error(problems.map((text) => '❌ ' + text).join('\n'));
+  process.exit(1);
+}
+const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, channels, folders, chats].reduce((sum, it) => sum + it.length, 0);
+if (process.argv.includes('--check')) {
+  if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/. Run: node scripts/mock-contents.js'); process.exit(1); }
+  console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);
+} else {
+  fs.writeFileSync(OUT, text);
+  console.log(`${count} items, ${Math.round(text.length / 1024)} KB`);
+}

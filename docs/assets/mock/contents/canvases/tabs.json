@@ -1,0 +1,227 @@
+{
+ "title": "Which tab for what?",
+ "by": "Priya Nair",
+ "age": "23d",
+ "made": "190d",
+ "folder": "help-desk",
+ "nodes": [
+  {
+   "id": "q0",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 56,
+   "text": "I want a whole new look"
+  },
+  {
+   "id": "t0",
+   "kind": "",
+   "color": 6,
+   "x": 330,
+   "y": -6,
+   "w": 270,
+   "h": 68,
+   "text": "Themes\nSave, load, share.\nThe community’s themes too"
+  },
+  {
+   "id": "q1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 96,
+   "w": 240,
+   "h": 56,
+   "text": "I want other colors"
+  },
+  {
+   "id": "t1",
+   "kind": "",
+   "color": 2,
+   "x": 330,
+   "y": 90,
+   "w": 270,
+   "h": 68,
+   "text": "Core Palette\nHue, chroma, lightness,\nthe accents, the contrast report"
+  },
+  {
+   "id": "q2",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 192,
+   "w": 240,
+   "h": 56,
+   "text": "I want another font"
+  },
+  {
+   "id": "t2",
+   "kind": "",
+   "color": 0,
+   "x": 330,
+   "y": 186,
+   "w": 270,
+   "h": 68,
+   "text": "Style Overrides\nYour own CSS"
+  },
+  {
+   "id": "q3",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 288,
+   "w": 240,
+   "h": 56,
+   "text": "I want something that moves"
+  },
+  {
+   "id": "t3",
+   "kind": "",
+   "color": 5,
+   "x": 330,
+   "y": 282,
+   "w": 270,
+   "h": 68,
+   "text": "Canvas FX\nAnimations and their settings"
+  },
+  {
+   "id": "q4",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 384,
+   "w": 240,
+   "h": 56,
+   "text": "I want a soft glow behind the chat"
+  },
+  {
+   "id": "t4",
+   "kind": "",
+   "color": 4,
+   "x": 330,
+   "y": 378,
+   "w": 270,
+   "h": 68,
+   "text": "Gradient\nColor behind everything"
+  },
+  {
+   "id": "q5",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 480,
+   "w": 240,
+   "h": 56,
+   "text": "I want glass"
+  },
+  {
+   "id": "t5",
+   "kind": "",
+   "color": 5,
+   "x": 330,
+   "y": 474,
+   "w": 270,
+   "h": 68,
+   "text": "Surfaces\nHow see-through the sidebar,\nmenus and dialogs are"
+  },
+  {
+   "id": "q6",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 576,
+   "w": 240,
+   "h": 56,
+   "text": "I want my own photo"
+  },
+  {
+   "id": "t6",
+   "kind": "",
+   "color": 1,
+   "x": 330,
+   "y": 570,
+   "w": 270,
+   "h": 68,
+   "text": "Backgrounds\nPictures, and one for\neach page"
+  },
+  {
+   "id": "h1",
+   "kind": "text",
+   "color": 0,
+   "x": 4,
+   "y": -52,
+   "w": 240,
+   "h": 28,
+   "text": "What you want"
+  },
+  {
+   "id": "h2",
+   "kind": "text",
+   "color": 0,
+   "x": 334,
+   "y": -52,
+   "w": 240,
+   "h": 28,
+   "text": "The tab of the designer"
+  },
+  {
+   "id": "m",
+   "kind": "sticky",
+   "color": 2,
+   "x": 690,
+   "y": 90,
+   "w": 240,
+   "h": 132,
+   "text": "Each mode has its own of nearly all this. Change Dark and Light stays as it is, until you press Sync in the footer."
+  },
+  {
+   "id": "b",
+   "kind": "sticky",
+   "color": 1,
+   "x": 690,
+   "y": 530,
+   "w": 240,
+   "h": 112,
+   "text": "Backgrounds is the odd one out: one setting for all modes, and it isn’t saved with a theme."
+  }
+ ],
+ "edges": [
+  {
+   "from": "q0",
+   "to": "t0"
+  },
+  {
+   "from": "q1",
+   "to": "t1"
+  },
+  {
+   "from": "q2",
+   "to": "t2"
+  },
+  {
+   "from": "q3",
+   "to": "t3"
+  },
+  {
+   "from": "q4",
+   "to": "t4"
+  },
+  {
+   "from": "q5",
+   "to": "t5"
+  },
+  {
+   "from": "q6",
+   "to": "t6"
+  },
+  {
+   "from": "m",
+   "to": "t2"
+  },
+  {
+   "from": "b",
+   "to": "t6"
+  }
+ ]
+}

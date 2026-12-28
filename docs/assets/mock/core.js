@@ -113,7 +113,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 
   // ── Inside the frame ──
 
-  function start(ICONS, PARTS) {
+  function start(ICONS, PARTS, CONTENTS) {
     var main = document.querySelector('main'), nav = main && main.querySelector('nav[data-panel-tab-bar]');
     if (!nav || !window.__tdpState || !window.__tdpMenus) return;
     var strip = nav.querySelector('.panel-tab-strip'), chatTab = strip.querySelector('.panel-tab');
@@ -441,8 +441,40 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       return on;
     }
 
+    // ── Links in the mock's texts. Each opens something here, or puts something on ──
+    //   /notes/start  /canvases/layers  /artifacts/contrast  /channels/help  /chats/oklch  /workspace/skills
+    //   /themes/koi_pond    the theme in the page around this frame
+    //   /palette/192-20-18  the palette's hue, chroma and lightness there
+    //   /site/gallery       a page of the website, in a tab of its own
+    var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'] };
+    function tell(data) { try { parent.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} }
+    function wear(pick, said) {
+      window.__tdpState.send();
+      tell({ kind: 'designer', pick: pick });
+      toast(said);
+    }
+    function go(href) {
+      var kind = href.split('/')[1], id = href.split('/').slice(2).join('/'), params = {}, name = CONTENTS.themes[id];
+      if (PLACES[kind]) { params[PLACES[kind][1]] = id; open(PLACES[kind][0], params, id); }
+      else if (kind === 'chats') T.chat(id);
+      else if (kind === 'workspace') open('workspace', { kind: id });
+      else if (kind === 'site') tell({ kind: 'site', to: id });
+      else if (kind === 'palette') { var n = id.split('-').map(Number); wear({ h: n[0], c: n[1], l: n[2] }, 'Palette put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
+      else if (kind === 'themes' && name) {
+        var put = function () { wear({ theme: id + '.json' }, name + ' put on'); };
+        if (D.atStake()) confirm('Put ' + name + ' on?', 'It takes the place of the design you have now.', put, null, 'Put it on');
+        else put();
+      }
+    }
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('.owui a[href^="/"]');
+      if (!link || e.defaultPrevented) return;
+      e.preventDefault();
+      go(link.getAttribute('href'));
+    });
+
     var T = {
-      esc: esc, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
+      esc: esc, contents: CONTENTS, go: go, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
       store: store, save: save,
       page: function (name, def) { pages[name] = def; },
       open: open, close: function (tab) { close(tab || active); }, title: function (text, tab) { title(tab || active, text); save(); },
@@ -492,7 +524,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       Object.assign(icons, part.icons);
       parts.push(part);
     },
+    // From contents.js: what people find in the library, the workspace, the channels and the folders
+    contents: { notes: [], canvases: [], artifacts: [], workspace: {}, channels: [], folders: [], chats: [], themes: {} },
     style: () => css.join('\n').replace(/<\//g, '<\\/'),
-    script: () => `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}]);`.replace(/<\/(script)/gi, '<\\/$1'),
+    script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };
 })();

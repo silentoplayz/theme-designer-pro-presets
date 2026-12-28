@@ -100,7 +100,7 @@ module.exports = {
     await frame.click('[data-delete]');
     await frame.click('.confirm-panel [data-do="yes"]');
     t.is('the tabs left', await frame.locator('.page-tab').count(), 0);
-    t.is('the channels left', await text(frame, '.side-channel .truncate'), ['general', 'design', 'theme-lab']);
+    t.is('the channels left', await text(frame, '.side-channel .truncate'), [...new Set(['general', 'design', 'theme-lab', ...t.contents.channels.map((c) => c.name)])]);
   },
   async 'Users sorts, searches and changes a role, Analytics shows one model alone, and a new mode keeps it'(t) {
     let frame = await openSidebar(t);

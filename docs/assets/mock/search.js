@@ -172,7 +172,7 @@ window.TDPMock.add({
       });
       const notes = library.notes.map((note) => ({ kind: 'note', id: 'note:' + note.id, key: note.id, title: note.title, text: plain(note.body), body: note.body, at: note.at, mine: note.by === T.me,
         context: note.by === T.me ? 'Personal note' : 'Shared note', pinned: !!document.querySelector(`.side-scroll [data-own="${CSS.escape(note.id)}"]`) }));
-      const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: sentAt(m.hm), mine: m.who === T.me, context: '#' + name });
+      const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: m.at || sentAt(m.hm), mine: m.who === T.me, context: '#' + name });
       const messages = Object.entries(channels).flatMap(([name, c]) => c.messages.flatMap((m) => [said(name, m), ...m.thread.map((reply) => said(name, reply, m.id))]));
       return [...chats, ...notes, ...messages];
     }

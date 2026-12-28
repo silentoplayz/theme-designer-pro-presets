@@ -495,12 +495,12 @@
       '<p>Yes. Each mode has its own hue, chroma and lightness, and its own background. A palette that glows in the dark is often too strong on white, so Light usually wants less chroma.</p>' +
       '<p>In the Studio, switch off <b>Same palette in both modes</b> and design them one by one.</p>'],
     ['Do regenerated responses keep the same theme variables?',
-      '<p>They do. The theme lives on the page, not in a message: every response, regenerated or not, reads the same <code>--color-gray-*</code> variables. Switch branches with the pager and nothing changes but the text.</p>'],
+      '<p>They do. The theme lives on the page, not in a message: every response, regenerated or not, reads the same <code>--color-base-*</code> variables. Switch branches with the pager and nothing changes but the text.</p>'],
     ['Which mode should I preview first for a new preset?',
       '<p>The one most of your users use. On most instances that\'s Dark, so start there, then check Light: a palette that looks right in the dark can wash out text once the surfaces turn pale.</p>'],
     ['Why OKLCH instead of HSL for the ramp?',
       '<p>In OKLCH, equal steps of lightness look equal. In HSL a yellow and a blue at the same lightness look nothing alike, so a ramp built on it jumps in brightness as the hue moves.</p>' +
-      '<p>Open WebUI\'s own grays are OKLCH too, so a ramp at the default hue and chroma matches them exactly, and every hue you pick keeps the same contrast between steps.</p>'],
+      '<p>Open WebUI\'s own grays are OKLCH too, so a ramp without chroma looks like them, and every hue you pick keeps the same contrast between steps.</p>'],
     ['How do I keep contrast accessible across all twelve steps?',
       '<p>Watch the text-on-surface pairs rather than the steps one by one. The designer\'s contrast report rates each pair the theme actually uses against WCAG: 4.5 for AA and 7 for AAA, at normal text size.</p>' +
       '<p>Chroma is usually what breaks it. A strongly colored ramp can pass in Dark and fail in Light, so check both.</p>'],
@@ -598,6 +598,17 @@
       '<p>I can\'t really answer that: this is a mock of Open WebUI without a model behind it, and what you type stays in your browser.</p>' +
       '<p>What I can do is show your theme on a reply. Ask about <b>colors</b>, <b>contrast</b> or <b>dark and light</b>, or for some <b>code</b>, a <b>table</b>, a <b>list</b> or a <b>poem</b>.</p>'],
   ].map(([words, body]) => ({ words, body: DRAW.prose(body) }));
+
+  // The chats of mock/contents/, drawn like those written below
+  const MORE_CHATS = Object.fromEntries((PAGES.contents.chats || []).map((chat) => {
+    let session = 0;
+    return [chat.key, { title: chat.title, html: DRAW.from(chat.days, chat.rows.map((row, i) => {
+      if (row.you) return DRAW.userRow(DRAW.marks(row.text).replace(/\n/g, '<br>'), i > 0);
+      const tokens = Math.round(row.text.length / 3.8);
+      session += tokens + 40;
+      return DRAW.aiRow(`Response Speed: 98.6 t/s | Total Duration: ${(tokens / 98.6).toFixed(1)}s | Eval Count: ${tokens} | Session: ${session} tokens`, DRAW.markdown(row.text), i === chat.rows.length - 1 && chat.next.length ? chat.next : null);
+    }).join('')) }];
+  }));
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -1153,6 +1164,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
           ${chatRow('gradient', 'Gradient inspiration', '3d', 3, 3)}
           ${chatRow('transparency', 'See-through panels', '4d', 4, 33)}
           ${chatRow('notes', 'Preset gallery notes', '6d', 6, 6)}
+          ${(PAGES.contents.chats || []).filter((chat) => !chat.folder).map((chat) => chatRow(chat.key, chat.title, chat.days < 7 ? chat.days + 'd' : Math.floor(chat.days / 7) + 'w', chat.days, chat.made)).join('')}
         </div>
       </div>
     </div>
@@ -1385,7 +1397,7 @@ ${DRAW.script()}
       title: 'OKLCH color ramps',
       html: user('How does the 12-step gray ramp work?') +
         ai('Response Speed: 112.6 t/s | Total Duration: 3.1s | Eval Count: 301 | Session: 2410 tokens',
-          '<p>Each mode generates twelve <code>--color-gray-*</code> steps from a single OKLCH base. Tables inherit the palette too:</p>' +
+          '<p>Each mode generates twelve <code>--color-base-*</code> steps from a single OKLCH base. Tables inherit the palette too:</p>' +
           draw.table(['Step', 'Lightness', 'Typical use'], [['<code>50</code>', '98%', 'Light backgrounds'], ['<code>850</code>', '27%', 'Bubbles, panels'], ['<code>950</code>', '16%', 'Sidebar']]) +
           '<p>Lowering the <b>lightness</b> below its 20% default slides the whole ramp darker. Raising it lifts the background while the lightest step stays put, so text keeps its contrast all the way up.</p>',
           ['Why OKLCH instead of HSL for the ramp?',
@@ -1488,6 +1500,8 @@ ${DRAW.script()}
       html: ${JSON.stringify(PAGES.home)}
     }
   };
+
+  Object.assign(CHATS, ${JSON.stringify(MORE_CHATS).replace(/</g, '\\u003c')});
 
   var mainEl = document.querySelector('main');
   function openChat(key) {
@@ -2773,7 +2787,9 @@ ${DRAW.script()}
     });
     m.querySelector('.cf-btn.yes').focus();
   }
-  window.__tdpDialogs = { settings: settings, toast: toast, confirm: confirmBox, modal: modal, closeModal: closeModal, tags: TAGS,
+  window.__tdpDialogs = {
+    // Whether the page around this holds a design of the visitor's own, which a theme would replace
+    atStake: function () { return !!designer.now.changed; }, settings: settings, toast: toast, confirm: confirmBox, modal: modal, closeModal: closeModal, tags: TAGS,
     // mock/places.js and mock/search.js add the pages, the list's fades, search, share, escape
     // and foot. Then Settings is opened again if it was open
     pages: PAGES, fades: '', reopen: reopenSettings };
@@ -3008,6 +3024,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     if (e.data.kind === 'sidebarchange') currentSidebarCollapsed = !!e.data.collapsed;
     if (e.data.kind === 'mockstate' && e.data.state) currentMockState = e.data.state;
     if (e.data.kind === 'designer') onDesigner(e.source, e.data);
+    if (e.data.kind === 'site') window.TDPUI.openSite(e.data.to);
     if (e.data.kind === 'status' && typeof e.data.text === 'string') setStatus(e.data.text);
     // a frame just mounted (including after a mode-pill rebuild) — answer it
     if (e.data.kind === 'ready') {

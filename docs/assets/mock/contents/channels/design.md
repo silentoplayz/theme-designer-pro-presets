@@ -1,0 +1,41 @@
+---
+people: You, Mia Chen, Jonas Weber
+---
+## Mia Chen, 318d 10:10
+I'm collecting palettes we could live with. So far it's twelve, and you can put each one on with a click: [Palettes that work](/notes/palettes)
++ 🎨 2 mine
+
+## Jonas Weber, 318d 10:31
+Which of these pass?
+### Mia Chen, 318d 10:44
+All of them for normal text in Dark. The palest gray in Light passes with none, and that's Open WebUI's own. You have a snippet for it, right?
+### Jonas Weber, 318d 10:49
+I do. It's the last one in [CSS we keep coming back to](/notes/css).
+
+## You, 262d 14:15
+Can somebody explain why my gradient is gone as soon as I turn on an animation?
+
+## Jonas Weber, 262d 14:21
+Then that script paints a background of its own over it. One that clears its canvas lets the gradient through. I drew it: [What lies over what](/canvases/layers)
++ 💡 2 mine
+
+## Mia Chen, 171d 09:32
+A customer wants their brand color in our demo. It's `#7c3aed`. How do I get from that to a hue?
+### Jonas Weber, 171d 11:50
+I made something for it: [Brand color to palette](/artifacts/brand-color). It also tells you when the color can't be read as a link, and which one can.
+### Mia Chen, 171d 11:58
+That took me an afternoon last time.
+
+## Mia Chen, 96d 15:20
+Rule for myself: hue first, chroma second, everything else after lunch.
++ 😄 2 mine
+
+## Jonas Weber, 40d 10:03
+`.rounded-3xl` in custom CSS will bite us one day. I hold on to `#sidebar`, `#message-input-container` and `.markdown-prose` now. The full list is in the skill **CSS for Open WebUI** in the [workspace](/workspace/skills).
+
+## You, 18d 16:40
+Teal or something new for next year?
+
+## Mia Chen, 18d 16:52
+Teal with less of it. Chroma 20 instead of 30. [Have a look](/palette/192-20-15)
++ 👍 2

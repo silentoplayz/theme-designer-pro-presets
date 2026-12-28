@@ -12,9 +12,9 @@ async function choose(frame, name, label) {
 module.exports = {
   async 'search, filter and sort change the list and its count, and a new mode keeps them'(t) {
     let frame = await t.open('workspace', { kind: 'prompts' });
-    t.is('the count', await count(frame), 'Prompts4');
+    t.is('the count', await count(frame), `Prompts${t.contents.workspace.prompts.length}`);
     await frame.click('[data-do="sort:name"]');
-    t.is('the first by name', (await names(frame))[0], 'Name a theme');
+    t.is('the first by name', (await names(frame))[0], 'Announce a theme');
     await frame.click('#workspace-container [aria-label="Filter"]');
     await frame.locator('.tdp-menu .mi', { hasText: 'Tags' }).hover();
     await pick(frame, 'design');
@@ -27,7 +27,7 @@ module.exports = {
       frame = await t.mode(mode);
     }
     await frame.click('[aria-label="Clear search"]');
-    t.is('the list without a search', await names(frame), ['Name a theme', 'Palette from a mood']);
+    t.is('the list without a search', await names(frame), t.contents.workspace.prompts.filter((it) => it.tags.includes('design')).map((it) => it.name).sort());
   },
   async 'switches switch, Clone makes another one, and Delete asks first'(t) {
     const frame = await t.open('workspace');
@@ -38,13 +38,13 @@ module.exports = {
     await choose(frame, 'CSS Reviewer', 'Clone');
     t.is('the title', await tabTitle(frame), 'Create Model');
     await frame.click('[data-save]');
-    t.is('the count after Clone', await count(frame), 'Models5');
+    t.is('the count after Clone', await count(frame), `Models${t.contents.workspace.models.length + 1}`);
     await choose(frame, 'CSS Reviewer (Clone)', 'Delete');
     await frame.click('.confirm-panel .cf-btn:not(.yes)');
-    t.is('the count after Cancel', await count(frame), 'Models5');
+    t.is('the count after Cancel', await count(frame), `Models${t.contents.workspace.models.length + 1}`);
     await choose(frame, 'CSS Reviewer (Clone)', 'Delete');
     await frame.click('.confirm-panel .cf-btn.yes');
-    t.is('the count after Delete', await count(frame), 'Models4');
+    t.is('the count after Delete', await count(frame), `Models${t.contents.workspace.models.length}`);
   },
   async 'the model editor keeps a draft through a new mode, asks before it is lost, and saves it'(t) {
     let frame = await t.open('workspace');

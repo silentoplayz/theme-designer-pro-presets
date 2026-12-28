@@ -58,9 +58,16 @@
   // came: for each mode of the preset it started from, the background and the
   // number of shades set by hand.
   const start = window.TDPSite.get();
-  let state = freshState(start.h, start.c);
+  let state, clean;
+  startFrom(freshState(start.h, start.c));
   let catalog = null;
   let mountToken = 0;
+
+  // A new design or a theme as it was loaded. Whatever differs from it later is the visitor's own work
+  function startFrom(next) {
+    state = next;
+    clean = JSON.stringify(state.modes);
+  }
 
   function freshState(h, c) {
     const modes = {};
@@ -88,6 +95,7 @@
         return {
           h: m.h, c: m.c, l: m.l, theme: state.preset,
           fx: kind === 'fx' && r.fx || '', gradient: kind === 'gradient' && r.gradient || '', own: kind !== 'none',
+          changed: JSON.stringify(state.modes) !== clean,
         };
       },
       pick(what) {
@@ -676,7 +684,7 @@
     const note = $('preset-note');
     if (!file) {
       const keep = cur();
-      state = freshState(keep.h, keep.c);
+      startFrom(freshState(keep.h, keep.c));
       note.classList.add('hidden');
       bgTab = null;
       syncAll();
@@ -715,6 +723,7 @@
       OWN_FIELDS.forEach((f) => { background[f] = clone(modes[k][f]); });
       state.came[k] = { background, shades: Object.keys(modes[k].overrides || {}).length };
     });
+    startFrom(state);
     if (overrides) applyShared(overrides);
     // Old submission links still work once the theme is merged
     const merged = submitted && (catalog.themes || []).some((t) => t.file === file.split('/').pop());
@@ -756,7 +765,7 @@
     $('preset').value = '';
     window.TDPSite.reset();
     const p = window.TDPSite.get();
-    state = freshState(p.h, p.c);
+    startFrom(freshState(p.h, p.c));
     bgTab = null;
     $('preset-note').classList.add('hidden');
     syncAll();

@@ -1,0 +1,32 @@
+<!--
+title: A year of themes
+by: Mia Chen
+age: 25d
+made: 361d
+folder: seasonal
+-->
+<main>
+<h1>A year of themes</h1>
+<p>One theme of the gallery for each month, for teams that like a change. Click a month to put it on.</p>
+<div id="year" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px"></div>
+<h2>How we do it</h2>
+<p>Save your everyday theme to the gallery first. On the first Monday of the month, put the new one on in Draft, look at Dark and Light, then publish. Skip a month when everyone is busy. Nobody has ever minded.</p>
+</main>
+<script>
+const YEAR = [
+  { theme: 'ascii_wallpapers_snowfall', name: 'Snowfall (ASCII Wallpapers)', why: 'Pines and a cabin with a warm window' },
+  { theme: 'pink_hues', name: 'Pink Hues', why: 'Soft pink for February' },
+  { theme: 'ascii_wallpapers_windy_meadow', name: 'Windy Meadow (ASCII Wallpapers)', why: 'Gusts over the first green' },
+  { theme: 'ascii_wallpapers_sakura', name: 'Sakura (ASCII Wallpapers)', why: 'Cherry blossom from both sides' },
+  { theme: 'koi_pond', name: 'Koi Pond', why: 'Clear water, no hurry' },
+  { theme: 'midsummer', name: 'Midsummer', why: 'Made for exactly this' },
+  { theme: 'ascii_honu_lagoon', name: 'ASCII Honu Lagoon', why: 'Holiday, even at your desk' },
+  { theme: 'solar_flare', name: 'Solar Flare', why: 'Warm gold for the late sun' },
+  { theme: 'ascii_wallpapers_bamboo_grove', name: 'Bamboo Grove (ASCII Wallpapers)', why: 'Calm, for getting back to work' },
+  { theme: 'ascii_hallows_eve', name: 'ASCII Hallow\'s Eve', why: 'Watch the graves' },
+  { theme: 'ascii_wallpapers_autumn_leaves', name: 'Autumn Leaves (ASCII Wallpapers)', why: 'The last leaves come down' },
+  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', why: 'Everybody’s favorite' },
+];
+const now = new Date().getMonth();
+document.getElementById('year').innerHTML = YEAR.map((t, i) => `<button class="card" data-go="/themes/${t.theme}" style="text-align:start;padding:12px"${i === now ? ' aria-pressed="true"' : ''}><small>${new Date(2024, i, 1).toLocaleDateString('en-US', { month: 'long' })}${i === now ? ', now' : ''}</small><br><b>${t.name.replace(' (ASCII Wallpapers)', '')}</b><br><small>${t.why}</small></button>`).join('');
+</script>

@@ -338,6 +338,16 @@
     return Object.keys(palette).length ? { palette } : null;
   }
 
+  // The pages that links inside the mock may open. The frame says which by name, never an address
+  function openSite(to) {
+    const pages = {
+      home: ROOT, install: ROOT + '#install', gallery: ROOT + 'gallery/', studio: ROOT + 'studio/', docs: ROOT + 'docs/',
+      repo: REPO, discussions: REPO + '/discussions', submit: REPO + '/issues/new?template=theme-submission.yml',
+      launcher: REPO + '/tree/main/launcher', format: REPO + '/blob/main/schemas/theme-format.md', 'canvas-fx': REPO + '/blob/main/canvas-fx/README.md',
+    };
+    if (Object.hasOwn(pages, to)) window.open(pages[to], '_blank', 'noopener');
+  }
+
   const LOAD_FAILED = 'That preset didn\'t load. Check your connection and try again.';
 
   // ---- A live mock Open WebUI inside a viewport (home demo and Studio) ----
@@ -402,6 +412,7 @@
         if (o.designer) tell({ lists: lists(), now: o.designer.now() });
         held.splice(0).forEach(tell);
       }
+      if (e.data.kind === 'site') openSite(e.data.to);
       if (e.data.kind === 'designer' && o.designer) {
         const picked = designerPick(e.data.pick, o.designer.catalog());
         if (picked) o.designer.pick(picked);
@@ -653,7 +664,7 @@
   initChrome();
 
   window.TDPUI = {
-    ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
+    ROOT, REPO, RAW, openSite, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     designerLists, designerPick, LOAD_FAILED,

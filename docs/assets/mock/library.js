@@ -54,6 +54,8 @@
       'n-smile': path('M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z'),
       'n-insert': path('M19 19L6 6M6 6L6 18.48M6 6L18.48 6'),
       'n-copied': path('M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20ZM15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9'),
+      'n-canvas': svg('<path d="M21 9.6V20.4C21 20.7314 20.7314 21 20.4 21H9.6C9.26863 21 9 20.7314 9 20.4V9.6C9 9.26863 9.26863 9 9.6 9H20.4C20.7314 9 21 9.26863 21 9.6Z"></path><path d="M15 3.6V14.4C15 14.7314 14.7314 15 14.4 15H3.6C3.26863 15 3 14.7314 3 14.4V3.6C3 3.26863 3.26863 3 3.6 3H14.4C14.7314 3 15 3.26863 15 3.6Z"></path>'),
+      'n-cube': path('m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9'),
       'n-send': '<svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z" clip-rule="evenodd"></path></svg>',
     },
     // The editor brings the first rule itself, NoteItem.svelte and FolderTags.svelte the next ones
@@ -86,8 +88,11 @@
 
       const state = T.store('library', {
         section: 'notes', query: '', show: 'all', readOnly: false, owners: [], tags: [],
-        grid: false, sort: 'updated', down: true, format: true, next: 1, notes: samples(),
+        grid: false, sort: 'updated', down: true, format: true, next: 1, notes: [...samples(), ...T.contents.notes.map(({ md, ...note }) => ({ ...aged(note), body: toHtml(md) }))],
+        canvases: T.contents.canvases.map(aged), artifacts: T.contents.artifacts.map(aged),
       });
+      // What contents.js counts in minutes, as moments
+      function aged({ age, made, ...it }) { return { ...it, at: Date.now() - age * 6e4, made: Date.now() - made * 6e4 }; }
       const tabs = {};
       const noteOf = (id) => state.notes.find((note) => note.id === id);
 
@@ -170,6 +175,11 @@
         return note;
       }
       function open(id) { T.open('library', { note: id }, id); }
+      // A canvas has boxes and an artifact a page. Both have pages of their own, in boards.js
+      const kindOf = (it) => (it.nodes ? 'canvas' : it.html ? 'artifact' : 'library');
+      const shelfOf = (it) => ({ canvas: 'canvases', artifact: 'artifacts', library: 'notes' }[kindOf(it)]);
+      const openItem = (it) => (kindOf(it) === 'library' ? open(it.id) : T.open(kindOf(it), { id: it.id }, it.id));
+      const itemOf = (id) => [...state.notes, ...state.canvases, ...state.artifacts].find((it) => it.id === id);
       function startNote() {
         const note = newNote();
         open(note.id);
@@ -183,7 +193,7 @@
       function pin(note) {
         const row = pinned(note.id);
         if (row) row.remove();
-        else pins.prepend(T.el(html`<div class="side-item" role="button" data-page="library" data-own="${note.id}" data-params="${JSON.stringify({ note: note.id })}">${icon('notes')} <span class="label">${note.title}</span></div>`));
+        else pins.prepend(T.el(html`<div class="side-item" role="button" data-page="${kindOf(note)}" data-own="${note.id}" data-params="${JSON.stringify({ [kindOf(note) === 'library' ? 'note' : 'id']: note.id })}">${icon({ library: 'notes', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)])} <span class="label">${note.title}</span></div>`));
         window.dispatchEvent(new Event('tdp:side'));
       }
       function rename(note, title) {
@@ -195,8 +205,8 @@
         T.save();
       }
       function askDelete(note, after) {
-        T.confirm('Delete note?', `This will delete ${note.title}.`, () => {
-          state.notes = state.notes.filter((other) => other !== note);
+        T.confirm(`Delete ${{ library: 'note', canvas: 'canvas', artifact: 'artifact' }[kindOf(note)]}?`, `This will delete ${note.title}.`, () => {
+          state[shelfOf(note)] = state[shelfOf(note)].filter((other) => other !== note);
           if (pinned(note.id)) pin(note);
           after();
           if (tabs[note.id]) T.close(tabs[note.id]);
@@ -252,6 +262,8 @@
 
       function shown() {
         const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean), sign = state.down ? -1 : 1;
+        const by = (a, b) => sign * (state.sort === 'updated' ? a.at - b.at : a.title.localeCompare(b.title));
+        if (state.section !== 'notes') return state[state.section].filter((it) => words.every((word) => `${it.title} ${textOf(it)}`.toLowerCase().includes(word))).sort(by);
         return state.notes.filter((note) => {
           if (state.show !== 'all' && (note.by === 'You') !== (state.show === 'created')) return false;
           if (state.readOnly && !note.readOnly) return false;
@@ -259,11 +271,12 @@
           if (state.tags.length && !state.tags.some((tag) => (tag === 'Untagged' ? !note.tags.length : note.tags.includes(tag)))) return false;
           const text = words.length ? `${note.title} ${mdOf(note)}`.toLowerCase() : '';
           return words.every((word) => text.includes(word));
-        }).sort((a, b) => sign * (state.sort === 'updated' ? a.at - b.at : a.title.localeCompare(b.title)));
+        }).sort(by);
       }
       // The words around the first hit, beside the title
+      const textOf = (it) => (it.nodes ? it.nodes.map((node) => node.text).join(' ') : it.html ? '' : mdOf(it));
       function snippet(note) {
-        const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean), md = words.length ? mdOf(note) : '';
+        const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean), md = words.length ? textOf(note) : '';
         const hits = words.map((word) => md.toLowerCase().indexOf(word)).filter((at) => at >= 0);
         if (!hits.length) return '';
         const from = Math.max(0, Math.min(...hits) - 24);
@@ -293,15 +306,17 @@
         if (note.readOnly) return html`<div class="flex min-w-0 items-center gap-1">${pills}</div>`;
         return html`<button type="button" data-tags class="flex min-w-0 items-center gap-1 rounded-full" aria-label="Edit tags for ${note.title}">${pills.length ? pills : html`<span class="tag-add flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed border-base-200 px-1.5 text-[0.6875rem] text-base-400 transition-colors hover:border-base-300 hover:text-base-600 dark:border-base-700 dark:text-base-500 dark:hover:text-base-300">${icon('plus', 'size-2.5')}Tag</span>`}</button>`;
       }
-      function row(note) {
-        const words = snippet(note);
-        return html`<li data-note-item data-id="${note.id}" class="group flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-[0.375rem] text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900">
+      // `marked`: with the sign of its kind, as in a folder, where the kinds stand together
+      function row(note, marked) {
+        const words = marked ? '' : snippet(note);
+        return html`<li data-note-item data-library-item data-id="${note.id}" class="group flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-[0.375rem] text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900">
           <div class="flex min-w-0 flex-1 items-center gap-2">
-            <div class="min-w-0"><a data-row-link href="/notes/${note.id}" dir="auto" class="focus-ring block h-[1.25rem] truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200">${note.title}</a></div>
+            ${marked && html`<span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon({ library: 'n-page', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)], 'size-3.5')}</span>`}
+            <div class="min-w-0"><a data-row-link href="/${shelfOf(note)}/${note.id}" dir="auto" class="focus-ring block h-[1.25rem] truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200">${note.title}</a></div>
             ${words && html`<span dir="auto" class="hidden min-w-0 flex-1 truncate text-xs text-base-400 @lg:block dark:text-base-500">${words}</span>`}
           </div>
           <div class="ms-2 flex shrink-0 items-center justify-end gap-3">
-            <div class="hidden @md:flex">${tagButton(note)}</div>
+            ${note.tags && html`<div class="hidden @md:flex">${tagButton(note)}</div>`}
             <div class="hidden max-w-44 shrink-0 truncate text-end text-[0.6875rem] leading-5 text-base-500 dark:text-base-500 md:block"><span class="flex min-w-0 max-w-44 items-center gap-1.75">${T.avatar(note.by, 'size-4 shrink-0')}<span class="min-w-0 max-w-24 truncate">${note.by}</span></span></div>
             <div class="date-slot relative flex w-14 shrink-0 items-center justify-end">
               <span class="row-date flex shrink-0"><time class="w-14 text-end text-[0.6875rem] whitespace-nowrap tabular-nums text-base-400 dark:text-base-500" datetime="${new Date(note.at).toISOString()}">${shortDate(note.at)}</time></span>
@@ -311,12 +326,12 @@
         </li>`;
       }
       function card(note) {
-        const md = mdOf(note).trim();
+        const md = note.tags ? mdOf(note).trim() : '';
         return html`<div data-id="${note.id}" class="group relative min-w-0 self-start rounded-xl">
-          <a href="/notes/${note.id}" aria-label="${note.title}" class="focus-ring flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 pt-2 pb-1.5 text-center transition-colors duration-75 hover:bg-base-50/60 dark:hover:bg-base-0/4">
+          <a href="/${shelfOf(note)}/${note.id}" aria-label="${note.title}" class="focus-ring flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 pt-2 pb-1.5 text-center transition-colors duration-75 hover:bg-base-50/60 dark:hover:bg-base-0/4">
             <span class="flex h-[5.75rem] w-full shrink-0 items-center justify-center" aria-hidden="true"><span class="relative h-[5.75rem] w-[4.75rem] overflow-hidden rounded-lg border border-base-200 bg-base-0 shadow-xs dark:border-base-700 dark:bg-base-850">${md
               ? html`<span dir="auto" class="absolute start-0 top-0 block w-full whitespace-pre-line break-words p-1.5 text-start text-[10px] leading-[13px] text-base-500 dark:text-base-400"><span class="block text-base-800 dark:text-base-200">${note.title}</span>${md.slice(0, 600)}</span><span class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-base-0 from-15% to-transparent dark:from-base-850"></span>`
-              : html`<span class="flex h-full w-full items-center justify-center">${icon('n-page', 'size-5 text-base-400 dark:text-base-500')}</span>`}</span></span>
+              : html`<span class="flex h-full w-full items-center justify-center">${icon({ library: 'n-page', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)], 'size-5 text-base-400 dark:text-base-500')}</span>`}</span></span>
             <span dir="auto" class="block w-full min-w-0 shrink-0 truncate text-[0.8125rem] leading-[18px] text-base-800 dark:text-base-200">${note.title}</span>
             <span class="block w-full min-w-0 truncate text-xs leading-4 text-base-500 dark:text-base-400">${fromNow(note.at)}</span>
           </a>
@@ -326,6 +341,7 @@
       function rows() {
         const notes = shown(), groups = new Map();
         const arrow = (key) => state.sort === key && icon(state.down ? 'down' : 'up', 'size-2');
+        if (!notes.length && state.section !== 'notes') return nothing(state.query ? ['No results found', 'Try a different search or remove a filter.', true] : EMPTY[state.section]);
         if (!notes.length) return nothing(state.query || chips().length ? ['No notes found', 'Try a different search or remove a filter.', true] : ['No Notes', 'Create your first note from the + menu.']);
         notes.forEach((note) => groups.set(groupOf(note.at), [...groups.get(groupOf(note.at)) || [], note]));
         return html`<div class="@container h-full my-1"><div>
@@ -335,7 +351,7 @@
           </div>
           ${[...groups].map(([name, list]) => html`<div class="w-full px-2 pb-1 text-xs text-base-500 dark:text-base-500">${name}</div>${state.grid
             ? html`<div class="mb-3 grid grid-cols-[repeat(auto-fill,minmax(min(104px,100%),1fr))] gap-1.5 p-2">${list.map(card)}</div>`
-            : html`<ul class="mb-3 flex flex-col gap-y-0.5" aria-label="${name}">${list.map(row)}</ul>`}`)}
+            : html`<ul class="mb-3 flex flex-col gap-y-0.5" aria-label="${name}">${list.map((note) => row(note))}</ul>`}`)}
         </div></div>`;
       }
       function nothing([title, text, filtered]) {
@@ -376,10 +392,10 @@
 
         function update() {
           const filters = chips();
-          T.fill(part('sections'), Object.keys(SECTIONS).map((id) => html`<a draggable="false" href="/library/${id}" data-section="${id}"${id === state.section ? raw(' aria-current="page"') : ''} class="min-w-fit px-1 text-sm inline-flex items-center gap-1 ${id === state.section ? 'text-base-900 dark:text-base-100' : 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"><span>${SECTIONS[id]}</span> <span class="text-sm opacity-60">${id === 'notes' ? state.notes.length : 0}</span></a>`));
+          T.fill(part('sections'), Object.keys(SECTIONS).map((id) => html`<a draggable="false" href="/library/${id}" data-section="${id}"${id === state.section ? raw(' aria-current="page"') : ''} class="min-w-fit px-1 text-sm inline-flex items-center gap-1 ${id === state.section ? 'text-base-900 dark:text-base-100' : 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"><span>${SECTIONS[id]}</span> <span class="text-sm opacity-60">${state[id].length}</span></a>`));
           root.querySelector('.note-find').hidden = !state.query;
           T.fill(part('chips'), notes && filters.length ? html`<div class="flex flex-wrap items-center gap-1 px-1 pb-0.5">${filters}<button type="button" data-do="unfilter" class="flex size-5 items-center justify-center rounded-full text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Clear filters" title="Clear filters">${icon('x', 'size-3')}</button></div>` : '');
-          T.fill(part('rows'), notes ? rows() : nothing(state.query ? ['No results found', 'Try a different search or remove a filter.', true] : EMPTY[state.section]));
+          T.fill(part('rows'), rows());
           T.save();
         }
         const set = (change) => () => { change(); update(); return true; };
@@ -452,8 +468,8 @@
           if (link.dataset.section) { state.section = link.dataset.section; T.redraw(); }
         });
         T.on(root, 'click', '[data-id]', (item, e) => {
-          const note = noteOf(item.dataset.id), button = e.target.closest('button');
-          if (!button) return e.target.closest('input') ? undefined : open(note.id);
+          const note = itemOf(item.dataset.id), button = e.target.closest('button');
+          if (!button) return e.target.closest('input') ? undefined : openItem(note);
           if (button.dataset.tags !== undefined) return T.menu(button, () => Object.keys(TAGS).map((tag) => ({ label: tag, icon: dot(TAGS[tag]), on: note.tags.includes(tag), run: () => {
             note.tags = note.tags.includes(tag) ? note.tags.filter((t) => t !== tag) : [...note.tags, tag];
             T.save();
@@ -1124,12 +1140,8 @@
         title.addEventListener('blur', (e) => { if (!generate.contains(e.relatedTarget)) generate.classList.replace('flex', 'hidden'); });
         title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
         generate.addEventListener('mousedown', (e) => e.preventDefault());
-        // Links to other notes open them. The frame may not open anything outside
-        T.on(ed, 'click', 'a', (link, e) => {
-          e.preventDefault();
-          const id = link.getAttribute('href').replace(/^\/notes\//, '');
-          if (noteOf(id)) open(id);
-        });
+        // The frame may not open anything outside. T.go knows the links to things in here
+        T.on(ed, 'click', 'a', (link, e) => { e.preventDefault(); T.go(link.getAttribute('href')); });
         source.addEventListener('input', () => text.replace(toHtml(source.value)));
         scroller.addEventListener('scroll', () => { note.scroll = scroller.scrollTop; T.save(); });
 
@@ -1140,6 +1152,13 @@
         noteChat($('#note-editor'), note, text);
         return note.title || 'Untitled';
       }
+
+      // For the pages of canvases and artifacts, and for a folder's own library
+      T.library = {
+        find: itemOf, rename, menu: noteMenu, remove: askDelete, open: openItem, groupOf,
+        items: (folder) => [...state.notes, ...state.canvases, ...state.artifacts].filter((it) => it.folder === folder).sort((a, b) => b.at - a.at),
+        row: (it) => row(it, true), tabs,
+      };
 
       T.page('library', {
         title: 'Notes',

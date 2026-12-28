@@ -53,7 +53,7 @@ module.exports = {
     const rows = () => frame.evaluate(() => [...document.querySelectorAll('#suggestions-container [data-row] .truncate:first-child')].map((row) => row.textContent).join(', '));
     await frame.click('#chat-input');
     await t.page.keyboard.type('/s');
-    t.is('commands, prompts and skills', await rows(), 'Side chat, Status, Settings, review-my-css, weekly-summary, Contrast check, Theme changelog');
+    t.is('commands, prompts and skills', await rows(), 'Side chat, Status, Settings, review-my-css, weekly-summary, canvas-fx-script, explain-this-css, gallery-description, theme-file-from-a-description, Contrast check, Theme changelog, Canvas FX script, CSS for Open WebUI, Theme file, Theme help');
     await t.page.keyboard.press('Escape');
     t.is('Escape closes the list', await rows(), '');
     t.is('and keeps the text', await text(frame), '/s');
@@ -68,7 +68,7 @@ module.exports = {
     await t.page.keyboard.press('Enter');
     await frame.fill('.modal textarea', 'a rainy evening');
     await frame.click('.modal [data-save]');
-    t.is('a prompt with its variable', await text(frame), 'Suggest a palette of six colors for this mood: a rainy evening.');
+    t.is('a prompt with its variable', (await text(frame)).split('\n')[0], 'Suggest a palette for Theme Designer Pro for this mood: a rainy evening.');
     await t.page.keyboard.type(' /settings');
     await t.page.keyboard.press('ArrowDown');
     await t.page.keyboard.press('ArrowUp');

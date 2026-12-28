@@ -1,0 +1,68 @@
+<!--
+title: Which theme fits?
+by: Priya Nair
+age: 6d
+made: 133d
+folder: help-desk
+-->
+<main>
+<h1>Which theme fits?</h1>
+<p>Three questions, then a few themes of the gallery. A click puts one on.</p>
+<div id="questions"></div>
+<h2 id="count"></h2>
+<div id="hits" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px"></div>
+</main>
+<script>
+const ASK = {
+  moves: ['Should something move?', [['no', 'No'], ['calm', 'A little'], ['yes', 'Yes, show me']]],
+  mood: ['Which colors?', [['neutral', 'Gray'], ['blue', 'Blue'], ['green', 'Green and teal'], ['warm', 'Warm'], ['pink', 'Pink and violet']]],
+  use: ['What is it for?', [['work', 'All day'], ['fun', 'For fun']]],
+};
+const THEMES = [
+  { theme: 'obsidian', name: 'Obsidian', moves: 'no', mood: 'neutral', use: 'work', what: 'Black glass, with a trace of navy' },
+  { theme: 'frosted_glass', name: 'Frosted Glass', moves: 'no', mood: 'neutral', use: 'work', what: 'Clear glass over a picture of your own' },
+  { theme: 'gemstone_glow', name: 'Gemstone Glow', moves: 'calm', mood: 'neutral', use: 'work', what: 'Open WebUI as it is, with a glow on the message box' },
+  { theme: 'rose_pine', name: 'Rosé Pine', moves: 'no', mood: 'pink', use: 'work', what: 'Soft and muted, a favorite in many editors' },
+  { theme: 'sapphire', name: 'Sapphire', moves: 'no', mood: 'blue', use: 'work', what: 'Blue glass over a deep gradient' },
+  { theme: 'emerald', name: 'Emerald', moves: 'no', mood: 'green', use: 'work', what: 'The same in green' },
+  { theme: 'amethyst', name: 'Amethyst', moves: 'no', mood: 'pink', use: 'work', what: 'The same in violet' },
+  { theme: 'ruby', name: 'Ruby', moves: 'no', mood: 'warm', use: 'work', what: 'The same in red' },
+  { theme: 'windows_hotdog_stand', name: 'Windows Hot Dog Stand', moves: 'no', mood: 'warm', use: 'fun', what: 'Ketchup, mustard, 1992' },
+  { theme: 'sovereign', name: 'Sovereign', moves: 'calm', mood: 'blue', use: 'work', what: 'Navy, with very faint stained glass at the edges' },
+  { theme: 'neo_tactical_archive_01', name: 'Neo-Tactical Archive', moves: 'calm', mood: 'neutral', use: 'work', what: 'Slate gray with safety orange' },
+  { theme: 'astral_projection', name: 'Astral Projection', moves: 'calm', mood: 'blue', use: 'work', what: 'Star charts drifting at the sides' },
+  { theme: 'koi_pond', name: 'Koi Pond', moves: 'calm', mood: 'green', use: 'work', what: 'Koi along the edges of a clear pond' },
+  { theme: 'ascii_moonlit', name: 'ASCII Moonlit', moves: 'calm', mood: 'blue', use: 'work', what: 'A dim, quiet night, drawn in characters' },
+  { theme: 'ascii_fireflies', name: 'ASCII Fireflies', moves: 'calm', mood: 'green', use: 'work', what: 'A night meadow in characters' },
+  { theme: 'chongqing_fog_city', name: 'Chongqing Fog City', moves: 'calm', mood: 'neutral', use: 'fun', what: 'Neon towers in the mist' },
+  { theme: 'pink_hues', name: 'Pink Hues', moves: 'calm', mood: 'pink', use: 'work', what: 'Soft lights, out of focus' },
+  { theme: 'solar_flare', name: 'Solar Flare', moves: 'calm', mood: 'warm', use: 'work', what: 'Golden embers behind warm glass' },
+  { theme: 'midsummer', name: 'Midsummer', moves: 'calm', mood: 'green', use: 'fun', what: 'Fireflies by night, your clock’s own sky by day' },
+  { theme: 'lantern_festival', name: 'Lantern Festival', moves: 'yes', mood: 'warm', use: 'fun', what: 'One more lantern for every tap' },
+  { theme: 'molten_forge', name: 'Molten Forge', moves: 'yes', mood: 'warm', use: 'fun', what: 'Lava along the sides' },
+  { theme: 'matrix_rain', name: 'Matrix Rain', moves: 'yes', mood: 'green', use: 'fun', what: 'You know this one' },
+  { theme: 'synthwave_1984', name: 'Synthwave 1984', moves: 'yes', mood: 'pink', use: 'fun', what: 'A striped sun over a cyan grid' },
+  { theme: 'bioluminescence', name: 'Bioluminescence', moves: 'yes', mood: 'blue', use: 'fun', what: 'Glowing jellyfish over a dark seafloor' },
+  { theme: 'blue_lightning', name: 'Blue Lightning', moves: 'yes', mood: 'blue', use: 'fun', what: 'Rain, and now and then a flash' },
+  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', moves: 'yes', mood: 'blue', use: 'fun', what: 'Snow, lit windows and a fox' },
+  { theme: 'entropy_data_storm', name: 'Entropy Data Storm', moves: 'yes', mood: 'neutral', use: 'fun', what: 'Black and hazard yellow, with a glitch' },
+];
+const want = {};
+document.getElementById('questions').innerHTML = Object.entries(ASK).map(([key, [text, choices]]) => `<h2>${text}</h2><div class="row" role="group" aria-label="${text}">${choices.map(([value, label]) => `<button data-key="${key}" data-value="${value}" aria-pressed="false">${label}</button>`).join('')}</div>`).join('');
+function draw() {
+  const asked = Object.keys(want);
+  // Most fitting first. With no exact match, what comes closest
+  const rated = THEMES.map((t) => [asked.filter((key) => t[key] === want[key]).length, t]).sort((a, b) => b[0] - a[0]);
+  const exact = rated.filter(([n]) => n === asked.length), hits = (exact.length ? exact : rated.filter(([n]) => n === rated[0][0])).slice(0, asked.length ? 9 : 6);
+  document.getElementById('count').textContent = !asked.length ? 'A few to begin with' : exact.length ? `${exact.length} ${exact.length > 1 ? 'fit' : 'fits'}` : 'None fits exactly. The closest';
+  document.getElementById('hits').innerHTML = hits.map(([, t]) => `<button class="card" data-go="/themes/${t.theme}" style="text-align:start;padding:12px"><b>${t.name}</b><br><small>${t.what}</small></button>`).join('');
+  document.querySelectorAll('[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(want[b.dataset.key] === b.dataset.value)));
+}
+document.getElementById('questions').onclick = (e) => {
+  const b = e.target.closest('[data-key]');
+  if (!b) return;
+  if (want[b.dataset.key] === b.dataset.value) delete want[b.dataset.key]; else want[b.dataset.key] = b.dataset.value;
+  draw();
+};
+draw();
+</script>

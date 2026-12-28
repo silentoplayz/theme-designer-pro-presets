@@ -1,0 +1,54 @@
+<!--
+title: Contrast checker
+by: You
+age: 3d
+made: 224d
+folder: theme-work
+-->
+<main>
+<h1>Contrast checker</h1>
+<p>Pick a text color and what is behind it. Normal text needs 4.5, large text 3, and 7 is the strict level.</p>
+<div class="row"><label>Text <input type="color" id="tc"></label><input type="text" id="tx" size="9" aria-label="Text color as hex"><button id="swap">Swap</button><label>Behind it <input type="color" id="bc"></label><input type="text" id="bx" size="9" aria-label="Background color as hex"></div>
+<h2>Result</h2>
+<div class="card" id="sample" style="padding:18px"><div style="font-size:24px;font-weight:600">Large text, 24 px</div><div>Normal text, 14 px. Can you read this without leaning in?</div></div>
+<div class="row" style="margin-top:12px"><b id="ratio" style="font-size:28px"></b><span id="levels" class="row"></span></div>
+<div id="fix" class="row" style="margin-top:8px"></div>
+<h2>Pairs to try</h2>
+<div class="row" id="pairs"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const parse = (text) => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim()); return m && '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]).toLowerCase(); };
+const linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+const light = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+const mix = (hex, to, part) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - part) + parseInt(to.slice(i, i + 2), 16) * part).toString(16).padStart(2, '0')).join('');
+let text = '#8daae8', back = '#161616';
+// The smallest step toward white or black that passes
+function nearest() {
+  const found = ['#ffffff', '#000000'].map((to) => { for (let i = 1; i <= 100; i++) { const color = mix(text, to, i / 100); if (ratio(color, back) >= 4.5) return [i, color]; } }).filter(Boolean);
+  return found.sort((a, b) => a[0] - b[0])[0]?.[1];
+}
+function draw() {
+  $('tc').value = text; $('bc').value = back;
+  if (document.activeElement !== $('tx')) $('tx').value = text;
+  if (document.activeElement !== $('bx')) $('bx').value = back;
+  $('sample').style.cssText += `;background:${back};color:${text}`;
+  const r = ratio(text, back);
+  // Rounded down: 4.499 doesn't pass
+  $('ratio').textContent = (Math.floor(r * 100) / 100).toFixed(2);
+  $('levels').innerHTML = [['Normal text', 4.5], ['Large text', 3], ['Strict (AAA)', 7]].map(([name, least]) => `<span class="card" style="padding:4px 10px">${r >= least ? '✓' : '✗'} ${name}</span>`).join('');
+  const better = r < 4.5 && nearest();
+  $('fix').innerHTML = better ? `<span>The nearest color that passes:</span><button id="use"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${better};vertical-align:-1px"></span> ${better}</button>` : '';
+  if (better) $('use').onclick = () => { text = better; draw(); };
+}
+$('tc').oninput = (e) => { text = e.target.value; draw(); };
+$('bc').oninput = (e) => { back = e.target.value; draw(); };
+$('tx').oninput = (e) => { const c = parse(e.target.value); if (c) { text = c; draw(); } };
+$('bx').oninput = (e) => { const c = parse(e.target.value); if (c) { back = c; draw(); } };
+$('swap').onclick = () => { [text, back] = [back, text]; draw(); };
+const PAIRS = [['Studio blue on the Dark page', '#8daae8', '#161616'], ['The same blue on white', '#8daae8', '#ffffff'], ['Teal on white', '#2dd4bf', '#ffffff'], ['Gray on white', '#767676', '#ffffff'], ['Yellow on red', '#ffde00', '#d3172e']];
+$('pairs').innerHTML = PAIRS.map(([name], i) => `<button data-i="${i}">${name}</button>`).join('');
+$('pairs').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { [, text, back] = PAIRS[b.dataset.i]; draw(); } };
+draw();
+</script>

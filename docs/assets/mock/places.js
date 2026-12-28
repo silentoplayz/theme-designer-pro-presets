@@ -258,7 +258,8 @@ window.TDPMock.add({
       const days = (row) => Number(row.dataset[key] || 0);
       const heading = (n) => {
         const at = n < 2 ? n : n <= 7 ? 2 : n <= 30 ? 3 : 4;
-        return DAY[at] || new Date(Date.now() - n * 864e5).toLocaleString('en-US', { month: 'long' });
+        const date = new Date(Date.now() - n * 864e5);
+        return DAY[at] || (date.getFullYear() === new Date().getFullYear() ? date.toLocaleString('en-US', { month: 'long' }) : String(date.getFullYear()));
       };
       let last = '';
       const list = [...body.querySelectorAll('.side-item')].sort((a, b) => days(a) - days(b));
@@ -295,7 +296,7 @@ window.TDPMock.add({
       rows('channels').querySelectorAll('.side-channel').forEach((row) => row.classList.toggle('active', row.dataset.own === front));
     }
 
-    const folders = T.store('places:folders', { list: [{ id: 'theme-work', name: 'Theme work', at: 1, icon: '', tab: 'Overview' }], next: 2 });
+    const folders = T.store('places:folders', { list: T.contents.folders.length ? T.contents.folders.map((f) => ({ ...f, tab: 'Overview' })) : [{ id: 'theme-work', name: 'Theme work', at: 1, icon: '', tab: 'Overview' }], next: 10 });
     const folder = (id) => folders.list.find((f) => f.id === id);
     const folderBox = (id) => side.querySelector(`.side-folder[data-id="${id}"]`);
     function folderRow(f) {
@@ -518,7 +519,8 @@ window.TDPMock.add({
     const msgs = document.getElementById('messages-container');
     const PRIORITIES = ['No priority', 'Urgent', 'High', 'Medium', 'Low'];
     const TABS = ['Overview', 'Chats', 'Knowledge', 'Library'];
-    const KNOWLEDGE = ['Brand guidelines', 'Contrast rules', 'Release process'];
+    // The bases of the workspace, whose page starts before this one
+    const KNOWLEDGE = T.store('workspace').items.knowledge.map((it) => it.name);
     const openFolder = () => (window.__tdpChat.key().startsWith('folder:') ? folder(window.__tdpChat.key().slice(7)) : null);
     const chatsIn = (f) => [...folderBox(f.id).querySelectorAll('.side-item:not([data-archived])')].map((row) => ({
       row, key: row.dataset.chat, title: row.querySelector('.label').textContent, days: Number(row.dataset.days || 0), priority: Number(row.dataset.priority || 0),
@@ -574,7 +576,14 @@ window.TDPMock.add({
       if (!(f.knowledge || []).length) return blank('No knowledge yet', 'Add knowledge bases, notes, or files. New chats in this folder can use them.', [['Add knowledge', 'knowledge'], ['Upload Files', 'files']]);
       return html`<ul class="py-0.5">${list.map((name) => html`<li class="group flex items-center gap-2 rounded-xl px-3 py-1.5 text-[0.8125rem] leading-5 text-base-700 hover:bg-base-50 dark:text-base-200 dark:hover:bg-base-850/50"><span class="text-base-400 dark:text-base-500">${icon(KNOWLEDGE.includes(name) ? 'p-folder' : 'p-clip', 'size-3.5')}</span><span class="min-w-0 flex-1 truncate">${name}</span><button type="button" class="hover-reveal flex size-5 items-center justify-center text-base-400 hover:text-base-700 dark:hover:text-base-0" aria-label="Remove ${name}" data-remove="${name}">${icon('p-close', 'size-3.5')}</button></li>`)}</ul>`;
     }
-    const lists = { Chats: folderChats, Knowledge: folderKnowledge, Library: () => blank('Nothing here yet', 'Notes, canvases and artifacts in this folder will show up here.') };
+    const lists = { Chats: folderChats, Knowledge: folderKnowledge, Library: folderLibrary };
+    // FolderLibrary.svelte: the rows of the Library, each with the sign of its kind
+    function folderLibrary(f) {
+      const list = T.library.items(f.id), groups = new Map();
+      if (!list.length) return blank('Nothing here yet', 'Notes, canvases and artifacts in this folder will show up here.');
+      list.forEach((it) => groups.set(T.library.groupOf(it.at), [...groups.get(T.library.groupOf(it.at)) || [], it]));
+      return [...groups].map(([name, some]) => html`<div class="w-full px-2 pb-1 text-xs text-base-500 dark:text-base-500">${name}</div><ul class="mb-3 flex flex-col gap-y-0.5" aria-label="${name}">${some.map(T.library.row)}</ul>`);
+    }
     function folderPage(f) {
       const shown = TABS.filter((name) => !(f.hide || []).includes(name)), tab = shown.includes(f.tab) ? f.tab : shown[0];
       const knobs = {
@@ -652,6 +661,13 @@ window.TDPMock.add({
     inFolder('click', '[data-remove]', (f, button) => { toggle(f.knowledge, button.dataset.remove); drawFolder(f); });
     inFolder('input', '[data-field]', (f, field) => { f[field.dataset.field] = field.value; T.save(); });
     inFolder('input', '[data-search]', (f, field) => { f.q = field.value; fill(msgs.querySelector('.folder-list'), lists[f.tab](f)); T.save(); });
+    msgs.addEventListener('click', (e) => {
+      const row = e.target.closest('.folder-view [data-library-item]');
+      if (!row) return;
+      e.preventDefault();
+      const it = T.library.find(row.dataset.id), button = e.target.closest('[data-more]');
+      if (button) T.menu(button, T.library.menu(it, { remove: () => T.library.remove(it, () => drawFolder(openFolder())) })); else if (!e.target.closest('[data-tags]')) T.library.open(it);
+    });
     // Before the row itself, which opens the chat
     msgs.addEventListener('click', (e) => {
       const button = e.target.closest('.folder-view :is([data-priority], [data-row-menu])');
@@ -673,7 +689,7 @@ window.TDPMock.add({
         general: {
           unread: 3, people: Object.keys(PEOPLE), typing: said('Mia Chen', '2:45 PM', '14:45', 'Shipping it after lunch 🚀'),
           messages: [
-            said('Mia Chen', '2:14 PM', '14:14', 'Morning! The new <strong>Koi Pond</strong> theme just landed in the gallery 🎏', { reacts: [{ e: '👍', n: 3, mine: true }, { e: '🎨', n: 2 }] }),
+            said('Mia Chen', '2:14 PM', '14:14', 'Morning! The new version of <strong>Koi Pond</strong> just landed in the gallery 🎏', { reacts: [{ e: '👍', n: 3, mine: true }, { e: '🎨', n: 2 }] }),
             said('Mia Chen', '2:15 PM', '14:15', 'Light keeps the pond-water gradient, Dark runs the canvas.'),
             said('Jonas Weber', '2:20 PM', '14:20', 'Looks great. Does the canvas follow the theme hue now?', { last: '5 minutes ago', thread: [
               said('Mia Chen', '2:22 PM', '14:22', 'It does. Twelve of the gallery animations pick up the accent now.'),
@@ -695,6 +711,37 @@ window.TDPMock.add({
         ] },
       },
     });
+    // From contents.js: older messages come before those of today, in channels that were here and in new ones
+    const HOURS = 36e5;
+    // dayjs' fromNow(), from a day on
+    function since(at) {
+      const days = (Date.now() - at) / (24 * HOURS), months = Math.round(days / 30.4), years = Math.round(days / 365);
+      return days < 1.5 ? 'a day ago' : days < 25.5 ? `${Math.round(days)} days ago` : days < 45.5 ? 'a month ago' : days < 319.5 ? `${months} months ago` : years < 2 ? 'a year ago' : `${years} years ago`;
+    }
+    function written(m) {
+      const at = new Date();
+      at.setDate(at.getDate() - m.days);
+      at.setHours(...m.hm.split(':'), 0, 0);
+      const thread = (m.thread || []).map(written);
+      return Object.assign(said(m.who, m.t, m.hm, window.__tdpDraw.markdown(m.text)), { reacts: m.reacts.map((r) => ({ ...r })), pinned: m.pinned, at: +at, thread, last: thread.length ? since(thread.at(-1).at) : '' });
+    }
+    if (!channels.ready) {
+      channels.ready = true;
+      T.contents.channels.forEach(({ name, messages, ...c }) => {
+        const own = channels.list[name] || (channels.list[name] = { ...c, private: c.private, messages: [] });
+        own.messages.unshift(...messages.map(written));
+      });
+      const ids = Object.values(channels.list).flatMap((c) => c.messages.flatMap((m) => [m, ...m.thread]));
+      ids.forEach((m, i) => { m.id = i + 1; });
+      channels.next = Math.max(channels.next, ids.length + 100);
+      Object.values(channels.list).forEach((c) => { if (c.typing) c.typing.id = channels.next++; });
+    }
+    // utils/index.ts formatDate, and DateSeparator.svelte's day
+    const dayOf = (m) => new Date(m.at || Date.now()).toDateString();
+    function sentOn(m) {
+      const at = new Date(m.at || Date.now()), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / (24 * HOURS));
+      return days < 1 ? '' : days < 2 ? 'Yesterday' : at.toLocaleDateString('en-US', days < 300 ? { month: 'long', day: 'numeric' } : { month: 'long', day: 'numeric', year: 'numeric' });
+    }
     const face = (who, size) => (who === MODEL ? html`<img class="${size} rounded-full object-cover" alt="" src="${LOGO}">`
       : html`<span class="ch-face ${size} rounded-full" style="background:linear-gradient(135deg, ${PEOPLE[who].join(', ')})">${who[0]}</span>`);
     const everyone = (c) => c.messages.flatMap((m) => [m, ...m.thread]);
@@ -719,17 +766,20 @@ window.TDPMock.add({
         <div class="flex w-full">
           <div class="w-6 shrink-0">${first ? html`<div class="mt-0.5">${face(m.who, 'size-6')}</div>` : html`<div class="-mx-1 mt-1 translate-y-px flex items-center justify-center text-[0.6875rem] leading-4 tabular-nums hover-reveal text-base-500 dark:text-base-400">${m.hm}</div>`}</div>
           <div class="flex-auto w-0 ps-3">
-            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${m.who}</div><div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
+            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${m.who}</div><div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${place !== 'main' && sentOn(m) ? `${sentOn(m)} at ` : ''}${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
             ${(m.files || []).map((name) => html`<div class="my-1 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-base-50/30 bg-base-0 p-2 text-xs dark:border-base-800/30 dark:bg-base-850">${icon('p-clip', 'size-4')}<span class="truncate">${name}</span></div>`)}
             ${c.edit === m.id && place !== 'pinned' ? html`<div class="py-2"><textarea class="grow-text bg-transparent outline-hidden w-full resize-none text-sm leading-[1.375rem]" rows="1" aria-label="Message" data-edit>${c.editing}</textarea><div class="mt-2 mb-1 flex justify-end text-sm font-normal"><div class="flex space-x-1.5"><button type="button" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-100" data-act="cancel">Cancel</button><button type="button" class="${BUTTON}" data-act="save">Save</button></div></div></div>`
-              : html`<div class="min-w-full"><div class="markdown-prose ch-prose"><p dir="auto">${T.raw(m.text)}${m.edited && html` <span class="text-base-500 text-[0.625rem] ps-1 self-center">(edited)</span>`}</p></div></div>`}
+              : html`<div class="min-w-full"><div class="markdown-prose ch-prose">${/^<(p|ul|ol|div|blockquote|h\d)\b/.test(m.text) ? T.raw(m.text) : html`<p dir="auto">${T.raw(m.text)}</p>`}${m.edited && html`<span class="text-base-500 text-[0.625rem] ps-1 self-center">(edited)</span>`}</div></div>`}
             ${m.reacts.length > 0 && html`<div class="flex items-center flex-wrap gap-1 mt-1 mb-1">${m.reacts.map((r, i) => html`<button type="button" class="flex min-h-6 items-center gap-1.5 text-sm leading-4 transition rounded-lg px-1.5 py-0.5 cursor-pointer ${r.mine ? 'bg-blue-300/10 outline outline-1 outline-blue-500/50' : 'bg-base-300/10 dark:bg-base-500/10 hover:outline hover:outline-base-700/30 dark:hover:outline-base-300/30 hover:outline-1'}" data-tip="${[r.mine && 'You', r.n > (r.mine ? 1 : 0) && `${r.n - (r.mine ? 1 : 0)} ${r.mine ? 'others' : 'people'}`].filter(Boolean).join(' and ')} reacted with ${r.e}" data-act="again" data-at="${i}"><span class="text-sm">${r.e}</span><span class="text-[0.6875rem] font-normal text-base-500 dark:text-base-400">${r.n}</span></button>`)}${place !== 'pinned' && html`<button type="button" aria-label="Add Reaction" data-tip="Add Reaction" class="flex items-center gap-1.5 bg-base-500/10 hover:outline hover:outline-base-700/30 dark:hover:outline-base-300/30 hover:outline-1 transition rounded-lg p-1 cursor-pointer text-base-500 dark:text-base-400" data-act="react">${icon('p-smile', 'size-4')}</button>`}</div>`}
             ${place === 'main' && m.thread.length > 0 && html`<div class="flex items-center gap-1.5 -mt-0.5 mb-1.5"><button type="button" class="flex min-w-0 items-center text-[0.6875rem] py-1 text-base-500 dark:text-base-400 hover:text-base-700 dark:hover:text-base-300 transition" data-act="thread"><span class="shrink-0 font-medium me-1">${m.thread.length} ${m.thread.length > 1 ? 'Replies' : 'Reply'}</span><span class="truncate">- Last reply ${m.last || 'a few seconds ago'}</span><span class="ms-1">${icon('p-chevron', 'size-2.5')}</span></button></div>`}
           </div>
         </div>
       </div>`;
     }
-    const messages = (c, list, place) => list.map((m, i) => message(c, m, list[i - 1], place));
+    const messages = (c, list, place) => list.map((m, i) => {
+      const day = place === 'main' && (!i || dayOf(m) !== dayOf(list[i - 1]));
+      return html`${day && html`<div class="flex justify-center pt-4 pb-3"><time class="text-xs tabular-nums text-base-500 dark:text-base-400 select-none">${sentOn(m) || 'Today'} at ${m.t}</time></div>`}${message(c, m, day ? null : list[i - 1], place)}`;
+    });
     // channel/MessageInput.svelte
     function messageBox(c, place) {
       const draft = c['draft-' + place] || '', attached = c['files-' + place] || [], reply = place === 'main' && c.reply ? byId(c, c.reply) : null;
@@ -772,7 +822,7 @@ window.TDPMock.add({
         </div></div>`;
     }
     const channelLog = (name, c) => html`<div class="px-4 max-w-full mx-auto"><div class="flex flex-col items-center text-center gap-1 pt-10 pb-4"><div class="text-sm font-medium line-clamp-1">${name}</div></div></div>
-      <div role="log">${c.messages.length > 0 && html`<div class="flex justify-center pt-4 pb-3"><time class="text-xs tabular-nums text-base-500 dark:text-base-400 select-none">Today at ${c.messages[0].t}</time></div>`}${messages(c, c.messages, 'main')}</div>`;
+      <div role="log">${messages(c, c.messages, 'main')}</div>`;
     const pageOf = (name) => document.querySelector(`.channel-page[data-channel="${name}"]`);
     // The lists as they are now, without touching what is being typed below them
     function drawLog(name) {
@@ -1093,16 +1143,18 @@ window.TDPMock.add({
 
     // ── What was there before a rebuild ──
     if (!side.querySelector('.side-folder')) {
-      const box = addFolder(folders.list[0]), row = rows('chats').querySelector('.side-item').cloneNode(true);
+      folders.list.forEach(addFolder);
+      const row = rows('chats').querySelector('.side-item').cloneNode(true);
       row.classList.remove('active', 'selected');
-      const add = (key, title, days) => {
-        const copy = row.cloneNode(true);
-        Object.assign(copy.dataset, { chat: key, days, made: days + 4 });
+      const add = (folder, key, title, days, made) => {
+        const copy = row.cloneNode(true), box = folderBox(folder);
+        Object.assign(copy.dataset, { chat: key, days, made });
         copy.querySelector('.label').textContent = title;
         copy.querySelector('.age').textContent = T.ago(days);
         box.querySelector('.folder-children').append(copy);
       };
-      add('launch', 'Launch checklist', 5);
+      add('theme-work', 'launch', 'Launch checklist', 5, 9);
+      T.contents.chats.filter((chat) => chat.folder).forEach((chat) => add(chat.folder, chat.key, chat.title, chat.days, chat.made));
     }
     side.addEventListener('scroll', () => fadeTop.classList.toggle('invisible', side.scrollTop === 0), { passive: true });
     const fadeTop = el(html`<div class="invisible sidebar-bg-gradient-to-b bg-linear-to-b from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mb-6"></div>`);
