@@ -246,9 +246,11 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
       }
       // Its button: Upload, or Reset while there is one. `done` draws the row again
       T.picture = {
+        url: () => look.picture,
+        smaller,
         name: () => (look.picture ? 'Reset' : 'Upload'),
         press(done) {
-          const set = (to) => { look.picture = to; picture(); T.save(); done(); };
+          const set = (to) => { look.picture = to; picture(); T.save(); window.dispatchEvent(new Event('tdp:picture')); done(); };
           if (look.picture) { set(''); return; }
           const field = T.el(T.html`<input type="file" accept="image/*" hidden>`);
           field.addEventListener('change', () => {

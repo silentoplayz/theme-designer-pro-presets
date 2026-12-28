@@ -2502,8 +2502,7 @@ ${DRAW.script()}
   try { designer = Object.assign(designer, JSON.parse(document.getElementById('tdp-designer').textContent)); } catch (e) {}
   var PARTS = [['themes', '🎭 Themes'], ['lch', '🎨 Core Palette'], ['custom', '✏️ Style Overrides'], ['canvas', '✨ Canvas FX'], ['bg', '🌈 Gradient'], ['surfaces', '🪟 Surfaces'], ['backgrounds', '🖼️ Backgrounds']];
   var TOLD = {
-    custom: ['Style Overrides', 'Write CSS for whatever the palette doesn\\'t reach, and keep your snippets in a gallery. Manual Overrides set single colors by name.'],
-    backgrounds: ['Backgrounds', 'Put a picture behind pages such as Workspace, Calendar or Settings, and set how strongly a chat\\'s own background image and a model\\'s show through.']
+    custom: ['Style Overrides', 'Write CSS for whatever the palette doesn\\'t reach, and keep your snippets in a gallery. Manual Overrides set single colors by name.']
   };
   function ownTab() { var tab = TABS[designer.part]; return tab && (designer.lists || tab.alone) ? tab : null; }
   var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
@@ -2604,7 +2603,7 @@ ${DRAW.script()}
       if (!isTheme && PAGES[sel].drawn) PAGES[sel].drawn();
       var at = null;
       scroller().addEventListener('scroll', function () { clearTimeout(at); at = setTimeout(save, 150); }, { passive: true });
-      if (isTheme && ownTab()) ownTab().draw(main.querySelector('.td-body'), { lists: designer.lists, pick: pick, mark: function () { showNow(main); } });
+      if (isTheme && ownTab()) ownTab().draw(main.querySelector('.td-body'), { lists: designer.lists, scope: sel[0], use: use, pick: pick, mark: function () { showNow(main); } });
       if (isTheme) showNow(main);
       save();
     }
@@ -2622,9 +2621,11 @@ ${DRAW.script()}
       var l = e.target.closest('[data-legacy]');
       if (l) { var box = items.querySelector('.set-legacy'); box.hidden = !box.hidden; l.setAttribute('aria-expanded', !box.hidden); }
     });
+    // The theme that is changed here, one's own or the instance's, is the one in use
+    function use() { if (designer.of !== sel[0]) { designer.of = sel[0]; nav(); } }
     // isLive: the page answers without building this frame anew
     function pick(change, isLive) {
-      if (designer.of !== sel[0]) { designer.of = sel[0]; nav(); }
+      use();
       if (window.__tdpState && !isLive) window.__tdpState.send();
       try { parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: change }, '*'); } catch (e) {}
     }
