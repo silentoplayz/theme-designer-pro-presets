@@ -30,6 +30,18 @@ module.exports = {
     await t.mode('light');
     if ((await hint(t)).includes('by hand')) throw new Error('Light kept its own shades, though both modes were changed');
   },
+  async 'the sliders in the mock\'s Themes tab have the colored bars of the Studio\'s, and both follow the hue'(t) {
+    const bars = (at, name, key) => at.evaluate(([n, k]) => ['h', 'c', 'l'].map((id) => getComputedStyle(document.querySelector(k.replace('$', id))).getPropertyValue(n).replace(/\s+/g, '')), [name, key]);
+    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="lch"]').click(); });
+    for (const hue of [30, 200]) {
+      await slide(t, 'h', hue);
+      // The website glides to a new hue, so its bars are asked again too
+      await t.until('the bars at ' + hue, async () => {
+        const studio = await bars(t.page, '--track', '#$'), got = await bars(await t.mock(), '--bar', '[data-slide="$"]');
+        return got.join() === studio.join() && got[1].endsWith(`0.2${hue}))`) || [got, studio];
+      });
+    }
+  },
   async 'a theme\'s own gradient is a tile of its own, selected, and comes back after another one'(t) {
     await start(t, 'sapphire.json');
     t.is('what is selected', await chosen(t), ['Gradient', 'Theme\'s own']);

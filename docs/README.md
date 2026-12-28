@@ -125,6 +125,7 @@ The home page's demo uses the same mock. Its sliders send the new palette into t
 
 - `assets/preview.js` holds the chat, the sidebar and Settings, and builds the frame. Each page is a file in `assets/mock/`, on the framework in `core.js`, whose first lines explain it.
 - The pages use Open WebUI's own markup and class names. Its rules for them are in `assets/mock/open-webui.js`, taken out of a running Open WebUI. After using a class for the first time, run `node scripts/mock-css.js http://address-of-an-open-webui`.
+- A plain `<select>` is enough for a dropdown. `core.js` opens its list inside the frame and in the theme's colors, where the browser's own would lie over the page around it.
 - What people find in it, such as the notes, small apps, skills, tools and the history of the channels, is one file each in [`assets/mock/contents/`](assets/mock/contents/README.md). Run `node scripts/mock-contents.js` after a change there. People copy from these files, so everything in them has to be true and work.
 - `node tests/mock/run.js` tries everything out in Chrome, and with `TEST_BROWSER=firefox` in Firefox. It needs `playwright-core`.
 

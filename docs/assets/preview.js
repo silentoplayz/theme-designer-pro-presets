@@ -943,7 +943,13 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .td-slider { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--td-text); }
 .td-slider span { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .td-slider output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
-.td-slider input { display: block; width: 100%; height: 18px; margin: 0; accent-color: var(--td-accent); cursor: pointer; }
+.td-slider input { appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --bar: linear-gradient(90deg in oklch longer hue, oklch(0.7 0.16 0), oklch(0.7 0.16 359.9)); }
+.td-slider [data-slide="c"] { --bar: linear-gradient(90deg, oklch(0.6 0 var(--td-hue)), oklch(0.6 0.2 var(--td-hue))); }
+.td-slider [data-slide="l"] { --bar: linear-gradient(90deg, oklch(0.16 0.03 var(--td-hue)), oklch(0.98 0.03 var(--td-hue))); }
+.td-slider input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--bar); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.25); }
+.td-slider input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--bar); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.25); }
+.td-slider input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -6px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
+.td-slider input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
 .td-row { display: flex; justify-content: flex-end; margin-top: 18px; }
 .td-btn { padding: 7px 14px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.6875rem; font-weight: 700; }
 .td-steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
@@ -2626,6 +2632,7 @@ ${DRAW.script()}
       var input = host.querySelector('[data-slide="' + k + '"]'), v = Number(now[k]);
       if (!input || !isFinite(v)) return;
       if (Number(input.value) !== v) input.value = v;
+      if (k === 'h') host.style.setProperty('--td-hue', v);
       host.querySelector('[data-out="' + k + '"]').textContent = k === 'h' ? Math.round(v) + '°' : k === 'c' ? (v / 1000).toFixed(3) : Math.round(v) + '%';
     });
   }
