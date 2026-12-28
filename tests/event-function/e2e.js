@@ -2234,7 +2234,8 @@ test('a keyboard alone loads a gallery theme, enters Draft and publishes', async
   await tabTo(page, '#draft-publish-btn');
   await page.keyboard.press('Enter');
   await waitFor('Lagoon published', async () => (await savedHue()) === 190 || await savedHue());
-  if (await page.$eval('#draft-switch', (s) => s.getAttribute('aria-checked')) !== 'false') throw new Error('Publish left the Draft switch on');
+  // Draft ends once the page has the server's answer
+  await waitFor('Draft off after Publish', async () => (await page.$eval('#draft-switch', (s) => s.getAttribute('aria-checked'))) === 'false' || 'still on');
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
 });
 
