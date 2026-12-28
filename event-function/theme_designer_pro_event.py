@@ -4050,11 +4050,13 @@ const Worn = (() => {
     // Such an answer brings back the name of an earlier request. A new address is
     // one that nothing on the way has a copy of.
     async function askServer(url, who) {
-        const name = Math.random().toString(36).slice(2);
+        const name = (Date.now() + Math.random()).toString(36).replace('.', '');
         const ask = (address, cache) => send(address, { cache, byCookie: !who, headers: { [{{js:ASKED}}]: name } });
         const answer = await ask(url, 'no-cache');
         const isCopy = (answer.ok || [404, 410].includes(answer.status)) && answer.headers.get({{js:ASKED}}) !== name;
-        return isCopy ? ask(`${url}?_=${name}`, 'no-store') : answer;
+        if (!isCopy) return answer;
+        answer.body?.cancel();  // left unread, it could keep its connection
+        return ask(`${url}?_=${name}`, 'no-store');
     }
 
     // One file of a saved theme: { text, tag, after }, with an empty text when the
