@@ -4,7 +4,8 @@ name: Event Function Tests
 # in headless Chrome: see tests/event-function/e2e.js. The theme format's
 # check (tests/theme-format/check.js) runs alongside, since a theme file
 # goes between the function and the Studio, and so do the comparisons of the
-# website's preview and the Launcher's card with it (tests/previews).
+# website's preview and the Launcher's card with it (tests/previews). The mock
+# Open WebUI in that preview has tests of its own (tests/mock).
 
 on:
   push:
@@ -17,6 +18,7 @@ on:
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
       - 'docs/assets/preview.js'
+      - 'docs/assets/mock/**'
       - 'docs/assets/docs.js'
       - 'docs/studio/**'
       - 'launcher/theme_designer_pro_launcher.py'
@@ -33,6 +35,7 @@ on:
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
       - 'docs/assets/preview.js'
+      - 'docs/assets/mock/**'
       - 'docs/assets/docs.js'
       - 'docs/studio/**'
       - 'launcher/theme_designer_pro_launcher.py'
@@ -76,6 +79,24 @@ jobs:
 
       - name: Check what the submission bot makes of an issue, and the catalog's badge
         run: node tests/scripts/check.js
+
+  mock:
+    name: The website's mock Open WebUI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Drives the runner's installed Chrome, so there's no browser download
+      - name: Install playwright-core
+        run: npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+
+      - name: Run the tests
+        run: node tests/mock/run.js
 
   e2e:
     name: Open WebUI ${{ matrix.open-webui }}

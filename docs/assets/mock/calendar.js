@@ -1,0 +1,461 @@
+/**
+ * The calendar, after components/calendar/ of Open WebUI 0.14.3: month, week and
+ * day, which calendars show, and the dialogs for an event and for a calendar.
+ * Runs of automations are in it too, from T.scheduled (automations.js).
+ */
+window.TDPMock.add({
+  name: 'calendar',
+  css: `
+.cal-views { min-width: 7rem; }
+@layer components {
+  .cal-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; flex-shrink: 0; }
+}
+`,
+  run(T) {
+    const { html, icon } = T;
+    const HOUR = 36e5, HOUR_REM = 3.25, MIN_REM = 1.25;
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+    const REMINDERS = [[-1, 'None'], [0, 'At time of event'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before'], [2880, '2 days before'], [10080, '1 week before']];
+    const REPEATS = [['', 'No Repeat'], ['daily', 'Daily'], ['weekdays', 'Monday – Friday'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']];
+
+    const ICON_BUTTON = 'relative flex size-6.5 shrink-0 items-center justify-center rounded-full border border-base-100 bg-base-50/60 text-base-500 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0';
+    const PILL_BUTTON = 'h-6.5 shrink-0 items-center gap-1 rounded-full border border-base-100 bg-base-50/60 px-2.5 text-xs text-base-500 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0';
+    const QUIET_BUTTON = 'flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 disabled:opacity-60 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0';
+    const MAIN_BUTTON = 'flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0 disabled:cursor-not-allowed';
+    const FIELD = 'w-full text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700';
+
+    // ── Days and times ──
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const clock = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const plus = (d, days) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, d.getHours(), d.getMinutes());
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    const isToday = (d) => sameDay(d, new Date());
+    const say = (d, options) => new Date(d).toLocaleString('en-US', options).replace(/\s/g, ' ');
+    const sayTime = (d) => say(d, { hour: 'numeric', minute: '2-digit' });
+    const sayDay = (d) => say(d, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    // The weeks of a month, from Sunday, or from Monday with first = 1
+    const daysFrom = (start, count) => Array.from({ length: count }, (_, i) => plus(start, i));
+    const weekOf = (d, first = 0) => plus(midnight(d), -((d.getDay() - first + 7) % 7));
+    const monthOf = (d, first) => weekOf(new Date(d.getFullYear(), d.getMonth(), 1), first);
+
+    // ── What is in it, placed around today ──
+
+    let made = 0;
+    function sample(calendar, title, day, from, to, more) {
+      const at = (hours) => plus(midnight(new Date()), day).setMinutes(hours * 60);
+      return { id: 'sample-' + ++made, calendar, title, start: at(from), end: at(to), allDay: false, place: '', text: '', alert: 10, repeat: '', ...more };
+    }
+    const st = T.store('calendar', {
+      view: 'month', date: Date.now(), hidden: [], scroll: null, form: null, next: 1,
+      calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e' }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
+      events: [
+        sample('team', 'Light mode review', -8, 14, 15),
+        sample('team', 'Call with Jonas', -3, 11, 11.5, { text: 'Which fonts the gallery loads.' }),
+        sample('team', 'Design review', 0, 10, 11, { place: 'Studio', text: 'Priya shows the new sidebar.' }),
+        sample('personal', 'Pick a font for the headings', 0, 13, 13.5),
+        sample('team', 'Contrast check with Priya', 0, 15.5, 16.5),
+        sample('team', 'Gallery update', 1, 14, 16),
+        sample('personal', 'Dentist', 1, 15, 16, { alert: 60 }),
+        sample('personal', 'Lunch with Mia', 2, 12, 13, { place: 'Café on the corner' }),
+        sample('team', 'Theme week', 3, 0, 48 - 1 / 60, { allDay: true }),
+        sample('team', 'Palette workshop', 6, 9, 12, { place: 'Studio', text: 'Bring a photo whose colors you like.' })
+      ]
+    });
+    const calendarOf = (id) => st.calendars.find((c) => c.id === id) || st.calendars[0];
+    const own = () => st.calendars.filter((c) => !c.system);
+
+    // Every event that shows from one day to another, repeated ones on each of their days
+    function eventsIn(from, to) {
+      const found = [];
+      st.events.forEach((event) => {
+        const start = new Date(event.start), length = event.end - event.start;
+        const add = (at) => { if (at < +to && Math.max(at, at + length - 1) >= +from) found.push({ ...event, start: at, end: at + length }); };
+        if (!event.repeat) return add(event.start);
+        const fits = { daily: () => true, weekdays: (d) => d.getDay() % 6 > 0, weekly: (d) => d.getDay() === start.getDay(), monthly: (d) => d.getDate() === start.getDate(), yearly: (d) => d.getDate() === start.getDate() && d.getMonth() === start.getMonth() }[event.repeat];
+        for (let d = new Date(Math.max(event.start, plus(from, -1 - Math.ceil(length / 864e5)))); d < to; d = plus(d, 1)) {
+          d.setHours(start.getHours(), start.getMinutes(), 0, 0);
+          if (fits(d)) add(d.getTime());
+        }
+      });
+      found.sort((a, b) => a.start - b.start);
+      const runs = T.scheduled ? T.scheduled(+from, +to) : [];
+      return found.concat(runs.map((run) => ({ id: 'run', calendar: 'tasks', title: run.title, start: run.start, end: run.start, run }))).filter((e) => !st.hidden.includes(e.calendar));
+    }
+    const onDay = (events, day) => events.filter((e) => e.start < +plus(day, 1) && Math.max(e.start, e.end - 1) >= +day);
+
+    // ── The page ──
+
+    let root, shown = [];
+    const today = () => new Date(st.date);
+    const headerText = () => { const d = today(); return st.view === 'day' ? `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+
+    const nav = () => html`
+        <div class="flex min-w-0 flex-1 items-center gap-0.5">
+          <button type="button" data-do="mini" class="flex min-w-0 items-center gap-1 rounded-lg px-1 py-0.5 text-sm transition hover:bg-base-50 dark:hover:bg-base-850"><span data-header class="truncate"></span>${icon('down', 'size-3 shrink-0 text-base-400')}</button>
+          <button type="button" data-do="step" data-by="-1" class="shrink-0 p-1 rounded-lg hover:bg-base-50 dark:hover:bg-base-850 transition" aria-label="Previous">${icon('left', 'size-3.5 text-base-400')}</button>
+          <button type="button" data-do="step" data-by="1" class="shrink-0 p-1 rounded-lg hover:bg-base-50 dark:hover:bg-base-850 transition" aria-label="Next">${icon('right', 'size-3.5 text-base-400')}</button>
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" data-do="today" class="hidden sm:flex ${PILL_BUTTON}">Today</button>
+          <button type="button" data-do="view" class="focus-ring flex ${PILL_BUTTON}"><span data-view class="truncate"></span>${icon('down', 'size-3 shrink-0')}</button>
+          <button type="button" data-do="calendars" class="${ICON_BUTTON}" aria-label="Calendars" title="Calendars">${icon('filter', 'size-3.75')}<span data-dot class="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-base-800 dark:bg-base-100"></span></button>
+          <button type="button" data-do="create" class="${ICON_BUTTON}" aria-label="Create" title="Create">${icon('plus', 'size-3.5')}</button>
+        </div>`;
+    const word = (view) => view[0].toUpperCase() + view.slice(1);
+
+    function chip(e, i) {
+      const calendar = calendarOf(e.calendar);
+      return html`<button type="button" data-event="${i}" data-tip="${e.title}${e.place ? ' · ' + e.place : ''}" class="pointer-events-auto w-full text-start text-xs flex items-start gap-1.5 py-[0.0625rem] px-0.5 rounded-md ${e.run ? 'opacity-60' : ''} hover:bg-base-50 dark:hover:bg-base-800/50 transition truncate">
+        <span class="shrink-0 size-[0.4375rem] rounded-full mt-[0.3125rem]" style="background-color: ${calendar.color};"></span>
+        <span class="truncate">${e.allDay ? '' : html`<span class="text-base-500 dark:text-base-400">${sayTime(e.start).replace(' ', '')}</span> `}${e.title}</span>
+        <span class="sr-only">, ${calendar.name}</span>
+      </button>`;
+    }
+
+    function monthView() {
+      const first = monthOf(today()), days = daysFrom(first, 42);
+      shown = eventsIn(first, plus(first, 42));
+      return html`<div class="flex-1 flex flex-col min-h-0 px-3 pb-3">
+        <div class="grid grid-cols-7">${DAYS.map((d) => html`<div class="px-2 py-1.5 text-xs text-base-400 dark:text-base-500 text-start truncate">${d}</div>`)}</div>
+        <div class="flex-1 grid grid-cols-7 auto-rows-fr min-h-0 rounded-2xl overflow-hidden border border-base-100/30 dark:border-base-850/30">${days.map((day, i) => {
+          const events = onDay(shown, day);
+          return html`<div role="presentation" class="relative p-1 min-h-0 text-start overflow-hidden transition cursor-pointer flex flex-col ${day.getMonth() === today().getMonth() ? '' : 'opacity-40'} hover:bg-base-50/80 dark:hover:bg-base-850/30 ${i % 7 ? 'border-s border-base-100/20 dark:border-base-850/20' : ''} ${i > 6 ? 'border-t border-base-100/20 dark:border-base-850/20' : ''}">
+            <button type="button" class="absolute inset-0" data-do="day" data-slot="${+day}" aria-label="${sayDay(day)}"></button>
+            <div class="relative pointer-events-none flex justify-start px-0.5 mb-0.5"><span class="text-xs w-6 h-6 flex items-center justify-center rounded-full ${isToday(day) ? 'bg-blue-500 text-white' : 'text-base-500 dark:text-base-400'}">${day.getDate()}</span></div>
+            <div class="relative pointer-events-none flex flex-col gap-0 flex-1 overflow-hidden">
+              ${events.slice(0, 3).map((e) => chip(e, shown.indexOf(e)))}
+              ${events.length > 3 ? html`<button type="button" data-do="day" data-slot="${+day}" data-first="${Math.max(+day, events[3].start)}" class="pointer-events-auto text-[0.625rem] text-base-400 dark:text-base-500 px-1 mt-auto hover:text-base-700 dark:hover:text-base-200 text-start w-full truncate z-10">and ${events.length - 3} more</button>` : ''}
+            </div>
+          </div>`;
+        })}</div>
+      </div>`;
+    }
+
+    // Events of a day at their hours, those that overlap side by side
+    function layout(day, events) {
+      const from = +day, to = +plus(day, 1), shortest = MIN_REM / HOUR_REM * HOUR;
+      const placed = events.filter((e) => !e.allDay).map((e) => {
+        const start = Math.max(e.start, from);
+        return { e, start, end: Math.min(Math.max(e.end, start + shortest), to) };
+      }).sort((a, b) => a.start - b.start || b.end - a.end);
+      let group = [], ends = [], last = -Infinity;
+      const close = () => { group.forEach((p) => { p.cols = ends.length; }); group = []; ends = []; };
+      placed.forEach((p) => {
+        if (p.start >= last) close();
+        p.col = ends.findIndex((end) => end <= p.start);
+        if (p.col < 0) p.col = ends.length;
+        ends[p.col] = p.end;
+        group.push(p);
+        last = Math.max(last, p.end);
+      });
+      close();
+      return placed.map((p) => ({ ...p, top: (p.start - from) / HOUR * HOUR_REM, height: (p.end - p.start) / HOUR * HOUR_REM }));
+    }
+
+    function block({ e, col, cols, top, height }) {
+      const { color, name } = calendarOf(e.calendar), oneLine = height < 2 * MIN_REM;
+      const tint = `color-mix(in srgb, ${color} 20%, transparent)`;
+      return html`<button type="button" data-event="${shown.indexOf(e)}" class="absolute flex overflow-hidden rounded-md ps-3 pe-1.5 text-start ${oneLine ? 'items-center gap-1.5' : 'flex-col justify-start gap-0.5 py-1'} text-[0.6875rem] leading-tight text-base-800 dark:text-base-100 bg-base-0 dark:bg-base-900 hover:brightness-95 dark:hover:brightness-125 transition" style="top: ${top}rem; height: ${height}rem; inset-inline-start: calc(${col / cols * 100}% + 2px); width: calc(${100 / cols}% - 4px); background-image: linear-gradient(${tint}, ${tint});">
+        <span class="absolute start-1 top-1 bottom-1 w-[3px] rounded-full" style="background-color: ${color};"></span>
+        <div class="${oneLine ? 'truncate' : 'line-clamp-3 break-words'} font-medium">${e.title}</div>
+        <div class="shrink-0 truncate text-[0.625rem] text-base-500 dark:text-base-400">${sayTime(e.start)}${!oneLine && e.end > e.start ? ` · ${Math.round((e.end - e.start) / 6e4)}m` : ''}</div>
+        <span class="sr-only">, ${name}</span>
+      </button>`;
+    }
+
+    function timeView() {
+      const days = st.view === 'week' ? daysFrom(weekOf(today()), 7) : [midnight(today())];
+      const columns = `grid-template-columns: 4rem repeat(${days.length}, minmax(0, 1fr));`, hours = Array.from({ length: 24 }, (_, h) => h);
+      const zone = new Intl.DateTimeFormat('en-US', { timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName');
+      shown = eventsIn(days[0], plus(days[days.length - 1], 1));
+      const byDay = days.map((day) => onDay(shown, day)), now = days.some(isToday);
+      return html`<div class="flex-1 flex flex-col min-h-0 px-3 pb-3"><div class="flex-1 min-h-0 overflow-x-auto overflow-y-hidden rounded-2xl border border-base-100/30 dark:border-base-850/30"><div class="flex h-full flex-col ${st.view === 'week' ? 'min-w-[43.75rem]' : ''}">
+        <div class="shrink-0 border-b border-base-100/30 dark:border-base-850/30">
+          <div class="grid" style="${columns}">
+            <div class="self-center pe-2 text-end text-[0.625rem] text-base-400 dark:text-base-500 truncate">${zone && zone.value}</div>
+            ${days.map((day) => html`<button type="button" data-do="day" data-slot="${+day}" class="flex items-center justify-center gap-1.5 py-2 text-xs border-s border-base-100/20 dark:border-base-850/20 hover:bg-base-50/50 dark:hover:bg-base-850/20 transition" aria-label="${sayDay(day)}"><span class="font-medium text-base-800 dark:text-base-100">${DAYS[day.getDay()]}</span><span class="${isToday(day) ? 'font-medium text-base-800 dark:text-base-100' : 'text-base-400 dark:text-base-500'}">${day.getDate()}</span></button>`)}
+          </div>
+          ${shown.some((e) => e.allDay) ? html`<div class="grid" style="${columns}"><div></div>${byDay.map((events) => html`<div role="presentation" class="min-w-0 px-0.5 pb-1 border-s border-base-100/20 dark:border-base-850/20">${events.filter((e) => e.allDay).map((e) => chip(e, shown.indexOf(e)))}</div>`)}</div>` : ''}
+        </div>
+        <div data-hours class="min-h-0 flex-1 overflow-y-auto"><div class="grid" style="${columns} height: ${24 * HOUR_REM}rem;">
+          <div class="relative select-none">
+            ${hours.slice(1).map((h) => html`<div data-hour="${h}" class="absolute end-2 -translate-y-1/2 text-[0.625rem] text-base-400 dark:text-base-500" style="top: ${h * HOUR_REM}rem;">${sayTime(new Date(2000, 0, 1, h))}</div>`)}
+            ${now ? html`<div data-now class="absolute end-2 -translate-y-1/2 text-[0.625rem] font-medium text-blue-500"></div>` : ''}
+          </div>
+          ${days.map((day, i) => html`<div role="presentation" class="relative border-s border-base-100/20 dark:border-base-850/20">
+            ${hours.map((h) => html`<button type="button" data-do="hour" data-slot="${new Date(day).setHours(h)}" class="absolute inset-x-0 transition hover:bg-base-50/50 dark:hover:bg-base-850/20 ${h ? 'border-t border-base-100/15 dark:border-base-850/15' : ''}" style="top: ${h * HOUR_REM}rem; height: ${HOUR_REM}rem;" aria-label="${say(new Date(day).setHours(h), { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric' })}"></button>`)}
+            ${layout(day, byDay[i]).map(block)}
+            ${now ? html`<div data-now class="absolute inset-x-0 z-10 h-px pointer-events-none ${isToday(day) ? 'bg-blue-500' : 'bg-blue-500/30'}"></div>` : ''}
+          </div>`)}
+        </div></div>
+      </div></div></div>`;
+    }
+
+    // The now line, and no hour where the time stands
+    function placeNow() {
+      const now = new Date(), minute = now.getHours() * 60 + now.getMinutes(), marks = root.querySelectorAll('[data-now]');
+      if (!marks.length) return;
+      marks.forEach((mark) => { mark.style.top = `${minute / 60 * HOUR_REM}rem`; });
+      marks[0].textContent = sayTime(now);
+      root.querySelectorAll('[data-hour]').forEach((label) => { label.hidden = Math.abs(label.dataset.hour - minute / 60) * HOUR_REM < MIN_REM; });
+    }
+    (function tick() {
+      if (root && root.isConnected) placeNow();
+      setTimeout(tick, 6e4 - Date.now() % 6e4);
+    })();
+    function scroll() {
+      const box = root.querySelector('[data-hours]');
+      if (box) box.scrollTop = st.scroll === null ? Math.max(0, new Date().getHours() - 1) * HOUR_REM * parseFloat(getComputedStyle(document.documentElement).fontSize) : st.scroll;
+    }
+    function draw() {
+      root.querySelector('[data-header]').textContent = headerText();
+      root.querySelector('[data-view]').textContent = word(st.view);
+      root.querySelector('[data-dot]').hidden = !st.hidden.length;
+      T.fill(root.lastElementChild, st.view === 'month' ? monthView() : timeView());
+      placeNow();
+      scroll();
+    }
+    function show(change) {
+      Object.assign(st, change);
+      if (st.view === 'month') st.scroll = null;
+      draw();
+      T.save();
+    }
+    // The focus goes to where an event was, or to the day whose events are asked for
+    function focusSlot(at) {
+      const slot = root.querySelector(`[data-slot="${new Date(at).setHours(st.view === 'month' ? 0 : new Date(at).getHours(), 0, 0, 0)}"]`);
+      if (slot) slot.focus();
+    }
+
+    // ── Menus ──
+
+    function miniMonth(box) {
+      let month = today();
+      const arrow = (by, name, label) => html`<button type="button" data-by="${by}" class="p-0.5 rounded hover:bg-base-100 dark:hover:bg-base-800 transition" aria-label="${label}">${icon(name, 'size-3')}</button>`;
+      const draw = () => T.fill(box, html`<div>
+        <div class="flex items-center justify-between px-1 mb-1.5 mt-1.5"><div class="text-[0.6875rem] font-normal">${MONTHS[month.getMonth()]} ${month.getFullYear()}</div><div class="flex items-center gap-0.5">${arrow(-1, 'left', 'Previous month')}${arrow(1, 'right', 'Next month')}</div></div>
+        <div class="grid grid-cols-7 text-center text-[0.5625rem] text-base-400 dark:text-base-500 mb-0.5">${DAYS.map((d) => html`<div class="py-0.5">${d[0]}</div>`)}</div>
+        <div class="grid grid-cols-7 text-center text-[0.625rem]">${daysFrom(monthOf(month), 42).map((d) => html`<button type="button" data-day="${+d}" class="w-6 h-6 flex items-center justify-center rounded-full transition ${d.getMonth() === month.getMonth() ? '' : 'text-base-300 dark:text-base-600'} ${isToday(d) ? 'bg-blue-500 text-white' : sameDay(d, today()) ? 'bg-base-100 dark:bg-base-800' : 'hover:bg-base-50 dark:hover:bg-base-850'}">${d.getDate()}</button>`)}</div>
+      </div>`);
+      draw();
+      T.on(box, 'click', '[data-by]', (b) => { month = new Date(month.getFullYear(), month.getMonth() + Number(b.dataset.by), 1); draw(); });
+      T.on(box, 'click', '[data-day]', (b) => { T.closeMenu(); show({ date: Number(b.dataset.day), view: 'day' }); });
+    }
+
+    function calendarsMenu() {
+      const dot = (c) => html`<span class="cal-dot" style="background-color: ${c.color};"></span>`;
+      return [{ title: 'Calendars' }].concat(
+        st.calendars.map((c) => ({
+          label: c.name, icon: dot(c), on: !st.hidden.includes(c.id),
+          run() {
+            st.hidden = st.hidden.includes(c.id) ? st.hidden.filter((id) => id !== c.id) : st.hidden.concat(c.id);
+            show();
+            return true;
+          }
+        })),
+        '-',
+        { label: 'Edit', sub: own().map((c) => ({ label: c.name, icon: dot(c), run: () => openForm({ kind: 'calendar', id: c.id, name: c.name, color: c.color }) })) },
+        { label: 'New calendar', icon: 'plus', run: () => openForm({ kind: 'calendar', id: null, name: '', color: COLORS[0] }) }
+      );
+    }
+
+    // common/DatePicker.svelte: T.pickDate(button, '2026-12-27', (day) => ..., { min })
+    T.pickDate = (button, value, onPick, { min = '' } = {}) => T.popup(button, (box) => {
+      let focus = value || iso(new Date());
+      const toDate = (day) => new Date(day + 'T00:00');
+      const draw = () => {
+        const month = toDate(focus), first = monthOf(month, 1), last = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+        const weeks = Math.ceil((Math.round((last - first) / 864e5) + 1) / 7);
+        const arrow = (by, name, label) => html`<button type="button" data-by="${by}" class="flex size-6 items-center justify-center rounded-md text-base-400 transition-colors hover:text-base-700 dark:text-base-500 dark:hover:text-base-200" aria-label="${label}">${icon(name, 'size-3')}</button>`;
+        T.fill(box, html`<div class="px-1.5 pb-1.5">
+          <div class="flex h-7 items-center justify-between ps-1"><span class="text-xs text-base-700 dark:text-base-200">${MONTHS[month.getMonth()]} ${month.getFullYear()}</span><div class="flex items-center">${arrow(-1, 'left', 'Previous month')}${arrow(1, 'right', 'Next month')}</div></div>
+          <div class="text-center text-xs" role="grid" aria-label="${MONTHS[month.getMonth()]} ${month.getFullYear()}">
+            <div class="grid grid-cols-7 text-[0.6875rem] text-base-400 dark:text-base-500" role="row">${daysFrom(first, 7).map((d) => html`<div class="flex h-7 items-center justify-center" role="columnheader">${DAYS[d.getDay()].slice(0, 2)}</div>`)}</div>
+            <div class="flex flex-col gap-y-0.5" role="rowgroup">${daysFrom(first, weeks).map((_, w) => html`<div class="grid grid-cols-7" role="row">${daysFrom(plus(first, w * 7), 7).map((d) => {
+              const day = iso(d), look = day === value ? 'bg-base-100 text-base-900 dark:bg-base-800 dark:text-base-0' : day < min ? 'cursor-default text-base-300 dark:text-base-600' : isToday(d) ? 'bg-base-50 text-base-900 dark:bg-base-800/50 dark:text-base-0' : d.getMonth() === month.getMonth() ? 'text-base-700 hover:bg-base-50/60 dark:text-base-200 dark:hover:bg-base-800/60' : 'text-base-300 hover:bg-base-50/60 dark:text-base-600 dark:hover:bg-base-800/60';
+              return html`<button type="button" role="gridcell" data-day="${day}" tabindex="${day === focus ? 0 : -1}" aria-label="${say(d, { month: 'long', day: 'numeric', year: 'numeric' })}" aria-selected="${String(day === value)}" class="mx-auto flex size-7 items-center justify-center rounded-lg tabular-nums transition-colors ${look}"${day < min ? T.raw(' disabled') : ''}>${d.getDate()}</button>`;
+            })}</div>`)}</div>
+          </div>
+        </div>`);
+      };
+      const go = (day) => { focus = day < min ? min : day; draw(); };
+      draw();
+      T.on(box, 'click', '[data-by]', (b) => { const d = toDate(focus); go(iso(new Date(d.getFullYear(), d.getMonth() + Number(b.dataset.by), 1))); });
+      T.on(box, 'click', '[data-day]', (b) => { T.closeMenu(); if (b.dataset.day !== value) onPick(b.dataset.day); });
+      T.on(box, 'keydown', '[data-day]', (b, e) => {
+        const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        go(iso(plus(toDate(b.dataset.day), by)));
+        box.querySelector('[tabindex="0"]').focus();
+      });
+      if (document.hasFocus()) box.querySelector('[tabindex="0"]').focus();
+    }, { align: 'start', cls: 'w-[calc(7*1.75rem_+_1rem_+_2px)] p-0.5' });
+    T.sayDate = (day) => say(new Date(day + 'T00:00'), { month: 'short', day: 'numeric', year: 'numeric' });
+
+    // ── Dialogs. st.form is what is typed in, so that one comes back after a rebuild ──
+
+    const labelled = (id, label, field) => html`<div><div id="event-${id}-label" class="mb-1 text-xs text-base-500">${label}</div>${field}</div>`;
+    const select = (id, name, options, value) => html`<select aria-labelledby="event-${id}-label" data-field="${name}" class="w-full text-sm bg-transparent outline-hidden cursor-pointer">${options.map(([v, label]) => html`<option value="${v}"${String(v) === String(value) ? T.raw(' selected') : ''}>${label}</option>`)}</select>`;
+
+    const when = (f) => html`
+      <button type="button" data-do="date" class="bg-transparent outline-hidden cursor-pointer text-start tabular-nums" aria-label="Start date: ${T.sayDate(f.day)}">${T.sayDate(f.day)}</button>
+      ${f.allDay ? '' : html`<input type="time" data-field="from" value="${f.from}" class="bg-transparent outline-hidden dark:scheme-dark" aria-label="Start time"><span class="text-base-300 dark:text-base-600">–</span><input type="time" data-field="to" value="${f.to}" class="bg-transparent outline-hidden dark:scheme-dark" aria-label="End time">`}
+      <label class="flex items-center gap-1.5 cursor-pointer text-xs text-base-400 ms-auto"><input type="checkbox" data-field="allDay" class="accent-blue-500"${f.allDay ? T.raw(' checked') : ''}>All day</label>`;
+
+    const eventForm = (f) => html`<div class="m-auto max-w-full w-[42rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
+      <div class="dark:text-base-100 px-4 pt-3 pb-1"><input type="text" data-field="title" value="${f.title}" required class="w-full text-base bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Event title" aria-label="Event title"></div>
+      <div class="px-4 pb-2 flex flex-col gap-2.5">
+        ${labelled('calendar', 'Calendar', select('calendar', 'calendar', own().map((c) => [c.id, c.name]), f.calendar))}
+        <div><div class="mb-1 text-xs text-base-500">When</div><div data-when class="flex items-center gap-2 text-sm flex-wrap">${when(f)}</div></div>
+        ${labelled('location', 'Location', html`<input type="text" data-field="place" value="${f.place}" aria-labelledby="event-location-label" class="${FIELD}" placeholder="Add location">`)}
+        ${labelled('reminder', 'Reminder', select('reminder', 'alert', REMINDERS, f.alert))}
+        ${labelled('repeat', 'Repeat', select('repeat', 'repeat', REPEATS, f.repeat))}
+        ${labelled('description', 'Description', html`<textarea data-field="text" rows="3" aria-labelledby="event-description-label" class="${FIELD} resize-none min-h-[4rem]" placeholder="Add description">${f.text}</textarea>`)}
+      </div>
+      <div class="flex items-center justify-between px-4 pb-3 pt-1 gap-2">
+        <div class="flex items-center gap-0.5 flex-1 min-w-0">${f.id ? html`<button type="button" data-do="delete" class="${QUIET_BUTTON}">Delete</button>` : ''}</div>
+        <div class="flex items-center gap-2 shrink-0"><button type="button" data-do="cancel" class="${QUIET_BUTTON}">Cancel</button><button type="button" data-do="save" class="${MAIN_BUTTON}">${f.id ? 'Save' : 'Create'}</button></div>
+      </div>
+    </div>`;
+
+    const swatches = (f) => {
+      const swatch = (color) => html`<button type="button" data-color="${color}" class="size-6 rounded-full transition-all border-2 ${f.color === color ? 'border-base-800 dark:border-base-0 scale-110' : 'border-transparent hover:scale-110'}" style="background-color: ${color};" aria-label="${color}"></button>`;
+      return html`${COLORS.map(swatch)}<label class="size-6 rounded-full overflow-hidden cursor-pointer border-2 transition-all ${COLORS.includes(f.color) ? 'border-transparent hover:scale-110' : 'border-base-800 dark:border-base-0 scale-110'}" style="background-color: ${f.color};" title="Custom color"><input type="color" data-field="color" value="${f.color}" aria-label="Custom color" class="opacity-0 w-0 h-0 absolute"></label>`;
+    };
+    const calendarForm = (f) => html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
+      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : 'New Calendar'}</h3><button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
+      <div class="px-4 pb-2 flex flex-col gap-3">
+        <div><label for="calendar-name" class="block mb-1 text-xs text-base-500">Name</label><input id="calendar-name" type="text" data-field="name" value="${f.name}" class="${FIELD}" placeholder="Calendar name"></div>
+        <div><div class="mb-1 text-xs text-base-500">Color</div><div data-colors class="flex items-center gap-2 flex-wrap">${swatches(f)}</div></div>
+      </div>
+      <div class="flex items-center px-4 pb-3.5 pt-2 gap-2">
+        ${f.id && f.id !== 'personal' ? html`<button type="button" data-do="delete" class="${QUIET_BUTTON}">Delete</button>` : ''}
+        <button type="button" data-do="cancel" class="ms-auto ${QUIET_BUTTON}">Cancel</button><button type="button" data-do="save" class="${MAIN_BUTTON}">${f.id ? 'Save' : 'Create'}</button>
+      </div>
+    </div>`;
+
+    function openForm(f) {
+      const isEvent = f.kind === 'event';
+      const m = T.modal(isEvent ? eventForm(f) : calendarForm(f), '', () => { st.form = null; T.save(); });
+      m.setAttribute('aria-label', isEvent ? f.title || 'Event' : f.id ? 'Edit' : 'New Calendar');
+      st.form = f;
+      T.save();
+      const recolor = () => { T.fill(m.querySelector('[data-colors]'), swatches(f)); T.save(); };
+      T.on(m, 'input', '[data-field]', (field) => {
+        const name = field.dataset.field;
+        f[name] = name === 'allDay' ? field.checked : name === 'alert' ? Number(field.value) : field.value;
+        if (name === 'allDay') T.fill(m.querySelector('[data-when]'), when(f));
+        T.save();
+      });
+      T.on(m, 'keydown', 'input:not([type=checkbox])', (field, e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(m, f); } });
+      T.on(m, 'change', '[data-field="color"]', recolor);
+      T.on(m, 'click', '[data-color]', (b) => { f.color = b.dataset.color; recolor(); });
+      T.on(m, 'click', '[data-do]', (b) => ({
+        cancel: T.closeModal,
+        save: () => save(m, f),
+        delete: () => remove(f),
+        date: () => T.pickDate(b, f.day, (day) => { f.day = day; T.fill(m.querySelector('[data-when]'), when(f)); T.save(); })
+      })[b.dataset.do]());
+    }
+
+    // A new event on a slot, or an hour from now on, or one that is there
+    function openEvent(e, at) {
+      const start = new Date(e ? e.start : at || Date.now()), end = new Date(e ? e.end : +start + HOUR);
+      const later = Math.round((midnight(end) - midnight(start)) / 864e5);
+      openForm({ kind: 'event', id: e && e.id, title: '', calendar: 'personal', place: '', text: '', alert: 10, repeat: '', allDay: false, ...e, day: iso(start), from: clock(start), to: clock(end), later, overnight: later === 1 && clock(end) < clock(start) });
+    }
+
+    function save(m, f) {
+      const title = m.querySelector('[data-field="title"]');
+      if (f.kind === 'calendar') {
+        if (!f.name.trim()) return T.toast('Name is required', 'error');
+        if (f.id) Object.assign(calendarOf(f.id), { name: f.name.trim(), color: f.color });
+        else st.calendars.splice(-1, 0, { id: 'calendar-' + st.next++, name: f.name.trim(), color: f.color });
+        T.toast(f.id ? 'Saved' : 'Calendar created');
+      } else {
+        title.setCustomValidity(f.title.trim() ? '' : 'Please fill out this field.');
+        if (!title.reportValidity()) return;
+        const at = (time, days) => plus(new Date(f.day + 'T00:00'), days).setHours(...time.split(':'));
+        const from = f.from || '00:00', to = f.to || from, past = !f.allDay && to < from;
+        const event = { calendar: f.calendar, title: f.title.trim(), place: f.place.trim(), text: f.text.trim(), alert: f.alert, repeat: f.repeat, allDay: f.allDay, start: at(f.allDay ? '00:00' : from, 0) };
+        // An end before the start is on the next day
+        event.end = Math.max(event.start, at(f.allDay ? '23:59' : to, past ? Math.max(f.later, 1) : f.overnight ? 0 : f.later));
+        if (f.id) Object.assign(st.events.find((e) => e.id === f.id), event);
+        else st.events.push({ id: 'event-' + st.next++, ...event });
+        T.toast(f.id ? 'Event updated' : 'Event created');
+      }
+      T.closeModal();
+      show();
+    }
+
+    function remove(f) {
+      const back = () => openForm(f);
+      if (f.kind === 'event') {
+        T.confirm('Delete Event', 'This action cannot be undone. Do you wish to continue?', () => {
+          const event = st.events.find((e) => e.id === f.id);
+          st.events = st.events.filter((e) => e !== event);
+          T.toast('Event deleted');
+          show();
+          focusSlot(event.start);
+        }, back);
+      } else {
+        T.confirm('Delete Calendar', `This will permanently delete the calendar "${f.name}" and all its events. This action cannot be undone.`, () => {
+          st.calendars = st.calendars.filter((c) => c.id !== f.id);
+          st.events = st.events.filter((e) => e.calendar !== f.id);
+          st.hidden = st.hidden.filter((id) => id !== f.id);
+          T.toast('Calendar deleted');
+          show();
+        }, back);
+      }
+    }
+
+    const actions = {
+      mini: (b) => T.popup(b, miniMonth, { align: 'start', cls: 'w-52 p-1.5' }),
+      step(b) {
+        const d = today(), by = Number(b.dataset.by);
+        show({ date: +(st.view === 'month' ? new Date(d.getFullYear(), d.getMonth() + by, 1) : plus(d, st.view === 'week' ? by * 7 : by)) });
+      },
+      today: () => show({ date: Date.now() }),
+      view: (b) => T.menu(b, ['day', 'week', 'month'].map((view) => ({ label: word(view), on: st.view === view, run: () => show({ view }) })), { cls: 'cal-views' }),
+      calendars: (b) => T.menu(b, calendarsMenu),
+      create: () => openEvent(),
+      day(b) {
+        show({ date: Number(b.dataset.slot), view: 'day' });
+        if (b.dataset.first) focusSlot(Number(b.dataset.first));
+      },
+      hour: (b) => { st.date = Number(b.dataset.slot); openEvent(null, st.date); }
+    };
+
+    T.page('calendar', {
+      title: 'Calendar',
+      icon: 'calendar',
+      draw(view) {
+        root = T.el(html`<div class="flex flex-col w-full h-full max-h-full max-w-full"><nav class="flex h-8 shrink-0 items-center gap-1 px-2.5 drag-region select-none"></nav><div class="flex flex-1 flex-col min-h-0"></div></div>`);
+        view.appendChild(root);
+        T.fill(root.firstChild, nav());
+        T.on(root, 'click', '[data-do]', (b) => actions[b.dataset.do](b));
+        T.on(root, 'click', '[data-event]', (b) => {
+          const e = shown[b.dataset.event];
+          if (!e.run) return openEvent(st.events.find((x) => x.id === e.id));
+          if (e.run.chat) T.chat(e.run.chat); else T.open('automations', { id: e.run.automation });
+        });
+        let later;
+        root.addEventListener('scroll', (e) => {
+          if (!e.target.matches('[data-hours]') || !root.offsetParent) return;
+          st.scroll = e.target.scrollTop;
+          clearTimeout(later);
+          later = setTimeout(T.save, 200);
+        }, true);
+        if (st.form) setTimeout(openForm, 0, st.form);
+      },
+      // Each time it comes to the front, since automations may have run meanwhile
+      shown: draw
+    });
+  },
+});

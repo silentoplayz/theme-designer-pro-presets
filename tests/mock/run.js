@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/**
+ * Tests of the website's mock Open WebUI (docs/assets/mock/ and preview.js), in
+ * the Studio, in a real browser. They need no Open WebUI.
+ *
+ *   node tests/mock/run.js [part ...]       all parts, or those named: calendar library
+ *   TEST_BROWSER=firefox, PLAYWRIGHT_MODULE=path, HEADED=1
+ *
+ * Each file beside this one exports tests: { 'what it does': async (t) => { ... } }.
+ * A test gets a fresh page:
+ *   t.page              Playwright's page of the Studio
+ *   t.mock()            the mock's frame, once it is ready. Ask again after a rebuild
+ *   t.open(name, params) opens a page of the mock and returns the frame
+ *   t.mode('light')     picks a mode, which builds the frame anew
+ *   t.until(what, fn)   waits until fn returns true, and says what it returned last
+ *   t.is(what, got, want)
+ */
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
+
+const ROOT = path.join(__dirname, '..', '..');
+const RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/';
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+function serve() {
+  const server = http.createServer((req, res) => {
+    let file = path.join(ROOT, 'docs', decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (file.endsWith(path.sep)) file += 'index.html';
+    fs.readFile(file, (error, data) => {
+      res.writeHead(error ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+async function until(what, check, ms = 8000) {
+  const end = Date.now() + ms;
+  let last;
+  for (;;) {
+    last = await check().catch((e) => e.message);
+    if (last === true) return;
+    if (Date.now() > end) throw new Error(`${what}: ${JSON.stringify(last)}`);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+}
+
+// In a narrower window the Studio scales the frame down, and Playwright's clicks miss in Chrome
+async function setUp(browser, base, size) {
+  const context = await browser.newContext({ viewport: size || { width: 1900, height: 1100 }, colorScheme: 'dark' });
+  await context.route(RAW + '**', (route) => {
+    const file = path.join(ROOT, decodeURIComponent(route.request().url().slice(RAW.length).split('?')[0]));
+    return fs.existsSync(file) ? route.fulfill({ path: file, headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fulfill({ status: 404, body: '' });
+  });
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1|raw\.githubusercontent)/, (route) => route.abort());
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|NS_ERROR|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.goto(base + 'studio/');
+  // The Studio builds its first frame anew once its presets are there, so the
+  // frame has to stay the same for a moment
+  const mock = async () => {
+    let found, since = 0;
+    await until('the mock', async () => {
+      for (const frame of page.frames().slice(1).reverse()) {
+        if (!await frame.evaluate(() => Boolean(window.__tdpPages && window.innerWidth)).catch(() => false)) continue;
+        if (frame !== found) { found = frame; since = Date.now(); }
+        return Date.now() - since > 400 || 'still changing';
+      }
+      return 'no frame';
+    }, 15000);
+    return found;
+  };
+  return {
+    page, mock, until, errors, context,
+    async open(name, params) { const frame = await mock(); await frame.evaluate(([n, p]) => { window.__tdpPages.open(n, p); }, [name, params]); return frame; },
+    async mode(key) {
+      const before = await mock();
+      await before.evaluate(() => { window.__old = true; });
+      await page.locator(`button[data-mode="${key}"]`).first().click();
+      await until('the frame of the new mode', async () => (await (await mock()).evaluate(() => !window.__old)) || 'the old one');
+      return mock();
+    },
+    is(what, got, want) { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); },
+  };
+}
+
+(async () => {
+  const asked = process.argv.slice(2);
+  const files = fs.readdirSync(__dirname).filter((f) => f.endsWith('.js') && f !== 'run.js' && (!asked.length || asked.includes(f.slice(0, -3))));
+  const server = await serve(), base = `http://127.0.0.1:${server.address().port}/`;
+  const kind = process.env.TEST_BROWSER || 'chromium';
+  const browser = await playwright[kind].launch({ headless: !process.env.HEADED, ...(kind === 'chromium' ? {
+    channel: process.env.CHROME_CHANNEL || 'chrome',
+    // With the sandboxed frame in a process of its own, a click right after the
+    // page around it scrolled goes by the old position and is lost
+    args: ['--disable-features=IsolateSandboxedIframes'],
+  } : {}) });
+  const tests = files.flatMap((file) => Object.entries(require(path.join(__dirname, file))).map(([name, run]) => ({ name: `${file.slice(0, -3)}: ${name}`, run, size: run.size })));
+  let failed = 0;
+  const waiting = [...tests];
+  await Promise.all(Array.from({ length: Math.min(4, tests.length) }, async () => {
+    for (let test; (test = waiting.shift());) {
+      let t;
+      try {
+        t = await setUp(browser, base, test.size);
+        await test.run(t);
+        if (t.errors.length) throw new Error('the page reported: ' + t.errors[0]);
+        console.log('  ok    ' + test.name);
+      } catch (e) {
+        failed++;
+        console.log(`  FAIL  ${test.name}\n        ${e.message.split('\n')[0]}`);
+      }
+      if (t) await t.context.close();
+    }
+  }));
+  await browser.close();
+  server.close();
+  console.log(failed ? `\n${failed} of ${tests.length} failed` : `\nAll ${tests.length} passed`);
+  process.exit(failed ? 1 : 0);
+})();

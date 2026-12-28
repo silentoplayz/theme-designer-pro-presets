@@ -1,0 +1,82 @@
+// The messages of a chat and what their buttons do (docs/assets/mock/messages.js)
+const shown = '.branch:not([hidden])';
+const open = async (t, key) => { const frame = await t.mock(); await frame.click(`.side-item[data-chat="${key}"]`); return frame; };
+const written = (t, frame) => t.until('the reply', () => frame.evaluate(() => !document.querySelector('.streaming') || 'still writing'));
+const rows = (frame) => frame.locator('.message-listitem').count();
+
+module.exports = {
+  async 'Regenerate adds a version, also to a reply that came later, and a new mode keeps them'(t) {
+    let frame = await t.mock();
+    const last = `.message-listitem:last-child ${shown} `;
+    await frame.click(last + '.followup');
+    await t.until('the new reply', async () => await rows(frame) === 6 || rows(frame));
+    await written(t, frame);
+    await frame.click(last + '[data-do="regenerate"]');
+    await frame.fill('#floating-message-input', 'shorter names');
+    await frame.press('#floating-message-input', 'Enter');
+    await t.until('the second version', async () => await frame.textContent(last + '.branch-count') === '2/2');
+    // The mode changes in the middle of the reply, and the whole of it is there
+    frame = await t.mode('light');
+    t.is('the version shown', await frame.textContent(last + '.branch-count'), '2/2');
+    const text = await frame.textContent(last + '.msg-text');
+    if (!text.startsWith('With “shorter names” in mind:') || text.length < 120) throw new Error('the reply is ' + text);
+    await frame.click(last + '[data-do="previous"]');
+    if ((await frame.textContent(last + '.msg-text')).startsWith('With')) throw new Error('the first version does not come back');
+  },
+  async 'an earlier message keeps what followed each of its versions'(t) {
+    const frame = await open(t, 'research'), first = `.message-listitem:first-child ${shown} `;
+    await frame.hover(first + '.msg-text');
+    await frame.click(first + '[data-do="edit"]');
+    await frame.fill('.edit-form textarea', 'Show me a **table**');
+    await frame.click('#send-edit-message-button');
+    await written(t, frame);
+    t.is('the messages after the new question', await rows(frame), 2);
+    t.is('what was typed as bold', await frame.textContent(first + '.msg-text strong'), 'table');
+    await frame.hover(first + '.msg-text');
+    await frame.click(first + '[data-do="previous"]');
+    t.is('the messages after the old one', await rows(frame), 4);
+  },
+  async 'a tool call waits for Allow, the reply goes on after it, and Continue adds to it'(t) {
+    let frame = await open(t, 'research');
+    const call = '[data-tool="save_palette"] ', end = '.message-listitem:last-child .msg-text:last-child';
+    await frame.click(call + '[data-do="allow"]');
+    await written(t, frame);
+    await frame.click(call + '[data-do="fold"]');
+    if (!(await frame.textContent(call)).includes('Saved as Teal, accessible')) throw new Error('the call shows no output');
+    if (!(await frame.textContent(end)).startsWith('Done.')) throw new Error('the reply does not go on');
+    await frame.click('.message-listitem:last-child [data-do="resume"]');
+    // Another mode in the middle of it leaves the whole
+    frame = await t.mode('light');
+    if (!(await frame.textContent(end)).endsWith('what to change.')) throw new Error('the reply ends with ' + await frame.textContent(end));
+  },
+  async 'feedback is kept with the reply, half filled in or sent'(t) {
+    let frame = await t.mock();
+    const last = `.message-listitem:last-child ${shown} `;
+    await frame.click(last + '[data-do="bad"]');
+    t.is('the grades one can pick', await frame.locator('.rate-form [aria-label^="Rate"]:enabled').count(), 5);
+    await frame.click('.rate-form >> text="Too verbose"');
+    await frame.fill('.rate-form textarea', 'Half as long');
+    frame = await t.mode('light');
+    t.is('the reason and the comment', [await frame.textContent('.rate-form [aria-pressed="true"]'), await frame.inputValue('.rate-form textarea')], ['Too verbose', 'Half as long']);
+    await frame.click('.rate-form >> text="Save"');
+    await t.until('the toast', async () => (await frame.textContent('.tdp-toasts')).includes('Thanks for your feedback!'));
+    t.is('whether the form is still open', await frame.isVisible('.rate-form'), false);
+  },
+  async 'Escape closes the field, the card and the bar over a message, and stays in the mock'(t) {
+    const frame = await open(t, 'research');
+    await frame.evaluate(() => { window.__out = 0; window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.__out++; }); });
+    const closes = async (what) => {
+      await t.until(what, () => frame.isVisible(what));
+      await t.page.keyboard.press('Escape');
+      await t.until(what + ' to close', async () => !await frame.isVisible(what));
+    };
+    await frame.hover('[data-citation="1,3"]');
+    await closes('.source-card');
+    await frame.evaluate(() => { document.querySelector('#chat-input').focus(); getSelection().selectAllChildren(document.querySelector('.msg-text li')); });
+    await closes('#floating-buttons');
+    await frame.hover('.message-listitem:first-child .msg-text');
+    await frame.click('.message-listitem:first-child [data-do="edit"]');
+    await closes('.edit-form');
+    t.is('the keys that went on', await frame.evaluate(() => window.__out), 0);
+  },
+};

@@ -1,0 +1,948 @@
+/**
+ * The message box and what hangs on it, after chat/MessageInput.svelte and its
+ * folder in Open WebUI 0.14.3: typing, commands, attachments, the + and model
+ * menus, Dictate, Voice mode, side chats, and Home (chat/Placeholder.svelte).
+ *
+ * preview.js puts `box` below the chat and `home` into New Chat, and holds the
+ * conversation (window.__tdpChat). No microphone, camera or server is used.
+ */
+(() => {
+  const line = (paths, width = 1.5) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const filled = (view, paths) => `<svg aria-hidden="true" viewBox="${view}" fill="currentColor">${paths}</svg>`;
+  const icons = {
+    'plus-alt': line('<path d="M6 12H12M18 12H12M12 12V6M12 12V18"></path>'),
+    side: line('<path d="M8 10L12 10L16 10"></path><path d="M8 14L10 14L12 14"></path><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z"></path>'),
+    knobs: line('<path d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"></path>'),
+    mic: line('<rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m0 0H9m3 0h3"></path>'),
+    voice: line('<path d="M12 4L12 20"></path><path d="M8 9L8 15"></path><path d="M20 10L20 14"></path><path d="M4 10L4 14"></path><path d="M16 7L16 17"></path>', 2.5),
+    send: filled('0 0 16 16', '<path fill-rule="evenodd" d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z" clip-rule="evenodd"></path>'),
+    xmark: filled('0 0 20 20', '<path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"></path>'),
+    tick: line('<path d="m4.5 12.75 6 6 9-13.5"></path>', 2.5),
+    clip: line('<path d="M21.4383 11.6622L12.2483 20.8522C11.1225 21.9781 9.59552 22.6106 8.00334 22.6106C6.41115 22.6106 4.88418 21.9781 3.75834 20.8522C2.63249 19.7264 2 18.1994 2 16.6072C2 15.015 2.63249 13.4881 3.75834 12.3622L12.9483 3.17222C13.6989 2.42166 14.7169 2 15.7783 2C16.8398 2 17.8578 2.42166 18.6083 3.17222C19.3589 3.92279 19.7806 4.94077 19.7806 6.00222C19.7806 7.06368 19.3589 8.08166 18.6083 8.83222L9.40834 18.0222C9.03306 18.3975 8.52406 18.6083 7.99334 18.6083C7.46261 18.6083 6.95362 18.3975 6.57834 18.0222C6.20306 17.6469 5.99222 17.138 5.99222 16.6072C5.99222 16.0765 6.20306 15.5675 6.57834 15.1922L15.0683 6.71222"></path>'),
+    capture: line('<path d="M3.75 8.25V6a2.25 2.25 0 0 1 2.25-2.25h2.25M15.75 3.75H18A2.25 2.25 0 0 1 20.25 6v2.25M20.25 15.75V18A2.25 2.25 0 0 1 18 20.25h-2.25M8.25 20.25H6A2.25 2.25 0 0 1 3.75 18v-2.25"></path><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"></circle>'),
+    attachments: line('<path d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75"></path>'),
+    wrench: line('<path d="M21.75 6.75a4.5 4.5 0 0 1-4.884 4.484c-1.076-.091-2.264.071-2.95.904l-7.152 8.684a2.548 2.548 0 1 1-3.586-3.586l8.684-7.152c.833-.686.995-1.874.904-2.95a4.5 4.5 0 0 1 6.336-4.486l-3.276 3.276a3.004 3.004 0 0 0 2.25 2.25l3.276-3.276c.256.565.398 1.192.398 1.852Z"></path><path d="M4.867 19.125h.008v.008h-.008v-.008Z"></path>'),
+    cube: line('<path d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"></path>', 1.75),
+    terminal: line('<path d="M13 16H18"></path><path d="M6 8L10 12L6 16"></path><path d="M2 18V6C2 4.89543 2.89543 4 4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18Z"></path>', 1.75),
+    'capture-audio': line('<path d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672ZM12 2.25V4.5m5.834.166-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m4.007-4.243-1.59-1.59"></path>'),
+    camera: line('<path d="M2 19V9C2 7.89543 2.89543 7 4 7H4.5C5.12951 7 5.72229 6.70361 6.1 6.2L8.32 3.24C8.43331 3.08892 8.61115 3 8.8 3H15.2C15.3889 3 15.5667 3.08892 15.68 3.24L17.9 6.2C18.2777 6.70361 18.8705 7 19.5 7H20C21.1046 7 22 7.89543 22 9V19C22 20.1046 21.1046 21 20 21H4C2.89543 21 2 20.1046 2 19Z"></path><path d="M12 17C14.2091 17 16 15.2091 16 13C16 10.7909 14.2091 9 12 9C9.79086 9 8 10.7909 8 13C8 15.2091 9.79086 17 12 17Z"></path>'),
+    globe: line('<path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"></path>'),
+    'page-up': line('<path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"></path>'),
+    database: line('<path d="M5 12V18C5 18 5 21 12 21C19 21 19 18 19 18V12"></path><path d="M5 6V12C5 12 5 15 12 15C19 15 19 12 19 12V6"></path><path d="M12 3C19 3 19 6 19 6C19 6 19 9 12 9C5 9 5 6 5 6C5 6 5 3 12 3Z"></path>'),
+    history: line('<path d="M12 6L12 12L18 12"></path><path d="M21.8883 10.5C21.1645 5.68874 17.013 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C16.1006 22 19.6248 19.5318 21.1679 16"></path><path d="M17 16H21.4C21.7314 16 22 16.2686 22 16.6V21"></path>'),
+    gear: line('<path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"></path><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path>'),
+    'page-edit': line('<path d="M20 12V5.74853C20 5.5894 19.9368 5.43679 19.8243 5.32426L16.6757 2.17574C16.5632 2.06321 16.4106 2 16.2515 2H4.6C4.26863 2 4 2.26863 4 2.6V21.4C4 21.7314 4.26863 22 4.6 22H11"></path><path d="M8 10H16M8 6H12M8 14H11"></path><path d="M17.9541 16.9394L18.9541 15.9394C19.392 15.5015 20.102 15.5015 20.5399 15.9394V15.9394C20.9778 16.3773 20.9778 17.0873 20.5399 17.5252L19.5399 18.5252M17.9541 16.9394L14.963 19.9305C14.8131 20.0804 14.7147 20.2741 14.6821 20.4835L14.4394 22.0399L15.9957 21.7973C16.2052 21.7646 16.3988 21.6662 16.5487 21.5163L19.5399 18.5252M17.9541 16.9394L19.5399 18.5252"></path><path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20"></path>'),
+    folder: line('<path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"></path>'),
+    sparkles: line('<path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>'),
+    'fork-chat': line('<path d="M4 12H9"></path><path d="M9 12C12.5 12 12.5 7 16 7H20"></path><path d="M17 4L20 7L17 10"></path><path d="M9 12C12.5 12 12.5 17 16 17H20"></path><path d="M17 14L20 17L17 20"></path>', 1.8),
+    gauge: line('<path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path>', 1.75),
+    dotted: line('<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z" stroke-dasharray="2.5 3.5"></path>', 1.6),
+    'new-chat': line('<path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942"></path>'),
+    'new-note': line('<path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143"></path><path d="M6 17L20 17"></path><path d="M6 21L20 21"></path><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17"></path><path d="M9 7L15 7"></path>'),
+    page: line('<path d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z"></path><path d="M8 10L16 10"></path><path d="M8 18L16 18"></path><path d="M8 14L12 14"></path><path d="M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20"></path>'),
+    info: line('<path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"></path>'),
+    down: line('<path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>', 2.5),
+    stop: filled('0 0 24 24', '<path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 01-1.313-1.313V9.564z" clip-rule="evenodd"></path>'),
+    'mic-call': line('<path d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z"></path>'),
+    'mic-off': line('<path d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z"></path><line x1="3" y1="3" x2="21" y2="21"></line>'),
+    'mic-tab': line('<path d="M12 1C10.3431 1 9 2.34315 9 4V12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12V4C15 2.34315 13.6569 1 12 1Z"></path><path d="M5 10V12C5 15.866 8.13401 19 12 19C15.866 19 19 15.866 19 12V10"></path><path d="M12 19V23M8 23H16"></path>'),
+    image: line('<path d="M21 7.6V20.4C21 20.7314 20.7314 21 20.4 21H7.6C7.26863 21 7 20.7314 7 20.4V7.6C7 7.26863 7.26863 7 7.6 7H20.4C20.7314 7 21 7.26863 21 7.6Z"></path><path d="M18 4H4.6C4.26863 4 4 4.26863 4 4.6V18"></path><path d="M7 16.8L12.4444 15L21 18"></path><path d="M16.5 13C15.6716 13 15 12.3284 15 11.5C15 10.6716 15.6716 10 16.5 10C17.3284 10 18 10.6716 18 11.5C18 12.3284 17.3284 13 16.5 13Z"></path>'),
+    'eye-off': line('<path d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"></path>', 2),
+    dots: filled('0 0 24 24', '<circle class="box-dot" cx="4" cy="12" r="3"></circle><circle class="box-dot" cx="12" cy="12" r="3"></circle><circle class="box-dot" cx="20" cy="12" r="3"></circle>'),
+  };
+  const svg = (name, classes) => icons[name].replace('<svg', `<svg class="${classes}"`);
+
+  // MessageInput.svelte. Every id in it is the main chat's: a side chat renames them
+  const box = `
+<div class="bg-transparent"><div class="max-w-[58rem] px-2 mx-auto inset-x-0"><div>
+  <input type="file" data-box="picker" hidden multiple tabindex="-1" aria-hidden="true">
+  <div data-box="recording" class="hidden"></div>
+  <form data-box="form" class="w-full flex flex-col gap-1.5">
+    <div data-box="status" class="hidden"></div>
+    <div id="message-input-container" data-composer-id="chat-input" class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border border-base-200/60 dark:border-base-800/40 transition px-0.5 bg-base-0/80 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90 backdrop-blur-md dark:text-base-100">
+      <div data-box="head" class="contents"></div>
+      <div class="px-2 relative">
+        <div class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-base-100 outline-hidden w-full pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto pt-2" id="chat-input-container">
+          <div dir="auto" class="relative w-full min-w-full input-prose min-h-fit h-full"><div contenteditable="true" role="textbox" id="chat-input" aria-multiline="true" aria-label="Send a Message" translate="no" spellcheck="false" class="tiptap ProseMirror" tabindex="0"><p class="is-empty is-editor-empty" data-placeholder="Send a Message"><br class="ProseMirror-trailingBreak"></p></div></div>
+        </div>
+      </div>
+      <div class="flex justify-between mt-0.5 mb-2 mx-0.5 max-w-full" dir="ltr">
+        <div class="ms-1 self-end flex items-center">
+          <button type="button" id="input-menu-button" class="bg-transparent hover:bg-base-100/40 text-base-700 dark:text-base-0 dark:hover:bg-base-800/40 rounded-full size-[1.875rem] flex justify-center items-center outline-hidden focus:outline-hidden shrink-0" aria-label="More" aria-haspopup="true" data-tip="More">${svg('plus-alt', 'size-5')}</button>
+          <div aria-hidden="true" class="flex self-center w-[0.0625rem] h-4 mx-1 bg-base-200/50 dark:bg-base-800/50 shrink-0"></div>
+        </div>
+        <div class="flex flex-1 items-center min-w-0 overflow-x-auto scrollbar-none"></div>
+        <div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem]">
+          <div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]"><button type="button" id="model-selector-model-button" aria-haspopup="listbox" class="focus-ring relative w-full outline-hidden focus:outline-hidden"><div class="flex w-full min-w-0 text-start px-0.5 bg-transparent items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200 justify-between placeholder-base-400"><span class="name min-w-0 flex-1 truncate" data-box="model"></span>${svg('down', 'ms-1 size-2.5 shrink-0 self-center')}</div></button></div>
+          <button type="button" id="chat-controls-button" class="controls me-2 flex shrink-0 items-center justify-center text-base-500 transition-colors hover:text-base-700 dark:text-base-400 dark:hover:text-base-200" aria-label="Model controls" data-tip="Model controls">${svg('knobs', 'size-4')}</button>
+          <button type="button" id="voice-input-button" class="text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 transition rounded-full p-1.5 self-center me-0.5" aria-label="Voice Input" data-tip="Dictate">${svg('mic', 'size-[1.125rem]')}</button>
+          <div data-box="end" class="flex items-center"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-0.5"></div>
+  </form>
+</div></div></div>`;
+
+  // Placeholder.svelte: the greeting, the message box (preview.js moves it into .ph-input-slot) and Activity
+  const home = `
+<div class="owui home-page"><div class="@container flex h-full w-full items-center"><div class="w-full m-auto max-w-[58rem] overflow-x-clip px-1 md:@3xl:px-20 py-24 text-center">
+  <div data-home="temporary"></div>
+  <div class="-mx-0.5"><div class="text-start"><div role="list" class="isolate flex flex-col gap-2.5" aria-label="Widgets">
+    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="py-2 text-center text-3xl text-base-800 dark:text-base-100" data-home="greeting"></div></div></div>
+    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="relative px-0.5 text-base font-normal pt-2">
+      <div aria-hidden="true" class="pointer-events-none absolute -inset-x-8 -inset-y-3 rounded-[3rem] bg-base-0/40 blur-2xl dark:hidden"></div>
+      <div class="relative ph-input-slot"></div>
+    </div></div></div>
+    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="h-full px-5 py-2.5" data-home="activity"></div></div></div>
+  </div></div></div>
+</div></div></div>`;
+
+  Object.assign(window.TDPMock, { box, home });
+  window.TDPMock.add({
+    name: 'composer',
+    icons: Object.fromEntries(Object.entries(icons).map(([name, markup]) => ['box-' + name, markup])),
+    css: `
+@layer components {
+  .input-wrap { width: 100%; }
+  main > .input-wrap, .side-box { padding-bottom: 0.5rem; }
+  .home-page { flex: 1 0 auto; display: grid; }
+  .activity-list { height: 11.4rem; }
+  .box-bar { min-height: 14%; }
+  .box-fly { animation: box-fly 0.15s cubic-bezier(0.33, 1, 0.68, 1); }
+  .box-fly.back { --from: -20px; }
+  .box-dot { animation: box-dot 1.05s infinite; }
+  .box-dot:nth-child(2) { animation-delay: 0.1s; }
+  .box-dot:nth-child(3) { animation-delay: 0.2s; }
+  #suggestions-container { position: fixed; z-index: 9999; }
+}
+@keyframes box-fly { from { opacity: 0; transform: translateX(var(--from, 20px)); } }
+@keyframes box-dot {
+  0%, 57.14% { animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); transform: translate(0); }
+  28.57% { animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.33); transform: translateY(-6px); }
+  100% { transform: translate(0); }
+}
+.call-active { box-shadow: 0 0 8px 2px rgb(0 0 0 / 0.25), 0 0 20px 4px rgb(0 0 0 / 0.15); }
+.dark .call-active { box-shadow: 0 0 8px 2px rgb(255 255 255 / 0.4), 0 0 20px 4px rgb(255 255 255 / 0.25); }
+::highlight(box-command) { color: oklch(44.3% 0.11 240.79); background: oklch(82.8% 0.111 230.318 / 0.15); }
+.dark ::highlight(box-command) { color: oklch(90.1% 0.058 230.902); background: oklch(68.5% 0.169 237.323 / 0.15); }
+`,
+    run(T) {
+      const { html } = T, chat = window.__tdpChat, menus = window.__tdpMenus;
+      const icon = (name, classes) => T.icon('box-' + name, classes);
+      const wrap = document.querySelector('.input-wrap'), blank = wrap.cloneNode(true);
+      const phone = () => window.matchMedia('(max-width: 767px)').matches;
+      const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
+
+      const BASE = [
+        { name: 'Preview Model', about: 'Shows your theme on a chat before you install it.' }, { name: 'Preview Model Mini', about: 'The same in fewer words.' },
+        { name: 'Reasoning Model' }, { name: 'Vision Model' }, { name: 'Local Model', size: '8B' },
+      ];
+      // What the visitor finds and makes in the workspace and the library. Their pages start
+      // after this part, so it is asked for only when it is needed
+      const made = (kind) => ((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on);
+      const notes = () => ((T.store('library') || {}).notes || []).map((note) => note.title);
+      const models = () => [...BASE, ...made('models').map(({ name, about }) => ({ name, about }))];
+      const FILES = [['palette-notes.md', 2148], ['brand-guidelines.pdf', 418304], ['dark-mode-screenshot.png', 96512], ['theme-export.json', 5321]];
+      const EMOJI = 'smile 😄 smiley 😃 grin 😁 joy 😂 sweat_smile 😅 wink 😉 blush 😊 heart_eyes 😍 thinking 🤔 sunglasses 😎 cry 😢 tada 🎉 rocket 🚀 fire 🔥 sparkles ✨ star ⭐ heart ❤️ blue_heart 💙 green_heart 💚 purple_heart 💜 thumbsup 👍 thumbsdown 👎 clap 👏 wave 👋 eyes 👀 pray 🙏 art 🎨 rainbow 🌈 sunny ☀️ crescent_moon 🌙 cloud ☁️ bulb 💡 bug 🐛 memo 📝 pushpin 📌 white_check_mark ✅ warning ⚠️ question ❓ coffee ☕ pizza 🍕'
+        .split(' ').reduce((all, word, i, words) => (i % 2 ? all : [...all, [word, words[i + 1]]]), []);
+      const SENTENCES = ['Can you make the sidebar a little darker than the page?', 'Which accent color goes well with a warm gray?', 'Please check the contrast of the small text in Light.'];
+
+      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null });
+
+      const modelNow = () => models().find((it) => it.name === st.model) || BASE[0];
+
+      // ── The text in the box ──
+
+      const caret = (node, offset) => getSelection().collapse(node, offset);
+      const toEnd = (edit) => { getSelection().selectAllChildren(edit); getSelection().collapseToEnd(); };
+      const textOf = (edit) => [...edit.children].map((p) => p.textContent).join('\n').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+
+      // ── Attachments ──
+
+      const sizeOf = (bytes) => (bytes < 1024 ? `${bytes.toFixed(1)} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(1)} MB`);
+      const FILE_ICONS = { Knowledge: 'database', Note: 'page-edit', Chat: 'history', Folder: 'folder', Website: 'globe' };
+      // common/FileItem.svelte, small. With `at` it can be removed again
+      function chip(file, at) {
+        const removable = at !== undefined;
+        const remove = removable && html`<button type="button" data-remove="${at}" class="bg-base-0 text-base-1000 border border-base-50 rounded-full hover-reveal transition" aria-label="Remove File">${icon('xmark', 'size-4')}</button>`;
+        if (file.url) return html`<div class="relative group"><img src="${file.url}" alt="${file.name}" class="${removable ? 'size-10 rounded-xl object-cover' : 'max-h-96 rounded-lg'}">${removable && html`<div class="absolute -top-1 -end-1 flex">${remove}</div>`}</div>`;
+        return html`<div class="relative group w-60"><div class="flex w-full items-center bg-base-0 dark:bg-base-850 border border-base-50/30 dark:border-base-800/30 h-8 gap-1.5 rounded-xl px-2.5 text-[0.8125rem] leading-5 text-start" title="${file.name}">
+          <div class="shrink-0 text-base-500 dark:text-base-400">${icon(FILE_ICONS[file.type] || 'page', 'size-3.5')}</div>
+          <div class="flex min-w-0 flex-1 items-center justify-between dark:text-base-100"><div class="min-w-0 flex-1 truncate pe-1 font-normal">${file.name}</div><div class="max-w-[35%] shrink-0 truncate text-[0.6875rem] capitalize text-base-500">${file.size ? sizeOf(file.size) : file.type}</div></div>
+        </div>${removable && html`<div class="absolute -top-[3px] -end-[3px] flex">${remove}</div>`}</div>`;
+      }
+      const sentFiles = (files) => html`<div class="owui"><div class="mb-1 w-full flex flex-col justify-end overflow-x-auto gap-1 flex-wrap">${files.map((file) => html`<div class="self-end">${chip(file)}</div>`)}</div></div>`.text;
+
+      // A picked picture is kept small, since it travels along on every new mode
+      function thumbnail(source, width, height) {
+        const canvas = document.createElement('canvas'), scale = Math.min(1, 320 / Math.max(width, height));
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.8);
+      }
+      async function fromDisk(file) {
+        const taken = { name: file.name, size: file.size, type: 'File' };
+        if (!file.type.startsWith('image/')) return taken;
+        try {
+          const picture = await createImageBitmap(file);
+          return { ...taken, url: thumbnail(picture, picture.width, picture.height) };
+        } catch (e) { return taken; }
+      }
+      // What Screenshot would take of this page, painted in the colors of the theme
+      function screenshot() {
+        const canvas = document.createElement('canvas'), paint = canvas.getContext('2d');
+        const [page, side, text] = ['main', '#sidebar', 'body'].map((part) => getComputedStyle(document.querySelector(part)));
+        const back = getComputedStyle(document.body).backgroundColor;
+        const block = (color, ...at) => { paint.fillStyle = back; paint.fillStyle = color; paint.fillRect(...at); };
+        canvas.width = 320;
+        canvas.height = 200;
+        block(back, 0, 0, 320, 200);
+        block(page.backgroundColor, 0, 0, 320, 200);
+        block(side.backgroundColor, 0, 0, 70, 200);
+        paint.globalAlpha = 0.5;
+        for (let i = 0; i < 6; i++) block(text.color, 10, 20 + i * 14, 34 + (i * 17) % 18, 3);
+        for (let i = 0; i < 5; i++) block(text.color, 100, 40 + i * 14, 180 - (i * 37) % 70, 3);
+        paint.globalAlpha = 0.12;
+        block(text.color, 100, 160, 190, 24);
+        return canvas.toDataURL('image/png');
+      }
+
+      // The numbers and the id that the tab bar's Status shows too (messages.js)
+      function statusOf({ list, key }) {
+        const words = [...list.querySelectorAll('.msg-text')].reduce((sum, el) => sum + el.textContent.length, 0), name = key() || '';
+        let n = 7;
+        const hex = Array.from({ length: 32 }, (_, i) => { n = (n * 31 + name.charCodeAt(i % name.length) + i) % 65521; return (n % 16).toString(16); }).join('');
+        return {
+          parts: [['bg-amber-400/80', 164], ['bg-orange-400/80', list.querySelector('[data-tool]') ? 486 : 0], ['bg-blue-400/80', Math.ceil(words / 4)]].filter(([, size]) => size),
+          id: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20)}`,
+        };
+      }
+
+      // ── A message box: the main one, and one in each side chat ──
+
+      // place: { list, key(), draft, send(text, opts), side }
+      const boxes = [];
+      function composer(root, place) {
+        const part = (name) => root.querySelector(`[data-box="${name}"]`);
+        const edit = root.querySelector('[contenteditable]'), end = part('end'), head = part('head');
+        const box = { root, place, edit, load, focus, insert, setText, attach, record, model, toggleStatus };
+        let files = [], at = '';
+
+        function blankText() { return !edit.textContent.trim() && !edit.querySelector('.mention') && edit.children.length < 2; }
+        // The browser edits the paragraphs itself. This puts back what a browser
+        // leaves behind, and what an empty box shows
+        function tidy() {
+          const busy = chat.busy(place.list), empty = blankText() && !/[ \u00a0]/.test(edit.textContent);
+          if (empty) {
+            const follow = !busy && place.list.querySelector('.message-listitem:last-child .followup');
+            const hint = follow ? (follow.dataset.tip || follow.textContent).trim() : '';
+            const label = !place.side && place.key() === 'new' ? 'How can I help you today?' : 'Send a Message';
+            let p = edit.firstElementChild;
+            if (!p || p.tagName !== 'P' || edit.childNodes.length > 1 || p.textContent) {
+              const here = document.activeElement === edit;
+              edit.innerHTML = '<p><br class="ProseMirror-trailingBreak"></p>';
+              p = edit.firstElementChild;
+              if (here) caret(p, 0);
+            }
+            p.className = 'is-empty is-editor-empty' + (hint ? ' ai-autocompletion' : '');
+            p.dataset.placeholder = label;
+            if (hint) p.dataset.suggestion = hint; else delete p.dataset.suggestion;
+            edit.setAttribute('aria-label', label);
+          } else {
+            [...edit.childNodes].forEach((node) => {
+              if (node.nodeType !== 3) return;
+              const p = document.createElement('p'), here = getSelection().anchorNode === node && getSelection().anchorOffset;
+              node.replaceWith(p);
+              p.append(node);
+              if (here !== false) caret(node, here);
+            });
+            edit.querySelectorAll('.is-empty').forEach((p) => { p.removeAttribute('class'); delete p.dataset.placeholder; delete p.dataset.suggestion; });
+          }
+          buttons(busy, empty && !files.length);
+        }
+
+        // Send, Stop or Voice mode, and no Dictate while a reply streams
+        function buttons(busy, empty) {
+          const mode = !empty ? 'send' : busy ? 'stop' : place.side ? 'idle' : st.call ? 'call' : 'voice';
+          root.querySelector('[aria-label="Voice Input"]').classList.toggle('hidden', busy);
+          if (end.dataset.mode === mode) return;
+          end.dataset.mode = mode;
+          T.fill(end, {
+            send: html`<button type="button" ${!place.side && html`id="send-message-button"`} class="bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 transition rounded-full p-[0.3125rem] self-center" aria-label="Send message" data-tip="Send message">${icon('send', 'size-5')}</button>`,
+            idle: html`<button type="button" class="text-base-0 bg-base-200 dark:text-base-900 dark:bg-base-700 disabled transition rounded-full p-[0.3125rem] self-center" aria-label="Send message" disabled>${icon('send', 'size-5')}</button>`,
+            stop: html`<button type="button" class="bg-base-0 hover:bg-base-100 text-base-800 dark:bg-base-700 dark:text-base-0 dark:hover:bg-base-800 transition rounded-full p-[0.3125rem]" aria-label="Stop" data-tip="Stop">${icon('stop', 'size-5')}</button>`,
+            voice: html`<button type="button" class="bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 transition rounded-full p-[0.3125rem] self-center" aria-label="Voice mode" data-tip="Voice mode">${icon('voice', 'size-5')}</button>`,
+            call: html`<button type="button" class="call-active bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 transition rounded-full p-[0.3125rem] self-center" aria-label="Return to call" data-tip="Call in progress">${icon('voice', 'size-5')}</button>`,
+          }[mode]);
+        }
+
+        // The model picked with @, and the files, above the text
+        function drawHead() {
+          T.fill(head, [
+            at && html`<div class="px-2.5 pt-2.5 text-start w-full flex flex-col z-10"><div class="flex items-center justify-between w-full"><div class="ps-[0.0625rem] flex items-center gap-2 text-sm dark:text-base-500"><img alt="model profile" class="size-3.5 max-w-[1.75rem] object-cover rounded" src="${chat.logo}"><div class="translate-y-[0.5px]"><span>${at}</span></div></div><button type="button" data-remove="model" class="flex items-center dark:text-base-500" aria-label="Remove Selected Model">${icon('xmark', 'size-4')}</button></div></div>`,
+            files.length > 0 && html`<div class="mx-2 mt-2 pb-1 flex items-center flex-wrap gap-1.5">${files.map(chip)}</div>`,
+          ]);
+          const around = edit.closest('.max-h-96');
+          around.classList.toggle('pt-2', !files.length && !at);
+          around.classList.toggle('pt-1', !!at);
+          part('model').textContent = modelNow().name;
+          root.querySelector('[aria-haspopup="listbox"]').setAttribute('aria-label', 'Selected model: ' + modelNow().name);
+        }
+        function keep() {
+          if (blankText() && !files.length && !at) delete st.drafts[place.draft()];
+          else st.drafts[place.draft()] = { text: edit.innerHTML, files, at };
+          T.save();
+        }
+        function load() {
+          const draft = st.drafts[place.draft()] || {};
+          edit.innerHTML = draft.text || '';
+          files = draft.files || [];
+          at = draft.at || '';
+          drawHead();
+          tidy();
+          drawStatus();
+        }
+        function focus() { edit.focus(); toEnd(edit); }
+        function changed() { tidy(); keep(); suggest(box); }
+        function attach(more) { files = files.concat(more); drawHead(); tidy(); keep(); }
+        function model(name) { at = name; drawHead(); keep(); }
+
+        function setText(text) {
+          T.fill(edit, text.split('\n').map((part) => html`<p>${part || html`<br>`}</p>`));
+          tidy();
+          keep();
+          if (!phone()) focus();
+        }
+        // Text at the caret, as if typed, so that Undo knows it
+        function insert(text) {
+          if (document.activeElement !== edit) focus();
+          text.split(/\r?\n/).forEach((part, i) => {
+            if (i) document.execCommand('insertParagraph');
+            if (part) document.execCommand('insertText', false, part);
+          });
+          changed();
+        }
+
+        function send() {
+          const text = textOf(edit).trim();
+          if (!text && !files.length) return;
+          const opts = { model: at, files: files.length ? sentFiles(files) : '', title: files.length ? files[0].name : '' };
+          edit.innerHTML = '';
+          files = [];
+          at = '';
+          drawHead();
+          tidy();
+          keep();
+          suggest(null);
+          place.send(text, opts);
+          if (phone()) edit.blur(); else edit.focus();
+        }
+
+        edit.addEventListener('input', changed);
+        edit.addEventListener('keydown', (e) => {
+          if (e.isComposing) return;
+          if (popup && popup.box === box && popup.key(e)) return;
+          const busy = chat.busy(place.list), empty = blankText();
+          if (e.key === 'Enter' && !e.shiftKey && !phone()) { e.preventDefault(); send(); }
+          else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertParagraph'); changed(); }
+          else if (e.key === 'Escape' && (busy || at)) { e.preventDefault(); e.stopPropagation(); if (busy) chat.stop(place.list); else model(''); }
+          else if (e.key === 'Tab' && !e.shiftKey && empty && edit.querySelector('[data-suggestion]')) { e.preventDefault(); insert(edit.firstElementChild.dataset.suggestion); }
+          else if (e.key === 'ArrowUp' && empty && !busy) {
+            const own = [...place.list.querySelectorAll('.message-listitem')].filter((row) => row.querySelector('.chat-user')).pop();
+            const pencil = own && own.querySelector('[data-tip="Edit"], [aria-label="Edit"]');
+            if (pencil) { e.preventDefault(); pencil.click(); }
+          }
+        });
+        edit.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const { files: pasted } = e.clipboardData;
+          if (pasted.length) take(pasted); else insert(e.clipboardData.getData('text/plain'));
+        });
+        edit.addEventListener('blur', () => { if (popup && popup.box === box) suggest(null); });
+        // A click beside the text goes into it, as in the original
+        root.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button, input, [contenteditable], [data-row]') || !e.target.closest('[data-composer-id]')) return;
+          e.preventDefault();
+          focus();
+        });
+        async function take(list) { attach(await Promise.all([...list].map(fromDisk))); }
+        part('picker').addEventListener('change', (e) => { take(e.target.files).then(focus); e.target.value = ''; });
+        root.addEventListener('dragover', (e) => e.preventDefault());
+        root.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer.files.length) take(e.dataTransfer.files); else { focus(); insert(e.dataTransfer.getData('text/plain')); }
+        });
+        T.on(root, 'click', '[data-remove]', (hit) => {
+          if (hit.dataset.remove === 'model') at = ''; else files.splice(Number(hit.dataset.remove), 1);
+          drawHead();
+          tidy();
+          keep();
+          focus();
+        });
+        T.on(root, 'click', '[aria-label="Send message"]', send);
+        T.on(root, 'click', '[aria-label="Stop"]', () => chat.stop(place.list));
+        T.on(root, 'click', '[aria-label="Voice mode"], [aria-label="Return to call"]', () => {
+          if (!st.call) st.call = { stage: 'listening', said: 0, muted: false };
+          T.open('voice');
+          boxes.forEach((other) => other.update());
+        });
+        T.on(root, 'click', '[aria-label="Voice Input"]', () => record('dictate'));
+        T.on(root, 'click', '[aria-label="More"]', (button) => moreMenu(box, button, part('picker')));
+        T.on(root, 'click', '[aria-haspopup="listbox"]', (button) => modelMenu(button));
+
+        // ── /status, over the box ──
+
+        function toggleStatus() { st.status = st.status === place.draft() ? null : place.draft(); drawStatus(); T.save(); }
+        function drawStatus() {
+          const on = st.status === place.draft(), panel = part('status');
+          panel.classList.toggle('hidden', !on);
+          if (!on) return;
+          const { id, parts } = statusOf(place), total = parts.reduce((sum, [, n]) => sum + n, 0);
+          T.fill(panel, html`<div class="mx-1 rounded-2xl bg-base-0 text-xs dark:bg-base-900"><div class="flex items-center justify-between px-3 py-1.5"><div class="flex items-center gap-1.5 text-xs text-base-700 dark:text-base-300"><span>Status</span></div><button type="button" data-close class="text-xs text-base-400 transition-colors hover:text-base-600 dark:hover:text-base-300">Close</button></div>
+            <div class="px-3 pb-2"><div class="space-y-0.5 text-xs"><div class="rounded-xl py-0.5 text-base-600 dark:text-base-400"><div class="flex min-h-4 items-baseline gap-1.5"><span class="min-w-0 flex-1 truncate">Context</span><span class="shrink-0 text-base-500">${total.toLocaleString('en-US')} tokens</span></div>
+              <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-base-100 dark:bg-base-0/8"><div class="flex h-full gap-px">${parts.map(([color, n]) => html`<div class="h-full min-w-0.5 rounded-full ${color}" style="flex: ${n}"></div>`)}</div></div></div>
+            <div class="flex min-h-5 items-center gap-3 text-base-600 dark:text-base-400"><span class="flex-1 whitespace-nowrap">Chat ID</span><button type="button" data-copy class="min-w-0 max-w-[18rem] truncate font-mono text-[0.625rem] text-base-500 underline-offset-2 transition-colors duration-75 hover:text-base-700 hover:underline dark:hover:text-base-200">${id}</button></div></div></div></div>`);
+        }
+        T.on(part('status'), 'click', '[data-close]', toggleStatus);
+        T.on(part('status'), 'click', '[data-copy]', () => T.toast('Copying to clipboard was successful!'));
+
+        // ── Dictate, and Record from the menus (VoiceRecording.svelte) ──
+
+        // The levels are made up: no microphone is asked for
+        function record(kind, since) {
+          st.recording = { kind, since: since || Date.now(), draft: place.draft() };
+          T.save();
+          const bar = part('recording'), form = part('form'), { recording } = st;
+          let levels = Array(180).fill(0), timer = 0;
+          T.fill(bar, html`<div data-voice-recording class="flex items-center gap-3 overflow-hidden rounded-3xl border border-base-200/60 bg-base-0/80 px-2 py-2 shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] backdrop-blur-md dark:border-base-800/40 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90 w-full max-w-full">
+            <button type="button" data-end="cancel" class="flex size-[1.875rem] shrink-0 items-center justify-center rounded-full text-base-700 transition hover:bg-base-100/40 dark:text-base-0 dark:hover:bg-base-800/40" aria-label="Cancel">${icon('xmark', 'size-4')}</button>
+            <div class="flex shrink-0 items-center gap-1.5"><span aria-hidden="true" class="size-1.5 rounded-full animate-pulse bg-red-500"></span><span data-time class="text-[0.8125rem] tabular-nums text-base-600 dark:text-base-300">0:00</span></div>
+            <div class="flex h-6 min-w-0 flex-1 items-center overflow-hidden" dir="rtl"><div class="flex h-6 w-full max-w-full flex-wrap items-center gap-[3px] overflow-hidden transition-opacity">${levels.map(() => html`<div class="flex h-full items-center"><div class="box-bar inline-block h-full w-0.5 shrink-0 rounded-full bg-base-800 dark:bg-base-200" style="height: 14%"></div></div>`)}</div></div>
+            <button type="button" data-end="done" id="confirm-recording-button" class="shrink-0 rounded-full bg-base-1000 p-[0.3125rem] text-base-0 transition hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100" aria-label="Confirm recording">${icon('tick', 'size-5')}</button>
+          </div>`);
+          const bars = bar.querySelectorAll('.box-bar'), time = bar.querySelector('[data-time]');
+          form.classList.add('hidden');
+          bar.classList.remove('hidden');
+          function tick() {
+            if (!bar.isConnected) return finish();
+            const now = Date.now(), seconds = Math.floor((now - recording.since) / 1000);
+            // Words with pauses between them
+            const loud = Math.sin(now / 420) + Math.sin(now / 1130) > -0.4 ? 0.25 + Math.random() * 0.75 : Math.random() * 0.12;
+            levels = [loud, ...levels.slice(0, -1)];
+            bars.forEach((el, i) => { el.style.height = `${Math.max(14, levels[i] * 100)}%`; });
+            time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+          }
+          function finish() {
+            clearInterval(timer);
+            clearTimeout(timer);
+            document.removeEventListener('keydown', escape, true);
+            st.recording = null;
+            bar.classList.add('hidden');
+            form.classList.remove('hidden');
+            T.save();
+          }
+          function escape(e) {
+            if (e.key !== 'Escape') return;
+            e.preventDefault();
+            e.stopPropagation();
+            finish();
+            focus();
+          }
+          function done() {
+            clearInterval(timer);
+            T.fill(bar.firstElementChild, html`<div class="flex h-[1.875rem] w-full items-center justify-center gap-2 text-[0.8125rem] text-base-500 dark:text-base-400" role="status"><span class="size-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span>Processing...</div>`);
+            timer = setTimeout(() => {
+              finish();
+              if (kind === 'dictate') { focus(); insert((blankText() ? '' : ' ') + SENTENCES[st.said++ % SENTENCES.length]); return; }
+              const stamp = new Date(recording.since - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '-');
+              attach([{ name: `Recording-${stamp}.wav`, size: Math.max(1, Math.round((Date.now() - recording.since) / 1000)) * 32000, type: 'File' }]);
+              focus();
+            }, 900);
+          }
+          bar.querySelector('[data-end="cancel"]').addEventListener('click', () => { finish(); focus(); });
+          bar.querySelector('[data-end="done"]').addEventListener('click', done);
+          document.addEventListener('keydown', escape, true);
+          tick();
+          timer = setInterval(tick, 100);
+        }
+
+        box.update = () => { tidy(); drawHead(); drawStatus(); };
+        boxes.push(box);
+        load();
+        if (st.recording && st.recording.draft === place.draft()) record(st.recording.kind, st.recording.since);
+        return box;
+      }
+
+      // ── The list that / @ # $ and : open over the text (CommandSuggestionList.svelte) ──
+
+      let popup = null, dismissed = '';
+      const folders = () => [...new Set([...document.querySelectorAll('.side-folder[data-folder]')].map((el) => el.dataset.folder))];
+      const chats = () => [...new Set([...document.querySelectorAll('.side-scroll .side-item[data-chat]:not([data-chat="new"]) .label')].map((el) => el.textContent))];
+      const attached = (type, ico) => (name) => ({ label: name, icon: ico, run: (box) => box.attach([{ name, type }]) });
+
+      function commands(box) {
+        const started = box.place.key() && box.place.key() !== 'new', { side } = box.place;
+        return [
+          !started && !side && { key: 'temporary', label: 'Temporary', hint: document.body.classList.contains('temp-chat') ? 'On' : 'Off', icon: 'dotted', run: () => window.__tdpTemp(!document.body.classList.contains('temp-chat')) },
+          started && !side && { key: 'side', label: 'Side chat', hint: '/side', icon: 'side', run: () => { T.open('side-chat'); T.split(true); } },
+          started && !side && { key: 'fork', label: 'Fork', hint: 'Current branch', icon: 'fork-chat', run: () => { chat.fork(); T.toast('Chat forked.'); } },
+          started && { key: 'status', label: 'Status', hint: 'Check what is running in this chat.', icon: 'gauge', run: box.toggleStatus },
+          { key: 'record', label: 'Record', hint: '/record', icon: 'mic', run: () => box.record('record') },
+          { key: 'model', label: 'Model', hint: '/model', icon: 'sparkles', run: () => modelMenu(box.root.querySelector('[aria-haspopup="listbox"]')) },
+          { key: 'settings', label: 'Settings', hint: '/settings', icon: 'gear', run: () => T.settings() },
+        ].filter(Boolean);
+      }
+      const skill = (it) => ({ label: it.name, hint: it.id, icon: 'cube', run: (box) => mention(box, it) });
+      const inFolders = (q) => ['Folders', folders().filter((name) => has(name, q)).map(attached('Folder', 'folder'))];
+      const inKnowledge = (q) => ['Knowledge', made('knowledge').map((it) => it.name).filter((name) => has(name, q)).map(attached('Knowledge', 'database'))];
+      const inFiles = (q) => ['Files', q ? FILES.filter(([name]) => has(name, q)).map(([name, size]) => ({ label: name, icon: 'page', run: (box) => box.attach([{ name, size, type: 'File' }]) })) : []];
+      const inSkills = (q) => ['Skills', made('skills').filter((it) => has(it.name + ' ' + it.about, q)).map(skill)];
+      const GROUPS = {
+        '/': (q, box) => [
+          ['Commands', commands(box).filter((it) => it.key.startsWith(q.toLowerCase()))],
+          ['Prompts', made('prompts').filter((it) => has(it.command + ' ' + it.name, q)).map((it) => ({ label: it.command, hint: it.name, run: (to) => prompt(to, it.text) }))],
+          inSkills(q),
+        ],
+        '@': (q) => [inFolders(q), inKnowledge(q), inFiles(q), ['Models', models().filter((it) => has(it.name, q)).map((it) => ({ label: it.name, picture: true, run: (box) => box.model(it.name) }))]],
+        '#': (q) => [inFolders(q), inKnowledge(q), inFiles(q)],
+        $: (q) => [inSkills(q)],
+        ':': (q) => [['Emojis', /^[\w+-]{2,}$/.test(q) ? EMOJI.filter(([name]) => name.includes(q.toLowerCase())).map(([name, emoji]) => ({ label: `:${name}:`, emoji, run: (box) => box.insert(emoji) })) : []]],
+      };
+
+      // A prompt goes in as it is, or asks for its variables first (InputVariablesModal.svelte)
+      function prompt(box, text) {
+        const names = [...new Set((text.replace(/{{CLIPBOARD}}/g, '').match(/{{\s*[\w ]+/g) || []).map((part) => part.slice(2).trim()))];
+        const put = (values) => { box.focus(); box.insert(text.replace(/{{\s*([\w ]+)[^}]*}}/g, (all, name) => values[name.trim()] || '')); };
+        if (!names.length) { put({}); return; }
+        const dialog = T.modal(html`<div class="m-auto max-w-full w-[42rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex justify-between dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm font-medium self-center">Input Variables</div><button type="button" data-close aria-label="Close" class="self-center rounded-lg py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0">${icon('xmark', 'size-4')}</button></div>
+          <div class="flex flex-col w-full px-4 pb-4 dark:text-base-200"><div class="px-1"><div class="flex flex-col gap-1">${names.map((name, i) => html`<div class="py-0.5 w-full"><label for="input-variable-${i}" class="block mb-1.5 text-xs font-normal">${name}</label><textarea id="input-variable-${i}" name="${name}" autocomplete="off" class="w-full rounded-lg py-2 px-4 text-sm bg-transparent dark:text-base-300 dark:bg-base-850 outline-hidden border border-base-100/30 dark:border-base-850/30"></textarea></div>`)}</div></div>
+          <div class="flex justify-end pt-3 text-sm font-normal"><button type="button" data-close class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition disabled:opacity-60 bg-base-0 hover:bg-base-100 text-base-1000 dark:bg-base-1000 dark:text-base-0 dark:hover:bg-base-900">Cancel</button><button type="button" data-save class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Save</button></div></div></div>`);
+        T.on(dialog, 'click', '[data-close]', () => T.closeModal());
+        T.on(dialog, 'click', '[data-save]', () => {
+          const values = Object.fromEntries([...dialog.querySelectorAll('textarea')].map((field) => [field.name, field.value]));
+          T.closeModal();
+          put(values);
+        });
+      }
+
+      // A skill stands in the text as a chip of its own
+      function mention(box, it) {
+        const at = getSelection().getRangeAt(0), space = document.createTextNode('\u00a0');
+        const chip = T.el(html`<span data-type="mention" class="mention" data-id="${it.id}|${it.name}" data-label="${it.name}" data-mention-suggestion-char="$" contenteditable="false">$${it.name}</span>`);
+        at.insertNode(space);
+        at.insertNode(chip);
+        caret(space, 1);
+        box.edit.dispatchEvent(new Event('input'));
+      }
+
+      // The command before the caret, if there is one
+      function typed(edit) {
+        const { anchorNode: node, anchorOffset: to, isCollapsed } = getSelection();
+        if (!isCollapsed || !node || node.nodeType !== 3 || !edit.contains(node)) return null;
+        const found = /(?:^|\s)([/@#$:])(\S*)$/.exec(node.data.slice(0, to));
+        if (!found) return null;
+        const range = document.createRange();
+        range.setStart(node, to - found[2].length - 1);
+        range.setEnd(node, to);
+        return { sign: found[1], q: found[2], range };
+      }
+
+      function suggest(box) {
+        const command = box && typed(box.edit), id = command && command.sign + command.q;
+        if (!command || id !== dismissed) dismissed = '';
+        const groups = command && !dismissed ? GROUPS[command.sign](command.q, box).filter(([, rows]) => rows.length) : [];
+        if (window.CSS && CSS.highlights) { if (groups.length) CSS.highlights.set('box-command', new Highlight(command.range)); else CSS.highlights.delete('box-command'); }
+        if (!groups.length) { if (popup) { popup.el.remove(); popup = null; } return; }
+        const rows = groups.flatMap(([, list]) => list), el = popup ? popup.el : document.createElement('div');
+        let at = 0;
+        const draw = () => T.fill(el, html`<div class="app-dropdown-menu rounded-xl! p-0.5! border border-base-100 dark:border-base-800 z-50 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg w-72 max-w-[calc(100vw-1rem)] overflow-x-hidden text-xs"><div class="max-h-60 overflow-y-auto overflow-x-hidden scrollbar-thin" role="listbox" aria-label="Commands">${groups.map(([title, list]) => html`<div class="app-muted mb-0.5 px-2 pt-1 pb-0.5 text-[0.625rem] leading-none">${title}</div>${list.map((it) => {
+          const i = rows.indexOf(it);
+          return html`<button type="button" role="option" tabindex="-1" data-row="${i}" aria-selected="${String(i === at)}" data-selected="${String(i === at)}" class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-[0.8125rem] text-start transition-colors duration-75 hover:bg-base-50/40 dark:hover:bg-base-800/40 ${i === at && 'app-interactive-active selected-command-option-button'}">${it.icon && html`<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">${icon(it.icon, 'size-3.5')}</span>`}${it.emoji && html`<span class="flex w-4 shrink-0 items-center justify-center">${it.emoji}</span>`}${it.picture && html`<img src="${chat.logo}" alt="" class="rounded-full size-4 shrink-0 object-cover">`}<span class="flex-1 min-w-0 flex items-center gap-2 overflow-hidden"><span class="min-w-0 flex-1 truncate">${it.label}</span>${it.hint && html`<span class="app-muted max-w-24 shrink-0 truncate text-[0.625rem]">${it.hint}</span>`}</span></button>`;
+        })}`)}</div></div>`);
+        function pick(i) {
+          const { range } = popup;
+          suggest(null);
+          box.edit.focus();
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+          document.execCommand('delete');
+          rows[i].run(box);
+        }
+        if (!popup) {
+          el.id = 'suggestions-container';
+          el.className = 'owui';
+          document.body.append(el);
+          // The caret stays in the text
+          el.addEventListener('mousedown', (e) => e.preventDefault());
+          T.on(el, 'click', '[data-row]', (hit) => popup.pick(Number(hit.dataset.row)));
+        }
+        draw();
+        const line = command.range.getBoundingClientRect(), height = el.offsetHeight;
+        el.style.left = `${Math.max(8, Math.min(line.left - 10, window.innerWidth - el.offsetWidth - 8))}px`;
+        el.style.top = `${line.top - height >= 8 ? line.top - height : line.bottom + 2}px`;
+        popup = {
+          el, box, pick, range: command.range,
+          key(e) {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (step) {
+              at = (at + step + rows.length) % rows.length;
+              const top = el.querySelector('.max-h-60').scrollTop;
+              draw();
+              el.querySelector('.max-h-60').scrollTop = top;
+              el.querySelector('[aria-selected="true"]').scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' || e.key === 'Tab') pick(at);
+            else if (e.key === 'Escape') { suggest(null); dismissed = id; } else return false;
+            e.preventDefault();
+            e.stopPropagation();
+            return true;
+          },
+        };
+      }
+
+      // ── The + menu (MessageInput/InputMenu.svelte and IntegrationsMenu.svelte) ──
+
+      const ROW = 'flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/40 dark:hover:bg-base-800/40 rounded-xl text-start';
+      const next = html`<div class="text-base-500">${T.icon('right', 'w-4 h-4')}</div>`;
+      const count = (n) => html` <span class="ms-0.5 text-base-500">${n}</span>`;
+      const row = (go, ico, label, more) => html`<button type="button" role="menuitem" data-go="${go}" class="${ROW}">${icon(ico, 'size-4 shrink-0')}<div class="flex items-center w-full justify-between"><div class="line-clamp-1">${label}</div>${more}</div></button>`;
+      const back = (go, label) => html`<button type="button" role="menuitem" data-go="${go}" class="${ROW}">${T.icon('left', 'w-4 h-4')}<div>${label}</div></button>`;
+      const switchRow = (key, ico, label) => html`<div role="menuitemcheckbox" tabindex="0" data-switch="${key}" aria-checked="${String(!!st.on[key])}" class="${ROW}">${icon(ico, 'size-3.5 shrink-0')}<div class="flex-1 truncate">${label}</div><div class="shrink-0 flex" inert>${T.toggle(st.on[key], label)}</div></div>`;
+      const pickRow = (i, ico, label, first) => html`<button type="button" role="menuitem" data-pick="${i}" class="h-[1.6875rem] px-2 rounded-xl w-full text-start flex justify-between items-center text-[0.8125rem] font-normal hover:bg-base-50/40 dark:hover:bg-base-800/40 ${first && 'bg-base-50/40 dark:bg-base-800/40 dark:text-base-100 selected-command-option-button'}"><div class="text-base-1000 dark:text-base-100 flex items-center gap-1.5 min-w-0">${icon(ico, 'size-3.5 shrink-0')}<div class="line-clamp-1 flex-1">${label}</div></div></button>`;
+      const LISTS = {
+        library: ['Library', () => notes().map((name) => ({ name, type: 'Note' })), 'No library items found'],
+        files: ['Files', () => FILES.map(([name, size]) => ({ name, size, type: 'File' })), 'No files found'],
+        knowledge: ['Knowledge', () => made('knowledge').map(({ name }) => ({ name, type: 'Knowledge' })), 'No knowledge bases found.'],
+        chats: ['Chats', () => chats().map((name) => ({ name, type: 'Chat' })), 'No chats found'],
+      };
+      function moreMenu(box, button, picker) {
+        const byKey = button.matches(':focus-visible');
+        T.popup(button, (menu) => {
+          let shown = [];
+          const field = (label) => html`<div class="my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" placeholder="${label}" aria-label="${label}"></div><div data-list class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin flex flex-col gap-0.5"></div>`;
+          const PAGES = {
+            root: () => html`${row('upload', 'clip', 'Upload Files')}${row('capture', 'capture', 'Capture', next)}${row('attachments', 'attachments', 'Attachments', next)}<div class="h-px mx-1 my-1 bg-base-100 dark:bg-base-800"></div>${row('tools', 'wrench', html`Tools${count(made('tools').length)}`, next)}${row('skills', 'cube', html`Skills${count(made('skills').length)}`, next)}${switchRow('image', 'image', 'Image')}${switchRow('web', 'globe', 'Web Search')}${switchRow('code', 'terminal', 'Code Interpreter')}`,
+            capture: () => html`${back('root', 'Capture')}${row('record', 'mic', 'Record')}${row('audio', 'capture-audio', 'Capture Audio')}${row('screenshot', 'camera', 'Screenshot')}`,
+            attachments: () => html`${back('root', 'Attachments')}${row('webpage', 'globe', 'Attach Webpage')}${row('library', 'page-edit', 'Attach from Library', next)}${row('files', 'page-up', 'Attach Files', next)}${row('knowledge', 'database', 'Attach Knowledge', next)}${row('chats', 'history', 'Reference Chats', next)}`,
+            tools: () => html`<div class="flex shrink-0 items-center rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40">${back('root', html`Tools${count(made('tools').length)}`)}<button type="button" data-go="gear" class="me-1.5 p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition" aria-label="Settings">${icon('gear', 'size-3.5')}</button></div>${field('Search tools')}`,
+            skills: () => html`${back('root', html`Skills${count(made('skills').length)}`)}${field('Search skills')}`,
+          };
+          const DO = {
+            upload: () => picker.click(),
+            record: () => box.record('record'),
+            audio: () => box.record('audio'),
+            screenshot: () => { box.attach([{ name: `screen-capture-${Date.now()}.png`, type: 'File', url: screenshot() }]); box.focus(); },
+            webpage: () => webpage(box),
+            gear: () => T.settings('a:Integrations'),
+          };
+          function list(view, q) {
+            const at = menu.querySelector('[data-list]');
+            if (LISTS[view]) {
+              shown = LISTS[view][1]().filter((file) => has(file.name, q));
+              T.fill(at, shown.length ? shown.map((file, i) => pickRow(i, FILE_ICONS[file.type] || 'page', file.name, !i)) : html`<div class="text-center text-xs text-base-500 py-3">${LISTS[view][2]}</div>`);
+            } else {
+              const names = made(view).map((it) => it.name).filter((name) => has(name, q));
+              T.fill(at, names.length ? names.map((name) => switchRow(name, view === 'tools' ? 'wrench' : 'cube', name)) : html`<div class="text-center text-xs text-base-500 py-3">No ${view} found</div>`);
+            }
+            menus.place();
+          }
+          function show(view, fly) {
+            const parent = LISTS[view] ? 'attachments' : 'root';
+            T.fill(menu, html`<div class="flex min-h-0 max-h-72 flex-col overflow-y-auto overflow-x-hidden scrollbar-thin ${fly}">${LISTS[view] ? html`${back(parent, LISTS[view][0])}${field('Search ' + LISTS[view][0])}` : PAGES[view]()}</div>`);
+            const input = menu.querySelector('input');
+            if (input) {
+              input.addEventListener('input', () => list(view, input.value));
+              list(view, '');
+              input.focus();
+            } else if (fly || byKey) menu.querySelector('button').focus();
+            menus.place();
+          }
+          T.on(menu, 'click', '[data-go]', ({ dataset: { go } }) => {
+            if (!DO[go]) { show(go, go === 'root' || (go === 'attachments' && menu.querySelector('input')) ? 'box-fly back' : 'box-fly'); return; }
+            T.closeMenu();
+            DO[go]();
+          });
+          T.on(menu, 'click', '[data-pick]', (hit) => { T.closeMenu(); box.attach([shown[hit.dataset.pick]]); box.focus(); });
+          T.on(menu, 'click', '[data-switch]', (hit) => {
+            st.on[hit.dataset.switch] = T.flip(hit.querySelector('[role="switch"]'));
+            hit.setAttribute('aria-checked', String(st.on[hit.dataset.switch]));
+            T.save();
+          });
+          arrows(menu);
+          show('root', '');
+        }, { align: 'start', cls: 'w-70 p-0.5', onClose() { if (byKey) button.focus(); } });
+      }
+      // Up and Down walk through the rows of a menu, from its search field too
+      function arrows(menu) {
+        menu.addEventListener('keydown', (e) => {
+          const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], rows = [...menu.querySelectorAll('[role^="menuitem"]')];
+          if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const first = menu.querySelector('[data-pick], [data-switch]'); if (first) first.click(); }
+          if (/^(Enter| )$/.test(e.key) && e.target.matches('div[role]')) { e.preventDefault(); e.target.click(); }
+          if (!step) return;
+          e.preventDefault();
+          rows[(Math.max(rows.indexOf(document.activeElement), step < 0 ? 0 : -1) + step + rows.length) % rows.length].focus();
+        });
+      }
+
+      // AttachWebpageModal.svelte
+      function webpage(box) {
+        const dialog = T.modal(html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h1 class="text-sm font-medium self-center">Attach Webpage</h1><button type="button" data-close class="self-center rounded-lg py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200 px-0" aria-label="Close modal">${icon('xmark', 'size-4')}</button></div>
+          <div class="px-5 pb-4"><div class="flex justify-between mb-0.5"><label for="webpage-url" class="text-xs text-base-500">Webpage URLs</label></div><textarea id="webpage-url" rows="3" autocomplete="off" placeholder="https://example.com" class="w-full flex-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700"></textarea>
+          <div class="flex justify-end gap-2 pt-3"><button type="button" data-add class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Add</button></div></div></div>`);
+        T.on(dialog, 'click', '[data-close]', () => T.closeModal());
+        T.on(dialog, 'click', '[data-add]', () => {
+          const lines = dialog.querySelector('textarea').value.split('\n').map((text) => text.trim()).filter(Boolean);
+          if (!lines.length || !lines.every((url) => /^https?:\/\/[^\s.]+\.\S+$/.test(url))) { T.toast('Please enter valid URLs.', 'error'); return; }
+          T.closeModal();
+          box.attach(lines.map((name) => ({ name, type: 'Website' })));
+          box.focus();
+        });
+      }
+
+      // ── The model menu (ModelSelector/Selector.svelte) ──
+
+      function modelMenu(button) {
+        const byKey = button.matches(':focus-visible');
+        T.popup(button, (menu) => {
+          let shown = [], at = modelNow().name;
+          const home = chat.key() === 'new' && wrap.contains(button);
+          T.fill(menu, html`<div class="my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input id="model-search-input" class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="model-selector-list" placeholder="Search a model" aria-label="Search In Models"><button type="button" data-gear class="focus-ring flex h-[1.375rem] w-5 shrink-0 items-center justify-center rounded-lg transition-colors duration-100 text-base-500 hover:bg-base-50/40 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-100" aria-label="Settings" data-tip="Settings">${icon('gear', 'size-3')}</button></div>
+            <div class="min-h-0 flex-1 overflow-y-auto max-h-72" id="model-selector-list" role="listbox" aria-label="Available models"></div>
+            ${home ? html`<div class="flex shrink-0 items-center justify-end px-2 leading-none py-1"><button type="button" data-default class="focus-ring text-[0.65rem] font-normal leading-none text-base-500 underline-offset-2 transition-colors duration-100 hover:text-base-700 hover:underline dark:text-base-500 dark:hover:text-base-300">Set as default</button></div>` : html`<div class="pb-1"></div>`}`);
+          const input = menu.querySelector('input'), list = menu.querySelector('[role="listbox"]');
+          function draw() {
+            shown = models().filter((it) => has(it.name, input.value));
+            if (shown.length && !shown.some((it) => it.name === at)) at = shown[0].name;
+            T.fill(list, shown.length ? shown.map((it, i) => {
+              const on = it.name === modelNow().name;
+              return html`<button type="button" role="option" tabindex="-1" id="model-option-${i}" data-model="${it.name}" aria-selected="${String(on)}" aria-label="Select ${it.name} model" class="focus-ring group/item relative flex h-8 w-full cursor-pointer select-none items-center rounded-xl px-2 text-start text-[0.8125rem] font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 hover:bg-base-50/40 dark:hover:bg-base-800/40 ${(on || it.name === at) && 'bg-base-50/70 dark:bg-base-800/60'}"><div class="flex flex-1 items-center gap-2 overflow-hidden"><img class="flex size-4 items-center rounded" src="${chat.logo}" alt=""><div class="line-clamp-1">${it.name}</div>${it.size && html`<span class="text-xs font-normal text-base-600 dark:text-base-400 line-clamp-1">${it.size}</span>`}${it.about && html`<span data-tip="${it.about}">${icon('info', 'w-4 h-4')}</span>`}</div>${on && html`<div class="ms-auto ps-2">${T.icon('check', 'size-3')}</div>`}</button>`;
+            }) : html`<div class="flex min-h-8 items-center px-2 text-[0.8125rem] text-base-700 dark:text-base-100">No results found</div>`);
+            input.setAttribute('aria-activedescendant', `model-option-${shown.findIndex((it) => it.name === at)}`);
+            menus.place();
+          }
+          function pick(name) {
+            st.model = chat.model = name;
+            T.closeMenu();
+            boxes.forEach((box) => box.update());
+            drawHome();
+            T.save();
+          }
+          input.addEventListener('input', draw);
+          input.addEventListener('keydown', (e) => {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (step && shown.length) {
+              at = shown[Math.min(shown.length - 1, Math.max(0, shown.findIndex((it) => it.name === at) + step))].name;
+              draw();
+              list.querySelector('#' + input.getAttribute('aria-activedescendant')).scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' && shown.length) pick(at);
+            else return;
+            e.preventDefault();
+          });
+          T.on(menu, 'click', '[data-model]', (hit) => pick(hit.dataset.model));
+          T.on(menu, 'click', '[data-gear]', () => { T.closeMenu(); T.settings('a:Connections'); });
+          T.on(menu, 'click', '[data-default]', () => { T.closeMenu(); T.toast('Default model updated'); });
+          draw();
+          input.focus();
+        }, { align: 'end', cls: 'w-[20rem] max-w-[calc(100vw-1rem)] p-0.5', onClose() { if (byKey) button.focus(); } });
+      }
+
+      // ── The + in the tab bar (layout/Tabs.svelte) ──
+
+      const key = (text) => html`<span class="hidden md:inline-flex items-center self-center ms-auto"><span class="inline-flex min-h-[1.125rem] shrink-0 items-center justify-center rounded-full bg-base-100 px-[0.3125rem] py-0.5 text-[0.625rem] font-medium leading-none text-base-500 dark:bg-base-0/6 dark:text-base-500">${text}</span></span>`;
+      const tabRow = (go, ico, label, keys) => html`<button type="button" role="menuitem" data-act="do:${go}" class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/60 dark:hover:bg-base-800/60 rounded-xl text-start">${icon(ico, 'size-3.5')}<span class="flex-1 text-start">${label}</span>${key(keys)}</button>`;
+      menus.register('newtab', { align: 'start', gap: 4, pad: 16 }, (el) => {
+        el.className = 'tdp-menu owui page-popup';
+        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'Ctrl+Alt+O')}${window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'Ctrl+Alt+Shift+N')}</div>`);
+        arrows(el);
+      });
+      window.__tdpNewTab = (act) => {
+        if (act === 'note') window.__tdpNewNote();
+        else if (document.querySelector('.split-nav [aria-expanded="true"]')) T.open('side-chat', {});
+        else window.__tdpOpenChat('new');
+      };
+      document.addEventListener('keydown', (e) => {
+        if (!e.ctrlKey || !e.altKey) return;
+        if (e.code === 'KeyO' && !e.shiftKey) { e.preventDefault(); window.__tdpOpenChat('new'); }
+        if (e.code === 'KeyN' && e.shiftKey && window.__tdpNewNote) { e.preventDefault(); window.__tdpNewNote(); }
+      });
+
+      // ── Home (Placeholder.svelte, Activity.svelte) ──
+
+      const ACTIVITY = [
+        { by: 'Preview Model', did: 'replied in', what: 'Theme preview chat', chat: 'default', age: '1h', kind: 'chats' },
+        { by: 'Mia Chen', did: 'commented on', what: 'Theme ideas', page: 'library', age: '2h', kind: 'comments' },
+        { by: 'You', did: 'scheduled', what: 'Gallery update', page: 'calendar', age: '5h', kind: 'calendar' },
+        { by: 'Preview Model', did: 'replied in', what: 'OKLCH color ramps', chat: 'oklch', age: '1d', kind: 'chats' },
+        { by: 'You', did: 'created', what: 'Spring palette', page: 'library', age: '1d', kind: 'notes' },
+        { by: 'Preview Model', did: 'replied in', what: 'Canvas FX ideas', chat: 'fx', age: '2d', kind: 'chats' },
+        { by: 'Priya Nair', did: 'updated', what: 'Theme recipes', page: 'workspace', age: '3d', kind: 'knowledge' },
+        { by: 'Jonas Weber', did: 'created', what: 'Review my CSS', page: 'workspace', age: '3d', kind: 'workspace' },
+        { by: 'Preview Model', did: 'replied in', what: 'Gradient inspiration', chat: 'gradient', age: '3d', kind: 'chats' },
+        { by: 'Preview Model', did: 'replied in', what: 'See-through panels', chat: 'transparency', age: '4d', kind: 'chats' },
+      ];
+      const CHOICES = {
+        show: ['Show', [['', 'All'], ['chats', 'Chats'], ['automations', 'Automations'], ['tasks', 'Tasks'], ['channels', 'Channels'], ['comments', 'Comments'], ['notes', 'Notes'], ['calendar', 'Calendar'], ['knowledge', 'Knowledge'], ['workspace', 'Workspace'], ['teams', 'Teams']]],
+        from: ['From', [['', 'Everyone'], ['me', 'You'], ['people', 'People'], ['agents', 'Agents']]],
+        sort: ['Sort by', [['', 'Newest'], ['last_activity', 'Last activity']]],
+      };
+      const agent = (name) => models().some((it) => it.name === name);
+      const fits = (it) => (!st.show || it.kind === st.show) && (!st.from || (st.from === 'me' ? it.by === 'You' : st.from === 'agents' ? agent(it.by) : it.by !== 'You' && !agent(it.by)));
+      function ageOf(since) {
+        const minutes = Math.floor((Date.now() - since) / 6e4);
+        return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
+      }
+      function greeting() {
+        const hour = new Date().getHours(), of = [[5, 'Up late, You?'], [7, 'Up early, You?'], [11, 'Good morning, You.'], [13, 'Hello, You.'], [17, 'Good afternoon, You.'], [24, 'Good evening, You.']];
+        return of.find(([until]) => hour < until)[1];
+      }
+      const homePart = (name) => chat.list.querySelector(`[data-home="${name}"]`);
+      function drawHome() {
+        if (!homePart('greeting')) return;
+        const model = modelNow();
+        T.fill(homePart('temporary'), document.body.classList.contains('temp-chat') && html`<div class="w-full flex justify-center mb-0.5"><div class="flex items-center gap-1.5 text-base-500 text-xs my-1 w-fit" data-tip="This chat won't appear in history and your messages will not be saved.">${icon('eye-off', 'size-3.5')}Temporary Chat</div></div>`);
+        T.fill(homePart('greeting'), html`<div class="w-full flex flex-col justify-center items-center">${model.about
+          ? html`<div class="flex flex-row justify-center gap-2.5 @sm:gap-3 w-fit px-5 max-w-xl"><div class="flex shrink-0 justify-center"><div class="flex -space-x-4 mb-0.5"><img src="${chat.logo}" alt="" class="size-9 @sm:size-10 rounded-[25%]" draggable="false"></div></div><h2 class="text-2xl @sm:text-2xl line-clamp-1 flex items-center"><span class="line-clamp-1">${model.name}</span></h2></div><div class="mt-1 flex"><div class="mt-0.5 px-2 text-sm font-normal text-base-500 dark:text-base-400 line-clamp-2 max-w-xl">${model.about}</div></div>`
+          : html`<h2 class="px-5 max-w-xl text-2xl line-clamp-1">${greeting()}</h2>`}</div>`);
+        const own = st.replied.map((it) => ({ by: it.by, did: 'replied in', what: it.title, chat: it.key, age: ageOf(it.at), kind: 'chats' }));
+        const rows = [...own, ...ACTIVITY.filter((it) => !own.some((mine) => mine.chat === it.chat && it.chat))].filter(fits).slice(0, 7);
+        T.fill(homePart('activity'), html`<div class="w-full px-1 text-left flex h-full flex-col"><div class="mb-1 -mx-1 flex items-center justify-between"><h3 id="activity-heading" class="text-xs text-base-400 dark:text-base-500">Activity</h3><button type="button" data-activity-menu class="flex items-center justify-center size-5 rounded-lg transition-colors duration-100 ${st.show || st.from ? 'text-base-500 dark:text-base-400' : 'text-base-300 hover:text-base-500 dark:text-base-600 dark:hover:text-base-400'}" aria-label="More" aria-haspopup="true" data-tip="More">${T.icon('dots', 'size-3.5')}</button></div>
+          ${!rows.length && html`<p class="h-[1.6875rem] flex items-center text-[0.8125rem] text-base-400 dark:text-base-500">No activity</p>`}
+          <ul aria-labelledby="activity-heading" class="activity-list flex flex-col">${rows.map((it) => html`<li class="max-h-8 min-h-0 flex-1"><a role="link" tabindex="0" ${it.chat ? html`data-chat="${it.chat}"` : html`data-page="${it.page}"`} class="group flex items-center gap-2 h-full -mx-2 px-2 rounded-lg text-[0.8125rem] cursor-pointer transition-colors duration-75 hover:bg-base-50 dark:hover:bg-base-850"><span class="flex size-3.75 shrink-0 items-center justify-center">${agent(it.by) ? html`<img aria-hidden="true" alt="" draggable="false" src="${chat.logo}" class="size-3.75 rounded-full! object-cover">` : T.avatar(it.by, 'size-3.75 text-[0.5rem]')}</span><span dir="auto" class="flex-1 min-w-0 truncate text-base-400 dark:text-base-500 transition-colors duration-75 group-hover:text-base-600 dark:group-hover:text-base-300"><span class="text-base-800 dark:text-base-200">${it.by}</span> ${it.did} <span class="text-base-600 dark:text-base-300">${it.what}</span></span><span class="shrink-0 text-xs tabular-nums text-base-400 dark:text-base-600">${it.age}</span></a></li>`)}</ul></div>`);
+      }
+      T.on(chat.list, 'click', '[data-activity-menu]', (button) => T.menu(button, Object.entries(CHOICES).map(([name, [label, choices]]) => ({
+        label, value: choices.find(([value]) => value === st[name])[1],
+        sub: choices.map(([value, text]) => ({ label: text, on: value === st[name], run() { st[name] = value; drawHome(); T.save(); } })),
+      }))));
+      T.on(chat.list, 'keydown', 'a[role="link"]', (link, e) => { if (e.key === 'Enter') link.click(); });
+
+      // ── A small chat beside the main one ──
+
+      T.page('side-chat', {
+        title: 'New Chat 1', icon: 'chat',
+        draw(view, params, tab) {
+          if (params.key && !chat.title(params.key)) delete params.key;
+          T.fill(view, html`<div class="flex h-full min-h-0 flex-col"><div class="side-list @container flex-1 min-h-0 overflow-y-auto scrollbar-thin py-2"></div><div class="side-box shrink-0"></div></div>`);
+          const list = view.querySelector('.side-list'), root = blank.cloneNode(true);
+          root.className = 'owui';
+          root.querySelector('#chat-controls-button').remove();
+          root.querySelectorAll('[id]').forEach((el) => { el.id = el.id === 'message-input-container' ? 'side-chat-input-wrapper' : 'side-' + el.id; });
+          root.querySelector('[data-composer-id]').dataset.composerId = 'side-chat-input';
+          view.querySelector('.side-box').append(root);
+          if (params.key) list.innerHTML = chat.html(params.key);
+          else T.fill(list, html`<div class="flex min-h-full flex-1 items-center justify-center px-6"><div class="max-w-56 text-center"><div class="text-sm font-normal text-base-600 dark:text-base-300">New Chat</div><div class="mt-1.5 text-xs leading-relaxed text-base-400 dark:text-base-500">Messages are saved to your chats.</div></div></div>`);
+          const box = composer(root, {
+            side: true, list, key: () => params.key, draft: () => 'side',
+            send(text, opts = {}) {
+              if (!params.key) { params.key = chat.start(text || opts.title); list.innerHTML = ''; T.title(chat.title(params.key), tab); }
+              chat.answer(text, { ...opts, list, key: params.key });
+            },
+          });
+          T.on(list, 'click', '.followup', (hit) => { if (!chat.busy(list)) box.place.send((hit.dataset.tip || hit.textContent).trim()); });
+          list.scrollTop = list.scrollHeight;
+          return params.key ? chat.title(params.key) : 'New Chat 1';
+        },
+      });
+
+      // ── Voice mode (MessageInput/CallOverlay.svelte) ──
+
+      const LINES = ['Hey, does this theme work in Light too?', 'And how do I get a warmer gray?', 'Is the small text still easy to read?', 'Thanks, that helps!'];
+      const TEXT = { listening: 'Listening...', thinking: 'Thinking...', speaking: 'Tap to interrupt' };
+      const hangUp = () => { st.call = null; boxes.forEach((box) => box.update()); T.save(); };
+      T.page('voice', {
+        title: 'Voice', icon: 'box-mic-tab',
+        draw(view, params, tab) {
+          const call = st.call = st.call || { stage: 'listening', said: 0, muted: false };
+          // A rebuild ends the reply that was read out
+          call.stage = 'listening';
+          T.fill(view, html`<div class="flex h-full justify-center"><div class="max-w-lg w-full h-full max-h-[100dvh] flex flex-col justify-between px-3 pb-3 md:px-6 md:pb-6">
+            <div class="flex justify-center items-center flex-1 h-full w-full max-h-full"><button type="button" data-call="interrupt"></button></div>
+            <div class="flex flex-col items-center gap-4 pb-4 w-full"><div class="z-10 line-clamp-1 text-sm font-normal" role="status" aria-live="polite"><button type="button" data-call="interrupt" data-text></button></div>
+            <div class="flex items-center justify-center gap-4 z-10"><button type="button" data-call="mute"></button><button type="button" data-call="end" aria-label="End call" class="p-3 rounded-full bg-base-50 dark:bg-base-900">${icon('xmark', 'size-5')}</button></div></div>
+          </div></div>`);
+          const face = view.querySelector('[data-call="interrupt"]'), mute = view.querySelector('[data-call="mute"]');
+          let heard = 0, level = 0;
+          function draw() {
+            const { stage, muted } = call;
+            face.setAttribute('aria-label', stage === 'speaking' ? 'Stop speaking' : 'Voice call');
+            T.fill(face, stage === 'listening' ? html`<div data-face class="size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat" style="background-image: url('${chat.logo}')"></div>` : icon('dots', 'size-44 text-base-900 dark:text-base-400'));
+            view.querySelector('[data-text]').textContent = stage === 'thinking' ? TEXT.thinking : muted ? 'Muted' : TEXT[stage];
+            mute.className = muted ? 'p-3 rounded-full transition-colors duration-200 bg-red-500 text-white' : 'p-3 rounded-full transition-colors duration-200 bg-base-50 dark:bg-base-900';
+            mute.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+            mute.dataset.tip = muted ? 'Unmute (M)' : 'Mute (M)';
+            T.fill(mute, icon(muted ? 'mic-off' : 'mic-call', 'size-5'));
+          }
+          function to(stage) { call.stage = stage; heard = 0; draw(); T.save(); }
+          // Somebody speaks for a while, then it is quiet, and the line goes into the chat
+          const timer = setInterval(() => {
+            if (!view.isConnected || st.call !== call) { stop(); return; }
+            heard += 1;
+            if (call.stage === 'thinking' && heard > 8) to('speaking');
+            // Reading out takes longer than writing
+            if (call.stage === 'speaking' && heard > 45 && !chat.busy(chat.list)) to('listening');
+            if (call.stage !== 'listening') return;
+            if (call.muted || view.closest('[hidden]')) { heard = 0; return; }
+            level = heard > 8 && heard < 30 ? Math.floor(Math.random() * 4) : 0;
+            const picture = view.querySelector('[data-face]');
+            picture.className = ['size-40 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-44 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-48 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat', 'size-52 transition-all rounded-[25%] bg-cover bg-center bg-no-repeat'][level];
+            if (heard < 38) return;
+            to('thinking');
+            chat.send(LINES[call.said++ % LINES.length]);
+          }, 110);
+          const keys = (e) => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !view.closest('[hidden]') && !e.target.closest('input, textarea, [contenteditable]')) toggle(); };
+          function toggle() { call.muted = !call.muted; draw(); T.save(); }
+          function stop() {
+            clearInterval(timer);
+            document.removeEventListener('keydown', keys);
+            if (st.call === call) hangUp();
+          }
+          document.addEventListener('keydown', keys);
+          T.on(view, 'click', '[data-call]', ({ dataset }) => {
+            if (dataset.call === 'mute') toggle();
+            else if (dataset.call === 'end') { stop(); T.close(tab); } else if (call.stage === 'speaking') { chat.stop(chat.list); to('listening'); }
+          });
+          draw();
+        },
+      });
+
+      // ── All of it, set going ──
+
+      chat.model = st.model;
+      const main = composer(wrap, { side: false, list: chat.list, key: chat.key, draft: chat.key, send: (text, opts) => chat.send(text, opts) });
+      const tabIcon = () => { document.querySelector('.panel-tab .tab-main svg').outerHTML = (chat.key() === 'new' ? T.icon('home') : T.icon('chat')).text; };
+      window.addEventListener('tdp:chat', () => {
+        tabIcon();
+        drawHome();
+        main.load();
+        if (document.hasFocus() && !phone()) main.focus();
+      });
+      function temporary() {
+        const on = document.body.classList.contains('temp-chat'), box = main.root.querySelector('#message-input-container').classList;
+        [['border-dashed', 1], ['border-base-300/70', 1], ['dark:border-base-700/70', 1], ['border-base-200/60', 0], ['dark:border-base-800/40', 0]].forEach(([name, dashed]) => box.toggle(name, on === !!dashed));
+        drawHome();
+      }
+      window.addEventListener('tdp:temporary', temporary);
+      window.addEventListener('tdp:reply', ({ detail: list }) => {
+        boxes.filter((box) => box.root.isConnected && box.place.list === list).forEach((box) => {
+          const at = box.place.key();
+          if (!chat.busy(list) && !(chat.temporary(at))) {
+            st.replied = [{ key: at, title: chat.title(at), by: modelNow().name, at: Date.now() }, ...st.replied.filter((it) => it.key !== at)].slice(0, 7);
+            T.save();
+          }
+          box.update();
+        });
+      });
+      // Ask and Explain over a selection (messages.js) fill the box of the chat it is in
+      let selectedIn = main;
+      window.__tdpComposer = { quote: (text) => (selectedIn.root.isConnected ? selectedIn : main).setText(text) };
+      document.addEventListener('selectionchange', () => {
+        const { anchorNode, isCollapsed } = getSelection();
+        if (!isCollapsed) selectedIn = boxes.find((box) => box.place.list.contains(anchorNode)) || selectedIn;
+        if (popup && !typed(popup.box.edit)) suggest(null);
+      });
+      window.addEventListener('resize', () => suggest(null));
+      tabIcon();
+      temporary();
+    },
+  });
+})();

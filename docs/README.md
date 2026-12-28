@@ -114,11 +114,17 @@ gallery/#gradients?p=electric_aurora.json     ← opens that preset's details
 
 The previews show how a preset looks **inside Open WebUI** without running the real app:
 
-- **Themes** render on a mock chat whose layout and sizes are copied from the Open WebUI source: sidebar, message bubbles, code blocks and the input bar. Sidebar chats are clickable, and mode pills switch between Dark and Light, the two modes Open WebUI has. A theme file holds OLED and Her too, for versions before 0.14.0. A preset that styles something the mock doesn't have has nothing to paint, so previews are labelled *Approximate*.
+- **Themes** render on a mock of Open WebUI 0.14.3 that you can use: write in the chat, open its tabs, notes, workspace, calendar, channels and settings, and switch between Dark and Light, the two modes Open WebUI has. Nothing leaves the browser and no model runs, so its answers are written beforehand. A theme file holds OLED and Her too, for versions before 0.14.0. A preset that styles something the mock doesn't have has nothing to paint there.
 - **Canvas FX** run in a real Web Worker on an `OffscreenCanvas`, the same way the designer runs them, with mouse and touch input passed in. There's deliberately **no fallback that runs them on the page itself**, so browsers without `OffscreenCanvas` see a notice instead. In the gallery, a script plays when you hover its card (or tap its play button), one at a time.
 - **Gradients** use the designer's own math: intensity, linear, radial, conic, mesh and animation.
 - The mock chat and the thumbnails that play on hover run in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
 
 The home page's demo uses the same mock. Its sliders send the new palette into the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
+
+### Working on the mock
+
+- `assets/preview.js` holds the chat, the sidebar and Settings, and builds the frame. Each page is a file in `assets/mock/`, on the framework in `core.js`, whose first lines explain it.
+- The pages use Open WebUI's own markup and class names. Its rules for them are in `assets/mock/open-webui.js`, taken out of a running Open WebUI. After using a class for the first time, run `node scripts/mock-css.js http://address-of-an-open-webui`.
+- `node tests/mock/run.js` tries everything out in Chrome, and with `TEST_BROWSER=firefox` in Firefox. It needs `playwright-core`.
 
 See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) to submit presets that show up here.

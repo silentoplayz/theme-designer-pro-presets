@@ -1,0 +1,498 @@
+/**
+ * The mock Open WebUI beyond its chat: the tabs beside it and the pages in them.
+ *
+ * preview.js draws the frame with the sidebar and the chat, and asks this file
+ * for a style and a script to put into it. Each page is a file of its own here:
+ *
+ *   TDPMock.add({
+ *     name: 'calendar',
+ *     icons: { today: '<svg ...>' },          // more icons for T.icon
+ *     css: '.my-rule { ... }',                // only what Open WebUI's classes can't do
+ *     run(T) {                                // runs inside the frame, on its start
+ *       T.page('calendar', { title: 'Calendar', icon: 'calendar', draw(view, params) { ... } });
+ *     },
+ *   });
+ *
+ * run() travels as text, so it can use nothing from outside but T.
+ *
+ * The markup is Open WebUI's, with its class names, and lives under an element
+ * with the class `owui`. The rules for those names come out of its own
+ * stylesheet: run scripts/mock-css.js after using one for the first time.
+ */
+window.TDPMock = (() => {
+  const parts = [];
+
+  // Open WebUI's own icons that several pages use. T.icon(name, classes) draws one
+  const icons = {
+    notes: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor" stroke-linecap="round"></path><path d="M6 17L20 17" stroke="currentColor" stroke-linecap="round"></path><path d="M6 21L20 21" stroke="currentColor" stroke-linecap="round"></path><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M9 7L15 7" stroke="currentColor" stroke-linecap="round"></path></svg>',
+    workspace: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M13.9922 17H16.9922M19.9922 17H16.9922M16.9922 17V14M16.9922 17V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 9.4V4.6C4 4.26863 4.26863 4 4.6 4H9.4C9.73137 4 10 4.26863 10 4.6V9.4C10 9.73137 9.73137 10 9.4 10H4.6C4.26863 10 4 9.73137 4 9.4Z" stroke="currentColor" stroke-width="1.5"></path><path d="M4 19.4V14.6C4 14.2686 4.26863 14 4.6 14H9.4C9.73137 14 10 14.2686 10 14.6V19.4C10 19.7314 9.73137 20 9.4 20H4.6C4.26863 20 4 19.7314 4 19.4Z" stroke="currentColor" stroke-width="1.5"></path><path d="M14 9.4V4.6C14 4.26863 14.2686 4 14.6 4H19.4C19.7314 4 20 4.26863 20 4.6V9.4C20 9.73137 19.7314 10 19.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z" stroke="currentColor" stroke-width="1.5"></path></svg>',
+    calendar: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 10V6C3 4.89543 3.89543 4 5 4H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M7 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 10V6C21 4.89543 20.1046 4 19 4H18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    clock: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    code: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    users: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M5 20V19C5 15.134 8.13401 12 12 12V12C15.866 12 19 15.134 19 19V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    settings: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>',
+    signout: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 12H19M19 12L16 15M19 12L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M19 6V5C19 3.89543 18.1046 3 17 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    search: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"></path></svg>',
+    "tab-plus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 12H12M18 12H12M12 12V6M12 12V18"></path></svg>',
+    plus: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>',
+    left: '<svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"></path></svg>',
+    right: '<svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path></svg>',
+    filter: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"></path></svg>',
+    home: '<svg stroke="currentColor" aria-hidden="true" fill="none" width="24" height="24" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"></path></svg>',
+    dots: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 12.5C20.2761 12.5 20.5 12.2761 20.5 12C20.5 11.7239 20.2761 11.5 20 11.5C19.7239 11.5 19.5 11.7239 19.5 12C19.5 12.2761 19.7239 12.5 20 12.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M12 12.5C12.2761 12.5 12.5 12.2761 12.5 12C12.5 11.7239 12.2761 11.5 12 11.5C11.7239 11.5 11.5 11.7239 11.5 12C11.5 12.2761 11.7239 12.5 12 12.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 12.5C4.27614 12.5 4.5 12.2761 4.5 12C4.5 11.7239 4.27614 11.5 4 11.5C3.72386 11.5 3.5 11.7239 3.5 12C3.5 12.2761 3.72386 12.5 4 12.5Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    down: '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"></path></svg>',
+    up: '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 15.75 7.5-7.5 7.5 7.5"></path></svg>',
+    check: '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"></path></svg>',
+    warning: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"></path></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8 10L12 10L16 10"></path><path d="M8 14L10 14L12 14"></path><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z"></path></svg>',
+  };
+
+  const css = [`
+/* Below the tab bar, and below what floats over it in the gallery */
+.page-view { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.page-view[hidden] { display: none; }
+@layer mock { .owui svg { width: auto; height: auto; flex-shrink: 1; } }
+/* What Open WebUI's pages, and dialogs and menus on its <body>, inherit */
+@layer mock {
+  :is(.page-view, .owui.modal, .page-popup) { line-height: 1.5; }
+  .dark :is(.page-view, .owui.modal, .page-popup) { color: var(--color-base-100); }
+  .light :is(.owui.modal, .page-popup) { color: #000; }
+}
+main.page-mode > #messages-container, main.page-mode > .input-wrap,
+main.page-mode .nav-chat-menu, main.page-mode .nav-status, main.page-mode .temp-chat { display: none !important; }
+.panel-tab.off { background: none; color: var(--color-base-500); }
+.panel-tab.off:hover { background: color-mix(in oklab, var(--color-base-1000) 2%, transparent); }
+.dark .panel-tab.off { color: var(--color-base-400); }
+.dark .panel-tab.off:hover { background: color-mix(in oklab, var(--color-base-0) 2.5%, transparent); }
+.panel-tab.dragging { opacity: 0.6; }
+.page-tab .t { max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; }
+.page-tab .tab-main svg { flex-shrink: 0; }
+.tab-x { display: flex; align-items: center; justify-content: center; width: 1rem; height: 1rem; border-radius: 4px; color: var(--color-base-400); }
+.tab-x svg { width: 0.75rem; height: 0.75rem; }
+.tab-x:hover { background: var(--color-base-200); color: var(--color-base-700); }
+.dark .tab-x:hover { background: color-mix(in oklab, var(--color-base-0) 10%, transparent); color: var(--color-base-0); }
+main { position: relative; }
+/* app.css: narrow scrollbars, and those of .scrollbar-hidden only under the mouse */
+:where(.owui, .owui *)::-webkit-scrollbar { width: 0.45rem; height: 0.45rem; }
+:where(.owui, .owui *)::-webkit-scrollbar-track { background-color: transparent; }
+:where(.owui, .owui *)::-webkit-scrollbar-thumb { border-radius: 9999px; background-color: color-mix(in oklab, var(--color-base-300) 60%, transparent); }
+.dark :where(.owui, .owui *)::-webkit-scrollbar-thumb { background-color: color-mix(in oklab, var(--color-base-700) 60%, transparent); }
+:where(.scrollbar-hidden:not(:hover, :active, :focus))::-webkit-scrollbar-thumb { visibility: hidden; }
+.panel-tab-strip { overflow-x: auto; scrollbar-width: none; }
+main.split { display: grid; grid-template-columns: var(--split, 50%) minmax(0, 1fr); grid-template-rows: 36px minmax(0, 1fr) auto; }
+main.split > nav:not(.split-nav) { grid-area: 1 / 1; }
+main.split > #messages-container { grid-area: 2 / 1; min-width: 0; }
+main.split > .input-wrap { grid-area: 3 / 1; min-width: 0; }
+main.split > .split-nav { grid-area: 1 / 2; min-width: 0; }
+main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
+.split-divider { position: absolute; top: var(--tdp-inset); bottom: 0; left: var(--split, 50%); width: 4px; transform: translateX(-50%); z-index: 30; cursor: col-resize; touch-action: none; }
+.split-divider::after { content: ''; position: absolute; inset: 0 1.5px; background: color-mix(in oklab, var(--color-base-1000) 4%, transparent); }
+.dark .split-divider::after { background: color-mix(in oklab, var(--color-base-0) 5%, transparent); }
+.split-divider:hover::after, .split-divider:focus-visible::after { background: var(--color-base-400); }
+.page-menu { min-width: 11rem; padding: 2px; }
+@layer components {
+  .page-modal { display: contents; }
+  .page-avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 0.5625rem; }
+  .tdp-menu .page-avatar { width: 0.875rem; height: 0.875rem; font-size: 0.5rem; border-radius: 50%; }
+}
+/* Over preview.js's rule for the rows of every menu, at the same weight */
+:where(.page-menu) .mi:is(:hover, .hl, :focus-visible) { background: color-mix(in oklab, var(--color-base-50) 60%, transparent); outline: none; }
+:where(.dark .page-menu) .mi:is(:hover, .hl, :focus-visible) { background: color-mix(in oklab, var(--color-base-800) 60%, transparent); }
+:where(.submenu) .mi:focus-visible { background: var(--color-base-100); outline: none; }
+:where(.dark .submenu) .mi:focus-visible { background: var(--color-base-900); }
+.page-menu .kbd { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tdp-toast .bad { color: oklch(0.637 0.237 25.331); }
+.submenu .pm-check { width: 0.75rem; height: 0.75rem; }
+.page-menu .pm-check { width: 0.875rem; height: 0.875rem; margin-left: auto; }
+.tdp-menu.page-popup { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.page-menu .pm-title { padding: 6px 8px 2px; font-size: 0.75rem; color: var(--color-base-500); }
+.tdp-menu .pm-value { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-base-500); }
+.dark .tdp-menu .pm-value { color: var(--color-base-400); }
+`];
+
+  // ── Inside the frame ──
+
+  function start(ICONS, PARTS) {
+    var main = document.querySelector('main'), nav = main && main.querySelector('nav[data-panel-tab-bar]');
+    if (!nav || !window.__tdpState || !window.__tdpMenus) return;
+    var strip = nav.querySelector('.panel-tab-strip'), chatTab = strip.querySelector('.panel-tab');
+    var M = window.__tdpMenus, D = window.__tdpDialogs;
+    var was = window.__tdpState.saved.pages || {}, stores = was.stores || {};
+    var pages = {}, tabs = [], active = null;
+    // Split screen: the pages get a tab bar of their own, right of the chat
+    var split = false, share = was.share || 50, button = nav.querySelector('.nav-split');
+    var side = document.createElement('nav');
+    side.className = 'split-nav';
+    side.setAttribute('data-panel-tab-bar', '');
+    side.innerHTML = '<div class="panel-tab-strip" role="tablist" aria-label="Tabs"></div>';
+    var sideStrip = side.firstChild, plus = strip.querySelector('.tab-new'), sidePlus = plus.cloneNode(true);
+    sideStrip.appendChild(sidePlus);
+    var divider = document.createElement('div');
+    divider.className = 'split-divider';
+    divider.tabIndex = 0;
+    ['role:separator', 'aria-label:Resize panels', 'aria-orientation:vertical', 'aria-valuemin:20', 'aria-valuemax:80'].forEach(function (a) { divider.setAttribute(a.split(':')[0], a.split(':')[1]); });
+
+    // ── Text and elements ──
+
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function Raw(text) { this.text = text; }
+    function plain(v) { return v == null || v === false || v === true ? '' : Array.isArray(v) ? v.map(plain).join('') : v instanceof Raw ? v.text : esc(v); }
+    // T.html`<b>${name}</b>` escapes every value but another T.html or T.raw
+    function html(strings) {
+      var out = strings[0];
+      for (var i = 1; i < arguments.length; i++) out += plain(arguments[i]) + strings[i];
+      return new Raw(out);
+    }
+    function icon(name, cls) {
+      var svg = ICONS[name] || '';
+      return new Raw(cls ? svg.replace(/^<svg([^>]*?)(?: class="[^"]*")?([^>]*)>/, '<svg$1 class="' + cls + '"$2>') : svg);
+    }
+    function fill(el, content) { el.innerHTML = plain(content); return el; }
+    function el(content) { var t = document.createElement('template'); t.innerHTML = plain(content).trim(); return t.content.firstElementChild; }
+    // T.on(view, 'click', '[data-open]', function (hit, event) { ... })
+    function on(root, type, selector, run) {
+      root.addEventListener(type, function (e) {
+        var hit = e.target.closest && e.target.closest(selector);
+        if (hit && root.contains(hit)) run(hit, e);
+      }, type === 'focusin' || type === 'blur');
+    }
+
+    // ── What a rebuild for another mode or palette hands back ──
+
+    function save() { window.__tdpState.save(); }
+    // An object of the page's own. Change it as you like and call T.save()
+    function store(name, initial) { return stores[name] || (stores[name] = initial); }
+
+    // ── Tabs, as in chat/Tabs.svelte: the chat first, then a page each ──
+
+    function domId(tab) { return 'chat-panel-' + encodeURIComponent('page:' + tab.id); }
+    function find(id) { return tabs.filter(function (t) { return t.id === id; })[0]; }
+    function mark() {
+      main.classList.toggle('page-mode', !!active && !split);
+      chatTab.classList.toggle('off', !!active && !split);
+      chatTab.querySelector('.tab-main').setAttribute('aria-selected', String(!active || split));
+      tabs.forEach(function (t) {
+        var is = t === active;
+        t.el.classList.toggle('off', !is);
+        t.el.querySelector('[role=tab]').setAttribute('aria-selected', String(is));
+        t.view.hidden = !is;
+      });
+      document.querySelectorAll('[data-page]').forEach(function (e) { e.classList.toggle('active', !!active && e.dataset.page === active.name && (!e.dataset.own || e.dataset.own === active.own)); });
+      // The sidebar marks the open chat only while it is in view
+      document.querySelectorAll('.side-scroll [data-chat]').forEach(function (row) {
+        var is = (!active || split) && row.dataset.chat !== 'new' && row.dataset.chat === window.__tdpChat.key();
+        row.classList.toggle('active', is);
+        row.classList.toggle('selected', is);
+      });
+      if (active) active.el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function select(tab) {
+      // Split, the chat stays in view beside the last page
+      if (!tab && split) tab = active;
+      if (active && active !== tab && active.page.leave) active.page.leave(active.view);
+      if (tab) tab.used = Date.now();
+      active = tab || null;
+      mark();
+      if (active && active.page.shown) active.page.shown(active.view);
+      M.close();
+      save();
+      window.dispatchEvent(new CustomEvent('tdp:page', { detail: active && active.name }));
+    }
+    function title(tab, text) {
+      tab.title = text;
+      tab.el.querySelector('.t').textContent = text;
+      tab.el.querySelector('.tab-x').setAttribute('aria-label', 'Close ' + text);
+    }
+    function draw(tab, params) {
+      tab.params = params || {};
+      tab.view.firstElementChild.innerHTML = '';
+      var named = tab.page.draw(tab.view.firstElementChild, tab.params, tab);
+      title(tab, typeof named === 'string' ? named : tab.page.title);
+    }
+    // Opens a page, or goes to its tab. `own` gives a second tab beside it, as New Note does
+    function open(name, params, own) {
+      var page = pages[name], id = name + (own ? ':' + own : '');
+      if (!page) return null;
+      var tab = find(id);
+      if (tab) {
+        if (params) draw(tab, params);
+        select(tab);
+        return tab;
+      }
+      tab = { id: id, name: name, own: own || '', page: page, params: params || {} };
+      tab.el = el(html`<div class="panel-tab page-tab" role="presentation" data-panel-tab="page:${id}"><span class="tab-main" role="tab" tabindex="0" id="${domId(tab)}" aria-controls="${domId(tab)}-view">${icon(page.icon)}<span class="t"></span></span><span class="tab-x" role="button" tabindex="0" title="Close">${icon('x')}</span></div>`);
+      tab.view = el(html`<div class="owui page-view" role="tabpanel" id="${domId(tab)}-view" aria-labelledby="${domId(tab)}" data-panel-group="default" hidden><div class="h-full min-h-0 min-w-0 overflow-auto"></div></div>`);
+      place(tab);
+      main.appendChild(tab.view);
+      tab.from = active;
+      tabs.push(tab);
+      draw(tab, params);
+      select(tab);
+      return tab;
+    }
+    function place(tab) { if (split) sideStrip.insertBefore(tab.el, sidePlus); else strip.insertBefore(tab.el, plus); }
+    function setShare(to) {
+      share = Math.min(80, Math.max(20, to));
+      main.style.setProperty('--split', share + '%');
+      divider.setAttribute('aria-valuenow', Math.round(share));
+    }
+    // The button in the tab bar: two groups side by side, and one again
+    function toggleSplit(on) {
+      if (on === split) return;
+      if (on && !tabs.length) open('side-chat');
+      if (on && !tabs.length) return;
+      split = on;
+      main.classList.toggle('split', on);
+      button.setAttribute('aria-pressed', String(on));
+      if (on) { main.appendChild(side); main.appendChild(divider); side.appendChild(button); setShare(share); active = active || tabs[tabs.length - 1]; }
+      else { nav.querySelector('.right').appendChild(button); side.remove(); divider.remove(); }
+      tabs.forEach(place);
+      mark();
+      save();
+    }
+    button.addEventListener('click', function () { toggleSplit(!split); });
+    divider.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      divider.setPointerCapture(e.pointerId);
+      function move(ev) { var r = main.getBoundingClientRect(); setShare((ev.clientX - r.left) / r.width * 100); }
+      divider.addEventListener('pointermove', move);
+      divider.addEventListener('pointerup', function () { divider.removeEventListener('pointermove', move); save(); }, { once: true });
+    });
+    divider.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      setShare(share + (e.key === 'ArrowLeft' ? -5 : 5));
+      save();
+    });
+    function close(tab) {
+      var i = tabs.indexOf(tab);
+      if (i < 0) return;
+      tabs.splice(i, 1);
+      tab.el.remove();
+      tab.view.remove();
+      // Back to where one was before
+      if (split && !tabs.length) { active = null; toggleSplit(false); }
+      else if (tab === active) select(tabs.slice().sort(function (a, b) { return (b.used || 0) - (a.used || 0); })[0] || null);
+      else save();
+    }
+    [strip, sideStrip].forEach(function (strip) {
+      strip.addEventListener('click', function (e) {
+        var hit = e.target.closest('.panel-tab');
+        if (!hit) return;
+        if (hit === chatTab) { if (active && !e.target.closest('.nav-chat-menu')) select(null); return; }
+        var tab = tabs.filter(function (t) { return t.el === hit; })[0];
+        if (e.target.closest('.tab-x')) close(tab); else select(tab);
+      }, true);
+      // The middle button closes a tab, and a drag moves it. The chat stays first
+      strip.addEventListener('auxclick', function (e) {
+        var tab = tabs.filter(function (t) { return t.el.contains(e.target); })[0];
+        if (tab && e.button === 1) { e.preventDefault(); close(tab); }
+      });
+      strip.addEventListener('pointerdown', function (e) {
+        var tab = tabs.filter(function (t) { return t.el.contains(e.target); })[0];
+        if (!tab || e.button || e.target.closest('.tab-x')) return;
+        var from = e.clientX, moved = false;
+        function move(ev) {
+          if (!moved && Math.abs(ev.clientX - from) < 6) return;
+          moved = true;
+          tab.el.classList.add('dragging');
+          var other = tabs.filter(function (t) { var r = t.el.getBoundingClientRect(); return t !== tab && ev.clientX > r.left && ev.clientX < r.right; })[0];
+          if (!other) return;
+          var a = tabs.indexOf(tab), b = tabs.indexOf(other);
+          tabs.splice(b, 0, tabs.splice(a, 1)[0]);
+          strip.insertBefore(tab.el, a < b ? other.el.nextSibling : other.el);
+        }
+        function up() {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          tab.el.classList.remove('dragging');
+          if (moved) save();
+        }
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      });
+      strip.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.page-tab')) { e.preventDefault(); e.target.click(); }
+      });
+    });
+    sidePlus.addEventListener('click', function () { M.show('newtab', sidePlus, null, { onAct: function (act) { if (window.__tdpNewTab) window.__tdpNewTab(act); } }); });
+
+    // ── Menus and dialogs, in Open WebUI's own frames for them ──
+
+    // T.menu(button, [{ label, icon, hint, on, danger, run }, '-', { title }], { align: 'end' })
+    // An item with `sub`, a list of the same kind, opens it beside itself, and its `value` is
+    // the gray text that says what is picked there. `toggle` draws a switch. `icon` is a
+    // name or a T.html. Where `run` returns true the menu stays open and is drawn anew:
+    // give a function that returns the list, so that its checks and hints follow
+    function menuRows(items, at) {
+      return plain(items.map(function (item, i) {
+        if (item === '-') return new Raw('<hr>');
+        if (item.title) return html`<div class="pm-title">${item.title}</div>`;
+        return html`<button type="button" class="mi${item.danger ? ' danger' : ''}" role="${item.on === undefined ? 'menuitem' : 'menuitemcheckbox'}"${item.on === undefined ? '' : new Raw(' aria-checked="' + !!item.on + '"')} data-act="do:${at + i}"${item.sub ? html` data-sub="${i}" aria-haspopup="menu"` : ''}>${item.icon instanceof Raw ? item.icon : item.icon ? icon(item.icon) : ''}<span class="label">${item.label}</span>${item.hint ? html`<span class="kbd">${item.hint}</span>` : ''}${item.value ? html`<span class="pm-value">${item.value}</span>` : ''}${item.sub ? html`<span class="chev">${icon('right')}</span>` : ''}${item.toggle === undefined ? '' : html`<span class="tdp-switch${item.toggle ? ' on' : ''}"></span>`}${item.on ? icon('check', 'pm-check') : ''}</button>`;
+      }));
+    }
+    // { align: 'start' } puts its left edge on the button's, 'end' the right ones
+    ['start', 'end'].forEach(function (align) { M.register('page-' + align, { align: align, gap: 4, pad: 8 }, drawMenu); });
+    function drawMenu(box, ctx) {
+      var trigger = ctx.trigger, closed = ctx.onClose, byKey = trigger.matches(':focus-visible'), items, subOpen = null;
+      function sub() { return document.querySelector('.tdp-menu.submenu'); }
+      function fillBox() {
+        items = typeof ctx.items === 'function' ? ctx.items() : ctx.items;
+        box.innerHTML = menuRows(items, '');
+        ctx.subs = {};
+        items.forEach(function (item, i) { if (item.sub) ctx.subs[i] = function () { subOpen = i; return menuRows(item.sub, i + '.'); }; });
+      }
+      box.className = 'tdp-menu page-menu app-dropdown-menu select-none rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg ' + (ctx.cls || '');
+      box.setAttribute('role', 'menu');
+      fillBox();
+      ctx.onAct = function (act) {
+        var path = act.split('.'), item = path[1] ? items[path[0]].sub[path[1]] : items[path[0]];
+        if (!item.run || item.run() !== true) return false;
+        fillBox();
+        if (sub() && ctx.subs[subOpen]) {
+          sub().innerHTML = ctx.subs[subOpen]();
+          box.querySelector('[data-sub="' + subOpen + '"]').classList.add('hl');
+          if (byKey) sub().querySelector('[data-act="do:' + act + '"]').focus();
+        }
+        return true;
+      };
+      // Up and Down walk through the rows, Right and Left go into a row's own list and back
+      function keys(e) {
+        var inSub = sub() && sub().contains(document.activeElement);
+        var rows = [].slice.call((inSub ? sub() : box).querySelectorAll('.mi')), at = rows.indexOf(document.activeElement), row = rows[at];
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') rows[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + rows.length) % rows.length].focus();
+        else if (e.key === 'ArrowRight' && row && row.dataset.sub) { row.click(); sub().querySelector('.mi').focus(); }
+        else if (e.key === 'ArrowLeft' && inSub) box.querySelector('[data-sub="' + subOpen + '"]').focus();
+        else return;
+        byKey = true;
+        e.preventDefault();
+      }
+      document.addEventListener('keydown', keys);
+      ctx.onClose = function () { document.removeEventListener('keydown', keys); if (closed) closed(); if (byKey && trigger.isConnected) trigger.focus(); };
+      if (byKey) box.querySelector('.mi').focus();
+    }
+    function menu(trigger, items, opts) {
+      M.show('page-' + (opts && opts.align || 'end'), trigger, null, Object.assign({ items: items, trigger: trigger }, opts));
+    }
+    // T.popup(button, function (box) { T.fill(box, ...); T.on(box, ...); }, { align: 'start', cls: 'w-52' })
+    // The same frame around a content of your own. T.closeMenu() closes it
+    ['start', 'end'].forEach(function (align) {
+      M.register('popup-' + align, { align: align, gap: 4, pad: 8 }, function (box, ctx) {
+        box.className = 'tdp-menu owui page-popup';
+        box.innerHTML = '<div class="app-dropdown-menu select-none rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg ' + (ctx.cls || '') + '"></div>';
+        ctx.draw(box.firstChild);
+      });
+    });
+    function popup(trigger, draw, opts) {
+      M.show('popup-' + (opts && opts.align || 'end'), trigger, null, Object.assign({ draw: draw }, opts));
+    }
+    // A dialog with Open WebUI's markup inside, its panel included. Returns its element;
+    // T.closeModal() closes it. onClose runs however it is closed, but not when the frame is built anew.
+    // The focus goes back to where it was, unless something else took it
+    function modal(content, cls, onClose) {
+      var before = document.activeElement, m = D.modal('owui page-modal ' + (cls || ''), plain(content));
+      var field = m.querySelector('[autofocus], input, textarea');
+      // One that a rebuild brings back leaves the focus on the page around the frame
+      if (field && document.hasFocus()) field.focus();
+      whenGone(m, function () {
+        if (before && before.isConnected && document.hasFocus() && document.activeElement === document.body) before.focus();
+        if (onClose) onClose();
+      });
+      return m;
+    }
+    function whenGone(dialog, run) {
+      var gone = new MutationObserver(function () { if (!dialog.isConnected) { gone.disconnect(); run(); } });
+      gone.observe(document.body, { childList: true });
+    }
+    // T.confirm(title, text, onYes, onNo, 'Delete'): onNo runs however else it is closed, to go back
+    // to a dialog. The last one is what its button says instead of Confirm
+    function confirm(title, text, onYes, onNo, label) {
+      var yes = false;
+      D.confirm(title, text, function () { yes = true; onYes(); }, label);
+      if (onNo) whenGone(document.querySelector('.confirm-panel').parentNode, function () { if (!yes) onNo(); });
+    }
+
+    // T.toast(text), and T.toast(text, 'error') for the red one
+    function toast(text, kind) {
+      D.toast(text);
+      var mark = document.querySelector('.tdp-toasts > :last-child .ok');
+      if (kind === 'error') { mark.classList.add('bad'); fill(mark, icon('warning')); }
+    }
+
+    // T.avatar('Mia Chen', 'size-5'): the picture of a person. Text beside it says the name
+    var FACES = { You: '#6366f1, #ec4899', 'Mia Chen': '#f59e0b, #ef4444', 'Jonas Weber': '#10b981, #3b82f6', 'Priya Nair': '#8b5cf6, #0ea5e9' };
+    function avatar(name, cls) {
+      return html`<span aria-hidden="true" class="page-avatar rounded-full! ${cls}" style="background: linear-gradient(135deg, ${FACES[name] || FACES.You})">${name === 'You' ? '' : name.charAt(0)}</span>`;
+    }
+    // T.toggle(on, 'Enabled: Summarize', data) is common/Switch.svelte, data its attributes as a T.html.
+    // T.flip(button) moves it over and returns what it is now
+    var SWITCH = { true: 'bg-base-900 dark:bg-base-0', false: 'bg-base-300 dark:bg-base-700' };
+    function toggle(on, label, data) {
+      var state = on ? 'checked' : 'unchecked';
+      return html`<button type="button" role="switch" aria-label="${label}" aria-checked="${String(!!on)}" data-state="${state}" ${data} class="focus-ring relative h-4 min-h-4 w-7 shrink-0 cursor-pointer rounded-full mx-[0.0625rem] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SWITCH[!!on]}"><span data-state="${state}" class="pointer-events-none absolute top-[0.125rem] block h-3 w-3 shrink-0 rounded-full transition-all duration-150 data-[state=checked]:start-[0.875rem] data-[state=checked]:bg-base-0 data-[state=checked]:dark:bg-base-1000 data-[state=unchecked]:start-[0.125rem] data-[state=unchecked]:bg-base-0 data-[state=unchecked]:dark:bg-base-500"></span></button>`;
+    }
+    function flip(button) {
+      var on = button.getAttribute('aria-checked') !== 'true', state = on ? 'checked' : 'unchecked';
+      button.setAttribute('aria-checked', String(on));
+      button.dataset.state = button.firstElementChild.dataset.state = state;
+      SWITCH[!on].split(' ').forEach(function (c) { button.classList.remove(c); });
+      SWITCH[on].split(' ').forEach(function (c) { button.classList.add(c); });
+      return on;
+    }
+
+    var T = {
+      esc: esc, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
+      store: store, save: save,
+      page: function (name, def) { pages[name] = def; },
+      open: open, close: function (tab) { close(tab || active); }, title: function (text, tab) { title(tab || active, text); save(); },
+      redraw: function (tab, params) { tab = tab || active; draw(tab, params || tab.params); save(); },
+      active: function () { return active; },
+      chat: function (key) { select(null); if (key) window.__tdpOpenChat(key); },
+      split: toggleSplit,
+      menu: menu, popup: popup, closeMenu: function () { M.close(); },
+      modal: modal, closeModal: function () { D.closeModal(); },
+      confirm: confirm, toast: toast, avatar: avatar, toggle: toggle, flip: flip, settings: D.settings,
+      me: 'You',
+      // 'now', '3h', '2d': what Open WebUI writes beside a row, for days before today
+      ago: function (days) { return days < 7 ? days + 'd' : Math.floor(days / 7) + 'w'; }
+    };
+    window.__tdpPages = T;
+
+    PARTS.forEach(function (part) {
+      try { part.run(T); } catch (e) { console.error('The mock\'s ' + part.name + ' failed to start:', e); }
+    });
+
+    // Whatever has a data-page opens it: the sidebar, its rail and the user menu
+    document.addEventListener('click', function (e) {
+      var hit = e.target.closest && e.target.closest('[data-page]');
+      if (!hit || e.target.closest('.add, .sec-chev')) return;
+      open(hit.dataset.page, hit.dataset.params ? JSON.parse(hit.dataset.params) : undefined, hit.dataset.own);
+      document.body.classList.remove('sidebar-open');
+    });
+    // Each chat opens in the first tab
+    var openChat = window.__tdpOpenChat;
+    window.__tdpOpenChat = function (key) { if (active) select(null); openChat(key); };
+    document.addEventListener('click', function (e) {
+      if (active && e.target.closest && e.target.closest('[data-chat]') && !e.target.closest('.chat-actions, .ch-settings, input')) select(null);
+    }, true);
+
+    window.__tdpState.add('pages', function () {
+      return { stores: stores, share: share, split: split, active: active && active.id, tabs: tabs.map(function (t) { return { name: t.name, own: t.own, params: t.params }; }) };
+    });
+    (was.tabs || []).forEach(function (t) { open(t.name, t.params, t.own); });
+    if (was.tabs && was.tabs.length) select(find(was.active) || null);
+    if (was.split && tabs.length) toggleSplit(true);
+  }
+
+  return {
+    css,
+    add(part) {
+      if (part.css) css.push(part.css);
+      Object.assign(icons, part.icons);
+      parts.push(part);
+    },
+    style: () => css.join('\n').replace(/<\//g, '<\\/'),
+    script: () => `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}]);`.replace(/<\/(script)/gi, '<\\/$1'),
+  };
+})();

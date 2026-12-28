@@ -20,13 +20,14 @@ const { ROOT, read, canvas, report, scale, scriptColors, Format, Css } = require
 // The site shows no other modes
 const MODES = ['dark', 'light'];
 
-const PREVIEW = read('docs/assets/preview.js');
+// The mock's parts and preview.js, in the order in which the Studio loads them
+const SCRIPTS = [...read('docs/studio/index.html').matchAll(/<script src="\.\.\/(assets\/(?:mock\/[\w-]+|preview)\.js)"/g)].map(([, file]) => read(`docs/${file}`));
 const page = {
   document: { currentScript: null, getElementById: () => null }, location: { href: 'https://example.test/' },
   URL, console, CustomEvent: class {}, addEventListener() {},
 };
 page.window = page;
-const Engine = vm.runInNewContext(`${PREVIEW}\nwindow.TDPEngine`, page);
+const Engine = vm.runInNewContext(`${SCRIPTS.join('\n')}\nwindow.TDPEngine`, page);
 
 const checks = [];
 const check = (name, found, wanted) => checks.push({ name, found, wanted });
@@ -55,6 +56,8 @@ for (const type of ['linear', 'radial', 'conic', 'mesh']) {
         if (type === 'mesh') check(`${which}, ${name}: its base color`, layers.background, Css.meshBase(settings, !light));
         const [, sidebar] = /#sidebar:not[^{]*\{\s*background-color: (.*) !important;/.exec(Css.gradient(settings, '', !light));
         check(`${which}, ${name}: the sidebar over it`, layers.sidebar, sidebar);
+        const [, from, via] = /#navbar-bg-gradient-to-b[^{]*\{\s*--tw-gradient-from: (.*) !important;\s*--tw-gradient-via: (.*) !important;/.exec(Css.gradient(settings, '', !light));
+        check(`${which}, ${name}: the fade under a chat's title`, layers.title.join(), `${from},${via}`);
       }
       // The same one as a preset's file has it
       const preset = { type, angle: 210, stops: STOPS, meshPoints: POINTS, radialPosX: 30, radialPosY: 70, intensity: strength, animation: animated, speed: 12 };
@@ -141,9 +144,19 @@ for (const file of fs.readdirSync(path.join(ROOT, 'themes')).filter((name) => na
   }
 }
 
+// ── The scripts of the frame ──
+// They are text here, so a mistake in one shows only once a browser runs it
+
+const settings = { modeKey: 'dark', vars: Engine.themeVars(theme({}), 'dark'), customCSS: '', canvasScript: '/* a script */' };
+const scripts = Engine.buildMockSrcdoc(settings).split('<script>').slice(1).map((part) => part.split('</script>')[0]);
+check('scripts of the frame that are no JavaScript', scripts.flatMap((code) => {
+  try { new vm.Script(code); return []; } catch (error) { return [error.stack.split('\n').slice(0, 3).join(' ').trim().slice(0, 300)]; }
+}), []);
+check('scripts of the frame', scripts.length > 3, true);
+
 // ── What it says to people who write animations ──
 
-const advice = PREVIEW.split('\n').filter((line) => /heartbeat|keepalive/i.test(line));
+const advice = SCRIPTS.join('\n').split('\n').filter((line) => /heartbeat|keepalive/i.test(line));
 check('advice about a heartbeat, which the engine has none of', advice.filter((line) => !/no heartbeat/.test(line)), []);
 
 report('The website\'s preview', checks);
