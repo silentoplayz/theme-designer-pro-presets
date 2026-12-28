@@ -83,4 +83,34 @@ module.exports = {
     t.is('the tabs after Delete', await tabs(frame), ['Notes']);
     t.is('the notes left', (await names(frame)).length, 5 + t.contents.notes.length);
   },
+  async 'whatever says it copied something has copied it'(t) {
+    const frame = await t.mock();
+    await frame.evaluate(() => document.addEventListener('copy', () => { window.copied = document.activeElement.value; }));
+    const copied = async (what) => {
+      const got = await frame.evaluate(() => { const text = window.copied; window.copied = undefined; return text; });
+      if (!got) throw new Error(`${what} copied nothing`);
+      return got;
+    };
+    const mi = (label) => frame.locator('.tdp-menu .mi', { hasText: label }).last();
+    await frame.click('[aria-label="Chat actions"]');
+    await mi('Copy').click();
+    const chat = await copied('the menu of a chat');
+    if (!/^### USER\n\S[\s\S]*\n\n### ASSISTANT\n\S/.test(chat)) throw new Error('the chat was copied as ' + JSON.stringify(chat.slice(0, 200)));
+    for (const [label, wanted] of [['Copy link', /^\/notes\/start$/], ['Copy to clipboard', /## Your first theme in ten minutes/]]) {
+      await t.open('library', { note: 'start' });
+      await frame.click('[aria-label="Note Menu"]');
+      await mi('Share').hover();
+      await mi(label).click();
+      const got = await copied(label);
+      if (!wanted.test(got)) throw new Error(`${label} copied ${JSON.stringify(got.slice(0, 200))}`);
+    }
+    for (const [page, id, wanted] of [['canvas', 'layers', '/canvases/layers'], ['artifact', 'theme-finder', '/artifacts/theme-finder']]) {
+      await t.open(page, { id });
+      await frame.locator('.page-view:visible [data-do="share"]').click();
+      t.is('the link of ' + id, await copied(id), wanted);
+    }
+    await t.open('automations', { id: 'notes' });
+    await frame.locator('.page-view:visible [data-do="link"]').click();
+    t.is('the link of an automation', await copied('an automation'), '/automations/notes');
+  },
 };

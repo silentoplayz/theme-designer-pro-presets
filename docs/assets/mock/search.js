@@ -450,7 +450,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       return html`<div class="${PANEL} w-[42rem] rounded-3xl"><div class="flex justify-between dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm font-medium self-center">Share Chat</div><button type="button" class="${CLOSE}" aria-label="Close" data-do="close">${icon('xmark', 'size-4')}</button></div>
 <div class="px-5 pt-1 pb-5 w-full flex flex-col"><div class="text-xs dark:text-base-300">${share.link ? html`You have shared this chat before. Click here to <button type="button" class="underline" data-do="deleteLink">delete this link</button> and create a new shared link.` : 'Your link is private until you choose who can view it.'}</div>
 <div class="mt-3">${share.mode === 'Allow replies' && html`<p class="mb-3 text-xs text-base-500">People who can reply may get access to this chat’s machine and files.</p>`}${T.accessControl(share.access, true)}${given && html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-sharing>${['Clone only', 'Allow replies'].map((mode) => html`<option ${share.mode === mode && 'selected'}>${mode}</option>`)}</select></label>`}</div>
-<div class="flex flex-wrap justify-end gap-1 mt-3">${button('community', 'Share to Open WebUI Community', SECOND)}<button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
+<div class="flex flex-wrap justify-end gap-1 mt-3"><button type="button" class="${SECOND} pointer-events-none" disabled>Share to Open WebUI Community</button><button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
     };
     DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d)}</div>`;
     function changeAccess(change) {
@@ -459,7 +459,6 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       if (S.dialog.back) T.closeModal(); else repaint();
     }
     Object.assign(DO, {
-      community: () => T.toast('Redirecting you to Open WebUI Community'),
       shareLink() { shareOf(S.dialog.key).link = true; T.copy('/s/' + S.dialog.key, 'Copied shared chat URL to clipboard!'); repaint(); },
       deleteLink() { const { key } = S.dialog; ask('Confirm your action', 'This action cannot be undone. Do you wish to continue?', () => { delete S.shared[key]; open({ type: 'share', key }); }, 'Delete'); },
       visibility: (_, hit) => T.menu(hit, VISIBILITY.map(([to, label, name]) => ({ label, icon: name, on: shareOf(S.dialog.key).access.open === to, run: () => changeAccess((share) => { share.access.open = to; }) })), { align: 'start' }),

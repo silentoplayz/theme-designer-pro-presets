@@ -87,4 +87,21 @@ module.exports = {
     await t.page.keyboard.press('Escape');
     await t.until('no dialog', async () => !(await frame.isVisible('.modal')) || 'still open');
   },
+  async 'nothing that leads to the Community can be clicked, as it opens nothing in here'(t) {
+    const frame = await t.open('workspace');
+    for (const kind of ['models', 'prompts', 'skills', 'tools']) {
+      await t.open('workspace', { kind });
+      const text = frame.locator('#workspace-container').getByText(/^Discover a /);
+      t.is(`${kind}: what the row is`, await text.evaluate((e) => [!!e.closest('a, button, [role="link"], [tabindex="0"]'), getComputedStyle(e).cursor]), [false, 'auto']);
+      await text.click();
+      await row(frame, t.contents.workspace[kind][0].name).first().locator('[aria-label="More"]').click();
+      const share = frame.locator('.tdp-menu .mi', { hasText: 'Share' });
+      t.is(`${kind}: Share can't be used`, await share.isDisabled(), true);
+      await share.click({ force: true });
+      await t.page.keyboard.press('Escape');
+    }
+    await frame.evaluate(() => window.__tdpDialogs.share('oklch'));
+    t.is('the button in Share Chat', await frame.getByRole('button', { name: 'Share to Open WebUI Community' }).isDisabled(), true);
+    t.is('the notices', await frame.evaluate(() => [...document.querySelectorAll('[data-sonner-toast]')].map((e) => e.textContent.trim())), []);
+  },
 };

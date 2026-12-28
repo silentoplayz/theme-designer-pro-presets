@@ -2468,7 +2468,7 @@ ${DRAW.script()}
     tags: tagsHtml
   };
   function onAct(act) {
-    if (act === 'copy') toast('Copied to clipboard');
+    if (act === 'copy') window.__tdpPages.copy(window.__tdpChatText());
     if (act === 'share') window.__tdpDialogs.share();
     if (act === 'rename') renameTab();
     if ((act === 'archive' || act === 'delete') && window.__tdpChatAct) window.__tdpChatAct(act);

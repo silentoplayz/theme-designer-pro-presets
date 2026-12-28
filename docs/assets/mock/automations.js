@@ -531,7 +531,7 @@ window.TDPMock.add({
           T.redraw(tab);
         },
         run: () => { run(a); refresh(); },
-        link: () => T.toast('Copied link to clipboard'),
+        link: () => T.copy('/automations/' + a.id, 'Copied link to clipboard'),
         more: (b) => T.menu(b, [{ label: 'Duplicate', icon: 'auto:copy', run: () => openForm({ ...copyOf(a), name: `${a.name} (Copy)` }) }, { label: 'Delete', icon: 'auto:trash', run: () => askDelete(a, actions.back) }]),
         active(b) { a.active = T.flip(b); root.querySelector('[data-active]').textContent = a.active ? 'Active' : 'Paused'; refresh(); },
         'run-filter': (b) => T.menu(b, () => [{ title: 'Status' }].concat([['', 'All'], ['success', 'Succeeded'], ['error', 'Failed']].map(([value, label]) => ({ label, on: st.runStatus === value, run() { st.runStatus = value; b.querySelector('[data-dot]').hidden = !value; refresh(); return true; } })))),

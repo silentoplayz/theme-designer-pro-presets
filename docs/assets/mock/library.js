@@ -220,8 +220,8 @@
           ...(more.rename && !note.readOnly ? [{ label: 'Rename', icon: 'n-rename', run: more.rename }] : []),
           '-',
           { label: 'Share', icon: 'n-share', sub: [
-            { label: 'Copy link', icon: 'n-link', run: () => T.toast('Copied link to clipboard') },
-            ...(more.copy ? [{ label: 'Copy to clipboard', icon: 'n-copy', run: () => T.toast('Copied to clipboard') }] : []),
+            { label: 'Copy link', icon: 'n-link', run: () => T.copy(`/${note.nodes ? 'canvases' : note.html ? 'artifacts' : 'notes'}/${note.id}`, 'Copied link to clipboard') },
+            ...(more.copy ? [{ label: 'Copy to clipboard', icon: 'n-copy', run: () => T.copy(mdOf(note)) }] : []),
           ] },
           '-',
           ...(more.switches ? [...more.switches(), '-'] : []),

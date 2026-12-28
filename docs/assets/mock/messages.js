@@ -514,6 +514,8 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         };
         return el.querySelector('p, ul, ol, div') ? [...el.children].map(block).join('\n\n') : inline(el);
       }
+      // Navbar/Menu.svelte: the chat as the menu of its tab copies it
+      window.__tdpChatText = () => [...chat.list.querySelectorAll('.message-listitem')].map((row) => `### ${row.querySelector('.chat-user') ? 'USER' : 'ASSISTANT'}\n${texts(shown(row)).map(markdown).join('\n\n')}`).join('\n\n');
       function rendered(source, old) {
         const outputs = new Map([...old.querySelectorAll('.code-block')].map((block) => [codeOf(block), block.dataset.out]));
         const inline = (text) => T.esc(text).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(?:\[[1-3]\])+/g, (m) => draw.cite(...m.match(/\d/g))).replace(/\n/g, '<br>');

@@ -108,7 +108,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 .tdp-menu.page-popup { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
 .tdp-menu.choices { overflow-y: auto; max-width: calc(100vw - 1rem); scrollbar-width: thin; }
 .choices .mi { flex-shrink: 0; }
-.choices .mi:disabled { opacity: 0.5; cursor: default; }
+.tdp-menu .mi:disabled { opacity: 0.5; cursor: default; background: none; }
 .page-menu .pm-title { padding: 6px 8px 2px; font-size: 0.75rem; color: var(--color-base-500); }
 .tdp-menu .pm-value { max-width: 6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-base-500); }
 .dark .tdp-menu .pm-value { color: var(--color-base-400); }
@@ -326,13 +326,13 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     // T.menu(button, [{ label, icon, hint, on, danger, run }, '-', { title }], { align: 'end' })
     // An item with `sub`, a list of the same kind, opens it beside itself, and its `value` is
     // the gray text that says what is picked there. `toggle` draws a switch. `icon` is a
-    // name or a T.html. Where `run` returns true the menu stays open and is drawn anew:
+    // name or a T.html. `off` grays out what can't work in here. Where `run` returns true the menu stays open and is drawn anew:
     // give a function that returns the list, so that its checks and hints follow
     function menuRows(items, at) {
       return plain(items.map(function (item, i) {
         if (item === '-') return new Raw('<hr>');
         if (item.title) return html`<div class="pm-title">${item.title}</div>`;
-        return html`<button type="button" class="mi${item.danger ? ' danger' : ''}" role="${item.on === undefined ? 'menuitem' : 'menuitemcheckbox'}"${item.on === undefined ? '' : new Raw(' aria-checked="' + !!item.on + '"')} data-act="do:${at + i}"${item.sub ? html` data-sub="${i}" aria-haspopup="menu"` : ''}>${item.icon instanceof Raw ? item.icon : item.icon ? icon(item.icon) : ''}<span class="label">${item.label}</span>${item.hint ? html`<span class="kbd">${item.hint}</span>` : ''}${item.value ? html`<span class="pm-value">${item.value}</span>` : ''}${item.sub ? html`<span class="chev">${icon('right')}</span>` : ''}${item.toggle === undefined ? '' : html`<span class="tdp-switch${item.toggle ? ' on' : ''}"></span>`}${item.on ? icon('check', 'pm-check') : ''}</button>`;
+        return html`<button type="button"${item.off ? new Raw(' disabled') : ''} class="mi${item.danger ? ' danger' : ''}" role="${item.on === undefined ? 'menuitem' : 'menuitemcheckbox'}"${item.on === undefined ? '' : new Raw(' aria-checked="' + !!item.on + '"')} data-act="do:${at + i}"${item.sub ? html` data-sub="${i}" aria-haspopup="menu"` : ''}>${item.icon instanceof Raw ? item.icon : item.icon ? icon(item.icon) : ''}<span class="label">${item.label}</span>${item.hint ? html`<span class="kbd">${item.hint}</span>` : ''}${item.value ? html`<span class="pm-value">${item.value}</span>` : ''}${item.sub ? html`<span class="chev">${icon('right')}</span>` : ''}${item.toggle === undefined ? '' : html`<span class="tdp-switch${item.toggle ? ' on' : ''}"></span>`}${item.on ? icon('check', 'pm-check') : ''}</button>`;
       }));
     }
     // { align: 'start' } puts its left edge on the button's, 'end' the right ones
@@ -363,7 +363,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       // Up and Down walk through the rows, Right and Left go into a row's own list and back
       function keys(e) {
         var inSub = sub() && sub().contains(document.activeElement);
-        var rows = [].slice.call((inSub ? sub() : box).querySelectorAll('.mi')), at = rows.indexOf(document.activeElement), row = rows[at];
+        var rows = [].slice.call((inSub ? sub() : box).querySelectorAll('.mi:not(:disabled)')), at = rows.indexOf(document.activeElement), row = rows[at];
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') rows[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + rows.length) % rows.length].focus();
         else if (e.key === 'ArrowRight' && row && row.dataset.sub) { row.click(); sub().querySelector('.mi').focus(); }
         else if (e.key === 'ArrowLeft' && inSub) box.querySelector('[data-sub="' + subOpen + '"]').focus();

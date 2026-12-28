@@ -159,7 +159,6 @@ window.TDPMock.add({
     const picture = (cls) => html`<img src="${logo}" alt="" class="${cls}">`;
     // The frame is a sandbox, which lets nothing in or out
     const noFiles = T.noFiles = window.__tdpDialogs.noFiles = () => T.toast('This preview can’t open or save files', 'error');
-    const toCommunity = () => T.toast('Redirecting you to Open WebUI Community');
     const toClipboard = T.copy = (text, message = 'Copied to clipboard') => {
       const back = document.activeElement, field = T.el(html`<textarea style="position: fixed; opacity: 0">${text}</textarea>`);
       document.body.append(field);
@@ -285,7 +284,7 @@ window.TDPMock.add({
 ${kind === 'models' ? html`<button type="button" class="${ROUND}" aria-label="Actions" title="Actions" data-do="actions">${icon('more', 'size-3.5')}</button>` : ''}
 ${kind === 'knowledge' ? plus : html`<div class="flex h-6.5 shrink-0 items-center overflow-hidden rounded-full border border-base-100 bg-base-50/60 text-base-500 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400">${plus}<button type="button" class="focus-ring flex h-full items-center justify-center border-s border-base-100 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0 w-5" aria-label="Open create menu" title="Open create menu" data-do="createMenu">${icon('down', 'size-2.5')}</button></div>`}
 </div></div><div data-table></div></div>
-${k.discover ? html`<div class="mt-6 px-2 pb-8"><div class="mb-0.5 text-[0.6875rem] font-normal text-base-400 dark:text-base-600">Made by Open WebUI Community</div><a role="link" tabindex="0" data-do="community" class="flex w-full cursor-pointer items-center justify-between gap-3 px-0 py-1 text-start transition"><div class="min-w-0"><div class="line-clamp-1 text-[0.8125rem] font-normal text-base-700 dark:text-base-200">Discover a ${k.one.toLowerCase()}</div><div class="line-clamp-1 text-xs text-base-500 dark:text-base-500">${k.discover}</div></div>${icon('right', 'size-3.5 shrink-0 text-base-400 dark:text-base-600')}</a></div>` : ''}`);
+${k.discover ? html`<div class="mt-6 px-2 pb-8"><div class="mb-0.5 text-[0.6875rem] font-normal text-base-400 dark:text-base-600">Made by Open WebUI Community</div><div class="min-w-0 py-1"><div class="line-clamp-1 text-[0.8125rem] font-normal text-base-700 dark:text-base-200">Discover a ${k.one.toLowerCase()}</div><div class="line-clamp-1 text-xs text-base-500 dark:text-base-500">${k.discover}</div></div></div>` : ''}`);
       table();
     }
 
@@ -294,7 +293,7 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8"><div class="mb-0.5 text-[0.6875r
     function rowMenu(kind, it) {
       const edit = { label: 'Edit', icon: 'edit', run: () => openEditor(kind, it.id) };
       const access = { label: 'Access', icon: 'lock', run: () => openDialog({ type: 'access', kind, id: it.id }) };
-      const share = { label: 'Share', icon: 'share', run: toCommunity };
+      const share = { label: 'Share', icon: 'share', off: true }; // it leads to openwebui.com
       const clone = { label: 'Clone', icon: 'copy', run: () => cloneItem(kind, it) };
       const exports = (kind === 'skills' ? ['Export .skill', 'Export JSON', 'Export ZIP'] : ['Export']).map((label) => ({ label, icon: 'download', run: noFiles }));
       const remove = { label: 'Delete', icon: 'trash', run: () => removeItem(kind, it) };
@@ -624,7 +623,6 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       tab: (kind) => leave(() => { S.kind = kind; }),
       open: (id) => openEditor(S.kind, id),
       back: () => leave(),
-      community: toCommunity,
       noFiles,
       chat: () => T.chat('new'),
       menu: (id, hit) => T.menu(hit, rowMenu(S.kind, find(S.kind, id))),

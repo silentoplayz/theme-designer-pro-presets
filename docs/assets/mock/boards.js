@@ -43,7 +43,7 @@ window.TDPMock.add({
         <button type="button" class="${ROUND}" aria-label="More" data-do="more">${icon('n-dots', 'size-3.5')}</button></div>`), title = bar.querySelector('input');
       title.addEventListener('keydown', (e) => { if (e.key === 'Enter') title.blur(); });
       title.addEventListener('blur', () => { const name = title.value.trim(); if (name && name !== it.title) { T.library.tabs[it.id] = tab; T.library.rename(it, name); } title.value = it.title; });
-      bar.querySelector('[data-do="share"]').addEventListener('click', () => T.toast('Copied link to clipboard'));
+      bar.querySelector('[data-do="share"]').addEventListener('click', () => T.copy(`/${it.nodes ? 'canvases' : 'artifacts'}/${it.id}`, 'Copied link to clipboard'));
       bar.querySelector('[data-do="more"]').addEventListener('click', (e) => T.menu(e.currentTarget, () => [
         ...T.library.menu(it)().slice(0, 1), ...more(), '-',
         { label: 'Delete', icon: 'n-delete', run: () => { T.library.tabs[it.id] = tab; T.library.remove(it, () => T.open('library')); } },
@@ -77,7 +77,7 @@ window.TDPMock.add({
       const root = T.el(html`<div class="flex h-full w-full flex-col"><div class="relative min-h-0 flex-1"><div class="board absolute inset-0 overflow-hidden outline-hidden" tabindex="0" role="application" aria-label="${it.title}" data-tool="select"><div class="board-world"></div></div>
         <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border border-base-100 bg-base-0 p-1 dark:border-base-850 dark:bg-base-950">${[['select', 'Select'], ['hand', 'Hand'], '-', ['text', 'Text'], ['sticky', 'Sticky note'], ['rectangle', 'Rectangle']].map((t) => (t === '-' ? html`<div class="mx-1 h-5 w-px shrink-0 bg-base-100 dark:bg-base-800"></div>` : html`<button type="button" class="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md p-1.5 transition" aria-label="${t[1]}" data-tip="${t[1]}" data-tool-is="${t[0]}">${icon('b-' + t[0], 'size-3.5')}</button>`))}</div>
         <div class="absolute bottom-3 right-3 z-20 flex flex-col overflow-hidden rounded-lg border border-base-100 bg-base-0 dark:border-base-850 dark:bg-base-950">${[['plus', 'Zoom In', 'in'], ['b-minus', 'Zoom Out', 'out'], ['b-fit', 'Fit View', 'fit']].map(([glyph, label, act]) => html`<button type="button" class="flex size-6.5 items-center justify-center text-base-500 transition hover:bg-base-100 dark:text-base-400 dark:hover:bg-base-800" aria-label="${label}" data-zoom="${act}">${icon(glyph, 'size-3.5')}</button>`)}</div></div></div>`);
-      root.prepend(head(it, tab, () => [{ label: 'Export JSON Canvas', icon: 'n-copy', run: () => T.toast('Copied to clipboard') }]));
+      root.prepend(head(it, tab, () => [{ label: 'Export JSON Canvas', icon: 'n-copy', run: T.noFiles }]));
       const board = root.querySelector('.board'), world = root.querySelector('.board-world');
       let tool = 'select', picked = null;
       const at = () => it.view || (it.view = { x: 0, y: 0, k: 1 });
