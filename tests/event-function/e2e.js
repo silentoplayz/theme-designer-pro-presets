@@ -13333,9 +13333,6 @@ test('the Themes tab in the website\'s preview works: its picks reach the page\'
     await gallery.evaluate(async () => window.openPreview((await window.TDPUI.loadCatalog()).themes.find((t) => t.file === 'amethyst.json'), 'themes'));
     await (await mock(gallery)).evaluate(() => window.__tdpDialogs.settings('p:Themes'));
     await shows(gallery, { picked: 'amethyst.json' });
-    const covered = await (await mock(gallery)).evaluate(() => document.querySelector('.td-head').getBoundingClientRect().top);
-    const bar = await gallery.evaluate(() => document.querySelector('.preview-topbar').getBoundingClientRect().bottom);
-    if (covered < bar) throw new Error(`the toolbar ends at ${bar} and covers the tab from ${covered} on`);
     await tap(gallery, '[data-file="emerald.json"]');
     await shows(gallery, { picked: 'emerald.json', hue: emerald.dark.h });
     const title = await gallery.innerText('#preview-title');

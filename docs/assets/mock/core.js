@@ -86,7 +86,7 @@ main.split > #messages-container { grid-area: 2 / 1; min-width: 0; }
 main.split > .input-wrap { grid-area: 3 / 1; min-width: 0; }
 main.split > .split-nav { grid-area: 1 / 2; min-width: 0; }
 main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
-.split-divider { position: absolute; top: var(--tdp-inset); bottom: 0; left: var(--split, 50%); width: 4px; transform: translateX(-50%); z-index: 30; cursor: col-resize; touch-action: none; }
+.split-divider { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 4px; transform: translateX(-50%); z-index: 30; cursor: col-resize; touch-action: none; }
 .split-divider::after { content: ''; position: absolute; inset: 0 1.5px; background: color-mix(in oklab, var(--color-base-1000) 4%, transparent); }
 .dark .split-divider::after { background: color-mix(in oklab, var(--color-base-0) 5%, transparent); }
 .split-divider:hover::after, .split-divider:focus-visible::after { background: var(--color-base-400); }
@@ -395,12 +395,11 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     // the control: it holds the value and says `change`
     M.register('choices', { align: 'start', gap: 4, pad: 16 }, function (box, ctx) {
       var select = ctx.trigger, at = select.getBoundingClientRect(), typed = '', last = 0;
-      var covered = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tdp-inset')) || 0;
       drawMenu(box, ctx);
       box.setAttribute('role', 'listbox');
       box.setAttribute('aria-label', select.getAttribute('aria-label') || select.labels[0] && select.labels[0].textContent.trim() || '');
       box.style.minWidth = at.width + 'px';
-      box.style.maxHeight = 'min(18rem, ' + Math.floor(Math.max(window.innerHeight - at.bottom, at.top - covered) - 12) + 'px)';
+      box.style.maxHeight = 'min(18rem, ' + Math.floor(Math.max(window.innerHeight - at.bottom, at.top) - 12) + 'px)';
       var rows = [].slice.call(box.querySelectorAll('.mi')), chosen = rows[select.selectedIndex] || rows[0];
       rows.forEach(function (row, i) {
         row.setAttribute('role', 'option');

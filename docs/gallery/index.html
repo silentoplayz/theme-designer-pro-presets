@@ -148,15 +148,20 @@
   <!-- Full-screen live preview (preview.js) -->
   <div id="preview-overlay" class="preview-overlay" aria-hidden="true">
     <div id="preview-stage" class="preview-stage" aria-live="off"></div>
-    <div class="preview-topbar">
-      <div class="preview-titlebox">
+    <div class="preview-box" role="group" aria-labelledby="preview-title">
+      <div class="preview-head">
         <span class="preview-label">Live preview</span>
-        <span id="preview-title" class="preview-title"></span>
+        <button type="button" class="preview-close" id="preview-fold-btn" aria-controls="preview-body" aria-expanded="true" aria-label="Hide the preview's settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="preview-close" id="preview-close-btn" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <div id="preview-controls" class="preview-controls-box"></div>
-      <button class="preview-close" id="preview-close-btn" aria-label="Close preview">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
+      <div id="preview-body" class="preview-body">
+        <span id="preview-title" class="preview-title"></span>
+        <div id="preview-controls" class="preview-controls-box"></div>
+      </div>
     </div>
     <div id="preview-status" class="preview-status" aria-live="polite"></div>
   </div>

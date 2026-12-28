@@ -1,33 +1,56 @@
-// The gallery's full-screen preview, whose toolbar floats over the mock (docs/assets/preview.js)
+// The gallery's full-screen preview, whose box lies over the mock (docs/assets/preview.js)
 const show = async (t, kind, file) => {
   await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
   return t.mock();
 };
-const sized = (size, run) => Object.assign(run, { size });
 
 module.exports = {
-  'nothing starts under the toolbar, from the first moment on': sized({ width: 820, height: 900 }, async (t) => {
+  async 'the box of the preview is at the lower right, clear of the message box, and the mock starts at the very top'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
-    // The second one has more in its toolbar, which wraps
-    for (const [kind, file] of [['themes', 'amethyst.json'], ['canvasFx', 'ascii_koi_pond.js'], ['gradients', 'electric_aurora.json']]) {
-      const frame = await show(t, kind, file);
-      const [bar, built] = await t.page.evaluate(() => [document.querySelector('.preview-topbar').getBoundingClientRect().bottom, Number([...document.querySelectorAll('#preview-stage iframe')].pop().srcdoc.match(/--tdp-inset: (\d+)px/)[1])]);
-      if (built < bar) throw new Error(`${file}: the toolbar ends at ${bar}, and the frame was built to start at ${built}`);
-      const tops = await frame.evaluate(() => {
-        const out = ['.panel-tab', '.brand'].map((s) => document.querySelector(s).getBoundingClientRect().top);
-        window.__tdpDialogs.settings('p:Themes');
-        return out.concat(document.querySelector('.td-head').getBoundingClientRect().top);
-      });
-      if (Math.min(...tops) < bar) throw new Error(`${file}: the toolbar ends at ${bar} and covers what starts at ${tops}`);
+    for (const [width, height] of [[2560, 1200], [1900, 1000], [1536, 760], [1280, 720], [390, 800]]) {
+      await t.page.setViewportSize({ width, height });
+      // The second one has the most in its box
+      for (const [kind, file] of [['themes', 'amethyst.json'], ['canvasFx', 'context_mushroom_farm.js'], ['gradients', 'electric_aurora.json']]) {
+        const frame = await show(t, kind, file), at = `${file} at ${width}`;
+        const box = await t.page.evaluate(() => { const r = document.querySelector('.preview-box').getBoundingClientRect(); return { left: r.left, top: r.top, right: innerWidth - r.right, bottom: innerHeight - r.bottom }; });
+        const mock = await frame.evaluate(() => {
+          const r = document.querySelector('#message-input-container').getBoundingClientRect(), tops = ['.panel-tab', '.brand'].map((s) => document.querySelector(s).getBoundingClientRect().top);
+          window.__tdpDialogs.settings('p:Themes');
+          return { left: r.left, right: innerWidth - r.right, top: innerHeight - r.top, tops: tops.concat(document.querySelector('.td-head').getBoundingClientRect().top) };
+        });
+        // On a phone, Settings has a row of its own above the tab
+        if (Math.max(mock.tops[0], mock.tops[1]) > 10 || mock.tops[2] > (width < 768 ? 90 : 60)) throw new Error(`${at}: something starts only at ${mock.tops}`);
+        if (box.right > 20 || box.right < 0 || box.left < width / 2 || box.top < 0) throw new Error(`${at}: the box is at ${JSON.stringify(box)}`);
+        // Beside the message box or above it
+        if (width - box.left > mock.right && box.bottom < mock.top) throw new Error(`${at}: the box ${JSON.stringify(box)} covers the message box ${JSON.stringify(mock)}`);
+      }
     }
-  }),
-  async 'UI Scale in the toolbar and in Settings is one setting'(t) {
+  },
+  async 'the box folds up to its two buttons, stays so in another mode, and is open again in the next preview'(t) {
+    await t.page.goto(new URL('../gallery/', t.page.url()).href);
+    await show(t, 'themes', 'amethyst.json');
+    const parts = () => t.page.evaluate(() => ['.preview-title', '.preview-pills', '.preview-scale', '#preview-fold-btn', '#preview-close-btn'].filter((s) => document.querySelector(s).getClientRects().length).length);
+    const button = t.page.locator('#preview-fold-btn');
+    t.is('what it shows at first', await parts(), 5);
+    await button.click();
+    t.is('folded', [await parts(), await button.getAttribute('aria-expanded')], [2, 'false']);
+    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="emerald.json"]').click(); });
+    await t.until('another theme from the mock', async () => { const got = await t.page.textContent('#preview-title'); return got === 'Emerald' || got; });
+    t.is('still folded', await parts(), 2);
+    await button.click();
+    t.is('unfolded', await parts(), 5);
+    await button.click();
+    await t.page.click('#preview-close-btn');
+    await show(t, 'themes', 'amethyst.json');
+    t.is('in the next preview', await parts(), 5);
+  },
+  async 'UI Scale in the box and in Settings is one setting'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
     let frame = await show(t, 'themes', 'amethyst.json');
     const slider = t.page.locator('.preview-scale input');
     await frame.evaluate(() => window.__tdpDialogs.settings('p:Preferences'));
     await frame.click('.set-form [data-do="scale"]');
-    await t.until('the toolbar', async () => { const got = await slider.inputValue(); return got === '1.1' || got; });
+    await t.until('the box', async () => { const got = await slider.inputValue(); return got === '1.1' || got; });
     await slider.fill('1.3');
     await t.page.locator('.preview-pill', { hasText: 'Light' }).click();
     await t.until('Settings after a new mode', async () => {

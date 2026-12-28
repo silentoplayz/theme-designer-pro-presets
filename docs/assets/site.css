@@ -67,7 +67,7 @@
    the window's height is 100dvh / var(--zoom). The mock of a full-screen preview keeps its size */
 @media (min-width: 1400px) { :root { --zoom: 1.1; } }
 @media (min-width: 1536px) { :root { --zoom: 1.2; } }
-.site-header, main, .site-footer, .toast, .drawer, .install-dialog, .preview-topbar, .preview-status {
+.site-header, main, .site-footer, .toast, .drawer, .install-dialog, .preview-box, .preview-status {
   zoom: var(--zoom);
   --header-h: 64px;
 }
@@ -1810,25 +1810,29 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   background: transparent;
 }
 
-.preview-topbar {
+/* Beside the message box, which ends in the middle of a wide window */
+.preview-box {
   position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 16px;
+  bottom: 16px;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: calc(100vw / var(--zoom) - 32px);
-  padding: 7px 8px 7px 8px;
+  width: 272px;
+  padding: 10px;
   background: color-mix(in oklch, var(--surface) 84%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   box-shadow: 0 12px 40px oklch(0 0 0 / 0.5);
 }
-.preview-titlebox { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+/* Above it where there is no room beside it. The mock isn't zoomed, but the box is */
+@media (max-width: 1899px) { .preview-box { bottom: calc(128px / var(--zoom)); } }
+.preview-head { display: flex; align-items: center; gap: 6px; }
+.preview-head .preview-label { margin-right: auto; }
+.preview-body { display: grid; gap: 12px; padding: 10px 4px 4px; }
+.preview-box.folded { width: auto; }
+.preview-box.folded :is(.preview-label, .preview-body) { display: none; }
+.preview-box.folded #preview-fold-btn svg { rotate: 180deg; }
 .preview-label {
   font-family: var(--mono);
   font-size: 0.65rem;
@@ -1842,11 +1846,11 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 .preview-title {
   font-size: 0.88rem;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 30vw;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
-.preview-controls-box { display: flex; align-items: center; gap: 12px; }
+.preview-controls-box { display: grid; gap: 12px; }
+.preview-controls-box:empty { display: none; }
 .preview-pills {
   display: flex;
   gap: 2px;
@@ -1856,6 +1860,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   padding: 3px;
 }
 .preview-pill {
+  flex: 1;
   border: none;
   background: transparent;
   color: var(--muted);
@@ -1867,7 +1872,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 }
 .preview-pill:hover { color: var(--text); }
 .preview-pill.active { background: var(--surface-3); color: var(--text); }
-.preview-hint { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.preview-hint { font-size: 0.72rem; line-height: 1.45; color: var(--muted); text-wrap: balance; }
 .preview-context, .preview-scale {
   display: flex;
   align-items: center;
@@ -1876,12 +1881,11 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   color: var(--muted);
   white-space: nowrap;
 }
-.preview-context input[type='range'] { width: 110px; accent-color: var(--accent); }
-.preview-scale input[type='range'] { width: 90px; accent-color: var(--accent); }
+:is(.preview-context, .preview-scale) input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .preview-scale output { min-width: 30px; font-variant-numeric: tabular-nums; }
 .preview-close {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px solid var(--line-2);
   background: var(--surface-2);
@@ -1892,7 +1896,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   transition: background-color 0.15s;
 }
 .preview-close:hover { background: var(--surface-3); }
-.preview-close svg { width: 18px; height: 18px; }
+.preview-close svg { width: 16px; height: 16px; }
 .preview-status {
   position: absolute;
   bottom: 22px;
@@ -1913,9 +1917,10 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 .preview-status.visible { display: block; }
 
 @media (max-width: 767px) {
-  .preview-topbar { top: 8px; max-width: calc(100vw - 16px); gap: 8px; padding: 5px 6px; }
-  .preview-titlebox, .preview-hint, .preview-context, .preview-scale { display: none; }
-  .preview-close { width: 30px; height: 30px; }
+  .preview-box { right: 8px; width: auto; padding: 5px 6px; display: flex; align-items: center; gap: 8px; }
+  .preview-head { order: 1; }
+  .preview-body { padding: 0; }
+  .preview-box :is(.preview-label, .preview-title, #preview-fold-btn, .preview-hint, .preview-context, .preview-scale) { display: none; }
 }
 
 /* Cards open on a click anywhere, so a playing script doesn't swallow it */

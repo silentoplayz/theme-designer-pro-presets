@@ -616,7 +616,7 @@
   }
 
   function buildMockSrcdoc(opts) {
-    // opts: { modeKey, vars, customCSS, transparent, ... }. topInset is what floats over its top, in px
+    // opts: { modeKey, vars, customCSS, transparent, ... }.
     // Layout metrics mirror Open WebUI's components: 245px sidebar
     // (stores/index.ts), 13px sidebar rows, text-xs time-range labels,
     // max-w-3xl chat column, 0.9375rem prose (markdown-prose), size-7
@@ -694,7 +694,7 @@ ${baseLines}
 /* --app-text-scale is Open WebUI's UI Scale mechanism (app.css:27-36): the
    Interface-settings slider sets the var and html font-size scales every
    rem-based size. Px-based chrome (sidebar, nav) stays fixed, as upstream. */
-:root { --app-text-scale: 1; --tdp-inset: ${Number(opts.topInset) || 0}px; }
+:root { --app-text-scale: 1; }
 html { font-size: calc(1rem * var(--app-text-scale, 1)); }
 html, body { height: 100%; }
 html { font-variant-ligatures: no-contextual; }
@@ -707,7 +707,7 @@ body { background: ${bg}; font-family: -apple-system, BlinkMacSystemFont, 'Inter
    panel itself uses transition:slide{duration:250,axis:'x'}. */
 /* Sidebar.svelte on dev: the expanded panel is solid bg-base-50
    dark:bg-base-950, with text-base-700 / base-300 at text-[0.8125rem] */
-.sidebar-panel { width: 245px; flex-shrink: 0; background: ${sidebarBg}; border-right: 1px solid ${borderSubtle}; padding: calc(2px + var(--tdp-inset)) 0 0; font-size: 0.8125rem; line-height: 1.25rem; display: flex; flex-direction: column; overflow: hidden; transition: width 250ms ease, opacity 150ms ease; }
+.sidebar-panel { width: 245px; flex-shrink: 0; background: ${sidebarBg}; border-right: 1px solid ${borderSubtle}; padding: 2px 0 0; font-size: 0.8125rem; line-height: 1.25rem; display: flex; flex-direction: column; overflow: hidden; transition: width 250ms ease, opacity 150ms ease; }
 /* min-width:0 is required — flex items default to min-width:auto, which would
    floor the panel at its nowrap content width and defeat width:0 */
 .app.collapsed .sidebar-panel { width: 0; min-width: 0; padding-left: 0; padding-right: 0; border-right-width: 0; opacity: 0; pointer-events: none; }
@@ -715,7 +715,7 @@ body { background: ${bg}; font-family: -apple-system, BlinkMacSystemFont, 'Inter
 /* The collapsed rail: w-[42px] py-1 px-1, justify-between, border-e-[0.5px] */
 /* Sidebar.svelte:808 — the rail carries no background class at all, just a
    hover tint, so whatever is behind the app shows straight through it */
-.sidebar-rail { display: none; width: 42px; flex-shrink: 0; padding: calc(4px + var(--tdp-inset)) 4px 4px; flex-direction: column; justify-content: space-between; align-items: center; background: transparent; border-right: 0.5px solid ${borderSubtle}; color: ${isLight ? 'var(--color-base-700)' : 'var(--color-base-300)'}; overflow: hidden; cursor: pointer; transition: background 0.15s; }
+.sidebar-rail { display: none; width: 42px; flex-shrink: 0; padding: 4px; flex-direction: column; justify-content: space-between; align-items: center; background: transparent; border-right: 0.5px solid ${borderSubtle}; color: ${isLight ? 'var(--color-base-700)' : 'var(--color-base-300)'}; overflow: hidden; cursor: pointer; transition: background 0.15s; }
 .app.collapsed .sidebar-rail { display: flex; }
 /* hover:bg-gray-50/30 dark:hover:bg-gray-800/30 — a tint, not a fill */
 .sidebar-rail:hover { background: ${isLight ? 'color-mix(in srgb, var(--color-base-50) 30%, transparent)' : 'color-mix(in srgb, var(--color-base-800) 30%, transparent)'}; }
@@ -775,8 +775,7 @@ body { background: ${bg}; font-family: -apple-system, BlinkMacSystemFont, 'Inter
 .avatar { width: 1.375rem; height: 1.375rem; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); flex-shrink: 0; }
 .avatar.sm { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
 
-/* --tdp-inset: the gallery's toolbar floats over the top of its preview, so everything starts below it */
-main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-top: var(--tdp-inset); }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 /* Navbar.svelte: pt-0.5 pb-1, pl-1.5 pr-1, title text-[15px] gray-700/300,
    size-6 rounded-lg icon buttons, and the -bottom-10 gradient scrim */
 /* chat/Tabs.svelte on dev: an h-9 bar (px-1.5 pr-10 gap-1) of h-7
@@ -810,11 +809,8 @@ nav.is-new .nav-chat-menu { display: none; }
 
 /* Messages.svelte: rows are max-w-[58rem] px-5 mb-3 inside a full-width scroller */
 #messages-container { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 8px 0 10px; display: flex; flex-direction: column; width: 100%; }
-/* The gallery's floating .preview-topbar overlays the stage, so the opening
-   message has to start below it. The navbar deliberately stays put and sits
-   under the bar. Only the first row is offset — the New Chat placeholder
-   centres itself and must not be pushed off-centre. The value is measured at
-   runtime (the bar wraps on narrow screens); this default covers desktop. */
+/* Only the first row is offset: the New Chat placeholder centres itself and
+   must not be pushed off-centre */
 #messages-container > .message-listitem:first-child { margin-top: 18px; }
 /* DropdownMenu.svelte, portaled to <body> by Dropdown.svelte: rounded-xl p-0.5
    border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850
@@ -842,7 +838,7 @@ nav.is-new .nav-chat-menu { display: none; }
 .controls-pop.folded .cc-body { display: none; }
 .controls-pop .cc-body { flex: none; overflow: visible; padding: 2px 6px 4px; }
 /* svelte-sonner, top right: rounded-2xl border p-3 text-[0.8125rem] */
-.tdp-toasts { position: fixed; top: calc(32px + var(--tdp-inset)); right: 32px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; width: 356px; max-width: calc(100vw - 32px); pointer-events: none; }
+.tdp-toasts { position: fixed; top: 32px; right: 32px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; width: 356px; max-width: calc(100vw - 32px); pointer-events: none; }
 .tdp-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); background: var(--color-base-${isLight ? '0' : '850'}); color: var(--color-base-${isLight ? '800' : '100'}); font-size: 0.8125rem; font-weight: 500; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); animation: tdp-toast-in 0.2s ease-out; transition: opacity 0.2s, transform 0.2s; }
 .tdp-toast.out { opacity: 0; transform: translateY(-6px); }
 .tdp-toast .ok { display: flex; color: oklch(0.723 0.219 149.579); }
@@ -876,7 +872,7 @@ nav.is-new .nav-chat-menu { display: none; }
 .modal.tdp-modal.page { padding: 0; background: none; overflow: hidden; }
 body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .set-panel { position: relative; width: 100%; height: 100dvh; display: flex; background: ${effectsOn ? 'transparent' : bg}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; }
-.set-nav { width: 245px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; padding-top: calc(4px + var(--tdp-inset)); border-right: 1px solid ${borderSubtle}; background: ${sidebarBg}; }
+.set-nav { width: 245px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; padding-top: 4px; border-right: 1px solid ${borderSubtle}; background: ${sidebarBg}; }
 .set-back, .set-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 4px 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; flex-shrink: 0; }
 .set-back:hover { color: var(--color-base-${isLight ? '900' : '100'}); }
 .set-back svg, .set-search svg { width: 14px; height: 14px; }
@@ -898,7 +894,7 @@ body:has(> .modal.tdp-modal.page) > .app { visibility: hidden; }
 .set-legacy[hidden] { display: none; }
 .set-legacy .set-item { padding-left: 16px; }
 .set-about { flex-shrink: 0; padding: 4px 8px 8px; }
-.set-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding-top: var(--tdp-inset); }
+.set-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .set-crumbs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; height: 28px; margin-top: 8px; padding: 0 20px; font-size: 0.8125rem; color: var(--color-base-${isLight ? '600' : '400'}); }
 .set-crumbs svg { width: 12px; height: 12px; color: var(--color-base-${isLight ? '400' : '600'}); }
 .set-crumbs b { font-weight: 400; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
@@ -1100,7 +1096,7 @@ nav .nav-toggle, nav .nav-newchat { display: none; }
   .sidebar-panel { position: fixed; top: 0; left: 0; height: 100%; z-index: 50; width: 245px; min-width: 245px;
     background: ${isLight ? 'var(--color-base-50)' : 'var(--color-base-950)'};
     transform: translateX(-100%); transition: transform 250ms ease; opacity: 1; pointer-events: auto;
-    padding: calc(6px + var(--tdp-inset)) 4px 4px; border-right-width: 1px; }
+    padding: 6px 4px 4px; border-right-width: 1px; }
   .app.collapsed .sidebar-panel { transform: translateX(-100%); }
   .app:not(.collapsed) .sidebar-panel { transform: translateX(0); }
   .app:not(.collapsed) #backdrop { display: block; }
@@ -2802,18 +2798,13 @@ ${DRAW.script()}
     pages: PAGES, fades: '', reopen: reopenSettings };
 })();
 
-// The floating preview toolbar lives in the parent and can change height when
-// it wraps, so the page around says how much room it takes.
+// What the page around this frame says: the text size and the palette
 (function () {
   var root = document.documentElement;
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.__tdpPreview !== true) return;
-    if (d.kind === 'topinset') {
-      var px = Number(d.px);
-      if (!isFinite(px) || px < 0) return;
-      root.style.setProperty('--tdp-inset', px + 'px');
-    } else if (d.kind === 'textscale') {
+    if (d.kind === 'textscale') {
       // Interface.svelte's UI Scale slider — setTextScale(scale) upstream
       var sc = Number(d.scale);
       if (!isFinite(sc) || sc < 1 || sc > 1.5) return;
@@ -2877,6 +2868,8 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   const controlsEl = document.getElementById('preview-controls');
   const statusEl = document.getElementById('preview-status');
   const closeBtn = document.getElementById('preview-close-btn');
+  const box = overlay.querySelector('.preview-box');
+  const foldBtn = document.getElementById('preview-fold-btn');
 
   let active = null; // { destroy() }
   let currentMockChat = 'default'; // survives mode-pill rebuilds within one preview
@@ -2949,6 +2942,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       currentSidebarCollapsed = false;
       currentMockState = null;
       currentTextScale = 1;
+      fold(false);
     }
     stage.style.background = '';
     titleEl.textContent = title;
@@ -2984,37 +2978,22 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     return loaded;
   }
 
-  // The topbar floats over the stage and wraps on narrow screens, so the mock
-  // is told its real height rather than hardcoding one on both sides.
-  function topInsetPx() {
-    const bar = overlay.querySelector('.preview-topbar');
-    if (!bar) return 76;
-    const r = bar.getBoundingClientRect();
-    const stageTop = stage.getBoundingClientRect().top;
-    return Math.max(0, Math.round(r.bottom - stageTop) + 8);
-  }
-
-  function sendTopInset(win) {
-    const msg = { __tdpPreview: true, kind: 'topinset', px: topInsetPx() };
-    const targets = win ? [win] : Array.from(stage.querySelectorAll('iframe')).map((f) => f.contentWindow);
-    targets.forEach((w) => { try { if (w) w.postMessage(msg, '*'); } catch (e) {} });
-  }
-
   function sendTextScale(win) {
     const msg = { __tdpPreview: true, kind: 'textscale', scale: currentTextScale };
     const targets = win ? [win] : Array.from(stage.querySelectorAll('iframe')).map((f) => f.contentWindow);
     targets.forEach((w) => { try { if (w) w.postMessage(msg, '*'); } catch (e) {} });
   }
 
-  new ResizeObserver(() => {
-    if (overlay.classList.contains('open')) sendTopInset();
-  }).observe(overlay.querySelector('.preview-topbar'));
+  // The box lies over the mock, so it folds up to its two buttons
+  function fold(on) {
+    box.classList.toggle('folded', on);
+    foldBtn.setAttribute('aria-expanded', String(!on));
+    foldBtn.setAttribute('aria-label', on ? 'Show the preview\'s settings' : 'Hide the preview\'s settings');
+  }
+  foldBtn.addEventListener('click', () => fold(!box.classList.contains('folded')));
 
-  // A frame is built knowing the toolbar's height, so nothing jumps once it is
-  // there. The toolbar has to be complete by then
   function mountMock(opts) {
     return mountMockFrame(stage, buildMockSrcdoc(Object.assign({
-      topInset: topInsetPx(),
       designer: designerData(designer.now()),
       initialChat: currentMockChat,
       initialCollapsed: currentSidebarCollapsed,
@@ -3035,7 +3014,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     if (e.data.kind === 'status' && typeof e.data.text === 'string') setStatus(e.data.text);
     // a frame just mounted (including after a mode-pill rebuild) — answer it
     if (e.data.kind === 'ready') {
-      requestAnimationFrame(() => { sendTopInset(e.source); if (currentTextScale !== 1) sendTextScale(e.source); });
+      if (currentTextScale !== 1) requestAnimationFrame(() => sendTextScale(e.source));
       catalogThen((all) => { if (designer) tellDesigner(e.source, { lists: window.TDPUI.designerLists(all) }); });
     }
   });
@@ -3061,7 +3040,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   // interaction hints the caller already added.
   function addMockNote() {
     // Open WebUI's UI Scale slider (Interface.svelte: range 1-1.5, step
-    // 0.01, shown as "Nx") riding along in the preview pill. Every mock
+    // 0.01, shown as "Nx") riding along in the preview's box. Every mock
     // preview gets it, so it mounts with the shared note.
     const wrap = document.createElement('label');
     wrap.className = 'preview-scale';
@@ -3119,7 +3098,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   }
   const modeNow = (kept) => (kept && designer ? designer.mode() : 'dark');
 
-  // Shared: mount the mock UI over an effect layer, with mode pills and what else goes in the toolbar
+  // Shared: mount the mock UI over an effect layer, with mode pills and what else goes in the box
   const plain = { h: 250, c: 0, l: 20 }; // the designer's start, which is Open WebUI's own grey
   let effectPalette = null; // null until something is picked or changed in the mock's Themes tab
   function mockOverEffect(defaultMode, inUse, kept, controls = []) {
