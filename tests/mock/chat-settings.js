@@ -350,14 +350,14 @@ module.exports = {
   async 'what the + menu has on is shown beside it, and a click takes it off'(t) {
     let frame = await t.mock();
     const picks = () => frame.locator('.input-wrap [data-box="picks"] button').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') + ' ' + el.innerText.trim()));
-    const flip = async (...names) => { await frame.click('#input-menu-button'); for (const name of names) await frame.click(name); await t.page.keyboard.press('Escape'); };
+    const flip = async (...names) => { await frame.click('#input-menu-button'); for (const name of names) await frame.click(name); await frame.click('#chat-input'); };
     await flip('[data-switch="web"]', '[data-switch="image"]', '[data-go="tools"]', '[data-list] [data-switch] >> nth=0');
     t.is('at the start', await picks(), []);
     await prefer(frame, { 'Input/Show Input Selections': true });
-    t.is('shown', await picks(), ['Available Tools 1', 'Web Search ', 'Image ']);
+    t.is('shown', await picks(), ['1 Available Tools 1', 'Web Search ', 'Image ']);
     frame = await t.mode('light');
     await frame.click('[data-unpick="web"]');
-    t.is('one less', await picks(), ['Available Tools 1', 'Image ']);
+    t.is('one less', await picks(), ['1 Available Tools 1', 'Image ']);
     await frame.click('#input-menu-button');
     t.is('the menu', await frame.getAttribute('[data-switch="web"]', 'aria-checked'), 'false');
   },
@@ -379,8 +379,8 @@ module.exports = {
   async 'a call shows an emoji while the reply is read out'(t) {
     const frame = await t.mock();
     await prefer(frame, { 'Voice/Display Emoji in Call': true });
-    await frame.evaluate(() => window.__tdpPages.open('voice'));
-    await t.until('the reply is read out', () => frame.evaluate(() => /Tap to interrupt/.test(document.querySelector('[data-text]').textContent) || 'not yet'), 15000);
-    t.is('the face', await frame.evaluate(() => /\p{Emoji_Presentation}/u.test(document.querySelector('[data-call="interrupt"]').textContent)), true);
+    await frame.click('[aria-label="Voice mode"]');
+    await t.until('the reply is read out', () => frame.evaluate(() => /Tap to interrupt/.test(document.querySelector('#call-panel [role="status"]').textContent) || 'not yet'), 15000);
+    t.is('the face', await frame.evaluate(() => /\p{Emoji_Presentation}/u.test(document.querySelector('#call-panel [data-picture]').textContent)), true);
   },
 };

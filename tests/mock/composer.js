@@ -88,12 +88,12 @@ module.exports = {
     const wanted = await explain('#messages-container');
     t.is('the box', await lines('#chat-input'), wanted);
     await frame.click('[aria-label="Split screen"]');
-    await frame.click('#side-chat-input');
+    await frame.click('#note-chat-input-side');
     await t.page.keyboard.type('Hello');
     await t.page.keyboard.press('Enter');
     await t.until('it is answered', async () => (await frame.locator('.side-list .followup').count()) > 0);
     const beside = await explain('.side-list');
-    t.is('the box of the side chat', await lines('#side-chat-input'), beside);
+    t.is('the box of the side chat', await lines('#note-chat-input-side'), beside);
     t.is('the other one', await lines('#chat-input'), wanted);
     await t.page.keyboard.press('Enter');
     await frame.waitForSelector('.side-list blockquote');
@@ -115,14 +115,180 @@ module.exports = {
     frame = await t.mode('light');
     await frame.waitForSelector('text=Muted');
     await frame.click('[aria-label="End call"]');
-    t.is('the call is over', await frame.evaluate(() => document.querySelectorAll('.page-tab, .call-active').length), 0);
+    t.is('the call is over', await frame.evaluate(() => [document.querySelectorAll('#call-panel').length, document.activeElement.getAttribute('aria-label')]), [0, 'Voice mode']);
+  },
+
+  // Sizes and places as measured in Open WebUI, in a window of 1400 x 900
+  async 'the window of a call: shrinks, moves, resizes, and stays where it was put'(t) {
+    let frame = await t.mock();
+    const place = () => frame.evaluate(() => { const r = document.querySelector('#call-panel').getBoundingClientRect(); return [innerWidth - r.right, r.top, r.width, r.height]; });
+    const press = (name) => frame.click(`#call-panel [aria-label="${name}"]`);
+    const says = () => frame.innerText('#call-panel [role="status"]');
+    await frame.click('[aria-label="Voice mode"]');
+    t.is('at the start', await place(), [12, 56, 288, 230]);
+    t.is('the chat stays in use', await frame.locator('[aria-label="Return to call"]').count(), 1);
+    await press('Minimize');
+    t.is('the small window', await place(), [12, 56, 256, 46]);
+    await frame.focus('#call-panel');
+    await t.page.keyboard.press('m');
+    t.is('M mutes', await says(), 'Muted');
+    await frame.click('#chat-input');
+    await t.page.keyboard.type('mm');
+    t.is('but not in a text', [await says(), await text(frame)], ['Muted', 'mm']);
+    await t.page.keyboard.press('Control+a');
+    await t.page.keyboard.press('Backspace');
+    await press('Expand');
+    await press('Camera');
+    t.is('with a picture', await place(), [12, 56, 288, 358.5]);
+    await press('Switch camera');
+    await frame.click('.tdp-menu [data-lens="screen"]');
+    await frame.waitForSelector('#camera-feed.object-contain');
+    await press('Stop camera');
+    t.is('without one', await place(), [12, 56, 288, 230]);
+    await frame.focus('#call-panel [aria-label="Move"]');
+    await t.page.keyboard.press('ArrowLeft');
+    await t.page.keyboard.press('ArrowDown');
+    await t.page.keyboard.press('Shift+ArrowDown');
+    t.is('the arrow keys', await place(), [28, 72, 288, 246]);
+    const handle = await frame.locator('#call-panel [aria-label="Move"]').boundingBox(), x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+    await t.page.mouse.move(x, y);
+    await t.page.mouse.down();
+    await t.page.mouse.move(x - 50, y + 20, { steps: 4 });
+    await t.page.mouse.move(x - 100, y + 40, { steps: 4 });
+    await t.page.mouse.up();
+    const [right, top] = await place();
+    // A hidden scrollbar and the Studio's scale leave a fraction of a pixel
+    t.is('dragged', [Math.round(right), Math.round(top)], [128, 112]);
+    await t.page.mouse.move(x - 100, y + 40);
+    await t.page.mouse.down();
+    await t.page.mouse.move(x + 200, y - 200, { steps: 4 });
+    await t.page.mouse.up();
+    t.is('it can\'t leave the page', await place(), [12, 12, 288, 246]);
+    await press('Minimize');
+    frame = await t.mode('light');
+    t.is('in the other mode', [await place(), await says()], [[12, 12, 256, 46], 'Muted']);
+    await press('Expand');
+    t.is('its size is kept', await place(), [12, 12, 288, 246]);
+    await press('End call');
+    await frame.click('[aria-label="Voice mode"]');
+    t.is('and so it is for the next call', await place(), [12, 12, 288, 246]);
+  },
+
+  async 'a call goes on in the chat that it starts, and ends when another one opens'(t) {
+    const frame = await t.mock();
+    const calls = () => frame.locator('#call-panel').count();
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    await frame.click('[aria-label="Voice mode"]');
+    await frame.waitForSelector('#messages-container .chat-user >> text=does this theme work in Light too?', { timeout: 9000 });
+    t.is('the first words start a chat', [await calls(), await frame.evaluate(() => window.__tdpChat.key() === 'new')], [1, false]);
+    await frame.evaluate(() => window.__tdpPages.open('library'));
+    t.is('a page beside it', await calls(), 1);
+    await frame.evaluate(() => window.__tdpOpenChat('default'));
+    t.is('another chat', await calls(), 0);
+  },
+
+  async 'the + menu goes back a step with Escape, counts what is on, and shows the files of a base'(t) {
+    const frame = await t.mock();
+    const rows = () => frame.locator('.tdp-menu [role^="menuitem"]').evaluateAll((all) => all.map((el) => el.innerText.trim().replace(/\s+/g, ' ')));
+    const focused = () => frame.evaluate(() => document.activeElement.innerText.trim().replace(/\s+/g, ' '));
+    const root = ['Upload Files', 'Capture', 'Attachments', 'Tools 4', 'Skills 6', 'Image', 'Web Search', 'Code Interpreter'];
+    await frame.click('#input-menu-button');
+    t.is('the menu', await rows(), root);
+    await frame.click('.tdp-menu [data-go="tools"]');
+    await frame.click('.tdp-menu [data-switch] >> nth=0');
+    await frame.click('.tdp-menu [data-switch] >> nth=2');
+    await t.page.keyboard.press('Escape');
+    t.is('what is on', [await rows(), await focused()], [root.map((row) => row === 'Tools 4' ? 'Tools 4 2 selected' : row), 'Tools 4 2 selected']);
+    await frame.click('.tdp-menu [data-go="attachments"]');
+    await frame.click('.tdp-menu [data-go="library"]');
+    await frame.fill('.tdp-menu input', 'contrast checker');
+    t.is('notes, canvases and artifacts', await rows(), ['Library', 'Contrast checker']);
+    await frame.fill('.tdp-menu input', 'nothing like this');
+    await frame.waitForSelector('.tdp-menu >> text=No results found');
+    await t.page.keyboard.press('Escape');
+    t.is('back to Attachments', await focused(), 'Attach from Library');
+    await frame.click('.tdp-menu [data-go="knowledge"]');
+    await frame.click('.tdp-menu [aria-label="Show Files"] >> nth=0');
+    await frame.click('.tdp-menu [data-file] >> text=colors.md');
+    t.is('its file is attached', await frame.locator('[data-box="head"]').innerText().then((s) => s.trim().split(/\s+/)[0]), 'colors.md');
+    await frame.click('#input-menu-button');
+    await t.page.keyboard.press('Escape');
+    t.is('and a last Escape closes it', await frame.locator('.tdp-menu').count(), 0);
+  },
+
+  async 'a new chat goes into the folder picked below the box'(t) {
+    let frame = await t.mock();
+    const below = () => frame.locator('.input-wrap [data-box="foot"]').innerText().then((s) => s.trim());
+    const inside = (name) => frame.evaluate((n) => [...document.querySelectorAll(`.side-folder[data-folder="${n}"] .folder-children .label`)].map((el) => el.textContent), name);
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    t.is('at the start', await below(), 'Folder');
+    await frame.click('[data-into]');
+    await t.page.keyboard.type('help');
+    await t.page.keyboard.press('ArrowDown');
+    await t.page.keyboard.press('Enter');
+    t.is('found by its name', await below(), 'Help desk');
+    await frame.click('[data-into]');
+    await frame.click('.tdp-menu >> text=No folder');
+    t.is('taken off', await below(), 'Folder');
+    await frame.click('[data-into]');
+    await frame.click('.tdp-menu [data-new]');
+    await frame.fill('#folder-name', 'Autumn');
+    await frame.press('#folder-name', 'Enter');
+    t.is('a new one', await below(), 'Autumn');
+    frame = await t.mode('light');
+    t.is('in the other mode', await below(), 'Autumn');
+    await frame.click('#chat-input');
+    await t.page.keyboard.type('Colors for leaves');
+    await t.page.keyboard.press('Enter');
+    await t.until('the chat is in it', async () => (await inside('Autumn')).join() === 'Colors for leaves' || inside('Autumn'));
+    await t.until('and the box counts tokens', async () => /^\d+ tokens$/.test(await below()) || below());
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    t.is('the next chat starts without one', await below(), 'Folder');
+  },
+
+  async 'how full the context is'(t) {
+    const frame = await t.mock();
+    const tokens = () => frame.locator('.input-wrap [data-context]').innerText().then((s) => parseInt(s, 10));
+    const before = await tokens();
+    await frame.click('#chat-input');
+    await t.page.keyboard.type('One more question about teal');
+    await t.page.keyboard.press('Enter');
+    await t.until('the answer is there', quiet(frame));
+    await t.until('it grows', async () => (await tokens()) > before || tokens());
+    await frame.click('[data-context]');
+    const lines = (await frame.innerText('.tdp-menu')).trim().split(/\n+/), now = await tokens();
+    t.is('the sum', [lines[1], lines.slice(2).filter((line) => /^\d+$/.test(line)).reduce((sum, n) => sum + Number(n), 0)], [now + ' tokens', now]);
+    await t.page.keyboard.press('Escape');
+    await frame.click('#chat-input');
+    await t.page.keyboard.type('/status');
+    await t.page.keyboard.press('Enter');
+    t.is('Status says the same', (await frame.innerText('.input-wrap [data-box="status"]')).includes(now + ' tokens'), true);
+  },
+
+  async 'what is open beside a new chat is offered to it'(t) {
+    const frame = await t.mock();
+    const chips = () => frame.locator('.input-wrap [data-box="head"]').innerText().then((s) => s.replace(/\s+/g, ' ').trim());
+    await frame.evaluate(() => { window.__tdpOpenChat('new'); window.__tdpPages.open('library', { note: 'start' }, 'start'); });
+    t.is('a note in a tab', await chips(), '');
+    await frame.evaluate(() => window.__tdpPages.split(true));
+    t.is('and beside the chat', await chips(), 'Start here Note');
+    await frame.click('#chat-input');
+    await t.page.keyboard.type('What is this?');
+    await t.page.keyboard.press('Enter');
+    await frame.waitForSelector('#messages-container .message-listitem:has(.chat-user) >> text=Start here');
+    t.is('it went along', await chips(), '');
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    t.is('and is offered to the next chat', await chips(), 'Start here Note');
+    await frame.hover('.input-wrap [data-box="head"] button');
+    await frame.click('.input-wrap [aria-label="Remove File"]');
+    t.is('until it is taken off', await chips(), '');
   },
 
   async 'a side chat of its own'(t) {
     let frame = await t.mock();
     const before = await frame.locator('#messages-container .message-listitem').count();
     await frame.click('[aria-label="Split screen"]');
-    await frame.click('#side-chat-input');
+    await frame.click('#note-chat-input-side');
     await t.page.keyboard.type('Hello there');
     await t.page.keyboard.press('Enter');
     await t.until('it is answered', async () => (await frame.locator('.side-list .followup').count()) > 0);

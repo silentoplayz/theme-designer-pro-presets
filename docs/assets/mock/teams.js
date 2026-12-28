@@ -340,7 +340,7 @@ window.TDPMock.add({
     };
     function openDialog(kind, t) {
       // A folder made here is shared with the team. The dialog for it is the sidebar's
-      if (kind === 'folder') { T.newFolder(t.id); return; }
+      if (kind === 'folder') { T.newFolder({ team: t.id }); return; }
       st.dialog = { kind, id: t ? t.id : '', q: '', page: 'general', ...DIALOGS[kind].start(t) };
       T.save();
       drawDialog();

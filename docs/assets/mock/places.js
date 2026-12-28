@@ -522,14 +522,22 @@ window.TDPMock.add({
         arrange();
         chatsOf(f);
         T.save();
-        if (draft.team) window.dispatchEvent(new CustomEvent('tdp:folder', { detail: { folder: f.id, team: draft.team } }));
+        if (draft.team || draft.chat) window.dispatchEvent(new CustomEvent('tdp:folder', { detail: { folder: f.id, team: draft.team, chat: draft.chat } }));
       });
       const button = box.querySelector('[aria-label="Change folder icon"]');
       button.addEventListener('click', () => pickEmoji(button, (emoji) => { draft.icon = emoji; fill(button, emoji); T.save(); }));
     };
 
-    // From a team's page: the window says 'tdp:folder' once there is one
-    T.newFolder = (team) => show('folder', { team });
+    // T.newFolder({ team: id }) from a team's page, { chat: draft } from the message box of a new chat: the window
+    // says 'tdp:folder' once there is one
+    T.newFolder = (draft) => show('folder', draft);
+    // A chat that was just started goes into a folder
+    T.toFolder = (id, key, text) => {
+      const row = side.querySelector(`[data-chat="${key}"]`);
+      if (!folder(id)) return;
+      if (row) { folderBox(id).querySelector('.folder-children').prepend(row); arrange(); }
+      T.tasks.started(id, key, text);
+    };
 
     // ── A folder's page (chat/Placeholder/FolderPlaceholder.svelte), in the first tab ──
     // It stands where a chat does, so the message box stays below it
@@ -645,17 +653,17 @@ window.TDPMock.add({
     }
     window.addEventListener('tdp:chat', () => folderTab(openFolder()));
     window.addEventListener('tdp:tasks', () => { const f = openFolder(); if (f && msgs.querySelector('.folder-view') && !msgs.querySelector('.folder-view [data-tasks]')) drawFolder(f); });
-    // What is sent from a folder's page starts a chat in it
+    // What is sent from a folder's page starts a chat in it, and so does a new chat with a folder picked below its box
     const send = window.__tdpChat.send;
-    window.__tdpChat.send = (text, opts) => {
+    window.__tdpChat.send = (text, opts = {}) => {
       const f = openFolder();
       if (f) {
-        const key = window.__tdpChat.start(text), row = side.querySelector(`[data-chat="${key}"]`);
-        if (row) { folderBox(f.id).querySelector('.folder-children').prepend(row); arrange(); }
-        T.tasks.started(f.id, key, text);
+        const key = window.__tdpChat.start(text || opts.title);
+        T.toFolder(f.id, key, text);
         window.__tdpOpenChat(key);
       }
       send(text, opts);
+      if (!f && opts.folder) T.toFolder(opts.folder, window.__tdpChat.key(), text);
     };
     // The tab's own menu is the folder's then
     document.getElementById('chat-context-menu-button').addEventListener('click', (e) => {

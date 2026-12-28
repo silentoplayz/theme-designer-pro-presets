@@ -57,7 +57,6 @@
       'n-copied': path('M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20ZM15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9'),
       'n-canvas': svg('<path d="M21 9.6V20.4C21 20.7314 20.7314 21 20.4 21H9.6C9.26863 21 9 20.7314 9 20.4V9.6C9 9.26863 9.26863 9 9.6 9H20.4C20.7314 9 21 9.26863 21 9.6Z"></path><path d="M15 3.6V14.4C15 14.7314 14.7314 15 14.4 15H3.6C3.26863 15 3 14.7314 3 14.4V3.6C3 3.26863 3.26863 3 3.6 3H14.4C14.7314 3 15 3.26863 15 3.6Z"></path>'),
       'n-cube': path('m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9'),
-      'n-send': '<svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z" clip-rule="evenodd"></path></svg>',
     },
     // The editor brings the first rule itself, NoteItem.svelte and FolderTags.svelte the next ones
     css: `
@@ -917,7 +916,6 @@
 
       // ── The chat about a note, folded into a pill at the bottom ──
 
-      const MODELS = ['Preview Model', 'Preview Model Mini', 'Reasoning Model', 'Vision Model', 'Local Model'];
       const PROMPTS = ['Enhance this note and update it.', 'Summarize this note.', 'Extract action items from this note.'];
       // Answers that read the note, so that they are about what is in it
       function answer(note, question, text) {
@@ -936,16 +934,20 @@
       }
 
       function noteChat(root, note, text) {
-        const chat = note.chat || (note.chat = { open: false, draft: '', said: [], model: MODELS[0] });
-        const box = T.el(html`<div class="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col"></div>`);
-        let hovered = false, engaged = false, typing = 0;
+        const chat = note.chat || (note.chat = { open: false, said: [], model: 'Preview Model' });
+        const box = T.el(html`<div class="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col"><div data-fade></div><div class="relative flex justify-center"><div role="presentation" data-pane>
+          <button type="button" data-pill class="pointer-events-auto absolute bottom-3.5 left-1/2 z-10 flex h-6 w-32 -translate-x-1/2 items-center justify-center rounded-full bg-base-100/70 text-base-500 backdrop-blur-sm transition hover:text-base-800 dark:bg-base-800/60 dark:text-base-400 dark:hover:text-base-100">${icon('n-spark', 'size-3')}<span class="sr-only">Chat</span></button>
+          <div data-body class="flex min-h-0 flex-1 flex-col transition-[opacity,translate,visibility] duration-200"><div data-talk class="contents"></div><div data-input class="pb-[max(0.5rem,calc(env(safe-area-inset-bottom)/2))] z-10"></div></div>
+        </div></div></div>`);
+        const [fade, pane, pill, body, talk] = ['fade', 'pane', 'pill', 'body', 'talk'].map((name) => box.querySelector(`[data-${name}]`));
+        let hovered = false, engaged = false;
         const title = () => (chat.said.length ? chat.said[0].text : 'Chat');
         const ACTION = 'visible inline-flex size-7 shrink-0 items-center justify-center p-1.5 hover:bg-base-1000/5 dark:hover:bg-base-0/5 rounded-lg dark:hover:text-base-400 hover:text-base-600 transition';
 
         // A chat has the text of an item right in it, without the editor's paragraph
         const spoken = (md) => toHtml(md).replace(/<li><p>(.*?)<\/p>/g, '<li>$1');
         function message(said, i) {
-          if (said.me) return html`<div role="listitem" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full user-message group"><div class="flex-auto w-0 max-w-full ps-1"><div class="chat-user w-full min-w-full"><div class="bubble-row flex justify-end pb-1"><div class="rounded-3xl max-w-[90%] px-4 py-1.5 bg-base-50 dark:bg-base-850"><div class="markdown-prose msg-text"><p dir="auto">${said.text.split('\n').map((line, n) => html`${n ? raw('<br>') : ''}${line}`)}</p></div></div></div></div></div></div></div>`;
+          if (said.me) return html`<div role="listitem" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full user-message group"><div class="flex-auto w-0 max-w-full ps-1"><div class="chat-user w-full min-w-full">${raw(said.files || '')}${said.text && html`<div class="bubble-row flex justify-end pb-1"><div class="rounded-3xl max-w-[90%] px-4 py-1.5 bg-base-50 dark:bg-base-850"><div class="markdown-prose msg-text"><p dir="auto">${said.text.split('\n').map((line, n) => html`${n ? raw('<br>') : ''}${line}`)}</p></div></div></div>`}</div></div></div></div>`;
           return html`<div role="listitem" aria-live="polite" class="flex flex-col justify-between px-3.5 mb-3 w-full max-w-[58rem] mx-auto rounded-lg group message-listitem"><div class="flex w-full">
             <div class="shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5"><img alt="" draggable="false" src="${document.querySelector('.brand-dot img').src}" class="size-6 assistant-message-profile-image rounded-lg! object-cover rounded-2xl"></div>
             <div class="flex-auto w-0 ps-1 relative">
@@ -958,85 +960,50 @@
             </div>
           </div></div>`;
         }
-        function talk() {
+        function talked() {
           if (chat.said.length) return html`<div class="pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden px-2" id="note-messages-${note.id}" data-scroll><div class="w-full pt-4">${chat.said.map(message)}</div></div>`;
           return html`<div class="flex min-h-20 flex-1 flex-col overflow-y-auto px-5 pb-8"><div class="mt-auto w-full"><div class="mb-2 text-[0.75rem] text-base-300 dark:text-base-700">Suggested prompts</div><div class="flex flex-col">${PROMPTS.map((prompt) => html`<button type="button" data-prompt class="flex min-h-8 w-full items-center justify-between py-1 text-start text-[0.8125rem] leading-5 text-base-500 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300"><span class="min-w-0 truncate">${prompt}</span></button>`)}</div></div></div>`;
         }
-        function composer() {
-          return html`<div class="pb-[max(0.5rem,calc(env(safe-area-inset-bottom)/2))] z-10 px-2"><form class="w-full flex flex-col gap-1.5">
-            <div data-composer-id="note-chat-input-${note.id}" class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border border-base-200/60 dark:border-base-800/40 transition px-0.5 bg-base-0/80 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90 backdrop-blur-md dark:text-base-100">
-              <div class="px-2 relative"><div class="scrollbar-hidden bg-transparent dark:text-base-100 outline-hidden w-full pb-0.5 px-1 resize-none h-fit max-h-96 overflow-auto pt-2"><div dir="auto" class="relative w-full min-w-full input-prose min-h-fit h-full"><div contenteditable="true" role="textbox" id="note-chat-input-${note.id}" aria-multiline="true" aria-label="Send a Message" class="tiptap ProseMirror"><p data-placeholder="Send a Message">${chat.draft || raw('<br>')}</p></div></div></div></div>
-              <div class="flex justify-between mt-0.5 mb-2 mx-0.5 max-w-full" dir="ltr">
-                <div class="flex flex-1 items-center min-w-0"></div>
-                <div class="self-end flex space-x-1 me-1 min-w-0 gap-[0.03125rem] items-center">
-                  <button type="button" data-model aria-haspopup="listbox" class="focus-ring relative outline-hidden focus:outline-hidden me-2"><div class="flex w-full min-w-0 text-start bg-transparent items-center gap-1.5 rounded-lg ps-2 pe-1.5 py-1 text-[0.8125rem] font-normal text-base-600 transition-colors duration-100 hover:bg-base-50/40 hover:text-base-700 dark:text-base-300 dark:hover:bg-base-800/40 dark:hover:text-base-200 justify-between"><span class="min-w-0 flex-1 truncate">${chat.model}</span>${icon('down', 'ms-1 size-2.5 shrink-0 self-center')}</div></button>
-                  <button type="submit" aria-label="Send message" class="transition rounded-full p-[0.3125rem] self-center">${icon('n-send', 'size-5')}</button>
-                </div>
-              </div>
-            </div>
-          </form></div>`;
-        }
-        const SEND = { on: 'bg-base-1000 text-base-0 hover:bg-base-900 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100', off: 'text-base-0 bg-base-200 dark:text-base-900 dark:bg-base-700 disabled' };
-
         function draw() {
-          T.fill(box, html`<div data-fade class="${chat.open ? 'inset-x-0 bottom-0 h-36' : 'inset-0 transition-opacity duration-200'} absolute bg-linear-to-t from-base-0 from-40% to-transparent dark:from-base-900"></div>
-            <div class="relative flex justify-center"><div role="presentation" data-pane class="relative flex w-full max-w-3xl flex-col rounded-t-3xl border border-b-0 ${chat.open ? 'h-[min(60dvh,36rem)] border-base-100/40 bg-base-0 pt-1.5 dark:border-base-800/25 dark:bg-base-900' : 'border-transparent pt-8'}">
-              ${!chat.open && html`<button type="button" data-pill class="pointer-events-auto absolute bottom-3.5 left-1/2 z-10 flex h-6 w-32 -translate-x-1/2 items-center justify-center rounded-full bg-base-100/70 text-base-500 backdrop-blur-sm transition hover:text-base-800 dark:bg-base-800/60 dark:text-base-400 dark:hover:text-base-100">${icon('n-spark', 'size-3')}<span class="sr-only">Chat</span></button>`}
-              <div data-body class="flex min-h-0 flex-1 flex-col transition-[opacity,translate,visibility] duration-200">
-                ${chat.open
-                  ? html`<div class="h-8 shrink-0 flex items-center justify-between gap-2 border-b border-base-50/80 pb-1 text-base-700 dark:border-base-850/40 dark:text-base-200 px-4"><span class="min-w-0 truncate text-[0.8125rem] font-normal text-base-600 dark:text-base-300">${title()}</span><button type="button" data-fold aria-label="Collapse" class="rounded-md py-1 text-base-500 transition hover:text-base-900 dark:hover:text-base-0 px-0">${icon('down', 'size-4')}</button></div><div id="chat-pane" class="flex min-h-0 flex-col flex-auto z-10 w-full @container overflow-auto">${talk()}</div>`
-                  : html`<button type="button" data-fold aria-expanded="false" class="mb-0.5 ms-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 text-xs text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100">${icon('up', 'size-3 shrink-0')}<span class="truncate">${title()}</span><span class="sr-only">Expand</span></button>`}
-                ${composer()}
-              </div>
-            </div></div>`);
-          const scroll = box.querySelector('[data-scroll]');
-          if (scroll) scroll.scrollTop = scroll.scrollHeight;
-          write();
+          fade.className = `${chat.open ? 'inset-x-0 bottom-0 h-36' : 'inset-0 transition-opacity duration-200'} absolute bg-linear-to-t from-base-0 from-40% to-transparent dark:from-base-900`;
+          pane.className = `relative flex w-full max-w-3xl flex-col rounded-t-3xl border border-b-0 ${chat.open ? 'h-[min(60dvh,36rem)] border-base-100/40 bg-base-0 pt-1.5 dark:border-base-800/25 dark:bg-base-900' : 'border-transparent pt-8'}`;
+          T.fill(talk, chat.open
+            ? html`<div class="h-8 shrink-0 flex items-center justify-between gap-2 border-b border-base-50/80 pb-1 text-base-700 dark:border-base-850/40 dark:text-base-200 px-4"><span class="min-w-0 truncate text-[0.8125rem] font-normal text-base-600 dark:text-base-300">${title()}</span><button type="button" data-fold aria-label="Collapse" class="rounded-md py-1 text-base-500 transition hover:text-base-900 dark:hover:text-base-0 px-0">${icon('down', 'size-4')}</button></div><div id="chat-pane" class="flex min-h-0 flex-col flex-auto z-10 w-full @container overflow-auto">${talked()}</div>`
+            : html`<button type="button" data-fold aria-expanded="false" class="mb-0.5 ms-3 flex max-w-full items-center gap-1 self-start rounded-lg px-1.5 py-0.5 text-xs text-base-500 transition hover:text-base-800 dark:text-base-400 dark:hover:text-base-100">${icon('up', 'size-3 shrink-0')}<span class="truncate">${title()}</span><span class="sr-only">Expand</span></button>`);
+          toEnd();
           fold();
         }
-        const input = () => box.querySelector('[role=textbox]');
+        const toEnd = () => { const scroll = talk.querySelector('[data-scroll]'); if (scroll) scroll.scrollTop = scroll.scrollHeight; };
         const toggle = (el, names, on) => names.split(' ').forEach((name) => el.classList.toggle(name, on));
-        function write() {
-          const field = input(), send = box.querySelector('[type=submit]'), empty = !chat.draft.trim();
-          if (!field.firstElementChild) field.innerHTML = '<p data-placeholder="Send a Message"><br></p>';
-          field.firstElementChild.classList.toggle('is-editor-empty', !field.textContent);
-          send.disabled = empty;
-          toggle(send, SEND.on, !empty);
-          toggle(send, SEND.off, empty);
-        }
         function fold() {
-          const open = hovered || engaged || chat.open, pill = box.querySelector('[data-pill]');
-          if (pill) pill.hidden = open;
-          if (pill) toggle(pill, 'invisible', open);
-          toggle(box.querySelector('[data-pane]'), 'pointer-events-auto', open);
-          toggle(box.querySelector('[data-body]'), 'invisible translate-y-2 opacity-0', !open);
-          toggle(box.querySelector('[data-fade]'), 'opacity-0', !open);
+          const open = hovered || engaged || chat.open;
+          pill.hidden = open;
+          toggle(pill, 'invisible', open);
+          toggle(pane, 'pointer-events-auto', open);
+          toggle(body, 'invisible translate-y-2 opacity-0', !open);
+          toggle(fade, 'opacity-0', !open);
         }
-        function send(words) {
-          if (!words.trim() || typing) return;
-          const reply = { by: chat.model, text: answer(note, words, text) };
-          chat.said.push({ me: true, text: words.trim() }, reply);
-          chat.draft = '';
+        function send(words, { files, model } = {}) {
+          const reply = { by: model || chat.model, text: answer(note, words, text) };
+          chat.said.push({ me: true, text: words, files }, reply);
           chat.open = true;
           draw();
-          input().focus();
           T.save();
-          const prose = box.querySelector(`[data-said="${chat.said.length - 1}"]`), actions = prose.closest('.message-listitem').querySelector('[data-actions]');
-          const parts = reply.text.split(/(?<=\s)/);
+          const prose = talk.querySelector(`[data-said="${chat.said.length - 1}"]`), actions = prose.closest('.message-listitem').querySelector('[data-actions]');
+          const parts = reply.text.split(/(?<=\s)/), { reply: say } = window.__tdpChat;
           let shown = 0;
           prose.textContent = '';
           actions.hidden = true;
-          typing = setInterval(() => {
+          // The box shows Stop until this is over, and Stop keeps what is there by then
+          function over() { prose.innerHTML = spoken(reply.text); actions.hidden = false; toEnd(); }
+          function tick() {
             shown += 2;
-            const end = shown >= parts.length || !prose.isConnected;
-            prose.innerHTML = spoken(parts.slice(0, end ? parts.length : shown).join(''));
-            const scroll = box.querySelector('[data-scroll]');
-            if (scroll) scroll.scrollTop = scroll.scrollHeight;
-            if (!end) return;
-            clearInterval(typing);
-            typing = 0;
-            actions.hidden = false;
-          }, 40);
+            if (shown >= parts.length || !prose.isConnected) { over(); say(talk, null); return; }
+            prose.innerHTML = spoken(parts.slice(0, shown).join(''));
+            toEnd();
+            talk.tdpReply.timer = setTimeout(tick, 40);
+          }
+          say(talk, { timer: setTimeout(tick, 40), keep() { reply.text = parts.slice(0, shown).join(''); over(); T.save(); } });
         }
 
         const hover = (over) => { if (over !== hovered) { hovered = over; fold(); } };
@@ -1044,22 +1011,17 @@
         root.addEventListener('pointerleave', () => hover(false));
         box.addEventListener('focusin', () => { engaged = true; fold(); });
         root.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) { engaged = false; fold(); } });
-        T.on(box, 'click', '[data-pill]', () => { engaged = true; fold(); input().focus({ preventScroll: true }); });
+        T.on(box, 'click', '[data-pill]', () => { engaged = true; fold(); input.edit.focus({ preventScroll: true }); });
         T.on(box, 'click', '[data-fold]', () => { chat.open = !chat.open; engaged = true; draw(); T.save(); });
-        T.on(box, 'click', '[data-prompt]', (hit) => send(hit.textContent));
-        T.on(box, 'click', '[data-model]', (hit) => T.menu(hit, MODELS.map((name) => ({ label: name, on: name === chat.model, run() { hit.querySelector('span').textContent = chat.model = name; T.save(); } }))));
+        T.on(box, 'click', '[data-prompt]', (hit) => input.say(hit.textContent));
         T.on(box, 'click', '[data-insert]', (hit) => text.append(toHtml(chat.said[hit.dataset.insert].text)));
         T.on(box, 'click', '[data-copy]', () => T.toast('Copying to clipboard was successful!'));
-        T.on(box, 'submit', 'form', (form, e) => { e.preventDefault(); send(chat.draft); });
-        T.on(box, 'input', '[role=textbox]', (field) => { chat.draft = field.innerText.replace(/\n$/, ''); write(); T.save(); });
-        T.on(box, 'keydown', '[role=textbox]', (field, e) => {
-          if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-          e.preventDefault();
-          if (T.pref('Input/Enter Key Behavior', 'Enter to Send') !== 'Enter to Send' && !e.ctrlKey && !e.metaKey) document.execCommand('insertParagraph');
-          else send(chat.draft);
-        });
-        T.on(box, 'paste', '[role=textbox]', (field, e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
         root.append(box);
+        // The box of every chat, from composer.js
+        const input = T.messageBox(box.querySelector('[data-input]'), 'note-chat-input-' + note.id, {
+          note: true, side: true, list: talk, key: () => (chat.said.length ? note.id : ''), draft: () => 'note:' + note.id, send,
+          model: { now: () => chat.model, pick(name) { chat.model = name; T.save(); } },
+        });
         draw();
       }
 

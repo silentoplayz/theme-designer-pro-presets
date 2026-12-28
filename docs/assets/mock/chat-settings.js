@@ -95,8 +95,8 @@ body.widescreen .set-scroll:not(.wide, :has(.set-own)) { padding: 0 20px; }
       row.lastElementChild.append(...kids);
     }
 
-    // Rows of a chat, and what only the direction changes: messages of channels and the box of a note's chat
-    const ROWS = '.message-listitem, .ch-message, [data-composer-id^="note-chat"]';
+    // Rows of a chat, and what only the direction changes: messages of channels
+    const ROWS = '.message-listitem, .ch-message';
     function dress(row) {
       if (!row.matches('.message-listitem')) { direct(row.querySelector(':scope > .flex.w-full') || row, now.direction); return; }
       // Search shows a chat small, and always with bubbles

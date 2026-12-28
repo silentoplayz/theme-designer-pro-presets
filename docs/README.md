@@ -130,6 +130,7 @@ The home page's demo uses the same mock. Its sliders, and those of Surfaces, cha
 ### Working on the mock
 
 - `assets/preview.js` holds the chat, the sidebar and Settings, and builds the frame. Each page is a file in `assets/mock/`, on the framework in `core.js`, whose first lines explain it.
+- The message box (`composer.js`) and Voice mode (`call.js`) follow Open WebUI's dev version of December 2026, commit `5a07623c`, the rest 0.14.3. Voice mode asks for no microphone and no camera: who calls is made up.
 - The pages use Open WebUI's own markup and class names. Its rules for them are in `assets/mock/open-webui.js`, taken out of a running Open WebUI. After using a class for the first time, run `node scripts/mock-css.js http://address-of-an-open-webui`.
 - `surfaces.js` has the layers, looks and rules of the designer's **Surfaces** tab, for the mock and for the Studio's sidebar. `npm test` compares them with the event function. Where the mock's markup differs from Open WebUI's, add the place to `HERE`.
 - `backgrounds.js` has the designer's **Backgrounds** tab and draws its pictures. They stay in the frame: the page around it, the downloaded theme and a shared link know nothing of them, because in the designer they aren't part of a theme either. `npm test` compares its texts and its list of pages with the event function.

@@ -110,6 +110,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 .submenu .pm-check { width: 0.75rem; height: 0.75rem; }
 .page-menu .pm-check { width: 0.875rem; height: 0.875rem; margin-left: auto; }
 .tdp-menu.page-popup { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.light .tdp-menu.page-popup { color: #000; }
 .tdp-menu.choices { overflow-y: auto; max-width: calc(100vw - 1rem); scrollbar-width: thin; }
 .choices .mi { flex-shrink: 0; }
 .tdp-menu .mi[hidden] { display: none; }
@@ -220,6 +221,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
         row.classList.toggle('selected', is);
       });
       if (active) active.el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      window.dispatchEvent(new Event('tdp:tabs'));
     }
     function select(tab) {
       // Split, the chat stays in view beside the last page
@@ -237,6 +239,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       tab.title = text;
       tab.el.querySelector('.t').textContent = text;
       tab.el.querySelector('.tab-x').setAttribute('aria-label', 'Close ' + text);
+      window.dispatchEvent(new Event('tdp:tabs'));
     }
     function draw(tab, params) {
       tab.params = params || {};
@@ -427,10 +430,12 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       M.show('page-' + (opts && opts.align || 'end'), trigger, null, Object.assign({ items: items, trigger: trigger }, opts));
     }
     // T.popup(button, function (box) { T.fill(box, ...); T.on(box, ...); }, { align: 'start', cls: 'w-52' })
-    // The same frame around a content of your own. T.closeMenu() closes it
+    // The same frame around a content of your own. T.closeMenu() closes it. side: 'top' opens it above the button
+    // wherever it fits, gap says how far off and pad how close to the window's edge, label makes a dialog of it, and with back() Escape goes back a page: it says whether it did
     ['start', 'end'].forEach(function (align) {
       M.register('popup-' + align, { align: align, gap: 4, pad: 8 }, function (box, ctx) {
         box.className = 'tdp-menu owui page-popup';
+        if (ctx.label) { box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', ctx.label); }
         box.innerHTML = '<div class="app-dropdown-menu select-none rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg ' + (ctx.cls || '') + '"></div>';
         ctx.draw(box.firstChild);
       });

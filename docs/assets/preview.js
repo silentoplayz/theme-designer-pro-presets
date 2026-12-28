@@ -731,14 +731,18 @@ nav.is-new .nav-chat-menu { display: none; }
 #controls-pane.controls-pop { position: fixed; z-index: 9999; width: 17.5rem; max-width: calc(100vw - 2rem); max-height: min(21rem, var(--room, 100dvh)); overflow-y: auto; padding: 2px; border-radius: 12px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); background: var(--color-base-${isLight ? '0' : '850'}); color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); scrollbar-width: thin; }
 #controls-pane.controls-pop[hidden] { display: none; }
 .controls-pop .cc-top { display: flex; align-items: center; gap: 8px; width: 100%; height: 1.6875rem; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 0.8125rem; cursor: pointer; }
-.controls-pop .cc-top span:first-child { flex: 1; text-align: left; }
-.controls-pop .cc-top svg { width: 0.625rem; height: 0.625rem; }
+.controls-pop .cc-top span:first-child { margin-right: auto; color: var(--color-base-${isLight ? '700' : '100'}); font-size: 0.75rem; text-decoration: underline dotted ${isLight ? 'color-mix(in oklab, var(--color-base-400) 70%, transparent)' : 'var(--color-base-500)'}; text-underline-offset: 4px; }
+.controls-pop .cc-top svg { width: 0.875rem; height: 0.875rem; color: var(--color-base-400); stroke-width: 1.5; }
 .controls-pop .cc-top .down, .controls-pop.folded .cc-top .up { display: none; }
 .controls-pop.folded .cc-top .down { display: flex; }
 .controls-pop.folded .cc-body { display: none; }
-.controls-pop .cc-body { flex: none; overflow: visible; padding: 2px 6px 4px; }
+.controls-pop .cc-body { flex: none; overflow: visible; padding: 2px 8px 6px; }
+.controls-pop :is(.cc-head, .cc-content textarea) { line-height: 1rem; }
+.controls-pop .cc-content textarea { appearance: none; resize: none; }
+.controls-pop .cc-content { line-height: 1.25rem; }
+.controls-pop .cc-content textarea::placeholder { color: var(--color-base-400); }
 /* svelte-sonner, top right: rounded-2xl border p-3 text-[0.8125rem] */
-.tdp-toasts { position: fixed; top: 32px; right: 32px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; width: 356px; max-width: calc(100vw - 32px); pointer-events: none; }
+.tdp-toasts { position: fixed; top: 32px; right: 32px; z-index: 10004; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; width: 356px; max-width: calc(100vw - 32px); pointer-events: none; }
 .tdp-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 16px; border: 1px solid var(--color-base-${isLight ? '100' : '800'}); background: var(--color-base-${isLight ? '0' : '850'}); color: var(--color-base-${isLight ? '800' : '100'}); font-size: 0.8125rem; font-weight: 500; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); animation: tdp-toast-in 0.2s ease-out; transition: opacity 0.2s, transform 0.2s; }
 .tdp-toast.out { opacity: 0; transform: translateY(-6px); }
 .tdp-toast .ok { display: flex; color: oklch(0.723 0.219 149.579); }
@@ -977,7 +981,7 @@ nav .temp-chat > span { display: flex; }
 
 /* Tooltip.svelte -> tippy theme 'dark' (app.css:379): rounded-lg bg-gray-950
    text-xs border border-gray-900 shadow-xl, content padding 5px 9px */
-#tdp-tooltip { position: fixed; z-index: 10001; width: max-content; max-width: 300px; pointer-events: none; opacity: 0; transition: opacity 0.1s; }
+#tdp-tooltip { position: fixed; z-index: 10003; width: max-content; max-width: 300px; pointer-events: none; opacity: 0; transition: opacity 0.1s; }
 .tippy-box { color: #fff; line-height: 1.35; white-space: pre-line; }
 .tippy-box[data-theme~='dark'] { border-radius: 8px; background: var(--color-base-950); border: 1px solid var(--color-base-900); font-size: 0.75rem; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
 .tippy-content { padding: 5px 9px; }
@@ -1449,7 +1453,7 @@ ${DRAW.script()}
     if (slot && inputWrap) slot.appendChild(inputWrap);
     msgs.scrollTop = 0;
     sendContext(true);
-    window.dispatchEvent(new CustomEvent('tdp:chat', { detail: key }));
+    window.dispatchEvent(new CustomEvent('tdp:chat', { detail: { key: key, back: !!back } }));
     try { parent.postMessage({ __tdpPreview: true, kind: 'chatchange', chat: key }, '*'); } catch (e) {}
   }
 
@@ -1815,6 +1819,7 @@ ${DRAW.script()}
     var tw = tip.offsetWidth, th = tip.offsetHeight, x, y;
     if (p === 'bottom') { x = r.left + r.width / 2 - tw / 2; y = r.bottom + 6; }
     else if (p === 'right') { x = r.right + 6; y = r.top + r.height / 2 - th / 2; }
+    else if (p === 'top-start') { x = r.left; y = r.top - th - 6; }
     else { x = r.left + r.width / 2 - tw / 2; y = r.top - th - 6; }
     x = Math.max(4, Math.min(x, window.innerWidth - tw - 4));
     y = Math.max(4, Math.min(y, window.innerHeight - th - 4));
@@ -1822,6 +1827,8 @@ ${DRAW.script()}
     tip.style.top = y + 'px';
   });
   document.addEventListener('mouseleave', function () { current = null; tip.classList.remove('show'); }, true);
+  // Tippy's hideOnClick: it comes back with the next hover
+  document.addEventListener('mousedown', function () { tip.classList.remove('show'); }, true);
 })();
 
 // Menus open and close here: the sidebar's, and those that other parts register.
@@ -1882,13 +1889,14 @@ ${DRAW.script()}
     // An end-aligned menu is placed by its right edge, so only that side
     // keeps the gap from the window
     var left = spec.align === 'end' ? r.right - w : r.left;
-    left = Math.min(left, window.innerWidth - w - spec.pad);
-    if (spec.align !== 'end') left = Math.max(spec.pad, left);
+    var pad = open.ctx.pad || spec.pad;
+    left = Math.min(left, window.innerWidth - w - pad);
+    if (spec.align !== 'end') left = Math.max(pad, left);
     left = Math.max(4, left);
     var below = window.innerHeight - r.bottom;
     // Dropdown.svelte: upward only where it doesn't fit below and has more room above
-    var up = below < h + spec.gap && r.top > below;
-    var top = up ? r.top - spec.gap - h : r.bottom + spec.gap;
+    var up = open.ctx.side === 'top' ? r.top >= h + spec.gap || r.top > below : below < h + spec.gap && r.top > below;
+    var gap = open.ctx.gap || spec.gap, top = up ? r.top - gap - h : r.bottom + gap;
     el.style.left = left + 'px';
     el.style.top = Math.max(8, top) + 'px';
   }
@@ -1928,7 +1936,11 @@ ${DRAW.script()}
   // Escape closes the menu, and goes no further: the page around the
   // preview would take it as closing the whole preview
   window.addEventListener('keydown', function (e) {
-    if (open && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+    if (!open || e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    // A menu with pages goes back one first
+    if (!open.ctx.back || !open.ctx.back()) close();
   }, true);
   // Up and Down walk through its rows
   window.addEventListener('keydown', function (e) {
@@ -2168,6 +2180,7 @@ ${DRAW.script()}
   // ---- Chat Controls ----
 
   var pane = document.getElementById('controls-pane');
+  // The button it hangs on: each message box has one (mock/composer.js)
   var ctrlBtn = document.getElementById('chat-controls-button');
 
   // AdvancedParams.svelte for an admin, in order: cycling rows step through
@@ -2261,12 +2274,12 @@ ${DRAW.script()}
   }
 
   // MessageInput.svelte on dev: Model controls opens ModelControls.svelte
-  // as a w-70 dropdown above the button, its right edge by the button's,
-  // not the side pane it used to be
+  // as a w-70 dropdown by the button, right edge on right edge, not the side
+  // pane it used to be
   function placeControls() {
     if (pane.hidden) return;
     var r = ctrlBtn.getBoundingClientRect();
-    var left = Math.max(16, Math.min(r.right + 8 - pane.offsetWidth, window.innerWidth - pane.offsetWidth - 16));
+    var left = Math.max(16, Math.min(r.right - pane.offsetWidth, window.innerWidth - pane.offsetWidth - 16));
     // Held by the edge at the button, it grows away from it as its sections open
     var room = { above: r.top - 12, below: window.innerHeight - r.bottom - 12 };
     var above = room.above >= room.below;
@@ -2303,7 +2316,13 @@ ${DRAW.script()}
       if (other) other.value = t.value;
       ST.save();
     });
-    ctrlBtn.addEventListener('click', function () { setControls(pane.hidden); });
+    document.addEventListener('click', function (e) {
+      var button = closest(e, '[data-controls]');
+      if (!button) return;
+      var on = pane.hidden || button !== ctrlBtn;
+      if (button !== ctrlBtn) { ctrlBtn.setAttribute('aria-expanded', 'false'); ctrlBtn = button; }
+      setControls(on);
+    });
     pane.addEventListener('click', function (e) {
       var top = closest(e, '.cc-top');
       if (top) { var on0 = !pane.classList.contains('folded'); pane.classList.toggle('folded', on0); top.setAttribute('aria-expanded', !on0); placeControls(); return; }

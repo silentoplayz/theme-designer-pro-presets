@@ -136,7 +136,7 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
         ['.message-listitem .buttons > button', 'visible', 'hover-reveal'],
         ['.message-listitem .edit-form', FOCUS, ''],
         // MessageInput, FileItem, AttachWebpageModal, UserStatusModal
-        ['[data-composer-id]', FOCUS + ' [&_.ProseMirror:focus-visible]:outline-none!', ''],
+        ['[data-box="card"]', FOCUS + ' [&_.ProseMirror:focus-visible]:outline-none!', ''],
         ['[data-remove][aria-label="Remove File"]', '', 'hover-reveal transition'],
         ['label[for="webpage-url"]', 'text-base-800 dark:text-base-100', 'text-base-500'],
         ['#webpage-url, #status-message', FIELD, BARE],
