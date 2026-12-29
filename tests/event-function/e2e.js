@@ -67,7 +67,7 @@ async function setUpAccounts() {
   }
   // Open WebUI shows an admin its What's New window until this is saved, and
   // that window takes the keystrokes a test types into a chat
-  const { version } = (await api('GET', '/api/config')).json;
+  ({ version } = (await api('GET', '/api/config', undefined, admin)).json);  // later than 0.14.3 it tells only who is signed in
   await api('POST', '/api/v1/users/user/settings/update', { ui: { version } }, admin);
   return { admin, user };
 }
@@ -203,11 +203,11 @@ async function signInWithForm(page, account) {
 
 // Whether the Open WebUI under test is this version or a later one, for the
 // tests of something its older releases don't have
-let version = null;
+let version = null;  // as Open WebUI says it, once the accounts are there
 async function since(wanted) {
-  if (!version) version = String((await api('GET', '/api/config')).json.version).split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+  const has = version.split(/[.-]/).map((n) => parseInt(n, 10) || 0);
   const want = wanted.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((version[i] || 0) !== want[i]) return (version[i] || 0) > want[i];
+  for (let i = 0; i < 3; i++) if ((has[i] || 0) !== want[i]) return (has[i] || 0) > want[i];
   return true;
 }
 
