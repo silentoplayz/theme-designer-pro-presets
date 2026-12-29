@@ -276,7 +276,7 @@ async function setUp() {
   });
 
   await test('a theme for a mode Open WebUI no longer has goes to the one people see: a black Dark for OLED, Light for Her', async () => {
-    const page = await pageFor(auth.user), {version} = (await api('GET', '/api/version')).json;
+    const page = await pageFor(auth.user), {version} = (await api('GET', '/api/version', auth.user)).json;
     for (const [i, [asked, mode, other, ground]] of [['oled', 'dark', 'light', [0, 0, 0]], ['her', 'light', 'dark']].entries()) {
       const before = await personalState(auth.user);
       await ask(page, 'THEME ' + JSON.stringify({name: 'Night Shift', hue: 140, chroma: 20, lightness: 14, background: '', glass: false, mode: asked}));
@@ -547,7 +547,7 @@ self.onmessage = (e) => {
   })(SKILL_DIR).map(f => path.relative(SKILL_DIR, f).split(path.sep).join('/')).sort();
 
   await test('the theme-designer-pro skill imports into Open WebUI with all its files', async () => {
-    const version = (await (await fetch(base + '/api/version')).json()).version;
+    const {version} = (await api('GET', '/api/version', auth.admin)).json;
     if (/^0\.11\./.test(version)) { console.log('  (skipped: skills with files need Open WebUI 0.12)'); return; }
     // As the Workspace's folder import sends it
     const form = () => {
