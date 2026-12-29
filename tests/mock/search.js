@@ -180,7 +180,7 @@ module.exports = {
   async 'a chat\'s Download says that nothing can be saved, in the sidebar and in its tab'(t) {
     const frame = await t.mock();
     for (const opens of ['.side-item[data-chat="oklch"] .chat-menu-btn', '.nav-chat-menu']) {
-      await frame.evaluate((s) => document.querySelector(s).click(), opens);
+      await frame.evaluate((s) => { const button = document.querySelector(s); button.scrollIntoView({ block: 'center' }); button.click(); }, opens);
       await frame.hover('.chat-menu [data-sub="download"]');
       await frame.click('text=Plain text (.txt)');
       await t.until('the notice', async () => { const got = await frame.evaluate(() => [...document.querySelectorAll('.tdp-toast')].map((x) => x.textContent).join()); return /can’t open or save files/.test(got) || got; });

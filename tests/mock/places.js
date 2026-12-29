@@ -229,4 +229,21 @@ module.exports = {
     await frame.locator('.tdp-menu .mi:visible', { hasText: 'Medium' }).click();
     await t.until('only those of medium priority', async () => (await frame.locator('article[data-folder-item]').count()) === 1 || frame.locator('article[data-folder-item]').count());
   },
+  async 'a folder, a note, a canvas and an artifact are pinned beside chats, open from there and can be taken off'(t) {
+    let frame = await t.mock();
+    const rows = () => text(frame, '[data-section-id="pinned"] .side-item .label');
+    const all = ['Theme work', 'Start here', 'Brand palette v2', 'Weekly theme digest', 'Where did my theme go?', 'Contrast checker'];
+    await t.until('all of them', async () => (await rows()).length === all.length);
+    t.is('the pins', await rows(), all);
+    for (const name of ['Start here', 'Where did my theme go?', 'Contrast checker']) {
+      await frame.locator('[data-section-id="pinned"] .side-item', { hasText: name }).click();
+      await t.until(name, () => frame.locator('.page-view:not([hidden])').evaluateAll((list, title) => list.some((view) => view.textContent.includes(title) || [...view.querySelectorAll('input, textarea')].some((field) => field.value === title)), name));
+    }
+    const row = frame.locator('[data-section-id="pinned"] .side-item', { hasText: 'Contrast checker' });
+    await row.hover();
+    await row.getByLabel('Unpin').click();
+    t.is('without the artifact', await rows(), all.slice(0, 5));
+    frame = await t.mode('light');
+    t.is('in the other mode', await rows(), all.slice(0, 5));
+  },
 };

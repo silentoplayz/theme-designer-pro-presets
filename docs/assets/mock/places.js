@@ -578,7 +578,7 @@ window.TDPMock.add({
       if (beside) beside[after ? 'after' : 'before'](row); else rows('pinned').prepend(row);
       sideChanged();
     }
-    side.addEventListener('dragover', (e) => { const hit = landing(e); lit(hit); if (hit) e.preventDefault(); });
+    ['dragenter', 'dragover'].forEach((type) => side.addEventListener(type, (e) => { const hit = landing(e); lit(hit); if (hit) e.preventDefault(); }));
     side.addEventListener('dragleave', (e) => { if (!side.contains(e.relatedTarget)) lit(); });
     side.addEventListener('drop', (e) => { const hit = landing(e); if (hit) { e.preventDefault(); hit.run(); } });
 
@@ -1677,6 +1677,14 @@ window.TDPMock.add({
       };
       add('theme-work', 'launch', 'Launch checklist', 5, 9);
       T.contents.chats.filter((chat) => chat.folder).forEach((chat) => add(chat.folder, chat.key, chat.title, chat.days, chat.made));
+      // Everything that can be pinned is there from the start. The Library may start after this
+      setTimeout(() => {
+        const last = rows('pinned').lastElementChild;
+        ['start', 'where-it-went', 'contrast-checker'].forEach((id) => keepPinned({ type: 'note', id }, last, true));
+        rows('pinned').prepend(rows('pinned').querySelector('[data-own="start"]'));
+        pinFolder(folder('theme-work'), true);
+        last.after(rows('pinned').querySelector('[data-own="where-it-went"]'));
+      });
     }
     side.addEventListener('scroll', () => fadeTop.classList.toggle('invisible', side.scrollTop === 0), { passive: true });
     const fadeTop = el(html`<div class="invisible sidebar-bg-gradient-to-b bg-linear-to-b from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mb-6"></div>`);

@@ -294,9 +294,11 @@
       function pin(note) {
         const row = pinned(note.id);
         if (row) row.remove();
-        else pins.prepend(T.el(html`<div class="side-item" role="button" data-page="${kindOf(note)}" data-own="${note.id}" data-params="${JSON.stringify({ [kindOf(note) === 'library' ? 'note' : 'id']: note.id })}">${icon({ library: 'notes', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)])} <span class="label">${note.title}</span></div>`));
+        else pins.prepend(T.el(html`<div class="side-item" role="button" data-page="${kindOf(note)}" data-own="${note.id}" data-params="${JSON.stringify({ [kindOf(note) === 'library' ? 'note' : 'id']: note.id })}">${icon({ library: 'notes', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)])} <span class="label">${note.title}</span><button type="button" class="unpin" aria-label="Unpin" data-tip="Unpin" data-unpin-own>${icon('p-close', 'size-3.5')}</button></div>`));
         window.dispatchEvent(new Event('tdp:side'));
       }
+      // Before the sidebar opens the row
+      if (pins) pins.addEventListener('click', (e) => { const hit = e.target.closest('[data-unpin-own]'); if (hit) { e.stopPropagation(); pin(itemOf(hit.parentElement.dataset.own)); T.save(); } }, true);
       function rename(note, title) {
         note.title = title;
         note.at = Date.now();
