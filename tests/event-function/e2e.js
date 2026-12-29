@@ -1502,6 +1502,26 @@ test('the instance designer says that an admin\'s own theme covers this one for 
   }
 });
 
+test('a dialog closes with a click beside it, not when the mouse is dragged into it or out of it', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openDesigner(admin);
+  const names = ['save-modal', 'json-view-modal'];
+  const isOpen = (id) => page.evaluate((name) => getComputedStyle(document.getElementById(name)).display !== 'none', id);
+  for (const id of names) {
+    await page.evaluate((name) => Dialog.show(name), id);
+    const box = await page.locator(`#${id} > div`).first().boundingBox();
+    const inside = [box.x + box.width / 2, box.y + 12], beside = [Math.max(3, box.x / 2), box.y + 12];
+    const drag = async (from, to) => { await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, { steps: 4 }); await page.mouse.up(); };
+    await drag(beside, inside);
+    if (!await isOpen(id)) throw new Error(`${id} closed when the mouse was let go inside it`);
+    await drag(inside, beside);
+    if (!await isOpen(id)) throw new Error(`${id} closed when the mouse was pressed inside it`);
+    await page.mouse.click(...beside);
+    if (await isOpen(id)) throw new Error(`${id} stayed open after a click beside it`);
+  }
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+});
+
 test('a user without the Admin tab sees a ring for the instance theme', async ({ admin, user }) => {
   await saveTheme(admin, markerTheme('instance'));
   await removePersonalTheme(user);

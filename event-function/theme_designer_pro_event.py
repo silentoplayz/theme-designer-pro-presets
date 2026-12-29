@@ -10661,10 +10661,17 @@ const Dialog = (() => {
         to?.focus();
     }
 
+    // A press beside a dialog that is let go inside it, or the other way round as
+    // when text is selected, comes as a click on what holds both: the space beside
+    // the dialog. Only one that begins and ends there closes it.
+    let pressed = null;
+    const onPress = (event) => { pressed = event.target; };
+    const onRelease = (event) => { if (event.target !== pressed) pressed = null; };
+
     function onClick(event) {
         const button = event.target.closest('[data-dismiss]');
         if (button) hide(button.dataset.dismiss);
-        else if (event.target.matches('.modal-overlay')) dismiss(event.target);
+        else if (event.target.matches('.modal-overlay') && event.target === pressed) dismiss(event.target);
     }
 
     // ── Questions ──
@@ -10781,6 +10788,8 @@ const Dialog = (() => {
         });
         document.addEventListener('keydown', onTab);
         window.addEventListener('keydown', onKey);
+        document.addEventListener('mousedown', onPress, { capture: true });
+        document.addEventListener('mouseup', onRelease, { capture: true });
         document.body.addEventListener('click', onClick);
     }
 
