@@ -205,6 +205,17 @@ window.TDPMock.add({
       },
     });
 
+    // ── A picture in a message, after common/ImagePreview.svelte ──
+
+    document.addEventListener('click', (e) => {
+      const hit = e.target.closest && e.target.closest('button[data-shown]');
+      if (!hit) return;
+      const src = T.contents.pictures[hit.dataset.shown], alt = hit.firstElementChild.alt, button = 'flex size-7 items-center justify-center rounded-full border border-base-100 bg-base-0 text-base-700 dark:border-base-850 dark:bg-base-950 dark:text-base-200';
+      const box = T.modal(html`<div class="fixed inset-0 flex items-center justify-center px-4 py-16"><div class="absolute top-3 end-3 z-20 flex items-center gap-1 select-none"><a class="${button}" aria-label="Download" data-tip="Download" href="${src}" download="${hit.dataset.shown}.svg">${icon('download', 'size-3')}</a><button type="button" class="${button}" aria-label="Close" data-tip="Close" data-close>${icon('x', 'size-3')}</button></div><img src="${src}" alt="${alt}" class="block max-h-full max-w-full select-none" style="width:min(100%, 60rem)" draggable="false"></div>`, 'bare');
+      box.setAttribute('aria-label', alt);
+      box.addEventListener('click', (ev) => { if (!ev.target.closest('a, img')) T.closeModal(); });
+    });
+
     // ── An artifact ──
 
     // The colors it can use, as the theme has them now

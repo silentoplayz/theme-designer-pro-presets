@@ -1,0 +1,159 @@
+{
+ "title": "Off, on and a new version",
+ "by": "Priya Nair",
+ "age": "19d",
+ "made": "160d",
+ "folder": "help-desk",
+ "nodes": [
+  {
+   "id": "w0",
+   "kind": "",
+   "color": 2,
+   "x": 0,
+   "y": 0,
+   "w": 260,
+   "h": 84,
+   "text": "You switch the function off"
+  },
+  {
+   "id": "h0",
+   "kind": "",
+   "color": 0,
+   "x": 350,
+   "y": 0,
+   "w": 320,
+   "h": 84,
+   "text": "Open pages take the theme off at once. The files stay."
+  },
+  {
+   "id": "w1",
+   "kind": "",
+   "color": 4,
+   "x": 0,
+   "y": 110,
+   "w": 260,
+   "h": 84,
+   "text": "You switch it on again"
+  },
+  {
+   "id": "h1",
+   "kind": "",
+   "color": 0,
+   "x": 350,
+   "y": 110,
+   "w": 320,
+   "h": 84,
+   "text": "The saved theme is back on every open page."
+  },
+  {
+   "id": "w2",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 220,
+   "w": 260,
+   "h": 84,
+   "text": "You save a new version of its code"
+  },
+  {
+   "id": "h2",
+   "kind": "",
+   "color": 0,
+   "x": 350,
+   "y": 220,
+   "w": 320,
+   "h": 84,
+   "text": "It takes over without a restart. Reload pages that are open, so that they get the new script too."
+  },
+  {
+   "id": "w3",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 330,
+   "w": 260,
+   "h": 84,
+   "text": "The new code has a mistake"
+  },
+  {
+   "id": "h3",
+   "kind": "",
+   "color": 0,
+   "x": 350,
+   "y": 330,
+   "w": 320,
+   "h": 84,
+   "text": "The editor shows it, and the version that was running stays."
+  },
+  {
+   "id": "w4",
+   "kind": "",
+   "color": 1,
+   "x": 0,
+   "y": 440,
+   "w": 260,
+   "h": 84,
+   "text": "You use Factory Reset"
+  },
+  {
+   "id": "h4",
+   "kind": "",
+   "color": 0,
+   "x": 350,
+   "y": 440,
+   "w": 320,
+   "h": 84,
+   "text": "The theme everyone sees, its galleries and its pictures are gone. Themes of people’s own stay."
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 1,
+   "x": 750,
+   "y": -12,
+   "w": 260,
+   "h": 108,
+   "text": "Deleting it? Switch it off first. Open WebUI doesn’t tell a function that it was deleted."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 3,
+   "x": 750,
+   "y": 208,
+   "w": 260,
+   "h": 108,
+   "text": "Several workers? With Redis the others load the new code too. Without it, each does so with its next event."
+  }
+ ],
+ "edges": [
+  {
+   "from": "w0",
+   "to": "h0"
+  },
+  {
+   "from": "w1",
+   "to": "h1"
+  },
+  {
+   "from": "w2",
+   "to": "h2"
+  },
+  {
+   "from": "w3",
+   "to": "h3"
+  },
+  {
+   "from": "w4",
+   "to": "h4"
+  },
+  {
+   "from": "s1",
+   "to": "h0"
+  },
+  {
+   "from": "s2",
+   "to": "h2"
+  }
+ ]
+}

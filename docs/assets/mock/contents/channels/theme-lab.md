@@ -19,5 +19,13 @@ I'd live there. Can it do Light as well?
 ### You, 97d 20:33
 It does both. Same hue, chroma 11, lightness 20.
 
+## Mia Chen, 95d 21:14
+I couldn't stop thinking about it, so I drew the harbor.
+
+![A harbor before sunrise](/pictures/harbor)
++ 😍 1 mine
+### You, 95d 21:20
+The lamps should be the accent.
+
 ## Mia Chen, 9d 12:15
 Next experiment: [Frosted Glass](/themes/frosted_glass) over a photo of my balcony.

@@ -20,11 +20,25 @@ Everything we know about theming this Open WebUI, in the order you'll need it. I
 ## When you want to know more
 
 - [Palettes that work](/notes/palettes): twelve to try, with a link that puts each one on
+- [Pick a hue](/notes/pick-a-hue), with a wheel to look them up
+- [Which step goes where](/notes/steps), for your own CSS
+- [Chart colors](/artifacts/chart-colors) and [Controls and states](/artifacts/controls), to look at a theme on more than a chat
 - [Contrast in plain numbers](/notes/contrast)
 - [Gradient, animation or picture?](/notes/backgrounds)
 - [CSS we keep coming back to](/notes/css)
 - [Fonts without loading anything](/notes/font-stacks)
 - [What lies over what](/canvases/layers), for when something hides your background
+
+## How it works underneath
+
+Drawn after the README, for when you wonder why something happens:
+
+- [How a theme gets to every page](/canvases/how-it-works), the whole of it on one canvas
+- [What happens before the page shows](/canvases/first-paint)
+- [A save reaches every page](/canvases/live-updates)
+- [Where an animation runs](/canvases/animation-runs)
+- [Where a theme is kept](/canvases/where-kept)
+- [Off, on and a new version](/canvases/off-and-on)
 
 ## When it's for everyone
 

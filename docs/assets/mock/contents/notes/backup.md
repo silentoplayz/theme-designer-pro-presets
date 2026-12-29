@@ -6,6 +6,8 @@ made: 251d
 tags: release
 folder: help-desk
 ---
+What lies where: [Where a theme is kept](/canvases/where-kept)
+
 ## What to save, and how
 
 - **One theme**: the ↓ on its card in the gallery

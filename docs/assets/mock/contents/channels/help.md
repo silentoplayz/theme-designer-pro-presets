@@ -45,6 +45,21 @@ The three usual ones: **Enabled** is off, you're looking at the other mode, or t
 ### Jonas Weber, 72d 14:01
 Other mode. Of course.
 
+## Mia Chen, 63d 10:18
+Links in answers are hard to see in Light. Is there something for that?
+### Jonas Weber, 63d 10:26
+In **Style Overrides**, with the Light mode open:
+
+```css
+.markdown-prose a {
+  color: var(--tdp-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+```
+### Mia Chen, 63d 10:31
+Underlined links. How modern.
+
 ## Mia Chen, 47d 09:40
 Before tomorrow's update: is there a backup of the themes?
 ### You, 47d 09:52

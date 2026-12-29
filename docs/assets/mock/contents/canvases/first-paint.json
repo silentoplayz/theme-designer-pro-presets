@@ -1,0 +1,205 @@
+{
+ "title": "What happens before the page shows",
+ "by": "Jonas Weber",
+ "age": "11d",
+ "made": "270d",
+ "folder": "theme-work",
+ "nodes": [
+  {
+   "id": "a0",
+   "kind": "",
+   "color": 2,
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 64,
+   "text": "1. custom.css arrives\nThe palette and your custom CSS"
+  },
+  {
+   "id": "s0",
+   "kind": "sticky",
+   "color": 3,
+   "x": 400,
+   "y": -10,
+   "w": 330,
+   "h": 84,
+   "text": "The browser waits for this file before it draws. So the first thing you see already has your colors."
+  },
+  {
+   "id": "a1",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 104,
+   "w": 320,
+   "h": 64,
+   "text": "2. loader.js runs\nIt puts on the copy this browser kept"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 400,
+   "y": 94,
+   "w": 330,
+   "h": 84,
+   "text": "No copy yet? Then it starts with the theme that came inside loader.js."
+  },
+  {
+   "id": "a2",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 208,
+   "w": 320,
+   "h": 64,
+   "text": "3. It asks the server for the theme\ntheme.css and state.json"
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 3,
+   "x": 400,
+   "y": 198,
+   "w": 330,
+   "h": 84,
+   "text": "Nothing new? The server only says so, and nothing is sent again."
+  },
+  {
+   "id": "a3",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 312,
+   "w": 320,
+   "h": 64,
+   "text": "4. Both go on together, or neither does"
+  },
+  {
+   "id": "s3",
+   "kind": "sticky",
+   "color": 3,
+   "x": 400,
+   "y": 302,
+   "w": 330,
+   "h": 84,
+   "text": "Otherwise a page could show the colors of one theme and the animation of another."
+  },
+  {
+   "id": "a4",
+   "kind": "",
+   "color": 5,
+   "x": 0,
+   "y": 416,
+   "w": 320,
+   "h": 64,
+   "text": "5. Gradient, see-through panels, animation"
+  },
+  {
+   "id": "s4",
+   "kind": "sticky",
+   "color": 3,
+   "x": 400,
+   "y": 406,
+   "w": 330,
+   "h": 84,
+   "text": "They wait on purpose. See-through panels with nothing behind them would show the bare page."
+  },
+  {
+   "id": "a5",
+   "kind": "",
+   "color": 4,
+   "x": 0,
+   "y": 520,
+   "w": 320,
+   "h": 64,
+   "text": "6. The page listens for changes"
+  },
+  {
+   "id": "s5",
+   "kind": "sticky",
+   "color": 4,
+   "x": 400,
+   "y": 510,
+   "w": 330,
+   "h": 84,
+   "text": "From here on it goes as in",
+   "link": "A save reaches every page",
+   "href": "/canvases/live-updates"
+  },
+  {
+   "id": "p1",
+   "kind": "sticky",
+   "color": 6,
+   "x": 800,
+   "y": -22,
+   "w": 240,
+   "h": 108,
+   "text": "With a theme of your own, custom.css has yours already. A signed cookie tells the server whose it is."
+  },
+  {
+   "id": "p2",
+   "kind": "sticky",
+   "color": 6,
+   "x": 800,
+   "y": 196,
+   "w": 240,
+   "h": 88,
+   "text": "With personal themes on, the page asks for yours first, then for everyone’s."
+  }
+ ],
+ "edges": [
+  {
+   "from": "s0",
+   "to": "a0"
+  },
+  {
+   "from": "a0",
+   "to": "a1"
+  },
+  {
+   "from": "s1",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "from": "s2",
+   "to": "a2"
+  },
+  {
+   "from": "a2",
+   "to": "a3"
+  },
+  {
+   "from": "s3",
+   "to": "a3"
+  },
+  {
+   "from": "a3",
+   "to": "a4"
+  },
+  {
+   "from": "s4",
+   "to": "a4"
+  },
+  {
+   "from": "a4",
+   "to": "a5"
+  },
+  {
+   "from": "a5",
+   "to": "s5"
+  },
+  {
+   "from": "p1",
+   "to": "s0"
+  },
+  {
+   "from": "p2",
+   "to": "s2"
+  }
+ ]
+}

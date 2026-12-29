@@ -1,0 +1,44 @@
+<!--
+title: Controls and states
+by: Mia Chen
+age: 30d
+made: 199d
+folder: theme-work
+-->
+<style>
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.card h2{margin:0 0 10px}label{display:block}
+.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.quiet{background:none;border-color:transparent}.danger{color:var(--bad);border-color:currentColor;background:none}button:disabled{opacity:.45;cursor:default}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.say{border-inline-start:3px solid var(--c);background:color-mix(in oklab,var(--c) 12%,var(--card));border-radius:8px;padding:8px 12px;margin-bottom:8px;color:var(--text)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}tr:last-child td{border:0}tbody tr:hover{background:color-mix(in oklab,var(--text) 5%,transparent)}td:last-child,th:last-child{text-align:end}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:15px;height:15px;vertical-align:-3px;margin:0 6px 0 0}progress{width:100%;height:8px;accent-color:var(--accent)}textarea{width:100%;font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:9px;padding:7px 9px;resize:vertical}
+:root{--bad:#b42318;--good:#1a7f45;--warn:#93610a}:root.dark{--bad:#ff8a80;--good:#6fd79a;--warn:#f0c060}
+</style>
+<main style="max-width:900px">
+<h1>Controls and states</h1>
+<p>What a chat never shows you: every kind of button, field and message in the colors of the theme that is on. If something disappears in here, the palette is too flat.</p>
+<div class="grid">
+  <div class="card"><h2>Buttons</h2><div class="row"><button class="main">Save</button><button>Cancel</button><button class="quiet">Skip</button><button class="danger">Delete</button><button disabled>Not now</button></div>
+    <h2 style="margin-top:16px">Tags</h2><div class="row"><span class="tag" style="border-color:var(--accent)">Accent</span><span class="tag" style="border-color:var(--accent-2)">Accent 2</span><span class="tag" style="border-color:var(--accent-3)">Accent 3</span><span class="tag">Quiet</span></div></div>
+  <div class="card"><h2>Fields</h2><div style="display:grid;gap:9px"><label><small>Name</small><br><input type="text" value="Quiet teal" style="width:100%"></label><label><small>Mode</small><br><select style="width:100%"><option>Dark</option><option>Light</option></select></label><label><small>Notes</small><textarea rows="2" placeholder="Nothing yet"></textarea></label></div></div>
+  <div class="card"><h2>Choices</h2><div style="display:grid;gap:8px"><label><input type="checkbox" checked>Same palette in both modes</label><label><input type="checkbox">Calm chat column</label><label><input type="radio" name="where" checked>App</label><label><input type="radio" name="where">App + sign-in</label><label><small>Strength <output id="n">60</output>%</small><input type="range" id="range" value="60"></label><progress id="bar" max="100" value="60" aria-label="Strength"></progress></div></div>
+  <div class="card"><h2>Messages</h2><div class="say" style="--c:var(--accent)">There is a new version of this theme.</div><div class="say" style="--c:var(--good)">Saved. Everyone sees it now.</div><div class="say" style="--c:var(--warn)">This text is hard to read in Light.</div><div class="say" style="--c:var(--bad)">The file is no theme.</div></div>
+  <div class="card" style="grid-column:1/-1"><h2>A table</h2><table><thead><tr><th>Theme</th><th>Who has it on</th><th>Mode</th><th>Since</th></tr></thead><tbody><tr><td>Quiet teal</td><td>You</td><td>Dark</td><td>3 weeks</td></tr><tr><td>Pink Hues</td><td>Mia Chen</td><td>Light</td><td>2 days</td></tr><tr><td>Matrix Rain</td><td>Jonas Weber</td><td>Dark</td><td>7 months</td></tr><tr><td>Sapphire</td><td>Priya Nair</td><td>Light</td><td>5 weeks</td></tr></tbody></table></div>
+</div>
+</main>
+<script>
+const range = document.getElementById('range');
+range.addEventListener('input', () => { document.getElementById('n').textContent = document.getElementById('bar').value = range.value; });
+// Black or white on the accent, whichever can be read
+function dress() {
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'), probe = document.body.appendChild(document.createElement('i'));
+  probe.style.color = 'var(--accent)';
+  pen.fillStyle = getComputedStyle(probe).color;
+  probe.remove();
+  pen.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  document.documentElement.style.setProperty('--on-accent', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff');
+}
+dress();
+addEventListener('theme', dress);
+</script>

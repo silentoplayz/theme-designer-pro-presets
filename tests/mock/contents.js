@@ -236,6 +236,41 @@ module.exports = {
     await page.click('#hits button');
     await t.until('the theme', async () => await t.page.inputValue('#preset') === 'sapphire.json' || t.page.inputValue('#preset'));
   },
+  async 'a note with a table and a picture is the same Markdown again, and Backspace leaves the cells alone'(t) {
+    const frame = await t.mock(), keys = t.page.keyboard, note = t.contents.notes.find((it) => it.id === 'pick-a-hue');
+    const back = () => frame.evaluate(() => { const L = window.__tdpPages.library, body = document.querySelector('.page-view:not([hidden]) #note-editor .tiptap'); return L.toMd(body); });
+    await follow(frame, '/notes/pick-a-hue');
+    await t.until('the Markdown', async () => (await back()) === note.md || back());
+    await t.until('the picture', () => frame.evaluate((v) => { const img = document.querySelector(v + '#note-editor img'); return img.complete && img.naturalWidth > 0; }, V));
+    const cells = () => frame.evaluate((v) => document.querySelectorAll(v + '#note-editor td').length, V), had = await cells();
+    await frame.click(V + '#note-editor td >> nth=1');
+    await keys.press('Home');
+    await keys.press('Backspace');
+    t.is('the cells', [await cells(), (await back()) === note.md], [had, true]);
+  },
+  async 'a picture in a chat opens large and closes, and Run prints what the code prints'(t) {
+    const frame = await t.mock(), chat = '#messages-container ';
+    await follow(frame, '/chats/photo-to-theme');
+    await frame.click(chat + 'button[data-shown]');
+    const large = '.modal img[alt="A harbor before sunrise"]';
+    await frame.waitForSelector(large);
+    t.is('its file', await frame.getAttribute('.modal a[download]', 'download'), 'harbor.svg');
+    await t.page.keyboard.press('Escape');
+    await frame.waitForSelector(large, { state: 'detached' });
+    await follow(frame, '/chats/ramp-in-python');
+    await frame.click(chat + '[data-do="run"]');
+    await t.until('the output', async () => (await text(frame, chat)).join().includes('950 #000303') || text(frame, chat));
+  },
+  async 'what is written on a canvas fits its boxes, and none lies on another'(t) {
+    const frame = await t.mock();
+    for (const { id, nodes } of t.contents.canvases) {
+      await follow(frame, '/canvases/' + id);
+      await frame.waitForFunction((n) => [...document.querySelectorAll('.board')].some((b) => b.offsetParent && b.querySelectorAll('[data-node]').length === n), nodes.length);
+      t.is(id + ': too long for its box', await frame.evaluate(() => [...document.querySelectorAll('.board [data-node] > div')].filter((d) => { const box = d.getBoundingClientRect(); return d.offsetParent && [...d.children].some((c) => { const r = c.getBoundingClientRect(); return r.top < box.top || r.bottom > box.bottom || r.left < box.left || r.right > box.right; }); }).map((d) => d.textContent.trim())), []);
+      const boxes = nodes.filter((n) => n.kind !== 'group' && n.kind !== 'text');
+      t.is(id + ': on top of each other', boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => a.id + '/' + b.id)), []);
+    }
+  },
   async 'a canvas moves, takes a note and keeps both in a new mode'(t) {
     await follow(await t.mock(), '/canvases/layers');
     let frame = await t.mock();

@@ -1,0 +1,244 @@
+{
+ "title": "How a theme gets to every page",
+ "by": "You",
+ "age": "3d",
+ "made": "301d",
+ "folder": "theme-work",
+ "nodes": [
+  {
+   "id": "g1",
+   "kind": "group",
+   "color": 6,
+   "x": 306,
+   "y": -40,
+   "w": 298,
+   "h": 598,
+   "text": "On the server"
+  },
+  {
+   "id": "g2",
+   "kind": "group",
+   "color": 4,
+   "x": 706,
+   "y": -40,
+   "w": 298,
+   "h": 598,
+   "text": "In every open page"
+  },
+  {
+   "id": "you",
+   "kind": "",
+   "color": 2,
+   "x": 0,
+   "y": 150,
+   "w": 220,
+   "h": 84,
+   "text": "The designer\nIn Settings, at its own address or in a chat"
+  },
+  {
+   "id": "redis",
+   "kind": "sticky",
+   "color": 5,
+   "x": 0,
+   "y": -10,
+   "w": 220,
+   "h": 84,
+   "text": "Redis, if it’s set up\nCarries the message to the other workers"
+  },
+  {
+   "id": "live",
+   "kind": "",
+   "color": 0,
+   "x": 330,
+   "y": 0,
+   "w": 250,
+   "h": 64,
+   "text": "Live updates\nOne open connection per page"
+  },
+  {
+   "id": "routes",
+   "kind": "",
+   "color": 0,
+   "x": 330,
+   "y": 150,
+   "w": 250,
+   "h": 84,
+   "text": "The function’s routes\nCheck who is asking, save, answer"
+  },
+  {
+   "id": "files",
+   "kind": "",
+   "color": 0,
+   "x": 330,
+   "y": 310,
+   "w": 250,
+   "h": 84,
+   "text": "DATA_DIR/theme\nThe theme, the galleries, the pictures, a folder for each user"
+  },
+  {
+   "id": "shared",
+   "kind": "",
+   "color": 0,
+   "x": 330,
+   "y": 450,
+   "w": 250,
+   "h": 84,
+   "text": "Its part of loader.js and custom.css\nPut together in memory"
+  },
+  {
+   "id": "hears",
+   "kind": "",
+   "color": 0,
+   "x": 730,
+   "y": 0,
+   "w": 250,
+   "h": 64,
+   "text": "The script hears that there is a new version"
+  },
+  {
+   "id": "puts",
+   "kind": "",
+   "color": 0,
+   "x": 730,
+   "y": 150,
+   "w": 250,
+   "h": 84,
+   "text": "It gets the theme, puts it on and keeps it on"
+  },
+  {
+   "id": "fx",
+   "kind": "",
+   "color": 5,
+   "x": 730,
+   "y": 310,
+   "w": 250,
+   "h": 84,
+   "text": "Canvas FX\nThe animation starts behind the page"
+  },
+  {
+   "id": "first",
+   "kind": "",
+   "color": 0,
+   "x": 730,
+   "y": 450,
+   "w": 250,
+   "h": 84,
+   "text": "Colors and custom CSS come first, before anything is drawn"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 440,
+   "w": 220,
+   "h": 88,
+   "text": "Open WebUI’s two files are never changed. Each page gets them with our part added."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 300,
+   "w": 220,
+   "h": 88,
+   "text": "It’s your data folder, so themes outlive updates, as long as it’s on a volume."
+  },
+  {
+   "id": "m1",
+   "kind": "sticky",
+   "color": 4,
+   "x": 1070,
+   "y": -10,
+   "w": 220,
+   "h": 84,
+   "text": "More about this:",
+   "link": "Live updates",
+   "href": "/canvases/live-updates"
+  },
+  {
+   "id": "m2",
+   "kind": "sticky",
+   "color": 4,
+   "x": 1070,
+   "y": 150,
+   "w": 220,
+   "h": 84,
+   "text": "What if the server is away?",
+   "link": "Where a theme is kept",
+   "href": "/canvases/where-kept"
+  },
+  {
+   "id": "m3",
+   "kind": "sticky",
+   "color": 4,
+   "x": 1070,
+   "y": 310,
+   "w": 220,
+   "h": 84,
+   "text": "In the page or beside it?",
+   "link": "Where an animation runs",
+   "href": "/canvases/animation-runs"
+  },
+  {
+   "id": "m4",
+   "kind": "sticky",
+   "color": 4,
+   "x": 1070,
+   "y": 450,
+   "w": 220,
+   "h": 84,
+   "text": "Step by step:",
+   "link": "Before the page shows",
+   "href": "/canvases/first-paint"
+  }
+ ],
+ "edges": [
+  {
+   "from": "you",
+   "to": "routes",
+   "label": "saves"
+  },
+  {
+   "from": "routes",
+   "to": "files"
+  },
+  {
+   "from": "files",
+   "to": "shared"
+  },
+  {
+   "from": "routes",
+   "to": "live",
+   "label": "saved"
+  },
+  {
+   "from": "live",
+   "to": "redis"
+  },
+  {
+   "from": "live",
+   "to": "hears",
+   "label": "tells"
+  },
+  {
+   "from": "hears",
+   "to": "puts"
+  },
+  {
+   "from": "puts",
+   "to": "routes",
+   "label": "asks"
+  },
+  {
+   "from": "puts",
+   "to": "fx"
+  },
+  {
+   "from": "shared",
+   "to": "first",
+   "label": "each load"
+  }
+ ]
+}

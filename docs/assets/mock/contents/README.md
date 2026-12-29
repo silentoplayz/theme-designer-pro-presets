@@ -8,6 +8,7 @@ People copy from these files, so everything in them has to be true and has to wo
 |---|---|---|
 | `notes/*.md` | a note | `title`, `by`, `age`, `made`, `tags`, `folder`, `readOnly: yes` |
 | `canvases/*.json` | a canvas | `title`, `by`, `age`, `made`, `folder`, then `nodes` and `edges` |
+| `pictures/*.svg` | a drawing for notes, chats and channels | nothing. Only shapes in it, no script and nothing from elsewhere |
 | `artifacts/*.html` | an artifact, a small page | the same as a note's, in a comment at the top |
 | `models/*.md` | a model, its text is the system prompt | `name`, `by`, `age`, `about`, `base`, `tags`, `temperature`, `knowledge`, `tools`, `skills`, `start` with `\|` between the suggestions |
 | `prompts/*.md`, `skills/*.md` | a prompt, a skill | `name`, `by`, `age`, `about`, `tags`, `on: no` |
@@ -24,13 +25,14 @@ Theme Designer Pro and its Launcher have no copy here. Their name, version, desc
 
 `age` and `made` say how long ago something changed and was made: `40m`, `5h`, `12d`. An item with the name of one that `workspace.js` holds adds to that one.
 
-In a task, `## Mia Chen, 1d` starts a comment and `### You, 3h` an answer to it. In a channel, `## Mia Chen, 212d 14:02` starts a message, `### You, 212d 14:10` a reply in its thread, and a line such as `+ 👍 3 mine, 🎨 1` holds the reactions. In a chat, `## You` and `## Preview Model` take turns, and `## Next` lists follow-ups, which need an answer in `MOCK_REPLIES` in `preview.js`.
+In a task, `## Mia Chen, 1d` starts a comment and `### You, 3h` an answer to it. In a channel, `## Mia Chen, 212d 14:02` starts a message, `### You, 212d 14:10` a reply in its thread, and a line such as `+ 👍 3 mine, 🎨 1` holds the reactions. In a chat, a code block marked `output` right behind another one is what that one prints on **Run**. `## You` and `## Preview Model` take turns, and `## Next` lists follow-ups, which need an answer in `MOCK_REPLIES` in `preview.js`.
 
 Links go to things in the mock, or do something:
 
 | Link | What it does |
 |---|---|
 | `/notes/start`, `/canvases/layers`, `/artifacts/contrast-checker`, `/channels/help`, `/chats/oklch`, `/tasks/link-color`, `/teams/design`, `/workspace/skills` | opens it |
+| `![A harbor](/pictures/harbor)` | shows that picture. In a note it stands alone in its line |
 | `/themes/koi_pond` | puts that theme of the gallery on, in the Studio around the mock |
 | `/palette/192-20-15` | sets hue, chroma and lightness there |
 | `/site/gallery` | opens a page of the website. The names are in `openSite` in `ui.js` |

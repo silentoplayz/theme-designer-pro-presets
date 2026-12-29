@@ -61,9 +61,13 @@
   }
 
   // Markdown, for the texts in mock/contents/ and the settings of functions and tools: headings, lines, lists, quotes, tables, code and paragraphs
+  // common/Image.svelte, for a picture out of contents/pictures. The text around it is a paragraph, so the frame is no <div>
+  function picture(name, alt) {
+    return PICTURES[name] ? `<span class="relative group w-fit flex items-center"><button type="button" data-shown="${name}" class="w-full outline-hidden focus:outline-hidden" aria-label="Show image preview"><img src="${PICTURES[name]}" alt="${alt}" class="rounded-lg" draggable="false"></button></span>` : alt;
+  }
   function marks(text) {
     return esc(text).split(/(`[^`]+`)/).map((part, i) => (i % 2 ? `<code>${part.slice(1, -1)}</code>` : part
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
+      .replace(/!\[([^\]]*)\]\(\/pictures\/([\w-]+)\)/g, (all, alt, name) => picture(name, alt)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
   }
   function markdown(text) {
     const lines = text.split('\n'), ITEM = /^(?:[-*]|\d+\.) +/, SPECIAL = /^(?:#{1,4} |```|\||> ?|[-*] |\d+\. |---$)/;
@@ -73,7 +77,14 @@
       const line = lines[i], head = line.match(/^(#{1,4}) +(.*)/);
       if (!line.trim()) i++;
       else if (line === '---') { out += '<hr>'; i++; }
-      else if (/^```/.test(line)) { out += code(line.slice(3).trim() || 'text', take((l) => !/^```/.test(l)).slice(1).join('\n')); i++; }
+      else if (/^```/.test(line)) {
+        const text = take((l) => !/^```/.test(l)).slice(1).join('\n');
+        i++;
+        // What it prints, for Run, stands right behind it as ```output
+        const prints = lines[i] === '```output' ? take((l) => !/^```/.test(l)).slice(1).join('\n') : '';
+        if (prints) i++;
+        out += code(line.slice(3).trim() || 'text', text, prints);
+      }
       else if (head) { out += `<h${head[1].length}>${marks(head[2])}</h${head[1].length}>`; i++; }
       else if (/^\|/.test(line)) {
         const cells = take((l) => /^\|/.test(l)).map((l) => l.split('|').slice(1, -1).map((cell) => marks(cell.trim())));
@@ -263,15 +274,16 @@
     }]);
   }
 
-  const drawing = [esc, svg, prose, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, research];
-  let LOGO = '';
+  const drawing = [esc, svg, prose, picture, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, research];
+  let LOGO = '', PICTURES = {};
   window.TDPMock.draw = (logo) => {
     LOGO = logo;
+    PICTURES = (window.TDPMock.contents || {}).pictures || {};
     return {
       from, userRow, aiRow, aiRowMulti, code, table, prose, marks, markdown,
       // The same functions as text, for the frame
       script: () => `window.__tdpDraw = (() => {
-const LOGO = ${JSON.stringify(LOGO)}, ICONS = ${JSON.stringify(ICONS)}, SOLID = ${JSON.stringify(SOLID)}, SOURCES = ${JSON.stringify(SOURCES)};
+const LOGO = ${JSON.stringify(LOGO)}, PICTURES = ${JSON.stringify(PICTURES)}, ICONS = ${JSON.stringify(ICONS)}, SOLID = ${JSON.stringify(SOLID)}, SOURCES = ${JSON.stringify(SOURCES)};
 ${drawing.join('\n')}
 return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
 })();`,
@@ -513,6 +525,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           if (n.matches('strong, b')) return `**${inline(n)}**`;
           if (n.matches('code')) return '`' + n.textContent + '`';
           if (n.matches('br')) return '\n';
+          if (n.matches('[data-shown]')) return `![${n.firstElementChild.alt}](/pictures/${n.dataset.shown})`;
           if (n.matches('blockquote')) return inline(n).replace(/^/gm, '> ') + '\n\n';
           if (n.matches('[data-citation]')) return n.dataset.citation.split(',').map((i) => `[${i}]`).join('');
           return inline(n);
@@ -533,7 +546,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       window.__tdpChatText = () => [...chat.list.querySelectorAll('.message-listitem')].map((row) => `### ${row.querySelector('.chat-user') ? 'USER' : 'ASSISTANT'}\n${texts(shown(row)).map(markdown).join('\n\n')}`).join('\n\n');
       function rendered(source, old) {
         const outputs = new Map([...old.querySelectorAll('.code-block')].map((block) => [codeOf(block), block.dataset.out]));
-        const inline = (text) => T.esc(text).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(?:\[[1-3]\])+/g, (m) => draw.cite(...m.match(/\d/g))).replace(/\n/g, '<br>');
+        const inline = (text) => T.esc(text).replace(/!\[([^\]]*)\]\(\/pictures\/([\w-]+)\)/g, (all, alt, name) => draw.picture(name, alt)).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(?:\[[1-3]\])+/g, (m) => draw.cite(...m.match(/\d/g))).replace(/\n/g, '<br>');
         const cells = (line) => line.replace(/^\s*\|\s*|\s*\|\s*$/g, '').split(/\s*\|\s*/).map(inline);
         const items = (block, mark) => block.split('\n').map((line) => `<li>${inline(line.replace(mark, ''))}</li>`).join('');
         const block = (text) => {

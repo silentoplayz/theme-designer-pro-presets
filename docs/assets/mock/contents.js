@@ -1,5 +1,10 @@
 // Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again
 window.TDPMock.contents = {
+ "pictures": {
+  "glass": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%20290%22%20width%3D%22600%22%20height%3D%22290%22%20font-family%3D%22Inter%2C%20system-ui%2C%20sans-serif%22%20font-size%3D%2213%22%20fill%3D%22%23e7eaf2%22%3E%3Crect%20width%3D%22600%22%20height%3D%22290%22%20fill%3D%22%230f131c%22%2F%3E%3Ctext%20x%3D%2220%22%20y%3D%2234%22%20fill%3D%22%239aa3b5%22%3EThe%20same%20sidebar%20over%20the%20same%20background%3C%2Ftext%3E%3CclipPath%20id%3D%22p0%22%3E%3Crect%20x%3D%2220%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%2F%3E%3C%2FclipPath%3E%3Crect%20x%3D%2220%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%231b2130%22%2F%3E%3Cg%20clip-path%3D%22url(%23p0)%22%3E%3Cg%20opacity%3D%221%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2290%22%20r%3D%2234%22%20fill%3D%22%2338bdf8%22%20opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22140%22%20r%3D%2242%22%20fill%3D%22%23f472b6%22%20opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%22200%22%20r%3D%2238%22%20fill%3D%22%23a3e635%22%20opacity%3D%221%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Crect%20x%3D%2220%22%20y%3D%2256%22%20width%3D%22124%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%23001016%22%20opacity%3D%221%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2284%22%20width%3D%2270%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%22106%22%20width%3D%2292%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%22128%22%20width%3D%2260%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%22150%22%20width%3D%2284%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%22172%22%20width%3D%2274%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%22194%22%20width%3D%2250%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Ctext%20x%3D%2220%22%20y%3D%22264%22%20font-weight%3D%22600%22%3E100%25%3C%2Ftext%3E%3CclipPath%20id%3D%22p1%22%3E%3Crect%20x%3D%22220%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%2F%3E%3C%2FclipPath%3E%3Crect%20x%3D%22220%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%231b2130%22%2F%3E%3Cg%20clip-path%3D%22url(%23p1)%22%3E%3Cg%20opacity%3D%220.55%22%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%2290%22%20r%3D%2248%22%20fill%3D%22%2338bdf8%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22350%22%20cy%3D%22140%22%20r%3D%2256%22%20fill%3D%22%23f472b6%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%22280%22%20cy%3D%22200%22%20r%3D%2252%22%20fill%3D%22%23a3e635%22%20opacity%3D%220.5%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Crect%20x%3D%22220%22%20y%3D%2256%22%20width%3D%22124%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%23001016%22%20opacity%3D%220.7%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%2284%22%20width%3D%2270%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22106%22%20width%3D%2292%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22128%22%20width%3D%2260%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22150%22%20width%3D%2284%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22172%22%20width%3D%2274%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%22194%22%20width%3D%2250%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Ctext%20x%3D%22220%22%20y%3D%22264%22%20font-weight%3D%22600%22%3E70%25%2C%20blurred%3C%2Ftext%3E%3CclipPath%20id%3D%22p2%22%3E%3Crect%20x%3D%22420%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%2F%3E%3C%2FclipPath%3E%3Crect%20x%3D%22420%22%20y%3D%2256%22%20width%3D%22160%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%231b2130%22%2F%3E%3Cg%20clip-path%3D%22url(%23p2)%22%3E%3Cg%20opacity%3D%221%22%3E%3Ccircle%20cx%3D%22460%22%20cy%3D%2290%22%20r%3D%2234%22%20fill%3D%22%2338bdf8%22%20opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%22550%22%20cy%3D%22140%22%20r%3D%2242%22%20fill%3D%22%23f472b6%22%20opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%22480%22%20cy%3D%22200%22%20r%3D%2238%22%20fill%3D%22%23a3e635%22%20opacity%3D%221%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Crect%20x%3D%22420%22%20y%3D%2256%22%20width%3D%22124%22%20height%3D%22180%22%20rx%3D%2212%22%20fill%3D%22%23001016%22%20opacity%3D%220.35%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%2284%22%20width%3D%2270%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%22106%22%20width%3D%2292%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%22128%22%20width%3D%2260%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%22150%22%20width%3D%2284%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%22172%22%20width%3D%2274%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Crect%20x%3D%22436%22%20y%3D%22194%22%20width%3D%2250%22%20height%3D%227%22%20rx%3D%223.5%22%20fill%3D%22%23e7eaf2%22%20opacity%3D%22.9%22%2F%3E%3Ctext%20x%3D%22420%22%20y%3D%22264%22%20font-weight%3D%22600%22%3E35%25%2C%20no%20blur%3C%2Ftext%3E%3C%2Fsvg%3E",
+  "harbor": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20360%22%20width%3D%22640%22%20height%3D%22360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23000e14%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%231e3b4f%22%2F%3E%3Cstop%20offset%3D%22.85%22%20stop-color%3D%22%23b17469%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6b27f%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22w%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239a6e5f%22%2F%3E%3Cstop%20offset%3D%22.3%22%20stop-color%3D%22%231d3644%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000c12%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%20%3Crect%20width%3D%22640%22%20height%3D%22230%22%20fill%3D%22url(%23s)%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2240%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%2270%22%20r%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22210%22%20cy%3D%2230%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%2258%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22390%22%20cy%3D%2226%22%20r%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%2266%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22545%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%2280%22%20r%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%22110%22%20r%3D%220.7%22%2F%3E%3Ccircle%20cx%3D%22430%22%20cy%3D%22104%22%20r%3D%220.8%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%22120%22%20r%3D%220.9%22%2F%3E%3C%2Fg%3E%3Crect%20y%3D%22228%22%20width%3D%22640%22%20height%3D%22132%22%20fill%3D%22url(%23w)%22%2F%3E%20%3Cpath%20d%3D%22M0%20228V176l70-34%2060%2026%2074-48%2088%2060%2064-22%2092%2040%2070-26%20122%2038v18Z%22%20fill%3D%22%231a3040%22%2F%3E%3Cpath%20d%3D%22M0%20230v-22l96-20%2084%2026%20120%206%20100-16%20110%2012%20130-26v40Z%22%20fill%3D%22%2304191f%22%2F%3E%20%3Cpath%20d%3D%22M556%20208h16l5-70h-26Z%22%20fill%3D%22%23b7bfc2%22%2F%3E%3Cpath%20d%3D%22M553%20172h22l2-14h-26Z%22%20fill%3D%22%23c8553d%22%2F%3E%3Crect%20x%3D%22554%22%20y%3D%22124%22%20width%3D%2220%22%20height%3D%2214%22%20fill%3D%22%23ffd9a0%22%2F%3E%3Cpath%20d%3D%22M550%20124h28l-14-12Z%22%20fill%3D%22%23001016%22%2F%3E%3Cpath%20d%3D%22M554%20131%20330%2096v44Z%22%20fill%3D%22%23ffd9a0%22%20opacity%3D%22.16%22%2F%3E%20%3Cg%20stroke%3D%22%23ffd9a0%22%20stroke-width%3D%221.5%22%20opacity%3D%22.35%22%3E%3Cpath%20d%3D%22M250%20244h60M334%20252h36M210%20262h30M420%20246h70M380%20300h80M90%20290h50M250%20320h70%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(180%20268)%20scale(1)%22%3E%3Cpath%20d%3D%22M-26%200h52l-8%2010h-36Z%22%20fill%3D%22%2300080d%22%2F%3E%3Cpath%20d%3D%22M0-2V-44%22%20stroke%3D%22%23001016%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M2-42%2020-6H2Z%22%20fill%3D%22%237b6f66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-47%22%20r%3D%222.4%22%20fill%3D%22%23ffd9a0%22%2F%3E%3Cpath%20d%3D%22M-2%2014h4l3%2026h-10Z%22%20fill%3D%22%23ffd9a0%22%20opacity%3D%22.22%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(300%20250)%20scale(0.7)%22%3E%3Cpath%20d%3D%22M-26%200h52l-8%2010h-36Z%22%20fill%3D%22%2300080d%22%2F%3E%3Cpath%20d%3D%22M0-2V-44%22%20stroke%3D%22%23001016%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M2-42%2020-6H2Z%22%20fill%3D%22%237b6f66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-47%22%20r%3D%222.4%22%20fill%3D%22%23ffd9a0%22%2F%3E%3Cpath%20d%3D%22M-2%2014h4l3%2026h-10Z%22%20fill%3D%22%23ffd9a0%22%20opacity%3D%22.22%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(505%20282)%20scale(1.25)%22%3E%3Cpath%20d%3D%22M-26%200h52l-8%2010h-36Z%22%20fill%3D%22%2300080d%22%2F%3E%3Cpath%20d%3D%22M0-2V-44%22%20stroke%3D%22%23001016%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M2-42%2020-6H2Z%22%20fill%3D%22%237b6f66%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22-47%22%20r%3D%222.4%22%20fill%3D%22%23ffd9a0%22%2F%3E%3Cpath%20d%3D%22M-2%2014h4l3%2026h-10Z%22%20fill%3D%22%23ffd9a0%22%20opacity%3D%22.22%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20360v-46h118v8h-8v38Z%22%20fill%3D%22%23000307%22%2F%3E%3Cpath%20d%3D%22M24%20314v-22M64%20314v-22M104%20314v-22%22%20stroke%3D%22%23000307%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E",
+  "hue-wheel": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20520%20320%22%20width%3D%22520%22%20height%3D%22320%22%20font-family%3D%22Inter%2C%20system-ui%2C%20sans-serif%22%20font-size%3D%2212%22%20fill%3D%22%23e7eaf2%22%3E%3Crect%20width%3D%22520%22%20height%3D%22320%22%20fill%3D%22%23141821%22%2F%3E%3Cpath%20d%3D%22M142.0%2023.2A138%20138%200%200%201%20179.0%2023.3L175.4%2049.1A112%20112%200%200%200%20145.4%2049.0Z%22%20fill%3D%22%23da7d9b%22%2F%3E%3Cpath%20d%3D%22M145.9%2052.9A108%20108%200%200%201%20174.8%2053.0L170.7%2082.7A78%2078%200%200%200%20149.8%2082.7Z%22%20fill%3D%22%2364424c%22%2F%3E%3Cpath%20d%3D%22M150.3%2086.6A74%2074%200%200%201%20170.2%2086.7L166.3%20114.4A46%2046%200%200%200%20154.0%20114.4Z%22%20fill%3D%22%23190e11%22%2F%3E%3Cpath%20d%3D%22M178.0%2023.2A138%20138%200%200%201%20213.7%2032.9L203.6%2056.8A112%20112%200%200%200%20174.6%2049.0Z%22%20fill%3D%22%23df7e86%22%2F%3E%3Cpath%20d%3D%22M174.1%2052.9A108%20108%200%200%201%20202.0%2060.5L190.4%2088.1A78%2078%200%200%200%20170.2%2082.7Z%22%20fill%3D%22%23664244%22%2F%3E%3Cpath%20d%3D%22M169.7%2086.6A74%2074%200%200%201%20188.8%2091.8L177.9%20117.6A46%2046%200%200%200%20166.0%20114.4Z%22%20fill%3D%22%231a0e0f%22%2F%3E%3Cpath%20d%3D%22M212.8%2032.5A138%20138%200%200%201%20244.8%2051.1L228.8%2071.6A112%20112%200%200%200%20202.9%2056.5Z%22%20fill%3D%22%23df8071%22%2F%3E%3Cpath%20d%3D%22M201.3%2060.2A108%20108%200%200%201%20226.3%2074.8L207.9%2098.5A78%2078%200%200%200%20189.8%2087.9Z%22%20fill%3D%22%2366433d%22%2F%3E%3Cpath%20d%3D%22M188.3%2091.6A74%2074%200%200%201%20205.5%20101.6L188.3%20123.7A46%2046%200%200%200%20177.6%20117.5Z%22%20fill%3D%22%231a0e0c%22%2F%3E%3Cpath%20d%3D%22M244.0%2050.5A138%20138%200%200%201%20270.1%2076.8L249.3%2092.4A112%20112%200%200%200%20228.2%2071.1Z%22%20fill%3D%22%23dc855d%22%2F%3E%3Cpath%20d%3D%22M225.7%2074.3A108%20108%200%200%201%20246.1%2094.9L222.2%20112.9A78%2078%200%200%200%20207.5%2098.1Z%22%20fill%3D%22%23644436%22%2F%3E%3Cpath%20d%3D%22M205.0%20101.3A74%2074%200%200%201%20219.0%20115.4L196.7%20132.3A46%2046%200%200%200%20188.0%20123.5Z%22%20fill%3D%22%23190f0a%22%2F%3E%3Cpath%20d%3D%22M269.5%2076.0A138%20138%200%200%201%20287.9%20108.1L263.8%20117.9A112%20112%200%200%200%20248.9%2091.8Z%22%20fill%3D%22%23d58b4b%22%2F%3E%3Cpath%20d%3D%22M245.7%2094.3A108%20108%200%200%201%20260.1%20119.4L232.3%20130.7A78%2078%200%200%200%20221.9%20112.5Z%22%20fill%3D%22%23614731%22%2F%3E%3Cpath%20d%3D%22M218.7%20115.0A74%2074%200%200%201%20228.6%20132.2L202.6%20142.7A46%2046%200%200%200%20196.5%20132.0Z%22%20fill%3D%22%23180f09%22%2F%3E%3Cpath%20d%3D%22M287.5%20107.2A138%20138%200%200%201%20296.9%20142.9L271.1%20146.2A112%20112%200%200%200%20263.5%20117.1Z%22%20fill%3D%22%23ca933e%22%2F%3E%3Cpath%20d%3D%22M259.8%20118.7A108%20108%200%200%201%20267.2%20146.7L237.4%20150.4A78%2078%200%200%200%20232.1%20130.2Z%22%20fill%3D%22%235d492d%22%2F%3E%3Cpath%20d%3D%22M228.4%20131.7A74%2074%200%200%201%20233.4%20150.9L205.6%20154.3A46%2046%200%200%200%20202.5%20142.4Z%22%20fill%3D%22%23171008%22%2F%3E%3Cpath%20d%3D%22M296.8%20142.0A138%20138%200%200%201%20296.7%20179.0L270.9%20175.4A112%20112%200%200%200%20271.0%20145.4Z%22%20fill%3D%22%23bb9b39%22%2F%3E%3Cpath%20d%3D%22M267.1%20145.9A108%20108%200%200%201%20267.0%20174.8L237.3%20170.7A78%2078%200%200%200%20237.3%20149.8Z%22%20fill%3D%22%23584c2c%22%2F%3E%3Cpath%20d%3D%22M233.4%20150.3A74%2074%200%200%201%20233.3%20170.2L205.6%20166.3A46%2046%200%200%200%20205.6%20154.0Z%22%20fill%3D%22%23151107%22%2F%3E%3Cpath%20d%3D%22M296.8%20178.0A138%20138%200%200%201%20287.1%20213.7L263.2%20203.6A112%20112%200%200%200%20271.0%20174.6Z%22%20fill%3D%22%23aaa23f%22%2F%3E%3Cpath%20d%3D%22M267.1%20174.1A108%20108%200%200%201%20259.5%20202.0L231.9%20190.4A78%2078%200%200%200%20237.3%20170.2Z%22%20fill%3D%22%23514f2e%22%2F%3E%3Cpath%20d%3D%22M233.4%20169.7A74%2074%200%200%201%20228.2%20188.8L202.4%20177.9A46%2046%200%200%200%20205.6%20166.0Z%22%20fill%3D%22%23131208%22%2F%3E%3Cpath%20d%3D%22M287.5%20212.8A138%20138%200%200%201%20268.9%20244.8L248.4%20228.8A112%20112%200%200%200%20263.5%20202.9Z%22%20fill%3D%22%2395a94e%22%2F%3E%3Cpath%20d%3D%22M259.8%20201.3A108%20108%200%200%201%20245.2%20226.3L221.5%20207.9A78%2078%200%200%200%20232.1%20189.8Z%22%20fill%3D%22%23495132%22%2F%3E%3Cpath%20d%3D%22M228.4%20188.3A74%2074%200%200%201%20218.4%20205.5L196.3%20188.3A46%2046%200%200%200%20202.5%20177.6Z%22%20fill%3D%22%23101309%22%2F%3E%3Cpath%20d%3D%22M269.5%20244.0A138%20138%200%200%201%20243.2%20270.1L227.6%20249.3A112%20112%200%200%200%20248.9%20228.2Z%22%20fill%3D%22%237daf61%22%2F%3E%3Cpath%20d%3D%22M245.7%20225.7A108%20108%200%200%201%20225.1%20246.1L207.1%20222.2A78%2078%200%200%200%20221.9%20207.5Z%22%20fill%3D%22%23415338%22%2F%3E%3Cpath%20d%3D%22M218.7%20205.0A74%2074%200%200%201%20204.6%20219.0L187.7%20196.7A46%2046%200%200%200%20196.5%20188.0Z%22%20fill%3D%22%230e140b%22%2F%3E%3Cpath%20d%3D%22M244.0%20269.5A138%20138%200%200%201%20211.9%20287.9L202.1%20263.8A112%20112%200%200%200%20228.2%20248.9Z%22%20fill%3D%22%2363b376%22%2F%3E%3Cpath%20d%3D%22M225.7%20245.7A108%20108%200%200%201%20200.6%20260.1L189.3%20232.3A78%2078%200%200%200%20207.5%20221.9Z%22%20fill%3D%22%2339553f%22%2F%3E%3Cpath%20d%3D%22M205.0%20218.7A74%2074%200%200%201%20187.8%20228.6L177.3%20202.6A46%2046%200%200%200%20188.0%20196.5Z%22%20fill%3D%22%230b140d%22%2F%3E%3Cpath%20d%3D%22M212.8%20287.5A138%20138%200%200%201%20177.1%20296.9L173.8%20271.1A112%20112%200%200%200%20202.9%20263.5Z%22%20fill%3D%22%2346b68c%22%2F%3E%3Cpath%20d%3D%22M201.3%20259.8A108%20108%200%200%201%20173.3%20267.2L169.6%20237.4A78%2078%200%200%200%20189.8%20232.1Z%22%20fill%3D%22%23315646%22%2F%3E%3Cpath%20d%3D%22M188.3%20228.4A74%2074%200%200%201%20169.1%20233.4L165.7%20205.6A46%2046%200%200%200%20177.6%20202.5Z%22%20fill%3D%22%2309140f%22%2F%3E%3Cpath%20d%3D%22M178.0%20296.8A138%20138%200%200%201%20141.0%20296.7L144.6%20270.9A112%20112%200%200%200%20174.6%20271.0Z%22%20fill%3D%22%2324b6a1%22%2F%3E%3Cpath%20d%3D%22M174.1%20267.1A108%20108%200%200%201%20145.2%20267.0L149.3%20237.3A78%2078%200%200%200%20170.2%20237.3Z%22%20fill%3D%22%232b564e%22%2F%3E%3Cpath%20d%3D%22M169.7%20233.4A74%2074%200%200%201%20149.8%20233.3L153.7%20205.6A46%2046%200%200%200%20166.0%20205.6Z%22%20fill%3D%22%23071512%22%2F%3E%3Cpath%20d%3D%22M142.0%20296.8A138%20138%200%200%201%20106.3%20287.1L116.4%20263.2A112%20112%200%200%200%20145.4%20271.0Z%22%20fill%3D%22%2300b5b5%22%2F%3E%3Cpath%20d%3D%22M145.9%20267.1A108%20108%200%200%201%20118.0%20259.5L129.6%20231.9A78%2078%200%200%200%20149.8%20237.3Z%22%20fill%3D%22%23285655%22%2F%3E%3Cpath%20d%3D%22M150.3%20233.4A74%2074%200%200%201%20131.2%20228.2L142.1%20202.4A46%2046%200%200%200%20154.0%20205.6Z%22%20fill%3D%22%23061414%22%2F%3E%3Cpath%20d%3D%22M107.2%20287.5A138%20138%200%200%201%2075.2%20268.9L91.2%20248.4A112%20112%200%200%200%20117.1%20263.5Z%22%20fill%3D%22%2309b2c7%22%2F%3E%3Cpath%20d%3D%22M118.7%20259.8A108%20108%200%200%201%2093.7%20245.2L112.1%20221.5A78%2078%200%200%200%20130.2%20232.1Z%22%20fill%3D%22%2329555c%22%2F%3E%3Cpath%20d%3D%22M131.7%20228.4A74%2074%200%200%201%20114.5%20218.4L131.7%20196.3A46%2046%200%200%200%20142.4%20202.5Z%22%20fill%3D%22%23071416%22%2F%3E%3Cpath%20d%3D%22M76.0%20269.5A138%20138%200%200%201%2049.9%20243.2L70.7%20227.6A112%20112%200%200%200%2091.8%20248.9Z%22%20fill%3D%22%2330add6%22%2F%3E%3Cpath%20d%3D%22M94.3%20245.7A108%20108%200%200%201%2073.9%20225.1L97.8%20207.1A78%2078%200%200%200%20112.5%20221.9Z%22%20fill%3D%22%232d5362%22%2F%3E%3Cpath%20d%3D%22M115.0%20218.7A74%2074%200%200%201%20101.0%20204.6L123.3%20187.7A46%2046%200%200%200%20132.0%20196.5Z%22%20fill%3D%22%23071318%22%2F%3E%3Cpath%20d%3D%22M50.5%20244.0A138%20138%200%200%201%2032.1%20211.9L56.2%20202.1A112%20112%200%200%200%2071.1%20228.2Z%22%20fill%3D%22%234fa8e1%22%2F%3E%3Cpath%20d%3D%22M74.3%20225.7A108%20108%200%200%201%2059.9%20200.6L87.7%20189.3A78%2078%200%200%200%2098.1%20207.5Z%22%20fill%3D%22%23335166%22%2F%3E%3Cpath%20d%3D%22M101.3%20205.0A74%2074%200%200%201%2091.4%20187.8L117.4%20177.3A46%2046%200%200%200%20123.5%20188.0Z%22%20fill%3D%22%2309131a%22%2F%3E%3Cpath%20d%3D%22M32.5%20212.8A138%20138%200%200%201%2023.1%20177.1L48.9%20173.8A112%20112%200%200%200%2056.5%20202.9Z%22%20fill%3D%22%2369a1e8%22%2F%3E%3Cpath%20d%3D%22M60.2%20201.3A108%20108%200%200%201%2052.8%20173.3L82.6%20169.6A78%2078%200%200%200%2087.9%20189.8Z%22%20fill%3D%22%233a4e68%22%2F%3E%3Cpath%20d%3D%22M91.6%20188.3A74%2074%200%200%201%2086.6%20169.1L114.4%20165.7A46%2046%200%200%200%20117.5%20177.6Z%22%20fill%3D%22%230c121a%22%2F%3E%3Cpath%20d%3D%22M23.2%20178.0A138%20138%200%200%201%2023.3%20141.0L49.1%20144.6A112%20112%200%200%200%2049.0%20174.6Z%22%20fill%3D%22%23819ae9%22%2F%3E%3Cpath%20d%3D%22M52.9%20174.1A108%20108%200%200%201%2053.0%20145.2L82.7%20149.3A78%2078%200%200%200%2082.7%20170.2Z%22%20fill%3D%22%23424c69%22%2F%3E%3Cpath%20d%3D%22M86.6%20169.7A74%2074%200%200%201%2086.7%20149.8L114.4%20153.7A46%2046%200%200%200%20114.4%20166.0Z%22%20fill%3D%22%230e111b%22%2F%3E%3Cpath%20d%3D%22M23.2%20142.0A138%20138%200%200%201%2032.9%20106.3L56.8%20116.4A112%20112%200%200%200%2049.0%20145.4Z%22%20fill%3D%22%239793e6%22%2F%3E%3Cpath%20d%3D%22M52.9%20145.9A108%20108%200%200%201%2060.5%20118.0L88.1%20129.6A78%2078%200%200%200%2082.7%20149.8Z%22%20fill%3D%22%234a4968%22%2F%3E%3Cpath%20d%3D%22M86.6%20150.3A74%2074%200%200%201%2091.8%20131.2L117.6%20142.1A46%2046%200%200%200%20114.4%20154.0Z%22%20fill%3D%22%2311101a%22%2F%3E%3Cpath%20d%3D%22M32.5%20107.2A138%20138%200%200%201%2051.1%2075.2L71.6%2091.2A112%20112%200%200%200%2056.5%20117.1Z%22%20fill%3D%22%23aa8dde%22%2F%3E%3Cpath%20d%3D%22M60.2%20118.7A108%20108%200%200%201%2074.8%2093.7L98.5%20112.1A78%2078%200%200%200%2087.9%20130.2Z%22%20fill%3D%22%23514765%22%2F%3E%3Cpath%20d%3D%22M91.6%20131.7A74%2074%200%200%201%20101.6%20114.5L123.7%20131.7A46%2046%200%200%200%20117.5%20142.4Z%22%20fill%3D%22%23131019%22%2F%3E%3Cpath%20d%3D%22M50.5%2076.0A138%20138%200%200%201%2076.8%2049.9L92.4%2070.7A112%20112%200%200%200%2071.1%2091.8Z%22%20fill%3D%22%23ba87d2%22%2F%3E%3Cpath%20d%3D%22M74.3%2094.3A108%20108%200%200%201%2094.9%2073.9L112.9%2097.8A78%2078%200%200%200%2098.1%20112.5Z%22%20fill%3D%22%23574560%22%2F%3E%3Cpath%20d%3D%22M101.3%20115.0A74%2074%200%200%201%20115.4%20101.0L132.3%20123.3A46%2046%200%200%200%20123.5%20132.0Z%22%20fill%3D%22%23150f18%22%2F%3E%3Cpath%20d%3D%22M76.0%2050.5A138%20138%200%200%201%20108.1%2032.1L117.9%2056.2A112%20112%200%200%200%2091.8%2071.1Z%22%20fill%3D%22%23c882c2%22%2F%3E%3Cpath%20d%3D%22M94.3%2074.3A108%20108%200%200%201%20119.4%2059.9L130.7%2087.7A78%2078%200%200%200%20112.5%2098.1Z%22%20fill%3D%22%235d435a%22%2F%3E%3Cpath%20d%3D%22M115.0%20101.3A74%2074%200%200%201%20132.2%2091.4L142.7%20117.4A46%2046%200%200%200%20132.0%20123.5Z%22%20fill%3D%22%23170e16%22%2F%3E%3Cpath%20d%3D%22M107.2%2032.5A138%20138%200%200%201%20142.9%2023.1L146.2%2048.9A112%20112%200%200%200%20117.1%2056.5Z%22%20fill%3D%22%23d37faf%22%2F%3E%3Cpath%20d%3D%22M118.7%2060.2A108%20108%200%200%201%20146.7%2052.8L150.4%2082.6A78%2078%200%200%200%20130.2%2087.9Z%22%20fill%3D%22%23614253%22%2F%3E%3Cpath%20d%3D%22M131.7%2091.6A74%2074%200%200%201%20150.9%2086.6L154.3%20114.4A46%2046%200%200%200%20142.4%20117.5Z%22%20fill%3D%22%23180e14%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%2214%22%20text-anchor%3D%22middle%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%22235%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%3E30%3C%2Ftext%3E%3Ctext%20x%3D%22290%22%20y%3D%2289%22%20text-anchor%3D%22middle%22%3E60%3C%2Ftext%3E%3Ctext%20x%3D%22310%22%20y%3D%22164%22%20text-anchor%3D%22middle%22%3E90%3C%2Ftext%3E%3Ctext%20x%3D%22290%22%20y%3D%22239%22%20text-anchor%3D%22middle%22%3E120%3C%2Ftext%3E%3Ctext%20x%3D%22235%22%20y%3D%22294%22%20text-anchor%3D%22middle%22%3E150%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22314%22%20text-anchor%3D%22middle%22%3E180%3C%2Ftext%3E%3Ctext%20x%3D%2285%22%20y%3D%22294%22%20text-anchor%3D%22middle%22%3E210%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%22239%22%20text-anchor%3D%22middle%22%3E240%3C%2Ftext%3E%3Ctext%20x%3D%2210%22%20y%3D%22164%22%20text-anchor%3D%22middle%22%3E270%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%2289%22%20text-anchor%3D%22middle%22%3E300%3C%2Ftext%3E%3Ctext%20x%3D%2285%22%20y%3D%2234%22%20text-anchor%3D%22middle%22%3E330%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22130%22%20font-weight%3D%22600%22%3EOutside%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22146%22%20fill%3D%22%239aa3b5%22%3Ethe%20accent%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22164%22%20font-weight%3D%22600%22%3EMiddle%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22180%22%20fill%3D%22%239aa3b5%22%3Eborders%2C%20small%20text%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22198%22%20font-weight%3D%22600%22%3EInside%3C%2Ftext%3E%3Ctext%20x%3D%22350%22%20y%3D%22214%22%20fill%3D%22%239aa3b5%22%3Ethe%20page%20in%20Dark%3C%2Ftext%3E%3C%2Fsvg%3E"
+ },
  "notes": [
   {
    "id": "backgrounds",
@@ -12,7 +17,7 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "## A gradient\n\n- Costs next to nothing, looks the same on every device\n- Good for a theme that people have open all day\n- Turn **Strength** down before you give up on one. Below 100% every color fades toward the page\n- [Sapphire](/themes/sapphire), [Emerald](/themes/emerald) and [Amethyst](/themes/amethyst) are gradients with glass on top\n\n## An animation (Canvas FX)\n\n- Runs beside the page, so typing stays smooth, but the device still has to draw it\n- Line drawings and particles are light. Full-screen shaders are the heaviest\n- It should be something you stop seeing after a minute. If you're still watching it, it's too busy\n- **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default\n- [Koi Pond](/themes/koi_pond) and [ASCII Moonlit](/themes/ascii_moonlit) stay calm, [Matrix Rain](/themes/matrix_rain) doesn't try to\n\n## A picture\n\n- Not part of a theme file. Each person sets a **Chat Background Image** in Open WebUI's **Settings > Preferences**\n- The designer's **Backgrounds** tab decides how much of it shows, and can give the workspace, the calendar or the sign-in page a picture of its own\n- [Frosted Glass](/themes/frosted_glass) is made for this: bring your own picture, it brings the glass\n\n## Both?\n\nA gradient and an animation can run together. The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order."
+   "md": "## A gradient\n\n- Costs next to nothing, looks the same on every device\n- Good for a theme that people have open all day\n- Turn **Strength** down before you give up on one. Below 100% every color fades toward the page\n- [Sapphire](/themes/sapphire), [Emerald](/themes/emerald) and [Amethyst](/themes/amethyst) are gradients with glass on top\n\n## An animation (Canvas FX)\n\n- Runs beside the page as a rule, so typing stays smooth, but the device still has to draw it. [Where an animation runs](/canvases/animation-runs) has the exceptions\n- Line drawings and particles are light. Full-screen shaders are the heaviest\n- It should be something you stop seeing after a minute. If you're still watching it, it's too busy\n- **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default\n- [Koi Pond](/themes/koi_pond) and [ASCII Moonlit](/themes/ascii_moonlit) stay calm, [Matrix Rain](/themes/matrix_rain) doesn't try to\n\n## A picture\n\n- Not part of a theme file. Each person sets a **Chat Background Image** in Open WebUI's **Settings > Preferences**\n- The designer's **Backgrounds** tab decides how much of it shows, and can give the workspace, the calendar or the sign-in page a picture of its own\n- [Frosted Glass](/themes/frosted_glass) is made for this: bring your own picture, it brings the glass\n\n## Both?\n\nA gradient and an animation can run together. The gradient paints the page, the animation draws over it. A script that clears its canvas lets the gradient through, one that paints a full background hides it. [What lies over what](/canvases/layers) shows the order."
   },
   {
    "id": "backup",
@@ -25,7 +30,7 @@ window.TDPMock.contents = {
     "release"
    ],
    "readOnly": false,
-   "md": "## What to save, and how\n\n- **One theme**: the ↓ on its card in the gallery\n- **All of it**: **Export All Backups** in the designer's **📖 Docs**. You get a file for each gallery that has something in it, and the theme in use goes along\n- **Really all of it**: the folder on the server, which also has the uploaded pictures and everyone's personal themes\n\n```\ndocker cp open-webui:/app/backend/data/theme ./theme-backup\n```\n\nPut your container's name in place of `open-webui`.\n\n## What the export leaves out\n\n- Uploaded pictures\n- The settings of the **Backgrounds** tab\n- Other people's personal themes\n- The function's valves\n\n## Getting it back\n\nDrop the files on the designer, all of them. Everything goes back to its gallery, and the first theme is put on. Anything you have already is skipped.\n\n## The one that bit us\n\nA container without a volume loses everything when it's made anew: themes, chats and accounts. Look for `/app/backend/data` in your setup before the next update, not after.\n\n- [x] Volume checked\n- [x] Export on the first Monday of the month\n- [ ] Try a restore on the test instance"
+   "md": "What lies where: [Where a theme is kept](/canvases/where-kept)\n\n## What to save, and how\n\n- **One theme**: the ↓ on its card in the gallery\n- **All of it**: **Export All Backups** in the designer's **📖 Docs**. You get a file for each gallery that has something in it, and the theme in use goes along\n- **Really all of it**: the folder on the server, which also has the uploaded pictures and everyone's personal themes\n\n```\ndocker cp open-webui:/app/backend/data/theme ./theme-backup\n```\n\nPut your container's name in place of `open-webui`.\n\n## What the export leaves out\n\n- Uploaded pictures\n- The settings of the **Backgrounds** tab\n- Other people's personal themes\n- The function's valves\n\n## Getting it back\n\nDrop the files on the designer, all of them. Everything goes back to its gallery, and the first theme is put on. Anything you have already is skipped.\n\n## The one that bit us\n\nA container without a volume loses everything when it's made anew: themes, chats and accounts. Look for `/app/backend/data` in your setup before the next update, not after.\n\n- [x] Volume checked\n- [x] Export on the first Monday of the month\n- [ ] Try a restore on the test instance"
   },
   {
    "id": "before-publish",
@@ -135,6 +140,19 @@ window.TDPMock.contents = {
    "md": "In the order that finds it fastest. The same as a picture: [Where did my theme go?](/canvases/where-it-went)\n\n## Nobody sees it\n\n1. Is it still a draft? **Publish** it\n2. Is the function on? **Settings > Functions**\n3. Was Open WebUI started with `SAFE_MODE=true`? That turns every function off\n\n## Everyone but one person sees it\n\n1. They have a theme of their own. In their **Themes** tab, **Use instance theme** takes it off\n2. They picked their own **Colors** in Open WebUI's settings. Those win over the palette\n3. They're in the other mode. Dark and Light have separate settings\n\n## Only after a reload\n\nA proxy is holding back the live updates, or Open WebUI runs with several workers and no `REDIS_URL`.\n\n## Everything but the animation\n\n1. **Enable Canvas FX** in the valves\n2. The switch in the **Canvas FX** tab, for this mode\n3. A solid background in custom CSS that covers it\n\n## Not on the sign-in page\n\n1. **Shows on** for each part\n2. The valve **Enable Auth Page Theming**\n\n## Gone after an update of the container\n\nThere's no volume on `/app/backend/data`. See [Backups](/notes/backup)."
   },
   {
+   "id": "our-valves",
+   "title": "How we've set the valves",
+   "by": "Priya Nair",
+   "age": 28800,
+   "made": 357120,
+   "folder": "help-desk",
+   "tags": [
+    "release"
+   ],
+   "readOnly": false,
+   "md": "**Settings > Functions**, then the gear of **Theme Designer Pro**. We changed three, and here is why, so that nobody has to ask twice.\n\n| Valve | It starts | Ours | Why |\n|---|---|---|---|\n| **Enable Canvas FX** | on | on | Off stops every animation and keeps the scripts |\n| **Calm Chat Column** | off | **on** | Animations fade behind the text |\n| **Draft Mode Default** | off | **on** | Nobody publishes by accident |\n| **Allow Personal Themes** | on | on | Everyone may have their own |\n| **Enable Auth Page Theming** | on | on | The sign-in page looks like us |\n| **Enable Canvas API Access** | off | off | It hands every script the token of whoever is looking. Leave it off |\n| **Allowed Import Domains** | empty | **two** | `raw.githubusercontent.com, openwebui.com` |\n| **Auto Sync** | on | on | Saves a dialog when a mode is copied to the others |\n\n## Good to know\n\n- Saving is enough, no restart. Most of them count from each page's next load\n- **Enable Canvas FX** reaches open pages at once\n- A designer that is open reads the valves when it loads, so reload it\n- [x] Written down after the update in December\n- [ ] Look at them again in spring"
+  },
+  {
    "id": "palettes",
    "title": "Palettes that work",
    "by": "Mia Chen",
@@ -147,6 +165,20 @@ window.TDPMock.contents = {
    ],
    "readOnly": false,
    "md": "Three numbers make a palette: **hue** is the color, **chroma** how strong it is, **lightness** how light the dark page gets. We've lived with every one of these for at least a week. The links put them on in the Studio.\n\n> The designer starts at a lightness of 20, and most of these are darker. In Light that would turn the page gray, so switch off **Same palette in both modes** first and leave Light at 20.\n\n## Quiet, for long days\n\n- **Slate**: hue 240, chroma 12, lightness 20. The one nobody notices, which is the point. [Try it](/palette/240-12-20)\n- **Teal**: hue 192, chroma 20, lightness 15. Ours since spring, see [the color study](/notes/teal). [Try it](/palette/192-20-15)\n- **Forest**: hue 150, chroma 20, lightness 14. [Try it](/palette/150-20-14)\n- **Paper**: hue 85, chroma 10, lightness 20. Made for Light. In Dark it's a warm charcoal. [Try it](/palette/85-10-20)\n\n## Warm\n\n- **Copper**: hue 40, chroma 30, lightness 15. [Try it](/palette/40-30-15)\n- **Sand**: hue 70, chroma 14, lightness 22. [Try it](/palette/70-14-22)\n- **Rose**: hue 350, chroma 20, lightness 17. [Try it](/palette/350-20-17)\n\n## Night\n\n- **Ink**: hue 255, chroma 6, lightness 12. Nearly black, with the smallest hint of blue. [Try it](/palette/255-6-12)\n- **Night sky**: hue 262, chroma 20, lightness 10. [Try it](/palette/262-20-10)\n- **Plum**: hue 310, chroma 26, lightness 14. [Try it](/palette/310-26-14)\n\n## Loud, for a screenshot or a Friday\n\n- **Terminal**: hue 145, chroma 32, lightness 8. [Try it](/palette/145-32-8)\n- **Neon**: hue 300, chroma 36, lightness 10. [Try it](/palette/300-36-10)\n\n## What we learned on the way\n\n1. Above a chroma of about 45 the page is a color, not a gray, and long texts get tiring\n2. The accent comes out of the palette by itself. At a chroma of 45 or more it's as strong as it gets, at 15 or less as quiet as it gets\n3. Going darker costs contrast, because the text gets darker along with the page. The numbers are in [Contrast in plain numbers](/notes/contrast)\n\nStarting from a company color? [Brand color to palette](/artifacts/brand-color) does the math. With more than 50 users, read `docs.openwebui.com/license` first: it counts your organization's own colors as branding, which needs an enterprise license."
+  },
+  {
+   "id": "pick-a-hue",
+   "title": "Pick a hue",
+   "by": "Mia Chen",
+   "age": 17280,
+   "made": 138240,
+   "folder": "theme-work",
+   "tags": [
+    "color",
+    "design"
+   ],
+   "readOnly": false,
+   "md": "Hue is a number from 0 to 360, and nobody knows by heart that teal is 192. So I drew it:\n\n![A color wheel with the hues from 0 to 360, as accent, as border and as dark page](/pictures/hue-wheel)\n\nThe outer ring is the hue as an accent. The inner one is what a dark page makes of it. If two neighbors look the same in there, take the one whose outer color you like more.\n\n| Hue | Number | What it feels like | Put it on |\n|---|---|---|---|\n| Rose | 350 | A lamp with a red shade | [Try it](/palette/350-20-17) |\n| Red | 25 | Loud. Keep chroma low | [Try it](/palette/25-24-15) |\n| Copper | 40 | Wood, leather, autumn | [Try it](/palette/40-30-15) |\n| Sand | 70 | Warm without being a color | [Try it](/palette/70-14-22) |\n| Paper | 85 | For Light first | [Try it](/palette/85-10-20) |\n| Green | 150 | A forest at night | [Try it](/palette/150-20-14) |\n| Teal | 192 | Ours | [Try it](/palette/192-20-15) |\n| Blue | 240 | The quiet one | [Try it](/palette/240-12-20) |\n| Night blue | 262 | Nearly black | [Try it](/palette/262-20-10) |\n| Violet | 300 | Synthesizers | [Try it](/palette/300-24-14) |\n| Plum | 310 | Violet with some warmth | [Try it](/palette/310-26-14) |\n\n## How I use it\n\n1. Start from the **brand color**, if there is one: [Brand color to palette](/artifacts/brand-color)\n2. Otherwise from a picture. **Extract** under the palette sliders takes hue and chroma out of one\n3. Move ten steps to each side before you decide. The first number is never the best one"
   },
   {
    "id": "questions",
@@ -172,7 +204,21 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "Everything we know about theming this Open WebUI, in the order you'll need it. If you only have ten minutes, do the first list.\n\n## Your first theme in ten minutes\n\n1. Open [Which theme fits?](/artifacts/theme-finder) and put one on. Starting from a theme you like beats starting from gray\n2. Move the **Hue** slider. Everything follows, because the whole interface reads one set of grays\n3. Keep **Chroma** under 30 until you've read a long chat with it\n4. Look at **Light** too, even if you never use it. Somebody does\n5. Check your colors with [Contrast checker](/artifacts/contrast-checker)\n6. **Install on my Open WebUI** sends it to the designer on your instance, which asks before it imports anything\n\n## When you want to know more\n\n- [Palettes that work](/notes/palettes): twelve to try, with a link that puts each one on\n- [Contrast in plain numbers](/notes/contrast)\n- [Gradient, animation or picture?](/notes/backgrounds)\n- [CSS we keep coming back to](/notes/css)\n- [Fonts without loading anything](/notes/font-stacks)\n- [What lies over what](/canvases/layers), for when something hides your background\n\n## When it's for everyone\n\n- [Before everyone sees it](/notes/before-publish), the checklist we go through\n- [Backups](/notes/backup)\n- [A theme doesn't show](/notes/not-showing), or as a picture: [Where did my theme go?](/canvases/where-it-went)\n\n> Stuck? Ask in [help](/channels/help). Most answers there started as somebody's question."
+   "md": "Everything we know about theming this Open WebUI, in the order you'll need it. If you only have ten minutes, do the first list.\n\n## Your first theme in ten minutes\n\n1. Open [Which theme fits?](/artifacts/theme-finder) and put one on. Starting from a theme you like beats starting from gray\n2. Move the **Hue** slider. Everything follows, because the whole interface reads one set of grays\n3. Keep **Chroma** under 30 until you've read a long chat with it\n4. Look at **Light** too, even if you never use it. Somebody does\n5. Check your colors with [Contrast checker](/artifacts/contrast-checker)\n6. **Install on my Open WebUI** sends it to the designer on your instance, which asks before it imports anything\n\n## When you want to know more\n\n- [Palettes that work](/notes/palettes): twelve to try, with a link that puts each one on\n- [Pick a hue](/notes/pick-a-hue), with a wheel to look them up\n- [Which step goes where](/notes/steps), for your own CSS\n- [Chart colors](/artifacts/chart-colors) and [Controls and states](/artifacts/controls), to look at a theme on more than a chat\n- [Contrast in plain numbers](/notes/contrast)\n- [Gradient, animation or picture?](/notes/backgrounds)\n- [CSS we keep coming back to](/notes/css)\n- [Fonts without loading anything](/notes/font-stacks)\n- [What lies over what](/canvases/layers), for when something hides your background\n\n## How it works underneath\n\nDrawn after the README, for when you wonder why something happens:\n\n- [How a theme gets to every page](/canvases/how-it-works), the whole of it on one canvas\n- [What happens before the page shows](/canvases/first-paint)\n- [A save reaches every page](/canvases/live-updates)\n- [Where an animation runs](/canvases/animation-runs)\n- [Where a theme is kept](/canvases/where-kept)\n- [Off, on and a new version](/canvases/off-and-on)\n\n## When it's for everyone\n\n- [Before everyone sees it](/notes/before-publish), the checklist we go through\n- [Backups](/notes/backup)\n- [A theme doesn't show](/notes/not-showing), or as a picture: [Where did my theme go?](/canvases/where-it-went)\n\n> Stuck? Ask in [help](/channels/help). Most answers there started as somebody's question."
+  },
+  {
+   "id": "steps",
+   "title": "Which step goes where",
+   "by": "Jonas Weber",
+   "age": 21600,
+   "made": 305280,
+   "folder": "theme-work",
+   "tags": [
+    "css",
+    "color"
+   ],
+   "readOnly": false,
+   "md": "Open WebUI has one scale of grays, `base-0` to `base-1000`, and builds everything from it. A theme colors that scale. This is where the steps end up, for when you write CSS or wonder why two things change together.\n\n| Part | Dark | Light |\n|---|---|---|\n| The page | `900` | `0` |\n| Sidebar | `950` | `50` |\n| Your messages | `850` | `50` |\n| Menus | `850` | `0` |\n| Code blocks | `1000` | `0` |\n| Bold text, headings | `0` | `900` |\n| Text of an answer | `300` | `700` |\n| Quiet text | `500` | `500` |\n| Borders of menus | `800` | `100` |\n\n## In your own CSS\n\n```\n#sidebar {\n  border-right: 1px solid var(--color-base-800);\n}\n```\n\n- `var(--color-base-800)` follows the theme, a hex color doesn't\n- Most of the scale is turned around between the modes, so write both: 800 for a border in Dark is 100 in Light\n- `var(--tdp-accent)` is the theme's own color, and there are `--tdp-accent-2` and `--tdp-accent-3`\n\n> Our palette as hex colors, for slides and logos: I had it written out in [a chat](/chats/ramp-in-python)."
   },
   {
    "id": "studio-to-instance",
@@ -187,9 +233,641 @@ window.TDPMock.contents = {
    ],
    "readOnly": false,
    "md": "Four ways to take a theme home. All of them need the Theme Designer Pro function on your Open WebUI, and [installing it](/site/install) takes an admin a few minutes.\n\n## 1. Install on my Open WebUI\n\nThe big button. It asks for your address once, then opens your own designer with the theme ready to import. Nothing changes until you confirm it there.\n\n- Admins can send a theme to the **instance designer**, for everyone\n- Everybody else sends it to their **personal designer**, which needs **Allow Personal Themes** on\n\n## 2. Download, then drop\n\n**Download** gives you a `.json` file. Drop it anywhere on the designer. It goes on right away, and **Undo** takes it back. This is the way for an instance that your browser can reach but doesn't want links to.\n\n## 3. Copy and paste\n\n**Copy JSON**, click an empty spot in the designer, press `Ctrl+V`. The designer reads it and asks what to do with it.\n\n## 4. A link\n\nThe share button copies a link that holds the whole design. Open it on another computer and go on where you were, or send it to somebody for an opinion.\n\n> A theme with an animation asks once more, because the script runs in the browser of everyone who sees the theme. A theme from a file, the clipboard or another website also keeps its animation off the sign-in page until you choose otherwise."
+  },
+  {
+   "id": "theme-week",
+   "title": "Theme week, the votes",
+   "by": "Priya Nair",
+   "age": 12960,
+   "made": 20160,
+   "folder": "seasonal",
+   "tags": [
+    "design"
+   ],
+   "readOnly": false,
+   "md": "Five days, five themes, 24 of us. Everybody had the theme of the day on and gave it one to five points in the evening.\n\n| Day | Theme | Points | Votes |\n|---|---|---|---|\n| Monday | [Sapphire](/themes/sapphire) | 4.2 | 22 |\n| Tuesday | [Koi Pond](/themes/koi_pond) | 4.6 | 24 |\n| Wednesday | [Solar Flare](/themes/solar_flare) | 3.1 | 23 |\n| Thursday | [Rosé Pine](/themes/rose_pine) | 4.4 | 21 |\n| Friday | [The Cyanotype](/themes/the_cyanotype) | 3.8 | 19 |\n\nAs charts: [Theme week](/artifacts/theme-week-charts)\n\n## What people wrote\n\n> Koi Pond is the first animation I forgot about, and I mean that as praise.\n\n> Solar Flare is lovely for ten minutes.\n\n## Next time\n\n- [x] Ask for Dark or Light as well\n- [ ] Give each theme two days. One is too short to stop noticing it\n- [ ] Not in a week with a release"
   }
  ],
  "canvases": [
+  {
+   "id": "animation-runs",
+   "title": "Where an animation runs",
+   "by": "Mia Chen",
+   "age": 24480,
+   "made": 335520,
+   "folder": "canvas-fx",
+   "nodes": [
+    {
+     "id": "a",
+     "kind": "",
+     "color": 2,
+     "x": 300,
+     "y": 0,
+     "w": 260,
+     "h": 64,
+     "text": "A mode with an animation is on the screen"
+    },
+    {
+     "id": "q1",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 124,
+     "w": 260,
+     "h": 64,
+     "text": "Does the script start with\n/* tdp:isolated */ ?"
+    },
+    {
+     "id": "q2",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 254,
+     "w": 260,
+     "h": 64,
+     "text": "Can this browser hand a canvas to a worker?"
+    },
+    {
+     "id": "q3",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 384,
+     "w": 260,
+     "h": 64,
+     "text": "Does the script use document?"
+    },
+    {
+     "id": "w",
+     "kind": "",
+     "color": 4,
+     "x": 300,
+     "y": 514,
+     "w": 260,
+     "h": 84,
+     "text": "In a worker\nBeside the page, so the chat stays quick"
+    },
+    {
+     "id": "iso",
+     "kind": "",
+     "color": 6,
+     "x": -60,
+     "y": 104,
+     "w": 260,
+     "h": 104,
+     "text": "In a closed-off frame\nIt can’t reach the page, your chats or your account"
+    },
+    {
+     "id": "page",
+     "kind": "",
+     "color": 3,
+     "x": 660,
+     "y": 300,
+     "w": 260,
+     "h": 104,
+     "text": "In the page itself\nIt shares the page’s time, so a heavy one slows typing down"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": -60,
+     "y": 254,
+     "w": 260,
+     "h": 108,
+     "text": "That is what a chat model writes for you. In a browser that can’t hand over a canvas, it doesn’t run."
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 3,
+     "x": -60,
+     "y": 512,
+     "w": 260,
+     "h": 88,
+     "text": "Most animations of the gallery run here. An error in the script leaves the chat alone."
+    },
+    {
+     "id": "s3",
+     "kind": "sticky",
+     "color": 3,
+     "x": 660,
+     "y": 512,
+     "w": 260,
+     "h": 88,
+     "text": "Fails in the worker? Then it is tried once more in the page. A closed-off one never is."
+    },
+    {
+     "id": "s4",
+     "kind": "sticky",
+     "color": 1,
+     "x": 660,
+     "y": 94,
+     "w": 260,
+     "h": 108,
+     "text": "Only put on scripts you trust. One that isn’t closed off can act as the person who has the page open."
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "q1"
+    },
+    {
+     "from": "q1",
+     "to": "iso",
+     "label": "yes"
+    },
+    {
+     "from": "q1",
+     "to": "q2",
+     "label": "no"
+    },
+    {
+     "from": "q2",
+     "to": "page",
+     "label": "no"
+    },
+    {
+     "from": "q2",
+     "to": "q3",
+     "label": "yes"
+    },
+    {
+     "from": "q3",
+     "to": "page",
+     "label": "yes"
+    },
+    {
+     "from": "q3",
+     "to": "w",
+     "label": "no"
+    },
+    {
+     "from": "s2",
+     "to": "w"
+    },
+    {
+     "from": "w",
+     "to": "s3"
+    },
+    {
+     "from": "s3",
+     "to": "page"
+    }
+   ]
+  },
+  {
+   "id": "first-paint",
+   "title": "What happens before the page shows",
+   "by": "Jonas Weber",
+   "age": 15840,
+   "made": 388800,
+   "folder": "theme-work",
+   "nodes": [
+    {
+     "id": "a0",
+     "kind": "",
+     "color": 2,
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 64,
+     "text": "1. custom.css arrives\nThe palette and your custom CSS"
+    },
+    {
+     "id": "s0",
+     "kind": "sticky",
+     "color": 3,
+     "x": 400,
+     "y": -10,
+     "w": 330,
+     "h": 84,
+     "text": "The browser waits for this file before it draws. So the first thing you see already has your colors."
+    },
+    {
+     "id": "a1",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 104,
+     "w": 320,
+     "h": 64,
+     "text": "2. loader.js runs\nIt puts on the copy this browser kept"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": 400,
+     "y": 94,
+     "w": 330,
+     "h": 84,
+     "text": "No copy yet? Then it starts with the theme that came inside loader.js."
+    },
+    {
+     "id": "a2",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 208,
+     "w": 320,
+     "h": 64,
+     "text": "3. It asks the server for the theme\ntheme.css and state.json"
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 3,
+     "x": 400,
+     "y": 198,
+     "w": 330,
+     "h": 84,
+     "text": "Nothing new? The server only says so, and nothing is sent again."
+    },
+    {
+     "id": "a3",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 312,
+     "w": 320,
+     "h": 64,
+     "text": "4. Both go on together, or neither does"
+    },
+    {
+     "id": "s3",
+     "kind": "sticky",
+     "color": 3,
+     "x": 400,
+     "y": 302,
+     "w": 330,
+     "h": 84,
+     "text": "Otherwise a page could show the colors of one theme and the animation of another."
+    },
+    {
+     "id": "a4",
+     "kind": "",
+     "color": 5,
+     "x": 0,
+     "y": 416,
+     "w": 320,
+     "h": 64,
+     "text": "5. Gradient, see-through panels, animation"
+    },
+    {
+     "id": "s4",
+     "kind": "sticky",
+     "color": 3,
+     "x": 400,
+     "y": 406,
+     "w": 330,
+     "h": 84,
+     "text": "They wait on purpose. See-through panels with nothing behind them would show the bare page."
+    },
+    {
+     "id": "a5",
+     "kind": "",
+     "color": 4,
+     "x": 0,
+     "y": 520,
+     "w": 320,
+     "h": 64,
+     "text": "6. The page listens for changes"
+    },
+    {
+     "id": "s5",
+     "kind": "sticky",
+     "color": 4,
+     "x": 400,
+     "y": 510,
+     "w": 330,
+     "h": 84,
+     "text": "From here on it goes as in",
+     "link": "A save reaches every page",
+     "href": "/canvases/live-updates"
+    },
+    {
+     "id": "p1",
+     "kind": "sticky",
+     "color": 6,
+     "x": 800,
+     "y": -22,
+     "w": 240,
+     "h": 108,
+     "text": "With a theme of your own, custom.css has yours already. A signed cookie tells the server whose it is."
+    },
+    {
+     "id": "p2",
+     "kind": "sticky",
+     "color": 6,
+     "x": 800,
+     "y": 196,
+     "w": 240,
+     "h": 88,
+     "text": "With personal themes on, the page asks for yours first, then for everyone’s."
+    }
+   ],
+   "edges": [
+    {
+     "from": "s0",
+     "to": "a0"
+    },
+    {
+     "from": "a0",
+     "to": "a1"
+    },
+    {
+     "from": "s1",
+     "to": "a1"
+    },
+    {
+     "from": "a1",
+     "to": "a2"
+    },
+    {
+     "from": "s2",
+     "to": "a2"
+    },
+    {
+     "from": "a2",
+     "to": "a3"
+    },
+    {
+     "from": "s3",
+     "to": "a3"
+    },
+    {
+     "from": "a3",
+     "to": "a4"
+    },
+    {
+     "from": "s4",
+     "to": "a4"
+    },
+    {
+     "from": "a4",
+     "to": "a5"
+    },
+    {
+     "from": "a5",
+     "to": "s5"
+    },
+    {
+     "from": "p1",
+     "to": "s0"
+    },
+    {
+     "from": "p2",
+     "to": "s2"
+    }
+   ]
+  },
+  {
+   "id": "how-it-works",
+   "title": "How a theme gets to every page",
+   "by": "You",
+   "age": 4320,
+   "made": 433440,
+   "folder": "theme-work",
+   "nodes": [
+    {
+     "id": "g1",
+     "kind": "group",
+     "color": 6,
+     "x": 306,
+     "y": -40,
+     "w": 298,
+     "h": 598,
+     "text": "On the server"
+    },
+    {
+     "id": "g2",
+     "kind": "group",
+     "color": 4,
+     "x": 706,
+     "y": -40,
+     "w": 298,
+     "h": 598,
+     "text": "In every open page"
+    },
+    {
+     "id": "you",
+     "kind": "",
+     "color": 2,
+     "x": 0,
+     "y": 150,
+     "w": 220,
+     "h": 84,
+     "text": "The designer\nIn Settings, at its own address or in a chat"
+    },
+    {
+     "id": "redis",
+     "kind": "sticky",
+     "color": 5,
+     "x": 0,
+     "y": -10,
+     "w": 220,
+     "h": 84,
+     "text": "Redis, if it’s set up\nCarries the message to the other workers"
+    },
+    {
+     "id": "live",
+     "kind": "",
+     "color": 0,
+     "x": 330,
+     "y": 0,
+     "w": 250,
+     "h": 64,
+     "text": "Live updates\nOne open connection per page"
+    },
+    {
+     "id": "routes",
+     "kind": "",
+     "color": 0,
+     "x": 330,
+     "y": 150,
+     "w": 250,
+     "h": 84,
+     "text": "The function’s routes\nCheck who is asking, save, answer"
+    },
+    {
+     "id": "files",
+     "kind": "",
+     "color": 0,
+     "x": 330,
+     "y": 310,
+     "w": 250,
+     "h": 84,
+     "text": "DATA_DIR/theme\nThe theme, the galleries, the pictures, a folder for each user"
+    },
+    {
+     "id": "shared",
+     "kind": "",
+     "color": 0,
+     "x": 330,
+     "y": 450,
+     "w": 250,
+     "h": 84,
+     "text": "Its part of loader.js and custom.css\nPut together in memory"
+    },
+    {
+     "id": "hears",
+     "kind": "",
+     "color": 0,
+     "x": 730,
+     "y": 0,
+     "w": 250,
+     "h": 64,
+     "text": "The script hears that there is a new version"
+    },
+    {
+     "id": "puts",
+     "kind": "",
+     "color": 0,
+     "x": 730,
+     "y": 150,
+     "w": 250,
+     "h": 84,
+     "text": "It gets the theme, puts it on and keeps it on"
+    },
+    {
+     "id": "fx",
+     "kind": "",
+     "color": 5,
+     "x": 730,
+     "y": 310,
+     "w": 250,
+     "h": 84,
+     "text": "Canvas FX\nThe animation starts behind the page"
+    },
+    {
+     "id": "first",
+     "kind": "",
+     "color": 0,
+     "x": 730,
+     "y": 450,
+     "w": 250,
+     "h": 84,
+     "text": "Colors and custom CSS come first, before anything is drawn"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": 0,
+     "y": 440,
+     "w": 220,
+     "h": 88,
+     "text": "Open WebUI’s two files are never changed. Each page gets them with our part added."
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 3,
+     "x": 0,
+     "y": 300,
+     "w": 220,
+     "h": 88,
+     "text": "It’s your data folder, so themes outlive updates, as long as it’s on a volume."
+    },
+    {
+     "id": "m1",
+     "kind": "sticky",
+     "color": 4,
+     "x": 1070,
+     "y": -10,
+     "w": 220,
+     "h": 84,
+     "text": "More about this:",
+     "link": "Live updates",
+     "href": "/canvases/live-updates"
+    },
+    {
+     "id": "m2",
+     "kind": "sticky",
+     "color": 4,
+     "x": 1070,
+     "y": 150,
+     "w": 220,
+     "h": 84,
+     "text": "What if the server is away?",
+     "link": "Where a theme is kept",
+     "href": "/canvases/where-kept"
+    },
+    {
+     "id": "m3",
+     "kind": "sticky",
+     "color": 4,
+     "x": 1070,
+     "y": 310,
+     "w": 220,
+     "h": 84,
+     "text": "In the page or beside it?",
+     "link": "Where an animation runs",
+     "href": "/canvases/animation-runs"
+    },
+    {
+     "id": "m4",
+     "kind": "sticky",
+     "color": 4,
+     "x": 1070,
+     "y": 450,
+     "w": 220,
+     "h": 84,
+     "text": "Step by step:",
+     "link": "Before the page shows",
+     "href": "/canvases/first-paint"
+    }
+   ],
+   "edges": [
+    {
+     "from": "you",
+     "to": "routes",
+     "label": "saves"
+    },
+    {
+     "from": "routes",
+     "to": "files"
+    },
+    {
+     "from": "files",
+     "to": "shared"
+    },
+    {
+     "from": "routes",
+     "to": "live",
+     "label": "saved"
+    },
+    {
+     "from": "live",
+     "to": "redis"
+    },
+    {
+     "from": "live",
+     "to": "hears",
+     "label": "tells"
+    },
+    {
+     "from": "hears",
+     "to": "puts"
+    },
+    {
+     "from": "puts",
+     "to": "routes",
+     "label": "asks"
+    },
+    {
+     "from": "puts",
+     "to": "fx"
+    },
+    {
+     "from": "shared",
+     "to": "first",
+     "label": "each load"
+    }
+   ]
+  },
   {
    "id": "layers",
    "title": "What lies over what",
@@ -355,6 +1033,368 @@ window.TDPMock.contents = {
     {
      "from": "s4",
      "to": "bg"
+    }
+   ]
+  },
+  {
+   "id": "live-updates",
+   "title": "A save reaches every page",
+   "by": "Jonas Weber",
+   "age": 7200,
+   "made": 414720,
+   "folder": "theme-work",
+   "nodes": [
+    {
+     "id": "save",
+     "kind": "",
+     "color": 2,
+     "x": 0,
+     "y": 150,
+     "w": 200,
+     "h": 84,
+     "text": "You save a theme\nin the designer"
+    },
+    {
+     "id": "ga",
+     "kind": "group",
+     "color": 6,
+     "x": 276,
+     "y": 96,
+     "w": 268,
+     "h": 192,
+     "text": "Worker 1"
+    },
+    {
+     "id": "gb",
+     "kind": "group",
+     "color": 6,
+     "x": 276,
+     "y": 416,
+     "w": 268,
+     "h": 112,
+     "text": "Worker 2"
+    },
+    {
+     "id": "a1",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 130,
+     "w": 220,
+     "h": 64,
+     "text": "Writes the files"
+    },
+    {
+     "id": "a2",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 214,
+     "w": 220,
+     "h": 64,
+     "text": "Tells its pages and the other workers"
+    },
+    {
+     "id": "redis",
+     "kind": "",
+     "color": 5,
+     "x": 300,
+     "y": 322,
+     "w": 220,
+     "h": 56,
+     "text": "Redis"
+    },
+    {
+     "id": "b1",
+     "kind": "",
+     "color": 0,
+     "x": 300,
+     "y": 450,
+     "w": 220,
+     "h": 64,
+     "text": "Hears it and tells its own pages"
+    },
+    {
+     "id": "p1",
+     "kind": "",
+     "color": 4,
+     "x": 640,
+     "y": 214,
+     "w": 240,
+     "h": 64,
+     "text": "Open pages get the new version, without a reload"
+    },
+    {
+     "id": "p2",
+     "kind": "",
+     "color": 4,
+     "x": 640,
+     "y": 450,
+     "w": 240,
+     "h": 64,
+     "text": "So do the pages that are connected here"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": 0,
+     "y": 300,
+     "w": 200,
+     "h": 128,
+     "text": "Only one worker?\nThen you don’t need Redis. That’s how Open WebUI runs unless you change it."
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 1,
+     "x": 0,
+     "y": 470,
+     "w": 200,
+     "h": 128,
+     "text": "Several workers, no Redis?\nPages on the others get the theme with their next load."
+    },
+    {
+     "id": "s3",
+     "kind": "sticky",
+     "color": 3,
+     "x": 960,
+     "y": -10,
+     "w": 240,
+     "h": 88,
+     "text": "The message only says that there is a new version, never what is in it."
+    },
+    {
+     "id": "s4",
+     "kind": "sticky",
+     "color": 3,
+     "x": 960,
+     "y": 114,
+     "w": 240,
+     "h": 108,
+     "text": "A slider in the designer changes your other tabs at once, before it’s saved."
+    },
+    {
+     "id": "s5",
+     "kind": "sticky",
+     "color": 3,
+     "x": 960,
+     "y": 258,
+     "w": 240,
+     "h": 128,
+     "text": "A tab in the background lets go of its connection after 10 seconds. It looks again when you come back to it."
+    },
+    {
+     "id": "s6",
+     "kind": "sticky",
+     "color": 1,
+     "x": 960,
+     "y": 422,
+     "w": 240,
+     "h": 124,
+     "text": "Comes only after a reload?\nA proxy is holding back live updates.",
+     "link": "What to look at",
+     "href": "/canvases/where-it-went"
+    },
+    {
+     "id": "s7",
+     "kind": "sticky",
+     "color": 3,
+     "x": 640,
+     "y": -10,
+     "w": 240,
+     "h": 108,
+     "text": "With many pages open, each waits a moment, 2 seconds at most, so that they don’t all ask at once."
+    }
+   ],
+   "edges": [
+    {
+     "from": "save",
+     "to": "a1"
+    },
+    {
+     "from": "a1",
+     "to": "a2"
+    },
+    {
+     "from": "a2",
+     "to": "p1"
+    },
+    {
+     "from": "a2",
+     "to": "redis"
+    },
+    {
+     "from": "redis",
+     "to": "b1"
+    },
+    {
+     "from": "b1",
+     "to": "p2"
+    },
+    {
+     "from": "s7",
+     "to": "p1"
+    }
+   ]
+  },
+  {
+   "id": "off-and-on",
+   "title": "Off, on and a new version",
+   "by": "Priya Nair",
+   "age": 27360,
+   "made": 230400,
+   "folder": "help-desk",
+   "nodes": [
+    {
+     "id": "w0",
+     "kind": "",
+     "color": 2,
+     "x": 0,
+     "y": 0,
+     "w": 260,
+     "h": 84,
+     "text": "You switch the function off"
+    },
+    {
+     "id": "h0",
+     "kind": "",
+     "color": 0,
+     "x": 350,
+     "y": 0,
+     "w": 320,
+     "h": 84,
+     "text": "Open pages take the theme off at once. The files stay."
+    },
+    {
+     "id": "w1",
+     "kind": "",
+     "color": 4,
+     "x": 0,
+     "y": 110,
+     "w": 260,
+     "h": 84,
+     "text": "You switch it on again"
+    },
+    {
+     "id": "h1",
+     "kind": "",
+     "color": 0,
+     "x": 350,
+     "y": 110,
+     "w": 320,
+     "h": 84,
+     "text": "The saved theme is back on every open page."
+    },
+    {
+     "id": "w2",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 220,
+     "w": 260,
+     "h": 84,
+     "text": "You save a new version of its code"
+    },
+    {
+     "id": "h2",
+     "kind": "",
+     "color": 0,
+     "x": 350,
+     "y": 220,
+     "w": 320,
+     "h": 84,
+     "text": "It takes over without a restart. Reload pages that are open, so that they get the new script too."
+    },
+    {
+     "id": "w3",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 330,
+     "w": 260,
+     "h": 84,
+     "text": "The new code has a mistake"
+    },
+    {
+     "id": "h3",
+     "kind": "",
+     "color": 0,
+     "x": 350,
+     "y": 330,
+     "w": 320,
+     "h": 84,
+     "text": "The editor shows it, and the version that was running stays."
+    },
+    {
+     "id": "w4",
+     "kind": "",
+     "color": 1,
+     "x": 0,
+     "y": 440,
+     "w": 260,
+     "h": 84,
+     "text": "You use Factory Reset"
+    },
+    {
+     "id": "h4",
+     "kind": "",
+     "color": 0,
+     "x": 350,
+     "y": 440,
+     "w": 320,
+     "h": 84,
+     "text": "The theme everyone sees, its galleries and its pictures are gone. Themes of people’s own stay."
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 1,
+     "x": 750,
+     "y": -12,
+     "w": 260,
+     "h": 108,
+     "text": "Deleting it? Switch it off first. Open WebUI doesn’t tell a function that it was deleted."
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 3,
+     "x": 750,
+     "y": 208,
+     "w": 260,
+     "h": 108,
+     "text": "Several workers? With Redis the others load the new code too. Without it, each does so with its next event."
+    }
+   ],
+   "edges": [
+    {
+     "from": "w0",
+     "to": "h0"
+    },
+    {
+     "from": "w1",
+     "to": "h1"
+    },
+    {
+     "from": "w2",
+     "to": "h2"
+    },
+    {
+     "from": "w3",
+     "to": "h3"
+    },
+    {
+     "from": "w4",
+     "to": "h4"
+    },
+    {
+     "from": "s1",
+     "to": "h0"
+    },
+    {
+     "from": "s2",
+     "to": "h2"
     }
    ]
   },
@@ -960,6 +2000,178 @@ window.TDPMock.contents = {
      "label": "no"
     }
    ]
+  },
+  {
+   "id": "where-kept",
+   "title": "Where a theme is kept",
+   "by": "Priya Nair",
+   "age": 18720,
+   "made": 309600,
+   "folder": "help-desk",
+   "nodes": [
+    {
+     "id": "g1",
+     "kind": "group",
+     "color": 6,
+     "x": -24,
+     "y": -40,
+     "w": 368,
+     "h": 568,
+     "text": "On the server, in DATA_DIR/theme"
+    },
+    {
+     "id": "f1",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 84,
+     "text": "open_theme_designer.css and .json\nThe theme everyone sees"
+    },
+    {
+     "id": "f2",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 104,
+     "w": 320,
+     "h": 84,
+     "text": "open_theme_designer_library.json\nYour galleries"
+    },
+    {
+     "id": "f3",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 208,
+     "w": 320,
+     "h": 84,
+     "text": "auth_background, page_background_…\nThe pictures you uploaded"
+    },
+    {
+     "id": "f4",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 312,
+     "w": 320,
+     "h": 84,
+     "text": "users/<user id>/\nThe same for each person with a theme of their own"
+    },
+    {
+     "id": "f5",
+     "kind": "",
+     "color": 0,
+     "x": 0,
+     "y": 416,
+     "w": 320,
+     "h": 84,
+     "text": "open_theme_designer_reset.json\nRemembers the last reset"
+    },
+    {
+     "id": "g2",
+     "kind": "group",
+     "color": 4,
+     "x": 440,
+     "y": -40,
+     "w": 308,
+     "h": 164,
+     "text": "In each browser"
+    },
+    {
+     "id": "b1",
+     "kind": "",
+     "color": 0,
+     "x": 464,
+     "y": 0,
+     "w": 260,
+     "h": 104,
+     "text": "A copy of the last theme\nNo galleries, no uploaded pictures"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": 440,
+     "y": 164,
+     "w": 308,
+     "h": 88,
+     "text": "The server doesn’t answer, during an update for example? Pages show this copy meanwhile."
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 1,
+     "x": 440,
+     "y": 288,
+     "w": 308,
+     "h": 108,
+     "text": "The files are gone? The next designer you open in this browser brings the theme back from the copy. Galleries don’t come back."
+    },
+    {
+     "id": "s3",
+     "kind": "sticky",
+     "color": 3,
+     "x": 440,
+     "y": 432,
+     "w": 308,
+     "h": 88,
+     "text": "You did a reset? Then every browser deletes its copy, and the old theme stays gone."
+    },
+    {
+     "id": "s4",
+     "kind": "sticky",
+     "color": 1,
+     "x": 830,
+     "y": -40,
+     "w": 250,
+     "h": 108,
+     "text": "Mount a volume on /app/backend/data. Without one, an update of the container takes all of this with it."
+    },
+    {
+     "id": "s5",
+     "kind": "sticky",
+     "color": 1,
+     "x": 830,
+     "y": 104,
+     "w": 250,
+     "h": 88,
+     "text": "Before you put files back by hand, close every open designer. Its next change would go over them."
+    },
+    {
+     "id": "s6",
+     "kind": "sticky",
+     "color": 4,
+     "x": 830,
+     "y": 228,
+     "w": 250,
+     "h": 84,
+     "text": "How we do it:",
+     "link": "Backups",
+     "href": "/notes/backup"
+    },
+    {
+     "id": "s7",
+     "kind": "sticky",
+     "color": 3,
+     "x": 830,
+     "y": 332,
+     "w": 250,
+     "h": 108,
+     "text": "A save is written in full first and then put in place. A full disk leaves the old theme whole."
+    }
+   ],
+   "edges": [
+    {
+     "from": "f1",
+     "to": "b1"
+    },
+    {
+     "from": "f5",
+     "to": "s3"
+    }
+   ]
   }
  ],
  "artifacts": [
@@ -973,6 +2185,15 @@ window.TDPMock.contents = {
    "html": "<style>\n.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}.fields label{display:grid;gap:4px}.fields .row{gap:6px;flex-wrap:nowrap}.fields input[type=text]{width:100%}\n.look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{border-radius:50%}.look .field{margin-top:8px;padding:3px 8px;border:1px solid;border-radius:8px;font-size:12px}\n.icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}.icons .real{border:0;border-radius:0}\n#css{max-height:260px}\n</style>\n<main>\n<h1>Brand color to palette</h1>\n<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI, and makes the files for it: a <code>custom.css</code> and your logo in every size.</p>\n<p><small>For more than 50 users, check the license first: docs.openwebui.com/license counts an instance in your organization's own colors or with its logo as branding, which needs an enterprise license.</small></p>\n<div class=\"row\"><input type=\"color\" id=\"color\" aria-label=\"Your color\"><input type=\"text\" id=\"hex\" size=\"9\" aria-label=\"Your color as hex\"><span class=\"row\" id=\"strength\" role=\"group\" aria-label=\"How strong\"><button data-c=\"8\">Hint</button><button data-c=\"20\">Normal</button><button data-c=\"34\">Strong</button></span></div>\n<p style=\"margin-top:10px\"><small>Were you given exact colors? Type them in below. A field you leave empty follows your color, and an empty one in Dark follows the color you gave for Light.</small></p>\n<h2>Light</h2><div id=\"light\"></div><div class=\"fields\" data-fields=\"light\"></div><div class=\"look\" id=\"light-look\"></div><p style=\"margin-top:6px\"><small id=\"light-says\"></small></p>\n<h2>Dark</h2><div id=\"dark\"></div><div class=\"fields\" data-fields=\"dark\"></div><div class=\"look\" id=\"dark-look\"></div><p style=\"margin-top:6px\"><small id=\"dark-says\"></small></p>\n<h2>Logo and icons</h2>\n<div class=\"fields\"><label><small>Logo (PNG or SVG)</small><input type=\"file\" id=\"logo\" accept=\"image/*\"></label><label><small>Square icon, if the logo isn't square</small><input type=\"file\" id=\"logo-icon\" accept=\"image/*\"></label><label><small>Another logo for Dark, if it needs one</small><input type=\"file\" id=\"logo-dark\" accept=\"image/*\"></label></div>\n<p style=\"margin-top:8px\"><small id=\"logo-says\" role=\"status\"></small></p>\n<div class=\"icons\" id=\"icons\"></div>\n<h2>For Open WebUI itself</h2>\n<div class=\"row\"><button id=\"zip\">Download everything (.zip)</button><button id=\"save-css\">Download custom.css</button><button id=\"copy-css\">Copy the CSS</button><small id=\"said-css\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small>Works on Open WebUI 0.14.0 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</small></p>\n<pre class=\"card\" id=\"css\" tabindex=\"0\"></pre>\n<h2>For Theme Designer Pro</h2>\n<div class=\"row\"><button id=\"put\">Put the palette on</button><button id=\"copy\">Copy as a theme file</button><small id=\"said\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small><b>Put the palette on</b> shows it here, with your logo wherever Open WebUI has its own. Reload the page, or press <b>Start over</b>, to get the old one back.</small></p>\n<p style=\"margin-top:8px\"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. The file has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files above.</small></p>\n<pre class=\"card\" id=\"file\" tabindex=\"0\"></pre>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst STEPS = { 50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14 };\nconst toHex = (rgb) => '#' + rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('');\nfunction fromLab(l, a, b) {\n  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3, M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;\n  return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];\n}\nconst fromOklch = (l, c, h) => fromLab(l, c * Math.cos(h * Math.PI / 180), c * Math.sin(h * Math.PI / 180));\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nfunction toLab(hex) {\n  const [r, g, b] = linear(hex), L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);\n  return [0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S];\n}\nconst toOklch = (hex) => { const [l, a, b] = toLab(hex); return [l, Math.hypot(a, b), (Math.atan2(b, a) * 180 / Math.PI + 360) % 360]; };\nconst mix = (over, under, part) => { const a = toLab(over), b = toLab(under); return toHex(fromLab(...a.map((v, i) => v * part + b[i] * (1 - part)))); };\nconst bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\n// Open WebUI shows no accent by itself\nconst CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };\nlet color = '#7c3aed', chroma = 20;\nconst AREAS = { side: 'Sidebar', hover: 'Sidebar, mouse over', main: 'Main background', login: 'Login page' };\nconst given = { light: {}, dark: {} };\nconst ink = (page) => (ratio('#ffffff', page) > ratio('#000000', page) ? '#ffffff' : '#000000');\nconst cut = (n) => (Math.floor(n * 100) / 100).toFixed(2);\n// The color itself where it can be read on the page, else the nearest lightness that can\nfunction accent(page) {\n  const [l, c, h] = toOklch(color), up = ink(page) === '#ffffff';\n  let hex = color;\n  for (let i = 0; ratio(hex, page) < 4.5 && i < 100; i++) hex = toHex(fromOklch(l + (up ? 1 : -1) * i / 100, c, h));\n  return hex;\n}\n// How much of the text color each of Open WebUI's steps has in it, by its own\n// formula for two-color themes. In Light 0 is the page, in Dark 900 is\nconst PARTS = {\n  light: { 0: 0, 50: 2, 100: 6, 200: 8, 300: 15, 400: 23, 500: 31, 600: 49, 700: 58, 800: 68, 850: 73, 900: 80, 950: 84, 1000: 100 },\n  dark: { 0: 100, 50: 97.5, 100: 92.5, 200: 90, 300: 81.25, 400: 71.25, 500: 61.25, 600: 38.75, 700: 27.5, 800: 15, 850: 8.75, 900: 0, 950: -20, 1000: -60 },\n};\n// The login page's fields let the page through: 40% of step 50 in Light, 3% of step 0 in Dark\nconst over = (top, under, part) => { const [a, b] = [top, under].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))); return '#' + a.map((v, i) => Math.round(v * part + b[i] * (1 - part)).toString(16).padStart(2, '0')).join(''); };\nconst fieldOn = (name, page) => (name === 'dark' ? over(ink(page), page, 0.03) : over(mix(ink(page), page, PARTS.light[50] / 100), page, 0.4));\n// Browsers round what they mix, so a field can be a shade off\nconst shades = (field) => [-1, 0, 1].map((by) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.max(0, parseInt(field.slice(i, i + 2), 16) + by)).toString(16).padStart(2, '0')).join(''));\nconst onField = (hex, field) => Math.min(...shades(field).map((shade) => ratio(hex, shade)));\n// The text in a field before somebody types: as little of the text color as can be read, and not more than typed text has\nfunction hint(field, typed) {\n  const text = ink(field);\n  let hex = field;\n  for (let i = 1; onField(hex, field) < 4.5 && i <= 100; i++) hex = mix(text, field, i / 100);\n  return onField(typed, field) >= 4.5 && ratio(hex, field) > ratio(typed, field) ? typed : hex;\n}\n// The steps for one area. Those that color text get as much more of it as they need to be read on every one of its pages\nfunction scale(name, page, others = []) {\n  const text = ink(page), steps = {};\n  for (const [step, percent] of Object.entries(PARTS[name])) {\n    const s = Number(step), need = name === 'light' ? (s >= 600 ? 4.5 : s >= 400 ? 3 : 0) : (s <= 400 ? 4.5 : s <= 600 ? 3 : 0);\n    let part = percent / 100, hex = part < 0 ? mix('#000000', page, -part) : mix(text, page, part);\n    while (need && part < 1 && [page, ...others].some((p) => ratio(hex, p) < need)) { part = Math.min(1, part + 0.02); hex = mix(text, page, part); }\n    steps[step] = hex;\n  }\n  return steps;\n}\n// A color for Light, made dark enough for Dark. One that is dark already stays, and white or a gray says nothing\nfunction night(hex, to) { const [l, c, h] = toOklch(hex); return l <= 0.35 ? hex : c < 0.02 ? '' : toHex(fromOklch(to, Math.min(c, 0.06), h)); }\nfunction areas(name, own) {\n  const mine = given[name], day = given.light, dark = name === 'dark';\n  const pick = (key, to, or) => mine[key] || (dark && day[key] && night(day[key], to)) || or;\n  const main = pick('main', 0.2, dark ? own[900] : own.page), side = pick('side', 0.17, dark ? own[950] : own[50]), login = pick('login', 0.17, dark ? own[950] : own.page);\n  // Towards the text, as Open WebUI does, unless that makes the text hard to read\n  const toward = mix(ink(side), side, 0.08), away = mix(ink(side) === '#ffffff' ? '#000000' : '#ffffff', side, 0.12);\n  return { main, side, login, hover: mine.hover || (ratio(ink(side), toward) >= 4.5 ? toward : away) };\n}\nfunction palette(name, h, c, l) {\n  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));\n  $(name).innerHTML = `<div style=\"display:flex;border-radius:10px;overflow:hidden\">${Object.entries(steps).map(([step, s]) => `<span title=\"${step}: ${s}\" style=\"flex:1;height:34px;background:${s}\"></span>`).join('')}</div>`;\n  return { ...steps, page: toHex(fromOklch(1, c / 1000, h)) };\n}\nfunction mode(name, h, c, l) {\n  const own = palette(name, h, c, l), at = areas(name, own), dark = name === 'dark', hex = accent(at.main);\n  const main = scale(name, at.main), side = scale(name, at.side, [at.hover]), field = fieldOn(name, at.login), login = scale(name, at.login, shades(field));\n  // The step that paints each area is the color asked for, to the digit\n  Object.assign(side, dark ? { 950: at.side, 900: at.hover } : { 50: at.side, 100: at.hover });\n  if (dark) login[1000] = at.login;\n  const text = dark ? 300 : 700, faint = hint(field, login[text]), strong = dark ? 100 : 700, soft = dark ? 400 : 600;\n  for (const key of Object.keys(AREAS)) {\n    $(`${name}-${key}`).placeholder = at[key];\n    $(`${name}-${key}-color`).value = at[key];\n  }\n  // favicon.png, at the sizes and in the circle that Open WebUI shows it in\n  const logo = (size) => (shown ? `<img src=\"${shown}\" width=\"${size}\" height=\"${size}\" alt=\"\">` : '');\n  $(name + '-look').innerHTML = `<div style=\"background:${at.side};color:${side[dark ? 300 : 700]}\">${shown ? `<div class=\"item row\" style=\"gap:8px;margin-bottom:4px\">${logo(20)}Open WebUI</div>` : ''}<div class=\"item\">New Chat</div><div class=\"item\" style=\"background:${at.hover}\">Mouse over</div><div class=\"item\">Search</div><div class=\"item\" style=\"color:${side[dark ? 500 : 400]}\">Yesterday</div></div>\n    <div style=\"background:${at.main};color:${main[strong]}\">Text on your page, <span style=\"color:${hex};text-decoration:underline\">a link in your color</span>, <span style=\"color:${main[soft]}\">and the small print</span></div>\n    <div style=\"background:${at.login};color:${login[dark ? 100 : 900]};\">${logo(24)}<div>Sign in</div><div class=\"field\" style=\"background:${field};border-color:${dark ? over(login[0], at.login, 0.04) : over(login[100], at.login, 0.5)};color:${faint}\">Enter Your Email</div></div>`;\n  const low = [];\n  for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login], [\"login page's fields\", login[text], field], [\"login page's hint text\", faint, field]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);\n  $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;\n  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };\n}\nconst rule = (where, steps) => `${where} {\\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\\n')}\\n}`;\nfunction sheet(light, dark) {\n  const day = 'html:not(.dark)', dim = 'html.dark';\n  return [\n    '/* custom.css for Open WebUI 0.14.0 or later, made with \"Brand color to palette\" */',\n    '/* The main area, menus and dialogs */', rule(day, light.main), rule(dim, dark.main),\n    '/* The sidebar. The mouse over a row, and the row that is open: 100 in Light, 900 in Dark */', rule(day + ' #sidebar', light.side), rule(dim + ' #sidebar', dark.side),\n    `${day} #sidebar { background-color: var(--app-base-50); }\\n${dim} #sidebar { background-color: var(--app-base-950); }\\n${day} #sidebar .selected { background-color: var(--app-base-100); }\\n${dim} #sidebar .selected { background-color: var(--app-base-900); }`,\n    '/* The login page, and the logo while Open WebUI loads */', rule(day + ' #auth-page', light.login), rule(dim + ' #auth-page', dark.login),\n    `${day} body #splash-screen { background: ${light.at.login}; }\\n${dim} body #splash-screen { background: ${dark.at.login}; }`,\n    '/* The hint text in the login page\\'s fields */', `${day} #auth-page input::placeholder { color: ${light.faint}; }\\n${dim} #auth-page input::placeholder { color: ${dark.faint}; }`,\n    '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),\n  ].join('\\n\\n') + '\\n';\n}\nlet page = '#ffffff';\nfunction draw() {\n  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;\n  $('color').value = color;\n  if (document.activeElement !== $('hex')) $('hex').value = color;\n  document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));\n  const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);\n  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);\n  $('css').textContent = sheet(light.css, dark.css);\n  $('put').dataset.go = `/palette/${dark.file.h}-${dark.file.c}-${dark.file.l}`;\n  if (page !== light.css.at.main) { page = light.css.at.main; icons(); }\n}\nfor (const box of document.querySelectorAll('[data-fields]')) {\n  const name = box.dataset.fields;\n  box.innerHTML = Object.entries(AREAS).map(([key, label]) => `<div><small>${label}</small><div class=\"row\"><input type=\"color\" id=\"${name}-${key}-color\" aria-label=\"${label}, ${name}\"><input type=\"text\" id=\"${name}-${key}\" aria-label=\"${label}, ${name}, as hex\"></div></div>`).join('');\n  box.oninput = (e) => {\n    const [, key, picked] = e.target.id.split('-'), text = $(`${name}-${key}`), m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());\n    if (picked) text.value = e.target.value;\n    else if (!m && e.target.value.trim()) return;\n    if (m) given[name][key] = '#' + m[1].toLowerCase(); else delete given[name][key];\n    draw();\n  };\n}\n// The files Open WebUI has in its static folder: size, how much of it the logo\n// fills, and whether it needs a background. Phones cut a circle out of the\n// last two, and iPhones show black where the touch icon is see-through. The last\n// word is the picture it's made from\nconst ICONS = [['favicon.png', 512, 1, false, 'icon'], ['favicon-96x96.png', 96, 1, false, 'icon'], ['logo.png', 500, 1, false, 'logo'], ['splash.png', 500, 1, false, 'logo'], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true, 'icon'], ['web-app-manifest-192x192.png', 192, 0.64, true, 'icon'], ['web-app-manifest-512x512.png', 512, 0.64, true, 'icon']];\n// What was picked, and what is used where nothing was\nconst picked = {};\nconst use = (which) => picked[which] || picked.logo || picked.icon || picked.dark;\nlet files = [], turn = 0;\n// A picture without the see-through space around it, as { img, x, y, w, h }\nfunction trim(img) {\n  const w = img.naturalWidth || 512, h = img.naturalHeight || 512, by = Math.min(1, 1000 / Math.max(w, h)), canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) }), g = canvas.getContext('2d');\n  g.drawImage(img, 0, 0, canvas.width, canvas.height);\n  const { data } = g.getImageData(0, 0, canvas.width, canvas.height);\n  let [left, top, right, bottom] = [canvas.width, canvas.height, -1, -1];\n  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[4 * (y * canvas.width + x) + 3] > 12) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = y; }\n  if (right < 0) return null;\n  const [sx, sy] = [w / canvas.width, h / canvas.height];\n  return { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };\n}\nconst picture = (from, size, fill = 1, back) => new Promise((done) => {\n  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = canvas.getContext('2d');\n  if (back) { g.fillStyle = page; g.fillRect(0, 0, size, size); }\n  const by = size * fill / Math.max(from.w, from.h), w = from.w * by, h = from.h * by;\n  g.imageSmoothingQuality = 'high';\n  g.drawImage(from.img, from.x, from.y, from.w, from.h, (size - w) / 2, (size - h) / 2, w, h);\n  canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/png');\n});\nlet shown = '';\nconst base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));\nconst asText = (text) => new TextEncoder().encode(text);\nasync function icons() {\n  // Somebody may pick another picture while these are drawn\n  const mine = ++turn, made = [], from = { logo: use('logo'), icon: use('icon'), dark: use('dark') };\n  if (!from.logo) { files = []; shown = $('put').dataset.logo = $('icons').innerHTML = ''; draw(); return; }\n  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(from[which], size, fill, back)]);\n  // An .ico may hold a PNG: 6 bytes, 16 about the picture, then the picture\n  const small = await picture(from.icon, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);\n  [[2, 1], [4, 1], [10, 1], [12, 32]].forEach(([at, n]) => view.setUint16(at, n, true));\n  ico[6] = ico[7] = 32;\n  view.setUint32(14, small.length, true);\n  view.setUint32(18, 22, true);\n  ico.set(small, 22);\n  // Browsers that can show it prefer this one, so the old logo would stay in the tab\n  const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><image width=\"512\" height=\"512\" href=\"data:image/png;base64,${base64(made[0][1])}\"/></svg>`;\n  if (mine !== turn) return;\n  files = [...made, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];\n  shown = $('put').dataset.logo = `data:image/png;base64,${base64(made[0][1])}`;\n  $('icons').innerHTML = `<figure><span class=\"row\" style=\"height:48px;margin-bottom:4px;justify-content:center\"><img class=\"real\" src=\"${shown}\" alt=\"\" style=\"height:16px;margin:0\"><img class=\"real\" src=\"${shown}\" alt=\"\" style=\"height:32px;margin:0\"></span>In real size:<br>16 and 32</figure>` + made.map(([name, bytes], i) => `<figure><img src=\"data:image/png;base64,${base64(bytes)}\" alt=\"\"${ICONS[i][4] === 'dark' ? ' style=\"background:#000\"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';\n  draw();\n}\n// Half as long again as it is high, or as wide, is where small icons start to suffer\nfunction shape({ w, h }) {\n  const by = Math.max(w, h) / Math.min(w, h), much = by >= 10 ? Math.round(by) : Math.round(by * 10) / 10;\n  return by < 1.5 ? '' : w > h ? `${much} times as wide as it is tall` : `${much} times as tall as it is wide`;\n}\nfunction advise() {\n  const { logo, icon } = picked, small = 'the browser tab, Open WebUI\\'s sidebar and the login page';\n  let text = '';\n  if (icon && shape(icon)) text = `<b>Your square icon isn't square.</b> It's ${shape(icon)}, so it gets very small in ${small}. Pick one that's about as wide as it is tall.`;\n  else if (icon && logo) text = 'Your square icon is used for the small icons, and your logo for logo.png and the picture while Open WebUI loads.';\n  else if (use('logo') && shape(use('logo'))) text = `<b>This logo is too ${use('logo').w > use('logo').h ? 'wide' : 'tall'} for the small icons.</b> It's ${shape(use('logo'))}. The whole logo has to fit into a small square, so in ${small} it may be too small to read. Add a square icon, and those use it instead.`;\n  $('logo-says').innerHTML = text;\n}\nfor (const [id, which] of [['logo', 'logo'], ['logo-icon', 'icon'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {\n  const file = e.target.files[0], reader = new FileReader(), refresh = () => { advise(); icons(); };\n  $('said-css').textContent = '';\n  if (!file) { delete picked[which]; refresh(); return; }\n  const fail = (why) => { delete picked[which]; refresh(); $('logo-says').textContent = `${file.name} ${why}`; };\n  reader.onload = () => {\n    const img = new Image();\n    img.onload = () => { const found = trim(img); if (found) { picked[which] = found; refresh(); } else fail('is empty: all of it is see-through'); };\n    img.onerror = () => fail(\"can't be read as a picture\");\n    img.src = reader.result;\n  };\n  reader.readAsDataURL(file);\n};\n// A .zip without compression, which pictures wouldn't gain from\nconst crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };\nfunction zip(list) {\n  const parts = [], index = [];\n  let at = 0;\n  for (const [name, bytes] of list) {\n    const title = asText(name), sum = crc(bytes);\n    const about = (size, start) => { const v = new DataView(new ArrayBuffer(size)); v.setUint32(0, start, true); const o = size === 46 ? 6 : 4; v.setUint16(o - (size === 46 ? 2 : 0), 20, true); v.setUint16(o, 20, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, sum, true); v.setUint32(o + 14, bytes.length, true); v.setUint32(o + 18, bytes.length, true); v.setUint16(o + 22, title.length, true); if (size === 46) v.setUint32(42, at, true); return new Uint8Array(v.buffer); };\n    index.push(about(46, 0x02014b50), title);\n    parts.push(about(30, 0x04034b50), title, bytes);\n    at += 30 + title.length + bytes.length;\n  }\n  const end = new DataView(new ArrayBuffer(22)), size = index.reduce((sum, part) => sum + part.length, 0);\n  end.setUint32(0, 0x06054b50, true);\n  end.setUint16(8, list.length, true);\n  end.setUint16(10, list.length, true);\n  end.setUint32(12, size, true);\n  end.setUint32(16, at, true);\n  return new Blob([...parts, ...index, end], { type: 'application/zip' });\n}\nfunction save(name, blob) {\n  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });\n  a.click();\n  setTimeout(() => URL.revokeObjectURL(a.href), 10000);\n}\n$('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));\n$('zip').onclick = async () => {\n  if (use('logo')) await icons();\n  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));\n  $('said-css').textContent = use('logo') ? '' : 'Without a logo, only the CSS is in it';\n};\n$('color').oninput = (e) => { color = e.target.value; draw(); };\n$('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };\n$('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };\nfor (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-css']]) $(button).onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents($(from));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  $(said).textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';\n};\ndraw();\n</script>"
   },
   {
+   "id": "chart-colors",
+   "title": "Chart colors",
+   "by": "Jonas Weber",
+   "age": 24480,
+   "made": 174240,
+   "folder": "theme-work",
+   "html": "<style>\n#colors{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#colors .card{padding:10px}#colors i{display:block;height:34px;border-radius:8px;margin-bottom:8px}\n#charts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}svg{display:block;width:100%;height:auto}.card h2{margin:0 0 8px}\n</style>\n<main>\n<h1>Chart colors</h1>\n<p>Five colors for charts, taken from the theme that is on. A line or a bar needs a contrast of at least 3 to what is behind it. Move a slider in the Studio and watch the numbers.</p>\n<div id=\"colors\"></div>\n<h2>What they look like</h2>\n<p><small>The numbers are made up. <button id=\"again\">Other numbers</button></small></p>\n<div id=\"charts\"></div>\n<h2>For your own charts</h2>\n<pre class=\"card\" id=\"css\"></pre>\n<p style=\"margin-top:8px\"><button id=\"copy\">Copy</button> <small id=\"said\" role=\"status\"></small></p>\n<p><small>They work in the theme’s custom CSS. An HTML page that a model writes in a chat stands in a frame of its own and doesn’t know them, so use the hex colors there.</small></p>\n</main>\n<script>\nconst NAMES = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];\nconst HERE = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'var(--text)'], THERE = ['var(--tdp-accent)', 'var(--tdp-accent-2)', 'var(--tdp-accent-3)', 'var(--color-base-600)', 'var(--color-base-900)'];\nconst el = (id) => document.getElementById(id), pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });\nfunction pixel(color) {\n  const probe = document.body.appendChild(document.createElement('i'));\n  probe.style.color = color;\n  pen.fillStyle = getComputedStyle(probe).color;\n  probe.remove();\n  pen.fillRect(0, 0, 1, 1);\n  return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);\n}\nconst light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };\nconst hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');\nlet numbers = [[8, 5, 7], [6, 9, 4], [9, 7, 8], [5, 6, 10], [7, 4, 6]];\nfunction charts() {\n  const line = (k) => numbers.map((row, i) => `${10 + i * 50} ${112 - row[k] * 9}`).join('L'), parts = numbers.map((row) => row[0]), all = parts.reduce((a, b) => a + b, 0), round = 2 * Math.PI * 38;\n  let at = 0;\n  el('charts').innerHTML = [\n    ['Bars', numbers.map((row, i) => row.map((n, k) => `<rect x=\"${8 + i * 43 + k * 12}\" y=\"${112 - n * 10}\" width=\"10\" height=\"${n * 10}\" rx=\"2\" fill=\"${HERE[k]}\"/>`).join('')).join('')],\n    ['Lines', [0, 1, 2].map((k) => `<path d=\"M${line(k)}\" fill=\"none\" stroke=\"${HERE[k]}\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>`).join('')],\n    ['Ring', `<g transform=\"translate(110 60) rotate(-90)\" fill=\"none\" stroke-width=\"18\">${parts.map((n, i) => { const part = n / all * round, from = at; at += part; return `<circle r=\"38\" stroke=\"${HERE[i]}\" stroke-dasharray=\"${part - 1.5} ${round - part + 1.5}\" stroke-dashoffset=\"${-from}\"/>`; }).join('')}</g>`],\n  ].map(([name, inside]) => `<div class=\"card\"><h2>${name}</h2><svg viewBox=\"0 0 220 120\" role=\"img\" aria-label=\"${name}, an example\">${name === 'Ring' ? '' : '<path d=\"M0 112.5H220\" stroke=\"var(--line)\"/>'}${inside}</svg></div>`).join('');\n}\nlet css = '';\nfunction measure() {\n  const card = pixel('var(--card)'), dark = document.documentElement.classList.contains('dark');\n  el('colors').innerHTML = HERE.map((color, i) => { const rgb = pixel(color), n = contrast(rgb, card); return `<div class=\"card\"><i style=\"background:${color}\"></i><b>${i + 1}</b> <code>${hex(rgb)}</code><br><small>${n.toFixed(1)} to 1, ${n >= 3 ? 'easy to see' : 'too faint'}</small></div>`; }).join('');\n  const now = (i) => ` /* ${hex(pixel(HERE[i]))} now */`;\n  css = `:root {\\n${NAMES.map((name, i) => `  ${name}: ${THERE[i]};${dark && i > 2 ? '' : now(i)}`).join('\\n')}\\n}\\nhtml.dark {\\n  --chart-4: var(--color-base-400);${dark ? now(3) : ''}\\n  --chart-5: var(--color-base-100);${dark ? now(4) : ''}\\n}`;\n  el('css').textContent = css;\n}\nel('again').onclick = () => { numbers = numbers.map((row) => row.map(() => 3 + Math.floor(Math.random() * 8))); charts(); };\nel('copy').onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents(el('css'));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  el('said').textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';\n};\ncharts();\nmeasure();\naddEventListener('theme', measure);\n</script>"
+  },
+  {
    "id": "contrast-checker",
    "title": "Contrast checker",
    "by": "You",
@@ -980,6 +2201,15 @@ window.TDPMock.contents = {
    "made": 322560,
    "folder": "theme-work",
    "html": "<main>\n<h1>Contrast checker</h1>\n<p>Pick a text color and what is behind it. Normal text needs 4.5, large text 3, and 7 is the strict level.</p>\n<div class=\"row\"><label>Text <input type=\"color\" id=\"tc\"></label><input type=\"text\" id=\"tx\" size=\"9\" aria-label=\"Text color as hex\"><button id=\"swap\">Swap</button><label>Behind it <input type=\"color\" id=\"bc\"></label><input type=\"text\" id=\"bx\" size=\"9\" aria-label=\"Background color as hex\"></div>\n<h2>Result</h2>\n<div class=\"card\" id=\"sample\" style=\"padding:18px\"><div style=\"font-size:24px;font-weight:600\">Large text, 24 px</div><div>Normal text, 14 px. Can you read this without leaning in?</div></div>\n<div class=\"row\" style=\"margin-top:12px\"><b id=\"ratio\" style=\"font-size:28px\"></b><span id=\"levels\" class=\"row\"></span></div>\n<div id=\"fix\" class=\"row\" style=\"margin-top:8px\"></div>\n<h2>Pairs to try</h2>\n<div class=\"row\" id=\"pairs\"></div>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst parse = (text) => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim()); return m && '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]).toLowerCase(); };\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nconst light = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\nconst mix = (hex, to, part) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - part) + parseInt(to.slice(i, i + 2), 16) * part).toString(16).padStart(2, '0')).join('');\nlet text = '#8daae8', back = '#161616';\n// The smallest step toward white or black that passes\nfunction nearest() {\n  const found = ['#ffffff', '#000000'].map((to) => { for (let i = 1; i <= 100; i++) { const color = mix(text, to, i / 100); if (ratio(color, back) >= 4.5) return [i, color]; } }).filter(Boolean);\n  return found.sort((a, b) => a[0] - b[0])[0]?.[1];\n}\nfunction draw() {\n  $('tc').value = text; $('bc').value = back;\n  if (document.activeElement !== $('tx')) $('tx').value = text;\n  if (document.activeElement !== $('bx')) $('bx').value = back;\n  $('sample').style.cssText += `;background:${back};color:${text}`;\n  const r = ratio(text, back);\n  // Rounded down: 4.499 doesn't pass\n  $('ratio').textContent = (Math.floor(r * 100) / 100).toFixed(2);\n  $('levels').innerHTML = [['Normal text', 4.5], ['Large text', 3], ['Strict (AAA)', 7]].map(([name, least]) => `<span class=\"card\" style=\"padding:4px 10px\">${r >= least ? '✓' : '✗'} ${name}</span>`).join('');\n  const better = r < 4.5 && nearest();\n  $('fix').innerHTML = better ? `<span>The nearest color that passes:</span><button id=\"use\"><span style=\"display:inline-block;width:12px;height:12px;border-radius:4px;background:${better};vertical-align:-1px\"></span> ${better}</button>` : '';\n  if (better) $('use').onclick = () => { text = better; draw(); };\n}\n$('tc').oninput = (e) => { text = e.target.value; draw(); };\n$('bc').oninput = (e) => { back = e.target.value; draw(); };\n$('tx').oninput = (e) => { const c = parse(e.target.value); if (c) { text = c; draw(); } };\n$('bx').oninput = (e) => { const c = parse(e.target.value); if (c) { back = c; draw(); } };\n$('swap').onclick = () => { [text, back] = [back, text]; draw(); };\nconst PAIRS = [['Studio blue on the Dark page', '#8daae8', '#161616'], ['The same blue on white', '#8daae8', '#ffffff'], ['Teal on white', '#2dd4bf', '#ffffff'], ['Gray on white', '#767676', '#ffffff'], ['Yellow on red', '#ffde00', '#d3172e']];\n$('pairs').innerHTML = PAIRS.map(([name], i) => `<button data-i=\"${i}\">${name}</button>`).join('');\n$('pairs').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { [, text, back] = PAIRS[b.dataset.i]; draw(); } };\ndraw();\n</script>"
+  },
+  {
+   "id": "controls",
+   "title": "Controls and states",
+   "by": "Mia Chen",
+   "age": 43200,
+   "made": 286560,
+   "folder": "theme-work",
+   "html": "<style>\n.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.card h2{margin:0 0 10px}label{display:block}\n.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.quiet{background:none;border-color:transparent}.danger{color:var(--bad);border-color:currentColor;background:none}button:disabled{opacity:.45;cursor:default}\n.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}\n.say{border-inline-start:3px solid var(--c);background:color-mix(in oklab,var(--c) 12%,var(--card));border-radius:8px;padding:8px 12px;margin-bottom:8px;color:var(--text)}\ntable{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}tr:last-child td{border:0}tbody tr:hover{background:color-mix(in oklab,var(--text) 5%,transparent)}td:last-child,th:last-child{text-align:end}\ninput[type=checkbox],input[type=radio]{accent-color:var(--accent);width:15px;height:15px;vertical-align:-3px;margin:0 6px 0 0}progress{width:100%;height:8px;accent-color:var(--accent)}textarea{width:100%;font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:9px;padding:7px 9px;resize:vertical}\n:root{--bad:#b42318;--good:#1a7f45;--warn:#93610a}:root.dark{--bad:#ff8a80;--good:#6fd79a;--warn:#f0c060}\n</style>\n<main style=\"max-width:900px\">\n<h1>Controls and states</h1>\n<p>What a chat never shows you: every kind of button, field and message in the colors of the theme that is on. If something disappears in here, the palette is too flat.</p>\n<div class=\"grid\">\n  <div class=\"card\"><h2>Buttons</h2><div class=\"row\"><button class=\"main\">Save</button><button>Cancel</button><button class=\"quiet\">Skip</button><button class=\"danger\">Delete</button><button disabled>Not now</button></div>\n    <h2 style=\"margin-top:16px\">Tags</h2><div class=\"row\"><span class=\"tag\" style=\"border-color:var(--accent)\">Accent</span><span class=\"tag\" style=\"border-color:var(--accent-2)\">Accent 2</span><span class=\"tag\" style=\"border-color:var(--accent-3)\">Accent 3</span><span class=\"tag\">Quiet</span></div></div>\n  <div class=\"card\"><h2>Fields</h2><div style=\"display:grid;gap:9px\"><label><small>Name</small><br><input type=\"text\" value=\"Quiet teal\" style=\"width:100%\"></label><label><small>Mode</small><br><select style=\"width:100%\"><option>Dark</option><option>Light</option></select></label><label><small>Notes</small><textarea rows=\"2\" placeholder=\"Nothing yet\"></textarea></label></div></div>\n  <div class=\"card\"><h2>Choices</h2><div style=\"display:grid;gap:8px\"><label><input type=\"checkbox\" checked>Same palette in both modes</label><label><input type=\"checkbox\">Calm chat column</label><label><input type=\"radio\" name=\"where\" checked>App</label><label><input type=\"radio\" name=\"where\">App + sign-in</label><label><small>Strength <output id=\"n\">60</output>%</small><input type=\"range\" id=\"range\" value=\"60\"></label><progress id=\"bar\" max=\"100\" value=\"60\" aria-label=\"Strength\"></progress></div></div>\n  <div class=\"card\"><h2>Messages</h2><div class=\"say\" style=\"--c:var(--accent)\">There is a new version of this theme.</div><div class=\"say\" style=\"--c:var(--good)\">Saved. Everyone sees it now.</div><div class=\"say\" style=\"--c:var(--warn)\">This text is hard to read in Light.</div><div class=\"say\" style=\"--c:var(--bad)\">The file is no theme.</div></div>\n  <div class=\"card\" style=\"grid-column:1/-1\"><h2>A table</h2><table><thead><tr><th>Theme</th><th>Who has it on</th><th>Mode</th><th>Since</th></tr></thead><tbody><tr><td>Quiet teal</td><td>You</td><td>Dark</td><td>3 weeks</td></tr><tr><td>Pink Hues</td><td>Mia Chen</td><td>Light</td><td>2 days</td></tr><tr><td>Matrix Rain</td><td>Jonas Weber</td><td>Dark</td><td>7 months</td></tr><tr><td>Sapphire</td><td>Priya Nair</td><td>Light</td><td>5 weeks</td></tr></tbody></table></div>\n</div>\n</main>\n<script>\nconst range = document.getElementById('range');\nrange.addEventListener('input', () => { document.getElementById('n').textContent = document.getElementById('bar').value = range.value; });\n// Black or white on the accent, whichever can be read\nfunction dress() {\n  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'), probe = document.body.appendChild(document.createElement('i'));\n  probe.style.color = 'var(--accent)';\n  pen.fillStyle = getComputedStyle(probe).color;\n  probe.remove();\n  pen.fillRect(0, 0, 1, 1);\n  const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\n  document.documentElement.style.setProperty('--on-accent', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff');\n}\ndress();\naddEventListener('theme', dress);\n</script>"
   },
   {
    "id": "seasons",
@@ -998,6 +2228,15 @@ window.TDPMock.contents = {
    "made": 191520,
    "folder": "help-desk",
    "html": "<main>\n<h1>Which theme fits?</h1>\n<p>Three questions, then a few themes of the gallery. A click puts one on.</p>\n<div id=\"questions\"></div>\n<h2 id=\"count\"></h2>\n<div id=\"hits\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px\"></div>\n</main>\n<script>\nconst ASK = {\n  moves: ['Should something move?', [['no', 'No'], ['calm', 'A little'], ['yes', 'Yes, show me']]],\n  mood: ['Which colors?', [['neutral', 'Gray'], ['blue', 'Blue'], ['green', 'Green and teal'], ['warm', 'Warm'], ['pink', 'Pink and violet']]],\n  use: ['What is it for?', [['work', 'All day'], ['fun', 'For fun']]],\n};\nconst THEMES = [\n  { theme: 'obsidian', name: 'Obsidian', moves: 'no', mood: 'neutral', use: 'work', what: 'Black glass, with a trace of navy' },\n  { theme: 'frosted_glass', name: 'Frosted Glass', moves: 'no', mood: 'neutral', use: 'work', what: 'Clear glass over a picture of your own' },\n  { theme: 'gemstone_glow', name: 'Gemstone Glow', moves: 'calm', mood: 'neutral', use: 'work', what: 'Open WebUI as it is, with a glow on the message box' },\n  { theme: 'rose_pine', name: 'Rosé Pine', moves: 'no', mood: 'pink', use: 'work', what: 'Soft and muted, a favorite in many editors' },\n  { theme: 'sapphire', name: 'Sapphire', moves: 'no', mood: 'blue', use: 'work', what: 'Blue glass over a deep gradient' },\n  { theme: 'emerald', name: 'Emerald', moves: 'no', mood: 'green', use: 'work', what: 'The same in green' },\n  { theme: 'amethyst', name: 'Amethyst', moves: 'no', mood: 'pink', use: 'work', what: 'The same in violet' },\n  { theme: 'ruby', name: 'Ruby', moves: 'no', mood: 'warm', use: 'work', what: 'The same in red' },\n  { theme: 'windows_hotdog_stand', name: 'Windows Hot Dog Stand', moves: 'no', mood: 'warm', use: 'fun', what: 'Ketchup, mustard, 1992' },\n  { theme: 'sovereign', name: 'Sovereign', moves: 'calm', mood: 'blue', use: 'work', what: 'Navy, with very faint stained glass at the edges' },\n  { theme: 'neo_tactical_archive_01', name: 'Neo-Tactical Archive', moves: 'calm', mood: 'neutral', use: 'work', what: 'Slate gray with safety orange' },\n  { theme: 'astral_projection', name: 'Astral Projection', moves: 'calm', mood: 'blue', use: 'work', what: 'Star charts drifting at the sides' },\n  { theme: 'koi_pond', name: 'Koi Pond', moves: 'calm', mood: 'green', use: 'work', what: 'Koi along the edges of a clear pond' },\n  { theme: 'ascii_moonlit', name: 'ASCII Moonlit', moves: 'calm', mood: 'blue', use: 'work', what: 'A dim, quiet night, drawn in characters' },\n  { theme: 'ascii_fireflies', name: 'ASCII Fireflies', moves: 'calm', mood: 'green', use: 'work', what: 'A night meadow in characters' },\n  { theme: 'chongqing_fog_city', name: 'Chongqing Fog City', moves: 'calm', mood: 'neutral', use: 'fun', what: 'Neon towers in the mist' },\n  { theme: 'pink_hues', name: 'Pink Hues', moves: 'calm', mood: 'pink', use: 'work', what: 'Soft lights, out of focus' },\n  { theme: 'solar_flare', name: 'Solar Flare', moves: 'calm', mood: 'warm', use: 'work', what: 'Golden embers behind warm glass' },\n  { theme: 'midsummer', name: 'Midsummer', moves: 'calm', mood: 'green', use: 'fun', what: 'Fireflies by night, your clock’s own sky by day' },\n  { theme: 'lantern_festival', name: 'Lantern Festival', moves: 'yes', mood: 'warm', use: 'fun', what: 'One more lantern for every tap' },\n  { theme: 'molten_forge', name: 'Molten Forge', moves: 'yes', mood: 'warm', use: 'fun', what: 'Lava along the sides' },\n  { theme: 'matrix_rain', name: 'Matrix Rain', moves: 'yes', mood: 'green', use: 'fun', what: 'You know this one' },\n  { theme: 'synthwave_1984', name: 'Synthwave 1984', moves: 'yes', mood: 'pink', use: 'fun', what: 'A striped sun over a cyan grid' },\n  { theme: 'bioluminescence', name: 'Bioluminescence', moves: 'yes', mood: 'blue', use: 'fun', what: 'Glowing jellyfish over a dark seafloor' },\n  { theme: 'blue_lightning', name: 'Blue Lightning', moves: 'yes', mood: 'blue', use: 'fun', what: 'Rain, and now and then a flash' },\n  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', moves: 'yes', mood: 'blue', use: 'fun', what: 'Snow, lit windows and a fox' },\n  { theme: 'entropy_data_storm', name: 'Entropy Data Storm', moves: 'yes', mood: 'neutral', use: 'fun', what: 'Black and hazard yellow, with a glitch' },\n];\nconst want = {};\ndocument.getElementById('questions').innerHTML = Object.entries(ASK).map(([key, [text, choices]]) => `<h2>${text}</h2><div class=\"row\" role=\"group\" aria-label=\"${text}\">${choices.map(([value, label]) => `<button data-key=\"${key}\" data-value=\"${value}\" aria-pressed=\"false\">${label}</button>`).join('')}</div>`).join('');\nfunction draw() {\n  const asked = Object.keys(want);\n  // Most fitting first. With no exact match, what comes closest\n  const rated = THEMES.map((t) => [asked.filter((key) => t[key] === want[key]).length, t]).sort((a, b) => b[0] - a[0]);\n  const exact = rated.filter(([n]) => n === asked.length), hits = (exact.length ? exact : rated.filter(([n]) => n === rated[0][0])).slice(0, asked.length ? 9 : 6);\n  document.getElementById('count').textContent = !asked.length ? 'A few to begin with' : exact.length ? `${exact.length} ${exact.length > 1 ? 'fit' : 'fits'}` : 'None fits exactly. The closest';\n  document.getElementById('hits').innerHTML = hits.map(([, t]) => `<button class=\"card\" data-go=\"/themes/${t.theme}\" style=\"text-align:start;padding:12px\"><b>${t.name}</b><br><small>${t.what}</small></button>`).join('');\n  document.querySelectorAll('[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(want[b.dataset.key] === b.dataset.value)));\n}\ndocument.getElementById('questions').onclick = (e) => {\n  const b = e.target.closest('[data-key]');\n  if (!b) return;\n  if (want[b.dataset.key] === b.dataset.value) delete want[b.dataset.key]; else want[b.dataset.key] = b.dataset.value;\n  draw();\n};\ndraw();\n</script>"
+  },
+  {
+   "id": "theme-week-charts",
+   "title": "Theme week",
+   "by": "Priya Nair",
+   "age": 12960,
+   "made": 14400,
+   "folder": "seasonal",
+   "html": "<style>\n.tiles,.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:10px}\n.tiles b{display:block;font-size:24px;font-weight:600;line-height:1.3}.card h2{margin:0 0 10px}\nsvg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}svg text{fill:var(--soft)}\n.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}\n[data-go]{cursor:pointer}[data-go]:hover rect,[data-go]:focus-visible rect{opacity:.8}\n.heat{display:grid;grid-template-columns:34px repeat(10,1fr);gap:3px}.heat div{height:24px;border-radius:5px}.heat small{align-self:center;text-align:center}\n</style>\n<main style=\"max-width:900px\">\n<h1>Theme week</h1>\n<p>Five themes in five days, and what 24 of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>\n<div class=\"tiles\" id=\"tiles\"></div>\n<div class=\"two\">\n  <div class=\"card\"><h2>Points per theme, out of 5</h2><div id=\"bars\"></div></div>\n  <div class=\"card\"><h2>Which one would you keep?</h2><div id=\"ring\"></div></div>\n  <div class=\"card\"><h2>People on Dark, by hour</h2><div id=\"line\"></div></div>\n  <div class=\"card\"><h2>Messages while the theme was on</h2><div class=\"heat\" id=\"heat\"></div></div>\n</div>\n</main>\n<script>\nconst WEEK = [\n  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 22, keep: 4 },\n  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 24, keep: 11 },\n  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 23, keep: 1 },\n  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 21, keep: 6 },\n  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 19, keep: 2 },\n];\nconst COLORS = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'color-mix(in oklab, var(--accent) 45%, var(--card))'];\nconst DARK = [15, 14, 11, 9, 9, 10, 9, 10, 12, 16], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];\nconst MESSAGES = [[4, 14, 22, 19, 6, 12, 21, 18, 11, 5], [6, 17, 25, 23, 8, 16, 26, 22, 15, 8], [3, 11, 15, 12, 5, 8, 13, 10, 7, 2], [5, 16, 24, 21, 7, 15, 23, 20, 13, 6], [4, 12, 18, 14, 5, 9, 12, 8, 4, 1]];\nconst el = (id) => document.getElementById(id), sum = (list) => list.reduce((a, b) => a + b, 0);\nconst best = WEEK.reduce((a, b) => (b.points > a.points ? b : a)), votes = sum(WEEK.map((t) => t.votes));\nel('tiles').innerHTML = [['Winner', best.name], ['Its points', best.points.toFixed(1)], ['Votes in all', votes], ['Average', (sum(WEEK.map((t) => t.points * t.votes)) / votes).toFixed(1)]].map(([name, value]) => `<div class=\"card\"><small>${name}</small><b>${value}</b></div>`).join('');\n\nel('bars').innerHTML = `<svg viewBox=\"0 0 320 190\" role=\"group\" aria-label=\"Points per theme\">${[0, 1, 2, 3, 4, 5].map((n) => `<path d=\"M18 ${160 - n * 28}H320\" stroke=\"var(--line)\" stroke-dasharray=\"${n ? '2 4' : ''}\"/><text x=\"0\" y=\"${164 - n * 28}\">${n}</text>`).join('')}\n${WEEK.map((t, i) => `<g data-go=\"/themes/${t.theme}\" tabindex=\"0\" role=\"button\" aria-label=\"${t.name}, ${t.points} points. Put it on\"><title>${t.name}</title><rect x=\"${30 + i * 58}\" y=\"${160 - t.points * 28}\" width=\"38\" height=\"${t.points * 28}\" rx=\"5\" fill=\"${t === best ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 45%, var(--card))'}\"/><text x=\"${49 + i * 58}\" y=\"${152 - t.points * 28}\" text-anchor=\"middle\" style=\"fill:var(--text)\">${t.points.toFixed(1)}</text><text x=\"${49 + i * 58}\" y=\"178\" text-anchor=\"middle\">${t.day}</text></g>`).join('')}</svg>`;\nel('bars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.go) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); });\n\nlet from = 0;\nconst all = sum(WEEK.map((t) => t.keep)), round = 2 * Math.PI * 52;\nel('ring').innerHTML = `<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${WEEK.map((t) => `${t.name}: ${t.keep}`).join(', ')}\"><g transform=\"translate(160 75) rotate(-90)\" fill=\"none\" stroke-width=\"22\">${WEEK.map((t, i) => { const part = t.keep / all * round, at = from; from += part; return `<circle r=\"52\" stroke=\"${COLORS[i]}\" stroke-dasharray=\"${part - 2} ${round - part + 2}\" stroke-dashoffset=\"${-at}\"/>`; }).join('')}</g><text x=\"160\" y=\"74\" text-anchor=\"middle\" style=\"fill:var(--text);font-size:20px;font-weight:600\">${all}</text><text x=\"160\" y=\"90\" text-anchor=\"middle\">people</text></svg><div class=\"key\">${WEEK.map((t, i) => `<small><i style=\"background:${COLORS[i]}\"></i>${t.name} ${t.keep}</small>`).join('')}</div>`;\n\nconst x = (i) => 26 + i * 32, y = (n) => 140 - n * 5, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);\nel('line').innerHTML = `<svg viewBox=\"0 0 320 165\" role=\"img\" aria-label=\"People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}\">${[0, 12, 24].map((n) => `<path d=\"M24 ${y(n)}H320\" stroke=\"var(--line)\"/><text x=\"0\" y=\"${y(n) + 4}\">${n}</text>`).join('')}<path d=\"M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z\" fill=\"var(--accent-2)\" opacity=\".18\"/><path d=\"M${points.join('L')}\" fill=\"none\" stroke=\"var(--accent-2)\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>${DARK.map((n, i) => `<circle cx=\"${x(i)}\" cy=\"${y(n)}\" r=\"3\" fill=\"var(--card)\" stroke=\"var(--accent-2)\" stroke-width=\"2\"><title>${HOURS[i]}:00, ${n} people</title></circle><text x=\"${x(i)}\" y=\"158\" text-anchor=\"middle\">${HOURS[i]}</text>`).join('')}</svg>`;\n\nel('heat').innerHTML = `<span></span>${HOURS.map((h) => `<small>${h}</small>`).join('')}${MESSAGES.map((row, i) => `<small>${WEEK[i].day}</small>${row.map((n, h) => `<div title=\"${WEEK[i].day} ${HOURS[h]}:00, ${n} messages\" style=\"background:color-mix(in oklab, var(--accent-3) ${Math.round(8 + n / 26 * 92)}%, var(--card))\"></div>`).join('')}`).join('')}`;\n</script>"
   }
  ],
  "workspace": {
@@ -2124,6 +3363,21 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "Jonas Weber",
+     "days": 27,
+     "hm": "11:12",
+     "t": "11:12 AM",
+     "text": "People keep asking what the opacity sliders in **Surfaces** do. This is all of it:\n\n![The same sidebar solid, at 70% with blur, and at 35% without blur](/pictures/glass)\n\nWithout blur you read two things at once. That's why ours is the one in the middle.",
+     "reacts": [
+      {
+       "e": "👏",
+       "n": 2,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "You",
      "days": 18,
      "hm": "16:40",
@@ -2326,6 +3580,21 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "who": "Priya Nair",
+     "days": 14,
+     "hm": "16:30",
+     "t": "4:30 PM",
+     "text": "Theme week starts on Monday. One theme a day, and in the evening everybody gives points:\n\n| Day | Theme |\n|---|---|\n| Monday | [Sapphire](/themes/sapphire) |\n| Tuesday | [Koi Pond](/themes/koi_pond) |\n| Wednesday | [Solar Flare](/themes/solar_flare) |\n| Thursday | [Rosé Pine](/themes/rose_pine) |\n| Friday | [The Cyanotype](/themes/the_cyanotype) |",
+     "reacts": [
+      {
+       "e": "🙌",
+       "n": 3,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "Mia Chen",
      "days": 12,
      "hm": "09:05",
@@ -2340,6 +3609,21 @@ window.TDPMock.contents = {
       {
        "e": "❄️",
        "n": 2
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Priya Nair",
+     "days": 9,
+     "hm": "09:12",
+     "t": "9:12 AM",
+     "text": "Koi Pond won, with 4.6 of 5 points. [The charts](/artifacts/theme-week-charts), and [what people wrote](/notes/theme-week)",
+     "reacts": [
+      {
+       "e": "🐟",
+       "n": 4,
+       "mine": true
       }
      ],
      "thread": []
@@ -2516,6 +3800,32 @@ window.TDPMock.contents = {
        "hm": "14:01",
        "t": "2:01 PM",
        "text": "Other mode. Of course.",
+       "reacts": []
+      }
+     ]
+    },
+    {
+     "who": "Mia Chen",
+     "days": 63,
+     "hm": "10:18",
+     "t": "10:18 AM",
+     "text": "Links in answers are hard to see in Light. Is there something for that?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 63,
+       "hm": "10:26",
+       "t": "10:26 AM",
+       "text": "In **Style Overrides**, with the Light mode open:\n\n```css\n.markdown-prose a {\n  color: var(--tdp-accent);\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n```",
+       "reacts": []
+      },
+      {
+       "who": "Mia Chen",
+       "days": 63,
+       "hm": "10:31",
+       "t": "10:31 AM",
+       "text": "Underlined links. How modern.",
        "reacts": []
       }
      ]
@@ -2780,6 +4090,30 @@ window.TDPMock.contents = {
        "hm": "20:33",
        "t": "8:33 PM",
        "text": "It does both. Same hue, chroma 11, lightness 20.",
+       "reacts": []
+      }
+     ]
+    },
+    {
+     "who": "Mia Chen",
+     "days": 95,
+     "hm": "21:14",
+     "t": "9:14 PM",
+     "text": "I couldn't stop thinking about it, so I drew the harbor.\n\n![A harbor before sunrise](/pictures/harbor)",
+     "reacts": [
+      {
+       "e": "😍",
+       "n": 1,
+       "mine": true
+      }
+     ],
+     "thread": [
+      {
+       "who": "You",
+       "days": 95,
+       "hm": "21:20",
+       "t": "9:20 PM",
+       "text": "The lamps should be the accent.",
        "reacts": []
       }
      ]
@@ -3080,6 +4414,64 @@ window.TDPMock.contents = {
    "next": [
     "Can a script react to which model is selected?",
     "Which containers get transparency applied?"
+   ]
+  },
+  {
+   "key": "photo-to-theme",
+   "title": "A theme from a picture",
+   "folder": "theme-work",
+   "days": 9,
+   "made": 9,
+   "rows": [
+    {
+     "you": true,
+     "text": "Can I make a theme out of this?\n![A harbor before sunrise](/pictures/harbor)"
+    },
+    {
+     "you": false,
+     "text": "You can, and most of it is one click. In the designer, **Extract** under the palette sliders takes the strongest color of a picture as hue and chroma. Pasting the picture with `Ctrl+V` does the same.\n\nWhat I'd take from yours:\n\n| From the picture | For the theme | Value |\n|---|---|---|\n| The sky at the top | Hue | 220 |\n| How little color the water has | Chroma | 18 |\n| The pier | Lightness in Dark | 14 |\n| The lamps | Accent | `#ffd9a0` |\n\n[Try the palette](/palette/220-18-14)\n\n1. **Extract** alone gives hue 203 and chroma 11 here, since it weighs the water and the hills as well. Mine is a little bluer and stronger\n2. Set **Accent** by hand. A few warm dots never win against that much water\n3. In Light the lamp color is too pale for links. Take a darker one there, `#8a5a14` for example\n4. Want the picture itself behind the chat? That isn't part of a theme: each person sets a **Chat Background Image** in **Settings > Preferences**\n\n> Lightness goes back to its default when you extract, so set it last."
+    },
+    {
+     "you": true,
+     "text": "How would I start with the CSS for the lamps?"
+    },
+    {
+     "you": false,
+     "text": "With one line, in **Style Overrides**. The accent then glows around the message box while you type:\n\n```css\n#message-input-container:focus-within {\n  box-shadow: 0 0 24px color-mix(in oklab, var(--tdp-accent) 35%, transparent);\n}\n```"
+    }
+   ],
+   "next": [
+    "Can Dark and Light have different palettes?",
+    "Which containers get transparency applied?"
+   ]
+  },
+  {
+   "key": "ramp-in-python",
+   "title": "Our palette as hex colors",
+   "folder": "theme-work",
+   "days": 15,
+   "made": 15,
+   "rows": [
+    {
+     "you": true,
+     "text": "I need our palette as hex colors for some slides. It's hue 192, chroma 20, lightness 15. Can I calculate them?"
+    },
+    {
+     "you": false,
+     "text": "Yes. The designer has a fixed lightness for each of its twelve steps, moves them all by your lightness, and gives them your hue and chroma. This does the same and turns the result into hex:\n\n```python\nfrom math import cos, radians, sin\n\nRAMP = {50: .98, 100: .94, 200: .92, 300: .85, 400: .77, 500: .69,\n        600: .51, 700: .42, 800: .32, 850: .27, 900: .18, 950: .14}\n\ndef to_hex(l, c, h):\n    a, b = c * cos(radians(h)), c * sin(radians(h))\n    x = (l + .3963377774 * a + .2158037573 * b) ** 3\n    y = (l - .1055613458 * a - .0638541728 * b) ** 3\n    z = (l - .0894841775 * a - 1.2914855480 * b) ** 3\n    rgb = (4.0767416621 * x - 3.3077115913 * y + .2309699292 * z,\n           -1.2684380046 * x + 2.6097574011 * y - .3413193965 * z,\n           -.0041960863 * x - .7034186147 * y + 1.7076147010 * z)\n    out = \"\"\n    for v in rgb:\n        v = 12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055\n        out += f\"{round(255 * min(1, max(0, v))):02x}\"\n    return \"#\" + out\n\nhue, chroma, lightness = 192, 20, 15  # lightness up to 20\nfor step, l in RAMP.items():\n    print(step, to_hex(l + (lightness - 20) / 100, chroma / 1000, hue))\n```\n```output\n50 #daeceb\n100 #cddfde\n200 #c6d9d7\n300 #b0c2c1\n400 #97a9a8\n500 #7f908f\n600 #4c5c5b\n700 #344342\n800 #1b2a29\n850 #0f1e1d\n900 #010a09\n950 #000303\n```\n\nIt prints:\n\n| Step | Color | Where you see it in Dark |\n|---|---|---|\n| 50 | `#daeceb` | hardly anywhere |\n| 300 | `#b0c2c1` | the text of an answer |\n| 500 | `#7f908f` | quiet text |\n| 800 | `#1b2a29` | borders |\n| 850 | `#0f1e1d` | your messages, menus |\n| 900 | `#010a09` | the page |\n| 950 | `#000303` | the sidebar |"
+    },
+    {
+     "you": true,
+     "text": "And if I set the lightness above 20?"
+    },
+    {
+     "you": false,
+     "text": "Then the last lines are off. **Up to 20** all steps move by the same amount, as here. **Above 20** the lightest step stays where it is and the others close in on it, so that text keeps its contrast. For such a palette, take the values from the designer instead: they are in the file its **CSS** button downloads."
+    }
+   ],
+   "next": [
+    "How do I keep contrast accessible across all twelve steps?",
+    "Why OKLCH instead of HSL for the ramp?"
    ]
   },
   {
@@ -3835,13 +5227,13 @@ window.TDPMock.contents = {
   "astral_projection": "Astral Projection",
   "windows_hotdog_stand": "Windows Hot Dog Stand",
   "the_cyanotype": "The Cyanotype",
+  "solar_flare": "Solar Flare",
   "ascii_wallpapers_snowfall": "Snowfall (ASCII Wallpapers)",
   "pink_hues": "Pink Hues",
   "ascii_wallpapers_windy_meadow": "Windy Meadow (ASCII Wallpapers)",
   "ascii_wallpapers_sakura": "Sakura (ASCII Wallpapers)",
   "midsummer": "Midsummer",
   "ascii_honu_lagoon": "ASCII Honu Lagoon",
-  "solar_flare": "Solar Flare",
   "ascii_wallpapers_bamboo_grove": "Bamboo Grove (ASCII Wallpapers)",
   "ascii_hallows_eve": "ASCII Hallow's Eve",
   "ascii_wallpapers_autumn_leaves": "Autumn Leaves (ASCII Wallpapers)",

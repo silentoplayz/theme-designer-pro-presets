@@ -33,6 +33,14 @@ Rule for myself: hue first, chroma second, everything else after lunch.
 ## Jonas Weber, 40d 10:03
 `.rounded-3xl` in custom CSS will bite us one day. I hold on to `#sidebar`, `#message-input-container` and `.markdown-prose` now. The full list is in the skill **CSS for Open WebUI** in the [workspace](/workspace/skills).
 
+## Jonas Weber, 27d 11:12
+People keep asking what the opacity sliders in **Surfaces** do. This is all of it:
+
+![The same sidebar solid, at 70% with blur, and at 35% without blur](/pictures/glass)
+
+Without blur you read two things at once. That's why ours is the one in the middle.
++ 👏 2 mine
+
 ## You, 18d 16:40
 Teal or something new for next year?
 

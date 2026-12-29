@@ -1,0 +1,167 @@
+{
+ "title": "Where an animation runs",
+ "by": "Mia Chen",
+ "age": "17d",
+ "made": "233d",
+ "folder": "canvas-fx",
+ "nodes": [
+  {
+   "id": "a",
+   "kind": "",
+   "color": 2,
+   "x": 300,
+   "y": 0,
+   "w": 260,
+   "h": 64,
+   "text": "A mode with an animation is on the screen"
+  },
+  {
+   "id": "q1",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 124,
+   "w": 260,
+   "h": 64,
+   "text": "Does the script start with\n/* tdp:isolated */ ?"
+  },
+  {
+   "id": "q2",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 254,
+   "w": 260,
+   "h": 64,
+   "text": "Can this browser hand a canvas to a worker?"
+  },
+  {
+   "id": "q3",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 384,
+   "w": 260,
+   "h": 64,
+   "text": "Does the script use document?"
+  },
+  {
+   "id": "w",
+   "kind": "",
+   "color": 4,
+   "x": 300,
+   "y": 514,
+   "w": 260,
+   "h": 84,
+   "text": "In a worker\nBeside the page, so the chat stays quick"
+  },
+  {
+   "id": "iso",
+   "kind": "",
+   "color": 6,
+   "x": -60,
+   "y": 104,
+   "w": 260,
+   "h": 104,
+   "text": "In a closed-off frame\nIt can’t reach the page, your chats or your account"
+  },
+  {
+   "id": "page",
+   "kind": "",
+   "color": 3,
+   "x": 660,
+   "y": 300,
+   "w": 260,
+   "h": 104,
+   "text": "In the page itself\nIt shares the page’s time, so a heavy one slows typing down"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": -60,
+   "y": 254,
+   "w": 260,
+   "h": 108,
+   "text": "That is what a chat model writes for you. In a browser that can’t hand over a canvas, it doesn’t run."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 3,
+   "x": -60,
+   "y": 512,
+   "w": 260,
+   "h": 88,
+   "text": "Most animations of the gallery run here. An error in the script leaves the chat alone."
+  },
+  {
+   "id": "s3",
+   "kind": "sticky",
+   "color": 3,
+   "x": 660,
+   "y": 512,
+   "w": 260,
+   "h": 88,
+   "text": "Fails in the worker? Then it is tried once more in the page. A closed-off one never is."
+  },
+  {
+   "id": "s4",
+   "kind": "sticky",
+   "color": 1,
+   "x": 660,
+   "y": 94,
+   "w": 260,
+   "h": 108,
+   "text": "Only put on scripts you trust. One that isn’t closed off can act as the person who has the page open."
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "q1"
+  },
+  {
+   "from": "q1",
+   "to": "iso",
+   "label": "yes"
+  },
+  {
+   "from": "q1",
+   "to": "q2",
+   "label": "no"
+  },
+  {
+   "from": "q2",
+   "to": "page",
+   "label": "no"
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "label": "yes"
+  },
+  {
+   "from": "q3",
+   "to": "page",
+   "label": "yes"
+  },
+  {
+   "from": "q3",
+   "to": "w",
+   "label": "no"
+  },
+  {
+   "from": "s2",
+   "to": "w"
+  },
+  {
+   "from": "w",
+   "to": "s3"
+  },
+  {
+   "from": "s3",
+   "to": "page"
+  }
+ ]
+}

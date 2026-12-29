@@ -15,7 +15,7 @@ folder: canvas-fx
 
 ## An animation (Canvas FX)
 
-- Runs beside the page, so typing stays smooth, but the device still has to draw it
+- Runs beside the page as a rule, so typing stays smooth, but the device still has to draw it. [Where an animation runs](/canvases/animation-runs) has the exceptions
 - Line drawings and particles are light. Full-screen shaders are the heaviest
 - It should be something you stop seeing after a minute. If you're still watching it, it's too busy
 - **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default

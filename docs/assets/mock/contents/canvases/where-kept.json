@@ -1,0 +1,171 @@
+{
+ "title": "Where a theme is kept",
+ "by": "Priya Nair",
+ "age": "13d",
+ "made": "215d",
+ "folder": "help-desk",
+ "nodes": [
+  {
+   "id": "g1",
+   "kind": "group",
+   "color": 6,
+   "x": -24,
+   "y": -40,
+   "w": 368,
+   "h": 568,
+   "text": "On the server, in DATA_DIR/theme"
+  },
+  {
+   "id": "f1",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 84,
+   "text": "open_theme_designer.css and .json\nThe theme everyone sees"
+  },
+  {
+   "id": "f2",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 104,
+   "w": 320,
+   "h": 84,
+   "text": "open_theme_designer_library.json\nYour galleries"
+  },
+  {
+   "id": "f3",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 208,
+   "w": 320,
+   "h": 84,
+   "text": "auth_background, page_background_…\nThe pictures you uploaded"
+  },
+  {
+   "id": "f4",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 312,
+   "w": 320,
+   "h": 84,
+   "text": "users/<user id>/\nThe same for each person with a theme of their own"
+  },
+  {
+   "id": "f5",
+   "kind": "",
+   "color": 0,
+   "x": 0,
+   "y": 416,
+   "w": 320,
+   "h": 84,
+   "text": "open_theme_designer_reset.json\nRemembers the last reset"
+  },
+  {
+   "id": "g2",
+   "kind": "group",
+   "color": 4,
+   "x": 440,
+   "y": -40,
+   "w": 308,
+   "h": 164,
+   "text": "In each browser"
+  },
+  {
+   "id": "b1",
+   "kind": "",
+   "color": 0,
+   "x": 464,
+   "y": 0,
+   "w": 260,
+   "h": 104,
+   "text": "A copy of the last theme\nNo galleries, no uploaded pictures"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 440,
+   "y": 164,
+   "w": 308,
+   "h": 88,
+   "text": "The server doesn’t answer, during an update for example? Pages show this copy meanwhile."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 1,
+   "x": 440,
+   "y": 288,
+   "w": 308,
+   "h": 108,
+   "text": "The files are gone? The next designer you open in this browser brings the theme back from the copy. Galleries don’t come back."
+  },
+  {
+   "id": "s3",
+   "kind": "sticky",
+   "color": 3,
+   "x": 440,
+   "y": 432,
+   "w": 308,
+   "h": 88,
+   "text": "You did a reset? Then every browser deletes its copy, and the old theme stays gone."
+  },
+  {
+   "id": "s4",
+   "kind": "sticky",
+   "color": 1,
+   "x": 830,
+   "y": -40,
+   "w": 250,
+   "h": 108,
+   "text": "Mount a volume on /app/backend/data. Without one, an update of the container takes all of this with it."
+  },
+  {
+   "id": "s5",
+   "kind": "sticky",
+   "color": 1,
+   "x": 830,
+   "y": 104,
+   "w": 250,
+   "h": 88,
+   "text": "Before you put files back by hand, close every open designer. Its next change would go over them."
+  },
+  {
+   "id": "s6",
+   "kind": "sticky",
+   "color": 4,
+   "x": 830,
+   "y": 228,
+   "w": 250,
+   "h": 84,
+   "text": "How we do it:",
+   "link": "Backups",
+   "href": "/notes/backup"
+  },
+  {
+   "id": "s7",
+   "kind": "sticky",
+   "color": 3,
+   "x": 830,
+   "y": 332,
+   "w": 250,
+   "h": 108,
+   "text": "A save is written in full first and then put in place. A full disk leaves the old theme whole."
+  }
+ ],
+ "edges": [
+  {
+   "from": "f1",
+   "to": "b1"
+  },
+  {
+   "from": "f5",
+   "to": "s3"
+  }
+ ]
+}

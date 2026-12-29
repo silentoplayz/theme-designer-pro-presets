@@ -1,0 +1,201 @@
+{
+ "title": "A save reaches every page",
+ "by": "Jonas Weber",
+ "age": "5d",
+ "made": "288d",
+ "folder": "theme-work",
+ "nodes": [
+  {
+   "id": "save",
+   "kind": "",
+   "color": 2,
+   "x": 0,
+   "y": 150,
+   "w": 200,
+   "h": 84,
+   "text": "You save a theme\nin the designer"
+  },
+  {
+   "id": "ga",
+   "kind": "group",
+   "color": 6,
+   "x": 276,
+   "y": 96,
+   "w": 268,
+   "h": 192,
+   "text": "Worker 1"
+  },
+  {
+   "id": "gb",
+   "kind": "group",
+   "color": 6,
+   "x": 276,
+   "y": 416,
+   "w": 268,
+   "h": 112,
+   "text": "Worker 2"
+  },
+  {
+   "id": "a1",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 130,
+   "w": 220,
+   "h": 64,
+   "text": "Writes the files"
+  },
+  {
+   "id": "a2",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 214,
+   "w": 220,
+   "h": 64,
+   "text": "Tells its pages and the other workers"
+  },
+  {
+   "id": "redis",
+   "kind": "",
+   "color": 5,
+   "x": 300,
+   "y": 322,
+   "w": 220,
+   "h": 56,
+   "text": "Redis"
+  },
+  {
+   "id": "b1",
+   "kind": "",
+   "color": 0,
+   "x": 300,
+   "y": 450,
+   "w": 220,
+   "h": 64,
+   "text": "Hears it and tells its own pages"
+  },
+  {
+   "id": "p1",
+   "kind": "",
+   "color": 4,
+   "x": 640,
+   "y": 214,
+   "w": 240,
+   "h": 64,
+   "text": "Open pages get the new version, without a reload"
+  },
+  {
+   "id": "p2",
+   "kind": "",
+   "color": 4,
+   "x": 640,
+   "y": 450,
+   "w": 240,
+   "h": 64,
+   "text": "So do the pages that are connected here"
+  },
+  {
+   "id": "s1",
+   "kind": "sticky",
+   "color": 3,
+   "x": 0,
+   "y": 300,
+   "w": 200,
+   "h": 128,
+   "text": "Only one worker?\nThen you don’t need Redis. That’s how Open WebUI runs unless you change it."
+  },
+  {
+   "id": "s2",
+   "kind": "sticky",
+   "color": 1,
+   "x": 0,
+   "y": 470,
+   "w": 200,
+   "h": 128,
+   "text": "Several workers, no Redis?\nPages on the others get the theme with their next load."
+  },
+  {
+   "id": "s3",
+   "kind": "sticky",
+   "color": 3,
+   "x": 960,
+   "y": -10,
+   "w": 240,
+   "h": 88,
+   "text": "The message only says that there is a new version, never what is in it."
+  },
+  {
+   "id": "s4",
+   "kind": "sticky",
+   "color": 3,
+   "x": 960,
+   "y": 114,
+   "w": 240,
+   "h": 108,
+   "text": "A slider in the designer changes your other tabs at once, before it’s saved."
+  },
+  {
+   "id": "s5",
+   "kind": "sticky",
+   "color": 3,
+   "x": 960,
+   "y": 258,
+   "w": 240,
+   "h": 128,
+   "text": "A tab in the background lets go of its connection after 10 seconds. It looks again when you come back to it."
+  },
+  {
+   "id": "s6",
+   "kind": "sticky",
+   "color": 1,
+   "x": 960,
+   "y": 422,
+   "w": 240,
+   "h": 124,
+   "text": "Comes only after a reload?\nA proxy is holding back live updates.",
+   "link": "What to look at",
+   "href": "/canvases/where-it-went"
+  },
+  {
+   "id": "s7",
+   "kind": "sticky",
+   "color": 3,
+   "x": 640,
+   "y": -10,
+   "w": 240,
+   "h": 108,
+   "text": "With many pages open, each waits a moment, 2 seconds at most, so that they don’t all ask at once."
+  }
+ ],
+ "edges": [
+  {
+   "from": "save",
+   "to": "a1"
+  },
+  {
+   "from": "a1",
+   "to": "a2"
+  },
+  {
+   "from": "a2",
+   "to": "p1"
+  },
+  {
+   "from": "a2",
+   "to": "redis"
+  },
+  {
+   "from": "redis",
+   "to": "b1"
+  },
+  {
+   "from": "b1",
+   "to": "p2"
+  },
+  {
+   "from": "s7",
+   "to": "p1"
+  }
+ ]
+}

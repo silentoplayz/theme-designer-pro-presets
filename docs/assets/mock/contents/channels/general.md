@@ -48,9 +48,25 @@ If your fan gets loud, it's probably the animation and not the model. Turn off *
 ### Priya Nair, 61d 15:58
 It was the 40 open tabs. But good to know.
 
+## Priya Nair, 14d 16:30
+Theme week starts on Monday. One theme a day, and in the evening everybody gives points:
+
+| Day | Theme |
+|---|---|
+| Monday | [Sapphire](/themes/sapphire) |
+| Tuesday | [Koi Pond](/themes/koi_pond) |
+| Wednesday | [Solar Flare](/themes/solar_flare) |
+| Thursday | [Rosé Pine](/themes/rose_pine) |
+| Friday | [The Cyanotype](/themes/the_cyanotype) |
++ 🙌 3 mine
+
 ## Mia Chen, 12d 09:05
 Snow until January, by popular demand. It's [ASCII Snow Village](/themes/ascii_snow_village). Wait for the fox.
 + 🦊 3 mine, ❄️ 2
+
+## Priya Nair, 9d 09:12
+Koi Pond won, with 4.6 of 5 points. [The charts](/artifacts/theme-week-charts), and [what people wrote](/notes/theme-week)
++ 🐟 4 mine
 
 ## Jonas Weber, 1d 17:22
 Everything we've written about themes is linked in one place now: [Start here](/notes/start)

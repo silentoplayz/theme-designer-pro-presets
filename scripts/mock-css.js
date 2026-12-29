@@ -142,7 +142,7 @@ function collect(used) {
     const page = await browser.newPage();
     await page.goto(new URL('/auth', BASE).href, { waitUntil: 'load' });
     await page.waitForTimeout(1500);
-    const version = await page.evaluate(() => fetch('/api/version').then((r) => r.json()).then((d) => d.version));
+    const version = await page.evaluate(() => fetch('/api/version').then((r) => r.json()).then((d) => d.version || 'dev'));
     const { css, rules, classes } = await page.evaluate(collect, [...words]);
     // A newer Open WebUI may have done away with classes that the mock still has
     const had = fs.existsSync(OUT) ? JSON.parse(/unshift\(([\s\S]*)\);\s*$/.exec(fs.readFileSync(OUT, 'utf8'))[1]) : '';

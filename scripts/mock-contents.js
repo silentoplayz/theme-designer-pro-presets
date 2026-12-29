@@ -211,11 +211,18 @@ for (const it of teams) if (it.parent && !teams.some((other) => other.id === it.
 
 // ── Everything that points somewhere has to arrive ──
 
-const contents = { notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, themes: {} };
+// Drawings of our own, shown by ![what it is](/pictures/name) alone in its line. Nothing in one may run or load anything
+const pictures = Object.fromEntries(list('pictures', '.svg').map((name) => {
+  const svg = read('pictures', name).replace(/\n\s*/g, ' ').trim();
+  if (!/^<svg [^>]*viewBox=/.test(svg) || /<script|<foreignObject|<style|\son\w+=|href="(?!#)|url\((?!#)/i.test(svg)) problems.push(`pictures/${name}: no plain drawing`);
+  if (svg.length > 12000) problems.push(`pictures/${name}: ${svg.length} characters, and every page of the mock carries it`);
+  return [base(name), 'data:image/svg+xml,' + encodeURIComponent(svg)];
+}));
+const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
-  workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
+  pictures: Object.keys(pictures), workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
 };
 const themeName = (id) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'themes', id + '.json'), 'utf8')).name; } catch (e) { return ''; } };
 function follow(where, href) {

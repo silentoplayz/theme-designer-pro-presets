@@ -110,7 +110,7 @@
       function check(on) { return `<label contenteditable="false"><input type="checkbox" aria-label="Task item checkbox"${on ? ' checked' : ''}><span></span></label>`; }
       function toHtml(md) { return blocksOf(md.replace(/\r/g, '').split('\n')); }
       function blocksOf(lines) {
-        const ITEM = /^(\s*)([-*+]|\d+\.)\s+(?:\[([ xX])\]\s+)?(.*)$/, QUOTE = /^>\s?/, FENCE = /^```/, HEADING = /^(#{1,6})\s+(.*)$/;
+        const ITEM = /^(\s*)([-*+]|\d+\.)\s+(?:\[([ xX])\]\s+)?(.*)$/, QUOTE = /^>\s?/, FENCE = /^```/, ROW = /^\|/, PICTURE = /^!\[([^\]]*)\]\(\/pictures\/([\w-]+)\)$/, HEADING = /^(#{1,6})\s+(.*)$/;
         const kind = (m) => (m[3] ? 'task' : /\d/.test(m[2]) ? 'ol' : 'ul');
         let out = '', i = 0;
         const take = (test) => { const from = i; while (i < lines.length && test(lines[i])) i++; return lines.slice(from, i); };
@@ -125,6 +125,13 @@
             const tag = 'h' + Math.min(3, head[1].length);
             out += `<${tag}>${inline(head[2])}</${tag}>`;
             i++;
+          } else if (ROW.test(line)) {
+            const rows = take((l) => ROW.test(l)).map((l) => l.split('|').slice(1, -1)).filter((cells, at) => at !== 1);
+            out += `<div class="tableWrapper"><table><tbody>${rows.map((cells, at) => `<tr>${cells.map((cell) => `<${at ? 'td' : 'th'} colspan="1" rowspan="1"><p>${inline(cell.trim()) || '<br>'}</p></${at ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+          } else if (PICTURE.test(line) && T.contents.pictures[line.match(PICTURE)[2]]) {
+            const [, alt, name] = line.match(PICTURE);
+            out += `<img src="${T.contents.pictures[name]}" alt="${T.esc(alt)}" data-shown="${name}" contenteditable="false" class="rounded-md max-h-72 w-fit object-contain">`;
+            i++;
           } else if (QUOTE.test(line)) out += `<blockquote>${blocksOf(take((l) => QUOTE.test(l)).map((l) => l.replace(QUOTE, '')))}</blockquote>`;
           else if (item) {
             const type = kind(item), deep = item[1].length;
@@ -135,7 +142,7 @@
               rows += type === 'task' ? `<li data-checked="${m[3] !== ' '}">${check(m[3] !== ' ')}<div>${inner}</div></li>` : `<li>${inner}</li>`;
             }
             out += type === 'task' ? `<ul data-type="taskList">${rows}</ul>` : `<${type}>${rows}</${type}>`;
-          } else out += `<p>${take((l) => l.trim() && ![HEADING, ITEM, QUOTE, FENCE].some((r) => r.test(l))).map(inline).join('<br>')}</p>`;
+          } else out += `<p>${take((l) => l.trim() && ![HEADING, ITEM, QUOTE, FENCE, ROW].some((r) => r.test(l))).map(inline).join('<br>')}</p>`;
         }
         return out;
       }
@@ -154,6 +161,11 @@
           const name = el.localName;
           if (/^h\d$/.test(name)) return '#'.repeat(+name[1]) + ' ' + lineOf(el);
           if (name === 'pre') return '```\n' + el.textContent.replace(/\n$/, '') + '\n```';
+          if (name === 'img') return `![${el.alt}](/pictures/${el.dataset.shown})`;
+          if (name === 'div' && el.querySelector('table')) {
+            const rows = [...el.querySelectorAll('tr')].map((tr) => `| ${[...tr.children].map((cell) => [...cell.children].map(lineOf).join(' ').replace(/\n/g, ' ')).join(' | ')} |`);
+            return [rows[0], rows[0].replace(/[^|]+/g, '---'), ...rows.slice(1)].join('\n');
+          }
           if (name === 'blockquote') return toMd(el).replace(/^/gm, '> ');
           if (name !== 'ul' && name !== 'ol') return lineOf(el);
           return [...el.children].map((li, i) => {
@@ -643,7 +655,7 @@
               pre.append(code);
             });
             [...ed.childNodes].forEach((node) => {
-              if (node.nodeType === 1 && node.localName === 'div') swap(node, 'p');
+              if (node.nodeType === 1 && node.localName === 'div') { if (!node.matches('.tableWrapper')) swap(node, 'p'); }
               else if (node.nodeType === 3 || /^(br|strong|em|u|s|a|code)$/.test(node.localName)) { const p = document.createElement('p'); node.replaceWith(p); p.append(node); }
             });
             ed.querySelectorAll('li').forEach((li) => { if (!li.querySelector(BLOCKS) && !li.textContent.trim()) li.remove(); });
@@ -733,7 +745,8 @@
           if (!r.collapsed || !block) return false;
           const above = before(block).toString(), blocks = all(), i = blocks.indexOf(block);
           if (back ? above : above !== block.textContent) return false;
-          const other = blocks[back ? i - 1 : i + 1], quote = block.closest('blockquote');
+          const other = blocks[back ? i - 1 : i + 1], quote = block.closest('blockquote'), cell = block.closest('td, th');
+          if (cell !== (other ? other.closest('td, th') : null)) return true;  // the cells of a table stay
           if (!back) { if (other) merge(block, other); }
           else if (itemOf(block)) keep(() => lift(itemOf(block)));
           else if (block.localName !== 'p') toBlock(block.localName);

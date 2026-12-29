@@ -1,0 +1,68 @@
+<!--
+title: Chart colors
+by: Jonas Weber
+age: 17d
+made: 121d
+folder: theme-work
+-->
+<style>
+#colors{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#colors .card{padding:10px}#colors i{display:block;height:34px;border-radius:8px;margin-bottom:8px}
+#charts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}svg{display:block;width:100%;height:auto}.card h2{margin:0 0 8px}
+</style>
+<main>
+<h1>Chart colors</h1>
+<p>Five colors for charts, taken from the theme that is on. A line or a bar needs a contrast of at least 3 to what is behind it. Move a slider in the Studio and watch the numbers.</p>
+<div id="colors"></div>
+<h2>What they look like</h2>
+<p><small>The numbers are made up. <button id="again">Other numbers</button></small></p>
+<div id="charts"></div>
+<h2>For your own charts</h2>
+<pre class="card" id="css"></pre>
+<p style="margin-top:8px"><button id="copy">Copy</button> <small id="said" role="status"></small></p>
+<p><small>They work in the theme’s custom CSS. An HTML page that a model writes in a chat stands in a frame of its own and doesn’t know them, so use the hex colors there.</small></p>
+</main>
+<script>
+const NAMES = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];
+const HERE = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'var(--text)'], THERE = ['var(--tdp-accent)', 'var(--tdp-accent-2)', 'var(--tdp-accent-3)', 'var(--color-base-600)', 'var(--color-base-900)'];
+const el = (id) => document.getElementById(id), pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+function pixel(color) {
+  const probe = document.body.appendChild(document.createElement('i'));
+  probe.style.color = color;
+  pen.fillStyle = getComputedStyle(probe).color;
+  probe.remove();
+  pen.fillRect(0, 0, 1, 1);
+  return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+}
+const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+let numbers = [[8, 5, 7], [6, 9, 4], [9, 7, 8], [5, 6, 10], [7, 4, 6]];
+function charts() {
+  const line = (k) => numbers.map((row, i) => `${10 + i * 50} ${112 - row[k] * 9}`).join('L'), parts = numbers.map((row) => row[0]), all = parts.reduce((a, b) => a + b, 0), round = 2 * Math.PI * 38;
+  let at = 0;
+  el('charts').innerHTML = [
+    ['Bars', numbers.map((row, i) => row.map((n, k) => `<rect x="${8 + i * 43 + k * 12}" y="${112 - n * 10}" width="10" height="${n * 10}" rx="2" fill="${HERE[k]}"/>`).join('')).join('')],
+    ['Lines', [0, 1, 2].map((k) => `<path d="M${line(k)}" fill="none" stroke="${HERE[k]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join('')],
+    ['Ring', `<g transform="translate(110 60) rotate(-90)" fill="none" stroke-width="18">${parts.map((n, i) => { const part = n / all * round, from = at; at += part; return `<circle r="38" stroke="${HERE[i]}" stroke-dasharray="${part - 1.5} ${round - part + 1.5}" stroke-dashoffset="${-from}"/>`; }).join('')}</g>`],
+  ].map(([name, inside]) => `<div class="card"><h2>${name}</h2><svg viewBox="0 0 220 120" role="img" aria-label="${name}, an example">${name === 'Ring' ? '' : '<path d="M0 112.5H220" stroke="var(--line)"/>'}${inside}</svg></div>`).join('');
+}
+let css = '';
+function measure() {
+  const card = pixel('var(--card)'), dark = document.documentElement.classList.contains('dark');
+  el('colors').innerHTML = HERE.map((color, i) => { const rgb = pixel(color), n = contrast(rgb, card); return `<div class="card"><i style="background:${color}"></i><b>${i + 1}</b> <code>${hex(rgb)}</code><br><small>${n.toFixed(1)} to 1, ${n >= 3 ? 'easy to see' : 'too faint'}</small></div>`; }).join('');
+  const now = (i) => ` /* ${hex(pixel(HERE[i]))} now */`;
+  css = `:root {\n${NAMES.map((name, i) => `  ${name}: ${THERE[i]};${dark && i > 2 ? '' : now(i)}`).join('\n')}\n}\nhtml.dark {\n  --chart-4: var(--color-base-400);${dark ? now(3) : ''}\n  --chart-5: var(--color-base-100);${dark ? now(4) : ''}\n}`;
+  el('css').textContent = css;
+}
+el('again').onclick = () => { numbers = numbers.map((row) => row.map(() => 3 + Math.floor(Math.random() * 8))); charts(); };
+el('copy').onclick = () => {
+  const range = document.createRange();
+  range.selectNodeContents(el('css'));
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  el('said').textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';
+};
+charts();
+measure();
+addEventListener('theme', measure);
+</script>
