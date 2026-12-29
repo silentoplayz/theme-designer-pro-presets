@@ -173,17 +173,29 @@ function statusesOf(text, where) {
 }
 // "Theme work" was there before the others
 const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, access: accessOf(head.access, where, 'You'), knowledge: split(head.knowledge), statuses: statusesOf(head.statuses, where) }; });
-const chats = list('chats', '.md').map((name) => {
-  const where = `chats/${name}`, [head, body] = parse(read('chats', name), where), rows = [];
-  need(head, ['title', 'days', 'made'], where);
+function chatIn(body, where, asks) {
+  const rows = [];
   let next = [];
-  for (const part of body.split(/^(?=## (?:You|Preview Model|Next)$)/m)) {
+  for (const part of body.split(new RegExp(`^(?=## (?:${asks}|Preview Model|Next)$)`, 'm'))) {
     const [, who, text] = /^## (.*)\n+([\s\S]*)$/.exec(part) || [];
     if (!who) problems.push(`${where}: can't read "${part.slice(0, 60)}"`);
     else if (who === 'Next') next = text.trim().split('\n').map((line) => line.replace(/^- /, ''));
-    else rows.push({ you: who === 'You', text: text.trim() });
+    else rows.push({ you: who === asks, text: text.trim() });
   }
-  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), ...(head.archived && { archived: true }), ...(head.access && { access: accessOf(head.access, where, 'You') }), rows, next };
+  return { rows, next };
+}
+const chats = list('chats', '.md').map((name) => {
+  const where = `chats/${name}`, [head, body] = parse(read('chats', name), where);
+  need(head, ['title', 'days', 'made'], where);
+  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), ...(head.archived && { archived: true }), ...(head.access && { access: accessOf(head.access, where, 'You') }), ...chatIn(body, where, 'You') };
+});
+// What others share with the visitor. The keys don't meet those of the visitor's own chats
+const shared = list('shared', '.md').map((name) => {
+  const where = `shared/${name}`, [head, body] = parse(read('shared', name), where);
+  need(head, ['title', 'by', 'days', 'access'], where);
+  const access = accessOf(head.access, where, person(head.by, where));
+  if (head.by === 'You' || !(access.open || access.people.You)) problems.push(`${where}: it has to be somebody else's, and "access" has to name You or say public`);
+  return { key: 'shared-' + base(name), title: head.title, by: head.by, days: Number(head.days), access, ...chatIn(body, where, head.by) };
 });
 
 // ── Tasks and teams ──
@@ -252,6 +264,39 @@ const comments = list('comments', '.md').map((name) => {
   return { kind, id, list: said };
 }).filter(Boolean);
 
+// ── What is on the machines ──
+
+// machines/<name>/ is what its file browser shows. A document, such as plan.docx.md, is written in Markdown: a .xlsx as a
+// table under a heading for each sheet, and what people said in it at its end, as in comments/. `fromRepo` are files of this
+// repository, which the mock gets from GitHub once they are opened
+const machines = fs.readdirSync(path.join(DIR, 'machines')).sort().map((slug) => {
+  const where = `machines/${slug}`, { fromRepo, ages, access, ...it } = JSON.parse(read('machines', slug, '_machine.json')), files = [];
+  const mayUse = (who) => who === it.by || !it.of || Object.keys(shared.people).some((key) => key === who || (key.startsWith('team:') && teams.find((team) => team.id === key.slice(5)).members.some((m) => m.who === who)));
+  const shared = it.of ? accessOf(access, where, it.by) : null;
+  const ageOf = (name) => minutes(ages[name] || ages[''], `${where}/${name}`);
+  for (const one of fs.readdirSync(path.join(DIR, 'machines', slug), { recursive: true, withFileTypes: true })) {
+    if (!one.isFile() || one.name === '_machine.json') continue;
+    const full = path.relative(path.join(DIR, 'machines', slug), path.join(one.parentPath, one.name)).split(path.sep).join('/'), name = full.replace(/\.(docx|xlsx|pdf)\.md$/, '.$1');
+    if (name === full) { files.push({ path: name, age: ageOf(name), text: read('machines', slug, full) }); continue; }
+    const [text, said] = saidIn('\n' + read('machines', slug, full), `${where}/${full}`), age = ageOf(name);
+    for (const c of said) {
+      const m = /^> (.+)\n+([\s\S]+)$/.exec(c.text);
+      if (!m) { problems.push(`${where}/${full}: a comment without its passage`); continue; }
+      [, c.quote, c.text] = m;
+      const [sheet, cell] = c.quote.split('!'), rows = name.endsWith('.xlsx') && (text.split(/^# /m).find((part) => part.startsWith(sheet + '\n')) || '').split('\n').filter((line) => /^\|(?!-)/.test(line));
+      const isThere = rows ? /^[A-Z][0-9]+$/.test(cell) && rows[cell.slice(1) - 1] && rows[cell.slice(1) - 1].split('|')[cell.charCodeAt(0) - 64] : text.split(c.quote).length === 2;
+      if (!isThere) problems.push(`${where}/${full}: "${c.quote}" isn't in it, or twice`);
+      for (const o of [c, ...c.replies]) { if (!mayUse(o.who)) problems.push(`${where}/${full}: ${o.who} can't use this machine`); }
+      if (c.replies.some((r) => r.age > c.age)) problems.push(`${where}/${full}: an answer older than its comment`);
+    }
+    files.push({ path: name, age, text: text.trim() + '\n', comments: said });
+  }
+  for (const [name, source] of Object.entries(fromRepo)) { if (!fs.existsSync(path.join(ROOT, source))) problems.push(`${where}: no ${source} in this repository`); files.push({ path: name, age: ageOf(name), source }); }
+  for (const name of Object.keys(ages)) if (name && !files.some((file) => file.path === name)) problems.push(`${where}: no file ${name}`);
+  for (const one of it.sessions) { one.age = minutes(one.age, where); if (!chats.some((chat) => chat.key === one.chat)) problems.push(`${where}: no chat "${one.chat}"`); }
+  return { ...it, ...(shared && { access: shared }), files };
+});
+
 // ── Everything that points somewhere has to arrive ──
 
 // Drawings of our own, shown by ![what it is](/pictures/name) alone in its line. Nothing in one may run or load anything
@@ -261,11 +306,11 @@ const pictures = Object.fromEntries(list('pictures', '.svg').map((name) => {
   if (svg.length > 12000) problems.push(`pictures/${name}: ${svg.length} characters, and every page of the mock carries it`);
   return [base(name), 'data:image/svg+xml,' + encodeURIComponent(svg)];
 }));
-const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, comments, themes: {} };
+const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, shared, tasks, teams, comments, machines, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
-  pictures: Object.keys(pictures), workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
+  s: shared.map((it) => it.key), pictures: Object.keys(pictures), workspace: ['models', 'knowledge', 'prompts', 'skills', 'tools'], site: SITE,
 };
 const themeName = (id) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'themes', id + '.json'), 'utf8')).name; } catch (e) { return ''; } };
 function follow(where, href) {
@@ -274,7 +319,7 @@ function follow(where, href) {
   else if (kind === 'palette') { const n = id.split('-').map(Number); if (n.length !== 3 || !(n[0] <= 360 && n[1] <= 150 && n[2] <= 100)) problems.push(`${where}: "${href}" is no hue-chroma-lightness`); }
   else if (!known[kind] || !known[kind].includes(id)) problems.push(`${where}: "${href}" leads nowhere`);
 }
-const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...chats.map((it) => [`chats/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
+const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...[...chats, ...shared].map((it) => [`${it.by ? 'shared' : 'chats'}/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
   ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...tasks.map((it) => [`tasks/${it.id}`, [it, ...it.comments.flatMap((c) => [c, ...c.replies])].map((m) => m.md || m.text).join('\n')]), ...comments.map((it) => [`comments on ${it.id}`, it.list.flatMap((c) => [c, ...c.replies]).map((c) => c.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
 for (const [where, text] of texts) {
   for (const m of text.matchAll(/\]\((\/[^)\s]*)\)|data-go="(\/[^"$]*)"|theme: '(\w+)'/g)) follow(where, m[1] || m[2] || `/themes/${m[3]}`);
@@ -300,7 +345,7 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, tasks, teams, comments].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, shared, tasks, teams, comments, machines].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);

@@ -897,7 +897,7 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         fork(button, row) {
           const list = listOf(row), rows = [...list.children], message = messageOf(row);
           if (chat.busy(list)) { T.toast('Wait for the current response to finish before forking.', 'error'); return; }
-          chat.fork(rows.slice(0, rows.indexOf(message) + 1).map((r) => r.outerHTML).join(''));
+          chat.fork(rows.slice(0, rows.indexOf(message) + 1).map((r) => r.outerHTML).join(''), list === chat.list ? '' : chat.title(keyOf(list)) + ' (fork)');
           T.toast('Chat forked');
         },
         good: (button) => rate(button, 'good'),

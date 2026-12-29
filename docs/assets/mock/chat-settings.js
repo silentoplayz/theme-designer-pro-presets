@@ -40,14 +40,14 @@ body.widescreen .set-scroll:not(.wide, :has(.set-own)) { padding: 0 20px; }
     // ── A question: in a bubble at the end, or with a picture and a name like the replies ──
 
     function asked(message, bubble) {
-      const body = message.querySelector(':scope > .flex-auto'), face = message.querySelector(':scope > .shrink-0');
+      const body = message.querySelector(':scope > .flex-auto'), face = message.querySelector(':scope > .shrink-0'), by = (message.closest('[data-by]') || { dataset: {} }).dataset.by, called = by || now.name;
       if (bubble && face) { face.remove(); body.firstElementChild.remove(); }
       if (!bubble && !face) {
-        message.prepend(T.el(html`<div class="shrink-0 me-2 hidden @lg:flex mt-0.5"><div class="flex shrink-0 items-center">${T.avatar(T.me, 'size-6 user-message-profile-image')}</div></div>`));
+        message.prepend(T.el(html`<div class="shrink-0 me-2 hidden @lg:flex mt-0.5"><div class="flex shrink-0 items-center">${T.avatar(by || T.me, 'size-6 user-message-profile-image')}</div></div>`));
         body.prepend(T.el(html`<div><h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"></h3></div>`));
       }
       const name = !bubble && body.querySelector('h3');
-      if (name && name.textContent !== now.name) name.textContent = now.name;
+      if (name && name.textContent !== called) name.textContent = called;
       message.querySelectorAll('.chat-user').forEach((version) => {
         const line = version.querySelector('.bubble-row'), buttons = version.querySelector(':scope > .buttons');
         if (line) {

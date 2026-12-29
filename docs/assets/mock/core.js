@@ -147,6 +147,26 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
   // ── Inside the frame ──
 
   function start(ICONS, PARTS, CONTENTS) {
+    // The browser's own also scrolls the page around the frame, so what is in here is moved in here alone
+    Element.prototype.scrollIntoView = function (how) {
+      var opts = typeof how === 'object' && how ? how : { block: how === false ? 'end' : 'start' }, r = this.getBoundingClientRect(), spot = { x: [r.left, r.right], y: [r.top, r.bottom] };
+      for (var el = this.parentElement; el; el = el.parentElement) {
+        var look = getComputedStyle(el), page = el === document.scrollingElement, box = el.getBoundingClientRect(), k = box.height / el.offsetHeight || 1, to = {};
+        [['y', opts.block || 'start', 'Height', 'top', look.overflowY, look.scrollPaddingTop], ['x', opts.inline || 'nearest', 'Width', 'left', look.overflowX, 0]].forEach(function (way) {
+          var room = el['client' + way[2]], most = el['scroll' + way[2]] - room, name = way[3] === 'top' ? 'scrollTop' : 'scrollLeft';
+          if (most <= 0 || !(page || /auto|scroll|hidden/.test(way[4]))) return;
+          var from = page ? 0 : box[way[3]] + (way[3] === 'top' ? el.clientTop : el.clientLeft) * k, a = spot[way[0]][0] - from, z = spot[way[0]][1] - from, whole = room * k, by = 0;
+          if (way[1] === 'nearest') by = a < 0 && z > whole || a >= 0 && z <= whole ? 0 : (a < 0) === (z - a <= whole) ? a : z - whole;
+          else by = way[1] === 'center' ? (a + z - whole) / 2 : way[1] === 'end' ? z - whole : a - (parseFloat(way[5]) || 0) * k;
+          var now = el[name], next = (way[3] === 'left' && look.direction === 'rtl') ? now + by / k : Math.max(0, Math.min(most, now + by / k)), moved = (next - now) * k;
+          if (Math.abs(moved) < 1) return;
+          to[way[3]] = next;
+          spot[way[0]] = [spot[way[0]][0] - moved, spot[way[0]][1] - moved];
+        });
+        if ('top' in to || 'left' in to) el.scrollTo(Object.assign(to, { behavior: opts.behavior || 'auto' }));
+        if (look.position === 'fixed') break;
+      }
+    };
     var main = document.querySelector('main'), nav = main && main.querySelector('nav[data-panel-tab-bar]');
     if (!nav || !window.__tdpState || !window.__tdpMenus) return;
     var strip = nav.querySelector('.panel-tab-strip'), chatTab = strip.querySelector('.panel-tab');
@@ -576,11 +596,11 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
 
     // ── Links in the mock's texts. Each opens something here, or puts something on ──
     //   /notes/start  /canvases/layers  /artifacts/contrast  /channels/help  /tasks/link-color  /teams/design
-    //   /chats/oklch  /workspace/skills
+    //   /chats/oklch  /workspace/skills  /s/shared-list-themes
     //   /themes/koi_pond    the theme in the page around this frame
     //   /palette/192-20-18  the palette's hue, chroma and lightness there
     //   /site/gallery       a page of the website, in a tab of its own
-    var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'], tasks: ['task', 'id'] };
+    var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'], tasks: ['task', 'id'], s: ['shared-chat', 'key'] };
     function tell(data) { try { parent.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} }
     function wear(pick, said) {
       window.__tdpState.send();
@@ -716,7 +736,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       parts.push(part);
     },
     // From contents.js: what people find in the library, the workspace, the channels and the folders
-    contents: { pictures: {}, notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], comments: [], themes: {} },
+    contents: { pictures: {}, notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], comments: [], machines: [], shared: [], themes: {} },
     style: () => css.join('\n').replace(/<\//g, '<\\/'),
     script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };

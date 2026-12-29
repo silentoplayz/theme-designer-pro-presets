@@ -239,7 +239,7 @@ window.TDPMock.add({
       const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, day = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
       let at = 0;
       for (const { path, text } of files) {
-        const name = new TextEncoder().encode(path), data = new TextEncoder().encode(text), same = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, crc(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+        const name = new TextEncoder().encode(path), data = text instanceof Uint8Array ? text : new TextEncoder().encode(text), same = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, crc(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
         const head = numbers([4, 0x04034b50], ...same);
         out.push(head, name, data);
         index.push(numbers([4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]), name);
@@ -248,6 +248,7 @@ window.TDPMock.add({
       const long = index.reduce((n, part) => n + part.length, 0);
       return new Blob([...out, ...index, numbers([4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, long], [4, at], [2, 0])], { type: 'application/zip' });
     }
+    T.zip = zip;
     async function unzip(file) {
       const buffer = await file.arrayBuffer(), view = new DataView(buffer), text = (from, long) => new TextDecoder().decode(new Uint8Array(buffer, from, long)), out = [];
       let end = buffer.byteLength - 22;

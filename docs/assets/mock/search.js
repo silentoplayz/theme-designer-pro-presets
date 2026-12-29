@@ -78,7 +78,8 @@ window.TDPMock.add({
           { on: false, v: { Type: 'OpenAPI', Name: 'Weather', Description: 'The weather, for a theme that goes with it', URL: 'https://weather.example.com/api', Auth: 'Bearer' }, access: { open: false, people: { 'team:motion': 'read' } } },
         ],
         machines: [
-          { on: true, v: { Name: 'Workshop', URL: 'https://workshop.example.com', Auth: 'Bearer' }, access: { open: false, people: { 'team:design': 'read' } } },
+          // `server` runs machines of its own, those with its name in contents/machines/
+          { on: true, server: true, v: { Name: 'Company server', URL: 'https://machines.example.com', Auth: 'Bearer' }, access: { open: false, people: { 'team:design': 'read', 'team:support': 'read' } } },
           { on: true, v: { Name: 'Old laptop', URL: 'ssh://motion@old-laptop.example.com', Auth: 'None' }, access: { open: false, people: { 'team:motion': 'read' } } },
           { on: false, v: { Name: 'Test server', URL: 'https://test.example.com', Auth: 'Session' }, access: { open: false, people: { 'team:support': 'read' } } },
         ],
@@ -203,11 +204,12 @@ window.TDPMock.add({
         return { kind: 'chat', id: 'chat:' + key, key, title: titleOf(row), text: wordsOf(key), at: now - row.dataset.days * 864e5 - i * 6e4, folder, context: folder || 'Personal chat', mine: true,
           pinned: !!row.closest('[data-section-id="pinned"]'), shared: isShared(key), archived: row.hasAttribute('data-archived'), tags: (D.tags[key] || []).map(slug) };
       });
+      const theirs = T.contents.shared.map((it, i) => ({ kind: 'chat', id: 'shared:' + it.key, key: it.key, title: it.title, text: wordsOf(it.key), at: now - it.days * 864e5 - i * 6e4, folder: '', context: 'Shared snapshot', mine: false, theirs: true }));
       const notes = library.notes.map((note) => ({ kind: 'note', id: 'note:' + note.id, key: note.id, title: note.title, text: plain(note.body), body: note.body, at: note.at, mine: note.by === T.me,
         context: note.by === T.me ? 'Personal note' : 'Shared note', pinned: !!document.querySelector(`.side-scroll [data-own="${CSS.escape(note.id)}"]`) }));
       const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: m.at || sentAt(m.hm), mine: m.who === T.me, context: '#' + name });
       const messages = Object.entries(channels).flatMap(([name, c]) => c.messages.flatMap((m) => [said(name, m), ...m.thread.map((reply) => said(name, reply, m.id))]));
-      return [...chats, ...(T.has('Notes') ? notes : []), ...(T.has('Channels') ? messages : [])];
+      return [...chats, ...theirs, ...(T.has('Notes') ? notes : []), ...(T.has('Channels') ? messages : [])];
     }
 
     const FILTER = /^(tag|folder|pinned|shared|archived):(.*)$/;
@@ -224,7 +226,7 @@ window.TDPMock.add({
         && (sharing === 'all' || hit.mine === (sharing === 'mine'))
         && (!scope || (place === 'folder' ? hit.kind === 'chat' && hit.folder === name : hit.channel === name))
         && (!hit.archived || filters.some(([, key]) => key === 'archived'))
-        && filters.every(([, key, value]) => hit.kind === 'chat' && (passes[key] ? passes[key](hit, value) : String(hit[key]) === value))
+        && filters.every(([, key, value]) => hit.kind === 'chat' && !hit.theirs && (passes[key] ? passes[key](hit, value) : String(hit[key]) === value))
         && terms.every((term) => (hit.title + ' ' + hit.text).toLowerCase().includes(term)))
         .sort((a, b) => rank(a) - rank(b) || b.at - a.at);
     }
@@ -399,6 +401,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
     function openHit(hit = picked()) {
       if (!hit) return;
       leave(() => {
+        if (hit.theirs) return T.follow('/s/' + hit.key);
         if (hit.kind === 'chat') return T.chat(hit.key);
         if (hit.kind === 'note') return T.open('library', { note: hit.key }, hit.key);
         channels[hit.channel].thread = hit.thread || 0;
@@ -409,7 +412,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
         setTimeout(() => row?.classList.remove('highlight'), 2000);
       });
     }
-    const pathOf = (hit) => (hit.kind === 'chat' ? '/c/' : hit.kind === 'note' ? '/notes/' : `/channels/${hit.channel}?message=`) + hit.key;
+    const pathOf = (hit) => (hit.theirs ? '/s/' : hit.kind === 'chat' ? '/c/' : hit.kind === 'note' ? '/notes/' : `/channels/${hit.channel}?message=`) + hit.key;
     Object.assign(DO, {
       panel: (name) => setPanel(panel === name ? (/view|location/.test(name) ? 'filters' : '') : name),
       kind: (kind) => narrow({ kind, scope: kind === 'all' || S.dialog.scope.startsWith({ chat: 'folder:', message: 'channel:' }[kind]) ? S.dialog.scope : '' }),
@@ -1097,6 +1100,7 @@ ${section('Most used tools', facts([['search_web', '164 runs'], ['contrast', '71
 <div class="mt-4 text-end ${NOTE}">Token counts are estimates and may not reflect actual API usage</div>`;
       },
       about: () => html`<div class="flex flex-col gap-2 text-xs text-base-500 dark:text-base-400"><h3 class="${HEAD}">About</h3><div class="${NAME}">Open WebUI Version<div class="mt-1 text-base-500 dark:text-base-400">v0.14.3 <span class="text-base-400 dark:text-base-600">· Released under the Open WebUI License</span></div></div><p>Copyright (c) 2026 Open WebUI Inc. All rights reserved. Created by Tim J. Baek.</p>
+<div class="flex items-center justify-between gap-4 mt-3"><div class="${NAME}">Theme Designer Pro<div class="mt-1 text-base-500 dark:text-base-400">v${T.contents.functions[0].version} <span class="text-base-400 dark:text-base-600">· Launcher v${T.contents.workspace.tools.find((it) => /launcher/.test(it.id)).version}</span></div></div><button type="button" class="shrink-0 text-xs text-base-500 transition-colors hover:text-base-900 dark:hover:text-base-0" data-do="news">See what's new</button></div>
 <div class="${NAME} mt-3">This preview<p class="mt-1 leading-relaxed text-base-500 dark:text-base-400">This is a mock of Open WebUI, colored the way the designer colors the real one. Try it out: write a message, read the guides in <span style="white-space: nowrap">${goes('to:/notes/start', 'its Library')},</span> open ${goes('to:/workspace/models', 'the workspace')} or <span style="white-space: nowrap">${goes('to:/channels/help', 'a channel')},</span> or change your theme in the ${goes('tab:p:Themes', 'Themes tab')} of its Settings. No model runs here, so the answers were written beforehand.</p><p class="mt-1 leading-relaxed text-base-500 dark:text-base-400">This preview, the website around it and Theme Designer Pro are made by G30.</p><p class="mt-1 leading-relaxed text-base-500 dark:text-base-400">The preview contains code of Open WebUI, under the Open WebUI License, and is not an official product of Open WebUI Inc.</p></div></div>`,
       groups: () => html`${searchRow('Search Groups', iconButton('add:groups', 'New Group', 'plus', ROUND))}<div class="max-w-full overflow-x-auto"><table class="w-full table-auto text-start text-sm text-base-500 dark:text-base-400"><thead class="text-xs text-base-800 uppercase bg-transparent dark:text-base-200"><tr class="border-b-[1.5px] border-base-50 dark:border-base-850/30">${['Name', 'Members', 'Permissions'].map((name) => html`<th scope="col" class="px-2.5 py-1.5 font-normal text-start whitespace-nowrap">${name}</th>`)}</tr></thead><tbody><tr class="text-xs"><td class="px-2.5 py-1.5"><span class="text-base-900 dark:text-base-0">Everyone</span> <span class="hidden sm:inline">applies to all users with the "user" role</span></td><td></td><td class="px-2.5 py-1.5 whitespace-nowrap">Default permissions</td></tr>${S.lists.groups.map((it, i) => typed(it.v.Name) && html`<tr class="cursor-pointer text-xs transition hover:bg-base-50/60 dark:hover:bg-base-900" data-do="edit:groups:${i}"><td class="px-2.5 py-1.5"><button type="button" class="text-base-900 hover:underline dark:text-base-0">${it.v.Name}</button> ${it.v.Description}</td><td class="px-2.5 py-1.5">${it.n || 0}</td><td class="px-2.5 py-1.5 whitespace-nowrap">Default permissions</td></tr>`)}</tbody></table></div>${!S.lists.groups.length && html`<div class="mx-auto max-w-sm py-16 text-center text-base-900 dark:text-base-100"><div class="mb-1.5 text-sm">No groups found</div><div class="text-xs leading-5 text-base-500">Use groups to organize your users and assign permissions.</div></div>`}`,
       models: () => {
@@ -1242,6 +1246,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       edit(arg) { const { name, i } = at(arg); openForm(name, i); },
       onOff(arg, hit) { const { name, i } = at(arg); S.lists[name][i].on = T.flip(hit); repaint(); T.toast(LISTS[name].saved); },
       to: (href) => leave(() => T.go(href)),
+      news: () => T.news(),
       tab: (name) => D.settings(name),
       keep() {
         const { list, at: i, draft } = S.dialog, f = LISTS[list];
@@ -1546,7 +1551,9 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     }, true);
     window.addEventListener('pointerdown', () => { if (recording) { recording = ''; repaint(); } });
     // preview.js asks this before Escape closes a dialog
+    const before = D.escape;
     D.escape = () => {
+      if (before && before()) return true;
       if (chosenOnes.length && !S.dialog && page() === 'a:Models') { chosenOnes = []; repaint(); return true; }
       if (recording) { recording = ''; repaint(); return true; }
       if (S.dialog?.type !== 'search' || (!panel && !suggestions().length)) return false;

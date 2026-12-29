@@ -1,0 +1,635 @@
+// Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
+/**
+ * What the menu of a machine opens, after chat/MessageInput/MachineItemMenu.svelte, MachineFilesModal,
+ * MachineSettingsModal, UserMachinesModal and chat/FileNav/ of Open WebUI 0.14.3: its files, with the
+ * comments inside of Word, Excel and PDF files, its Settings, and Restart, Stop and Start.
+ * What is on the machines comes from contents/machines/.
+ *
+ *   T.machines.all()             the machines one can pick: { name, id, server }
+ *   T.machines.more(name)        the rows of its menu, as T.menu takes them
+ *   T.machines.files(name, path) its files, or that one of them
+ *   T.machines.settings(name, tab), T.machines.manage(name), and T.machines.manage() for a new one
+ */
+window.TDPMock.add({
+  name: 'machines',
+  icons: Object.fromEntries(Object.entries({
+    back: '<path d="M15 6L9 12L15 18"/>', next: '<path d="M9 6L15 12L9 18"/>', up: '<path d="M6 15L12 9L18 15"/>', down: '<path d="M6 9L12 15L18 9"/>',
+    refresh: '<path d="M21.168 8A10.003 10.003 0 0012 2C6.815 2 2.55 5.947 2.05 11"/><path d="M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3"/><path d="M2.832 16c1.612 3.604 5.253 6 9.168 6 5.185 0 9.45-3.947 9.95-9"/><path d="M7 16H2.6C2.26863 16 2 16.2686 2 16.6V21"/>',
+    sort: '<path d="M4 5H20"/><path d="M4 12H16"/><path d="M4 19H12"/>',
+    find: '<path d="M17 17L21 21"/><path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z"/>',
+    dots: '<circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/>',
+    x: '<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426"/>',
+    check: '<path d="M5 13L9 17L19 7"/>', plus: '<path d="M6 12H12M18 12H12M12 12V6M12 12V18"/>',
+    download: '<path d="M6 20H18"/><path d="M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5"/>', tray: '<path d="M4 16v4h16v-4M12 3v12"/><path d="m8 11 4 4 4-4"/>', upload: '<path d="M4 16v4h16v-4M12 3v12"/><path d="m8 7 4-4 4 4"/>',
+    copy: '<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z"/><path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9"/>',
+    code: '<path d="M13.5 6L10 18.5"/><path d="M6.5 8.5L3 12L6.5 15.5"/><path d="M17.5 8.5L21 12L17.5 15.5"/>',
+    pencil: '<path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L19.8284 5.32843C20.6095 6.10948 20.6095 7.37581 19.8284 8.15685L18.3484 9.63685M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.13434 20.1276 4.75408 20.0729L7.49463 19.8308C7.96243 19.7894 8.40074 19.5848 8.73281 19.2527L18.3484 9.63685M14.3632 5.65156L18.3484 9.63685"/>',
+    eye: '<path d="M3 13C6.6 5 17.4 5 21 13"/><path d="M12 17C10.3431 17 9 15.6569 9 14C9 12.3431 10.3431 11 12 11C13.6569 11 15 12.3431 15 14C15 15.6569 13.6569 17 12 17Z"/>',
+    page: '<path d="M13.5 2.75H6.75A2.25 2.25 0 0 0 4.5 5v14a2.25 2.25 0 0 0 2.25 2.25h10.5A2.25 2.25 0 0 0 19.5 19V8.75Z"/><path d="M12 11v6m3-3H9"/>',
+    newdir: '<path d="m13.06 6.31-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/><path d="M12 10.5v6m3-3H9"/>',
+    folder: '<path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/>',
+    trash: '<path d="M20 9L18.005 20.3463C17.8369 21.3026 17.0062 22 16.0353 22H7.96474C6.99379 22 6.1631 21.3026 5.99496 20.3463L4 9"/><path d="M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6"/>',
+    grid: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>', list: '<path d="M8 6H20"/><path d="M4 6.01L4.01 5.99889"/><path d="M4 12.01L4.01 11.9989"/><path d="M4 18.01L4.01 17.9989"/><path d="M8 12H20"/><path d="M8 18H20"/>',
+    shell: '<path d="M13 17H20"/><path d="M5 7L10 12L5 17"/>', branch: '<path d="M18 8C19.1046 8 20 7.10457 20 6C20 4.89543 19.1046 4 18 4C16.8954 4 16 4.89543 16 6C16 7.10457 16.8954 8 18 8Z"/><path d="M6 8C7.10457 8 8 7.10457 8 6C8 4.89543 7.10457 4 6 4C4.89543 4 4 4.89543 4 6C4 7.10457 4.89543 8 6 8Z"/><path d="M6 20C7.10457 20 8 19.1046 8 18C8 16.8954 7.10457 16 6 16C4.89543 16 4 16.8954 4 18C4 19.1046 4.89543 20 6 20Z"/><path d="M6 8V16"/><path d="M18 8V9C18 11.2091 16.2091 13 14 13H6"/>',
+    pulse: '<path d="M2 12h4l3-8 6 16 3-8h4"/>', restart: '<path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    play: '<path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z"/>',
+    tune: '<path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"/><path d="M19.6224 10.3954L18.5247 7.7448L20 6L18 4L16.2647 5.48295L13.5578 4.36974L12.9353 2H10.981L10.3491 4.40113L7.70441 5.51596L6 4L4 6L5.45337 7.78885L4.3725 10.4463L2 11V13L4.40111 13.6555L5.51575 16.2997L4 18L6 20L7.79116 18.5403L10.397 19.6123L11 22H13L13.6045 19.6132L16.2551 18.5155C16.6969 18.8313 18 20 18 20L20 18L18.5159 16.2494L19.6139 13.598L21.9999 12.9772L22 11L19.6224 10.3954Z"/>',
+  }).map(([name, body]) => ['mc-' + name, `<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`])),
+  css: `
+.machine-files { width: min(56rem, calc(100vw - 2rem)); }
+.machine-settings { width: min(56rem, calc(100vw - 2rem)); height: min(36rem, calc(100dvh - 1.5rem)); display: flex; overflow: hidden; }
+.machine-own { width: min(30rem, calc(100vw - 2rem)); }
+.machine-more { position: absolute; z-index: 2; }
+.machine-row > .machine-dots { opacity: 0; pointer-events: none; }
+.machine-row:is(:hover, :focus-within) > .machine-dots, .machine-dots.open { opacity: 1 !important; pointer-events: auto !important; }
+.doc-desk { height: 100%; overflow: auto; overscroll-behavior: contain; padding: 1rem 1rem 4rem; }
+.doc-paper { zoom: var(--zoom, 1); max-width: 816px; min-height: 1056px; margin: 0 auto; padding: 72px 80px; background: #fff; color: #111; box-shadow: 0 1px 3px #0003; font: 15px/1.45 Calibri, Carlito, Arial, sans-serif; }
+.doc-paper h1 { font-size: 26px; font-weight: 600; margin: 0 0 14px; line-height: 1.2; } .doc-paper h2 { font-size: 19px; font-weight: 600; margin: 22px 0 8px; line-height: 1.25; }
+.doc-paper p { margin: 0 0 10px; } .doc-paper ul, .doc-paper ol { margin: 0 0 10px; padding-left: 26px; } .doc-paper ul { list-style: disc; } .doc-paper ol { list-style: decimal; } .doc-paper li { margin: 3px 0; }
+.doc-paper.pdf { font-family: Helvetica, Arial, sans-serif; font-size: 14px; }
+.doc-said { background: rgba(250,204,21,.20); border-bottom: 1px solid rgba(180,130,30,.55); border-radius: 2px; cursor: help; }
+.doc-said:focus-visible { outline: 2px solid #b4821e; }
+.doc-card .part + .part { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(0 0 0 / 5%); }
+.dark .doc-card .part + .part { border-color: rgb(255 255 255 / 10%); }
+.sheet-view { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #202124; }
+.sheet-view table { table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.75rem; line-height: 1.3; width: max-content; }
+.sheet-view :is(td, th) { position: relative; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.sheet-view td { cursor: cell; user-select: none; height: 26px; }
+.sheet-view td.number { text-align: right; }
+.sheet-view th { background: var(--color-base-50); color: var(--color-base-400); font-size: 0.625rem; font-weight: 400; text-align: center; }
+.dark .sheet-view th { background: var(--color-base-850); color: var(--color-base-500); border-color: var(--color-base-800); }
+.sheet-view thead th { position: sticky; top: 0; z-index: 2; } .sheet-view tbody th { position: sticky; left: 0; z-index: 1; text-align: right; }
+.sheet-view td[aria-selected=true] { outline: 2px solid #3b82f6; outline-offset: -2px; background: #3b82f61a; }
+.sheet-view .said { position: absolute; right: 1px; top: 0; font-size: 9px; line-height: 1; color: #d97706; }
+.sheet-line { display: flex; align-items: center; flex-shrink: 0; min-height: 1.875rem; }
+.sheet-line output { min-width: 5rem; text-align: center; font-size: 0.6875rem; } .sheet-line i { padding: 0 0.625rem; font-family: serif; }
+.sheet-line input { flex: 1; min-width: 0; padding: 0.375rem 0.5rem 0.375rem 0; background: transparent; border: 0; outline: none; font-family: ui-monospace, monospace; font-size: 0.6875rem; }
+.machine-files .code-editor { height: 100%; }
+`,
+  run(T) {
+    const { html } = T, icon = (name, cls) => T.icon('mc-' + name, cls), MIN = 6e4, chat = window.__tdpChat;
+    const st = T.store('machines', { made: null, disks: {}, stopped: {}, ended: {}, up: {}, git: {}, commits: {}, view: 'list', hidden: false, sort: 'name', asc: true, open: null });
+    const PLACE = 'This preview has no such machine, and connects to none.';
+    const copy = (it) => JSON.parse(JSON.stringify(it));
+    const plain = (text) => text.toLowerCase();
+    st.made ||= T.contents.machines.filter((it) => it.of).map(({ files, system, sessions, processes, git, commits, ...it }) => ({ ...it, id: it.name }));
+
+    // ── Which there are. A server that runs machines of its own shows those, any other is one itself ──
+
+    const links = () => ((T.stored('search').lists || {}).machines || []).filter((it) => it.on);
+    const all = () => links().flatMap((it) => (it.server ? st.made.filter((m) => m.of === it.v.Name || links().filter((other) => other.server).length === 1).map((m) => ({ name: m.name, id: m.id, server: it.v.Name })) : [{ name: it.v.Name || it.v.URL, id: it.v.Name || it.v.URL }]));
+    const machine = (name) => all().find((it) => it.name === name);
+    const given = (name) => T.contents.machines.find((it) => it.name === (machine(name) || { id: name }).id);
+    const ownOf = (name) => { const it = machine(name); return it && it.server && st.made.find((one) => one.id === it.id); };
+    const running = (name) => !ownOf(name) || !st.stopped[machine(name).id];
+    st.made.forEach((it) => it.instances.forEach((one) => { if (one.name === T.me && !one.running && !(it.id in st.stopped)) st.stopped[it.id] = true; }));
+
+    // ── Its menu (MachineItemMenu.svelte), with Restart, Stop and the last one for those of a server ──
+
+    const COPY = {
+      restart: ['Restart', 'Running work stops and the instance starts again. Files are kept.', 'Restarting', 'restarted'],
+      stop: ['Stop', 'Running work stops. Files are kept, and the instance starts again when it is next used.', 'Stopping', 'stopped'],
+      start: ['Start', '', 'Starting', 'started'],
+    };
+    function act(name, how, then) {
+      const [label, text, doing, done] = COPY[how], id = machine(name).id;
+      const run = () => {
+        T.toast(`${doing} ${name}…`);
+        setTimeout(() => {
+          st.stopped[id] = how === 'stop';
+          if (how !== 'start') st.ended[id] = 'all';
+          st.up[id] = Date.now();
+          const own = (ownOf(name) || { instances: [] }).instances.find((one) => one.name === T.me || one.name === name);
+          if (own) own.running = how !== 'stop';
+          T.save();
+          T.toast(`${name} ${done}`);
+          window.dispatchEvent(new Event('tdp:machines'));
+        }, 900);
+        if (then) then();
+      };
+      if (how === 'start') run(); else T.confirm(`${label} ${name}?`, text, run, then, label);
+    }
+    function more(name) {
+      const owned = !!ownOf(name), on = running(name);
+      return [
+        ...(owned ? (on ? [['restart', 'Restart', () => act(name, 'restart')], ['stop', 'Stop', () => act(name, 'stop')]] : [['play', 'Start', () => act(name, 'start')]]) : []),
+        ...(on ? [['tune', 'Settings', () => settings(name)], ['folder', 'View files', () => files(name)]] : []),
+        ...(owned ? ['-', ['gear', 'Machine settings', () => manage(name)]] : []),
+      ].map((row) => (row === '-' ? row : { label: row[1], icon: row[0] === 'gear' ? T.icon('box-gear', 'size-3.5') : icon(row[0], 'size-3.5'), run: row[2] }));
+    }
+
+    // ── Windows. A question takes the place of one, so each can be opened again as it was ──
+
+    let view = null;
+    const show = (next, content, cls) => { const box = T.modal(content, cls, () => { if (view === next) { view = null; st.open = null; hush(); T.save(); } }); view = next; st.open = next.keep; T.save(); return box; };
+    const CLOSE = html`<button type="button" aria-label="Close" data-close class="shrink-0 text-base-500 hover:text-base-900 dark:hover:text-base-100">${icon('x', 'size-4')}</button>`;
+    const PANEL = 'm-auto rounded-3xl bg-base-0 text-base-900 dark:bg-base-900 dark:text-base-100 border border-base-0 dark:border-base-850 shadow-3xl';
+    const QUIET = 'flex size-6 shrink-0 items-center justify-center rounded-lg text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200';
+
+    // The frame is a sandbox, where a form never says that it is sent
+    function onSend(box, run) {
+      const send = (e, form) => { e.preventDefault(); if (form.reportValidity()) run(form); };
+      T.on(box, 'click', '[type="submit"]', (hit, e) => send(e, hit.form));
+      box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('form input')) { const send1 = e.target.form.querySelector('[type="submit"]'); if (send1.disabled) e.preventDefault(); else send(e, e.target.form); } });
+    }
+
+    // ── Settings (MachineSettingsModal.svelte) ──
+
+    const TABS = { info: ['System info', 'pulse'], sessions: ['Sessions', 'shell'], git: ['Git accounts', 'branch'] };
+    function settings(name, tab = 'info', back) {
+      const on = { tab, by: 1, adding: false }, id = machine(name).id;
+      const box = show({ keep: ['settings', name, tab] }, html`<div class="${PANEL} machine-settings" role="document" aria-label="Settings: ${name}"><nav class="shrink-0 min-w-0 flex flex-col border-e border-base-100/30 dark:border-base-0/[0.02] w-[12rem]"><div class="flex items-center gap-1 m-1 shrink-0"><button type="button" data-close class="flex flex-1 items-center gap-1.5 h-7 px-2 rounded-lg text-xs text-base-600 dark:text-base-500 hover:text-base-700 dark:hover:text-base-300">${icon('back', 'size-3')}<span>Back</span></button></div><div role="tablist" aria-label="Settings" class="flex min-w-0 flex-col p-1 gap-px" data-tabs></div></nav><div class="flex-1 min-w-0 min-h-0 flex flex-col"><div class="flex shrink-0 items-center gap-1.5 dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm" data-title></div><div class="min-w-0 truncate text-xs text-base-500 dark:text-base-400">${name}</div></div><div class="flex-1 min-h-0 overflow-y-auto" data-body></div></div></div>`);
+      const body = box.querySelector('[data-body]');
+      function draw() {
+        T.fill(box.querySelector('[data-tabs]'), Object.entries(TABS).map(([key, [label, sign]]) => html`<button type="button" role="tab" aria-selected="${String(on.tab === key)}" data-tab="${key}" class="flex items-center gap-1.5 h-7 px-2 w-full shrink-0 rounded-lg text-xs text-start ${on.tab === key ? 'font-medium text-base-900 dark:text-base-0 bg-base-50 dark:bg-base-0/[0.04]' : 'text-base-600 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300'}">${icon(sign, 'size-3.5')}<span>${label}</span></button>`));
+        box.querySelector('[data-title]').textContent = TABS[on.tab][0];
+        st.open = ['settings', name, on.tab];
+        T.fill(body, given(name) || ownOf(name) ? { info, sessions, git }[on.tab]() : html`<div role="alert" class="px-6 py-2 text-xs"><div>${{ info: 'System info', sessions: 'Sessions', git: 'Git accounts' }[on.tab]} unavailable</div><div class="mt-0.5 text-[0.6875rem] text-base-500">${PLACE}</div></div>`);
+      }
+      const facts = () => given(name) || { system: { host: plain(name).replace(/\W+/g, '-'), os: 'Linux', arch: 'x86_64', cores: 2, cpu: 2, memory: [0.2, 2], disk: [0.1, 10], up: 0, ip: '10.0.4.40' }, sessions: [], processes: [['open-terminal', 1, 84]], git: [['github.com', '']], commits: ['', ''] };
+      // It is asked every five seconds, so the numbers move a little
+      function info() {
+        const { system: s, processes } = facts(), wave = Math.sin(Date.now() / 7e3), cpu = Math.max(0.4, s.cpu * (1 + wave * 0.35)), minutes = st.up[id] ? Math.floor((Date.now() - st.up[id]) / MIN) : s.up, gib = (n) => (n < 1 ? (n * 1024).toFixed(1) + ' MiB' : n.toFixed(1) + ' GiB');
+        const up = minutes >= 1440 ? `${Math.floor(minutes / 1440)}d ${Math.floor(minutes % 1440 / 60)}h` : minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : minutes + 'm';
+        const bars = [['CPU', cpu.toFixed(1) + '%', cpu], ...[['Memory', s.memory], ['Disk', s.disk]].map(([label, [used, whole]]) => [label, `${gib(used)} / ${gib(whole)}`, used / whole * 100])];
+        const rows = processes.map(([what, load, size]) => [what, load * (1 + wave * 0.35), size]).sort((a, b) => b[on.by] - a[on.by]);
+        const head = (label, by, cls) => html`<th class="${cls} text-end font-normal" aria-sort="${on.by === by ? 'descending' : 'none'}"><button type="button" class="inline-flex items-center gap-0.5 pb-1" data-by="${by}">${label}${on.by === by && icon('down', 'size-2.5')}</button></th>`;
+        return html`<section class="text-xs text-base-600 dark:text-base-400"><div class="flex items-start gap-3 px-4 pb-1"><div class="min-w-0 flex-1 truncate text-base-500 dark:text-base-400">${s.host}</div><button type="button" aria-label="Refresh" data-refresh class="${QUIET}">${icon('refresh', 'size-3')}</button></div><div class="px-4 pt-1 pb-4 flex flex-col gap-4">${bars.map(([label, value, share]) => html`<div><div class="flex items-center justify-between gap-3 mb-1.5"><span class="text-base-500 dark:text-base-400">${label}</span><span class="tabular-nums text-base-700 dark:text-base-300">${value}</span></div><div role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(share)}" class="h-1 rounded-full bg-base-100 dark:bg-base-800 overflow-hidden"><div class="h-full rounded-full bg-base-400 dark:bg-base-500" style="width: ${share.toFixed(1)}%"></div></div></div>`)}
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-base-500 dark:text-base-400"><span>${s.cores} cores</span><span>${s.arch}</span><span>Uptime: ${up}</span></div>
+<details class="group/network"${T.raw(on.net ? ' open' : '')}><summary class="flex cursor-pointer list-none items-center gap-1.5 font-medium text-base-700 dark:text-base-300">${icon('next', 'size-3 group-open/network:rotate-90')}Network</summary><dl class="mt-1.5 space-y-1 text-base-500 dark:text-base-400">${[['lo', '127.0.0.1'], ['eth0', s.ip]].map(([dt, dd]) => html`<div class="flex items-baseline gap-3 min-w-0"><dt>${dt}</dt><dd class="break-all">${dd}</dd></div>`)}</dl></details>
+<div><h3 class="font-medium text-base-700 dark:text-base-300 mb-1.5">Processes</h3><table class="w-full table-fixed tabular-nums"><thead class="text-base-500"><tr>${head('CPU', 1, 'w-16 pe-2')}${head('Memory', 2, 'w-20 pe-3')}<th class="pb-1 text-start font-normal">Name</th></tr></thead><tbody>${rows.map(([what, load, size]) => html`<tr><td class="pe-2 py-1 text-end text-base-700 dark:text-base-300">${load.toFixed(1)}%</td><td class="pe-3 py-1 text-end">${size.toFixed(1)} MiB</td><td class="truncate py-1">${what}</td></tr>`)}</tbody></table></div></div></section>`;
+      }
+      const live = () => (st.ended[id] === 'all' ? [] : facts().sessions.filter((one) => !(st.ended[id] || []).includes(one.pid)));
+      const span = (minutes) => (minutes < 60 ? `${minutes} minutes` : minutes < 90 ? 'an hour' : `${Math.round(minutes / 60)} hours`);
+      function sessions() {
+        const list = live(), n = (kind) => list.filter((one) => one.kind === kind).length, count = [[n('shell'), 'shell'], [n('command'), 'command']].filter(([many]) => many).map(([many, one]) => `${many} ${one}${many > 1 ? 's' : ''}`).join(' · ');
+        return html`<section class="flex h-full flex-col text-xs text-base-600 dark:text-base-400"><div class="flex items-center gap-2 px-4 pb-1"><div class="flex min-w-0 flex-1 items-center gap-1.5 text-base-500"><span>${count}</span>${list.length > 0 && html`<button type="button" data-end="all" class="shrink-0 text-base-400 transition hover:text-base-700 dark:text-base-600 dark:hover:text-base-300">Stop all</button>`}</div><button type="button" aria-label="Refresh" data-refresh class="${QUIET}">${icon('refresh', 'size-3')}</button></div><div class="flex flex-1 flex-col px-2 pb-3">${list.length ? html`<ul class="flex flex-col">${list.map((one) => html`<li class="group flex h-7 items-center gap-2 rounded-lg ps-2 pe-1 hover:bg-base-50/40 dark:hover:bg-base-800/40"><button type="button" data-chat-of="${one.chat}" class="flex h-full min-w-0 flex-1 items-center gap-2 text-start"><span class="shrink-0 text-base-500">${icon('shell', 'size-3.5')}</span><span class="min-w-0 truncate text-base-800 dark:text-base-200 ${one.kind === 'command' ? 'font-mono' : ''}">${one.command || 'Shell'}</span><span class="ms-auto max-w-[50%] shrink-0 truncate text-base-500">${chat.title(one.chat)} · ${span(one.age)}</span></button><button type="button" aria-label="Stop ${one.command || 'Shell'}" data-tip="Stop" data-end="${one.pid}" class="flex size-6 shrink-0 items-center justify-center rounded-lg text-base-400 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100 hover:text-base-700 dark:hover:text-base-200">${icon('stop', 'size-3.5')}</button></li>`)}</ul>` : html`<div class="flex flex-1 flex-col items-center justify-center gap-1 px-4 pb-10 text-center text-base-500">${icon('shell', 'size-4.5')}<div class="mt-1 text-sm text-base-700 dark:text-base-300">Nothing running</div><div>Shells and commands started on this machine show up here, with the chat that started them.</div></div>`}</div></section>`;
+      }
+      const accounts = () => (st.git[id] ||= copy(facts().git)), signature = () => (st.commits[id] ||= copy(facts().commits));
+      const FIELD = 'h-7 min-w-0 flex-1 rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs outline-hidden placeholder:text-base-300 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:placeholder:text-base-700';
+      const WORD = 'shrink-0 text-base-500 hover:text-base-800 dark:hover:text-base-200';
+      function git() {
+        const [who, mail] = signature();
+        return html`<section class="text-xs text-base-600 dark:text-base-400"><div class="px-4 pb-1 text-base-500 dark:text-base-400">Sign-ins this machine uses to clone, push and pull, and for pull requests and issues, in the Git panel, terminals and agents.</div><div class="px-2 pt-2 pb-3">${accounts().map(([host, user], i) => html`<div class="rounded-xl px-2 py-1.5"><div class="flex min-h-6 items-center gap-2"><span class="size-1.5 shrink-0 rounded-full ${user ? 'bg-green-500 dark:bg-green-400' : 'bg-base-300 dark:bg-base-700'}"></span><span class="min-w-0 truncate text-base-800 dark:text-base-200">${host}</span>${user && html`<span class="min-w-0 truncate text-base-500">${user}</span>`}<span class="flex-1"></span>${user ? html`<button type="button" class="${WORD}" data-out="${i}">Sign out</button>` : html`<span class="shrink-0 text-base-400 dark:text-base-600">Needs GitHub CLI on the machine</span>`}</div></div>`)}
+<div class="px-2 py-1">${on.adding ? html`<form class="flex min-h-6 items-center gap-2" data-server><span class="flex size-1.5 shrink-0 items-center justify-center text-base-400">${icon('plus', 'size-2.5')}</span><input class="min-w-0 flex-1 bg-transparent text-xs text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-200 dark:placeholder:text-base-600" placeholder="git.example.com" aria-label="Server address" autocomplete="off"><button type="submit" class="${WORD}">Add</button><button type="button" class="${WORD}" data-adding="">Cancel</button></form>` : html`<button type="button" data-adding="1" class="flex min-h-6 w-full items-center gap-2 text-start text-base-500 hover:text-base-800 dark:hover:text-base-200"><span class="flex size-1.5 shrink-0 items-center justify-center">${icon('plus', 'size-2.5')}</span>Add server</button>`}</div></div></section>
+<section aria-label="Commit as" class="px-4 pb-4 text-xs text-base-600 dark:text-base-400"><div class="text-base-800 dark:text-base-200">Commit as</div><div class="pt-0.5 pb-2 text-base-500 dark:text-base-400">${who ? 'The name and email on commits made on this machine.' : 'Not set on this machine yet. Save a name and email to commit.'}</div><form class="flex flex-wrap items-center gap-2" data-as><input class="${FIELD}" value="${who}" placeholder="Name" aria-label="Name" autocomplete="off" required><input class="${FIELD}" type="email" value="${mail}" placeholder="Email" aria-label="Email" autocomplete="off" required><button type="submit" class="flex h-7 shrink-0 items-center rounded-lg bg-base-900 px-2 text-base-0 hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 disabled:cursor-not-allowed disabled:opacity-50" disabled>Save</button></form></section>`;
+      }
+      T.on(box, 'click', '[data-close]', () => { T.closeModal(); if (back) back(); });
+      T.on(box, 'click', '[data-tab]', (hit) => { on.tab = hit.dataset.tab; draw(); });
+      T.on(box, 'click', '[data-refresh]', draw);
+      T.on(box, 'click', '[data-by]', (hit) => { on.by = Number(hit.dataset.by); draw(); });
+      T.on(box, 'click', 'summary', () => { on.net = !on.net; });
+      T.on(box, 'click', '[data-chat-of]', (hit) => { T.closeModal(); T.chat(hit.dataset.chatOf); });
+      T.on(box, 'click', '[data-end]', (hit) => {
+        const which = hit.dataset.end, list = live(), one = list.find((it) => String(it.pid) === which), again = () => settings(name, 'sessions', back);
+        const [title, text] = !one ? [`Stop all ${list.length}?`, 'Every shell and command listed here stops, with everything running in them.'] : one.kind === 'shell' ? ['Stop this shell?', 'The shell and everything running in it stop.'] : ['Stop this command?', 'The command and everything it started stop.'];
+        T.confirm(title, text, () => { st.ended[id] = one ? [...(st.ended[id] || []), one.pid] : 'all'; T.save(); again(); }, again, one ? 'Stop' : 'Stop all');
+      });
+      T.on(box, 'click', '[data-out]', (hit) => { accounts().splice(Number(hit.dataset.out), 1); T.save(); draw(); });
+      T.on(box, 'click', '[data-adding]', (hit) => { on.adding = !!hit.dataset.adding; draw(); if (on.adding) body.querySelector('[data-server] input').focus(); });
+      box.addEventListener('input', (e) => { const form = e.target.closest('[data-as]'); if (form) { const [who, mail] = [...form.querySelectorAll('input')].map((one) => one.value.trim()); form.querySelector('button').disabled = !who || !mail || (who === signature()[0] && mail === signature()[1]); } });
+      onSend(box, (form) => {
+        const values = [...form.querySelectorAll('input')].map((one) => one.value.trim());
+        if (form.matches('[data-as]')) { st.commits[id] = values; T.toast('Saved'); } else if (values[0]) { if (!accounts().some(([host]) => host === values[0])) accounts().push([values[0], '']); on.adding = false; }
+        T.save();
+        draw();
+      });
+      draw();
+      const tick = setInterval(() => { if (!box.isConnected) clearInterval(tick); else if (on.tab === 'info' && !document.hidden) draw(); }, 5000);
+    }
+
+    // ── A machine of a server (UserMachinesModal.svelte) ──
+
+    const SCOPES = { '': 'All chats share one instance.', user: 'Each person gets their own instance.', chat: 'Each chat gets its own instance.', model: 'Each model gets its own instance.' };
+    T.sharing.machines = { find: (id) => st.made.find((it) => it.id === id), title: (it) => 'Access: ' + it.name };
+    function manage(name, kept) {
+      const it = name && ownOf(name), on = kept || { draft: it ? copy(it) : { name: '', scope: '', image: '', cpu: '', memory: '', storage: '', startDir: '', instances: [] }, wide: false }, d = on.draft;
+      const again = () => manage(it && it.name, on);
+      const box = show({ keep: null }, html`<div class="${PANEL} machine-own" role="document"></div>`), panel = box.querySelector('.machine-own');
+      const FIELD = 'h-7 w-full rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700';
+      const field = (key, label, hint, about, wide) => html`<label class="flex flex-col gap-1 text-xs text-base-600 dark:text-base-400" ${T.raw(wide ? 'style="grid-column: 1 / -1"' : '')}><span>${label}</span><input class="${FIELD}" data-key="${key}" value="${d[key]}" placeholder="${hint}" autocomplete="off">${about && html`<span class="text-[0.6875rem] text-base-400 dark:text-base-600" data-about="${key}">${about}</span>`}</label>`;
+      const wrong = () => ({ ...(d.cpu && !(Number(d.cpu) > 0) && { cpu: 'Enter a number, like 2.' }), ...Object.fromEntries(['memory', 'storage'].filter((key) => d[key] && !/^\d+(\.\d+)?\s*([kmgt]i?)?b?$/i.test(d[key])).map((key) => [key, 'Enter a size, like 2Gi.'])) });
+      function draw() {
+        const locked = it && d.instances.length > 0, summary = [d.startDir, d.image && d.image.split(':').pop(), d.cpu && d.cpu + ' CPU', d.memory, d.storage].filter(Boolean).join(' · ');
+        T.fill(panel, html`<div class="flex items-center justify-between gap-2 px-5 pb-2 pt-4"><h2 class="min-w-0 truncate text-sm font-medium">${it ? it.name : 'New machine'}</h2><div class="flex shrink-0 items-center gap-2">${it && html`<button type="button" data-access class="text-xs text-base-500 hover:text-base-900 dark:hover:text-base-0">${it.access && (it.access.open || Object.keys(it.access.people).length) ? 'Shared' : 'Private'}</button>`}${CLOSE}</div></div>
+<form class="overflow-y-auto px-5 pb-4" style="max-height: min(40rem, 80dvh)">${on.error && html`<p role="alert" class="mb-2 text-xs">${on.error}</p>`}${field('name', 'Name', 'My machine')}
+<div class="flex items-start justify-between gap-4 mt-3 text-xs"><div><div class="text-base-600 dark:text-base-400">Separate instances</div><div class="mt-0.5 text-[0.6875rem] text-base-400 dark:text-base-600">${locked ? 'Delete all instances to change this.' : SCOPES[d.scope]}</div></div><div class="flex items-center gap-2">${d.scope && html`<span class="text-base-400 dark:text-base-500">per</span><select class="bg-transparent text-xs outline-none pe-5" data-scope aria-label="Separate instance per"${T.raw(locked ? ' disabled' : '')}>${['User', 'Chat', 'Model'].map((label) => html`<option value="${plain(label)}"${T.raw(plain(label) === d.scope ? ' selected' : '')}>${label}</option>`)}</select>`}<span data-split class="${locked ? 'opacity-50 pointer-events-none' : ''}">${T.toggle(!!d.scope, 'Separate instances')}</span></div></div>
+<button type="button" data-wide aria-expanded="${String(on.wide)}" class="flex w-full items-center gap-2 mt-2 py-1.5 text-start text-xs"><span class="w-[7rem] shrink-0 text-base-600 dark:text-base-400">Advanced</span><span class="min-w-0 flex-1 truncate">${summary || 'Default'}</span>${icon('next', 'size-3 text-base-400 ' + (on.wide ? 'rotate-90' : ''))}</button>
+${on.wide && html`<div class="grid grid-cols-2 gap-x-3 gap-y-2.5 mb-2 mt-1">${field('startDir', 'Start directory', '~', 'Where every chat, shell, and command starts. Must be inside the home folder.', true)}${field('image', 'Image', 'Server default', 'Container image used to run the machine.', true)}${field('cpu', 'CPU', 'Server default', wrong().cpu || 'CPU limit, for example 1 or 0.5.')}${field('memory', 'Memory', 'Server default', wrong().memory || 'Memory limit, for example 2Gi.')}${field('storage', 'Storage', 'Server default', wrong().storage || 'Disk space for files, for example 10Gi.')}</div>`}
+${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center gap-1.5 text-xs text-base-600 dark:text-base-400">Instances <span class="text-base-400 dark:text-base-600">${d.instances.length}</span></div><div class="flex flex-col gap-1 py-1">${d.instances.map((one, i) => html`<div class="flex w-full items-center gap-1.5"><div class="min-w-0 flex-1 truncate text-xs text-base-700 dark:text-base-300">${T.who(one.name)}</div><span class="shrink-0 text-xs text-base-500">${one.doing || (one.running ? 'Running' : 'Stopped')}</span><button type="button" aria-label="More options for ${one.name}" data-instance="${i}" class="flex size-6 shrink-0 items-center justify-center rounded-lg text-base-400 hover:text-base-700 dark:hover:text-base-200">${icon('dots', 'size-3.5')}</button></div>`)}${!d.instances.length && html`<div class="text-xs text-base-400 dark:text-base-600">No instances yet. One starts the first time the machine is used.</div>`}</div></section>`}
+<div class="flex items-center justify-between pt-4"><div>${it && html`<button type="button" data-remove class="text-xs text-base-500 transition-colors hover:text-base-900 dark:hover:text-base-0">Delete machine</button>`}</div><button type="submit" class="flex h-7 shrink-0 items-center justify-center rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900">${it ? 'Save' : 'Create'}</button></div></form>`);
+      }
+      const mine = (one) => one.name === T.me || one.name === it.name;
+      // Instances live at once, whatever becomes of the form
+      const keep = () => { it.instances = copy(d.instances).map(({ doing, ...one }) => one); const own = it.instances.find(mine); if (own) st.stopped[it.id] = !own.running; T.save(); };
+      function instance(i, how) {
+        const one = d.instances[i], run = () => { one.doing = { restart: 'Restarting...', stop: 'Stopping...', start: 'Starting...', delete: 'Deleting...' }[how]; setTimeout(() => { delete one.doing; if (how === 'delete') { d.instances.splice(d.instances.indexOf(one), 1); if (mine(one)) { delete st.disks[it.id]; } } else one.running = how !== 'stop'; if (mine(one) && how !== 'start') st.ended[it.id] = 'all'; if (mine(one)) st.up[it.id] = Date.now(); keep(); if (panelNow) panelNow(); }, 900); };
+        if (how === 'start') { run(); return draw(); }
+        const [label, text] = how === 'delete' ? ['Delete', 'The instance and its files are deleted.'] : COPY[how];
+        T.confirm(`${label} ${one.name}?`, text, () => { run(); again(); }, again, label);
+      }
+      T.on(box, 'click', '[data-close]', () => T.closeModal());
+      T.on(box, 'click', '[data-wide]', () => { on.wide = !on.wide; draw(); });
+      T.on(box, 'click', '[data-split] button, [data-split] [role=switch]', () => { d.scope = d.scope ? '' : 'user'; draw(); });
+      T.on(box, 'change', '[data-scope]', (hit) => { d.scope = hit.value; draw(); });
+      T.on(box, 'input', '[data-key]', (hit) => { d[hit.dataset.key] = hit.value.trim(); });
+      T.on(box, 'click', '[data-access]', () => { T.closeModal(); T.openAccess('machines', it.id); });
+      T.on(box, 'click', '[data-instance]', (hit) => {
+        const i = Number(hit.dataset.instance), one = d.instances[i], row = (label, sign, how) => ({ label, icon: icon(sign, 'size-3.5'), run: () => instance(i, how) });
+        T.menu(hit, [...(one.running ? [...(mine(one) ? [{ label: 'Settings', icon: icon('tune', 'size-3.5'), run: () => settings(it.name, 'info', again) }, { label: 'View files', icon: icon('folder', 'size-3.5'), run: () => files(it.name) }] : []), row('Restart', 'restart', 'restart'), row('Stop', 'stop', 'stop')] : [row('Start', 'play', 'start')]), '-', row('Delete instance', 'trash', 'delete')]);
+      });
+      T.on(box, 'click', '[data-remove]', () => T.confirm(`Delete ${it.name}?`, d.instances.length ? `This deletes ${d.instances.length} instance${d.instances.length > 1 ? 's' : ''} and their files.` : 'This machine is deleted.', () => { st.made.splice(st.made.indexOf(it), 1); T.save(); window.dispatchEvent(new Event('tdp:machines')); }, again, 'Delete'));
+      onSend(box, () => {
+        if (Object.keys(wrong()).length) { on.wide = true; return draw(); }
+        if (!d.name || all().some((other) => other.name === d.name && (!it || other.id !== it.id))) { on.error = d.name ? 'There is a machine with this name.' : 'Enter a name.'; return draw(); }
+        const { instances, access, ...rest } = d, was = it && it.name;
+        if (it) Object.assign(it, rest); else st.made.push({ ...d, id: 'machine-' + Date.now(), of: links().find((one) => one.server).v.Name, access: { open: false, people: {} }, instances: [{ name: T.me, running: true }] });
+        T.closeModal();
+        window.dispatchEvent(new CustomEvent('tdp:machines', { detail: it ? { was, now: d.name } : { now: d.name } }));
+        T.save();
+      });
+      panelNow = () => { if (box.isConnected) draw(); };
+      draw();
+      if (!it) panel.querySelector('[data-key="name"]').focus();
+    }
+    let panelNow = null;
+
+    // ── Its files. A folder is a path that ends with / ──
+
+    function disk(name) {
+      const id = machine(name).id, it = given(name);
+      if (st.disks[id]) return st.disks[id];
+      if (!it && !ownOf(name)) return null;
+      const now = Date.now(), out = st.disks[id] = {};
+      ((it && it.files) || []).forEach((file) => {
+        const parts = file.path.split('/');
+        parts.slice(0, -1).forEach((_, i) => { out[parts.slice(0, i + 1).join('/') + '/'] ||= { at: now - file.age * MIN }; });
+        out[file.path] = { at: now - file.age * MIN, ...(file.source ? { source: file.source } : { text: file.text }), ...(file.comments && { comments: file.comments.map(function dated(c) { return { ...c, at: now - c.age * MIN, replies: (c.replies || []).map(dated) }; }) }) };
+      });
+      return out;
+    }
+    const nameOf = (path) => path.replace(/\/$/, '').split('/').pop(), dirOf = (path) => path.replace(/[^/]+\/?$/, ''), isDir = (path) => path.endsWith('/'), endOf = (path) => (/\.(\w+)$/.exec(path) || ['', ''])[1].toLowerCase();
+    // Badges, pictures and links to files beside it lead nowhere in here
+    const simple = (text) => text.replace(/<[^>\n]+>/g, '').replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g, '$1').replace(/^(-{3,}|\s*[·|]\s*)$/gm, '').replace(/\n{3,}/g, '\n\n');
+    const isOffice = (path) => /\.(docx|xlsx|pdf)$/i.test(path);
+    const bytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
+    const textOf = (file) => (file.text === undefined ? T.latest(file.source) : Promise.resolve(file.text));
+    const madeOf = (path, file) => (isOffice(path) && !file.blob ? { docx, xlsx, pdf }[endOf(path)](file) : file.text);
+    const sizeOf = (path, file) => { if (file.text === undefined) return null; const whole = madeOf(path, file); return whole instanceof Blob ? whole.size : new TextEncoder().encode(whole).length; };
+    const sizes = new Map(), sizeNow = (path, file) => { const key = path + '\n' + file.text; if (!sizes.has(key)) sizes.set(key, sizeOf(path, file)); return sizes.get(key); };
+
+    function files(name, open = '') {
+      const all = disk(name), nav = { dir: open ? dirOf(open) : '', file: open || null, back: [], next: [], wide: new Set(), seek: null, naming: null, raw: false, sheet: 0, zoom: 1 };
+      const next = { keep: ['files', name, open] };
+      const box = show(next, html`<div class="${PANEL} machine-files" role="document" aria-label="Files on ${name}"><div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><h2 class="min-w-0 truncate text-sm font-medium">${name}</h2>${CLOSE}</div><div class="flex min-h-0 flex-col" style="height: 70dvh" role="region" aria-label="File browser"><div class="m-0 flex items-center gap-1 px-1 pb-0.5 shrink-0" data-bar></div><div data-seek hidden class="flex h-8 shrink-0 items-center gap-1.5 border-b border-base-200/40 px-3 dark:border-base-850/20">${icon('find', 'size-3 shrink-0 text-base-400')}<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="Search files and contents" aria-label="Search files and contents"></div><div class="flex-1 overflow-y-auto min-h-0 min-w-0" data-list></div></div></div></div>`);
+      const bar = box.querySelector('[data-bar]'), list = box.querySelector('[data-list]'), seek = box.querySelector('[data-seek]'), root = given(name) && !given(name).of ? given(name).system.host : 'home';
+      let code = null, draft = null;
+      const again = () => { files(name, nav.file || ''); if (!nav.file) go(nav.dir); }, go = (to) => { const now = view && view.go; if (now) now(to); };
+      const LINE = 'shrink-0 flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-500 dark:text-base-400 hover:text-base-800 dark:hover:text-base-200 disabled:opacity-30';
+      const line = (sign, label, how, off, on) => html`<button type="button" class="${LINE} ${on ? 'text-base-800 dark:text-base-200' : ''}" aria-label="${label}" data-tip="${label}" data-how="${how}"${T.raw((off ? ' disabled' : '') + (on === undefined ? '' : ` aria-pressed="${on}"`))}>${icon(sign, sign === 'refresh' ? 'size-2.5' : 'size-3')}</button>`;
+      const here = (dir) => {
+        const by = { name: (p) => plain(nameOf(p)), size: (p) => (isDir(p) ? 0 : sizeNow(p, all[p]) || 0), date: (p) => all[p].at }[st.sort];
+        return Object.keys(all).filter((p) => p !== dir && p.startsWith(dir) && !p.slice(dir.length).replace(/\/$/, '').includes('/') && (st.hidden || !nameOf(p).startsWith('.')))
+          .sort((a, b) => isDir(b) - isDir(a) || (by(a) < by(b) ? -1 : by(a) > by(b) ? 1 : 0) * (st.asc ? 1 : -1));
+      };
+      const tone = (path) => (isDir(path) ? icon('folder', 'size-3.5 shrink-0 text-base-500 dark:text-base-400') : T.icon('box-file-' + ({ docx: 'page-text', xlsx: 'csv' }[endOf(path)] || (nameOf(path) === 'LICENSE' ? 'page-text' : T.fileKind(path))), 'size-3.5 shrink-0 text-base-400 dark:text-base-500'));
+      function drawBar() {
+        const at = nav.dir.split('/').filter(Boolean), crumb = (label, path, last) => html`<button type="button" data-dir="${path}" class="text-xs shrink-0 p-0 transition ${last ? 'text-base-700 dark:text-base-300' : 'text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-400'}">${label}</button>`, slash = html`<span class="text-base-300 dark:text-base-600 text-xs shrink-0 select-none">/</span>`;
+        const file = nav.file && all[nav.file], isMd = nav.file && /\.(md|markdown)$/i.test(nav.file), size = file && sizeNow(nav.file, file);
+        T.fill(bar, html`<div class="flex shrink-0 items-center gap-0.5 px-1">${line('back', 'Back', 'back', !nav.back.length)}${line('next', 'Forward', 'next', !nav.next.length)}</div>
+<div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-none">${crumb(root, '', !at.length && !file)}${at.map((part, i) => html`${slash}${crumb(part, at.slice(0, i + 1).join('/') + '/', i === at.length - 1 && !file)}`)}${file && html`${slash}<span class="text-xs shrink-0 p-0 text-base-700 dark:text-base-300">${nameOf(nav.file)}</span>`}</div>
+${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text-base-400/75">${bytes(size)}</span>`}${line('refresh', 'Refresh', 'refresh')}${file ? html`${isMd && html`${line('pencil', 'Editor', 'rich', false, !nav.raw)}${line('code', 'Source', 'raw', false, nav.raw)}`}${!isOffice(nav.file) && line('copy', 'Copy', 'copy')}${line('download', 'Download', 'download')}${(endOf(nav.file) === 'xlsx' || !isOffice(nav.file)) && line('check', 'Save', 'save', draft === null)}` : html`${line('sort', 'Sort', 'sort')}${line('find', 'Search', 'seek')}${line('dots', 'Actions', 'more')}`}`);
+      }
+      const count = (dir) => { const n = here(dir).length; return n === 1 ? '1 item' : n + ' items'; };
+      const naming = (depth, was, wide) => html`<input data-naming class="${wide ? 'w-full min-w-0 text-center rounded ring-1 ring-blue-500' : 'min-w-0 flex-1'} bg-transparent py-0.5 text-xs outline-hidden" value="${was}" placeholder="${nav.naming.dir ? 'Folder name' : 'File name'}" aria-label="${nav.naming.dir ? 'Folder name' : 'File name'}" autocomplete="off">`;
+      function row(path, depth) {
+        const isIn = isDir(path), renamed = nav.naming && nav.naming.path === path, wide = isIn && nav.wide.has(path), size = isIn ? null : sizeNow(path, all[path]);
+        return html`<li class="group min-w-0" data-file="${path}"><div class="w-full flex items-center transition-colors duration-75 hover:bg-base-100 dark:hover:bg-base-0/10">${isIn ? html`<button type="button" data-wide style="margin-inline-start: ${8 + depth * 16}px" class="me-1.5 flex w-3 shrink-0 items-center self-stretch justify-center text-base-400 dark:text-base-600" aria-label="${wide ? 'Collapse' : 'Expand'}">${icon(wide ? 'down' : 'next', 'size-3')}</button>` : html`<span class="me-1.5 w-3 shrink-0" style="margin-inline-start: ${8 + depth * 16}px"></span>`}${renamed ? html`<div class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pe-2">${tone(path)}${naming(depth, nameOf(path))}</div>` : html`<button type="button" data-open class="flex min-w-0 flex-1 items-center rounded-xl gap-1.5 py-1.5 pe-2 text-start">${tone(path)}<span class="flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-xs text-base-400 shrink-0">${isIn ? count(path) : size !== null && bytes(size)}</span></button>`}<button type="button" data-row-more aria-label="More" class="shrink-0 flex h-5 w-5 items-center justify-center me-1 rounded transition text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-400">${icon('dots', 'size-3')}</button></div></li>${wide && branch(path, depth + 1)}`;
+      }
+      const fresh = (depth) => html`<li class="flex h-7 items-center gap-1.5 pe-2" style="padding-inline-start: ${26 + depth * 16}px">${nav.naming.dir ? icon('folder', 'size-3.5') : T.icon('box-file-empty-page', 'size-3.5')}${naming(depth, '')}</li>`;
+      const branch = (dir, depth) => html`${nav.naming && !nav.naming.path && nav.naming.in === dir && fresh(depth)}${here(dir).map((path) => row(path, depth))}`;
+      const tile = (path) => html`<li class="group min-w-0 self-start" data-file="${path}"><div class="relative rounded-xl">${nav.naming && nav.naming.path === path ? html`<div class="flex h-24 flex-col items-center gap-1 px-1 py-2">${tone(path)}${naming(0, nameOf(path), true)}</div>` : html`<button type="button" data-open aria-label="${nameOf(path)}" class="flex h-24 w-full min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center"><span class="flex h-10 items-center justify-center [&_svg]:size-8">${tone(path)}</span><span class="w-full truncate text-xs leading-4 text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-[11px] text-base-500 dark:text-base-400">${isDir(path) && count(path)}</span></button>`}<button type="button" data-row-more aria-label="More" class="absolute end-0 top-0 flex h-6 w-6 items-center justify-center rounded text-base-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">${icon('dots', 'size-3')}</button></div></li>`;
+      const nothing = (text) => html`<div class="flex h-full items-center justify-center p-6 text-center"><div class="text-xs text-base-400 dark:text-base-500">${text}</div></div>`;
+      function drawList() {
+        hush();
+        code = null;
+        if (!all) return T.fill(list, nothing(PLACE));
+        if (nav.file) return drawFile();
+        list.style.overflow = '';
+        if (nav.seek !== null && nav.seek.trim()) {
+          const q = plain(nav.seek.trim()), inside = Object.keys(all).filter((p) => p.startsWith(nav.dir) && (st.hidden || !/(^|\/)\./.test(p)));
+          const named = inside.filter((p) => plain(nameOf(p)).includes(q)), within = inside.filter((p) => !isDir(p) && all[p].text).map((p) => [p, all[p].text.split('\n').map((text, i) => [i + 1, text]).filter(([, text]) => plain(text).includes(q))]).filter(([, hits]) => hits.length);
+          const hit = (p) => html`<button type="button" data-hit="${p}" class="flex h-7 w-full items-center gap-2 rounded-lg px-2 text-start hover:bg-base-50 dark:hover:bg-base-0/4">${tone(p)}<span class="min-w-0 flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(p)}<span class="ms-1.5 text-[0.6875rem] text-base-400 dark:text-base-600">${dirOf(p).slice(nav.dir.length)}</span></span></button>`;
+          const found = (p) => { const hits = (within.find(([path]) => path === p) || ['', []])[1]; return hits.length > 0 && html`<button type="button" data-hit="${p}" class="flex h-6 w-full items-center gap-2 rounded-lg ps-8 pe-2 text-start hover:bg-base-50 dark:hover:bg-base-0/4"><span class="w-6 shrink-0 text-end font-mono text-[0.625rem] text-base-400 dark:text-base-600">${!isOffice(p) && hits[0][0]}</span><span class="min-w-0 flex-1 truncate font-mono text-[0.6875rem] text-base-500">${hits[0][1].replace(/^[#|\s-]+/, '')}</span>${hits.length > 1 && html`<span class="shrink-0 text-[0.625rem] text-base-400 dark:text-base-600">+${hits.length - 1}</span>`}</button>`; };
+          const head = (text) => html`<div class="px-2 pt-1 pb-0.5 text-[0.625rem] font-medium uppercase tracking-wide text-base-400 dark:text-base-600">${text}</div>`, others = within.map(([p]) => p).filter((p) => !named.includes(p));
+          return T.fill(list, named.length || others.length ? html`${named.length > 0 && html`${head('Filename matches')}${named.map((p) => html`${hit(p)}${found(p)}`)}`}${others.length > 0 && html`${head('Content matches')}${others.map((p) => html`${hit(p)}${found(p)}`)}`}` : nothing('No matches'));
+        }
+        const rows = here(nav.dir);
+        T.fill(list, !rows.length && !nav.naming ? nothing('This folder is empty') : st.view === 'grid' ? html`<ul class="grid gap-1 p-2" style="grid-template-columns: repeat(auto-fill, minmax(min(80px, 100%), 1fr))">${nav.naming && !nav.naming.path && html`<li class="flex h-24 min-w-0 flex-col items-center gap-1 px-1 py-2">${nav.naming.dir ? icon('folder', 'size-8') : T.icon('box-file-empty-page', 'size-8')}${naming(0, '', true)}</li>`}${rows.map(tile)}</ul>` : html`<ul>${branch(nav.dir, 0)}</ul>`);
+        const field = list.querySelector('[data-naming]');
+        if (field) { field.focus(); const dot = nav.naming.dir ? -1 : field.value.lastIndexOf('.'); field.setSelectionRange(0, dot > 0 ? dot : field.value.length); }
+      }
+      function draw() { drawList(); drawBar(); seek.hidden = !!nav.file || nav.seek === null; next.keep = st.open = ['files', name, nav.file || '']; T.save(); }
+      function change(text) { const was = draft; draft = text; if ((was === null) !== (text === null)) drawBar(); }
+      // What was typed and not saved is asked about before one goes elsewhere
+      function leave(then) {
+        if (draft === null) return then();
+        const file = nav.file, kept = draft, stay = () => { files(name, file); view.typed(kept); };
+        T.confirm('Discard changes?', 'Your changes to this file will be lost.', () => { files(name, file); view.after(then); }, stay, 'Discard');
+      }
+      const where = () => ({ dir: nav.dir, file: nav.file });
+      function to(path, quiet) {
+        if (draft !== null) { const goTo = path; return leave((inner) => inner.to(goTo)); }
+        if (!quiet) { nav.back.push(where()); nav.next = []; }
+        Object.assign(nav, isDir(path) || !path ? { dir: path, file: null } : { dir: dirOf(path), file: path, raw: false, sheet: 0, zoom: 1 }, { naming: null });
+        draft = null;
+        draw();
+      }
+      function drawFile() {
+        const path = nav.file, file = all[path];
+        list.style.overflow = 'hidden';
+        if (isOffice(path)) return endOf(path) === 'xlsx' ? sheet(list, file, nav, change) : paper(list, file, endOf(path), nav);
+        if (/\.(md|markdown)$/i.test(path) && !nav.raw) {
+          T.fill(list, html`<div class="h-full overflow-y-auto px-6 py-4 input-prose text-sm" data-rich>${file.text === undefined && html`<div class="flex justify-center py-6">${T.icon('spinner', 'size-4')}</div>`}</div>`);
+          const rich = list.firstElementChild;
+          textOf(file).then((text) => { if (!rich.isConnected) return; if (sizes.size && file.text === undefined) { file.text = text; drawBar(); } T.fill(rich, T.raw(T.library.toHtml(simple(text)))); rich.querySelectorAll('img').forEach((img) => img.remove()); }, () => { if (rich.isConnected) T.fill(rich, 'GitHub didn’t answer, so the file isn’t here yet.'); });
+          return;
+        }
+        T.fill(list, html`<div class="h-full min-h-0"></div>`);
+        code = T.code(list.firstElementChild, { text: file.text, source: file.source, kind: /\.py$/.test(path) ? 'python' : 'markdown', label: nameOf(path), hint: '', onLoad: (text) => { file.text = text; drawBar(); }, onInput: (text) => change(text === file.text ? null : text) });
+      }
+      function save() { const file = all[nav.file]; file.text = draft; file.at = Date.now(); draft = null; T.save(); drawBar(); T.toast('File saved'); }
+      const free = (path) => { if (!(path in all) && !(path + '/' in all) && !(path.replace(/\/$/, '') in all)) return true; T.toast(`${nameOf(path)} already exists`, 'error'); return false; };
+      function named(field) {
+        const n = nav.naming, text = field.value.trim().replace(/\//g, '');
+        if (!n) return;
+        nav.naming = null;
+        if (text && n.path && text !== nameOf(n.path)) {
+          const now = dirOf(n.path) + text + (isDir(n.path) ? '/' : '');
+          if (free(now)) Object.keys(all).filter((p) => p === n.path || (isDir(n.path) && p.startsWith(n.path))).forEach((p) => { all[now + p.slice(n.path.length)] = all[p]; delete all[p]; });
+        } else if (text && !n.path && free(n.in + text)) all[n.in + text + (n.dir ? '/' : '')] = n.dir ? { at: Date.now() } : { at: Date.now(), text: '' };
+        draw();
+      }
+      const start = (dir, isNew) => { if (dir !== nav.dir) nav.wide.add(dir); nav.naming = { in: dir, dir: isNew }; draw(); };
+      function upload(folder) {
+        T.openFiles(async (list) => {
+          const dir = nav.dir;
+          for (const one of list) {
+            const text = await one.text().catch(() => null), path = dir + (one.webkitRelativePath || one.name);
+            if (text === null || text.includes('\0')) { T.toast(`${one.name}: this preview can only read files with text in them`, 'error'); continue; }
+            path.split('/').slice(0, -1).forEach((_, i, parts) => { all[parts.slice(0, i + 1).join('/') + '/'] ||= { at: Date.now() }; });
+            all[path] = { at: Date.now(), text };
+          }
+          if (box.isConnected) draw();
+        }, { folder });
+      }
+      async function download(path) {
+        try {
+          if (path && !isDir(path)) { const file = all[path], whole = madeOf(path, { ...file, text: await textOf(file) }); return T.saveFile(nameOf(path), whole, 'text/plain'); }
+          const parts = await Promise.all(Object.keys(all).filter((p) => p.startsWith(path) && !isDir(p)).map(async (p) => { const whole = madeOf(p, { ...all[p], text: await textOf(all[p]) }); return { path: p.slice(path.length), text: whole instanceof Blob ? new Uint8Array(await whole.arrayBuffer()) : whole }; }));
+          T.saveFile((nameOf(path) || plain(name).replace(/ /g, '-')) + '.zip', T.zip(parts));
+        } catch { T.toast('GitHub didn’t answer', 'error'); }
+      }
+      const sorted = (by, label) => ({ label, value: '', on: st.sort === by, run: () => { if (st.sort === by) st.asc = !st.asc; else Object.assign(st, { sort: by, asc: true }); draw(); } });
+      const viewed = (as, label) => ({ label, icon: icon(as, 'size-3.5'), on: st.view === as, run: () => { st.view = as; draw(); } });
+      const remove = (path) => T.confirm(`Delete ${nameOf(path)}?`, 'This action cannot be undone. Do you wish to continue?', () => { Object.keys(all).filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => delete all[p]); T.save(); again(); }, again, 'Delete');
+      const HOW = {
+        back: () => { if (draft !== null) return leave((inner) => inner.to(dirOf(nav.file))); const at = nav.back.pop(); nav.next.push(where()); to(at.file || at.dir, true); },
+        next: () => { const at = nav.next.pop(); nav.back.push(where()); to(at.file || at.dir, true); },
+        refresh: () => { if (draft === null) draw(); },
+        rich: () => { if (draft === null) { nav.raw = false; draw(); } else T.toast('Save the file first', 'error'); }, raw: () => { nav.raw = true; draw(); },
+        copy: () => textOf(all[nav.file]).then((text) => T.copy(draft ?? text)), download: () => download(nav.file), save,
+        seek: () => { nav.seek = nav.seek === null ? '' : null; draw(); const field = seek.querySelector('input'); field.value = ''; if (nav.seek !== null) field.focus(); },
+        sort: (hit) => T.menu(hit, [sorted('name', 'Name'), sorted('size', 'Size'), sorted('date', 'Date Modified')]),
+        more: (hit) => T.menu(hit, [{ label: 'New File', icon: icon('page', 'size-3.5'), run: () => start(nav.dir, false) }, { label: 'New Folder', icon: icon('newdir', 'size-3.5'), run: () => start(nav.dir, true) }, { label: 'Upload', icon: icon('upload', 'size-3.5'), run: () => upload() }, { label: 'Upload Folder', icon: icon('upload', 'size-3.5'), run: () => upload(true) }, { label: 'Download', icon: icon('tray', 'size-3.5'), run: () => download(nav.dir) },
+          { label: st.hidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: icon('eye', 'size-3.5'), run: () => { st.hidden = !st.hidden; draw(); } }, '-', viewed('grid', 'Grid view'), viewed('list', 'List view')]),
+      };
+      T.on(box, 'click', '[data-close]', () => leave(() => T.closeModal()));
+      T.on(bar, 'click', '[data-how]', (hit) => HOW[hit.dataset.how](hit));
+      T.on(bar, 'click', '[data-dir]', (hit) => to(hit.dataset.dir));
+      T.on(list, 'click', '[data-hit]', (hit) => to(hit.dataset.hit));
+      T.on(list, 'click', '[data-wide]', (hit) => { const path = hit.closest('[data-file]').dataset.file; if (!nav.wide.delete(path)) nav.wide.add(path); draw(); });
+      T.on(list, 'click', '[data-open]', (hit) => to(hit.closest('[data-file]').dataset.file));
+      T.on(list, 'click', '[data-row-more]', (hit) => {
+        const path = hit.closest('[data-file]').dataset.file, isIn = isDir(path), r = (label, sign, run, danger) => ({ label, icon: icon(sign, 'size-3.5'), run, danger });
+        T.menu(hit, [...(isIn ? [r('New Folder', 'newdir', () => start(path, true)), r('New File', 'page', () => start(path, false)), '-', r('Open Folder', 'folder', () => to(path)), ...(st.view === 'list' ? [r(nav.wide.has(path) ? 'Collapse' : 'Expand', nav.wide.has(path) ? 'down' : 'next', () => { if (!nav.wide.delete(path)) nav.wide.add(path); draw(); })] : [])] : [r('Open', 'eye', () => to(path)), r('Download', 'tray', () => download(path))]),
+          r('Copy Path', 'copy', () => T.copy('/home/user/' + path, 'Path copied')), r('Rename', 'pencil', () => { nav.naming = { path, dir: isIn }; draw(); }), r('Delete', 'trash', () => remove(path))]);
+      });
+      list.addEventListener('keydown', (e) => { if (!e.target.matches('[data-naming]')) return; if (e.key === 'Enter') { e.preventDefault(); named(e.target); } });
+      list.addEventListener('focusout', (e) => { if (e.target.matches('[data-naming]') && e.target.isConnected) named(e.target); });
+      seek.addEventListener('input', (e) => { nav.seek = e.target.value; drawList(); });
+      box.addEventListener('keydown', (e) => { if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (draft !== null) save(); } });
+      Object.assign(next, { escape(field) { if (field.matches('[data-naming]')) { nav.naming = null; draw(); } else if (field.matches('[data-value]')) view.back(); else HOW.seek(); }, go: (dir) => { nav.dir = dir; draw(); }, after: (then) => then({ to: (path) => { nav.back.push({ dir: '', file: null }); to(path, true); } }), typed(text) { draft = text; nav.raw = true; drawList(); if (code) code.set(text); else if (view.sheet) view.sheet(text); drawBar(); } });
+      if (nav.file) nav.back.push({ dir: nav.dir, file: null });
+      if (!all) { T.fill(list, nothing(PLACE)); return; }
+      draw();
+    }
+
+    // ── Documents and what was said in them (CommentFilePreview.svelte) ──
+
+    // The few things of Markdown that the documents in here are written with
+    function blocks(text) {
+      const out = [];
+      for (const line of text.split('\n')) {
+        const [, mark, rest] = /^(#{1,2} |- |\d+\. |)(.*)$/.exec(line), kind = !mark ? 'p' : mark[0] === '#' ? 'h' + mark.trim().length : mark === '- ' ? 'li' : 'ol';
+        if (rest.trim()) out.push({ kind, text: rest.trim() });
+      }
+      return out;
+    }
+    const sheetsOf = (text) => text.split(/^# /m).slice(1).map((part) => { const [title, ...lines] = part.split('\n'); return { title: title.trim(), rows: lines.filter((l) => /^\|(?!-)/.test(l)).map((l) => l.replace(/^\||\|\s*$/g, '').split('|').map((cell) => cell.trim())) }; });
+    const sheetText = (sheets) => sheets.map(({ title, rows }) => `# ${title}\n\n${rows.map((row, i) => `| ${row.map((cell) => cell.replace(/[|\n]/g, ' ')).join(' | ')} |${i ? '' : `\n|${row.map(() => '---|').join('')}`}`).join('\n')}\n`).join('\n');
+    const letter = (i) => String.fromCharCode(65 + i);
+    const isNumber = (text) => /^-?\d+(\.\d+)?$/.test(text);
+
+    let card = null, cardTimer = 0;
+    const hush = () => { clearTimeout(cardTimer); if (card) card.remove(); card = null; };
+    const later = () => { clearTimeout(cardTimer); cardTimer = setTimeout(() => { if (card && !card.held) hush(); }, 200); };
+    const day = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    function reveal(over, thread, held) {
+      clearTimeout(cardTimer);
+      if (card && card.over === over) { card.held ||= held; return; }
+      hush();
+      card = T.el(html`<div class="owui"><div role="dialog" aria-label="Comment" style="z-index: 10001" class="doc-card fixed w-72 max-w-[calc(100vw-1rem)] max-h-[50vh] overflow-y-auto rounded-2xl bg-base-0 px-3 py-2 text-[0.8125rem] font-normal leading-5 text-base-900 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.55)] ring-1 ring-base-1000/5 dark:bg-base-850 dark:text-base-100 dark:ring-base-0/10"><button type="button" class="absolute end-2 top-2 flex h-5 w-5 items-center justify-center rounded text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Close comment">${icon('x', 'size-3')}</button>${[thread, ...thread.replies].map((c) => html`<div class="part"><div class="pe-6 text-xs font-medium">${T.who(c.who)}</div><div class="text-[11px] leading-4 text-base-500 dark:text-base-400">${day(c.at)}</div><p class="mt-1.5 whitespace-pre-wrap break-words text-[0.8125rem] leading-5">${c.text}</p></div>`)}</div></div>`);
+      Object.assign(card, { over, held });
+      document.body.append(card);
+      const shape = card.firstElementChild, at = over.getBoundingClientRect(), size = shape.getBoundingClientRect();
+      shape.style.left = Math.max(8, Math.min(at.left, innerWidth - size.width - 8)) + 'px';
+      shape.style.top = (at.bottom + 6 + size.height < innerHeight ? at.bottom + 6 : Math.max(8, at.top - size.height - 6)) + 'px';
+      card.addEventListener('mouseenter', () => clearTimeout(cardTimer));
+      card.addEventListener('mouseleave', later);
+      card.querySelector('button').addEventListener('click', hush);
+    }
+    // In a document they are marked passages, in a sheet the corner of a cell
+    function sayers(root, selector, threadOf) {
+      const over = (held) => (hit) => { const thread = threadOf(hit); if (thread) reveal(hit, thread, held); };
+      T.on(root, 'mouseover', selector, over(false));
+      T.on(root, 'mouseout', selector, later);
+      T.on(root, 'focusin', selector, over(false));
+      T.on(root, 'click', selector, over(true));
+      root.addEventListener('pointerdown', (e) => { if (!e.target.closest(selector)) hush(); });
+      root.addEventListener('scroll', hush, true);
+    }
+    // Escape closes one thing at a time: a card, a name or a cell that is being written, then the window
+    const D = window.__tdpDialogs, escape = D.escape;
+    D.escape = () => {
+      const field = document.activeElement, on = view && field && field.matches('.machine-files input');
+      if (card) { hush(); return true; }
+      if (on && view.escape) { view.escape(field); return true; }
+      return !!escape && escape();
+    };
+
+    function paper(root, file, kind, nav) {
+      const comments = file.comments || [], marked = (text) => { const c = comments.findIndex((one) => text.includes(one.quote)); if (c < 0) return text; const at = text.indexOf(comments[c].quote); return html`${marked(text.slice(0, at))}<span class="doc-said" data-said="${c}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Comment by ${comments[c].who}: ${comments[c].quote}">${comments[c].quote}</span>${marked(text.slice(at + comments[c].quote.length))}`; };
+      const parts = [];
+      blocks(file.text).forEach((b) => { const last = parts.at(-1); if (/^(li|ol)$/.test(b.kind) && last && last.kind === b.kind) last.rows.push(b.text); else parts.push({ ...b, rows: [b.text] }); });
+      const TAG = { h1: ['<h1>', '</h1>'], h2: ['<h2>', '</h2>'], p: ['<p>', '</p>'] };
+      T.fill(root, html`<div class="relative h-full"><div class="doc-desk" tabindex="0" aria-label="Document"><div class="doc-paper ${kind}" style="--zoom: ${nav.zoom}">${parts.map((p) => (TAG[p.kind] ? html`${T.raw(TAG[p.kind][0])}${marked(p.text)}${T.raw(TAG[p.kind][1])}` : html`${T.raw(p.kind === 'li' ? '<ul>' : '<ol>')}${p.rows.map((text) => html`<li>${marked(text)}</li>`)}${T.raw(p.kind === 'li' ? '</ul>' : '</ol>')}`))}</div></div><div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-lg bg-base-0/90 dark:bg-base-850/90 shadow-lg border border-base-200/60 dark:border-base-800 px-1 text-base-500 dark:text-base-400"><button type="button" class="h-7 px-2" aria-label="Zoom out" data-zoom="-0.1">−</button><button type="button" class="h-7 px-1.5 text-[0.6875rem]" aria-label="Reset zoom" data-zoom="0"></button><button type="button" class="h-7 px-2" aria-label="Zoom in" data-zoom="0.1">+</button></div></div>`);
+      const label = root.querySelector('[data-zoom="0"]'), set = () => { root.querySelector('.doc-paper').style.setProperty('--zoom', nav.zoom); label.textContent = Math.round(nav.zoom * 100) + '%'; };
+      T.on(root.firstElementChild, 'click', '[data-zoom]', (hit) => { hush(); const by = Number(hit.dataset.zoom); nav.zoom = by ? Math.min(3, Math.max(0.3, nav.zoom + by)) : 1; set(); });
+      set();
+      sayers(root.firstElementChild, '[data-said]', (hit) => comments[hit.dataset.said]);
+    }
+
+    function sheet(root, file, nav, change) {
+      let sheets = sheetsOf(file.text), at = 'A1';
+      const saidOn = (cell) => (file.comments || []).find((c) => c.quote === `${sheets[nav.sheet].title}!${cell}`), spot = (cell) => [Number(cell.slice(1)) - 1, cell.charCodeAt(0) - 65];
+      T.fill(root, html`<div class="flex h-full min-h-0 flex-col"><div class="sheet-line border-b border-base-100/40 dark:border-base-800/25"><output data-at></output><i>fx</i><input data-value aria-label="Cell value" autocomplete="off"></div><div class="sheet-view" tabindex="-1"></div><div class="flex shrink-0 items-center gap-2 p-1.5"><div class="flex min-w-0 flex-1 items-center gap-1 overflow-auto" role="tablist" aria-label="Worksheets" data-sheets></div><span class="text-[0.625rem] text-base-400 dark:text-base-500" data-used></span></div></div>`);
+      const grid = root.querySelector('.sheet-view'), field = root.querySelector('[data-value]'), frame = root.firstElementChild;
+      function pick(cell, focus) {
+        at = cell;
+        grid.querySelectorAll('td').forEach((td) => { const is = td.dataset.cell === at; td.setAttribute('aria-selected', String(is)); td.tabIndex = is ? 0 : -1; if (is && focus) td.focus(); });
+        const [r, c] = spot(at);
+        root.querySelector('[data-at]').textContent = at;
+        field.value = (sheets[nav.sheet].rows[r] || [])[c] || '';
+      }
+      function draw() {
+        const { rows } = sheets[nav.sheet], wide = Math.max(...rows.map((row) => row.length)), cols = Math.max(wide + 1, 7), n = Math.max(rows.length + 4, 14), long = (c) => Math.max(70, 20 + 7 * Math.max(...rows.map((row) => (row[c] || '').length)));
+        T.fill(grid, html`<table role="grid"><colgroup><col style="width: 40px">${Array.from({ length: cols }, (_, c) => html`<col style="width: ${c < wide ? long(c) : 80}px">`)}</colgroup><thead><tr><th></th>${Array.from({ length: cols }, (_, c) => html`<th>${letter(c)}</th>`)}</tr></thead><tbody>${Array.from({ length: n }, (_, r) => html`<tr><th>${r + 1}</th>${Array.from({ length: cols }, (_, c) => { const cell = letter(c) + (r + 1), text = (rows[r] || [])[c] || '', said = saidOn(cell); return html`<td role="gridcell" data-cell="${cell}" class="${isNumber(text) ? 'number' : ''}"${T.raw(said ? ' aria-haspopup="dialog"' : '')}>${text}${said && html`<span class="said" aria-hidden="true">◥</span>`}</td>`; })}</tr>`)}</tbody></table>`);
+        T.fill(root.querySelector('[data-sheets]'), sheets.map(({ title }, i) => html`<button type="button" role="tab" data-sheet="${i}" aria-selected="${String(i === nav.sheet)}" class="shrink-0 px-2 py-1 text-xs rounded-md ${i === nav.sheet ? 'bg-base-100/40 dark:bg-base-800/25 text-base-700 dark:text-base-200' : 'text-base-500 dark:text-base-400'}">${title}</button>`));
+        root.querySelector('[data-used]').textContent = `Used range: A1:${letter(wide - 1)}${rows.length}`;
+        pick(at);
+      }
+      function write(text) {
+        const [r, c] = spot(at), rows = sheets[nav.sheet].rows;
+        if (((rows[r] || [])[c] || '') === text) return;
+        while (rows.length <= r) rows.push([]);
+        const wide = Math.max(c + 1, ...rows.map((row) => row.length));
+        rows.forEach((row) => { while (row.length < wide) row.push(''); });
+        rows[r][c] = text;
+        const all = sheetText(sheets);
+        change(all === sheetText(sheetsOf(file.text)) ? null : all);
+        draw();
+      }
+      T.on(frame, 'click', '[data-sheet]', (hit) => { hush(); nav.sheet = Number(hit.dataset.sheet); at = 'A1'; draw(); });
+      T.on(grid, 'click', 'td', (hit) => pick(hit.dataset.cell, true));
+      T.on(grid, 'dblclick', 'td', () => { field.focus(); field.select(); });
+      grid.addEventListener('keydown', (e) => {
+        const by = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], [r, c] = spot(at);
+        if (by) { const to = letter(Math.max(0, c + by[1])) + Math.max(1, r + 1 + by[0]); if (grid.querySelector(`[data-cell="${to}"]`)) { e.preventDefault(); pick(to, true); } }
+        else if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); field.focus(); field.select(); }
+        else if (e.key === 'Delete') write('');
+      });
+      field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); write(field.value.trim()); pick(at, true); } });
+      field.addEventListener('change', () => write(field.value.trim()));
+      sayers(frame, 'td', (hit) => saidOn(hit.dataset.cell));
+      if (view) view.back = () => pick(at, true);
+      if (view) view.sheet = (text) => { sheets = sheetsOf(text); draw(); };
+      draw();
+    }
+
+    // ── The same as real files, for a download. The comments are in them too ──
+
+    const X = (text) => T.esc(text), HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', iso = (at) => new Date(at).toISOString().slice(0, 19) + 'Z', initials = (who) => who.split(' ').map((part) => part[0]).join('');
+    const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PACK = 'http://schemas.openxmlformats.org/package/2006/';
+    const types = (list) => `${HEAD}<Types xmlns="${PACK}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>${list.map(([part, type]) => `<Override PartName="/${part}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`).join('')}</Types>`;
+    const rels = (list) => `${HEAD}<Relationships xmlns="${PACK}relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${OFFICE}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+    const flat = (file) => (file.comments || []).flatMap((c) => [c, ...c.replies].map((one) => ({ ...one, quote: c.quote })));
+
+    function docx(file) {
+      const said = flat(file), W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', run = (text, more = '') => (text ? `<w:r>${more}<w:t xml:space="preserve">${X(text)}</w:t></w:r>` : '');
+      const inline = (text) => {
+        const quote = (said.find((c) => text.includes(c.quote)) || {}).quote;
+        if (!quote) return run(text);
+        const at = text.indexOf(quote), ids = said.map((c, i) => (c.quote === quote ? i : -1)).filter((i) => i >= 0);
+        return inline(text.slice(0, at)) + ids.map((i) => `<w:commentRangeStart w:id="${i}"/>`).join('') + run(quote) + ids.map((i) => `<w:commentRangeEnd w:id="${i}"/><w:r><w:commentReference w:id="${i}"/></w:r>`).join('') + inline(text.slice(at + quote.length));
+      };
+      let list = 1, was = '';
+      const body = blocks(file.text).map((b) => { if (b.kind === 'ol' && was !== 'ol') list++; was = b.kind; const pr = b.kind === 'h1' || b.kind === 'h2' ? `<w:pStyle w:val="Heading${b.kind[1]}"/>` : b.kind === 'p' ? '' : `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.kind === 'li' ? 1 : list}"/></w:numPr>`; return `<w:p>${pr && `<w:pPr>${pr}</w:pPr>`}${inline(b.text)}</w:p>`; }).join('');
+      const level = (id, how, text) => `<w:abstractNum w:abstractNumId="${id}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="${how}"/><w:lvlText w:val="${text}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`;
+      const style = (n, size) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${size}"/></w:rPr></w:style>`;
+      const nums = Array.from({ length: list - 1 }, (_, i) => `<w:num w:numId="${i + 2}"><w:abstractNumId w:val="2"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join('');
+      return new Blob([T.zip([
+        { path: '[Content_Types].xml', text: types([['word/document.xml', 'wordprocessingml.document.main'], ['word/styles.xml', 'wordprocessingml.styles'], ['word/numbering.xml', 'wordprocessingml.numbering'], ['word/comments.xml', 'wordprocessingml.comments']]) },
+        { path: '_rels/.rels', text: rels([['officeDocument', 'word/document.xml']]) },
+        { path: 'word/_rels/document.xml.rels', text: rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ['comments', 'comments.xml']]) },
+        { path: 'word/document.xml', text: `${HEAD}<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>` },
+        { path: 'word/styles.xml', text: `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>${style(1, 36)}${style(2, 28)}</w:styles>` },
+        { path: 'word/numbering.xml', text: `${HEAD}<w:numbering ${W}>${level(1, 'bullet', '•')}${level(2, 'decimal', '%1.')}<w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num>${nums}</w:numbering>` },
+        { path: 'word/comments.xml', text: `${HEAD}<w:comments ${W}>${said.map((c, i) => `<w:comment w:id="${i}" w:author="${X(c.who)}" w:date="${iso(c.at)}" w:initials="${X(initials(c.who))}"><w:p>${run(c.text)}</w:p></w:comment>`).join('')}</w:comments>` },
+      ])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+
+    function xlsx(file) {
+      const sheets = sheetsOf(file.text), MAIN = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', parts = [], kinds = [['xl/workbook.xml', 'spreadsheetml.sheet.main']];
+      sheets.forEach(({ title, rows }, i) => {
+        const n = i + 1, on = (file.comments || []).map((c) => ({ ...c, at: c.quote.split('!') })).filter((c) => c.at[0] === title), authors = [...new Set(on.map((c) => c.who))];
+        kinds.push([`xl/worksheets/sheet${n}.xml`, 'spreadsheetml.worksheet']);
+        parts.push({ path: `xl/worksheets/sheet${n}.xml`, text: `${HEAD}<worksheet ${MAIN} xmlns:r="${OFFICE}"><cols>${rows[0].map((_, c) => `<col min="${c + 1}" max="${c + 1}" width="${4 + Math.max(...rows.map((row) => (row[c] || '').length))}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((text, c) => (!text ? '' : isNumber(text) ? `<c r="${letter(c)}${r + 1}"><v>${text}</v></c>` : `<c r="${letter(c)}${r + 1}" t="inlineStr"><is><t xml:space="preserve">${X(text)}</t></is></c>`)).join('')}</row>`).join('')}</sheetData>${on.length ? '<legacyDrawing r:id="rId2"/>' : ''}</worksheet>` });
+        if (!on.length) return;
+        kinds.push([`xl/comments${n}.xml`, 'spreadsheetml.comments']);
+        parts.push({ path: `xl/worksheets/_rels/sheet${n}.xml.rels`, text: rels([['comments', `../comments${n}.xml`], ['vmlDrawing', `../drawings/note${n}.vml`]]) },
+          { path: `xl/comments${n}.xml`, text: `${HEAD}<comments ${MAIN}><authors>${authors.map((who) => `<author>${X(who)}</author>`).join('')}</authors><commentList>${on.map((c) => `<comment ref="${c.at[1]}" authorId="${authors.indexOf(c.who)}"><text><t xml:space="preserve">${X([c, ...c.replies].map((one) => `${one.who}:\n${one.text}`).join('\n\n'))}</t></text></comment>`).join('')}</commentList></comments>` },
+          { path: `xl/drawings/note${n}.vml`, text: `<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe"><v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>${on.map((c, k) => { const row = Number(c.at[1].slice(1)) - 1, col = c.at[1].charCodeAt(0) - 65; return `<v:shape id="_x0000_s${1025 + i * 100 + k}" type="#_x0000_t202" style="position:absolute;visibility:hidden" fillcolor="#ffffe1" o:insetmode="auto"><v:fill color2="#ffffe1"/><v:textbox/><x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>${col + 1}, 15, ${row}, 2, ${col + 4}, 15, ${row + 7}, 4</x:Anchor><x:AutoFill>False</x:AutoFill><x:Row>${row}</x:Row><x:Column>${col}</x:Column></x:ClientData></v:shape>`; }).join('')}</xml>` });
+      });
+      return new Blob([T.zip([{ path: '[Content_Types].xml', text: types(kinds) }, { path: '_rels/.rels', text: rels([['officeDocument', 'xl/workbook.xml']]) }, { path: 'xl/_rels/workbook.xml.rels', text: rels(sheets.map((_, i) => ['worksheet', `worksheets/sheet${i + 1}.xml`])) },
+        { path: 'xl/workbook.xml', text: `${HEAD}<workbook ${MAIN} xmlns:r="${OFFICE}"><sheets>${sheets.map(({ title }, i) => `<sheet name="${X(title)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` }, ...parts])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    }
+
+    function pdf(file) {
+      const pen = document.createElement('canvas').getContext('2d'), LOOK = { h1: [22, true, 0, 12], h2: [15, true, 14, 6], p: [11, false, 0, 7], li: [11, false, 0, 4], ol: [11, false, 0, 4] }, said = flat(file), pages = [{ text: '', notes: [] }];
+      const str = (text) => '(' + text.replace(/[^\x20-\x7e]/g, '?').replace(/[\\()]/g, '\\$&') + ')', wideOf = (text, size, bold) => { pen.font = `${bold ? 'bold ' : ''}${size}px Helvetica, Arial, sans-serif`; return pen.measureText(text).width; };
+      let y = 720, n = 0;
+      for (const b of blocks(file.text)) {
+        const [size, bold, before, after] = LOOK[b.kind], left = /^(li|ol)$/.test(b.kind) ? 90 : 72, mark = b.kind === 'li' ? '-' : b.kind === 'ol' ? `${n = n + 1}.` : (n = 0, ''), lines = [];
+        if (b.kind === 'li') n = 0;
+        let begin = 0;
+        for (const m of b.text.matchAll(/\S+\s*/g)) { const end = m.index + m[0].trimEnd().length; if (m.index > begin && wideOf(b.text.slice(begin, end), size, bold) > 540 - left) { lines.push([begin, m.index]); begin = m.index; } }
+        lines.push([begin, b.text.length]);
+        y -= before;
+        lines.forEach(([from, to], i) => {
+          if (y < 80) { pages.push({ text: '', notes: [] }); y = 720; }
+          const page = pages.at(-1), text = b.text.slice(from, to).trimEnd();
+          page.text += `BT /F${bold ? 2 : 1} ${size} Tf ${left} ${y} Td ${str(text)} Tj ET\n${mark && !i ? `BT /F1 ${size} Tf ${left - 16} ${y} Td ${str(mark)} Tj ET\n` : ''}`;
+          (file.comments || []).forEach((c) => {
+            const at = b.text.indexOf(c.quote), a = Math.max(at, from), z = Math.min(at + c.quote.length, from + text.length);
+            if (at < 0 || a >= z) return;
+            const x = left + wideOf(b.text.slice(from, a), size, bold), w = wideOf(b.text.slice(a, z), size, bold), rect = [x, y - 3, x + w, y + size].map((v) => v.toFixed(1));
+            page.notes.push({ rect, all: a === at ? said.filter((one) => one.quote === c.quote) : [] });
+          });
+          y -= size * 1.4;
+        });
+        y -= after;
+      }
+      const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+      const put = (text) => objects.push(text), stamp = (at) => `(D:${iso(at).replace(/\D/g, '')}Z)`;
+      for (const page of pages) {
+        const text = put(`<< /Length ${page.text.length} >>\nstream\n${page.text}endstream`), notes = [];
+        for (const { rect: [a, b, c, d], all: [first, ...answers] } of page.notes) {
+          const id = put(`<< /Type /Annot /Subtype /Highlight /Rect [${a} ${b} ${c} ${d}] /QuadPoints [${a} ${d} ${c} ${d} ${a} ${b} ${c} ${b}] /C [1 0.85 0.2] /F 4${first ? ` /T ${str(first.who)} /Contents ${str(first.text)} /M ${stamp(first.at)}` : ''} >>`);
+          notes.push(id, ...answers.map((one) => put(`<< /Type /Annot /Subtype /Text /Rect [560 ${b} 578 ${d}] /F 4 /IRT ${id} 0 R /RT /R /T ${str(one.who)} /Contents ${str(one.text)} /M ${stamp(one.at)} >>`)));
+        }
+        kids.push(put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${text} 0 R /Annots [${notes.map((id) => id + ' 0 R').join(' ')}] >>`));
+      }
+      objects[1] = `<< /Type /Pages /Kids [${kids.map((id) => id + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+      let out = '%PDF-1.4\n';
+      const at = objects.map((text, i) => { const from = out.length; out += `${i + 1} 0 obj\n${text}\nendobj\n`; return from; }), table = out.length;
+      return new Blob([`${out}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map((from) => String(from).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${table}\n%%EOF\n`], { type: 'application/pdf' });
+    }
+
+    // The message box was drawn before this part was here
+    setTimeout(() => window.dispatchEvent(new Event('tdp:machines')));
+    T.machines = { all, more, running, files, settings, manage, canMake: () => links().some((it) => it.server) };
+    // What was open before the mode changed
+    if (st.open && machine(st.open[1])) { const [what, name, more1] = st.open; setTimeout(() => (what === 'files' ? files(name, more1 && disk(name)[more1] ? more1 : '') : settings(name, more1))); }
+  },
+});

@@ -1,0 +1,30 @@
+{
+  "name": "Workshop",
+  "of": "Company server",
+  "by": "Leah Novak",
+  "access": "team Design write, team Support",
+  "scope": "",
+  "image": "",
+  "cpu": "4",
+  "memory": "8Gi",
+  "storage": "20Gi",
+  "startDir": "",
+  "instances": [{ "name": "Workshop", "running": true }],
+  "system": { "host": "workshop", "os": "Linux", "arch": "x86_64", "cores": 4, "cpu": 7, "memory": [1.9, 8], "disk": [3.4, 20], "up": 27540, "ip": "10.0.4.12" },
+  "sessions": [
+    { "kind": "shell", "command": "", "chat": "contrast-check", "age": "2h", "pid": 214 },
+    { "kind": "command", "command": "python3 -m http.server 8000", "chat": "brand-theme", "age": "3h", "pid": 187 }
+  ],
+  "processes": [["open-terminal", 1, 96], ["python3", 0.2, 21], ["bash", 0, 4]],
+  "git": [["git.example.com", "workshop"], ["github.com", ""]],
+  "commits": ["Workshop", "workshop@example.com"],
+  "fromRepo": {
+    "contrast_meter.py": "docs/assets/mock/contents/tools/contrast_meter.py",
+    "theme-designer-pro-presets/README.md": "README.md",
+    "theme-designer-pro-presets/LICENSE": "LICENSE",
+    "theme-designer-pro-presets/canvas-fx/README.md": "canvas-fx/README.md",
+    "theme-designer-pro-presets/schemas/theme-format.md": "schemas/theme-format.md",
+    "theme-designer-pro-presets/themes/koi_pond.json": "themes/koi_pond.json"
+  },
+  "ages": { "reviews/winter-theme.docx": "4d", "reviews/contrast.xlsx": "13d", "handover/update.pdf": "6d", ".bashrc": "40d", "contrast_meter.py": "30d", "": "12d" }
+}

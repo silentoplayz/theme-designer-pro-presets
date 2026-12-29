@@ -1583,7 +1583,9 @@
         });
 
         // The outline: a click goes there, a drag takes the whole part along
-        T.on(box, 'click', '[data-head]', (li) => { const h = heads()[li.dataset.head]; h.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (can) { ed.focus({ preventScroll: true }); getSelection().collapse(h, 0); } });
+        // A heading that one sees already stays where it is
+        const isInView = (h) => { let around = h.parentElement; while (around && !(/auto|scroll/.test(getComputedStyle(around).overflowY) && around.scrollHeight > around.clientHeight)) around = around.parentElement; if (!around) return true; const a = h.getBoundingClientRect(), b = around.getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom; };
+        T.on(box, 'click', '[data-head]', (li) => { const h = heads()[li.dataset.head]; if (!isInView(h)) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (can) { ed.focus({ preventScroll: true }); getSelection().collapse(h, 0); } });
         let head = null;
         T.on(box, 'dragstart', '[data-head]', (li, e) => { head = Number(li.dataset.head); e.dataTransfer.setData('text/plain', li.textContent.trim()); e.dataTransfer.effectAllowed = 'move'; });
         T.on(box, 'dragover', '[data-head]', (li, e) => { if (head !== null) e.preventDefault(); });

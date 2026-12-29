@@ -5713,6 +5713,170 @@ window.TDPMock.contents = {
    ]
   }
  ],
+ "shared": [
+  {
+   "key": "shared-before-publishing",
+   "title": "Before a theme goes live",
+   "by": "Priya Nair",
+   "days": 14,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "team:accessibility": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "What should I check before a theme goes to everyone? Short, so that I really do it."
+    },
+    {
+     "you": false,
+     "text": "1. Switch the designer to **Draft**. Nothing leaves the designer then.\n2. Look at the theme in **Dark** and in **Light**.\n3. Open the contrast report. Text needs 4.5 to 1.\n4. Save it to the gallery and download it, then put it on in your own **Themes** tab. Only you see it, and you can read a long chat with it.\n5. Look at **Shows on**, so that you know what the sign-in page gets.\n6. Click **Publish**.\n\nThe long version is in [Before everyone sees it](/notes/before-publish)."
+    },
+    {
+     "you": true,
+     "text": "What if somebody complains afterwards?"
+    },
+    {
+     "you": false,
+     "text": "Put the theme from before back on. It's in your gallery, if you saved it there, so do that before you start."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-calm-background",
+   "title": "A calm theme for long reading days",
+   "by": "Sofia Rossi",
+   "days": 22,
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "I read in Open WebUI all day, and moving backgrounds tire me. Can I have a theme of my own without one?"
+    },
+    {
+     "you": false,
+     "text": "Yes, if your admin allows personal themes. Open your personal designer, go to the **Canvas FX** tab and switch the animation off. Everybody else keeps theirs.\n\nFor quiet colors, start with a chroma of 10 or less. This one is nearly gray, with a little warmth: [try it here](/palette/60-8-16)."
+    },
+    {
+     "you": true,
+     "text": "And if I only want it slower?"
+    },
+    {
+     "you": false,
+     "text": "Tell your device to reduce motion. It's among the accessibility settings of Windows, macOS, iOS and Android. The animations of the gallery hear about it and slow down or hold still."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-explain-oklch",
+   "title": "Explaining OKLCH to a client",
+   "by": "Mia Chen",
+   "days": 3,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "Jonas Weber": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "A client asks why our theme settings say \"hue, chroma, lightness\" and not hex. I need three sentences without jargon."
+    },
+    {
+     "you": false,
+     "text": "> A hex code tells a screen what to do, but it doesn't tell you what you'll see. Our settings describe a color the way you'd describe it yourself: which color it is, how strong it is, and how bright. So we can change one of the three, and the other two stay as they were."
+    },
+    {
+     "you": true,
+     "text": "They'll ask for an example."
+    },
+    {
+     "you": false,
+     "text": "Take yellow and blue. In the older HSL, pure yellow and pure blue both have a lightness of 50%, although yellow looks far brighter. In OKLCH the numbers say what you see:\n\n| Color | HSL lightness | OKLCH lightness |\n|---|---|---|\n| Yellow `#ffff00` | 50% | 97% |\n| Blue `#0000ff` | 50% | 45% |\n\nThat's why text stays readable when we only turn the hue."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-list-themes",
+   "title": "A list of all our theme files",
+   "by": "Kenji Mori",
+   "days": 6,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "group:editors": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "We have a folder full of theme files. I want a list with the name, the version and whether a theme has an animation."
+    },
+    {
+     "you": false,
+     "text": "Each file is JSON with those in it. Run this in the folder:\n\n```python\nimport json\nfrom pathlib import Path\n\nfor file in sorted(Path(\".\").glob(\"*.json\")):\n    theme = json.loads(file.read_text(encoding=\"utf-8\"))\n    modes = [theme.get(name, {}) for name in (\"dark\", \"light\")]\n    moves = any(mode.get(\"canvasEnabled\") for mode in modes)\n    print(f\"{theme.get('name', file.stem):40} {theme.get('version', '-'):8} {'animated' if moves else ''}\")\n```\n\nIt only reads the files and changes nothing."
+    },
+    {
+     "you": true,
+     "text": "Works. Can I keep the list?"
+    },
+    {
+     "you": false,
+     "text": "Yes, let the shell write it down. If the script is called `list_themes.py`:\n\n```bash\npython3 list_themes.py > themes.txt\n```"
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-which-version",
+   "title": "Which version for which server",
+   "by": "Leah Novak",
+   "days": 9,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "team:support": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "We run two servers, one with Open WebUI 0.13 and one with 0.14. Can both have the same Theme Designer Pro?"
+    },
+    {
+     "you": false,
+     "text": "Not the same version:\n\n| Open WebUI | Theme Designer Pro |\n|---|---|\n| 0.14.0 or later | 1.30.0 |\n| 0.13 | 1.29.4, which gets no more updates |\n\nA theme file works on both, so you can export it from one and import it on the other."
+    },
+    {
+     "you": true,
+     "text": "And once the old server is updated?"
+    },
+    {
+     "you": false,
+     "text": "Update Open WebUI first, then paste 1.30.0 over the old version and save. Themes, gallery and settings stay. After that, open the instance designer once, so that it saves your theme again for the new version."
+    }
+   ],
+   "next": []
+  }
+ ],
  "tasks": [
   {
    "id": "wear-it-for-a-day",
@@ -6644,6 +6808,424 @@ window.TDPMock.contents = {
        "text": "It does since 1.3.0. You get the nearest one that passes."
       }
      ]
+    }
+   ]
+  }
+ ],
+ "machines": [
+  {
+   "name": "Old laptop",
+   "system": {
+    "host": "old-laptop",
+    "os": "Linux",
+    "arch": "x86_64",
+    "cores": 2,
+    "cpu": 11,
+    "memory": [
+     2.6,
+     3.8
+    ],
+    "disk": [
+     71,
+     119
+    ],
+    "up": 14220,
+    "ip": "192.168.0.40"
+   },
+   "sessions": [
+    {
+     "kind": "shell",
+     "command": "",
+     "chat": "slow-laptop",
+     "age": 50,
+     "pid": 1630
+    }
+   ],
+   "processes": [
+    [
+     "firefox",
+     14,
+     720
+    ],
+    [
+     "open-terminal",
+     1,
+     92
+    ],
+    [
+     "Xorg",
+     3,
+     118
+    ],
+    [
+     "bash",
+     0,
+     4
+    ]
+   ],
+   "git": [
+    [
+     "github.com",
+     ""
+    ]
+   ],
+   "commits": [
+    "",
+    ""
+   ],
+   "files": [
+    {
+     "path": "how-we-test.docx",
+     "age": 47520,
+     "text": "# How we test an animation\n\nA script goes in once it runs on this laptop, on battery, with a long chat open.\n\n1. Charge it, then pull the plug\n2. Open the longest chat there is and scroll through it\n3. Let the animation run for ten minutes. Listen for the fan\n4. Write a message while an answer is still coming in. The letters have to keep up\n5. Turn on Reduce motion in the system and look again. A script should hold still then, or nearly\n\n## What usually helps\n\n- Draw each shape once into a small canvas, then stamp it with drawImage\n- No shadowBlur\n- Fewer shapes on a small screen\n",
+     "comments": [
+      {
+       "who": "Omar Haddad",
+       "age": 43200,
+       "text": "This brought the snow from 9 ms to 3 ms a frame.",
+       "replies": [
+        {
+         "who": "Jonas Weber",
+         "age": 43200,
+         "text": "Best trick on the list. I'd put it first."
+        }
+       ],
+       "quote": "stamp it with drawImage"
+      },
+      {
+       "who": "Mia Chen",
+       "age": 40320,
+       "text": "After a minute, with the old snow. That's how we noticed.",
+       "replies": [],
+       "quote": "Listen for the fan"
+      }
+     ]
+    },
+    {
+     "path": "scripts/ascii_snow_village.js",
+     "age": 21600,
+     "source": "canvas-fx/ascii_snow_village.js"
+    },
+    {
+     "path": "scripts/firefly_meadow.js",
+     "age": 21600,
+     "source": "canvas-fx/firefly_meadow.js"
+    }
+   ]
+  },
+  {
+   "name": "Theme tests",
+   "of": "Company server",
+   "by": "You",
+   "scope": "user",
+   "image": "",
+   "cpu": "1",
+   "memory": "2Gi",
+   "storage": "",
+   "startDir": "",
+   "instances": [
+    {
+     "name": "You",
+     "running": false
+    },
+    {
+     "name": "Jonas Weber",
+     "running": true
+    },
+    {
+     "name": "Sofia Rossi",
+     "running": false
+    }
+   ],
+   "system": {
+    "host": "theme-tests",
+    "os": "Linux",
+    "arch": "x86_64",
+    "cores": 1,
+    "cpu": 3,
+    "memory": [
+     0.3,
+     2
+    ],
+    "disk": [
+     0.6,
+     10
+    ],
+    "up": 27540,
+    "ip": "10.0.4.31"
+   },
+   "sessions": [],
+   "processes": [
+    [
+     "open-terminal",
+     1,
+     88
+    ],
+    [
+     "bash",
+     0,
+     4
+    ]
+   ],
+   "git": [
+    [
+     "github.com",
+     ""
+    ]
+   ],
+   "commits": [
+    "",
+    ""
+   ],
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read"
+    }
+   },
+   "files": [
+    {
+     "path": "read-me.md",
+     "age": 12960,
+     "text": "# Theme tests\n\nEverybody gets a machine of their own here, so nobody can break anything for the others.\n\n- Put theme files into `themes`. A model can read them and say what is in them\n- To see one, import it in the designer. A file in here changes nothing in Open WebUI\n- Stop the machine when you are done. The files stay\n"
+    },
+    {
+     "path": "themes/rose_pine.json",
+     "age": 12960,
+     "source": "themes/rose_pine.json"
+    },
+    {
+     "path": "themes/the_cyanotype.json",
+     "age": 12960,
+     "source": "themes/the_cyanotype.json"
+    }
+   ]
+  },
+  {
+   "name": "Workshop",
+   "of": "Company server",
+   "by": "Leah Novak",
+   "scope": "",
+   "image": "",
+   "cpu": "4",
+   "memory": "8Gi",
+   "storage": "20Gi",
+   "startDir": "",
+   "instances": [
+    {
+     "name": "Workshop",
+     "running": true
+    }
+   ],
+   "system": {
+    "host": "workshop",
+    "os": "Linux",
+    "arch": "x86_64",
+    "cores": 4,
+    "cpu": 7,
+    "memory": [
+     1.9,
+     8
+    ],
+    "disk": [
+     3.4,
+     20
+    ],
+    "up": 27540,
+    "ip": "10.0.4.12"
+   },
+   "sessions": [
+    {
+     "kind": "shell",
+     "command": "",
+     "chat": "contrast-check",
+     "age": 120,
+     "pid": 214
+    },
+    {
+     "kind": "command",
+     "command": "python3 -m http.server 8000",
+     "chat": "brand-theme",
+     "age": 180,
+     "pid": 187
+    }
+   ],
+   "processes": [
+    [
+     "open-terminal",
+     1,
+     96
+    ],
+    [
+     "python3",
+     0.2,
+     21
+    ],
+    [
+     "bash",
+     0,
+     4
+    ]
+   ],
+   "git": [
+    [
+     "git.example.com",
+     "workshop"
+    ],
+    [
+     "github.com",
+     ""
+    ]
+   ],
+   "commits": [
+    "Workshop",
+    "workshop@example.com"
+   ],
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write",
+     "team:support": "read"
+    }
+   },
+   "files": [
+    {
+     "path": ".bashrc",
+     "age": 57600,
+     "text": "alias ll='ls -la'\nexport EDITOR=nano\n"
+    },
+    {
+     "path": "handover/update.pdf",
+     "age": 8640,
+     "text": "# Updating Theme Designer Pro\n\nFor whoever does it while Leah is away. It takes ten minutes, and nobody has to sign out.\n\n## Before\n\n1. Open Settings, Themes, and the designer's Docs\n2. Press Export All Backups. It saves the theme in use and every gallery, a file for each\n3. The uploaded pictures and other people's themes aren't in there. For those, copy the folder /app/backend/data/theme\n\n## The update\n\n1. Copy the new version from GitHub\n2. Open Settings, Functions, and Theme Designer Pro\n3. Paste the new version over the old one and save\n\n## After\n\n- Reload a page and look at the theme\n- Open the designer once, so that fixes in the CSS reach the saved theme\n- Pages that are open follow with their next load\n\nIf something looks wrong, paste the old version back and save. No theme is lost either way.\n",
+     "comments": [
+      {
+       "who": "Leah Novak",
+       "age": 8640,
+       "text": "Your browser may ask whether this site can download several files. Allow it.",
+       "replies": [],
+       "quote": "every gallery, a file for each"
+      },
+      {
+       "who": "Kenji Mori",
+       "age": 7200,
+       "text": "So if somebody writes to us that nothing has changed, a reload is the answer?",
+       "replies": [
+        {
+         "who": "Leah Novak",
+         "age": 7200,
+         "text": "Yes. That's nine out of ten."
+        }
+       ],
+       "quote": "Pages that are open follow with their next load"
+      }
+     ]
+    },
+    {
+     "path": "reviews/contrast.xlsx",
+     "age": 18720,
+     "text": "# Accents\n\n| Theme | Mode | Text | Background | Contrast |\n|---|---|---|---|---|\n| The Cyanotype | Light | #004395 | #ffffff | 9.39 |\n| The Cyanotype | Dark | #f9fcff | #171717 | 17.41 |\n| ASCII Moonlit | Dark | #d9d2bf | #171717 | 11.88 |\n| ASCII Moonlit | Light | #857a58 | #ffffff | 4.27 |\n| ASCII Moonlit, darker | Light | #7f7454 | #ffffff | 4.64 |\n\n# Grays\n\n| Gray | On white | On #171717 |\n|---|---|---|\n| #a3a3a3 | 2.52 | 7.11 |\n| #737373 | 4.74 | 3.78 |\n| #525252 | 7.81 | 2.29 |\n",
+     "comments": [
+      {
+       "who": "Amara Okafor",
+       "age": 18720,
+       "text": "Below 4.5. The only one that has to change.",
+       "replies": [
+        {
+         "who": "Mia Chen",
+         "age": 18720,
+         "text": "Row 6 has the same hue and passes. Take that one."
+        }
+       ],
+       "quote": "Accents!E5"
+      },
+      {
+       "who": "Priya Nair",
+       "age": 17280,
+       "text": "That's the gray of the small hints. I can't read it in the afternoon sun.",
+       "replies": [
+        {
+         "who": "Amara Okafor",
+         "age": 17280,
+         "text": "Use the one below it on white."
+        }
+       ],
+       "quote": "Grays!B2"
+      }
+     ]
+    },
+    {
+     "path": "reviews/winter-theme.docx",
+     "age": 5760,
+     "text": "# Winter theme: what we saw\n\nTheme: ASCII Snow Village, without its blur. We looked at it for two days, each with the theme as our own, so nobody else saw it.\n\n## What is good\n\n- The village stays at the edges. The text of a long chat is easy to read\n- Dark and Light look like the same place, by night and by day\n- The snow slows nobody down since the blur is out\n\n## What we would change\n\n1. Turn down the amount of snow. It draws the eye while an answer is being written\n2. Keep our own logo colors on the sign-in page\n3. Look at the small gray text in Light once more\n\n## How we decide\n\nIf nobody can say what is better than before, our usual theme stays. Otherwise it goes live on the first Monday of January.\n",
+     "comments": [
+      {
+       "who": "Priya Nair",
+       "age": 5760,
+       "text": "Yes. Light was the one I was worried about, and it's the nicer of the two.",
+       "replies": [
+        {
+         "who": "Mia Chen",
+         "age": 5760,
+         "text": "Then I leave it alone."
+        }
+       ],
+       "quote": "Dark and Light look like the same place"
+      },
+      {
+       "who": "Amara Okafor",
+       "age": 4320,
+       "text": "I measured it. The numbers are in contrast.xlsx, on the second sheet.",
+       "replies": [],
+       "quote": "the small gray text in Light"
+      },
+      {
+       "who": "Jonas Weber",
+       "age": 4320,
+       "text": "It's in Style Overrides, in the lines with backdrop-filter. Whoever installs an update has to take it out again.",
+       "replies": [],
+       "quote": "without its blur"
+      },
+      {
+       "who": "You",
+       "age": 2880,
+       "text": "It's in the calendar.",
+       "replies": [],
+       "quote": "first Monday of January"
+      }
+     ]
+    },
+    {
+     "path": "contrast_meter.py",
+     "age": 43200,
+     "source": "docs/assets/mock/contents/tools/contrast_meter.py"
+    },
+    {
+     "path": "theme-designer-pro-presets/README.md",
+     "age": 17280,
+     "source": "README.md"
+    },
+    {
+     "path": "theme-designer-pro-presets/LICENSE",
+     "age": 17280,
+     "source": "LICENSE"
+    },
+    {
+     "path": "theme-designer-pro-presets/canvas-fx/README.md",
+     "age": 17280,
+     "source": "canvas-fx/README.md"
+    },
+    {
+     "path": "theme-designer-pro-presets/schemas/theme-format.md",
+     "age": 17280,
+     "source": "schemas/theme-format.md"
+    },
+    {
+     "path": "theme-designer-pro-presets/themes/koi_pond.json",
+     "age": 17280,
+     "source": "themes/koi_pond.json"
     }
    ]
   }

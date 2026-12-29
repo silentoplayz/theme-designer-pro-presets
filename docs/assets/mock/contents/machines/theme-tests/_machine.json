@@ -1,0 +1,20 @@
+{
+  "name": "Theme tests",
+  "of": "Company server",
+  "by": "You",
+  "access": "team Design",
+  "scope": "user",
+  "image": "",
+  "cpu": "1",
+  "memory": "2Gi",
+  "storage": "",
+  "startDir": "",
+  "instances": [{ "name": "You", "running": false }, { "name": "Jonas Weber", "running": true }, { "name": "Sofia Rossi", "running": false }],
+  "system": { "host": "theme-tests", "os": "Linux", "arch": "x86_64", "cores": 1, "cpu": 3, "memory": [0.3, 2], "disk": [0.6, 10], "up": 27540, "ip": "10.0.4.31" },
+  "sessions": [],
+  "processes": [["open-terminal", 1, 88], ["bash", 0, 4]],
+  "git": [["github.com", ""]],
+  "commits": ["", ""],
+  "fromRepo": { "themes/rose_pine.json": "themes/rose_pine.json", "themes/the_cyanotype.json": "themes/the_cyanotype.json" },
+  "ages": { "": "9d" }
+}

@@ -2468,7 +2468,7 @@ features.automations ~ Automations ~ Allow users to create automations that run 
         start.setDate(start.getDate() - ago);
         // Today isn't over yet
         const [from, to] = ago ? [8.5 * 36e5, 18 * 36e5] : [Math.min(8 * 36e5, (now - midnight) * 0.7), Math.min(18 * 36e5, now - midnight - 6e4)];
-        const known = user === T.me ? own.filter((c) => c.days === ago) : [];
+        const known = user === T.me ? own.filter((c) => c.days === ago) : T.contents.shared.filter((c) => c.by === user && c.days === ago);
         let left = tokens;
         for (let s = 0, i = 0; s < chats; s++) {
           const seed = u * 1e5 + ago * 64 + s, model = pickModel(seed, ago), size = Math.floor((s + 1) * n / chats) - i, ideas = USED[model][2];
@@ -2509,6 +2509,7 @@ features.automations ~ Automations ~ Allow users to create automations that run 
     }
     function openChat(id) {
       if (mine().some((c) => c.id === id)) leave(() => T.chat(id));
+      else if (T.contents.shared.some((c) => c.key === id)) leave(() => T.follow('/s/' + id));
       else T.toast('This preview only has the title of this chat', 'error');
     }
     function dropChat(id) { st.gone = [...(st.gone || []), id]; T.save(); }

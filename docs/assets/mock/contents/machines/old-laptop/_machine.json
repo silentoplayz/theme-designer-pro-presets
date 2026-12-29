@@ -1,0 +1,10 @@
+{
+  "name": "Old laptop",
+  "system": { "host": "old-laptop", "os": "Linux", "arch": "x86_64", "cores": 2, "cpu": 11, "memory": [2.6, 3.8], "disk": [71, 119], "up": 14220, "ip": "192.168.0.40" },
+  "sessions": [{ "kind": "shell", "command": "", "chat": "slow-laptop", "age": "50m", "pid": 1630 }],
+  "processes": [["firefox", 14, 720], ["open-terminal", 1, 92], ["Xorg", 3, 118], ["bash", 0, 4]],
+  "git": [["github.com", ""]],
+  "commits": ["", ""],
+  "fromRepo": { "scripts/ascii_snow_village.js": "canvas-fx/ascii_snow_village.js", "scripts/firefly_meadow.js": "canvas-fx/firefly_meadow.js" },
+  "ages": { "how-we-test.docx": "33d", "": "15d" }
+}

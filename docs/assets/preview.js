@@ -555,7 +555,7 @@
   ].map(([words, body]) => ({ words, body: DRAW.prose(body) }));
 
   // The chats of mock/contents/, drawn like those written below
-  const MORE_CHATS = Object.fromEntries((PAGES.contents.chats || []).map((chat) => {
+  const MORE_CHATS = Object.fromEntries([...(PAGES.contents.chats || []), ...(PAGES.contents.shared || [])].map((chat) => {
     let session = 0;
     return [chat.key, { title: chat.title, html: DRAW.from(chat.days, chat.rows.map((row, i) => {
       if (row.you) return DRAW.userRow(DRAW.marks(row.text).replace(/\n/g, '<br>'), i > 0);
@@ -1728,7 +1728,7 @@ ${DRAW.script()}
     save: function (key, html) { CHATS[key].html = html; grown[key] = true; window.__tdpState.save(); },
     reply: setReply,
     pieces: pieces, fading: fading, follows: follows,
-    fork: function (html) { openChat(startChat(navTitle.textContent + ' (fork)', html || msgs.innerHTML)); }
+    fork: function (html, title) { openChat(startChat(title || navTitle.textContent + ' (fork)', html || msgs.innerHTML)); }
   };
 
   // What the bootloader sends a Canvas FX script about the chat: the message
@@ -2897,7 +2897,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
 
   // The code of Theme Designer Pro and its Launcher, for the editor in the mock. It comes from GitHub, so
   // it is the latest there. This page keeps it, as the frame is built anew all the time
-  const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || [])].map((it) => it.source).filter(Boolean);
+  const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || []), ...PAGES.contents.machines.flatMap((it) => it.files), { source: 'event-function/CHANGELOG.md' }, { source: 'launcher/README.md' }].map((it) => it.source).filter(Boolean);
   const code = {};
   window.addEventListener('message', (e) => {
     const d = e.data;

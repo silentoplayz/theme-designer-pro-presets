@@ -169,7 +169,8 @@
       // With what Settings > Integrations connects
       const linked = (kind) => ((T.stored('search').lists || {})[kind] || []).filter((it) => it.on);
       const connectors = () => linked('connectors').map(({ v }) => ({ name: v.Name, about: v.Description || '', connector: true }));
-      const machineNow = () => linked('machines').map(({ v }) => v.Name || v.URL).find((name) => name === st.machine) || '';
+      const machineNames = () => (T.machines ? T.machines.all().map((it) => it.name) : []);
+      const machineNow = () => machineNames().find((name) => name === st.machine) || '';
       const made = (kind) => [...((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on), ...(kind === 'tools' ? connectors() : kind === 'knowledge' ? T.externalKnowledge() : [])];
       const library = () => {
         const all = T.stored('library'), kept = (page, list, type) => (T.has(page) ? (list || []).map((it) => ({ name: it.title, type, at: it.at })) : []);
@@ -189,6 +190,7 @@
       // A note's chat has a model of its own, the others share one
       const modelNow = (box) => models().find((it) => it.name === (box && box.place.model ? box.place.model.now() : st.model)) || BASE[0];
       const byType = (file) => (file.type === 'File' ? 'file-' + fileKind(file.name) : FILE_ICONS[file.type] || 'page');
+      T.fileKind = fileKind;
       function fileKind(name) {
         const end = name.toLowerCase().split('.').pop();
         const kinds = { markdown: 'md mdx markdown', pdf: 'pdf', image: 'jpg jpeg png gif webp bmp ico avif tiff', json: 'json jsonc json5', speaker: 'mp3 wav ogg flac m4a aac opus wma', 'page-text': 'txt', js: 'js mjs cjs', css: 'css scss sass less', html: 'html htm', csv: 'csv tsv' };
@@ -395,7 +397,7 @@
           const number = (kind, ico) => { const n = made(kind).filter((it) => st.on[it.name]).length; return n > 0 && html`<button type="button" data-picks="${kind}" class="translate-y-[0.5px] px-1 flex gap-1 items-center text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 rounded-lg self-center transition" aria-label="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}" data-tip="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}">${icon(ico, 'size-4')}<span data-input-label class="text-sm">${n}</span></button>`; };
           const pill = (key, ico, label, size = 'size-4') => st.on[key] && html`<button type="button" data-unpick="${key}" aria-pressed="true" aria-label="${key === 'code' ? 'Disable ' : ''}${label}" data-tip="${label}" class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20">${icon(ico, size)}</button>`;
           const machine = machineNow();
-          T.fill(part('picks'), html`${on && html`<div class="box-picks ms-1 flex gap-1.5 shrink-0">${number('tools', 'wrench')}${number('skills', 'cube')}${pill('web', 'globe', 'Web Search')}${pill('image', 'image', 'Image')}${pill('code', 'terminal', 'Code Interpreter', 'size-3.5')}</div>`}${linked('machines').length > 0 && html`<div data-machine-controls class="flex items-center gap-1.5 shrink-0"><button type="button" data-machines aria-haspopup="menu" aria-label="${machine || 'Machine'}" data-tip="${machine || 'Machine'}" class="flex items-center gap-1.5 translate-y-[1px] text-[0.8125rem] transition rounded-lg text-base-600 hover:text-base-700 dark:text-base-300 dark:hover:text-base-200 cursor-pointer p-1 ${machine ? '' : 'opacity-50'}">${icon('cloud', 'overflow-visible size-3.5')}${machine && html`<span data-input-label class="truncate text-[0.8125rem] max-w-[9.375rem]">${machine}</span>`}</button></div>`}`);
+          T.fill(part('picks'), html`${on && html`<div class="box-picks ms-1 flex gap-1.5 shrink-0">${number('tools', 'wrench')}${number('skills', 'cube')}${pill('web', 'globe', 'Web Search')}${pill('image', 'image', 'Image')}${pill('code', 'terminal', 'Code Interpreter', 'size-3.5')}</div>`}${machineNames().length > 0 && html`<div data-machine-controls class="flex items-center gap-1.5 shrink-0"><button type="button" data-machines aria-haspopup="menu" aria-label="${machine || 'Machine'}" data-tip="${machine || 'Machine'}" class="flex items-center gap-1.5 translate-y-[1px] text-[0.8125rem] transition rounded-lg text-base-600 hover:text-base-700 dark:text-base-300 dark:hover:text-base-200 cursor-pointer p-1 ${machine ? '' : 'opacity-50'}">${icon('cloud', 'overflow-visible size-3.5')}${machine && html`<span data-input-label class="truncate text-[0.8125rem] max-w-[9.375rem]">${machine}</span>`}</button></div>`}`);
         }
         function keep() {
           if (blankText() && !files.length && !at) delete st.drafts[place.draft()];
@@ -845,8 +847,25 @@
         const byKey = button.matches(':focus-visible');
         T.popup(button, (menu) => {
           const now = machineNow();
-          T.fill(menu, html`<div class="flex items-center justify-between ps-2 pe-1 py-1"><span class="text-[0.625rem] font-normal text-base-400 dark:text-base-500 uppercase tracking-wider">Machines</span><button type="button" data-settings aria-label="Settings" data-tip="Settings" class="p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition">${icon('gear', 'size-3.5')}</button></div>
-            ${linked('machines').map(({ v }) => v.Name || v.URL).map((name) => html`<button type="button" role="menuitemradio" aria-checked="${String(name === now)}" data-name="${name}" class="${ROW} ${name === now ? 'bg-base-50/40 dark:bg-base-800/40' : ''}"><div class="flex flex-1 gap-2 items-center truncate">${icon('cloud', 'overflow-visible size-3.5 shrink-0')}<span class="truncate">${name}</span></div>${name === now && html`<div class="text-emerald-600 dark:text-emerald-400">${T.icon('check', 'size-3.5')}</div>`}</button>`)}`);
+          const HEAD = 'p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition';
+          T.fill(menu, html`<div class="flex items-center justify-between ps-2 pe-1 py-1"><span class="text-[0.625rem] font-normal text-base-400 dark:text-base-500 uppercase tracking-wider">Machines</span><div class="flex items-center gap-0.5">${T.machines.canMake() && html`<button type="button" data-new-machine aria-label="New machine" data-tip="New machine" class="${HEAD}">${T.icon('mc-plus', 'size-3.5')}</button>`}<button type="button" data-settings aria-label="Settings" data-tip="Settings" class="${HEAD}">${icon('gear', 'size-3.5')}</button></div></div>
+            ${machineNames().map((name) => html`<div class="machine-row relative rounded-xl"><button type="button" role="menuitemradio" aria-checked="${String(name === now)}" data-name="${name}" class="${ROW} ${name === now ? 'pe-14 bg-base-50/40 dark:bg-base-800/40' : 'pe-8'}"><div class="flex flex-1 gap-2 items-center truncate">${icon('cloud', 'overflow-visible size-3.5 shrink-0')}<span class="truncate">${name}</span></div>${name === now && html`<div class="absolute end-2 text-emerald-600 dark:text-emerald-400">${T.icon('check', 'size-3.5')}</div>`}</button><div class="machine-dots absolute inset-y-0 ${name === now ? 'end-6' : 'end-1'} flex items-center"><button type="button" data-more-of="${name}" aria-label="More options for ${name}" data-tip="More" class="flex size-6 shrink-0 items-center justify-center rounded-lg text-base-400 hover:text-base-700 dark:hover:text-base-200">${T.icon('mc-dots', 'size-3.5')}</button></div></div>`)}`);
+          // The menu of a row lies beside it, and the first one stays open
+          const frame = menu.parentElement, shut = () => { frame.querySelector('.machine-more')?.remove(); frame.querySelector('.machine-dots.open')?.classList.remove('open'); };
+          T.on(menu, 'click', '[data-new-machine]', () => { T.closeMenu(); T.machines.manage(); });
+          T.on(menu, 'click', '[data-more-of]', (hit) => {
+            const isOpen = hit.parentElement.classList.contains('open'), rows = T.machines.more(hit.dataset.moreOf);
+            shut();
+            if (isOpen) return;
+            hit.parentElement.classList.add('open');
+            const own = T.el(html`<div role="menu" class="machine-more min-w-44 p-0.5 rounded-xl border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg">${rows.map((row, i) => (row === '-' ? html`<hr class="border-base-50 dark:border-base-800/30 mx-1 my-0.5">` : html`<button type="button" role="menuitem" data-run="${i}" class="${ROW}">${row.icon}${row.label}</button>`))}</div>`);
+            frame.append(own);
+            const at = hit.getBoundingClientRect(), box = frame.getBoundingClientRect(), k = own.offsetHeight;
+            own.style.left = Math.min(at.left, window.innerWidth - own.offsetWidth - 8) - box.left + 'px';
+            own.style.top = Math.max(8, Math.min(at.bottom - 2, window.innerHeight - k - 8)) - box.top + 'px';
+            T.on(own, 'click', '[data-run]', (row) => { T.closeMenu(); rows[row.dataset.run].run(); });
+            own.querySelector('button').focus({ preventScroll: true });
+          });
           T.on(menu, 'click', '[data-settings]', () => { T.closeMenu(); T.settings('a:Integrations'); });
           T.on(menu, 'click', '[data-name]', (hit) => {
             T.closeMenu();
@@ -859,6 +878,7 @@
           if (byKey) menu.querySelector('[data-name]').focus();
         }, { align: 'start', cls: 'w-60 max-w-[calc(100vw-2rem)] p-0.5', onClose() { if (byKey && button.isConnected) button.focus(); } });
       }
+      window.addEventListener('tdp:machines', (e) => { const { was, now } = e.detail || {}; if (now && (!was || was === st.machine)) { st.machine = now; st.on.code = false; } boxes.forEach((box) => box.update()); });
       function folderMenu(draft, button) {
         const byKey = button.matches(':focus-visible');
         let machines = false;
@@ -871,7 +891,7 @@
           }
           function show() {
             // Only an admin is offered to set one up, and only while there is none
-            const setUp = !linked('machines').length;
+            const setUp = !machineNames().length;
             menu.setAttribute('role', 'dialog');
             menu.setAttribute('aria-label', machines ? 'Machines' : 'Folder');
             if (machines) {
