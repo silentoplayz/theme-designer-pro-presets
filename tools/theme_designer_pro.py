@@ -520,8 +520,9 @@ class Tools:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Theme Designer Pro</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
     <style>
+        /* Open WebUI's own copy of Inter. Nothing is loaded from other sites for text */
+        @font-face { font-family: 'Inter'; src: url('/assets/fonts/Inter-Variable.ttf'); font-weight: 100 900; font-display: swap; }
         :root {
             --accent: #3b82f6;
             --bg-deep: #09090b;
