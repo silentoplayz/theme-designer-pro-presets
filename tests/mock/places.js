@@ -65,6 +65,10 @@ module.exports = {
     let frame = await openSidebar(t);
     await frame.click('[data-add="folders"]');
     await frame.fill('#folder-name', 'Palettes');
+    await frame.fill('#folder-system-prompt', 'Answer in OKLCH.');
+    const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), frame.click('[data-picture]')]);
+    await chooser.setFiles({ name: 'dot.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+    await t.until('Reset', async () => { const got = await frame.textContent('#folder-background-image-state'); return got === 'Reset' || got; });
     await frame.press('#folder-name', 'Enter');
     // Chrome doesn't pass a drag by Playwright's mouse on to a frame
     await frame.evaluate(() => {
@@ -73,15 +77,25 @@ module.exports = {
     });
     await frame.click('.side-folder[data-folder="Palettes"] .label');
     t.is('the tab', (await text(frame, '.panel-tab .tab-main'))[0], 'Palettes');
+    const pictures = () => frame.locator('.chat-bg').count();
+    t.is('its picture behind it', await pictures(), 1);
     await frame.click('.folder-view [data-tab="Chats"]');
     t.is('the chats in it', await text(frame, '.folder-list li button.truncate'), ['OKLCH color ramps']);
     await frame.click('#chat-input');
     await t.page.keyboard.type('A palette for autumn');
     await t.page.keyboard.press('Enter');
     await t.until('the new chat in the folder', async () => (await text(frame, '.side-folder[data-folder="Palettes"] .folder-children .label')).join() === 'A palette for autumn,OKLCH color ramps');
+    t.is('its picture behind a chat', await pictures(), 0);
     frame = await t.mode('light');
     await frame.click('.side-folder[data-folder="Palettes"] .folder-row > .label');
     t.is('the chats after a new mode', (await text(frame, '.folder-list li button.truncate')).length, 2);
+    t.is('its picture after a new mode', await pictures(), 1);
+    await frame.click('.folder-view [data-tab="Overview"]');
+    await frame.click('.folder-view [data-do="edit"]');
+    t.is('its system prompt', await frame.inputValue('#folder-system-prompt'), 'Answer in OKLCH.');
+    await frame.click('[data-picture]');
+    await frame.press('#folder-name', 'Enter');
+    await t.until('no picture', async () => (await pictures()) === 0 || 'still there');
   },
   async 'a channel is made, written in with a thread, kept in a new mode, and deleted with its tab'(t) {
     let frame = await openSidebar(t);

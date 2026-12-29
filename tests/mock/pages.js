@@ -4,8 +4,8 @@ const PAGES = { home: '../', docs: '../docs/', gallery: '../gallery/', studio: '
 module.exports = {
   async 'the pages are larger where there is room, nothing sticks out, and the header is the same on every page'(t) {
     const base = t.page.url(), lines = Array.from({ length: 60 }, (_, i) => `<h2>Section ${i}</h2><p>Text</p>`).join('');
-    // Docs loads these two from elsewhere: a long page with many sections stands in for its text
-    await t.context.route('https://cdnjs.cloudflare.com/**', (route) => route.fulfill({
+    // A long page with many sections stands in for the text of Docs
+    await t.context.route('**/assets/vendor/*', (route) => route.fulfill({
       headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/javascript',
       body: /marked/.test(route.request().url()) ? `window.marked = { parse: () => ${JSON.stringify(lines)} };` : 'window.DOMPurify = { sanitize: (html) => html };',
     }));
@@ -64,6 +64,16 @@ module.exports = {
       t.is(`${name}: whose licenses`, ['Open WebUI Inc.', 'Tailwind Labs', 'Luca Burgio', 'Cole Bemis', 'Lucide Icons'].filter((who) => !got.license.includes('Copyright (c)') || !got.license.includes(who)), []);
     }
     t.is('what Google was asked for', asked.filter((url) => /(google|googleapis|gstatic)\.com$/.test(new URL(url).hostname)), []);
+  },
+  async 'Docs loads its scripts and draws its badges and diagrams from here, not from elsewhere'(t) {
+    const asked = [];
+    t.page.on('request', (request) => asked.push(new URL(request.url()).hostname));
+    await t.page.goto(new URL(PAGES.docs, t.page.url()).href);
+    await t.page.waitForSelector('#doc-content .doc-badge', { timeout: 8000 });
+    t.is('its badges', (await t.page.locator('.doc-badge').allTextContents()).some((text) => /^version\d+\.\d+\.\d+$/.test(text)), true);
+    await t.page.evaluate(() => document.querySelector('#doc-content code.language-mermaid').scrollIntoView());
+    await t.page.waitForSelector('.doc-diagram svg', { timeout: 15000 });
+    t.is('who was asked', [...new Set(asked)].filter((host) => !['127.0.0.1', 'raw.githubusercontent.com'].includes(host)), []);
   },
   async 'the picture for links to the site can be drawn'(t) {
     // scripts/render-og-image.js does it on GitHub, but only when the gallery has grown

@@ -330,7 +330,7 @@ window.TDPMock.add({
         { label: 'New Chat', icon: 'p-edit', run: () => T.chat('folder:' + f.id) },
         '-',
         { label: pinned ? 'Unpin' : 'Pin to Sidebar', icon: pinned ? 'p-unpin' : 'p-pin', run() { rows(pinned ? 'folders' : 'pinned').prepend(box); arrange(); T.save(); } },
-        { label: 'Edit', icon: 'p-edit', run: () => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description }) },
+        { label: 'Edit', icon: 'p-edit', run: () => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description, system: f.system, picture: f.picture }) },
         { label: 'Mark all as read', icon: 'check', run: () => readAll(box) },
         '-',
         { label: 'Delete', icon: 'p-trash', run: () => deleteFolder(f) },
@@ -509,13 +509,15 @@ window.TDPMock.add({
       const box = dialog(old ? 'Edit Folder' : 'Create Folder', 'w-[42rem]', inside(html`
         <div class="flex flex-col w-full mt-1"><label for="folder-name" class="${LABEL}">Folder Name</label><div class="flex items-center gap-2"><button type="button" class="flex size-7 shrink-0 items-center justify-center rounded-full text-base-500 hover:bg-base-50/40 dark:text-base-400 dark:hover:bg-base-800/40" aria-label="Change folder icon" data-tip="Change folder icon">${draft.icon || icon('p-folder', 'size-4')}</button><input id="folder-name" class="${FIELD}" type="text" autocomplete="off" placeholder="Enter folder name" value="${draft.name}" data-k="name"></div></div>
         <div class="my-2"><label for="folder-description" class="${LABEL}">Description</label><textarea placeholder="Enter description" class="${FIELD} resize-none" rows="1" id="folder-description" data-k="description">${draft.description}</textarea></div>
+        <div class="my-2"><label for="folder-system-prompt" class="${LABEL}">System Prompt</label><textarea placeholder="Write your model system prompt content here&#10;e.g.) You are Mario from Super Mario Bros, acting as an assistant." class="${FIELD} grow-text resize-none max-h-[200px] overflow-y-auto" rows="2" id="folder-system-prompt" data-k="system">${draft.system}</textarea></div>
+        <div class="flex justify-between w-full mt-1 items-center"><div id="folder-background-image-label" class="text-xs text-base-500">Folder Background Image</div><button type="button" aria-labelledby="folder-background-image-label folder-background-image-state" class="p-1 px-3 text-xs flex rounded-sm transition" data-picture><span class="ms-2 self-center" id="folder-background-image-state">${draft.picture ? 'Reset' : 'Upload'}</span></button></div>
         ${foot('Save')}`), () => {
         const name = (draft.name || '').trim();
         if (!name) { T.toast('Folder name cannot be empty.', 'error'); return; }
         T.closeModal();
         const f = old || { id: 'folder-' + folders.next, at: folders.next++, tab: 'Overview' };
-        Object.assign(f, { name, icon: draft.icon || '', description: draft.description || '' });
-        if (old) { redrawFolder(f); T.toast('Folder updated successfully'); return; }
+        Object.assign(f, { name, icon: draft.icon || '', description: draft.description || '', system: draft.system || '', picture: draft.picture || '' });
+        if (old) { redrawFolder(f); T.picture.draw(); T.toast('Folder updated successfully'); return; }
         folders.list.push(f);
         addFolder(f);
         fold(section('folders'), true);
@@ -523,6 +525,11 @@ window.TDPMock.add({
         chatsOf(f);
         T.save();
         if (draft.team || draft.chat) window.dispatchEvent(new CustomEvent('tdp:folder', { detail: { folder: f.id, team: draft.team, chat: draft.chat } }));
+      });
+      const state = box.querySelector('#folder-background-image-state');
+      on(box, 'click', '[data-picture]', () => {
+        const set = (url) => { draft.picture = url; state.textContent = url ? 'Reset' : 'Upload'; T.save(); };
+        if (draft.picture) set(''); else T.picture.choose(set);
       });
       const button = box.querySelector('[aria-label="Change folder icon"]');
       button.addEventListener('click', () => pickEmoji(button, (emoji) => { draft.icon = emoji; fill(button, emoji); T.save(); }));
@@ -651,7 +658,9 @@ window.TDPMock.add({
       Object.defineProperty(window.__tdpChats, 'folder:' + f.id, { configurable: true, enumerable: true, get: () => (folder(f.id) ? { title: f.name, html: folderPage(f).text } : undefined) });
       if (openFolder() === f) drawFolder(f);
     }
-    window.addEventListener('tdp:chat', () => folderTab(openFolder()));
+    window.addEventListener('tdp:chat', () => { folderTab(openFolder()); T.picture.draw(); });
+    // A folder's picture lies behind its page, in place of the one in Preferences
+    T.folderPicture = () => openFolder()?.picture;
     window.addEventListener('tdp:tasks', () => { const f = openFolder(); if (f && msgs.querySelector('.folder-view') && !msgs.querySelector('.folder-view [data-tasks]')) drawFolder(f); });
     // What is sent from a folder's page starts a chat in it, and so does a new chat with a folder picked below its box
     const send = window.__tdpChat.send;
@@ -676,7 +685,7 @@ window.TDPMock.add({
     const again = (f, change) => () => { change(); drawFolder(f); return false; };
     const ACTS = {
       icon: (f, button) => pickEmoji(button, (emoji) => { f.icon = emoji; redrawFolder(f); }),
-      edit: (f) => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description }),
+      edit: (f) => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description, system: f.system, picture: f.picture }),
       automations: () => T.open('automations'),
       tabs: (f, button) => T.menu(button, tabsNow().map((name) => ({ label: name, on: !(f.hide || []).includes(name), run: again(f, () => { f.hide = f.hide || []; if (f.hide.includes(name) || f.hide.length < tabsNow().length - 1) toggle(f.hide, name); }) })), { align: 'start' }),
       filter: (f, button) => T.menu(button, [{ title: 'Priority' }, ...PRIORITIES.map((label, i) => ({ label, icon: bars(i), on: (f.only || []).includes(i), run: again(f, () => { f.only = f.only || []; toggle(f.only, i); }) }))]),

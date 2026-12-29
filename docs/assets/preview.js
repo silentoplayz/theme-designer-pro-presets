@@ -46,9 +46,38 @@
   // for the locked ones, as with the designer's sliders (its setBase)
   function setBase(mode, base) {
     Object.assign(mode, base);
+    // The switch and the accents leave the shades alone
+    if (Object.keys(base).length && !['h', 'c', 'l'].some((key) => key in base)) return;
     Object.keys(mode.overrides || {}).forEach((step) => {
       if (!(mode.locks && mode.locks[step] === true)) delete mode.overrides[step];
     });
+  }
+
+  // The rest of the Core Palette tab: its switch, and the accents somebody set ('' is automatic)
+  const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  // What of a pick is one of these. It comes from a frame or a link, so everything is checked
+  function pickedLook(pick) {
+    const look = {};
+    if (typeof pick.paletteEnabled === 'boolean') look.paletteEnabled = pick.paletteEnabled;
+    ACCENTS.forEach(([key]) => { if (pick[key] === '' || isHex(pick[key])) look[key] = pick[key].toLowerCase(); });
+    return look;
+  }
+  // All of it for a link: 'on.ff8800..', with nothing between the dots for an automatic accent
+  const lookCode = (mode) => [mode.paletteEnabled === false ? 'off' : 'on', ...ACCENTS.map(([key]) => (isHex(mode[key]) ? mode[key].slice(1).toLowerCase() : ''))].join('.');
+  function readLook(code) {
+    const parts = typeof code === 'string' && /^(on|off)(\.([0-9a-f]{6})?){3}$/.test(code) ? code.split('.') : null;
+    return parts ? Object.assign({ paletteEnabled: parts[0] === 'on' }, ...ACCENTS.map(([key], i) => ({ [key]: parts[i + 1] ? '#' + parts[i + 1] : '' }))) : {};
+  }
+  // As the controls show it. `auto`: what each accent is without one of its own, as a color field takes it
+  function lookNow(mode, modeKey) {
+    const m = mode || {}, on = m.paletteEnabled !== false;
+    const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const auto = ACCENTS.map(([, , shift]) => {
+      brush.fillStyle = accentColor(Number(m.h) || 0, on ? Number(m.c) || 0 : 0, modeKey !== 'light', shift);
+      brush.fillRect(0, 0, 1, 1);
+      return '#' + [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
+    });
+    return Object.assign({ paletteEnabled: on, auto }, ...ACCENTS.map(([key]) => ({ [key]: isHex(m[key]) ? m[key].toLowerCase() : '' })));
   }
 
   // Whether an animation takes the theme's colors, as scripts/canvas-script.js tells
@@ -854,6 +883,22 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .td-slider input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
 .td-row { display: flex; justify-content: flex-end; margin-top: 18px; }
 .td-btn { padding: 7px 14px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.6875rem; font-weight: 700; }
+.td-accents-head { display: flex; justify-content: space-between; margin: 24px 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--td-text); }
+.td-accents-head span { cursor: pointer; }
+.td-accents-head output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
+.td-accents { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.td-accent { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--td-line); border-radius: 16px; }
+.td-accent.on { border-color: var(--td-accent); }
+.td-accent code { flex: 1; font: 500 0.625rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-text); }
+.td-auto { padding: 4px; border: 0; background: none; border-radius: 6px; font-size: 0.875rem; line-height: 1; opacity: 0.4; }
+.td-auto:hover { opacity: 1; }
+.td-accent:not(.on) .td-auto { visibility: hidden; }
+.td-swatch { position: relative; flex: none; width: 40px; height: 40px; }
+.td-swatch span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.5rem; font-weight: 800; color: rgb(${isLight ? '255 255 255 / 0.9' : '0 0 0 / 0.7'}); pointer-events: none; }
+.td-swatch input { appearance: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: none; cursor: pointer; }
+.td-swatch input::-webkit-color-swatch-wrapper { padding: 0; }
+.td-swatch input::-webkit-color-swatch { border: 2px solid rgb(128 128 128 / 0.3); border-radius: 10px; }
+.td-swatch input::-moz-color-swatch { border: 2px solid rgb(128 128 128 / 0.3); border-radius: 10px; }
 .td-steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
 .td-steps i { display: grid; place-items: center; height: 40px; border: 1px solid var(--td-line); border-radius: 8px; font: 700 0.6875rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .td-note { max-width: 46rem; font-size: 0.8125rem; line-height: 1.6; color: var(--td-text); }
@@ -2527,6 +2572,7 @@ ${DRAW.script()}
   };
   function ownTab() { var tab = TABS[designer.part]; return tab && (designer.lists || tab.alone) ? tab : null; }
   var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
+  var ACCENTS = [['accent', 'Accent'], ['accent2', 'Accent 2'], ['accent3', 'Accent 3']];
   function title(name, count) { return '<div class="td-title">' + name + (count ? ' <span>| ' + count + '</span>' : '') + '</div>'; }
   function card(kind, file, inside, off) {
     return '<button type="button" class="td-card" data-pick="' + kind + '" data-file="' + esc(file) + '" aria-pressed="false"' + (off ? ' disabled title="' + esc(off) + '"' : '') + '>' + inside + '</button>';
@@ -2539,7 +2585,10 @@ ${DRAW.script()}
     if (ownTab()) return '';
     if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
     if (designer.part === 'lch') {
-      return title('Core Palette') + '<div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
+      return '<div class="td-title td-bar"><span class="td-name">Core Palette</span><label class="td-switch" data-tip="Enable or disable the generated color palette for this mode"><input type="checkbox" data-palette-on> Enabled</label></div><div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
+        '<div class="td-accents-head"><span data-accents-reset data-tip="Double-click to reset all three to automatic">Accent Colors</span><output data-accents></output></div><div class="td-accents">' + ACCENTS.map(function (a) {
+          return '<div class="td-accent"><code>' + a[1] + '</code><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label></div>';
+        }).join('') + '</div>' +
         '<div class="td-row"><button type="button" class="td-btn" data-random>✦ Randomize</button></div></div>' +
         '<div style="height:22px"></div>' + title('OKLCH Tonal Ramp') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i>'; }).join('') + '</div>';
     }
@@ -2575,6 +2624,18 @@ ${DRAW.script()}
       if (k === 'h') host.style.setProperty('--td-hue', v);
       host.querySelector('[data-out="' + k + '"]').textContent = k === 'h' ? Math.round(v) + '°' : k === 'c' ? (v / 1000).toFixed(3) : Math.round(v) + '%';
     });
+    var isOn = host.querySelector('[data-palette-on]');
+    if (isOn && now.auto) {
+      isOn.checked = now.paletteEnabled;
+      ACCENTS.forEach(function (a, i) {
+        var input = host.querySelector('[data-accent="' + a[0] + '"]'), color = now[a[0]] || now.auto[i], row = input.closest('.td-accent');
+        if (input.value !== color) input.value = color;
+        row.classList.toggle('on', !!now[a[0]]);
+        input.previousElementSibling.textContent = now[a[0]] ? '' : 'Auto';
+      });
+      var set = ACCENTS.filter(function (a) { return now[a[0]]; }).length;
+      host.querySelector('[data-accents]').textContent = set ? set + ' set' : 'Auto';
+    }
     if (ownTab()) ownTab().show(now);
   }
 
@@ -2659,6 +2720,10 @@ ${DRAW.script()}
         main.querySelector('[data-part="' + designer.part + '"]').focus({ preventScroll: true });
       } else if (b.dataset.mode) {
         if (b.getAttribute('aria-checked') !== 'true') pick({ mode: b.dataset.mode });
+      } else if (b.dataset.accentReset) {
+        var auto = {};
+        auto[b.dataset.accentReset] = '';
+        pick(auto);
       } else if (b.dataset.random !== undefined) {
         pick({ h: Math.floor(Math.random() * 360), c: 10 + Math.floor(Math.random() * 55) });
       } else if (b.dataset.pick && b.getAttribute('aria-pressed') !== 'true') {
@@ -2668,10 +2733,15 @@ ${DRAW.script()}
       }
     });
     main.addEventListener('input', function (e) {
-      if (!e.target.dataset.slide) return;
-      var change = {};
-      change[e.target.dataset.slide] = Number(e.target.value);
+      var set = e.target.dataset, change = {};
+      if (set.slide) change[set.slide] = Number(e.target.value);
+      else if (set.accent) change[set.accent] = e.target.value;
+      else if (set.paletteOn !== undefined) change.paletteEnabled = e.target.checked;
+      else return;
       pick(change);
+    });
+    main.addEventListener('dblclick', function (e) {
+      if (e.target.closest('[data-accents-reset]')) pick({ accent: '', accent2: '', accent3: '' });
     });
     main.addEventListener('tdp:pick', function (e) { pick(e.detail); });
     q.addEventListener('input', nav);
@@ -2813,6 +2883,10 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   window.TDPEngine = {
     themeVars,
     setBase,
+    pickedLook,
+    lookCode,
+    readLook,
+    lookNow,
     followsTheme,
     gradientLayers,
     applyGradientToEl,
@@ -3079,7 +3153,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   // { settings, paint(settings, light) }
   function mockOverEffect(defaultMode, inUse, kept, controls = [], behind = null) {
     const before = kept && designer ? designer.now() : null;
-    effectPalette = before && { h: before.h, c: before.c, l: before.l };
+    effectPalette = before && Object.assign({ h: before.h, c: before.c, l: before.l }, pickedLook(before));
     let surfaces = SURFACES.read(before && before.surfaces);
     // Without one, the builder keeps the last, turned off
     let gradient = behind ? behind.settings : GRADIENT.clean({ ...(before && before.gradientSettings), gradientEnabled: false });
@@ -3099,7 +3173,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     controlsEl.append(pills, ...controls);
     addMockNote();
     designer = {
-      now: () => Object.assign({}, plain, effectPalette, inUse(gradient), { gradientSettings: gradient, surfaces: SURFACES.now(surfaces) }),
+      now: () => Object.assign({}, plain, effectPalette, lookNow(Object.assign({}, plain, effectPalette), shown), inUse(gradient), { gradientSettings: gradient, surfaces: SURFACES.now(surfaces) }),
       tune(palette) {
         effectPalette = Object.assign({}, plain, effectPalette, palette);
         return themeVars(effectPalette, shown);
@@ -3218,7 +3292,7 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
       const first = present.includes(modeNow(kept)) ? modeNow(kept) : present[0];
       let frame = null, shown = first, pills = null;
       designer = {
-        now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
+        now: () => ({ ...lookNow(theme[shown], shown), h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
         tune(palette) {
           setBase(theme[shown], palette);
           return themeVars(theme[shown], shown);

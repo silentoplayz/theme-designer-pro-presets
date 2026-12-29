@@ -96,6 +96,7 @@
         const m = cur(), r = ref(), on = { fx: isOn(m, 'fx'), gradient: isOn(m, 'gradient') };
         return {
           surfaces: Surfaces.now(m),
+          ...E.lookNow(m, state.mode),
           h: m.h, c: m.c, l: m.l, theme: state.preset,
           fx: on.fx && r.fx || '', gradient: on.gradient && presetGradient(state.mode) || '', gradientSettings: G.clean(m), on,
           changed: JSON.stringify(state.modes) !== clean,
@@ -159,9 +160,31 @@
     $('ramp').innerHTML = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950']
       .map((s) => `<i style="background:${vars['--color-gray-' + s]}" title="--color-gray-${s}"></i>`).join('');
     document.documentElement.style.setProperty('--studio-h', m.h);
+    syncAccents();
     // What a gradient fades toward in its builder
     $('gradient-builder').style.setProperty('--color-gray-900', vars['--color-gray-900']);
     syncPaletteNote();
+  }
+
+  // The palette's switch and the accents. A browser can still have the page from before they were there
+  const ACCENTS = [['accent', 'Accent'], ['accent2', 'Accent 2'], ['accent3', 'Accent 3']];
+  const accents = $('accents'), paletteOn = $('palette-on');
+  if (accents) {
+    accents.innerHTML = ACCENTS.map(([key, name]) => `<div class="accent-item"><label><input type="color" data-accent="${key}"><span>${name}</span><small></small></label><button type="button" data-auto="${key}" aria-label="Set ${name} back to automatic" title="Back to automatic">⟲</button></div>`).join('');
+    accents.addEventListener('input', (e) => setPalette(e.target.dataset.accent, e.target.value));
+    accents.addEventListener('click', (e) => { const b = e.target.closest('[data-auto]'); if (b) setPalette(b.dataset.auto, ''); });
+    paletteOn.addEventListener('change', () => setPalette('paletteEnabled', paletteOn.checked));
+  }
+  function syncAccents() {
+    if (!accents) return;
+    const now = E.lookNow(cur(), state.mode);
+    paletteOn.checked = now.paletteEnabled;
+    ACCENTS.forEach(([key], i) => {
+      const input = accents.querySelector(`[data-accent="${key}"]`), color = now[key] || now.auto[i], item = input.closest('.accent-item');
+      if (input.value !== color) input.value = color;
+      item.querySelector('small').textContent = now[key] || 'Auto';
+      item.querySelector('button').hidden = !now[key];
+    });
   }
 
   // What keeps the sliders from showing much, so that they don't look broken
@@ -172,7 +195,7 @@
     const over = isOn(m, 'gradient') && m.gradientIntensity >= 50 ? 'The gradient covers most of the page'
       : hasFx && !follows.theme ? 'This animation keeps its own colors' : '';
     const note = $('palette-note');
-    note.textContent = [
+    note.textContent = m.paletteEnabled === false ? 'The palette is off, so this mode has Open WebUI\'s own grays and the sliders show nothing.' : [
       Object.keys(m.overrides || {}).length ? 'These shades were picked by hand. Moving a slider replaces them.' : '',
       over && over + ', so the sliders show less here. Pick None under Background to see the palette on the page.',
     ].filter(Boolean).join(' ');
@@ -839,7 +862,7 @@
     MODES.forEach((k) => {
       const background = {};
       OWN_FIELDS.forEach((f) => { background[f] = clone(modes[k][f]); });
-      state.came[k] = { background, shades: Object.keys(modes[k].overrides || {}).length, surfaces: Surfaces.code(modes[k]) };
+      state.came[k] = { background, shades: Object.keys(modes[k].overrides || {}).length, surfaces: Surfaces.code(modes[k]), look: E.lookCode(modes[k]) };
     });
     startFrom(state);
     if (overrides) applyShared(overrides);
@@ -1014,6 +1037,7 @@
       if (state.came[k] && Object.keys(m.overrides || {}).length < state.came[k].shades) e.r = 1;
       if (on.fx && r.cfg && Object.keys(r.cfg).length) e.t = r.cfg;
       if (Surfaces.code(m) !== (came ? came.surfaces : 'solid')) e.s = Surfaces.code(m);
+      if (E.lookCode(m) !== (came ? came.look : 'on...')) e.a = E.lookCode(m);
       out.m[k] = e;
     });
     if (made.length) out.gm = made.map((text) => JSON.parse(text));
@@ -1049,7 +1073,7 @@
       m.c = clamp(e.c, 0, 150, m.c);
       m.l = clamp(e.l, 0, 100, m.l);
       if (e.r) E.setBase(m, {});
-      Object.assign(m, Surfaces.decode(e.s));
+      Object.assign(m, Surfaces.decode(e.s), E.readLook(e.a));
       state.refs[k] = {};
       if (!e.keep && !e.kg) m.gradientEnabled = false;
       if (!e.keep && !e.kf) Object.assign(m, { canvasEnabled: false, canvasScript: '' });
@@ -1161,6 +1185,7 @@
       if (item && !UI.fxBlocked(item)) await applyFx(item);
     }
     if (hash.get('surfaces')) targets().forEach((k) => Object.assign(state.modes[k], Surfaces.decode(hash.get('surfaces'))));
+    if (hash.get('look')) targets().forEach((k) => Object.assign(state.modes[k], E.readLook(hash.get('look'))));
     if (hash.get('h')) {
       targets().forEach((k) => {
         state.modes[k].h = clamp(hash.get('h'), 0, 360, state.modes[k].h);

@@ -350,7 +350,7 @@
     }
     const surfaces = p.surfaces && window.TDPSurfaces.picked(p.surfaces);
     if (surfaces) return { surfaces };
-    const palette = {};
+    const palette = window.TDPEngine.pickedLook(p);
     for (const [key, max] of [['h', 360], ['c', 150], ['l', 100]]) {
       if (typeof p[key] === 'number' && p[key] >= 0 && p[key] <= max) palette[key] = p[key];
     }

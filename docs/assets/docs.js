@@ -83,6 +83,15 @@
     });
     root.querySelectorAll('img[src]').forEach((img) => {
       const src = img.getAttribute('src');
+      // A badge is drawn here instead of by shields.io: label-message-color, with -- for a hyphen and _ for a space
+      const badge = /^https:\/\/img\.shields\.io\/badge\/([^?#]+)/.exec(src);
+      if (badge) {
+        const say = decodeURIComponent(badge[1]).replace(/--/g, '\0').split('-').slice(0, -1).map((part) => part.replace(/_/g, ' ').replace(/\0/g, '-'));
+        const span = Object.assign(document.createElement('span'), { className: 'doc-badge' });
+        say.forEach((part) => span.append(Object.assign(document.createElement('span'), { textContent: part })));
+        img.replaceWith(span);
+        return;
+      }
       if (!/^(https?:|data:)/.test(src)) img.src = RAW + resolve(file, src);
       img.loading = 'lazy';
     });
@@ -108,8 +117,7 @@
   // GitHub draws the files' mermaid blocks, so this does too. The library is
   // large: it loads once a diagram is near the screen. Until then, and if it
   // doesn't load, a diagram stays as its text.
-  const MERMAID = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.17.2/mermaid.min.js';
-  const MERMAID_HASH = 'sha512-vVGqEG+fvZZAmwA11LG1aLNuXQnraqZPVkL17zv1/0qDtAmoPl70hXI6oZZI4IL57LgjerTteCCpTs1pKIWLmw==';
+  const MERMAID = '../assets/vendor/mermaid.js';
   let mermaidLoading = null, drawn = 0;
 
   // The site's colors as the library reads them, which knows no oklch()
@@ -126,7 +134,7 @@
   function loadMermaid() {
     if (mermaidLoading) return mermaidLoading;
     mermaidLoading = new Promise((loaded, failed) => {
-      const script = Object.assign(document.createElement('script'), { src: MERMAID, integrity: MERMAID_HASH, crossOrigin: 'anonymous', onload: loaded });
+      const script = Object.assign(document.createElement('script'), { src: MERMAID, onload: loaded });
       script.onerror = () => { script.remove(); mermaidLoading = null; failed(new Error('mermaid didn\'t load')); };
       document.head.append(script);
     }).then(() => {
@@ -165,9 +173,11 @@
 
   function render(md, file) {
     const html = DOMPurify.sanitize(marked.parse(md, { gfm: true }), { ADD_ATTR: ['target'] });
-    content.innerHTML = html;
-    alerts(content);
-    rewriteLinks(content, file);
+    // In a template nothing loads yet, so what is replaced there is never asked for
+    const text = Object.assign(document.createElement('template'), { innerHTML: html }).content;
+    alerts(text);
+    rewriteLinks(text, file);
+    content.replaceChildren(text);
     nearDiagrams.disconnect();
     content.querySelectorAll('pre > code.language-mermaid').forEach((code) => nearDiagrams.observe(code.parentElement));
     const slug = slugger();
@@ -324,7 +334,7 @@
   });
 
   if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
-    content.innerHTML = '<p>The documentation needs two scripts from cdnjs.cloudflare.com that didn\'t load. You can read it <a href="' + REPO + '/tree/main/event-function#readme">on GitHub</a>.</p>';
+    content.innerHTML = '<p>The documentation needs two scripts that didn\'t load. You can read it <a href="' + REPO + '/tree/main/event-function#readme">on GitHub</a>.</p>';
     return;
   }
   route();

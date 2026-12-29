@@ -242,18 +242,23 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
       }
       function picture() {
         let box = app.querySelector(':scope > .chat-bg');
-        if (!look.picture) { box?.remove(); return; }
+        const url = T.folderPicture?.() || look.picture;
+        if (!url) { box?.remove(); return; }
         if (!box) app.prepend(box = T.el(T.html`<div class="owui chat-bg" aria-hidden="true"><div class="pointer-events-none absolute top-0 start-0 w-full h-full bg-cover bg-center bg-no-repeat"></div><div class="pointer-events-none absolute top-0 start-0 w-full h-full bg-linear-to-t from-base-0/95 to-base-0/80 dark:from-base-900/90 dark:to-base-900/65 z-0"></div></div>`));
-        box.firstElementChild.style.backgroundImage = `url("${look.picture}")`;
+        box.firstElementChild.style.backgroundImage = `url("${url}")`;
       }
       // Its button: Upload, or Reset while there is one. `done` draws the row again
       T.picture = {
         url: () => look.picture,
         smaller,
+        draw: picture,
         name: () => (look.picture ? 'Reset' : 'Upload'),
         press(done) {
           const set = (to) => { look.picture = to; picture(); T.save(); window.dispatchEvent(new Event('tdp:picture')); done(); };
-          if (look.picture) { set(''); return; }
+          if (look.picture) set(''); else T.picture.choose(set);
+        },
+        // Asks for a file, and gives its address to `set`
+        choose(set) {
           const field = T.el(T.html`<input type="file" accept="image/*" hidden>`);
           field.addEventListener('change', () => {
             const file = field.files[0];

@@ -33,6 +33,8 @@
     tuned: false,
     // The same for its Surfaces: null as long as nobody has changed them
     surfaces: null,
+    // And for its palette's switch and accents
+    look: null,
   };
   const OWN = { id: 'own' };  // the background the theme came with
   // One made in the preview's Gradient tab is { settings }, with own: true over the theme's own animation
@@ -45,14 +47,14 @@
     designer: {
       catalog: () => catalog,
       now: () => ({
-        h: state.h, c: state.c, l: state.l,
+        ...E.lookNow(mode(), state.mode), h: state.h, c: state.c, l: state.l,
         theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientFile(),
         own: state.bg === OWN && !!(ownFx() || ownGradient()), gradientSettings: gradientNow(), surfaces: Surfaces.now(mode()),
       }),
       pick(what) {
         if (what.mode) setMode(what.mode);
         else if (what.theme) pickTheme(what.theme);
-        else if (what.palette) { Object.assign(state, what.palette); onPalette(false); }
+        else if (what.palette) setPalette(what.palette);
         else if (what.surfaces) setSurfaces(what.surfaces);
         else if (what.gradientSettings) changeGradient(what.gradientSettings);
         else setBackground(BACKGROUNDS.find((b) => (what.none ? b.id === 'none' : what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
@@ -74,7 +76,7 @@
   }
 
   function mode() {
-    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l }, state.surfaces);
+    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l }, state.look, state.surfaces);
   }
 
   // What the builder in the preview's Themes tab shows, also while there is none
@@ -184,8 +186,23 @@
     if (bg.fx) p.set('fx', bg.fx);
     if (bg.gradient) p.set('gradient', bg.gradient);
     if (state.surfaces) p.set('surfaces', Surfaces.code(state.surfaces));
+    if (state.look) p.set('look', E.lookCode(mode()));
     if (bg.settings && bg.settings.gradientEnabled) p.set('gradient', gradientFile() || JSON.stringify(G.short(bg.settings)));
     $('to-studio').href = 'studio/#' + p.toString();
+  }
+
+  // Out of the preview's Themes tab
+  function setPalette({ h, c, l, ...look }) {
+    if (Object.keys(look).length) state.look = Object.assign({}, state.look, look);
+    if (h === undefined && c === undefined && l === undefined) { updateStudioLink(); pushVars(); return; }
+    Object.assign(state, { h: h ?? state.h, c: c ?? state.c, l: l ?? state.l });
+    onPalette(false);
+  }
+  // This page has no switch for the palette, so its sliders turn it on
+  function slide(change) {
+    Object.assign(state, change);
+    if (mode().paletteEnabled === false) state.look = Object.assign({}, state.look, { paletteEnabled: true });
+    onPalette(false);
   }
 
   function onPalette(persist) {
@@ -200,8 +217,8 @@
     pushVars();
   }
 
-  hue.addEventListener('input', () => { state.h = Number(hue.value); onPalette(false); });
-  chroma.addEventListener('input', () => { state.c = Number(chroma.value); onPalette(false); });
+  hue.addEventListener('input', () => slide({ h: Number(hue.value) }));
+  chroma.addEventListener('input', () => slide({ c: Number(chroma.value) }));
   hue.addEventListener('change', () => onPalette(true));
   chroma.addEventListener('change', () => onPalette(true));
 
@@ -209,7 +226,7 @@
     const had = state.theme || state.surfaces;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
-    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false, surfaces: null });
+    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false, surfaces: null, look: null });
     if (state.bg === OWN) state.bg = BACKGROUNDS[0];
     syncControls();
     syncChips();
@@ -258,7 +275,7 @@
     if (token !== themeToken) return;
     state.theme = { file: item.file, modes };
     state.tuned = false;
-    state.surfaces = null;
+    state.surfaces = state.look = null;
     state.bg = OWN;
     takeThemePalette();
     syncChips();

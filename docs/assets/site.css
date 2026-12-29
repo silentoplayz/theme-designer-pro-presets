@@ -1996,6 +1996,18 @@ iframe { color-scheme: normal; }
   --track: linear-gradient(90deg, oklch(0.16 0.03 var(--studio-h, 265)), oklch(0.98 0.03 var(--studio-h, 265)));
 }
 
+#randomize { justify-self: start; }
+.accents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.accent-item { position: relative; border: 1px solid var(--line); border-radius: var(--r-md); }
+.accent-item label { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 0 8px; padding: 8px; font-size: 0.72rem; color: var(--text-2); cursor: pointer; }
+.accent-item input { appearance: none; grid-row: span 2; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px; overflow: hidden; background: none; cursor: pointer; }
+.accent-item input::-webkit-color-swatch-wrapper { padding: 0; }
+.accent-item input::-webkit-color-swatch { border: 0; }
+.accent-item input::-moz-color-swatch { border: 0; }
+.accent-item small { font-family: var(--mono); font-size: 0.62rem; color: var(--faint); }
+.accent-item button { position: absolute; top: 4px; right: 4px; padding: 2px 4px; border: 0; background: none; font-size: 0.8rem; line-height: 1; color: var(--muted); }
+.accent-item button:hover { color: var(--text); }
+.accent-item button[hidden] { display: none; }
 .mini-ramp {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -2117,6 +2129,9 @@ iframe { color-scheme: normal; }
 }
 /* None, as the first gradient: a line through an empty one */
 .fx-pick button[data-off] .fx-dot { background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--faint) 0 calc(50% + 0.5px), transparent 0) var(--surface-2); box-shadow: 0 0 0 1px var(--faint) inset; }
+.doc-badge { display: inline-flex; overflow: hidden; border: 1px solid var(--line-2); border-radius: 6px; font-size: 0.72rem; line-height: 1.8; vertical-align: middle; }
+.doc-badge span { padding: 0 8px; color: var(--text-2); }
+.doc-badge span + span { background: var(--accent-soft); color: var(--text); }
 .fx-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-row-tag { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }
 

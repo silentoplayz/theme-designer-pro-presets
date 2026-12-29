@@ -157,4 +157,49 @@ module.exports = {
     await frame.locator('[data-slide="h"]').evaluate((e) => { e.value = 159; e.dispatchEvent(new Event('input', { bubbles: true })); });
     await t.until('the shades', async () => { const n = changed(before, await inMock(t)); return n === 4 || n; });
   },
+  async 'the palette\'s switch and accents are the same in the panel and in the mock, and a reload and a link keep them'(t) {
+    await start(t, 'sapphire.json');
+    const vars = async () => (await t.mock()).evaluate(() => { const css = getComputedStyle(document.documentElement); return ['--tdp-accent', '--tdp-accent-2', '--app-base-500'].map((name) => css.getPropertyValue(name).trim()); });
+    const panel = () => t.page.evaluate(() => [document.getElementById('palette-on').checked, ...[...document.querySelectorAll('#accents small')].map((el) => el.textContent)]);
+    const tab = async () => (await t.mock()).evaluate(() => [document.querySelector('[data-palette-on]').checked, document.querySelector('[data-accents]').textContent, ...[...document.querySelectorAll('.td-swatch span')].map((el) => el.textContent)]);
+    const same = (what, read, want) => t.until(what, async () => { const got = JSON.stringify(await read()); return got === JSON.stringify(want) || got; });
+    const color = (root, selector, value) => root.evaluate(([s, v]) => { const el = document.querySelector(s); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }, [selector, value]);
+    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="lch"]').click(); });
+    await same('the panel at first', panel, [true, 'Auto', 'Auto', 'Auto']);
+    const [, second, gray] = await vars();
+    if (/ 0(\.0+)? 0\)$/.test(gray)) throw new Error('the theme has no color to begin with: ' + gray);
+    await color(await t.mock(), '[data-accent="accent"]', '#ff8800');
+    await same('the panel after a color in the mock', panel, [true, '#ff8800', 'Auto', 'Auto']);
+    await color(t.page, '#accents [data-accent="accent2"]', '#00aa88');
+    await same('the tab after a color in the panel', tab, [true, '2 set', '', '', 'Auto']);
+    await same('the accents of the mock', async () => (await vars()).slice(0, 2), ['#ff8800', '#00aa88']);
+    await (await t.mock()).evaluate(() => document.querySelector('[data-accent-reset="accent2"]').click());
+    await same('one back to automatic', panel, [true, '#ff8800', 'Auto', 'Auto']);
+    await t.until('its color', async () => { const got = (await vars())[1]; return got === second || got; });
+    await (await t.mock()).evaluate(() => document.querySelector('[data-palette-on]').click());
+    await same('the panel without a palette', panel, [false, '#ff8800', 'Auto', 'Auto']);
+    await t.until('a gray without color', async () => { const got = (await vars())[2]; return / 0(\.0+)? 0\)$/.test(got) || got; });
+    has('the hint', await hint(t), 'The palette is off');
+    await t.page.waitForTimeout(400); // a save waits that long
+    const saved = await t.page.evaluate(() => localStorage.getItem('tdp-studio'));
+    await t.page.reload();
+    await same('the panel after a reload', panel, [false, '#ff8800', 'Auto', 'Auto']);
+    await t.page.evaluate(() => localStorage.clear());
+    await t.page.goto(t.page.url().split('#')[0] + '?link#s=' + Buffer.from(saved).toString('base64url'));
+    await same('the panel after a link', panel, [false, '#ff8800', 'Auto', 'Auto']);
+  },
+  async 'accents picked on the home page go along to the Studio, and its sliders turn a palette that is off back on'(t) {
+    await t.page.goto(new URL('../', t.page.url()).href);
+    const inMock = async (run) => (await t.mock()).evaluate(run);
+    await t.mock();
+    await t.page.click('#show-themes');
+    await t.until('the tab', () => inMock(() => Boolean(document.querySelector('[data-part="lch"]')) || 'not there'));
+    await inMock(() => { document.querySelector('[data-part="lch"]').click(); const el = document.querySelector('[data-accent="accent3"]'); el.value = '#aa00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-palette-on]').click(); });
+    const link = () => t.page.evaluate(() => new URLSearchParams(document.getElementById('to-studio').hash.slice(1)).get('look'));
+    await t.until('the link', async () => { const got = await link(); return got === 'off...aa00ff' || String(got); });
+    await t.page.evaluate(() => { const hue = document.getElementById('hue'); hue.value = 30; hue.dispatchEvent(new Event('input', { bubbles: true })); });
+    await t.until('the link after a slider', async () => { const got = await link(); return got === 'on...aa00ff' || String(got); });
+    await t.page.goto(await t.page.evaluate(() => document.getElementById('to-studio').href));
+    await t.until('the Studio', async () => { const got = await t.page.evaluate(() => document.querySelectorAll('#accents small')[2]?.textContent); return got === '#aa00ff' || String(got); });
+  },
 };
