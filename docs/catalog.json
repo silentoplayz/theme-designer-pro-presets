@@ -289,7 +289,7 @@
       "file": "ascii_dragon.json",
       "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -439,7 +439,7 @@
       "file": "ascii_hallows_eve.json",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "dateAdded": "2026-10-31T18:07:49-04:00",
       "modes": {
         "dark": {
@@ -730,7 +730,7 @@
       "file": "ascii_murmuration.json",
       "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -927,7 +927,7 @@
       "file": "ascii_revelation.json",
       "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1077,7 +1077,7 @@
       "file": "ascii_specter.json",
       "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1180,7 +1180,7 @@
       "file": "ascii_starry_night.json",
       "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1283,7 +1283,7 @@
       "file": "ascii_tree_of_life.json",
       "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1386,7 +1386,7 @@
       "file": "ascii_wallpapers_alpine_dawn.json",
       "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1489,7 +1489,7 @@
       "file": "ascii_wallpapers_aurora.json",
       "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1592,7 +1592,7 @@
       "file": "ascii_wallpapers_autumn_leaves.json",
       "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1695,7 +1695,7 @@
       "file": "ascii_wallpapers_bamboo_grove.json",
       "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1798,7 +1798,7 @@
       "file": "ascii_wallpapers_cloud_drift.json",
       "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -1901,7 +1901,7 @@
       "file": "ascii_wallpapers_digital_rain.json",
       "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2004,7 +2004,7 @@
       "file": "ascii_wallpapers_ember_dunes.json",
       "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2107,7 +2107,7 @@
       "file": "ascii_wallpapers_fireflies.json",
       "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2210,7 +2210,7 @@
       "file": "ascii_wallpapers_honu_lagoon.json",
       "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2313,7 +2313,7 @@
       "file": "ascii_wallpapers_jellyfish.json",
       "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2416,7 +2416,7 @@
       "file": "ascii_wallpapers_koi_pond.json",
       "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2519,7 +2519,7 @@
       "file": "ascii_wallpapers_lava_lamp.json",
       "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2622,7 +2622,7 @@
       "file": "ascii_wallpapers_moonlit.json",
       "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2725,7 +2725,7 @@
       "file": "ascii_wallpapers_morning_tide.json",
       "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2828,7 +2828,7 @@
       "file": "ascii_wallpapers_night_rain.json",
       "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -2931,7 +2931,7 @@
       "file": "ascii_wallpapers_paper_boats.json",
       "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3034,7 +3034,7 @@
       "file": "ascii_wallpapers_retro_sunset.json",
       "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3137,7 +3137,7 @@
       "file": "ascii_wallpapers_sakura.json",
       "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3240,7 +3240,7 @@
       "file": "ascii_wallpapers_sky_lanterns.json",
       "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3343,7 +3343,7 @@
       "file": "ascii_wallpapers_snowfall.json",
       "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3446,7 +3446,7 @@
       "file": "ascii_wallpapers_spiral_galaxy.json",
       "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3549,7 +3549,7 @@
       "file": "ascii_wallpapers_windy_meadow.json",
       "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
@@ -3652,7 +3652,7 @@
       "file": "ascii_wonderland_syndrome.json",
       "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {
