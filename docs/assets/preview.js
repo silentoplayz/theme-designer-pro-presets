@@ -10,6 +10,16 @@
 
   // The mock's logo resolves against this script, so it loads from any page
   const LOGO = new URL('owui-logo.png', (document.currentScript && document.currentScript.src) || location.href).href;
+  // Every rebuild of the mock would ask for it again, and one answer that doesn't come leaves empty boxes. So it
+  // is loaded once, and each frame gets it along. Until then, and where fetch can't, the address does
+  let logoRule = '';
+  if (/^http/.test(LOGO) && typeof fetch === 'function') {
+    fetch(LOGO).then((answer) => (answer.ok ? answer.blob() : Promise.reject(new Error(answer.status)))).then((file) => {
+      const reader = new FileReader();
+      reader.onload = () => { logoRule = `img[src="${LOGO}"]{content:url("${reader.result}")}[data-face]{background-image:url("${reader.result}")!important}`; };
+      reader.readAsDataURL(file);
+    }).catch(() => {});
+  }
 
   // ---- OKLCH palette math (mirrors the designer's generator) ----
 
@@ -610,6 +620,7 @@
     return `<!DOCTYPE html>
 <html dir="ltr" class="${htmlClass}" data-theme="${htmlClass}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>${logoRule}</style>
 <style>
 :root {
 ${varLines}
