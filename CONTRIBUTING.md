@@ -125,7 +125,7 @@ The easiest way to submit a theme — **no git required**:
 
 1. Export your theme from Theme Designer Pro: in the **Themes** tab, press **↓** (Export theme) on its card in the Theme Gallery
 2. Open a [Theme Submission issue](https://github.com/silentoplayz/theme-designer-pro-presets/issues/new?template=theme-submission.yml)
-3. Paste the JSON from the file and fill in the name, description and author credit
+3. Paste the JSON from the file and fill in the name, description and author credit. The theme's version, the Open WebUI version it was made on and its repository are optional: a field you leave empty takes what the JSON says
 4. Submit. A bot validates it and opens a PR for you
 
 The bot will comment on your issue with the result:

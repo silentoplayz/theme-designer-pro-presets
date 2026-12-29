@@ -223,7 +223,7 @@ Themes without a `version` field default to `"0.0.0"`. Empty `author` and `descr
 
 ## `process-submission.js`
 
-Parses a GitHub Issue body (from the `theme-submission` issue template), extracts the embedded theme JSON, generates a clean filename, adds repository metadata (`updateUrl`, `version`), and writes the theme file to `themes/`.
+Parses a GitHub Issue body (from the `theme-submission` issue template), extracts the embedded theme JSON, generates a clean filename, sets `updateUrl`, takes the name, author, description, `version`, `targetVersion` and `repositoryUrl` from the form (an empty field leaves what the JSON says), and writes the theme file to `themes/`.
 
 Before it writes anything, the theme has to pass what `validate.js` checks in every theme, with a name that no theme in the gallery has. Otherwise it writes nothing, and the workflow answers in the issue with what to fix. A name without a letter from a to z or a digit gives the file `theme_<issue number>.json`.
 

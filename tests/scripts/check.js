@@ -32,8 +32,9 @@ function test(name, run) {
 const mode = (more) => ({ h: 200, c: 10, l: 16, ...more });
 const whole = (more, inModes) => ({ name: 'Reef', dark: mode(inModes), light: mode(inModes), ...more });
 // An issue as GitHub makes it of the form
-const issue = (theme, { name = 'Coral Reef', author = '@diver' } = {}) => ['### Theme Name', '', name, '', '### Theme JSON', '', '```json',
+const issue = (theme, { name = 'Coral Reef', author = '@diver', version = '_No response_', target = '_No response_', repository = '_No response_' } = {}) => ['### Theme Name', '', name, '', '### Theme JSON', '', '```json',
   typeof theme === 'string' ? theme : JSON.stringify(theme, null, 2), '```', '', '### Description', '', 'Blue and warm.', '', '### Author Credit', '', author, '',
+  '### Theme Version', '', version, '', '### Target Open WebUI Version', '', target, '', '### Repository URL', '', repository, '',
   '### Submission Checklist', '', '- [x] I have tested this theme'].join('\n');
 const published = new Map([['ember.json', whole({ name: 'Ember' })], ['deep_sea.json', whole({ name: 'The Deep Sea' })]]);
 const submit = (theme, form) => prepare({ body: issue(theme, form), author: 'diver', number: '123', published });
@@ -55,6 +56,29 @@ test('Dark and Light are enough, and a name without a letter from a to z still g
   assert.equal(submit(whole(), { name: 'Crème Brûlée // Nº 5' }).filename, 'creme_brulee_n_5.json');
 });
 
+test('the version, the Open WebUI version and the repository come from the form, or from the JSON where a field is empty', () => {
+  const inJson = { version: '2.0.0', targetVersion: '0.14.0', repositoryUrl: 'https://example.test/json' };
+  const about = (made) => { assert.deepEqual(made.errors, []); const { version, targetVersion, repositoryUrl } = made.data; return { version, targetVersion, repositoryUrl }; };
+  assert.deepEqual(about(submit(whole(inJson))), inJson);
+  assert.deepEqual(about(submit(whole(inJson), { version: '2.1.0', target: '0.14.3', repository: 'https://example.test/form' })),
+    { version: '2.1.0', targetVersion: '0.14.3', repositoryUrl: 'https://example.test/form' });
+  assert.deepEqual(about(submit(whole())), { version: '1.0.0', targetVersion: undefined, repositoryUrl: undefined });
+  // An issue opened with the form from before these fields
+  const old = issue(whole(inJson)).replace(/### Theme Version[\s\S]*?(?=### Submission)/, '');
+  assert.deepEqual(about(prepare({ body: old, author: 'diver', number: '123', published })), inJson);
+});
+
+test('the form has a field for all that the bot reads from it, and for all that the designer\'s dialog asks but the update address', () => {
+  const form = fs.readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/theme-submission.yml'), 'utf8');
+  const labels = [...form.matchAll(/^ {6}label: (.+)$/gm)].map((found) => found[1]);
+  for (const [, label] of issue(whole()).matchAll(/^### (.+)$/gm)) assert.ok(labels.includes(label), `no field "${label}"`);
+  const designer = fs.readFileSync(path.join(ROOT, 'event-function/theme_designer_pro_event.py'), 'utf8');
+  const asked = [...designer.matchAll(/<label for="rename-[\w-]*input">([^<]+)<\/label>/g)].map((found) => found[1]);
+  assert.ok(asked.length >= 7, `found only ${asked}`);
+  const inForm = { Name: 'Theme Name', Author: 'Author Credit' };
+  assert.deepEqual(asked.filter((label) => !labels.includes(inForm[label] || label)), ['Theme Update URL']);
+});
+
 const refused = [
   ['no JSON', '{ "name": ', /^Invalid JSON: /],
   ['null', 'null', /isn't a theme.*Export theme/],
@@ -67,6 +91,7 @@ const refused = [
   ['a hue as text', whole({ dark: { ...mode(), h: '200' } }), /^schema: \/dark\/h must be number$/],
   ['a mode without a lightness', whole({ light: { h: 1, c: 1 } }), /^schema: \/light must have required property 'l'$/],
   ['the name of a theme in the gallery', whole(), /already has a theme named "The Deep Sea" \(`themes\/deep_sea\.json`\)/, { name: 'the deep sea' }],
+  ['a repository that is no address', whole(), /^The Repository URL has to be a web address/, { repository: 'my repo' }],
   ['a name that makes the same file', whole(), /already has a theme named "The Deep Sea" \(`themes\/deep_sea\.json`\)/, { name: 'Deep Sea!' }],
   ['CSS for the box inside the message input', whole({}, { customCSS: '#chat-input-container { color: red }', customCssEnabled: true }), /^styles #chat-input-container.* \(dark, light\)$/],
 ];

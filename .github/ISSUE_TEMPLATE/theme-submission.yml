@@ -11,6 +11,8 @@ body:
 
         **How to export:** In Theme Designer Pro's **Themes** tab, press **↓** (Export theme) on your theme's card in the Theme Gallery, then copy the file's contents.
 
+        The fields below are those of the designer's **Edit Theme Snapshot** dialog. What you fill in here goes before what the JSON says. **Theme Update URL** isn't among them: the bot sets it to the theme's address in this repository, so that everyone who installs it gets your updates.
+
   - type: input
     id: name
     attributes:
@@ -47,6 +49,33 @@ body:
       placeholder: "e.g. @yourusername"
     validations:
       required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Theme Version
+      description: The version of your theme. Leave it empty to use the one in your JSON. Without either it is 1.0.0.
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: false
+
+  - type: input
+    id: target
+    attributes:
+      label: Target Open WebUI Version
+      description: The Open WebUI version you made the theme on. Leave it empty to use the one in your JSON.
+      placeholder: "e.g. 0.14.3"
+    validations:
+      required: false
+
+  - type: input
+    id: repository
+    attributes:
+      label: Repository URL
+      description: Where the theme's source is, if it has a repository of its own. Leave it empty to use the one in your JSON.
+      placeholder: "https://github.com/..."
+    validations:
+      required: false
 
   - type: checkboxes
     id: checklist

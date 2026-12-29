@@ -5,7 +5,8 @@
  *
  * Parses a GitHub Issue body (from the theme-submission template),
  * extracts and validates the theme JSON, generates a clean filename,
- * adds repository metadata (updateUrl, version), and writes the
+ * adds repository metadata (updateUrl) and what the form says (version,
+ * targetVersion, repositoryUrl), and writes the
  * theme file to themes/.
  *
  * Called by the theme-submission GitHub Actions workflow.
@@ -129,13 +130,19 @@ function prepare({ body, author = '', number = '', published }) {
 
   // A name without a letter from a to z or a digit makes no file name of its own
   const filename = (sanitizeFilename(name) || `theme_${number || 'new'}`) + '.json';
+  // GitHub's words for a field that was left empty
+  const given = (label) => { const text = sections[label] || ''; return text === '_No response_' ? '' : text; };
   Object.assign(data, {
     name: name.trim(),
-    version: data.version || '1.0.0',
+    version: given('Theme Version') || data.version || '1.0.0',
     author: sections['Author Credit'] || author,
     description: sections['Description'] || data.description || '',
     updateUrl: REPO_THEMES + filename,
   });
+  for (const [field, label] of [['targetVersion', 'Target Open WebUI Version'], ['repositoryUrl', 'Repository URL']]) {
+    if (given(label)) data[field] = given(label);
+  }
+  if (data.repositoryUrl && !/^https?:\/\/[^\s/]+\S*$/.test(data.repositoryUrl)) return refuse('The Repository URL has to be a web address that starts with https://, or empty');
 
   const errors = findings(), warnings = findings();
   const names = new Map([...published].map(([file, theme]) => [String(theme.name || '').trim().toLowerCase(), file]));
