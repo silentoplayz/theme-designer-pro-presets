@@ -1,6 +1,7 @@
 ---
 name: Announce a theme
 by: Mia Chen
+access: group Theme editors write
 age: 34d
 tags: writing
 ---

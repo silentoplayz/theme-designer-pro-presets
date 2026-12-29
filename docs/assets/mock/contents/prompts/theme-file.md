@@ -1,6 +1,7 @@
 ---
 name: Theme file from a description
 by: You
+access: group Theme editors
 age: 3d
 tags: design, code
 ---

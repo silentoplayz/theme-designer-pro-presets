@@ -1,6 +1,7 @@
 ---
 name: Color Coach
 by: You
+access: public, team Design write
 age: 15m
 about: Finds palettes and checks their contrast.
 base: Preview Model

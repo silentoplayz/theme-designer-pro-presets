@@ -1,6 +1,7 @@
 ---
 name: Gallery description
 by: Priya Nair
+access: group Reviewers write, Mia Chen
 age: 29d
 tags: writing, design
 ---

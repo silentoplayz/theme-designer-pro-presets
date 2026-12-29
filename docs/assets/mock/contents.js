@@ -13,6 +13,14 @@ window.TDPMock.contents = {
    "age": 27360,
    "made": 385920,
    "folder": "canvas-fx",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "write",
+     "team:design": "read"
+    }
+   },
    "tags": [
     "design"
    ],
@@ -26,6 +34,13 @@ window.TDPMock.contents = {
    "age": 67680,
    "made": 361440,
    "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
    "tags": [
     "release"
    ],
@@ -39,6 +54,14 @@ window.TDPMock.contents = {
    "age": 17280,
    "made": 269280,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write",
+     "group:reviewers": "write"
+    }
+   },
    "tags": [
     "release"
    ],
@@ -52,6 +75,13 @@ window.TDPMock.contents = {
    "age": 12960,
    "made": 426240,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:accessibility": "write"
+    }
+   },
    "tags": [
     "color",
     "writing"
@@ -66,6 +96,13 @@ window.TDPMock.contents = {
    "age": 8640,
    "made": 495360,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "group:editors": "write"
+    }
+   },
    "tags": [
     "design"
    ],
@@ -79,6 +116,11 @@ window.TDPMock.contents = {
    "age": 30240,
    "made": 573120,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "tags": [
     "design",
     "writing"
@@ -93,6 +135,13 @@ window.TDPMock.contents = {
    "age": 47520,
    "made": 439200,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read"
+    }
+   },
    "tags": [
     "design",
     "writing"
@@ -107,6 +156,13 @@ window.TDPMock.contents = {
    "age": 1440,
    "made": 224640,
    "folder": "seasonal",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "tags": [
     "design"
    ],
@@ -120,6 +176,14 @@ window.TDPMock.contents = {
    "age": 38880,
    "made": 308160,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write",
+     "team:accessibility": "read"
+    }
+   },
    "tags": [
     "color"
    ],
@@ -133,6 +197,13 @@ window.TDPMock.contents = {
    "age": 11520,
    "made": 401760,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
    "tags": [
     "writing"
    ],
@@ -146,6 +217,14 @@ window.TDPMock.contents = {
    "age": 28800,
    "made": 357120,
    "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "read",
+     "You": "write"
+    }
+   },
    "tags": [
     "release"
    ],
@@ -159,6 +238,13 @@ window.TDPMock.contents = {
    "age": 5760,
    "made": 457920,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "tags": [
     "color",
     "design"
@@ -173,6 +259,11 @@ window.TDPMock.contents = {
    "age": 17280,
    "made": 138240,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "tags": [
     "color",
     "design"
@@ -187,6 +278,13 @@ window.TDPMock.contents = {
    "age": 7200,
    "made": 204480,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
    "tags": [
     "writing"
    ],
@@ -200,6 +298,13 @@ window.TDPMock.contents = {
    "age": 2880,
    "made": 578880,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "tags": [
     "design"
    ],
@@ -213,6 +318,13 @@ window.TDPMock.contents = {
    "age": 21600,
    "made": 305280,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "group:editors": "write"
+    }
+   },
    "tags": [
     "css",
     "color"
@@ -227,6 +339,11 @@ window.TDPMock.contents = {
    "age": 23040,
    "made": 332640,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "tags": [
     "design",
     "writing"
@@ -241,6 +358,13 @@ window.TDPMock.contents = {
    "age": 12960,
    "made": 20160,
    "folder": "seasonal",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "tags": [
     "design"
    ],
@@ -256,6 +380,13 @@ window.TDPMock.contents = {
    "age": 24480,
    "made": 335520,
    "folder": "canvas-fx",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "write"
+    }
+   },
    "nodes": [
     {
      "id": "a",
@@ -424,6 +555,13 @@ window.TDPMock.contents = {
    "age": 15840,
    "made": 388800,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "group:editors": "read"
+    }
+   },
    "nodes": [
     {
      "id": "a0",
@@ -630,6 +768,11 @@ window.TDPMock.contents = {
    "age": 4320,
    "made": 433440,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "nodes": [
     {
      "id": "g1",
@@ -875,6 +1018,14 @@ window.TDPMock.contents = {
    "age": 20160,
    "made": 377280,
    "folder": "canvas-fx",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "write",
+     "team:design": "read"
+    }
+   },
    "nodes": [
     {
      "id": "g",
@@ -1043,6 +1194,13 @@ window.TDPMock.contents = {
    "age": 7200,
    "made": 414720,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "group:editors": "read"
+    }
+   },
    "nodes": [
     {
      "id": "save",
@@ -1245,6 +1403,13 @@ window.TDPMock.contents = {
    "age": 27360,
    "made": 230400,
    "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
    "nodes": [
     {
      "id": "w0",
@@ -1405,6 +1570,11 @@ window.TDPMock.contents = {
    "age": 33120,
    "made": 273600,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "nodes": [
     {
      "id": "q0",
@@ -1633,6 +1803,13 @@ window.TDPMock.contents = {
    "age": 51840,
    "made": 351360,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "nodes": [
     {
      "id": "g1",
@@ -1823,6 +2000,13 @@ window.TDPMock.contents = {
    "age": 11520,
    "made": 401760,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
    "nodes": [
     {
      "id": "a",
@@ -2008,6 +2192,14 @@ window.TDPMock.contents = {
    "age": 18720,
    "made": 309600,
    "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "write",
+     "Jonas Weber": "read"
+    }
+   },
    "nodes": [
     {
      "id": "g1",
@@ -2182,6 +2374,11 @@ window.TDPMock.contents = {
    "age": 2880,
    "made": 246240,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "html": "<style>\n.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}.fields label{display:grid;gap:4px}.fields .row{gap:6px;flex-wrap:nowrap}.fields input[type=text]{width:100%}\n.look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{border-radius:50%}.look .field{margin-top:8px;padding:3px 8px;border:1px solid;border-radius:8px;font-size:12px}\n.icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}.icons .real{border:0;border-radius:0}\n#css{max-height:260px}\n</style>\n<main>\n<h1>Brand color to palette</h1>\n<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI, and makes the files for it: a <code>custom.css</code> and your logo in every size.</p>\n<p><small>For more than 50 users, check the license first: docs.openwebui.com/license counts an instance in your organization's own colors or with its logo as branding, which needs an enterprise license.</small></p>\n<div class=\"row\"><input type=\"color\" id=\"color\" aria-label=\"Your color\"><input type=\"text\" id=\"hex\" size=\"9\" aria-label=\"Your color as hex\"><span class=\"row\" id=\"strength\" role=\"group\" aria-label=\"How strong\"><button data-c=\"8\">Hint</button><button data-c=\"20\">Normal</button><button data-c=\"34\">Strong</button></span></div>\n<p style=\"margin-top:10px\"><small>Were you given exact colors? Type them in below. A field you leave empty follows your color, and an empty one in Dark follows the color you gave for Light.</small></p>\n<h2>Light</h2><div id=\"light\"></div><div class=\"fields\" data-fields=\"light\"></div><div class=\"look\" id=\"light-look\"></div><p style=\"margin-top:6px\"><small id=\"light-says\"></small></p>\n<h2>Dark</h2><div id=\"dark\"></div><div class=\"fields\" data-fields=\"dark\"></div><div class=\"look\" id=\"dark-look\"></div><p style=\"margin-top:6px\"><small id=\"dark-says\"></small></p>\n<h2>Logo and icons</h2>\n<div class=\"fields\"><label><small>Logo (PNG or SVG)</small><input type=\"file\" id=\"logo\" accept=\"image/*\"></label><label><small>Square icon, if the logo isn't square</small><input type=\"file\" id=\"logo-icon\" accept=\"image/*\"></label><label><small>Another logo for Dark, if it needs one</small><input type=\"file\" id=\"logo-dark\" accept=\"image/*\"></label></div>\n<p style=\"margin-top:8px\"><small id=\"logo-says\" role=\"status\"></small></p>\n<div class=\"icons\" id=\"icons\"></div>\n<h2>For Open WebUI itself</h2>\n<div class=\"row\"><button id=\"zip\">Download everything (.zip)</button><button id=\"save-css\">Download custom.css</button><button id=\"copy-css\">Copy the CSS</button><small id=\"said-css\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small>Works on Open WebUI 0.14.0 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</small></p>\n<pre class=\"card\" id=\"css\" tabindex=\"0\"></pre>\n<h2>For Theme Designer Pro</h2>\n<div class=\"row\"><button id=\"put\">Put the palette on</button><button id=\"copy\">Copy as a theme file</button><small id=\"said\" role=\"status\"></small></div>\n<p style=\"margin-top:8px\"><small><b>Put the palette on</b> shows it here, with your logo wherever Open WebUI has its own. Reload the page, or press <b>Start over</b>, to get the old one back.</small></p>\n<p style=\"margin-top:8px\"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. The file has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files above.</small></p>\n<pre class=\"card\" id=\"file\" tabindex=\"0\"></pre>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst STEPS = { 50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14 };\nconst toHex = (rgb) => '#' + rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('');\nfunction fromLab(l, a, b) {\n  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3, M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;\n  return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];\n}\nconst fromOklch = (l, c, h) => fromLab(l, c * Math.cos(h * Math.PI / 180), c * Math.sin(h * Math.PI / 180));\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nfunction toLab(hex) {\n  const [r, g, b] = linear(hex), L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);\n  return [0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S];\n}\nconst toOklch = (hex) => { const [l, a, b] = toLab(hex); return [l, Math.hypot(a, b), (Math.atan2(b, a) * 180 / Math.PI + 360) % 360]; };\nconst mix = (over, under, part) => { const a = toLab(over), b = toLab(under); return toHex(fromLab(...a.map((v, i) => v * part + b[i] * (1 - part)))); };\nconst bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\n// Open WebUI shows no accent by itself\nconst CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };\nlet color = '#7c3aed', chroma = 20;\nconst AREAS = { side: 'Sidebar', hover: 'Sidebar, mouse over', main: 'Main background', login: 'Login page' };\nconst given = { light: {}, dark: {} };\nconst ink = (page) => (ratio('#ffffff', page) > ratio('#000000', page) ? '#ffffff' : '#000000');\nconst cut = (n) => (Math.floor(n * 100) / 100).toFixed(2);\n// The color itself where it can be read on the page, else the nearest lightness that can\nfunction accent(page) {\n  const [l, c, h] = toOklch(color), up = ink(page) === '#ffffff';\n  let hex = color;\n  for (let i = 0; ratio(hex, page) < 4.5 && i < 100; i++) hex = toHex(fromOklch(l + (up ? 1 : -1) * i / 100, c, h));\n  return hex;\n}\n// How much of the text color each of Open WebUI's steps has in it, by its own\n// formula for two-color themes. In Light 0 is the page, in Dark 900 is\nconst PARTS = {\n  light: { 0: 0, 50: 2, 100: 6, 200: 8, 300: 15, 400: 23, 500: 31, 600: 49, 700: 58, 800: 68, 850: 73, 900: 80, 950: 84, 1000: 100 },\n  dark: { 0: 100, 50: 97.5, 100: 92.5, 200: 90, 300: 81.25, 400: 71.25, 500: 61.25, 600: 38.75, 700: 27.5, 800: 15, 850: 8.75, 900: 0, 950: -20, 1000: -60 },\n};\n// The login page's fields let the page through: 40% of step 50 in Light, 3% of step 0 in Dark\nconst over = (top, under, part) => { const [a, b] = [top, under].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))); return '#' + a.map((v, i) => Math.round(v * part + b[i] * (1 - part)).toString(16).padStart(2, '0')).join(''); };\nconst fieldOn = (name, page) => (name === 'dark' ? over(ink(page), page, 0.03) : over(mix(ink(page), page, PARTS.light[50] / 100), page, 0.4));\n// Browsers round what they mix, so a field can be a shade off\nconst shades = (field) => [-1, 0, 1].map((by) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.max(0, parseInt(field.slice(i, i + 2), 16) + by)).toString(16).padStart(2, '0')).join(''));\nconst onField = (hex, field) => Math.min(...shades(field).map((shade) => ratio(hex, shade)));\n// The text in a field before somebody types: as little of the text color as can be read, and not more than typed text has\nfunction hint(field, typed) {\n  const text = ink(field);\n  let hex = field;\n  for (let i = 1; onField(hex, field) < 4.5 && i <= 100; i++) hex = mix(text, field, i / 100);\n  return onField(typed, field) >= 4.5 && ratio(hex, field) > ratio(typed, field) ? typed : hex;\n}\n// The steps for one area. Those that color text get as much more of it as they need to be read on every one of its pages\nfunction scale(name, page, others = []) {\n  const text = ink(page), steps = {};\n  for (const [step, percent] of Object.entries(PARTS[name])) {\n    const s = Number(step), need = name === 'light' ? (s >= 600 ? 4.5 : s >= 400 ? 3 : 0) : (s <= 400 ? 4.5 : s <= 600 ? 3 : 0);\n    let part = percent / 100, hex = part < 0 ? mix('#000000', page, -part) : mix(text, page, part);\n    while (need && part < 1 && [page, ...others].some((p) => ratio(hex, p) < need)) { part = Math.min(1, part + 0.02); hex = mix(text, page, part); }\n    steps[step] = hex;\n  }\n  return steps;\n}\n// A color for Light, made dark enough for Dark. One that is dark already stays, and white or a gray says nothing\nfunction night(hex, to) { const [l, c, h] = toOklch(hex); return l <= 0.35 ? hex : c < 0.02 ? '' : toHex(fromOklch(to, Math.min(c, 0.06), h)); }\nfunction areas(name, own) {\n  const mine = given[name], day = given.light, dark = name === 'dark';\n  const pick = (key, to, or) => mine[key] || (dark && day[key] && night(day[key], to)) || or;\n  const main = pick('main', 0.2, dark ? own[900] : own.page), side = pick('side', 0.17, dark ? own[950] : own[50]), login = pick('login', 0.17, dark ? own[950] : own.page);\n  // Towards the text, as Open WebUI does, unless that makes the text hard to read\n  const toward = mix(ink(side), side, 0.08), away = mix(ink(side) === '#ffffff' ? '#000000' : '#ffffff', side, 0.12);\n  return { main, side, login, hover: mine.hover || (ratio(ink(side), toward) >= 4.5 ? toward : away) };\n}\nfunction palette(name, h, c, l) {\n  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));\n  $(name).innerHTML = `<div style=\"display:flex;border-radius:10px;overflow:hidden\">${Object.entries(steps).map(([step, s]) => `<span title=\"${step}: ${s}\" style=\"flex:1;height:34px;background:${s}\"></span>`).join('')}</div>`;\n  return { ...steps, page: toHex(fromOklch(1, c / 1000, h)) };\n}\nfunction mode(name, h, c, l) {\n  const own = palette(name, h, c, l), at = areas(name, own), dark = name === 'dark', hex = accent(at.main);\n  const main = scale(name, at.main), side = scale(name, at.side, [at.hover]), field = fieldOn(name, at.login), login = scale(name, at.login, shades(field));\n  // The step that paints each area is the color asked for, to the digit\n  Object.assign(side, dark ? { 950: at.side, 900: at.hover } : { 50: at.side, 100: at.hover });\n  if (dark) login[1000] = at.login;\n  const text = dark ? 300 : 700, faint = hint(field, login[text]), strong = dark ? 100 : 700, soft = dark ? 400 : 600;\n  for (const key of Object.keys(AREAS)) {\n    $(`${name}-${key}`).placeholder = at[key];\n    $(`${name}-${key}-color`).value = at[key];\n  }\n  // favicon.png, at the sizes and in the circle that Open WebUI shows it in\n  const logo = (size) => (shown ? `<img src=\"${shown}\" width=\"${size}\" height=\"${size}\" alt=\"\">` : '');\n  $(name + '-look').innerHTML = `<div style=\"background:${at.side};color:${side[dark ? 300 : 700]}\">${shown ? `<div class=\"item row\" style=\"gap:8px;margin-bottom:4px\">${logo(20)}Open WebUI</div>` : ''}<div class=\"item\">New Chat</div><div class=\"item\" style=\"background:${at.hover}\">Mouse over</div><div class=\"item\">Search</div><div class=\"item\" style=\"color:${side[dark ? 500 : 400]}\">Yesterday</div></div>\n    <div style=\"background:${at.main};color:${main[strong]}\">Text on your page, <span style=\"color:${hex};text-decoration:underline\">a link in your color</span>, <span style=\"color:${main[soft]}\">and the small print</span></div>\n    <div style=\"background:${at.login};color:${login[dark ? 100 : 900]};\">${logo(24)}<div>Sign in</div><div class=\"field\" style=\"background:${field};border-color:${dark ? over(login[0], at.login, 0.04) : over(login[100], at.login, 0.5)};color:${faint}\">Enter Your Email</div></div>`;\n  const low = [];\n  for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login], [\"login page's fields\", login[text], field], [\"login page's hint text\", faint, field]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);\n  $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;\n  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };\n}\nconst rule = (where, steps) => `${where} {\\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\\n')}\\n}`;\nfunction sheet(light, dark) {\n  const day = 'html:not(.dark)', dim = 'html.dark';\n  return [\n    '/* custom.css for Open WebUI 0.14.0 or later, made with \"Brand color to palette\" */',\n    '/* The main area, menus and dialogs */', rule(day, light.main), rule(dim, dark.main),\n    '/* The sidebar. The mouse over a row, and the row that is open: 100 in Light, 900 in Dark */', rule(day + ' #sidebar', light.side), rule(dim + ' #sidebar', dark.side),\n    `${day} #sidebar { background-color: var(--app-base-50); }\\n${dim} #sidebar { background-color: var(--app-base-950); }\\n${day} #sidebar .selected { background-color: var(--app-base-100); }\\n${dim} #sidebar .selected { background-color: var(--app-base-900); }`,\n    '/* The login page, and the logo while Open WebUI loads */', rule(day + ' #auth-page', light.login), rule(dim + ' #auth-page', dark.login),\n    `${day} body #splash-screen { background: ${light.at.login}; }\\n${dim} body #splash-screen { background: ${dark.at.login}; }`,\n    '/* The hint text in the login page\\'s fields */', `${day} #auth-page input::placeholder { color: ${light.faint}; }\\n${dim} #auth-page input::placeholder { color: ${dark.faint}; }`,\n    '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),\n  ].join('\\n\\n') + '\\n';\n}\nlet page = '#ffffff';\nfunction draw() {\n  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;\n  $('color').value = color;\n  if (document.activeElement !== $('hex')) $('hex').value = color;\n  document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));\n  const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);\n  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);\n  $('css').textContent = sheet(light.css, dark.css);\n  $('put').dataset.go = `/palette/${dark.file.h}-${dark.file.c}-${dark.file.l}`;\n  if (page !== light.css.at.main) { page = light.css.at.main; icons(); }\n}\nfor (const box of document.querySelectorAll('[data-fields]')) {\n  const name = box.dataset.fields;\n  box.innerHTML = Object.entries(AREAS).map(([key, label]) => `<div><small>${label}</small><div class=\"row\"><input type=\"color\" id=\"${name}-${key}-color\" aria-label=\"${label}, ${name}\"><input type=\"text\" id=\"${name}-${key}\" aria-label=\"${label}, ${name}, as hex\"></div></div>`).join('');\n  box.oninput = (e) => {\n    const [, key, picked] = e.target.id.split('-'), text = $(`${name}-${key}`), m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());\n    if (picked) text.value = e.target.value;\n    else if (!m && e.target.value.trim()) return;\n    if (m) given[name][key] = '#' + m[1].toLowerCase(); else delete given[name][key];\n    draw();\n  };\n}\n// The files Open WebUI has in its static folder: size, how much of it the logo\n// fills, and whether it needs a background. Phones cut a circle out of the\n// last two, and iPhones show black where the touch icon is see-through. The last\n// word is the picture it's made from\nconst ICONS = [['favicon.png', 512, 1, false, 'icon'], ['favicon-96x96.png', 96, 1, false, 'icon'], ['logo.png', 500, 1, false, 'logo'], ['splash.png', 500, 1, false, 'logo'], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true, 'icon'], ['web-app-manifest-192x192.png', 192, 0.64, true, 'icon'], ['web-app-manifest-512x512.png', 512, 0.64, true, 'icon']];\n// What was picked, and what is used where nothing was\nconst picked = {};\nconst use = (which) => picked[which] || picked.logo || picked.icon || picked.dark;\nlet files = [], turn = 0;\n// A picture without the see-through space around it, as { img, x, y, w, h }\nfunction trim(img) {\n  const w = img.naturalWidth || 512, h = img.naturalHeight || 512, by = Math.min(1, 1000 / Math.max(w, h)), canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) }), g = canvas.getContext('2d');\n  g.drawImage(img, 0, 0, canvas.width, canvas.height);\n  const { data } = g.getImageData(0, 0, canvas.width, canvas.height);\n  let [left, top, right, bottom] = [canvas.width, canvas.height, -1, -1];\n  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[4 * (y * canvas.width + x) + 3] > 12) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = y; }\n  if (right < 0) return null;\n  const [sx, sy] = [w / canvas.width, h / canvas.height];\n  return { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };\n}\nconst picture = (from, size, fill = 1, back) => new Promise((done) => {\n  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = canvas.getContext('2d');\n  if (back) { g.fillStyle = page; g.fillRect(0, 0, size, size); }\n  const by = size * fill / Math.max(from.w, from.h), w = from.w * by, h = from.h * by;\n  g.imageSmoothingQuality = 'high';\n  g.drawImage(from.img, from.x, from.y, from.w, from.h, (size - w) / 2, (size - h) / 2, w, h);\n  canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/png');\n});\nlet shown = '';\nconst base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));\nconst asText = (text) => new TextEncoder().encode(text);\nasync function icons() {\n  // Somebody may pick another picture while these are drawn\n  const mine = ++turn, made = [], from = { logo: use('logo'), icon: use('icon'), dark: use('dark') };\n  if (!from.logo) { files = []; shown = $('put').dataset.logo = $('icons').innerHTML = ''; draw(); return; }\n  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(from[which], size, fill, back)]);\n  // An .ico may hold a PNG: 6 bytes, 16 about the picture, then the picture\n  const small = await picture(from.icon, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);\n  [[2, 1], [4, 1], [10, 1], [12, 32]].forEach(([at, n]) => view.setUint16(at, n, true));\n  ico[6] = ico[7] = 32;\n  view.setUint32(14, small.length, true);\n  view.setUint32(18, 22, true);\n  ico.set(small, 22);\n  // Browsers that can show it prefer this one, so the old logo would stay in the tab\n  const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><image width=\"512\" height=\"512\" href=\"data:image/png;base64,${base64(made[0][1])}\"/></svg>`;\n  if (mine !== turn) return;\n  files = [...made, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];\n  shown = $('put').dataset.logo = `data:image/png;base64,${base64(made[0][1])}`;\n  $('icons').innerHTML = `<figure><span class=\"row\" style=\"height:48px;margin-bottom:4px;justify-content:center\"><img class=\"real\" src=\"${shown}\" alt=\"\" style=\"height:16px;margin:0\"><img class=\"real\" src=\"${shown}\" alt=\"\" style=\"height:32px;margin:0\"></span>In real size:<br>16 and 32</figure>` + made.map(([name, bytes], i) => `<figure><img src=\"data:image/png;base64,${base64(bytes)}\" alt=\"\"${ICONS[i][4] === 'dark' ? ' style=\"background:#000\"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';\n  draw();\n}\n// Half as long again as it is high, or as wide, is where small icons start to suffer\nfunction shape({ w, h }) {\n  const by = Math.max(w, h) / Math.min(w, h), much = by >= 10 ? Math.round(by) : Math.round(by * 10) / 10;\n  return by < 1.5 ? '' : w > h ? `${much} times as wide as it is tall` : `${much} times as tall as it is wide`;\n}\nfunction advise() {\n  const { logo, icon } = picked, small = 'the browser tab, Open WebUI\\'s sidebar and the login page';\n  let text = '';\n  if (icon && shape(icon)) text = `<b>Your square icon isn't square.</b> It's ${shape(icon)}, so it gets very small in ${small}. Pick one that's about as wide as it is tall.`;\n  else if (icon && logo) text = 'Your square icon is used for the small icons, and your logo for logo.png and the picture while Open WebUI loads.';\n  else if (use('logo') && shape(use('logo'))) text = `<b>This logo is too ${use('logo').w > use('logo').h ? 'wide' : 'tall'} for the small icons.</b> It's ${shape(use('logo'))}. The whole logo has to fit into a small square, so in ${small} it may be too small to read. Add a square icon, and those use it instead.`;\n  $('logo-says').innerHTML = text;\n}\nfor (const [id, which] of [['logo', 'logo'], ['logo-icon', 'icon'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {\n  const file = e.target.files[0], reader = new FileReader(), refresh = () => { advise(); icons(); };\n  $('said-css').textContent = '';\n  if (!file) { delete picked[which]; refresh(); return; }\n  const fail = (why) => { delete picked[which]; refresh(); $('logo-says').textContent = `${file.name} ${why}`; };\n  reader.onload = () => {\n    const img = new Image();\n    img.onload = () => { const found = trim(img); if (found) { picked[which] = found; refresh(); } else fail('is empty: all of it is see-through'); };\n    img.onerror = () => fail(\"can't be read as a picture\");\n    img.src = reader.result;\n  };\n  reader.readAsDataURL(file);\n};\n// A .zip without compression, which pictures wouldn't gain from\nconst crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };\nfunction zip(list) {\n  const parts = [], index = [];\n  let at = 0;\n  for (const [name, bytes] of list) {\n    const title = asText(name), sum = crc(bytes);\n    const about = (size, start) => { const v = new DataView(new ArrayBuffer(size)); v.setUint32(0, start, true); const o = size === 46 ? 6 : 4; v.setUint16(o - (size === 46 ? 2 : 0), 20, true); v.setUint16(o, 20, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, sum, true); v.setUint32(o + 14, bytes.length, true); v.setUint32(o + 18, bytes.length, true); v.setUint16(o + 22, title.length, true); if (size === 46) v.setUint32(42, at, true); return new Uint8Array(v.buffer); };\n    index.push(about(46, 0x02014b50), title);\n    parts.push(about(30, 0x04034b50), title, bytes);\n    at += 30 + title.length + bytes.length;\n  }\n  const end = new DataView(new ArrayBuffer(22)), size = index.reduce((sum, part) => sum + part.length, 0);\n  end.setUint32(0, 0x06054b50, true);\n  end.setUint16(8, list.length, true);\n  end.setUint16(10, list.length, true);\n  end.setUint32(12, size, true);\n  end.setUint32(16, at, true);\n  return new Blob([...parts, ...index, end], { type: 'application/zip' });\n}\nfunction save(name, blob) {\n  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });\n  a.click();\n  setTimeout(() => URL.revokeObjectURL(a.href), 10000);\n}\n$('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));\n$('zip').onclick = async () => {\n  if (use('logo')) await icons();\n  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));\n  $('said-css').textContent = use('logo') ? '' : 'Without a logo, only the CSS is in it';\n};\n$('color').oninput = (e) => { color = e.target.value; draw(); };\n$('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };\n$('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };\nfor (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-css']]) $(button).onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents($(from));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  $(said).textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';\n};\ndraw();\n</script>"
   },
   {
@@ -2191,6 +2388,14 @@ window.TDPMock.contents = {
    "age": 24480,
    "made": 174240,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read",
+     "team:accessibility": "read"
+    }
+   },
    "html": "<style>\n#colors{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#colors .card{padding:10px}#colors i{display:block;height:34px;border-radius:8px;margin-bottom:8px}\n#charts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}svg{display:block;width:100%;height:auto}.card h2{margin:0 0 8px}\n</style>\n<main>\n<h1>Chart colors</h1>\n<p>Five colors for charts, taken from the theme that is on. A line or a bar needs a contrast of at least 3 to what is behind it. Move a slider in the Studio and watch the numbers.</p>\n<div id=\"colors\"></div>\n<h2>What they look like</h2>\n<p><small>The numbers are made up. <button id=\"again\">Other numbers</button></small></p>\n<div id=\"charts\"></div>\n<h2>For your own charts</h2>\n<pre class=\"card\" id=\"css\"></pre>\n<p style=\"margin-top:8px\"><button id=\"copy\">Copy</button> <small id=\"said\" role=\"status\"></small></p>\n<p><small>They work in the theme’s custom CSS. An HTML page that a model writes in a chat stands in a frame of its own and doesn’t know them, so use the hex colors there.</small></p>\n</main>\n<script>\nconst NAMES = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];\nconst HERE = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'var(--text)'], THERE = ['var(--tdp-accent)', 'var(--tdp-accent-2)', 'var(--tdp-accent-3)', 'var(--color-base-600)', 'var(--color-base-900)'];\nconst el = (id) => document.getElementById(id), pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });\nfunction pixel(color) {\n  const probe = document.body.appendChild(document.createElement('i'));\n  probe.style.color = color;\n  pen.fillStyle = getComputedStyle(probe).color;\n  probe.remove();\n  pen.fillRect(0, 0, 1, 1);\n  return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);\n}\nconst light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };\nconst hex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');\nlet numbers = [[8, 5, 7], [6, 9, 4], [9, 7, 8], [5, 6, 10], [7, 4, 6]];\nfunction charts() {\n  const line = (k) => numbers.map((row, i) => `${10 + i * 50} ${112 - row[k] * 9}`).join('L'), parts = numbers.map((row) => row[0]), all = parts.reduce((a, b) => a + b, 0), round = 2 * Math.PI * 38;\n  let at = 0;\n  el('charts').innerHTML = [\n    ['Bars', numbers.map((row, i) => row.map((n, k) => `<rect x=\"${8 + i * 43 + k * 12}\" y=\"${112 - n * 10}\" width=\"10\" height=\"${n * 10}\" rx=\"2\" fill=\"${HERE[k]}\"/>`).join('')).join('')],\n    ['Lines', [0, 1, 2].map((k) => `<path d=\"M${line(k)}\" fill=\"none\" stroke=\"${HERE[k]}\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>`).join('')],\n    ['Ring', `<g transform=\"translate(110 60) rotate(-90)\" fill=\"none\" stroke-width=\"18\">${parts.map((n, i) => { const part = n / all * round, from = at; at += part; return `<circle r=\"38\" stroke=\"${HERE[i]}\" stroke-dasharray=\"${part - 1.5} ${round - part + 1.5}\" stroke-dashoffset=\"${-from}\"/>`; }).join('')}</g>`],\n  ].map(([name, inside]) => `<div class=\"card\"><h2>${name}</h2><svg viewBox=\"0 0 220 120\" role=\"img\" aria-label=\"${name}, an example\">${name === 'Ring' ? '' : '<path d=\"M0 112.5H220\" stroke=\"var(--line)\"/>'}${inside}</svg></div>`).join('');\n}\nlet css = '';\nfunction measure() {\n  const card = pixel('var(--card)'), dark = document.documentElement.classList.contains('dark');\n  el('colors').innerHTML = HERE.map((color, i) => { const rgb = pixel(color), n = contrast(rgb, card); return `<div class=\"card\"><i style=\"background:${color}\"></i><b>${i + 1}</b> <code>${hex(rgb)}</code><br><small>${n.toFixed(1)} to 1, ${n >= 3 ? 'easy to see' : 'too faint'}</small></div>`; }).join('');\n  const now = (i) => ` /* ${hex(pixel(HERE[i]))} now */`;\n  css = `:root {\\n${NAMES.map((name, i) => `  ${name}: ${THERE[i]};${dark && i > 2 ? '' : now(i)}`).join('\\n')}\\n}\\nhtml.dark {\\n  --chart-4: var(--color-base-400);${dark ? now(3) : ''}\\n  --chart-5: var(--color-base-100);${dark ? now(4) : ''}\\n}`;\n  el('css').textContent = css;\n}\nel('again').onclick = () => { numbers = numbers.map((row) => row.map(() => 3 + Math.floor(Math.random() * 8))); charts(); };\nel('copy').onclick = () => {\n  const range = document.createRange();\n  range.selectNodeContents(el('css'));\n  getSelection().removeAllRanges();\n  getSelection().addRange(range);\n  el('said').textContent = document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C';\n};\ncharts();\nmeasure();\naddEventListener('theme', measure);\n</script>"
   },
   {
@@ -2200,6 +2405,13 @@ window.TDPMock.contents = {
    "age": 4320,
    "made": 322560,
    "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:accessibility": "write"
+    }
+   },
    "html": "<main>\n<h1>Contrast checker</h1>\n<p>Pick a text color and what is behind it. Normal text needs 4.5, large text 3, and 7 is the strict level.</p>\n<div class=\"row\"><label>Text <input type=\"color\" id=\"tc\"></label><input type=\"text\" id=\"tx\" size=\"9\" aria-label=\"Text color as hex\"><button id=\"swap\">Swap</button><label>Behind it <input type=\"color\" id=\"bc\"></label><input type=\"text\" id=\"bx\" size=\"9\" aria-label=\"Background color as hex\"></div>\n<h2>Result</h2>\n<div class=\"card\" id=\"sample\" style=\"padding:18px\"><div style=\"font-size:24px;font-weight:600\">Large text, 24 px</div><div>Normal text, 14 px. Can you read this without leaning in?</div></div>\n<div class=\"row\" style=\"margin-top:12px\"><b id=\"ratio\" style=\"font-size:28px\"></b><span id=\"levels\" class=\"row\"></span></div>\n<div id=\"fix\" class=\"row\" style=\"margin-top:8px\"></div>\n<h2>Pairs to try</h2>\n<div class=\"row\" id=\"pairs\"></div>\n</main>\n<script>\nconst $ = (id) => document.getElementById(id);\nconst parse = (text) => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim()); return m && '#' + (m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]).toLowerCase(); };\nconst linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\nconst light = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);\nconst ratio = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\nconst mix = (hex, to, part) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - part) + parseInt(to.slice(i, i + 2), 16) * part).toString(16).padStart(2, '0')).join('');\nlet text = '#8daae8', back = '#161616';\n// The smallest step toward white or black that passes\nfunction nearest() {\n  const found = ['#ffffff', '#000000'].map((to) => { for (let i = 1; i <= 100; i++) { const color = mix(text, to, i / 100); if (ratio(color, back) >= 4.5) return [i, color]; } }).filter(Boolean);\n  return found.sort((a, b) => a[0] - b[0])[0]?.[1];\n}\nfunction draw() {\n  $('tc').value = text; $('bc').value = back;\n  if (document.activeElement !== $('tx')) $('tx').value = text;\n  if (document.activeElement !== $('bx')) $('bx').value = back;\n  $('sample').style.cssText += `;background:${back};color:${text}`;\n  const r = ratio(text, back);\n  // Rounded down: 4.499 doesn't pass\n  $('ratio').textContent = (Math.floor(r * 100) / 100).toFixed(2);\n  $('levels').innerHTML = [['Normal text', 4.5], ['Large text', 3], ['Strict (AAA)', 7]].map(([name, least]) => `<span class=\"card\" style=\"padding:4px 10px\">${r >= least ? '✓' : '✗'} ${name}</span>`).join('');\n  const better = r < 4.5 && nearest();\n  $('fix').innerHTML = better ? `<span>The nearest color that passes:</span><button id=\"use\"><span style=\"display:inline-block;width:12px;height:12px;border-radius:4px;background:${better};vertical-align:-1px\"></span> ${better}</button>` : '';\n  if (better) $('use').onclick = () => { text = better; draw(); };\n}\n$('tc').oninput = (e) => { text = e.target.value; draw(); };\n$('bc').oninput = (e) => { back = e.target.value; draw(); };\n$('tx').oninput = (e) => { const c = parse(e.target.value); if (c) { text = c; draw(); } };\n$('bx').oninput = (e) => { const c = parse(e.target.value); if (c) { back = c; draw(); } };\n$('swap').onclick = () => { [text, back] = [back, text]; draw(); };\nconst PAIRS = [['Studio blue on the Dark page', '#8daae8', '#161616'], ['The same blue on white', '#8daae8', '#ffffff'], ['Teal on white', '#2dd4bf', '#ffffff'], ['Gray on white', '#767676', '#ffffff'], ['Yellow on red', '#ffde00', '#d3172e']];\n$('pairs').innerHTML = PAIRS.map(([name], i) => `<button data-i=\"${i}\">${name}</button>`).join('');\n$('pairs').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { [, text, back] = PAIRS[b.dataset.i]; draw(); } };\ndraw();\n</script>"
   },
   {
@@ -2209,6 +2421,13 @@ window.TDPMock.contents = {
    "age": 43200,
    "made": 286560,
    "folder": "theme-work",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "html": "<style>\n.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.card h2{margin:0 0 10px}label{display:block}\n.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.quiet{background:none;border-color:transparent}.danger{color:var(--bad);border-color:currentColor;background:none}button:disabled{opacity:.45;cursor:default}\n.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}\n.say{border-inline-start:3px solid var(--c);background:color-mix(in oklab,var(--c) 12%,var(--card));border-radius:8px;padding:8px 12px;margin-bottom:8px;color:var(--text)}\ntable{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}tr:last-child td{border:0}tbody tr:hover{background:color-mix(in oklab,var(--text) 5%,transparent)}td:last-child,th:last-child{text-align:end}\ninput[type=checkbox],input[type=radio]{accent-color:var(--accent);width:15px;height:15px;vertical-align:-3px;margin:0 6px 0 0}progress{width:100%;height:8px;accent-color:var(--accent)}textarea{width:100%;font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:9px;padding:7px 9px;resize:vertical}\n:root{--bad:#b42318;--good:#1a7f45;--warn:#93610a}:root.dark{--bad:#ff8a80;--good:#6fd79a;--warn:#f0c060}\n</style>\n<main style=\"max-width:900px\">\n<h1>Controls and states</h1>\n<p>What a chat never shows you: every kind of button, field and message in the colors of the theme that is on. If something disappears in here, the palette is too flat.</p>\n<div class=\"grid\">\n  <div class=\"card\"><h2>Buttons</h2><div class=\"row\"><button class=\"main\">Save</button><button>Cancel</button><button class=\"quiet\">Skip</button><button class=\"danger\">Delete</button><button disabled>Not now</button></div>\n    <h2 style=\"margin-top:16px\">Tags</h2><div class=\"row\"><span class=\"tag\" style=\"border-color:var(--accent)\">Accent</span><span class=\"tag\" style=\"border-color:var(--accent-2)\">Accent 2</span><span class=\"tag\" style=\"border-color:var(--accent-3)\">Accent 3</span><span class=\"tag\">Quiet</span></div></div>\n  <div class=\"card\"><h2>Fields</h2><div style=\"display:grid;gap:9px\"><label><small>Name</small><br><input type=\"text\" value=\"Quiet teal\" style=\"width:100%\"></label><label><small>Mode</small><br><select style=\"width:100%\"><option>Dark</option><option>Light</option></select></label><label><small>Notes</small><textarea rows=\"2\" placeholder=\"Nothing yet\"></textarea></label></div></div>\n  <div class=\"card\"><h2>Choices</h2><div style=\"display:grid;gap:8px\"><label><input type=\"checkbox\" checked>Same palette in both modes</label><label><input type=\"checkbox\">Calm chat column</label><label><input type=\"radio\" name=\"where\" checked>App</label><label><input type=\"radio\" name=\"where\">App + sign-in</label><label><small>Strength <output id=\"n\">60</output>%</small><input type=\"range\" id=\"range\" value=\"60\"></label><progress id=\"bar\" max=\"100\" value=\"60\" aria-label=\"Strength\"></progress></div></div>\n  <div class=\"card\"><h2>Messages</h2><div class=\"say\" style=\"--c:var(--accent)\">There is a new version of this theme.</div><div class=\"say\" style=\"--c:var(--good)\">Saved. Everyone sees it now.</div><div class=\"say\" style=\"--c:var(--warn)\">This text is hard to read in Light.</div><div class=\"say\" style=\"--c:var(--bad)\">The file is no theme.</div></div>\n  <div class=\"card\" style=\"grid-column:1/-1\"><h2>A table</h2><table><thead><tr><th>Theme</th><th>Who has it on</th><th>Mode</th><th>Since</th></tr></thead><tbody><tr><td>Quiet teal</td><td>You</td><td>Dark</td><td>3 weeks</td></tr><tr><td>Pink Hues</td><td>Mia Chen</td><td>Light</td><td>2 days</td></tr><tr><td>Matrix Rain</td><td>Jonas Weber</td><td>Dark</td><td>7 months</td></tr><tr><td>Sapphire</td><td>Priya Nair</td><td>Light</td><td>5 weeks</td></tr></tbody></table></div>\n</div>\n</main>\n<script>\nconst range = document.getElementById('range');\nrange.addEventListener('input', () => { document.getElementById('n').textContent = document.getElementById('bar').value = range.value; });\n// Black or white on the accent, whichever can be read\nfunction dress() {\n  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'), probe = document.body.appendChild(document.createElement('i'));\n  probe.style.color = 'var(--accent)';\n  pen.fillStyle = getComputedStyle(probe).color;\n  probe.remove();\n  pen.fillRect(0, 0, 1, 1);\n  const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));\n  document.documentElement.style.setProperty('--on-accent', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#000' : '#fff');\n}\ndress();\naddEventListener('theme', dress);\n</script>"
   },
   {
@@ -2218,6 +2437,11 @@ window.TDPMock.contents = {
    "age": 36000,
    "made": 519840,
    "folder": "seasonal",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "html": "<main>\n<h1>A year of themes</h1>\n<p>One theme of the gallery for each month, for teams that like a change. Click a month to put it on.</p>\n<div id=\"year\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px\"></div>\n<h2>How we do it</h2>\n<p>Save your everyday theme to the gallery first. On the first Monday of the month, put the new one on in Draft, look at Dark and Light, then publish. Skip a month when everyone is busy. Nobody has ever minded.</p>\n</main>\n<script>\nconst YEAR = [\n  { theme: 'ascii_wallpapers_snowfall', name: 'Snowfall (ASCII Wallpapers)', why: 'Pines and a cabin with a warm window' },\n  { theme: 'pink_hues', name: 'Pink Hues', why: 'Soft pink for February' },\n  { theme: 'ascii_wallpapers_windy_meadow', name: 'Windy Meadow (ASCII Wallpapers)', why: 'Gusts over the first green' },\n  { theme: 'ascii_wallpapers_sakura', name: 'Sakura (ASCII Wallpapers)', why: 'Cherry blossom from both sides' },\n  { theme: 'koi_pond', name: 'Koi Pond', why: 'Clear water, no hurry' },\n  { theme: 'midsummer', name: 'Midsummer', why: 'Made for exactly this' },\n  { theme: 'ascii_honu_lagoon', name: 'ASCII Honu Lagoon', why: 'Holiday, even at your desk' },\n  { theme: 'solar_flare', name: 'Solar Flare', why: 'Warm gold for the late sun' },\n  { theme: 'ascii_wallpapers_bamboo_grove', name: 'Bamboo Grove (ASCII Wallpapers)', why: 'Calm, for getting back to work' },\n  { theme: 'ascii_hallows_eve', name: 'ASCII Hallow\\'s Eve', why: 'Watch the graves' },\n  { theme: 'ascii_wallpapers_autumn_leaves', name: 'Autumn Leaves (ASCII Wallpapers)', why: 'The last leaves come down' },\n  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', why: 'Everybody’s favorite' },\n];\nconst now = new Date().getMonth();\ndocument.getElementById('year').innerHTML = YEAR.map((t, i) => `<button class=\"card\" data-go=\"/themes/${t.theme}\" style=\"text-align:start;padding:12px\"${i === now ? ' aria-pressed=\"true\"' : ''}><small>${new Date(2024, i, 1).toLocaleDateString('en-US', { month: 'long' })}${i === now ? ', now' : ''}</small><br><b>${t.name.replace(' (ASCII Wallpapers)', '')}</b><br><small>${t.why}</small></button>`).join('');\n</script>"
   },
   {
@@ -2227,6 +2451,11 @@ window.TDPMock.contents = {
    "age": 8640,
    "made": 191520,
    "folder": "help-desk",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "html": "<main>\n<h1>Which theme fits?</h1>\n<p>Three questions, then a few themes of the gallery. A click puts one on.</p>\n<div id=\"questions\"></div>\n<h2 id=\"count\"></h2>\n<div id=\"hits\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px\"></div>\n</main>\n<script>\nconst ASK = {\n  moves: ['Should something move?', [['no', 'No'], ['calm', 'A little'], ['yes', 'Yes, show me']]],\n  mood: ['Which colors?', [['neutral', 'Gray'], ['blue', 'Blue'], ['green', 'Green and teal'], ['warm', 'Warm'], ['pink', 'Pink and violet']]],\n  use: ['What is it for?', [['work', 'All day'], ['fun', 'For fun']]],\n};\nconst THEMES = [\n  { theme: 'obsidian', name: 'Obsidian', moves: 'no', mood: 'neutral', use: 'work', what: 'Black glass, with a trace of navy' },\n  { theme: 'frosted_glass', name: 'Frosted Glass', moves: 'no', mood: 'neutral', use: 'work', what: 'Clear glass over a picture of your own' },\n  { theme: 'gemstone_glow', name: 'Gemstone Glow', moves: 'calm', mood: 'neutral', use: 'work', what: 'Open WebUI as it is, with a glow on the message box' },\n  { theme: 'rose_pine', name: 'Rosé Pine', moves: 'no', mood: 'pink', use: 'work', what: 'Soft and muted, a favorite in many editors' },\n  { theme: 'sapphire', name: 'Sapphire', moves: 'no', mood: 'blue', use: 'work', what: 'Blue glass over a deep gradient' },\n  { theme: 'emerald', name: 'Emerald', moves: 'no', mood: 'green', use: 'work', what: 'The same in green' },\n  { theme: 'amethyst', name: 'Amethyst', moves: 'no', mood: 'pink', use: 'work', what: 'The same in violet' },\n  { theme: 'ruby', name: 'Ruby', moves: 'no', mood: 'warm', use: 'work', what: 'The same in red' },\n  { theme: 'windows_hotdog_stand', name: 'Windows Hot Dog Stand', moves: 'no', mood: 'warm', use: 'fun', what: 'Ketchup, mustard, 1992' },\n  { theme: 'sovereign', name: 'Sovereign', moves: 'calm', mood: 'blue', use: 'work', what: 'Navy, with very faint stained glass at the edges' },\n  { theme: 'neo_tactical_archive_01', name: 'Neo-Tactical Archive', moves: 'calm', mood: 'neutral', use: 'work', what: 'Slate gray with safety orange' },\n  { theme: 'astral_projection', name: 'Astral Projection', moves: 'calm', mood: 'blue', use: 'work', what: 'Star charts drifting at the sides' },\n  { theme: 'koi_pond', name: 'Koi Pond', moves: 'calm', mood: 'green', use: 'work', what: 'Koi along the edges of a clear pond' },\n  { theme: 'ascii_moonlit', name: 'ASCII Moonlit', moves: 'calm', mood: 'blue', use: 'work', what: 'A dim, quiet night, drawn in characters' },\n  { theme: 'ascii_fireflies', name: 'ASCII Fireflies', moves: 'calm', mood: 'green', use: 'work', what: 'A night meadow in characters' },\n  { theme: 'chongqing_fog_city', name: 'Chongqing Fog City', moves: 'calm', mood: 'neutral', use: 'fun', what: 'Neon towers in the mist' },\n  { theme: 'pink_hues', name: 'Pink Hues', moves: 'calm', mood: 'pink', use: 'work', what: 'Soft lights, out of focus' },\n  { theme: 'solar_flare', name: 'Solar Flare', moves: 'calm', mood: 'warm', use: 'work', what: 'Golden embers behind warm glass' },\n  { theme: 'midsummer', name: 'Midsummer', moves: 'calm', mood: 'green', use: 'fun', what: 'Fireflies by night, your clock’s own sky by day' },\n  { theme: 'lantern_festival', name: 'Lantern Festival', moves: 'yes', mood: 'warm', use: 'fun', what: 'One more lantern for every tap' },\n  { theme: 'molten_forge', name: 'Molten Forge', moves: 'yes', mood: 'warm', use: 'fun', what: 'Lava along the sides' },\n  { theme: 'matrix_rain', name: 'Matrix Rain', moves: 'yes', mood: 'green', use: 'fun', what: 'You know this one' },\n  { theme: 'synthwave_1984', name: 'Synthwave 1984', moves: 'yes', mood: 'pink', use: 'fun', what: 'A striped sun over a cyan grid' },\n  { theme: 'bioluminescence', name: 'Bioluminescence', moves: 'yes', mood: 'blue', use: 'fun', what: 'Glowing jellyfish over a dark seafloor' },\n  { theme: 'blue_lightning', name: 'Blue Lightning', moves: 'yes', mood: 'blue', use: 'fun', what: 'Rain, and now and then a flash' },\n  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', moves: 'yes', mood: 'blue', use: 'fun', what: 'Snow, lit windows and a fox' },\n  { theme: 'entropy_data_storm', name: 'Entropy Data Storm', moves: 'yes', mood: 'neutral', use: 'fun', what: 'Black and hazard yellow, with a glitch' },\n];\nconst want = {};\ndocument.getElementById('questions').innerHTML = Object.entries(ASK).map(([key, [text, choices]]) => `<h2>${text}</h2><div class=\"row\" role=\"group\" aria-label=\"${text}\">${choices.map(([value, label]) => `<button data-key=\"${key}\" data-value=\"${value}\" aria-pressed=\"false\">${label}</button>`).join('')}</div>`).join('');\nfunction draw() {\n  const asked = Object.keys(want);\n  // Most fitting first. With no exact match, what comes closest\n  const rated = THEMES.map((t) => [asked.filter((key) => t[key] === want[key]).length, t]).sort((a, b) => b[0] - a[0]);\n  const exact = rated.filter(([n]) => n === asked.length), hits = (exact.length ? exact : rated.filter(([n]) => n === rated[0][0])).slice(0, asked.length ? 9 : 6);\n  document.getElementById('count').textContent = !asked.length ? 'A few to begin with' : exact.length ? `${exact.length} ${exact.length > 1 ? 'fit' : 'fits'}` : 'None fits exactly. The closest';\n  document.getElementById('hits').innerHTML = hits.map(([, t]) => `<button class=\"card\" data-go=\"/themes/${t.theme}\" style=\"text-align:start;padding:12px\"><b>${t.name}</b><br><small>${t.what}</small></button>`).join('');\n  document.querySelectorAll('[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(want[b.dataset.key] === b.dataset.value)));\n}\ndocument.getElementById('questions').onclick = (e) => {\n  const b = e.target.closest('[data-key]');\n  if (!b) return;\n  if (want[b.dataset.key] === b.dataset.value) delete want[b.dataset.key]; else want[b.dataset.key] = b.dataset.value;\n  draw();\n};\ndraw();\n</script>"
   },
   {
@@ -2236,6 +2465,11 @@ window.TDPMock.contents = {
    "age": 12960,
    "made": 14400,
    "folder": "seasonal",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "html": "<style>\n.tiles,.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:10px}\n.tiles b{display:block;font-size:24px;font-weight:600;line-height:1.3}.card h2{margin:0 0 10px}\nsvg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}svg text{fill:var(--soft)}\n.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}\n[data-go]{cursor:pointer}[data-go]:hover rect,[data-go]:focus-visible rect{opacity:.8}\n.heat{display:grid;grid-template-columns:34px repeat(10,1fr);gap:3px}.heat div{height:24px;border-radius:5px}.heat small{align-self:center;text-align:center}\n</style>\n<main style=\"max-width:900px\">\n<h1>Theme week</h1>\n<p>Five themes in five days, and what 24 of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>\n<div class=\"tiles\" id=\"tiles\"></div>\n<div class=\"two\">\n  <div class=\"card\"><h2>Points per theme, out of 5</h2><div id=\"bars\"></div></div>\n  <div class=\"card\"><h2>Which one would you keep?</h2><div id=\"ring\"></div></div>\n  <div class=\"card\"><h2>People on Dark, by hour</h2><div id=\"line\"></div></div>\n  <div class=\"card\"><h2>Messages while the theme was on</h2><div class=\"heat\" id=\"heat\"></div></div>\n</div>\n</main>\n<script>\nconst WEEK = [\n  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 22, keep: 4 },\n  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 24, keep: 11 },\n  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 23, keep: 1 },\n  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 21, keep: 6 },\n  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 19, keep: 2 },\n];\nconst COLORS = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'color-mix(in oklab, var(--accent) 45%, var(--card))'];\nconst DARK = [15, 14, 11, 9, 9, 10, 9, 10, 12, 16], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];\nconst MESSAGES = [[4, 14, 22, 19, 6, 12, 21, 18, 11, 5], [6, 17, 25, 23, 8, 16, 26, 22, 15, 8], [3, 11, 15, 12, 5, 8, 13, 10, 7, 2], [5, 16, 24, 21, 7, 15, 23, 20, 13, 6], [4, 12, 18, 14, 5, 9, 12, 8, 4, 1]];\nconst el = (id) => document.getElementById(id), sum = (list) => list.reduce((a, b) => a + b, 0);\nconst best = WEEK.reduce((a, b) => (b.points > a.points ? b : a)), votes = sum(WEEK.map((t) => t.votes));\nel('tiles').innerHTML = [['Winner', best.name], ['Its points', best.points.toFixed(1)], ['Votes in all', votes], ['Average', (sum(WEEK.map((t) => t.points * t.votes)) / votes).toFixed(1)]].map(([name, value]) => `<div class=\"card\"><small>${name}</small><b>${value}</b></div>`).join('');\n\nel('bars').innerHTML = `<svg viewBox=\"0 0 320 190\" role=\"group\" aria-label=\"Points per theme\">${[0, 1, 2, 3, 4, 5].map((n) => `<path d=\"M18 ${160 - n * 28}H320\" stroke=\"var(--line)\" stroke-dasharray=\"${n ? '2 4' : ''}\"/><text x=\"0\" y=\"${164 - n * 28}\">${n}</text>`).join('')}\n${WEEK.map((t, i) => `<g data-go=\"/themes/${t.theme}\" tabindex=\"0\" role=\"button\" aria-label=\"${t.name}, ${t.points} points. Put it on\"><title>${t.name}</title><rect x=\"${30 + i * 58}\" y=\"${160 - t.points * 28}\" width=\"38\" height=\"${t.points * 28}\" rx=\"5\" fill=\"${t === best ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 45%, var(--card))'}\"/><text x=\"${49 + i * 58}\" y=\"${152 - t.points * 28}\" text-anchor=\"middle\" style=\"fill:var(--text)\">${t.points.toFixed(1)}</text><text x=\"${49 + i * 58}\" y=\"178\" text-anchor=\"middle\">${t.day}</text></g>`).join('')}</svg>`;\nel('bars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.go) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); });\n\nlet from = 0;\nconst all = sum(WEEK.map((t) => t.keep)), round = 2 * Math.PI * 52;\nel('ring').innerHTML = `<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${WEEK.map((t) => `${t.name}: ${t.keep}`).join(', ')}\"><g transform=\"translate(160 75) rotate(-90)\" fill=\"none\" stroke-width=\"22\">${WEEK.map((t, i) => { const part = t.keep / all * round, at = from; from += part; return `<circle r=\"52\" stroke=\"${COLORS[i]}\" stroke-dasharray=\"${part - 2} ${round - part + 2}\" stroke-dashoffset=\"${-at}\"/>`; }).join('')}</g><text x=\"160\" y=\"74\" text-anchor=\"middle\" style=\"fill:var(--text);font-size:20px;font-weight:600\">${all}</text><text x=\"160\" y=\"90\" text-anchor=\"middle\">people</text></svg><div class=\"key\">${WEEK.map((t, i) => `<small><i style=\"background:${COLORS[i]}\"></i>${t.name} ${t.keep}</small>`).join('')}</div>`;\n\nconst x = (i) => 26 + i * 32, y = (n) => 140 - n * 5, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);\nel('line').innerHTML = `<svg viewBox=\"0 0 320 165\" role=\"img\" aria-label=\"People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}\">${[0, 12, 24].map((n) => `<path d=\"M24 ${y(n)}H320\" stroke=\"var(--line)\"/><text x=\"0\" y=\"${y(n) + 4}\">${n}</text>`).join('')}<path d=\"M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z\" fill=\"var(--accent-2)\" opacity=\".18\"/><path d=\"M${points.join('L')}\" fill=\"none\" stroke=\"var(--accent-2)\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>${DARK.map((n, i) => `<circle cx=\"${x(i)}\" cy=\"${y(n)}\" r=\"3\" fill=\"var(--card)\" stroke=\"var(--accent-2)\" stroke-width=\"2\"><title>${HOURS[i]}:00, ${n} people</title></circle><text x=\"${x(i)}\" y=\"158\" text-anchor=\"middle\">${HOURS[i]}</text>`).join('')}</svg>`;\n\nel('heat').innerHTML = `<span></span>${HOURS.map((h) => `<small>${h}</small>`).join('')}${MESSAGES.map((row, i) => `<small>${WEEK[i].day}</small>${row.map((n, h) => `<div title=\"${WEEK[i].day} ${HOURS[h]}:00, ${n} messages\" style=\"background:color-mix(in oklab, var(--accent-3) ${Math.round(8 + n / 26 * 92)}%, var(--card))\"></div>`).join('')}`).join('')}`;\n</script>"
   }
  ],
@@ -2245,6 +2479,14 @@ window.TDPMock.contents = {
     "name": "Canvas FX Author",
     "owner": "Jonas Weber",
     "minutes": 5760,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:motion": "write",
+      "group:editors": "read"
+     }
+    },
     "about": "Writes animated backgrounds that stay quiet behind a chat.",
     "tags": [
      "code",
@@ -2284,6 +2526,13 @@ window.TDPMock.contents = {
     "name": "Color Coach",
     "owner": "You",
     "minutes": 15,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "about": "Finds palettes and checks their contrast.",
     "tags": [
      "design"
@@ -2326,6 +2575,14 @@ window.TDPMock.contents = {
     "name": "CSS Reviewer",
     "owner": "Jonas Weber",
     "minutes": 4320,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "write",
+      "team:accessibility": "read"
+     }
+    },
     "about": "Looks for selectors that a new version could break.",
     "tags": [
      "code",
@@ -2366,6 +2623,11 @@ window.TDPMock.contents = {
     "name": "Meeting Helper",
     "owner": "You",
     "minutes": 17280,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {}
+    },
     "about": "Turns notes from a meeting into decisions and tasks.",
     "tags": [
      "writing"
@@ -2388,6 +2650,14 @@ window.TDPMock.contents = {
     "name": "Release Writer",
     "owner": "Mia Chen",
     "minutes": 300,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read",
+      "Priya Nair": "read"
+     }
+    },
     "about": "Turns a list of changes into notes people read.",
     "tags": [
      "writing"
@@ -2424,6 +2694,13 @@ window.TDPMock.contents = {
     "name": "Theme Maker",
     "owner": "You",
     "minutes": 1560,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "about": "Writes a whole theme file from a description, ready to drop on the designer.",
     "tags": [
      "design",
@@ -2468,6 +2745,13 @@ window.TDPMock.contents = {
     "name": "Theme Support",
     "owner": "Priya Nair",
     "minutes": 14400,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "write"
+     }
+    },
     "about": "Answers questions about Theme Designer Pro from our handbook.",
     "tags": [
      "writing"
@@ -2509,6 +2793,13 @@ window.TDPMock.contents = {
     "name": "Brand guidelines",
     "owner": "You",
     "minutes": 120,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "about": "Colors, type and tone",
     "files": [
      {
@@ -2525,6 +2816,14 @@ window.TDPMock.contents = {
     "name": "Canvas FX guide",
     "owner": "Jonas Weber",
     "minutes": 10080,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:motion": "write",
+      "group:editors": "read"
+     }
+    },
     "about": "How to write, tune and test an animation",
     "files": [
      {
@@ -2545,6 +2844,13 @@ window.TDPMock.contents = {
     "name": "Team handbook",
     "owner": "Mia Chen",
     "minutes": 28800,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "write"
+     }
+    },
     "about": "Who does what, and when we meet",
     "files": [
      {
@@ -2561,6 +2867,14 @@ window.TDPMock.contents = {
     "name": "Theme Designer Pro handbook",
     "owner": "Priya Nair",
     "minutes": 11520,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "write",
+      "team:accessibility": "read"
+     }
+    },
     "about": "Installing it, its settings, backups and what to do when something doesn't work",
     "files": [
      {
@@ -2589,6 +2903,13 @@ window.TDPMock.contents = {
     "name": "Theme recipes",
     "owner": "Priya Nair",
     "minutes": 2880,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "about": "How the themes of the gallery are built",
     "files": [
      {
@@ -2615,6 +2936,13 @@ window.TDPMock.contents = {
     "name": "Announce a theme",
     "owner": "Mia Chen",
     "minutes": 48960,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "write"
+     }
+    },
     "tags": [
      "writing"
     ],
@@ -2624,6 +2952,13 @@ window.TDPMock.contents = {
     "name": "Canvas FX script",
     "owner": "Jonas Weber",
     "minutes": 8640,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:motion": "write"
+     }
+    },
     "tags": [
      "code"
     ],
@@ -2633,6 +2968,11 @@ window.TDPMock.contents = {
     "name": "Explain this CSS",
     "owner": "Jonas Weber",
     "minutes": 74880,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {}
+    },
     "tags": [
      "code"
     ],
@@ -2642,6 +2982,14 @@ window.TDPMock.contents = {
     "name": "Gallery description",
     "owner": "Priya Nair",
     "minutes": 41760,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:reviewers": "write",
+      "Mia Chen": "read"
+     }
+    },
     "tags": [
      "writing",
      "design"
@@ -2652,6 +3000,14 @@ window.TDPMock.contents = {
     "name": "Light twin",
     "owner": "Mia Chen",
     "minutes": 21600,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "You": "write",
+      "Priya Nair": "read"
+     }
+    },
     "tags": [
      "design",
      "color"
@@ -2662,6 +3018,13 @@ window.TDPMock.contents = {
     "name": "Name a theme",
     "owner": "Priya Nair",
     "minutes": 5760,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "tags": [
      "design"
     ],
@@ -2671,6 +3034,13 @@ window.TDPMock.contents = {
     "name": "Palette from a mood",
     "owner": "You",
     "minutes": 40,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "tags": [
      "design",
      "color"
@@ -2681,6 +3051,13 @@ window.TDPMock.contents = {
     "name": "Review my CSS",
     "owner": "Jonas Weber",
     "minutes": 1440,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read"
+     }
+    },
     "tags": [
      "code"
     ],
@@ -2690,6 +3067,13 @@ window.TDPMock.contents = {
     "name": "Theme file from a description",
     "owner": "You",
     "minutes": 4320,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read"
+     }
+    },
     "tags": [
      "design",
      "code"
@@ -2700,6 +3084,11 @@ window.TDPMock.contents = {
     "name": "Weekly summary",
     "owner": "Mia Chen",
     "minutes": 12960,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {}
+    },
     "tags": [
      "writing"
     ],
@@ -2711,6 +3100,13 @@ window.TDPMock.contents = {
     "name": "Canvas FX script",
     "owner": "Jonas Weber",
     "minutes": 31680,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:motion": "write"
+     }
+    },
     "about": "How to write an animated background that people can read over",
     "text": "# Canvas FX script\n\nOne JavaScript file, run in a Web Worker behind the chat.\n\n## The frame of every script\n\n```javascript\n/**\n * Title: Slow Dots\n * Description: A few dots drift upward at the sides of the chat.\n */\nconst DOTS = 60;            // dots on screen (10-300)\nconst SPEED = 12;           // pixels per second (2-80)\nconst CENTER_CALM = 0.8;    // how much they fade behind the chat (0-1)\nconst FOLLOW_THEME = true;  // take the color from the theme\nconst COLOR = '#8daae8';    // color when not following the theme\n\nlet ctx, canvas, w = 1, h = 1, dpr = 1, column = null, still = false, color = COLOR, last = 0;\nconst x = new Float32Array(DOTS), y = new Float32Array(DOTS);\n\nfunction size(m) {\n  w = m.width; h = m.height; dpr = Math.min(2, m.dpr || 1);\n  canvas.width = w * dpr; canvas.height = h * dpr;\n  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n}\nfunction dress(theme) { if (FOLLOW_THEME && theme) color = theme.colors.accent; }\n// 1 at the sides, less behind the chat\nfunction calm(at) {\n  const half = column ? column.width / 2 + 56 : 520, far = Math.abs(at - (column ? column.x : w / 2)) / half;\n  return 1 - CENTER_CALM * Math.min(1, Math.max(0, 1.4 - far));\n}\nfunction frame(now) {\n  requestAnimationFrame(frame);\n  const dt = Math.min((now - last) / 1000, 0.1);\n  last = now;\n  ctx.clearRect(0, 0, w, h);\n  ctx.fillStyle = color;\n  for (let i = 0; i < DOTS; i++) {\n    y[i] -= (still ? SPEED * 0.15 : SPEED) * dt;\n    if (y[i] < -4) { y[i] = h + 4; x[i] = Math.random() * w; }\n    ctx.globalAlpha = 0.6 * calm(x[i]);\n    ctx.beginPath();\n    ctx.arc(x[i], y[i], 2, 0, 7);\n    ctx.fill();\n  }\n}\nself.onmessage = ({ data: m }) => {\n  if (m.type === 'init') {\n    canvas = m.canvas; ctx = canvas.getContext('2d');\n    still = m.reducedMotion; column = m.column;\n    size(m); dress(m.theme);\n    for (let i = 0; i < DOTS; i++) { x[i] = Math.random() * w; y[i] = Math.random() * h; }\n    requestAnimationFrame((now) => { last = now; frame(now); });\n  } else if (m.type === 'resize') size(m);\n  else if (m.type === 'theme') dress(m);\n  else if (m.type === 'motion') still = m.reducedMotion;\n  else if (m.type === 'layout') column = m.column;\n};\n```\n\nPaste it into the **Canvas FX** tab and switch it on. Its constants show up as sliders.\n\n## What makes a good one\n\n- People read over it for hours. If you notice it after a minute, it's too much\n- It takes the theme's colors, and changes them without starting over\n- It clears its canvas, so the theme's background shows through\n- It makes nothing new inside the loop: no arrays, no gradients, no strings\n- It works without a pointer, and gets calmer for people who asked for less motion\n- On Light it's drawn with lower strength\n"
    },
@@ -2718,6 +3114,14 @@ window.TDPMock.contents = {
     "name": "Contrast check",
     "owner": "You",
     "minutes": 180,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:design": "write",
+      "team:accessibility": "write"
+     }
+    },
     "about": "How to rate text on a background",
     "text": "# Contrast check\n\nUse this when someone asks whether a text is readable, or when you suggest a color for text.\n\n## How\n\n1. Take the text color and what is behind it. Over a gradient or a picture, take the spot where the two are closest\n2. Work out the contrast ratio, with a tool if there is one:\n   - turn each channel into 0 to 1. Up to 0.04045 divide by 12.92, above it ((v + 0.055) / 1.055) to the power of 2.4\n   - luminance = 0.2126 R + 0.7152 G + 0.0722 B\n   - ratio = (lighter + 0.05) / (darker + 0.05)\n3. Compare it with what the text needs:\n   - 4.5 for normal text\n   - 3 for text from 24 px, or from 19 px in bold, and for icons and the edges of controls\n   - 7 for the strict level\n4. Under 4.5, suggest the nearest color that passes. Keep the hue and change the lightness\n\n## How to answer\n\nThe number first, then passes or fails, then the better color. Round down: 4.499 doesn't pass.\n\n## What people get wrong\n\n- A color isn't accessible by itself. Only a pair is\n- What passes in Dark usually fails in Light. Check both\n- Disabled buttons and logos don't have to pass\n"
    },
@@ -2725,6 +3129,13 @@ window.TDPMock.contents = {
     "name": "CSS for Open WebUI",
     "owner": "Jonas Weber",
     "minutes": 25920,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "write"
+     }
+    },
     "about": "Which selectors hold, which variables to use, and what to leave alone",
     "text": "# CSS for Open WebUI\n\nFor custom CSS in a theme (**Style Overrides** in Theme Designer Pro).\n\n## Selectors that last\n\n- `#sidebar` and `#sidebar-chat-item.selected`: the sidebar, and the open chat in it\n- `#messages-container`: the list of messages\n- `.chat-user` and `.chat-assistant`: your messages and the replies\n- `.markdown-prose`: the text of a message, with `a`, `blockquote`, `code` and headings inside\n- `#message-input-container`: the rounded message box. Not `#chat-input-container`, the square one inside it\n\n## Variables\n\n- `var(--color-base-50)` to `var(--color-base-950)`: the palette, light to dark. In Dark the page is 900 and the sidebar 950. In Light the page is 0 and the sidebar 50\n- `var(--tdp-accent)`, `var(--tdp-accent-2)`, `var(--tdp-accent-3)`: the theme's accents, right for each mode\n- Mix instead of guessing: `color-mix(in oklab, var(--tdp-accent) 30%, transparent)`\n\n## Rules\n\n1. The palette first, then Surfaces, then CSS\n2. No `*`, no bare `input` or `textarea`\n3. No `!important`, unless you give a background back to something that an effect has made clear\n4. Nothing loaded from another address\n5. With Auto-Scope on, the CSS counts for one mode. `html` and `:root` mean the page in that mode\n\n## A good start\n\n```css\n#message-input-container:focus-within {\n  border-color: var(--tdp-accent);\n  box-shadow: 0 0 0 1px var(--tdp-accent);\n}\n```\n"
    },
@@ -2732,6 +3143,13 @@ window.TDPMock.contents = {
     "name": "Light mode twin",
     "owner": "Priya Nair",
     "minutes": 15840,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:design": "write"
+     }
+    },
     "about": "Makes the light version of a dark theme",
     "text": "# Light mode twin\n\nTheme Designer Pro turns the gray scale around by itself. What's left to do is this:\n\n1. **Hue**: keep it\n2. **Chroma**: about 60% of the one in Dark. 20 becomes 12\n3. **Lightness**: 20. Below that the white page turns gray\n4. **Accent**: leave it empty, and the designer makes a darker one. If the theme has its own, darken it until it reaches 4.5 on white\n5. **Gradient**: pale colors with the same hues, or none\n6. **Animation**: scripts that follow the theme recolor themselves. One that glows needs lower strength on white\n7. **Custom CSS**: paste it into Light too, and look for fixed dark colors in it\n\nThen read a long answer in it. If your eyes go to the background, there's still too much color.\n"
    },
@@ -2739,6 +3157,13 @@ window.TDPMock.contents = {
     "name": "Theme changelog",
     "owner": "Mia Chen",
     "minutes": 8640,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read"
+     }
+    },
     "about": "Notes for a new version of a theme",
     "text": "# Theme changelog\n\nOne line per change, the most visible one first.\n\n## Which number to raise\n\n- 1.0.1 for a repair: a color that couldn't be read, a rule that did nothing\n- 1.1.0 for something new to look at: another accent, a gradient, new settings\n- 2.0.0 when it's a different theme now\n\nRaise it with every change you publish. The designer compares versions, so people who installed the theme are only offered an update when the number went up.\n\n## What to say\n\n1. What people see\n2. Which mode, if it's only one\n3. That updating replaces every mode, when somebody might have changed theirs\n\n## Example\n\n> **1.1.0** The sidebar is glass now in Dark. Links are a little lighter, so they can be read over the gradient. Light is unchanged.\n"
    },
@@ -2746,6 +3171,13 @@ window.TDPMock.contents = {
     "name": "Theme file",
     "owner": "You",
     "minutes": 18720,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read"
+     }
+    },
     "about": "What a theme's JSON holds, and how to write one by hand",
     "text": "# Theme file\n\nA theme for Theme Designer Pro is one JSON object. This is a complete one:\n\n```json\n{\n  \"name\": \"Harbor\",\n  \"description\": \"Cold water and a lit window.\",\n  \"version\": \"1.0.0\",\n  \"dark\": { \"h\": 220, \"c\": 18, \"l\": 14, \"accent\": \"#5fd4e6\" },\n  \"light\": { \"h\": 220, \"c\": 11, \"l\": 20 }\n}\n```\n\nEverything left out takes its default.\n\n## A mode's fields\n\n- `h`, `c`, `l`: hue 0 to 360, chroma 0 to 150 in thousandths, lightness 0 to 100. The only ones that are required\n- `accent`, `accent2`, `accent3`: `#rrggbb`, or empty to have them made from the hue. Only custom CSS and animations show them\n- `gradientEnabled`, `gradientType` (`linear`, `radial`, `conic`, `mesh`), `gradientAngle`, `gradientStops` as `{ \"color\": \"#0b1a24\", \"position\": 0 }`, `gradientIntensity` 0 to 100. A `mesh` has `gradientMeshPoints` in place of stops\n- `customCssEnabled` and `customCSS`\n- `surfacesEnabled`, then an opacity and a blur for each layer, such as `surfaceSidebarOpacity` (0 to 100) and `surfaceSidebarBlur` (0 to 40)\n- `canvasEnabled` and `canvasScript`, a whole Canvas FX script as text\n\n## Mistakes to avoid\n\n- `true` in quotes. Switches are `true` or `false`\n- A chroma of 0.018. The file counts in thousandths, so that's 18\n- Only one mode. A file without both `dark` and `light` isn't a theme\n- Setting CSS or a gradient without its switch\n"
    },
@@ -2753,6 +3185,13 @@ window.TDPMock.contents = {
     "name": "Theme help",
     "owner": "Priya Nair",
     "minutes": 34560,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "write"
+     }
+    },
     "about": "How to find out why a theme doesn't show",
     "text": "# Theme help\n\nUse this when somebody says their theme is gone, wrong or slow.\n\n## Ask first\n\nDoes nobody see it, or only you?\n\n## Nobody\n\n1. It's a draft: **Publish**\n2. The function is off: **Settings > Functions**\n3. Open WebUI runs with `SAFE_MODE=true`, which turns functions off\n\n## Only one person\n\n1. They have a theme of their own: **Use instance theme** in their **Themes** tab\n2. They picked their own **Colors** in Open WebUI's settings\n3. They're in the other mode\n\n## Others see it only after a reload\n\nThe proxy holds back the live stream, or there are several workers without `REDIS_URL`.\n\n## It's slow\n\nTurn the animation off for a minute. If that helps, pick a lighter one, or take out blur: in **Surfaces**, and in custom CSS the lines with `backdrop-filter`, where most gallery themes have it.\n\n## How to answer\n\nOne step at a time, the most likely first. Say when it needs an admin. Before anything that replaces a theme: save it to the gallery first.\n"
    }
@@ -2766,6 +3205,13 @@ window.TDPMock.contents = {
     "about": "Measures the contrast of two colors, and finds the nearest color that passes",
     "version": "1.3.0",
     "valves": [],
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:accessibility": "read"
+     }
+    },
     "text": "\"\"\"\ntitle: Contrast Meter\nversion: 1.3.0\ndescription: Measures the contrast of two colors, and finds the nearest color that passes\n\"\"\"\n\n\ndef _channels(color: str) -> list:\n    \"\"\"'#2dd4bf' or '#fff' as three numbers from 0 to 1.\"\"\"\n    digits = color.strip().lstrip(\"#\")\n    if len(digits) == 3:\n        digits = \"\".join(digit * 2 for digit in digits)\n    if len(digits) != 6:\n        raise ValueError(f\"{color} is no hex color such as #2dd4bf\")\n    return [int(digits[i : i + 2], 16) / 255 for i in (0, 2, 4)]\n\n\ndef _light(channels: list) -> float:\n    \"\"\"The relative luminance of WCAG 2.\"\"\"\n    r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels)\n    return 0.2126 * r + 0.7152 * g + 0.0722 * b\n\n\ndef _ratio(a: list, b: list) -> float:\n    low, high = sorted((_light(a), _light(b)))\n    return (high + 0.05) / (low + 0.05)\n\n\nclass Tools:\n    async def contrast(self, text: str, background: str) -> str:\n        \"\"\"\n        Measure the contrast of a text color on a background.\n        :param text: The color of the text, as hex.\n        :param background: The color behind it, as hex.\n        \"\"\"\n        ratio = _ratio(_channels(text), _channels(background))\n        # Rounded down: 4.499 doesn't pass\n        shown = int(ratio * 100) / 100\n        levels = [(\"normal text\", 4.5), (\"large text\", 3), (\"strict, AAA\", 7)]\n        return f\"{shown:.2f} to 1. \" + \", \".join(f\"{name}: {'passes' if ratio >= least else 'fails'}\" for name, least in levels)\n\n    async def nearest_passing(self, text: str, background: str, least: float = 4.5) -> str:\n        \"\"\"\n        Find the color nearest to the text color that can be read on the background.\n        :param text: The color of the text, as hex.\n        :param background: The color behind it, as hex.\n        :param least: The contrast it has to reach. 4.5 is for normal text, 3 for large text.\n        \"\"\"\n        start, behind = _channels(text), _channels(background)\n        for step in range(101):\n            for end in (1, 0):  # toward white, then toward black\n                # Rounded as the answer is, or it could end up just under\n                color = [round((v + (end - v) * step / 100) * 255) for v in start]\n                if _ratio([v / 255 for v in color], behind) >= least:\n                    return \"#\" + \"\".join(f\"{v:02x}\" for v in color)\n        return \"No color reaches that on this background.\"\n"
    },
    {
@@ -2826,6 +3272,11 @@ window.TDPMock.contents = {
       "about": "Scale factor for the designer page inside the chat. Lower values fit more content but make it smaller. 1.0 = native size."
      }
     ],
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {}
+    },
     "funding": "https://buymeacoffee.com/iamg30",
     "source": "launcher/theme_designer_pro_launcher.py"
    },
@@ -2837,6 +3288,13 @@ window.TDPMock.contents = {
     "about": "Turns a hue, chroma and lightness into the twelve grays of Theme Designer Pro, as CSS variables",
     "version": "1.0.0",
     "valves": [],
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:design": "read"
+     }
+    },
     "text": "\"\"\"\ntitle: Palette Export\nversion: 1.0.0\ndescription: Turns a hue, chroma and lightness into the twelve grays of Theme Designer Pro, as CSS variables\n\"\"\"\n\nimport math\n\nSTEPS = {50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14}\n\n\ndef _lightness(base: float, lightness: float) -> float:\n    \"\"\"Up to 20% the whole ramp slides. Above it step 50 stays, and the rest closes in on it.\"\"\"\n    if lightness <= 0.2:\n        return base + lightness - 0.2\n    part = min(1, (lightness - 0.2) / 0.8)\n    rise = 0.25 * (1 - (1 - part) ** 2)\n    return 0.98 - (0.98 - base) / 0.78 * (0.78 - rise)\n\n\ndef _hex(l: float, c: float, h: float) -> str:\n    a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))\n    x, y, z = ((l + 0.3963377774 * a + 0.2158037573 * b) ** 3, (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, (l - 0.0894841775 * a - 1.291485548 * b) ** 3)\n    rgb = (\n        4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,\n        -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,\n        -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,\n    )\n    rgb = [min(1, max(0, v)) for v in rgb]\n    return \"#\" + \"\".join(f\"{round(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)):02x}\" for v in rgb)\n\n\nclass Tools:\n    async def export(self, hue: float, chroma: float, lightness: float = 20) -> str:\n        \"\"\"\n        Write a palette as CSS variables, the way Theme Designer Pro builds it.\n        :param hue: 0 to 360. 25 is red, 145 green, 250 blue, 310 purple.\n        :param chroma: 0 to 150, in thousandths. 0 is gray, 20 a clear tint, 40 strong.\n        :param lightness: 0 to 100. 20 is where the designer starts.\n        \"\"\"\n        lines = []\n        for step, base in STEPS.items():\n            l = min(0.98, max(0, _lightness(base, lightness / 100)))\n            lines.append(f\"  --app-base-{step}: {_hex(l, chroma / 1000, hue)};\")\n        return \":root {\\n\" + \"\\n\".join(lines) + \"\\n}\"\n"
    },
    {
@@ -2847,6 +3305,13 @@ window.TDPMock.contents = {
     "about": "Writes a theme file that Theme Designer Pro can import, and says what is wrong with one",
     "version": "1.1.0",
     "valves": [],
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "group:editors": "read"
+     }
+    },
     "text": "\"\"\"\ntitle: Theme File\nversion: 1.1.0\ndescription: Writes a theme file that Theme Designer Pro can import, and says what is wrong with one\n\"\"\"\n\nimport json\nimport re\n\nRANGES = {\"h\": (0, 360), \"c\": (0, 150), \"l\": (0, 100)}\n\n\nclass Tools:\n    async def make_theme(self, name: str, hue: float, chroma: float, lightness: float = 16, accent: str = \"\", description: str = \"\") -> str:\n        \"\"\"\n        Write a complete theme file for Theme Designer Pro. Save it as .json and drop it on the designer.\n        :param name: The name the gallery shows.\n        :param hue: 0 to 360.\n        :param chroma: 0 to 150. 8 to 30 suits most themes.\n        :param lightness: How light Dark is, 0 to 100. 20 is where the designer starts.\n        :param accent: A color such as #2dd4bf for custom CSS and animations, or empty to have it made from the hue.\n        :param description: One sentence on how it looks.\n        \"\"\"\n        mode = {\"h\": hue, \"accent\": accent.lower()}\n        theme = {\n            \"name\": name,\n            \"description\": description,\n            \"version\": \"1.0.0\",\n            \"dark\": {**mode, \"c\": chroma, \"l\": lightness},\n            # Light wants less color, and its page turns gray below 20. An accent\n            # that glows on black is too pale here, so the designer makes one\n            \"light\": {**mode, \"c\": round(chroma * 0.6), \"l\": 20, \"accent\": \"\"},\n        }\n        problems = self._problems(theme)\n        return \"Not written: \" + \"; \".join(problems) if problems else json.dumps(theme, indent=2, ensure_ascii=False)\n\n    async def check_theme(self, theme: str) -> str:\n        \"\"\"\n        Check a theme file for what would keep Theme Designer Pro from reading it as meant.\n        :param theme: The text of the file.\n        \"\"\"\n        try:\n            data = json.loads(theme)\n        except ValueError as error:\n            return f\"This isn't JSON: {error}\"\n        problems = self._problems(data)\n        return \"Problems: \" + \"; \".join(problems) if problems else \"Nothing wrong with it.\"\n\n    def _problems(self, theme) -> list:\n        if not isinstance(theme, dict):\n            return [\"a theme is one object in { }\"]\n        found = [] if isinstance(theme.get(\"name\"), str) and theme[\"name\"].strip() else [\"it has no name\"]\n        for mode in (\"dark\", \"light\"):\n            data = theme.get(mode)\n            if not isinstance(data, dict):\n                found.append(f\"{mode} is missing\")\n                continue\n            for key, (low, high) in RANGES.items():\n                value = data.get(key)\n                if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:\n                    found.append(f\"{mode}.{key} has to be a number from {low} to {high}\")\n            for key in (\"accent\", \"accent2\", \"accent3\"):\n                if data.get(key) and not re.fullmatch(r\"#[0-9a-fA-F]{6}\", str(data[key])):\n                    found.append(f\"{mode}.{key} has to look like #2dd4bf\")\n        return found\n"
    },
    {
@@ -2865,6 +3330,13 @@ window.TDPMock.contents = {
       "about": "Weeks of the year with who is away, as JSON"
      }
     ],
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "read"
+     }
+    },
     "text": "\"\"\"\ntitle: Team Calendar\nversion: 2.1.0\ndescription: Says who is away in a week, from a list in its settings\n\"\"\"\n\nimport json\n\nfrom pydantic import BaseModel, Field\n\n\nclass Tools:\n    class Valves(BaseModel):\n        away: str = Field(default='{\"32\": [\"Mia Chen\"], \"33\": [\"Mia Chen\", \"Jonas Weber\"], \"52\": [\"everyone\"]}', description=\"Weeks of the year with who is away, as JSON\")\n\n    def __init__(self):\n        self.valves = self.Valves()\n\n    async def who_is_away(self, week: int) -> str:\n        \"\"\"\n        Say who is away in a week, to pick a good one for a new theme.\n        :param week: The week of the year, 1 to 53.\n        \"\"\"\n        names = json.loads(self.valves.away).get(str(week), [])\n        return f\"Away in week {week}: {', '.join(names)}.\" if names else f\"Everybody is here in week {week}.\"\n"
    }
   ]
@@ -3018,6 +3490,14 @@ window.TDPMock.contents = {
    ],
    "unread": 0,
    "private": false,
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "Mia Chen": "write",
+     "group:reviewers": "write"
+    }
+   },
    "messages": [
     {
      "who": "Mia Chen",
@@ -4138,6 +4618,14 @@ window.TDPMock.contents = {
    "at": 1,
    "summary": "The theme everybody sees",
    "description": "Our instance's own theme: colors, CSS, and the steps before it goes live. Hue 192, chroma 20, lightness 15 in Dark.",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write",
+     "group:reviewers": "read"
+    }
+   },
    "knowledge": [
     "Brand guidelines",
     "Theme recipes"
@@ -4188,6 +4676,13 @@ window.TDPMock.contents = {
    "at": 2,
    "summary": "Animated backgrounds, ours and the gallery's",
    "description": "Scripts we've written or tuned. Every one has to pass the old laptop, on battery, with a long chat open.",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "write"
+    }
+   },
    "knowledge": [
     "Canvas FX guide"
    ],
@@ -4200,6 +4695,14 @@ window.TDPMock.contents = {
    "at": 3,
    "summary": "Answers we've given more than once",
    "description": "When a question comes up a second time, its answer goes in here. The third time, it goes into the handbook.",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "write",
+     "Jonas Weber": "read"
+    }
+   },
    "knowledge": [
     "Theme Designer Pro handbook",
     "Team handbook"
@@ -4213,6 +4716,13 @@ window.TDPMock.contents = {
    "at": 4,
    "summary": "One for every month",
    "description": "The themes that change on the first Monday of the month, and the ones we'd bring back.",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
    "knowledge": [
     "Theme recipes"
    ],
@@ -4226,6 +4736,13 @@ window.TDPMock.contents = {
    "folder": "theme-work",
    "days": 11,
    "made": 171,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read"
+    }
+   },
    "rows": [
     {
      "you": true,
@@ -4284,6 +4801,13 @@ window.TDPMock.contents = {
    "folder": "canvas-fx",
    "days": 22,
    "made": 238,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "read"
+    }
+   },
    "rows": [
     {
      "you": true,
@@ -4313,6 +4837,11 @@ window.TDPMock.contents = {
    "folder": "",
    "days": 26,
    "made": 26,
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
    "rows": [
     {
      "you": true,
@@ -4393,6 +4922,13 @@ window.TDPMock.contents = {
    "folder": "help-desk",
    "days": 74,
    "made": 74,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "read"
+    }
+   },
    "rows": [
     {
      "you": true,
@@ -4422,6 +4958,14 @@ window.TDPMock.contents = {
    "folder": "theme-work",
    "days": 9,
    "made": 9,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "Mia Chen": "read",
+     "Jonas Weber": "read"
+    }
+   },
    "rows": [
     {
      "you": true,
@@ -5050,32 +5594,7 @@ window.TDPMock.contents = {
      "kind": "models",
      "name": "Theme Maker"
     }
-   ],
-   "items": {
-    "folders": [
-     "Theme work",
-     "Seasonal themes"
-    ],
-    "models": [
-     "Color Coach",
-     "Theme Maker"
-    ],
-    "knowledge": [
-     "Brand guidelines",
-     "Theme recipes"
-    ],
-    "prompts": [
-     "Name a theme",
-     "Palette from a mood"
-    ],
-    "skills": [
-     "Contrast check",
-     "Light mode twin"
-    ],
-    "tools": [
-     "Palette Export"
-    ]
-   }
+   ]
   },
   {
    "id": "support",
@@ -5105,24 +5624,7 @@ window.TDPMock.contents = {
      "kind": "knowledge",
      "name": "Theme Designer Pro handbook"
     }
-   ],
-   "items": {
-    "folders": [
-     "Help desk"
-    ],
-    "models": [
-     "Theme Support"
-    ],
-    "knowledge": [
-     "Team handbook",
-     "Theme Designer Pro handbook"
-    ],
-    "prompts": [],
-    "skills": [
-     "Theme help"
-    ],
-    "tools": []
-   }
+   ]
   },
   {
    "id": "motion",
@@ -5156,25 +5658,7 @@ window.TDPMock.contents = {
      "kind": "folders",
      "name": "Canvas FX"
     }
-   ],
-   "items": {
-    "folders": [
-     "Canvas FX"
-    ],
-    "models": [
-     "Canvas FX Author"
-    ],
-    "knowledge": [
-     "Canvas FX guide"
-    ],
-    "prompts": [
-     "Canvas FX script"
-    ],
-    "skills": [
-     "Canvas FX script"
-    ],
-    "tools": []
-   }
+   ]
   },
   {
    "id": "accessibility",
@@ -5195,19 +5679,7 @@ window.TDPMock.contents = {
      "role": "member"
     }
    ],
-   "pinned": [],
-   "items": {
-    "folders": [],
-    "models": [],
-    "knowledge": [
-     "Theme Designer Pro handbook"
-    ],
-    "prompts": [],
-    "skills": [
-     "Contrast check"
-    ],
-    "tools": []
-   }
+   "pinned": []
   }
  ],
  "themes": {

@@ -1,5 +1,6 @@
 ---
 title: A theme from a picture
+access: Mia Chen, Jonas Weber
 folder: theme-work
 days: 9
 made: 9

@@ -44,7 +44,7 @@ window.TDPMock.add({
         <button type="button" class="${ROUND}" aria-label="More" data-do="more">${icon('n-dots', 'size-3.5')}</button></div>`), title = bar.querySelector('input');
       title.addEventListener('keydown', (e) => { if (e.key === 'Enter') title.blur(); });
       title.addEventListener('blur', () => { const name = title.value.trim(); if (name && name !== it.title) { T.library.tabs[it.id] = tab; T.library.rename(it, name); } title.value = it.title; });
-      bar.querySelector('[data-do="share"]').addEventListener('click', () => T.copy(`/${it.nodes ? 'canvases' : 'artifacts'}/${it.id}`, 'Copied link to clipboard'));
+      bar.querySelector('[data-do="share"]').addEventListener('click', () => T.openAccess('library', it.id));
       bar.querySelector('[data-do="more"]').addEventListener('click', (e) => T.menu(e.currentTarget, () => [
         ...T.library.menu(it)().slice(0, 1), ...more(), '-',
         { label: 'Delete', icon: 'n-delete', run: () => { T.library.tabs[it.id] = tab; T.library.remove(it, () => T.open('library')); } },

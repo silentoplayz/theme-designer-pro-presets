@@ -36,6 +36,18 @@ module.exports = {
     await frame.locator('.ch-message.highlight').waitFor();
   },
 
+  'a link in the preview of Search puts a palette on with Search still open, and opens a page without it': async (t) => {
+    let frame = await t.mock();
+    const show = async () => { await frame.evaluate(() => window.__tdpDialogs.search()); await frame.fill('[data-search-input]', 'Palettes that work'); await frame.waitForSelector('[data-note-preview] a'); };
+    await show();
+    await frame.locator('[data-note-preview] a[href="/palette/150-20-14"]').click();
+    await t.until('the notice', async () => (await frame.locator('[data-sonner-toast]').allTextContents()).some((s) => s.includes('hue 150')) || 'none');
+    t.is('Search', await frame.locator('[data-search-input]').isVisible(), true);
+    await frame.locator('[data-note-preview] a[href^="/notes/"]').first().click();
+    await t.until('no Search', async () => !(await frame.locator('[data-search-input]').isVisible()) || 'still open');
+    t.is('the note', await frame.locator('.page-view:visible #note-editor').isVisible(), true);
+  },
+
   'Share gives people access and keeps it': async (t) => {
     let frame = await t.mock();
     await frame.evaluate(() => window.__tdpDialogs.share('oklch'));

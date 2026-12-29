@@ -1,6 +1,7 @@
 ---
 name: Meeting Helper
 by: You
+access: private
 age: 12d
 about: Turns notes from a meeting into decisions and tasks.
 base: Preview Model Mini

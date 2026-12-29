@@ -1,6 +1,7 @@
 ---
 title: Palettes that work
 by: Mia Chen
+access: public, team Design write
 age: 4d
 made: 318d
 tags: color, design

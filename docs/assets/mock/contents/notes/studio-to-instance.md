@@ -1,6 +1,7 @@
 ---
 title: From the Studio to your Open WebUI
 by: Priya Nair
+access: public
 age: 16d
 made: 231d
 tags: design, writing

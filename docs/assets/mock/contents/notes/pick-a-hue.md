@@ -1,6 +1,7 @@
 ---
 title: Pick a hue
 by: Mia Chen
+access: public
 age: 12d
 made: 96d
 tags: color, design

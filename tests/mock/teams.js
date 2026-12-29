@@ -28,7 +28,8 @@ module.exports = {
     let frame = await open(t, 'design');
     const about = t.contents.teams.find((x) => x.id === 'design');
     const shared = async (kind) => [...new Set(await frame.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.textContent.trim().replace(/^[^A-Za-z]+/, '')), `${T}[data-shared="${kind}"]`))].sort();
-    t.is('its folders and models', [await shared('folders'), await shared('models')], [[...about.items.folders].sort(), [...about.items.models].sort()]);
+    const theirs = (list) => list.filter((it) => it.access.people['team:design']).map((it) => it.name).sort();
+    t.is('its folders and models', [await shared('folders'), await shared('models')], [theirs(t.contents.folders), theirs(t.contents.workspace.models)]);
     await frame.click(T + '[data-team-do="pins"]');
     await frame.fill(DIALOG + '[data-dialog-find]', 'palette');
     await frame.locator(DIALOG + '[data-choose]').filter({ hasText: 'Palette Export' }).first().click();
@@ -41,7 +42,7 @@ module.exports = {
     frame = await open(t, 'design');
     await frame.locator(T + '[data-shared="folders"]').first().click();
     t.is('the folder', await frame.isVisible('.folder-view'), true);
-    t.is('who else is in it', (await text(frame, '.folder-view aside, .folder-view'))[0].includes(`${about.members.length} users`), true);
+    t.is('the team in its access', await frame.locator('.folder-view aside [data-chat="team:design"]').isVisible(), true);
   },
   async 'members are found, added, made owners and removed'(t) {
     const frame = await open(t, 'support'), people = t.contents.teams.find((x) => x.id === 'support').members;

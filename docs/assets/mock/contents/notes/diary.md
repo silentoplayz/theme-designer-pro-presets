@@ -1,6 +1,7 @@
 ---
 title: Theme diary
 by: Mia Chen
+access: public
 age: 21d
 made: 398d
 tags: design, writing

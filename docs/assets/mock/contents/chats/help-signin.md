@@ -1,5 +1,6 @@
 ---
 title: Colors on the sign-in page
+access: team Support
 folder: help-desk
 days: 74
 made: 74

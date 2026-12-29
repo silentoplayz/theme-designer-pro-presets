@@ -1,6 +1,7 @@
 ---
 name: Canvas FX script
 by: Jonas Weber
+access: team Motion write
 age: 6d
 tags: code
 ---

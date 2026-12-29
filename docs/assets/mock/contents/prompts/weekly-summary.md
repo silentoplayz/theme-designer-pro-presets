@@ -1,6 +1,7 @@
 ---
 name: Weekly summary
 by: Mia Chen
+access: private
 age: 9d
 tags: writing
 ---

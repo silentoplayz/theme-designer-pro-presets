@@ -1,6 +1,7 @@
 ---
 title: Theme week, the votes
 by: Priya Nair
+access: public, team Design write
 age: 9d
 made: 14d
 tags: design

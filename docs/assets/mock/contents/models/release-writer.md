@@ -1,6 +1,7 @@
 ---
 name: Release Writer
 by: Mia Chen
+access: group Theme editors, Priya Nair
 age: 5h
 about: Turns a list of changes into notes people read.
 base: Preview Model

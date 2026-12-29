@@ -1,6 +1,7 @@
 ---
 name: Canvas FX Author
 by: Jonas Weber
+access: team Motion write, group Theme editors
 age: 4d
 about: Writes animated backgrounds that stay quiet behind a chat.
 base: Reasoning Model

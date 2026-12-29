@@ -1,6 +1,7 @@
 ---
 name: Palette from a mood
 by: You
+access: public, team Design write
 age: 40m
 tags: design, color
 ---

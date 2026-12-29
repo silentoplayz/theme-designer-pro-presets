@@ -1,6 +1,7 @@
 ---
 name: Theme file
 by: You
+access: group Theme editors
 age: 13d
 about: What a theme's JSON holds, and how to write one by hand
 ---

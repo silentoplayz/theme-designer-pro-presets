@@ -8,6 +8,7 @@ window.TDPMock.add({
   name: 'places',
   icons: {
     'p-hash': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M10 3L6 21" stroke="currentColor" stroke-linecap="round"/><path d="M20.5 16H2.5" stroke="currentColor" stroke-linecap="round"/><path d="M22 7H4" stroke="currentColor" stroke-linecap="round"/><path d="M18 3L14 21" stroke="currentColor" stroke-linecap="round"/></svg>',
+    'p-members': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M1 20V19C1 15.134 4.13401 12 8 12V12C11.866 12 15 15.134 15 19V20" stroke-linecap="round"></path><path d="M13 14V14C13 11.2386 15.2386 9 18 9V9C20.7614 9 23 11.2386 23 14V14.5" stroke-linecap="round"></path><path d="M8 12C10.2091 12 12 10.2091 12 8C12 5.79086 10.2091 4 8 4C5.79086 4 4 5.79086 4 8C4 10.2091 5.79086 12 8 12Z" stroke-linecap="round" stroke-linejoin="round"></path><path d="M18 9C19.6569 9 21 7.65685 21 6C21 4.34315 19.6569 3 18 3C16.3431 3 15 4.34315 15 6C15 7.65685 16.3431 9 18 9Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
     'p-lock': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M16 12H17.4C17.7314 12 18 12.2686 18 12.6V19.4C18 19.7314 17.7314 20 17.4 20H6.6C6.26863 20 6 19.7314 6 19.4V12.6C6 12.2686 6.26863 12 6.6 12H8M16 12V8C16 6.66667 15.2 4 12 4C8.8 4 8 6.66667 8 8V12M16 12H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     'p-folder': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>',
     'p-panel': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21L5 21C3.89543 21 3 20.1046 3 19L3 5C3 3.89543 3.89543 3 5 3L19 3C20.1046 3 21 3.89543 21 5L21 19C21 20.1046 20.1046 21 19 21Z"></path><path d="M9.5 21V3"></path><path d="M5.5 10L7.25 12L5.5 14"></path></svg>',
@@ -301,8 +302,13 @@ window.TDPMock.add({
       rows('channels').querySelectorAll('.side-channel').forEach((row) => row.classList.toggle('active', row.dataset.own === front));
     }
 
-    const folders = T.store('places:folders', { list: T.contents.folders.length ? T.contents.folders.map((f) => ({ ...f, tab: 'Overview' })) : [{ id: 'theme-work', name: 'Theme work', at: 1, icon: '', tab: 'Overview' }], next: 10 });
+    const folders = T.store('places:folders', { list: T.contents.folders.length ? T.contents.folders.map((f) => ({ ...f, tab: 'Overview', mode: 'Allow replies' })) : [{ id: 'theme-work', name: 'Theme work', at: 1, icon: '', tab: 'Overview' }], next: 10 });
     const folder = (id) => folders.list.find((f) => f.id === id);
+    // layout/Sidebar/Folders/FolderShareModal.svelte: never public, and it says what others may do with the chats
+    T.sharing.folders = {
+      find: folder, closed: 'Restricted', grant: 'write', title: (f) => 'Access: ' + f.name, back: (draft) => show('folder', draft),
+      extra: (f) => html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-mode>${['Clone only', 'Allow replies'].map((mode) => html`<option ${(f.mode || 'Clone only') === mode && 'selected'}>${mode}</option>`)}</select></label>`,
+    };
     const folderBox = (id) => side.querySelector(`.side-folder[data-id="${id}"]`);
     function folderRow(f) {
       return html`<div class="folder-row group relative w-full py-1 px-1.5 rounded-xl flex items-center gap-1.5 transition hover:bg-base-100 dark:hover:bg-base-900" id="folder-${f.id}-button">
@@ -331,6 +337,8 @@ window.TDPMock.add({
         '-',
         { label: pinned ? 'Unpin' : 'Pin to Sidebar', icon: pinned ? 'p-unpin' : 'p-pin', run() { rows(pinned ? 'folders' : 'pinned').prepend(box); arrange(); T.save(); } },
         { label: 'Edit', icon: 'p-edit', run: () => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description, system: f.system, picture: f.picture }) },
+        { label: 'Share', icon: 'share', run: () => T.openAccess('folders', f.id) },
+        '-',
         { label: 'Mark all as read', icon: 'check', run: () => readAll(box) },
         '-',
         { label: 'Delete', icon: 'p-trash', run: () => deleteFolder(f) },
@@ -366,6 +374,7 @@ window.TDPMock.add({
       const f = openFolder();
       if (f && T.has('Folders')) drawFolder(f); else if (f) T.chat('new');
     });
+    window.addEventListener('tdp:access', () => { const f = openFolder(); if (f && T.has('Folders')) drawFolder(f); });
     window.addEventListener('tdp:side', () => { arrange(); folders.list.forEach(chatsOf); });
 
     // A chat dragged onto a folder, Pinned or Chats goes there
@@ -481,25 +490,35 @@ window.TDPMock.add({
         run() { draft.private = value; box.querySelector('[data-access]').replaceWith(el(visibility(draft))); T.save(); },
       })), { align: 'start' }));
     }
+    // A group channel has members, the other kind an access list. An open channel's list counts at once, as there
+    const nobody = () => ({ open: false, write: false, people: {} });
+    const listOf = (draft) => (draft.of ? channels.list[draft.of] : draft).access ||= nobody();
+    const who = (draft) => (draft.type ? visibility(draft) : html`<div class="mb-1 mt-2.5">${T.accessControl(listOf(draft))}</div>`);
+    T.sharing.channels = { find: (id) => channels.list[id] || open.draft, back: (draft) => show('channel', draft) };
     DIALOGS.channel = (draft) => {
       const old = draft.of, name = html`<div class="flex flex-col w-full mt-2"><label for="channel-name" class="${LABEL}">Channel Name</label><input id="channel-name" class="${FIELD}" type="text" autocomplete="off" maxlength="100" placeholder="new-channel" value="${draft.name}" data-k="name"></div>`;
       const box = dialog(old ? 'Edit Channel' : 'Create Channel', 'w-[42rem]', inside(html`
         ${!old && html`<div class="flex flex-col w-full mt-2 mb-1"><label for="channel-type" class="${LABEL}">Channel Type</label><select id="channel-type" class="${FIELD}" data-k="type"><option value="group">Group Channel</option><option value="" ${!draft.type && 'selected'}>Channel</option></select></div>`}
         <div class="text-base-300 dark:text-base-700 text-xs" data-kind>${KINDS[draft.type || '']}</div>
-        ${name}${visibility(draft)}
+        ${name}<div data-who>${who(draft)}</div>
         ${foot(old ? 'Update' : 'Create', old && html`<button type="button" class="${PLAIN}" data-delete>Delete</button>`)}`), () => {
         const name = (draft.name || '').trim().toLowerCase().replace(/["\\]/g, '').replace(/\s+/g, '-');
         if (!name) { T.toast('Channel name cannot be empty.', 'error'); return; }
         if (name !== old && channels.list[name]) { T.toast('A channel of this name is already there', 'error'); return; }
         T.closeModal();
         if (old) { renameChannel(old, name, draft.private); T.toast('Channel updated successfully'); return; }
-        channels.list[name] = { private: !!draft.private, people: ['You'], made: 'today', messages: [] };
+        channels.list[name] = { private: draft.type ? !!draft.private : !draft.access.open, ...(!draft.type && { access: draft.access }), people: ['You'], made: 'today', messages: [] };
         fold(section('channels'), true);
         drawChannels();
         T.open('channel', { name }, name);
       });
       pickAccess(box, draft);
-      on(box, 'input', '#channel-type', (field) => fill(box.querySelector('[data-kind]'), KINDS[field.value]));
+      const acts = T.accessActs(() => listOf(draft), (isDrawn) => { if (old) { channels.list[old].private = !listOf(draft).open; drawChannels(); T.toast('Saved'); } if (!isDrawn) drawWho(); T.save(); });
+      const drawWho = () => fill(box.querySelector('[data-who]'), who(draft));
+      // Whoever comes in is picked in a dialog of its own, which leads back here
+      acts.addAccess = () => { const back = { ...draft, access: listOf(draft) }; open.draft = back; T.openAccess('channels', old || '', { direct: true, adding: { q: '', picked: [] }, back }); };
+      on(box, 'click', '[data-who] [data-do]', (hit) => { const [name, key] = hit.dataset.do.split(/:(.*)/s); acts[name](key, hit); });
+      on(box, 'input', '#channel-type', (field) => { draft.type = field.value; fill(box.querySelector('[data-kind]'), KINDS[field.value]); drawWho(); });
       on(box, 'click', '[data-delete]', () => T.confirm('Confirm your action', 'Are you sure you want to delete this channel?', () => deleteChannel(old), () => show('channel', draft)));
     };
 
@@ -515,7 +534,7 @@ window.TDPMock.add({
         const name = (draft.name || '').trim();
         if (!name) { T.toast('Folder name cannot be empty.', 'error'); return; }
         T.closeModal();
-        const f = old || { id: 'folder-' + folders.next, at: folders.next++, tab: 'Overview' };
+        const f = old || { id: 'folder-' + folders.next, at: folders.next++, tab: 'Overview', access: { open: false, write: false, people: {} } };
         Object.assign(f, { name, icon: draft.icon || '', description: draft.description || '', system: draft.system || '', picture: draft.picture || '' });
         if (old) { redrawFolder(f); T.picture.draw(); T.toast('Folder updated successfully'); return; }
         folders.list.push(f);
@@ -526,6 +545,10 @@ window.TDPMock.add({
         T.save();
         if (draft.team || draft.chat) window.dispatchEvent(new CustomEvent('tdp:folder', { detail: { folder: f.id, team: draft.team, chat: draft.chat } }));
       });
+      if (old) {
+        box.querySelector('[data-close]').before(el(T.accessButton('ms-auto me-2')));
+        on(box, 'click', '[data-do="access"]', () => T.openAccess('folders', old.id, { back: { ...draft } }));
+      }
       const state = box.querySelector('#folder-background-image-state');
       on(box, 'click', '[data-picture]', () => {
         const set = (url) => { draft.picture = url; state.textContent = url ? 'Reset' : 'Upload'; T.save(); };
@@ -574,9 +597,10 @@ window.TDPMock.add({
       const part = (id, label, content) => html`<section><div class="flex h-6 items-center"><h3 class="flex h-full"><button type="button" class="group flex h-full items-center gap-1 text-xs text-base-400 transition-colors duration-100 hover:text-base-500 dark:text-base-500 dark:hover:text-base-400" aria-expanded="${String(!(f.shut || []).includes(id))}" data-shut="${id}"><span>${label}</span><span class="sec-chev flex opacity-0 transition-all duration-100 group-hover:opacity-100 group-focus-visible:opacity-100">${icon('p-chevron', 'size-[0.6875rem]')}</span></button></h3></div>${!(f.shut || []).includes(id) && content}</section>`;
       const link = 'group -mx-2 flex h-7 items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] text-base-800 transition-colors hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0 w-full';
       const chats = chatsIn(f), tasks = T.has('Tasks') ? T.tasks.overview(f.id) : [];
-      // Whoever is in a team that it is shared with. teams.js has them
-      const teams = T.has('Teams') ? (T.stored('teams').list || []).filter((t) => !t.archived && t.items.folders.includes(f.id)) : [];
-      const people = [...new Set(teams.flatMap((t) => t.members.map((m) => m.who)))].filter((who) => who !== 'You').sort();
+      // Its owner and the people it is shared with, the groups, and a link to each team
+      const shared = Object.keys(f.access.people).map(T.principal).filter(Boolean), of = (kind) => shared.filter((p) => p.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
+      const may = (p) => (f.access.people[p.key] === 'write' ? 'Can edit' : 'Can view'), people = of('person'), groups = of('group'), teams = T.has('Teams') ? of('team') : [];
+      const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`, SIGN = 'flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500';
       return html`<div class="h-full overflow-y-auto scrollbar-hover"><div class="w-full px-2.5 text-sm md:px-3.5 pb-12"><div class="grid w-full gap-7 pt-1 @2xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div class="min-w-0">
           <div class="flex items-center gap-3"><button type="button" class="flex size-[1.875rem] shrink-0 items-center justify-center rounded-lg bg-base-1000/[0.035] text-base-500 transition-colors hover:text-base-700 dark:bg-base-0/[0.06] dark:text-base-400 dark:hover:text-base-200" aria-label="Change folder icon" data-tip="Change folder icon" data-do="icon">${f.icon || icon('p-folder', 'shrink-0 size-3.75')}</button><h2 class="min-w-0 truncate text-xl font-medium text-base-900 dark:text-base-0">${f.name}</h2></div>
@@ -588,7 +612,9 @@ window.TDPMock.add({
           </div>
         </div>
         <aside class="flex flex-col gap-4">
-          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Access</div><div class="flex h-7 items-center gap-2 text-[0.8125rem] text-base-800 dark:text-base-200" title="${['You · Owner', ...people.map((who) => who + ' · Can edit')].join('\n')}"><span class="flex -space-x-1.5">${['You', ...people].map((who) => T.avatar(who, 'size-5 ring-2 ring-base-0 dark:ring-base-900'))}</span><span>${people.length ? people.length + 1 + ' users' : '1 user'}</span></div></div>
+          <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Access</div><button type="button" class="${link}" data-do="share" title="${['You · Owner', ...people.map((p) => `${p.name} · ${may(p)}`)].join('\n')}"><span class="flex -space-x-1.5">${['You', ...people.map((p) => p.name)].map((who) => T.avatar(who, 'size-5 ring-2 ring-base-0 dark:ring-base-900'))}</span><span class="min-w-0 flex-1 truncate text-start">${count(people.length + 1, 'user')}</span></button>
+            ${groups.length > 0 && html`<button type="button" class="${link}" data-do="share" title="${groups.map((p) => `${p.name} · ${may(p)}`).join('\n')}"><span class="${SIGN}">${icon('p-members', 'size-3.5')}</span><span class="min-w-0 flex-1 truncate text-start">${count(groups.length, 'group')}</span></button>`}
+            ${teams.map((p) => html`<button type="button" class="${link}" data-chat="${p.key}" title="${may(p)}"><span class="${SIGN}">${p.sign ? html`<span class="team-emoji" style="font-size: 0.75rem">${p.sign}</span>` : icon('team', 'size-3.5')}</span><span class="min-w-0 truncate">${p.name}</span></button>`)}</div>
           <div><div class="mb-1 text-[0.6875rem] text-base-400 dark:text-base-500">Go to</div>${T.has('Automations') && html`<button type="button" class="${link}" data-do="automations"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('clock', 'size-3.5')}</span>Automations</button>`}<button type="button" class="${link}" data-do="edit"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('gear', 'size-3.5')}</span>Edit Folder</button></div>
         </aside></div></div></div>`;
     }
@@ -685,6 +711,7 @@ window.TDPMock.add({
     const again = (f, change) => () => { change(); drawFolder(f); return false; };
     const ACTS = {
       icon: (f, button) => pickEmoji(button, (emoji) => { f.icon = emoji; redrawFolder(f); }),
+      share: (f) => T.openAccess('folders', f.id),
       edit: (f) => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description, system: f.system, picture: f.picture }),
       automations: () => T.open('automations'),
       tabs: (f, button) => T.menu(button, tabsNow().map((name) => ({ label: name, on: !(f.hide || []).includes(name), run: again(f, () => { f.hide = f.hide || []; if (f.hide.includes(name) || f.hide.length < tabsNow().length - 1) toggle(f.hide, name); }) })), { align: 'start' }),
@@ -1009,7 +1036,7 @@ window.TDPMock.add({
       const c = channels.list[name], mute = (muted) => () => { c.muted = muted; drawChannels(); T.save(); };
       T.menu(button, [
         { title: 'Notifications' }, { label: 'All messages', icon: 'p-all', on: !c.muted, run: mute(false) }, { label: 'Mentions only', icon: 'p-mentions', on: !!c.muted, run: mute(true) },
-        '-', { label: 'Edit channel', icon: 'settings', run: () => show('channel', { of: name, name, private: !!c.private, type: 'group' }) },
+        '-', { label: 'Edit channel', icon: 'settings', run: () => show('channel', { of: name, name, private: !!c.private, type: c.access ? '' : 'group' }) },
       ], { align: button.closest('.side-scroll') ? 'start' : 'end' });
     }
     const tabOf = (name) => document.querySelector(`.page-tab[data-panel-tab="page:channel:${name}"]`);
@@ -1053,8 +1080,8 @@ window.TDPMock.add({
     const users = T.store('places:users', {
       by: 'Created at', down: false, q: '', role: '',
       list: [
-        { name: 'You', role: 'admin', email: 'you@example.com', groups: 1, seen: 0, made: 210 }, { name: 'Jonas Weber', role: 'user', email: 'jonas@example.com', groups: 2, seen: 12, made: 180 },
-        { name: 'Mia Chen', role: 'user', email: 'mia@example.com', groups: 1, seen: 1, made: 176 }, { name: 'Priya Nair', role: 'pending', email: 'priya@example.com', groups: 0, seen: 2880, made: 3 },
+        { name: 'You', role: 'admin', email: 'you@example.com', groups: 1, seen: 0, made: 402 }, { name: 'Jonas Weber', role: 'user', email: 'jonas@example.com', groups: 2, seen: 12, made: 398 },
+        { name: 'Mia Chen', role: 'user', email: 'mia@example.com', groups: 1, seen: 1, made: 402 }, { name: 'Priya Nair', role: 'user', email: 'priya@example.com', groups: 1, seen: 47, made: 331 },
       ],
     });
     const badge = (role) => html`<div class="font-normal ${{ admin: 'bg-blue-500/20 text-blue-700 dark:text-blue-200', user: 'bg-green-500/20 text-green-700 dark:text-green-200', pending: 'bg-base-500/20 text-base-700 dark:text-base-200' }[role]} w-fit px-[0.3125rem] rounded-lg text-xs uppercase">${role}</div>`;

@@ -87,6 +87,67 @@ module.exports = {
     await t.page.keyboard.press('Escape');
     await t.until('no dialog', async () => !(await frame.isVisible('.modal')) || 'still open');
   },
+  async 'the logo stays when its file can no longer be had'(t) {
+    await t.mock();
+    await t.context.route(/owui-logo/, (route) => route.abort());
+    const frame = await t.mode('light');
+    await t.context.unroute(/owui-logo/);
+    t.is('what is drawn', await frame.evaluate(() => getComputedStyle(document.querySelector('.brand-dot img')).content.slice(0, 10)), 'url("data:');
+  },
+  async 'everything somebody made says who has access, by people, teams and groups'(t) {
+    let frame = await t.open('workspace', { kind: 'models' });
+    const list = () => frame.evaluate(() => [...document.querySelectorAll('.modal [data-principal]')].map((e) => `${e.dataset.principal} ${e.querySelector('[data-do^="level:"]').textContent.trim()}`));
+    await choose(frame, 'CSS Reviewer', 'Access');
+    t.is('a model', await list(), ['team:accessibility Read', 'group:editors Write']);
+    await frame.click('.modal [data-do="addAccess"]');
+    t.is('nobody twice', await frame.locator('.modal [role="checkbox"][aria-label="Accessibility"]').count(), 0);
+    await frame.click('.modal [role="checkbox"][aria-label="Design"]');
+    await frame.click('.modal [data-do="grant"]');
+    frame = await t.mode('light');
+    t.is('with a team, in a new mode', await list(), ['team:accessibility Read', 'team:design Read', 'group:editors Write']);
+    await frame.click('.modal [data-do="closeDialog"]');
+    await frame.evaluate(() => window.__tdpPages.chat('team:design'));
+    t.is('on the page of that team', (await frame.locator('.team-view [data-shared="models"]').allTextContents()).some((text) => text.includes('CSS Reviewer')), true);
+    // Notes, canvases, artifacts, calendars and automations have the same dialog
+    const text = () => frame.locator('.modal').innerText(), menu = (label) => frame.locator('.tdp-menu .mi', { hasText: label }).last();
+    for (const [page, params, open] of [
+      ['library', { note: 'start' }, async () => { await frame.click('[aria-label="Note Menu"]'); await menu('Access').click(); }],
+      ['canvas', { id: 'how-it-works' }, () => frame.locator('.page-view:visible [data-do="share"]').click()],
+      ['artifact', { id: 'controls' }, () => frame.locator('.page-view:visible [data-do="share"]').click()],
+      ['automations', { id: 'digest' }, () => frame.locator('.page-view:visible [data-do="share"]').click()],
+    ]) {
+      await t.open(page, params);
+      await open();
+      const said = await text();
+      if (!/Accessible to all users|Design/.test(said) || /No access grants/.test(said)) throw new Error(`${page} says ${said}`);
+      await t.page.keyboard.press('Escape');
+    }
+  },
+  async 'a folder is shared from its page and its dialog, and a channel by permissions keeps its list'(t) {
+    let frame = await t.mock();
+    await frame.evaluate(() => window.__tdpPages.chat('folder:help-desk'));
+    const rail = () => frame.locator('.folder-view aside').innerText();
+    t.is('on the page', /2 users\s+[^\w]*Support/.test(await rail()) || await rail(), true);
+    await frame.locator('.folder-view aside [data-do="edit"]').click();
+    await frame.click('.modal [data-do="access"]');
+    t.is('never public', [await frame.locator('.modal [data-do="visibility"]').innerText().then((s) => s.includes('Restricted')), await frame.inputValue('.modal [data-mode]')], [true, 'Allow replies']);
+    await frame.click('.modal [data-do="addAccess"]');
+    await frame.click('.modal [role="checkbox"][aria-label="Reviewers"]');
+    await frame.click('.modal [data-do="grant"]');
+    t.is('the new one can write', await frame.locator('[data-principal="group:reviewers"] [data-do^="level:"]').innerText(), 'Write');
+    await t.page.keyboard.press('Escape');
+    await frame.waitForSelector('#folder-name');
+    await t.page.keyboard.press('Escape');
+    await t.until('the group on the page', async () => (await rail()).includes('1 group') || rail());
+    const edit = async () => { await frame.locator('[data-channel-menu="announcements"]').click({ force: true }); await frame.locator('.tdp-menu .mi', { hasText: 'Edit channel' }).click(); };
+    await edit();
+    await frame.click('.modal [data-do="addAccess"]');
+    await frame.click('.modal [role="checkbox"][aria-label="Support"]');
+    await frame.click('.modal [data-do="grant"]');
+    await frame.waitForSelector('#channel-name');
+    frame = await t.mode('light');
+    t.is('the channel', await frame.evaluate(() => [...document.querySelectorAll('.modal [data-principal]')].map((e) => e.dataset.principal)), ['team:support', 'group:reviewers', 'Mia Chen']);
+  },
   async 'nothing that leads to the Community can be clicked, as it opens nothing in here'(t) {
     const frame = await t.open('workspace');
     for (const kind of ['models', 'prompts', 'skills', 'tools']) {

@@ -1,6 +1,7 @@
 ---
 name: Explain this CSS
 by: Jonas Weber
+access: public
 age: 52d
 tags: code
 ---

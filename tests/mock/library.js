@@ -104,9 +104,13 @@ module.exports = {
       const got = await copied(label);
       if (!wanted.test(got)) throw new Error(`${label} copied ${JSON.stringify(got.slice(0, 200))}`);
     }
+    await frame.locator('.page-view:visible [data-do="back"]').click();
+    await t.open('library');
     for (const [page, id, wanted] of [['canvas', 'layers', '/canvases/layers'], ['artifact', 'theme-finder', '/artifacts/theme-finder']]) {
-      await t.open(page, { id });
-      await frame.locator('.page-view:visible [data-do="share"]').click();
+      await frame.locator(`.page-view:visible [data-section="${page === 'canvas' ? 'canvases' : 'artifacts'}"]`).click();
+      await frame.locator(`.page-view:visible [data-id="${id}"] [data-more]`).click({ force: true });
+      await mi('Share').hover();
+      await mi('Copy link').click();
       t.is('the link of ' + id, await copied(id), wanted);
     }
     await t.open('automations', { id: 'notes' });

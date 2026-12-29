@@ -50,15 +50,30 @@ function parse(text, where) {
   }
   return [head, m[2].trimEnd()];
 }
+const base = (name) => name.replace(/\.\w+$/, '');
+// Who may see a thing, and who may change it: 'public, team Design write, group Reviewers, Mia Chen', or 'private'.
+// Nothing here says so by accident: a thing without this line stops the script
+const TEAMS = Object.fromEntries(list('teams', '.md').map((name) => [parse(read('teams', name), name)[0].name, base(name)]));
+const GROUPS = { 'Theme editors': 'editors', Reviewers: 'reviewers' }; // in search.js, as Settings shows them
+function accessOf(text, where, owner) {
+  const out = { open: false, write: false, people: {} };
+  if (!text) problems.push(`${where}: "access" is missing. Who may see it?`);
+  if (text !== 'private') for (const part of split(text)) {
+    const [, kind, name, write] = /^(?:(team|group) )?(.+?)( write)?$/.exec(part);
+    const key = kind ? { team: TEAMS, group: GROUPS }[kind][name] : PEOPLE.slice(0, 4).includes(name) && name !== owner && name;
+    if (!kind && name === 'public') { out.open = true; out.write = !!write; } else if (!key) problems.push(`${where}: "${part}" is no access. Teams and groups go by their names, and an owner has it anyway`);
+    else out.people[kind ? `${kind}:${key}` : name] = write ? 'write' : 'read';
+  }
+  return out;
+}
 function need(head, keys, where) { for (const key of keys) if (!head[key]) problems.push(`${where}: "${key}" is missing`); }
 function person(name, where) { if (!PEOPLE.includes(name)) problems.push(`${where}: nobody here is called "${name}"`); return name; }
-const base = (name) => name.replace(/\.\w+$/, '');
 
 function shelf(dir, end, read1) {
   return list(dir, end).map((name) => {
     const where = `${dir}/${name}`, [head, body] = read1 ? read1(read(dir, name), where) : parse(read(dir, name), where);
     need(head, ['title', 'by', 'age', 'made'], where);
-    const out = { id: base(name), title: head.title, by: person(head.by, where), age: minutes(head.age, where), made: minutes(head.made, where), folder: head.folder || '' };
+    const out = { id: base(name), title: head.title, by: person(head.by, where), age: minutes(head.age, where), made: minutes(head.made, where), folder: head.folder || '', access: accessOf(head.access, where, head.by) };
     if (out.made < out.age) problems.push(`${where}: changed before it was made`);
     return [out, head, body, where];
   });
@@ -79,7 +94,7 @@ const canvases = shelf('canvases', '.json', (text) => { const { nodes, edges, ..
 
 // ── The workspace ──
 
-const owned = (head, where) => { need(head, ['name', 'by', 'age'], where); return { name: head.name, owner: person(head.by, where), minutes: minutes(head.age, where), ...(head.about && { about: head.about }), ...(head.tags && { tags: split(head.tags) }), ...(head.on === 'no' && { on: false }) }; };
+const owned = (head, where) => { need(head, ['name', 'by', 'age'], where); return { name: head.name, owner: person(head.by, where), minutes: minutes(head.age, where), access: accessOf(head.access, where, head.by), ...(head.about && { about: head.about }), ...(head.tags && { tags: split(head.tags) }), ...(head.on === 'no' && { on: false }) }; };
 const each = (dir, make) => list(dir, '.md').map((name) => { const where = `${dir}/${name}`, [head, body] = parse(read(dir, name), where); return make(owned(head, where), head, body, where); });
 
 const models = each('models', (item, head, body) => ({
@@ -123,9 +138,9 @@ function plugins(dir) {
   return files.map(([id, file]) => {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, ''), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
     need(head, ['title', 'version', 'description'], file);
-    const [by, age, type] = split(made[id]);
+    const [about, access] = made[id].split(' | '), [by, age, type] = split(about);
     return { id, name: head.title, owner: person(by, file), minutes: minutes(age, file), about: head.description, version: head.version, valves: valves[file],
-      ...(type && { type }), ...(head.funding_url && { funding: head.funding_url }), ...(FROM_REPO[id] ? { source: file } : { text }) };
+      ...(dir === 'tools' && { access: accessOf(access, file, by) }), ...(type && { type }), ...(head.funding_url && { funding: head.funding_url }), ...(FROM_REPO[id] ? { source: file } : { text }) };
   });
 }
 const tools = plugins('tools'), functions = plugins('functions');
@@ -145,7 +160,7 @@ const channels = list('channels', '.md').map((name) => {
     const at = said.days * 1440 - said.hm.split(':').reduce((h, min) => h * 60 + Number(min), 0);
     if (m[1] === '##') { if (at > last) problems.push(`${where}: "${text.slice(0, 40)}" is older than what stands above it`); last = at; messages.push({ ...said, thread: [] }); } else messages.at(-1).thread.push(said);
   }
-  return { name: base(name), people: split(head.people).map((who) => person(who, where)), unread: Number(head.unread || 0), private: head.private === 'yes', messages };
+  return { name: base(name), people: split(head.people).map((who) => person(who, where)), unread: Number(head.unread || 0), private: head.private === 'yes', ...(head.access && { access: accessOf(head.access, where) }), messages };
 });
 // The statuses a folder's tasks can have, 'In progress, In review (waiting blue)': Open WebUI's own by name, others with their sign and color
 const STATUSES = { Backlog: 'gray', 'To do': 'gray', 'In progress': 'amber', Done: 'violet', Canceled: 'gray' }, GLYPHS = { 'To do': 'todo', 'In progress': 'in_progress' };
@@ -157,7 +172,7 @@ function statusesOf(text, where) {
   });
 }
 // "Theme work" was there before the others
-const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, knowledge: split(head.knowledge), statuses: statusesOf(head.statuses, where) }; });
+const folders = list('folders', '.md').sort((a, b) => (b === 'theme-work.md') - (a === 'theme-work.md')).map((name, i) => { const where = `folders/${name}`, [head, body] = parse(read('folders', name), where); need(head, ['name'], where); return { id: base(name), name: head.name, icon: head.icon || '', at: i + 1, summary: head.summary || '', description: body, access: accessOf(head.access, where, 'You'), knowledge: split(head.knowledge), statuses: statusesOf(head.statuses, where) }; });
 const chats = list('chats', '.md').map((name) => {
   const where = `chats/${name}`, [head, body] = parse(read('chats', name), where), rows = [];
   need(head, ['title', 'days', 'made'], where);
@@ -168,7 +183,7 @@ const chats = list('chats', '.md').map((name) => {
     else if (who === 'Next') next = text.trim().split('\n').map((line) => line.replace(/^- /, ''));
     else rows.push({ you: who === 'You', text: text.trim() });
   }
-  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), rows, next };
+  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), ...(head.access && { access: accessOf(head.access, where, 'You') }), rows, next };
 });
 
 // ── Tasks and teams ──
@@ -193,19 +208,18 @@ const tasks = list('tasks', '.md').map((name) => {
 }).sort((a, b) => a.made - b.made);
 for (const it of tasks) if (tasks.some((other) => other !== it && other.folder === it.folder && other.number === it.number)) problems.push(`tasks/${it.id}: its folder has another #${it.number}`);
 
-// What a team shares: the names of folders and of things in the workspace
-const SHARED = { folders: folders.map((it) => it.name), models: models.map((it) => it.name), knowledge: knowledge.map((it) => it.name), prompts: prompts.map((it) => it.name), skills: skills.map((it) => it.name), tools: tools.map((it) => it.name) };
+// What a team can pin: the folders and the things in the workspace that it has access to
+const SHARED = { folders, models, knowledge, prompts, skills, tools };
 const teams = list('teams', '.md').map((name) => {
-  const where = `teams/${name}`, [head, body] = parse(read('teams', name), where), items = Object.fromEntries(Object.keys(SHARED).map((kind) => [kind, split(head[kind])]));
+  const where = `teams/${name}`, [head, body] = parse(read('teams', name), where);
   need(head, ['name', 'by', 'made', 'owners'], where);
-  for (const [kind, names] of Object.entries(items)) for (const one of names) if (!SHARED[kind].includes(one)) problems.push(`${where}: no "${one}" among the ${kind}`);
   const pinned = split(head.pinned).map((text) => {
     const [, one, name] = /^(\w+) (.+)$/.exec(text), kind = one === 'knowledge' ? one : one + 's';
-    if (!(items[kind] || []).includes(name)) problems.push(`${where}: "${text}" is pinned, but isn't shared with the team`);
+    if (!(SHARED[kind] || []).some((it) => it.name === name && it.access.people['team:' + base(where.slice(6))])) problems.push(`${where}: "${text}" is pinned, but the team has no access to it`);
     return { kind, name };
   });
   const people = (text, role) => split(text).map((who) => ({ who: person(who, where), role }));
-  return { id: base(name), name: head.name, code: head.code || '', icon: head.icon || '', parent: head.parent || '', private: head.private === 'yes', made: minutes(head.made, where), about: body, members: [...people(head.owners, 'owner'), ...people(head.members, 'member')], pinned, items };
+  return { id: base(name), name: head.name, code: head.code || '', icon: head.icon || '', parent: head.parent || '', private: head.private === 'yes', made: minutes(head.made, where), about: body, members: [...people(head.owners, 'owner'), ...people(head.members, 'member')], pinned };
 }).sort((a, b) => b.made - a.made);
 for (const it of teams) if (it.parent && !teams.some((other) => other.id === it.parent)) problems.push(`teams/${it.id}: no team "${it.parent}"`);
 

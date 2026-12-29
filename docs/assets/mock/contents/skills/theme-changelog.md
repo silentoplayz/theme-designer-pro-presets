@@ -1,6 +1,7 @@
 ---
 name: Theme changelog
 by: Mia Chen
+access: group Theme editors
 age: 6d
 about: Notes for a new version of a theme
 ---

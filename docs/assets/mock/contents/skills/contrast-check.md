@@ -1,6 +1,7 @@
 ---
 name: Contrast check
 by: You
+access: public, team Design write, team Accessibility write
 age: 3h
 about: How to rate text on a background
 ---

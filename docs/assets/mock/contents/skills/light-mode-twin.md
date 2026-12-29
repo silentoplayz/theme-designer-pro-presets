@@ -1,6 +1,7 @@
 ---
 name: Light mode twin
 by: Priya Nair
+access: team Design write
 age: 11d
 about: Makes the light version of a dark theme
 ---

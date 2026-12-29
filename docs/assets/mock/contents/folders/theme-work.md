@@ -2,6 +2,7 @@
 name: Theme work
 icon: 🎨
 summary: The theme everybody sees
+access: team Design write, group Reviewers
 knowledge: Brand guidelines, Theme recipes
 statuses: Backlog, To do, In progress, In review (waiting blue), Done, Canceled
 ---

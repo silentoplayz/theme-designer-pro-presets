@@ -1,6 +1,7 @@
 ---
 name: Theme Support
 by: Priya Nair
+access: public, team Support write
 age: 10d
 about: Answers questions about Theme Designer Pro from our handbook.
 base: Preview Model

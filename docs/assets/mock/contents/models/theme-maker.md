@@ -1,6 +1,7 @@
 ---
 name: Theme Maker
 by: You
+access: team Design write
 age: 26h
 about: Writes a whole theme file from a description, ready to drop on the designer.
 base: Reasoning Model

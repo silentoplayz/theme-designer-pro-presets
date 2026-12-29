@@ -402,7 +402,7 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
     function bad(message) { T.toast(message, 'error'); return false; }
 
     const back = () => html`<button class="flex h-6 w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-md text-xs text-base-400 transition-colors duration-75 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300" type="button" data-do="back">${icon('left', 'size-3')}<span>Back</span></button>`;
-    const accessButton = () => html`<button type="button" data-do="access" class="focus-ring flex shrink-0 items-center gap-1 rounded-lg bg-base-50 px-2 py-1 text-xs font-normal text-base-900 transition ring-1 ring-inset ring-base-200 hover:bg-base-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-base-850 dark:text-base-100 dark:ring-base-800 dark:hover:bg-base-800">${icon('lock', 'size-3 shrink-0')}<span class="shrink-0">Access</span></button>`;
+    const accessButton = (cls = '') => html`<button type="button" data-do="access" class="${cls} focus-ring flex shrink-0 items-center gap-1 rounded-lg bg-base-50 px-2 py-1 text-xs font-normal text-base-900 transition ring-1 ring-inset ring-base-200 hover:bg-base-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-base-850 dark:text-base-100 dark:ring-base-800 dark:hover:bg-base-800">${icon('lock', 'size-3 shrink-0')}<span class="shrink-0">Access</span></button>`;
     const version = (name, cls = VERSION) => html`<button type="button" data-do="version:${name}" class="${cls}"><span class="truncate">${name}</span>${icon('down', 'size-3 shrink-0')}</button>`;
     const saveButton = (label, off) => html`<button type="button" data-do="save" data-save class="${MAIN}"${T.raw(off ? ' disabled' : '')}>${label}</button>`;
     const note = (hint) => html`<input type="text" data-note class="min-w-0 flex-1 border-0 bg-transparent px-1 text-xs outline-hidden focus:ring-0 placeholder:text-base-400" aria-label="Commit message" placeholder="${hint}" value="${S.edit.note}">`;
@@ -575,20 +575,48 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
 
     let dialogNow = null;
     const dialogHead = (title, cls = 'pb-2') => html`<div class="flex justify-between dark:text-base-100 px-4 pt-3 ${cls}"><div class="text-sm font-medium self-center">${title}</div><button type="button" class="${CLOSE}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div>`;
-    const accessOf = (d) => (d.type !== 'access' ? d.draft : d.id ? find(d.kind, d.id) : S.edit.draft).access;
-    // `forChat` is the Share dialog's: people can only read, and a link can be open to everyone
-    const accessControl = T.accessControl = (a, forChat) => {
-      const people = Object.entries(a.people);
-      return html`<div class="flex flex-col gap-2"><div class="-mx-1 rounded-xl bg-base-50/60 px-3 py-2 dark:bg-base-0/[0.03]"><div class="flex"><button type="button" data-do="visibility" class="flex h-6 items-center gap-2 rounded-md text-[0.8125rem] font-medium text-base-800 transition hover:text-base-950 dark:text-base-200 dark:hover:text-base-0">${icon(a.open ? 'globe' : 'lock', 'size-3.5 text-base-500 dark:text-base-400')}<span class="sr-only">Visibility</span><span>${a.open === 'link' ? 'Open' : a.open ? 'Public' : 'Private'}</span>${icon('down', 'size-3 text-base-400 dark:text-base-500')}</button></div><p class="mt-0.5 text-xs leading-5 text-base-500 dark:text-base-400">${a.open === 'link' ? 'Anyone with the link can view' : a.open ? 'Accessible to all users' : 'Only select users and groups with permission can access'}</p>${a.open && !forChat ? html`<div class="flex items-center justify-between py-1 text-xs"><span>Allow public write access</span>${T.toggle(a.write, 'Allow public write access', html`data-do="publicWrite"`)}</div>` : ''}</div>
+    const accessOf = (d) => { const it = d.type !== 'access' ? d.draft : T.sharing[d.kind] ? T.sharing[d.kind].find(d.id) : d.id ? find(d.kind, d.id) : S.edit.draft; return it.access ||= nobody(); };
+    // Who an entry of the list is: a person by name, 'team:design' or 'group:editors'
+    function principal(key) {
+      const [, kind, id] = /^(team|group):(.*)$/.exec(key) || [], from = { team: T.stored('teams').list, group: (T.stored('search').lists || {}).groups }[kind] || [];
+      if (!kind) return { key, kind: 'person', name: key, who: [key] };
+      const it = from.find((one) => (one.id || one.v.Name) === id);
+      if (!it) return null;
+      return kind === 'team' ? { key, kind, name: it.name, sign: it.icon, archived: it.archived, who: it.members.map((m) => m.who) } : { key, kind, name: it.v.Name, n: it.n || 0, who: it.who || [] };
+    }
+    T.principal = principal;
+    const teamsAndGroups = () => [...(T.has('Teams') ? (T.stored('teams').list || []).filter((t) => !t.archived).map((t) => 'team:' + t.id) : []), ...((T.stored('search').lists || {}).groups || []).map((g) => 'group:' + (g.id || g.v.Name))].map(principal);
+    const ORDER = ['team', 'group', 'person'];
+    const inOrder = (list) => list.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.name.localeCompare(b.name));
+    // `chat` is the Share dialog's: people can only read, and a link can be open to everyone. `closed` is never public
+    const accessControl = T.accessControl = (a, { chat, label, extra } = {}) => {
+      const list = inOrder(Object.keys(a.people).map(principal).filter((p) => p && (p.kind !== 'team' || T.has('Teams'))));
+      const face = (p) => (p.kind === 'person' ? T.avatar(p.name, 'size-5') : p.kind === 'team' ? html`<span class="flex size-5 items-center justify-center rounded-full bg-base-100 text-base-500 dark:bg-base-850 dark:text-base-400">${p.sign ? html`<span class="team-emoji" style="font-size: 0.6875rem">${p.sign}</span>` : icon('team', 'size-3')}</span>` : html`<div class="size-5 rounded-full bg-base-100 dark:bg-base-850 flex items-center justify-center text-xs">${p.name[0].toUpperCase()}</div>`);
+      return html`<div class="flex flex-col gap-2"><div class="-mx-1 rounded-xl bg-base-50/60 px-3 py-2 dark:bg-base-0/[0.03]"><div class="flex"><button type="button" data-do="visibility" class="flex h-6 items-center gap-2 rounded-md text-[0.8125rem] font-medium text-base-800 transition hover:text-base-950 dark:text-base-200 dark:hover:text-base-0">${icon(a.open ? 'globe' : 'lock', 'size-3.5 text-base-500 dark:text-base-400')}<span class="sr-only">Visibility</span><span>${a.open === 'link' ? 'Open' : a.open ? 'Public' : label || 'Private'}</span>${icon('down', 'size-3 text-base-400 dark:text-base-500')}</button></div><p class="mt-0.5 text-xs leading-5 text-base-500 dark:text-base-400">${a.open === 'link' ? 'Anyone with the link can view' : a.open ? 'Accessible to all users' : 'Only select users and groups with permission can access'}</p>${a.open && !chat ? html`<div class="flex w-full items-center justify-between gap-3 border-t border-base-100/70 pt-2 mt-2 dark:border-base-0/5"><div class="self-center text-xs">Allow public write access</div>${T.toggle(a.write, 'Allow public write access', html`data-do="publicWrite"`)}</div>` : ''}</div>${extra}
 <div class="flex items-center justify-between text-xs font-normal text-base-500 my-0.5"><div>Access List</div><button class="px-2 py-1 bg-transparent hover:bg-base-100 dark:hover:bg-base-800 rounded-lg transition text-xs font-normal flex items-center gap-1" type="button" data-do="addAccess">${icon('plus', 'size-3')}Add Access</button></div>
-<div class="flex flex-col gap-1">${people.map(([name, level]) => html`<div class="flex items-center gap-2 justify-between text-sm w-full transition border-b border-base-50/50 dark:border-base-850/50 pb-1.5 last:border-0"><div class="flex items-center gap-2 min-w-0 flex-1">${T.avatar(name, 'size-5')}<span class="min-w-0 truncate text-sm">${name}</span></div><div class="flex justify-end items-center gap-1.5 shrink-0">${forChat ? html`<div class="font-normal bg-blue-500/20 text-blue-700 dark:text-blue-200 w-fit px-[0.3125rem] me-0.5 rounded-lg text-xs uppercase">Read</div>` : html`<button type="button" data-do="level:${name}" aria-label="Access level" class="flex items-center gap-1 bg-transparent text-sm">${level === 'write' ? 'Write' : 'Read'}${icon('down', 'size-3')}</button>`}<button type="button" data-do="revoke:${name}" aria-label="Remove ${name}" class="rounded-full py-1 transition hover:text-base-900 dark:hover:text-base-100 text-base-500 dark:text-base-400 px-0">${icon('xmark', 'size-4')}</button></div></div>`)}${people.length || a.open ? '' : html`<div class="text-xs text-base-500 text-center py-3">No access grants. Private to you.</div>`}</div></div>`;
+<div class="flex flex-col gap-1">${list.map((p) => html`<div data-principal="${p.key}" class="flex items-center gap-2 justify-between text-sm w-full transition ${p.kind === 'person' ? 'border-b border-base-50/50 dark:border-base-850/50 pb-1.5 last:border-0' : 'pb-1'}"><div class="flex items-center gap-2 min-w-0 flex-1">${face(p)}<div class="min-w-0 text-sm flex items-center gap-2"><span class="truncate">${T.who(p.name)}</span>${p.kind === 'person' ? '' : html`<span class="shrink-0 text-xs text-base-400 font-normal">${p.kind === 'team' ? p.who.length : p.n} members</span>`}</div></div><div class="flex justify-end items-center gap-1.5 shrink-0">${chat ? html`<div class="font-normal bg-blue-500/20 text-blue-700 dark:text-blue-200 w-fit px-[0.3125rem] me-0.5 rounded-lg text-xs uppercase">Read</div>` : html`<button type="button" data-do="level:${p.key}" aria-label="Access level" class="flex items-center gap-1 bg-transparent text-sm">${a.people[p.key] === 'write' ? 'Write' : 'Read'}${icon('down', 'size-3')}</button>`}<button type="button" data-do="revoke:${p.key}" aria-label="Remove ${p.name}" class="rounded-full py-1 transition hover:text-base-900 dark:hover:text-base-100 text-base-500 dark:text-base-400 px-0">${icon('xmark', 'size-4')}</button></div></div>`)}${list.length || a.open ? '' : html`<div class="text-xs text-base-500 text-center py-3">No access grants. Private to you.</div>`}</div></div>`;
     };
+    // The buttons of that list, for whoever shows it: `get` finds what it is about, `after` runs once it has changed
+    T.accessActs = (get, after, closed) => ({
+      visibility: (_, hit) => T.menu(hit, [[closed || 'Private', 'lock', false], ...(closed ? [] : [['Public', 'globe', true]])].map(([label, icon, open]) => ({ label, icon, on: !!get().open === open, run() { const a = get(); if (a.open === open) return; a.open = open; a.write = false; after(); } })), { align: 'start' }),
+      publicWrite(_, hit) { get().write = T.flip(hit); after(true); },
+      level: (key, hit) => T.menu(hit, ['read', 'write'].map((level) => ({ label: level === 'read' ? 'Read' : 'Write', on: get().people[key] === level, run() { get().people[key] = level; after(); } }))),
+      revoke(key) { delete get().people[key]; after(); },
+    });
+    const sharingOf = (d) => T.sharing[d.kind] || {};
     const DIALOGS = {
-      access: (d) => html`<div role="document" class="w-[30rem] rounded-2xl ${PANEL}">${dialogHead('Access Control')}<div class="w-full px-4 pb-3 dark:text-base-0">${accessControl(accessOf(d))}</div></div>`,
-      addAccess: (d) => {
-        const found = PEOPLE.filter((name) => name.toLowerCase().includes(d.adding.q.trim().toLowerCase()));
-        return html`<div class="w-[30rem] rounded-3xl ${PANEL}">${dialogHead('Add Access', 'mb-1')}<div class="flex w-full flex-col px-3 pb-3 dark:text-base-200"><div class="mb-1 flex items-center gap-1.5 px-1 py-1 text-base-400">${icon('search', 'size-3.5 shrink-0')}<input data-people class="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-base-900 shadow-none outline-none placeholder:text-base-400 focus:ring-0 dark:text-base-100" placeholder="Search" aria-label="Search" value="${d.adding.q}"></div>
-<div class="text-xs text-base-500 mb-1 mx-1">Users</div>${found.map((name) => { const on = d.adding.picked.includes(name); return html`<div class="text-xs flex items-center justify-between w-full px-3 py-1"><button type="button" data-do="person:${name}" aria-pressed="${String(on)}" class="flex min-w-0 flex-1 items-center gap-2 text-start font-normal text-base-900 dark:text-base-0">${T.avatar(name, 'size-6')}<span class="min-w-0 truncate">${name}</span></button><button type="button" role="checkbox" data-do="person:${name}" aria-checked="${String(on)}" aria-label="${name}" class="${on ? 'bg-base-1000 outline-base-1000' : 'outline-base-200 hover:outline-base-500 hover:bg-base-50 dark:hover:bg-base-800'} focus-ring outline -outline-offset-1 outline-[1.5px] dark:outline-base-600 text-white transition-all rounded-sm inline-block w-3.5 h-3.5 relative">${on ? icon('check', 'size-3 mx-auto') : ''}</button></div>`; })}${found.length ? '' : html`<div class="py-3 text-center text-xs text-base-500">No users were found.</div>`}
+      access(d) {
+        const { title, closed: label, extra } = sharingOf(d), it = title && T.sharing[d.kind].find(d.id);
+        return html`<div role="document" class="w-[30rem] rounded-2xl ${PANEL}">${dialogHead(title ? title(it) : 'Access Control')}<div class="w-full px-4 pb-3 dark:text-base-0">${accessControl(accessOf(d), { label, extra: extra && extra(it) })}</div></div>`;
+      },
+      // AddAccessModal.svelte and its MemberSelector.svelte: whoever isn't in the list yet
+      addAccess: (d, access = accessOf(d)) => {
+        const { q, picked } = d.adding, all = [...teamsAndGroups(), ...PEOPLE.map(principal)].filter((p) => !(p.key in access.people) && p.name.toLowerCase().includes(q.trim().toLowerCase()));
+        const row = (p) => { const on = picked.includes(p.key); return html`<div class="text-xs flex items-center justify-between w-full"><button type="button" data-do="person:${p.key}" aria-pressed="${String(on)}" class="px-3 ${p.kind === 'person' ? 'py-1' : 'py-1.5'} flex min-w-0 flex-1 items-center gap-2 text-start font-normal text-base-900 dark:text-base-0">${p.kind === 'person' ? T.avatar(p.name, 'size-6') : p.kind === 'team' ? p.sign ? html`<span class="team-emoji size-4" style="font-size: 0.875rem">${p.sign}</span>` : icon('team', 'size-4 shrink-0') : ''}<span class="min-w-0 truncate">${p.name}</span>${p.kind === 'person' ? '' : html`<span class="shrink-0 text-base-500">${p.kind === 'team' ? p.who.length : p.n}</span>`}</button><div class="px-3 py-1"><button type="button" role="checkbox" data-do="person:${p.key}" aria-checked="${String(on)}" aria-label="${p.name}" class="${on ? 'bg-base-1000 outline-base-1000' : 'outline-base-200 hover:outline-base-500 hover:bg-base-50 dark:hover:bg-base-800'} focus-ring outline -outline-offset-1 outline-[1.5px] dark:outline-base-600 text-white transition-all rounded-sm inline-block w-3.5 h-3.5 relative">${on ? icon('check', 'size-3 mx-auto') : ''}</button></div></div>`; };
+        const chosen = (kind, name) => { const some = picked.map(principal).filter((p) => p && p.kind === kind); return some.length > 0 && html`<div class="mx-1 mb-1.5"><div class="text-xs text-base-500 mx-0.5 mb-1">${some.length} ${name}</div><div class="flex gap-1 flex-wrap">${some.map((p) => html`<button type="button" data-do="person:${p.key}" class="inline-flex items-center gap-1 px-2 py-1 bg-base-100/50 dark:bg-base-850 rounded-lg text-xs">${p.name}${icon('xmark', 'size-3')}</button>`)}</div></div>`; };
+        const part = (kind, name) => { const some = all.filter((p) => p.kind === kind); return some.length > 0 && html`<div class="text-xs text-base-500 mb-1 mx-1">${name}</div><div class="${kind === 'person' ? '' : 'mb-3'}">${inOrder(some).map(row)}</div>`; };
+        return html`<div class="w-[30rem] rounded-3xl ${PANEL}">${dialogHead('Add Access', 'mb-1')}<div class="flex w-full flex-col px-3 pb-3 dark:text-base-200">${chosen('team', 'teams')}${chosen('group', 'groups')}${chosen('person', 'users')}<div class="mb-1 flex items-center gap-1.5 px-1 py-1 text-base-400">${icon('search', 'size-3.5 shrink-0')}<input data-people class="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-base-900 shadow-none outline-none placeholder:text-base-400 focus:ring-0 dark:text-base-100" placeholder="Search" aria-label="Search" value="${q}"></div>
+<div class="w-full max-h-96 overflow-y-auto rounded-lg">${part('team', 'Teams')}${part('group', 'Groups')}${part('person', 'Users')}${all.length ? '' : html`<div class="text-base-500 text-xs text-center py-5 px-10">No users were found.</div>`}</div>
 <div class="flex justify-end pt-2 text-sm font-normal gap-1.5"><button type="button" class="${MAIN}" data-do="grant">Add</button></div></div></div>`;
       },
       knowledge: ({ draft: d }) => html`<div class="w-[42rem] rounded-3xl ${PANEL}"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-2"><h3 class="text-sm font-medium">Create a knowledge base</h3><button class="self-center shrink-0 ms-2" type="button" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="flex flex-col px-4 pb-3"><div class="w-full flex flex-col gap-2.5"><div><label for="knowledge-name" class="block text-xs text-base-500 mb-2">What are you working on?</label><input id="knowledge-name" data-bind="name" value="${d.name}" class="w-full mt-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Name your knowledge base"></div><div><label for="knowledge-description" class="block text-xs text-base-500 mb-2">What are you trying to achieve?</label><textarea id="knowledge-description" data-bind="about" class="w-full mt-1 resize-none text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" rows="6" placeholder="Describe your knowledge base and objectives">${d.about}</textarea></div></div><div class="mt-2">${accessControl(d.access)}</div><div class="flex justify-end pt-3 gap-2"><button type="button" class="${QUIET}" data-do="closeDialog">Cancel</button><button type="button" class="${MAIN}" data-do="saveKnowledge">Create Knowledge</button></div></div></div>`,
@@ -596,6 +624,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       text: ({ draft: d }) => html`<div class="${PANEL} flex h-full w-full flex-col rounded-3xl"><div class="flex justify-end px-4 pt-3"><button type="button" class="${CLOSE}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 px-5 py-4 dark:text-base-200">${field('name', d.name, 'Title', 'w-full text-3xl bg-transparent outline-hidden')}<textarea data-bind="text" aria-label="Content" class="w-full min-h-0 flex-1 bg-transparent outline-none resize-none text-base leading-relaxed placeholder:text-base-300 dark:placeholder:text-base-600" placeholder="Write something...">${d.text}</textarea></div><div class="flex justify-end p-4"><button type="button" class="${MAIN}" data-do="saveText">Save</button></div></div>`,
     };
     T.addAccess = DIALOGS.addAccess;
+    T.accessButton = accessButton;
     const dialogBody = (d) => DIALOGS[d.adding ? 'addAccess' : d.type](d);
     function openDialog(d) {
       S.dialog = d;
@@ -604,7 +633,8 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         if (dialogNow !== el) return;
         dialogNow = null;
         S.dialog = null;
-        if (d.adding) openDialog({ ...d, adding: null });
+        if (d.adding && !d.direct) openDialog({ ...d, adding: null });
+        else if (d.back) sharingOf(d).back(d.back);
         T.save();
       });
       dialogNow = el;
@@ -615,12 +645,14 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       T.fill(dialogNow.querySelector('.page-modal'), dialogBody(S.dialog));
       T.save();
     }
-    function changeAccess(change) {
+    function accessChanged(isDrawn) {
       const d = S.dialog;
-      change(accessOf(d));
       if (d.type === 'access' && d.id) T.toast('Saved');
-      if (d.adding) openDialog({ ...d, adding: null }); else repaintDialog();
+      window.dispatchEvent(new Event('tdp:access'));
+      if (d.direct) T.closeModal(); else if (d.adding) openDialog({ ...d, adding: null }); else if (isDrawn) T.save(); else repaintDialog();
     }
+    // `back` goes to T.sharing[kind].back once the dialog is closed, `direct` leaves the list to the dialog it came from
+    T.openAccess = (kind, id, more) => openDialog({ type: 'access', kind, id, ...more });
 
     // ── What the buttons do, by their data-do ──
 
@@ -755,13 +787,12 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       ]),
 
       closeDialog: () => T.closeModal(),
-      visibility: (_, hit) => T.menu(hit, [['Private', 'lock', false], ['Public', 'globe', true]].map(([label, icon, open]) => ({ label, icon, on: accessOf(S.dialog).open === open, run: () => changeAccess((a) => { a.open = open; a.write = open && a.write; }) })), { align: 'start' }),
-      publicWrite(_, hit) { accessOf(S.dialog).write = T.flip(hit); if (S.dialog.type === 'access') T.toast('Saved'); T.save(); },
-      level: (name, hit) => T.menu(hit, ['read', 'write'].map((level) => ({ label: level === 'read' ? 'Read' : 'Write', on: accessOf(S.dialog).people[name] === level, run: () => changeAccess((a) => { a.people[name] = level; }) }))),
-      revoke: (name) => changeAccess((a) => { delete a.people[name]; }),
+      ...T.accessActs(() => accessOf(S.dialog), accessChanged),
+      visibility: (_, hit) => T.accessActs(() => accessOf(S.dialog), accessChanged, sharingOf(S.dialog).closed).visibility(_, hit),
+      mode(_, hit) { const it = T.sharing[S.dialog.kind].find(S.dialog.id); it.mode = hit.value; T.toast('Saved'); T.save(); },
       addAccess: () => openDialog({ ...S.dialog, adding: { q: '', picked: [] } }),
       person(name) { const a = S.dialog.adding; a.picked = a.picked.includes(name) ? a.picked.filter((other) => other !== name) : [...a.picked, name]; repaintDialog(); },
-      grant: () => changeAccess((a) => S.dialog.adding.picked.forEach((name) => { a.people[name] ||= 'read'; })),
+      grant() { const { people } = accessOf(S.dialog); S.dialog.adding.picked.forEach((key) => { people[key] ||= sharingOf(S.dialog).grant || 'read'; }); accessChanged(); },
       saveKnowledge() {
         const d = S.dialog.draft;
         if (!d.name.trim() || !d.about.trim()) return bad('Please fill in all fields.');
@@ -830,6 +861,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         if (key === 'voice') box.querySelector('[data-voice]').textContent = hit.value || 'Default';
         touched();
       });
+      T.on(el, 'change', '[data-mode]', (hit) => DO.mode('', hit));
       T.on(el, 'input', '[data-people]', (hit) => {
         S.dialog.adding.q = hit.value;
         repaintDialog();
@@ -925,6 +957,8 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       DO.filter();
     });
     // Settings lists the same models
+    // One over another page comes back in a new mode as well, once that page is there
+    setTimeout(() => { if (S.dialog && T.sharing[S.dialog.kind] && !dialogNow) openDialog(S.dialog); });
     window.addEventListener('tdp:models', () => { pins(); if (box && S.kind === 'models' && !S.edit) table(); });
     pins();
   },

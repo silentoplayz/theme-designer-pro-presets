@@ -1,6 +1,7 @@
 ---
 title: Before everyone sees it
 by: Priya Nair
+access: team Design write, group Reviewers write
 age: 12d
 made: 187d
 tags: release

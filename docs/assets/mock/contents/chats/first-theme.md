@@ -1,5 +1,6 @@
 ---
 title: A first theme, step by step
+access: public
 days: 26
 made: 26
 ---

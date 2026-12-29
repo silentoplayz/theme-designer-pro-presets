@@ -1,6 +1,7 @@
 ---
 name: Review my CSS
 by: Jonas Weber
+access: group Theme editors
 age: 1d
 tags: code
 ---

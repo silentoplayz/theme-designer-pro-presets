@@ -1,6 +1,7 @@
 ---
 name: Theme help
 by: Priya Nair
+access: public, team Support write
 age: 24d
 about: How to find out why a theme doesn't show
 ---

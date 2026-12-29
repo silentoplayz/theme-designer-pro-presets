@@ -1,6 +1,7 @@
 ---
 title: Contrast in plain numbers
 by: Jonas Weber
+access: public, team Accessibility write
 age: 9d
 made: 296d
 tags: color, writing

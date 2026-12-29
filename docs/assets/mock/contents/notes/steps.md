@@ -1,6 +1,7 @@
 ---
 title: Which step goes where
 by: Jonas Weber
+access: group Theme editors write
 age: 15d
 made: 212d
 tags: css, color

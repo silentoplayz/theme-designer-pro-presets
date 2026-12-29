@@ -1,5 +1,6 @@
 ---
 people: You, Mia Chen, Jonas Weber, Priya Nair
+access: public, Mia Chen write, group Reviewers write
 ---
 ## Mia Chen, 361d 09:00
 **One theme for every month**

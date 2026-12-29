@@ -645,6 +645,11 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       modal: modal, closeModal: function () { D.closeModal(); },
       confirm: confirm, toast: toast, avatar: avatar, who: who, toggle: toggle, flip: flip, settings: D.settings,
       me: 'You',
+      // What else has an access list than the things of the workspace: { folders: { find, title } }. workspace.js
+      // has the dialog, T.openAccess('folders', id), and reads from here how that one is different
+      sharing: {},
+      // What a link such as /notes/start does
+      follow: function (href) { go(href); },
       // 'now', '3h', '2d': what Open WebUI writes beside a row, for days before today
       ago: function (days) { return days < 7 ? days + 'd' : Math.floor(days / 7) + 'w'; }
     };

@@ -1,6 +1,7 @@
 ---
 name: Canvas FX script
 by: Jonas Weber
+access: team Motion write
 age: 22d
 about: How to write an animated background that people can read over
 ---

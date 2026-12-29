@@ -50,16 +50,16 @@ window.TDPMock.add({
       list: T.contents.teams.map((t) => {
         const idOf = (kind, name) => (things(kind).find((it) => it.name === name) || {}).id;
         return { ...copy(t), made: Date.now() - t.made * 6e4, allow: { team: 'owner', pins: 'owner', members: 'owner' }, archived: false, tab: 'Overview', q: '', shut: [],
-          items: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, (t.items[kind] || []).map((name) => idOf(kind, name)).filter(Boolean)])), pinned: t.pinned.map((p) => ({ kind: p.kind, id: idOf(p.kind, p.name) })).filter((p) => p.id) };
+          pinned: t.pinned.map((p) => ({ kind: p.kind, id: idOf(p.kind, p.name) })).filter((p) => p.id) };
       }),
       open: [], old: false, next: 1, dialog: null, admin: { q: '', access: '', members: '', parent: '', by: 'Name', down: false },
     });
     const find = (id) => st.list.find((t) => t.id === id);
     const roleOf = (t) => (t.members.find((m) => m.who === T.me) || {}).role;
     const byName = (list) => list.slice().sort((a, b) => a.name.localeCompare(b.name));
-    // What one shares is only there for as long as it exists
-    const shared = (t, kind) => t.items[kind].map((id) => thing(kind, id)).filter(Boolean);
-    const pinned = (t) => t.pinned.map((p) => ({ kind: p.kind, it: t.items[p.kind].includes(p.id) && thing(p.kind, p.id) })).filter((p) => p.it);
+    // What a team has access to, by the list that each thing has
+    const shared = (t, kind) => things(kind).filter((it) => it.access && it.access.people['team:' + t.id]);
+    const pinned = (t) => t.pinned.map((p) => ({ kind: p.kind, it: shared(t, p.kind).find((it) => it.id === p.id) })).filter((p) => p.it);
     // The one who looks is an admin, who may do all of it. An archived team can only be brought back
     const canEdit = (t) => !t.archived;
 
@@ -136,6 +136,7 @@ window.TDPMock.add({
     // ── What one does with a team ──
 
     function changed() { st.list.forEach(publish); drawSide(); redraw(); T.save(); }
+    window.addEventListener('tdp:access', () => { if (openTeam()) redraw(); });
     // Whoever joins a team joins those above it as well
     function join(t) {
       for (let one = t; one; one = find(one.parent)) if (!roleOf(one)) one.members.push({ who: T.me, role: 'member' });
@@ -249,7 +250,7 @@ window.TDPMock.add({
     window.addEventListener('tdp:chat', mark);
     window.addEventListener('tdp:page', drawSide);
     window.addEventListener('tdp:tasks', () => { if (openTeam()) redraw(); });
-    window.addEventListener('tdp:folder', ({ detail }) => { const t = find(detail.team); if (t) { t.items.folders.push(detail.folder); changed(); T.chat('folder:' + detail.folder); } });
+    window.addEventListener('tdp:folder', ({ detail }) => { const t = find(detail.team); if (t) { const f = thing('folders', detail.folder); f.access.people['team:' + t.id] = 'write'; f.mode = 'Allow replies'; changed(); T.chat('folder:' + detail.folder); } });
     window.addEventListener('tdp:features', () => { if (openTeam()) { if (T.has('Teams')) redraw(); else T.chat('new'); } });
 
     const onPage = (type, selector, run) => on(msgs, type, `.team-view ${selector}`, (hit, e) => { const t = openTeam(); if (t) run(t, hit, e); });
@@ -306,7 +307,7 @@ window.TDPMock.add({
           if (code && st.list.some((x) => x !== t && x.code === code)) { T.toast('This identifier is already taken.', 'error'); return; }
           const form = { name: d.name.trim(), code, about: d.about.trim(), icon: d.icon, private: d.private, allow: d.allow };
           if (t) Object.assign(t, form);
-          else st.list.push(t = { id: 'team-' + st.next++, ...form, parent: '', made: Date.now(), archived: false, tab: 'Overview', q: '', shut: [], members: [{ who: T.me, role: 'owner' }], pinned: [], items: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, []])) });
+          else st.list.push(t = { id: 'team-' + st.next++, ...form, parent: '', made: Date.now(), archived: false, tab: 'Overview', q: '', shut: [], members: [{ who: T.me, role: 'owner' }], pinned: [] });
           T.closeModal();
           changed();
           if (!d.id && !document.querySelector('.set-panel')) T.chat('team:' + t.id);

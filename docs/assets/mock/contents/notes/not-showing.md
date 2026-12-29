@@ -1,6 +1,7 @@
 ---
 title: A theme doesn't show
 by: Priya Nair
+access: public, team Support write
 age: 8d
 made: 279d
 tags: writing

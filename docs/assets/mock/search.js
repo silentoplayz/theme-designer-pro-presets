@@ -53,14 +53,15 @@ window.TDPMock.add({
     const MODELS = ['Preview Model', 'Preview Model Mini', 'Reasoning Model'];
     const workspace = T.store('workspace').items, library = T.store('library'), channels = T.store('places:channels').list, folders = T.store('places:folders');
     const S = T.store('search', {
-      dialog: null, preview: null, shared: {}, scale: 1, system: false, folds: [], face: '',
+      dialog: null, preview: null,
+      shared: Object.fromEntries(T.contents.chats.filter((c) => c.access).map((c) => [c.key, { link: true, mode: 'Clone only', access: { ...c.access, people: { ...c.access.people } } }])), scale: 1, system: false, folds: [], face: '',
       // What was typed into the search of the page one is on
       q: '',
       // What stands on each page, where it isn't what it starts with, and what was saved of it
       values: {}, saved: {},
       lists: {
         webhooks: [], connectors: [], machines: [], sources: [], routers: [], banners: [], translations: [], actions: [],
-        groups: [{ n: 3, v: { Name: 'Design', Description: 'Themes and colors' } }, { n: 1, v: { Name: 'Release', Description: 'Checks what ships' } }],
+        groups: [{ id: 'editors', n: 3, who: ['You', 'Jonas Weber', 'Mia Chen'], v: { Name: 'Theme editors', Description: 'Write CSS and change what the instance wears' } }, { id: 'reviewers', n: 2, who: ['Jonas Weber', 'Priya Nair'], v: { Name: 'Reviewers', Description: 'Check what goes live' } }],
         connections: [
           { on: true, v: { URL: 'https://models.example.com/v1', 'API Type': 'Chat Completions' } },
           { on: true, v: { URL: 'http://host.docker.internal:11434', type: 'Ollama' } },
@@ -315,11 +316,11 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       const box = T.el(T.raw(`<div>${body}</div>`));
       box.querySelectorAll('[data-type="taskList"]').forEach((list) => {
         list.removeAttribute('data-type');
-        [...list.children].forEach((li) => T.fill(li, html`<input class="task-checkbox" type="checkbox" ${li.dataset.checked === 'true' && T.raw('checked')}><div class="task-content">${T.raw(li.lastElementChild.innerHTML)}</div>`).className = 'text-start relative list-none');
+        [...list.children].forEach((li) => T.fill(li, html`<input class="task-checkbox pointer-events-none" type="checkbox" tabindex="-1" ${li.dataset.checked === 'true' && T.raw('checked')}><div class="task-content">${T.raw(li.lastElementChild.innerHTML)}</div>`).className = 'text-start relative list-none');
       });
       return T.raw(box.innerHTML);
     }
-    const textPreview = (hit) => html`<div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 scrollbar-hidden"><h2 class="text-[0.8125rem] font-normal leading-5 break-words">${hit.title}</h2><div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">${hit.context} · ${day(hit.at)}</div><div class="mt-3 break-words text-xs leading-snug text-base-600 dark:text-base-300"><div inert class="markdown-prose !text-xs !leading-snug font-normal [&_p]:!text-xs [&_p]:!leading-snug [&_h1]:!text-xs [&_h2]:!text-xs [&_h3]:!text-xs [&_h1]:!font-normal [&_h2]:!font-normal [&_h3]:!font-normal [&_strong]:!font-normal [&_a]:!font-normal [&_ul]:!my-1 [&_ol]:!my-1 [&_li]:!leading-snug">${asMarkdown(hit.body)}</div></div></div>`;
+    const textPreview = (hit) => html`<div class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 scrollbar-hidden"><h2 class="text-[0.8125rem] font-normal leading-5 break-words">${hit.title}</h2><div class="mt-1 text-[0.6875rem] text-base-500 dark:text-base-400">${hit.context} · ${day(hit.at)}</div><div class="mt-3 break-words text-xs leading-snug text-base-600 dark:text-base-300"><div data-note-preview class="markdown-prose !text-xs !leading-snug font-normal [&_p]:!text-xs [&_p]:!leading-snug [&_h1]:!text-xs [&_h2]:!text-xs [&_h3]:!text-xs [&_h1]:!font-normal [&_h2]:!font-normal [&_h3]:!font-normal [&_strong]:!font-normal [&_a]:!font-normal [&_ul]:!my-1 [&_ol]:!my-1 [&_li]:!leading-snug">${asMarkdown(hit.body)}</div></div></div>`;
     // The hit that is picked: its row, its preview and the footer
     function drawPick() {
       const hit = picked(), on = !!hit && previewOn(), list = slot('list');
@@ -424,6 +425,14 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       panel = '';
       const box = open({ type: 'search', q: '', kind: 'all', sharing: 'all', scope: '', at: 0, ...from });
       T.on(box, 'keydown', '[data-search-box]', (_, e) => searchKeys(e));
+      // A link in the preview does what it does in the note. A palette can be tried with Search still open, like
+      // one after the other, and whatever opens a page or asks something has Search out of the way first
+      T.on(box, 'click', '[data-note-preview] a[href^="/"]', (link, e) => {
+        const href = link.getAttribute('href');
+        if (href.startsWith('/palette/')) return;
+        e.preventDefault();
+        leave(() => T.follow(href));
+      });
       T.on(box, 'input', '[data-search-input]', (input) => {
         suggesting = true;
         suggestion = input.value.split(' ').at(-1).includes(':') ? 0 : -1;
@@ -450,10 +459,10 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       const share = shareOf(key), given = share.access.open || Object.keys(share.access.people).length > 0;
       return html`<div class="${PANEL} w-[42rem] rounded-3xl"><div class="flex justify-between dark:text-base-300 px-4 pt-3 pb-1"><div class="text-sm font-medium self-center">Share Chat</div><button type="button" class="${CLOSE}" aria-label="Close" data-do="close">${icon('xmark', 'size-4')}</button></div>
 <div class="px-5 pt-1 pb-5 w-full flex flex-col"><div class="text-xs dark:text-base-300">${share.link ? html`You have shared this chat before. Click here to <button type="button" class="underline" data-do="deleteLink">delete this link</button> and create a new shared link.` : 'Your link is private until you choose who can view it.'}</div>
-<div class="mt-3">${share.mode === 'Allow replies' && html`<p class="mb-3 text-xs text-base-500">People who can reply may get access to this chat’s machine and files.</p>`}${T.accessControl(share.access, true)}${given && html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-sharing>${['Clone only', 'Allow replies'].map((mode) => html`<option ${share.mode === mode && 'selected'}>${mode}</option>`)}</select></label>`}</div>
+<div class="mt-3">${share.mode === 'Allow replies' && html`<p class="mb-3 text-xs text-base-500">People who can reply may get access to this chat’s machine and files.</p>`}${T.accessControl(share.access, { chat: true })}${given && html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-sharing>${['Clone only', 'Allow replies'].map((mode) => html`<option ${share.mode === mode && 'selected'}>${mode}</option>`)}</select></label>`}</div>
 <div class="flex flex-wrap justify-end gap-1 mt-3">${T.has('Community Sharing') && html`<button type="button" class="${SECOND} pointer-events-none" disabled>Share to Open WebUI Community</button>`}<button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
     };
-    DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d)}</div>`;
+    DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d, shareOf(d.back.key).access)}</div>`;
     function changeAccess(change) {
       change(shareOf((S.dialog.back || S.dialog).key));
       T.toast('Access updated');

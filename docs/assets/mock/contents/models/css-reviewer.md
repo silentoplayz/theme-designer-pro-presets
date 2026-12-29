@@ -1,6 +1,7 @@
 ---
 name: CSS Reviewer
 by: Jonas Weber
+access: group Theme editors write, team Accessibility
 age: 3d
 about: Looks for selectors that a new version could break.
 base: Reasoning Model

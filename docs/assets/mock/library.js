@@ -192,6 +192,7 @@
       const kindOf = (it) => (it.nodes ? 'canvas' : it.html ? 'artifact' : 'library');
       const shelfOf = (it) => ({ canvas: 'canvases', artifact: 'artifacts', library: 'notes' }[kindOf(it)]);
       const openItem = (it) => (kindOf(it) === 'library' ? open(it.id) : T.open(kindOf(it), { id: it.id }, it.id));
+      T.sharing.library = { find: (id) => itemOf(id) };
       const itemOf = (id) => [...state.notes, ...state.canvases, ...state.artifacts].find((it) => it.id === id);
       function startNote() {
         const note = newNote();
@@ -232,6 +233,7 @@
           pinned(note.id) ? { label: 'Unpin', icon: 'n-unpin', run: () => pin(note) } : { label: 'Pin to Sidebar', icon: 'n-pin', run: () => pin(note) },
           ...(more.rename && !note.readOnly ? [{ label: 'Rename', icon: 'n-rename', run: more.rename }] : []),
           '-',
+          ...(kindOf(note) === 'library' && !note.readOnly ? [{ label: 'Access', icon: 'lock', run: () => T.openAccess('library', note.id) }] : []),
           { label: 'Share', icon: 'n-share', sub: [
             { label: 'Copy link', icon: 'n-link', run: () => T.copy(`/${note.nodes ? 'canvases' : note.html ? 'artifacts' : 'notes'}/${note.id}`, 'Copied link to clipboard') },
             ...(more.copy ? [{ label: 'Copy to clipboard', icon: 'n-copy', run: () => T.copy(mdOf(note)) }] : []),
@@ -1177,7 +1179,7 @@
       function samples() {
         const at = Date.now();
         return [
-          { id: 'palette', title: 'Spring palette', by: 'You', age: 0.4 * HOUR, made: 2 * DAY, tags: ['color', 'release'], md: `# Spring palette
+          { id: 'palette', title: 'Spring palette', by: 'You', access: { open: false, write: false, people: { 'team:design': 'write' } }, age: 0.4 * HOUR, made: 2 * DAY, tags: ['color', 'release'], md: `# Spring palette
 
 One theme for the whole team, calm enough to read in all day. The color comes from the [teal we tried last week](/notes/teal).
 
@@ -1210,7 +1212,7 @@ Every step has the same hue. Only the lightness changes, so Dark and Light stay 
 
 - Who checks \`base-500\` on both backgrounds?
 - Do we want a second version with more contrast?` },
-          { id: 'mia', title: 'Meeting with Mia', by: 'You', age: 1 * DAY, made: 1 * DAY, tags: ['design'], md: `## Notes
+          { id: 'mia', title: 'Meeting with Mia', by: 'You', access: { open: false, write: false, people: { 'Mia Chen': 'write' } }, age: 1 * DAY, made: 1 * DAY, tags: ['design'], md: `## Notes
 
 1. The gallery cards need a bigger preview
 2. Themes with an animation get a small mark
@@ -1220,19 +1222,19 @@ Every step has the same hue. Only the lightness changes, so Dark and Light stay 
 
 - [ ] Send Mia the two versions
 - [x] Book a room for Thursday` },
-          { id: 'teal', title: 'Color study: teal', by: 'You', age: 3 * DAY, made: 6 * DAY, tags: ['color'], md: `Teal at a hue of 192 with a chroma of 0.02 keeps the text calm. Above 0.05 the gray turns green and long chats get tiring.
+          { id: 'teal', title: 'Color study: teal', by: 'You', access: { open: false, write: false, people: { 'team:design': 'read' } }, age: 3 * DAY, made: 6 * DAY, tags: ['color'], md: `Teal at a hue of 192 with a chroma of 0.02 keeps the text calm. Above 0.05 the gray turns green and long chats get tiring.
 
 **Decision:** 0.02 for the page, 0.12 for buttons.` },
-          { id: 'fonts', title: 'Font pairings', by: 'Mia Chen', age: 5 * DAY, made: 9 * DAY, tags: ['design', 'writing'], md: `Three pairs worth a try:
+          { id: 'fonts', title: 'Font pairings', by: 'Mia Chen', access: { open: false, write: false, people: { 'team:design': 'write', 'group:editors': 'write' } }, age: 5 * DAY, made: 9 * DAY, tags: ['design', 'writing'], md: `Three pairs worth a try:
 
 - A round sans for the page, a mono for code
 - One family for both, with a heavier title
 - A serif for long notes only` },
-          { id: 'ideas', title: 'Theme ideas', by: 'Jonas Weber', age: 12 * DAY, made: 20 * DAY, tags: [], md: `Teal and sand. Ink on paper. A night train with one warm lamp.
+          { id: 'ideas', title: 'Theme ideas', by: 'Jonas Weber', access: { open: true, write: true, people: {} }, age: 12 * DAY, made: 20 * DAY, tags: [], md: `Teal and sand. Ink on paper. A night train with one warm lamp.
 
 - [ ] Sketch the night train
 - [ ] Ask Mia for paper textures` },
-          { id: 'checklist', title: 'Release checklist', by: 'Priya Nair', readOnly: true, age: 43 * DAY, made: 60 * DAY, tags: ['release'], md: `Go through this for every theme:
+          { id: 'checklist', title: 'Release checklist', by: 'Priya Nair', access: { open: true, write: false, people: { 'group:reviewers': 'write' } }, readOnly: true, age: 43 * DAY, made: 60 * DAY, tags: ['release'], md: `Go through this for every theme:
 
 - [x] Text has a contrast of at least 4.5
 - [x] Dark and Light both looked at

@@ -1,6 +1,7 @@
 ---
 title: Gradient, animation or picture?
 by: You
+access: team Motion write, team Design
 age: 19d
 made: 268d
 tags: design

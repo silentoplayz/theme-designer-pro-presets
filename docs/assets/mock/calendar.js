@@ -110,10 +110,11 @@ window.TDPMock.add({
     }
     const st = T.store('calendar', {
       view: 'month', date: Date.now(), hidden: [], scroll: null, form: null, next: 1,
-      calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e' }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
+      calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e', access: { open: false, write: false, people: { 'team:design': 'write', 'team:support': 'read' } } }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
       events: samples()
     });
     const calendarOf = (id) => st.calendars.find((c) => c.id === id) || st.calendars[0];
+    T.sharing.calendars = { find: calendarOf, back: (form) => openForm(form) };
     const own = () => st.calendars.filter((c) => !c.system);
 
     // Every event that shows from one day to another, repeated ones on each of their days
@@ -380,7 +381,7 @@ window.TDPMock.add({
       return html`${COLORS.map(swatch)}<label class="size-6 rounded-full overflow-hidden cursor-pointer border-2 transition-all ${COLORS.includes(f.color) ? 'border-transparent hover:scale-110' : 'border-base-800 dark:border-base-0 scale-110'}" style="background-color: ${f.color};" title="Custom color"><input type="color" data-field="color" value="${f.color}" aria-label="Custom color" class="opacity-0 w-0 h-0 absolute"></label>`;
     };
     const calendarForm = (f) => html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
-      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : 'New Calendar'}</h3><button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
+      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : 'New Calendar'}</h3>${f.id && T.accessButton('ms-auto')}<button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
       <div class="px-4 pb-2 flex flex-col gap-3">
         <div><label for="calendar-name" class="block mb-1 text-xs text-base-500">Name</label><input id="calendar-name" type="text" data-field="name" value="${f.name}" class="${FIELD}" placeholder="Calendar name"></div>
         <div><div class="mb-1 text-xs text-base-500">Color</div><div data-colors class="flex items-center gap-2 flex-wrap">${swatches(f)}</div></div>
@@ -409,6 +410,7 @@ window.TDPMock.add({
       T.on(m, 'click', '[data-color]', (b) => { f.color = b.dataset.color; recolor(); });
       T.on(m, 'click', '[data-do]', (b) => ({
         cancel: T.closeModal,
+        access: () => T.openAccess('calendars', f.id, { back: { ...f } }),
         save: () => save(m, f),
         delete: () => remove(f),
         date: () => T.pickDate(b, f.day, (day) => { f.day = day; T.fill(m.querySelector('[data-when]'), when(f)); T.save(); })

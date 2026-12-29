@@ -126,17 +126,18 @@ window.TDPMock.add({
       query: '', show: '', owner: false, status: '', tab: 'overview', runQuery: '', runStatus: '', oldest: false, drafts: {}, open: {}, form: null, next: 1,
       list: [
         sample('contrast', 'Contrast check of new themes', 'Look at the themes that were added this month and check the contrast of their text.\n\nList every pair of colors below 4.5 to 1.\n\nFor each one, suggest the nearest lightness that passes.\n\nKeep the hue and the chroma as they are.\n\nEnd with a short summary for the team.', {
-          rules: [monthly], runs: ran(monthly, 'oklch', [1]), created: before(230, '14:05')
+          rules: [monthly], runs: ran(monthly, 'oklch', [1]), created: before(230, '14:05'), access: { open: false, write: false, people: { 'team:accessibility': 'write' } }
         }),
         sample('digest', 'Weekly theme digest', 'Sum up what is new in the gallery this week in five lines. Name the theme you would try first, and why.', {
-          rules: [fridays], runs: ran(fridays, 'digest', [9, 31]), created: before(330, '10:20')
+          rules: [fridays], runs: ran(fridays, 'digest', [9, 31]), created: before(330, '10:20'), access: { open: false, write: false, people: { 'team:design': 'read' } }
         }),
         sample('notes', 'Release notes draft', 'Collect what changed this month and write a draft of the release notes.', {
-          rules: [newRule({ unit: 'MONTHLY', time: '16:00', start: iso(new Date(before(20))) })], to: { folder: '', channel: 'design', fresh: true, thread: true }, active: false
+          rules: [newRule({ unit: 'MONTHLY', time: '16:00', start: iso(new Date(before(20))) })], to: { folder: '', channel: 'design', fresh: true, thread: true }, active: false, access: { open: false, write: false, people: { 'Mia Chen': 'write' } }
         })
       ]
     });
     const byId = (id) => st.list.find((a) => a.id === id);
+    T.sharing.automations = { find: byId, closed: 'Private' };
     const EDITED = ['name', 'type', 'prompt', 'code', 'rules', 'expires', 'model', 'to'];
     const copyOf = (a) => JSON.parse(JSON.stringify(Object.fromEntries(EDITED.map((key) => [key, a[key]]))));
 
@@ -486,6 +487,7 @@ window.TDPMock.add({
             <button type="button" data-do="save" class="me-0.5 flex h-6.5 items-center gap-1.5 rounded-full bg-base-900 px-3 text-xs text-base-0 transition hover:bg-base-1000 disabled:opacity-60 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0"${isDirty() ? '' : T.raw(' hidden')}>Save</button>
             <button type="button" data-do="run" data-tip="Run now" class="${ICON_BUTTON}" aria-label="Run now">${icon('auto:run', 'size-3')}</button>
             <button type="button" data-do="link" data-tip="Copy link" class="${ICON_BUTTON}" aria-label="Copy link">${icon('auto:link', 'size-3.5')}</button>
+            <button type="button" data-do="share" data-tip="Share" class="${ICON_BUTTON}" aria-label="Share">${icon('share', 'size-3.5')}</button>
             <button type="button" data-do="more" class="${ICON_BUTTON}" aria-label="More">${icon('auto:dots', 'size-3.5')}</button>
           </div>
         </div>
@@ -532,6 +534,7 @@ window.TDPMock.add({
         },
         run: () => { run(a); refresh(); },
         link: () => T.copy('/automations/' + a.id, 'Copied link to clipboard'),
+        share: () => T.openAccess('automations', a.id),
         more: (b) => T.menu(b, [{ label: 'Duplicate', icon: 'auto:copy', run: () => openForm({ ...copyOf(a), name: `${a.name} (Copy)` }) }, { label: 'Delete', icon: 'auto:trash', run: () => askDelete(a, actions.back) }]),
         active(b) { a.active = T.flip(b); root.querySelector('[data-active]').textContent = a.active ? 'Active' : 'Paused'; refresh(); },
         'run-filter': (b) => T.menu(b, () => [{ title: 'Status' }].concat([['', 'All'], ['success', 'Succeeded'], ['error', 'Failed']].map(([value, label]) => ({ label, on: st.runStatus === value, run() { st.runStatus = value; b.querySelector('[data-dot]').hidden = !value; refresh(); return true; } })))),
