@@ -1458,6 +1458,50 @@ test('Settings marks the Themes tab whose theme is in use', async ({ admin }) =>
   await removePersonalTheme(admin);
 });
 
+test('the instance designer says that an admin\'s own theme covers this one for them, for as long as it does or until they hide it', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  await removePersonalTheme(admin);
+  const page = await openWatchedDesigner(admin);
+  const bar = page.locator('#tdp-own-theme');
+  const shown = (want) => async () => (await bar.count()) === want || `${await bar.count()} bars`;
+  const own = (h) => saveTheme(admin, markerTheme('personal', { h }), true);
+  try {
+    if (await bar.count()) throw new Error('it speaks of a personal theme that nobody made');
+    // Saved and removed on another device, and without a reload that would cut off an edit
+    await page.evaluate(() => { window.__same = true; });
+    await own(10);
+    await waitFor('the bar', shown(1));
+    await own(20);
+    await removePersonalTheme(admin);
+    await waitFor('no bar without a personal theme', shown(0));
+    if (!await page.evaluate(() => window.__same)) throw new Error('the designer reloaded for the admin\'s own theme');
+    await own(30);
+    await waitFor('the bar again', shown(1));
+    await page.reload();
+    await designerSettled(page);
+    await waitFor('the bar after a reload', shown(1));
+    await bar.locator('text=Hide').click();
+    await waitFor('no bar once hidden', shown(0));
+    await own(40);
+    await page.reload();
+    await designerSettled(page);
+    if (await bar.count()) throw new Error('hidden, it came back with a reload');
+    await page.goto(BASE + ROUTE + '?scope=me');
+    await designerSettled(page);
+    if (await bar.count()) throw new Error('it stands in the personal designer');
+    // The next personal theme is news again
+    await page.goto(BASE + ROUTE);
+    await designerSettled(page);
+    await removePersonalTheme(admin);
+    await new Promise((r) => setTimeout(r, 1000));
+    await own(50);
+    await waitFor('the bar for the next personal theme', shown(1));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await removePersonalTheme(admin);
+  }
+});
+
 test('a user without the Admin tab sees a ring for the instance theme', async ({ admin, user }) => {
   await saveTheme(admin, markerTheme('instance'));
   await removePersonalTheme(user);

@@ -297,6 +297,7 @@ BROWSER_KEYS = {
     "tool_css": Key("owui_tdp_tool_css"),
     "tool_seen": Key("owui_tdp_seen"),
     "tool_dismissed": Key("owui_tdp_tool_dismissed"),
+    "own_theme_hidden": Key("owui_tdp_own_theme_hidden"),  # an admin read that their own theme covers the instance's
     # the designer's own
     "draft": Key("owui_theme_draft_mode", "owui_tdp_me_draft_mode", lasts="tab", wiped=True),
     "unsaved": Key("owui_tdp_unsaved_theme", "owui_tdp_me_unsaved_theme", lasts="tab"),
@@ -2319,7 +2320,7 @@ async def show_designer(ask: Ask):
 
     apply = read_apply_token(ask.request.query_params.get("apply"), ask.scope, ask.user)
     try:
-        page, status = await asyncio.to_thread(designer_page, ask.scope, ask.valves, apply), 200
+        page, status = await asyncio.to_thread(designer_page, ask.scope, ask.valves, apply, users_own(ask.user)), 200
     except OSError as e:
         # It would open on an empty gallery or on the defaults, and save those
         log.warning("[Theme Pro] The designer doesn't open, as a saved file can't be read: %s", e)
@@ -2425,7 +2426,7 @@ async def open_stream(ask: Ask):
             yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, **({"uid": listener} if listener else {})})
             if edits is not None:
                 # Read only now: a save after this moment reaches the stream
-                yield await first_report(stream, edits, ask.valves)
+                yield await first_report(stream, edits, ask.valves, users_own(ask.user))
             while (text := await stream.get()) is not None:
                 yield text
         finally:
@@ -2463,19 +2464,26 @@ async def scope_of_designer(ask: Ask) -> Scope | None:
     return INSTANCE if ask.user and ask.user.role == "admin" else None
 
 
-def held_themes(scope: Scope, valves) -> dict:
+def held_themes(scope: Scope, valves, own: Scope | None = None) -> dict:
     """The themes a designer holds that opens now, by their tags: it reloads when
     a later message names others. A personal one shows the instance's theme until
-    there is one of its own, so it holds both."""
+    there is one of its own, so it holds both. The instance's never reloads for
+    the admin's own theme, but says when that covers the instance's for them:
+    `own` is whoever opens it."""
     held = {"theme": tags_of(INSTANCE, valves)}
-    return held if scope == INSTANCE else {**held, "personal": tags_of(scope, valves)}
+    if scope != INSTANCE:
+        return {**held, "personal": tags_of(scope, valves)}
+    if own:
+        with harmless("the designer then doesn't say that the admin has a theme of their own", OSError):
+            held["personal"] = tags_of(own, valves)
+    return held
 
 
-def what_is_saved(scope: Scope, valves) -> list:
+def what_is_saved(scope: Scope, valves, own: Scope | None = None) -> list:
     """The messages a designer's stream begins with: nothing repeats a save
     that was announced while it was down."""
     with harmless("the designer then learns of the next save only", Exception):
-        held = held_themes(scope, valves)
+        held = held_themes(scope, valves, own)
         library = {"scope": "instance" if scope == INSTANCE else "me", "tag": library_tag(scope)}
         told = [("theme-update", held["theme"]), ("library-update", library)]
         if "personal" in held:
@@ -2484,13 +2492,13 @@ def what_is_saved(scope: Scope, valves) -> list:
     return []
 
 
-async def first_report(stream, scope: Scope, valves) -> str:
+async def first_report(stream, scope: Scope, valves, own: Scope | None = None) -> str:
     """what_is_saved() for a stream that just opened, read again when a save was
     announced meanwhile. The designer that made it would take the older version
     for another designer's, and reload for nothing."""
     for _ in range(5):
         announced = stream.qsize()
-        told = await asyncio.to_thread(what_is_saved, scope, valves)
+        told = await asyncio.to_thread(what_is_saved, scope, valves, own)
         if stream.qsize() == announced:
             break
     return "".join(told)
@@ -6491,6 +6499,7 @@ def render_loader(facts: dict) -> Source:
 #   DIFF_JS             what differs between two modes
 #   CHAT_THEMES_JS      a theme from a chat
 #   PERSONAL_JS         what only a personal designer has
+#   OWN_THEME_JS        what only the instance designer has: a word to an admin with a theme of their own
 #   RESET_JS            Reset Mode, Global Reset, Factory Reset
 #   TABS_JS             tabs, mode buttons, keyboard shortcuts
 #   START_JS            startDesigner, which starts all of these in order
@@ -8040,8 +8049,8 @@ html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-publis
     background: color-mix(in srgb, var(--accent) 10%, transparent);
     color: var(--accent); font-size: 0.7rem; font-weight: 700; white-space: nowrap;
 }
-/* A bar above the tabs that asks something: about a theme from the Tool this
-   function replaced, or a change the server didn't take */
+/* A bar above the tabs that asks or says something: about a theme from the Tool
+   this function replaced, a change the server didn't take, or an admin's own theme */
 .tdp-tool-offer {
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
     width: calc(100% - 24px); max-width: 1920px; margin: 12px auto 0; padding: 10px 14px;
@@ -8873,6 +8882,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Within Your Valves:</b> Canvas FX, Custom CSS, the Gradient Builder, Community Themes and URL import apply as they do for the instance theme.</li>
                     <li><b>Saves Wait for a Real Change:</b> A personal theme starts from the instance theme and is saved only once the user changes something. Opening the tab, or switching it between modes, leaves them on the instance theme and its later updates.</li>
                     <li><b>Use Instance Theme:</b> This button removes the personal theme and the pictures uploaded for it, and keeps the user&rsquo;s saved themes and presets. The personal designer has no Draft mode and no Global Reset.</li>
+                    <li><b>Admins With a Personal Theme</b> see that one on their own pages, whatever they change in the instance designer. A bar above its tabs says so until they click <b>Hide</b>, and comes back if they remove their personal theme and later make another.</li>
                     <li><b>Moving From the Legacy Tool:</b> The old Theme Designer Pro Tool kept a theme in each browser. The first time a page loads with this function, that theme is set aside, and when the user opens their personal <b>Themes</b> tab, the designer offers to start their personal theme from it. <b>Start from it</b> also saves it to their gallery as &ldquo;From the Theme Designer Pro Tool&rdquo;, so <b>Use instance theme</b> can&rsquo;t lose it. The offer shows only while the user has no personal theme, and after <b>Start from it</b> or <b>Not now</b> it doesn&rsquo;t come back in that browser.</li>
                     <li><b>Deleted Accounts:</b> When an account is deleted, from the Users page or by SCIM, its personal theme and library are removed, as long as the function is on.</li>
                     <li><b>Turning the Valve Off</b> puts everyone back on the instance theme and keeps their personal themes in case you turn it on again.</li>
@@ -14356,7 +14366,9 @@ const Others = (() => {
             Saves.serverIsOff();
         },
         'personal-theme-update'(said) {
-            if (CONFIG.personal) heard('personal', said);
+            if (CONFIG.personal) return heard('personal', said);
+            hold('personal', said);
+            OwnTheme.show();
         },
         'library-update'(said) {
             if (said.scope !== (CONFIG.personal ? 'me' : 'instance')) return;
@@ -19336,6 +19348,43 @@ const Personal = (() => {
 """
 
 
+OWN_THEME_JS = r"""
+// An admin with a theme of their own sees that one on every page, so what they
+// change in the instance designer seems to do nothing. A bar says why, for as
+// long as they have one, here or saved on another device, or until they hide it.
+const OwnTheme = (() => {
+    'use strict';
+    const { $, html, fill } = Dom;
+    const { Stored } = Shared;
+
+    function show() {
+        const tags = Others.held('personal'), bar = $('tdp-own-theme');
+        if (!tags) return;  // the server couldn't say
+        // Pages wear a person's own theme once it has CSS. Without one, the next is news again
+        if (!tags[0]) {
+            Stored.drop('own_theme_hidden');
+            return bar?.remove();
+        }
+        if (!bar && !Stored.read('own_theme_hidden')) explain();
+    }
+
+    function explain() {
+        const bar = Object.assign(document.createElement('div'), { id: 'tdp-own-theme', className: 'tdp-tool-offer' });
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Your personal theme');
+        fill(bar, html`<span>You have a personal theme, so your own pages show that one and not this one. This one is for everyone without a personal theme. To see it on your pages too, open <b>Themes</b> in the <b>Personal</b> section of Settings and click <b>Use instance theme</b>.</span><button type="button" class="btn">Hide</button>`);
+        bar.querySelector('button').addEventListener('click', () => {
+            Stored.write('own_theme_hidden', '1');
+            bar.remove();
+        });
+        document.querySelector('.tabs').before(bar);
+    }
+
+    return { show };
+})();
+"""
+
+
 RESET_JS = r"""
 // Reset Mode, Global Reset and Factory Reset.
 const Reset = (() => {
@@ -19613,6 +19662,7 @@ function startDesigner() {
     if (CONFIG.personal) Personal.start();
     relayPointer();
     Others.start();
+    if (!CONFIG.personal) OwnTheme.show();  // which asks Others
     Library.sayKeptAs();
     setTimeout(Transfer.openLink);  // once, when all of this is done
     // Once the page is complete, the browser would fill its controls as they were
@@ -19692,7 +19742,7 @@ DESIGNER_PARTS = (
     SCREEN_JS, PALETTE_JS, CODE_JS, SCRIPT_SETTINGS_JS, CANVAS_TAB_JS, CONSULTANT_JS,
     GRADIENT_JS, SURFACES_JS, BACKGROUNDS_JS,
     GALLERY_JS, JSON_EDITORS_JS, UPDATES_JS, COMMUNITY_JS,
-    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS,
+    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, OWN_THEME_JS,
     RESET_JS, TABS_JS, START_JS,
 )
 
@@ -19700,14 +19750,15 @@ DESIGNER_PARTS = (
 def scripts_for(personal: bool) -> Source:
     """What a user can do with their own theme alone, like going back to the
     instance's, isn't even in the instance designer."""
-    parts = [part for part in DESIGNER_PARTS if personal or part is not PERSONAL_JS]
+    left_out = OWN_THEME_JS if personal else PERSONAL_JS
+    parts = [part for part in DESIGNER_PARTS if part is not left_out]
     return Source("".join(SCRIPT_TAG.fill(CODE=Source(part)) for part in (shared_script(personal), *parts)))
 
 
 _scripts = {personal: scripts_for(personal) for personal in (False, True)}
 
 
-def designer_page(scope: Scope, valves, apply: dict | None = None) -> str:
+def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | None = None) -> str:
     """The designer for the instance's theme, or for one user's. Both are the
     same page. What differs is told to it: where to save, which storage keys
     are its own, and whose theme it opens with.
@@ -19719,7 +19770,7 @@ def designer_page(scope: Scope, valves, apply: dict | None = None) -> str:
     # is saved meanwhile: this page would then save over that
     held = {}
     with harmless("the designer then never reloads for a save it missed", Exception):
-        held = held_themes(scope, valves)
+        held = held_themes(scope, valves, own)
     saved = theme_to_open(scope)
     library, _ = library_or_set_aside(scope)
     held["library"] = version_of(library) if library else None
@@ -19832,6 +19883,7 @@ model_pictures chat_picture
 // personal themes, and the legacy Tool's theme kept aside
 personal_css personal_state personal_after personal_owner
 tool_seen tool_state tool_css tool_dismissed
+own_theme_hidden
 // the personal designer's own
 own:last_author own:themes
 own:canvas_presets own:css_presets own:gradient_presets

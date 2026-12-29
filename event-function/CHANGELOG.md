@@ -13,7 +13,7 @@ Before you update:
 - **On Open WebUI 0.13,** stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py). It has the rewrite too, and gets no more updates.
 - **From 1.20.6 or older,** restart Open WebUI once after the update, so that pages which are open hear of changes.
 - **With a Launcher from before 2.0,** update it too. Its links to a few colors change nothing any more, and the designer says so.
-- **If you installed 1.30.0 on December 27 or 28,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that go away again: because of the old Tool, a designer in another tab, or a CDN.
+- **If you installed 1.30.0 on December 27, 28 or 29,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that go away again: because of the old Tool, a designer in another tab, or a CDN. The 29th brought a bar that tells admins when their own theme covers the instance theme on their pages.
 - **If yours says 1.29 to 1.32,** update as well, though the number goes down. Those were steps on the way here, on December 26 and 27, and this version has everything they had.
 
 After you update, open the instance designer once. It saves your theme again with this version's CSS, and pages get that. If it opens in Draft, click **Publish**. A personal theme follows when its owner opens their own designer. Two kinds of themes can look different then:
