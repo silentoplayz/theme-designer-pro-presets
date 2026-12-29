@@ -14,6 +14,32 @@ const inner = async (t) => {
   await t.until('the artifact', async () => { for (const frame of t.page.frames()) if (frame.parentFrame() === await t.mock() && await frame.evaluate(() => Boolean(window.theme)).catch(() => false)) found = frame; return Boolean(found); });
   return found;
 };
+// The files in a .zip made without compression
+const unzip = (zip) => {
+  const files = {};
+  for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
+    const size = zip.readUInt32LE(at + 18), name = zip.toString('utf8', at + 30, at + 30 + zip.readUInt16LE(at + 26)), from = at + 30 + name.length;
+    files[name] = zip.subarray(from, from + size);
+    at = from + size;
+  }
+  return files;
+};
+const download = async (t, page) => { const [file] = await Promise.all([t.page.waitForEvent('download'), page.click('#zip')]); return { name: file.suggestedFilename(), files: unzip(fs.readFileSync(await file.path())) }; };
+// A picture for the logo fields: a box of one color on a see-through canvas
+const pick = async (page, id, color, [w, h], [x, y, bw, bh] = [0, 0, w, h]) => {
+  const png = await page.evaluate(([color, w, h, x, y, bw, bh]) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'); g.fillStyle = color; g.fillRect(x, y, bw, bh); return c.toDataURL().split(',')[1]; }, [color, w, h, x, y, bw, bh]);
+  await page.setInputFiles(id, { name: 'picture.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+};
+// What is painted in a picture: its color in the middle, and how wide and high it is
+const painted = (page, png) => page.evaluate(async (src) => {
+  const img = Object.assign(new Image(), { src });
+  await img.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }), g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const at = (x, y) => [...g.getImageData(x, y, 1, 1).data], mid = Math.floor(img.width / 2), hex = (p) => '#' + p.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), color = hex(at(mid, mid));
+  const run = (get) => Array.from({ length: img.width }, (_, i) => get(i)).filter((p) => p[3] > 128 && hex(p) === color).length;
+  return [color, Math.round(100 * run((i) => at(i, mid)) / img.width), Math.round(100 * run((i) => at(mid, i)) / img.width)];
+}, 'data:image/png;base64,' + png.toString('base64'));
 const palette = (t) => t.page.evaluate(() => ['h', 'c', 'l'].map((id) => Number(document.getElementById(id).value)));
 
 module.exports = {
@@ -108,19 +134,99 @@ module.exports = {
     await follow(await t.mock(), '/artifacts/brand-color');
     const page = await inner(t), svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><rect width="300" height="150" fill="#e11d48"/></svg>';
     await page.setInputFiles('#logo', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
-    await t.until('the icons', async () => await page.locator('#icons img').count() === 8);
-    const [download] = await Promise.all([t.page.waitForEvent('download'), page.click('#zip')]);
-    t.is('its name', download.suggestedFilename(), 'open-webui-brand.zip');
-    const zip = fs.readFileSync(await download.path()), files = {};
-    for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
-      const size = zip.readUInt32LE(at + 18), name = zip.toString('utf8', at + 30, at + 30 + zip.readUInt16LE(at + 26)), from = at + 30 + name.length;
-      files[name] = zip.subarray(from, from + size);
-      at = from + size;
-    }
+    await t.until('the icons', async () => await page.locator('#icons img:not(.real)').count() === 8);
+    const { name, files } = await download(t, page);
+    t.is('its name', name, 'open-webui-brand.zip');
     const wide = (name) => files[name].toString('latin1', 1, 4) === 'PNG' && files[name].readUInt32BE(16) === files[name].readUInt32BE(20) && files[name].readUInt32BE(16);
     t.is('the pictures', Object.fromEntries(Object.keys(files).filter((n) => n.endsWith('.png')).map((n) => [n, wide(n)])), { 'favicon.png': 512, 'favicon-96x96.png': 96, 'logo.png': 500, 'splash.png': 500, 'splash-dark.png': 500, 'apple-touch-icon.png': 180, 'web-app-manifest-192x192.png': 192, 'web-app-manifest-512x512.png': 512 });
     t.is('the icon', [files['favicon.ico'].readUInt16LE(2), files['favicon.ico'].readUInt32LE(14) + 22 === files['favicon.ico'].length], [1, true]);
     t.is('the CSS', files['custom.css'].toString(), await page.textContent('#css'));
+  },
+  async 'a wide logo is warned of, and a square icon takes over the small pictures'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), says = () => page.textContent('#logo-says'), WIDE = '#0b2545', ICON = '#e11d48';
+    const small = ['favicon.png', 'favicon-96x96.png', 'apple-touch-icon.png', 'web-app-manifest-192x192.png', 'web-app-manifest-512x512.png'], large = ['logo.png', 'splash.png', 'splash-dark.png'];
+    const all = async (files, names) => { const got = []; for (const name of names) got.push([name, ...await painted(page, files[name])]); return got; };
+    await pick(page, '#logo', WIDE, [900, 300]);
+    await t.until('the warning', async () => /too wide .* 3 times as wide as it is tall/.test(await says()) || says());
+    // The whole logo, not cropped or stretched: a third as high as it is wide
+    let { files } = await download(t, page);
+    t.is('without an icon', await all(files, [...large, ...small.slice(0, 2)]), [...large, ...small.slice(0, 2)].map((name) => [name, WIDE, 100, 33]));
+    t.is('it stays', (await says()).includes('too wide'), true);
+    t.is('the real sizes', await page.locator('#icons .real').evaluateAll((list) => list.map((img) => [img.height, img.naturalWidth])), [[16, 512], [32, 512]]);
+    await pick(page, '#logo-icon', ICON, [400, 400]);
+    await t.until('the icon is used', async () => (await says()).startsWith('Your square icon is used') || says());
+    ({ files } = await download(t, page));
+    t.is('the large ones', await all(files, large), large.map((name) => [name, WIDE, 100, 33]));
+    t.is('the small ones', (await all(files, small)).map((row) => row.slice(0, 2)), small.map((name) => [name, ICON]));
+    t.is('favicon.ico', (await painted(page, files['favicon.ico'].subarray(22)))[0], ICON);
+    const favicon = files['favicon.png'].toString('base64');
+    t.is('favicon.svg has favicon.png in it', files['favicon.svg'].toString().includes(favicon), true);
+    t.is('and so have the previews of the sidebar and the login page', await page.locator('.look img').evaluateAll((list) => list.map((img) => img.src.split(',')[1])), Array(4).fill(favicon));
+    await page.setInputFiles('#logo-icon', []);
+    await t.until('without the icon it warns again', async () => (await says()).includes('too wide') || says());
+  },
+  async 'Put the palette on takes the logo along to the whole mock, until Start over'(t) {
+    let frame = await t.mock();
+    await follow(frame, '/artifacts/brand-color');
+    const page = await inner(t);
+    // The color in the middle of a picture, as it is on the screen
+    const seen = async (selector) => {
+      const box = await (await t.mock()).locator(selector).first().boundingBox(), shot = await t.page.screenshot({ clip: { x: box.x + box.width / 2 - 1, y: box.y + box.height / 2 - 1, width: 2, height: 2 } });
+      return (await painted(t.page, shot))[0];
+    };
+    await pick(page, '#logo', '#e11d48', [300, 300]);
+    await t.until('the logo', async () => Boolean(await page.getAttribute('#put', 'data-logo')));
+    const own = await seen('.brand-dot img');
+    t.is('nothing before the click', own === '#e11d48', false);
+    await page.click('#put');
+    await t.until('the sidebar', async () => await seen('.brand-dot img') === '#e11d48' || seen('.brand-dot img'));
+    // The pinned models have it as well
+    t.is('the pinned models', [await seen('[data-pin] img'), await seen('.side-item[data-chat="new"] img')], ['#e11d48', '#e11d48']);
+    // Those that are drawn later too, and every place there is
+    const others = () => frame.evaluate(() => [...document.querySelectorAll('img')].filter((img) => img.src === window.__tdpChat.logo && !/^url\("data:image\/png/.test(getComputedStyle(img).content)).length);
+    await follow(frame, '/workspace/models');
+    t.is('pictures that kept the old one', await others(), 0);
+    // A link to a palette has no logo to put on, and leaves this one alone
+    await follow(frame, '/palette/192-20-15');
+    frame = await t.mode('light');
+    await t.until('the frame of the other mode', async () => await seen('.brand-dot img') === '#e11d48' || seen('.brand-dot img'));
+    await t.rebuilt('Start over', () => t.page.click('#reset-all'));
+    await t.until('the old one', async () => await seen('.brand-dot img') !== '#e11d48');
+  },
+  async 'see-through space around a logo doesn\'t count, and a square one gets no warning'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), says = () => page.textContent('#logo-says');
+    await pick(page, '#logo', '#0b2545', [900, 900], [0, 300, 900, 300]);
+    await t.until('wide on a square canvas', async () => (await says()).includes('3 times as wide as it is tall') || says());
+    await pick(page, '#logo', '#0b2545', [900, 900], [400, 100, 200, 700]);
+    await t.until('tall', async () => (await says()).includes('3.5 times as tall as it is wide') || says());
+    await pick(page, '#logo', '#e11d48', [900, 600], [300, 150, 300, 300]);
+    await t.until('no warning', async () => await says() === '' || says());
+    const { files } = await download(t, page);
+    t.is('it fills the picture', await painted(page, files['favicon.png']), ['#e11d48', 100, 100]);
+    await pick(page, '#logo-icon', '#0b2545', [900, 300]);
+    await t.until('an icon that is wide', async () => (await says()).startsWith("Your square icon isn't square") || says());
+  },
+  async 'the hint text on the login page can be read, in Light and in Dark'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t);
+    for (const hex of ['#f4b400', '#ffffff', '#777777', '#0b2545']) {
+      await page.fill('#light-login', hex);
+      await page.fill('#dark-login', hex);
+      const got = await page.evaluate(() => {
+        const css = document.getElementById('css').textContent, hexes = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+        return [['html:not(.dark)', 50, 0, 0.4, 700, 'light'], ['html.dark', 0, 1000, 0.03, 300, 'dark']].map(([mode, top, under, part, typed, name]) => {
+          const steps = Object.fromEntries([...css.split(`${mode} #auth-page {`)[1].split('}')[0].matchAll(/base-(\d+): (#\w+)/g)].map((m) => [m[1], m[2]]));
+          // As Open WebUI paints a field: bg-base-50/40, and in Dark bg-base-0/[0.03], over the page
+          const field = '#' + hexes(steps[top]).map((v, i) => Math.round(v * part + hexes(steps[under])[i] * (1 - part)).toString(16).padStart(2, '0')).join('');
+          const rules = css.split(`${mode} #auth-page input::placeholder { color: `), hint = rules[1].slice(0, 7), shown = document.querySelector(`#${name}-look .field`);
+          const text = ratio(steps[typed], field), low = document.getElementById(name + '-says').textContent;
+          return { rules: rules.length - 1, read: ratio(hint, field) >= 4.5, lighter: ratio(hint, field) <= text || text < 4.5, warned: low.includes('hint text'), typed: text >= 4.5 || low.includes("login page's fields"), shown: [shown.textContent, shown.style.color === `rgb(${hexes(hint).join(', ')})`] };
+        });
+      });
+      t.is(hex, got, Array(2).fill({ rules: 1, read: true, lighter: true, warned: false, typed: true, shown: ['Enter Your Email', true] }));
+    }
   },
   async 'the theme finder narrows down, and a click puts one on'(t) {
     await follow(await t.mock(), '/artifacts/theme-finder');

@@ -575,14 +575,27 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       tell({ kind: 'designer', pick: pick });
       toast(said);
     }
-    function go(href) {
+    // Open WebUI shows favicon.png wherever this frame shows its logo, so one rule changes them all, also those
+    // that are drawn later. The page around keeps it for the next frame. An empty one is the logo as it was
+    function brand(src, kept) {
+      if (typeof src !== 'string' || !/^(data:image\/png;base64,[A-Za-z0-9+/]+=*)?$/.test(src)) return false;
+      var style = document.getElementById('tdp-logo'), was = window.__tdpChat.logo;
+      if (!style) { style = document.createElement('style'); style.id = 'tdp-logo'; document.head.append(style); }
+      style.textContent = src && 'img[src="' + was + '"]{content:url("' + src + '")}[data-face]{background-image:url("' + src + '")!important}';
+      if (!kept) tell({ kind: 'logo', src: src });
+      return !!src;
+    }
+    window.addEventListener('message', function (e) {
+      if (e.source === parent && e.data && e.data.__tdpPreview === true && e.data.kind === 'logo') brand(e.data.src, true);
+    });
+    function go(href, logo) {
       var kind = href.split('/')[1], id = href.split('/').slice(2).join('/'), params = {}, name = CONTENTS.themes[id];
       if (PLACES[kind]) { params[PLACES[kind][1]] = id; open(PLACES[kind][0], params, id); }
       else if (kind === 'chats') T.chat(id);
       else if (kind === 'teams') T.chat('team:' + id);
       else if (kind === 'workspace') open('workspace', { kind: id });
       else if (kind === 'site') tell({ kind: 'site', to: id });
-      else if (kind === 'palette') { var n = id.split('-').map(Number); wear({ h: n[0], c: n[1], l: n[2] }, 'Palette put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
+      else if (kind === 'palette') { var n = id.split('-').map(Number), too = brand(logo); wear({ h: n[0], c: n[1], l: n[2] }, (too ? 'Palette and logo' : 'Palette') + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
       else if (kind === 'themes' && name) {
         var put = function () { wear({ theme: id + '.json' }, name + ' put on'); };
         if (D.atStake()) confirm('Put ' + name + ' on?', 'It takes the place of the design you have now.', put, null, 'Put it on');

@@ -418,6 +418,7 @@
     let chat = 'default';
     let collapsed = false;
     let mock = null;
+    let logo = '';  // of the brand that was put on in the mock, see brand() in mock/core.js
     // `designer`: { catalog(), now(), pick(what) } of the page, for the Themes tab
     let ready = false, held = [], styles = {};  // what a frame is told before it listens waits for it
     const lists = () => designerLists(o.designer.catalog());
@@ -425,16 +426,19 @@
       if (!frame || !frame.contentWindow) return;
       try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer' }, data), '*'); } catch (e) {}
     };
+    const sendLogo = () => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'logo', src: logo }, '*'); } catch (e) {} };
     const sendCss = (id) => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'css', id, css: styles[id] }, '*'); } catch (e) {} };
     window.addEventListener('message', (e) => {
       if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.__tdpPreview) return;
       if (e.data.kind === 'ready') {
         ready = true;
         if (o.designer) tell({ lists: lists(), now: o.designer.now() });
+        if (logo) sendLogo();
         held.splice(0).forEach(tell);
         Object.keys(styles).forEach(sendCss);
       }
       if (e.data.kind === 'site') openSite(e.data.to);
+      if (e.data.kind === 'logo' && typeof e.data.src === 'string') logo = e.data.src;
       if (e.data.kind === 'designer' && o.designer) {
         const picked = designerPick(e.data.pick, o.designer.catalog());
         if (picked) o.designer.pick(picked);
@@ -500,6 +504,10 @@
         const data = { failed: LOAD_FAILED, now: o.designer.now() };
         if (ready) tell(data);
         else held.push(data);
+      },
+      ownLogo() {
+        logo = '';
+        if (frame) sendLogo();
       },
       openThemes() {
         if (ready) tell({ open: true });

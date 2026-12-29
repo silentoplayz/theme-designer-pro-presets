@@ -7,8 +7,8 @@ folder: theme-work
 -->
 <style>
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}.fields label{display:grid;gap:4px}.fields .row{gap:6px;flex-wrap:nowrap}.fields input[type=text]{width:100%}
-.look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{display:block;width:40px;height:40px;margin:0 auto 8px;border-radius:50%}
-.icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}
+.look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{border-radius:50%}.look .field{margin-top:8px;padding:3px 8px;border:1px solid;border-radius:8px;font-size:12px}
+.icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}.icons .real{border:0;border-radius:0}
 #css{max-height:260px}
 </style>
 <main>
@@ -20,7 +20,8 @@ folder: theme-work
 <h2>Light</h2><div id="light"></div><div class="fields" data-fields="light"></div><div class="look" id="light-look"></div><p style="margin-top:6px"><small id="light-says"></small></p>
 <h2>Dark</h2><div id="dark"></div><div class="fields" data-fields="dark"></div><div class="look" id="dark-look"></div><p style="margin-top:6px"><small id="dark-says"></small></p>
 <h2>Logo and icons</h2>
-<div class="fields"><label><small>Logo, square if you can (PNG or SVG)</small><input type="file" id="logo" accept="image/*"></label><label><small>Another one for Dark, if it needs it</small><input type="file" id="logo-dark" accept="image/*"></label></div>
+<div class="fields"><label><small>Logo (PNG or SVG)</small><input type="file" id="logo" accept="image/*"></label><label><small>Square icon, if the logo isn't square</small><input type="file" id="logo-icon" accept="image/*"></label><label><small>Another logo for Dark, if it needs one</small><input type="file" id="logo-dark" accept="image/*"></label></div>
+<p style="margin-top:8px"><small id="logo-says" role="status"></small></p>
 <div class="icons" id="icons"></div>
 <h2>For Open WebUI itself</h2>
 <div class="row"><button id="zip">Download everything (.zip)</button><button id="save-css">Download custom.css</button><button id="copy-css">Copy the CSS</button><small id="said-css" role="status"></small></div>
@@ -28,7 +29,8 @@ folder: theme-work
 <pre class="card" id="css" tabindex="0"></pre>
 <h2>For Theme Designer Pro</h2>
 <div class="row"><button id="put">Put the palette on</button><button id="copy">Copy as a theme file</button><small id="said" role="status"></small></div>
-<p style="margin-top:8px"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files above.</small></p>
+<p style="margin-top:8px"><small><b>Put the palette on</b> shows it here, with your logo wherever Open WebUI has its own. Reload the page, or press <b>Start over</b>, to get the old one back.</small></p>
+<p style="margin-top:8px"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. The file has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files above.</small></p>
 <pre class="card" id="file" tabindex="0"></pre>
 </main>
 <script>
@@ -69,6 +71,19 @@ const PARTS = {
   light: { 0: 0, 50: 2, 100: 6, 200: 8, 300: 15, 400: 23, 500: 31, 600: 49, 700: 58, 800: 68, 850: 73, 900: 80, 950: 84, 1000: 100 },
   dark: { 0: 100, 50: 97.5, 100: 92.5, 200: 90, 300: 81.25, 400: 71.25, 500: 61.25, 600: 38.75, 700: 27.5, 800: 15, 850: 8.75, 900: 0, 950: -20, 1000: -60 },
 };
+// The login page's fields let the page through: 40% of step 50 in Light, 3% of step 0 in Dark
+const over = (top, under, part) => { const [a, b] = [top, under].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))); return '#' + a.map((v, i) => Math.round(v * part + b[i] * (1 - part)).toString(16).padStart(2, '0')).join(''); };
+const fieldOn = (name, page) => (name === 'dark' ? over(ink(page), page, 0.03) : over(mix(ink(page), page, PARTS.light[50] / 100), page, 0.4));
+// Browsers round what they mix, so a field can be a shade off
+const shades = (field) => [-1, 0, 1].map((by) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.max(0, parseInt(field.slice(i, i + 2), 16) + by)).toString(16).padStart(2, '0')).join(''));
+const onField = (hex, field) => Math.min(...shades(field).map((shade) => ratio(hex, shade)));
+// The text in a field before somebody types: as little of the text color as can be read, and not more than typed text has
+function hint(field, typed) {
+  const text = ink(field);
+  let hex = field;
+  for (let i = 1; onField(hex, field) < 4.5 && i <= 100; i++) hex = mix(text, field, i / 100);
+  return onField(typed, field) >= 4.5 && ratio(hex, field) > ratio(typed, field) ? typed : hex;
+}
 // The steps for one area. Those that color text get as much more of it as they need to be read on every one of its pages
 function scale(name, page, others = []) {
   const text = ink(page), steps = {};
@@ -97,23 +112,24 @@ function palette(name, h, c, l) {
 }
 function mode(name, h, c, l) {
   const own = palette(name, h, c, l), at = areas(name, own), dark = name === 'dark', hex = accent(at.main);
-  const main = scale(name, at.main), side = scale(name, at.side, [at.hover]), login = scale(name, at.login);
+  const main = scale(name, at.main), side = scale(name, at.side, [at.hover]), field = fieldOn(name, at.login), login = scale(name, at.login, shades(field));
   // The step that paints each area is the color asked for, to the digit
   Object.assign(side, dark ? { 950: at.side, 900: at.hover } : { 50: at.side, 100: at.hover });
   if (dark) login[1000] = at.login;
-  const strong = dark ? 100 : 700, soft = dark ? 400 : 600;
+  const text = dark ? 300 : 700, faint = hint(field, login[text]), strong = dark ? 100 : 700, soft = dark ? 400 : 600;
   for (const key of Object.keys(AREAS)) {
     $(`${name}-${key}`).placeholder = at[key];
     $(`${name}-${key}-color`).value = at[key];
   }
-  const logo = shown[name] ? `<img src="${shown[name]}" alt="">` : '';
-  $(name + '-look').innerHTML = `<div style="background:${at.side};color:${side[dark ? 300 : 700]}"><div class="item">New Chat</div><div class="item" style="background:${at.hover}">Mouse over</div><div class="item">Search</div><div class="item" style="color:${side[dark ? 500 : 400]}">Yesterday</div></div>
+  // favicon.png, at the sizes and in the circle that Open WebUI shows it in
+  const logo = (size) => (shown ? `<img src="${shown}" width="${size}" height="${size}" alt="">` : '');
+  $(name + '-look').innerHTML = `<div style="background:${at.side};color:${side[dark ? 300 : 700]}">${shown ? `<div class="item row" style="gap:8px;margin-bottom:4px">${logo(20)}Open WebUI</div>` : ''}<div class="item">New Chat</div><div class="item" style="background:${at.hover}">Mouse over</div><div class="item">Search</div><div class="item" style="color:${side[dark ? 500 : 400]}">Yesterday</div></div>
     <div style="background:${at.main};color:${main[strong]}">Text on your page, <span style="color:${hex};text-decoration:underline">a link in your color</span>, <span style="color:${main[soft]}">and the small print</span></div>
-    <div style="background:${at.login};color:${login[dark ? 100 : 900]};text-align:center">${logo}Sign in<div style="margin-top:8px;height:22px;border-radius:7px;background:${dark ? login[850] : login[50]};border:1px solid ${dark ? login[800] : login[200]}"></div></div>`;
-  const text = dark ? 300 : 700, low = [];
-  for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);
+    <div style="background:${at.login};color:${login[dark ? 100 : 900]};">${logo(24)}<div>Sign in</div><div class="field" style="background:${field};border-color:${dark ? over(login[0], at.login, 0.04) : over(login[100], at.login, 0.5)};color:${faint}">Enter Your Email</div></div>`;
+  const low = [];
+  for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login], ["login page's fields", login[text], field], ["login page's hint text", faint, field]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);
   $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
-  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, accent: hex, at } };
+  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };
 }
 const rule = (where, steps) => `${where} {\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\n')}\n}`;
 function sheet(light, dark) {
@@ -125,6 +141,7 @@ function sheet(light, dark) {
     `${day} #sidebar { background-color: var(--app-base-50); }\n${dim} #sidebar { background-color: var(--app-base-950); }\n${day} #sidebar .selected { background-color: var(--app-base-100); }\n${dim} #sidebar .selected { background-color: var(--app-base-900); }`,
     '/* The login page, and the logo while Open WebUI loads */', rule(day + ' #auth-page', light.login), rule(dim + ' #auth-page', dark.login),
     `${day} body #splash-screen { background: ${light.at.login}; }\n${dim} body #splash-screen { background: ${dark.at.login}; }`,
+    '/* The hint text in the login page\'s fields */', `${day} #auth-page input::placeholder { color: ${light.faint}; }\n${dim} #auth-page input::placeholder { color: ${dark.faint}; }`,
     '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),
   ].join('\n\n') + '\n';
 }
@@ -153,26 +170,42 @@ for (const box of document.querySelectorAll('[data-fields]')) {
 }
 // The files Open WebUI has in its static folder: size, how much of it the logo
 // fills, and whether it needs a background. Phones cut a circle out of the
-// last two, and iPhones show black where the touch icon is see-through
-const ICONS = [['favicon.png', 512], ['favicon-96x96.png', 96], ['logo.png', 500], ['splash.png', 500], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true], ['web-app-manifest-192x192.png', 192, 0.64, true], ['web-app-manifest-512x512.png', 512, 0.64, true]];
-const logos = {}, shown = {};
+// last two, and iPhones show black where the touch icon is see-through. The last
+// word is the picture it's made from
+const ICONS = [['favicon.png', 512, 1, false, 'icon'], ['favicon-96x96.png', 96, 1, false, 'icon'], ['logo.png', 500, 1, false, 'logo'], ['splash.png', 500, 1, false, 'logo'], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true, 'icon'], ['web-app-manifest-192x192.png', 192, 0.64, true, 'icon'], ['web-app-manifest-512x512.png', 512, 0.64, true, 'icon']];
+// What was picked, and what is used where nothing was
+const picked = {};
+const use = (which) => picked[which] || picked.logo || picked.icon || picked.dark;
 let files = [], turn = 0;
-const picture = (img, size, fill = 1, back) => new Promise((done) => {
+// A picture without the see-through space around it, as { img, x, y, w, h }
+function trim(img) {
+  const w = img.naturalWidth || 512, h = img.naturalHeight || 512, by = Math.min(1, 1000 / Math.max(w, h)), canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) }), g = canvas.getContext('2d');
+  g.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const { data } = g.getImageData(0, 0, canvas.width, canvas.height);
+  let [left, top, right, bottom] = [canvas.width, canvas.height, -1, -1];
+  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[4 * (y * canvas.width + x) + 3] > 12) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = y; }
+  if (right < 0) return null;
+  const [sx, sy] = [w / canvas.width, h / canvas.height];
+  return { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };
+}
+const picture = (from, size, fill = 1, back) => new Promise((done) => {
   const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = canvas.getContext('2d');
   if (back) { g.fillStyle = page; g.fillRect(0, 0, size, size); }
-  const w = img.naturalWidth || 512, h = img.naturalHeight || 512, by = size * fill / Math.max(w, h);
+  const by = size * fill / Math.max(from.w, from.h), w = from.w * by, h = from.h * by;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(img, (size - w * by) / 2, (size - h * by) / 2, w * by, h * by);
+  g.drawImage(from.img, from.x, from.y, from.w, from.h, (size - w) / 2, (size - h) / 2, w, h);
   canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/png');
 });
+let shown = '';
 const base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
 const asText = (text) => new TextEncoder().encode(text);
 async function icons() {
-  if (!logos.light) return;
-  const mine = ++turn, made = [];
-  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(logos[which] || logos.light, size, fill, back)]);
+  // Somebody may pick another picture while these are drawn
+  const mine = ++turn, made = [], from = { logo: use('logo'), icon: use('icon'), dark: use('dark') };
+  if (!from.logo) { files = []; shown = $('put').dataset.logo = $('icons').innerHTML = ''; draw(); return; }
+  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(from[which], size, fill, back)]);
   // An .ico may hold a PNG: 6 bytes, 16 about the picture, then the picture
-  const small = await picture(logos.light, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);
+  const small = await picture(from.icon, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);
   [[2, 1], [4, 1], [10, 1], [12, 32]].forEach(([at, n]) => view.setUint16(at, n, true));
   ico[6] = ico[7] = 32;
   view.setUint32(14, small.length, true);
@@ -182,23 +215,32 @@ async function icons() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,${base64(made[0][1])}"/></svg>`;
   if (mine !== turn) return;
   files = [...made, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];
-  $('icons').innerHTML = made.map(([name, bytes], i) => `<figure><img src="data:image/png;base64,${base64(bytes)}" alt=""${ICONS[i][4] ? ' style="background:#000"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';
+  shown = $('put').dataset.logo = `data:image/png;base64,${base64(made[0][1])}`;
+  $('icons').innerHTML = `<figure><span class="row" style="height:48px;margin-bottom:4px;justify-content:center"><img class="real" src="${shown}" alt="" style="height:16px;margin:0"><img class="real" src="${shown}" alt="" style="height:32px;margin:0"></span>In real size:<br>16 and 32</figure>` + made.map(([name, bytes], i) => `<figure><img src="data:image/png;base64,${base64(bytes)}" alt=""${ICONS[i][4] === 'dark' ? ' style="background:#000"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';
+  draw();
 }
-for (const [id, which] of [['logo', 'light'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {
-  const file = e.target.files[0], reader = new FileReader();
-  if (!file) return;
+// Half as long again as it is high, or as wide, is where small icons start to suffer
+function shape({ w, h }) {
+  const by = Math.max(w, h) / Math.min(w, h), much = by >= 10 ? Math.round(by) : Math.round(by * 10) / 10;
+  return by < 1.5 ? '' : w > h ? `${much} times as wide as it is tall` : `${much} times as tall as it is wide`;
+}
+function advise() {
+  const { logo, icon } = picked, small = 'the browser tab, Open WebUI\'s sidebar and the login page';
+  let text = '';
+  if (icon && shape(icon)) text = `<b>Your square icon isn't square.</b> It's ${shape(icon)}, so it gets very small in ${small}. Pick one that's about as wide as it is tall.`;
+  else if (icon && logo) text = 'Your square icon is used for the small icons, and your logo for logo.png and the picture while Open WebUI loads.';
+  else if (use('logo') && shape(use('logo'))) text = `<b>This logo is too ${use('logo').w > use('logo').h ? 'wide' : 'tall'} for the small icons.</b> It's ${shape(use('logo'))}. The whole logo has to fit into a small square, so in ${small} it may be too small to read. Add a square icon, and those use it instead.`;
+  $('logo-says').innerHTML = text;
+}
+for (const [id, which] of [['logo', 'logo'], ['logo-icon', 'icon'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {
+  const file = e.target.files[0], reader = new FileReader(), refresh = () => { advise(); icons(); };
+  $('said-css').textContent = '';
+  if (!file) { delete picked[which]; refresh(); return; }
+  const fail = (why) => { delete picked[which]; refresh(); $('logo-says').textContent = `${file.name} ${why}`; };
   reader.onload = () => {
     const img = new Image();
-    img.onload = () => {
-      logos[which] = img;
-      if (which === 'light' || !logos.light) logos.light = img;
-      // The login page has one logo for both modes
-      shown.light = shown.dark = logos.light.src;
-      $('said-css').textContent = '';
-      draw();
-      icons();
-    };
-    img.onerror = () => { $('said-css').textContent = file.name + " can't be read as a picture"; };
+    img.onload = () => { const found = trim(img); if (found) { picked[which] = found; refresh(); } else fail('is empty: all of it is see-through'); };
+    img.onerror = () => fail("can't be read as a picture");
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -230,9 +272,9 @@ function save(name, blob) {
 }
 $('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));
 $('zip').onclick = async () => {
-  if (logos.light) await icons();
+  if (use('logo')) await icons();
   save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));
-  $('said-css').textContent = logos.light ? '' : 'Without a logo, only the CSS is in it';
+  $('said-css').textContent = use('logo') ? '' : 'Without a logo, only the CSS is in it';
 };
 $('color').oninput = (e) => { color = e.target.value; draw(); };
 $('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };

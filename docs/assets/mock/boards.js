@@ -222,10 +222,11 @@ button,input,select{font:inherit;color:inherit}button{padding:5px 11px;border:1p
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=text],select{padding:5px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);min-width:0}input[type=range]{accent-color:var(--accent);width:100%}
 input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}code,pre{font:12px/1.5 ui-monospace,monospace}pre{margin:0;overflow:auto;white-space:pre}`;
-    // data-go="/themes/koi_pond" on anything in it goes where a link in a note would
+    // data-go="/themes/koi_pond" on anything in it goes where a link in a note would. With
+    // data-logo beside it, a PNG as a data: address, the mock wears that logo, and with an empty one its own
     const TALK = `(()=>{const dress=(d)=>{const r=document.documentElement;r.className=d.dark?'dark':'light';for(const k in d.vars)r.style.setProperty(k,d.vars[k]);window.theme=d.now;dispatchEvent(new Event('theme'))};window.dress=dress;
 addEventListener('message',(e)=>{if(e.source===parent&&e.data&&e.data.tdpColors)dress(e.data.tdpColors)});
-addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent.postMessage({tdpGo:t.dataset.go},'*')})})();`;
+addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent.postMessage({tdpGo:t.dataset.go,tdpLogo:t.dataset.logo},'*')})})();`;
     const frames = new Set();
     T.page('artifact', {
       title: 'Artifact', icon: 'n-cube',
@@ -243,7 +244,7 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
     });
     window.addEventListener('message', (e) => {
       const from = [...frames].find((frame) => frame.isConnected && frame.contentWindow === e.source);
-      if (from && e.data && typeof e.data.tdpGo === 'string') T.go(e.data.tdpGo);
+      if (from && e.data && typeof e.data.tdpGo === 'string') T.go(e.data.tdpGo, e.data.tdpLogo);
     });
     // A slider in the Studio changes the colors without building this frame anew
     new MutationObserver(() => { const now = colors(); frames.forEach((frame) => { if (frame.isConnected) frame.contentWindow.postMessage({ tdpColors: now }, '*'); else frames.delete(frame); }); })

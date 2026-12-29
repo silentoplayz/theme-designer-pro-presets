@@ -904,6 +904,7 @@
 
   $('reset-all').addEventListener('click', () => {
     $('preset').value = '';
+    stage.ownLogo();
     window.TDPSite.reset();
     const p = window.TDPSite.get();
     startFrom(freshState(p.h, p.c));

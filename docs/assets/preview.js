@@ -702,7 +702,8 @@ body { background: ${bg}; font-family: var(--app-font-family, -apple-system), Bl
 .side-user:hover { background: ${navHover}; }
 .brand .panel-icon, .brand-dot { cursor: pointer; transition: background 0.15s, color 0.15s; }
 .avatar { width: 1.375rem; height: 1.375rem; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); flex-shrink: 0; }
-.avatar.sm { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
+/* a pinned model's picture, size-4 rounded (Sidebar/PinnedModelItem.svelte) */
+.model-face { width: 1rem; height: 1rem; border-radius: 0.25rem; flex-shrink: 0; }
 
 main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 /* Navbar.svelte: pt-0.5 pb-1, pl-1.5 pr-1, title text-[15px] gray-700/300,
@@ -1106,7 +1107,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
       </div>
       <div class="side-section open" data-section-id="teams"><div class="side-section-body"></div></div>
       <div class="side-section open" data-section-id="models">
-        <div class="side-section-body"><div class="side-item" data-chat="new"><span class="avatar sm"></span> <span class="label">Preview Model</span></div></div>
+        <div class="side-section-body"><div class="side-item" data-chat="new"><img src="${LOGO}" alt="" class="model-face"> <span class="label">Preview Model</span></div></div>
       </div>
       <div class="side-section open" data-section-id="channels"><div class="side-section-body"></div></div>
       <div class="side-section open" data-section-id="folders"><div class="side-section-body"></div></div>

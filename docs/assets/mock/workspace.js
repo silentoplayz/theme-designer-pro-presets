@@ -321,7 +321,7 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       const at = document.querySelector('.side-section[data-section-id="models"] .side-section-body');
       if (!at) return;
       at.querySelectorAll('[data-pin]').forEach((row) => row.remove());
-      S.items.models.filter((it) => it.pinned).forEach((it) => at.append(T.el(html`<div class="side-item" data-chat="new" data-pin><span class="avatar sm"></span> <span class="label">${it.name}</span></div>`)));
+      S.items.models.filter((it) => it.pinned).forEach((it) => at.append(T.el(html`<div class="side-item" data-chat="new" data-pin>${picture('model-face')} <span class="label">${it.name}</span></div>`)));
     }
 
     // ── Advanced Params, as in chat/Settings/Advanced/AdvancedParams.svelte ──
