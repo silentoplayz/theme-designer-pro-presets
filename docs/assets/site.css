@@ -59,8 +59,12 @@
   :root { transition: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+/* One page fades into the next. Not in Firefox: there the new page can show before the fade starts, and
+   the old one then comes back for a moment (seen in Firefox 162) */
+@supports not (-moz-appearance: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
 }
 
 /* Where there is room, the pages are drawn larger, as the browser's own zoom would. In here
