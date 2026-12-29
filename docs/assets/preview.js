@@ -418,15 +418,18 @@
   };
 
   // Sidebar/ChatItem.svelte. days and made: how long ago it was last used and begun
+  const chatRow = (key, title, age, days, made, open, archived) => `<div class="side-item${open ? ' active selected' : ''}" id="sidebar-chat-item" data-chat="${key}" data-days="${days}" data-made="${made}"${archived ? ' data-archived hidden' : ''} draggable="true"><span class="chat-ico">${SVG.chatRound}</span><span class="label">${title}</span><span class="age">${age}</span>${CHAT_MENU}</div>`;
   // Days since last Friday, when the automation wrote its digest
   const FRIDAY = (new Date().getDay() + 2) % 7 || 7;
-  const chatRow = (key, title, age, days, made, open, archived) => `<div class="side-item${open ? ' active selected' : ''}" id="sidebar-chat-item" data-chat="${key}" data-days="${days}" data-made="${made}"${archived ? ' data-archived hidden' : ''} draggable="true"><span class="chat-ico">${SVG.chatRound}</span><span class="label">${title}</span><span class="age">${age}</span>${CHAT_MENU}</div>`;
   const CHAT_MENU = '<span class="chat-actions"><span class="chat-menu-btn" data-tip="More">' + SVG.moreHorizontal + '</span></span>';
 
   // The mock's pages (mock/core.js), and what draws its messages (mock/messages.js)
   const PAGES = window.TDPMock;
   const DRAW = PAGES.draw(LOGO);
   const SURFACES = window.TDPSurfaces;
+  // The chats of mock/contents/. Those that help a newcomer most stand in Pinned
+  const CHATS = PAGES.contents.chats || [], PINNED = ['first-theme', 'share-theme'];
+  const kept = (chat) => chatRow(chat.key, chat.title, chat.days < 7 ? chat.days + 'd' : Math.floor(chat.days / 7) + 'w', chat.days, chat.made, false, chat.archived);
 
   // What Preview Model answers when a follow-up is clicked, in the order new
   // follow-ups are offered. Every follow-up in the mock chats has an answer.
@@ -1114,8 +1117,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
       </div>
       <div class="side-section open" data-section-id="pinned">
         <div class="side-section-body">
-          ${chatRow('brand', 'Brand palette v2', '2w', 14, 40)}
-          ${chatRow('digest', 'Weekly theme digest', FRIDAY < 7 ? FRIDAY + 'd' : '1w', FRIDAY, FRIDAY)}
+          ${CHATS.filter((chat) => PINNED.includes(chat.key)).map(kept).join('')}
         </div>
       </div>
       <div class="side-section open" data-section-id="teams"><div class="side-section-body"></div></div>
@@ -1136,7 +1138,9 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
           ${chatRow('gradient', 'Gradient inspiration', '3d', 3, 3)}
           ${chatRow('transparency', 'See-through panels', '4d', 4, 33)}
           ${chatRow('notes', 'Preset gallery notes', '6d', 6, 6)}
-          ${(PAGES.contents.chats || []).filter((chat) => !chat.folder).map((chat) => chatRow(chat.key, chat.title, chat.days < 7 ? chat.days + 'd' : Math.floor(chat.days / 7) + 'w', chat.days, chat.made, false, chat.archived)).join('')}
+          ${chatRow('brand', 'Brand palette v2', '2w', 14, 40)}
+          ${chatRow('digest', 'Weekly theme digest', FRIDAY < 7 ? FRIDAY + 'd' : '1w', FRIDAY, FRIDAY)}
+          ${CHATS.filter((chat) => !chat.folder && !PINNED.includes(chat.key)).map(kept).join('')}
         </div>
       </div>
     </div>

@@ -61,6 +61,7 @@ window.TDPMock.add({
       'Copy Last Code Block': last('.message-listitem [data-do="copy-code"]'),
       'New Chat Tab': () => window.__tdpNewTab('new'),
       'New Note'() { if (T.has('Notes')) window.__tdpNewTab('note'); },
+      Comments: () => T.comments.beside(),
       'Close Tab'() { if (T.active()) T.close(); },
       'Next Tab': () => tab(1),
       'Previous Tab': () => tab(-1),

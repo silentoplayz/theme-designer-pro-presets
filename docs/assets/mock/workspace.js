@@ -177,7 +177,14 @@ window.TDPMock.add({
       skills: { label: 'Skills', one: 'Skill', none: 'skills', discover: 'Discover, download, and explore community skills', deleted: () => 'Skill deleted successfully' },
       tools: { label: 'Tools', one: 'Tool', none: 'tools', discover: 'Discover, download, and explore custom tools', deleted: () => 'Tool deleted successfully' },
     };
-    const find = (kind, id) => S.items[kind].find((it) => it.id === id);
+    // Knowledge that lies elsewhere (Settings > Integrations). It can be asked and not changed, so it isn't among the items
+    const outside = () => ((T.stored('search').lists || {}).sources || []).filter((it) => it.on).map(({ v, days = 0, access }) => ({
+      id: 'external-' + v.Name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: v.Name, about: v.Description || '', owner: T.me, at: Date.now() - days * 864e5, on: true, access, files: [], provider: v.Provider || 'OpenAI-compatible', source: [].concat(v['Vector Stores'] || v.Collection || []).join(', '),
+    }));
+    const allOf = (kind) => (kind === 'knowledge' ? [...S.items[kind], ...outside()] : S.items[kind]);
+    const find = (kind, id) => allOf(kind).find((it) => it.id === id);
+    T.workspaceItem = find;
+    T.externalKnowledge = outside;
 
     // ── Small things ──
 
@@ -268,11 +275,11 @@ window.TDPMock.add({
 
     function rows(kind) {
       const f = S.lists[kind], q = f.q.trim().toLowerCase(), mine = S.view === 'created';
-      const found = S.items[kind].filter((it) => {
+      const found = allOf(kind).filter((it) => {
         if (q && !`${it.name} ${it.about || ''} ${it.command || ''} ${kind === 'prompts' ? it.text : it.id}`.toLowerCase().includes(q)) return false;
         if (S.view && (it.owner === T.me) !== mine) return false;
-        // Admins can write everywhere, and nothing here is connected to another service
-        if ((!mine && f.access === 'read') || f.source === 'external') return false;
+        // Admins can write everywhere, except to what lies elsewhere
+        if ((!mine && f.access && (f.access === 'read') !== !!it.provider) || (f.source && (f.source === 'external') !== !!it.provider)) return false;
         if (!mine && f.owners.length && !f.owners.includes(it.owner)) return false;
         return !f.tags.length || f.tags.some((tag) => (tag ? it.tags.includes(tag) : !it.tags.length));
       });
@@ -322,6 +329,7 @@ window.TDPMock.add({
     function second(kind, it) {
       if (kind === 'models') return it.about || 'No description';
       if (kind === 'prompts') return it.text;
+      if (it.provider) return [it.provider, it.source, it.about].filter(Boolean).join(' · ');
       return kind === 'knowledge' ? `${it.files.length === 1 ? '1 file' : it.files.length + ' files'} · ${it.about}` : it.about;
     }
     function row(kind, it) {
@@ -329,6 +337,7 @@ window.TDPMock.add({
       const beside = {
         models: () => html`<div class="-ms-0.5 h-5 w-4 shrink-0" data-tip="Try in chat"><a role="link" tabindex="0" data-do="chat" aria-label="Try in chat: ${it.name}" class="focus-ring flex h-5 w-4 items-center justify-center rounded text-base-400 hover:text-base-700 dark:text-base-500 dark:hover:text-base-200">${icon('arrow', 'size-3 -rotate-45')}</a></div>`,
         skills: () => html`<div data-badge class="font-normal bg-base-500/20 text-base-700 dark:text-base-200 w-fit px-[0.3125rem] me-0.5 rounded-lg text-xs uppercase line-clamp-1"${T.raw(it.on ? ' hidden' : '')}>Inactive</div>`,
+        knowledge: () => it.provider && html`<div class="font-normal bg-base-100/80 text-base-500 dark:bg-base-800/50 dark:text-base-400 w-fit px-[0.3125rem] me-0.5 shrink-0 whitespace-nowrap rounded-md text-[0.6875rem] leading-4 normal-case">Read Only</div><div class="font-normal bg-base-500/20 text-base-700 dark:text-base-200 w-fit px-[0.3125rem] me-0.5 rounded-lg text-xs uppercase line-clamp-1">${it.provider}</div>`,
         tools: () => it.version && html`<div class="min-w-0 max-w-[40%] shrink-0 truncate text-[0.6875rem] leading-5 text-base-500">v${it.version}</div>`,
       }[kind];
       const button = {
@@ -339,7 +348,7 @@ window.TDPMock.add({
 <div class="flex min-w-0 items-center gap-2">${kind === 'models' || kind === 'tools' ? face(it, it.on ? 'size-7 shrink-0 rounded-lg object-cover' : 'size-7 shrink-0 rounded-lg object-cover opacity-50') : ''}<div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 flex-1 items-center overflow-hidden ${kind === 'models' ? 'gap-1' : 'gap-2'}">${open}${beside ? beside() : ''}</div><div class="mt-0.5 min-w-0"><div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">${second(kind, it)}</div></div></div></div>
 <div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400"><span class="flex w-full min-w-0 items-center gap-2">${T.avatar(it.owner, 'size-5')}<span class="min-w-0 truncate">${T.who(it.owner)}</span></span></div>
 <div class="@max-[36rem]:hidden min-w-0"><div class="shrink-0 truncate text-xs leading-5 text-base-500 dark:text-base-400"><span data-tip="${T.fullDate(it.at)}">${T.fromNow(it.at)}</span></div></div>
-<div class="flex min-w-0 items-center justify-end gap-1.5">${shift && kind !== 'knowledge' ? quick(kind, it) : html`${button ? button() : ''}<button class="${ROW_BUTTON}" type="button" aria-label="More" data-do="menu:${it.id}">${icon('more', 'size-4')}</button>`}${kind === 'knowledge' ? '' : html`<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div>`}</div></div>`;
+<div class="flex min-w-0 items-center justify-end gap-1.5">${shift && kind !== 'knowledge' ? quick(kind, it) : html`${button ? button() : ''}${T.comments.button(`${kind}:${it.id}`, ROW_BUTTON)}${it.provider ? html`<span class="size-6 shrink-0" aria-hidden="true"></span>` : html`<button class="${ROW_BUTTON}" type="button" aria-label="More" data-do="menu:${it.id}">${icon('more', 'size-4')}</button>`}`}${kind === 'knowledge' ? '' : html`<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div>`}</div></div>`;
     }
     // Held over the list, Shift puts Hide and Delete where the buttons of a row are
     let shift = false;
@@ -384,9 +393,10 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       const clone = { label: 'Clone', icon: 'copy', run: () => cloneItem(kind, it) };
       const exports = (kind === 'skills' ? ['Export .skill', 'Export JSON', 'Export ZIP'] : ['Export']).map((label) => ({ label, icon: 'download', run: () => exportItem(kind, it, label) }));
       const remove = { label: 'Delete', icon: 'trash', run: () => removeItem(kind, it) };
-      if (kind === 'knowledge') return [access, ...exports, remove];
-      if (kind !== 'models') return [edit, access, ...share, clone, ...exports, '-', remove];
-      return [edit, access,
+      const comments = T.has('Comments') ? [{ label: 'Comments', icon: 'annotation', run: () => { setTimeout(() => T.comments.open(`${kind}:${it.id}`)); } }] : [];
+      if (kind === 'knowledge') return [...comments, access, ...exports, remove];
+      if (kind !== 'models') return [edit, ...comments, access, ...share, clone, ...exports, '-', remove];
+      return [edit, ...comments, access,
         { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run: () => hide(it) },
         ...(T.shown('Models/Keep in Sidebar') ? [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: 'pin', run() { it.pinned = !it.pinned; pins(); T.save(); } }] : []),
         clone, '-', { label: 'Copy Link', icon: 'link', run: () => toClipboard('/?model=' + it.id, 'Copied link to clipboard') }, ...exports, ...share, '-', remove];
@@ -790,7 +800,7 @@ ${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><di
       const d = e.draft, half = 'grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]';
       const label = (text, tip) => html`<span class="${DOTTED}" data-tip="${tip}">${text}</span>`;
       return html`<div class="flex h-full min-h-0 w-full flex-col">
-<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version(e.seen || 'Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
+<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version(e.seen || 'Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${e.id ? T.comments.button(`${e.kind}:${e.id}`, undefined, 'me-2') : ''}${T.language(e)}${accessButton()}</div></div>
 <div class="min-h-0 w-full flex-1 overflow-y-auto px-1 scrollbar-hover"><div class="w-full px-1">
 <div class="flex min-w-0 w-full flex-col gap-3">${part('banner', e, `relative mt-2 w-full ${d.banner ? 'h-36 sm:h-48' : 'h-20'}`)}
 <div class="relative flex min-w-0 flex-1 items-center gap-3.5 px-3 md:px-5 pb-1 -mt-9">${part('face', e, 'relative shrink-0')}<div class="min-w-0 w-full flex-1"><div class="flex min-w-0 items-center gap-2">${T.localField(e, 'name', 'Model Name', 'w-full min-w-0 flex-1 bg-transparent text-base leading-tight text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-0 dark:placeholder:text-base-700 md:text-lg')}${part('bannerButtons', e, 'flex shrink-0 items-center gap-1 text-xs')}</div>${T.localBar(e, 'name')}<input data-bind="id" class="block w-full bg-transparent py-0.5 text-xs text-base-500 outline-hidden placeholder:text-base-300 dark:text-base-500 dark:placeholder:text-base-700" placeholder="Model ID" aria-label="Model ID" value="${d.id}"${T.raw(e.id ? ' disabled' : '')}></div></div>
@@ -854,7 +864,7 @@ ${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><di
 
     // ── A prompt: a page to edit one, a dialog to make one ──
 
-    const promptForm = (d, isNew, title, e = {}) => html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2">${isNew ? html`<span class="text-xs text-base-500">${title}</span>` : back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${isNew ? html`<button type="button" class="p-1 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button>` : accessButton()}</div></div>
+    const promptForm = (d, isNew, title, e = {}) => html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2">${isNew ? html`<span class="text-xs text-base-500">${title}</span>` : back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${isNew ? html`<button type="button" class="p-1 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button>` : html`${T.comments.button('prompts:' + d.id, undefined, 'me-2')}${accessButton()}`}</div></div>
 <div class="shrink-0 px-1 pb-2">${field('name', d.name, 'Prompt Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500"><div class="flex min-w-0 flex-1 items-center gap-0.5"><span>/</span>${field('command', d.command, 'command', 'min-w-0 flex-1 bg-transparent outline-hidden')}</div>${isNew ? '' : html`<div class="min-w-0 max-w-[45%]"><button type="button" data-do="copyId" class="w-full truncate font-mono text-xs text-base-400 hover:text-base-700 dark:hover:text-base-300">${d.id}</button></div>`}</div><div class="mt-1" data-tags>${tags(d.tags)}</div></div>
 <div class="flex min-h-0 flex-1 flex-col overflow-hidden ${BOX}"><div class="flex shrink-0 flex-wrap items-center justify-end gap-1 px-2.5 py-1.5 text-xs"><div class="min-w-0 flex-auto">${isNew ? html`<span class="text-base-500">Prompt Content</span>` : version(e.seen ? e.seen : e.from ? e.from + ' · Editing' : 'Live', 'flex max-w-full items-center gap-2 py-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100')}</div>${isNew || e.seen ? '' : html`<button type="button" class="shrink-0 rounded-md px-2 py-1 text-base-500 hover:bg-base-100 hover:text-base-900 disabled:opacity-50 dark:hover:bg-base-800 dark:hover:text-base-100" data-do="revise">Compare revision</button>`}<span class="px-1 text-base-400" data-tip="Use {{variable}} for placeholders">{{variable}}</span><button type="button" data-do="copyText" class="shrink-0 p-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Copy content">${icon('clipboard', 'size-3.5')}</button></div>${e.compare ? html`<div class="min-h-0 flex-1" data-diff-host></div>` : html`<textarea data-bind="text" spellcheck="false" class="min-h-0 w-full flex-1 resize-none bg-transparent px-3 py-2 font-mono text-xs leading-relaxed outline-hidden" aria-label="Prompt Content" placeholder="Write a summary in 50 words that summarizes {{topic}}.">${d.text}</textarea>`}</div>
 <div class="flex shrink-0 flex-wrap items-center gap-2 py-2">${isNew ? html`<div class="flex-1"></div>` : e.seen ? html`<div class="flex-1 text-xs text-base-400">${T.fullDate(T.versions.find(find('prompts', e.id), e.seen).at)}</div><button type="button" class="${QUIET}" data-do="editVersion">Edit as new version</button>${T.versions.bar()}` : html`${note('Describe what changed...')}<label class="flex items-center gap-1.5 text-xs text-base-500"><input type="checkbox" class="size-3 rounded border-base-300 dark:border-base-600" data-live ${!e.aside && 'checked'}><span>Set as Production</span></label>`}${e.seen ? '' : isNew ? html`<button type="button" class="${MAIN}" data-do="savePrompt">Save & Create</button>` : saveButton('Save')}</div></div>`;
@@ -1048,7 +1058,7 @@ ${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><di
 
     function skillEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${e.id ? T.comments.button(`${e.kind}:${e.id}`, undefined, 'me-2') : ''}${T.language(e)}${accessButton()}</div></div>
 <div class="shrink-0 pb-2 px-1">${T.localField(e, 'name', 'Skill Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">${T.localField(e, 'about', 'Skill Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}${e.id ? idText(d) : field('id', d.id, 'Skill ID', 'w-40 min-w-0 bg-transparent text-end font-mono outline-hidden')}</div></div>
 <div class="ws-box relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03] md:flex-row" data-files></div>
 <div class="flex shrink-0 justify-end gap-3 py-2">${e.seen ? T.versions.bar() : html`${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create')}`}</div></div>`;
@@ -1063,7 +1073,7 @@ ${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><di
     }
     function toolEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version(e.seen || 'Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version(e.seen || 'Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${e.id ? T.comments.button(`${e.kind}:${e.id}`, undefined, 'me-2') : ''}${T.language(e)}${accessButton()}</div></div>
 <div class="flex shrink-0 items-center gap-2.5 pb-2 px-1">${picture('size-9 shrink-0 rounded-lg object-cover')}<div class="min-w-0 w-full flex-1">${T.localField(e, 'name', 'Tool Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="flex min-w-0 items-center gap-2 text-xs text-base-500">${idText(d)}${T.localField(e, 'about', 'Tool Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}</div></div></div>
 <div class="min-h-0 flex-1 overflow-hidden rounded-lg">${e.compare ? html`<div class="h-full min-h-0" data-diff-host></div>` : e.lang ? html`<div class="flex h-full min-h-0" data-words></div>` : CODE}</div>
 <div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs text-base-500"><div class="min-w-[min(14rem,100%)] flex-1">Warning: Tools can execute arbitrary code. Only install tools from sources you trust.</div><div class="ms-auto flex min-w-0 max-w-full shrink-0 items-center gap-3">${e.seen ? T.versions.bar() : html`${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create', e.id && !dirty())}`}</div></div></div>`;
@@ -1073,7 +1083,17 @@ ${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><di
 
     function knowledgePage(e) {
       const it = find('knowledge', e.id);
-      return html`<div class="flex h-full min-h-0 w-full flex-col overflow-hidden" id="collection-container"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">${back()}<div class="flex items-center gap-2"><button type="button" aria-label="More Options" data-do="baseMenu" class="flex size-6 items-center justify-center rounded-lg text-base-500 hover:bg-base-100 dark:hover:bg-base-800">${icon('more', 'size-4')}</button>${accessButton()}</div></div>
+      if (!it) return html`<div class="flex min-h-7 items-center">${back()}</div><div class="p-5 text-xs text-base-500">Not available</div>`;
+      if (it.provider) {
+        const chip = (text) => html`<div class="px-2 py-1 rounded-lg bg-base-50 dark:bg-base-850">${text}</div>`, told = (label, text) => html`<div><div class="text-xs text-base-500 mb-1">${label}</div><div class="rounded-xl bg-base-50 dark:bg-base-850 px-3 py-2">${text}</div></div>`;
+        return html`<div class="flex h-full min-h-0 w-full flex-col overflow-hidden" id="collection-container"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">${back()}</div>
+<div class="shrink-0 px-1 pb-2.5"><input class="w-full bg-transparent text-sm outline-hidden" aria-label="Knowledge Name" value="${it.name}" disabled><div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500"><input class="min-w-0 flex-1 bg-transparent outline-hidden" aria-label="Knowledge Description" value="${it.about}" disabled><button type="button" class="max-w-[40%] shrink-0 truncate font-mono" title="Click to copy ID" data-do="copyId">${it.id}</button></div></div>
+<div class="mb-2 min-h-0 flex-1"><div class="h-full overflow-auto rounded-2xl border border-base-100/80 dark:border-base-0/[0.04]"><div class="p-5 flex flex-col gap-4"><div class="flex flex-wrap gap-2 text-xs">${['Connected', 'Read Only', it.provider, 'Service Account'].map(chip)}</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">${told('Mapped Source', it.source || 'Not configured')}${told('Auth Mode', 'Admin-managed service account')}</div>
+<div class="text-xs text-base-500">This knowledge base retrieves from a connected source. Open WebUI can query it, but cannot upload, sync, edit, delete, reset, or reindex its source data.</div>
+<div class="flex flex-col gap-2"><div class="text-xs">Test Query</div><div class="flex gap-2"><input data-test-query aria-label="Test Query" class="w-full text-xs rounded-xl bg-base-50 dark:bg-base-850 px-3 py-2 outline-hidden" placeholder="Ask this knowledge source a test question"><button type="button" class="${MAIN}" data-do="testSource">Test</button></div></div><div data-test-result></div></div></div></div></div>`;
+      }
+      return html`<div class="flex h-full min-h-0 w-full flex-col overflow-hidden" id="collection-container"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">${back()}<div class="flex items-center gap-2">${T.comments.button('knowledge:' + e.id, undefined, 'me-1')}<button type="button" aria-label="More Options" data-do="baseMenu" class="flex size-6 items-center justify-center rounded-lg text-base-500 hover:bg-base-100 dark:hover:bg-base-800">${icon('more', 'size-4')}</button>${accessButton()}</div></div>
 <div class="shrink-0 px-1 pb-2.5"><input data-knowledge="name" class="w-full bg-transparent text-sm outline-hidden" aria-label="Knowledge Name" placeholder="Knowledge Name" value="${it.name}"><div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500"><input data-knowledge="about" class="min-w-0 flex-1 bg-transparent outline-hidden" aria-label="Knowledge Description" placeholder="Knowledge Description" value="${it.about}"><button type="button" class="max-w-[40%] shrink-0 truncate font-mono" title="Click to copy ID" data-do="copyId">${it.id}</button></div></div>
 <div class="ws-box relative mb-2 flex min-h-0 flex-1 overflow-hidden ${BOX}" data-files></div></div>`;
     }
@@ -1209,7 +1229,16 @@ ${d.display === 'slider' && d.options.length < 2 ? html`<p class="text-xs text-b
 
     // ── What the buttons do, by their data-do ──
 
+    // What the connected sources in here answer to a test
+    const ANSWERS = {
+      'Company wiki': [['Who may change the theme for everyone? The Design team, after a second person has looked at it.', 'theme-changes.md'], ['Our Open WebUI is for everybody who works here. For an account, ask Support.', 'accounts.md']],
+      'Solved requests': [['The theme was gone on one laptop. They had picked their own Colors in Settings. Solved by taking those off.', 'request-212'], ['The animation was slow with many windows open. Solved by turning it off in a personal theme.', 'request-187']],
+    };
     const DO = {
+      testSource() {
+        const it = find('knowledge', S.edit.id), asked = box.querySelector('[data-test-query]').value.trim();
+        if (asked) T.fill(box.querySelector('[data-test-result]'), html`<div class="rounded-xl bg-base-50 dark:bg-base-850 p-3 text-xs"><div class="mb-2">Preview</div>${(ANSWERS[it.name] || []).map(([text, source]) => html`<div class="border-t border-base-100 dark:border-base-800 py-2"><div class="line-clamp-4">${text}</div><div class="text-base-500 mt-1">${source}</div></div>`)}</div>`);
+      },
       tab: (kind) => leave(() => { S.kind = kind; }),
       open: (id) => openEditor(S.kind, id),
       back: () => leave(),
@@ -1628,7 +1657,7 @@ ${d.display === 'slider' && d.options.length < 2 ? html`<p class="text-xs text-b
       box.className = `pb-1 flex-1 min-w-0 max-h-full overflow-y-auto overflow-x-hidden ${e?.kind === 'models' ? '' : 'px-3'}`;
       if (!e) return list();
       T.fill(box, EDITORS[e.kind](e));
-      if (e.kind === 'knowledge') files(); else if (e.kind === 'skills') showSkill(); else mountCode();
+      if (e.kind === 'knowledge') { if (S.items.knowledge.some((it) => it.id === e.id)) files(); } else if (e.kind === 'skills') showSkill(); else mountCode();
       grow(box);
     }
     function show() {

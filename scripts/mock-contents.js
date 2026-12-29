@@ -188,15 +188,19 @@ const chats = list('chats', '.md').map((name) => {
 
 // ── Tasks and teams ──
 
-// What follows the text of a task: '## Mia Chen, 1d' is a comment, '### You, 3h' an answer to it
-const tasks = list('tasks', '.md').map((name) => {
-  const where = `tasks/${name}`, [head, body] = parse(read('tasks', name), where), comments = [];
-  need(head, ['title', 'folder', 'number', 'status', 'by', 'age', 'made'], where);
-  const [text, ...said] = body.split(/^(?=###? .+, \d+[mhd]$)/m);
+// '## Mia Chen, 1d' starts a comment, '### You, 3h' an answer to it. What stands before them is a task's own text
+function saidIn(body, where) {
+  const [text, ...said] = body.split(/^(?=###? .+, \d+[mhd]$)/m), comments = [];
   for (const part of said) {
     const [, level, who, age, words] = /^(###?) (.+?), (\d+[mhd])\n([\s\S]*)$/.exec(part), one = { who: person(who, where), age: minutes(age, where), text: words.trim() };
     if (level === '##') comments.push({ ...one, replies: [] }); else comments.at(-1).replies.push(one);
   }
+  return [text, comments];
+}
+const tasks = list('tasks', '.md').map((name) => {
+  const where = `tasks/${name}`, [head, body] = parse(read('tasks', name), where);
+  need(head, ['title', 'folder', 'number', 'status', 'by', 'age', 'made'], where);
+  const [text, comments] = saidIn(body, where);
   const home = folders.find((it) => it.id === head.folder), status = head.status, made = minutes(head.made, where);
   if (!home) problems.push(`${where}: no folder "${head.folder}"`);
   else if (!(home.statuses.length ? home.statuses.map((it) => it.id) : ['backlog', 'todo', 'in_progress', 'done', 'canceled']).includes(status)) problems.push(`${where}: "${home.name}" has no status "${status}"`);
@@ -223,6 +227,31 @@ const teams = list('teams', '.md').map((name) => {
 }).sort((a, b) => b.made - a.made);
 for (const it of teams) if (it.parent && !teams.some((other) => other.id === it.parent)) problems.push(`teams/${it.id}: no team "${it.parent}"`);
 
+// ── Comments on everything else ──
+
+// 'on: note start' or 'on: prompts Review my CSS' says what they are about. A first line with > is the passage, or the box of a canvas.
+// Only those who may see a thing can say something about it, and nobody before it was made
+const MEMBERS = { editors: ['You', 'Jonas Weber', 'Mia Chen', 'Omar Haddad', 'Sofia Rossi'], reviewers: ['Jonas Weber', 'Priya Nair', 'Amara Okafor'] };
+const ABOUT = { note: notes, chat: chats.map((it) => ({ ...it, id: it.key, by: 'You', made: it.made * 1440 })), canvas: canvases, models, prompts, skills, tools, knowledge };
+const bare = (text) => text.replace(/\]\([^)]*\)/g, '').replace(/[*`[|\]]|\s+/g, '');
+const comments = list('comments', '.md').map((name) => {
+  const where = `comments/${name}`, [head, body] = parse(read('comments', name), where), [, kind, id] = /^(\w+) (.+)$/.exec(head.on || '') || [];
+  const it = (ABOUT[kind] || []).find((one) => one.id === id || one.name === id), [, said] = saidIn('\n' + body, where);
+  if (!it) { problems.push(`${where}: "${head.on}" isn't in here`); return null; }
+  const may = (who) => who === (it.by || it.owner) || (it.access && (it.access.open || Object.keys(it.access.people).some((key) => key === who || (MEMBERS[key.slice(6)] || []).includes(who) || (key.startsWith('team:') && teams.find((team) => team.id === key.slice(5)).members.some((m) => m.who === who)))));
+  const text = kind === 'note' ? it.md : kind === 'chat' ? it.rows.map((row) => row.text).join('\n') : kind === 'canvas' ? it.nodes.map((node) => node.text).join('\n') : '';
+  for (const c of said) {
+    const m = /^> (.+)\n+([\s\S]+)$/.exec(c.text);
+    if (m) { c.quote = m[1]; c.text = m[2]; if (!bare(text).includes(bare(c.quote))) problems.push(`${where}: "${c.quote}" isn't in it`); }
+    for (const one of [c, ...c.replies]) {
+      if (!may(one.who)) problems.push(`${where}: ${one.who} can't see it`);
+      if (it.made && one.age > it.made) problems.push(`${where}: ${one.who} spoke before it was made`);
+    }
+    if (c.replies.some((r) => r.age > c.age)) problems.push(`${where}: an answer older than its comment`);
+  }
+  return { kind, id, list: said };
+}).filter(Boolean);
+
 // ── Everything that points somewhere has to arrive ──
 
 // Drawings of our own, shown by ![what it is](/pictures/name) alone in its line. Nothing in one may run or load anything
@@ -232,7 +261,7 @@ const pictures = Object.fromEntries(list('pictures', '.svg').map((name) => {
   if (svg.length > 12000) problems.push(`pictures/${name}: ${svg.length} characters, and every page of the mock carries it`);
   return [base(name), 'data:image/svg+xml,' + encodeURIComponent(svg)];
 }));
-const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, themes: {} };
+const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, tasks, teams, comments, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
@@ -246,7 +275,7 @@ function follow(where, href) {
   else if (!known[kind] || !known[kind].includes(id)) problems.push(`${where}: "${href}" leads nowhere`);
 }
 const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...chats.map((it) => [`chats/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
-  ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...tasks.map((it) => [`tasks/${it.id}`, [it, ...it.comments.flatMap((c) => [c, ...c.replies])].map((m) => m.md || m.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
+  ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...tasks.map((it) => [`tasks/${it.id}`, [it, ...it.comments.flatMap((c) => [c, ...c.replies])].map((m) => m.md || m.text).join('\n')]), ...comments.map((it) => [`comments on ${it.id}`, it.list.flatMap((c) => [c, ...c.replies]).map((c) => c.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
 for (const [where, text] of texts) {
   for (const m of text.matchAll(/\]\((\/[^)\s]*)\)|data-go="(\/[^"$]*)"|theme: '(\w+)'/g)) follow(where, m[1] || m[2] || `/themes/${m[3]}`);
 }
@@ -271,7 +300,7 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, tasks, teams].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, tasks, teams, comments].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);

@@ -716,7 +716,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       parts.push(part);
     },
     // From contents.js: what people find in the library, the workspace, the channels and the folders
-    contents: { pictures: {}, notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], themes: {} },
+    contents: { pictures: {}, notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], comments: [], themes: {} },
     style: () => css.join('\n').replace(/<\//g, '<\\/'),
     script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };

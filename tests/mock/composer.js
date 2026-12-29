@@ -211,14 +211,14 @@ module.exports = {
     const frame = await t.mock();
     const rows = () => frame.locator('.tdp-menu [role^="menuitem"]').evaluateAll((all) => all.map((el) => el.innerText.trim().replace(/\s+/g, ' ')));
     const focused = () => frame.evaluate(() => document.activeElement.innerText.trim().replace(/\s+/g, ' '));
-    const root = ['Upload Files', 'Capture', 'Attachments', 'Tools 4', 'Skills 6', 'Image', 'Web Search', 'Code Interpreter'];
+    const root = ['Upload Files', 'Capture', 'Attachments', 'Tools 7', 'Skills 6', 'Image', 'Web Search', 'Code Interpreter'];
     await frame.click('#input-menu-button');
     t.is('the menu', await rows(), root);
     await frame.click('.tdp-menu [data-go="tools"]');
     await frame.click('.tdp-menu [data-switch] >> nth=0');
     await frame.click('.tdp-menu [data-switch] >> nth=2');
     await t.page.keyboard.press('Escape');
-    t.is('what is on', [await rows(), await focused()], [root.map((row) => row === 'Tools 4' ? 'Tools 4 2 selected' : row), 'Tools 4 2 selected']);
+    t.is('what is on', [await rows(), await focused()], [root.map((row) => row === 'Tools 7' ? 'Tools 7 2 selected' : row), 'Tools 7 2 selected']);
     await frame.click('.tdp-menu [data-go="attachments"]');
     await frame.click('.tdp-menu [data-go="library"]');
     await frame.fill('.tdp-menu input', 'contrast checker');

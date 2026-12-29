@@ -73,7 +73,7 @@ window.TDPMock.add({
     function head(it, tab, more = () => []) {
       const bar = T.el(html`<div class="flex h-10 shrink-0 items-center gap-1 px-2.5">
         <input class="min-w-0 flex-1 bg-transparent px-1 text-sm text-base-900 outline-hidden dark:text-base-100" value="${it.title}" aria-label="Title" placeholder="Title" autocomplete="off">
-        <button type="button" class="${ROUND}" aria-label="Share" data-tip="Share" data-do="share">${icon('n-share', 'size-3.5')}</button>
+        ${it.nodes && T.comments.button('canvas:' + it.id, ROUND)}<button type="button" class="${ROUND}" aria-label="Share" data-tip="Share" data-do="share">${icon('n-share', 'size-3.5')}</button>
         <button type="button" class="${ROUND}" aria-label="More" data-do="more">${icon('n-dots', 'size-3.5')}</button></div>`), title = bar.querySelector('input');
       title.addEventListener('keydown', (e) => { if (e.key === 'Enter') title.blur(); });
       title.addEventListener('blur', () => { const name = title.value.trim(); if (name && name !== it.title) { T.library.tabs[it.id] = tab; T.library.rename(it, name); } title.value = it.title; });
@@ -367,6 +367,36 @@ window.TDPMock.add({
         T.save();
       }
       function look(view) { it.view = view; it.fitted = false; place(); T.save(); }
+
+      // The canvases that come with the mock keep to their boxes in every font and size. Where a text
+      // needs more room, its row or column gets wider, and everything after it moves on
+      const given = (T.contents.canvases.find((one) => one.id === it.id) || { nodes: [] }).nodes.map((n) => n.id + n.text);
+      let roomFor = '';
+      function stretch(at, size, needs) {
+        const ends = [...new Set(it.nodes.flatMap((n) => [n[at], n[at] + n[size]]))].sort((a, b) => a - b), to = new Map([[ends[0], ends[0]]]);
+        ends.slice(1).forEach((end, i) => {
+          const from = ends[i], more = Math.max(1, ...needs.filter(({ n }) => n[at] <= from && n[at] + n[size] >= end).map(({ n, need }) => need / n[size]));
+          to.set(end, to.get(from) + (end - from) * more);
+        });
+        it.nodes.forEach((n) => { const a = to.get(n[at]), b = to.get(n[at] + n[size]); n[at] = Math.round(a); n[size] = Math.round(b) - n[at]; });
+      }
+      function room() {
+        const css = getComputedStyle(world.querySelector('.board-node') || world), key = css.fontFamily + css.fontSize;
+        if (!given.length || !board.clientWidth || busy || editing || key === roomFor) return;
+        roomFor = key;
+        let grew = false;
+        [['x', 'w', 'offsetWidth', 'paddingLeft', 'paddingRight'], ['y', 'h', 'offsetHeight', 'paddingTop', 'paddingBottom']].forEach(([at, size, own, one, two]) => {
+          const needs = it.nodes.filter((n) => isBox(n) && !['group', 'file'].includes(n.kind) && given.includes(n.id + n.text)).map((n) => {
+            const inner = world.querySelector(`[data-node="${n.id}"] > div`), pad = getComputedStyle(inner), all = [...inner.children].filter((c) => c.localName !== 'svg').map((c) => c[own]);
+            return { n, need: (size === 'h' ? all.reduce((a, b) => a + b, 0) : Math.max(...all)) + parseFloat(pad[one]) + parseFloat(pad[two]) + 4 };
+          }).filter(({ n, need }) => need > n[size]);
+          if (!needs.length) return;
+          grew = true;
+          stretch(at, size, needs);
+          draw();
+        });
+        if (grew) { T.save(); if (it.fitted !== false) fit(); }
+      }
       function zoom(by, x = board.clientWidth / 2, y = board.clientHeight / 2) {
         const v = at(), k = Math.min(4, Math.max(0.05, v.k * by));
         look({ k, x: x - (x - v.x) * k / v.k, y: y - (y - v.y) * k / v.k });
@@ -686,7 +716,10 @@ window.TDPMock.add({
       // ── Comments, after CanvasComments.svelte. The thread is the one of a task ──
 
       const { comment, composer, start, reply } = T.commentView, comments = () => it.comments || (it.comments = []);
-      const spot = (pin) => { const node = pin.node && nodeOf(pin.node); return pin.node ? node && { x: node.x + pin.x * node.w, y: node.y + pin.y * node.h } : pin; };
+      const spot = (pin) => { const node = pin.node && nodeOf(pin.node); return pin.node ? node && { x: node.x + pin.x * node.w, y: node.y + pin.y * node.h } : pin.x === undefined ? null : pin; };
+      const told = () => T.comments.changed('canvas:' + it.id);
+      window.addEventListener('tdp:comments', (e) => { if (root.isConnected && e.detail === 'canvas:' + it.id) drawPins(true); });
+      window.addEventListener('tdp:pin', (e) => { if (!root.isConnected || e.detail.on !== 'canvas:' + it.id) return; closePin(); openPin = e.detail.id; const p = spot(comments().find((c) => c.id === openPin) || {}), v = at(); if (p) look({ ...v, x: board.clientWidth / 2 - p.x * v.k, y: board.clientHeight / 3 - p.y * v.k }); drawPins(true); });
       const every = (list) => list.flatMap((c) => [c, ...every(c.replies)]);
       function closePin() { if (!openPin && !newPin) return; openPin = newPin = null; reply(null); drawPins(true); }
       function startPin(p) {
@@ -726,8 +759,7 @@ window.TDPMock.add({
           if (edit && edit.edit) to.body = one.body; else to.replies.push(one);
         }
         reply(null);
-        T.save();
-        drawPins(true);
+        told();
       });
       const commentAt = (b) => every(comments()).find((c) => c.id === b.closest('[data-comment]').dataset.comment);
       T.on(pins, 'click', '[data-answer]', (b) => { const { id } = commentAt(b), now = reply(); reply(id === openPin || (now && now.id === id) ? null : { id }); drawPins(true); pins.querySelector('.tiptap').focus({ preventScroll: true }); });
@@ -740,8 +772,7 @@ window.TDPMock.add({
             const take = (list) => { const i = list.indexOf(c); if (i < 0) list.forEach((other) => take(other.replies)); else if (c.replies.length) c.gone = true; else list.splice(i, 1); };
             take(comments());
             if (!comments().some((one) => one.id === openPin)) openPin = null;
-            T.save();
-            drawPins(true);
+            told();
           }) },
         ], { cls: 'min-w-36' });
       });
@@ -841,7 +872,10 @@ window.TDPMock.add({
       draw();
       place();
       // Until somebody moves it, it fits whatever room there is
-      new ResizeObserver(() => { if (it.fitted !== false) fit(); else drawPins(); }).observe(board);
+      new ResizeObserver(() => { room(); if (it.fitted !== false) fit(); else drawPins(); }).observe(board);
+      const again = () => setTimeout(() => { if (root.isConnected) room(); });
+      window.addEventListener('tdp:pref', again);
+      document.fonts.ready.then(() => { roomFor = ''; again(); });
     }
     T.page('canvas', {
       title: 'Canvas', icon: 'n-canvas',

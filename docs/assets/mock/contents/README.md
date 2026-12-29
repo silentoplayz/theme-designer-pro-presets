@@ -19,6 +19,7 @@ People copy from these files, so everything in them has to be true and has to wo
 | `folders/*.md` | a folder, its text is the description | `name`, `icon`, `summary`, `access`, `knowledge`, `statuses` of its tasks, if they aren't Open WebUI's own |
 | `chats/*.md` | a chat | `title`, `folder`, `days`, `made`, `access` if it is shared, and `archived: yes` if it is under Settings > Archived Chats |
 | `tasks/*.md` | a task, its text is the description | `title`, `folder`, `number`, `status`, `priority`, `by`, `for`, `due` in days from today, `tags`, `age`, `made`, `since` for how long it has had its status |
+| `comments/*.md` | what people said about a note, a chat, a canvas or something in the workspace | `on: note start`, `chat first-theme`, `canvas tabs`, `prompts Review my CSS` |
 | `teams/*.md` | a team, its text is the description | `name`, `code`, `icon`, `parent`, `private: yes`, `by`, `made`, `owners`, `members`, and `pinned: folder Theme work` from what it has access to |
 
 Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock.
@@ -27,7 +28,7 @@ Theme Designer Pro and its Launcher have no copy here. Their name, version, desc
 
 `age` and `made` say how long ago something changed and was made: `40m`, `5h`, `12d`. An item with the name of one that `workspace.js` holds adds to that one.
 
-In a task, `## Mia Chen, 1d` starts a comment and `### You, 3h` an answer to it. In a channel, `## Mia Chen, 212d 14:02` starts a message, `### You, 212d 14:10` a reply in its thread, and a line such as `+ 👍 3 mine, 🎨 1` holds the reactions. In a chat, a code block marked `output` right behind another one is what that one prints on **Run**. `## You` and `## Preview Model` take turns, and `## Next` lists follow-ups, which need an answer in `MOCK_REPLIES` in `preview.js`.
+In a task and in `comments/`, `## Mia Chen, 1d` starts a comment and `### You, 3h` an answer to it. In `comments/`, a first line with `>` is the passage it is about, word for word, or a line of a box on a canvas. Only people who may see a thing can say something about it. In a channel, `## Mia Chen, 212d 14:02` starts a message, `### You, 212d 14:10` a reply in its thread, and a line such as `+ 👍 3 mine, 🎨 1` holds the reactions. In a chat, a code block marked `output` right behind another one is what that one prints on **Run**. `## You` and `## Preview Model` take turns, and `## Next` lists follow-ups, which need an answer in `MOCK_REPLIES` in `preview.js`.
 
 Links go to things in the mock, or do something:
 

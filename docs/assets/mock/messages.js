@@ -838,7 +838,7 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         const at = range && range.commonAncestorContainer, reply = at && (at.nodeType === 1 ? at : at.parentElement).closest('.chat-assistant');
         if (!reply || !selection.toString().trim() || !pref('Floating Quick Actions', true)) { if (picked) closeBar(); return; }
         picked = range.cloneRange();
-        openBar(html`<div class="flex flex-row flex-wrap shrink-0 p-0.5 bg-base-0 dark:bg-base-850 dark:text-base-100 text-medium rounded-xl shadow-xl border border-base-100 dark:border-base-800">${own().length ? own().map(({ label }, i) => html`<button type="button" data-own="${i}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition"><div class="shrink-0">${label}</div></button>`) : [['ask', 'Ask'], ['explain', 'Explain']].map(([name, label]) => html`<button type="button" data-ask="${name}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition">${icon(name, 'size-3 shrink-0')}<div class="shrink-0">${label}</div></button>`)}</div>`);
+        openBar(html`<div class="flex flex-row flex-wrap shrink-0 p-0.5 bg-base-0 dark:bg-base-850 dark:text-base-100 text-medium rounded-xl shadow-xl border border-base-100 dark:border-base-800">${own().length ? own().map(({ label }, i) => html`<button type="button" data-own="${i}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition"><div class="shrink-0">${label}</div></button>`) : [['ask', 'Ask'], ['explain', 'Explain']].map(([name, label]) => html`<button type="button" data-ask="${name}" aria-label="${label}" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition">${icon(name, 'size-3 shrink-0')}<div class="shrink-0">${label}</div></button>`)}${T.comments.saved() && html`<button type="button" data-ask="comment" aria-label="Comment" class="px-1.5 py-[0.0625rem] min-h-9 sm:min-h-0 hover:bg-base-50 dark:hover:bg-base-800 rounded-xl flex items-center gap-1 min-w-fit transition">${T.icon('annotation', 'size-3 shrink-0')}<span>Comment</span></button>`}</div>`);
       });
       bar.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
       T.on(bar, 'click', '[data-own]', (hit) => {
@@ -849,6 +849,7 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       });
       T.on(bar, 'click', '[data-ask]', (hit) => {
         const { text } = asking || {};
+        if (hit.dataset.ask === 'comment') { const range = picked, said = window.getSelection().toString(); closeBar(); T.comments.start('chat:' + chat.key(), range, said); return; }
         if (hit.dataset.ask === 'ask') askField();
         else if (text && hit.dataset.ask === 'send') prompt(text, bar.querySelector('input').value.trim());
         else quote(hit.dataset.ask === 'send' ? bar.querySelector('input').value.trim() : 'Explain');

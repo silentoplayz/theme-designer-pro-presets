@@ -629,12 +629,12 @@ window.TDPMock.add({
       <div class="scrollbar-hidden text-left bg-transparent dark:text-base-100 outline-hidden w-full resize-none h-fit ${saving ? 'pe-16' : 'pe-12'} max-h-96 overflow-auto"><div dir="auto" class="relative w-full min-w-full input-prose min-h-5 h-full text-[0.8125rem]! leading-5! [&_.tiptap>p:first-child]:mt-0! [&_.tiptap>p:last-child]:mb-0!"><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="Add a comment…" class="tiptap ProseMirror">${raw(saving || '')}</div></div></div>
       <div class="absolute bottom-2 end-2.5 flex items-center"><button type="button" aria-label="${saving ? 'Save' : to ? 'Reply' : 'Comment'}" class="flex h-6 shrink-0 items-center justify-center bg-base-1000 text-base-0 transition hover:bg-base-900 disabled:bg-base-200 disabled:text-base-500 dark:bg-base-0 dark:text-base-1000 dark:hover:bg-base-100 dark:disabled:bg-base-600 dark:disabled:text-base-900 ${saving ? 'rounded-md px-2 text-xs' : 'size-6 rounded-full'}" data-say disabled>${saving ? 'Save' : icon('n-send', 'size-4')}</button></div>
     </div></div>`;
-    function comment(t, c) {
+    function comment(t, c, about) {
       const open = st.reply && st.reply.id === c.id ? st.reply : {};
       return html`<div data-comment="${c.id}"><div class="flex flex-col justify-between w-full max-w-full mx-auto group relative px-3 py-1.5! rounded-lg bg-transparent hover:bg-transparent!">
           <div class="mb-1.5 flex min-w-0 items-center gap-2"><div class="-ms-1 size-6 shrink-0">${T.avatar(c.who, 'size-6 shrink-0')}</div><span class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${T.who(c.who)}</span><span class="ms-auto shrink-0 text-xs text-base-400 dark:text-base-500" data-tip="${fullDate(c.at)}">${ago(c.at)}</span>
             ${!c.gone && html`<button type="button" aria-label="More" aria-haspopup="menu" class="flex size-6 items-center justify-center rounded-md text-base-400 hover:text-base-700 dark:text-base-500 dark:hover:text-base-200 transition" data-say-more>${icon('p-dots', 'size-4')}</button>`}</div>
-          ${c.gone ? html`<p class="text-xs text-base-500">Comment deleted</p>` : open.edit ? html`<div class="py-2">${composer(t, c.id, c.body)}</div>` : html`<div class="input-prose comment-text text-[0.8125rem]! leading-5! text-base-600 dark:text-base-300">${raw(c.body)}</div>
+          ${c.gone ? html`<p class="text-xs text-base-500">Comment deleted</p>` : open.edit ? html`<div class="py-2">${composer(t, c.id, c.body)}</div>` : html`${about}<div class="input-prose comment-text text-[0.8125rem]! leading-5! text-base-600 dark:text-base-300">${raw(c.body)}</div>
           ${c.reacts.length > 0 && html`<div class="mt-1 flex flex-wrap items-center gap-1">${c.reacts.map((r) => html`<button type="button" class="flex items-center gap-1.5 transition rounded-xl px-2 py-1 bg-blue-300/10 outline outline-blue-500/50 outline-1 text-xs" aria-label="${r}" data-react="${r}">${r}<span class="font-normal text-blue-500">1</span></button>`)}</div>`}
           <div class="mt-1 flex h-5 items-center gap-3"><button type="button" class="text-xs text-base-500 hover:text-base-900 dark:hover:text-base-200 transition" data-answer>Reply</button></div>`}
         </div>
@@ -729,9 +729,10 @@ window.TDPMock.add({
         send.click();
       }, true);
     }
-    // For what else can be written about: the canvas (boards.js) keeps the list and does the rest itself
+    // For what else can be written about: comments.js and the canvas (boards.js) keep their lists and do the rest
+    // themselves. `about` stands over the text: the passage it is about
     T.commentView = {
-      comment: (c) => comment(null, c), composer: (to, saving) => composer(null, to, saving), start: startComposer,
+      comment: (c, about) => comment(null, c, about), composer: (to, saving) => composer(null, to, saving), start: startComposer,
       reply(to) { if (to !== undefined) st.reply = to; return st.reply; },
     };
     function answer(at, to) {

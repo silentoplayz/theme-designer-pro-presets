@@ -1178,7 +1178,7 @@
       const HEADINGS = [['p', 'Text'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3']];
       const BUTTONS = [['ul', 'Bullet List', 'n-bullets'], ['ol', 'Ordered List', 'n-numbers'], ['task', 'Task List', 'n-tasks'], ['bold', 'Bold', 'n-bold'], ['italic', 'Italic', 'n-italic'], ['underline', 'Underline', 'n-underline'], ['strikeThrough', 'Strikethrough', 'n-strike'], ['pre', 'Code Block', 'n-code'], ['emoji', 'Emoji', 'n-smile']];
       const ON = 'bg-base-50 dark:bg-base-700';
-      function formattingBar(root, ed, text, scroller) {
+      function formattingBar(root, ed, text, scroller, note) {
         const bar = T.el(html`<div id="bubble-menu" class="note-bar p-0" hidden></div>`);
         let headings = false;
         const glyph = (tag) => (/^h/.test(tag) ? icon('n-' + tag, 'size-4') : html`<span class="flex size-4 items-center justify-center text-sm font-medium leading-none">T</span>`);
@@ -1186,6 +1186,7 @@
         function draw() {
           const now = text.is(), heading = /^h/.test(now.block) ? now.block : 'p';
           T.fill(bar, html`<div class="flex gap-0.5 p-0.5 rounded-xl shadow-lg bg-base-0 text-base-800 dark:text-base-0 dark:bg-base-850 min-w-fit border border-base-100 dark:border-base-800">
+            ${T.has('Comments') && html`${button('comment', 'Comment', 'annotation')}<div class="my-1 w-px bg-base-100 dark:bg-base-800" aria-hidden="true"></div>`}
             <div class="relative flex">
               <button type="button" data-run="headings" aria-label="Heading" aria-haspopup="menu" aria-expanded="${String(headings)}" class="${headings || heading !== 'p' ? ON : ''} flex items-center gap-0.5 hover:bg-base-50 dark:hover:bg-base-700 rounded-lg p-1.5 transition-all">${glyph(heading)}${icon('down', 'size-3')}</button>
               ${headings && html`<div role="menu" class="absolute start-0 top-full mt-1 z-10 flex min-w-36 flex-col gap-0.5 p-1 rounded-xl shadow-lg bg-base-0 text-base-800 dark:text-base-0 dark:bg-base-850 border border-base-100 dark:border-base-800">${HEADINGS.map(([tag, label]) => html`<button type="button" role="menuitemradio" data-run="${tag}" aria-checked="${String(tag === heading)}" class="${tag === heading ? ON : ''} flex items-center gap-2 px-2 py-1 rounded-lg text-sm hover:bg-base-50 dark:hover:bg-base-700 transition-all">${glyph(tag)} ${label}</button>`)}</div>`}
@@ -1213,6 +1214,7 @@
           const name = hit.dataset.run;
           if (name === 'headings') { headings = !headings; draw(); return; }
           headings = false;
+          if (name === 'comment') { const said = getSelection().toString(), r = text.range(); bar.hidden = true; T.comments.start('note:' + note.id, r, said); return; }
           if (name === 'emoji') {
             const r = text.range().cloneRange();
             window.__tdpMenus.show('emoji', hit, null, { onAct(act, el) {
@@ -1701,6 +1703,7 @@
             <div data-generate class="self-center items-center z-10 translate-y-[0.5px] -translate-x-[0.5px] ps-2 pe-0.5 hidden"><button type="button" id="generate-title-button" data-do="generate" aria-label="Generate" data-tip="Generate" class="flex size-5 items-center justify-center self-center dark:hover:text-base-0 transition">${icon('n-sparkles', 'size-4')}</button></div>
             <div class="flex items-center gap-0.5 shrink-0">
               ${can && html`<div class="flex items-center gap-0.5 self-center min-w-fit" data-history dir="ltr"><button type="button" data-do="undo" aria-label="Undo" class="${TOOL}">${icon('n-undo', 'size-4')}</button><button type="button" data-do="redo" aria-label="Redo" class="${TOOL}">${icon('n-redo', 'size-4')}</button></div>`}
+              ${T.comments.button('note:' + note.id, 'flex items-center justify-center p-1 bg-transparent hover:bg-base-0/5 transition rounded-lg')}
               <button type="button" data-do="menu" aria-label="Note Menu" class="p-1 bg-transparent hover:bg-base-0/5 transition rounded-lg">${icon('n-dots', 'size-5')}</button>
               ${!can && html`<div class="shrink-0 text-xs text-base-500 px-2 py-1">Read-Only Access</div>`}
             </div>
@@ -1809,7 +1812,7 @@
         panel.draw();
         count();
         showSource();
-        if (can) formattingBar($('#note-editor'), ed, text, scroller);
+        if (can) formattingBar($('#note-editor'), ed, text, scroller, note);
         noteChat($('#note-editor'), note, text);
         return note.title || 'Untitled';
       }

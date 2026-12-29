@@ -317,7 +317,7 @@ module.exports = {
     const select = () => frame.evaluate(() => { const p = document.querySelector('.chat-assistant .msg-text p'); getSelection().selectAllChildren(p); });
     const bar = () => frame.locator('#floating-buttons button').allInnerTexts();
     await select();
-    await t.until('the bar', async () => JSON.stringify(await bar()) === '["Ask","Explain"]' || bar());
+    await t.until('the bar', async () => JSON.stringify(await bar()) === '["Ask","Explain","Comment"]' || bar());
     await prefer(frame, { 'Chat/Floating Quick Actions': false });
     await frame.evaluate(() => getSelection().removeAllRanges());
     await select();
@@ -326,7 +326,7 @@ module.exports = {
     await prefer(frame, { 'Chat/Floating Quick Actions': true });
     await frame.evaluate(() => { window.__tdpPages.store('search').lists.actions = [{ id: 'short', label: 'Shorten', text: 'Shorten this: {{CONTENT}}' }]; getSelection().removeAllRanges(); });
     await select();
-    await t.until('one\'s own', async () => JSON.stringify(await bar()) === '["Shorten"]' || bar());
+    await t.until('one\'s own', async () => JSON.stringify(await bar()) === '["Shorten","Comment"]' || bar());
     const text = await frame.evaluate(() => getSelection().toString());
     await frame.click('#floating-buttons button');
     t.is('the message box', await typed(frame), 'Shorten this: ' + text);
@@ -364,7 +364,7 @@ module.exports = {
 
   async 'what the + menu has on is shown beside it, and a click takes it off'(t) {
     let frame = await t.mock();
-    const picks = () => frame.locator('.input-wrap [data-box="picks"] button').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') + ' ' + el.innerText.trim()));
+    const picks = () => frame.locator('.input-wrap [data-box="picks"] button:not([data-machines])').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') + ' ' + el.innerText.trim()));
     const flip = async (...names) => { await frame.click('#input-menu-button'); for (const name of names) await frame.click(name); await frame.click('#chat-input'); };
     await flip('[data-switch="web"]', '[data-switch="image"]', '[data-go="tools"]', '[data-list] [data-switch] >> nth=0');
     t.is('at the start', await picks(), []);

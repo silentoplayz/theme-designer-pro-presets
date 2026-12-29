@@ -6339,6 +6339,315 @@ window.TDPMock.contents = {
    "pinned": []
   }
  ],
+ "comments": [
+  {
+   "kind": "canvas",
+   "id": "tabs",
+   "list": [
+    {
+     "who": "Sofia Rossi",
+     "age": 21600,
+     "text": "It needs something behind it, or you see nothing. A gradient is enough.",
+     "replies": [],
+     "quote": "I want glass"
+    }
+   ]
+  },
+  {
+   "kind": "canvas",
+   "id": "where-it-went",
+   "list": [
+    {
+     "who": "Leah Novak",
+     "age": 10080,
+     "text": "Start here when only one message comes in. If it were everybody, the channel would be full.",
+     "replies": [
+      {
+       "who": "Priya Nair",
+       "age": 10080,
+       "text": "True, but the first question takes ten seconds."
+      }
+     ],
+     "quote": "Is it one person?"
+    },
+    {
+     "who": "Kenji Mori",
+     "age": 2880,
+     "text": "Also look at the device. Many animations hold still when it asks for less motion.",
+     "replies": [],
+     "quote": "The animation"
+    }
+   ]
+  },
+  {
+   "kind": "chat",
+   "id": "brand-theme",
+   "list": [
+    {
+     "who": "Sofia Rossi",
+     "age": 14400,
+     "text": "This is the part I show customers when they ask why it isn't their exact color.",
+     "replies": [],
+     "quote": "links are text, and on the dark page it's a bit too dark to read"
+    }
+   ]
+  },
+  {
+   "kind": "chat",
+   "id": "css-sidebar",
+   "list": [
+    {
+     "who": "You",
+     "age": 24480,
+     "text": "To do: put this into [CSS we keep coming back to](/notes/css), so the others find it too.",
+     "replies": [],
+     "quote": "IDs and the names of whole parts stay much longer"
+    }
+   ]
+  },
+  {
+   "kind": "chat",
+   "id": "first-theme",
+   "list": [
+    {
+     "who": "Sofia Rossi",
+     "age": 28800,
+     "text": "Good to know. I started at 60 and wondered why it looked like a toy.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 28800,
+       "text": "Everyone does that once."
+      }
+     ],
+     "quote": "Between 8 and 30 is where most themes end up"
+    },
+    {
+     "who": "Kenji Mori",
+     "age": 4320,
+     "text": "Do we have a longer list of what to look at?",
+     "replies": [
+      {
+       "who": "You",
+       "age": 4320,
+       "text": "Yes, [Before everyone sees it](/notes/before-publish)."
+      }
+     ],
+     "quote": "Small gray text"
+    }
+   ]
+  },
+  {
+   "kind": "chat",
+   "id": "help-signin",
+   "list": [
+    {
+     "who": "Leah Novak",
+     "age": 100800,
+     "text": "I send people this sentence when they ask for it. Please keep the chat.",
+     "replies": [],
+     "quote": "A script on the sign-in page could read what people type there"
+    }
+   ]
+  },
+  {
+   "kind": "knowledge",
+   "id": "Theme Designer Pro handbook",
+   "list": [
+    {
+     "who": "Kenji Mori",
+     "age": 12960,
+     "text": "Does it cover removing the function too?",
+     "replies": [
+      {
+       "who": "Priya Nair",
+       "age": 11520,
+       "text": "Yes, in backup-and-removal.md."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "models",
+   "id": "Color Coach",
+   "list": [
+    {
+     "who": "Amara Okafor",
+     "age": 2880,
+     "text": "It measured the accent before it called it readable. Thank you for that rule!",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "kind": "models",
+   "id": "Theme Support",
+   "list": [
+    {
+     "who": "Kenji Mori",
+     "age": 15840,
+     "text": "It told somebody to press Publish who isn't an admin.",
+     "replies": [
+      {
+       "who": "Priya Nair",
+       "age": 14400,
+       "text": "Fixed. Its instructions now say to mention when something needs an admin."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "before-publish",
+   "list": [
+    {
+     "who": "Amara Okafor",
+     "age": 15840,
+     "text": "Once at 200% zoom too, please.",
+     "replies": [],
+     "quote": "Read a long chat, one with a table and one with code"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "light-mode",
+   "list": [
+    {
+     "who": "Priya Nair",
+     "age": 17280,
+     "text": "For our Teal that's 12. I've read in it for a week and the page still looks white.",
+     "replies": [
+      {
+       "who": "Mia Chen",
+       "age": 17280,
+       "text": "Then 12 it stays."
+      }
+     ],
+     "quote": "cut the chroma to about 60%"
+    },
+    {
+     "who": "Amara Okafor",
+     "age": 8640,
+     "text": "And measure it, please. Links are normal text, so they need 4.5. [Contrast checker](/artifacts/contrast-checker) does it.",
+     "replies": [],
+     "quote": "Check the accent."
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "our-valves",
+   "list": [
+    {
+     "who": "Kenji Mori",
+     "age": 12960,
+     "text": "Somebody wants to import a theme from their own website. Do we add it here?",
+     "replies": [
+      {
+       "who": "Leah Novak",
+       "age": 12960,
+       "text": "No need. They can download the file and drop it on the designer. This list is only for addresses."
+      }
+     ],
+     "quote": "Allowed Import Domains"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "start",
+   "list": [
+    {
+     "who": "Kenji Mori",
+     "age": 7200,
+     "text": "I had mine at 45, and by noon my eyes were tired. At 22 it's still clearly green.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 7200,
+       "text": "22 is a good number. In Light, try 13 with the same hue."
+      }
+     ],
+     "quote": "Keep Chroma under 30 until you've read a long chat with it"
+    },
+    {
+     "who": "Leah Novak",
+     "age": 1560,
+     "text": "Can Backups move further up? People ask me for it after an update, when it's too late.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 1200,
+       "text": "You're right. I'll move it into the first list."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "prompts",
+   "id": "Palette from a mood",
+   "list": [
+    {
+     "who": "Sofia Rossi",
+     "age": 11520,
+     "text": "\"Rainy Sunday\" gave me a gray I'd never have picked. I'm keeping it.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "kind": "prompts",
+   "id": "Review my CSS",
+   "list": [
+    {
+     "who": "Mia Chen",
+     "age": 1800,
+     "text": "Can it also look for fixed colors? They're what breaks when we change the palette.",
+     "replies": [
+      {
+       "who": "Jonas Weber",
+       "age": 1440,
+       "text": "Added as the last point."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "skills",
+   "id": "Theme help",
+   "list": [
+    {
+     "who": "Leah Novak",
+     "age": 31680,
+     "text": "Please never take out \"save it to the gallery first\". That line has saved me twice.",
+     "replies": []
+    }
+   ]
+  },
+  {
+   "kind": "tools",
+   "id": "Contrast Meter",
+   "list": [
+    {
+     "who": "Amara Okafor",
+     "age": 8640,
+     "text": "Can it say which color would pass, and not only that this one doesn't?",
+     "replies": [
+      {
+       "who": "You",
+       "age": 420,
+       "text": "It does since 1.3.0. You get the nearest one that passes."
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "themes": {
   "sapphire": "Sapphire",
   "emerald": "Emerald",

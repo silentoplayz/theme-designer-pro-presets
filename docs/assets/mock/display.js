@@ -316,13 +316,13 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
 
       const GROUP = { Folders: 'Chats', Memories: 'Chats', 'Message Rating': 'Chats', 'Community Sharing': 'Chats', Notifications: 'Notifications' };
       T.has = (name) => (name === 'Library' ? ['Notes', 'Canvas', 'Artifacts'].some(T.has) : !!T.pref(`${GROUP[name] || 'Features'}/${name}`, true, 'a:Features'));
-      const NEEDS = { library: 'Library', canvas: 'Canvas', artifact: 'Artifacts', channel: 'Channels', calendar: 'Calendar', automations: 'Automations', tasks: 'Tasks', task: 'Tasks' };
+      const NEEDS = { library: 'Library', canvas: 'Canvas', artifact: 'Artifacts', channel: 'Channels', calendar: 'Calendar', automations: 'Automations', tasks: 'Tasks', task: 'Tasks', comments: 'Comments' };
       T.allowed = (page, params) => !NEEDS[page] || T.has(page === 'library' && params.note ? 'Notes' : NEEDS[page]);
       // Settings > Interface > Visible controls: T.shown('Settings/Widescreen Mode')
       T.shown = (name) => !!T.pref(name, true, 'visible');
       let without = 'true';
       function features() {
-        const off = ['Library', 'Notes', 'Canvas', 'Artifacts', 'Channels', 'Calendar', 'Automations', 'Tasks', 'Teams', 'User Status', 'Notifications', 'Folders', 'Memories', 'Message Rating', 'Community Sharing'].filter((name) => !T.has(name)), now = off.join() + T.shown('Settings/Usage');
+        const off = ['Library', 'Notes', 'Canvas', 'Artifacts', 'Channels', 'Calendar', 'Automations', 'Tasks', 'Teams', 'Comments', 'User Status', 'Notifications', 'Folders', 'Memories', 'Message Rating', 'Community Sharing'].filter((name) => !T.has(name)), now = off.join() + T.shown('Settings/Usage');
         if (now === without) return;
         without = now;
         [...root.classList].filter((name) => name.startsWith('no-')).forEach((name) => root.classList.remove(name));

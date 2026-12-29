@@ -271,6 +271,24 @@ module.exports = {
       t.is(id + ': on top of each other', boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map((b) => a.id + '/' + b.id)), []);
     }
   },
+  async 'the boxes of a canvas grow with a wide font from Settings, also while it is open'(t) {
+    const frame = await t.mock();
+    const wrong = (id) => frame.evaluate(() => {
+      const board = [...document.querySelectorAll('.board')].find((b) => b.offsetParent), rect = (e) => e.getBoundingClientRect();
+      const boxes = [...board.querySelectorAll('[data-node]:not([data-kind="group"]) > div')], out = (a, b) => b.top < a.top - 0.5 || b.bottom > a.bottom + 0.5 || b.left < a.left - 0.5 || b.right > a.right + 0.5;
+      const on = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      return [...boxes.filter((d) => [...d.children].some((c) => c.localName !== 'svg' && out(rect(d), rect(c)))).map((d) => 'too long: ' + d.textContent.trim()),
+        ...boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => on(rect(a), rect(b))).map((b) => 'on another: ' + a.textContent.trim() + ' / ' + b.textContent.trim()))];
+    });
+    const show = async (it) => { await follow(frame, '/canvases/' + it.id); await frame.waitForFunction((n) => [...document.querySelectorAll('.board')].some((b) => b.offsetParent && b.querySelectorAll('[data-node]').length === n), it.nodes.length); };
+    const [first, ...others] = t.contents.canvases;
+    await show(first);
+    // A wide one that is there on most computers. Without it the boxes stay as they are, and fit
+    await frame.evaluate(() => { Object.assign(window.__tdpPages.stored('search').values['p:Preferences'] ||= {}, { 'Display/Font Family': 'Custom', 'Display/': 'DejaVu Sans Mono' }); window.dispatchEvent(new CustomEvent('tdp:pref', { detail: {} })); });
+    t.is('the font', await frame.evaluate(() => getComputedStyle(document.body).fontFamily.includes('DejaVu Sans Mono')), true);
+    await t.until(first.id, async () => { const got = await wrong(); return !got.length || got; });
+    for (const it of others) { await show(it); await t.until(it.id, async () => { const got = await wrong(); return !got.length || got; }); }
+  },
   async 'a canvas moves, takes a note and keeps both in a new mode'(t) {
     await follow(await t.mock(), '/canvases/layers');
     let frame = await t.mock();

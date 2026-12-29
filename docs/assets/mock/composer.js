@@ -166,7 +166,11 @@
       const BASE = T.baseModels;
       // What the visitor finds and makes in the workspace and the library. Their pages start
       // after this part, so it is asked for only when it is needed
-      const made = (kind) => ((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on);
+      // With what Settings > Integrations connects
+      const linked = (kind) => ((T.stored('search').lists || {})[kind] || []).filter((it) => it.on);
+      const connectors = () => linked('connectors').map(({ v }) => ({ name: v.Name, about: v.Description || '', connector: true }));
+      const machineNow = () => linked('machines').map(({ v }) => v.Name || v.URL).find((name) => name === st.machine) || '';
+      const made = (kind) => [...((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on), ...(kind === 'tools' ? connectors() : kind === 'knowledge' ? T.externalKnowledge() : [])];
       const library = () => {
         const all = T.stored('library'), kept = (page, list, type) => (T.has(page) ? (list || []).map((it) => ({ name: it.title, type, at: it.at })) : []);
         return [...kept('Notes', all.notes, 'Note'), ...kept('Canvas', all.canvases, 'Canvas'), ...kept('Artifacts', all.artifacts, 'Artifact')].sort((a, b) => b.at - a.at).map(({ name, type }) => ({ name, type }));
@@ -377,6 +381,7 @@
           T.fill(part('foot'), now);
         }
         T.on(root, 'click', '[data-into]', (button) => folderMenu(place.draft(), button));
+        T.on(root, 'click', '[data-machines]', machineMenu);
         T.on(root, 'click', '[data-context]', (button) => T.popup(button, (menu) => {
           const { parts, total } = statusOf(place);
           T.fill(menu, html`<div class="space-y-0.5 text-xs">${contextOf(parts, total, html`<div class="mt-1.5">${parts.map(([color, n]) => html`<div class="flex min-h-5 items-center gap-2"><span class="size-2 shrink-0 rounded-[2px] ${color}"></span><span class="min-w-0 flex-1 truncate">${PARTS[color]}</span><span class="font-mono text-[0.625rem] text-base-500 dark:text-base-400">${n}</span></div>`)}</div>`)}</div>`);
@@ -389,7 +394,8 @@
           const on = pref('Input/Show Input Selections', false);
           const number = (kind, ico) => { const n = made(kind).filter((it) => st.on[it.name]).length; return n > 0 && html`<button type="button" data-picks="${kind}" class="translate-y-[0.5px] px-1 flex gap-1 items-center text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 rounded-lg self-center transition" aria-label="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}" data-tip="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}">${icon(ico, 'size-4')}<span data-input-label class="text-sm">${n}</span></button>`; };
           const pill = (key, ico, label, size = 'size-4') => st.on[key] && html`<button type="button" data-unpick="${key}" aria-pressed="true" aria-label="${key === 'code' ? 'Disable ' : ''}${label}" data-tip="${label}" class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20">${icon(ico, size)}</button>`;
-          T.fill(part('picks'), on && html`<div class="box-picks ms-1 flex gap-1.5 shrink-0">${number('tools', 'wrench')}${number('skills', 'cube')}${pill('web', 'globe', 'Web Search')}${pill('image', 'image', 'Image')}${pill('code', 'terminal', 'Code Interpreter', 'size-3.5')}</div>`);
+          const machine = machineNow();
+          T.fill(part('picks'), html`${on && html`<div class="box-picks ms-1 flex gap-1.5 shrink-0">${number('tools', 'wrench')}${number('skills', 'cube')}${pill('web', 'globe', 'Web Search')}${pill('image', 'image', 'Image')}${pill('code', 'terminal', 'Code Interpreter', 'size-3.5')}</div>`}${linked('machines').length > 0 && html`<div data-machine-controls class="flex items-center gap-1.5 shrink-0"><button type="button" data-machines aria-haspopup="menu" aria-label="${machine || 'Machine'}" data-tip="${machine || 'Machine'}" class="flex items-center gap-1.5 translate-y-[1px] text-[0.8125rem] transition rounded-lg text-base-600 hover:text-base-700 dark:text-base-300 dark:hover:text-base-200 cursor-pointer p-1 ${machine ? '' : 'opacity-50'}">${icon('cloud', 'overflow-visible size-3.5')}${machine && html`<span data-input-label class="truncate text-[0.8125rem] max-w-[9.375rem]">${machine}</span>`}</button></div>`}`);
         }
         function keep() {
           if (blankText() && !files.length && !at) delete st.drafts[place.draft()];
@@ -612,6 +618,7 @@
           started && !side && { key: 'side', label: 'Side chat', hint: '/side', icon: 'side', run: () => { T.open('side-chat'); T.split(true); } },
           started && !side && { key: 'fork', label: 'Fork', hint: 'Current branch', icon: 'fork-chat', run: () => { chat.fork(); T.toast('Chat forked.'); } },
           started && { key: 'status', label: 'Status', hint: 'Check what is running in this chat.', icon: 'gauge', run: box.toggleStatus },
+          !side && T.comments.saved() && { key: 'comments', label: 'Comments', hint: '/comments', icon: 'annotation', run: () => T.comments.beside() },
           { key: 'record', label: 'Record', hint: '/record', icon: 'mic', run: () => box.record('record') },
           { key: 'model', label: 'Model', hint: '/model', icon: 'sparkles', run: () => modelMenu(box, box.root.querySelector('[aria-haspopup="listbox"]')) },
           { key: 'settings', label: 'Settings', hint: '/settings', icon: 'gear', run: () => T.settings() },
@@ -776,7 +783,7 @@
               T.fill(at, shown.length ? shown.map((file, i) => (view === 'knowledge' ? baseRow(file, i, open === file.name) : pickRow(i, view !== 'chats' && byType(file), file.name, !i))) : html`<div class="text-center text-xs text-base-500 py-3">${LISTS[view][2]}</div>`);
             } else {
               const some = made(view).filter((it) => has(it.name, q));
-              T.fill(at, some.length ? some.map((it) => switchRow(it.name, view === 'tools' ? 'wrench' : 'cube', it.name, it.about, view === 'tools' ? 'size-4' : 'size-3.5')) : html`<div class="text-center text-xs text-base-500 py-3">No ${view} found</div>`);
+              T.fill(at, some.length ? some.map((it, i) => html`${view === 'tools' && connectors().length > 0 && (!i || !!some[i - 1].connector !== !!it.connector) && html`<div class="truncate px-2 pt-1.5 pb-0.5 text-xs text-base-400 dark:text-base-500">${it.connector ? 'Connectors' : 'Workspace'}</div>`}${switchRow(it.name, view === 'tools' ? 'wrench' : 'cube', it.name, it.about, view === 'tools' ? 'size-4' : 'size-3.5')}`) : html`<div class="text-center text-xs text-base-500 py-3">No ${view} found</div>`);
             }
             menus.place();
           }
@@ -814,6 +821,7 @@
           });
           T.on(menu, 'click', '[data-switch]', (hit) => {
             st.on[hit.dataset.switch] = T.flip(hit.querySelector('[role="switch"]'));
+            if (hit.dataset.switch === 'code' && st.on.code) st.machine = '';
             hit.setAttribute('aria-checked', String(st.on[hit.dataset.switch]));
             boxes.forEach((other) => other.update());
             T.save();
@@ -832,6 +840,25 @@
         boxes.forEach((box) => box.update());
         T.save();
       }
+      // MachineMenu.svelte. With one picked the code interpreter is off
+      function machineMenu(button) {
+        const byKey = button.matches(':focus-visible');
+        T.popup(button, (menu) => {
+          const now = machineNow();
+          T.fill(menu, html`<div class="flex items-center justify-between ps-2 pe-1 py-1"><span class="text-[0.625rem] font-normal text-base-400 dark:text-base-500 uppercase tracking-wider">Machines</span><button type="button" data-settings aria-label="Settings" data-tip="Settings" class="p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition">${icon('gear', 'size-3.5')}</button></div>
+            ${linked('machines').map(({ v }) => v.Name || v.URL).map((name) => html`<button type="button" role="menuitemradio" aria-checked="${String(name === now)}" data-name="${name}" class="${ROW} ${name === now ? 'bg-base-50/40 dark:bg-base-800/40' : ''}"><div class="flex flex-1 gap-2 items-center truncate">${icon('cloud', 'overflow-visible size-3.5 shrink-0')}<span class="truncate">${name}</span></div>${name === now && html`<div class="text-emerald-600 dark:text-emerald-400">${T.icon('check', 'size-3.5')}</div>`}</button>`)}`);
+          T.on(menu, 'click', '[data-settings]', () => { T.closeMenu(); T.settings('a:Integrations'); });
+          T.on(menu, 'click', '[data-name]', (hit) => {
+            T.closeMenu();
+            st.machine = hit.dataset.name === now ? '' : hit.dataset.name;
+            if (st.machine) st.on.code = false;
+            boxes.forEach((box) => box.update());
+            T.save();
+          });
+          arrows(menu);
+          if (byKey) menu.querySelector('[data-name]').focus();
+        }, { align: 'start', cls: 'w-60 max-w-[calc(100vw-2rem)] p-0.5', onClose() { if (byKey && button.isConnected) button.focus(); } });
+      }
       function folderMenu(draft, button) {
         const byKey = button.matches(':focus-visible');
         let machines = false;
@@ -844,7 +871,7 @@
           }
           function show() {
             // Only an admin is offered to set one up, and only while there is none
-            const setUp = !(T.stored('search').machines || []).length;
+            const setUp = !linked('machines').length;
             menu.setAttribute('role', 'dialog');
             menu.setAttribute('aria-label', machines ? 'Machines' : 'Folder');
             if (machines) {
@@ -971,11 +998,12 @@
       const tabRow = (go, ico, label, keys) => html`<button type="button" role="menuitem" data-act="do:${go}" class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/60 dark:hover:bg-base-800/60 rounded-xl text-start">${icon(ico, 'size-3.5')}<span class="flex-1 text-start">${label}</span>${key(keys)}</button>`;
       menus.register('newtab', { align: 'start', gap: 4, pad: 16 }, (el) => {
         el.className = 'tdp-menu owui page-popup';
-        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'New Chat Tab')}${T.has('Notes') && window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'New Note')}</div>`);
+        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'New Chat Tab')}${T.has('Notes') && window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'New Note')}${T.comments.saved() && tabRow('comments', 'annotation', 'Comments', 'Comments')}</div>`);
         arrows(el);
       });
       window.__tdpNewTab = (act) => {
         if (act === 'note') window.__tdpNewNote();
+        else if (act === 'comments') T.comments.beside();
         else if (document.querySelector('.split-nav [aria-expanded="true"]')) T.open('side-chat', {});
         else window.__tdpOpenChat('new');
       };
