@@ -1399,12 +1399,13 @@
         const box = boxes.find((one) => one.root.getClientRects().length && (one.root.contains(at) || (files && one.place.list.contains(at))));
         return box && (files || at.closest('[data-composer-id]')) ? { box, shows } : null;
       }
-      document.addEventListener('dragover', (e) => {
+      // Chrome says dragover from the second move over an element on. A quick drop comes before that
+      ['dragenter', 'dragover'].forEach((type) => document.addEventListener(type, (e) => {
         if (T.drag.aside) return;
         const hit = !e.defaultPrevented && dropBox(e);
         if (hit) e.preventDefault();
         T.cover(hit && hit.shows ? around(hit.box.root, hit.box.place.list) : null, 'box-upload-tray', 'Drop to upload');
-      });
+      }));
       document.addEventListener('drop', (e) => {
         T.cover();
         const hit = !T.drag.aside && !e.defaultPrevented && dropBox(e);
