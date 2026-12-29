@@ -40,10 +40,11 @@ To preview presets you just added, before you push:
 # from the repo root
 npm install          # first time only
 npm run build:catalog
+npm run build:badges  # the counts on the Home page
 ```
 
 > [!WARNING]
-> Don't commit a catalog you regenerated locally. CI regenerates it (and the bundles, manifest and badges) on push, and a local copy causes merge conflicts on the next build. Rebuild to test, then discard it with `git checkout docs/catalog.json` before you commit.
+> Don't commit a catalog you regenerated locally. CI regenerates it (and the bundles, manifest and badges) on push, and a local copy causes merge conflicts on the next build. Rebuild to test, then discard it with `git checkout docs/catalog.json docs/index.html README.md` before you commit.
 
 ---
 

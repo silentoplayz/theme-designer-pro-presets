@@ -19,7 +19,7 @@
   // The designer's DEFAULT_MODE_DATA (theme_designer_pro_event.py)
   const DEFAULT_MODE = {
     h: 250, c: 0, l: 20, overrides: {}, locks: {},
-    paletteEnabled: true, accent: '', accent2: '', accent3: '',
+    paletteEnabled: true, accent: '', accent2: '', accent3: '', accentsInApp: false,
     customCSS: '', customCssEnabled: false,
     autoScope: true, canvasEnabled: false, canvasScript: '',
     manualOverrides: '', manualOverridesEnabled: false,
@@ -169,22 +169,25 @@
 
   // The palette's switch and the accents. A browser can still have the page from before they were there
   const ACCENTS = [['accent', 'Accent'], ['accent2', 'Accent 2'], ['accent3', 'Accent 3']];
-  const accents = $('accents'), paletteOn = $('palette-on');
+  const accents = $('accents'), paletteOn = $('palette-on'), inApp = $('accents-in-app');
   if (accents) {
-    accents.innerHTML = ACCENTS.map(([key, name]) => `<div class="accent-item"><label><input type="color" data-accent="${key}"><span>${name}</span><small></small></label><button type="button" data-auto="${key}" aria-label="Set ${name} back to automatic" title="Back to automatic">⟲</button></div>`).join('');
+    accents.innerHTML = ACCENTS.map(([key, name]) => `<div class="accent-item"><label><input type="color" data-accent="${key}"><span>${name}</span><small></small></label><button type="button" data-auto="${key}" aria-label="Set ${name} back to automatic" title="Back to automatic">⟲</button><p></p></div>`).join('');
     accents.addEventListener('input', (e) => setPalette(e.target.dataset.accent, e.target.value));
     accents.addEventListener('click', (e) => { const b = e.target.closest('[data-auto]'); if (b) setPalette(b.dataset.auto, ''); });
     paletteOn.addEventListener('change', () => setPalette('paletteEnabled', paletteOn.checked));
+    if (inApp) inApp.addEventListener('change', () => setPalette('accentsInApp', inApp.checked));
   }
   function syncAccents() {
     if (!accents) return;
     const now = E.lookNow(cur(), state.mode);
     paletteOn.checked = now.paletteEnabled;
+    if (inApp) inApp.checked = now.accentsInApp;
     ACCENTS.forEach(([key], i) => {
       const input = accents.querySelector(`[data-accent="${key}"]`), color = now[key] || now.auto[i], item = input.closest('.accent-item');
       if (input.value !== color) input.value = color;
       item.querySelector('small').textContent = now[key] || 'Auto';
       item.querySelector('button').hidden = !now[key];
+      item.querySelector('p').textContent = now.accentUses[i].join(' · ') || 'Not used by this theme';
     });
   }
 

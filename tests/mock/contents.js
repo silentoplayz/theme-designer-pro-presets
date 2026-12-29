@@ -62,11 +62,11 @@ module.exports = {
   },
   async 'a theme\'s link puts it on, and asks first once the design is the visitor\'s own'(t) {
     await follow(await t.mock(), '/notes/gallery-picks');
-    let frame = await t.mock();
-    frame = await t.rebuilt('the frame of the theme', () => frame.click(V + 'a[href="/themes/rose_pine"]'));
+    const frame = await t.mock();
+    await frame.click(V + 'a[href="/themes/rose_pine"]');
     await t.until('the theme', async () => await t.page.inputValue('#preset') === 'rose_pine.json' || t.page.inputValue('#preset'));
     t.is('the note stays open', (await text(frame, V + 'input[placeholder="Title"], ' + V + 'h2')).includes('To work in'), true);
-    frame = await t.rebuilt('the frame of the next one', () => frame.click(V + 'a[href="/themes/obsidian"]'));
+    await frame.click(V + 'a[href="/themes/obsidian"]');
     await t.until('the next one, unasked', async () => await t.page.inputValue('#preset') === 'obsidian.json' || t.page.inputValue('#preset'));
     await t.page.locator('#h').fill('120');
     await t.until('the frame hears of it', () => frame.evaluate(() => window.__tdpDialogs.atStake()));

@@ -44,6 +44,7 @@ They cover how a theme reaches each page:
 - a theme with its palettes under `oklch` and its locks in a list, the shape of the oldest versions, coming in with its colors, from a file and out of an old gallery
 - a theme's first animation out of an update coming in as from an import, or where the theme's other modes have theirs, in the gallery and in the applied theme, whatever is answered to **Use what you left out?**; and every question before an update, **Update All**'s included, naming the sign-in page when a script would run there
 - a gradient that differs only in its type, angle, strength, animation or speed being imported, a gallery staying empty once its last animation was deleted, and palette steps from a theme file without a list of locks staying when a slider moves
+- what the designer says uses each accent, and **Use accents in Open WebUI** coloring links, switches, quotes, marked text and the open page of Settings in Dark and Light, live, but not the designer itself
 - **Manual Overrides** setting Open WebUI's white and black by their old names and their new ones, with the palette on and off, in Dark, Light and System, but not the palette's steps while it is on, and a person's own Theme Colors winning over them
 - the contrast report rating the colors that a page really gets in each mode, with **Manual Overrides** on the palette's steps and the palette on or off
 - **Random** giving a mesh a nearly black base, dark numbers on light palette steps however the color is written, and an empty strength of a background picture meaning all of it

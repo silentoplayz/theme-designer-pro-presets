@@ -409,6 +409,7 @@
     let mock = null;
     let logo = '';  // of the brand that was put on in the mock, see brand() in mock/core.js
     // `designer`: { catalog(), now(), pick(what) } of the page, for the Themes tab
+    let shown = '';  // the mode of the frame
     let ready = false, held = [], styles = {};  // what a frame is told before it listens waits for it
     const lists = () => designerLists(o.designer.catalog());
     const tell = (data) => {
@@ -437,10 +438,19 @@
     });
 
     return {
-      // The new frame loads on top of the old one, which goes once it's
-      // drawn, so a rebuild never flashes an empty box
+      // Another theme goes into the frame that is there. Another mode needs a
+      // new one, which loads below the old one until it's drawn, so that it
+      // never shows an empty box
       show(opts) {
+        if (ready && shown === opts.modeKey) {
+          styles = {};
+          try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'theme' }, window.TDPEngine.themeParts(opts)), '*'); } catch (e) {}
+          if (o.designer) tell({ now: o.designer.now() });
+          return;
+        }
         const old = frame;
+        shown = opts.modeKey;
+        if (old) old.classList.add('is-leaving');
         held = held.filter((data) => data.kind !== 'css');  // it is in this one already
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
         if (o.designer) built.designer = { now: o.designer.now(), lists: mock && mock.settings && mock.settings.tab ? lists() : null };
@@ -459,7 +469,7 @@
           if (msg) msg.hidden = true;
         };
         const onReady = (e) => {
-          if (e.source === fresh.contentWindow && e.data && e.data.kind === 'ready') done();
+          if (e.source === fresh.contentWindow && e.data && e.data.kind === 'drawn') done();
         };
         window.addEventListener('message', onReady);
         timer = setTimeout(done, 5000);

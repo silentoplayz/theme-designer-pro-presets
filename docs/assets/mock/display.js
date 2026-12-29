@@ -101,6 +101,8 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
       const PALETTE = /^--(?:color-gray-\d+|app-base-\d+|app-bg|app-fg)$/;
       let held = null;  // the palette the page around has set, as long as they are on
       window.__tdpHold = (name, value) => { if (!held || !PALETTE.test(name)) return false; held[name] = value; return true; };
+      // Another theme: its palette is in the page's own rules, so there is none to give back. Whether they are on
+      window.__tdpForget = () => { if (held) held = {}; return !!held; };
       function colors() {
         const own = settings().colors?.[mode()], before = root.style.cssText;
         if (own && !held) {

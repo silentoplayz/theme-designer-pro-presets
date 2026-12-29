@@ -7002,6 +7002,10 @@ body.light-mode .ramp-block:hover { border-color: var(--lm-bg-hover); box-shadow
 .var-scroll { max-height: none; overflow-y: auto; padding-right: 8px; }
 .var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .accent-grid { grid-template-columns: repeat(3, 1fr); }
+.accents-in-app { width: fit-content; margin: 0 0 12px; }
+.accent-grid .var-item { flex-wrap: wrap; row-gap: 8px; }
+.accent-use { order: 1; flex-basis: 100%; color: var(--text-muted); font-size: 0.65rem; line-height: 1.4; }
+.accent-use.is-unused { font-style: italic; }
 .var-item {
     display: flex; align-items: center; justify-content: space-between;
     padding: 20px; border: 1px solid var(--border); border-radius: 16px; transition: 0.2s; transition-property: var(--looks);
@@ -8192,6 +8196,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 </div>
                 <div class="slider-row accent-row">
                     <label data-reset="accents"><span data-tooltip="Double-click to reset all three to automatic" style="cursor:pointer">Accent Colors</span> <span class="slider-val" id="val-accents" data-tooltip="Canvas FX scripts that follow the theme draw in these, and theme CSS reads them as var(--tdp-accent), var(--tdp-accent-2) and var(--tdp-accent-3)">Auto</span></label>
+                    <label class="toggle-label accents-in-app" data-tooltip="Color parts of Open WebUI itself with the accents: links, switches, the Send button and what is selected"><input type="checkbox" id="toggle-accents-in-app" class="cb-input"> Use accents in Open WebUI</label>
                     <div class="var-grid accent-grid" id="accent-grid"></div>
                 </div>
                 <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end;">
@@ -8928,7 +8933,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Global Modes:</b> Switch between <b>Dark</b>, <b>Light</b> and <b>System</b> with the buttons in the header. Settings, variables, and CSS are managed entirely separately for each mode. System mode proxies to your OS preference (see Section 8). In Live mode, picking a mode also switches Open WebUI itself, in your other tabs and in Settings around the embedded designer; in Draft mode it switches only the designer.</li>
                     <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Sync All</b> on, changes them too, and OLED always takes lightness 0.</li>
                     <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default. The defaults are Open WebUI&rsquo;s own colors, so a palette you haven&rsquo;t changed looks the same switched on or off. Your first change to it switches it on.</li>
-                    <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Sync copies them with the palette.</li>
+                    <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Under each accent it says what of this theme uses it. By themselves they color nothing in Open WebUI. <b>Use accents in Open WebUI</b> changes that for this mode: <b>Accent</b> colors links, switches, checkboxes, the Send button, the focus outline and what Open WebUI has in blue, such as unread dots; <b>Accent 2</b> what is selected in the sidebar and in Settings; <b>Accent 3</b> marked text, the bars of quotes and the marks of lists. It is off in every theme that doesn&rsquo;t switch it on. Sync copies all of it with the palette.</li>
                     <li><b>Tonal Ramp:</b> Below the sliders, the OKLCH Tonal Ramp visualizes the generated 12-step color scale. Click any block in the ramp to copy its hex value to your clipboard.</li>
 
                     <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. When the source and target modes both came from the same gallery theme, each part still as the theme made it comes from the theme&rsquo;s own data for the target mode, and a part you left out or changed comes from the current mode. The <b>Auto Sync</b> valve skips this dialog and adds a <b>Sync All</b> switch to the footer instead.</li>
@@ -11425,6 +11430,7 @@ const Format = (() => {
         locks: { part: null, start: {}, read: readLocks },  // no part: two modes that differ only here are the same
         paletteEnabled: toggle('palette', true),
         accent: accent('palette'), accent2: accent('palette'), accent3: accent('palette'),
+        accentsInApp: toggle('palette', false),  // Open WebUI itself shows them, not only the theme's code
         customCSS: text('css'), customCssEnabled: toggle('css', false), autoScope: toggle('css', true),
         canvasEnabled: toggle('canvas', false), canvasScript: text('canvas'),
         manualOverrides: text('overrides'), manualOverridesEnabled: toggle('overrides', false),
@@ -11463,11 +11469,11 @@ const Format = (() => {
     const fieldsOf = (part) => Object.keys(FIELDS).filter((name) => FIELDS[name].part === part);
     const SURFACE_FIELDS = fieldsOf('surfaces');
 
-    // `cssVar` is for custom CSS to use
+    // `cssVar` is for custom CSS to use, `inApp` what of Open WebUI has the color with accentsInApp
     const ACCENT_FIELDS = [
-        { key: 'accent', cssVar: '--tdp-accent', label: 'Accent' },
-        { key: 'accent2', cssVar: '--tdp-accent-2', label: 'Accent 2' },
-        { key: 'accent3', cssVar: '--tdp-accent-3', label: 'Accent 3' },
+        { key: 'accent', cssVar: '--tdp-accent', label: 'Accent', inApp: 'Links, switches, Send' },
+        { key: 'accent2', cssVar: '--tdp-accent-2', label: 'Accent 2', inApp: 'Selected items' },
+        { key: 'accent3', cssVar: '--tdp-accent-3', label: 'Accent 3', inApp: 'Marked text, quotes, lists' },
     ];
 
     const MODE_LABELS = { dark: 'Dark', oled: 'OLED', light: 'Light', her: 'Her', system: 'System' };
@@ -12146,6 +12152,20 @@ const Css = (() => {
     const accents = (data, name) => Object.fromEntries(ACCENT_FIELDS.map(({ key, cssVar }) =>
         [cssVar, Format.hex(data[key]) || generatedAccent(data, isDark(name), Shared.ACCENT_TURNS[key])]));
 
+    // What shows each accent, for people to know whether a color does anything
+    const code = (text) => (text || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    function accentUses(data) {
+        const script = hasCanvas(data) && Shared.scriptTraits(data.canvasScript).theme ? code(data.canvasScript).replace(/(^|\s)\/\/.*$/gm, '$1') : '';
+        const css = data.customCssEnabled === false ? '' : code(data.customCSS), set = overrideLines(data).map(({ value }) => value).join(';');
+        return Object.fromEntries(ACCENT_FIELDS.map(({ key, cssVar, inApp }) => {
+            const read = new RegExp(`var\\(\\s*${cssVar}(?![\\w-])`);
+            return [key, [
+                new RegExp(`\\b${key}\\b`).test(script) && 'Animation', read.test(css) && 'Custom CSS',
+                read.test(set) && 'Manual Overrides', data.accentsInApp && inApp,
+            ].filter(Boolean)];
+        }));
+    }
+
     // A person's own Theme Colors win over the palette: Open WebUI sets them as
     // --app-bg in <html>'s style attribute and mixes its base scale from them
     const unlessOwnColors = (selector) => selector.split(',').map((s) => `${s.trim()}:not([style*="--app-bg"])`).join(', ');
@@ -12157,9 +12177,48 @@ const Css = (() => {
         const own = accents(data, mode.id);
         const colors = (selector, indent) => block(unlessOwnColors(selector), base, indent) + block(selector, own, indent);
         return marked(`PAL_${mode.id.toUpperCase()}`, `/* --- ${mode.title} VARIABLES --- */\n`
-            + colors(mode.root) + inSystem(mode, () => colors(SYSTEM.root, '  ').replace(/\n$/, '')) + '\n')
+            + colors(mode.root) + inSystem(mode, () => colors(SYSTEM.root, '  ').replace(/\n$/, ''))
+            + accented(mode, data) + '\n')
             // Behind the palette, to win over the accents and Open WebUI's own variables
             + overrides(mode, data);
+    }
+
+    // ── The accents in Open WebUI ──
+    // For a theme that switches it on. The first takes the place of Open WebUI's own
+    // accent, a blue, which it has in two sets of shades, and of the black and white
+    // of what is on or sends. Custom CSS comes later and wins with the same weight.
+
+    const BLUES = Object.fromEntries(['blue', 'sky'].flatMap((name) => [
+        [50, 'white 92%'], [100, 'white 84%'], [200, 'white 66%'], [300, 'white 40%'], [400, 'white 18%'], [500],
+        [600, 'black 12%'], [700, 'black 28%'], [800, 'black 42%'], [900, 'black 54%'], [950, 'black 68%'],
+    ].map(([step, more]) => [`--color-${name}-${step}`, more ? `color-mix(in oklab, var(--tdp-accent), ${more})` : 'var(--tdp-accent)'])));
+
+    const PROSE = ':is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror)';
+    const ON = 'var(--tdp-on-accent)';
+    const FILLED = `background-color: var(--tdp-accent) !important; color: ${ON} !important;`;
+    const ACCENTED = [
+        [[`${PROSE} a:not([class*="bg-"])`], 'color: var(--tdp-accent) !important;'],
+        [['[role="switch"][aria-checked="true"]', ':is(#send-message-button, [id$="-send-message-button"]):enabled'], FILLED],
+        [['[role="switch"][aria-checked="true"] > *'], `background-color: ${ON} !important;`],
+        [['[role="checkbox"][aria-checked="true"]'], `${FILLED} border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important;`],
+        [['input'], 'accent-color: var(--tdp-accent) !important;'],
+        [[':focus-visible'], 'outline-color: var(--tdp-accent) !important;'],
+        // The chat, folder or team that is open, and the page of Settings
+        [['#sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"])', '#settings-tabs-container [aria-selected="true"]'],
+            'background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important;'],
+        [['::selection'], 'background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important;'],
+        [[`${PROSE} blockquote`], 'border-color: var(--tdp-accent-3) !important;'],
+        [[`${PROSE} li::marker`], 'color: var(--tdp-accent-3) !important;'],
+    // The designer's page keeps its own accent, which it measures
+    ].map(([places, declarations]) => [places.map((place) => `:where(body:not(#tool-body)) ${place}`), declarations]);
+
+    function accented(mode, data) {
+        if (!data.accentsInApp) return '';
+        const css = (root, inside) => block(root, { ...BLUES, '--tdp-on-accent': mode.isDark ? '#000' : '#fff' })
+            // Black or white, whichever is easier to see on it, where the browser can tell
+            + `@supports (color: oklch(from red l c h)) {\n${block(root, { '--tdp-on-accent': 'oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0)' })}}\n`
+            + rules(inside, ACCENTED);
+        return `/* --- ${mode.title} ACCENTS --- */\n` + css(mode.root, mode.inside) + inSystem(mode, () => css(SYSTEM.root, SYSTEM.inside));
     }
 
     // What the palette starts with
@@ -12620,7 +12679,7 @@ const Css = (() => {
 
     return {
         sections, joined, whole: (modes) => joined(sections(modes)), minify, isDark,
-        variables, baseScale, accents, shipped, defaultStep, isDefault, stepName, declarations,
+        variables, baseScale, accents, accentUses, shipped, defaultStep, isDefault, stepName, declarations,
         hasCanvas, hasGradient, gradient, gradientBody, gradientImage, MOTION, motion, fadedColor, meshBase,
         custom, withoutKeyframes, hidesGradient,
     };
@@ -14894,6 +14953,7 @@ const Palette = (() => {
     const accentMarkup = ({ key, cssVar, label }) => html`
             <div class="var-item" data-accent-item="${key}">
                 <button type="button" class="plain-button var-name" data-copy-accent="${cssVar}" style="font-size: 0.6rem;" data-tooltip="Copy var(${cssVar})" aria-label="Copy var(${cssVar})">${label}</button>
+                <small class="accent-use"></small>
                 <div class="var-controls">
                     <button type="button" class="plain-button var-reset" data-accent="${key}" data-tooltip="Back to automatic" aria-label="Set ${label} back to automatic">⟲</button>
                     <div class="var-picker-wrap">
@@ -14905,7 +14965,7 @@ const Palette = (() => {
 
     // In place, so that a color field in use is never replaced
     function showAccents(data, name) {
-        const automatic = Css.accents(data, name);
+        const automatic = Css.accents(data, name), shownBy = Css.accentUses(data);
         for (const { key, cssVar } of ACCENT_FIELDS) {
             const item = document.querySelector(`[data-accent-item="${key}"]`);
             const own = Format.hex(data[key]), hex = own || Color.toHex(automatic[cssVar]);
@@ -14916,6 +14976,9 @@ const Palette = (() => {
             word.style.color = onField(hex);
             const field = item.querySelector('.var-picker');
             if (field.value !== hex) field.value = hex;
+            const uses = shownBy[key], hint = item.querySelector('.accent-use');
+            hint.textContent = uses.length ? uses.join(' · ') : 'Not used by this theme';
+            hint.classList.toggle('is-unused', !uses.length);
             field.dataset.tooltip = own ? hex.toUpperCase() : `Automatic: ${hex.toUpperCase()}`;
         }
         const set = ACCENT_FIELDS.filter(({ key }) => Format.hex(data[key])).length;
@@ -14945,6 +15008,7 @@ const Palette = (() => {
 
     function start() {
         Controls.toggle('toggle-palette-enabled', 'paletteEnabled');
+        Controls.toggle('toggle-accents-in-app', 'accentsInApp');
         Controls.actions({ 'copy-text': (text) => Controls.copy(text) });
         for (const [id, run] of [['random-btn', randomize], ['lock-all-btn', lockAll], ['unlock-all-btn', unlockAll],
             ['reset-all-btn', resetAll], ['confirm-reset-all-confirm-btn', resetLocked]]) $(id).addEventListener('click', run);
@@ -17470,8 +17534,8 @@ const Updates = (() => {
         }));
     }
 
-    const ACCENTS = Format.ACCENT_FIELDS.map(({ key }) => key);
-    const sameAccents = (a, b) => ACCENTS.every((key) => Format.hex(a[key]) === Format.hex(b[key]));
+    const ACCENTS = [...Format.ACCENT_FIELDS.map(({ key }) => key), 'accentsInApp'];
+    const sameAccents = (a, b) => ACCENTS.every((key) => Format.FIELDS[key].read(a[key]) === Format.FIELDS[key].read(b[key]));
 
     function isFrom(mode, place) {
         const from = Theme.now.refs.theme[mode];
@@ -18651,7 +18715,7 @@ const Sync = (() => {
     function hasPaletteOf(ref, mode, data) {
         const theme = ref?.type === 'snapshot' && Library.themes[ref.id];
         if (!theme) return false;
-        const accents = Object.fromEntries(Format.ACCENT_FIELDS.map(({ key }) => [key, data[key]]));
+        const accents = Object.fromEntries([...Format.ACCENT_FIELDS.map(({ key }) => key), 'accentsInApp'].map((key) => [key, data[key]]));
         return !Format.differences({ ...Format.modeIn(theme, mode), ...accents }, data).includes('palette');
     }
 
@@ -18888,10 +18952,11 @@ const Diff = (() => {
     const howMany = (colors) => colors.some(Boolean) ? `${colors.filter(Boolean).length} set` : 'auto';
 
     function palette(from, to) {
-        const [a, b] = [from, to].map(accents), isOn = (mode) => mode.paletteEnabled ? 'on' : 'off';
+        const [a, b] = [from, to].map(accents), isOn = (mode) => mode.paletteEnabled ? 'on' : 'off', inApp = (mode) => mode.accentsInApp ? 'on' : 'off';
         return html`${ramp('From', from)}${ramp('To', to)}
             <div class="sync-diff-values">${['h', 'c', 'l'].map((name) => number(name.toUpperCase(), from[name], to[name]))}
                 ${a.join() === b.join() ? '' : html`<span>Accents: ${howMany(a)}→${howMany(b)}</span>`}
+                ${inApp(from) === inApp(to) ? '' : html`<span>Accents in Open WebUI: ${inApp(from)}→${inApp(to)}</span>`}
                 ${isOn(from) === isOn(to) ? '' : html`<span>Palette: ${isOn(from)}→${isOn(to)}</span>`}</div>`;
     }
 

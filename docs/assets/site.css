@@ -542,6 +542,8 @@ p { text-wrap: pretty; }
   transform-origin: 0 0;
   background: transparent;
 }
+/* The frame of the mode before, over the new one until that is drawn */
+.viewport iframe.is-leaving { z-index: 1; }
 .viewport .viewport-msg[hidden] { display: none; }
 /* Open WebUI's splash screen (#splash-screen in its app.html), with what is
    happening below the logo. It covers the mock until that is drawn */
@@ -1137,7 +1139,9 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   font-weight: 500;
 }
 .footer-grid ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-.footer-grid a:hover { color: var(--text); }
+.footer-grid a:hover, .footer-github:hover { color: var(--text); }
+.footer-github { display: grid; place-items: center; width: 32px; height: 32px; margin-block: -6px; }
+.footer-github svg { width: 20px; height: 20px; }
 .footer-about { display: grid; gap: 14px; align-content: start; max-width: 36ch; }
 .footer-base {
   margin-top: 40px;
@@ -2023,6 +2027,8 @@ iframe { color-scheme: normal; }
 .accent-item input::-webkit-color-swatch { border: 0; }
 .accent-item input::-moz-color-swatch { border: 0; }
 .accent-item small { font-family: var(--mono); font-size: 0.62rem; color: var(--faint); }
+.accents-in-app { margin: 0 0 14px; }
+.accent-item p { margin: 0; padding: 0 8px 8px; font-size: 0.64rem; line-height: 1.35; color: var(--muted); }
 .accent-item button { position: absolute; top: 4px; right: 4px; padding: 2px 4px; border: 0; background: none; font-size: 0.8rem; line-height: 1; color: var(--muted); }
 .accent-item button:hover { color: var(--text); }
 .accent-item button[hidden] { display: none; }

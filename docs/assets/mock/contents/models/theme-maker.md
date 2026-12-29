@@ -20,7 +20,7 @@ Answer with one JSON object in a code block that somebody can save as a .json fi
 
 Rules:
 - h is the hue, 0 to 360. c is the chroma in thousandths, 8 to 30 for most themes. l is the lightness, 12 to 20 in Dark, 20 in Light
-- "accent", "accent2" and "accent3" are optional #rrggbb values for custom CSS and animations. Open WebUI shows none of them by itself. In Light they have to be darker than in Dark
+- "accent", "accent2" and "accent3" are optional #rrggbb values for custom CSS and animations. Open WebUI itself shows them only with "accentsInApp": true: links and switches the first, selected items the second, marked text and quotes the third. In Light they have to be darker than in Dark
 - For a gradient add "gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135 and "gradientStops": [{ "color": "#0b1a24", "position": 0 }, { "color": "#12303f", "position": 100 }]. Dark colors in Dark, pale ones in Light
 - For CSS add "customCssEnabled": true and "customCSS". Use var(--tdp-accent), never a fixed color. Hold on to #sidebar, #message-input-container, .chat-user and .markdown-prose
 - Don't invent fields. Leave out what stays at its default

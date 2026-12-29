@@ -14,7 +14,7 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image in Dark and one in Light (used by CI) |
 | `render-og-image.js` | Draw the site's link-preview image with the gallery's current counts (used by CI) |
 | `stamp-site.js` | Give the website's scripts and styles addresses that change with their content (used by CI) |
-| `update-badges.js` | Update shields.io badge counts in `README.md` |
+| `update-badges.js` | Update the preset counts in the badges of `README.md` and on the website's Home page |
 | `canvas-script.js` | What a Canvas FX script's source says about it, for `build-catalog.js` and `checks.js`. Needs no package |
 | `checks.js` | The rules for a theme, a script and custom CSS, for `validate.js` and `process-submission.js` |
 | `validate.js` | Validate all preset files against JSON schemas (via Ajv) and quality rules |
@@ -273,7 +273,7 @@ The first command writes `dark.png`, `oled.png`, `light.png` and `her.png` (for 
 
 ## `update-badges.js`
 
-Counts all presets and updates the shields.io badge URLs in `README.md` with current numbers.
+Counts all presets and writes the current numbers into the shields.io badge URLs in `README.md` and into the website's Home page (`docs/index.html`, each element with `data-count`). The page is served with these numbers and doesn't count again in the browser.
 
 ### Usage
 
@@ -282,7 +282,7 @@ npm run build:badges
 # or: node scripts/update-badges.js
 ```
 
-Prints the counts, then `✅ README badges updated`, or `ℹ️  Badges already up to date` when nothing changed.
+Prints the counts, then `✅ README badges updated`, or `ℹ️  Badges already up to date` when nothing changed, and the same for the Home page.
 
 ---
 

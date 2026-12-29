@@ -3,7 +3,8 @@
 /**
  * Update Badge Counts
  *
- * Counts all presets and updates the shields.io badge URLs in README.md.
+ * Counts all presets and updates the shields.io badge URLs in README.md and
+ * the numbers on the website's Home page (docs/index.html, data-count).
  * Run automatically by CI after bundle generation.
  *
  * Usage:
@@ -15,6 +16,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const README = path.join(ROOT, 'README.md');
+const HOME = path.join(ROOT, 'docs', 'index.html');
 
 // ── Count presets ──
 
@@ -41,6 +43,7 @@ const counts = {
   themes: countFiles(path.join(ROOT, 'themes'), '.json'),
   gradients: countRecursive(path.join(ROOT, 'gradients'), '.json'),
 };
+counts.total = counts.canvasFx + counts.themes + counts.gradients;
 
 console.log(`Counts: ${counts.canvasFx} Canvas FX, ${counts.themes} themes, ${counts.gradients} gradients`);
 
@@ -77,4 +80,16 @@ if (updated) {
   console.log('✅ README badges updated');
 } else {
   console.log('ℹ️  Badges already up to date');
+}
+
+// ── Update the Home page ──
+
+const home = fs.readFileSync(HOME, 'utf8');
+const counted = home.replace(/(data-count="(\w+)">)[^<]*/g, (all, before, name) => (name in counts ? before + counts[name] : all));
+
+if (counted !== home) {
+  fs.writeFileSync(HOME, counted);
+  console.log('✅ Home page counts updated');
+} else {
+  console.log('ℹ️  Home page counts already up to date');
 }

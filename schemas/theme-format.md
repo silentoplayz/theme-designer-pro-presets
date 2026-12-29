@@ -1,4 +1,4 @@
-# Theme format 1.2
+# Theme format 1.3
 
 This page is for anyone who writes a tool that reads or writes Theme Designer Pro themes, and for anyone who changes how the designer or the Studio handles them. It says what a theme file holds, how a reader fills in what a file leaves out, and how the format changes.
 
@@ -47,12 +47,13 @@ Each mode is an object with the fields below. Only `h`, `c` and `l` are required
 | `accent` | `#rrggbb` or `""` | `""` | The mode's first accent. Empty, it is generated from the palette: the hue `h` at OKLCH lightness 0.74 on Dark and OLED or 0.56 on Light and Her, with a chroma of `c` / 250 kept between 0.06 and 0.18, or 0 when `c` is 0 or the palette is off. |
 | `accent2` | `#rrggbb` or `""` | `""` | The second accent. Empty, it is generated the same way at `h` + 40. |
 | `accent3` | `#rrggbb` or `""` | `""` | The third accent. Empty, it is generated the same way at `h` − 40. |
+| `accentsInApp` | boolean | false | Whether Open WebUI itself shows the accents. On, links, switches, checkboxes, the Send button, the focus outline and Open WebUI's own blue take the first, what is selected in the sidebar and in Settings the second, and marked text, the bars of quotes and the marks of lists the third. Off, only the theme's custom CSS and animation can show them. |
 | `overrides` | object | `{}` | Colors set for single palette steps, such as `"--color-gray-50": "#f8f9ff"`. Names are custom properties, values CSS colors of at most 64 characters. |
 | `locks` | object | `{}` | Palette steps kept when the palette is regenerated, each `true` or `false` |
 | `manualOverrides` | string | `""` | Palette steps written as CSS, one `--app-base-N: value;` per line. The older `--color-gray-N` names set the same steps, and `--color-white` and `--color-black` set 0 and 1000. While the palette is on, only 0 and 1000 win over it |
 | `manualOverridesEnabled` | boolean | false | Whether `manualOverrides` applies |
 
-The accents, set or generated, reach Canvas FX scripts as `colors.accent`, `accent2` and `accent3` in the theme payload, and the mode's CSS as `--tdp-accent`, `--tdp-accent-2` and `--tdp-accent-3`.
+The accents, set or generated, color nothing by themselves unless `accentsInApp` is on. They reach Canvas FX scripts as `colors.accent`, `accent2` and `accent3` in the theme payload, and the mode's CSS as `--tdp-accent`, `--tdp-accent-2` and `--tdp-accent-3`.
 
 ### Custom CSS and Canvas FX
 
@@ -164,7 +165,7 @@ The Studio opens a gallery theme or a submitted one and downloads a new theme. I
 
 ## Versions
 
-This is version 1.2 of the format. Files don't name the version they follow: 1.0 was the first one written down, and a 1.0 or 1.1 file reads the same under 1.2.
+This is version 1.3 of the format. Files don't name the version they follow: 1.0 was the first one written down, and a file of an earlier 1.x reads the same under 1.3.
 
 - **A new field** that leaves older files looking the same, with a default that does what files without it already did, makes a minor version: 1.1, 1.2 and so on. The designer, the Studio, the schema and this page change together in one commit.
 - **Any change that makes an existing file look different**, such as a new meaning for a field or a new default, makes a major version: 2.0. It also needs a field in the file that tells readers which version it follows, added in that same version.
@@ -176,6 +177,7 @@ Two tests keep the copies of the format in step:
 
 ### Changes
 
+- **1.3** (2026-12-29): A mode gained `accentsInApp`, which lets Open WebUI itself show the accents. A file without it leaves it off, and a designer from before ignores it.
 - **1.2** (2026-11-05): A mode gained `surfacesEnabled` and the opacity and blur of its surfaces. A file without them leaves the surfaces to the instance's settings, as before.
 - **1.1** (2026-10-16): A mode gained `accent`, `accent2` and `accent3`, each `#rrggbb` to set that accent or `""` to keep the generated one, which is what every file without them gets.
 - **1.0** (2026-10-11): First written version. The schema gained the gradient, palette switch and manual override fields that files already carried, `c` gained its upper limit of 150, and empty links became valid.

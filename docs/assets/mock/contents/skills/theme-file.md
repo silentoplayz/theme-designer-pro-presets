@@ -24,7 +24,7 @@ Everything left out takes its default.
 ## A mode's fields
 
 - `h`, `c`, `l`: hue 0 to 360, chroma 0 to 150 in thousandths, lightness 0 to 100. The only ones that are required
-- `accent`, `accent2`, `accent3`: `#rrggbb`, or empty to have them made from the hue. Only custom CSS and animations show them
+- `accent`, `accent2`, `accent3`: `#rrggbb`, or empty to have them made from the hue. Custom CSS and animations show them, and Open WebUI itself with `"accentsInApp": true`
 - `gradientEnabled`, `gradientType` (`linear`, `radial`, `conic`, `mesh`), `gradientAngle`, `gradientStops` as `{ "color": "#0b1a24", "position": 0 }`, `gradientIntensity` 0 to 100. A `mesh` has `gradientMeshPoints` in place of stops
 - `customCssEnabled` and `customCSS`
 - `surfacesEnabled`, then an opacity and a blur for each layer, such as `surfaceSidebarOpacity` (0 to 100) and `surfaceSidebarBlur` (0 to 40)

@@ -13315,6 +13315,59 @@ test('Surfaces stay in the app when the animation and the gradient show on the s
   }
 });
 
+test('the designer says what uses each accent, and its switch gives them to Open WebUI itself: links, switches, Send, what is selected and marked, and focus', async ({ admin }) => {
+  const COLORS = { accent: '#ff8800', accent2: '#00aa44', accent3: '#aa00ff' }, ORANGE = 'rgb(255, 136, 0)';
+  try {
+    await saveTheme(admin, markerTheme('instance', { ...COLORS, customCssEnabled: true, customCSS: 'body { --mine: var(--tdp-accent-2); }' }));
+    const designer = await openDesigner(admin);
+    const says = () => designer.evaluate(() => [...document.querySelectorAll('.accent-use')].map((el) => el.textContent));
+    await designer.click('.tab[data-tab="lch"]');
+    const want = ['Not used by this theme', 'Custom CSS', 'Not used by this theme'];
+    await waitFor('what uses them', async () => { const got = await says(); return got.join('|') === want.join('|') || got; });
+    const app = await openPage({ token: admin });
+    await app.goto(BASE + '/');
+    await loaderReady(app);
+    await switchMode(app, 'dark');
+    await openSettings(app);
+    const now = (selector, name, part) => app.evaluate(([s, n, p]) => { const el = document.querySelector(s); return el ? getComputedStyle(el, p).getPropertyValue(n) : 'nothing there'; }, [selector, name, part]);
+    const TAB = '#settings-tabs-container [aria-selected="true"]', ON = 'button[role="switch"][aria-checked="true"]';
+    await app.waitForSelector(ON, { timeout: WAIT_MS });
+    const before = { tab: await now(TAB, 'background-color'), marked: await now('.app', 'background-color', '::selection'), on: await now(ON, 'background-color') };
+    if (before.on === ORANGE) throw new Error('the accent shows without the switch');
+    // For the modes one after the other, as each has its own
+    for (const name of ['dark', 'light']) {
+      await designer.click(`.mode-btn[data-mode="${name}"]`);
+      await designer.click('.tab[data-tab="lch"]');
+      await waitFor(`the designer in ${name}`, () => designer.evaluate(() => !document.getElementById('toggle-accents-in-app').checked));
+      await designer.evaluate(() => document.getElementById('toggle-accents-in-app').click());
+      await waitFor(`the switch saved in ${name}`, async () => { const saved = await savedState(admin); return saved[name].accentsInApp === true || saved[name].accentsInApp; });
+    }
+    const all = ['Links, switches, Send', 'Custom CSS · Selected items', 'Marked text, quotes, lists'];
+    await waitFor('what uses them now', async () => { const got = await says(); return got.join('|') === all.join('|') || got; });
+    await waitFor('a switch of Open WebUI that is on', async () => { const got = await now(ON, 'background-color'); return got === ORANGE || got; });
+    const after = { tab: await now(TAB, 'background-color'), marked: await now('.app', 'background-color', '::selection') };
+    for (const what of ['tab', 'marked']) if (after[what] === before[what]) throw new Error(`${what} is still ${after[what]}`);
+    if (process.env.SHOTS) await app.screenshot({ path: process.env.SHOTS + '-settings.png' });
+    await app.keyboard.press('Escape');
+    await app.evaluate(() => { const el = document.createElement('div'); el.className = 'markdown-prose'; el.innerHTML = '<a href="/x" id="t-a">a</a><blockquote id="t-q">q</blockquote><button id="t-b">b</button>'; document.querySelector('.app').append(el); });
+    const look = async () => [await now('#t-a', 'color'), await now('#t-q', 'border-left-color'), ...(await paint(app, ['var(--color-blue-500)']))].join(' ');
+    await waitFor('links, quotes and what was blue', async () => { const got = await look(); return got === `${ORANGE} rgb(170, 0, 255) 255,136,0` || got; });
+    // The designer measures its own accent, and keeps it
+    const own = await designer.evaluate(() => { const knob = document.getElementById('draft-switch'); return [getComputedStyle(knob).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent')]; });
+    if (own[0] === ORANGE) throw new Error('the designer took the accent for itself');
+    if (process.env.SHOTS) await designer.screenshot({ path: process.env.SHOTS + '-designer.png' });
+    // Light, live, and off again
+    await switchMode(app, 'light');
+    await waitFor('the same in Light', async () => { const got = await look(); return got === `${ORANGE} rgb(170, 0, 255) 255,136,0` || got; });
+    await designer.evaluate(() => document.getElementById('toggle-accents-in-app').click());
+    await waitFor('Open WebUI\'s own again in Light', async () => { const got = await now('#t-a', 'color'); return got !== ORANGE || got; });
+    expectNoErrors(designer);
+    expectNoErrors(app);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
 test('an update asks before it replaces accents that were changed since, and leaves them when told to', async ({ admin }) => {
   const url = 'https://raw.githubusercontent.com/example/themes/main/ember.json';
   const ember = (version, h, accents) => ({ name: 'Ember', version, updateUrl: url, ...hued(h, { accent: '#112233', accent2: '#445566', accent3: '', ...accents }) });

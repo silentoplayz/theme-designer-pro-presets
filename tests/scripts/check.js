@@ -201,6 +201,17 @@ test('every page of the website has the same menu', () => {
   assert.ok(menus[0].length >= 5);
 });
 
+test('the Home page has the counts of the catalog, and the build commits them', () => {
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const { themes, canvasFx, gradients } = JSON.parse(read('docs/catalog.json'));
+  const counts = { themes: themes.length, canvasFx: canvasFx.length, gradients: gradients.length };
+  counts.total = counts.themes + counts.canvasFx + counts.gradients;
+  const shown = [...read('docs/index.html').matchAll(/data-count="(\w+)">([^<]*)</g)];
+  assert.deepEqual([...new Set(shown.map(([, name]) => name))].sort(), Object.keys(counts).sort());
+  for (const [, name, text] of shown) assert.equal(text, String(counts[name]), `${name}: run node scripts/update-badges.js`);
+  assert.match(read('.github/workflows/build-bundles.yml'), /git add .*docs\/index\.html/);
+});
+
 test('what the build job runs before it installs anything needs no package', () => {
   const steps = fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8').split(/^  build:$/m)[1].split(/npm (?:ci|install)/)[0];
   const scripts = [...steps.matchAll(/node (scripts\/[\w-]+\.js)/g)].map(([, file]) => path.join(ROOT, file)), asked = new Set();

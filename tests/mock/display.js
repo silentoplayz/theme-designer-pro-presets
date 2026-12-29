@@ -179,6 +179,11 @@ module.exports = {
     await t.page.locator('#h').evaluate((el) => { el.value = 20; ['input', 'change'].forEach((type) => el.dispatchEvent(new Event(type, { bubbles: true }))); });
     await t.page.waitForTimeout(900);
     t.is('own colors while the palette changes', await look(), mine);
+    // And so may the theme
+    await t.page.selectOption('#preset', 'ruby.json');
+    await t.until('the other theme in the mock', () => frame.evaluate((hue) => document.getElementById('theme-vars').textContent.includes(`--tdp-hue: ${hue};`), require('../../themes/ruby.json').dark.h));
+    await t.page.waitForTimeout(300);
+    t.is('own colors with another theme', await look(), mine);
     await frame.locator('[data-do^="resetColors"]').first().click();
     const now = await look();
     if (now[4] === before[4]) throw new Error('Reset brings back the palette of before the change');

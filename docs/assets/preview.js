@@ -45,6 +45,8 @@
 
   // The accents a theme's CSS reads: [mode field, custom property, hue shift]
   const ACCENTS = [['accent', '--tdp-accent', 0], ['accent2', '--tdp-accent-2', 40], ['accent3', '--tdp-accent-3', -40]];
+  // What of Open WebUI has each, in a theme with accentsInApp
+  const IN_APP = ['Links, switches, Send', 'Selected items', 'Marked text, quotes, lists'];
 
   // The designer's generated accent (generatedAccent), c in thousandths
   function accentColor(h, c, dark, shift) {
@@ -69,14 +71,16 @@
   function pickedLook(pick) {
     const look = {};
     if (typeof pick.paletteEnabled === 'boolean') look.paletteEnabled = pick.paletteEnabled;
+    if (typeof pick.accentsInApp === 'boolean') look.accentsInApp = pick.accentsInApp;
     ACCENTS.forEach(([key]) => { if (pick[key] === '' || isHex(pick[key])) look[key] = pick[key].toLowerCase(); });
     return look;
   }
-  // All of it for a link: 'on.ff8800..', with nothing between the dots for an automatic accent
-  const lookCode = (mode) => [mode.paletteEnabled === false ? 'off' : 'on', ...ACCENTS.map(([key]) => (isHex(mode[key]) ? mode[key].slice(1).toLowerCase() : ''))].join('.');
+  // All of it for a link: 'on.ff8800..', with nothing between the dots for an automatic accent, and '.ui' behind it
+  // when Open WebUI shows them
+  const lookCode = (mode) => [mode.paletteEnabled === false ? 'off' : 'on', ...ACCENTS.map(([key]) => (isHex(mode[key]) ? mode[key].slice(1).toLowerCase() : '')), ...(mode.accentsInApp === true ? ['ui'] : [])].join('.');
   function readLook(code) {
-    const parts = typeof code === 'string' && /^(on|off)(\.([0-9a-f]{6})?){3}$/.test(code) ? code.split('.') : null;
-    return parts ? Object.assign({ paletteEnabled: parts[0] === 'on' }, ...ACCENTS.map(([key], i) => ({ [key]: parts[i + 1] ? '#' + parts[i + 1] : '' }))) : {};
+    const parts = typeof code === 'string' && /^(on|off)(\.([0-9a-f]{6})?){3}(\.ui)?$/.test(code) ? code.split('.') : null;
+    return parts ? Object.assign({ paletteEnabled: parts[0] === 'on', accentsInApp: parts[4] === 'ui' }, ...ACCENTS.map(([key], i) => ({ [key]: parts[i + 1] ? '#' + parts[i + 1] : '' }))) : {};
   }
   // As the controls show it. `auto`: what each accent is without one of its own, as a color field takes it
   function lookNow(mode, modeKey) {
@@ -87,7 +91,47 @@
       brush.fillRect(0, 0, 1, 1);
       return '#' + [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v.toString(16).padStart(2, '0')).join('');
     });
-    return Object.assign({ paletteEnabled: on, auto }, ...ACCENTS.map(([key]) => ({ [key]: isHex(m[key]) ? m[key].toLowerCase() : '' })));
+    return Object.assign({ paletteEnabled: on, auto, accentsInApp: m.accentsInApp === true, accentUses: accentUses(m) }, ...ACCENTS.map(([key]) => ({ [key]: isHex(m[key]) ? m[key].toLowerCase() : '' })));
+  }
+
+  // What shows each accent, as the designer says it (Css.accentUses)
+  function accentUses(m) {
+    const plain = (text) => (text || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    const script = m.canvasEnabled && m.canvasScript && followsTheme(m.canvasScript) ? plain(m.canvasScript).replace(/(^|\s)\/\/.*$/gm, '$1') : '';
+    const css = m.customCssEnabled === false ? '' : plain(m.customCSS), set = m.manualOverridesEnabled ? plain(m.manualOverrides) : '';
+    return ACCENTS.map(([key, name], i) => {
+      const read = new RegExp(`var\\(\\s*${name}(?![\\w-])`);
+      return [new RegExp(`\\b${key}\\b`).test(script) && 'Animation', read.test(css) && 'Custom CSS', read.test(set) && 'Manual Overrides', m.accentsInApp === true && IN_APP[i]].filter(Boolean);
+    });
+  }
+
+  // The rules that color Open WebUI with them, the designer's (ACCENTED), which `npm test` compares. In the mock they
+  // are always there and wait for data-accents on <html>, so that a pick needs no new frame. `here` are the places
+  // that the mock builds another way
+  const BLUES = ['blue', 'sky'].flatMap((name) => [[50, 'white 92%'], [100, 'white 84%'], [200, 'white 66%'], [300, 'white 40%'], [400, 'white 18%'], [500],
+    [600, 'black 12%'], [700, 'black 28%'], [800, 'black 42%'], [900, 'black 54%'], [950, 'black 68%']]
+    .map(([step, more]) => [`--color-${name}-${step}`, more ? `color-mix(in oklab, var(--tdp-accent), ${more})` : 'var(--tdp-accent)']));
+  const PROSE = ':is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror)';
+  const FILLED = 'background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important;';
+  const ACCENTED = [
+    [[`${PROSE} a:not([class*="bg-"])`], 'color: var(--tdp-accent) !important;'],
+    [['[role="switch"][aria-checked="true"]', ':is(#send-message-button, [id$="-send-message-button"]):enabled'], FILLED],
+    [['[role="switch"][aria-checked="true"] > *'], 'background-color: var(--tdp-on-accent) !important;'],
+    [['[role="checkbox"][aria-checked="true"]'], `${FILLED} border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important;`],
+    [['input'], 'accent-color: var(--tdp-accent) !important;'],
+    [[':focus-visible'], 'outline-color: var(--tdp-accent) !important;'],
+    [['#sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"])', '#settings-tabs-container [aria-selected="true"]'], 'background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important;'],
+    [['::selection'], 'background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important;'],
+    [[`${PROSE} blockquote`], 'border-color: var(--tdp-accent-3) !important;'],
+    [[`${PROSE} li::marker`], 'color: var(--tdp-accent-3) !important;'],
+  ];
+  // The mock's sidebar and Settings have rows of their own. Its links lead somewhere in it or are text
+  const HERE = { 0: [`${PROSE} a[href^="/"]`], 6: ['.side-item.active', '.set-item.active'] };
+  function accentCss(modeKey) {
+    const root = 'html[data-accents]', on = modeKey === 'light' ? '#fff' : '#000';
+    return `${root} { ${BLUES.map(([name, value]) => `${name}: ${value} !important;`).join(' ')} --tdp-on-accent: ${on}; }
+@supports (color: oklch(from red l c h)) { ${root} { --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0); } }
+${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] || [])] : HERE[i]).map((place) => `${root} body ${place}`).join(', ')} { ${declarations} }`).join('\n')}`;
   }
 
   // Whether an animation takes the theme's colors, as scripts/canvas-script.js tells
@@ -111,6 +155,8 @@
     // Not colors: the frame reads these to give Canvas FX the theme's accents
     vars['--tdp-hue'] = String(h);
     vars['--tdp-chroma'] = String(paletteOn && mode ? (mode.c || 0) : 0);
+    // Nor this, for the frame to put data-accents on <html>
+    vars['--tdp-accents-in-app'] = mode && mode.accentsInApp === true ? '1' : '0';
     // Nor this: what its "Shows on" keeps off the sign-in page (mock/places.js)
     const off = ['canvas', 'customCss', 'gradient'].filter((part) => mode && mode[part + 'ShowAuth'] === false);
     if (off.length) vars['--tdp-not-on-auth'] = off.join(' ');
@@ -570,6 +616,29 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  // What of the mock depends on the theme, apart from its mode. The frame is built with it, and takes that of
+  // another theme while it runs (the message 'theme'), which is much faster than building it anew
+  function themeParts(opts) {
+    const varsOut = Object.assign({}, opts.vars);
+    // A theme from before the base scale (only --color-gray-*) still paints
+    // its steps
+    STEPS.forEach((step) => { if (!varsOut[`--app-base-${step}`] && varsOut[`--color-gray-${step}`]) varsOut[`--app-base-${step}`] = varsOut[`--color-gray-${step}`]; });
+    const varLines = Object.entries(varsOut).filter(([k]) => !/^--color-gray-\d+$/.test(k)).map(([k, v]) => `  ${k}: ${v};`).join('\n');
+    const name = (on, text) => (on ? [text] : []);
+    return {
+      css: {
+        'theme-vars': `:root {\n${varLines}\n}`,
+        'theme-through': opts.transparent || opts.canvasScript
+          ? `${opts.transparent ? 'body { background: transparent !important; }\n' : ''}.app, main, main nav { background: transparent !important; }\n.set-panel { background: transparent; }` : '',
+        'theme-surfaces': opts.surfaces || '',
+        'theme-gradient': gradientCss(opts.gradient),
+        'theme-customCss': String(opts.customCSS || ''),
+      },
+      effects: [...name(opts.canvasScript, 'canvas'), ...name(opts.gradient, 'gradient'), ...name(opts.transparent, 'page')].join(' '),
+      canvasScript: opts.canvasScript || '',
+    };
+  }
+
   function buildMockSrcdoc(opts) {
     // opts: { modeKey, vars, customCSS, surfaces, transparent, ... }.
     // Layout metrics mirror Open WebUI's components: 245px sidebar
@@ -578,13 +647,8 @@
     // rounded-2xl avatars, rounded-3xl gray-850 user bubbles, and the
     // translucent shadowed rounded-3xl input shell (MessageInput.svelte).
     const isLight = opts.modeKey === 'light';
-    const safeCSS = String(opts.customCSS || '').replace(/<\//g, '<\\/');
+    const parts = themeParts(opts), inStyle = (css) => css.replace(/<\//g, '<\\/');
     const htmlClass = isLight ? 'light' : 'dark';
-    const varsOut = Object.assign({}, opts.vars);
-    // A theme from before the base scale (only --color-gray-*) still paints
-    // its steps
-    STEPS.forEach((step) => { if (!varsOut[`--app-base-${step}`] && varsOut[`--color-gray-${step}`]) varsOut[`--app-base-${step}`] = varsOut[`--color-gray-${step}`]; });
-    const varLines = Object.entries(varsOut).filter(([k]) => !/^--color-gray-\d+$/.test(k)).map(([k, v]) => `  ${k}: ${v};`).join('\n');
     // tailwind.css on dev: every base-* utility reads --color-base-*, which
     // reads --app-base-* and falls back to grey. The designer points the old
     // --color-gray-* names at the base scale, so theme CSS that still reads
@@ -615,20 +679,15 @@
     const proseText = isLight ? 'var(--color-base-700)' : 'var(--color-base-300)';
     const ageText = isLight ? 'var(--color-base-400)' : 'var(--color-base-500)';
 
-    const effectsOn = opts.transparent || !!opts.canvasScript;
-    const structural = effectsOn
-      ? `
-  ${opts.transparent ? 'body { background: transparent !important; }' : ''}
-  .app, main, main nav { background: transparent !important; }`
-      : '';
-
     return `<!DOCTYPE html>
 <html dir="ltr" class="${htmlClass}" data-theme="${htmlClass}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>${logoRule}</style>
+<style id="theme-vars">
+${inStyle(parts.css['theme-vars'])}
+</style>
 <style>
 :root {
-${varLines}
 ${baseLines}
 }
 /* In a layer, below those of Open WebUI's own rules (mock/open-webui.js) */
@@ -822,7 +881,7 @@ nav.is-new .nav-chat-menu { display: none; }
 .modal.tdp-modal.page { padding: 0; background: none; overflow: hidden; }
 /* its parts too: some ask to be visible, as a message's buttons do in Accessibility Mode */
 body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .app * { visibility: hidden !important; }
-.set-panel { position: relative; width: 100%; height: 100dvh; display: flex; background: ${effectsOn ? 'transparent' : bg}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; }
+.set-panel { position: relative; width: 100%; height: 100dvh; display: flex; background: ${bg}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-100)'}; overflow: hidden; }
 .set-nav { width: 245px; flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; padding-top: 4px; border-right: 1px solid ${borderSubtle}; background: ${sidebarBg}; }
 .set-back, .set-search { display: flex; align-items: center; gap: 6px; height: 28px; margin: 4px 8px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-base-${isLight ? '600' : '400'}); cursor: pointer; flex-shrink: 0; }
 .set-back:hover { color: var(--color-base-${isLight ? '900' : '100'}); }
@@ -904,7 +963,9 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .td-accents-head span { cursor: pointer; }
 .td-accents-head output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
 .td-accents { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.td-accent { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--td-line); border-radius: 16px; }
+.td-in-app { width: fit-content; margin: 0 0 12px; }
+.td-accent small { order: 1; flex-basis: 100%; color: var(--td-muted, inherit); opacity: 0.8; font-size: 0.65rem; }
+.td-accent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--td-line); border-radius: 16px; }
 .td-accent.on { border-color: var(--td-accent); }
 .td-accent code { flex: 1; font: 500 0.625rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-text); }
 .td-auto { padding: 4px; border: 0; background: none; border-radius: 6px; font-size: 0.875rem; line-height: 1; opacity: 0.4; }
@@ -1080,21 +1141,23 @@ nav .nav-toggle, nav .nav-newchat { display: none; }
 <style>
 ${PAGES.style()}
 </style>
+<style id="theme-through">
+${parts.css['theme-through']}
+</style>
 <style>
-${structural}
+${accentCss(isLight ? 'light' : 'dark')}
 </style>
 <style id="theme-surfaces">
-${opts.surfaces || ''}
+${inStyle(parts.css['theme-surfaces'])}
 </style>
 <style id="theme-gradient">
-${gradientCss(opts.gradient)}
+${inStyle(parts.css['theme-gradient'])}
 </style>
 <style id="theme-customCss">
-${safeCSS}
+${inStyle(parts.css['theme-customCss'])}
 </style>
 </head>
-<body data-initial-chat="${esc(opts.initialChat || 'default')}" data-sidebar-collapsed="${opts.initialCollapsed ? '1' : '0'}" data-effects="${[opts.canvasScript && 'canvas', opts.gradient && 'gradient', opts.transparent && 'page'].filter(Boolean).join(' ')}">
-${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;"></canvas>' : ''}
+<body data-initial-chat="${esc(opts.initialChat || 'default')}" data-sidebar-collapsed="${opts.initialCollapsed ? '1' : '0'}" data-effects="${parts.effects}">
 <div class="app">
   <div class="sidebar-rail h-full">
     <div class="rail-group">
@@ -1223,18 +1286,11 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
   }
 })();
 </script>
-${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.stringify(opts.canvasScript).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="cfx-src">${JSON.stringify(parts.canvasScript).replace(/</g, '\\u003c')}</script>
 <script>
+// The theme's animation. Another theme brings another one, or none
 (function () {
-  var el = document.getElementById('cfx-src');
-  var canvas = document.getElementById('owui-theme-canvas-bg');
-  if (!el || !canvas) return;
   var report = function (text) { try { parent.postMessage({ __tdpPreview: true, kind: 'status', text: text }, '*'); } catch (e) {} };
-  if (!canvas.transferControlToOffscreen) { report('Live Canvas FX preview needs a browser with OffscreenCanvas support.'); return; }
-  var src;
-  try { src = JSON.parse(el.textContent); } catch (e) { return; }
-  // A frame that was just added can run this before it has a size, and a
-  // script started at 0x0 can divide by it, so wait until it has one
   var px = null;
   var toRgb = function (value) {
     if (!px) { var c = document.createElement('canvas'); c.width = c.height = 1; px = c.getContext('2d', { willReadFrequently: true }); }
@@ -1277,22 +1333,34 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     });
     return { type: 'theme', mode: mode, dark: dark, hue: hue, chroma: chroma / 1000, colors: colors, rgb: rgb, ramp: ramp };
   }
-  // What the mock chat says about itself (see sendContext), kept until the
-  // worker starts
+  // What the mock chat says about itself (see sendContext), kept for the next
+  // worker too
   var toWorker = null, waiting = null;
   window.addEventListener('tdp-context', function (e) {
     var m = Object.assign({ type: 'context' }, e.detail);
     if (toWorker) toWorker(m);
-    else if (!('exactTokens' in m)) waiting = m;
+    if (!('exactTokens' in m)) waiting = m;
   });
+  var stop = null;
+  window.__tdpAnimation = function (src) {
+  if (stop) stop();
+  stop = null;
+  if (!src) return;
+  var canvas = document.createElement('canvas'), worker = null, ended = false, listening = new AbortController();
+  canvas.id = 'owui-theme-canvas-bg';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;';
+  document.body.prepend(canvas);
+  stop = function () { ended = true; toWorker = null; listening.abort(); if (worker) worker.terminate(); canvas.remove(); };
+  if (!canvas.transferControlToOffscreen) { report('Live Canvas FX preview needs a browser with OffscreenCanvas support.'); return; }
+  var hear = function (name, run, how) { window.addEventListener(name, run, Object.assign({ signal: listening.signal }, how)); };
+  // A frame that was just added can run this before it has a size, and a
+  // script started at 0x0 can divide by it, so wait until it has one
   var started = false;
   var start = function () {
     if (started || !window.innerWidth || !window.innerHeight) return;
     started = true;
-    window.removeEventListener('resize', start);
     canvas.width = window.innerWidth; canvas.height = window.innerHeight;
     var url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
-    var worker;
     try { worker = new Worker(url); } catch (e) { report('Could not start the animation worker: ' + e.message); return; }
     worker.onerror = function (e) { report('Script error: ' + (e.message || 'the animation failed to run.')); };
     var off = canvas.transferControlToOffscreen();
@@ -1313,27 +1381,29 @@ ${opts.canvasScript ? `<script type="application/json" id="cfx-src">${JSON.strin
     };
     wpost({ type: 'init', canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, theme: theme() }, [off]);
     toWorker = wpost;
-    if (waiting) { wpost(waiting); waiting = null; }
-    window.addEventListener('tdp-palette', function () {
+    if (waiting) wpost(waiting);
+    hear('tdp-palette', function () {
       var before = lastTheme, t = theme();
       if (t && lastTheme !== before) wpost(t);
     });
     var pend = null, raf = null;
-    var pump = function () { raf = null; if (pend) { wpost(pend); pend = null; } };
+    var pump = function () { raf = null; if (pend && !ended) { wpost(pend); pend = null; } };
     var qm = function (x, y) { pend = { type: 'mousemove', x: x, y: y }; if (!raf) raf = requestAnimationFrame(pump); };
     var xy = function (e) { try { return { x: e.clientX, y: e.clientY }; } catch (err) { return null; } };
-    window.addEventListener('mousemove', function (e) { var p = xy(e); if (p) qm(p.x, p.y); }, { passive: true });
-    window.addEventListener('click', function (e) { var p = xy(e); if (p) wpost({ type: 'click', x: p.x, y: p.y }); }, true);
-    window.addEventListener('mousedown', function (e) { var p = xy(e); if (p) wpost({ type: 'mousedown', x: p.x, y: p.y }); }, true);
-    window.addEventListener('mouseup', function (e) { var p = xy(e); if (p) wpost({ type: 'mouseup', x: p.x, y: p.y }); }, true);
-    window.addEventListener('touchstart', function (e) { try { var t = e.touches[0]; if (t) wpost({ type: 'mousedown', x: t.clientX, y: t.clientY }); } catch (err) {} }, { passive: true });
-    window.addEventListener('touchmove', function (e) { try { var t = e.touches[0]; if (t) qm(t.clientX, t.clientY); } catch (err) {} }, { passive: true });
-    window.addEventListener('resize', function () { if (window.innerWidth && window.innerHeight) wpost({ type: 'resize', width: window.innerWidth, height: window.innerHeight }); });
+    hear('mousemove', function (e) { var p = xy(e); if (p) qm(p.x, p.y); }, { passive: true });
+    hear('click', function (e) { var p = xy(e); if (p) wpost({ type: 'click', x: p.x, y: p.y }); }, { capture: true });
+    hear('mousedown', function (e) { var p = xy(e); if (p) wpost({ type: 'mousedown', x: p.x, y: p.y }); }, { capture: true });
+    hear('mouseup', function (e) { var p = xy(e); if (p) wpost({ type: 'mouseup', x: p.x, y: p.y }); }, { capture: true });
+    hear('touchstart', function (e) { try { var t = e.touches[0]; if (t) wpost({ type: 'mousedown', x: t.clientX, y: t.clientY }); } catch (err) {} }, { passive: true });
+    hear('touchmove', function (e) { try { var t = e.touches[0]; if (t) qm(t.clientX, t.clientY); } catch (err) {} }, { passive: true });
+    hear('resize', function () { if (window.innerWidth && window.innerHeight) wpost({ type: 'resize', width: window.innerWidth, height: window.innerHeight }); });
   };
-  window.addEventListener('resize', start);
-  (function wait() { start(); if (!started) requestAnimationFrame(wait); })();
+  hear('resize', start);
+  (function wait() { if (ended) return; start(); if (!started) requestAnimationFrame(wait); })();
+  };
+  try { window.__tdpAnimation(JSON.parse(document.getElementById('cfx-src').textContent)); } catch (e) {}
 })();
-</script>` : ''}
+</script>
 <script>
 (function () {
   var post = function (kind, data) {
@@ -2614,8 +2684,8 @@ ${DRAW.script()}
     if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
     if (designer.part === 'lch') {
       return '<div class="td-title td-bar"><span class="td-name">Core Palette</span><label class="td-switch" data-tip="Enable or disable the generated color palette for this mode"><input type="checkbox" data-palette-on> Enabled</label></div><div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
-        '<div class="td-accents-head"><span data-accents-reset data-tip="Double-click to reset all three to automatic">Accent Colors</span><output data-accents></output></div><div class="td-accents">' + ACCENTS.map(function (a) {
-          return '<div class="td-accent"><code>' + a[1] + '</code><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label></div>';
+        '<div class="td-accents-head"><span data-accents-reset data-tip="Double-click to reset all three to automatic">Accent Colors</span><output data-accents></output></div><label class="td-switch td-in-app" data-tip="Color parts of Open WebUI itself with the accents: links, switches, the Send button and what is selected"><input type="checkbox" data-accents-in-app> Use accents in Open WebUI</label><div class="td-accents">' + ACCENTS.map(function (a) {
+          return '<div class="td-accent"><code>' + a[1] + '</code><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label><small></small></div>';
         }).join('') + '</div>' +
         '<div class="td-row"><button type="button" class="td-btn" data-random>✦ Randomize</button></div></div>' +
         '<div style="height:22px"></div>' + title('OKLCH Tonal Ramp') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i>'; }).join('') + '</div>';
@@ -2655,11 +2725,13 @@ ${DRAW.script()}
     var isOn = host.querySelector('[data-palette-on]');
     if (isOn && now.auto) {
       isOn.checked = now.paletteEnabled;
+      host.querySelector('[data-accents-in-app]').checked = now.accentsInApp;
       ACCENTS.forEach(function (a, i) {
         var input = host.querySelector('[data-accent="' + a[0] + '"]'), color = now[a[0]] || now.auto[i], row = input.closest('.td-accent');
         if (input.value !== color) input.value = color;
         row.classList.toggle('on', !!now[a[0]]);
         input.previousElementSibling.textContent = now[a[0]] ? '' : 'Auto';
+        row.querySelector('small').textContent = now.accentUses[i].join(' · ') || 'Not used by this theme';
       });
       var set = ACCENTS.filter(function (a) { return now[a[0]]; }).length;
       host.querySelector('[data-accents]').textContent = set ? set + ' set' : 'Auto';
@@ -2765,6 +2837,7 @@ ${DRAW.script()}
       if (set.slide) change[set.slide] = Number(e.target.value);
       else if (set.accent) change[set.accent] = e.target.value;
       else if (set.paletteOn !== undefined) change.paletteEnabled = e.target.checked;
+      else if (set.accentsInApp !== undefined) change.accentsInApp = e.target.checked;
       else return;
       pick(change);
     });
@@ -2848,6 +2921,7 @@ ${DRAW.script()}
 // What the page around this frame says: the text size, the palette and other parts of the theme
 (function () {
   var root = document.documentElement;
+  root.toggleAttribute('data-accents', getComputedStyle(root).getPropertyValue('--tdp-accents-in-app').trim() === '1');
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || d.__tdpPreview !== true) return;
@@ -2862,12 +2936,29 @@ ${DRAW.script()}
         var v = d.vars[k];
         if (/^--(color-gray-\\d+|app-base-\\d+|app-bg|app-fg|tdp-accent(-2|-3)?)$/.test(k) && typeof v === 'string' && !/[;{}<]/.test(v)) { if (!window.__tdpHold || !window.__tdpHold(k, v)) root.style.setProperty(k, v); }
         else if (/^--tdp-(hue|chroma)$/.test(k) && isFinite(Number(v))) root.style.setProperty(k, String(Number(v)));
+        else if (k === '--tdp-accents-in-app') root.toggleAttribute('data-accents', v === '1');
       });
       window.dispatchEvent(new Event('tdp-palette'));
     } else if (d.kind === 'css' && /^theme-/.test(d.id) && typeof d.css === 'string') {
       // A part of the theme, such as the gradient, while somebody changes it
       var style = document.getElementById(d.id);
       if (style && style.tagName === 'STYLE') style.textContent = d.css;
+    } else if (d.kind === 'theme' && e.source === parent) {
+      // Another theme in the same mode. What was pushed onto <html> is of the one before,
+      // unless a person's own colors are on, which stay
+      var own = window.__tdpForget && window.__tdpForget();
+      Array.from(root.style).forEach(function (k) {
+        if (/^--(color-gray-\\d+|app-base-\\d+|tdp-.*)$/.test(k) || (!own && /^--app-(bg|fg)$/.test(k))) root.style.removeProperty(k);
+      });
+      Object.keys(d.css).forEach(function (id) {
+        var style = document.getElementById(id);
+        if (style.textContent !== d.css[id]) style.textContent = d.css[id];
+      });
+      root.toggleAttribute('data-accents', getComputedStyle(root).getPropertyValue('--tdp-accents-in-app').trim() === '1');
+      document.body.dataset.effects = d.effects;
+      window.__tdpAnimation(d.canvasScript);
+      window.dispatchEvent(new Event('tdp-effects'));
+      window.dispatchEvent(new Event('tdp-palette'));
     }
   });
 })();
@@ -2876,8 +2967,9 @@ ${DRAW.script()}
 ${PAGES.script()}
 </script>
 <script>
-// Last, as the frame before this one goes away on it
 try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e) {}
+// The frame before this one goes away once this one is drawn
+requestAnimationFrame(function () { requestAnimationFrame(function () { try { parent.postMessage({ __tdpPreview: true, kind: 'drawn' }, '*'); } catch (e) {} }); });
 </script>
 </body>
 </html>`;
@@ -2932,10 +3024,13 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     lookCode,
     readLook,
     lookNow,
+    accentRules: { BLUES, ACCENTED },
+    accentUses,
     followsTheme,
     gradientLayers,
     applyGradientToEl,
     buildMockSrcdoc,
+    themeParts,
     mountMockFrame,
     supportsFx,
     mountEngineFrame,

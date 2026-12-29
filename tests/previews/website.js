@@ -35,6 +35,32 @@ const checks = [];
 const check = (name, found, wanted) => checks.push({ name, found, wanted });
 const theme = (settings) => ({ ...Format.freshMode(), ...settings });
 
+// ── The accents in Open WebUI ──
+
+{
+  const whole = (accentsInApp) => Css.sections({ dark: theme({ accentsInApp }), light: theme({ accentsInApp }) }).vars;
+  const off = whole(false), on = whole(true), { BLUES, ACCENTED } = Engine.accentRules;
+  for (const title of ['DARK', 'LIGHT']) {
+    const css = (on.split(`/* --- ${title} MODE ACCENTS --- */\n`)[1] || '').split('@media')[0];
+    check(`${title}: the shades in place of the blues`, [...css.matchAll(/^  (--color-(?:blue|sky)-\d+): (.*) !important;$/gm)].map(([, name, value]) => [name, value]), BLUES);
+    const rules = css.split('}\n}\n')[1].trim().split('\n'), here = ' :where(body:not(#tool-body)) ', scope = rules[0].split(here)[0];
+    check(`${title}: the rules with the accents`, rules, ACCENTED.map(([places, what]) => `${places.map((place) => scope + here + place).join(', ')} { ${what} }`));
+  }
+  check('without the switch there are none', /ACCENTS|tdp-on-accent/.test(off), false);
+  const SCRIPT = "onmessage = (e) => { if (e.data.type === 'theme') draw(e.data.colors.accent, e.data.colors.accent3); }; // accent2";
+  for (const [what, settings] of Object.entries({
+    nothing: {}, 'an animation': { canvasEnabled: true, canvasScript: SCRIPT }, 'one that is off': { canvasScript: SCRIPT },
+    'one with colors of its own': { canvasEnabled: true, canvasScript: 'const accent = 1;' },
+    'custom CSS': { customCssEnabled: true, customCSS: 'a { color: var( --tdp-accent-2 ); } /* var(--tdp-accent) */' }, 'CSS that is off': { customCssEnabled: false, customCSS: 'a { color: var(--tdp-accent); }' },
+    'Manual Overrides': { manualOverridesEnabled: true, manualOverrides: '--x: var(--tdp-accent-3);' }, 'the switch': { accentsInApp: true, customCssEnabled: true, customCSS: 'a { color: var(--tdp-accent); }' },
+  })) check(`what uses the accents: ${what}`, Engine.accentUses(theme(settings)), Object.values(Css.accentUses(theme(settings))));
+  for (const mode of [theme({}), theme({ accentsInApp: true, accent: '#ff8800' }), theme({ paletteEnabled: false, accent3: '#00aaff', accentsInApp: true })]) {
+    const { paletteEnabled, accent, accent2, accent3, accentsInApp } = mode;
+    check('the same out of a link', Engine.readLook(Engine.lookCode(mode)), { paletteEnabled, accentsInApp, accent, accent2, accent3 });
+  }
+  check('a link from before the switch', Engine.readLook('on.ff8800..'), { paletteEnabled: true, accentsInApp: false, accent: '#ff8800', accent2: '', accent3: '' });
+}
+
 // ── Gradients ──
 
 const STOPS = [{ color: '#0f0c29', position: 0 }, { color: '#24243e', position: 100 }, { color: '#302b63', position: 40 }];
@@ -164,12 +190,12 @@ function told(settings, name) {
   for (const [, key, value] of html.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)) variables[key] ??= value;
   const computed = (key) => (variables[key] || '').replace(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/, (_, other, fallback) => computed(other) || fallback || '');
   let first = null;
-  const element = (id) => ({ textContent: '"a script"', transferControlToOffscreen: () => ({ id }) });
+  const element = (id) => ({ textContent: '"a script"', transferControlToOffscreen: () => ({ id }), style: {}, remove() {} });
   const frame = {
-    document: { getElementById: element, createElement: canvas, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1] } },
+    document: { getElementById: element, createElement: () => Object.assign(canvas(), element('new')), body: { prepend() {} }, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1] } },
     getComputedStyle: () => ({ getPropertyValue: computed }),
     Worker: class { postMessage(message) { first ??= message; } },
-    Blob, URL: { createObjectURL: () => '' }, navigator: { language: 'en' }, console,
+    Blob, AbortController, URL: { createObjectURL: () => '' }, navigator: { language: 'en' }, console,
     innerWidth: 800, innerHeight: 600, addEventListener() {}, removeEventListener() {}, requestAnimationFrame() {},
   };
   frame.window = frame;
