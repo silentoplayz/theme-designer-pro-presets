@@ -114,7 +114,7 @@ module.exports = {
     const state = () => t.page.evaluate(() => [[...document.querySelectorAll('#bg-seg .is-on')].map((b) => b.dataset.bg), document.querySelector('#fx-pick [data-own]').getAttribute('aria-selected'), document.querySelector('#grad-pick [aria-pressed="true"]').dataset.file]);
     const want = [['gradient', 'fx'], 'true', 'neon_drift.json'];
     t.is('what is on', await state(), want);
-    await t.page.waitForTimeout(400); // a save waits that long
+    await t.until('the save', async () => await t.page.evaluate(() => /neon_drift/.test(localStorage.getItem('tdp-studio'))));
     const saved = await t.page.evaluate(() => localStorage.getItem('tdp-studio'));
     await t.page.evaluate(() => localStorage.clear());
     await t.page.goto(t.page.url().split('#')[0] + '?link#s=' + Buffer.from(saved).toString('base64url'));
