@@ -52,12 +52,12 @@ People keep asking what the opacity sliders in **Surfaces** do. This is all of i
 
 ![The same sidebar solid, at 70% with blur, and at 35% without blur](/pictures/glass)
 
-Without blur you read two things at once. That's why ours is the one in the middle.
+At 35% you read two things at once. At 70% you don't, with blur or without.
 + 👏 2 mine
 
 ## You, 18d 16:40
-Teal or something new for next year?
+Stay with our quiet teal next year, or something new?
 
 ## Mia Chen, 18d 16:52
-Teal with less of it. Chroma 20 instead of 30. [Have a look](/palette/192-20-15)
+Stay. Nobody has got tired of it since autumn. [Have a look](/palette/192-20-15)
 + 👍 2

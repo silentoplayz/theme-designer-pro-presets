@@ -1,3 +1,3 @@
 ---
-theme_designer_pro: You, 1d, event
+theme_designer_pro: You, 26d, event
 ---

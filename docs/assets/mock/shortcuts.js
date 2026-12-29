@@ -55,6 +55,7 @@ window.TDPMock.add({
       'Navigate to Previous Chat': () => chat(-1),
       'Navigate to Next Chat': () => chat(1),
       'Toggle Sidebar': () => window.__tdpSidebar(),
+      'Toggle Controls': last('#chat-controls-button'),
       'Focus Chat Input': () => [...document.querySelectorAll('[data-composer-id] [contenteditable="true"]')].find((it) => it.offsetParent)?.focus(),
       'Copy Last Response': last('.message-listitem [data-do="copy"]'),
       'Copy Last Code Block': last('.message-listitem [data-do="copy-code"]'),

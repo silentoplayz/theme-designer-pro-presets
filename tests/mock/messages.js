@@ -51,7 +51,7 @@ module.exports = {
   },
   async 'a tool call waits for Allow, the reply goes on after it, and Continue adds to it'(t) {
     let frame = await open(t, 'research');
-    const call = '[data-tool="save_palette"] ', end = '.message-listitem:last-child .msg-text:last-child';
+    const call = '[data-tool="write_note"] ', end = '.message-listitem:last-child .msg-text:last-child';
     await frame.click(call + '[data-do="allow"]');
     await written(t, frame);
     await frame.click(call + '[data-do="fold"]');
@@ -91,5 +91,51 @@ module.exports = {
     await frame.click('.message-listitem:first-child [data-do="edit"]');
     await closes('.edit-form');
     t.is('the keys that went on', await frame.evaluate(() => window.__out), 0);
+  },
+  async 'several models answer side by side, each keeps what followed it, and their replies are merged'(t) {
+    let frame = await t.mock();
+    const last = '.message-listitem:last-child ', cards = '.side-card', current = (f) => f.evaluate(() => [...document.querySelectorAll('.side-card')].map((card) => card.getAttribute('aria-current') || ''));
+    await frame.evaluate(() => { Object.assign(window.__tdpMessages.compare, { on: true, more: ['Color Coach'] }); window.__tdpChat.send('Which hue is calm?', {}); });
+    // The mode changes in the middle of the replies, and the whole of both is there
+    frame = await t.mode('light');
+    await written(t, frame);
+    t.is('who answers', await frame.locator(cards + ' .ai-model').allTextContents(), ['Preview Model', 'Color Coach']);
+    t.is('the one that counts', await current(frame), ['true', '']);
+    if (await frame.locator('.message-listitem').count() !== 6) throw new Error('not one row for both');
+    await frame.click(last + '[data-do="merge"]');
+    await written(t, frame);
+    if (!(await frame.textContent('.merged')).includes('Put together')) throw new Error('nothing merged');
+    await frame.evaluate(() => { window.__tdpMessages.compare.on = false; window.__tdpChat.send('And which one is loud?', {}); });
+    await written(t, frame);
+    t.is('the messages after the first one', await rows(frame), 8);
+    await frame.locator(cards).nth(1).click({ position: { x: 90, y: 8 } });
+    t.is('the messages after the other one', [await rows(frame), await current(frame)], [6, ['', 'true']]);
+    await frame.locator(cards).nth(1).locator('[data-do="regenerate"]').click();
+    await frame.click('[data-how="concise"]');
+    await written(t, frame);
+    t.is('the versions of one reply', await frame.locator(`${cards} ${shown} .branch-count`).allTextContents(), ['1/1', '2/2']);
+    await frame.locator(cards).nth(0).click({ position: { x: 90, y: 8 } });
+    t.is('the messages after the first one again', await rows(frame), 8);
+  },
+  async 'a table is saved as a CSV file'(t) {
+    const frame = await open(t, 'research');
+    await frame.locator('table').first().hover();
+    const [file] = await Promise.all([t.page.waitForEvent('download'), frame.locator('[data-do="csv"]').first().click()]);
+    if (!/^table-.+\.csv$/.test(file.suggestedFilename())) throw new Error('the file is ' + file.suggestedFilename());
+  },
+  async 'HTML in a code block opens as a page beside the chat, and Read Aloud goes on and off'(t) {
+    const frame = await t.mock(), last = `.message-listitem:last-child ${shown} `;
+    const speaks = () => frame.getAttribute(last + '[data-do="speak"]', 'aria-pressed');
+    // There may be no voice where this runs
+    await frame.evaluate(() => { speechSynthesis.speak = (said) => { window.__said = said; }; });
+    await frame.click(last + '[data-do="speak"]');
+    t.is('what is read', [await speaks(), (await frame.evaluate(() => window.__said.text)).startsWith('Exactly.')], ['true', true]);
+    await frame.evaluate(() => window.__said.onend({}));
+    t.is('Read Aloud at the end', await speaks(), 'false');
+    await frame.click(last + '[data-do="edit"]');
+    await frame.fill('.edit-form textarea', '```html\n<h1>Teal</h1>\n```');
+    await frame.click('.edit-form #save-edit-message-button');
+    await frame.click(last + '[data-do="preview"]');
+    await t.until('the page', async () => { for (const one of t.page.frames()) if (await one.evaluate(() => document.querySelector('h1')?.textContent === 'Teal' && !window.__tdpPages).catch(() => false)) return true; return 'not there'; });
   },
 };

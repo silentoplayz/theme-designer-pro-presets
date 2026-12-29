@@ -183,7 +183,7 @@ const chats = list('chats', '.md').map((name) => {
     else if (who === 'Next') next = text.trim().split('\n').map((line) => line.replace(/^- /, ''));
     else rows.push({ you: who === 'You', text: text.trim() });
   }
-  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), ...(head.access && { access: accessOf(head.access, where, 'You') }), rows, next };
+  return { key: base(name), title: head.title, folder: head.folder || '', days: Number(head.days), made: Number(head.made), ...(head.archived && { archived: true }), ...(head.access && { access: accessOf(head.access, where, 'You') }), rows, next };
 });
 
 // ── Tasks and teams ──

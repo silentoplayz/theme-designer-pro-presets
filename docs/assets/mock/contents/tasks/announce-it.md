@@ -1,12 +1,12 @@
 ---
 title: Announce the new theme before it's on
 folder: seasonal
-number: 13
+number: 14
 status: todo
 priority: medium
 by: You
 for: Mia Chen
-due: 10
+due: 5
 tags: writing
 age: 1d
 made: 3d

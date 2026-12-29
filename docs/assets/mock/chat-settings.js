@@ -26,7 +26,7 @@ body.widescreen .set-scroll:not(.wide, :has(.set-own)) { padding: 0 20px; }
     let now = {};
     function read() {
       now = {
-        direction: pref('Chat Direction', 'Auto'), wide: pref('Widescreen Mode', false),
+        direction: pref('Chat Direction', 'Auto'), wide: pref('Widescreen Mode', true),
         bubble: pref('Chat Bubble UI', true),
         name: pref('Display the Username Instead of You in the Chat', false) && T.pref('Profile/Name', T.me, 'p:Profile').trim() || 'You',
         user: pref('Render Markdown in User Messages', true), assistant: pref('Render Markdown in Assistant Messages', true),
@@ -140,6 +140,10 @@ body.widescreen .set-scroll:not(.wide, :has(.set-own)) { padding: 0 20px; }
       rows.forEach(dress);
     }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('tdp:pref', all);
+    // A reply that has come to its end. preview.js says so for the scripts of a theme
+    window.addEventListener('tdp-context', (e) => {
+      if (e.detail?.source === 'socket' && pref('Auto-Copy Response to Clipboard', false)) [...document.querySelectorAll('.message-listitem [data-do="copy"]')].filter((it) => it.offsetParent).at(-1)?.click();
+    });
     all();
   },
 });

@@ -50,6 +50,8 @@
     add: line('<path d="M12 4.5v15m7.5-7.5h-15"></path>', 2),
     cloud: line('<path d="M12 4C6 4 6 8 6 10C4.33333 10 1 11 1 15C1 19 4.33333 20 6 20H18C19.6667 20 23 19 23 15C23 11 19.6667 10 18 10C18 8 18 4 12 4Z"></path>', 2),
     server: line('<path d="M3 5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V9C21 10.1046 20.1046 11 19 11H5C3.89543 11 3 10.1046 3 9V5Z"></path><path d="M3 15C3 13.8954 3.89543 13 5 13H19C20.1046 13 21 13.8954 21 15V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V15Z"></path><path d="M7 7H7.01M7 17H7.01"></path>', 2),
+    'upload-tray': line('<path d="M4 16v4h16v-4M12 3v12"></path><path d="m8 7 4-4 4 4"></path>'),
+    split: line('<path d="M3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z"></path><path d="M12 3V21"></path>'),
     ring: line('<circle cx="10" cy="10" r="7.5" opacity="0.3"></circle>', 2.5).replace('0 0 24 24', '0 0 20 20'),
     // The signs of files (chat/FileNav/Icon.svelte), by what fileKind() says below
     'file-empty-page': line('<path stroke-width="2" d="M13.5 2.75H6.75A2.25 2.25 0 0 0 4.5 5v14a2.25 2.25 0 0 0 2.25 2.25h10.5A2.25 2.25 0 0 0 19.5 19V8.75Z"></path><path stroke-width="2" d="M13.5 2.75V7a1.75 1.75 0 0 0 1.75 1.75h4.25"></path>'),
@@ -65,6 +67,7 @@
     'file-csv': line('<path d="M4 5.6C4 5.26863 4.26863 5 4.6 5H19.4C19.7314 5 20 5.26863 20 5.6V18.4C20 18.7314 19.7314 19 19.4 19H4.6C4.26863 19 4 18.7314 4 18.4V5.6Z"></path><path d="M4 10H20M4 14H20M10 5V19M15 5V19"></path><text x="12" y="13.5" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none">CSV</text>'),
     info: line('<path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"></path>'),
     down: line('<path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>', 2.5),
+    compare: line('<path d="M13.8476 13.317L9.50515 18.2798C8.70833 19.1905 7.29167 19.1905 6.49485 18.2798L2.15238 13.317C1.49259 12.563 1.49259 11.437 2.15238 10.683L6.49485 5.72018C7.29167 4.80952 8.70833 4.80952 9.50515 5.72017L13.8476 10.683C14.5074 11.437 14.5074 12.563 13.8476 13.317Z"></path><path d="M13 19L17.8844 13.3016C18.5263 12.5526 18.5263 11.4474 17.8844 10.6984L13 5"></path><path d="M17 19L21.8844 13.3016C22.5263 12.5526 22.5263 11.4474 21.8844 10.6984L17 5"></path>', 2),
     stop: filled('0 0 24 24', '<path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 01-1.313-1.313V9.564z" clip-rule="evenodd"></path>'),
     image: line('<path d="M21 7.6V20.4C21 20.7314 20.7314 21 20.4 21H7.6C7.26863 21 7 20.7314 7 20.4V7.6C7 7.26863 7.26863 7 7.6 7H20.4C20.7314 7 21 7.26863 21 7.6Z"></path><path d="M18 4H4.6C4.26863 4 4 4.26863 4 4.6V18"></path><path d="M7 16.8L12.4444 15L21 18"></path><path d="M16.5 13C15.6716 13 15 12.3284 15 11.5C15 10.6716 15.6716 10 16.5 10C17.3284 10 18 10.6716 18 11.5C18 12.3284 17.3284 13 16.5 13Z"></path>'),
     'eye-off': line('<path d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"></path>', 2),
@@ -109,17 +112,17 @@
 
   // Placeholder.svelte: the greeting, the message box (preview.js moves it into .ph-input-slot) and Activity
   const home = `
-<div class="owui home-page"><div class="@container flex h-full w-full items-center"><div class="w-full m-auto max-w-[58rem] overflow-x-clip px-1 md:@3xl:px-20 py-24 text-center">
+<div class="owui home-page relative"><div class="@container flex h-full w-full items-center"><div class="w-full m-auto max-w-[58rem] overflow-x-clip px-1 md:@3xl:px-20 py-24 text-center">
   <div data-home="temporary"></div>
-  <div class="-mx-0.5"><div class="text-start"><div role="list" class="isolate flex flex-col gap-2.5" aria-label="Widgets">
-    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="py-2 text-center text-3xl text-base-800 dark:text-base-100" data-home="greeting"></div></div></div>
-    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="relative px-0.5 text-base font-normal pt-2">
+  <div class="-mx-0.5"><div class="text-start" style="margin-bottom: -10px"><div role="list" class="isolate grid [overflow-anchor:none]" aria-label="Widgets" data-widgets style="column-gap: 10px; grid-auto-rows: 1px">
+    <div role="listitem" data-id="greeting" class="relative transition-opacity"><div class="group/widget relative h-full w-full"><div class="flex h-full w-full flex-col justify-center" data-inner><div data-fits><div class="py-2 text-center text-3xl text-base-800 dark:text-base-100" data-home="greeting"></div></div></div></div></div>
+    <div role="listitem" data-id="composer" class="relative transition-opacity"><div class="group/widget relative h-full w-full"><div class="flex h-full w-full flex-col justify-center" data-inner><div data-fits><div class="relative px-0.5 text-base font-normal pt-2">
       <div aria-hidden="true" class="pointer-events-none absolute -inset-x-8 -inset-y-3 rounded-[3rem] bg-base-0/40 blur-2xl dark:hidden"></div>
       <div class="relative ph-input-slot"></div>
-    </div></div></div>
-    <div role="listitem"><div class="group/widget relative h-full w-full"><div class="h-full px-5 py-2.5" data-home="activity"></div></div></div>
+    </div></div></div></div></div>
+    <div role="listitem" data-id="activity" class="relative transition-opacity"><div class="group/widget relative h-full w-full"><div class="h-full px-5 py-2.5" data-inner data-home="activity"></div></div></div>
   </div></div></div>
-</div></div></div>`;
+</div></div><div class="absolute end-3 bottom-3" data-home="menu"></div></div>`;
 
   Object.assign(window.TDPMock, { box, home });
   window.TDPMock.add({
@@ -130,15 +133,22 @@
   .input-wrap { width: 100%; }
   main > .input-wrap, .side-box { padding-bottom: 0.5rem; }
   .home-page { flex: 1 0 auto; display: grid; }
+  .drop-cover { position: fixed; z-index: 50; pointer-events: none; }
   .box-picks svg { stroke-width: 1.75; }
   .box-find > svg { stroke-width: 2; }
   .box-picks svg.size-3\\.5 { stroke-width: 2; }
-  .activity-list { height: 11.4rem; }
+  .activity-list { flex: 1; min-height: 0; }
+  .clock-second { transform-origin: 50px 50px; animation: clock-sweep 60s linear infinite; }
+  [data-widgets] > [hidden] { display: none; }
+  .home-text > :first-child { margin-top: 0; }
+  .home-text :is(h1, h2, h3) { font-size: 0.875rem; margin: 0.5rem 0 0.25rem; }
+  .home-text :is(p, ul, ol, li) { font-size: 0.8125rem; line-height: 1.25rem; margin: 0 0 0.375rem; }
   .box-bar { min-height: 14%; }
   .box-fly { animation: box-fly 0.15s cubic-bezier(0.33, 1, 0.68, 1); }
   .box-fly.back { --from: -20px; }
   #suggestions-container { position: fixed; z-index: 9999; }
 }
+@keyframes clock-sweep { to { transform: rotate(360deg); } }
 @keyframes box-fly { from { opacity: 0; transform: translateX(var(--from, 20px)); } }
 .call-active { box-shadow: 0 0 8px 2px rgb(0 0 0 / 0.25), 0 0 20px 4px rgb(0 0 0 / 0.15); }
 .dark .call-active { box-shadow: 0 0 8px 2px rgb(255 255 255 / 0.4), 0 0 20px 4px rgb(255 255 255 / 0.25); }
@@ -153,10 +163,7 @@
       const phone = () => window.matchMedia('(max-width: 767px)').matches;
       const has = (text, part) => text.toLowerCase().includes(part.trim().toLowerCase());
 
-      const BASE = [
-        { name: 'Preview Model', about: 'Shows your theme on a chat before you install it.' }, { name: 'Preview Model Mini', about: 'The same in fewer words.' },
-        { name: 'Reasoning Model' }, { name: 'Vision Model' }, { name: 'Local Model', size: '8B' },
-      ];
+      const BASE = T.baseModels;
       // What the visitor finds and makes in the workspace and the library. Their pages start
       // after this part, so it is asked for only when it is needed
       const made = (kind) => ((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on);
@@ -164,14 +171,17 @@
         const all = T.stored('library'), kept = (page, list, type) => (T.has(page) ? (list || []).map((it) => ({ name: it.title, type, at: it.at })) : []);
         return [...kept('Notes', all.notes, 'Note'), ...kept('Canvas', all.canvases, 'Canvas'), ...kept('Artifacts', all.artifacts, 'Artifact')].sort((a, b) => b.at - a.at).map(({ name, type }) => ({ name, type }));
       };
-      const models = () => [...BASE, ...made('models').map(({ name, about, prompts }) => ({ name, about, prompts }))];
+      const models = () => T.models().map(({ name, about, size, prompts }) => ({ name, about, size, prompts }));
       const FILES = [['palette-notes.md', 2148], ['brand-guidelines.pdf', 418304], ['dark-mode-screenshot.png', 96512], ['theme-export.json', 5321]];
       const EMOJI = 'smile 😄 smiley 😃 grin 😁 joy 😂 sweat_smile 😅 wink 😉 blush 😊 heart_eyes 😍 thinking 🤔 sunglasses 😎 cry 😢 tada 🎉 rocket 🚀 fire 🔥 sparkles ✨ star ⭐ heart ❤️ blue_heart 💙 green_heart 💚 purple_heart 💜 thumbsup 👍 thumbsdown 👎 clap 👏 wave 👋 eyes 👀 pray 🙏 art 🎨 rainbow 🌈 sunny ☀️ crescent_moon 🌙 cloud ☁️ bulb 💡 bug 🐛 memo 📝 pushpin 📌 white_check_mark ✅ warning ⚠️ question ❓ coffee ☕ pizza 🍕'
         .split(' ').reduce((all, word, i, words) => (i % 2 ? all : [...all, [word, words[i + 1]]]), []);
       const SENTENCES = ['Can you make the sidebar a little darker than the page?', 'Which accent color goes well with a warm gray?', 'Please check the contrast of the small text in Light.'];
 
-      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false });
+      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false, home: [] });
 
+      // Who answers beside the model of the chat (Compare in the model menu). messages.js draws them side by side
+      const compare = () => T.store('compare', { on: false, more: [] });
+      const comparing = () => (compare().on ? compare().more.filter((name) => name !== st.model && models().some((it) => it.name === name)) : []);
       // A note's chat has a model of its own, the others share one
       const modelNow = (box) => models().find((it) => it.name === (box && box.place.model ? box.place.model.now() : st.model)) || BASE[0];
       const byType = (file) => (file.type === 'File' ? 'file-' + fileKind(file.name) : FILE_ICONS[file.type] || 'page');
@@ -276,12 +286,12 @@
       function composer(root, place) {
         const part = (name) => root.querySelector(`[data-box="${name}"]`);
         const edit = root.querySelector('[contenteditable]'), end = part('end'), head = part('head');
-        const box = { root, place, edit, load, look, focus, insert, setText, attach, record, model, toggleStatus, say, near };
+        const box = { root, place, edit, load, look, focus, insert, setText, attach, take, land, record, model, toggleStatus, say, near };
         let files = [], at = '', beside = null, below = '';
 
         // Its width and direction, as Settings > Preferences has them
         function look() {
-          const wide = pref('Chat/Widescreen Mode', false), way = pref('Chat/Chat Direction', 'Auto'), shell = part('card');
+          const wide = pref('Chat/Widescreen Mode', true), way = pref('Chat/Chat Direction', 'Auto'), shell = part('card');
           const column = root.querySelector('.bg-transparent').firstElementChild;
           column.classList.toggle('max-w-full', wide);
           column.classList.toggle('max-w-[58rem]', !wide);
@@ -346,7 +356,8 @@
           const around = edit.closest('.max-h-96');
           around.classList.toggle('pt-2', !files.length && !at && !beside);
           around.classList.toggle('pt-1', !!at);
-          part('model').textContent = modelNow(box).name;
+          const more = box.place.model || box.place.side ? 0 : comparing().length;
+          part('model').textContent = modelNow(box).name + (more ? ` +${more}` : '');
           root.querySelector('[aria-haspopup="listbox"]').setAttribute('aria-label', 'Selected model: ' + modelNow(box).name);
         }
         function near() { const it = offered(); if (JSON.stringify(it) !== JSON.stringify(beside)) drawHead(); }
@@ -397,6 +408,14 @@
         }
         function focus() { edit.focus(); toEnd(edit); }
         function changed() { tidy(); keep(); suggest(box); }
+        // What was dragged here from the sidebar, once each
+        function land({ type, id }) {
+          const f = type === 'folder' && T.stored('places:folders').list.find((one) => one.id === id), it = type === 'note' && T.library.find(id);
+          if (type === 'model') model(id);
+          const file = type === 'chat' ? { type: 'Chat', name: chat.title(id) } : f ? { type: 'Folder', name: f.name } : it ? { type: it.nodes ? 'Canvas' : it.html ? 'Artifact' : 'Note', name: it.title || 'Untitled' } : null;
+          if (file && !files.some((one) => one.type === file.type && one.name === file.name)) attach([file]);
+          focus();
+        }
         function attach(more) { files = files.concat(more); drawHead(); tidy(); keep(); }
         function model(name) { at = name; drawHead(); keep(); }
 
@@ -472,11 +491,10 @@
         });
         async function take(list) { attach(await Promise.all([...list].map(fromDisk))); }
         part('picker').addEventListener('change', (e) => { take(e.target.files).then(focus); e.target.value = ''; });
-        root.addEventListener('dragover', (e) => e.preventDefault());
-        root.addEventListener('drop', (e) => {
-          e.preventDefault();
-          if (e.dataTransfer.files.length) take(e.dataTransfer.files); else { focus(); insert(e.dataTransfer.getData('text/plain')); }
-        });
+        // Text from elsewhere on the page. Files and what comes from the sidebar are below, under "Dropping"
+        const isText = (e) => !T.drag.now && !e.dataTransfer.types.includes('Files') && e.dataTransfer.types.includes('text/plain');
+        root.addEventListener('dragover', (e) => { if (isText(e)) e.preventDefault(); });
+        root.addEventListener('drop', (e) => { if (isText(e)) { e.preventDefault(); focus(); insert(e.dataTransfer.getData('text/plain')); } });
         T.on(root, 'click', '[data-remove]', (hit) => {
           if (hit.dataset.remove === 'model') at = '';
           else if (hit.dataset.remove === 'beside') place.alone();
@@ -897,8 +915,8 @@
         const byKey = button.matches(':focus-visible');
         T.popup(button, (menu) => {
           let shown = [], at = modelNow(box).name;
-          const home = chat.key() === 'new' && box === main;
-          T.fill(menu, html`<div class="box-find my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input id="model-search-input" class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="model-selector-list" placeholder="Search a model" aria-label="Search In Models"><button type="button" data-gear class="focus-ring flex h-[1.375rem] w-5 shrink-0 items-center justify-center rounded-lg transition-colors duration-100 text-base-500 hover:bg-base-50/40 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-100" aria-label="Settings" data-tip="Settings">${icon('gear', 'size-3')}</button></div>
+          const home = chat.key() === 'new' && box === main, several = box === main;
+          T.fill(menu, html`<div class="box-find my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input id="model-search-input" class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="model-selector-list" placeholder="Search a model" aria-label="Search In Models">${several && html`<button type="button" data-compare class="focus-ring flex size-[1.375rem] shrink-0 items-center justify-center rounded-lg transition-colors duration-100" aria-label="Compare" data-tip="Compare">${icon('compare', 'size-3')}</button>`}<button type="button" data-gear class="focus-ring flex h-[1.375rem] w-5 shrink-0 items-center justify-center rounded-lg transition-colors duration-100 text-base-500 hover:bg-base-50/40 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-100" aria-label="Settings" data-tip="Settings">${icon('gear', 'size-3')}</button></div>
             <div class="min-h-0 flex-1 overflow-y-auto max-h-72" id="model-selector-list" role="listbox" aria-label="Available models"></div>
             ${home && T.shown('Models/Set as default') ? html`<div class="flex shrink-0 items-center justify-end px-2 leading-none py-1"><button type="button" data-default class="focus-ring text-[0.65rem] font-normal leading-none text-base-500 underline-offset-2 transition-colors duration-100 hover:text-base-700 hover:underline dark:text-base-500 dark:hover:text-base-300">Set as default</button></div>` : html`<div class="pb-1"></div>`}`);
           const input = menu.querySelector('input'), list = menu.querySelector('[role="listbox"]');
@@ -906,13 +924,21 @@
             shown = models().filter((it) => has(it.name, input.value));
             if (shown.length && !shown.some((it) => it.name === at)) at = shown[0].name;
             T.fill(list, shown.length ? shown.map((it, i) => {
-              const on = it.name === modelNow(box).name;
+              const on = it.name === modelNow(box).name || (several && comparing().includes(it.name));
               return html`<button type="button" role="option" tabindex="-1" id="model-option-${i}" data-model="${it.name}" aria-selected="${String(on)}" aria-label="Select ${it.name} model" class="focus-ring group/item relative flex h-8 w-full cursor-pointer select-none items-center rounded-xl px-2 text-start text-[0.8125rem] font-normal text-base-700 outline-hidden transition-colors duration-75 dark:text-base-100 hover:bg-base-50/40 dark:hover:bg-base-800/40 ${(on || it.name === at) && 'bg-base-50/70 dark:bg-base-800/60'}"><div class="flex flex-1 items-center gap-2 overflow-hidden"><img class="flex size-4 items-center rounded" src="${chat.logo}" alt=""><div class="line-clamp-1">${it.name}</div>${it.size && html`<span class="text-xs font-normal text-base-600 dark:text-base-400 line-clamp-1">${it.size}</span>`}${it.about && html`<span data-tip="${it.about}">${icon('info', 'w-4 h-4')}</span>`}</div>${on && html`<div class="ms-auto ps-2">${T.icon('check', 'size-3')}</div>`}</button>`;
             }) : html`<div class="flex min-h-8 items-center px-2 text-[0.8125rem] text-base-700 dark:text-base-100">No results found</div>`);
             input.setAttribute('aria-activedescendant', `model-option-${shown.findIndex((it) => it.name === at)}`);
             menus.place();
           }
-          const pick = (name) => { T.closeMenu(); if (box.place.model) { box.place.model.pick(name); box.update(); } else withModel(name); };
+          const pick = (name) => {
+            if (several && compare().on) {
+              const all = [modelNow(box).name, ...comparing()], next = !all.includes(name) ? [...all, name] : all.length > 1 ? all.filter((x) => x !== name) : all;
+              compare().more = next.slice(1);
+              withModel(next[0]);
+              draw();
+              return;
+            }
+            T.closeMenu(); if (box.place.model) { box.place.model.pick(name); box.update(); } else withModel(name); };
           input.addEventListener('input', draw);
           input.addEventListener('keydown', (e) => {
             const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -925,6 +951,13 @@
             e.preventDefault();
           });
           T.on(menu, 'click', '[data-model]', (hit) => pick(hit.dataset.model));
+          const toggle = menu.querySelector('[data-compare]'), look = () => {
+            const on = compare().on;
+            toggle.setAttribute('aria-pressed', String(on));
+            ['bg-base-50', 'text-base-700', 'dark:bg-base-800/60', 'dark:text-base-200'].forEach((cls) => toggle.classList.toggle(cls, on));
+            ['text-base-500', 'hover:bg-base-50/40', 'hover:text-base-900', 'dark:text-base-400', 'dark:hover:bg-base-800/40', 'dark:hover:text-base-100'].forEach((cls) => toggle.classList.toggle(cls, !on));
+          };
+          if (toggle) { look(); toggle.addEventListener('click', () => { Object.assign(compare(), { on: !compare().on, more: [] }); look(); withModel(st.model); draw(); input.focus(); }); }
           T.on(menu, 'click', '[data-gear]', () => { T.closeMenu(); T.settings('a:Connections'); });
           T.on(menu, 'click', '[data-default]', () => { T.closeMenu(); T.toast('Default model updated'); });
           draw();
@@ -950,15 +983,15 @@
       // ── Home (Placeholder.svelte, Activity.svelte) ──
 
       const ACTIVITY = [
-        { by: 'Preview Model', did: 'replied in', what: 'Theme preview chat', chat: 'default', age: '1h', kind: 'chats' },
-        { by: 'Mia Chen', did: 'commented on', what: 'Theme ideas', page: 'library', age: '2h', kind: 'comments' },
+        { by: 'Kenji Mori', did: 'commented on', what: 'One page on how to get a theme of your own', page: 'task', params: { id: 'own-theme-guide' }, age: '2h', kind: 'comments' },
+        { by: 'Preview Model', did: 'replied in', what: 'Theme preview chat', chat: 'default', age: '3h', kind: 'chats' },
+        { by: 'Amara Okafor', did: 'commented on', what: 'Make the small gray text easier to read in Light', page: 'task', params: { id: 'small-gray-text' }, age: '3h', kind: 'comments' },
         { by: 'You', did: 'scheduled', what: 'Gallery update', page: 'calendar', age: '5h', kind: 'calendar' },
         { by: 'Preview Model', did: 'replied in', what: 'OKLCH color ramps', chat: 'oklch', age: '1d', kind: 'chats' },
-        { by: 'Amara Okafor', did: 'commented on', what: 'Release checklist', page: 'library', age: '1d', kind: 'comments' },
-        { by: 'You', did: 'created', what: 'Spring palette', page: 'library', age: '1d', kind: 'notes' },
+        { by: 'Jonas Weber', did: 'updated', what: 'Review my CSS', page: 'workspace', age: '1d', kind: 'workspace' },
+        { by: 'You', did: 'created', what: 'Spring palette', page: 'library', age: '2d', kind: 'notes' },
         { by: 'Preview Model', did: 'replied in', what: 'Canvas FX ideas', chat: 'fx', age: '2d', kind: 'chats' },
-        { by: 'Priya Nair', did: 'updated', what: 'Theme recipes', page: 'workspace', age: '3d', kind: 'knowledge' },
-        { by: 'Jonas Weber', did: 'created', what: 'Review my CSS', page: 'workspace', age: '3d', kind: 'workspace' },
+        { by: 'Priya Nair', did: 'updated', what: 'Theme recipes', page: 'workspace', age: '2d', kind: 'knowledge' },
         { by: 'Preview Model', did: 'replied in', what: 'Gradient inspiration', chat: 'gradient', age: '3d', kind: 'chats' },
         { by: 'Preview Model', did: 'replied in', what: 'See-through panels', chat: 'transparency', age: '4d', kind: 'chats' },
       ];
@@ -971,7 +1004,7 @@
       const fits = (it) => (!it.page || T.allowed(it.page, it.params || {})) && (!st.show || it.kind === st.show) && (!st.from || (st.from === 'me' ? it.by === 'You' : st.from === 'agents' ? agent(it.by) : it.by !== 'You' && !agent(it.by)));
       function ageOf(since) {
         const minutes = Math.floor((Date.now() - since) / 6e4);
-        return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
+        return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : minutes < 1440 ? `${Math.floor(minutes / 60)}h` : T.ago(Math.floor(minutes / 1440));
       }
       const hello = () => T.raw(greeting().replace('You', '<span data-me>You</span>'));
       function greeting() {
@@ -1006,9 +1039,17 @@
             ? html`<div class="flex flex-row justify-center gap-2.5 @sm:gap-3 w-fit px-5 max-w-xl"><div class="flex shrink-0 justify-center"><div class="flex -space-x-4 mb-0.5"><img src="${chat.logo}" alt="" class="size-9 @sm:size-10 rounded-[25%]" draggable="false"></div></div><h2 class="text-2xl @sm:text-2xl line-clamp-1 flex items-center"><span class="line-clamp-1">${model.name}</span></h2></div><div class="mt-1 flex"><div class="mt-0.5 px-2 text-sm font-normal text-base-500 dark:text-base-400 line-clamp-2 max-w-xl">${model.about}</div></div>`
             : html`<h2 class="px-5 max-w-xl text-2xl line-clamp-1">${hello()}</h2>`}</div>`);
         }
+        layWidgets();
+        watchHome();
+        drawPencil();
+        drawActivity();
+      }
+      function drawActivity() {
+        if (!homePart('activity')) return;
+        const model = modelNow(), inChat = !!homePart('face'), mine = homeNow().find((it) => it.id === 'activity');
         const own = st.replied.map((it) => ({ by: it.by, did: 'replied in', what: it.title, chat: it.key, age: ageOf(it.at), kind: 'chats' }));
         const rows = [...own, ...ACTIVITY.filter((it) => !own.some((mine) => mine.chat === it.chat && it.chat))].filter(fits);
-        T.fill(homePart('activity'), model.prompts && model.prompts.length ? suggested(model.prompts, !inChat) : activity(rows.slice(0, inChat ? 5 : 7), !inChat));
+        T.fill(homePart('activity'), model.prompts && model.prompts.length ? suggested(model.prompts, !inChat) : activity(rows.slice(0, inChat ? 5 : rowsIn(sized(mine))), !inChat));
       }
       T.on(chat.list, 'click', '[data-suggestion].group', ({ dataset }) => {
         if (pref('Chat/Insert Suggestion Prompt to Input', false)) main.setText(dataset.suggestion); else main.say(dataset.suggestion);
@@ -1040,6 +1081,343 @@
         sub: choices.map(([value, text]) => ({ label: text, on: value === st[name], run() { st[name] = value; drawHome(); T.save(); } })),
       }))));
       T.on(chat.list, 'keydown', 'a[role="link"]', (link, e) => { if (e.key === 'Enter') link.click(); });
+
+      // ── Home's widgets (HomeWidgets.svelte, HomeWidget.svelte, HomeMenu.svelte) ──
+      // st.home is what one has changed, as settings.homeWidgets is: { id, x, gap, w, h, hidden, analog, month }.
+      // Tiles go below what is above them in their columns, so an order and a column say where each of them is
+
+      const STEPS = 8, GAP = 10, HIGH = 69, HOME = ['greeting', 'composer', 'activity'];
+      const WIDGETS = { greeting: 'Greeting', activity: 'Activity', tasks: 'Tasks', calendar: 'Calendar', waiting: 'Waiting for you', automation: 'Automation', note: 'Note', clock: 'Clock', usage: 'Usage' };
+      const kindOf = (id) => id.split(':')[0], about = (id) => id.slice(kindOf(id).length + 1);
+      const canHave = (id) => ({ tasks: T.has('Tasks'), calendar: T.has('Calendar'), automation: T.has('Automations'), note: T.has('Notes'), usage: !!T.usage, artifact: !!T.artifactFrame && T.has('Artifacts') })[kindOf(id)] ?? true;
+      const homeNow = () => { const lacks = (...ids) => ids.filter((id) => !st.home.some((it) => it.id === id)).map((id) => ({ id })); return [...lacks('greeting', 'composer'), ...st.home, ...lacks('activity')]; };
+      const sized = (it) => ({ ...it, w: it.w ?? (HOME.includes(it.id) ? STEPS : { clock: 2, calendar: 6 }[kindOf(it.id)] ?? 4), h: it.h ?? (it.id === 'activity' ? 3 : 2) });
+      const fitsText = (id) => id === 'greeting' || id === 'composer';
+      const heightOf = (h) => h * (HIGH + GAP) - GAP;
+      const rowsIn = (it) => Math.max(1, Math.round((heightOf(it.h) / parseFloat(getComputedStyle(document.documentElement).fontSize) - 2.75) / 1.6875));
+      const shareColumns = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w;
+      const bottomOf = (tiles, x, w) => tiles.filter((tile) => shareColumns(tile, { x, w })).reduce((y, tile) => Math.max(y, tile.y + tile.height + GAP), 0);
+      let editing = false, steps = STEPS, unit = 1, step = 0, places = new Map(), widgets = [], dragged = '', resizing = '', clock = 0;
+      const grid = () => chat.list.querySelector('[data-widgets]');
+      const spanOf = (it) => Math.min(Math.ceil(it.w / unit) * unit, steps);
+
+      function layWidgets() {
+        const box = grid();
+        clearTimeout(clock);
+        if (!box || !box.clientWidth) return;
+        steps = box.clientWidth < 512 ? STEPS / 2 : STEPS;
+        // A narrow pane only has room for halves
+        unit = steps < STEPS ? steps / 2 : 1;
+        step = (box.clientWidth - GAP * (steps - 1)) / steps + GAP;
+        box.style.gridTemplateColumns = `repeat(${steps}, minmax(0, 1fr))`;
+        widgets = homeNow().filter((it) => !it.hidden && canHave(it.id)).map(sized);
+        const tileOf = (id) => box.querySelector(`[data-id="${CSS.escape(id)}"]`);
+        [...box.children].forEach((tile) => { const on = widgets.some((it) => it.id === tile.dataset.id); if (HOME.includes(tile.dataset.id)) tile.hidden = !on; else if (!on) tile.remove(); });
+        widgets.forEach((it) => { if (!tileOf(it.id)) box.append(T.el(html`<div role="listitem" data-id="${it.id}" class="relative transition-opacity"><div class="group/widget relative h-full w-full"><div class="h-full w-full ${kindOf(it.id) === 'artifact' && 'overflow-hidden'}" data-inner></div></div></div>`)); });
+        // What a tile holds comes first, since the greeting's and the message box's say how high they are
+        widgets.forEach((it) => drawWidget(tileOf(it.id), it));
+        places = widgets.reduce((placed, it) => {
+          const w = spanOf(it), content = fitsText(it.id) ? Math.ceil(tileOf(it.id).querySelector('[data-fits]').getBoundingClientRect().height) : 0;
+          const height = it.id === 'greeting' && w < steps ? heightOf(Math.max(1, Math.ceil((content + GAP) / (HIGH + GAP)))) : fitsText(it.id) ? content : heightOf(it.h);
+          const highest = (x) => bottomOf([...placed.values()], x, w);
+          const x = it.x === undefined || steps < STEPS ? Array.from({ length: steps - w + 1 }, (_, i) => i).reduce((best, i) => (highest(i) < highest(best) ? i : best)) : Math.min(it.x, steps - w);
+          const gap = steps < STEPS ? 0 : it.gap ?? 0;
+          return placed.set(it.id, { x, y: highest(x) + gap * (HIGH + GAP), w, height, gap });
+        }, new Map());
+        widgets.forEach((it) => {
+          const { x, y, w, height } = places.get(it.id), tile = tileOf(it.id);
+          Object.assign(tile.style, { zIndex: it.id === 'composer' ? 0 : 1, marginBottom: GAP + 'px', gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${height + GAP}` });
+          tile.classList.toggle('opacity-40', dragged === it.id);
+          drawKnobs(tile, it);
+        });
+        if (widgets.some((it) => kindOf(it.id) === 'clock')) clock = setTimeout(layWidgets, 60000 - Date.now() % 60000);
+      }
+      const homeSize = new ResizeObserver(() => layWidgets());
+      let measured = [];
+      function watchHome() {
+        const now = grid() ? [grid(), ...grid().querySelectorAll('[data-fits]')] : [];
+        if (now.length === measured.length && now.every((one, i) => one === measured[i])) return;
+        homeSize.disconnect();
+        measured = now;
+        now.forEach((one) => homeSize.observe(one));
+      }
+
+      // The grip for moving and the menu, the frame, and the corner for its size
+      function drawKnobs(tile, it) {
+        const inner = tile.querySelector('[data-inner]');
+        inner.inert = editing;
+        if (!editing) { tile.querySelectorAll('[data-knob]').forEach((one) => one.remove()); return; }
+        if (tile.querySelector('[data-knob]')) return;
+        const keep = it.id === 'composer', name = kindOf(it.id) === 'artifact' ? T.library.find(about(it.id))?.title || 'Artifact' : WIDGETS[kindOf(it.id)], tip = keep ? 'Drag to move' : 'Drag to move · Click for options';
+        tile.append(...[
+          html`<div data-knob class="absolute top-0 left-1/2 -translate-x-1/2"><button type="button" draggable="true" data-grip class="group/grip flex h-3 w-12 cursor-grab items-center justify-center active:cursor-grabbing" aria-label="${keep ? tip : 'Options for ' + name}" data-tip="${tip}"><span class="h-[2px] w-6 rounded-full bg-base-900/15 transition-colors group-hover/grip:bg-base-900/35 group-aria-expanded/grip:bg-base-900/35 dark:bg-base-0/20 dark:group-hover/grip:bg-base-0/40 dark:group-aria-expanded/grip:bg-base-0/40"></span></button></div>`,
+          html`<div data-knob class="pointer-events-none absolute inset-0 rounded-2xl border border-base-100/50 dark:border-base-800/40"></div>`,
+          html`<button type="button" data-knob data-resize class="absolute end-0 bottom-0 flex size-5 touch-none items-end justify-end p-1.5 text-base-300 transition hover:text-base-500 dark:text-base-600 dark:hover:text-base-400 ${fitsText(it.id) ? 'cursor-ew-resize' : 'cursor-nwse-resize'}" aria-label="Resize" aria-keyshortcuts="ArrowLeft ArrowRight${!fitsText(it.id) && ' ArrowUp ArrowDown'}"><span class="size-2 shrink-0 rounded-ee-[0.5rem] border-e-[1.5px] border-b-[1.5px] border-current"></span></button>`,
+        ].map(T.el));
+      }
+
+      const MUTED = 'text-base-400 dark:text-base-500', LINE_ON_HOME = 'h-[1.6875rem]';
+      const tileOf = (title, link, aside, content) => html`<section class="flex h-full flex-col overflow-hidden px-5 py-2.5 text-start text-[0.8125rem]"><h3 class="mb-1 flex h-5 shrink-0 items-center justify-between gap-3 text-xs ${MUTED}">${link ? html`<a role="link" tabindex="0" dir="auto" ${link} class="cursor-pointer truncate hover:text-base-600 dark:hover:text-base-300">${title}</a>` : html`<span class="truncate">${title}</span>`}<span class="shrink-0 tabular-nums">${aside}</span></h3><div class="min-h-0 flex-1 overflow-hidden">${content}</div></section>`;
+      const nothing = (text) => html`<p class="${MUTED}">${text}</p>`;
+      const daysOn = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+      const say = (date, how) => date.toLocaleString('en-US', how);
+      // The status sign of a task as tasks.js draws it
+      const taskSign = (t) => T.tasks.overview(t.folder).map((row) => T.el(row)).find((row) => row.dataset.openTask === t.id)?.querySelector('svg')?.outerHTML || '';
+      // What is still to come, with repeated events on each of their days
+      function nextEvents() {
+        const { events = [], calendars = [] } = T.stored('calendar'), today = daysOn(new Date(), 0), found = [];
+        const on = { daily: () => true, weekdays: (d) => d.getDay() % 6 > 0, weekly: (d, s) => d.getDay() === s.getDay(), monthly: (d, s) => d.getDate() === s.getDate(), yearly: (d, s) => d.getDate() === s.getDate() && d.getMonth() === s.getMonth() };
+        events.forEach((it) => {
+          const start = new Date(it.start), color = it.color || calendars.find((c) => c.id === it.calendar)?.color || '#3b82f6', long = it.end - it.start;
+          for (let n = 0; n < 35; n++) {
+            const day = daysOn(today, n);
+            if (it.repeat ? !on[it.repeat]?.(day, start) || day < daysOn(start, 0) : n || start > daysOn(today, 35)) continue;
+            const at = it.repeat ? new Date(day).setHours(start.getHours(), start.getMinutes()) : it.start;
+            if (it.allDay ? at + long >= +today : at + long > Date.now()) found.push({ title: it.title, at, color, allDay: it.allDay });
+          }
+        });
+        return found.sort((a, b) => a.at - b.at);
+      }
+      const DRAW = {
+        tasks(it) {
+          const all = (T.stored('tasks').list || []).filter((t) => t.for === T.me && !['done', 'canceled'].includes(t.status) && T.stored('places:folders').list.some((f) => f.id === t.folder)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+          const late = (t) => t.due && t.due < new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+          return tileOf('Tasks', html`data-page="tasks"`, all.length || '', all.length ? all.slice(0, rowsIn(it)).map((t) => html`<div class="flex ${LINE_ON_HOME} items-center gap-2 cursor-pointer" data-open-task="${t.id}" role="button" tabindex="0"><span class="flex size-4 shrink-0 items-center justify-center">${T.raw(taskSign(t))}</span><span dir="auto" class="min-w-0 flex-1 truncate">${t.title}</span>${t.due && html`<span class="flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-base-500 dark:text-base-400">${T.icon('task:due', `size-3.5 ${late(t) && 'text-red-500'}`)}${say(new Date(t.due + 'T00:00'), { month: 'short', day: 'numeric' })}</span>`}</div>`) : nothing('No open tasks'));
+        },
+        calendar(it) {
+          const today = daysOn(new Date(), 0), list = nextEvents(), first = new Date(today.getFullYear(), today.getMonth(), 1), last = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+          const days = Array.from({ length: Math.ceil((first.getDay() + last.getDate()) / 7) * 7 }, (_, n) => daysOn(first, n - first.getDay()));
+          const when = (e) => (e.at >= +daysOn(today, 7) ? say(new Date(e.at), { month: 'short', day: 'numeric' }) : e.at >= +daysOn(today, 1) ? say(new Date(e.at), { weekday: 'short' }) : e.allDay ? 'All day' : say(new Date(e.at), { hour: 'numeric', minute: '2-digit' }));
+          return tileOf('Calendar', html`data-page="calendar"`, say(today, { weekday: 'short', month: 'short', day: 'numeric' }), html`<div class="flex h-full gap-4"><div class="grid min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)] content-start gap-x-2.5 overflow-hidden">${list.length ? list.slice(0, rowsIn(it)).map((e) => html`<a role="link" tabindex="0" data-page="calendar" class="col-span-3 grid ${LINE_ON_HOME} cursor-pointer grid-cols-subgrid items-center"><span class="text-xs whitespace-nowrap tabular-nums ${MUTED}">${when(e)}</span><span class="h-4 w-0.5 rounded-full" style="background: ${e.color}"></span><span dir="auto" class="truncate">${e.title}</span></a>`) : html`<p class="col-span-3 ${MUTED}">No upcoming events</p>`}</div>
+            ${spanOf(it) >= STEPS / 2 && it.month !== false && html`<a role="link" tabindex="0" data-page="calendar" aria-label="${say(today, { month: 'long', year: 'numeric' })}" class="grid shrink-0 cursor-pointer grid-cols-7 text-center text-[0.625rem] leading-none h-full max-h-32 w-[8.25rem]" style="grid-auto-rows: minmax(0, 1fr)">${days.slice(0, 7).map((d) => html`<span class="self-center ${MUTED}">${say(d, { weekday: 'narrow' })}</span>`)}${days.map((d) => html`<span class="flex items-center justify-center"><span class="flex size-4 items-center justify-center rounded-full ${+d === +today ? 'bg-blue-500 text-white' : d.getMonth() !== today.getMonth() && 'text-base-300 dark:text-base-600'}">${d.getDate()}</span></span>`)}</a>`}</div>`);
+        },
+        // No chat of the mock ever waits for an answer or an approval
+        waiting: () => tileOf('Waiting for you', null, '', nothing('Nothing is waiting')),
+        automation(it) {
+          const a = (T.stored('automations').list || []).find((one) => one.id === about(it.id)), run = a && a.runs[0];
+          if (!a) return tileOf('', null, '', nothing('Unavailable'));
+          const page = run && run.chat ? T.el(html`<div>${T.raw(chat.html(run.chat) || '')}</div>`) : null, said = page && [...page.querySelectorAll('.chat-assistant .msg-text')].pop();
+          return tileOf(a.name, run && run.chat ? html`data-chat="${run.chat}"` : html`data-page="automations"`, run ? ageOf(run.at) : '', !run ? nothing('Not run yet') : !run.ok ? nothing('The last run failed') : html`<div class="home-text">${T.raw(said ? said.innerHTML : '')}</div>`);
+        },
+        note(it) {
+          const note = T.library.find(about(it.id));
+          return note ? tileOf(note.title || 'Untitled', html`data-page="library" data-own="${note.id}" data-params="${JSON.stringify({ note: note.id })}"`, '', html`<div class="relative h-full overflow-y-auto scrollbar-none"><div dir="auto" class="input-prose-sm text-[0.8125rem]!"><div class="tiptap ProseMirror">${T.raw(note.body)}</div></div></div>`) : tileOf('', null, '', nothing('Unavailable'));
+        },
+        clock(it) {
+          const id = about(it.id), local = id === 'local', zone = local ? Intl.DateTimeFormat().resolvedOptions().timeZone : id, now = new Date(), there = new Date(now.toLocaleString('en-US', { timeZone: zone }));
+          const ahead = Math.round((there - new Date(now.toLocaleString('en-US'))) / 9e5) / 4, name = local ? 'Local time' : cityOf(id), time = say(now, { timeZone: zone, hour: 'numeric', minute: '2-digit' }), date = say(now, { timeZone: zone, weekday: 'short', month: 'short', day: 'numeric' });
+          const far = local ? '' : !ahead ? 'Same time as you' : ahead > 0 ? `${ahead}h ahead` : `${-ahead}h behind`, w = spanOf(it), h = it.h, large = w > 1 && h > 1, night = there.getHours() < 6 || there.getHours() >= 18;
+          const mark = (angle, length, cls) => `<line x1="50" y1="4" x2="50" y2="${4 + length}" transform="rotate(${angle} 50 50)" class="stroke-current ${cls}"></line>`, hand = (angle, length, width) => `<line x1="50" y1="50" x2="50" y2="${50 - length}" stroke-width="${width}" stroke-linecap="round" transform="rotate(${angle} 50 50)" class="stroke-current"></line>`;
+          const face = () => T.raw(`<svg viewBox="0 0 100 100" class="block h-full w-full ${night ? 'text-white' : 'text-black'}" role="img" aria-label="${time}"><circle cx="50" cy="50" r="49.5" class="${night ? 'fill-base-900 dark:fill-base-800' : 'fill-white stroke-base-200 dark:stroke-none'}"></circle>`
+            + (w === 1 && h === 1 ? Array.from({ length: 12 }, (_, i) => mark(i * 30, i % 3 ? 5 : 8, 'stroke-[2.5]')).join('') : (large ? Array.from({ length: 60 }, (_, i) => mark(i * 6, i % 5 ? 1.5 : 3, 'stroke-1 opacity-50')).join('') : '') + Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6, r = large ? 36 : 39.5; return `<text x="${50 + r * Math.sin(a)}" y="${50 - r * Math.cos(a)}" text-anchor="middle" dominant-baseline="central" class="fill-current font-semibold ${large ? 'text-[11px]' : 'text-[13.5px]'}">${i + 1}</text>`; }).join(''))
+            + hand(there.getHours() % 12 * 30 + there.getMinutes() / 2, 26, large ? 3.5 : 5) + hand(there.getMinutes() * 6, 42, large ? 2.5 : 3.5)
+            + `<circle cx="50" cy="50" r="${large ? 3.25 : 4}" class="fill-current"></circle><g class="clock-second fill-amber-500 stroke-amber-500 motion-reduce:hidden" style="animation-delay: -${Date.now() % 60000 / 1000}s"><line x1="50" y1="59" x2="50" y2="5" stroke-width="${large ? 1 : 1.75}"></line><circle cx="50" cy="50" r="${large ? 1.5 : 2}"></circle></g></svg>`);
+          const text = !it.analog ? w === 1
+            ? html`<div class="flex h-full flex-col items-center justify-center px-1"><h3 class="max-w-full truncate text-[0.625rem] leading-4 ${MUTED}">${name}</h3><div class="text-sm whitespace-nowrap tabular-nums">${time}</div></div>`
+            : html`<div class="px-5 py-2.5"><h3 class="truncate text-xs ${MUTED} ${h > 1 ? 'mb-1 leading-5' : 'leading-4'}">${name}</h3><div class="text-2xl whitespace-nowrap tabular-nums">${time}</div>${h > 1 && html`<p class="mt-1 text-xs ${MUTED}">${date}<br>${far}</p>`}</div>`
+            : w > h ? html`<div class="flex h-full items-center ps-5 pe-1 ${large ? 'gap-4 py-5' : 'gap-3 py-2'}"><div class="aspect-square h-full shrink-0">${face()}</div><div class="min-w-0 text-xs ${MUTED}"><h3 class="truncate text-base-800 dark:text-base-200 ${large && 'mb-0.5 text-sm'}">${name}</h3>${(h > 1 || local) && html`<p class="truncate">${date}</p>`}${far && html`<p class="truncate">${far}</p>`}</div></div>`
+              : html`<div class="flex h-full flex-col items-center gap-1 ${w > 1 ? 'px-5 py-2.5' : 'px-1 py-1'}"><div class="min-h-0 w-full flex-1">${face()}</div><h3 class="max-w-full truncate ${w > 1 ? 'text-xs' : 'text-[0.625rem] leading-3'} ${MUTED}">${name}</h3></div>`;
+          return html`<section class="h-full overflow-hidden text-start" title="${[name, time, date, far].filter(Boolean).join(', ')}">${text}</section>`;
+        },
+        usage(it, tile) {
+          const { days, streak } = T.usage(), today = days[days.length - 1], width = tile.clientWidth - 40, weeks = Math.max(1, Math.floor((width + 4) / 12)), some = days.slice(-weeks * 7);
+          // UsageHeatmap.svelte: a color for each model, by the first letter of its id
+          const HUES = ['green', 'blue', 'purple', 'orange', 'rose', 'yellow', 'cyan', 'red', ''], SHADES = { cyan: ['bg-cyan-100 dark:bg-cyan-900/40', 'bg-cyan-300 dark:bg-cyan-700/60', 'bg-cyan-500 dark:bg-cyan-600/80', 'bg-cyan-700 dark:bg-cyan-500'], purple: ['bg-purple-100 dark:bg-purple-900/40', 'bg-purple-300 dark:bg-purple-700/60', 'bg-purple-500 dark:bg-purple-600/80', 'bg-purple-700 dark:bg-purple-500'], blue: ['bg-blue-100 dark:bg-blue-900/40', 'bg-blue-300 dark:bg-blue-700/60', 'bg-blue-500 dark:bg-blue-600/80', 'bg-blue-700 dark:bg-blue-500'], '': ['bg-base-200 dark:bg-base-850', 'bg-base-500 dark:bg-base-700', 'bg-base-700 dark:bg-base-500', 'bg-base-850 dark:bg-base-200'] };
+          const shade = (d) => { const n = d.messages, top = Object.entries(d.models).sort((a, b) => b[1] - a[1])[0]; if (!n) return 'bg-base-100 dark:bg-base-800'; return (SHADES[HUES[({ 'Preview Model': 'preview', 'Reasoning Model': 'reasoning' }[top[0]] || top[0]).toLowerCase().charCodeAt(0) % 97 % 9]] || SHADES.cyan)[n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0]; };
+          return html`<button type="button" class="flex h-full w-full flex-col overflow-hidden px-5 py-2.5 text-start" aria-label="Usage" data-usage><span class="mb-1 flex h-5 w-full shrink-0 items-center justify-between gap-3 text-xs"><span class="truncate">${short(today.tokens)} tokens today</span><span class="shrink-0 ${MUTED}">${streak} day streak</span></span><span class="w-full min-w-0 overflow-hidden"><span class="mx-auto grid grid-flow-col" style="width: min(100%, ${weeks * 14 - 4}px); gap: 4px; aspect-ratio: ${weeks} / 7; grid-template-columns: repeat(${weeks}, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr))">${some.map((d) => html`<span class="h-full w-full rounded-[0.125rem] ${shade(d)}"></span>`)}</span></span></button>`;
+        },
+      };
+      function drawWidget(tile, it) {
+        const kind = kindOf(it.id), inner = tile.querySelector('[data-inner]');
+        if (fitsText(it.id)) return;
+        if (kind === 'activity') { if (resizing !== it.id && tile.dataset.rows !== String(rowsIn(it))) { tile.dataset.rows = rowsIn(it); drawActivity(); } return; }
+        // Drawing a page again would load it again
+        if (kind === 'artifact') { if (!inner.firstChild) { const page = T.library.find(about(it.id)); if (page) inner.append(T.artifactFrame(page)); else T.fill(inner, html`<div class="flex h-full items-center justify-center p-3 text-center text-xs text-base-400">Unavailable</div>`); } return; }
+        T.fill(inner, DRAW[kind](it, tile));
+      }
+
+      // Every tile kept in the column it is in now, in an order that stacks well where there is less room
+      const saveHome = (next) => { st.home = next; layWidgets(); T.save(); };
+      function keepPlaces() {
+        const all = homeNow();
+        if (steps < STEPS) return all;
+        const left = [...places].map(([id, place]) => ({ id, ...place })).sort((a, b) => a.x - b.x), shown = [];
+        while (left.length) {
+          const [{ id, x }] = left.splice(left.findIndex((tile) => !left.some((other) => other.y < tile.y && shareColumns(other, tile))), 1);
+          shown.push({ ...all.find((it) => it.id === id), x });
+        }
+        return all.map((it) => (places.has(it.id) ? shown.shift() : it));
+      }
+      let started = [], startedTop = 0;
+      T.on(chat.list, 'dragstart', '[data-grip]', (grip, e) => {
+        const tile = grip.closest('[data-id]');
+        e.stopPropagation();
+        e.dataTransfer.setData('application/x-home-widget', tile.dataset.id);
+        e.dataTransfer.setDragImage(tile, tile.offsetWidth / 2, 10);
+        startedTop = grid().getBoundingClientRect().top + chat.list.scrollTop;
+        started = [...places].map(([id, place]) => ({ id, ...place })).sort((a, b) => a.y - b.y || a.x - b.x);
+        dragged = tile.dataset.id;
+        st.home = keepPlaces();
+        setTimeout(layWidgets);
+      });
+      chat.list.addEventListener('dragover', (e) => {
+        const from = dragged && started.find(({ id }) => id === dragged);
+        if (!from || !grid()) return;
+        e.preventDefault();
+        const { w, height } = from, wide = w * step - GAP;
+        // The mouse holds the tile by the middle of its top
+        const x = Math.max(0, Math.min(Math.round((e.clientX - wide / 2 - grid().getBoundingClientRect().left) / step / unit) * unit, steps - w)), y = e.clientY + chat.list.scrollTop - startedTop;
+        const others = started.filter((tile) => tile !== from), shares = (tile, at) => shareColumns(tile, { x: at, w }), above = (tile) => shares(tile, x) && tile.y + tile.height / 2 < y;
+        const index = others.findLastIndex(above) + 1, below = others.slice(index).find((tile) => shares(tile, x)), all = homeNow(), placed = [];
+        const next = [...others.slice(0, index), { ...from, x }, ...others.slice(index)].map((tile) => {
+          const it = all.find(({ id }) => id === tile.id);
+          if (steps < STEPS) return it;
+          const bottom = bottomOf(placed, tile.x, tile.w), rowsTo = (to) => Math.max(0, (to - bottom) / (HIGH + GAP));
+          let gap = Math.round(rowsTo(tile.y));
+          if (tile.id === from.id) gap = Math.min(Math.round(rowsTo(y)), below ? Math.floor(rowsTo(below.y - height - GAP)) : Infinity);
+          // One it was moved past takes the room it left
+          else if (tile.y > from.y && above(tile) && shares(tile, from.x)) gap = tile.gap;
+          placed.push({ ...tile, y: bottom + gap * (HIGH + GAP) });
+          return { ...it, x: tile.x, gap };
+        });
+        if (next.every((it, i) => it.id === widgets[i]?.id && it.x === widgets[i].x && it.gap === widgets[i].gap)) return;
+        const ids = new Set(next.map((it) => it.id));
+        st.home = all.map((it) => (ids.has(it.id) ? next.shift() : it));
+        layWidgets();
+      });
+      chat.list.addEventListener('drop', (e) => { if (dragged) e.preventDefault(); });
+      T.on(chat.list, 'dragend', '[data-grip]', () => { dragged = ''; saveHome(keepPlaces()); });
+
+      function resized(it, w, h) {
+        const least = kindOf(it.id) === 'clock' ? 1 : 2, narrow = HOME.includes(it.id) ? STEPS / 2 : least;
+        const span = Math.max(narrow, Math.min(Math.round(w / unit) * unit, steps < STEPS ? steps : STEPS - (it.x ?? 0))), shown = spanOf({ ...it, w: span });
+        const size = { w: shown === spanOf(it) ? it.w : shown, ...(!fitsText(it.id) && { h: Math.max(least, Math.min(Math.round(h), STEPS)) }) };
+        return homeNow().map((one) => (one.id === it.id ? { ...one, ...size } : one));
+      }
+      T.on(chat.list, 'pointerdown', '[data-resize]', (handle, e) => {
+        if (e.button) return;
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        const tile = handle.closest('[data-id]'), id = tile.dataset.id, wide = tile.offsetWidth, high = tile.offsetHeight;
+        resizing = id;
+        st.home = keepPlaces();
+        const start = sized(st.home.find((it) => it.id === id));
+        const move = (ev) => { st.home = resized(start, (wide + GAP + ev.clientX - e.clientX) / step, (high + GAP + ev.clientY - e.clientY) / (HIGH + GAP)); layWidgets(); };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('lostpointercapture', () => { handle.removeEventListener('pointermove', move); resizing = ''; layWidgets(); saveHome(keepPlaces()); }, { once: true });
+      });
+      T.on(chat.list, 'keydown', '[data-resize]', (handle, e) => {
+        const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] || [], it = widgets.find((one) => one.id === handle.closest('[data-id]').dataset.id);
+        if (x === undefined) return;
+        e.preventDefault();
+        saveHome(resized(it, spanOf(it) + x * unit, it.h + y));
+      });
+      const change = (id, more) => saveHome(homeNow().map((it) => (it.id === id ? { ...it, ...more } : it)));
+      T.on(chat.list, 'click', '[data-grip]', (grip) => {
+        const id = grip.closest('[data-id]').dataset.id, it = widgets.find((one) => one.id === id);
+        if (id === 'composer') return;
+        T.menu(grip, [
+          ...(kindOf(id) === 'clock' ? [['Digital', false], ['Analog', true]].map(([label, analog]) => ({ label, on: !!it.analog === analog, run: () => change(id, { analog }) })).concat('-') : []),
+          ...(id === 'calendar' && spanOf(it) >= STEPS / 2 ? [{ label: 'Month', on: it.month !== false, run: () => change(id, { month: it.month === false }) }, '-'] : []),
+          { label: 'Remove from Home', run: () => (HOME.includes(id) ? change(id, { hidden: true }) : saveHome(homeNow().filter((one) => one.id !== id))) },
+        ], { align: 'start', cls: 'w-40' });
+      });
+      T.on(chat.list, 'click', '[data-usage]', () => T.settings('Usage'));
+
+      const cityOf = (zone) => zone.split('/').pop().replace(/_/g, ' ');
+      const PICKERS = {
+        automation: ['Search automations', () => T.stored('automations').list.filter((a) => a.type === 'prompt' && !a.to.channel).map((a) => [a.id, a.name])],
+        note: ['Search notes', () => [...T.stored('library').notes].sort((a, b) => b.at - a.at).map((note) => [note.id, note.title || 'Untitled'])],
+        clock: ['Search cities', () => [['local', 'Current location'], ...(Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['Europe/London']).filter((zone) => zone.includes('/')).map((zone) => [zone, cityOf(zone)]).sort((a, b) => a[1].localeCompare(b[1]))]],
+      };
+      const ON_HOME = 'flex h-[1.6875rem] w-full items-center gap-2 rounded-xl px-2 text-start text-[0.8125rem] hover:bg-base-50/60 dark:hover:bg-base-800/60';
+      function addWidget(id) {
+        // To put it where it should go
+        editing = true;
+        const all = homeNow(), last = all.findLastIndex((it) => it.id !== 'activity');
+        saveHome(HOME.includes(id) ? all.map((it) => (it.id === id ? { ...it, hidden: false } : it)) : [...all.slice(0, last + 1), { id }, ...all.slice(last + 1)]);
+        drawPencil();
+      }
+      function pickWidget(button, kind) {
+        const [hint, list] = PICKERS[kind], all = list().filter(([id]) => !homeNow().some((it) => it.id === `${kind}:${id}`));
+        T.popup(button, (box) => {
+          T.fill(box, html`<div class="mx-2 flex h-7 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0 text-base-300 dark:text-base-600')}<input class="min-w-0 flex-1 bg-transparent text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-600" aria-label="${hint}" placeholder="${hint}" autocomplete="off"></div><div role="menu" class="max-h-56 overflow-y-auto scrollbar-thin" data-found></div>`);
+          const field = box.querySelector('input'), found = box.querySelector('[data-found]');
+          const draw = () => { const some = all.filter(([, name]) => has(name, field.value)).slice(0, 60); T.fill(found, some.length ? some.map(([id, name]) => html`<button type="button" role="menuitem" class="${ON_HOME}" data-add="${kind}:${id}"><span class="truncate" dir="auto">${name}</span></button>`) : html`<p class="px-2 py-1 text-[0.8125rem] ${MUTED}">No results found</p>`); };
+          field.addEventListener('input', draw);
+          draw();
+          field.focus();
+          T.on(box, 'click', '[data-add]', (hit) => { T.closeMenu(); addWidget(hit.dataset.add); });
+        }, { align: 'end', side: 'top', cls: 'w-60 p-0.5' });
+      }
+      function homeMenu(button) {
+        const now = homeNow(), here = (id) => now.some((it) => it.id === id && !it.hidden);
+        const artifacts = canHave('artifact') ? (T.stored('library').artifacts || []).filter((it) => !here('artifact:' + it.id)) : [];
+        T.menu(button, [
+          { label: 'Edit layout', run() { editing = true; layWidgets(); drawPencil(); } },
+          { label: 'Add widget', sub: [
+            { find: 'Search widgets' },
+            ...Object.keys(WIDGETS).filter((id) => canHave(id) && !here(id)).map((id) => ({ label: WIDGETS[id], run: () => { if (PICKERS[id]) setTimeout(() => pickWidget(button, id)); else addWidget(id); } })),
+            ...(artifacts.length ? ['-', ...artifacts.map((it) => ({ label: it.title, run: () => addWidget('artifact:' + it.id) }))] : []),
+            ...(T.has('Artifacts') ? ['-', { label: 'Ask a model for a new one', run: () => main.setText('Make a widget for my Home that shows ') }] : []),
+          ] },
+          ...(st.home.length ? ['-', { label: 'Reset to Defaults', run() {
+            const reset = () => { saveHome([]); };
+            if (st.home.some((it) => !HOME.includes(it.id))) T.confirm('Reset Home?', 'The widgets you added will be removed from Home. What they show is kept.', reset, null, 'Reset'); else reset();
+          } }] : []),
+        ], { align: 'end', side: 'top', cls: 'w-48' });
+      }
+      function drawPencil() {
+        const box = chat.list.querySelector('[data-home="menu"]');
+        if (!box) return;
+        const label = editing ? 'Done' : 'Edit Home';
+        T.fill(box, !document.body.classList.contains('temp-chat') && html`<button type="button" class="flex size-7 items-center justify-center rounded-full transition text-base-300 hover:text-base-700 aria-expanded:text-base-700 dark:text-base-600 dark:hover:text-base-300" aria-label="${label}" data-tip="${label}" data-edit-home>${editing ? T.icon('check', 'size-3.5') : icon('new-chat', 'size-3.5')}</button>`);
+      }
+      function doneEditing() { editing = false; layWidgets(); drawPencil(); }
+      T.on(chat.list, 'click', '[data-edit-home]', (button) => { if (editing) doneEditing(); else homeMenu(button); });
+      window.addEventListener('keydown', (e) => { if (editing && grid() && e.key === 'Escape' && !document.querySelector('.tdp-menu:not([hidden]), .modal, .confirm-panel')) { e.preventDefault(); e.stopImmediatePropagation(); doneEditing(); } }, true);
+      ['tdp:tasks', 'tdp:features'].forEach((type) => window.addEventListener(type, () => layWidgets()));
+
+      // ── Dropping (FilesOverlay.svelte): files anywhere on a chat, what comes from the sidebar only on its box ──
+
+      const SHADE = 'pointer-events-none absolute inset-0 z-50 bg-base-1000/[0.02] dark:bg-base-0/[0.02]';
+      let cover = null, leaving = 0;
+      // T.cover({ left, top, right, bottom }, 'box-upload-tray', 'Drop to upload') lies over that place until T.cover()
+      T.cover = (at, sign, text) => {
+        clearTimeout(leaving);
+        if (cover && at && cover.text === text) { place(); return; }
+        if (cover) cover.el.remove();
+        cover = at && { text, el: T.el(html`<div class="owui drop-cover"><div class="${SHADE}" role="status" aria-label="Drag and Drop Container"><div class="absolute left-1/2 top-1/2 flex max-w-[calc(100%-1rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-base-0/95 px-2.5 py-1.5 text-xs text-base-600 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300 dark:ring-base-0/10">${T.icon(sign, 'size-3.5 shrink-0')}<span class="truncate">${text}</span></div></div></div>`) };
+        if (cover) { document.body.append(cover.el); place(); }
+        function place() { Object.assign(cover.el.style, { left: at.left + 'px', top: at.top + 'px', width: at.right - at.left + 'px', height: at.bottom - at.top + 'px' }); }
+      };
+      const around = (...els) => { const all = els.map((one) => one.getBoundingClientRect()); return { left: Math.min(...all.map((b) => b.left)), top: Math.min(...all.map((b) => b.top)), right: Math.max(...all.map((b) => b.right)), bottom: Math.max(...all.map((b) => b.bottom)) }; };
+      function dropBox(e) {
+        const at = e.target.closest ? e.target : e.target.parentElement, types = e.dataTransfer ? e.dataTransfer.types : [], files = types.includes('Files');
+        const shows = files || types.includes('application/x-open-webui-drag');
+        if (!at || (!shows && !(T.drag.now && T.drag.now.type === 'model')) || at.closest('[data-file-drop-target]')) return null;
+        const box = boxes.find((one) => one.root.getClientRects().length && (one.root.contains(at) || (files && one.place.list.contains(at))));
+        return box && (files || at.closest('[data-composer-id]')) ? { box, shows } : null;
+      }
+      document.addEventListener('dragover', (e) => {
+        if (T.drag.aside) return;
+        const hit = !e.defaultPrevented && dropBox(e);
+        if (hit) e.preventDefault();
+        T.cover(hit && hit.shows ? around(hit.box.root, hit.box.place.list) : null, 'box-upload-tray', 'Drop to upload');
+      });
+      document.addEventListener('drop', (e) => {
+        T.cover();
+        const hit = !T.drag.aside && !e.defaultPrevented && dropBox(e);
+        if (!hit) return;
+        e.preventDefault();
+        if (e.dataTransfer.files.length) { hit.box.take(e.dataTransfer.files).then(hit.box.focus); return; }
+        let it = null;
+        try { it = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (error) {}
+        if (it) hit.box.land(it);
+      });
+      // Out of the window. Firefox has no relatedTarget between two elements either, so the next dragover may take it back
+      document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) { clearTimeout(leaving); leaving = setTimeout(T.cover, 400); } });
+      window.addEventListener('tdp:dragend', () => T.cover());
 
       // ── A small chat beside the main one ──
 
@@ -1154,6 +1532,8 @@
       layHome();
       tabIcon();
       temporary();
+      // Some widgets show what a later part of the mock has
+      setTimeout(layWidgets);
     },
   });
 })();

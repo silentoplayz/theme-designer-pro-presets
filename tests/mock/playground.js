@@ -51,4 +51,16 @@ module.exports = {
     await frame.click('[data-do="run"]');
     await t.until('the message', async () => (await frame.locator('.tdp-toasts', { hasText: 'You do not have permission' }).count()) === 1 || 'none');
   },
+  async 'a chat is downloaded as text and as JSON, and only base models are offered'(t) {
+    const frame = await t.open('playground');
+    t.is('the models', (await frame.locator('[data-model] option').allTextContents()).includes('Color Coach'), false);
+    const get = async (label) => {
+      await frame.click('[data-do="more"]');
+      await frame.locator('.tdp-menu .mi', { hasText: 'Download' }).hover();
+      const [file] = await Promise.all([t.page.waitForEvent('download'), frame.locator('.tdp-menu .mi', { hasText: label }).click()]);
+      return require('fs').readFileSync(await file.path(), 'utf8');
+    };
+    t.is('the text', await get('Plain text'), '### USER\nWhat makes a theme easy to read?');
+    t.is('the JSON', Object.values(JSON.parse(await get('Export chat'))[0].chat.history.messages).map((m) => m.role), ['user']);
+  },
 };

@@ -1,7 +1,7 @@
 ---
 title: Try a picture behind the Workspace page
 folder: theme-work
-number: 35
+number: 33
 status: backlog
 by: Mia Chen
 for: Sofia Rossi

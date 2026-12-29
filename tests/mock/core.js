@@ -51,13 +51,12 @@ module.exports = {
       return { inside: r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth, above: r.bottom <= s.top, rows: box.querySelectorAll('[role="option"]').length, on: document.activeElement.textContent.trim() };
     });
     await frame.evaluate(() => window.__tdpDialogs.settings('a:Web Search'));
-    await frame.locator('.set-main').getByLabel('Web Search', { exact: true }).click();
     const engine = frame.locator('.set-main').getByLabel('Web Search Engine', { exact: true });
     // The browser's own list opens on what nobody has prevented
     await frame.evaluate(() => { window.prevented = []; for (const type of ['mousedown', 'keydown']) window.addEventListener(type, (e) => { if (e.target.matches('select')) window.prevented.push(e.defaultPrevented); }); });
     await engine.click();
     const names = await engine.evaluate((e) => [...e.options].map((o) => o.text));
-    t.is('the long list', await list(), { inside: true, above: false, rows: names.length, on: names[0] });
+    t.is('the long list', await list(), { inside: true, above: false, rows: names.length, on: 'DDGS' });
     await keyboard.type('sea');
     const wanted = names.find((name) => name.startsWith('sea'));
     t.is('the row after typing sea', (await list()).on, wanted);

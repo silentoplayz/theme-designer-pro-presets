@@ -1,12 +1,12 @@
 ---
 title: Put our own colors back on the first Monday
 folder: seasonal
-number: 14
+number: 13
 status: todo
 priority: high
 by: Mia Chen
 for: You
-due: 7
+due: 6
 tags: release
 age: 12d
 made: 12d

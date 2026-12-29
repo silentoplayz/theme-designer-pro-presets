@@ -2,6 +2,26 @@
 const text = (frame) => frame.evaluate(() => document.querySelector('#chat-input').innerText.trim());
 const quiet = (frame) => () => frame.evaluate(() => !document.querySelector('[aria-label="Stop"]'));
 
+// A drag inside the frame: Chrome doesn't pass one by Playwright's mouse on to it. x and y are parts of the target's size
+const drag = (frame, from, to, { x = 0.5, y = 0.5, look, files } = {}) => frame.evaluate(async ([a, b, fx, fy, see, names]) => {
+  const one = a && document.querySelector(a), dataTransfer = new DataTransfer(), wait = () => new Promise((done) => setTimeout(done, 60));
+  (names || []).forEach((name) => dataTransfer.items.add(new File(['x'], name, { type: 'text/plain' })));
+  const send = (type, el, [clientX, clientY]) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX, clientY }));
+  const at = (el, px, py) => { const r = el.getBoundingClientRect(); return [r.left + r.width * px, r.top + r.height * py]; };
+  if (one) send('dragstart', one, at(one, 0.5, 0.5));
+  await wait();
+  const two = document.querySelector(b), point = at(two, fx, fy);
+  send('dragenter', two, point);
+  send('dragover', two, point);
+  await wait();
+  const seen = see && document.body.innerText.includes(see);
+  const under = document.querySelector(b) || two;
+  send('drop', under, point);
+  if (one) send('dragend', one.isConnected ? one : document.body, point);
+  await wait();
+  return seen;
+}, [from, to, x, y, look, files]);
+
 module.exports = {
   async 'a message from Home starts a chat that stays'(t) {
     let frame = await t.mock();
@@ -296,5 +316,48 @@ module.exports = {
     frame = await t.mode('light');
     t.is('its tab', await frame.locator('.page-tab .t').innerText(), 'Hello there');
     t.is('its messages', await frame.locator('.side-list .message-listitem').count(), 2);
+  },
+
+  async 'a chat, a folder and files dropped on the message box are attached, each once'(t) {
+    let frame = await t.mock();
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    const head = () => frame.locator('[data-box="head"]').first().innerText().then((s) => s.replace(/\s+/g, ' ').trim()), BOX = '[data-composer-id]';
+    t.is('the overlay', await drag(frame, '.side-item[data-chat="oklch"]', BOX, { look: 'Drop to upload' }), true);
+    await drag(frame, '.side-item[data-chat="oklch"]', BOX);
+    t.is('a chat, once', (await head()).split('OKLCH color ramps').length - 1, 1);
+    await drag(frame, '.side-folder[data-folder="Theme work"] .folder-row', BOX);
+    t.is('a folder', (await head()).includes('Theme work'), true);
+    // Files may land anywhere on the chat
+    t.is('the overlay for files', await drag(frame, '', '#messages-container', { files: ['colors.txt'], look: 'Drop to upload' }), true);
+    await t.until('a file', async () => (await head()).includes('colors.txt') || head());
+    t.is('no overlay is left', await frame.evaluate(() => document.body.innerText.includes('Drop to upload')), false);
+    frame = await t.mode('light');
+    const kept = await head();
+    t.is('after a new mode', ['OKLCH color ramps', 'Theme work', 'colors.txt'].filter((name) => !kept.includes(name)), []);
+  },
+  async 'widgets on Home are added, resized with the keys, kept in a new mode, and reset'(t) {
+    let frame = await t.mock();
+    await frame.evaluate(() => window.__tdpOpenChat('new'));
+    const ids = () => frame.evaluate(() => [...document.querySelectorAll('[data-widgets] > [data-id]')].filter((el) => !el.hidden).map((el) => el.dataset.id));
+    const place = (id) => frame.evaluate((one) => { const el = document.querySelector(`[data-widgets] > [data-id="${one}"]`); return [el.style.gridColumn, el.style.gridRow].join(' '); }, id);
+    const item = (label) => frame.locator('.tdp-menu .mi:visible', { hasText: label }).last();
+    const first = await ids();
+    await frame.click('[data-edit-home]');
+    await item('Add widget').hover();
+    await item('Calendar').click();
+    t.is('added', (await ids()).includes('calendar'), true);
+    if (!await frame.locator('[aria-label="Done"]').count()) { await frame.click('[data-edit-home]'); await item('Edit layout').click(); }
+    const before = await place('calendar');
+    await frame.focus('[data-id="calendar"] [data-resize]');
+    await t.page.keyboard.press('ArrowDown');
+    const after = await place('calendar');
+    t.is('taller', after !== before, true);
+    await t.page.keyboard.press('Escape');
+    frame = await t.mode('light');
+    t.is('after a new mode', await place('calendar'), after);
+    await frame.click('[data-edit-home]');
+    await item('Reset').click();
+    await frame.locator('.confirm-panel button', { hasText: 'Reset' }).click();
+    await t.until('as at the start', async () => (await ids()).join() === first.join() || ids());
   },
 };

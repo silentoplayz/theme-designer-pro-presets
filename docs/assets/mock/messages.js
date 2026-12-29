@@ -34,6 +34,7 @@
     explain: 'M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18',
     before: 'M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18',
     after: 'M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3',
+    merge: 'M8 8v8m0-8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6-2a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm0 0h-1a5 5 0 0 1-5-5v-.5',
   };
   const SOLID = {
     x: [20, 'M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z'],
@@ -125,7 +126,7 @@
   // `out` is what Run prints
   function code(lang, text, out) {
     return `<div><div dir="ltr" data-lang="${esc(lang)}"${out ? ` data-out="${esc(out)}"` : ''} class="code-block relative flex flex-col rounded-2xl border border-base-100/30 dark:border-base-850/30 my-0.5 overflow-clip"><div class="sticky top-0 left-0 right-0 py-0.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-base-1000 dark:text-base-0 bg-base-0 dark:bg-base-1000"><div class="flex-1 truncate"><span class="truncate text-ellipsis">${esc(lang)}</span></div><div class="buttons flex max-w-full items-center gap-0.5 shrink-0 overflow-x-auto">` +
-      codeButton('collapse', `${svg('upDown', 'size-3')}<div>Collapse</div>`) + (/^(python|py)$/i.test(lang) ? codeButton('run', 'Run') : '') + codeButton('copy-code', 'Copy') +
+      codeButton('collapse', `${svg('upDown', 'size-3')}<div>Collapse</div>`) + (/^(python|py)$/i.test(lang) ? codeButton('run', 'Run') : '') + codeButton('copy-code', 'Copy') + (/^(html|svg)$/i.test(lang) ? codeButton('preview', 'Preview') : '') +
       `</div></div><div class="rounded-t-2xl -mt-8 rounded-b-2xl overflow-hidden"><div class="pt-6.5 bg-base-0 dark:bg-base-1000"></div><div class="cm-editor"><div class="cm-scroller"><div class="cm-gutters" aria-hidden="true">${lineNumbers(text)}</div><div class="cm-content" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Code Editor" tabindex="0">${highlight(text, lang)}</div></div></div></div></div></div>`;
   }
   function table(head, rows) {
@@ -251,16 +252,23 @@
       '</div></div></div>');
   }
   function aiRow(stats, body, fups, t) { return aiRowMulti([{ stats, body, fups, thought: t }]); }
+  // MultiResponseMessages.svelte: the replies of several models to one question, [{ model, ...what aiVersion takes }]
+  function aiSideBySide(replies) {
+    const card = (it, i) => `<div role="group" tabindex="0" aria-label="${esc(it.model)}" class="side-card group snap-center w-full max-w-full transition-all m-1 border p-5 rounded-2xl min-w-80"${i ? '' : ' aria-current="true"'}>${aiRowMulti([it]).replace(/^<div[^>]*>|<\/div>$/g, '').replace(/(class="ai-model[^>]*>)[^<]*/, (all, tag) => tag + esc(it.model))}</div>`;
+    return row(false, `<div class="side-tabs w-full"><div class="flex w-full mb-4.5 border-b border-base-200 dark:border-base-850"><div class="flex gap-2 scrollbar-none overflow-x-auto w-fit text-center font-normal bg-transparent pt-1 text-sm">${replies.map((it, i) => `<button type="button" data-do="side" aria-pressed="${!i}" class="min-w-fit pb-1.5 px-2.5 transition border-b-2"><div class="flex items-center gap-1.5"><div class="-translate-y-[1px]">${esc(it.model)}</div></div></button>`).join('')}</div></div></div>` +
+      `<div class="side-cards flex snap-x snap-mandatory overflow-x-auto scrollbar-hidden">${replies.map(card).join('')}</div>` +
+      `<div class="flex justify-end"><div class="w-full" data-merged></div><div class="merge shrink-0 text-base-600 dark:text-base-500 mt-1"><button type="button" id="merge-response-button" data-do="merge" data-tip="Merge Responses" data-tip-placement="bottom" aria-label="Merge Responses" class="visible p-1 hover:bg-base-1000/5 dark:hover:bg-base-0/5 rounded-lg dark:hover:text-base-0 hover:text-base-1000 transition">${svg('merge', 'size-5')}</button></div></div>`);
+  }
 
   // The chat with a search, tools, sources, a table and code that runs
   function research() {
     const code1 = 'def contrast(light, dark):\n    return (light + 0.05) / (dark + 0.05)\n\nfor step in (0.70, 0.62, 0.55):\n    print(step, round(contrast(1, step ** 3), 2))';
     return userRow('Find out what makes a palette accessible, then check our teal.') + aiRowMulti([{
       stats: 'Eval Count: 412 | Session: 3264 tokens',
-      before: searched('accessible color palette') + toolGroup('read_palette, check_contrast',
+      before: searched('accessible color palette') + toolGroup('view_note, contrast',
         thought({ seconds: 4, body: 'They want sources first and their own color after that. The palette is in the library, so I can read it and measure it against both pages.' }) +
-        toolCall('read_palette', { name: 'Brand palette v2' }, 'Brand palette v2: accent #2dd4bf, 12 grays at hue 192, chroma 0.022') +
-        toolCall('check_contrast', { text: '#2dd4bf', background: '#ffffff' }, { ratio: 1.86, passes: false })),
+        toolCall('view_note', { note_id: 'accents' }, 'Links and buttons: #2dd4bf in Dark, 12 grays at hue 192, chroma 20') +
+        toolCall('contrast', { text: '#2dd4bf', background: '#ffffff' }, { ratio: 1.86, passes: false })),
       body: `<h3>What the guides agree on</h3><ul><li><b>Pick the page first</b>, then the text on it ${cite(1)}</li><li>Give the grays a little of the accent's hue ${cite(2)}</li><li>Judge pairs, not single colors ${cite(1, 3)}</li></ul><hr><h3>Your teal</h3><p><code>#2dd4bf</code> is at home in Dark and too pale for Light:</p>` +
         table(['Pair', 'Contrast', 'Body text'], [['Teal on the Dark page', '9.63', 'Passes'], ['Teal on white', '1.86', 'Fails'], ['Muted gray on white', '4.74', 'Passes']]) +
         '<p>Body text needs 4.5. This looks for the lightness that gets there on white:</p>' + code('python', code1, '0.7 2.67\n0.62 3.64\n0.55 4.85') +
@@ -268,13 +276,13 @@
       after: sourceList(),
     }]) + userRow('Good. Save that as a palette.', true) + aiRowMulti([{
       stats: 'Eval Count: 58 | Session: 3391 tokens',
-      before: subagent('Look for similar palettes', '48s', '<p>Two palettes in the library are close to this one:</p><ul><li><b>Brand palette v2</b> has the same hue, without an accent for Light</li><li><b>Sea glass</b>, by Priya Nair, is greener and paler</li></ul>') +
-        '<div class="markdown-prose msg-text"><p>Two accents, one set of grays. I need your permission to save it.</p></div>' + toolCall('save_palette', { name: 'Teal, accessible', dark: '#2dd4bf', light: 'oklch(0.55 0.1 184)' }, '', 'pending'),
+      before: subagent('Look for similar palettes', '48s', '<p>Two palettes in the library are close to this one:</p><ul><li><b>Teal</b> has the same hue, without an accent for Light</li><li><b>Forest</b> is greener and a little darker</li></ul>') +
+        '<div class="markdown-prose msg-text"><p>Two accents, one set of grays. I need your permission to save it.</p></div>' + toolCall('write_note', { title: 'Teal, accessible', content: 'Dark: #2dd4bf, Light: oklch(0.55 0.1 184)' }, '', 'pending'),
       body: '',
     }]);
   }
 
-  const drawing = [esc, svg, prose, picture, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, research];
+  const drawing = [esc, svg, prose, picture, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, aiSideBySide, research];
   let LOGO = '', PICTURES = {};
   window.TDPMock.draw = (logo) => {
     LOGO = logo;
@@ -302,6 +310,16 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
 .streaming :is(.buttons > :not(.branch-pager), .followups-wrap, .sources, .rate-form) { display: none; }
 .streaming .chat-assistant::after { content: ''; display: block; width: 0.125rem; height: 0.875rem; margin: 0.25rem 0 0.25rem 0.125rem; background: var(--color-base-400); animation: message-cursor 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 .dark .streaming .chat-assistant::after { background: var(--color-base-500); }
+/* Several models side by side, or in tabs (Display Multi-model Responses in Tabs) */
+.side-card { border-style: dashed; border-color: color-mix(in oklab, var(--color-base-100) 30%, transparent); cursor: pointer; }
+.dark .side-card { border-color: color-mix(in oklab, var(--color-base-850) 30%, transparent); }
+.side-card[aria-current] { border-style: solid; border-width: 2px; border-color: var(--color-base-100); background: var(--color-base-50); cursor: auto; }
+.dark .side-card[aria-current] { border-color: var(--color-base-800); background: var(--color-base-850); }
+body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-current]) { display: none; }
+.replies-in-tabs .side-card { margin: 0; padding: 0; border: 0 !important; background: none !important; }
+.side-tabs [aria-pressed="false"] { opacity: 0.35; border-color: transparent; }
+.message-listitem:not(:last-child) .merge, .message-listitem:has(.streaming) .merge { display: none; }
+@media (max-width: 767px) { .side-card { min-width: 100%; } }
 @keyframes message-cursor { 50% { opacity: 0.25; } }
 [data-do="fold"][aria-expanded="true"] .fold-chevron svg { rotate: 180deg; opacity: 1; }
 .submit:not(:disabled) { background: var(--color-base-1000); color: var(--color-base-0); }
@@ -343,8 +361,11 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       const pref = (label, start) => T.pref('Chat/' + label, start);
       const icon = (name, cls, stroke) => raw(draw.svg(name, cls, stroke));
 
-      const rowOf = (el) => el.closest('.message-listitem');
-      const versions = (row) => [...row.querySelector('.branches').children];
+      // A message, or one of several replies side by side, which has its own versions
+      const rowOf = (el) => el.closest('.side-card, .message-listitem');
+      const messageOf = (el) => el.closest('.message-listitem');
+      const listOf = (el) => messageOf(el).parentElement;
+      const versions = (row) => [...(row.querySelector('.side-card[aria-current]') || row).querySelector('.branches').children];
       const shown = (row) => versions(row).find((version) => !version.hidden);
       const texts = (version) => [...version.querySelectorAll('.msg-text')].filter((text) => text.textContent.trim());
       // The chat, or the one in a side chat's tab
@@ -374,19 +395,24 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       // ── Versions: one is shown, and each keeps the messages that followed it in a <template> ──
 
       function show(row, to) {
-        const from = shown(row), rest = [];
+        const from = shown(row);
         if (!to || to === from) return;
-        chat.stop(row.parentElement);
-        while (row.nextElementSibling) { rest.push(row.nextElementSibling); row.nextElementSibling.remove(); }
+        chat.stop(listOf(row));
+        // Of several replies side by side, the chat goes on after the one that is picked
+        if (row.matches('.message-listitem, [aria-current]')) follow(messageOf(row), from, to);
+        from.hidden = true;
+        to.hidden = false;
+      }
+      function follow(message, from, to) {
+        const rest = [];
+        while (message.nextElementSibling) { rest.push(message.nextElementSibling); message.nextElementSibling.remove(); }
         if (rest.length) {
           const kept = document.createElement('template');
           kept.content.append(...rest);
           from.append(kept);
         }
-        from.hidden = true;
-        to.hidden = false;
         const kept = to.querySelector(':scope > template');
-        if (kept) { row.after(kept.content); kept.remove(); }
+        if (kept) { message.after(kept.content); kept.remove(); }
       }
       function count(row) {
         versions(row).forEach((version, i, all) => {
@@ -394,7 +420,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           pager.hidden = all.length < 2;
           pager.querySelector('.branch-count').textContent = `${i + 1}/${all.length}`;
         });
-        save(row.parentElement);
+        save(listOf(row));
       }
       function add(row, content) {
         const version = T.el(html`<div class="branch" hidden>${raw(content)}</div>`);
@@ -406,7 +432,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       function step(button, by) {
         const row = rowOf(button), all = versions(row);
         show(row, all[all.indexOf(shown(row)) + by]);
-        save(row.parentElement);
+        save(listOf(row));
       }
       // A double click on "1/2" asks for a number
       function askNumber(counter) {
@@ -421,31 +447,28 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       // ── Replies that are written once more, or go on ──
 
       // Adds `more` to a text a word at a time. begin runs before the first word
-      function write(text, more, begin) {
-        const row = rowOf(text), list = row.parentElement, before = text.innerHTML, words = chat.pieces(more);
-        let at = 0;
-        const born = [];
+      const write = (text, more, begin) => writeAll([[text, more]], begin);
+      // The same for several at once, [[text, more]]
+      function writeAll(parts, begin) {
+        const list = listOf(parts[0][0]), all = parts.map(([text, more]) => ({ text, more, before: text.innerHTML, words: chat.pieces(more), row: text.closest('.merged') || rowOf(text), born: [], at: 0 }));
         chat.stop(list);
-        text.innerHTML = before + more;
+        all.forEach((it) => { it.text.innerHTML = it.before + it.more; });
         chat.save(keyOf(list), list.innerHTML);
-        text.innerHTML = before;
-        row.classList.add('streaming');
+        all.forEach((it) => { it.text.innerHTML = it.before; it.row.classList.add('streaming'); });
         const start = () => { if (begin) begin(); begin = null; };
         const end = (content) => {
           start();
-          text.innerHTML = content;
-          row.classList.remove('streaming');
+          all.forEach((it) => { it.text.innerHTML = it.before + content(it); it.row.classList.remove('streaming'); });
           chat.reply(list, null);
           save(list);
         };
-        const reply = { timer: setTimeout(tick, 600), keep: () => end(before + words.slice(0, at).join('')) };
+        const reply = { timer: setTimeout(tick, 600), keep: () => end((it) => it.words.slice(0, it.at).join('')) };
         function tick() {
           const low = chat.follows(list);
           start();
-          at += 2;
-          text.innerHTML = before + chat.fading(words, at, born);
+          all.forEach((it) => { it.at = Math.min(it.words.length, it.at + 2); it.text.innerHTML = it.before + chat.fading(it.words, it.at, it.born); if (it.at === it.words.length) it.row.classList.remove('streaming'); });
           if (low) list.scrollTop = list.scrollHeight;
-          if (at < words.length) reply.timer = setTimeout(tick, 32); else end(before + more);
+          if (all.some((it) => it.at < it.words.length)) reply.timer = setTimeout(tick, 32); else end((it) => it.more);
         }
         chat.reply(list, reply);
       }
@@ -490,6 +513,50 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         text.innerHTML = '';
         write(text, body);
       }
+      // ── Several models at once. mock/composer.js picks them: compare.more is who answers beside the model of the chat ──
+
+      const compare = T.store('compare', { on: false, more: [] });
+      const send = chat.send, answer = chat.answer, bodyOf = (md) => T.el(html`<div>${raw(md)}</div>`);
+      const asked = (opts) => (opts.models || (compare.on && (!opts.list || opts.list === chat.list) ? [opts.model || chat.model, ...compare.more] : [])).filter((name, i, all) => all.indexOf(name) === i);
+      chat.send = (q, opts = {}) => sideBySide(send, q, opts);
+      chat.answer = (q, opts = {}) => sideBySide(answer, q, opts);
+      // The first model's reply is the one there would be without the others, who say it in their own way
+      function sideBySide(run, q, opts) {
+        const models = asked(opts);
+        if (models.length < 2) { run(q, opts); return; }
+        run(q, { ...opts, model: models[0] });
+        const list = opts.list || chat.list, whole = document.createElement('div');
+        whole.innerHTML = chat.html(keyOf(list));
+        const version = shown(whole.lastElementChild), first = mainText(version).innerHTML, blocks = [...mainText(version).children].map((block) => block.outerHTML), prompt = tokensOf(version, 'prompt'), fups = [...version.querySelectorAll('.followup')].map((x) => x.dataset.tip);
+        const lead = (words) => `<p data-lead>${words}</p>`, begin = blocks.slice(0, /:\s*<\/p>$/.test(blocks[0]) ? 2 : 1).join('');
+        const bodies = models.map((name, i) => [first, begin + DETAILS, lead('The short version first.') + begin + MORE[0], lead(AGAIN[i % AGAIN.length]) + first][Math.min(i, 3)].split(`>${T.esc(models[0])}<`).join(`>${T.esc(name)}<`));
+        chat.stop(list);
+        list.lastElementChild.remove();
+        list.append(T.el(raw(draw.aiSideBySide(models.map((model, i) => { const n = Math.ceil(bodyOf(bodies[i]).textContent.length / 4); return { model, stats: `Eval Count: ${n} | Session: ${prompt + n} tokens`, body: '', fups }; })))));
+        list.scrollTop = list.scrollHeight;
+        writeAll([...list.lastElementChild.querySelectorAll('.side-card')].map((card, i) => [card.querySelector('.msg-text'), bodies[i]]));
+      }
+      function choose(card) {
+        const message = messageOf(card), old = message.querySelector('.side-card[aria-current]');
+        if (card === old) return;
+        if (!chat.busy(listOf(card))) follow(message, shown(old), shown(card));
+        old.removeAttribute('aria-current');
+        card.setAttribute('aria-current', 'true');
+        const cards = [...message.querySelectorAll('.side-card')];
+        message.querySelectorAll('.side-tabs button').forEach((tab, i) => tab.setAttribute('aria-pressed', String(cards[i] === card)));
+        save(listOf(card));
+      }
+      function merge(button) {
+        const message = messageOf(button), place = message.querySelector('[data-merged]'), blocks = [...mainText(shown(message)).children].filter((x) => !x.matches('[data-lead], [data-more]')).map((x) => x.outerHTML);
+        T.fill(place, html`<div class="merged w-full rounded-xl ps-5 pe-2 py-2 mt-2"><h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center">Merged Response</h3><div class="mt-1 w-full min-w-full"><div class="markdown-prose"></div></div><div class="mt-0.5 flex justify-start whitespace-nowrap text-base-600 dark:text-base-500">${raw(draw.time())}</div></div>`);
+        write(place.querySelector('.markdown-prose'), `<p>The answers agree on most of it. Put together:</p>${blocks.join('')}${DETAILS}`);
+      }
+      const inTabs = () => document.body.classList.toggle('replies-in-tabs', pref('Display Multi-model Responses in Tabs', false));
+      inTabs();
+      window.addEventListener('tdp:pref', inTabs);
+      // Before whatever the click is for, which can be a button of that reply
+      document.addEventListener('click', (e) => { const card = e.target.closest && e.target.closest('.side-card'); if (card) choose(card); }, true);
+
       // RegenerateMenu.svelte
       function regenerateMenu(button) {
         const row = rowOf(button);
@@ -511,7 +578,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         const set = (state, output) => { const next = T.el(raw(draw.toolCall(name, args, output, state))); call.replaceWith(next); call = next; };
         const denied = () => set('denied', 'Denied by the user'), saved = () => set('', 'Saved as Teal, accessible');
         (allowed ? saved : denied)();
-        if (allowed) write(text, '<p>Done. <strong>Teal, accessible</strong> is in your library now, next to Brand palette v2. Want me to share it with Mia and Jonas?</p>', saved);
+        if (allowed) write(text, '<p>Done. <strong>Teal, accessible</strong> is a note in your library now. Want me to share it with Mia and Jonas?</p>', saved);
         else write(text, '<p>All right, I leave it as it is. Tell me when you want it saved.</p>');
         if (allowed) set('running');
       }
@@ -572,17 +639,17 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         const field = form.querySelector('textarea');
         grow(field);
         field.focus();
-        save(row.parentElement);
+        save(listOf(row));
       }
       // A question in the place of the one in this row, which stays as another version
       function askInstead(row, question) {
-        add(row, draw.userVersion(T.esc(question), Boolean(row.previousElementSibling)));
-        chat.answer(question, { list: row.parentElement, key: keyOf(row.parentElement), again: true });
+        add(row, draw.userVersion(T.esc(question), Boolean(messageOf(row).previousElementSibling)));
+        chat.answer(question, { list: listOf(row), key: keyOf(listOf(row)), again: true });
       }
       function grow(field) { field.style.height = ''; field.style.height = field.scrollHeight + 'px'; }
       function endEdit(button, how) {
         const row = rowOf(button), version = shown(row), form = version.querySelector('.edit-form'), source = form.querySelector('textarea').value.trim();
-        const list = row.parentElement;
+        const list = listOf(row);
         form.remove();
         unfold(version);
         if (how !== 'close' && source) {
@@ -590,7 +657,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           if (how === 'save') texts(version).forEach((text, i) => { if (i) text.remove(); else text.innerHTML = content; });
           if (how === 'new') addLike(row, content);
           if (how === 'send') {
-            add(row, draw.userVersion(content, Boolean(row.previousElementSibling)));
+            add(row, draw.userVersion(content, Boolean(messageOf(row).previousElementSibling)));
             chat.answer(source, { list, key: keyOf(list), again: true });
           }
         }
@@ -608,23 +675,36 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         let form = version.querySelector('.rate-form');
         press(button, true);
         press(other, false);
+        // Settings > Analytics > Feedback has it from now on (places.js), and Save adds what is in the form
+        const store = T.stored('feedback'), card = button.closest('.side-card'), named = (el) => el.querySelector('.ai-model').textContent;
+        let entry = (store.list || []).find((it) => it.id === version.dataset.feedback);
+        if (!entry && store.list) {
+          entry = { id: 'own-' + Date.now().toString(36), user: T.me, model: named(rowOf(button)), siblings: card && [...card.parentElement.children].filter((it) => it !== card).map(named), tags: [], comment: '', reason: '', chat: keyOf(listOf(button)) };
+          version.dataset.feedback = entry.id;
+          store.list.push(entry);
+        }
+        if (entry) {
+          const before = messageOf(button).previousElementSibling, text = (it) => texts(shown(it)).map(markdown).join('\n\n');
+          Object.assign(entry, { rating: kind === 'good' ? 1 : -1, at: Date.now(), prompt: before ? text(before) : '', response: text(rowOf(button)) });
+          T.save();
+        }
         if (form && form.dataset.kind !== kind) { form.remove(); form = null; }
         if (!form) {
           form = T.el(html`<div data-kind="${kind}" class="rate-form my-2.5 rounded-xl px-4 py-3 border border-base-100/30 dark:border-base-850/30"><div class="flex justify-between items-center"><div class="text-sm font-normal">How would you rate this response?</div><button type="button" data-do="unrate" aria-label="Close feedback">${icon('x', 'size-4')}</button></div>
             <div class="w-full overflow-x-auto"><div class="relative mx-auto min-w-[19rem] max-w-80"><div class="mt-1.5 grid grid-cols-10 gap-1 pb-2">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => html`<button type="button" data-do="pick" aria-label="Rate ${n} out of 10" aria-pressed="false" ${kind === 'good' === n < 6 ? raw('disabled') : ''} class="aspect-square w-full text-sm border border-base-100/30 dark:border-base-850/30 hover:bg-base-50 dark:hover:bg-base-850 transition rounded-full disabled:cursor-not-allowed disabled:text-base-500 disabled:bg-base-0 dark:disabled:bg-base-900">${n}</button>`)}</div><div class="flex justify-between text-xs"><div>1 - Awful</div><div>10 - Amazing</div></div></div></div>
             <div><div class="text-sm mt-1.5 font-normal">Why?</div><div class="flex flex-wrap gap-1.5 text-sm mt-1.5">${REASONS[kind].map((reason) => html`<button type="button" data-do="pick" aria-pressed="false" class="px-3 py-0.5 border border-base-100/30 dark:border-base-850/30 hover:bg-base-50 dark:hover:bg-base-850 transition rounded-xl">${reason}</button>`)}</div></div>
             <div class="mt-2"><textarea rows="3" class="w-full text-sm px-1 py-2 bg-transparent outline-hidden resize-none rounded-xl" placeholder="Feel free to add specific details" aria-label="Feel free to add specific details"></textarea></div>
-            <div class="mt-2 gap-1.5 flex justify-end"><button type="button" data-do="rated" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Save</button></div></div>`);
+            <div class="mt-2 gap-1.5 flex justify-between"><div class="flex flex-wrap items-center gap-1" data-tags><button type="button" data-do="tag" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-100 px-2.5 text-xs font-normal text-base-800 transition hover:bg-base-100/70 dark:bg-base-850 dark:text-base-0 dark:hover:bg-base-850/60"><span>+</span><span>Add Tag</span></button></div><button type="button" data-do="rated" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Save</button></div></div>`);
           version.querySelector('.chat-assistant ~ .buttons').after(form);
         }
         form.hidden = false;
         form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        save(rowOf(form).parentElement);
+        save(listOf(form));
       }
       function closeForm(button) {
         const form = button.closest('.rate-form');
         form.hidden = true;
-        save(rowOf(form).parentElement);
+        save(listOf(form));
       }
 
       // ── CodeBlock.svelte ──
@@ -638,7 +718,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         else block.querySelector('.hidden-lines').remove();
       }
       function runCode(button, block) {
-        const old = block.querySelector('.code-output'), list = rowOf(block).parentElement;
+        const old = block.querySelector('.code-output'), list = listOf(block);
         const output = (title, text) => {
           if (block.querySelector('.code-output')) block.querySelector('.code-output').remove();
           block.append(T.el(html`<div class="code-output bg-base-50 dark:bg-base-1000 dark:text-base-0 rounded-b-2xl! pt-2 pb-3 px-3.5 flex flex-col gap-2"><div><div class="text-base-500 text-xs mb-1">${title}</div><div class="text-sm font-mono whitespace-pre-wrap overflow-y-auto">${text}</div></div></div>`));
@@ -654,6 +734,15 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           save(list);
         }, 700);
       }
+      // Chat.svelte opens it beside the chat. It is a frame without access to anything around it
+      T.page('code-preview', {
+        title: 'Preview', icon: 'code',
+        draw(view, params) {
+          T.fill(view, html`<iframe title="Preview" class="block border-0 h-full w-full bg-white" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`);
+          view.firstElementChild.srcdoc = params.code || '';
+          return 'Preview';
+        },
+      });
       function codeEdited(content) {
         const block = content.closest('.code-block'), copyButton = block.querySelector('[data-do="copy-code"]');
         content.parentElement.querySelector('.cm-gutters').innerHTML = draw.lineNumbers(content.textContent);
@@ -664,7 +753,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         block.removeAttribute('data-out');
         content.innerHTML = draw.highlight(content.textContent, block.dataset.lang);
         button.textContent = 'Saved';
-        setTimeout(() => { button.remove(); save(rowOf(block).parentElement); }, 1000);
+        setTimeout(() => { button.remove(); save(listOf(block)); }, 1000);
       }
 
       // ── Sources ──
@@ -778,7 +867,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         if (card) closeCard(); else if (picked) closeBar(); else endEdit(form, 'close');
       }, true);
 
-      window.__tdpMessages = { markdown, collapse, unfold, askInstead, chevron: draw.chevron, tokens: (version) => tokensOf(version, 'completion') };
+      window.__tdpMessages = { compare, markdown, collapse, unfold, askInstead, chevron: draw.chevron, tokens: (version) => tokensOf(version, 'completion') };
 
       // ── What the buttons of a message do ──
 
@@ -787,22 +876,27 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
           const body = button.nextElementSibling;
           body.hidden = !body.hidden;
           button.setAttribute('aria-expanded', String(!body.hidden));
-          save(rowOf(button).parentElement);
+          save(listOf(button));
         },
         previous: (button) => step(button, -1),
         next: (button) => step(button, 1),
         edit: (button, row) => edit(row),
         copy(button, row) { copy(texts(shown(row)).map(markdown).join('\n\n')); T.toast('Copying to clipboard was successful!'); },
-        speak(button) {
-          const on = button.getAttribute('aria-pressed') !== 'true';
-          document.querySelectorAll('[data-do="speak"][aria-pressed="true"]').forEach((other) => { other.setAttribute('aria-pressed', 'false'); T.fill(other, icon('speak', 'size-4')); });
-          button.setAttribute('aria-pressed', String(on));
-          T.fill(button, icon(on ? 'speaking' : 'speak', 'size-4'));
+        // The browser's own voice, as with Audio's default engine
+        speak(button, row) {
+          const on = button.getAttribute('aria-pressed') !== 'true', set = (to, is) => { to.setAttribute('aria-pressed', String(is)); T.fill(to, icon(is ? 'speaking' : 'speak', 'size-4')); };
+          document.querySelectorAll('[data-do="speak"][aria-pressed="true"]').forEach((other) => set(other, false));
+          if (window.speechSynthesis) speechSynthesis.cancel();
+          set(button, on);
+          if (!on || !window.speechSynthesis) return;
+          const said = new SpeechSynthesisUtterance(texts(shown(row)).map((text) => text.innerText).join('\n'));
+          said.onend = said.onerror = (e) => { if (!/cancel|interrupt/.test(e.error || '')) set(button, false); };
+          speechSynthesis.speak(said);
         },
         fork(button, row) {
-          const list = row.parentElement, rows = [...list.children];
+          const list = listOf(row), rows = [...list.children], message = messageOf(row);
           if (chat.busy(list)) { T.toast('Wait for the current response to finish before forking.', 'error'); return; }
-          chat.fork(rows.slice(0, rows.indexOf(row) + 1).map((r) => r.outerHTML).join(''));
+          chat.fork(rows.slice(0, rows.indexOf(message) + 1).map((r) => r.outerHTML).join(''));
           T.toast('Chat forked');
         },
         good: (button) => rate(button, 'good'),
@@ -810,17 +904,42 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         pick(button, row) {
           const on = button.getAttribute('aria-pressed') !== 'true';
           [...button.parentElement.children].forEach((other) => press(other, on && other === button));
-          save(row.parentElement);
+          save(listOf(row));
         },
         unrate: closeForm,
-        rated(button) { closeForm(button); T.toast('Thanks for your feedback!'); },
+        rated(button) {
+          const form = button.closest('.rate-form'), entry = (T.stored('feedback').list || []).find((it) => it.id === button.closest('.branch').dataset.feedback), [grade, reason] = [...form.querySelectorAll('.grid, .flex-wrap:not([data-tags])')].map((group) => (group.querySelector('[aria-pressed="true"]') || { textContent: '' }).textContent);
+          if (entry) Object.assign(entry, { grade: Number(grade) || 0, reason: reason.toLowerCase().replace(/'/g, '').replace(/ /g, '_'), comment: form.querySelector('textarea').value.trim(), tags: [...form.querySelectorAll('[data-tag]')].map((it) => it.dataset.tag), at: Date.now() });
+          closeForm(button);
+          T.save();
+          T.toast('Thanks for your feedback!');
+        },
+        // common/Tags.svelte
+        tag(button) {
+          const field = T.el(html`<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-base-200/80 dark:bg-base-700"><span class="text-base-500 dark:text-blue-400">+</span><input class="w-20 text-sm bg-transparent outline-hidden text-base-700 dark:text-blue-400 placeholder:text-base-400 dark:placeholder:text-blue-400/50" placeholder="Add tag" aria-label="Add a tag" autocomplete="off"></div>`), input = field.lastElementChild, box = button.parentElement;
+          const done = () => { if (!field.isConnected) return; field.remove(); button.hidden = false; save(listOf(button)); };
+          button.hidden = true;
+          button.after(field);
+          input.focus();
+          input.addEventListener('blur', done);
+          input.addEventListener('keydown', (e) => {
+            if (e.isComposing || !['Enter', ' ', 'Escape'].includes(e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const name = input.value.trim();
+            if (e.key !== 'Escape' && name && !box.querySelector(`[data-tag="${CSS.escape(name)}"]`)) button.before(T.el(html`<button type="button" data-do="untag" data-tag="${name}" aria-label="Remove ${name}" class="group/tags relative flex h-7 items-center rounded-lg bg-base-100 px-2.5 text-xs text-base-700 dark:bg-base-850 dark:text-base-200">${name}</button>`));
+            input.value = '';
+            if (e.key === 'Escape') { done(); button.focus(); }
+          });
+        },
+        untag(button, row) { button.remove(); save(listOf(row)); },
         resume(button, row) {
           const text = texts(shown(row)).pop();
           if (text) write(text, MORE[text.querySelectorAll('[data-more]').length % MORE.length]);
         },
         regenerate(button, row) { if (pref('Regenerate Menu', true)) regenerateMenu(button); else regenerate(row, 'again'); },
         remove(button, row, e) {
-          const list = row.parentElement, gone = shown(row), all = versions(row);
+          const list = listOf(row), gone = shown(row), all = versions(row);
           const go = () => {
             chat.stop(list);
             if (all.length > 1) {
@@ -840,12 +959,18 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
         deny: (button) => decide(button, false),
         cite: (button) => openSource(button.dataset.citation.split(',')[0]),
         source: (button) => openSource(button.dataset.number),
-        collapse(button, row) { collapse(button, button.closest('.code-block')); save(row.parentElement); },
+        collapse(button, row) { collapse(button, button.closest('.code-block')); save(listOf(row)); },
         run: (button) => runCode(button, button.closest('.code-block')),
         'copy-code'(button) { copy(codeOf(button.closest('.code-block'))); flash(button, 'Copied', 'Copy'); },
+        preview(button) { T.open('code-preview', { code: codeOf(button.closest('.code-block')) }); T.split(true); },
+        side: (button) => choose(messageOf(button).querySelectorAll('.side-card')[[...button.parentElement.children].indexOf(button)]),
+        merge,
         'save-code': (button) => saveCode(button, button.closest('.code-block')),
         'copy-table'(button) { copy(markdown(T.el(html`<div>${raw(button.closest('.group').outerHTML)}</div>`))); T.toast('Copied to clipboard'); },
-        csv: () => T.toast('This is a mock, so it can\'t save files.', 'error'),
+        csv(button) {
+          const rows = [...button.closest('.group').querySelectorAll('tr')].map((tr) => [...tr.children].map((cell) => `"${cell.textContent.trim().replace(/"/g, '""')}"`).join(','));
+          T.saveFile(`table-${messageOf(button).querySelector('[id]').id.replace('message-', '')}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=UTF-8');
+        },
         save: (button) => endEdit(button, 'save'),
         new: (button) => endEdit(button, 'new'),
         send: (button) => endEdit(button, 'send'),
@@ -854,6 +979,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       T.on(document, 'click', '.message-listitem [data-do]', (hit, e) => { if (ACTIONS[hit.dataset.do]) ACTIONS[hit.dataset.do](hit, rowOf(hit), e); });
       T.on(document, 'click', '.message-listitem .codespan', (hit) => { copy(hit.textContent); T.toast('Copied to clipboard'); });
       T.on(document, 'dblclick', '.branch-count', (hit) => { if (!hit.querySelector('input')) askNumber(hit); });
+      T.on(document, 'keydown', '.side-card', (card, e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(card); } });
       T.on(document, 'keydown', '.message-listitem [role="button"]', (hit, e) => {
         if (e.target !== hit || (e.key !== 'Enter' && e.key !== ' ')) return;
         e.preventDefault();
@@ -864,7 +990,7 @@ return { sources: SOURCES, ${drawing.map((f) => f.name).join(', ')} };
       T.on(document, 'input', '.message-listitem textarea', (field) => {
         field.textContent = field.value;
         if (field.closest('.edit-form')) grow(field);
-        save(rowOf(field).parentElement);
+        save(listOf(field));
       });
       T.on(document, 'keydown', '.edit-form textarea', (field, e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) endEdit(field, shown(rowOf(field)).querySelector('.chat-user') ? 'send' : 'save');

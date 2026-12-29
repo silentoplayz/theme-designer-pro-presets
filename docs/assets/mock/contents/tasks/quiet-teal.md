@@ -1,15 +1,15 @@
 ---
 title: Publish the quieter teal
 folder: theme-work
-number: 28
+number: 14
 status: done
 priority: high
 by: Mia Chen
 for: You
 tags: color, release
-age: 9d
-made: 16d
-since: 9d
+age: 105d
+made: 112d
+since: 105d
 ---
 Hue 192, chroma 20, lightness 15 in Dark. In Light a chroma of 12 and a lightness of 20.
 

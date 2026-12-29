@@ -1,8 +1,8 @@
 ---
 title: Winter theme without the lag
 folder: seasonal
-days: 13
-made: 361
+days: 23
+made: 24
 ---
 ## You
 Everyone wants the snow back. Last year two laptops got warm. What can we do?

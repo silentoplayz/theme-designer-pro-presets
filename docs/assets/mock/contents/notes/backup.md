@@ -1,7 +1,7 @@
 ---
 title: Backups
 by: Leah Novak
-access: team Support write
+access: public, team Support write
 age: 47d
 made: 251d
 tags: release

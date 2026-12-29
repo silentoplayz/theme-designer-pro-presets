@@ -1,7 +1,7 @@
 ---
 name: CSS for Open WebUI
 by: Jonas Weber
-access: group Theme editors write
+access: public, group Theme editors write
 age: 18d
 about: Which selectors hold, which variables to use, and what to leave alone
 ---

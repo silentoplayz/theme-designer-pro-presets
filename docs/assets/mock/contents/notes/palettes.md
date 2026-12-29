@@ -14,7 +14,7 @@ Three numbers make a palette: **hue** is the color, **chroma** how strong it is,
 ## Quiet, for long days
 
 - **Slate**: hue 240, chroma 12, lightness 20. The one nobody notices, which is the point. [Try it](/palette/240-12-20)
-- **Teal**: hue 192, chroma 20, lightness 15. Ours since spring, see [the color study](/notes/teal). [Try it](/palette/192-20-15)
+- **Teal**: hue 192, chroma 20, lightness 15. Ours since autumn, see [the color study](/notes/teal). [Try it](/palette/192-20-15)
 - **Forest**: hue 150, chroma 20, lightness 14. [Try it](/palette/150-20-14)
 - **Paper**: hue 85, chroma 10, lightness 20. Made for Light. In Dark it's a warm charcoal. [Try it](/palette/85-10-20)
 

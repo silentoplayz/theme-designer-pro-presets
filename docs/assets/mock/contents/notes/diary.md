@@ -19,15 +19,15 @@ Two weeks of [Ember Dunes](/themes/ascii_wallpapers_ember_dunes). Lovely at dusk
 
 ## Early summer
 
-First theme with glass panels. Two laptops got warm, so we took the blur off the sidebar and kept it on the menus. Nobody missed it.
+First theme with glass panels. Two laptops got warm with it, so we turned the blur down.
 
 ## Spring
 
-The [Spring palette](/notes/palette). Also the first time we designed Light on its own instead of copying Dark. Should have done that from the start.
+Our first teal. Also the first time we designed Light on its own instead of copying Dark. Should have done that from the start.
 
 ## Winter
 
-[ASCII Snow Village](/themes/ascii_snow_village) for all of December. The only theme anyone ever asked us to bring back.
+[ASCII Snow Village](/themes/ascii_snow_village) until the end of December. The only theme anyone ever asked us to bring back.
 
 ## The first month
 

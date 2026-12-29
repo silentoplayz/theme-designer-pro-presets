@@ -389,5 +389,47 @@ window.TDPMock.add({
         focus() { wanted = true; made?.field.focus({ preventScroll: true }); },
       };
     };
+
+    // common/DiffEditorModal.svelte: another version of a text, pasted in and looked at beside one's own
+    // before it takes its place. T.compareRevision({ text, kind, apply(text) {} })
+    T.compareRevision = ({ text: was, kind = 'markdown', apply }) => {
+      const SMALL = 'inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1.5 rounded-md bg-base-100 px-2 text-xs transition disabled:opacity-40 dark:bg-base-850', FIRST = 'inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-1.5 rounded-md bg-base-900 px-2 text-xs text-base-0 transition dark:bg-base-100 dark:text-base-900';
+      const texts = { a: was, b: '' }, count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+      let comparing = false, at = 0;
+      const el = T.modal(html`<div style="width: calc(100vw - 2rem); height: calc(100dvh - 2rem)" class="m-auto flex flex-col overflow-hidden rounded-2xl bg-base-0 text-xs dark:bg-base-900 dark:text-base-200" data-revision></div>`, ''), root = el.querySelector('[data-revision]');
+      function close() {
+        if (texts.b || texts.a !== was) T.confirm('Discard comparison changes?', 'Your changes in this comparison will be discarded. The original draft will stay unchanged.', T.closeModal, null, 'Discard');
+        else T.closeModal();
+      }
+      const spots = () => [...root.querySelectorAll('.pair, .gap')].filter((row, i, all) => row.querySelector('.add, .del') && !all[i - 1]?.querySelector('.add, .del'));
+      function draw() {
+        const lines = (side) => texts[side].split('\n').length;
+        T.fill(root, html`<header class="flex shrink-0 flex-wrap items-center gap-2 px-5 pt-4 pb-2"><h2 class="min-w-0 flex-1 truncate font-medium">Compare revision</h2>${comparing ? html`<span class="whitespace-nowrap text-base-500" role="status" data-where></span><button type="button" class="${SMALL}" aria-label="Previous change" title="Previous change" data-step="-1">↑</button><button type="button" class="${SMALL}" aria-label="Next change" title="Next change" data-step="1">↓</button><button type="button" class="${SMALL}" data-swap>Edit</button>` : html`<button type="button" class="${FIRST}" data-swap>Compare</button>`}<button type="button" class="shrink-0 text-base-500 hover:text-base-900 dark:hover:text-base-0" aria-label="Close" data-shut>${icon('x', 'size-4')}</button></header>
+<div class="min-h-0 min-w-0 flex-1 overflow-x-auto px-4"><div class="flex h-full min-w-[640px] flex-col"><div class="grid shrink-0 grid-cols-2 gap-4 py-2">${[['a', 'Original'], ['b', 'Proposed revision']].map(([side, label]) => html`<div class="flex min-w-0 items-center gap-2 rounded-lg bg-base-50/70 px-3 py-2 text-base-500 dark:bg-base-0/[0.03]"><span class="block truncate font-medium">${label}</span><span class="whitespace-nowrap ${side === 'a' ? 'text-red-600 dark:text-red-400' : 'text-teal-700 dark:text-teal-400'}" data-many="${side}"></span><span class="ml-auto whitespace-nowrap text-[11px]" data-lines="${side}">${count(lines(side), 'line')}</span><button type="button" class="shrink-0 rounded px-1 hover:text-base-900 dark:hover:text-base-0" data-take="${side}">Copy</button></div>`)}</div>
+${comparing ? html`<div class="min-h-0 flex-1 overflow-auto" data-changes>${T.diffText(texts.a, texts.b, true)}</div>` : html`<div class="grid min-h-0 flex-1 grid-cols-2 gap-4"><div class="min-h-0 min-w-0" data-side="a"></div><div class="min-h-0 min-w-0" data-side="b"></div></div>`}</div></div>
+<footer class="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3"><p class="mr-auto text-base-500">Apply uses the proposed revision on the right. Save your draft afterward.</p><button type="button" class="${SMALL}" data-shut>Cancel</button><button type="button" class="${FIRST}" data-apply>Apply to draft</button></footer>`);
+        if (comparing) {
+          for (const [side, cls, one] of [['a', '.del', 'removal'], ['b', '.add', 'addition']]) root.querySelector(`[data-many="${side}"]`).textContent = `${side === 'a' ? '−' : '+'} ${count(root.querySelectorAll(cls).length, one)}`;
+          at = 0;
+          step(0);
+        } else ['a', 'b'].forEach((side) => {
+          const field = T.code(root.querySelector(`[data-side="${side}"]`), { text: texts[side], kind, label: side === 'a' ? 'Original' : 'Proposed revision', hint: side === 'a' ? '' : 'Paste a proposed revision here...', onInput(text) { texts[side] = text; root.querySelector(`[data-lines="${side}"]`).textContent = count(lines(side), 'line'); } });
+          if (side === 'b') field.focus();
+        });
+      }
+      function step(by) {
+        const all = spots();
+        at = Math.max(0, Math.min(all.length - 1, at + by));
+        root.querySelector('[data-where]').textContent = all.length ? `Change ${at + 1} of ${all.length}` : 'No differences';
+        root.querySelectorAll('[data-step]').forEach((button) => { button.disabled = !all.length || at === (button.dataset.step > 0 ? all.length - 1 : 0); });
+        if (by) all[at].scrollIntoView({ block: 'center' });
+      }
+      T.on(root, 'click', '[data-swap]', () => { comparing = !comparing; draw(); });
+      T.on(root, 'click', '[data-step]', (hit) => step(Number(hit.dataset.step)));
+      T.on(root, 'click', '[data-shut]', close);
+      T.on(root, 'click', '[data-take]', (hit) => T.copy(texts[hit.dataset.take]));
+      T.on(root, 'click', '[data-apply]', () => { T.closeModal(); apply(texts.b); });
+      draw();
+    };
   },
 });

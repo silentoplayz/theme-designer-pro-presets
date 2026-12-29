@@ -71,6 +71,34 @@ module.exports = {
     const days = await frame.evaluate(() => [...document.querySelectorAll('[data-event]')].filter((e) => e.textContent.includes('7:15AM')).map((e) => new Date(Number(e.closest('[role="presentation"]').querySelector('[data-slot]').dataset.slot)).getDay()));
     if (!days.length || days.some((d) => d !== 4 && d !== 5)) throw new Error('the calendar has it on the days ' + days);
   },
+  async 'a webhook gets its address when it is saved, and all of them go to a file and back'(t) {
+    const frame = await t.open('automations', { id: 'digest' });
+    await frame.click('[data-do="add"]');
+    await frame.locator('[data-do="kind"]').nth(1).click();
+    await frame.click('.mi:has-text("Webhook")');
+    t.is('before it is saved', await frame.locator('[data-at="1"]', { hasText: 'The URL appears once saved.' }).count(), 1);
+    await frame.click('[data-do="save"]');
+    const address = await frame.locator('[data-do="hook"]').textContent();
+    await frame.click('[data-do="rehook"]');
+    t.is('a new address', await frame.locator('[data-do="hook"]').textContent() !== address, true);
+    await frame.click('[aria-label="Back"]');
+    const rows = frame.locator('.page-view:visible [data-open]'), names = await rows.locator('a').allTextContents();
+    t.is('in the list', /Fr at 4:00 PM \+ Webhook/.test(await rows.filter({ hasText: 'Weekly theme digest' }).textContent()), true);
+    await frame.click('.page-view:visible [data-do="more"]');
+    const [saved] = await Promise.all([t.page.waitForEvent('download'), frame.click('.mi:has-text("Export JSON")')]);
+    const file = await saved.path();
+    // Shift deletes without asking
+    await t.page.keyboard.down('Shift');
+    for (const name of names) await rows.filter({ hasText: name }).locator('[data-gone]').click();
+    await t.page.keyboard.up('Shift');
+    t.is('after deleting all', await rows.count(), 0);
+    await frame.click('.page-view:visible [data-do="more"]');
+    const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), frame.click('.mi:has-text("Import JSON")')]);
+    await chooser.setFiles(file);
+    await rows.first().waitFor();
+    t.is('back from the file', await rows.locator('a').allTextContents(), names);
+    t.is('with its triggers', /Fr at 4:00 PM \+ Webhook/.test(await rows.filter({ hasText: 'Weekly theme digest' }).textContent()), true);
+  },
   async 'a schedule turned into text says the same'(t) {
     const frame = await t.open('automations', { id: 'notes' });
     await frame.click('[aria-label="Trigger"]');

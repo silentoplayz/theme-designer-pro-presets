@@ -11,7 +11,7 @@ Ask here if something looks wrong or doesn't work. Before you do, these answer m
 + 📌 3 mine
 
 ## Mia Chen, 230d 14:02
-I published a theme and Jonas still sees the old one.
+We published my theme and Jonas still sees the old one.
 ### Priya Nair, 230d 14:05
 Does he have a theme of his own on?
 ### Jonas Weber, 230d 14:09
@@ -47,7 +47,7 @@ Reload the phone first. If it's still the old one after that, look for a theme o
 ### Kenji Mori, 132d 11:20
 The reload did it.
 
-## Priya Nair, 118d 11:25
+## Sofia Rossi, 118d 11:25
 How do I try a theme without anyone seeing it?
 ### Mia Chen, 118d 11:27
 As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the [Studio](/site/studio) on the website is a pretend Open WebUI, where nothing can go wrong.
@@ -92,9 +92,16 @@ Before tomorrow's update: is there a backup of the themes?
 ## Priya Nair, 10d 15:12
 New here: ask **Theme Support** in the model list first. It has our handbook.
 
-## Jonas Weber, 1d 14:31
+## Kenji Mori, 2d 10:05
+@You The page about [a theme of your own](/tasks/own-theme-guide) is nearly done. Can you read it before it goes out?
+### You, 2d 10:20
+Sure, this afternoon.
+### Kenji Mori, 2d 10:21
+Thank you! The picture is still missing, Sofia is on it.
+
+## Sofia Rossi, 1d 14:31
 Is there a way to make the sidebar see-through without CSS?
 
 ## Priya Nair, 1d 14:36
-**Surfaces**, then the row **Sidebar**. 70% opacity with 12 px of blur is what we use. It needs something behind it, or it looks the same as before.
-+ 👍 1 mine
+**Surfaces**, then the row **Sidebar**. 70% opacity is what we use, without blur because of two old laptops. It needs something behind it, or it looks the same as before.
++ 👍 1

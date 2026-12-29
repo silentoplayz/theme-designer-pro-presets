@@ -1,12 +1,12 @@
 ---
-title: Choose next month's theme
+title: Choose the next seasonal theme
 folder: seasonal
 number: 12
 status: in_progress
 priority: medium
 by: Mia Chen
 for: Mia Chen
-due: 9
+due: 23
 tags: gallery
 age: 7h
 made: 12d

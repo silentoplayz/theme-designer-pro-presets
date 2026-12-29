@@ -16,7 +16,7 @@ svg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}sv
 </style>
 <main style="max-width:900px">
 <h1>Theme week</h1>
-<p>Five themes in five days, and what 24 of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>
+<p>Five themes in five days, and what nine of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>
 <div class="tiles" id="tiles"></div>
 <div class="two">
   <div class="card"><h2>Points per theme, out of 5</h2><div id="bars"></div></div>
@@ -27,14 +27,14 @@ svg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}sv
 </main>
 <script>
 const WEEK = [
-  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 22, keep: 4 },
-  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 24, keep: 11 },
-  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 23, keep: 1 },
-  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 21, keep: 6 },
-  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 19, keep: 2 },
+  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 8, keep: 1 },
+  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 9, keep: 4 },
+  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 9, keep: 0 },
+  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 8, keep: 3 },
+  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 7, keep: 1 },
 ];
 const COLORS = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'color-mix(in oklab, var(--accent) 45%, var(--card))'];
-const DARK = [15, 14, 11, 9, 9, 10, 9, 10, 12, 16], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const DARK = [6, 5, 4, 3, 3, 4, 3, 4, 5, 6], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const MESSAGES = [[4, 14, 22, 19, 6, 12, 21, 18, 11, 5], [6, 17, 25, 23, 8, 16, 26, 22, 15, 8], [3, 11, 15, 12, 5, 8, 13, 10, 7, 2], [5, 16, 24, 21, 7, 15, 23, 20, 13, 6], [4, 12, 18, 14, 5, 9, 12, 8, 4, 1]];
 const el = (id) => document.getElementById(id), sum = (list) => list.reduce((a, b) => a + b, 0);
 const best = WEEK.reduce((a, b) => (b.points > a.points ? b : a)), votes = sum(WEEK.map((t) => t.votes));
@@ -48,8 +48,8 @@ let from = 0;
 const all = sum(WEEK.map((t) => t.keep)), round = 2 * Math.PI * 52;
 el('ring').innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="${WEEK.map((t) => `${t.name}: ${t.keep}`).join(', ')}"><g transform="translate(160 75) rotate(-90)" fill="none" stroke-width="22">${WEEK.map((t, i) => { const part = t.keep / all * round, at = from; from += part; return `<circle r="52" stroke="${COLORS[i]}" stroke-dasharray="${part - 2} ${round - part + 2}" stroke-dashoffset="${-at}"/>`; }).join('')}</g><text x="160" y="74" text-anchor="middle" style="fill:var(--text);font-size:20px;font-weight:600">${all}</text><text x="160" y="90" text-anchor="middle">people</text></svg><div class="key">${WEEK.map((t, i) => `<small><i style="background:${COLORS[i]}"></i>${t.name} ${t.keep}</small>`).join('')}</div>`;
 
-const x = (i) => 26 + i * 32, y = (n) => 140 - n * 5, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);
-el('line').innerHTML = `<svg viewBox="0 0 320 165" role="img" aria-label="People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}">${[0, 12, 24].map((n) => `<path d="M24 ${y(n)}H320" stroke="var(--line)"/><text x="0" y="${y(n) + 4}">${n}</text>`).join('')}<path d="M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z" fill="var(--accent-2)" opacity=".18"/><path d="M${points.join('L')}" fill="none" stroke="var(--accent-2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${DARK.map((n, i) => `<circle cx="${x(i)}" cy="${y(n)}" r="3" fill="var(--card)" stroke="var(--accent-2)" stroke-width="2"><title>${HOURS[i]}:00, ${n} people</title></circle><text x="${x(i)}" y="158" text-anchor="middle">${HOURS[i]}</text>`).join('')}</svg>`;
+const x = (i) => 26 + i * 32, y = (n) => 140 - n * 13, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);
+el('line').innerHTML = `<svg viewBox="0 0 320 165" role="img" aria-label="People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}">${[0, 3, 6, 9].map((n) => `<path d="M24 ${y(n)}H320" stroke="var(--line)"/><text x="0" y="${y(n) + 4}">${n}</text>`).join('')}<path d="M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z" fill="var(--accent-2)" opacity=".18"/><path d="M${points.join('L')}" fill="none" stroke="var(--accent-2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${DARK.map((n, i) => `<circle cx="${x(i)}" cy="${y(n)}" r="3" fill="var(--card)" stroke="var(--accent-2)" stroke-width="2"><title>${HOURS[i]}:00, ${n} people</title></circle><text x="${x(i)}" y="158" text-anchor="middle">${HOURS[i]}</text>`).join('')}</svg>`;
 
 el('heat').innerHTML = `<span></span>${HOURS.map((h) => `<small>${h}</small>`).join('')}${MESSAGES.map((row, i) => `<small>${WEEK[i].day}</small>${row.map((n, h) => `<div title="${WEEK[i].day} ${HOURS[h]}:00, ${n} messages" style="background:color-mix(in oklab, var(--accent-3) ${Math.round(8 + n / 26 * 92)}%, var(--card))"></div>`).join('')}`).join('')}`;
 </script>

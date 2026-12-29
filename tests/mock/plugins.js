@@ -106,4 +106,19 @@ module.exports = {
     await frame.click('.confirm-panel .yes');
     t.is('after Delete', await names(), ['Theme Designer Pro']);
   },
+  async 'a function is exported with its code, an import asks first and makes a newer version, and the old one can come back'(t) {
+    const frame = await functions(t), id = t.contents.functions[0].id;
+    const more = async (label) => { await frame.locator(`.fn-page [data-do="menu:${id}"]`).click(); await frame.locator('.tdp-menu .mi', { hasText: label }).click(); };
+    const [file] = await Promise.all([t.page.waitForEvent('download'), more('Export')]), [out] = JSON.parse(require('fs').readFileSync(await file.path()));
+    t.is('the file', [out.id, out.type, out.content.includes('class Event'), file.suggestedFilename().startsWith(`function-${id}-export-`)], [id, 'event', true, true]);
+    await frame.click('.fn-page [data-do="createMenu"]');
+    const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), frame.locator('.tdp-menu .mi', { hasText: 'Import JSON' }).click()]);
+    await chooser.setFiles({ name: 'f.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([{ ...out, name: 'Newer', content: '"""\ntitle: Newer\nversion: 99.0.0\n"""\n\n\nclass Event:\n    pass\n' }])) });
+    await frame.click('.confirm-panel .cf-btn.yes');
+    await frame.locator('.fn-page [data-row]', { hasText: 'v99.0.0' }).click();
+    await frame.click('.fn-page [data-do="version"]');
+    await frame.locator('.tdp-menu [role="menuitemradio"]').nth(1).click();
+    await frame.click('.fn-page [data-do="setLive"]');
+    await t.until('its name', async () => (await frame.inputValue('.fn-page [data-bind="name"]')) === t.contents.functions[0].name || 'another');
+  },
 };

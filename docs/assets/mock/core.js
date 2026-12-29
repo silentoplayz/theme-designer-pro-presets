@@ -535,6 +535,17 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       if (kind === 'error') { mark.classList.add('bad'); fill(mark, icon('warning')); }
     }
 
+    var BASE_MODELS = [
+      { name: 'Preview Model', about: 'Shows your theme on a chat before you install it.' }, { name: 'Preview Model Mini', about: 'The same in fewer words.' },
+      { name: 'Reasoning Model' }, { name: 'Vision Model' }, { name: 'Local Model', size: '8B' },
+    ].map(function (it) { return Object.assign(it, { id: it.name.toLowerCase().replace(/ /g, '-') }); });
+    function models() {
+      var said = stores.search || {}, set = (said.values || {}).models || {}, own = ((stores.workspace || {}).items || {}).models || [], order = said.order || [];
+      var place = function (it) { return (order.indexOf(it.id) + 1) || 1e3; };
+      return BASE_MODELS.map(function (it) { return Object.assign({ on: true }, it, set[it.id]); }).concat(own).filter(function (it) { return it.on && !it.hidden; })
+        .sort(function (a, b) { return place(a) - place(b); })
+        .map(function (it) { return it.prompts || !(said.suggestions || []).length ? it : Object.assign({}, it, { prompts: said.suggestions.filter(function (p) { return p.text.trim(); }) }); });
+    }
     // T.avatar('Mia Chen', 'size-5'): the picture of a person. Text beside it says the name
     var FACES = { You: '#6366f1, #ec4899', 'Mia Chen': '#f59e0b, #ef4444', 'Jonas Weber': '#10b981, #3b82f6', 'Priya Nair': '#8b5cf6, #0ea5e9',
       'Leah Novak': '#475569, #14b8a6', 'Omar Haddad': '#dc2626, #7c3aed', 'Sofia Rossi': '#db2777, #f97316', 'Kenji Mori': '#0369a1, #22c55e', 'Amara Okafor': '#a16207, #65a30d', 'Lucas Meyer': '#64748b, #94a3b8' };
@@ -610,7 +621,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       go(link.getAttribute('href'));
     });
 
-    // T.pref('Chat/Widescreen Mode', false) is what that row of Settings > Preferences says: true, false or the
+    // T.pref('Chat/Widescreen Mode', true) is what that row of Settings > Preferences says: true, false or the
     // name that is picked. The last one is what it starts with there, for as long as nobody changed it.
     // What an admin set for everyone (Settings > Interface) comes before that. T.pref('General/...', x, 'a:General')
     // asks another page. The window says 'tdp:pref' after a change, with { page, key, value } as its detail
@@ -649,6 +660,15 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       // What else has an access list than the things of the workspace: { folders: { find, title } }. workspace.js
       // has the dialog, T.openAccess('folders', id), and reads from here how that one is different
       sharing: {},
+      // The models that are connected, and T.models(): all that can be picked now, with those of the workspace.
+      // Settings > Models and the workspace switch them off and hide them
+      baseModels: BASE_MODELS,
+      models: models,
+      // How much of a usual day's work gets done on this one
+      workload: function (date) {
+        var month = date.getMonth(), day = date.getDate(), off = (month === 11 && day >= 24 && day <= 26) || (month === 0 && day === 1);
+        return off ? 0.03 : date.getDay() % 6 === 0 ? 0.13 : date.getDay() === 5 ? 0.8 : 1;
+      },
       // Everyone who has an account here. mock-contents.js has the same names
       people: Object.keys(FACES),
       faces: FACES,

@@ -1,7 +1,7 @@
 ---
 title: A plant that grows with the length of the chat
 folder: canvas-fx
-number: 10
+number: 8
 status: backlog
 priority: low
 by: You

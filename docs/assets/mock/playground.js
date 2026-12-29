@@ -19,7 +19,6 @@ window.TDPMock.add({
     const QUIET = 'flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 disabled:opacity-60 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0';
     const SMALL = 'p-1.5 text-sm font-normal bg-transparent hover:bg-base-100 dark:hover:bg-base-800 text-base-500 dark:text-base-400 transition rounded-lg';
     const TABS = { chat: 'Chat', completions: 'Completions', images: 'Images' };
-    const MODELS = ['Preview Model', 'Preview Model Mini', 'Reasoning Model'];
     const ANSWERS = [
       'No model runs in this preview, so this answer was written before you asked. It is here to show how a text comes in.\n\nA theme for long reading needs three things:\n\n- a background that is not quite black or white\n- text with a contrast of 7 or more\n- one accent color, for links and buttons',
       'Another one that was written beforehand:\n\n| Part | Dark | Light |\n|---|---|---|\n| Page | 16% | 100% |\n| Text | 92% | 25% |\n| Accent | 70% | 55% |\n\nThe numbers are the lightness in OKLCH.',
@@ -27,14 +26,14 @@ window.TDPMock.add({
     ];
     const MORE = ' The text goes on from where you left it. It was written beforehand, since no model runs in this preview. Change it as you like, then press Run again to add to it.';
     const S = T.store('playground', {
-      tab: 'chat', model: MODELS[0], system: '', showSystem: false, controls: false, params: {}, runs: 0,
+      tab: 'chat', model: 'Preview Model', system: '', showSystem: false, controls: false, params: {}, runs: 0,
       messages: [{ role: 'user', content: 'What makes a theme easy to read?' }], role: 'user', message: '',
       text: '', prompt: '', sources: [],
     });
     let root, box, running = 0;
 
     const hint = (role) => `Enter ${role === 'user' ? 'a user' : 'an assistant'} message here`;
-    const models = () => html`<select data-model class="bg-transparent ${LINE} rounded-lg py-1 px-2 -mx-0.5 text-sm outline-hidden w-full" aria-label="Model">${MODELS.map((name) => html`<option class="bg-base-50 dark:bg-base-700"${T.raw(name === S.model ? ' selected' : '')}>${name}</option>`)}</select>`;
+    const models = () => html`<select data-model class="bg-transparent ${LINE} rounded-lg py-1 px-2 -mx-0.5 text-sm outline-hidden w-full" aria-label="Model">${T.models().filter((it) => T.baseModels.some((base) => base.id === it.id)).map(({ name }) => html`<option class="bg-base-50 dark:bg-base-700"${T.raw(name === S.model ? ' selected' : '')}>${name}</option>`)}</select>`;
     function grow(field, most = Infinity) {
       field.style.height = 'auto';
       if (field.scrollHeight) field.style.height = Math.min(field.scrollHeight, most) + 'px';
@@ -48,7 +47,7 @@ window.TDPMock.add({
       chat: () => html`<div class="mx-auto w-full md:px-0 h-full relative"><div class="flex flex-col h-full px-2.5"><div class="flex w-full items-center gap-1.5">
 <div class="w-full flex-1 rounded-lg text-sm ${LINE} py-1 px-1.5"><div class="flex items-start justify-between cursor-pointer" data-do="system"><div class="flex min-w-0 gap-2 justify-between items-center"><div class="shrink-0 font-normal ms-1.5">System Instructions</div>${!S.showSystem && S.system.trim() ? html`<div class="flex-1 text-base-500 line-clamp-1">${S.system}</div>` : ''}<div class="shrink-0"><button type="button" class="p-1.5 bg-transparent hover:bg-base-0/5 transition rounded-lg" aria-label="System Instructions" aria-expanded="${String(S.showSystem)}">${icon(S.showSystem ? 'up' : 'pencil', 'size-3.5')}</button></div></div></div>${S.showSystem ? html`<div class="pt-1 px-1.5"><textarea data-system class="w-full h-full bg-transparent resize-none outline-hidden text-sm" placeholder="You're a helpful assistant." aria-label="System Instructions" rows="4">${S.system}</textarea></div>` : ''}</div>
 <button type="button" class="${SMALL}" aria-label="More options" data-do="more">${icon('dots', 'size-3.5')}</button></div>
-<div class="pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0" data-scroll><div class="h-full w-full flex flex-col"><div class="flex-1 p-1"><div class="py-3 space-y-3">${S.messages.map(row)}</div></div></div></div>
+<div class="pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0" id="messages-container" data-scroll><div class="h-full w-full flex flex-col"><div class="flex-1 p-1"><div class="py-3 space-y-3">${S.messages.map(row)}</div></div></div></div>
 <div class="pb-3"><div class="${LINE} w-full px-3 py-2.5 rounded-xl"><div class="py-0.5"><textarea data-message class="w-full h-full bg-transparent resize-none outline-hidden text-sm" rows="2" placeholder="${hint(S.role)}" aria-label="${hint(S.role)}">${S.message}</textarea></div>
 <div class="flex justify-between flex-col sm:flex-row items-start sm:items-center gap-2 mt-2"><div class="shrink-0"><button type="button" class="${SOFT}" data-do="role">${S.role === 'user' ? 'User' : 'Assistant'}<span class="sr-only">Switch to ${S.role === 'user' ? 'Assistant' : 'User'} role</span></button></div><div class="flex items-center justify-between gap-2 w-full sm:w-auto"><div class="flex-1">${models()}</div><button type="button" id="playground-controls-toggle" class="${SMALL}" aria-label="Controls" data-do="controls">${icon('sliders', 'size-3.5')}</button><div class="flex gap-2 shrink-0" data-run>${runButtons()}</div></div></div></div></div></div></div>`,
       completions: () => html`<div class="mx-auto w-full md:px-0 h-full"><div class="flex flex-col h-full px-2.5"><div class="pt-0.5 pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0"><div class="h-full w-full flex flex-col"><div class="flex-1"><textarea id="text-completion-textarea" data-text class="w-full h-full p-3 bg-transparent ${LINE} outline-hidden resize-none rounded-lg text-sm" placeholder="You're a helpful assistant." aria-label="Completions">${S.text}</textarea></div></div></div><div class="pb-3 flex justify-between items-center"><div class="flex-1">${models()}</div><div class="flex gap-2 shrink-0 ms-2" data-run>${runButtons()}</div></div></div></div>`,
@@ -118,10 +117,23 @@ window.TDPMock.add({
       },
     };
 
+    const saved = () => T.toast('Chat exported successfully');
+    function asJson() {
+      const model = T.baseModels.find((it) => it.name === S.model)?.id || '', at = Date.now(), now = Math.floor(at / 1000), all = [...(S.system ? [{ role: 'system', content: S.system }] : []), ...S.messages];
+      const ids = all.map(() => 'xxxxxxxx-xxxx-4xxx-axxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
+      const messages = Object.fromEntries(all.map((m, i) => [ids[i], { id: ids[i], parentId: ids[i - 1] || null, childrenIds: ids.slice(i + 1, i + 2), role: m.role, content: m.content, timestamp: now, ...(m.role === 'assistant' && { model }) }]));
+      T.saveFile(`playground-chat-${at}.json`, [{ chat: { title: 'Playground Chat', models: [model], params: S.system ? { system: S.system } : {}, history: { messages, currentId: ids.at(-1) } }, meta: {}, pinned: false, created_at: now, updated_at: now }]);
+      saved();
+    }
+    function asText() {
+      T.saveFile(`playground-chat-${Date.now()}.txt`, [...(S.system ? [{ role: 'system', content: S.system }] : []), ...S.messages].map((m) => `### ${m.role.toUpperCase()}\n${m.content}`).join('\n\n').trim(), 'text/plain');
+      saved();
+    }
+
     const DO = {
       tab(key) { if (running) stop(); S.tab = key; show(); },
       system() { S.showSystem = !S.showSystem; show(); },
-      more: (_, hit) => T.menu(hit, [{ label: 'Download', icon: 'download', sub: [{ label: 'Export chat (.json)', run: T.noFiles }, { label: 'Plain text (.txt)', run: T.noFiles }] }]),
+      more: (_, hit) => T.menu(hit, [{ label: 'Download', icon: 'download', sub: [['Export chat (.json)', asJson], ['Plain text (.txt)', asText]].map(([label, run]) => ({ label, run, off: !S.messages.length })) }]),
       remove(i) { S.messages.splice(+i, 1); show(); },
       role() { S.role = S.role === 'user' ? 'assistant' : 'user'; show(); box.querySelector('[data-do="role"]').focus(); },
       controls: openControls,
@@ -161,6 +173,8 @@ window.TDPMock.add({
       T.on(root, 'keydown', '[data-prompt]', (hit, e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !running && S.prompt.trim()) { e.preventDefault(); RUN.images(); } });
       T.on(root, 'change', '[data-model]', (hit) => { S.model = hit.value; T.save(); });
       T.on(root, 'change', '[data-file]', (hit) => { addImages([...hit.files]); });
+      T.on(root, 'dragover', '[data-do="addImage"]', (hit, e) => e.preventDefault());
+      T.on(root, 'drop', '[data-do="addImage"]', (hit, e) => { e.preventDefault(); addImages([...e.dataTransfer.files]); });
       T.on(root, 'input', 'textarea', (hit) => {
         const { line } = hit.dataset;
         if (line) S.messages[line].content = hit.value;

@@ -14,13 +14,15 @@
  *   (One / Two)        a button that goes from one value to the next
  *   (Manage)           a button that does something, see BUTTONS. After a switch, once it is on
  *   "value ? hint      a text field, with ' a secret one, # a number, = several lines, @ a date
- *                      and : a short one beside its label
+ *                      : a short one beside its label and % a slider from 0 to 1
  *   ^Ctrl+K and !Tab   a shortcut to click and change, and a fixed one
  *   fold               opens and closes the rows below it
  *   {name}             a block of its own, see BLOCKS
  *
  * A row that starts with > shows while the switch, button or fold above it is on, one with <
- * while it is off. >> is a level deeper.
+ * while it is off. >> is a level deeper. |One,Two| after that, or |!One|: while the nearest select
+ * above it that has One says so, or doesn't. `note` is a description alone, and `off || on` in a
+ * description stands for two, the second one once the value isn't what it starts with.
  */
 window.TDPMock.add({
   name: 'search',
@@ -28,6 +30,11 @@ window.TDPMock.add({
     bubble: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"></path></svg>',
     document: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"></path></svg>',
     'arrow-left': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"></path></svg>',
+    handle: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"></path></svg>',
+    refresh: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>',
+    photo: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.6V20.4C21 20.7314 20.7314 21 20.4 21H7.6C7.26863 21 7 20.7314 7 20.4V7.6C7 7.26863 7.26863 7 7.6 7H20.4C20.7314 7 21 7.26863 21 7.6Z"></path><path d="M18 4H4.6C4.26863 4 4 4.26863 4 4.6V18"></path><path d="M7 16.8L12.4444 15L21 18"></path><path d="M16.5 13C15.6716 13 15 12.3284 15 11.5C15 10.6716 15.6716 10 16.5 10C17.3284 10 18 10.6716 18 11.5C18 12.3284 17.3284 13 16.5 13Z"></path></svg>',
+    play: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z"></path></svg>',
+    wrench: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.0503 10.6066L2.97923 17.6777C2.19818 18.4587 2.19818 19.725 2.97923 20.5061V20.5061C3.76027 21.2871 5.0266 21.2871 5.80765 20.5061L12.8787 13.435"></path><path d="M10.0502 10.6066C9.20638 8.45358 9.37134 5.6286 11.1109 3.88909C12.8504 2.14957 16.0606 1.76777 17.8284 2.82843L14.7877 5.8691L14.5051 8.98014L17.6161 8.69753L20.6568 5.65685C21.7175 7.42462 21.3357 10.6349 19.5961 12.3744C17.8566 14.1139 15.0316 14.2789 12.8786 13.435"></path></svg>',
     database: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6v6s0 3 7 3 7-3 7-3V6"></path><path d="M11 3c7 0 7 3 7 3s0 3-7 3-7-3-7-3 0-3 7-3ZM11 21c-7 0-7-3-7-3v-6"></path></svg>',
   },
   css: `
@@ -39,8 +46,9 @@ window.TDPMock.add({
   .dark .set-form input[type="date"] { color-scheme: dark; }
   .set-form input[type="number"] { appearance: textfield; }
   .set-form textarea { display: block; }
-  .set-form [aria-expanded="true"] > .fold-mark { rotate: 90deg; }
+  .set-form [aria-expanded="true"] .fold-mark { rotate: 90deg; }
   .set-form .fold-mark { transition: rotate 0.15s; }
+  .set-form .sort-moving { opacity: 0.4; }
   .set-form input[type="range"] { width: 100%; height: 1rem; accent-color: var(--color-base-500); }
   .chat-preview time { opacity: 1; }
   li > .task-checkbox { position: absolute; inset-inline-start: -1.5em; top: calc((1lh - 0.875rem) / 2); margin: 0; }
@@ -50,7 +58,6 @@ window.TDPMock.add({
 `,
   run(T) {
     const { html, icon } = T, D = window.__tdpDialogs, root = document.documentElement;
-    const MODELS = ['Preview Model', 'Preview Model Mini', 'Reasoning Model'];
     const workspace = T.store('workspace').items, library = T.store('library'), channels = T.store('places:channels').list, folders = T.store('places:folders');
     const S = T.store('search', {
       dialog: null, preview: null,
@@ -60,6 +67,7 @@ window.TDPMock.add({
       // What stands on each page, where it isn't what it starts with, and what was saved of it
       values: {}, saved: {},
       lists: {
+        images: [], videos: [], variables: [], targets: [],
         webhooks: [], connectors: [], machines: [], sources: [], routers: [], banners: [], translations: [], actions: [],
         groups: [{ id: 'editors', n: 5, who: ['You', 'Jonas Weber', 'Mia Chen', 'Omar Haddad', 'Sofia Rossi'], v: { Name: 'Theme editors', Description: 'Write CSS and change what the instance wears' } }, { id: 'reviewers', n: 3, who: ['Jonas Weber', 'Priya Nair', 'Amara Okafor'], v: { Name: 'Reviewers', Description: 'Check what goes live' } }],
         connections: [
@@ -73,6 +81,12 @@ window.TDPMock.add({
         ],
       },
       size: { Width: '', Height: '' },
+      // The order of the models as it was saved, and as it was dragged since
+      order: [], sorting: null,
+      // Models everybody starts with, and the default prompts of the home page
+      selected: ['preview-model'], pinned: ['preview-model'], suggestions: [], params: { me: {}, defaults: {} }, tools: [], unsaved: false,
+      // The model one edits in Settings, what its list is filtered by, and the key for the API
+      editing: null, filters: {}, wires: {}, sort: { by: 'at', up: false }, apiKey: '',
     });
 
     // ── Classes that come back ──
@@ -106,7 +120,7 @@ window.TDPMock.add({
 
     let shown = null;
     const DIALOGS = {}, DO = {};
-    const frame = (cls, title, body) => html`<div class="${PANEL} ${cls}"><div class="flex justify-between dark:text-base-100 px-4 pt-3 pb-1"><h1 class="text-sm font-medium self-center">${title}</h1><button type="button" class="${CLOSE}" aria-label="Close" data-do="close">${icon('xmark', 'size-4')}</button></div>${body}</div>`;
+    const frame = (cls, title, body, more) => html`<div class="${PANEL} ${cls}"><div class="flex justify-between dark:text-base-100 px-4 pt-3 pb-1"><h1 class="text-sm font-medium self-center">${title}</h1>${more && html`<div class="ms-auto me-2 flex items-center gap-2">${more}</div>`}<button type="button" class="${CLOSE}" aria-label="Close" data-do="close">${icon('xmark', 'size-4')}</button></div>${body}</div>`;
     function open(d) {
       S.dialog = d;
       const el = T.modal(DIALOGS[d.type](d), '', () => {
@@ -462,16 +476,25 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
 <div class="mt-3">${share.mode === 'Allow replies' && html`<p class="mb-3 text-xs text-base-500">People who can reply may get access to this chat’s machine and files.</p>`}${T.accessControl(share.access, { chat: true })}${given && html`<label class="flex w-full items-center justify-between mt-3 mb-1 text-xs"><span>Sharing mode</span><select class="bg-transparent text-xs outline-none pe-5" data-sharing>${['Clone only', 'Allow replies'].map((mode) => html`<option ${share.mode === mode && 'selected'}>${mode}</option>`)}</select></label>`}</div>
 <div class="flex flex-wrap justify-end gap-1 mt-3">${T.has('Community Sharing') && html`<button type="button" class="${SECOND} pointer-events-none" disabled>Share to Open WebUI Community</button>`}<button type="button" class="${MAIN}" id="copy-and-share-chat-button" data-do="shareLink">${icon('link', 'size-3.5')}${share.link ? 'Update and Copy Link' : 'Copy Link'}</button></div></div></div>`;
     };
-    DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d, shareOf(d.back.key).access)}</div>`;
+    // Models, connections and the like have a list of their own, which is saved with them
+    function sharedNow() {
+      let d = S.dialog;
+      while (d.type === 'addAccess' || d.type === 'access') { if (d.model) return { draft: S.editing.draft, access: S.editing.draft.access ||= { open: false, people: {} } }; d = d.back; }
+      return d.key ? shareOf(d.key) : { access: d.draft.access ||= { open: false, people: {} } };
+    }
+    DIALOGS.access = () => frame('w-[30rem] rounded-2xl', 'Access Control', html`<div class="w-full px-4 pb-3 dark:text-base-0">${T.accessControl(sharedNow().access, { chat: true })}</div>`);
+    DIALOGS.addAccess = (d) => html`<div class="set-form contents">${T.addAccess(d, sharedNow().access)}</div>`;
     function changeAccess(change) {
-      change(shareOf((S.dialog.back || S.dialog).key));
-      T.toast('Access updated');
-      if (S.dialog.back) T.closeModal(); else repaint();
+      const it = sharedNow();
+      change(it);
+      if (it.mode) T.toast('Access updated');
+      if (S.dialog.type === 'addAccess') T.closeModal(); else repaint();
     }
     Object.assign(DO, {
       shareLink() { shareOf(S.dialog.key).link = true; T.copy('/s/' + S.dialog.key, 'Copied shared chat URL to clipboard!'); repaint(); },
       deleteLink() { const { key } = S.dialog; ask('Confirm your action', 'This action cannot be undone. Do you wish to continue?', () => { delete S.shared[key]; open({ type: 'share', key }); }, 'Delete'); },
-      visibility: (_, hit) => T.menu(hit, VISIBILITY.map(([to, label, name]) => ({ label, icon: name, on: shareOf(S.dialog.key).access.open === to, run: () => changeAccess((share) => { share.access.open = to; }) })), { align: 'start' }),
+      access: () => open({ type: 'access', model: !S.dialog, back: S.dialog }),
+      visibility: (_, hit) => T.menu(hit, VISIBILITY.filter(([to]) => to !== 'link' || S.dialog.key).map(([to, label, name]) => ({ label, icon: name, on: sharedNow().access.open === to, run: () => changeAccess((share) => { share.access.open = to; }) })), { align: 'start' }),
       revoke: (name) => changeAccess((share) => { delete share.access.people[name]; }),
       addAccess: () => open({ type: 'addAccess', adding: { q: '', picked: [] }, back: S.dialog }),
       person(name) { const a = S.dialog.adding; a.picked = a.picked.includes(name) ? a.picked.filter((other) => other !== name) : [...a.picked, name]; repaint(); },
@@ -485,16 +508,25 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
 
     // ── The rows of Settings, out of TABLE and of the forms below ──
 
-    const KINDS_OF_FIELD = { '"': 'text', "'": 'password', '#': 'number', ':': 'short', '=': 'area', '@': 'date' };
+    const KINDS_OF_FIELD = { '%': 'range', '"': 'text', "'": 'password', '#': 'number', ':': 'short', '=': 'area', '@': 'date' };
+    // `$models`, `$groups` and so on in TABLE: those there are when the page is drawn
+    const voices = () => (window.speechSynthesis?.getVoices() || []).filter((it) => it.localService || valueOf(ROWS['p:Audio'].find((row) => row.label === 'Allow non-local voices'), valuesOf('p:Audio'))).map((it) => it.name);
+    const idsOf = (name) => S.lists[name].filter((it) => it.on).flatMap((it) => it.v['Model IDs'] || []);
+    const FILL = { models: () => T.models().map((it) => it.name), groups: () => S.lists.groups.map((it) => it.v.Name), voices, images: () => idsOf('images'), videos: () => idsOf('videos'), who: () => [...S.lists.groups.map((it) => it.v.Name), ...T.people] };
+    const optionsOf = (row) => (row.fill ? [...new Set([...row.options, ...FILL[row.fill]()])] : row.options);
     function controlOf(text) {
       const [sign, rest] = [text[0], text.slice(1)];
-      if (text === 'fold' || text === 'scale' || text === 'colors') return { type: text };
+      if (['fold', 'scale', 'colors', 'note'].includes(text)) return { type: text };
+      // In dialogs alone: how to sign in, choices one can have several of, and words one adds
+      const [, special, more] = text.match(/^(auth|picks|tags|url)\b ?(.*)$/) || [];
+      if (special === 'auth' || special === 'picks') { const c = controlOf(more); return { ...c, type: special, value: special === 'picks' ? c.options.filter((name) => more.includes('*' + name)) : c.value }; }
+      if (special) return { type: special, value: special === 'tags' ? [] : '', hint: more.replace('? ', '') };
       if (sign === '+' || sign === '-') return { type: 'switch', value: sign === '+', more: rest.replace(/[ ()]/g, '') };
       if (sign === '^' || sign === '!') return { type: sign === '^' ? 'keys' : 'fixed', value: rest };
       if (sign === '[') {
-        const options = rest.slice(rest[0] === '/' ? 1 : 0, -1).split(' | ').flatMap((name) => (name === '$models' ? MODELS : name));
-        const value = (options.find((name) => name[0] === '*') || options[0]).replace('*', '');
-        return { type: text[1] === '/' ? 'wide' : 'pick', value, options: options.map((name) => name.replace('*', '')) };
+        const options = rest.slice(rest[0] === '/' ? 1 : 0, -1).split(' | ').filter((name) => name[0] !== '$'), fill = rest.match(/\$(\w+)/)?.[1];
+        const value = (options.find((name) => name[0] === '*') || options[0] || T.baseModels[0].name).replace('*', '');
+        return { type: text[1] === '/' ? 'wide' : 'pick', value, options: options.map((name) => name.replace('*', '')), ...(fill && { fill }) };
       }
       if (sign === '(') {
         const steps = rest.slice(0, -1).split(' / ');
@@ -507,29 +539,48 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       let section = '', off = false;
       return text.trim().split('\n').map((line) => {
         if (line.startsWith('# ')) { section = line.slice(2); off = false; return null; }
-        const marks = line.match(/^[<>]*/)[0], body = line.slice(marks.length), block = body.match(/^\{(\w+)\}$/)?.[1];
-        if (block) { off ||= block === 'locked'; return { section, marks, block }; }
+        const [head, marks, when] = line.match(/^([<>]*)(?:\|([^|]+)\|)?/), body = line.slice(head.length), block = body.match(/^\{(\w+)\}$/)?.[1];
+        const only = when && { not: when[0] === '!', of: when.replace('!', '').split(',') };
+        if (block) { off ||= block === 'locked'; return { page, section, marks, only, block }; }
         const [label, control = '', about = ''] = body.split(' ~ ');
-        const said = about.replace('$prompt', PROMPT).replace('$system', 'Default uses the System Model, or the chat model when none is set.');
+        const said = about.replace('$prompt', PROMPT).replace('$reindex', 'After changing the embedding model, reindex knowledge, knowledge search, and memory vectors for changes to take effect.').replace('$system', 'Default uses the System Model, or the chat model when none is set.');
         const c = controlOf(control.replace('$prompt', PROMPT));
-        return { page, section, marks, label: label.trim(), about: said, key: `${section}/${label.trim()}`, off, ...c };
+        // Two engines can have a field of the same name, each with a value of its own
+        return { page, section, marks, only, label: label.trim(), about: said, key: `${section}/${label.trim()}${when ? ` (${when})` : ''}`, off, ...c };
       }).filter(Boolean);
     }
     const PROMPT = 'Leave empty to use the default prompt, or enter a custom prompt';
     const ROWS = {};
-    const isSwitch = (row) => ['switch', 'cycle', 'fold'].includes(row.type);
+    const isSwitch = (row) => ['switch', 'cycle', 'fold', 'picks'].includes(row.type);
     const valueOf = (row, values) => (row.key in values ? values[row.key] : row.value);
     const foldName = (row) => row.page + '/' + row.key;
-    const isOn = (row, values) => (row.type === 'fold' ? S.folds.includes(foldName(row)) : row.type === 'cycle' ? valueOf(row, values) !== row.value : valueOf(row, values));
+    const isOn = (row, values) => (row.type === 'fold' ? S.folds.includes(foldName(row)) : row.type === 'cycle' ? valueOf(row, values) !== row.value : row.type === 'picks' ? valueOf(row, values).length > 0 : valueOf(row, values));
+    // What another setting has to say about a row
+    const said = (page, label) => valueOf(ROWS[page].find((row) => row.label === label), valuesOf(page));
+    const FEATURE = (label) => said('a:System Model', label);
+    const NEEDS = {
+      'p:Preferences/Title Auto-Generation': () => FEATURE('Title Generation'),
+      'p:Preferences/Follow-Up Auto-Generation': () => FEATURE('Follow Up Generation'),
+      'p:Preferences/Chat Tags Auto-Generation': () => FEATURE('Tags Generation'),
+      'p:Preferences/Prompt Autocompletion': () => FEATURE('Autocomplete Generation'),
+      'p:Preferences/Web Search in Chat': () => said('a:Web Search', 'Web Search'),
+      'a:System Model/Web Search Query Generation': () => said('a:Web Search', 'Web Search'),
+      'a:Images & Videos/images': () => said('a:Images & Videos', 'Image Generation') || said('a:Images & Videos', 'Image Edit'),
+      'a:Images & Videos/videos': () => said('a:Images & Videos', 'Video Generation'),
+      'a:Integrations/apps': () => said('a:Features', 'Apps'),
+      'p:Notifications/targets': () => said('a:Features', 'User Webhooks'),
+      'p:Profile/Secrets': () => said('a:Authentication', 'API Keys'),
+    };
     function visible(rows, values) {
-      const above = [];
+      const above = [], picks = [];
       return rows.filter((row) => {
-        const depth = row.marks.length, over = above[depth - 1];
+        const depth = row.marks.length, over = above[depth - 1], key = row.page + '/' + (row.label || row.block);
         const needs = row.page === 'p:Keyboard' && { 'New Note': 'Notes', 'New Canvas': 'Canvas' }[row.label];
-        if (needs && !T.has(needs)) return false;
-        if (/^p:(Preferences|Audio|Data Controls)$/.test(row.page) && !T.shown(row.label === 'Archive All Chats' ? 'Chat/Archive' : 'Settings/' + row.label)) return false;
-        const shows = !depth || (!!over && over.shows && isOn(over.row, values) === (row.marks[depth - 1] === '>'));
+        const off = (needs && !T.has(needs)) || (/^p:(Preferences|Audio|Data Controls)$/.test(row.page) && !T.shown(row.label === 'Archive All Chats' ? 'Chat/Archive' : 'Settings/' + row.label)) || (NEEDS[key] && !NEEDS[key]());
+        let shows = !off && !depth || !off && (!!over && over.shows && isOn(over.row, values) === (row.marks[depth - 1] === '>'));
+        if (row.only) { const pick = picks.findLast((it) => (it.row.options || it.row.steps).includes(row.only.of[0])); shows &&= !!pick?.shows && row.only.of.includes(valueOf(pick.row, values)) !== row.only.not; }
         if (isSwitch(row)) above[depth] = { row, shows };
+        if (row.options || row.steps) picks.push({ row, shows });
         return shows;
       });
     }
@@ -541,11 +592,12 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
     const WELL = 'size-5 cursor-pointer appearance-none rounded-full border border-base-200 bg-transparent p-0 dark:border-base-700 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-none';
     const CONTROLS = {
       switch: (row, value, data) => html`<div class="flex items-center gap-2">${value && row.more && button('row:' + row.label, row.more)}${T.toggle(value, row.label, data)}</div>`,
-      pick: (row, value, data) => selectBox(row.options, value, data),
+      pick: (row, value, data) => (row.label === 'Notification sound style' ? html`<div class="flex items-center gap-1">${selectBox(row.options, value, data)}${iconButton('playSound', 'Preview notification sound', 'play')}</div>` : selectBox(optionsOf(row), value, data)),
       cycle: (row, value, data) => html`<button type="button" class="${LINK}" data-do="cycle" ${data}>${value}</button>`,
       act: (row, value, data) => html`<button type="button" class="${LINK}" data-do="row:${row.label}" id="${idOf(row)}">${row.name === 'Reindex' && reindexing ? 'Stop' : row.label === 'Chat Background Image' ? T.picture.name() : row.name}</button>`,
       number: (row, value, data) => html`<input type="number" class="h-7 w-28! ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       short: (row, value, data) => html`<input type="text" class="h-7 w-24 text-end ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
+      range: (row, value, data) => html`<div class="flex w-52 max-w-full items-center gap-2"><input type="range" min="0" max="1" step="0.05" value="${value}" aria-label="${row.label}" ${data}><span class="w-7 text-end text-xs tabular-nums text-base-700 dark:text-base-300" data-shown>${value}</span></div>`,
       scale: (row) => html`<button type="button" class="${LINK}" data-do="scale" id="${idOf(row)}">${scaleName()}</button>`,
       colors() {
         const now = S.colors?.[mode()] || PAGE_COLORS[mode()];
@@ -563,19 +615,52 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       text: (row, value, data) => html`<input type="text" class="h-7 w-full ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       password: (row, value, data) => html`<input type="password" autocomplete="off" class="h-7 w-full ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       date: (row, value, data) => html`<input type="date" class="h-7 w-full ${FIELD}" value="${value}" ${data}>`,
-      wide: (row, value, data) => selectBox(row.options, value, data, '', 'w-full'),
+      wide: (row, value, data) => selectBox(optionsOf(row), value, data, '', 'w-full'),
       area: (row, value, data) => html`<textarea rows="${value.includes('\n') ? 6 : row.hint === PROMPT ? 1 : 2}" class="w-full py-1.5 ${FIELD}" placeholder="${row.hint}" ${data}>${value}</textarea>`,
     };
     function rowHtml(row, values) {
       if (row.block) return BLOCKS[row.block]();
       const value = valueOf(row, values), id = idOf(row), data = html`data-key="${row.key}" id="${id}" ${row.off && 'disabled'}`;
       const name = row.label.replace(/ Experimental$/, ''), label = html`${name}${name !== row.label && html` ${badge}`}`;
-      const about = row.about && html`<p class="-mt-0.5 ${NOTE}">${row.about}</p>`;
+      const [calm, other = ''] = (row.about || '').split(/ ?\|\| /), told = other && value !== row.value ? other : calm;
+      const about = told && html`<p class="-mt-0.5 ${NOTE}">${told}</p>`;
+      if (row.type === 'note') return about;
       if (row.type === 'fold') return html`<button type="button" class="flex w-full items-center justify-between py-1 ${LINK}" data-do="fold:${foldName(row)}" aria-expanded="${String(isOn(row, values))}"><span class="${NAME}">${label}</span>${chevron}</button>${about}`;
-      if (FIELDS[row.type]) return html`<div>${row.label && html`<label class="${NAME}" for="${id}">${label}</label>`}<div class="${row.label && 'mt-1'}">${FIELDS[row.type](row, value, data)}</div>${row.about && html`<p class="mt-0.5 ${NOTE}">${row.about}</p>`}</div>`;
+      if (FIELDS[row.type]) return html`<div>${row.label && html`<label class="${NAME}" for="${id}">${label}</label>`}<div class="${row.label && 'mt-1'}">${FIELDS[row.type](row, value, data)}</div>${told && html`<p class="mt-0.5 ${NOTE}">${told}</p>`}</div>`;
       return html`<div class="${ROW}"><label class="${LABEL}" for="${id}">${label}</label><div class="min-w-0 max-w-full shrink-0">${CONTROLS[row.type](row, value, data)}</div></div>${row.type === 'scale' && S.scale !== 1 && scaleBar()}${about}`;
     }
+    // The dialogs of connections and the like: small gray labels, and fields without a box
+    const BARE = 'w-full bg-transparent text-sm outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700';
+    const GRAY = 'text-xs text-base-500';
+    const plainSelect = (options, value, data, cls = 'text-xs text-base-700 dark:text-base-300') => html`<select class="bg-transparent pe-5 outline-hidden ${cls}" ${data}>${options.map((name) => html`<option ${name === value && 'selected'}>${name}</option>`)}</select>`;
+    const AUTH = { None: 'No authentication', Session: 'Forwards system user session credentials to authenticate', OAuth: 'Forwards system user OAuth access token to authenticate', 'Entra ID': 'Uses DefaultAzureCredential to authenticate', 'AWS SigV4': 'Uses the default AWS credential chain to authenticate',
+      'OAuth 2.1': 'Uses OAuth 2.1 Dynamic Client Registration', 'OAuth 2.1 (CIMD)': 'Uses OAuth 2.1 Client ID Metadata Documents (needs a public HTTPS WEBUI_URL)' };
+    const secret = (key, hint, values) => html`<input type="password" autocomplete="off" class="${BARE}" placeholder="${hint}" aria-label="${hint}" data-key="${key}" value="${values[key] || ''}">`;
+    const wordOf = (word, act) => html`<span class="flex items-center gap-1 rounded-full border border-base-100 bg-base-100/50 px-1.5 py-[0.0625rem] text-xs text-base-600 dark:border-base-800 dark:bg-base-800/50 dark:text-base-300">${word}<button type="button" aria-label="Remove ${word}" data-do="${act}">${icon('xmark', 'size-3')}</button></span>`;
+    const wordsIn = (key, list, hint) => html`<div class="flex w-full flex-wrap items-center gap-1">${list.map((word, i) => wordOf(word, `untag:${i}:${key}`))}<div class="min-w-24 flex-1"><input data-words="${key}" autocomplete="off" class="w-full bg-transparent text-xs outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="${list.length ? 'Add' : hint}" aria-label="${hint}"></div></div>`;
+    const FORM_FIELDS = {
+      text: (row, value, data) => html`<input type="text" autocomplete="off" class="${BARE}" placeholder="${row.hint}" value="${value}" ${data}>`,
+      password: (row, value, data) => html`<input type="password" autocomplete="off" class="${BARE}" placeholder="${row.hint}" value="${value}" ${data}>`,
+      number: (row, value, data) => html`<input type="number" class="${BARE}" placeholder="${row.hint}" value="${value}" ${data}>`,
+      date: (row, value, data) => html`<input type="date" class="${BARE}" value="${value}" ${data}>`,
+      area: (row, value, data) => html`<textarea rows="2" class="${BARE} resize-none [field-sizing:content]" placeholder="${row.hint}" ${data}>${value}</textarea>`,
+      wide: (row, value, data) => plainSelect(optionsOf(row), value, data, 'w-full text-sm'),
+      tags: (row, value) => wordsIn(row.key, value, row.hint),
+      picks: (row, value) => html`<div class="flex flex-wrap gap-1.5 pt-1">${optionsOf(row).map((name) => html`<button type="button" aria-pressed="${String(value.includes(name))}" class="rounded-full px-2 py-0.5 text-xs transition ${value.includes(name) ? 'bg-base-900 text-base-0 dark:bg-base-100 dark:text-base-900' : 'bg-base-100 text-base-600 hover:text-base-900 dark:bg-base-850 dark:text-base-400 dark:hover:text-base-100'}" data-do="choose:${name}:${row.key}">${name}</button>`)}</div>`,
+      url: (row, value, data) => html`<div class="flex items-center gap-2">${/connect/.test(row.page) && html`<button type="button" class="block size-7 shrink-0 overflow-hidden rounded-lg" aria-label="Upload" data-tip="Upload" data-do="noFiles"><img src="${window.__tdpChat.logo}" alt="" class="size-full object-cover"></button>`}${FORM_FIELDS.text(row, value, data)}${row.page !== 'form:webhooks' && html`<button type="button" class="self-center rounded-lg bg-transparent p-1 transition hover:bg-base-100 dark:hover:bg-base-850" aria-label="Verify Connection" data-tip="Verify Connection" data-do="verify">${icon('refresh', 'size-4')}</button>`}${T.toggle(S.dialog.on !== false, 'Enabled', html`data-do="active"`)}</div>`,
+      auth: (row, value, data, values) => html`<div class="flex gap-2">${plainSelect(row.options, value, data, 'shrink-0 self-start text-sm')}<div class="flex min-w-0 flex-1 flex-col justify-center gap-1">${value === 'Bearer' ? secret('API Key', 'API Key', values) : value === 'OAuth 2.1 (Static)' ? html`${secret('Client ID', 'Client ID', values)}${secret('Client Secret', 'Client Secret', values)}` : html`<div class="${GRAY}">${AUTH[value]}</div>`}</div></div>`,
+    };
+    function formRow(row, values) {
+      const value = valueOf(row, values), id = idOf(row), data = html`data-key="${row.key}" id="${id}"`, [calm, other = ''] = (row.about || '').split(/ ?\|\| /), text = other && value !== row.value ? other : calm;
+      const tip = text.startsWith('(tip) ') && text.slice(6), told = text && !tip && html`<p class="${GRAY}">${text}</p>`;
+      const label = row.label && html`<label for="${id}" class="${GRAY}" ${tip && html`data-tip="${tip}"`}>${row.label}</label>`;
+      if (row.type === 'note') return told;
+      if (row.type === 'fold') return html`<button type="button" class="flex items-center gap-1 pt-1 text-xs text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200" data-do="fold:${foldName(row)}" aria-expanded="${String(isOn(row, values))}">${chevron}${row.label}</button>`;
+      if (FORM_FIELDS[row.type]) return html`<div class="flex w-full flex-col">${label}${FORM_FIELDS[row.type](row, value, data, values)}${told}</div>`;
+      return html`<div><div class="flex w-full items-center justify-between gap-2">${label}${row.type === 'switch' ? T.toggle(value, row.label, data) : row.type === 'cycle' ? html`<button type="button" class="text-xs text-base-700 dark:text-base-300" data-do="cycle" ${data}>${value}</button>` : plainSelect(optionsOf(row), value, data)}</div>${told}</div>`;
+    }
     function pageRows(page) {
+      if (page === 'a:Models' && S.editing) return modelEditor();
       const values = valuesOf(page), groups = new Map();
       visible(ROWS[page], values).forEach((row) => groups.set(row.section, [...(groups.get(row.section) || []), row]));
       return html`<div class="text-sm">${[...groups].map(([title, rows], i) => html`<section class="w-full ${i ? 'mt-8' : ''}">${title && html`<h3 class="mb-3 text-[0.8125rem] font-[450] text-base-900 dark:text-base-100">${title}</h3>`}<div class="flex flex-col gap-2">${rows.map((row) => rowHtml(row, values))}</div></section>`)}</div>`;
@@ -607,46 +692,117 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
 
     const LISTS = {
       webhooks: { title: 'Webhooks', about: 'Send product events as JSON to external services. Chat destinations receive readable messages.', none: 'No event webhooks configured.', add: 'Add webhook', edit: 'Edit webhook', need: ['URL'], saved: 'Webhook saved', deleted: 'Webhook deleted', sure: 'Are you sure you want to delete this webhook? This action cannot be undone.',
-        name: (v) => v.Name || hostOf(v.URL), told: (v) => [hostOf(v.URL), v['All events'] === false ? v.Pattern || 'No events' : 'All events', v['Send events for'] || 'All users and system events'],
+        name: (v) => v.Name || hostOf(v.URL), told: (v) => [hostOf(v.URL), v['All events'] === false ? (v.Patterns || []).join(', ') || 'No events' : 'All events', v['Send events for'] === 'Specific users or groups' ? (v['Users or groups'] || []).join(', ') || 'Specific users or groups' : v['Send events for'] || 'All users and system events'],
         rows: `Name ~ " ? Identity audit
-URL ~ " ? https://example.com/events
-Send events for ~ [All users and system events | System events only | Specific users or groups] ~ Receives matching events across the instance, including system/config events and events associated with any user.
+URL ~ url ? https://example.com/events
+Send events for ~ [All users and system events | System events only | Specific users or groups]
+|All users and system events| ~ note ~ Receives matching events across the instance, including system/config events and events associated with any user.
+|System events only| ~ note ~ Receives matching events that are not associated with a user.
+|Specific users or groups| ~ note ~ Receives matching user-associated events only when the actor, user subject, or user data matches these users or current group members. System/config events are not sent.
+|Specific users or groups|Users or groups ~ picks [$who]
 All events ~ +
-<Pattern ~ " ? Search or add pattern ~ Event names may change as Open WebUI evolves. Use broad patterns like user.* for integrations that should continue across new related events.` },
+<Patterns ~ tags ? Search or add pattern ~ Event names may change as Open WebUI evolves. Use broad patterns like user.* for integrations that should continue across new related events.
+<Events ~ picks [auth.logged_in | auth.signed_up | chat.response_completed | chat.response_failed | config.updated | user.created | user.deleted]` },
       connections: { menu: { 'OpenAI-Compatible (Chat Completions)': {}, 'OpenAI-Compatible (Responses)': { 'API Type': 'Responses' }, Ollama: { type: 'Ollama' } }, add: 'Add Connection', edit: 'Edit Connection', need: ['URL'], saved: 'OpenAI API settings updated', deleted: 'OpenAI API settings updated',
-        name: (v) => v.URL, pills: (v) => (v.type === 'Ollama' ? ['Ollama'] : ['OpenAI-Compatible', v['API Type'] || 'Chat Completions']),
-        rows: `URL ~ " ? API Base URL
-Auth ~ [None | *Bearer | Session | OAuth]
-API Key ~ ' ? API Key
+        name: (v) => v.URL, pills: (v) => (v.type === 'Ollama' ? ['Ollama'] : ['OpenAI-Compatible', v['API Type'] || 'Chat Completions']), sure: 'Are you sure you want to delete this connection? This action cannot be undone.',
+        scope: (v) => (v.type === 'Ollama' ? 'form:ollama' : 'form:connections'),
+        rows: `Connection Type ~ (External / Local)
+URL ~ url ? API Base URL
+Auth ~ auth [None | *Bearer | Session | OAuth | Entra ID | AWS SigV4]
 API Type ~ [Chat Completions | Responses]
 Advanced ~ fold
->Prefix ID ~ " ? Prefix ID ~ Prefix ID is used to avoid conflicts with other connections by adding a prefix to the model IDs - leave empty to disable` },
-      connectors: { title: 'Connectors', none: 'No connectors configured.', menu: { MCP: { Type: 'MCP' }, OpenAPI: {} }, add: 'Add Connection', edit: 'Edit Connection', need: ['Name', 'URL'], saved: 'Connections saved successfully', deleted: 'Connections saved successfully',
+>Provider ~ [Default | Azure OpenAI | llama.cpp | LM Studio | LiteLLM | vLLM | OpenRouter]
+>|Azure OpenAI|API Version ~ " ? API Version
+>Prefix ID ~ " ? Prefix ID ~ (tip) Prefix ID is used to avoid conflicts with other connections by adding a prefix to the model IDs - leave empty to disable
+>Passthrough params ~ " ? thinking, output_config ~ (tip) Comma-separated top-level request parameters this upstream may receive without translation. Use * to allow all captured passthrough params.
+>Forward cookies ~ - ~ Forward cookies from your Open WebUI request to this server.
+>Headers ~ = ? Enter additional headers in JSON format
+>Model IDs ~ tags ? Leave empty to include all models or select specific models
+>Tags ~ tags ? Add a tag...` },
+      connectors: { title: 'Connectors', none: 'No connectors configured.', about: 'Connect MCP or OpenAPI servers that give models tools.', access: true, sure: 'Are you sure you want to delete this connection? This action cannot be undone.', menu: { MCP: { Type: 'MCP' }, OpenAPI: {} }, add: 'Add Connection', edit: 'Edit Connection', need: ['Name', 'URL'], saved: 'Connections saved successfully', deleted: 'Connections saved successfully',
         name: (v) => v.Name, pills: (v) => [v.Type || 'OpenAPI'],
-        rows: `Type ~ [OpenAPI | MCP]
+        rows: `Type ~ (OpenAPI / MCP)
 Name ~ " ? Enter name
-URL ~ " ? API Base URL
-Auth ~ [None | *Bearer | Session | OAuth]
-API Key ~ ' ? API Key
-Description ~ " ? Enter description` },
-      machines: { title: 'Open Terminal', none: 'No machines configured.', add: 'Add Machine', edit: 'Edit Machine', need: ['URL'], saved: 'Machines saved', deleted: 'Machines saved', name: (v) => v.Name || v.URL, pills: () => ['Remote'],
+|OpenAPI|ID (optional) ~ " ? auto
+|MCP|Connection ID ~ " ? auto
+Description ~ " ? Enter description
+URL ~ url ? API Base URL
+|OpenAPI|Auth ~ auth [None | *Bearer | Session | OAuth]
+|MCP|Auth ~ auth [None | *Bearer | Session | OAuth | OAuth 2.1 | OAuth 2.1 (Static) | OAuth 2.1 (CIMD)]
+|OAuth 2.1 (Static)|OAuth Server URL ~ " ? OAuth Server URL
+Advanced ~ fold
+>|OpenAPI|Forward cookies ~ - ~ Forward cookies from your Open WebUI request to this server.
+>|OpenAPI|OpenAPI Spec ~ [URL | JSON]
+>|URL|openapi.json URL or Path ~ "openapi.json ? openapi.json URL or Path
+>|JSON|JSON Spec ~ = ? JSON Spec
+>|OAuth 2.1,OAuth 2.1 (Static),OAuth 2.1 (CIMD)|OAuth Scopes ~ " ? Use discovered scopes
+>|OAuth 2.1,OAuth 2.1 (Static),OAuth 2.1 (CIMD)|OAuth Resource Parameter ~ [Automatic | Include | Omit]
+>Headers ~ = ? Enter additional headers in JSON format
+>Function Name Filter List ~ " ? Enter function name filter list (e.g. func1, !func2)` },
+      machines: { access: true, about: 'Machines run Open Terminal. Admins and users granted access can browse files and use terminal tools on them.', title: 'Open Terminal', none: 'No machines configured.', add: 'Add Machine', edit: 'Edit Machine', need: ['URL'], saved: 'Machines saved', deleted: 'Machines saved', name: (v) => v.Name || v.URL, pills: () => ['Remote'],
         rows: `Name ~ " ? My Machine
 ID ~ " ? auto
-URL ~ " ? https://machine.example.com or ssh://user@host
-Auth ~ [*Bearer | None | Session | OAuth]
-API Key ~ ' ? API Key` },
+URL ~ url ? https://machine.example.com or ssh://user@host
+Auth ~ auth [*Bearer | None | Session | OAuth]
+Advanced ~ fold
+>Chat Uploads ~ [Default | Filesystem] ~ Files attached in chat are stored in Open WebUI. || Files attached in chat are saved to the machine's working folder.
+>Working Directory Context ~ + ~ Include the current directory in tool instructions.
+>Open WebUI Access ~ - ~ Commands and coding agents on the machine cannot reach Open WebUI. || Commands and coding agents on the machine can use Open WebUI as you.
+>>Content Extraction ~ - ~ Read documents with the Content Extraction Engine from Documents settings.
+>User Shell Tools ~ [Automatic | Always Include] ~ Include tools only while your shell is connected. || Keep tools listed even while your shell is closed.
+>Forward cookies ~ - ~ Forward cookies from your Open WebUI request to this server.
+>OpenAPI Spec ~ "/openapi.json ? openapi.json URL or Path` },
+      images: { title: 'Manage Image Connections', access: true, none: '', add: 'Add Connection', edit: 'Edit Connection', need: ['URL'], sure: 'Are you sure you want to delete this connection? This action cannot be undone.', saved: 'Settings saved successfully!', deleted: 'Settings saved successfully!', name: (v) => v.Name || v.URL, pills: (v) => [v['Connection Type'] || 'OpenAI compatible'], told: (v) => v['Model IDs'] || [],
+        rows: `Connection Type ~ [OpenAI compatible | Gemini | ComfyUI | AUTOMATIC1111]
+|!AUTOMATIC1111|Capabilities ~ picks [*Generate | *Edit]
+Name ~ " ? Enter name
+URL ~ url ? API Base URL
+Auth ~ auth [None | *Bearer | Session | OAuth | Entra ID]
+Model IDs ~ tags ? Add a model ID
+|OpenAI compatible| ~ note ~ Leave empty to include all image models of the endpoint, or gpt-image-2 if it does not mark which models make images
+|Gemini| ~ note ~ Leave empty to use imagen-3.0-generate-002
+|ComfyUI| ~ note ~ Leave empty to use the model set in the workflow
+|AUTOMATIC1111| ~ note ~ Leave empty to use the checkpoint loaded in AUTOMATIC1111
+|ComfyUI|Generation Workflow ~ = ~ Upload a workflow.json file exported as API format from ComfyUI.
+|ComfyUI|Edit Workflow ~ = ~ Leave empty if this server does not edit images.
+Advanced ~ fold
+>Image Size ~ " ? Enter Image Size (e.g. 512x512)
+>|!AUTOMATIC1111|Edit Image Size ~ " ? Enter Image Size (e.g. 512x512)
+>|ComfyUI,AUTOMATIC1111|Steps ~ " ? Enter Number of Steps (e.g. 50)
+>|OpenAI compatible|API Version ~ " ? API Version
+>|Gemini|Endpoint Method ~ [predict | generateContent]
+>|OpenAI compatible|Headers ~ = ? Enter additional headers in JSON format
+>|OpenAI compatible,AUTOMATIC1111|Additional Parameters ~ = ? Enter additional parameters in JSON format` },
+      variables: { title: 'User Variables', about: 'Use these in model system prompts as {{user.variables.key_name}}.', none: 'No user variables configured.', add: 'Add User Variable', edit: 'Edit User Variable', need: ['Key'], saved: '', deleted: '', name: (v) => v.Key, told: (v) => [v.Value || 'Empty'],
+        rows: `Key ~ " ? key_name
+Value ~ =` },
+      targets: { title: 'Notification Targets', none: 'No notification targets configured.', add: 'Add Notification Target', edit: 'Edit', need: ['Webhook'], saved: 'Notification target saved', deleted: 'Notification target removed', sure: 'Are you sure you want to remove this notification target?', name: (v) => v['Target ID for notify'] || 'webhook', pills: () => ['Webhook'], told: (v) => [hostOf(v.Webhook), (v['Automatic Events'] || []).join(', ') || 'No chat alerts'],
+        rows: `Target ID for notify ~ " ? Target ID
+Webhook ~ " ? https://hooks.slack.com/services/...
+Automatic Events ~ picks [Chat finished | Chat failed]
+>Automatic Delivery ~ [Only when away | Always]
+ ~ note ~ The notify tool always sends to an enabled target, regardless of automatic event settings.` },
       sources: { title: 'External Knowledge Sources', badge: true, none: 'No external knowledge sources configured.', add: 'Add Knowledge Connection', edit: 'Edit Knowledge Connection', need: ['Name', 'Endpoint'], saved: 'Connections saved successfully', deleted: 'Connections saved successfully', name: (v) => v.Name, pills: (v) => [v.Provider || 'OpenAI-compatible'],
         rows: `Name ~ " ? Research Knowledge
 Provider ~ [OpenAI-compatible | Qdrant | Milvus | pgvector]
 Description ~ "
-Endpoint ~ " ? http://litellm:4000/v1
-API Key / Token ~ '
-List stores as knowledge bases ~ +` },
-      routers: { title: 'Router Models', about: 'Send each request to a model based on routes you set.', none: 'No router models yet. Click the plus button to add one.', add: 'Add Router Model', edit: 'Edit Router Model', need: ['Model Name'], saved: 'Models configuration saved successfully', deleted: 'Models configuration saved successfully', name: (v) => v['Model Name'], told: (v) => [v.Default || MODELS[0]],
-        rows: `Model Name ~ " ? Model Name
-Description ~ = ? Enter description
-Patterns ~ " ~ Regular expressions checked first, against the conversation. The first match wins, with no Decisions API call.
-Default ~ [$models] ~ Used when no pattern or condition matches. First always picks the top model; Random picks one at random and hides it until rated.` },
+Endpoint ~ url ? http://litellm:4000/v1
+Timeout ~ #30
+|!pgvector|API Key / Token ~ '
+|Milvus|Database ~ " ? Default
+|OpenAI-compatible|List stores as knowledge bases ~ +
+|OpenAI-compatible|Vector Stores ~ tags ? Add a vector store ID
+|!OpenAI-compatible|Collection ~ " ? research-docs
+|pgvector|Table ~ " ? document_chunk
+|pgvector|Collection Field ~ " ? collection_name
+|!OpenAI-compatible|Content Field ~ " ? payload.text
+|!OpenAI-compatible|Vector Field ~ " ? vector
+|!OpenAI-compatible|Metadata Field ~ " ? payload.metadata
+|!OpenAI-compatible|Document ID Field ~ " ? id
+|!OpenAI-compatible| ~ note ~ External vectors must be generated with the same embedding model configured in Open WebUI.
+Advanced ~ fold
+>Rerank results ~ - ~ (tip) Rescore results with the reranking model from Documents settings and drop those below the relevance threshold.` },
+      routers: { title: 'Router Models', about: 'Send each request to a model based on routes you set.', none: 'No router models yet. Click the plus button to add one.', add: 'Add Router Model', edit: 'Edit Router Model', need: ['Model Name'], saved: 'Models configuration saved successfully', deleted: 'Models configuration saved successfully', name: (v) => v['Model Name'], told: (v) => [(v.defaults || []).map((it) => it.model).join(', ')], access: true, body: routerForm, sure: 'Are you sure you want to delete this model?', rows: 'Model Name ~ "' },
       groups: { add: 'New Group', edit: 'Edit Group', need: ['Name'], saved: 'Group updated successfully', made: 'Group created successfully', deleted: 'Group deleted successfully',
         rows: `Name ~ " ? Group Name
 Description ~ = ? Group Description
@@ -657,16 +813,30 @@ Memory ~ = ? Add a preference, fact, or instruction about you
 Path ~ " ? Path` },
     };
     const hostOf = (url) => url.replace(/^\w+:\/\//, '').split('/')[0];
+    LISTS.videos = { ...LISTS.images, title: 'Manage Video Connections', rows: `Connection Type ~ [OpenAI compatible | ComfyUI]
+Name ~ " ? Enter name
+URL ~ url ? API Base URL
+Auth ~ auth [None | *Bearer | Session | OAuth | Entra ID]
+Model IDs ~ tags ? Add a model ID
+|ComfyUI|Video Workflow ~ = ~ Upload a workflow.json file exported as API format from ComfyUI. It must save its result with a Save Video node.
+Advanced ~ fold
+>Video Size ~ " ? Enter Video Size (e.g. 1280x720)
+>Video Length ~ " ? Enter Video Length in seconds (e.g. 8)
+>|ComfyUI|Frame Rate ~ " ? Leave empty to use the workflow's frame rate
+>|OpenAI compatible|Provider ~ [Default | OpenRouter]
+>Headers ~ = ? Enter additional headers in JSON format
+>Additional Parameters ~ = ? Enter additional parameters in JSON format` };
+    LISTS.ollama = { rows: LISTS.connections.rows.split('\n').filter((line) => !/^>?(API Type|>|Provider|\||Passthrough|Forward)/.test(line)).join('\n').replace(/auth \[.*\]/, 'auth [None | *Bearer]') };
     Object.entries(LISTS).forEach(([name, list]) => { ROWS['form:' + name] = parse('form:' + name, list.rows).map((row) => ({ ...row, key: row.label })); });
     ROWS['form:size'] = parse('form:size', 'Width ~ # ? Width\nHeight ~ # ? Height').map((row) => ({ ...row, key: row.label }));
 
     const valuesOf = (scope) => (scope.startsWith('form:') ? S.dialog.draft : (S.values[scope] ||= {}));
     const missing = (d) => (LISTS[d.list]?.need || []).some((key) => !(d.draft[key] || '').trim());
     DIALOGS.form = (d) => {
-      const list = LISTS[d.list], scope = 'form:' + d.list;
-      return frame('w-[30rem] rounded-3xl', list ? d.at === null ? list.add : list.edit : 'Manage', html`<div class="flex flex-col w-full px-5 pb-4 dark:text-base-200"><div class="flex flex-col gap-2" data-scope="${scope}">${visible(ROWS[scope], d.draft).map((row) => rowHtml(row, d.draft))}</div><div class="flex justify-between items-center pt-4"><div>${list && d.at !== null && button('remove', 'Delete')}</div>${button('keep', 'Save', MAIN, missing(d) && 'disabled')}</div></div>`);
+      const list = LISTS[d.list], scope = list?.scope?.(d.draft) || 'form:' + d.list;
+      return frame('w-[30rem] rounded-3xl', list ? d.at === null ? list.add : list.edit : 'Manage', html`<div class="flex flex-col w-full px-4 pb-4 pt-0.5 dark:text-base-200"><div class="flex flex-col gap-2" data-scope="${scope}">${list?.body ? list.body(d.draft) : visible(ROWS[scope], d.draft).map((row) => formRow(row, d.draft))}</div><div class="flex justify-between items-center pt-4"><div>${list && d.at !== null && button('remove', 'Delete')}</div>${button('keep', d.list === 'variables' ? 'Done' : 'Save', MAIN, missing(d) && 'disabled')}</div></div>`, list?.access && T.accessButton());
     };
-    function openForm(list, at, draft) { open({ type: 'form', list, at, draft: draft || (at === null ? {} : copyOf(S.lists[list][at].v)) }); }
+    function openForm(list, at, draft) { open({ type: 'form', list, at, on: at === null || S.lists[list][at].on, draft: draft || (at === null ? {} : copyOf(S.lists[list][at].v)) }); }
     function itemRow(name, it, i) {
       const list = LISTS[name], told = list.told?.(it.v).join(' - ');
       return html`<div class="group/setting-row flex w-full gap-2 items-center text-xs">${name === 'connections' && html`<img src="${window.__tdpChat.logo}" alt="" class="size-5 shrink-0 rounded-md object-cover">`}<div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5 ${it.on ? '' : 'opacity-50'}"><button type="button" class="min-w-0 max-w-full truncate text-start text-base-800 dark:text-base-200" data-do="edit:${name}:${i}">${list.name(it.v)}</button>${list.pills?.(it.v).map((text) => html`<span class="${PILL}">${text}</span>`)}${told && html`<span class="min-w-0 truncate text-base-500">- ${told}</span>`}</div>${iconButton(`edit:${name}:${i}`, 'Configure', 'settings')}${T.toggle(it.on, it.on ? 'Enabled' : 'Disabled', html`data-do="onOff:${name}:${i}"`)}</div>`;
@@ -674,6 +844,26 @@ Path ~ " ? Path` },
     function listBlock(name) {
       const list = LISTS[name], items = S.lists[name];
       return html`<div><div class="mb-2 flex w-full items-start justify-between gap-4"><div class="min-w-0"><div class="${NAME}">${list.title}${list.badge && html` ${badge}`}</div>${list.about && html`<div class="mt-1.5 ${NOTE}">${list.about}</div>`}</div>${iconButton('add:' + name, list.add, 'plus', PLUS)}</div><div class="flex flex-col gap-1">${items.map((it, i) => itemRow(name, it, i))}</div>${!items.length && html`<div class="${NOTE}">${list.none}</div>`}</div>`;
+    }
+
+    // Rows one adds, removes and moves in a dialog: `patterns:0:text` is the text of the first pattern
+    const listOf = (name) => (name === 'suggestions' ? S.suggestions : name === 'prompts' ? S.editing.draft.prompts : S.dialog.draft[name] ||= []);
+    const itemOf = (path) => { const [name, i, key] = path.split(':'); return { name, i: Number(i), key, list: listOf(name) }; };
+    const inner = (name, label, about, says, body) => {
+      const isOpen = S.folds.includes(name);
+      return html`<div><button type="button" class="flex w-full items-center justify-between gap-3 rounded-md py-1.5 text-start text-xs font-normal text-base-600 dark:text-base-400" data-do="fold:${name}" aria-expanded="${String(isOpen)}"><span class="underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500" data-tip="${about}">${label}</span><span class="flex min-w-0 items-center gap-2"><span class="truncate text-base-900 dark:text-base-100">${says}</span>${chevron}</span></button>${isOpen && html`<div class="pb-2 ps-3 pt-1">${body()}</div>`}</div>`;
+    };
+    function routerForm(v) {
+      const names = T.models().map((it) => it.name), field = (key, hint, more = '') => html`<input type="text" class="${BARE} ${more}" placeholder="${hint}" aria-label="${hint}" data-key="${key}" value="${v[key] || ''}">`;
+      const small = (act, label, name, off) => html`<button type="button" class="shrink-0 rounded p-0.5 text-base-400 transition hover:text-base-700 disabled:opacity-30 dark:hover:text-base-200" aria-label="${label}" data-do="${act}" ${off && 'disabled'}>${icon(name, 'size-3')}</button>`;
+      const routes = (name, hint, add, moves) => html`<div class="flex flex-col gap-1.5">${listOf(name).map((it, i, all) => html`<div class="flex items-center gap-1.5">${plainSelect(['Select a model', ...names], it.model || 'Select a model', html`aria-label="Select a model" data-item="${name}:${i}:model"`, `text-xs ${hint ? 'w-32 shrink-0' : 'min-w-0 flex-1'}`)}${hint && html`<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="${hint}" aria-label="${hint}" data-item="${name}:${i}:text" value="${it.text}">`}${moves && small(`moveItem:${name}:${i}:-1`, 'Move up', 'up', !i)}${moves && small(`moveItem:${name}:${i}:1`, 'Move down', 'down', i === all.length - 1)}${small(`dropItem:${name}:${i}`, 'Remove', 'minus')}</div>`)}<button type="button" class="flex w-fit items-center gap-1 text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-200" data-do="addItem:${name}">${icon('plus', 'size-3')}${add}</button></div>`;
+      const count = (name) => (listOf(name).length ? String(listOf(name).length) : 'None'), defaults = listOf('defaults');
+      return html`${field('Model Name', 'Model Name', 'text-base')}${field('Model ID', 'Model ID', 'text-xs!')}<div class="${GRAY}">Description</div>${field('Description', 'Enter description')}<hr class="my-1 border-base-100/60 dark:border-base-850/60"><div class="${GRAY}">Rules</div>
+${inner('router:Patterns', 'Patterns', 'Regular expressions checked first, against the conversation. The first match wins, with no Decisions API call.', count('patterns'), () => routes('patterns', 'Regular expression', 'Add pattern', true))}
+${inner('router:Conditions', 'Conditions', 'Plain-language conditions, all scored in one call. The most likely one wins if it reaches the threshold.', count('conditions'), () => routes('conditions', 'e.g. the conversation includes personal or medical details', 'Add condition'))}
+${inner('router:Default', 'Default', 'Used when no pattern or condition matches. First always picks the top model; Random picks one at random and hides it until rated.', defaults.map((it) => it.model).filter(Boolean).join(', ') || 'None', () => html`${defaults.length > 1 && html`<div class="mb-1.5 flex items-center justify-between ${GRAY}"><span>Strategy</span>${plainSelect(['First', 'Random'], v.Strategy || 'First', html`aria-label="Strategy" data-key="Strategy"`)}</div>`}${routes('defaults', '', 'Add model', true)}${!defaults.length && html`<p class="pt-1 ${GRAY}">Add a default model, or requests that match nothing will fail.</p>`}`)}
+${listOf('conditions').length > 0 && inner('router:Scoring', 'Condition Scoring', 'Scores conditions. Called at most once per request, and skipped when a pattern matches.', v.Engine === 'Structured Outputs' ? v['Scoring model'] || '' : v.Model || 'gpt-6-luna', () => html`<div class="flex flex-col gap-1.5">${plainSelect(['Decisions API', 'Structured Outputs'], v.Engine || 'Decisions API', html`aria-label="Engine" data-key="Engine"`)}${v.Engine === 'Structured Outputs' ? plainSelect(['Select a model', ...names], v['Scoring model'] || '', html`aria-label="Select a model" data-key="Scoring model"`) : html`${field('API Base URL', 'https://api.openai.com/v1')}${secret('API Key', 'API Key', v)}${field('Model', 'gpt-6-luna')}`}<input type="number" min="0" max="1" step="0.05" class="${BARE}" aria-label="Threshold" data-key="Threshold" value="${v.Threshold ?? 0.5}">${field('Prompt', PROMPT)}</div>`)}
+<p class="${GRAY}">People also need access to the models this router model uses.</p>`;
     }
 
     // ── Pages and parts of them with more than rows ──
@@ -704,14 +894,145 @@ Path ~ " ? Path` },
     const GROW = 'block min-h-5 max-h-40 min-w-0 w-full resize-none bg-transparent text-[0.8125rem] leading-5 outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 [field-sizing:content]';
     const entry = (name, i, key, hint) => html`<textarea rows="1" class="${GROW} text-base-700 dark:text-base-200" placeholder="${hint}" aria-label="${hint}" data-entry="${name}:${i}:${key}">${S.lists[name][i][key]}</textarea>`;
     const deleteEntry = (name, i) => html`<button type="button" class="flex size-6 shrink-0 items-center justify-center text-base-400 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300" aria-label="Delete" data-do="dropEntry:${name}:${i}">${icon('xmark', 'size-3.5')}</button>`;
-    const allModels = () => [...MODELS.map((name) => ({ id: slug(name).replaceAll('_', '-'), name, base: true })), ...workspace.models].map((it) => (it.base ? Object.assign(it, { on: true, ...valuesOf('models')[it.id] }) : it));
-    const usageGrid = () => {
-      const days = 7 * 70, every = S.usage || 'Daily';
-      let sum = 0;
-      const daily = Array.from({ length: days }, (_, i) => { const x = Math.sin(i * 12.9898) * 43758.5453, luck = x - Math.floor(x); return i > 260 && i % 7 < 5 && luck > 0.45 ? Math.round(luck * 9000 - 2500) : 0; });
-      const shown = daily.map((n, i) => (every === 'Weekly' ? daily.slice(i - i % 7, i - i % 7 + 7).reduce((a, b) => a + b, 0) : every === 'Cumulative' ? (sum += n) : n)), top = Math.max(...shown);
-      return html`<div class="mx-auto grid grid-flow-col w-full" style="gap: 3px; aspect-ratio: 70 / 7; grid-template-columns: repeat(70, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr))">${shown.map((n, i) => html`<div role="img" class="h-full w-full rounded-[0.125rem] bg-base-100 dark:bg-base-800" ${n > 0 && html`style="background: color-mix(in oklab, #10b981 ${Math.round(25 + n / top * 75)}%, transparent)"`} aria-label="${new Date(Date.now() - (days - 1 - i) * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${n.toLocaleString('en-US')} tokens" title="${n.toLocaleString('en-US')} tokens"></div>`)}</div>`;
+    const allModels = () => [...T.baseModels.map(({ id, name, about }) => ({ id, name, about, connected: true, on: true, open: true, ...valuesOf('models')[id] })), ...workspace.models];
+    const isPublic = (it) => (it.connected ? it.open : it.access.open) === true;
+    let chosenOnes = [], lastPick = '';
+    const orderNow = () => S.sorting || S.order;
+    const placed = (list, order) => list.map((it, i) => [order.includes(it.id) ? order.indexOf(it.id) : order.length + i, it]).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
+    // Every filter is a line of `label: choices`, each choice with what it lets through
+    const MODEL_FILTERS = {
+      Source: { 'Base Models': (it) => it.connected, 'Workspace Models': (it) => !it.connected },
+      Status: { Enabled: (it) => it.on, Disabled: (it) => !it.on },
+      Visibility: { Visible: (it) => !it.hidden, Hidden: (it) => !!it.hidden },
+      Access: { Public: isPublic, Private: (it) => !isPublic(it) },
+      Default: { Selected: (it) => S.selected.includes(it.id), Pinned: (it) => S.pinned.includes(it.id) },
     };
+    const tagFilter = () => Object.fromEntries([...new Set(allModels().flatMap((it) => it.tags || []))].sort().map((tag) => [tag, (it) => (it.tags || []).includes(tag)]));
+    const modelFilters = () => { const tags = tagFilter(); return Object.keys(tags).length ? { ...MODEL_FILTERS, Tags: tags } : MODEL_FILTERS; };
+    const passesAll = (it, all, chosen) => Object.entries(chosen).every(([name, value]) => !all[name]?.[value] || all[name][value](it));
+    const modelsNow = () => placed(allModels(), orderNow()).filter((it) => (typed(it.name) || typed(it.id)) && passesAll(it, modelFilters(), S.filters));
+    const WIRE_FILTERS = { Type: { 'OpenAI-Compatible': (it) => it.v.type !== 'Ollama', Ollama: (it) => it.v.type === 'Ollama' }, Status: { Enabled: (it) => it.on, Disabled: (it) => !it.on } };
+    const wiresNow = () => S.lists.connections.map((it, i) => [it, i]).filter(([it]) => typed(it.v.URL) && passesAll(it, WIRE_FILTERS, S.wires))
+      .sort(([a], [b]) => (S.wires.Sort === 'URL' ? a.v.URL.localeCompare(b.v.URL) : S.wires.Sort === 'Type' ? (a.v.type || '').localeCompare(b.v.type || '') : 0));
+    const filterButton = (act, chosen) => iconButton(act, 'Filter', 'filter', ROUND + (Object.keys(chosen).length ? ' text-base-900! dark:text-base-0!' : ''));
+    function filterMenu(hit, all, chosen) {
+      T.menu(hit, () => [...Object.entries(all).map(([name, choices]) => ({ label: name, hint: chosen[name], sub: Object.keys(choices).map((value) => ({ label: value, on: chosen[name] === value, run() { if (chosen[name] === value) delete chosen[name]; else chosen[name] = value; repaint(); return true; } })) })),
+        ...(Object.keys(chosen).length ? ['-', { label: 'Clear filters', icon: 'xmark', run() { Object.keys(chosen).forEach((name) => delete chosen[name]); repaint(); } }] : [])]);
+    }
+    const WITH_PICKED = { Enable: ['check-circle', { on: true }], Disable: ['minus', { on: false }], Show: ['eye', { hidden: false }], Hide: ['eye-off', { hidden: true }], 'Make Public': ['globe', { open: true }], 'Make Private': ['lock', { open: false }], Export: ['download'], 'Clear selection': ['xmark'] };
+    const smallField = 'min-w-0 w-full bg-transparent text-[0.8125rem] font-normal leading-5 text-base-900 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500';
+    // models/PromptSuggestions.svelte, for the defaults and for a model
+    function promptList(name) {
+      const list = listOf(name);
+      return html`<div>${list.map((p, i) => html`<div class="rounded-xl px-2 py-1.5 focus-within:bg-base-50 dark:focus-within:bg-base-850"><div class="flex items-start gap-2"><textarea rows="1" class="${smallField} min-h-5 flex-1 resize-none [field-sizing:content]" placeholder="Write a prompt…" aria-label="Prompt" data-item="${name}:${i}:text">${p.text}</textarea><button type="button" class="flex size-5 shrink-0 items-center justify-center text-base-400 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-label="Remove prompt suggestion" data-do="dropItem:${name}:${i}">${icon('xmark', 'size-3')}</button></div>
+<details class="group/prompt mt-0.5"><summary class="flex w-fit max-w-full cursor-pointer list-none items-center gap-1 text-xs text-base-500 dark:text-base-400 [&::-webkit-details-marker]:hidden">${icon('right', 'size-3 shrink-0 transition-transform group-open/prompt:rotate-90')}<span class="shrink-0">Display text</span><span class="truncate text-base-600 dark:text-base-300">${[p.title, p.subtitle].filter(Boolean).join(' · ')}</span></summary><div class="grid gap-2 py-1.5 sm:grid-cols-2">${[['title', 'Title', 'e.g. Tell me a fun fact'], ['subtitle', 'Subtitle', 'e.g. about the Roman Empire']].map(([key, label, hint]) => html`<label class="flex min-w-0 flex-col gap-0.5 text-xs text-base-500 dark:text-base-400"><span>${label}</span><input class="${smallField}" placeholder="${hint}" data-item="${name}:${i}:${key}" value="${p[key]}"></label>`)}</div></details></div>`)}${!list.length && html`<p class="px-2 py-1 ${NOTE}">No suggestion prompts</p>`}
+<div class="flex items-center justify-between gap-3 pt-1 text-xs text-base-500 dark:text-base-400"><button type="button" class="flex items-center gap-1.5 px-2 py-1 hover:text-base-700 dark:hover:text-base-300" data-do="addItem:${name}">${icon('plus', 'size-3')}Add prompt</button>${name === 'suggestions' ? list.length > 0 && button('resetPrompts', 'Reset to Defaults') : button('ownPrompts:', 'Use default')}</div></div>`;
+    }
+    // The model editor as Settings shows it (workspace/Models/ModelEditor.svelte)
+    function modelEditor() {
+      const d = S.editing.draft, line = 'grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]', name = 'text-xs text-base-600 dark:text-base-400';
+      const field = (key, hint, cls) => html`<input class="w-full min-w-0 bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 ${cls}" placeholder="${hint}" aria-label="${hint}" data-draft="${key}" value="${d[key] || ''}">`;
+      const area = (key, hint, rows) => html`<textarea rows="${rows}" class="${smallField} resize-none [field-sizing:content]" placeholder="${hint}" aria-label="${hint}" data-draft="${key}">${d[key] || ''}</textarea>`;
+      return html`<div class="text-sm" data-model-editor="${d.id}"><div class="mb-2 flex items-center justify-between"><button type="button" class="flex items-center gap-1 ${LINK}" data-do="closeModel">${icon('left', 'size-3')}Back</button>${T.accessButton()}</div>
+<div class="flex items-center gap-3.5 pb-3"><img src="${window.__tdpChat.logo}" alt="" class="size-12 shrink-0 rounded-xl object-cover ring-1 ring-base-200/70 dark:ring-base-0/10"><div class="min-w-0 flex-1">${field('name', 'Model Name', 'text-base leading-tight text-base-900 dark:text-base-0')}<div class="py-0.5 text-xs text-base-500">${d.id}</div></div></div>
+<div class="flex flex-col gap-2"><div class="${line}"><span class="${name}">Description</span>${area('about', 'Add a short description about what this model does', 1)}</div>${!d.connected && html`<div class="${line}"><span class="${name}">Base Model (From)</span>${plainSelect(T.baseModels.map((it) => it.name), d.base, html`aria-label="Base Model (From)" data-draft="base"`)}</div>`}<div class="${line}"><span class="${name}">Tags</span>${wordsIn('*tags', d.tags || [], 'Add a tag...')}</div>
+<div class="mt-3"><div class="${name}">System Prompt</div>${area('system', 'Write your model system prompt content here', 2)}</div>
+${inner('me:Params', 'Advanced Params', 'Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.', Object.keys(d.params ||= {}).length ? Object.keys(d.params).length + ' modified' : 'Default', () => html`<div data-params-of="model">${T.params(d.params, 'grid')}</div>`)}
+${inner('me:Prompts', 'Prompts', 'Set the starter suggestions people see when opening a new chat with this model.', d.prompts ? 'Custom · ' + d.prompts.length : 'Default', () => (d.prompts ? promptList('prompts') : html`<div class="flex items-center justify-between gap-3 px-1 py-1 ${NOTE}"><span>Using default prompt suggestions</span>${button('ownPrompts:1', 'Customize')}</div>`))}
+${inner('me:Features', 'Features', 'Choose which features are available for this model, and which start enabled in new chats.', html`${featuresOf(d).length} of ${VISIBLE.Features.split(', ').length}`, () => html`<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">${VISIBLE.Features.split(', ').map((one) => html`<div class="flex min-h-8 items-center justify-between gap-3 px-1 text-xs text-base-900 dark:text-base-100"><span>${one}</span>${T.toggle(featuresOf(d).includes(one), one, html`data-do="modelFeature:${one}"`)}</div>`)}</div>`)}</div>
+<div class="mt-4 flex justify-end">${button('saveModel', 'Save & Update', MAIN)}</div></div>`;
+    }
+    const featuresOf = (d) => d.features || VISIBLE.Features.split(', ');
+    // ── Settings > Usage (Settings/Usage.svelte, UsageHeatmap.svelte) ──
+    // A year and a bit of use, the same on every visit. It is what a person's year looks like: slow at first, then a
+    // habit. Little on weekends, weeks with much to do and quiet ones, a week off, and hardly anything at Christmas
+    const luck = (n, of) => { let x = Math.imul(n ^ (of * 0x9e3779b1), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
+    const SHADES = {
+      cyan: ['bg-cyan-100 dark:bg-cyan-900/40', 'bg-cyan-300 dark:bg-cyan-700/60', 'bg-cyan-500 dark:bg-cyan-600/80', 'bg-cyan-700 dark:bg-cyan-500'],
+      purple: ['bg-purple-100 dark:bg-purple-900/40', 'bg-purple-300 dark:bg-purple-700/60', 'bg-purple-500 dark:bg-purple-600/80', 'bg-purple-700 dark:bg-purple-500'],
+      blue: ['bg-blue-100 dark:bg-blue-900/40', 'bg-blue-300 dark:bg-blue-700/60', 'bg-blue-500 dark:bg-blue-600/80', 'bg-blue-700 dark:bg-blue-500'],
+      gray: ['bg-base-200 dark:bg-base-850', 'bg-base-500 dark:bg-base-700', 'bg-base-700 dark:bg-base-500', 'bg-base-850 dark:bg-base-200'],
+    };
+    // Its color comes from the first letter of a model's id, as there. `from`: how many days ago it was new here
+    const USED = [['Preview Model', 'cyan', 402, 6], ['Color Coach', 'purple', 268, 4], ['Theme Maker', 'blue', 156, 3], ['Reasoning Model', 'gray', 330, 1.4]].map(([name, shade, from, weight]) => ({ name, shade, from, weight }));
+    const usageDays = () => {
+      const today = new Date(new Date().setHours(12, 0, 0, 0)), count = 730;
+      return Array.from({ length: count }, (_, i) => {
+        const ago = count - 1 - i, date = new Date(today);
+        date.setDate(date.getDate() - ago);
+        const n = Math.round(date.getTime() / 864e5), week = Math.floor((n + 3) / 7), day = date.getDay(), month = date.getMonth(), d = date.getDate();
+        const out = { date, messages: 0, chats: 0, tokens: 0, models: {} };
+        if (ago > 401) return out;
+        // How much there is to do goes up and down over weeks, not from one day to the next
+        const slow = (at, of) => { const k = Math.floor(at), x = at - k, e = x * x * (3 - 2 * x); return luck(k, of) * (1 - e) + luck(k + 1, of) * e; };
+        const busy = 0.45 + 1.1 * slow((n + 3) / 17, 1), habit = Math.min(1, 0.3 + (401 - ago) / 110), weekend = day === 0 || day === 6;
+        const holiday = T.workload(date) < 0.1, away = month === 7 && d - (day + 6) % 7 >= 8 && d - (day + 6) % 7 <= 14, ill = luck(week, 2) > 0.93 && day >= 2 && day <= 4;
+        const comes = holiday || away ? 0 : ill ? 0.1 : weekend ? 0.1 + 0.16 * busy : [0, 0.93, 0.97, 0.96, 0.94, 0.82][day] * Math.min(1, 0.74 + 0.26 * busy) * (0.72 + 0.28 * habit);
+        if (ago && luck(n, 3) >= comes) return out;
+        // Most days are small and a few are large
+        const size = (weekend ? 2.2 : [0, 6, 7.4, 7, 6, 4.4][day]) * busy * habit * (0.4 + 1.9 * luck(n, 4) ** 1.7), asked = Math.max(1, Math.round(ago ? size : Math.min(size, 5)));
+        const here = USED.filter((m) => ago <= m.from).map((m, k) => ({ ...m, pull: m.weight * (0.25 + slow((n + k * 5) / 9, 10 + k) ** 2 * 3) })), all = here.reduce((sum, m) => sum + m.pull, 0);
+        for (let q = 0; q < asked; q++) {
+          let at = luck(n * 64 + q, 5) * all;
+          const m = here.find((x) => (at -= x.pull) < 0) || here[0], again = luck(n * 64 + q, 6) > 0.94 ? 2 : 1; // an answer that was made anew
+          out.models[m.name] = (out.models[m.name] || 0) + again;
+          out.messages += 1 + again;
+          out.tokens += again * Math.round(500 + 2600 * luck(n * 64 + q, 7) ** 2);
+        }
+        out.chats = Math.max(1, Math.round(asked / (2.4 + 2 * luck(n, 8))));
+        return out;
+      });
+    };
+    let usageOf = '', usageNow;
+    // Every number of the page is counted from those days
+    function usageData() {
+      const today = new Date().toDateString();
+      if (usageOf === today) return usageNow;
+      usageOf = today;
+      const days = usageDays(), sum = (key) => days.reduce((all, d) => all + d[key], 0), active = days.filter((d) => d.messages);
+      const answers = {};
+      active.forEach((d) => Object.entries(d.models).forEach(([name, n]) => { answers[name] = (answers[name] || 0) + n; }));
+      const models = Object.entries(answers).sort((a, b) => b[1] - a[1]), assistant = models.reduce((all, [, n]) => all + n, 0), messages = sum('messages'), tokens = sum('tokens');
+      let run = 0, longest = 0;
+      days.forEach((d) => { run = d.messages ? run + 1 : 0; longest = Math.max(longest, run); });
+      // A chat that went on the next day is still one
+      return usageNow = { days, models, assistant, messages, tokens, streak: run, longest, peak: Math.max(...days.map((d) => d.tokens)), active: active.length, chats: Math.round(sum('chats') * 0.85) };
+    }
+    // For the widget on Home (composer.js)
+    T.usage = usageData;
+    // For Analytics: what the visitor did in the last days
+    T.usedIn = (count) => usageData().days.slice(-count).reduce((all, d) => { all.messages += Object.values(d.models).reduce((sum, n) => sum + n, 0); all.chats += d.chats; all.tokens += d.tokens; return all; }, { messages: 0, chats: 0, tokens: 0 });
+    const compact = (n) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n).toLowerCase();
+    const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const share = (n, of) => Math.round(n / of * 1000) / 10;
+    // As many weeks as there is room for, and never fewer than 26
+    const usageWeeks = () => Math.min(105, Math.max(26, Math.floor(((document.querySelector('.set-main .set-form') || document.querySelector('.set-main') || document.body).clientWidth + 4) / 12)));
+    const usageGrid = () => {
+      const { days, models } = usageData(), every = S.usage || 'Daily', weeks = {}, all = { messages: 0, chats: 0, tokens: 0, models: {} }, columns = usageWeeks();
+      const add = (to, d) => { ['messages', 'chats', 'tokens'].forEach((key) => { to[key] += d[key]; }); Object.entries(d.models).forEach(([name, n]) => { to.models[name] = (to.models[name] || 0) + n; }); return to; };
+      const monday = (date) => { const d = new Date(date); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoOf(d); };
+      days.forEach((d) => add(weeks[monday(d.date)] ||= { messages: 0, chats: 0, tokens: 0, models: {} }, d));
+      const cells = days.map((d) => {
+        if (every === 'Weekly') return { ...weeks[monday(d.date)], date: d.date, label: 'Week of ' + monday(d.date) };
+        if (every === 'Cumulative') { add(all, d); return { ...all, models: { ...all.models }, date: d.date, label: 'Through ' + isoOf(d.date) }; }
+        return { ...d, label: isoOf(d.date) };
+      }).slice(-columns * 7);
+      const months = [];
+      let month = '';
+      cells.forEach((d, i) => {
+        const at = isoOf(d.date).slice(0, 7), column = Math.floor(i / 7) + 1;
+        if (at !== month && (!months.length || column - months.at(-1).column >= 6)) months.push({ column, span: Math.min(6, columns - column + 1), label: d.date.toLocaleDateString('en-US', { month: 'short' }) });
+        month = at;
+      });
+      const width = `width: min(100%, ${columns * 10 + (columns - 1) * 4}px)`;
+      return html`<div class="pb-1" data-usage-grid="${columns}"><div class="mx-auto grid grid-flow-col" style="${width}; gap: 4px; aspect-ratio: ${columns} / 7; grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr))">${cells.map((d) => {
+        const top = Object.entries(d.models).sort((a, b) => b[1] - a[1]), n = d.messages, level = n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0;
+        const text = `${d.label}: ${compact(d.tokens)} tokens, ${n.toLocaleString('en-US')} messages, ${d.chats.toLocaleString('en-US')} chats${top.length ? ` (${top[0][0]}). ${top.slice(0, 3).map(([name, count]) => `${name} ${count}`).join(', ')}` : '. No model data'}`;
+        return html`<div role="img" class="h-full w-full rounded-[0.125rem] ${n ? SHADES[USED.find((m) => m.name === top[0][0]).shade][level] : 'bg-base-100 dark:bg-base-800'}" aria-label="${text}" data-tip="${text}"></div>`;
+      })}</div><div class="mx-auto mt-2 grid text-[0.6875rem] leading-none text-base-500 dark:text-base-400" style="${width}; column-gap: 4px; grid-template-columns: repeat(${columns}, minmax(0, 1fr))">${months.map((m) => html`<div class="truncate" style="grid-column: ${m.column} / span ${m.span}">${m.label}</div>`)}</div>
+<div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-base-500 dark:text-base-400">${models.map(([name]) => html`<div class="flex min-w-0 items-center gap-1.5"><span class="size-2 shrink-0 rounded-[0.125rem] ${SHADES[USED.find((m) => m.name === name).shade][2]}"></span><span class="max-w-28 truncate">${name}</span></div>`)}</div></div>`;
+    };
+    window.addEventListener('resize', () => { const grid = document.querySelector('[data-usage-grid]'); if (grid && Number(grid.dataset.usageGrid) !== usageWeeks()) repaint(); });
     const searchRow = (hint, more) => html`<div class="flex shrink-0 items-center w-full gap-2 pb-1">${icon('search', 'size-3.5 shrink-0 text-base-400 dark:text-base-600')}<input data-find="q" class="${SEARCH}" aria-label="${hint}" placeholder="${hint}" maxlength="500" value="${S.q}">${more}</div>`;
     const typed = (text) => text.toLowerCase().includes(S.q.toLowerCase());
     const HEAD = 'mb-3 text-[0.8125rem] font-[450] text-base-900 dark:text-base-100';
@@ -725,27 +1046,51 @@ Path ~ " ? Path` },
       system: () => html`<div class="${NAME}">System Model<div class="mt-1 ${NOTE}">Choose fallback models for system background tasks. Current Model follows the active chat model.</div></div>`,
       visible: () => folds('visible', switchGrid),
       capabilities: () => folds('capabilities', switchGrid),
-      defaults: () => folds('defaults', stack),
-      banners: () => html`<div><div class="mb-1 flex min-h-7 w-full items-center justify-between gap-2"><div class="${NAME}">Banners</div>${iconButton('addEntry:banners', 'Add banner', 'plus', PLAIN_PLUS)}</div><div class="mb-2 ${NOTE}">Create announcements shown to users in the app.</div><div class="flex flex-col gap-1.5">${S.lists.banners.map((it, i) => html`<div class="flex items-start gap-1 rounded-lg border border-base-100/40 bg-transparent px-2 py-1 transition focus-within:border-blue-400 dark:border-base-850/50 dark:focus-within:border-blue-500"><div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">${selectBox(['Info', 'Warning', 'Error', 'Success'], it.type, html`aria-label="Type" data-entry="banners:${i}:type"`, '!h-6 !border-transparent !bg-transparent !ps-1 dark:!bg-transparent')}${entry('banners', i, 'text', 'Content')}</div><div class="flex h-6 shrink-0 items-center px-1">${T.toggle(it.on, 'Remember Dismissal', html`data-do="keepEntry:${i}" title="Remember Dismissal"`)}</div>${deleteEntry('banners', i)}</div>`)}</div></div>`,
+      defaults() {
+        const n = Object.keys(valuesOf('defaults')).length;
+        return html`${n > 0 && html`<div class="mb-1 flex items-center justify-between ps-2 ${NOTE}"><span>${n} ${n === 1 ? 'setting' : 'settings'} configured</span>${button('clearDefaults', 'Clear')}</div>`}${folds('defaults', stack)}`;
+      },
+      banners: () => html`<div><div class="mb-1 flex min-h-7 w-full items-center justify-between gap-2"><div class="${NAME}">Banners</div>${iconButton('addEntry:banners', 'Add banner', 'plus', PLAIN_PLUS)}</div><div class="mb-2 ${NOTE}">Create announcements shown to users in the app.</div><div class="flex flex-col gap-1.5" data-sort="banners">${S.lists.banners.map((it, i) => html`<div class="flex items-start gap-1 rounded-lg border border-base-100/40 bg-transparent px-2 py-1 transition focus-within:border-blue-400 dark:border-base-850/50 dark:focus-within:border-blue-500" id="banner-item-${it.id}" data-sort-item="${it.id}"><div class="item-handle flex h-6 w-3 shrink-0 cursor-move items-center justify-center text-base-400 dark:text-base-600" draggable="true" data-tip="Reorder">${icon('handle', 'size-3.5')}</div><div class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">${selectBox(['Info', 'Warning', 'Error', 'Success'], it.type, html`aria-label="Type" data-entry="banners:${i}:type"`, '!h-6 !border-transparent !bg-transparent !ps-1 dark:!bg-transparent')}${entry('banners', i, 'text', 'Content')}</div><div class="flex h-6 shrink-0 items-center px-1">${T.toggle(it.on, 'Remember Dismissal', html`data-do="keepEntry:${i}" title="Remember Dismissal"`)}</div>${deleteEntry('banners', i)}</div>`)}</div></div>`,
       translations: () => html`<div class="space-y-1.5"><div class="flex min-h-7 items-center justify-between gap-2"><div class="${NAME}">UI Translations</div>${iconButton('addEntry:translations', 'Add translation', 'plus', PLAIN_PLUS)}</div><div class="${NOTE}">Replace interface text for everyone, per language. Use the original English text as the key.</div><div class="flex flex-col gap-1.5">${S.lists.translations.map((_, i) => html`<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] items-center gap-2 rounded-lg border border-base-100/40 px-2 py-1 transition focus-within:border-blue-400 dark:border-base-850/50 dark:focus-within:border-blue-500">${entry('translations', i, 'key', 'Key')}${entry('translations', i, 'text', 'Value')}${deleteEntry('translations', i)}</div>`)}</div></div>`,
-      connections: () => html`<div class="flex flex-col gap-2">${searchRow('Search', iconButton('add:connections', 'Add Connection', 'plus', ROUND))}${S.lists.connections.map((it, i) => typed(it.v.URL) && itemRow('connections', it, i))}</div>`,
-      ...Object.fromEntries(['webhooks', 'connectors', 'machines', 'sources', 'routers'].map((name) => [name, () => listBlock(name)])),
+      connections: () => html`<div class="flex flex-col gap-2">${searchRow('Search', html`${filterButton('wireFilter', S.wires)}${iconButton('add:connections', 'Add Connection', 'plus', ROUND)}`)}${wiresNow().map(([it, i]) => itemRow('connections', it, i))}${!wiresNow().length && none('No connections found')}</div>`,
+      ...Object.fromEntries(['webhooks', 'connectors', 'machines', 'sources', 'images', 'videos', 'variables', 'targets'].map((name) => [name, () => listBlock(name)])),
+      routers: () => html`<div class="flex items-center gap-1"><div class="min-w-0 flex-1">${inner('models:Routers', 'Router Models', LISTS.routers.about, '', () => (S.lists.routers.length ? S.lists.routers.map((it, i) => itemRow('routers', it, i)) : html`<div class="py-1 ${NOTE}">${LISTS.routers.none}</div>`))}</div>${iconButton('add:routers', 'Add Router Model', 'plus', PLUS)}</div>`,
+      apps: () => html`<div><div class="mb-1 flex items-center justify-between"><div class="${NAME}" data-tip="Connect external apps to Open WebUI.">Connected apps ${badge}</div>${iconButton('noServer', 'Add app', 'plus', PLUS)}</div><p class="${NOTE}">No apps connected.</p></div>`,
+      taskParams: () => html`<div data-params-of="tasks">${T.params(S.params.tasks ||= {}, 'grid')}</div>`,
+      myParams: () => html`<div data-params-of="me">${T.params(S.params.me, 'grid')}</div>`,
+      password: () => html`<div class="flex flex-col gap-2">${['Current', 'New', 'Confirm'].map((name) => html`<div><div class="${NAME}">${name} Password</div><input type="password" autocomplete="off" class="mt-1 h-7 w-full ${FIELD}" data-password="${name}" aria-label="${name} Password" placeholder="${name === 'Confirm' ? 'Confirm' : 'Enter'} your ${name === 'Current' ? 'current' : 'new'} password"></div>`)}<div class="flex justify-end">${button('updatePassword', 'Update password', SECOND)}</div></div>`,
+      apiKey: () => html`<div><div class="${NAME}">API Key</div><div class="mt-1 flex items-center gap-1">${S.apiKey ? html`<input type="password" readonly class="h-7 w-full ${FIELD}" aria-label="API Key" value="${S.apiKey}">${iconButton('copyKey', 'Copy API Key', 'copy')}${iconButton('keyMenu', 'More', 'more')}` : html`<button type="button" class="flex items-center gap-1.5 text-xs text-base-600 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-100" data-do="newKey">${icon('plus', 'size-3')}Create new secret key</button>`}</div><p class="mt-0.5 ${NOTE}">Create, copy, or rotate your API key.</p></div>`,
+      modelDefaults: () => html`<div>${inner('md:Capabilities', 'Model Capabilities', 'Set default capabilities, enabled features, and built-in tools for models. Individual models can override these settings.', '', () => folds('capabilities', switchGrid))}
+${inner('md:Tools', 'Tools', 'Connect tools this model can call to retrieve information or perform actions.', S.tools.join(', ') || 'None', () => (workspace.tools.length ? html`<div class="flex flex-wrap gap-x-4 gap-y-2">${workspace.tools.map((it) => html`<div class="flex items-center gap-2 text-xs">${checkbox('pickTool:' + it.name, it.name, S.tools.includes(it.name))}<span>${it.name}</span></div>`)}</div>` : html`<p class="${NOTE}">No tools yet.</p>`))}
+${inner('md:Parameters', 'Model Parameters', 'Set default generation parameters for models, such as temperature and token limits. Individual models can override these settings.', Object.keys(S.params.defaults).length ? Object.keys(S.params.defaults).length + ' modified' : 'Default', () => html`<div data-params-of="defaults">${T.params(S.params.defaults, 'grid')}</div>`)}
+${inner('md:Suggestions', 'Prompt Suggestions', 'Set the starter prompts shown in new chats when a model uses default prompt suggestions.', S.suggestions.length ? 'Custom · ' + S.suggestions.length : 'Default', () => promptList('suggestions'))}</div>`,
       pipelines: () => html`<div class="${NAME}">Pipelines Not Detected</div>`,
       archived() {
         const all = chatRows().filter((row) => row.hasAttribute('data-archived')), list = all.filter((row) => typed(titleOf(row)));
         return html`${searchRow('Search', iconButton('archiveMenu', 'Actions', 'more', ROUND))}
-${!list.length ? none('You have no archived conversations.') : html`<div role="table" aria-label="Archived Chats"><div class="flex items-center justify-between py-0.5 text-xs text-base-500 dark:text-base-400" role="row"><span role="columnheader">Title</span><span role="columnheader" class="me-14">Updated at</span></div>${list.map((row) => html`<div class="flex w-full items-center justify-between gap-2 py-1 text-xs" role="row"><button type="button" class="min-w-0 flex-1 truncate text-start text-base-800 hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0" data-do="openChat:${row.dataset.chat}">${titleOf(row)}</button><span class="shrink-0 text-base-500 dark:text-base-400">${row.dataset.days < 1 ? 'Today' : row.dataset.days < 2 ? 'Yesterday' : new Date(Date.now() - row.dataset.days * 864e5).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}</span><span class="flex shrink-0">${iconButton('unarchive:' + row.dataset.chat, 'Unarchive Chat', 'undo')}${iconButton('deleteChat:' + row.dataset.chat, 'Delete Chat', 'trash')}</span></div>`)}</div>`}`;
+${!list.length ? none('You have no archived conversations.') : html`<div role="table" aria-label="Archived Chats"><div class="flex items-center justify-between py-0.5 text-xs text-base-500 dark:text-base-400" role="row">${[['title', 'Title', ''], ['at', 'Updated at', 'me-14']].map(([by, label, cls]) => html`<div role="columnheader" class="${cls}" aria-sort="${S.sort.by !== by ? 'none' : S.sort.up ? 'ascending' : 'descending'}">${button('sortBy:' + by, html`<span class="inline-flex items-center gap-1">${label}${S.sort.by === by && icon(S.sort.up ? 'up' : 'down', 'size-2')}</span>`)}</div>`)}</div>${list.sort((a, b) => (S.sort.by === 'title' ? titleOf(a).localeCompare(titleOf(b)) : b.dataset.days - a.dataset.days) * (S.sort.up ? 1 : -1)).map((row) => html`<div class="flex w-full items-center justify-between gap-2 py-1 text-xs" role="row"><button type="button" class="min-w-0 flex-1 truncate text-start text-base-800 hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0" data-do="openChat:${row.dataset.chat}">${titleOf(row)}</button><span class="shrink-0 text-base-500 dark:text-base-400">${row.dataset.days < 1 ? 'Today' : row.dataset.days < 2 ? 'Yesterday' : new Date(Date.now() - row.dataset.days * 864e5).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}</span><span class="flex shrink-0">${iconButton('unarchive:' + row.dataset.chat, 'Unarchive Chat', 'undo')}${iconButton('deleteChat:' + row.dataset.chat, 'Delete Chat', 'trash')}</span></div>`)}</div>`}`;
       },
-      usage: () => html`<section><h3 class="${HEAD}">Overview</h3><div class="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-5">${[['412k', 'Lifetime tokens'], ['6.4k', 'Peak tokens'], ['18m', 'Longest active chat'], ['3', 'Current streak'], ['9', 'Longest streak']].map(([n, name]) => html`<div><div class="text-sm text-base-900 dark:text-base-0">${n}</div><div class="mt-0.5 ${NOTE}">${name}</div></div>`)}</div></section>
+      usage() {
+        const u = usageData(), asked = u.messages - u.assistant, section = (title, rows) => html`<section class="mt-8 w-full"><h3 class="${HEAD}">${title}</h3><div class="flex flex-col gap-2">${rows}</div></section>`;
+        return html`<section><h3 class="${HEAD}">Overview</h3><div class="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-5">${[[compact(u.tokens), 'Lifetime tokens'], [compact(u.peak), 'Peak tokens'], ['2d 7h', 'Longest active chat'], [u.streak, 'Current streak'], [u.longest, 'Longest streak']].map(([n, name]) => html`<div><div class="text-sm text-base-900 dark:text-base-0">${n}</div><div class="mt-0.5 ${NOTE}">${name}</div></div>`)}</div></section>
 <section class="mt-8 w-full"><div class="mb-3 flex min-w-0 items-center justify-between gap-3"><h3 class="min-w-0 truncate text-[0.8125rem] font-[450] text-base-900 dark:text-base-100">Token activity</h3><div class="flex items-center gap-3">${['Daily', 'Weekly', 'Cumulative'].map((name) => html`<button type="button" aria-pressed="${String((S.usage || 'Daily') === name)}" class="text-xs transition-colors ${(S.usage || 'Daily') === name ? 'text-base-900 dark:text-base-0' : 'text-base-400 hover:text-base-700 dark:hover:text-base-200'}" data-do="usage:${name}">${name}</button>`)}</div></div>${usageGrid()}</section>
-<section class="mt-8 w-full"><h3 class="${HEAD}">Activity insights</h3><div class="flex flex-col gap-2">${facts([['Models', MODELS.length], ['Average tokens per chat', '3.1k'], ['Average messages per active day', '14'], ['User messages', '412 · 50%'], ['Assistant messages', '412 · 50%'], ['Total chats', chatRows().length]])}</div></section>
-<div class="mt-8 ${NOTE}">Token counts are estimates and may not reflect actual API usage</div>`,
+${section('Activity insights', facts([['Models', u.models.length], ['Average tokens per chat', compact(u.tokens / u.chats)], ['Average messages per active day', Math.round(u.messages / u.active * 10) / 10], ['User messages', `${asked.toLocaleString('en-US')} · ${share(asked, u.messages)}%`], ['Assistant messages', `${u.assistant.toLocaleString('en-US')} · ${share(u.assistant, u.messages)}%`], ['Total chats', u.chats.toLocaleString('en-US')]]))}
+${section('Top models', facts(u.models.map(([name, n]) => [name, `${n.toLocaleString('en-US')} messages · ${compact(u.tokens * n / u.assistant)}`])))}
+${section('Most used tools', facts([['search_web', '164 runs'], ['contrast', '71 runs'], ['make_theme', '38 runs'], ['export', '19 runs']]))}
+<div class="mt-4 text-end ${NOTE}">Token counts are estimates and may not reflect actual API usage</div>`;
+      },
       about: () => html`<div class="flex flex-col gap-2 text-xs text-base-500 dark:text-base-400"><h3 class="${HEAD}">About</h3><div class="${NAME}">Open WebUI Version<div class="mt-1 text-base-500 dark:text-base-400">v0.14.3 <span class="text-base-400 dark:text-base-600">· Released under the Open WebUI License</span></div></div><p>Copyright (c) 2026 Open WebUI Inc. All rights reserved. Created by Tim J. Baek.</p><p>The links of this page stay in the real Open WebUI. This preview can’t open other sites.</p>
 <div class="${NAME} mt-3">This preview<p class="mt-1 leading-relaxed text-base-500 dark:text-base-400">This is a mock of Open WebUI, colored the way the designer colors the real one. Try it out: write a message, read the guides in ${goes('to:/notes/start', 'its Library')}, open ${goes('to:/workspace/models', 'the workspace')} or ${goes('to:/channels/help', 'a channel')}, or change your theme in the ${goes('tab:p:Themes', 'Themes tab')} of its Settings. No model runs here, so the answers were written beforehand.</p><p class="mt-1 leading-relaxed text-base-500 dark:text-base-400">It contains code of Open WebUI, under the Open WebUI License, and is not an official product of Open WebUI Inc.</p></div></div>`,
       groups: () => html`${searchRow('Search Groups', iconButton('add:groups', 'New Group', 'plus', ROUND))}<div class="max-w-full overflow-x-auto"><table class="w-full table-auto text-start text-sm text-base-500 dark:text-base-400"><thead class="text-xs text-base-800 uppercase bg-transparent dark:text-base-200"><tr class="border-b-[1.5px] border-base-50 dark:border-base-850/30">${['Name', 'Members', 'Permissions'].map((name) => html`<th scope="col" class="px-2.5 py-1.5 font-normal text-start whitespace-nowrap">${name}</th>`)}</tr></thead><tbody><tr class="text-xs"><td class="px-2.5 py-1.5"><span class="text-base-900 dark:text-base-0">Everyone</span> <span class="hidden sm:inline">applies to all users with the "user" role</span></td><td></td><td class="px-2.5 py-1.5 whitespace-nowrap">Default permissions</td></tr>${S.lists.groups.map((it, i) => typed(it.v.Name) && html`<tr class="cursor-pointer text-xs transition hover:bg-base-50/60 dark:hover:bg-base-900" data-do="edit:groups:${i}"><td class="px-2.5 py-1.5"><button type="button" class="text-base-900 hover:underline dark:text-base-0">${it.v.Name}</button> ${it.v.Description}</td><td class="px-2.5 py-1.5">${it.n || 0}</td><td class="px-2.5 py-1.5 whitespace-nowrap">Default permissions</td></tr>`)}</tbody></table></div>${!S.lists.groups.length && html`<div class="mx-auto max-w-sm py-16 text-center text-base-900 dark:text-base-100"><div class="mb-1.5 text-sm">No groups found</div><div class="text-xs leading-5 text-base-500">Use groups to organize your users and assign permissions.</div></div>`}`,
       models: () => {
-        const list = allModels().filter((it) => typed(it.name));
-        return html`<div>${searchRow('Search Models', iconButton('modelsMenu', 'Actions', 'more', ROUND))}<div class="space-y-px">${list.map((it) => html`<div class="group/setting-row flex items-center gap-2.5 w-full py-0.5 rounded-lg"><img src="${window.__tdpChat.logo}" alt="" class="rounded-md size-5 object-cover ${it.on ? '' : 'opacity-50'}"><div class="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-normal leading-4 ${it.on && !it.hidden ? '' : 'opacity-50'}"><span class="min-w-0 truncate text-base-800 dark:text-base-200">${it.name}</span><span class="shrink-0 ${NOTE}">${(it.base ? it.open : it.access.open) ? 'Public' : 'Private'}</span></div>${iconButton('modelMenu:' + it.id, 'More Options', 'more')}${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="modelOn:${it.id}"`)}</div>`)}${!list.length && none('No models found')}</div></div>`;
+        const list = modelsNow(), few = chosenOnes.filter((id) => list.some((it) => it.id === id));
+        const pill = (says) => html`<span class="shrink-0 ${NOTE}">${says}</span>`;
+        return html`<div><div class="flex shrink-0 items-center w-full gap-2 pb-1">${icon('search', 'size-3.5 shrink-0 text-base-400 dark:text-base-600')}<input data-find="q" class="${SEARCH}" aria-label="Search Models" placeholder="Search Models" maxlength="500" value="${S.q}">${filterButton('modelFilter', S.filters)}${iconButton('modelsMenu', 'Actions', 'more', ROUND)}</div>
+<div class="space-y-px" id="model-list" data-sort="models">${list.map((it) => html`<div class="group/setting-row flex cursor-pointer items-center transition w-full py-0.5 ps-3.5 rounded-lg hover:bg-base-50/70 dark:hover:bg-base-850/50 ${few.includes(it.id) && 'bg-base-50/70 dark:bg-base-850/50'} ${it.hidden && 'opacity-50 dark:opacity-50'}" id="model-item-${it.id}" data-sort-item="${it.id}"><div class="self-center pe-1 text-base-400 dark:text-base-600">${few.length ? html`<button type="button" role="checkbox" aria-checked="${String(few.includes(it.id))}" aria-label="Select ${it.name}" class="-ms-1 me-1 flex size-3.5 items-center justify-center rounded border ${few.includes(it.id) ? 'border-base-900 bg-base-900 text-base-0 dark:border-base-200 dark:bg-base-200 dark:text-base-900' : 'border-base-300 dark:border-base-600'}" data-do="pickModel:${it.id}">${few.includes(it.id) && icon('check', 'size-2.5')}</button>` : html`<div class="model-item-handle cursor-move" draggable="true" data-tip="Drag to reorder">${icon('handle', 'size-3.5')}</div>`}</div>
+<button type="button" class="flex group/item gap-2.5 w-full min-w-0 flex-1 select-none text-start cursor-pointer" data-do="openModel:${it.id}"><img src="${window.__tdpChat.logo}" alt="" draggable="false" class="self-center rounded-md size-5 object-cover ${it.on ? '' : 'opacity-50'}"><div class="flex min-w-0 flex-1 items-center gap-1.5 pe-1 text-xs font-normal leading-4 ${it.on ? '' : 'text-base-500'}" data-tip="${it.about || it.id}"><span class="min-w-0 truncate text-base-800 dark:text-base-200">${it.name}</span>${pill(isPublic(it) ? 'Public' : 'Private')}${S.selected.includes(it.id) && pill('Selected')}${S.pinned.includes(it.id) && pill('Pinned')}</div></button>
+<div class="flex shrink-0 gap-0.5 items-center self-center"><button type="button" class="hidden sm:flex self-center w-fit text-sm p-1.5 dark:text-base-300 dark:hover:text-base-0 hover:bg-base-1000/5 dark:hover:bg-base-0/5 rounded-xl" aria-label="Edit" data-do="openModel:${it.id}">${icon('edit', 'size-3.5')}</button><button type="button" class="self-center w-fit text-sm p-1.5 dark:text-base-300 dark:hover:text-base-0 hover:bg-base-1000/5 dark:hover:bg-base-0/5 rounded-xl" aria-label="More Options" data-do="modelMenu:${it.id}">${icon('more', 'size-3.5')}</button><div class="ms-1">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="modelOn:${it.id}"`)}</div></div></div>`)}
+${!list.length && html`<div class="flex h-full w-full items-center justify-center py-10"><div class="max-w-md text-center"><div class="mb-2 text-xl">😕</div><div class="mb-1 text-sm text-base-700 dark:text-base-300">No models found</div><div class="text-base-500 text-center text-xs">Try adjusting your search or filter to find what you are looking for.</div></div></div>`}</div>
+${few.length > 0 && html`<div class="sticky bottom-4 z-20 m-0 h-0 shrink-0"><div class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-2"><div class="pointer-events-auto flex h-6 min-w-0 items-center gap-1 rounded-full bg-base-0 ps-3 pe-2 shadow-sm ring-1 ring-base-100 dark:bg-base-850 dark:ring-base-800"><span role="status" class="flex-1 truncate text-[0.6875rem] font-normal text-base-600 dark:text-base-400">${few.length} selected</span>${Object.entries(WITH_PICKED).map(([label, [name]]) => html`<button type="button" aria-label="${label}" data-tip="${label}" class="flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-300" data-do="withPicked:${label}">${icon(name, 'size-3')}</button>`)}</div></div></div>`}</div>`;
       },
     };
 
@@ -797,11 +1142,43 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     const SURE = 'This action cannot be undone. Do you wish to continue?';
     const model = (id) => allModels().find((it) => it.id === id);
     function changeModel(it, change) {
-      if (it.base) valuesOf('models')[it.id] = { ...valuesOf('models')[it.id], ...change }; else Object.assign(it, change);
+      if (it.connected) valuesOf('models')[it.id] = { ...valuesOf('models')[it.id], ...change }; else Object.assign(it, change);
       window.dispatchEvent(new Event('tdp:models'));
     }
+    // A copy in the workspace, open in its editor
+    function cloneModel(it) {
+      const { connected, open, ...rest } = copyOf(it), blank = { tags: [], system: '', params: {}, prompts: null, knowledge: [], tools: [], skills: [], features: featuresOf(it), start: [], builtin: VISIBLE['Builtin Tools'].split(', '), voice: '' };
+      const id = it.id + '-clone' + (model(it.id + '-clone') ? '-' + Date.now() : '');
+      workspace.models.push({ ...blank, about: '', base: it.name, ...rest, id, name: `${it.name} (Clone)`, owner: T.me, on: true, hidden: false, pinned: false, access: { open: false, write: false, people: {} }, at: Date.now() });
+      window.dispatchEvent(new Event('tdp:models'));
+      leave(() => T.open('workspace', { kind: 'models', id }));
+    }
+    function setOpen(it, open) {
+      if (!it.connected) it.access.open = open;
+      changeModel(it, it.connected ? { open } : {});
+    }
+    // The home page shows them
+    const suggested = () => { S.unsaved = true; foot(); window.dispatchEvent(new Event('tdp:models')); };
+    // lib/utils/audio.ts: frequency, length, volume, delay and where the frequency ends
+    const TONES = { Chime: [[659.25, 0.36, 0.08], [880, 0.48, 0.06, 0.09]], Soft: [[440, 0.3, 0.07], [660, 0.24, 0.025]], Bell: [[1046.5, 0.6, 0.06], [2093, 0.24, 0.025], [2900, 0.13, 0.012]], Tap: [[200, 0.07, 0.16, 0, 90]] };
+    let sound = null;
+    function playSound(style) {
+      sound ||= new AudioContext();
+      sound.resume();
+      TONES[style].forEach(([frequency, length, volume, delay = 0, end]) => {
+        const tone = sound.createOscillator(), gain = sound.createGain(), start = sound.currentTime + delay;
+        tone.frequency.setValueAtTime(frequency, start);
+        if (end) tone.frequency.exponentialRampToValueAtTime(end, start + length);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + (style === 'Soft' ? 0.03 : 0.005));
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        tone.connect(gain).connect(sound.destination);
+        tone.start(start);
+        tone.stop(start + length + 0.02);
+      });
+    }
     function changeModels(change, message) {
-      allModels().forEach((it) => changeModel(it, change));
+      modelsNow().forEach((it) => changeModel(it, change));
       repaint();
       if (message) T.toast(message);
     }
@@ -853,16 +1230,19 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
         const { list, at: i, draft } = S.dialog, f = LISTS[list];
         if (list === 'size') { S.size = draft; T.closeModal(); return; }
         if (missing(S.dialog)) return;
-        if (i === null) S.lists[list].push({ on: true, v: draft }); else S.lists[list][i].v = draft;
+        const on = S.dialog.on !== false;
+        if (i === null) S.lists[list].push({ on, v: draft }); else Object.assign(S.lists[list][i], { v: draft, on });
         T.closeModal();
         repaint();
-        T.toast((i === null && f.made) || (draft.type === 'Ollama' ? 'Ollama API settings updated' : f.saved));
+        const says = (i === null && f.made) || (draft.type === 'Ollama' ? 'Ollama API settings updated' : f.saved);
+        if (says) T.toast(says);
       },
       remove() {
         const { list, at: i } = S.dialog;
-        ask('Confirm your action', LISTS[list].sure || SURE, () => { S.lists[list].splice(i, 1); repaint(); T.toast(LISTS[list].deleted); }, 'Delete');
+        ask('Confirm your action', LISTS[list].sure || SURE, () => { S.lists[list].splice(i, 1); repaint(); if (LISTS[list].deleted) T.toast(LISTS[list].deleted); }, 'Delete');
       },
       addEntry(name) {
+        if (name === 'banners' && S.lists.banners.length && !S.lists.banners.at(-1).text.trim()) return;
         S.lists[name].push({ banners: { id: 'banner-' + Date.now(), type: 'Info', text: '', on: true }, translations: { key: '', text: '' }, actions: { id: 'new-button', label: 'New Button', text: '{{CONTENT}}\n\n\n{{INPUT_CONTENT}}' } }[name]);
         repaint();
         document.querySelector(`.set-form [data-entry="${name}:${S.lists[name].length - 1}:${name === 'translations' ? 'key' : 'text'}"]`)?.focus();
@@ -894,22 +1274,109 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       collection(id) { Object.assign(S.dialog, { id, q: '', chunk: '' }); repaint(); },
       chunk(name) { S.dialog.chunk = name; repaint(); },
 
+      clearDefaults() { S.values.defaults = {}; repaint(); },
+      noServer: () => T.toast('This preview has no server to connect to.', 'info'),
+      verify: () => DO.noServer(),
+      active(_, hit) { S.dialog.on = T.flip(hit); T.save(); },
+      choose(arg) { const [name, ...rest] = arg.split(':'), key = rest.join(':'), d = S.dialog.draft, row = ROWS['form:' + S.dialog.list].find((it) => it.key === key), now = valueOf(row, d); d[key] = now.includes(name) ? now.filter((other) => other !== name) : [...now, name]; repaint(); },
+      untag(arg) { const [i, ...rest] = arg.split(':'), [box, key] = wordsAt(rest.join(':')); box[key] = box[key].filter((_, n) => n !== Number(i)); repaint(); },
+      addItem(name) {
+        const list = listOf(name), prompts = name === 'prompts' || name === 'suggestions';
+        if (prompts && list.length && !list.at(-1).text.trim()) return;
+        list.push(prompts ? { text: '', title: '', subtitle: '' } : { model: '', text: '' });
+        repaint();
+        document.querySelector(`.set-form [data-item="${name}:${list.length - 1}:${prompts || name !== 'defaults' ? 'text' : 'model'}"]`)?.focus();
+        if (name === 'suggestions') suggested();
+      },
+      dropItem(path) { const { name, i, list } = itemOf(path); list.splice(i, 1); repaint(); if (name === 'suggestions') suggested(); },
+      moveItem(path) { const { i, key, list } = itemOf(path); list.splice(i + Number(key), 0, ...list.splice(i, 1)); repaint(); },
+      resetPrompts() { S.suggestions = []; repaint(); suggested(); },
+      ownPrompts(own) { S.editing.draft.prompts = own ? [{ text: '', title: '', subtitle: '' }] : null; repaint(); },
+      pickTool(name) { S.tools = S.tools.includes(name) ? S.tools.filter((other) => other !== name) : [...S.tools, name]; S.unsaved = true; repaint(); },
+      sortBy(by) { S.sort = { by, up: S.sort.by === by ? !S.sort.up : by === 'title' }; repaint(); },
+      playSound: () => playSound(said('p:Notifications', 'Notification sound style')),
+      updatePassword() {
+        const [, now, again] = ['Current', 'New', 'Confirm'].map((name) => document.querySelector(`.set-form [data-password="${name}"]`).value);
+        if (!now || now !== again) return T.toast("The passwords you entered don't quite match. Please double-check and try again.", 'error');
+        delete valuesOf('p:Profile')['Password/Change Password'];
+        repaint();
+        T.toast('Successfully updated.');
+      },
+      newKey() { S.apiKey = 'sk-example-' + Array.from({ length: 24 }, () => Math.floor(Math.random() * 16).toString(16)).join(''); repaint(); T.toast('API Key created.'); },
+      copyKey: () => T.copy(S.apiKey, 'Copied to clipboard'),
+      keyMenu: (_, hit) => T.menu(hit, [{ label: 'Create new key', icon: 'refresh', run: () => DO.newKey() }, '-', { label: 'Delete', icon: 'xmark', run: () => T.confirm('Delete API Key?', 'This will revoke the current API key.', () => { S.apiKey = ''; repaint(); T.toast('API Key deleted.'); }, null, 'Delete') }]),
+
+      modelFilter: (_, hit) => filterMenu(hit, modelFilters(), S.filters),
+      wireFilter: (_, hit) => filterMenu(hit, { ...WIRE_FILTERS, Sort: { URL: 1, Type: 1 } }, S.wires),
+      // Like files: Shift takes all up to this one, and a click picks as long as something is picked
+      openModel(id, hit, e) {
+        if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.shiftKey || chosenOnes.length)) return DO.pickModel(id, hit, e);
+        lastPick = id;
+        S.editing = { id, draft: copyOf(model(id)) };
+        S.editing.draft.access ||= { open: S.editing.draft.open, people: {} };
+        repaint();
+      },
+      pickModel(id, hit, e) {
+        const ids = modelsNow().map((it) => it.id), from = ids.indexOf(lastPick), to = ids.indexOf(id);
+        if (e.shiftKey && from >= 0) chosenOnes = [...new Set([...chosenOnes, ...ids.slice(Math.min(from, to), Math.max(from, to) + 1)])]; else chosenOnes = chosenOnes.includes(id) ? chosenOnes.filter((other) => other !== id) : [...chosenOnes, id];
+        lastPick = id;
+        repaint();
+      },
+      withPicked(label) {
+        const [, change] = WITH_PICKED[label];
+        if (label === 'Export') return T.noFiles();
+        if (change) chosenOnes.map(model).filter(Boolean).forEach((it) => ('open' in change ? setOpen(it, change.open) : changeModel(it, change)));
+        if (!change) chosenOnes = [];
+        repaint();
+      },
+      closeModel() { S.editing = null; repaint(); },
+      modelFeature(name, hit) { const d = S.editing.draft; d.features = T.flip(hit) ? [...featuresOf(d), name] : featuresOf(d).filter((other) => other !== name); repaint(); },
+      saveModel() {
+        const { id, draft: d } = S.editing, it = model(id), was = it.name, box = T.stored('composer');
+        if (!d.name.trim()) return T.toast('Model Name is required.', 'error');
+        const { connected, open, access, ...rest } = d;
+        changeModel(it, connected ? { ...rest, access, open: access.open === true } : { ...rest, access });
+        if (box?.model === was) box.model = d.name;
+        S.editing = null;
+        window.dispatchEvent(new Event('tdp:models'));
+        repaint();
+        T.toast('Model updated successfully');
+      },
       modelOn(id, hit) { changeModel(model(id), { on: T.flip(hit) }); repaint(); },
       modelsMenu: (_, hit) => T.menu(hit, [
-        { label: 'Import', icon: 'file-in', run: T.noFiles }, { label: 'Export', icon: 'file-out', run: T.noFiles }, '-',
+        { label: 'Import', icon: 'file-in', run: T.noFiles }, { label: 'Export', icon: 'download', run: T.noFiles }, { label: 'Manage', icon: 'wrench', run: () => DO.noServer() },
+        { label: 'Reset', icon: 'trash', run: () => T.confirm('Reset All Models', 'This will delete all models including custom models and cannot be undone.', () => { S.values.models = {}; workspace.models.length = 0; S.order = []; S.sorting = null; window.dispatchEvent(new Event('tdp:models')); repaint(); T.toast('All models deleted successfully'); }) }, '-',
         { label: 'Enable All', icon: 'check-circle', run: () => changeModels({ on: true }) }, { label: 'Disable All', icon: 'minus', run: () => changeModels({ on: false }) }, '-',
         { label: 'Show All', icon: 'eye', run: () => changeModels({ hidden: false }, 'All models are now visible') }, { label: 'Hide All', icon: 'eye-off', run: () => changeModels({ hidden: true }, 'All models are now hidden') }]),
       modelMenu(id, hit) {
-        const it = model(id), isOpen = it.base ? it.open : it.access.open;
+        const it = model(id), isOpen = isPublic(it), chosen = S.selected.includes(id), pinned = S.pinned.includes(id);
+        const swap = (key) => () => { const had = S[key].includes(id); S[key] = had ? S[key].filter((other) => other !== id) : [...S[key], id]; repaint(); T.toast(`Model ${had ? 'removed from' : 'added to'} ${key} models`); };
+        const remove = () => T.confirm(it.connected ? 'Reset' : 'Delete', it.connected ? 'This will reset the saved settings for this base model to their defaults. The model will remain available.' : `Are you sure you want to delete ${it.name}?`, () => {
+          if (it.connected) delete valuesOf('models')[id]; else workspace.models.splice(workspace.models.indexOf(it), 1);
+          window.dispatchEvent(new Event('tdp:models'));
+          repaint();
+          T.toast(it.connected ? 'Model reset successfully' : `Deleted ${id}`);
+        }, null, it.connected ? 'Reset' : 'Delete');
         T.menu(hit, [
+          { label: it.connected ? 'Reset' : 'Delete', icon: 'trash', run: remove },
           { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run() { changeModel(it, { hidden: !it.hidden }); repaint(); T.toast(`Model ${id} is now ${it.hidden ? 'visible' : 'hidden'}`); } },
-          { label: isOpen ? 'Make Private' : 'Make Public', icon: isOpen ? 'lock' : 'globe', run() { if (!it.base) it.access.open = !isOpen; changeModel(it, it.base ? { open: !isOpen } : {}); repaint(); T.toast(`Model ${id} is now ${isOpen ? 'private' : 'public'}`); } },
-          { label: 'Copy Link', icon: 'link', run: () => T.copy('/?model=' + id, 'Copied link to clipboard') }, { label: 'Export', icon: 'download', run: T.noFiles }]);
+          { label: chosen ? 'Remove Selected Model' : 'Set as Selected Model', icon: 'check', run: swap('selected') },
+          { label: pinned ? 'Remove Pinned Model' : 'Set as Pinned Model', icon: pinned ? 'p-unpin' : 'pin', run: swap('pinned') },
+          { label: isOpen ? 'Make Private' : 'Make Public', icon: isOpen ? 'lock' : 'globe', run() { setOpen(it, !isOpen); repaint(); T.toast(`Model is now ${isOpen ? 'private' : 'public'}`); } },
+          ...(it.connected ? [] : [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: it.pinned ? 'p-unpin' : 'pin', run() { changeModel(it, { pinned: !it.pinned }); repaint(); } }]),
+          { label: 'Copy Link', icon: 'link', run: () => T.copy('/?model=' + id, 'Copied link to clipboard') },
+          ...(it.on ? [{ label: 'Clone', icon: 'copy', run: () => cloneModel(it) }] : []), { label: 'Export', icon: 'download', run: T.noFiles }]);
       },
 
       save(name) {
         if (COUNTED.includes(name) && changesOf(name).length) open({ type: 'changes', page: name });
-        else T.toast({ 'a:Connections': 'OpenAI API settings updated', 'a:Models': 'Models configuration saved successfully', 'a:Integrations': 'Connections saved successfully' }[name] || 'Settings saved successfully!');
+        else if (name === 'a:Models') {
+          if (S.sorting) { S.order = S.sorting; S.sorting = null; window.dispatchEvent(new Event('tdp:models')); }
+          S.unsaved = false;
+          foot();
+          T.save();
+          T.toast('Models configuration saved successfully');
+        } else T.toast({ 'a:Connections': 'OpenAI API settings updated', 'a:Models': 'Models configuration saved successfully', 'a:Integrations': 'Connections saved successfully' }[name] || 'Settings saved successfully!');
       },
       apply(name) {
         PARTS[name]?.forEach((part) => { S.saved[part] = copyOf(S.values[part] || {}); });
@@ -935,6 +1402,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     function footOf(name) {
       const n = COUNTED.includes(name) ? changesOf(name).length : 0;
       if (name === 'p:Keyboard') return button('resetKeys', 'Reset Defaults');
+      if (name === 'a:Models') return !S.editing && button('save:' + name, 'Save', MAIN, !S.sorting && !S.unsaved && 'disabled');
       return (COUNTED.includes(name) || PLAIN.includes(name)) && html`<div class="flex items-center gap-2">${n > 0 && button('save:' + name, `${n} ${n === 1 ? 'Change' : 'Changes'}`, 'h-7 shrink-0 rounded-lg px-2 text-xs text-base-500 transition hover:text-base-900 dark:text-base-400 dark:hover:text-base-0')}${button('save:' + name, 'Save', MAIN)}</div>`;
     }
     D.foot = (name) => ROWS[name] ? html`<div class="owui set-form set-foot">${footOf(name)}</div>`.text : '';
@@ -944,7 +1412,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
 
     function rowAt(hit) {
       const scope = hit.closest('[data-scope]').dataset.scope;
-      return { row: ROWS[scope].find((row) => row.key === hit.dataset.key), values: valuesOf(scope) };
+      return { row: ROWS[scope].find((row) => row.key === hit.dataset.key) || { page: scope, key: hit.dataset.key, value: '' }, values: valuesOf(scope) };
     }
     const changed = (page, key, value) => window.dispatchEvent(new CustomEvent('tdp:pref', { detail: { page, key, value } }));
     const EFFECTS = {
@@ -964,6 +1432,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       if (row.page === 'p:Preferences') EFFECTS[row.label]?.(value);
       changed(row.page, row.key, value);
       if (isSwitch(row) || row.options) repaint();
+      else if (row.type === 'range') hit.nextElementSibling.textContent = value;
       else if (form) form.querySelector('[data-do="keep"]').disabled = missing(S.dialog);
       else foot();
       T.save();
@@ -971,8 +1440,71 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     const inForm = (type, selector, run) => T.on(document.body, type, `.set-form ${selector}`, run);
     inForm('click', '[data-key][role=switch]', (hit) => change(hit, T.flip(hit)));
     inForm('input', ':is(input, textarea, select)[data-key]', (hit) => change(hit, hit.value));
-    inForm('click', '[data-do]', (hit) => { const [name, ...rest] = hit.dataset.do.split(':'); DO[name](rest.join(':'), hit); });
+    inForm('click', '[data-do]', (hit, e) => { const [name, ...rest] = hit.dataset.do.split(':'); DO[name](rest.join(':'), hit, e); });
     inForm('input', '[data-entry]', (hit) => { const { name, i, key } = at(hit.dataset.entry); S.lists[name][i][key] = hit.value; foot(); changed('a:Interface', name); T.save(); });
+    inForm('input', '[data-item]', (hit) => { const { name, i, key, list } = itemOf(hit.dataset.item); list[i][key] = hit.value === 'Select a model' ? '' : hit.value; T.save(); if (name === 'suggestions') suggested(); });
+    inForm('input', '[data-draft]', (hit) => { S.editing.draft[hit.dataset.draft] = hit.value; T.save(); });
+    // The words of a list: `*tags` are those of the model one edits, the others stand in the open dialog
+    const wordsAt = (name) => { const box = name[0] === '*' ? S.editing.draft : S.dialog.draft, key = name.replace('*', ''); box[key] ||= []; return [box, key]; };
+    function addWord(hit) {
+      const word = hit.value.replace(/,$/, '').trim(), [box, key] = wordsAt(hit.dataset.words);
+      if (!word) return;
+      if (!box[key].includes(word)) box[key] = [...box[key], word];
+      hit.value = '';
+      repaint();
+      document.querySelector(`.set-form [data-words="${hit.dataset.words}"]`)?.focus();
+    }
+    inForm('keydown', '[data-words]', (hit, e) => { if ((e.key === 'Enter' || e.key === ',') && !e.isComposing) { e.preventDefault(); addWord(hit); } });
+    inForm('change', '[data-words]', addWord);
+    inForm('click', '#model-list > [data-sort-item]', (row, e) => { if (!e.target.closest('button, [draggable]')) DO.openModel(row.dataset.sortItem, row, e); });
+
+    // The parameters of chats, models and the defaults share their buttons (T.params)
+    let ofParams = '';
+    const paramsNow = () => ({ me: S.params.me, defaults: S.params.defaults, tasks: S.params.tasks, model: S.editing?.draft.params })[ofParams];
+    T.onParams({
+      addEventListener: (type, run) => document.body.addEventListener(type, (e) => { const box = e.target.closest?.('.set-form [data-params-of]'); if (box) { ofParams = box.dataset.paramsOf; run(e); } }),
+      contains: () => true,
+      querySelectorAll: (selector) => document.querySelectorAll(`[data-params-of="${ofParams}"] ${selector}`),
+      querySelector: (selector) => document.querySelector(`[data-params-of="${ofParams}"] ${selector}`),
+    }, paramsNow, (isDrawn) => { if (ofParams === 'defaults') S.unsaved = true; if (isDrawn) repaint(); else { foot(); T.save(); } });
+
+    // ── Sorting by dragging, as SortableJS does it: the row moves along while one drags its handle ──
+
+    const SORTED = {
+      models(ids) { const rest = orderNow().length ? orderNow() : allModels().map((it) => it.id); S.sorting = [...ids, ...rest.filter((id) => !ids.includes(id))]; },
+      banners(ids) { S.lists.banners.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); changed('a:Interface', 'banners'); },
+    };
+    let dragged = null;
+    const idsIn = (box) => [...box.children].map((row) => row.dataset.sortItem).filter(Boolean);
+    inForm('dragstart', '[data-sort-item] > * [draggable], [data-sort-item] > [draggable]', (handle, e) => {
+      const row = handle.closest('[data-sort-item]'), at = row.getBoundingClientRect();
+      dragged = { row, box: row.parentNode, was: idsIn(row.parentNode).join() };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', row.dataset.sortItem);
+      e.dataTransfer.setDragImage?.(row, Math.max(0, e.clientX - at.left), Math.max(0, e.clientY - at.top));
+      setTimeout(() => dragged?.row.classList.add('sort-moving'));
+    });
+    inForm('dragover', '[data-sort]', (box, e) => {
+      if (dragged?.box !== box) return;
+      e.preventDefault();
+      const over = e.target.closest('[data-sort-item]');
+      if (!over || over === dragged.row) return;
+      const at = over.getBoundingClientRect(), after = e.clientY > at.top + at.height / 2, next = after ? over.nextElementSibling : over;
+      if (next !== dragged.row && dragged.row.nextElementSibling !== next) box.insertBefore(dragged.row, next);
+    });
+    function dropped(e) {
+      if (!dragged) return;
+      const { row, box, was } = dragged, ids = idsIn(box);
+      dragged = null;
+      e.preventDefault();
+      row.classList.remove('sort-moving');
+      if (ids.join() === was) return;
+      SORTED[box.dataset.sort](ids);
+      repaint();
+    }
+    document.addEventListener('drop', dropped);
+    document.addEventListener('dragend', dropped);
+
     inForm('input', '[data-find]', (hit) => { (hit.closest('.modal.owui') ? S.dialog : S)[hit.dataset.find] = hit.value; repaint(); });
     inForm('input', '[data-scale]', (hit) => { setScale(hit.value); document.querySelector('.set-form [data-do="scale"]').textContent = scaleName(); });
     inForm('input', '[data-well]', (hit) => { S.colors = { ...S.colors, [mode()]: { ...PAGE_COLORS[mode()], ...S.colors?.[mode()], [hit.dataset.well]: hit.value } }; changed('p:Preferences', 'Theme & Language/Colors'); T.save(); });
@@ -998,6 +1530,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     window.addEventListener('pointerdown', () => { if (recording) { recording = ''; repaint(); } });
     // preview.js asks this before Escape closes a dialog
     D.escape = () => {
+      if (chosenOnes.length && !S.dialog && page() === 'a:Models') { chosenOnes = []; repaint(); return true; }
       if (recording) { recording = ''; repaint(); return true; }
       if (S.dialog?.type !== 'search' || (!panel && !suggestions().length)) return false;
       if (panel) setPanel(''); else { suggesting = false; drawPanel(); }
@@ -1025,12 +1558,14 @@ Toast Notifications for New Updates ~ + ~ Show update toasts to admins when new 
 Show "What's New" Modal on Login ~ + ~ Open the changelog modal after sign-in when enabled.
 # Chat
 Enable Message Queue ~ + ~ Queue outgoing messages instead of interrupting active responses.
+Web Search in Chat ~ (Default / Always) ~ Set web search availability for new chats.
+Prompt Autocompletion ~ + ~ Suggest completions while composing prompts.
 Chat Direction ~ (Auto / LTR / RTL) ~ Choose automatic, left-to-right, or right-to-left text flow.
 Landing Page Mode ~ (Default / Chat) ~ Choose whether the app opens to the default home or chat view.
 Chat Background Image ~ (Upload) ~ Upload or reset the image shown behind chat content.
 Chat Bubble UI ~ + ~ Render messages in compact bubble containers.
 <Display the Username Instead of You in the Chat ~ - ~ Show your username label instead of You in chat bubbles.
-Widescreen Mode ~ - ~ Use a wider chat layout on large displays.
+Widescreen Mode ~ + ~ Use a wider chat layout on large displays.
 Temporary Chat by Default ~ - ~ Start new chats as temporary unless changed.
 Fade Effect for Streaming Text ~ + ~ Fade streaming text as it arrives.
 Render Markdown in User Messages ~ + ~ Format Markdown syntax in your own messages.
@@ -1080,10 +1615,11 @@ Language ~ : ? e.g. en ~ Set a speech recognition language or leave it blank to 
 Instant Auto-Send After Voice Transcription ~ - ~ Send transcribed voice input immediately after speech recognition finishes.
 # Text-to-Speech
 Text-to-Speech Engine ~ [Default | Kokoro.js (Browser)] ~ Choose the engine used to read assistant responses aloud.
+|Kokoro.js (Browser)|Kokoro.js Dtype ~ [Select dtype | fp32 | fp16 | q8 | q4] ~ Select the local model precision used by Kokoro.js.
 Auto-Playback Response ~ - ~ Play assistant responses aloud automatically.
 Speech Playback Speed ~ :1 ~ Adjust how quickly spoken responses are played.
 # Voice
-Set Voice ~ [/Default] ~ Choose the browser voice used for speech output.
+Set Voice ~ [/Default | $voices] ~ Choose the browser voice used for speech output.
 Allow non-local voices ~ - ~ Include voices that are not provided by a local speech service.
 == p:Profile
 # Profile
@@ -1091,9 +1627,19 @@ Allow non-local voices ~ - ~ Include voices that are not provided by a local spe
 Name ~ "You ? Enter your name ~ Set the display name shown across your account.
 Bio ~ = ? Share your background and interests ~ Add optional profile context visible where profiles are shown.
 Gender ~ [/Prefer not to say | Male | Female | Custom] ~ Choose the gender value stored on your profile.
+|Custom|Custom Gender ~ " ? Enter your gender
 Birth Date ~ @ ~ Set the birth date saved with your profile.
 Advanced ~ fold
->System Prompt ~ =
+>System Prompt ~ = ? Enter system prompt here ~ Set the default system prompt for new chats.
+>Advanced Parameters ~ fold ~ Show or hide custom generation parameters.
+>>{myParams}
+>{variables}
+# Password
+Change Password ~ (Show / Hide) ~ Update the password used for email and password sign-in.
+>{password}
+# API keys
+Secrets ~ (Show / Hide) ~ Show or hide sensitive account secrets.
+>{apiKey}
 == p:Personalization
 # Personalization
 Memory Experimental ~ + ~ You can personalize your interactions with LLMs by adding memories through the 'Add Memory' button below, making them more helpful and tailored to you.
@@ -1103,6 +1649,7 @@ Memory Experimental ~ + ~ You can personalize your interactions with LLMs by add
 Browser Notifications ~ - ~ Allow browser notifications for completed responses.
 Notification Sound ~ + ~ Play a sound when a response is ready.
 >Notification sound style ~ [Chime | Soft | Bell | Tap] ~ Choose a sound and use the play button to preview it.
+{targets}
 == p:Data Controls
 # Chats
 Import Chats ~ (Import) ~ Import chat history from a JSON export file.
@@ -1121,9 +1668,9 @@ WebUI URL ~ " ? e.g.) "http://localhost:3000" ~ Enter the public URL of your Web
 == a:Authentication
 # User Access
 Default User Role ~ [pending | user | admin] ~ Role assigned to new users when they create an account.
-Default Group ~ [None] ~ Group assigned to new users by default.
+Default Group ~ [None | $groups] ~ Group assigned to new users by default.
 Login Form ~ + ~ Show email and password sign-in on the login page. Set up SSO or LDAP before disabling. Disabling also blocks local sign-ups; password API access is unchanged.
-New Sign Ups ~ - ~ Allow new users to create accounts.
+New Sign Ups ~ + ~ Allow new users to create accounts.
 API Keys ~ - ~ Allow users to create API keys for programmatic access.
 >API Key Endpoint Restrictions ~ + ~ Limit API keys to configured endpoints.
 >>Allowed Endpoints ~ " ? e.g.) /api/v1/messages, /api/v1/channels ~ Comma-separated API paths that API keys can access.
@@ -1155,6 +1702,9 @@ LDAP ~ - ~ Allow users to authenticate with an LDAP directory.
 >>Certificate Path ~ " ? Enter certificate path ~ Certificate file used for TLS verification.
 >>Validate Certificate ~ + ~ Verify the LDAP server certificate when TLS is enabled.
 >>Ciphers ~ "ALL ? Example: ALL ~ TLS cipher list for LDAP connections.
+>Group Mapping ~ - ~ Map LDAP groups to Open WebUI groups.
+>>Auto-Create Groups ~ - ~ Create missing groups from LDAP groups.
+>>Group Attribute ~ "memberOf ? memberOf ~ LDAP attribute containing the user group memberships.
 # OAuth / OIDC
 {locked}
 OAuth / OIDC ~ + ~ Allow users to authenticate with an OAuth / OIDC provider.
@@ -1173,7 +1723,13 @@ Merge Accounts by Email ~ - ~ Link OAuth sign-ins to existing accounts with the 
 Auto Redirect ~ - ~ Send users directly to the OAuth provider from the sign-in page.
 Allowed Domains ~ "* ? * (all domains) ~ Email domains allowed to sign in with OAuth.
 Role Mapping ~ - ~ Map OAuth claims to Open WebUI roles.
+>Roles Claim ~ "roles ? roles ~ Claim containing provider roles.
+>Admin Roles ~ "admin ? admin ~ Provider roles that grant admin access.
+>Allowed Roles ~ "user, admin ? * ~ Provider roles allowed to sign in.
 Group Mapping ~ - ~ Map OAuth claims to Open WebUI groups.
+>Auto-Create Groups ~ - ~ Create missing groups from OAuth claims.
+>Group Claim ~ "groups ? groups ~ Claim containing provider groups.
+>Blocked Groups ~ " ? Comma-separated group names ~ Provider groups blocked from signing in.
 Update Email ~ - ~ Refresh the account email from OAuth on sign-in.
 Update Name ~ - ~ Refresh the account name from OAuth on sign-in.
 Update Picture ~ - ~ Refresh the profile picture from OAuth on sign-in.
@@ -1226,8 +1782,21 @@ Programmatic Tool Calling Experimental ~ - ~ Let the model write a short program
 Visualization Prompt ~ = ? $prompt ~ Tool description sent to the model for the Visualizations built-in tool. Controls when and how it draws. Leave empty to use the default.
 Tool Permissions Experimental ~ - ~ Show tool permission choices in the chat input menu.
 >Auto permissions ~ - ~ Enable Auto and use it by default when no permission mode is selected. Existing explicit choices are preserved.
+>>Engine ~ [Default | Decisions API]
+>>|Decisions API|API Base URL ~ "https://api.openai.com/v1 ? https://api.openai.com/v1
+>>|Decisions API|API Key ~ ' ? API Key
+>>|Decisions API|Model ~ "gpt-6-luna
+>>|Decisions API|Approval threshold ~ #0.5 ~ Ask at or above this probability (0–1).
+>>Approval policy prompt ~ = ? $prompt ~ Instructions for deciding which tool calls need approval. Used by both engines. Leave empty to use the default policy.
 Tool Search Experimental ~ - ~ Leave large tool definitions out of the request and let the model look them up on demand. Reduces prompt size when many tools are enabled.
 >Search engine ~ [BM25 | Embeddings | Decisions API | Structured Outputs] ~ Choose how tools are matched to a search. Only the selected engine runs.
+>|Embeddings| ~ note ~ Uses the embedding model of the Documents settings.
+>|Structured Outputs|Model ~ [/Select a model | $models] ~ Connected model that scores each tool with a structured-output response, through its existing connection.
+>|Decisions API|API Base URL ~ "https://api.openai.com/v1 ? https://api.openai.com/v1
+>|Decisions API|API Key ~ ' ? API Key
+>|Decisions API|Model ~ "gpt-6-luna
+>|Decisions API,Structured Outputs|Relevance threshold ~ #0.5 ~ Minimum relevance probability (0–1).
+>|Decisions API,Structured Outputs|Prompt ~ = ? $prompt ~ Instructions used to score each tool’s relevance. The search query and tool definition are supplied automatically. Leave empty to use the default.
 >Defer Built-in Tools ~ + ~ Defer built-in tools like other tools. When off, built-in tools are always sent in full.
 >List Deferred Tools ~ + ~ List deferred tools in the system prompt so models know what to search for. The prompt cache is reset whenever the set of deferred tools changes.
 >Deferral Threshold (characters) ~ #400 ~ Tools whose definition is longer than this many characters are deferred.
@@ -1241,6 +1810,8 @@ Skill Preview Length ~ # ? Default ~ Characters shown when instructions exceed t
 {system}
 Local System Model ~ [/Current Model | $models]
 External System Model ~ [/Current Model | $models]
+System Model Parameters ~ (Configure / Close)
+>{taskParams}
 # Chats
 Title Generation ~ + ~ Allow automatic names for new chats.
 >Title Generation Model ~ [Default | $models] ~ $system
@@ -1253,6 +1824,7 @@ Tags Generation ~ + ~ Create chat tags from conversation content.
 >Tags Generation Prompt ~ = ? $prompt ~ Controls how chat tags are inferred.
 # Search
 Retrieval Query Generation ~ + ~ Rewrite user requests for knowledge retrieval.
+Web Search Query Generation ~ + ~ Rewrite user requests into web-search queries.
 Query Generation Model ~ [Default | $models] ~ $system
 Query Generation Prompt ~ = ? $prompt ~ Shared prompt for retrieval and web-search query rewriting.
 # Input
@@ -1284,7 +1856,7 @@ All Chats ~ (Export) ~ Download every user's chat history as JSON.
 Users ~ (Export) ~ Download all users as CSV.
 == a:Subagents
 # Subagents
-Enable subagents ~ - ~ Allow the AI to delegate tasks to subagents. Each subagent creates a real chat with full tool access. Uses additional LLM calls.
+Enable subagents ~ + ~ Allow the AI to delegate tasks to subagents. Each subagent creates a real chat with full tool access. Uses additional LLM calls.
 >Models ~ [Current Model | $models] ~ Default models subagents can run on. A model can set its own list instead. Users must have access to them. Leave empty to use the current model.
 >Max concurrent ~ # ? No limit ~ How many subagents can run at the same time. Leave empty for no limit.
 >Max background ~ # ? No limit ~ How many subagents can run in the background at once. Leave empty for no limit.
@@ -1295,34 +1867,88 @@ Enable subagents ~ - ~ Allow the AI to delegate tasks to subagents. Each subagen
 # Content Extraction
 Content Extraction Engine ~ [Default | External | Tika | Docling | Datalab Marker API | Document Intelligence | Mistral OCR | PaddleOCR-vl | MinerU] ~ Choose how uploaded documents are parsed before indexing.
 Supported Media MIME Types ~ " ? image/*, video/* ~ Media upload MIME types the content extraction engine may process.
-PDF Extract Images (OCR) ~ - ~ Extract images from PDFs so OCR can process image-only pages.
-PDF Loader Mode ~ [Page | Single] ~ Page mode creates one document per page. Single mode keeps pages together for chunking across boundaries.
-Bypass Embedding and Retrieval ~ - ~ Use segmented retrieval for focused and relevant context.
+|Default|PDF Extract Images (OCR) ~ - ~ Extract images from PDFs so OCR can process image-only pages.
+|Default|PDF Loader Mode ~ [Page | Single] ~ Page mode creates one document per page. Single mode keeps pages together for chunking across boundaries.
+|External|Document Loader URL ~ " ? Enter External Document Loader URL ~ External service endpoint used to load document content.
+|External|API Key ~ ' ? Enter External Document Loader API Key ~ API key sent to the external document loader.
+|External|Headers ~ = ? Enter additional headers in JSON format ~ Additional JSON headers sent to the external document loader.
+|Tika|Tika Server URL ~ "http://tika:9998 ? Enter Tika Server URL ~ Tika server endpoint used for content extraction.
+|Tika|Tika Server Version ~ [/Tika 3.x | Tika 4.x] ~ Select the Tika server API version.
+|Docling|Docling Server URL ~ "http://docling:5001 ? Enter Docling Server URL ~ Docling service endpoint used for parsing.
+|Docling|API Key ~ ' ? Enter Docling API Key ~ API key sent to Docling.
+|Docling|API Timeout ~ #300 ? 300 ~ Maximum time in seconds to wait for Docling to convert a file.
+|Docling|Parameters ~ = ? Enter additional parameters in JSON format ~ Additional Docling parameters in JSON format.
+|Datalab Marker API|API Base URL ~ " ? Enter Datalab Marker API Base URL ~ Datalab Marker service endpoint used for document parsing.
+|Datalab Marker API|API Key ~ ' ? Enter Datalab Marker API Key ~ API key used to authenticate with Datalab Marker.
+|Datalab Marker API|Additional Config ~ = ? Enter JSON config (e.g., {"disable_links": true}) ~ JSON options passed to Marker for advanced parsing behavior.
+|Datalab Marker API|Use LLM ~ - ~ Use an LLM to improve tables, forms, math, and layout detection.
+|Datalab Marker API|Skip Cache ~ - ~ Skip cached Marker results and rerun inference.
+|Datalab Marker API|Force OCR ~ - ~ Run OCR on all PDF pages, even pages with embedded text.
+|Datalab Marker API|Paginate ~ - ~ Separate output by page with page markers.
+|Datalab Marker API|Strip Existing OCR ~ - ~ Remove existing OCR text and rerun OCR when Force OCR is off.
+|Datalab Marker API|Disable Image Extraction ~ - ~ Do not extract images from PDFs during Marker processing.
+|Datalab Marker API|Format Lines ~ - ~ Format lines to detect inline math and styles.
+|Datalab Marker API|Output Format ~ [Markdown | JSON | HTML] ~ Text output format returned by Marker.
+|Document Intelligence|Endpoint ~ " ? Enter Document Intelligence Endpoint ~ Document Intelligence endpoint used for parsing.
+|Document Intelligence|Key ~ ' ? Enter Document Intelligence Key ~ Credential used for Document Intelligence.
+|Document Intelligence|Document Intelligence Model ~ "prebuilt-layout ? Enter Document Intelligence Model ~ Model name used by Document Intelligence.
+|Mistral OCR|API Base URL ~ "https://api.mistral.ai/v1 ? Enter Mistral API Base URL ~ Mistral OCR service endpoint.
+|Mistral OCR|API Key ~ ' ? Enter Mistral API Key ~ API key sent to Mistral OCR.
+|Mistral OCR|Use Base64 ~ - ~ Send PDFs as base64 data URLs instead of uploading first.
+|Mistral OCR|Parameters ~ = ? Enter additional parameters in JSON format ~ Additional Mistral OCR request parameters in JSON format, such as the model.
+|PaddleOCR-vl|API Base URL ~ "http://localhost:8080 ? Enter PaddleOCR-vl API Base URL ~ PaddleOCR-vl service endpoint.
+|PaddleOCR-vl|API Token ~ ' ? Enter PaddleOCR-vl API Token ~ API token sent to PaddleOCR-vl.
+|MinerU|API Mode ~ [local | cloud] ~ Choose the local or cloud MinerU API mode.
+|local|API URL ~ "http://localhost:8000 ? http://localhost:8000 ~ MinerU API endpoint for the selected mode.
+|cloud|API URL ~ "https://mineru.net/api/v4 ? https://mineru.net/api/v4 ~ MinerU API endpoint for the selected mode.
+|MinerU|API Key ~ ' ? Enter MinerU API Key ~ API key used for MinerU cloud mode.
+|MinerU|API Timeout ~ #300 ? 60 ~ Maximum time in seconds to wait for MinerU API responses.
+|MinerU|Parameters ~ = ? {"enable_ocr": false, "enable_formula": true, "enable_table": true, "language": "en"} ~ Advanced MinerU parsing parameters in JSON format.
+|MinerU|File Extensions ~ "pdf ? pdf, docx, pptx, xlsx ~ Comma-separated extensions MinerU should handle.
+Bypass Embedding and Retrieval ~ - ~ Use segmented retrieval for focused and relevant context. || Inject the entire content as context for comprehensive processing.
 <Text Splitter ~ [Default (Character) | Token (Tiktoken) | Token (Transformers)] ~ Choose how extracted text is split before indexing.
+<|Token (Transformers)|Tokenizer Model ~ " ? Enter Tokenizer Model ~ Tokenizer model used for transformer token splitting.
 <Markdown Header Text Splitter ~ + ~ Split documents by markdown headers before character or token splitting.
 <Chunk Size ~ #1024 ? Enter Chunk Size ~ Maximum size for each text chunk.
 <Chunk Overlap ~ #100 ? Enter Chunk Overlap ~ Overlap preserved between neighboring chunks.
 <>Chunk Min Size Target ~ #0 ? Enter Chunk Min Size Target ~ Merge chunks smaller than this threshold when possible. Set to 0 to disable merging.
 # Embedding
 <Embedding Model Engine ~ [Default (SentenceTransformers) | Ollama | OpenAI | Azure OpenAI] ~ Provider used to generate document embeddings.
-<Embedding Model ~ "sentence-transformers/all-MiniLM-L6-v2 ? Set embedding model (e.g. sentence-transformers/all-MiniLM-L6-v2) ~ After changing the embedding model, reindex knowledge, knowledge search, and memory vectors for changes to take effect.
+<|OpenAI|API Base URL ~ "https://api.openai.com/v1 ? API Base URL ~ OpenAI-compatible embeddings endpoint.
+<|OpenAI|API Key ~ ' ? API Key ~ API key for embedding requests.
+<|Ollama|API Base URL ~ "http://host.docker.internal:11434 ? API Base URL ~ Ollama endpoint used for embeddings.
+<|Ollama|API Key ~ ' ? API Key ~ Optional API key for Ollama requests.
+<|Azure OpenAI|API Base URL ~ " ? API Base URL ~ Azure OpenAI endpoint used for embeddings.
+<|Azure OpenAI|API Key ~ ' ? API Key ~ Azure OpenAI API key.
+<|Azure OpenAI|Version ~ " ? Version ~ Azure OpenAI API version.
+<|Default (SentenceTransformers)|Embedding Model ~ "sentence-transformers/all-MiniLM-L6-v2 ? Set embedding model (e.g. sentence-transformers/all-MiniLM-L6-v2) ~ $reindex
+<|Ollama|Embedding Model ~ " ? Set embedding model ~ $reindex
+<|OpenAI,Azure OpenAI|Embedding Model ~ "text-embedding-3-small ? Set embedding model (e.g. text-embedding-3-small) ~ $reindex
 <Embedding Batch Size ~ #1 ~ Number of items processed per embedding batch.
+<|!Default (SentenceTransformers)|Async Embedding Processing ~ + ~ Run embedding tasks concurrently to speed up processing.
+<|!Default (SentenceTransformers)|Embedding Concurrent Requests ~ #0 ~ Maximum concurrent embedding requests. Set to 0 for unlimited.
 <Advanced ~ fold
 <>Query Prefix ~ " ? Optional ~ Prepended to search queries before embedding. Include any required trailing spaces.
 <>Content Prefix ~ " ? Optional ~ Prepended to content before embedding. Include any required trailing spaces. Reindex existing data after changing this.
 # Retrieval
 <Full Text Threshold Type ~ [Default (Character) | Token (Tiktoken)] ~ Choose how file size is measured.
-<Full Text Threshold (Characters) ~ #50000 ~ Include the complete extracted text of each uploaded file up to this character count. Only larger files switch to retrieval; text is never truncated at this threshold. Set to 0 to always use retrieval. Explicit full-context selections still take priority.
+<|Token (Tiktoken)|Full Text Threshold (Tokens) ~ #50000 ~ Include the complete extracted text of each uploaded file up to this token count. Only larger files switch to retrieval; text is never truncated at this threshold. Set to 0 to always use retrieval. Explicit full-context selections still take priority. Counts are approximate for models that use another tokenizer.
+<|!Token (Tiktoken)|Full Text Threshold (Characters) ~ #50000 ~ Include the complete extracted text of each uploaded file up to this character count. Only larger files switch to retrieval; text is never truncated at this threshold. Set to 0 to always use retrieval. Explicit full-context selections still take priority.
 <Always Use Full Text ~ - ~ Include complete documents regardless of the full text threshold.
 <<Hybrid Search ~ - ~ Combine semantic and keyword retrieval.
 <<>Enrich Hybrid Search Text ~ - ~ Add filenames, titles, sections, and snippets to improve lexical recall.
 <<>Reranking Engine ~ [Default (SentenceTransformers) | External | Decisions API] ~ Provider used to rerank hybrid search results.
-<<>Reranking Model ~ " ? Set reranking model (e.g. BAAI/bge-reranker-v2-m3) ~ Model used to rerank retrieved results.
+<<>|External|API Base URL ~ " ? API Base URL ~ External reranker endpoint, or the Decisions API base URL.
+<<>|Decisions API|API Base URL ~ "https://api.openai.com/v1 ? API Base URL ~ External reranker endpoint, or the Decisions API base URL.
+<<>|External,Decisions API|API Key ~ ' ? API Key ~ API key sent to the external reranker.
+<<>|!Decisions API|Reranking Model ~ " ? Set reranking model (e.g. BAAI/bge-reranker-v2-m3) ~ Model used to rerank retrieved results.
+<<>|Decisions API|Reranking Model ~ "gpt-6-luna ? Set reranking model (e.g. BAAI/bge-reranker-v2-m3) ~ Model used to rerank retrieved results.
 <<Reranking Batch Size ~ #32 ~ Number of results processed per reranking batch.
 <<Top K ~ #10 ? Enter Top K ~ Maximum number of chunks passed to the model. With hybrid search, also the number of candidates retrieved per query for the reranker.
 <<>Top K Reranker ~ #10 ? Enter Top K Reranker ~ Maximum number of chunks kept per query after reranking and passed to the model.
 <<>Relevance Threshold ~ #0 ? Enter Score ~ Only return documents with a score greater than or equal to this value. Negative values are valid for rerankers that return raw scores outside the 0 to 1 range.
 <<>BM25 Weight ~ (Custom / Default) ~ Balance semantic and lexical weighting for hybrid search.
+<<>|Custom|Semantic to lexical ~ %0.5
 RAG Template ~ =Answer the user's message using the sources inside <context> below.\\n\\n<context>\\n{{CONTEXT}}\\n</context> ? $prompt ~ Prompt template used when retrieved context is injected.
 Vector Database ~ (View) ~ Browse the collections and chunks stored in the vector database.
 # Files
@@ -1343,50 +1969,177 @@ Reset Vector Storage/Knowledge ~ (Reset) ~ Clear vector storage and knowledge in
 Reindex Vectors ~ (Reindex) ~ Rebuild memory, knowledge, and file vectors with the current embedding model.
 == a:Web Search
 # Search
-Web Search ~ - ~ Allow users to search the web from chats.
+Web Search ~ + ~ Allow users to search the web from chats.
 >Web Search Confirmation ~ - ~ Require users to confirm before using Web Search.
->Web Search Engine ~ [Select an engine | ollama_cloud | perplexity_search | searxng | yacy | google_pse | brave | brave_llm_context | kagi | mojeek | bocha | serpstack | serper | SERPHouse | serply | searchapi | serpapi | DDGS | tavily | staan | jina | bing | exa | perplexity | microsoft_web_iq | sougou | firecrawl | external | yandex | youcom | linkup | openserp] ~ Choose the provider used for web search queries.
+>>Web Search Confirmation Content ~ =Your query will be sent to the configured web search provider. ~ Message shown before web search runs.
+>Web Search Engine ~ [Select an engine | ollama_cloud | perplexity_search | searxng | yacy | google_pse | brave | brave_llm_context | kagi | mojeek | bocha | serpstack | serper | SERPHouse | serply | searchapi | serpapi | *DDGS | tavily | staan | jina | bing | exa | perplexity | microsoft_web_iq | sougou | firecrawl | external | yandex | youcom | linkup | openserp] ~ Choose the provider used for web search queries.
+>|ollama_cloud|Ollama Cloud API Key ~ ' ? Enter Ollama Cloud API Key
+>|perplexity_search|Perplexity Search API URL ~ "https://api.perplexity.ai/search ? Enter Perplexity Search API URL
+>|perplexity_search|Perplexity API Key ~ ' ? Enter Perplexity API Key
+>|searxng|Searxng Query URL ~ " ? Enter Searxng Query URL
+>|searxng|Searxng search language (all, en, es, de, fr, etc.) ~ "all ? Enter Searxng search language (all, en, es, de, fr, etc.)
+>|yacy|Yacy Instance URL ~ " ? Enter Yacy URL (e.g. http://yacy.example.com:8090)
+>|yacy|Yacy Username ~ " ? Enter Yacy Username
+>|yacy|Yacy Password ~ ' ? Enter Yacy Password
+>|google_pse|Google PSE API Key ~ ' ? Enter Google PSE API Key
+>|google_pse|Google PSE Engine Id ~ " ? Enter Google PSE Engine Id
+>|brave,brave_llm_context|Brave Search API Key ~ ' ? Enter Brave Search API Key
+>|brave_llm_context|Context Tokens ~ #8192 ~ Max tokens to retrieve (1024-32768, default 8192)
+>|kagi|Kagi Search API Key ~ ' ? Enter Kagi Search API Key
+>|mojeek|Mojeek Search API Key ~ ' ? Enter Mojeek Search API Key
+>|bocha|Bocha Search API Key ~ ' ? Enter Bocha Search API Key
+>|serpstack|Serpstack API Key ~ ' ? Enter Serpstack API Key
+>|serper|Serper API Key ~ ' ? Enter Serper API Key
+>|SERPHouse|SERPHouse API Key ~ ' ? Enter SERPHouse API Key
+>|SERPHouse|SERPHouse Domain ~ "google.com ? Enter SERPHouse Domain
+>|serply|Serply API Key ~ ' ? Enter Serply API Key
+>|searchapi|SearchApi API Key ~ ' ? Enter SearchApi API Key
+>|searchapi|SearchApi Engine ~ " ? Enter SearchApi Engine
+>|serpapi|SerpApi API Key ~ ' ? Enter SerpApi API Key
+>|serpapi|SerpApi Engine ~ " ? Enter SerpApi Engine
+>|DDGS|DDGS Backend ~ [Auto (Random) | Bing | Brave | DuckDuckGo | Google | Grokipedia | Mojeek | Wikipedia | Yahoo | Yandex]
+>|tavily|Tavily API Key ~ ' ? Enter Tavily API Key
+>|tavily|Tavily Search Depth ~ [Ultra-fast | Fast | *Basic | Advanced]
+>|staan|Staan API Key ~ ' ? Enter Staan API Key
+>|staan|Market ~ "en-us ? Enter Market ~ Region and language of the search results, e.g. en-us.
+>|staan|Max Snippets ~ #0 ~ Maximum extra snippets returned per result. Set to 0 to disable them.
+>|jina|Jina API Base URL ~ " ? Enter Jina API Base URL
+>|jina|Jina API Key ~ ' ? Enter Jina API Key
+>|bing|Bing Search V7 Endpoint ~ "https://api.bing.microsoft.com/v7.0/search ? Enter Bing Search V7 Endpoint
+>|bing|Bing Search V7 Subscription Key ~ ' ? Enter Bing Search V7 Subscription Key
+>|exa|Exa API Key ~ ' ? Enter Exa API Key
+>|exa|Max Content Length ~ # ? No limit ~ Maximum characters per Exa search result. Leave empty for no limit.
+>|perplexity|Perplexity API Key ~ ' ? Enter Perplexity API Key
+>|perplexity|Perplexity Model ~ "sonar ? Enter Perplexity Model
+>|perplexity|Perplexity Search Context Usage ~ [Low | *Medium | High]
+>|microsoft_web_iq|API Base URL ~ "https://api.microsoft.ai/v3 ? API Base URL
+>|microsoft_web_iq|API Key ~ ' ? API Key
+>|microsoft_web_iq|Language ~ "en ? Enter Language
+>|sougou|Sougou Search API sID ~ ' ? Enter Sougou Search API sID
+>|sougou|Sougou Search API SK ~ ' ? Enter Sougou Search API SK
+>|firecrawl|Firecrawl API Base URL ~ "https://api.firecrawl.dev ? Enter Firecrawl API Base URL
+>|firecrawl|Firecrawl API Key ~ ' ? Enter Firecrawl API Key
+>|firecrawl|Firecrawl Timeout (s) ~ " ? Enter Firecrawl Timeout (s)
+>|external|External Web Search URL ~ " ? Enter External Web Search URL
+>|external|External Web Search API Key ~ ' ? Enter External Web Search API Key
+>|yandex|Yandex Web Search URL ~ " ? Enter Yandex Web Search URL
+>|yandex|Yandex Web Search API Key ~ ' ? Enter Yandex Web Search API Key
+>|yandex|Yandex Web Search config ~ = ? Enter Yandex Web Search config
+>|youcom|You.com API Key ~ ' ? Enter You.com API Key
+>|linkup|Linkup API Key ~ ' ? Enter Linkup API Key
+>|linkup|Parameters ~ = ? Enter additional parameters in JSON format
+>|openserp|OpenSERP URL ~ "http://localhost:7000 ? Enter OpenSERP URL
 >Search Result Count ~ "3 ? Search Result Count
 >Concurrent Requests ~ "0 ? Concurrent Requests ~ Control result volume and parallel search requests.
 >Fetch URL Content Length Limit ~ # ? No limit ~ Maximum characters to return from fetched URLs. Leave empty for no limit.
 >Domain Filter List ~ " ? Enter domains separated by commas (e.g., example.com,site.org,!excludedsite.com) ~ Restrict or exclude domains using a comma-separated list.
-Bypass Embedding and Retrieval ~ - ~ Use segmented retrieval for focused and relevant content extraction.
+Bypass Embedding and Retrieval ~ - ~ Use segmented retrieval for focused and relevant content extraction. || Inject the entire content as context for comprehensive processing.
 >Bypass Web Loader ~ - ~ Use search results without fetching page contents.
-Trust Proxy Environment ~ + ~ Use proxy environment variables to fetch page contents.
+Trust Proxy Environment ~ + ~ Use proxy environment variables to fetch page contents. || Fetch page contents without proxy environment variables.
 # Loader
 Web Loader Engine ~ [Default | playwright | firecrawl | tavily | exa | microsoft_web_iq | external] ~ Choose how web result pages are fetched and read.
-Timeout ~ " ? Timeout ~ Maximum time to wait while loading web content.
-Verify SSL Certificate ~ + ~ Validate SSL certificates when fetching web content.
+|Default,exa|Timeout ~ " ? Timeout ~ Maximum time to wait while loading web content.
+|Default,exa|Verify SSL Certificate ~ + ~ Validate SSL certificates when fetching web content.
+|playwright|Playwright WebSocket URL ~ " ? Enter Playwright WebSocket URL
+|playwright|Playwright Timeout (ms) ~ "10000 ? Enter Playwright Timeout
+|firecrawl|Firecrawl API Base URL ~ "https://api.firecrawl.dev ? Enter Firecrawl API Base URL
+|firecrawl|Firecrawl API Key ~ ' ? Enter Firecrawl API Key
+|tavily|Tavily Extract Depth ~ "basic ? Enter Tavily Extract Depth
+|tavily|Tavily API Key ~ ' ? Enter Tavily API Key
+|exa|Exa API Key ~ ' ? Enter Exa API Key
+|microsoft_web_iq|API Base URL ~ "https://api.microsoft.ai/v3 ? API Base URL
+|microsoft_web_iq|API Key ~ ' ? API Key
+|external|External Web Loader URL ~ " ? Enter External Web Loader URL
+|external|External Web Loader API Key ~ ' ? Enter External Web Loader API Key
 Concurrent Requests ~ "10 ? Concurrent Requests ~ Limit parallel web loader requests.
 Youtube Language ~ "en ? Enter language codes ~ Preferred transcript language codes, separated by commas.
 Youtube Proxy URL ~ " ? Enter proxy URL (e.g. https://user:password@host:port) ~ Proxy URL used for Youtube loader requests.
 == a:Images & Videos
 # Images
 Image Generation ~ - ~ Allow users to generate images from prompts.
->Default Generation Model ~ [First available] ~ Used when the chat or model doesn't pick an image model.
+>Default Generation Model ~ [First available | $images] ~ Used when the chat or model doesn't pick an image model.
+>Image Prompt Generation ~ + ~ Only for models using legacy function calling: rewrites the chat into an image prompt. With native function calling, the model writes the prompt itself.
 Image Edit ~ - ~ Allow users to edit existing images.
->Default Edit Model ~ [First available] ~ Used for edits when the chat or model doesn't pick an image model that can edit.
+>Default Edit Model ~ [First available | $images] ~ Used for edits when the chat or model doesn't pick an image model that can edit.
+{images}
 # Videos
 Video Generation ~ - ~ Allow users to generate videos from prompts.
->Default Video Model ~ [First available] ~ Used when the chat or model doesn't pick a video model.
+>Default Video Model ~ [First available | $videos] ~ Used when the chat or model doesn't pick a video model.
+{videos}
 == a:Audio
 # Voice calls
 Call mode ~ [Standard | Realtime]
+|Realtime|Provider ~ [OpenAI / compatible | Azure OpenAI]
+|Azure OpenAI|Authentication ~ [API Key | Microsoft Entra ID] ~ || Uses DefaultAzureCredential on the backend server, not the signed-in browser user. Configure a managed identity or Azure credentials on the server.
+|OpenAI / compatible|API Base URL ~ "https://api.openai.com/v1 ? API Base URL
+|OpenAI / compatible|API Key ~ ' ? API Key
+|OpenAI / compatible|Voice Model ~ "gpt-realtime-2.1-mini ? gpt-realtime-2.1-mini
+|Azure OpenAI|Azure OpenAI API Base URL ~ " ~ Use the full API base URL, for example https://<resource>.openai.azure.com/openai/v1.
+|API Key|API Key ~ ' ? API Key
+|Azure OpenAI|Realtime Deployment Name ~ "gpt-realtime-2.1-mini ? gpt-realtime-2.1-mini ~ Enter your Azure deployment name, which can differ from the model name. Choose a voice and transcription model supported by that deployment.
+|Realtime|Voice ~ "marin ? marin
+|Realtime|Input Transcription Model ~ "gpt-transcribe
+|Realtime|Input Parameters ~ = ? Enter additional parameters in JSON format ~ Additional parameters for realtime audio input in JSON format.
+|Realtime|Prompt Template ~ = ? $prompt
 # Speech-to-Text
 Speech-to-Text Engine ~ [Whisper (Local) | OpenAI | Web API | Deepgram | Azure AI Speech | MistralAI] ~ Choose the transcription provider used for audio input.
-Supported MIME Types ~ " ? e.g., audio/wav,audio/mpeg,video/* (leave blank for defaults) ~ Comma-separated audio or video MIME types accepted for upload.
-STT Model ~ "base ? Set whisper model ~ Open WebUI uses faster-whisper internally.
+|!Web API|Supported MIME Types ~ " ? e.g., audio/wav,audio/mpeg,video/* (leave blank for defaults) ~ Comma-separated audio or video MIME types accepted for upload.
+|OpenAI|API Base URL ~ "https://api.openai.com/v1 ? API Base URL
+|OpenAI|API Key ~ ' ? API Key
+|OpenAI|Request Format ~ [Multipart Upload | JSON Base64] ~ Select how audio is sent to the OpenAI-compatible endpoint.
+|OpenAI|STT Model ~ "whisper-1 ? Select a model
+|Deepgram|API Key ~ ' ? API Key
+|Deepgram|STT Model ~ " ? Select a model (optional) ~ Leave model field empty to use the default model.
+|Azure AI Speech|API Key ~ ' ? API Key
+|Azure AI Speech|Azure Region ~ " ? e.g., westus (leave blank for eastus)
+|Azure AI Speech|Language Locales ~ " ? e.g., en-US,ja-JP (leave blank for auto-detect)
+|Azure AI Speech|Endpoint URL ~ " ? (leave blank to use commercial endpoint)
+|Azure AI Speech|Max Speakers ~ " ? e.g., 3, 4, 5 (leave blank for default)
+|MistralAI|API Base URL ~ "https://api.mistral.ai/v1 ? API Base URL
+|MistralAI|API Key ~ ' ? API Key
+|MistralAI|STT Model ~ " ? voxtral-mini-latest ~ Leave empty to use the default model (voxtral-mini-latest).
+|MistralAI|Use Chat Completions API ~ - ~ Use /v1/chat/completions endpoint instead of /v1/audio/transcriptions for potentially better accuracy.
+|Whisper (Local)|STT Model ~ "base ? Set whisper model ~ Open WebUI uses faster-whisper internally.
 # Text-to-Speech
 Text-to-Speech Engine ~ [Web API | Transformers (Local) | OpenAI | OpenAI Realtime | ElevenLabs | Azure AI Speech | MistralAI] ~ Choose the speech provider used for assistant audio output.
-TTS Voice ~ [/Default]
+|OpenAI,OpenAI Realtime|API Base URL ~ "https://api.openai.com/v1 ? API Base URL
+|OpenAI,OpenAI Realtime|API Key ~ ' ? API Key
+|ElevenLabs|API Key ~ ' ? API Key
+|Azure AI Speech|API Key ~ ' ? API Key
+|Azure AI Speech|Azure Region ~ " ? e.g., westus (leave blank for eastus)
+|Azure AI Speech|Endpoint URL ~ " ? (leave blank to use commercial endpoint)
+|MistralAI|API Base URL ~ "https://api.mistral.ai/v1 ? API Base URL
+|MistralAI|API Key ~ ' ? API Key
+|Web API|TTS Voice ~ [/Default | $voices]
+|Transformers (Local)|TTS Model ~ " ? CMU ARCTIC speaker embedding name ~ Open WebUI uses SpeechT5 and CMU Arctic speaker embeddings.
+|OpenAI|TTS Voice ~ "alloy ? Select a voice
+|OpenAI|TTS Model ~ "tts-1 ? Select a model
+|OpenAI|Additional Parameters ~ = ? Enter additional parameters in JSON format ~ Enter additional OpenAI-compatible TTS request parameters as JSON.
+|OpenAI Realtime|TTS Voice ~ "marin ? Select a voice
+|OpenAI Realtime|TTS Model ~ "gpt-realtime-2.1-mini ? Select a model
+|OpenAI Realtime|Prompt Template ~ = ? $prompt
+|ElevenLabs,Azure AI Speech,MistralAI|TTS Voice ~ " ? Select a voice
+|ElevenLabs|TTS Model ~ " ? Select a model
+|MistralAI|TTS Model ~ "voxtral-mini-tts-2603 ? Select a model
+|Azure AI Speech|Output format ~ " ? Select an output format
 Response Splitting ~ [Punctuation | Paragraphs | None] ~ Control how message text is split for TTS requests. 'Punctuation' splits into sentences, 'paragraphs' splits into paragraphs, and 'none' keeps the message as a single string.
 == a:Code Execution
 # Code Execution
 Enable Code Execution ~ + ~ Allow models to run generated code and return execution results.
->Code Execution Engine ~ [Select an engine | *pyodide | jupyter (Legacy)] ~ Choose the runtime used for generated code blocks.
+>Code Execution Engine ~ [Select an engine | *pyodide | jupyter (Legacy)] ~ Choose the runtime used for generated code blocks. || Warning: Jupyter execution enables arbitrary code execution, posing severe security risks. Proceed with extreme caution.
+>|jupyter (Legacy)|Jupyter URL ~ " ? Enter Jupyter URL ~ Connect code execution to a Jupyter server endpoint.
+>|jupyter (Legacy)|Jupyter Auth ~ [None | Token | Password] ~ Select how Open WebUI authenticates with the Jupyter server.
+>|Token|Jupyter Token ~ ' ? Enter Jupyter Token ~ Credentials used to authenticate with the Jupyter server.
+>|Password|Jupyter Password ~ ' ? Enter Jupyter Password ~ Credentials used to authenticate with the Jupyter server.
+>|jupyter (Legacy)|Code Execution Timeout ~ #60 ? e.g. 60 ~ Maximum runtime in seconds before execution is stopped.
 # Code Interpreter
 Enable Code Interpreter ~ + ~ Allow models to use the code interpreter tool during chats.
->Code Interpreter Engine ~ [Select an engine | *pyodide | jupyter (Legacy)] ~ Choose the runtime used by the code interpreter tool.
+>Code Interpreter Engine ~ [Select an engine | *pyodide | jupyter (Legacy)] ~ Choose the runtime used by the code interpreter tool. || Warning: Jupyter execution enables arbitrary code execution, posing severe security risks. Proceed with extreme caution.
+>|jupyter (Legacy)|Jupyter URL ~ " ? Enter Jupyter URL ~ Connect code interpreter to a Jupyter server endpoint.
+>|jupyter (Legacy)|Jupyter Auth ~ [None | Token | Password] ~ Select how Open WebUI authenticates with the Jupyter server.
+>|Token|Jupyter Token ~ ' ? Enter Jupyter Token ~ Credentials used to authenticate with the Jupyter server.
+>|Password|Jupyter Password ~ ' ? Enter Jupyter Password ~ Credentials used to authenticate with the Jupyter server.
+>|jupyter (Legacy)|Code Execution Timeout ~ #60 ? e.g. 60 ~ Maximum runtime in seconds before execution is stopped.
 >Code Interpreter Prompt Template ~ = ? $prompt ~ $prompt.
 == a:Connections
 # Connections
@@ -1397,8 +2150,8 @@ Advanced ~ fold
 == a:Models
 {models}
 {routers}
-Model Defaults ~ fold
->{capabilities}
+Model Defaults ~ fold ~ Set default capabilities, parameters, and prompt suggestions for models. Individual model settings can override these defaults.
+>{modelDefaults}
 Advanced ~ fold
 >Cache Base Model List ~ - ~ Base Model List Cache speeds up access by fetching base models only at startup or on settings save, faster, but may not show recent base model changes.
 == a:Integrations
@@ -1408,6 +2161,8 @@ Advanced ~ fold
 {machines}
 # Knowledge
 {sources}
+# Apps
+{apps}
 == a:Pipelines
 # Source
 {pipelines}
@@ -1476,10 +2231,15 @@ Toggle Mute ~ !M ~ Mute or unmute your microphone. Only active during Voice Mode
     TABLE.trim().split(/^== /m).filter(Boolean).forEach((text) => { const name = text.slice(0, text.indexOf('\n')); ROWS[name] = parse(name, text.slice(name.length)); });
     // The defaults an admin sets for everyone are the same rows again, from Display on
     ROWS.defaults = ROWS['p:Preferences'].filter((row) => row.section !== 'Theme & Language' && row.type !== 'scale').map((row) => ({ ...row, page: 'defaults', more: '' }));
+    // Whether a page has a setting of that name, for the search above the list of pages
+    D.finds = (name, q) => {
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean), all = [name, ...({ 'a:Interface': ['visible', 'defaults'], 'a:Models': ['capabilities'] }[name] || [])];
+      return all.some((one) => (ROWS[one] || []).some((row) => row.label && words.every((word) => `${row.label} ${row.about || ''} ${name.slice(2)}`.toLowerCase().includes(word))));
+    };
     let rebuilt = true;
     Object.keys(ROWS).filter((name) => /^[pa]:/.test(name)).forEach((name) => {
       D.pages[name] = () => {
-        if (!rebuilt) S.q = '';
+        if (!rebuilt) { S.q = ''; S.editing = S.sorting = null; chosenOnes = []; }
         return html`<div class="owui set-form" data-scope="${name}">${pageRows(name)}</div>`.text;
       };
     });

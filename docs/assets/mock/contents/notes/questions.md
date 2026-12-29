@@ -3,7 +3,7 @@ title: Questions new people ask
 by: Priya Nair
 access: public, team Support write
 age: 5d
-made: 142d
+made: 252d
 tags: writing
 folder: help-desk
 ---

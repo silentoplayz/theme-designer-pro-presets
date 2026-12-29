@@ -137,7 +137,7 @@ module.exports = {
     t.is('after Delete', [(await said())[0], await frame.getByText('Comment deleted').count()], ['On white too', 1]);
     await frame.fill(V + '[data-title]', 'Gray text that everybody can read');
     await frame.press(V + '[data-title]', 'Enter');
-    t.is('the tab of a renamed task', (await text(frame, '.page-tab')).some((s) => s.includes('#33 Gray')), true);
+    t.is('the tab of a renamed task', (await text(frame, '.page-tab')).some((s) => s.includes(`#${t.contents.tasks.find((x) => x.id === 'small-gray-text').number} Gray`)), true);
   },
   async 'a folder has its tasks in a tab and on its overview, and its statuses can be changed'(t) {
     let frame = await t.mock();

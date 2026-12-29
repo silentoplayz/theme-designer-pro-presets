@@ -51,4 +51,4 @@ I gave in. [ASCII Koi Pond](/themes/ascii_koi_pond), in Light. They swim around 
 
 ## Amara Okafor, 6d 17:09
 [Sapphire](/themes/sapphire) in Light, at 200%. I can read all of it.
-+ 💙 3 mine
++ 💙 3

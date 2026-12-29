@@ -5,7 +5,7 @@ days: 61
 made: 61
 ---
 ## You
-The new background stutters on Priya's laptop and nowhere else.
+The new background stutters on Kenji's laptop and nowhere else.
 
 ## Preview Model
 Look at the badge in the **Canvas FX** tab on that laptop. It says where the animation runs:
@@ -17,7 +17,7 @@ Then try these, one at a time:
 
 1. Fewer particles, if the script has a slider for it
 2. No blur. Blurring something that moves is a lot of work. It's in **Surfaces**, or with most gallery themes in their CSS, in the lines with `backdrop-filter`
-3. Canvas FX off, in a theme of Priya's own. Everyone else keeps it
+3. Canvas FX off, in a theme of Kenji's own. Everyone else keeps it
 
 ## You
 Number two was it.

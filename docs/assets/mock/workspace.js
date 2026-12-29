@@ -3,7 +3,7 @@
  * The workspace, after components/workspace/ of Open WebUI 0.14.3: models, knowledge,
  * prompts, skills and tools. One list serves all five, and each kind has its editor.
  * T.params, the rows of Advanced Params, is here too: the playground shows them as well,
- * and has T.noFiles, T.copy and the access list from here.
+ * and has T.copy, T.saveFile, T.openFiles and the access list from here.
  */
 window.TDPMock.add({
   name: 'workspace',
@@ -35,6 +35,17 @@ window.TDPMock.add({
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><path stroke-width="2" d="M13.5 2.75H6.75A2.25 2.25 0 0 0 4.5 5v14a2.25 2.25 0 0 0 2.25 2.25h10.5A2.25 2.25 0 0 0 19.5 19V8.75Z"></path><path d="M8.5 13H15.5"></path><path d="M8.5 17H12"></path><path stroke-width="2" d="M13.5 2.75V7a1.75 1.75 0 0 0 1.75 1.75h4.25"></path></svg>',
     markdown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><rect x="3" y="6" width="18" height="12" rx="1.5"></rect><path d="M6 15V9L9 12L12 9V15"></path><path d="M16 9V15M14 13L16 15L18 13"></path></svg>',
     text: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h9.75M3 13.5h5.25m5.25-.75L17.25 9m0 0L21 12.75M17.25 9v12"></path></svg>',
+    'folder-new': '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 10.5v6m3-3H9m4.06-7.19-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+    'folder-shut': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"></path></svg>',
+    'folder-open': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776"></path></svg>',
+    'up-circle': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 11.25-3-3m0 0-3 3m3-3v7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>',
+    'up-tray': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v4h16v-4M12 3v12"></path><path d="m8 7 4-4 4 4"></path></svg>',
+    sync: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>',
+    adjust: '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"></path></svg>',
+    grip: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"></path></svg>',
+    'library-base': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M5 12V18C5 18 5 21 12 21C19 21 19 18 19 18V12"></path><path d="M5 6V12C5 12 5 15 12 15C19 15 19 12 19 12V6"></path><path d="M12 3C19 3 19 6 19 6C19 6 19 9 12 9C5 9 5 6 5 6C5 6 5 3 12 3Z"></path></svg>',
+    'page-edit': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V5.74853C20 5.5894 19.9368 5.43679 19.8243 5.32426L16.6757 2.17574C16.5632 2.06321 16.4106 2 16.2515 2H4.6C4.26863 2 4 2.26863 4 2.6V21.4C4 21.7314 4.26863 22 4.6 22H11"></path><path d="M8 10H16M8 6H12M8 14H11"></path><path d="M17.9541 16.9394L18.9541 15.9394C19.392 15.5015 20.102 15.5015 20.5399 15.9394C20.9778 16.3773 20.9778 17.0873 20.5399 17.5252L19.5399 18.5252M17.9541 16.9394L14.963 19.9305C14.8131 20.0804 14.7147 20.2741 14.6821 20.4835L14.4394 22.0399L15.9957 21.7973C16.2052 21.7646 16.3988 21.6662 16.5487 21.5163L19.5399 18.5252M17.9541 16.9394L19.5399 18.5252"></path></svg>',
+    photo: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.6V20.4C21 20.7314 20.7314 21 20.4 21H7.6C7.26863 21 7 20.7314 7 20.4V7.6C7 7.26863 7.26863 7 7.6 7H20.4C20.7314 7 21 7.26863 21 7.6Z"></path><path d="M18 4H4.6C4.26863 4 4 4.26863 4 4.6V18"></path><path d="M7 16.8L12.4444 15L21 18"></path><path d="M16.5 13C15.6716 13 15 12.3284 15 11.5C15 10.6716 15.6716 10 16.5 10C17.3284 10 18 10.6716 18 11.5C18 12.3284 17.3284 13 16.5 13Z"></path></svg>',
     undo: '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"></path></svg>',
   },
   css: `
@@ -42,6 +53,21 @@ window.TDPMock.add({
 @media (min-width: 48rem) { .ws-files { width: 17.5rem; } .ws-files.skill { width: 16rem; } .ws-back { display: none; } }
 /* Too narrow for both: the files, or the one that is open */
 @media (max-width: 47.99rem) { .ws-files:has(+ .ws-open), .ws-files + .ws-none { display: none; } }
+.ws-box:not(.dropping) > .ws-drop { display: none; }
+.ws-tree [data-drop].over { background: var(--color-base-100); }
+.dark .ws-tree [data-drop].over { background: color-mix(in oklab, var(--color-base-0) 8%, transparent); }
+.sort-row.moving { opacity: 0.4; }
+/* Not in Open WebUI's stylesheet, or no longer */
+@layer utilities {
+.w-\\[55rem\\] { width: 55rem; }
+.w-\\[calc\\(100\\%\\+1rem\\)\\] { width: calc(100% + 1rem); }
+.max-w-\\[calc\\(100\\%-8\\.5rem\\)\\] { max-width: calc(100% - 8.5rem); }
+@media (max-width: 47.99rem) { .max-md\\:max-h-48 { max-height: 12rem; } }
+.focus-visible\\:bg-base-50\\/60:focus-visible { background-color: color-mix(in oklab, var(--color-base-50) 60%, transparent); }
+.dark .dark\\:focus-visible\\:bg-base-800\\/60:focus-visible { background-color: color-mix(in oklab, var(--color-base-800) 60%, transparent); }
+.dark .dark\\:hover\\:border-base-600:hover { border-color: var(--color-base-600); }
+.dark .dark\\:disabled\\:text-base-900:disabled { color: var(--color-base-900); }
+}
 `,
   run(T) {
     const { html, icon } = T;
@@ -61,7 +87,7 @@ window.TDPMock.add({
     // ── What is in it ──
 
     const PEOPLE = T.people.filter((who) => who !== 'You').sort((a, b) => a.localeCompare(b));
-    const BASES = ['Preview Model', 'Preview Model Mini', 'Reasoning Model'];
+    const BASES = T.baseModels.map((it) => it.name);
     const slug = (name, mark = '-') => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, mark).replace(/^[-_]|[-_]$/g, '');
     const copy = (value) => JSON.parse(JSON.stringify(value));
     const nobody = () => ({ open: false, write: false, people: {} });
@@ -98,7 +124,7 @@ window.TDPMock.add({
         ],
         knowledge: [
           sample('knowledge', 'Brand guidelines', 'You', 2 * HOUR, { about: 'Colors, type and tone', files: [
-            { name: 'colors.md', text: '# Colors\n\nTeal 600 is for links and buttons.\nPink 500 marks what is new, once per page.\nText on a color needs a contrast of 4.5 or more.\n' },
+            { name: 'colors.md', text: '# Colors\n\nWhich color is for what: accents.md. Pink marks what is new, once per page.\nText on a color needs a contrast of 4.5 or more.\n' },
             { name: 'tone.md', text: '# Tone\n\nShort sentences. Say what a setting does before how to change it.\n' },
             { name: 'type.md', text: '# Type\n\nInter for the interface, JetBrains Mono for code.\nNothing below 12 pixels.\n' },
           ] }),
@@ -106,7 +132,7 @@ window.TDPMock.add({
             { name: 'glass.md', text: '# Glass\n\nA blurred panel needs a tint, or text on it gets lost over a bright picture.\n' },
             { name: 'gradients.md', text: '# Gradients\n\nThree colors are enough. Keep their lightness close together.\n' },
           ] }),
-          sample('knowledge', 'Team handbook', 'Mia Chen', 20 * DAY, { about: 'Who does what, and when we meet', files: [{ name: 'week.md', text: '# The week\n\nMonday: plan.\nWednesday: design review.\nFriday: release, before noon.\n' }] }),
+          sample('knowledge', 'Team handbook', 'Mia Chen', 20 * DAY, { about: 'Who does what, and when we meet', files: [{ name: 'week.md', text: '# The week\n\nFirst Monday of the month, 9:00: the theme of the month goes live.\nEvery other Monday, 10:00: design review.\nSecond Wednesday, 15:30: readability check.\n' }] }),
         ],
         prompts: [
           sample('prompts', 'Palette from a mood', 'You', 40, { tags: ['design', 'color'], text: 'Suggest a palette of six colors for this mood: {{mood}}.' }),
@@ -133,8 +159,16 @@ window.TDPMock.add({
       Object.entries(T.contents.workspace).forEach(([kind, list]) => list.forEach(({ name, owner, minutes, files, ...more }) => {
         const old = S.items[kind].find((it) => it.name === name);
         if (!old) { S.items[kind].push(sample(kind, name, owner, minutes, { ...more, ...(files && { files }) })); return; }
+        const first = copy({ text: old.text, system: old.system, version: old.version, params: old.params }), before = old.at;
         Object.assign(old, more, files && { files: [...old.files.filter((file) => !files.some((f) => f.name === file.name)), ...files].sort((a, b) => a.name.localeCompare(b.name)) });
+        // The sketch is where it began, unless its code never ran by itself
+        if (kind !== 'knowledge' && !['Contrast Meter', 'Team Calendar', 'Meeting Helper'].includes(name) && (first.text !== old.text || first.system !== old.system)) T.versions.seed(old, first, 'First version', before - 9 * DAY * 6e4);
       }));
+      const handbook = S.items.knowledge.find((it) => it.name === 'Theme Designer Pro handbook');
+      if (handbook) {
+        handbook.dirs = [{ id: 'for-admins', name: 'For admins', parent: '' }];
+        handbook.files.forEach((file) => { if (/^(install|valves|backup)/.test(file.name)) file.dir = 'for-admins'; });
+      }
     }
     const KINDS = {
       models: { label: 'Models', one: 'Model', none: 'models', discover: 'Discover, download, and explore model presets', deleted: (it) => `Deleted ${it.id}` },
@@ -149,7 +183,7 @@ window.TDPMock.add({
 
     const logo = document.querySelector('.rail-logo img')?.src || '';
     const picture = (cls) => html`<img src="${logo}" alt="" class="${cls}">`;
-    // The frame is a sandbox, which lets nothing in or out
+    // For what would need a server or another website
     const noFiles = T.noFiles = window.__tdpDialogs.noFiles = () => T.toast('This preview can’t open or save files', 'error');
     const toClipboard = T.copy = (text, message = 'Copied to clipboard') => {
       const back = document.activeElement, field = T.el(html`<textarea style="position: fixed; opacity: 0">${text}</textarea>`);
@@ -160,10 +194,71 @@ window.TDPMock.add({
       back?.focus();
       T.toast(message);
     };
+    // The frame is a sandbox, but a download gets out, and so does a file in that somebody picks
+    const saveFile = T.saveFile = (name, data, type = 'application/json') => {
+      const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([typeof data === 'string' ? data : JSON.stringify(data, null, 2)], { type }));
+      const link = T.el(html`<a href="${url}" download="${name}" hidden></a>`);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const openFiles = T.openFiles = (take, { accept = '', folder } = {}) => {
+      const field = T.el(html`<input type="file" multiple hidden accept="${accept}" data-open-files>`);
+      field.webkitdirectory = Boolean(folder);
+      field.addEventListener('change', () => { const list = [...field.files]; field.remove(); if (list.length) take(list); });
+      field.addEventListener('cancel', () => field.remove());
+      document.querySelectorAll('[data-open-files]').forEach((old) => old.remove());
+      document.body.append(field);
+      field.click();
+    };
+    // What is in a JSON file, as a list
+    const openJson = T.openJson = (take) => openFiles(async ([file]) => {
+      let list;
+      try { list = JSON.parse(await file.text()); } catch { return bad('Invalid JSON file'); }
+      if (!list || typeof list !== 'object') return bad('Invalid JSON file');
+      take([].concat(list));
+    }, { accept: '.json' });
+    // A text as it is, or null after a word on why not
+    async function readText(file) {
+      const text = await file.text().catch(() => null);
+      if (text === null || text.includes('\0')) return bad(`${file.name}: this preview can only read files with text in them`) || null;
+      return text ? text : bad('You cannot upload an empty file.') || null;
+    }
+    // Zip files, stored without being compressed. What others pack is unpacked by the browser
+    const crc = (bytes) => { let c = -1; for (const byte of bytes) { c ^= byte; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; };
+    function zip(files) {
+      const out = [], index = [], numbers = (...pairs) => { const view = new DataView(new ArrayBuffer(pairs.reduce((n, [size]) => n + size, 0))); let at = 0; for (const [size, value] of pairs) { if (size === 2) view.setUint16(at, value, true); else view.setUint32(at, value, true); at += size; } return new Uint8Array(view.buffer); };
+      const now = new Date(), time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, day = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+      let at = 0;
+      for (const { path, text } of files) {
+        const name = new TextEncoder().encode(path), data = new TextEncoder().encode(text), same = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, crc(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+        const head = numbers([4, 0x04034b50], ...same);
+        out.push(head, name, data);
+        index.push(numbers([4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]), name);
+        at += head.length + name.length + data.length;
+      }
+      const long = index.reduce((n, part) => n + part.length, 0);
+      return new Blob([...out, ...index, numbers([4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, long], [4, at], [2, 0])], { type: 'application/zip' });
+    }
+    async function unzip(file) {
+      const buffer = await file.arrayBuffer(), view = new DataView(buffer), text = (from, long) => new TextDecoder().decode(new Uint8Array(buffer, from, long)), out = [];
+      let end = buffer.byteLength - 22;
+      while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+      if (end < 0) throw new Error('not a zip file');
+      for (let at = view.getUint32(end + 16, true), n = view.getUint16(end + 10, true); n; n--) {
+        const packed = view.getUint16(at + 10, true), long = view.getUint32(at + 20, true), name = view.getUint16(at + 28, true), from = view.getUint32(at + 42, true), path = text(at + 46, name);
+        at += 46 + name + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+        if (path.endsWith('/') || path.startsWith('__MACOSX/')) continue;
+        const start = from + 30 + view.getUint16(from + 26, true) + view.getUint16(from + 28, true), data = new Blob([new Uint8Array(buffer, start, long)]);
+        out.push({ path, text: packed ? await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : await data.text() });
+      }
+      return out;
+    }
     // The color of a tag, as utils/tags.ts takes it from the name
     const DOTS = ['bg-gray-400 dark:bg-gray-500', 'bg-blue-500', 'bg-violet-500', 'bg-pink-500', 'bg-red-500', 'bg-amber-500', 'bg-green-500', 'bg-teal-500'];
     const dotOf = (tag) => (tag ? DOTS[[...new TextEncoder().encode(tag)].reduce((a, b) => a + b, 0) % 8] : 'border border-dashed border-base-400');
-    const names = (list) => (list.length ? html`<span class="min-w-0 truncate">${list.slice(0, 3).join(', ')}</span>${list.length > 3 ? html`<span class="shrink-0 text-base-500">+${list.length - 3}</span>` : ''}` : html`<span class="min-w-0 truncate">None</span>`);
+    const namesOf = (list) => (list.length ? html`<span class="min-w-0 truncate">${list.slice(0, 3).join(', ')}</span>${list.length > 3 ? html`<span class="shrink-0 text-base-500">+${list.length - 3}</span>` : ''}` : html`<span class="min-w-0 truncate">None</span>`);
     // Firefox has no field-sizing, so a text field that grows gets its height here
     function grow(root) {
       root.querySelectorAll('textarea[data-grow]').forEach((field) => { field.style.height = 'auto'; if (field.scrollHeight) field.style.height = field.scrollHeight + 'px'; });
@@ -241,11 +336,22 @@ window.TDPMock.add({
         tools: () => html`${it.funding && html`<button class="${ROW_BUTTON}" type="button" data-tip="Support" aria-label="Support" data-do="support">${icon('heart', 'size-4')}</button>`}<button class="${ROW_BUTTON}" type="button" data-tip="Valves" aria-label="Valves" data-do="valves:${it.id}">${icon('valves', 'size-4')}</button>`,
       }[kind];
       return html`<div class="${GRID} min-h-12 rounded-lg py-1.5 hover:bg-base-1000/[0.03] dark:hover:bg-base-0/[0.03] group cursor-pointer text-start ${it.hidden ? 'opacity-50 dark:opacity-50' : ''}" data-row="${it.id}" role="presentation">
-<div class="flex min-w-0 items-center gap-2">${kind === 'models' || kind === 'tools' ? picture(it.on ? 'size-7 shrink-0 rounded-lg object-cover' : 'size-7 shrink-0 rounded-lg object-cover opacity-50') : ''}<div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 flex-1 items-center overflow-hidden ${kind === 'models' ? 'gap-1' : 'gap-2'}">${open}${beside ? beside() : ''}</div><div class="mt-0.5 min-w-0"><div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">${second(kind, it)}</div></div></div></div>
+<div class="flex min-w-0 items-center gap-2">${kind === 'models' || kind === 'tools' ? face(it, it.on ? 'size-7 shrink-0 rounded-lg object-cover' : 'size-7 shrink-0 rounded-lg object-cover opacity-50') : ''}<div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 flex-1 items-center overflow-hidden ${kind === 'models' ? 'gap-1' : 'gap-2'}">${open}${beside ? beside() : ''}</div><div class="mt-0.5 min-w-0"><div class="truncate text-xs leading-4 text-base-500 dark:text-base-400">${second(kind, it)}</div></div></div></div>
 <div class="@max-[48rem]:hidden min-w-0 text-xs text-base-600 dark:text-base-400"><span class="flex w-full min-w-0 items-center gap-2">${T.avatar(it.owner, 'size-5')}<span class="min-w-0 truncate">${T.who(it.owner)}</span></span></div>
 <div class="@max-[36rem]:hidden min-w-0"><div class="shrink-0 truncate text-xs leading-5 text-base-500 dark:text-base-400"><span data-tip="${T.fullDate(it.at)}">${T.fromNow(it.at)}</span></div></div>
-<div class="flex min-w-0 items-center justify-end gap-1.5">${button ? button() : ''}<button class="${ROW_BUTTON}" type="button" aria-label="More" data-do="menu:${it.id}">${icon('more', 'size-4')}</button>${kind === 'knowledge' ? '' : html`<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div>`}</div></div>`;
+<div class="flex min-w-0 items-center justify-end gap-1.5">${shift && kind !== 'knowledge' ? quick(kind, it) : html`${button ? button() : ''}<button class="${ROW_BUTTON}" type="button" aria-label="More" data-do="menu:${it.id}">${icon('more', 'size-4')}</button>`}${kind === 'knowledge' ? '' : html`<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div>`}</div></div>`;
     }
+    // Held over the list, Shift puts Hide and Delete where the buttons of a row are
+    let shift = false;
+    const quick = (kind, it) => html`${kind === 'models' ? html`<button class="${ROW_BUTTON}" type="button" data-tip="${it.hidden ? 'Show' : 'Hide'}" aria-label="${it.hidden ? 'Show' : 'Hide'}" data-do="hide:${it.id}">${icon(it.hidden ? 'eye-off' : 'eye', 'size-4')}</button>` : ''}<button class="${ROW_BUTTON}" type="button" data-tip="Delete" aria-label="Delete" data-do="remove:${it.id}">${icon('trash', 'size-4')}</button>`;
+    function held(on) {
+      if (on === shift || !box?.offsetParent || S.edit) return;
+      if (on && (document.querySelector('.modal, .tdp-menu') || document.activeElement?.matches('input, textarea'))) return;
+      shift = on;
+      table();
+    }
+    ['keydown', 'keyup'].forEach((type) => document.addEventListener(type, (e) => { if (e.key === 'Shift') held(type === 'keydown'); }));
+    window.addEventListener('blur', () => held(false));
     function table() {
       const kind = S.kind, f = S.lists[kind], found = rows(kind), filtered = sections().some((s) => s.value.length);
       const head = (key, label, cls) => html`<button class="${cls}" type="button" data-do="sort:${key}">${label}${f.sort === key ? icon(f.down ? 'down' : 'up', 'size-2') : ''}</button>`;
@@ -276,17 +382,18 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       const access = { label: 'Access', icon: 'lock', run: () => openDialog({ type: 'access', kind, id: it.id }) };
       const share = T.has('Community Sharing') ? [{ label: 'Share', icon: 'share', off: true }] : []; // it leads to openwebui.com
       const clone = { label: 'Clone', icon: 'copy', run: () => cloneItem(kind, it) };
-      const exports = (kind === 'skills' ? ['Export .skill', 'Export JSON', 'Export ZIP'] : ['Export']).map((label) => ({ label, icon: 'download', run: noFiles }));
+      const exports = (kind === 'skills' ? ['Export .skill', 'Export JSON', 'Export ZIP'] : ['Export']).map((label) => ({ label, icon: 'download', run: () => exportItem(kind, it, label) }));
       const remove = { label: 'Delete', icon: 'trash', run: () => removeItem(kind, it) };
       if (kind === 'knowledge') return [access, ...exports, remove];
       if (kind !== 'models') return [edit, access, ...share, clone, ...exports, '-', remove];
       return [edit, access,
-        { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run() { it.hidden = !it.hidden; table(); T.toast(`Model ${it.id} is now ${it.hidden ? 'hidden' : 'visible'}`); } },
+        { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run: () => hide(it) },
         ...(T.shown('Models/Keep in Sidebar') ? [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: 'pin', run() { it.pinned = !it.pinned; pins(); T.save(); } }] : []),
         clone, '-', { label: 'Copy Link', icon: 'link', run: () => toClipboard('/?model=' + it.id, 'Copied link to clipboard') }, ...exports, ...share, '-', remove];
     }
+    const hide = (it) => { it.hidden = !it.hidden; table(); T.toast(`Model ${it.id} is now ${it.hidden ? 'hidden' : 'visible'}`); };
     function cloneItem(kind, it) {
-      const twin = { ...copy(it), owner: T.me, on: true, hidden: false, pinned: false, access: nobody() };
+      const twin = { ...copy(it), versions: undefined, live: undefined, owner: T.me, on: true, hidden: false, pinned: false, access: nobody() };
       if (kind === 'prompts') return openDialog({ type: 'prompt', title: 'Clone Prompt', draft: { ...twin, id: uuid(), name: `${it.name} (Clone)`, command: it.command + '-clone' } });
       if (kind !== 'skills') return openEditor(kind, null, { ...twin, id: it.id + (kind === 'tools' ? '_clone' : '-clone'), name: `${it.name} (Clone)` });
       const mark = uuid().slice(0, 7);
@@ -309,7 +416,95 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
     }
     function createMenu() {
       const files = { models: ['Import JSON', 'Export JSON'], prompts: ['Import JSON', 'Export JSON'], skills: ['Import', 'Import from URL', 'Import folder', 'Export ZIP', 'Export JSON'], tools: ['Import from URL', 'Import JSON', 'Export JSON'] }[S.kind];
-      return [{ label: 'Create', icon: 'edit', run: create }, ...files.map((label) => ({ label, icon: label.includes('URL') ? 'link' : label.startsWith('Import') ? 'file-in' : 'file-out', run: noFiles }))];
+      return [{ label: 'Create', icon: 'edit', run: create }, ...files.map((label) => ({ label, icon: label.includes('URL') ? 'link' : label.startsWith('Import') ? 'file-in' : 'file-out', run: () => FILES[label](S.kind) }))];
+    }
+
+    // ── Files in and out, with the names and the shape that Open WebUI gives them ──
+
+    const codeOf = (it) => (it.text === undefined && it.source ? T.latest(it.source) : Promise.resolve(it.text || ''));
+    const pathOf = (dirs, id) => { const dir = (dirs || []).find((d) => d.id === id); return dir ? pathOf(dirs, dir.parent) + dir.name + '/' : ''; };
+    const skillText = (it) => (/^---\n/.test(it.text) ? it.text : `---\nname: ${it.name}\ndescription: ${JSON.stringify(it.about || '')}\n---\n\n${it.text}`);
+    const skillFiles = (it, at = '') => [{ path: at + 'SKILL.md', text: skillText(it) }, ...(it.files || []).map((f) => ({ path: at + pathOf(it.dirs, f.dir) + f.name, text: f.text }))];
+    const OUT = {
+      models: (it) => ({ ...JSON.parse(json({ draft: it })), is_active: it.on }),
+      prompts: (it) => ({ command: it.command, name: it.name, content: it.text, tags: it.tags }),
+      skills: (it) => ({ id: it.id, name: it.name, description: it.about, content: it.text, files: skillFiles(it).slice(1).map(({ path, text }) => ({ path, content: text })) }),
+      tools: async (it) => ({ id: it.id, name: it.name, content: await codeOf(it), meta: { description: it.about, manifest: header(await codeOf(it)) } }),
+    };
+    const unheard = () => bad('GitHub didn’t answer, so there is no code to export yet.');
+    async function exportItem(kind, it, label) {
+      const now = Date.now();
+      if (kind === 'knowledge') { saveFile(`${it.name}.zip`, zip(it.files.map((f) => ({ path: pathOf(it.dirs, f.dir) + f.name, text: f.text })))); return T.toast('Knowledge exported successfully'); }
+      if (label === 'Export .skill' || label === 'Export ZIP') return saveFile(it.id + (label === 'Export ZIP' ? '.zip' : '.skill'), zip(skillFiles(it, it.id + '/')));
+      const data = await Promise.resolve(OUT[kind](it)).catch(unheard);
+      if (data) saveFile({ models: `${it.id}-${now}.json`, prompts: `prompt-export-${now}.json`, skills: `skill-${it.id}-export-${now}.json`, tools: `tool-${it.id}-export-${now}.json` }[kind], [data]);
+    }
+    const FILES = {
+      async 'Export JSON'(kind) {
+        const data = await Promise.all(S.items[kind].map(OUT[kind])).catch(unheard);
+        if (data) saveFile(`${kind}-export-${Date.now()}.json`, data);
+      },
+      'Export ZIP': () => saveFile('skills.zip', zip(S.items.skills.flatMap((it) => skillFiles(it, it.id + '/')))),
+      'Import JSON': (kind) => openJson((list) => (kind === 'tools' ? trust('Tool', () => take(kind, list)) : take(kind, list))),
+      Import: () => openFiles(readSkills, { accept: '.md,.json,.zip,.skill' }),
+      'Import folder': () => openFiles(readSkills, { folder: true }),
+      'Import from URL': (kind) => T.importUrl(kind === 'tools' ? 'Tool' : 'Skill'),
+    };
+    // workspace/common/ImportModal.svelte
+    T.importUrl = () => {
+      const el = T.modal(html`<form class="w-[30rem] rounded-3xl ${PANEL}"><div class="flex justify-between dark:text-base-100 px-4 pt-3 pb-2"><div class="text-sm font-medium self-center">Import</div><button type="button" class="${CLOSE}" aria-label="Close" data-shut>${icon('xmark', 'size-4')}</button></div><div class="px-4 pb-3 dark:text-base-200"><div class="mb-1 text-xs text-base-500">URL</div><input type="url" required aria-label="URL" placeholder="Enter the URL to import" class="w-full bg-transparent text-sm outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700"><div class="flex justify-end pt-3"><button type="submit" class="${MAIN}">Import</button></div></div></form>`);
+      T.on(el, 'click', '[data-shut]', T.closeModal);
+      el.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); T.closeModal(); bad('This preview can’t get anything from another website. Import a file instead.'); });
+    };
+    // The question before code comes in that somebody else may have written
+    const trust = T.trust = (what, run) => {
+      T.confirm('Confirm your action', '', run);
+      T.fill(document.querySelector('.confirm-panel .cf-text'), html`<div class="owui"><div class="bg-yellow-500/20 text-yellow-700 dark:text-yellow-200 rounded-lg px-4 py-3"><div>Please carefully review the following warnings:</div><ul class="mt-1 list-disc ps-4 text-xs">${(what === 'Tool' ? ['Tools have a function calling system that allows arbitrary code execution.', 'Do not install tools from sources you do not fully trust.'] : ['Functions allow arbitrary code execution.', 'Do not install functions from sources you do not fully trust.']).map((line) => html`<li>${line}</li>`)}</ul></div><div class="my-3">I acknowledge that I have read and I understand the implications of my action. I am aware of the risks associated with executing arbitrary code and I have verified the trustworthiness of the source.</div></div>`);
+    };
+    const IN = {
+      models(o) {
+        const meta = o.meta || {}, { system = '', model_controls: controls, ...params } = o.params || {}, base = T.baseModels.find((it) => it.id === o.base_model_id), able = meta.capabilities;
+        return { id: o.id, name: o.name, base: base ? base.name : '', about: meta.description ?? '', tags: (meta.tags || []).map((t) => t.name || t), system: String(system), params, ...(controls && { controls: fromControls(controls) }), prompts: Array.isArray(meta.suggestion_prompts) ? backAgain(meta.suggestion_prompts) : null, knowledge: named('knowledge', meta.knowledge), tools: named('tools', meta.toolIds), skills: named('skills', meta.skillIds), ...(able && { features: FEATURES.filter((name) => able[slug(name, '_')]) }), on: o.is_active !== false };
+      },
+      prompts: (o) => ({ command: String(o.command || '').replace(/^\//, ''), name: o.name || o.title, text: o.content, tags: (o.tags || []).map((t) => t.name || t) }),
+      tools: (o) => ({ id: o.id, name: o.name, text: o.content, about: o.meta?.description || '', version: header(o.content || '').version || '' }),
+    };
+    const named = (kind, list) => (list || []).map((v) => v.name || v).map((v) => S.items[kind].find((it) => it.id === v || it.name === v)?.name).filter(Boolean);
+    function take(kind, list) {
+      let done = 0;
+      for (const o of list) {
+        let it;
+        try { it = IN[kind](o || {}); } catch { bad('Invalid JSON file'); continue; }
+        const old = kind === 'models' && find(kind, it.id);
+        if (!it.name || !(it.id || it.command) || (kind !== 'models' && !it.text)) { bad('Invalid JSON file'); continue; }
+        if (old) { T.versions.add(old, it, ''); done++; continue; }
+        if (S.items[kind].some((other) => (kind === 'prompts' ? other.command === it.command : other.id === it.id))) { bad(`Uh-oh! This ${kind === 'prompts' ? 'command' : 'id'} is already registered. Please choose another ${kind === 'prompts' ? 'command' : 'id'} string.`); continue; }
+        S.items[kind].push({ ...blank(kind), ...it, id: it.id || uuid(), at: Date.now() });
+        done++;
+      }
+      if (done && kind === 'tools') T.toast('Tool imported successfully');
+      table();
+      pins();
+    }
+    // One skill for each SKILL.md, with what lies beside it, for each loose text and for each entry of a JSON file
+    async function readSkills(list) {
+      const found = [], loose = [];
+      for (const file of list) {
+        try {
+          if (/\.(zip|skill)$/i.test(file.name)) loose.push(...await unzip(file));
+          else if (/\.json$/i.test(file.name) && !file.webkitRelativePath) [].concat(JSON.parse(await file.text())).forEach((o) => found.push({ id: o.id, name: o.name, about: o.description || '', text: o.content, files: (o.files || []).map((f) => ({ path: f.path, text: f.content })) }));
+          else { const text = await readText(file); if (text) loose.push({ path: file.webkitRelativePath || file.name, text }); }
+        } catch { bad(`${file.name} can’t be read`); }
+      }
+      const homes = loose.filter((f) => /(^|\/)SKILL\.md$/.test(f.path)).map((f) => f.path.slice(0, -8));
+      for (const f of loose) {
+        const home = homes.filter((at) => f.path.startsWith(at)).sort((a, b) => b.length - a.length)[0], front = /^---\n([^]*?)\n---\n*/.exec(f.text), said = (key) => (new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(front?.[1] || '')?.[1] || '').replace(/^"(.*)"$/, '$1');
+        if (home === undefined ? !/\.md$/i.test(f.path) : f.path !== home + 'SKILL.md') continue;
+        const name = said('name') || (home ? home.split('/').at(-2) : f.path.split('/').at(-1).replace(/\.md$/i, ''));
+        found.push({ id: slug(name), name, about: said('description'), text: front ? f.text.slice(front[0].length) : f.text, files: home === undefined ? [] : loose.filter((other) => other !== f && other.path.startsWith(home)).map((other) => ({ path: other.path.slice(home.length), text: other.text })) });
+      }
+      const skills = found.filter((it) => it.name && it.text).map((it) => ({ ...it, id: it.id || slug(it.name), action: S.items.skills.some((old) => old.id === it.id) ? 'copy' : 'create' }));
+      openDialog({ type: 'skills', list: skills });
     }
     function create() {
       if (S.kind === 'knowledge') openDialog({ type: 'knowledge', draft: blank('knowledge') });
@@ -321,68 +516,168 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       const at = document.querySelector('.side-section[data-section-id="models"] .side-section-body');
       if (!at) return;
       at.querySelectorAll('[data-pin]').forEach((row) => row.remove());
-      S.items.models.filter((it) => it.pinned).forEach((it) => at.append(T.el(html`<div class="side-item" data-chat="new" data-pin>${picture('model-face')} <span class="label">${it.name}</span></div>`)));
+      S.items.models.filter((it) => it.pinned).forEach((it) => at.append(T.el(html`<div class="side-item" data-chat="new" data-pin>${face(it, 'model-face')} <span class="label">${it.name}</span></div>`)));
     }
 
     // ── Advanced Params, as in chat/Settings/Advanced/AdvancedParams.svelte ──
 
     const PARAMS = [
       { key: 'temperature', label: 'Temperature', start: 0.8, max: 2, step: 0.05, tip: 'The temperature of the model. Increasing the temperature will make the model answer more creatively.' },
-      { key: 'reasoning_effort', label: 'Reasoning Effort', start: 'medium' },
+      { key: 'reasoning_effort', label: 'Reasoning Effort', start: 'medium', tip: 'Constrains effort on reasoning for reasoning models. Only applicable to reasoning models from specific providers that support reasoning effort.' },
       { key: 'max_tokens', label: 'max_tokens', start: 128, max: 131072, step: 1 },
       { key: 'top_k', label: 'top_k', start: 40, max: 1000, step: 1 },
       { key: 'top_p', label: 'top_p', start: 0.9, max: 1, step: 0.05 },
       { key: 'min_p', label: 'min_p', start: 0, max: 1, step: 0.05 },
       { key: 'frequency_penalty', label: 'frequency_penalty', start: 1.1, min: -2, max: 2, step: 0.05 },
       { key: 'presence_penalty', label: 'presence_penalty', start: 0, min: -2, max: 2, step: 0.05 },
-      { key: 'seed', label: 'Seed', start: '', hint: 'Enter Seed' },
-      { key: 'stop', label: 'Stop Sequence', start: '', hint: 'Enter stop sequence' },
+      { key: 'seed', label: 'Seed', start: '', hint: 'Enter Seed', tip: 'Sets the random number seed to use for generation. Setting this to a specific number will make the model generate the same text for the same prompt.' },
+      { key: 'stop', label: 'Stop Sequence', start: '', hint: 'Enter stop sequence', tip: 'Sets the stop sequences to use. When this pattern is encountered, the LLM will stop generating text and return.' },
+      { key: 'logit_bias', label: 'logit_bias', start: '', hint: 'Enter comma-separated "token:bias_value" pairs (example: 5432:100, 413:-100)', tip: 'Boosting or penalizing specific tokens for constrained responses. Bias values will be clamped between -100 and 100 (inclusive). (Default: none)' },
+      { key: 'mirostat', label: 'mirostat', start: 0, max: 2, step: 1, tip: 'Enable Mirostat sampling for controlling perplexity.' },
+      { key: 'mirostat_eta', label: 'mirostat_eta', start: 0.1, max: 1, step: 0.05, tip: 'Influences how quickly the algorithm responds to feedback from the generated text.' },
+      { key: 'mirostat_tau', label: 'mirostat_tau', start: 5, max: 10, step: 0.5, tip: 'Controls the balance between coherence and diversity of the output. A lower value will result in more focused and coherent text.' },
+      { key: 'repeat_last_n', label: 'repeat_last_n', start: 64, min: -1, max: 128, step: 1, tip: 'Sets how far back for the model to look back to prevent repetition.' },
+      { key: 'tfs_z', label: 'tfs_z', start: 1, max: 2, step: 0.05, tip: 'Tail free sampling is used to reduce the impact of less probable tokens from the output.' },
+      { key: 'repeat_penalty', label: 'repeat_penalty', start: 1.1, min: -2, max: 2, step: 0.05, tip: 'Control the repetition of token sequences in the generated text. At 1, it is disabled.' },
+      { key: 'think', label: 'think (Ollama)', start: 'true', hint: 'e.g. \'low\', \'medium\', \'high\'', tip: 'This option enables or disables the use of the reasoning feature in Ollama, which allows the model to think before generating a response.' },
+      { key: 'format', label: 'format (Ollama)', start: 'json', hint: 'e.g. "json" or a JSON schema', tip: 'The format to return a response in. Format can be json or a JSON schema.' },
+      { key: 'num_keep', label: 'num_keep (Ollama)', start: 24, min: -1, max: 10240000, step: 1, tip: 'This option controls how many tokens are preserved when refreshing the context.' },
+      { key: 'num_ctx', label: 'num_ctx (Ollama)', start: 2048, min: -1, max: 10240000, step: 1, tip: 'Sets the size of the context window used to generate the next token.' },
+      { key: 'num_batch', label: 'num_batch (Ollama)', start: 512, min: 256, max: 8192, step: 256, tip: 'The batch size determines how many text requests are processed together at once.' },
+      { key: 'use_mmap', label: 'use_mmap (Ollama)', start: true, tip: 'Enable Memory Mapping (mmap) to load model data.' },
+      { key: 'use_mlock', label: 'use_mlock (Ollama)', start: true, tip: 'Enable Memory Locking (mlock) to prevent model data from being swapped out of RAM.' },
+      { key: 'num_thread', label: 'num_thread (Ollama)', start: 2, min: 1, max: 256, step: 1, tip: 'Set the number of worker threads used for computation.' },
+      { key: 'num_gpu', label: 'num_gpu (Ollama)', start: 0, max: 256, step: 1, tip: 'Set the number of layers, which will be off-loaded to GPU.' },
+      { key: 'keep_alive', label: 'keep_alive (Ollama)', start: '5m', hint: 'e.g. \'30s\',\'10m\'. Valid time units are \'s\', \'m\', \'h\'.', tip: 'This option controls how long the model will stay loaded into memory following the request (default: 5m)' },
     ];
     // A click on one of these goes to its next value
     const CYCLES = [
       { key: 'stream_response', label: 'Stream Chat Response', values: [[undefined, 'Default'], [true, 'On'], [false, 'Off']], tip: 'When enabled, the model will respond to each chat message in real-time, generating a response as soon as the user sends a message.' },
       { key: 'stream_delta_chunk_size', label: 'Stream Delta Chunk Size', values: [[undefined, 'Default'], [1, 'Custom']], min: 1, max: 128, step: 1, tip: 'The stream delta chunk size for the model. Increasing the chunk size will make the model respond with larger pieces of text at once.' },
+      { key: 'compact_token_threshold', label: 'Context Compaction Threshold', values: [[undefined, 'Default'], [80000, 'Custom']], open: true, hint: 'Enter token threshold', tip: 'Set a model-specific context compaction token threshold. When set, this overrides the global threshold up to the global cap.' },
       { key: 'function_calling', label: 'Function Calling', values: [[undefined, 'Default'], ['native', 'Native'], ['legacy', 'Legacy']], tip: 'Native mode (default) leverages the model’s built-in tool-calling capabilities. Legacy mode works with a wider range of models by calling tools once before execution via prompt injection.' },
-      { key: 'reasoning_tags', label: 'Reasoning Tags', values: [[undefined, 'Default'], [true, 'Enabled'], [false, 'Disabled']], tip: 'Enable, disable, or customize the reasoning tags used by the model.' },
+      { key: 'reasoning_tags', label: 'Reasoning Tags', values: [[undefined, 'Default'], [['', ''], 'Custom'], [true, 'Enabled'], [false, 'Disabled']], tip: 'Enable, disable, or customize the reasoning tags used by the model. "Enabled" uses default tags, "Disabled" turns off reasoning tags, and "Custom" lets you specify your own start and end tags.' },
     ];
+    // Where among its values one stands. A number or a pair of tags of one's own is the custom one
+    const stepOf = (c, now) => { const at = c.values.findIndex(([v]) => v === now); return at < 0 ? 1 : at; };
     // T.params(values, 'grid') is the markup, and T.onParams(element, () => values, changed) makes it work
     T.params = (values, grid) => {
       const label = (text, tip) => html`<label class="min-w-0 text-xs text-base-800 transition-colors duration-150 dark:text-base-200 self-center font-normal ${tip ? 'underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500' : ''}" data-tip="${tip || ''}">${text}</label>`;
-      const line = 'flex min-h-7 items-center justify-between gap-2.5 w-full py-0.5', shown = PARAMS.filter(({ key }) => values[key] !== undefined);
-      const input = (p) => (p.max
-        ? html`<div class="flex mt-0.5 space-x-2"><div class="flex-1"><input type="range" data-param="${p.key}" aria-label="${p.label}" min="${p.min || 0}" max="${p.max}" step="${p.step}" value="${values[p.key]}" class="w-full h-2 rounded-lg appearance-none cursor-pointer dark:bg-base-700"></div><div><input type="number" data-param="${p.key}" aria-label="${p.label}" min="${p.min || 0}" max="${p.max}" step="${p.step}" value="${values[p.key]}" class="bg-transparent text-center w-14"></div></div>`
-        : html`<div class="flex mt-0.5 space-x-2"><input type="text" data-param="${p.key}" aria-label="${p.label}" placeholder="${p.hint || p.label}" value="${values[p.key]}" class="text-sm w-full bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100"></div>`);
+      const line = 'flex min-h-7 items-center justify-between gap-2.5 w-full py-0.5', shown = PARAMS.filter(({ key }) => values[key] !== undefined), text = 'text-sm w-full bg-transparent outline-hidden outline-none font-normal text-base-900 dark:text-base-100';
+      const drop = (key, name) => html`<button type="button" data-unset="${key}" aria-label="Remove ${name}" class="flex shrink-0 rounded-sm p-1 text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300">${icon('xmark', 'size-3')}</button>`;
+      const input = (p) => {
+        const now = values[p.key];
+        if (typeof p.start === 'boolean') return html`<div class="flex mt-0.5 items-center justify-between text-xs text-base-500"><span>${now ? 'Enabled' : 'Disabled'}</span>${T.toggle(now, p.label, html`data-flip-param="${p.key}"`)}</div>`;
+        if (Array.isArray(now)) return html`<div class="flex mt-0.5 space-x-2">${['Start Tag', 'End Tag'].map((hint, i) => html`<div class="flex-1"><input type="text" data-param-tag="${p.key}:${i}" aria-label="${hint}" placeholder="${hint}" value="${now[i]}" autocomplete="off" class="${text}"></div>`)}</div>`;
+        if (p.open) return html`<div class="flex mt-0.5 space-x-2"><input type="number" min="1" step="1" data-param="${p.key}" aria-label="${p.label}" placeholder="${p.hint}" value="${now}" class="${text}"></div>`;
+        return p.max
+          ? html`<div class="flex mt-0.5 space-x-2"><div class="flex-1"><input type="range" data-param="${p.key}" aria-label="${p.label}" min="${p.min || 0}" max="${p.max}" step="${p.step}" value="${now}" class="w-full h-2 rounded-lg appearance-none cursor-pointer dark:bg-base-700"></div><div><input type="number" data-param="${p.key}" aria-label="${p.label}" min="${p.min || 0}" max="${p.max}" step="${p.step}" value="${now}" class="bg-transparent text-center w-14"></div></div>`
+          : html`<div class="flex mt-0.5 space-x-2"><input type="text" data-param="${p.key}" aria-label="${p.label}" placeholder="${p.hint || p.label}" value="${now}" class="${text}"></div>`;
+      };
       return html`<div class="${grid ? 'grid grid-cols-1 gap-x-5 gap-y-1 text-xs text-base-900 dark:text-base-100 sm:grid-cols-2 lg:grid-cols-3' : 'space-y-1 text-xs text-base-900 dark:text-base-100'}">
-${CYCLES.map((c) => html`<div><div class="${line}">${label(c.label, c.tip)}<button type="button" data-cycle="${c.key}" class="p-1 px-3 text-xs flex rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100"><span class="ms-2 self-center">${c.max ? c.values[+(values[c.key] !== undefined)][1] : c.values.find(([v]) => v === values[c.key])[1]}</span></button></div>${c.max && values[c.key] !== undefined ? input(c) : ''}</div>`)}
-${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<button type="button" data-unset="${p.key}" aria-label="Remove ${p.label}" class="flex shrink-0 rounded-sm p-1 text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300">${icon('xmark', 'size-3')}</button></div>${input(p)}</div>`)}
+${CYCLES.map((c) => { const at = stepOf(c, values[c.key]); return html`<div><div class="${line}">${label(c.label, c.tip)}<button type="button" data-cycle="${c.key}" class="p-1 px-3 text-xs flex rounded-sm transition shrink-0 outline-hidden font-normal text-base-900 dark:text-base-100"><span class="ms-2 self-center">${c.values[at][1]}</span></button></div>${c.values[at][1] === 'Custom' ? input(c) : ''}</div>`; })}
+${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}${drop(p.key, p.label)}</div>${input(p)}</div>`)}
+${Object.entries(values.custom_params || {}).map(([key, value]) => html`<div><div class="${line}">${label(key)}${drop('custom_params:' + key, key)}</div><div class="flex mt-0.5 space-x-2"><input type="text" data-custom-param="${key}" aria-label="${key}" placeholder="Custom Parameter Value" value="${value}" class="${text}"></div></div>`)}
 <div class="flex items-center gap-2 py-0.5 ${grid ? 'max-sm:mt-2' : 'mt-2'}"><button type="button" data-more class="flex w-full items-center justify-between text-base-500 dark:text-base-400"><span>Add parameter</span>${icon('plus', 'size-3 text-base-400 dark:text-base-500')}</button></div></div>`;
     };
     T.onParams = (root, values, changed) => {
       const set = (key, value) => { if (value === undefined) delete values()[key]; else values()[key] = value; changed(true); };
       T.on(root, 'click', '[data-cycle]', (hit) => {
-        const c = CYCLES.find(({ key }) => key === hit.dataset.cycle), all = c.values.map(([v]) => v), now = values()[c.key];
-        set(c.key, c.max && now !== undefined ? undefined : all[(all.indexOf(now) + 1) % all.length]);
+        const c = CYCLES.find(({ key }) => key === hit.dataset.cycle), next = c.values[(stepOf(c, values()[c.key]) + 1) % c.values.length][0];
+        set(c.key, Array.isArray(next) ? [...next] : next);
       });
-      T.on(root, 'click', '[data-unset]', (hit) => set(hit.dataset.unset));
-      T.on(root, 'click', '[data-more]', (hit) => T.menu(hit, PARAMS.filter(({ key }) => values()[key] === undefined).map((p) => ({ label: p.label, run: () => set(p.key, p.start) })), { align: 'start' }));
+      T.on(root, 'click', '[data-flip-param]', (hit) => set(hit.dataset.flipParam, !values()[hit.dataset.flipParam]));
+      T.on(root, 'click', '[data-unset]', (hit) => {
+        const [key, own] = hit.dataset.unset.split(/:(.*)/s);
+        if (own === undefined) return set(key);
+        const { [own]: gone, ...rest } = values().custom_params;
+        set('custom_params', Object.keys(rest).length ? rest : undefined);
+      });
+      // Its own field adds what isn't in the list, for providers that know more parameters
+      T.on(root, 'click', '[data-more]', (hit) => T.popup(hit, (box) => {
+        T.fill(box, html`<div class="flex items-center gap-2 px-2 py-1">${icon('search', 'size-3.5 shrink-0 text-base-500')}<input class="min-w-0 w-full bg-transparent py-0.5 text-xs placeholder:text-base-500 dark:placeholder:text-base-400 outline-hidden" aria-label="Add parameter" placeholder="Add parameter"></div><div class="max-h-64 overflow-y-auto" data-rows></div>`);
+        const field = box.querySelector('input'), row = 'mi flex min-h-7 w-full items-center gap-1.5 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800';
+        const free = () => PARAMS.filter((p) => values()[p.key] === undefined && p.label.toLowerCase().includes(field.value.trim().toLowerCase()));
+        const draw = () => { const own = field.value.trim(), list = free(); T.fill(box.querySelector('[data-rows]'), html`${list.map((p) => html`<button type="button" class="${row}" data-add="${p.key}" title="${p.tip || ''}"><span class="max-w-full shrink-0 truncate">${p.label}</span><span class="min-w-0 truncate text-base-500 dark:text-base-400">${p.tip || ''}</span></button>`)}${own && !PARAMS.some((p) => p.key === own) ? html`<button type="button" class="${row}" data-add-own><span class="truncate">Add “${own}”</span></button>` : ''}`); };
+        const own = () => { const name = field.value.trim(); if (name) set('custom_params', { ...values().custom_params, [name]: '' }); };
+        const add = (key) => { T.closeMenu(); if (key) set(key, PARAMS.find((p) => p.key === key).start); else own(); };
+        field.addEventListener('input', draw);
+        field.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !field.value.trim()) return; e.preventDefault(); add((PARAMS.find((p) => values()[p.key] === undefined && [p.key, p.label.toLowerCase()].includes(field.value.trim().toLowerCase())) || {}).key); });
+        T.on(box, 'click', '[data-add]', (button) => add(button.dataset.add));
+        T.on(box, 'click', '[data-add-own]', () => add());
+        draw();
+        requestAnimationFrame(() => field.focus());
+      }, { align: 'start', cls: 'w-80 max-w-[calc(100vw-1rem)] p-1' }));
       T.on(root, 'input', '[data-param]', (hit) => {
         const { param } = hit.dataset, number = hit.type !== 'text';
-        if (number && !hit.validity.valid) return;
+        if (number && (!hit.validity.valid || !hit.value)) return;
         values()[param] = number ? hit.valueAsNumber : hit.value;
         root.querySelectorAll(`[data-param="${param}"]`).forEach((other) => { if (other !== hit) other.value = hit.value; });
         changed(false);
       });
+      T.on(root, 'input', '[data-param-tag]', (hit) => { const [key, i] = hit.dataset.paramTag.split(':'); values()[key][i] = hit.value; changed(false); });
+      T.on(root, 'input', '[data-custom-param]', (hit) => { values().custom_params[hit.dataset.customParam] = hit.value; changed(false); });
     };
+
+    // ── Rows that are sorted by dragging, as SortableJS does it: the row moves along while its handle is held ──
+
+    // [data-sort="name"] around rows with a .sort-handle each. SORTED[name](from, to) puts it into the data
+    const SORTED = {};
+    let sorting = null;
+    const HANDLE = (label, cls) => html`<div role="button" tabindex="0" draggable="true" class="${cls} sort-handle cursor-grab" aria-label="Reorder ${label}" title="Drag or use the up and down arrow keys to reorder">${icon('grip', 'size-4')}</div>`;
+    document.addEventListener('dragstart', (e) => {
+      const row = e.target.closest?.('.sort-handle') && e.target.closest('[data-sort] > *');
+      if (!row) return;
+      sorting = { row, list: row.parentNode, from: [...row.parentNode.children].indexOf(row), after: row.nextSibling };
+      e.dataTransfer.setData('text/plain', '');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setDragImage(row, 12, row.offsetHeight / 2);
+      setTimeout(() => row.classList.add('moving'));
+    });
+    document.addEventListener('dragover', (e) => {
+      if (!sorting || !sorting.list.contains(e.target)) return;
+      e.preventDefault();
+      const over = [...sorting.list.children].find((row) => row.contains(e.target));
+      if (!over || over === sorting.row) return;
+      const { top, height } = over.getBoundingClientRect();
+      over[e.clientY < top + height / 2 ? 'before' : 'after'](sorting.row);
+    });
+    document.addEventListener('drop', (e) => {
+      if (!sorting || !sorting.list.contains(e.target)) return;
+      e.preventDefault();
+      const { row, list, from } = sorting, to = [...list.children].indexOf(row);
+      row.classList.remove('moving');
+      sorting = null;
+      if (to !== from) SORTED[list.dataset.sort](from, to);
+    });
+    document.addEventListener('dragend', () => {
+      if (!sorting) return;
+      sorting.row.classList.remove('moving');
+      sorting.list.insertBefore(sorting.row, sorting.after);
+      sorting = null;
+    });
+    document.addEventListener('keydown', (e) => {
+      const handle = /^Arrow(Up|Down)$/.test(e.key) && e.target.closest?.('.sort-handle'), row = handle && handle.closest('[data-sort] > *');
+      if (!row) return;
+      e.preventDefault();
+      const name = row.parentNode.dataset.sort, from = [...row.parentNode.children].indexOf(row), to = from + (e.key === 'ArrowUp' ? -1 : 1);
+      if (to < 0 || to >= row.parentNode.children.length) return;
+      SORTED[name](from, to);
+      document.querySelectorAll(`[data-sort="${name}"] .sort-handle`)[to]?.focus();
+    });
+    const shift1 = (list, from, to) => { list.splice(to, 0, list.splice(from, 1)[0]); };
 
     // ── What the editors share ──
 
     function openEditor(kind, id, start) {
       const draft = kind === 'knowledge' ? null : copy(start || (id ? find(kind, id) : blank(kind)));
       S.kind = kind;
+      if (id && kind !== 'knowledge') T.versions.of(find(kind, id));
+      if (draft) { delete draft.versions; delete draft.live; }
       S.edit = { kind, id, draft, was: JSON.stringify(id ? draft : blank(kind)), note: '', open: {}, file: null, indexed: false, editing: null };
       show();
     }
-    const dirty = () => !!S.edit?.draft && JSON.stringify(S.edit.draft) !== S.edit.was;
+    const dirty = () => (S.edit?.kind === 'knowledge' ? S.edit.editing !== null && S.edit.editing !== opened()?.text : !!S.edit?.draft && JSON.stringify(S.edit.mine || S.edit.draft) !== S.edit.was);
     function leave(next) {
       const go = () => { S.edit = null; next?.(); show(); };
       if (dirty()) T.confirm('Discard unsaved changes?', 'Your unsaved changes will be lost.', go);
@@ -393,7 +688,7 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
       const taken = S.items[kind].some((it) => it.id !== id && (it.id === draft.id || (kind === 'prompts' && it.command === draft.command)));
       if (taken) return bad(`Uh-oh! This ${{ models: 'model id', prompts: 'command' }[kind] || 'id'} is already registered. Please choose another ${{ models: 'model id', prompts: 'command' }[kind] || 'id'} string.`);
       // Access is saved by its own dialog, once there is something to give access to
-      if (id) Object.assign(find(kind, id), { ...copy(draft), access: find(kind, id).access, at: Date.now() });
+      if (id) S.edit.saved = T.versions.add(find(kind, id), copy(draft), S.edit.note, S.edit.aside);
       else S.items[kind].push({ ...copy(draft), at: Date.now() });
       T.toast(message);
       pins();
@@ -412,9 +707,19 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
     // ── The model editor ──
 
     const PARTS = {
-      about: ({ draft: d }) => html`<div class="mb-1 flex w-full items-center justify-between"><button class="grid w-full grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 rounded-sm text-start text-xs font-normal text-base-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid-cols-[8rem_minmax(0,1fr)]" type="button" data-do="custom" aria-pressed="${String(d.about !== null)}"><span class="font-normal text-base-600 dark:text-base-400">Description</span><span class="justify-self-end">${d.about === null ? 'Default' : 'Custom'}</span></button></div>${d.about === null ? '' : html`<textarea data-grow data-bind="about" aria-label="Description" placeholder="Add a short description about what this model does" class="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100" rows="1">${d.about}</textarea>`}`,
+      about: ({ draft: d, lang }) => (lang ? html`<div class="mb-1 flex w-full items-center justify-between"><div class="self-center text-xs font-normal text-base-600 dark:text-base-400">Description (${T.languages[lang]})</div>${T.localBar(S.edit, 'about', true)}</div><textarea data-grow data-local="about" aria-label="Description" placeholder="${d.about || ''}" class="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100" rows="1">${d.i18n?.[lang]?.about || ''}</textarea>` : html`<div class="mb-1 flex w-full items-center justify-between"><button class="grid w-full grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 rounded-sm text-start text-xs font-normal text-base-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid-cols-[8rem_minmax(0,1fr)]" type="button" data-do="custom" aria-pressed="${String(d.about !== null)}"><span class="font-normal text-base-600 dark:text-base-400">Description</span><span class="justify-self-end">${d.about === null ? 'Default' : 'Custom'}</span></button></div>${d.about === null ? '' : html`<textarea data-grow data-bind="about" aria-label="Description" placeholder="Add a short description about what this model does" class="w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100" rows="1">${d.about}</textarea>`}`),
       base: ({ draft: d }) => html`<button type="button" data-do="base" aria-haspopup="listbox" aria-label="Selected model: ${d.base}" class="focus-ring relative w-full outline-hidden focus:outline-hidden"><div class="flex w-full min-w-0 text-start px-0.5 bg-transparent text-xs font-normal text-base-900 dark:text-base-100 justify-between placeholder-base-400"><span class="min-w-0 flex-1 truncate">${d.base || 'Select a base model'}</span>${icon('down', 'ms-1 size-2.5 shrink-0 self-center')}</div></button>`,
       tags: ({ draft: d }) => tags(d.tags),
+      controls: (e) => controlRows(e),
+      system: (e) => {
+        const text = e.draft.system, wide = e.open.system || !text.trim();
+        return html`<div class="flex items-center justify-between gap-2 py-1 text-xs font-normal text-base-600 dark:text-base-400"><span class="${DOTTED}" data-tip="Set instructions that guide how this model behaves throughout a chat.">System Prompt</span>${e.seen || !text.trim() ? '' : html`<button type="button" class="text-base-500 transition hover:text-base-700 dark:hover:text-base-300" data-do="revise">Compare revision</button>`}</div>${wide
+          ? html`<textarea data-grow data-bind="system" aria-label="System Prompt" placeholder="Write your model system prompt content here&#10;e.g.) You are Mario from Super Mario Bros, acting as an assistant." class="min-h-12 w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100" rows="2">${text}</textarea><div data-variables>${variables(text)}</div>`
+          : html`<button type="button" aria-label="System Prompt" aria-expanded="false" data-do="wideSystem" class="w-full cursor-text text-start line-clamp-5 whitespace-pre-wrap break-words text-[0.8125rem] font-normal text-base-900 dark:text-base-100">${text}</button>`}${text.trim() ? html`<button type="button" class="block text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-300" aria-expanded="${String(!!wide)}" data-do="wideSystem">${wide ? 'Show less' : 'Show more'}</button>` : ''}`;
+      },
+      face: ({ draft: d }) => html`<button type="button" data-do="facePicture" aria-label="Change picture" class="group relative flex size-12 shrink-0 items-center overflow-hidden rounded-xl bg-transparent ring-1 ring-base-200/70 dark:ring-base-0/10">${face(d, 'size-full object-cover')}<span class="absolute inset-0 bg-base-0 opacity-0 transition group-hover:opacity-20 dark:bg-base-1000"></span></button>${d.picture ? html`<button type="button" data-do="resetPicture" class="absolute left-1/2 top-full mt-1 -translate-x-1/2 text-[0.5rem] leading-none text-base-400 hover:text-base-500 dark:text-base-600 dark:hover:text-base-400">Reset</button>` : ''}`,
+      banner: ({ draft: d }) => html`<div aria-hidden="true" style="${d.banner ? `background-image: url('${d.banner}'); background-size: cover; background-position: center` : ''}" class="[mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)] absolute inset-0 h-full w-full rounded-xl bg-base-100 dark:bg-base-850"></div>`,
+      bannerButtons: ({ draft: d, seen }) => (seen ? '' : d.banner ? html`<button type="button" class="rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="bannerPicture">Change</button><button type="button" class="rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="resetBanner">Remove</button>` : html`<button type="button" title="PNG, JPEG, WebP, or GIF. Up to 5 MiB and 25 megapixels." class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="bannerPicture">${icon('photo', 'size-4')}Add background</button>`),
       params: (e) => {
         const many = Object.keys(e.draft.params).length;
         return html`<button type="button" class="${SETTING}" data-do="fold:params" aria-expanded="${String(!!e.open.params)}"><span class="text-base-600 dark:text-base-400"><span class="${DOTTED}" data-tip="Override generation settings such as temperature, token limits, and sampling. Unmodified settings use the provider defaults.">Advanced Params</span></span><span class="text-base-900 dark:text-base-100">${many ? many + ' modified' : 'Default'}</span>${icon('right', e.open.params ? 'size-3 text-base-400 transition-transform rotate-90' : 'size-3 text-base-400 transition-transform')}</button>${e.open.params ? html`<div class="px-3 pb-2 pt-1" data-params>${T.params(e.draft.params, 'grid')}</div>` : ''}`;
@@ -426,72 +731,133 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
       features: (e) => setting(e, 'features', 'Features', 'Choose which features are available for this model, and which start enabled in new chats.', summary(FEATURES, e.draft.features), () => html`${switches('features', FEATURES, e.draft.features)}${e.draft.features.includes('Code Interpreter') ? html`<div class="mt-2 px-1 text-xs text-base-500 dark:text-base-400">Start enabled in new chats</div>${switches('start', ['Code Interpreter'], e.draft.start)}` : ''}`),
       builtin: (e) => (e.draft.features.includes('Builtin Tools') ? setting(e, 'builtin', 'Builtin Tools', 'Choose which built-in tools this model can use when Builtin Tools is enabled.', summary(BUILTIN, e.draft.builtin), () => switches('builtin', BUILTIN, e.draft.builtin)) : ''),
       voice: (e) => setting(e, 'voice', 'Voice', 'Configure the realtime voice, voice avatar, and text-to-speech voice for this model.', html`<span class="truncate text-base-900 dark:text-base-100" data-voice>${e.draft.voice || 'Default'}</span>`, () => html`<div class="grid min-h-8 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 px-1 text-xs sm:grid-cols-[8rem_minmax(0,1fr)]"><label for="tts-voice-input" class="self-center text-xs font-normal text-base-600 dark:text-base-400">TTS Voice</label><input type="text" id="tts-voice-input" data-bind="voice" value="${e.draft.voice}" class="w-full font-normal text-base-900 dark:text-base-100 block h-5 py-0 text-xs leading-5 bg-transparent outline-hidden" placeholder="e.g. alloy, echo, shimmer"></div>`),
-      json: (e) => html`<div class="flex w-full items-center gap-2 transition-opacity ${e.open.json ? '' : 'opacity-30 hover:opacity-60 focus-within:opacity-60'}"><button type="button" data-do="fold:json" class="flex h-7 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm text-start text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-expanded="${String(!!e.open.json)}"><span class="font-normal">JSON Preview</span><span aria-hidden="true">${e.open.json ? 'Hide' : 'Show'}</span></button><button class="px-1.5 py-0.5 text-xs flex rounded-sm" type="button" data-do="copyJson">Copy</button></div>${e.open.json ? html`<pre class="overflow-x-auto py-1 text-xs text-base-700 dark:text-base-300" data-json>${json(e)}</pre>` : ''}`,
+      json: (e) => html`<div class="flex w-full items-center gap-2 transition-opacity ${e.open.json ? '' : 'opacity-30 hover:opacity-60 focus-within:opacity-60'}"><button type="button" data-do="fold:json" class="flex h-7 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm text-start text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-expanded="${String(!!e.open.json)}"><span class="font-normal">JSON Preview</span><span aria-hidden="true">${e.open.json ? 'Hide' : 'Show'}</span></button><button class="px-1.5 py-0.5 text-xs flex rounded-sm" type="button" data-do="copyJson">Copy</button></div>${e.open.json ? html`<div class="pt-2"><textarea aria-label="JSON Preview" class="w-full bg-transparent text-xs leading-5 outline-hidden resize-none font-normal text-base-900 dark:text-base-100" rows="8" disabled readonly data-json>${json(e)}</textarea></div>` : ''}`,
     };
-    const paint = (part) => { const at = box.querySelector(`[data-part="${part}"]`); if (at) { T.fill(at, PARTS[part](S.edit)); grow(at); } };
+    const paint = (part) => { const at = box.querySelector(`[data-part="${part}"]`); if (at) { T.fill(at, PARTS[part](S.edit)); grow(at); if (S.edit.seen) T.versions.lock(at); } };
     const part = (name, e, cls = '') => html`<div data-part="${name}" class="${cls}">${PARTS[name](e)}</div>`;
     const setting = (e, name, label, tip, value, body) => html`<details class="group/setting min-w-0" data-open="${name}"${T.raw(e.open[name] ? ' open' : '')}><summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden ${SETTING}"><span class="text-base-800 dark:text-base-200"><span class="${DOTTED}" data-tip="${tip}">${label}</span></span>${value}${icon('right', 'size-3 text-base-400 transition-transform group-open/setting:rotate-90')}</summary><div class="pb-2 ps-3 pt-1">${body()}</div></details>`;
-    const summary = (all, on) => html`<span class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100" data-summary>${names(all.filter((name) => on.includes(name)))}</span>`;
-    const switches = (key, all, on) => html`<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">${all.map((name) => html`<div class="flex min-h-8 items-center justify-between gap-3 px-1 text-xs font-normal text-base-900 dark:text-base-100"><span>${name}</span>${T.toggle(on.includes(name), name, html`data-do="feature:${key}:${name}"`)}</div>`)}</div>`;
-    const picker = (e, kind, tip) => html`<button type="button" class="${SETTING}" data-do="pick:${kind}" aria-haspopup="true"><span class="text-base-600 dark:text-base-400"><span class="${DOTTED}" data-tip="${tip}">${KINDS[kind].label}</span></span><span class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">${names(e.draft[kind])}</span>${icon('right', 'size-3 text-base-400')}</button>`;
+    const summary = (all, on) => html`<span class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100" data-summary>${namesOf(all.filter((name) => on.includes(name)))}</span>`;
+    const FEATURE_TIPS = {
+      Vision: 'Model accepts image inputs', 'Audio Input': 'Model accepts audio inputs', 'Video Input': 'Model accepts video inputs', 'File Upload': 'Model accepts file inputs',
+      'Preload files': 'Automatically inject file content into the conversation. Defaults to off in native mode so the model reads files through tools, and on in legacy mode.',
+      'Code Interpreter': 'Model can execute code and perform calculations', Machine: 'Model can use the selected machine to run commands and manage files',
+      Usage: 'Sends `stream_options: { include_usage: true }` in the request. Supported providers will return token usage information in the response when set.',
+      Citations: 'Displays citations in the response', 'Status Updates': 'Displays status updates (e.g., web search progress) in the response', Memory: 'Inject stored memories into conversation context',
+      'Follow Up Generation': 'Suggests next questions after each response', 'Title Generation': 'Names new chats automatically', 'Tags Generation': 'Creates chat tags from the conversation',
+      'Builtin Tools': 'Automatically inject system tools in native function calling mode (e.g., timestamps, memory, chat history, notes, etc.)',
+    };
+    const BUILTIN_TIPS = {
+      Visualizations: 'Render interactive diagrams, charts, and explainers inside chat', 'Time & Calculation': 'Get current time and perform date/time calculations', 'Ask User': 'Pause a response to ask the user a clarifying question',
+      Memory: 'Search and manage user memories', 'Chat History': 'Search and browse chat history', Users: 'Search the user directory to resolve @mentions', Notes: 'Search, view, and manage user notes', 'Knowledge Base': 'Browse and query knowledge bases',
+      Channels: 'Search channels and channel messages', 'Code Interpreter': 'Execute code', 'To-dos': 'Break down complex requests into trackable steps', Canvas: 'Find, read, draw on and change canvases', Artifacts: 'Find, build and change saved pages and small apps',
+      Automations: 'Create and manage scheduled automations', Calendar: 'List calendars, search, create, update, and delete calendar events', Skills: 'Find and load skill instructions on demand', 'Tool Creation': 'Create Python workspace tools from chat', 'Model Creation': 'Create and edit workspace models from chat',
+    };
+    // What the system prompt asks for: {{chat.variables.tone | select:options=["short","long"]:required}}
+    function variables(text) {
+      const found = (kind) => [...new Map([...text.matchAll(new RegExp(`{{\\s*${kind}\\.variables\\.([\\w.-]+)\\s*(?:\\|\\s*([^}]*?)\\s*)?}}`, 'g'))].map((m) => [m[1], { key: m[1], said: m[2] || '' }])).values()];
+      const chat = found('chat'), user = found('user'), many = chat.length + user.length;
+      if (!many) return '';
+      const warnings = [...chat, ...user].filter(({ key }) => !/^[a-z][a-z0-9_]*$/.test(key)).map(({ key }) => key + ' must be lowercase snake case').concat(chat.filter(({ said }) => /^select/.test(said) && !/options=\[[^\]]+\]/.test(said)).map(({ key }) => key + ' select needs options=[...]'), user.filter(({ said }) => said).map(({ key }) => key + ' uses metadata, but User Variables are configured by each user'));
+      const list = (title, all) => (all.length ? html`<div class="mb-1 mt-2 text-[0.6875rem] font-normal text-base-600 dark:text-base-400">${title}</div><div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs">${all.map(({ key, said }) => html`<div class="flex items-center gap-1 font-normal text-base-900 dark:text-base-100"><span class="font-medium">${key}</span>${title === 'Chat Variables' ? html`<span class="text-base-400 dark:text-base-600">${/^\w+/.exec(said)?.[0] || 'text'}</span>${/(^|:)required/.test(said) ? html`<span class="text-amber-600 dark:text-amber-400">required</span>` : ''}` : ''}</div>`)}</div>` : '');
+      return html`<div class="mt-2 border-t border-base-100/60 pt-2 dark:border-base-850/60"><div class="mb-1.5 flex items-center justify-between gap-2"><div class="text-xs font-normal text-base-600 dark:text-base-400">Detected Variables</div><div class="text-[0.6875rem] text-base-400 dark:text-base-600">${many}</div></div>${list('Chat Variables', chat)}${list('User Variables', user)}${warnings.length ? html`<div class="mt-2 flex flex-col gap-1 text-xs text-amber-600 dark:text-amber-400">${warnings.map((line) => html`<div>${line}</div>`)}</div>` : ''}</div>`;
+    }
+    const face = (it, cls) => (it.picture ? html`<img src="${it.picture}" alt="" class="${cls}">` : picture(cls));
+    // Small, since it travels along on every new mode
+    const takePicture = (most, put) => openFiles(async ([file]) => {
+      const bitmap = file.size > 5 * 1048576 ? null : await createImageBitmap(file).catch(() => null);
+      if (!bitmap) return bad(file.size > 5 * 1048576 ? 'PNG, JPEG, WebP, or GIF. Up to 5 MiB and 25 megapixels.' : `${file.name} is no picture that can be shown`);
+      const canvas = document.createElement('canvas'), by = Math.min(1, most / bitmap.width), side = Math.min(bitmap.width, bitmap.height);
+      if (most < 200) { canvas.width = canvas.height = most; canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, most, most); } else { canvas.width = bitmap.width * by; canvas.height = bitmap.height * by; canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); }
+      put(canvas.toDataURL('image/webp', 0.8));
+    }, { accept: 'image/png,image/jpeg,image/webp,image/gif' });
+    const switches = (key, all, on) => html`<div class="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">${all.map((name) => html`<div class="flex min-h-8 items-center justify-between gap-3 px-1 text-xs font-normal text-base-900 dark:text-base-100"><span class="${DOTTED}" data-tip="${(key === 'builtin' ? BUILTIN_TIPS : FEATURE_TIPS)[name]}">${name}</span>${T.toggle(on.includes(name), name, html`data-do="feature:${key}:${name}"`)}</div>`)}</div>`;
+    const picker = (e, kind, tip) => html`<button type="button" class="${SETTING}" data-do="pick:${kind}" aria-haspopup="true"><span class="text-base-600 dark:text-base-400"><span class="${DOTTED}" data-tip="${tip}">${KINDS[kind].label}</span></span><span class="flex min-w-0 items-center gap-1 text-base-900 dark:text-base-100">${namesOf(e.draft[kind])}</span>${icon('right', 'size-3 text-base-400')}</button>`;
     function suggestions(list) {
       const link = 'shrink-0 hover:text-base-900 dark:hover:text-base-100';
       if (!list) return html`<div class="flex items-center justify-between gap-3 px-1 py-1 text-xs text-base-500 dark:text-base-400"><span>Using default prompt suggestions</span><button type="button" class="${link}" data-do="suggest:custom">Customize</button></div>`;
       const small = 'min-w-0 w-full bg-transparent text-[0.8125rem] font-normal leading-5 text-base-900 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500';
       return html`<div class="space-y-0">${list.length ? list.map((p, i) => html`<div class="rounded-xl px-2 py-1.5 focus-within:bg-base-50 dark:focus-within:bg-base-850"><div class="flex items-start gap-2"><textarea data-grow data-suggest="${i}:text" class="min-h-5 min-w-0 flex-1 resize-none overflow-hidden bg-transparent text-[0.8125rem] font-normal leading-5 text-base-900 outline-hidden placeholder:text-base-500 dark:text-base-100 dark:placeholder:text-base-400" rows="1" placeholder="Write a prompt…" aria-label="Prompt">${p.text}</textarea><button type="button" data-do="suggest:${i}" class="flex size-5 shrink-0 items-center justify-center text-base-400 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-label="Remove prompt suggestion">${icon('xmark', 'size-3')}</button></div>
 <details class="group/prompt mt-0.5"><summary class="flex w-fit max-w-full cursor-pointer list-none items-center gap-1 text-xs text-base-500 dark:text-base-400 [&::-webkit-details-marker]:hidden">${icon('right', 'size-3 shrink-0 transition-transform group-open/prompt:rotate-90')}<span class="shrink-0">Display text</span><span class="truncate text-base-600 dark:text-base-300">${[p.title, p.subtitle].filter(Boolean).join(' · ')}</span></summary><div class="grid gap-2 py-1.5 sm:grid-cols-2">${[['title', 'Title', 'e.g. Tell me a fun fact'], ['subtitle', 'Subtitle', 'e.g. about the Roman Empire']].map(([key, label, hint]) => html`<label class="flex min-w-0 flex-col gap-0.5 text-xs text-base-500 dark:text-base-400"><span>${label}</span><input data-suggest="${i}:${key}" class="${small}" placeholder="${hint}" value="${p[key]}"></label>`)}</div></details></div>`) : html`<p class="px-2 py-1 text-xs text-base-500 dark:text-base-400">No suggestion prompts</p>`}
-<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-xs text-base-500 dark:text-base-400"><button type="button" data-do="suggest:add" aria-label="Add prompt suggestion" class="flex items-center gap-1.5 px-2 py-1 text-xs text-base-500 hover:text-base-700 disabled:opacity-40 dark:text-base-400 dark:hover:text-base-300">${icon('plus', 'size-3')}Add prompt</button><div class="ms-auto flex max-w-full flex-wrap items-center justify-end gap-3 px-2 py-1"><button type="button" class="${link}" data-do="suggest:default">Use default</button></div></div></div>`;
+<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1 text-xs text-base-500 dark:text-base-400"><button type="button" data-do="suggest:add" aria-label="Add prompt suggestion" class="flex items-center gap-1.5 px-2 py-1 text-xs text-base-500 hover:text-base-700 disabled:opacity-40 dark:text-base-400 dark:hover:text-base-300">${icon('plus', 'size-3')}Add prompt</button><div class="ms-auto flex max-w-full flex-wrap items-center justify-end gap-3 px-2 py-1"><button type="button" class="${link}" data-do="suggestIn">Import</button>${list.length ? html`<button type="button" class="${link}" data-do="suggestOut">Export</button>` : ''}<button type="button" class="${link}" data-do="suggest:default">Use default</button></div></div></div>`;
     }
+    // How Open WebUI writes a suggestion, and back
+    const forth = (p) => ({ content: p.text, title: [p.title, p.subtitle] });
+    const backAgain = (list) => { if (!list.every((p) => p && typeof p.content === 'string')) throw new Error('no suggestions'); return list.map((p) => { const [title = '', subtitle = ''] = [].concat(p.title ?? ''); return { text: p.content, title, subtitle }; }); };
     function json({ draft: d }) {
-      return JSON.stringify({ id: d.id, base_model_id: slug(d.base), name: d.name, params: { ...d.params, ...(d.system && { system: d.system }) }, meta: { description: d.about, suggestion_prompts: d.prompts, tags: d.tags.map((name) => ({ name })), knowledge: d.knowledge, toolIds: d.tools, skillIds: d.skills, capabilities: Object.fromEntries(FEATURES.map((name) => [slug(name, '_'), d.features.includes(name)])) } }, null, 2);
+      return JSON.stringify({ id: d.id, base_model_id: slug(d.base), name: d.name, params: { ...d.params, ...(d.system && { system: d.system }), ...(d.controls?.length && { model_controls: asControls(d.controls) }) }, meta: { description: d.about, ...(d.i18n && { i18n: d.i18n }), suggestion_prompts: d.prompts && d.prompts.map(forth), tags: d.tags.map((name) => ({ name })), knowledge: d.knowledge, toolIds: d.tools, skillIds: d.skills, capabilities: Object.fromEntries(FEATURES.map((name) => [slug(name, '_'), d.features.includes(name)])) } }, null, 2);
     }
     function modelEditor(e) {
       const d = e.draft, half = 'grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]';
       const label = (text, tip) => html`<span class="${DOTTED}" data-tip="${tip}">${text}</span>`;
       return html`<div class="flex h-full min-h-0 w-full flex-col">
-<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version('Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
+<div class="flex shrink-0 items-center gap-3 px-3">${back()}${e.id ? version(e.seen || 'Production') : ''}<div class="ms-auto flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
 <div class="min-h-0 w-full flex-1 overflow-y-auto px-1 scrollbar-hover"><div class="w-full px-1">
-<div class="flex min-w-0 w-full flex-col gap-3"><div class="relative mt-2 w-full h-20"><div aria-hidden="true" class="[mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)] absolute inset-0 h-full w-full rounded-xl bg-base-100 dark:bg-base-850"></div></div>
-<div class="relative flex min-w-0 flex-1 items-center gap-3.5 px-3 md:px-5 pb-1 -mt-9"><div class="relative flex size-12 shrink-0 items-center overflow-hidden rounded-xl bg-transparent ring-1 ring-base-200/70 dark:ring-base-0/10">${picture('size-full object-cover')}</div><div class="min-w-0 w-full flex-1">${field('name', d.name, 'Model Name', 'w-full min-w-0 bg-transparent text-base leading-tight text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-0 dark:placeholder:text-base-700 md:text-lg')}<input data-bind="id" class="block w-full bg-transparent py-0.5 text-xs text-base-500 outline-hidden placeholder:text-base-300 dark:text-base-500 dark:placeholder:text-base-700" placeholder="Model ID" aria-label="Model ID" value="${d.id}"${T.raw(e.id ? ' disabled' : '')}></div></div>
+<div class="flex min-w-0 w-full flex-col gap-3">${part('banner', e, `relative mt-2 w-full ${d.banner ? 'h-36 sm:h-48' : 'h-20'}`)}
+<div class="relative flex min-w-0 flex-1 items-center gap-3.5 px-3 md:px-5 pb-1 -mt-9">${part('face', e, 'relative shrink-0')}<div class="min-w-0 w-full flex-1"><div class="flex min-w-0 items-center gap-2">${T.localField(e, 'name', 'Model Name', 'w-full min-w-0 flex-1 bg-transparent text-base leading-tight text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-0 dark:placeholder:text-base-700 md:text-lg')}${part('bannerButtons', e, 'flex shrink-0 items-center gap-1 text-xs')}</div>${T.localBar(e, 'name')}<input data-bind="id" class="block w-full bg-transparent py-0.5 text-xs text-base-500 outline-hidden placeholder:text-base-300 dark:text-base-500 dark:placeholder:text-base-700" placeholder="Model ID" aria-label="Model ID" value="${d.id}"${T.raw(e.id ? ' disabled' : '')}></div></div>
 <div class="flex min-w-0 flex-col gap-3 px-3 md:px-5">${part('about', e)}<div class="flex min-w-0 flex-col gap-2"><div class="${half} items-center"><div class="text-xs font-normal text-base-600 dark:text-base-400">${label('Base Model (From)', 'Choose the underlying model that generates responses for this custom model.')}</div>${part('base', e, 'min-w-0')}</div><div class="${half} items-start"><div class="pt-1 text-xs font-normal text-base-600 dark:text-base-400">${label('Tags', 'Add tags to organize models and make them easier to find.')}</div>${part('tags', e, 'min-w-0')}</div></div></div></div>
-<div class="px-2.5 md:px-4"><section class="mt-6"><div class="space-y-2 px-1"><div class="flex items-center justify-between gap-2 py-1 text-xs font-normal text-base-600 dark:text-base-400">${label('System Prompt', 'Set instructions that guide how this model behaves throughout a chat.')}</div><textarea data-grow data-bind="system" aria-label="System Prompt" placeholder="Write your model system prompt content here&#10;e.g.) You are Mario from Super Mario Bros, acting as an assistant." class="min-h-12 w-full resize-none overflow-y-hidden bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100" rows="2">${d.system}</textarea></div>
-<div class="mt-2 space-y-0.5">${part('params', e)}${part('prompts', e)}</div></section>
+<div class="px-2.5 md:px-4"><section class="mt-6"><div class="space-y-2 px-1">${part('system', e)}</div>
+<div class="mt-2 space-y-0.5">${part('params', e)}${part('controls', e)}${part('prompts', e)}</div></section>
 <hr class="my-3 border-base-100/60 dark:border-base-850/60"><div class="my-3 space-y-0.5">${['knowledge', 'tools', 'skills'].map((name) => part(name, e))}</div><div class="space-y-0.5">${['features', 'builtin', 'voice'].map((name) => part(name, e))}</div>
 <div class="my-2 text-xs text-base-400 dark:text-base-500">${part('json', e)}</div></div></div></div>
-<div class="flex shrink-0 items-center justify-end gap-2 py-2 px-3">${note('Describe this change')}${saveButton(e.id ? 'Save & Update' : 'Save & Create', e.id && !dirty())}</div></div>`;
+<div class="flex shrink-0 items-center justify-end gap-2 py-2 px-3">${e.seen ? T.versions.bar(false) : html`${e.id ? note('Describe this change') : ''}${saveButton(e.id ? 'Save & Update' : 'Save & Create', e.id && !dirty())}`}</div></div>`;
     }
     // The list of knowledge, tools or skills to attach, with a search
     function pick(kind, hit) {
-      const chosen = () => S.edit.draft[kind];
+      const chosen = () => S.edit.draft[kind], label = KINDS[kind].label, knowledge = kind === 'knowledge';
+      const kindOf = (name) => (S.items.knowledge.some((it) => it.name === name) ? 'base' : (T.stored('library').notes || []).some((note) => note.title === name) ? 'note' : 'file');
+      const sign = (name) => icon({ base: 'library-base', note: 'page-edit', file: 'file' }[kindOf(name)], 'size-3.5');
       T.popup(hit.children[1], (panel) => {
-        const label = KINDS[kind].label;
-        T.fill(panel, html`<div class="flex items-center gap-2 px-2 py-1">${icon('search', 'size-3.5 shrink-0 text-base-500')}<input class="min-w-0 w-full bg-transparent py-0.5 text-xs placeholder:text-base-500 dark:placeholder:text-base-400 outline-hidden" aria-label="Search ${label.toLowerCase()}" placeholder="Search ${label.toLowerCase()}"></div><div class="max-h-72 overflow-y-auto" data-found></div><div class="flex items-center justify-end gap-3 px-2 py-1 text-xs text-base-500 dark:text-base-400"><button type="button" class="hover:text-base-900 dark:hover:text-base-100" data-manage>Manage</button><button type="button" class="hover:text-base-900 dark:hover:text-base-100" data-done>Done</button></div>`);
-        const search = panel.querySelector('input');
+        T.fill(panel, html`<div class="flex items-center gap-2 px-2 py-1">${icon('search', 'size-3.5 shrink-0 text-base-500')}<input class="min-w-0 w-full bg-transparent py-0.5 text-xs placeholder:text-base-500 dark:placeholder:text-base-400 outline-hidden" aria-label="Search ${label.toLowerCase()}" placeholder="Search ${label.toLowerCase()}"></div><div class="flex max-h-72 flex-col overflow-y-auto" data-found></div><div class="mt-1 flex items-center justify-between gap-3 px-2 py-1.5 text-xs text-base-500 dark:text-base-400" data-foot></div>`);
+        const search = panel.querySelector('input'), row = 'flex min-h-7 w-full items-center gap-2 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800', link = 'hover:text-base-900 dark:hover:text-base-100';
+        const head = (text) => html`<div class="px-2 py-1 text-[0.6875rem] text-base-500 dark:text-base-400">${text}</div>`;
         const fill = () => {
-          const found = S.items[kind].filter((it) => it.name.toLowerCase().includes(search.value.trim().toLowerCase()));
-          T.fill(panel.querySelector('[data-found]'), found.length ? found.map((it) => html`<button type="button" data-name="${it.name}" aria-pressed="${String(chosen().includes(it.name))}" class="flex min-h-7 w-full items-center gap-2 rounded-xl px-2 py-1 text-start text-xs hover:bg-base-50 dark:hover:bg-base-800"><span class="min-w-0 flex-1 truncate">${it.name}</span>${chosen().includes(it.name) ? icon('check', 'size-3.5 shrink-0 text-base-500 dark:text-base-400') : ''}</button>`) : html`<div class="px-2 py-1.5 text-xs text-base-400 dark:text-base-500">No results</div>`);
+          const q = search.value.trim().toLowerCase(), has = (name) => name.toLowerCase().includes(q), all = S.items[kind].filter((it) => has(it.name));
+          const list = panel.querySelector('[data-found]'), top = list.scrollTop;
+          if (knowledge) {
+            const free = all.map((it) => it.name).filter((name) => !chosen().includes(name)), notes = (T.stored('library').notes || []).map((note) => note.title).filter((name) => name && has(name) && !chosen().includes(name));
+            const group = (title, names) => (names.length ? html`${head(title)}${names.map((name) => html`<button type="button" data-name="${name}" class="${row}"><span class="shrink-0 text-base-500">${sign(name)}</span><span class="truncate">${name}</span></button>`)}` : '');
+            T.fill(list, html`${chosen().length ? html`${head('Selected')}${chosen().map((name) => html`<div class="${row}"><span class="shrink-0 text-base-500 dark:text-base-400">${sign(name)}</span><span class="min-w-0 flex-1 truncate">${name}</span><button type="button" class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500" aria-label="Remove File" data-name="${name}">${icon('xmark', 'size-3')}</button></div>`)}` : ''}${group('Notes', notes)}${group('Knowledge', free)}${notes.length + free.length ? '' : html`<div class="px-3 py-4 text-xs leading-5 text-base-500 dark:text-base-400">No knowledge found</div>`}`);
+          } else T.fill(list, all.length ? html`<button type="button" class="min-h-7 w-full rounded-xl px-2 py-1 text-start text-xs text-base-500 hover:bg-base-50 dark:text-base-400 dark:hover:bg-base-800" data-all>Enable all (${all.length})</button>${all.map((it) => { const on = chosen().includes(it.name); return html`<button type="button" role="menuitemcheckbox" data-name="${it.name}" aria-checked="${String(on)}" class="${row}"><span class="flex min-w-0 flex-1 items-baseline gap-1.5" title="${it.about}"><span class="max-w-full shrink-0 truncate">${it.name}</span><span class="min-w-0 truncate text-base-500 dark:text-base-400">${it.about}</span></span>${on ? icon('check', 'size-3.5 shrink-0 text-base-500 dark:text-base-400') : ''}</button>`; })}` : html`<div class="px-3 py-4 text-xs leading-5 text-base-500 dark:text-base-400">No ${label.toLowerCase()} found</div>`);
+          list.scrollTop = top;
+          T.fill(panel.querySelector('[data-foot]'), html`${chosen().length ? html`<button type="button" class="${link}" data-clear>Clear</button>` : ''}<div class="ms-auto flex items-center gap-3">${knowledge ? html`<button type="button" class="${link}" data-upload>Upload Files</button>` : ''}<button type="button" class="${link}" data-manage>Manage</button><button type="button" class="${link}" data-done>Done</button></div>`);
         };
+        const put = (names) => { S.edit.draft[kind] = names; fill(); T.fill(hit.children[1], namesOf(names)); touched(); };
         search.addEventListener('input', fill);
-        T.on(panel, 'click', '[data-name]', ({ dataset: { name } }) => {
-          S.edit.draft[kind] = chosen().includes(name) ? chosen().filter((other) => other !== name) : [...chosen(), name];
-          fill();
-          // The button stays, since the menu is tied to it
-          T.fill(hit.children[1], names(chosen()));
-          touched();
-        });
+        T.on(panel, 'click', '[data-name]', ({ dataset: { name } }) => put(chosen().includes(name) ? chosen().filter((other) => other !== name) : [...chosen(), name]));
+        T.on(panel, 'click', '[data-all]', () => { const q = search.value.trim().toLowerCase(); put([...new Set([...chosen(), ...S.items[kind].map((it) => it.name).filter((name) => name.toLowerCase().includes(q))])]); });
+        T.on(panel, 'click', '[data-clear]', () => put([]));
+        // A model keeps only the name of a file in here, as nothing reads it
+        T.on(panel, 'click', '[data-upload]', () => openFiles((list) => { if (S.edit) { S.edit.draft[kind] = [...new Set([...chosen(), ...list.map((file) => file.name)])]; paint(kind); touched(); } T.closeMenu(); }));
         T.on(panel, 'click', '[data-done]', T.closeMenu);
         T.on(panel, 'click', '[data-manage]', () => { T.closeMenu(); leave(() => { S.kind = kind; }); });
         fill();
         requestAnimationFrame(() => search.focus());
-      }, { align: 'start', cls: 'flex w-80 max-w-[calc(100vw-2rem)] flex-col p-1 text-base-900 dark:text-base-100' });
+      }, { align: 'start', cls: 'flex w-96 max-w-[calc(100vw-2rem)] flex-col p-1 text-base-900 dark:text-base-100' });
     }
+
+    // ── Model controls, as in admin/Settings/Models/ModelControls.svelte: sets of parameters that people pick from in a chat ──
+
+    const ROUND_BUTTON = 'flex size-7 shrink-0 items-center justify-center rounded-lg text-base-500 transition hover:bg-base-1000/5 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-0/5 dark:hover:text-base-200';
+    const FIELD = 'w-full min-w-0 bg-transparent py-1 text-[0.8125rem] outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 font-normal text-base-900 dark:text-base-100';
+    const WHAT_CONTROLS = 'Let people choose approved parameter presets in chat.';
+    const controlRows = ({ draft: d }) => html`<div class="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 px-1 py-1.5 text-xs sm:grid-cols-[8rem_minmax(0,1fr)_auto]"><span class="text-xs font-normal text-base-800 dark:text-base-200"><span class="${DOTTED}" data-tip="${WHAT_CONTROLS}">Model controls</span></span><p class="truncate text-base-500 dark:text-base-400" title="${WHAT_CONTROLS}">${WHAT_CONTROLS}</p><button type="button" class="text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200" aria-label="Add control" title="Add control" data-do="control">${icon('plus', 'size-3')}</button></div>
+<div data-sort="controls">${(d.controls || []).map((c, i) => html`<div class="sort-row flex items-center gap-1 py-0.5">${HANDLE(c.label, ROUND_BUTTON)}<button type="button" class="flex min-w-0 flex-1 items-center justify-between gap-3 py-1 text-start text-[0.8125rem] font-normal text-base-900 dark:text-base-100" aria-label="Edit ${c.label}" data-do="control:${i}"><span class="truncate">${c.label}</span><span class="flex min-w-0 items-center gap-3 text-xs"><span class="truncate text-base-500 dark:text-base-400">Default option: ${c.options.find((o) => o.key === c.start)?.label || 'None'}</span><span class="text-base-500 dark:text-base-400">Edit</span></span></button><button type="button" class="ms-2 flex shrink-0 items-center justify-center rounded text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-label="Remove ${c.label}" data-do="dropControl:${i}">${icon('xmark', 'size-3')}</button></div>`)}</div>`;
+    SORTED.controls = (from, to) => { shift1(S.edit.draft.controls, from, to); paint('controls'); touched(); };
+    SORTED.options = (from, to) => { shift1(S.dialog.draft.options, from, to); repaintDialog(); };
+    const freshOption = () => ({ key: uuid().slice(0, 8), label: '', params: [['', '']] });
+    const controlReady = (d) => d.label.trim() && d.options.length > (d.display === 'slider' ? 1 : 0) && d.options.every((o) => o.label.trim());
+    // The keys that the names make, none of them twice
+    const keysFor = (list) => list.reduce((made, { label }) => { let base = slug(label, '_') || 'option', key; if (!/^[a-z]/.test(base)) base = 'option_' + base; for (let i = 1; made.includes(key = i > 1 ? `${base}_${i}` : base); i++); return [...made, key]; }, []);
+    const plainValue = (text) => { try { return JSON.parse(text); } catch { return text; } };
+    const asControls = (list) => { const keys = keysFor(list); return Object.fromEntries(list.map((c, i) => { const own = keysFor(c.options); return [keys[i], { label: c.label, ...(c.display === 'slider' && { display: 'slider' }), ...(c.about && { description: c.about }), default: own[c.options.findIndex((o) => o.key === c.start)] ?? null, options: Object.fromEntries(c.options.map((o, j) => [own[j], { label: o.label, params: Object.fromEntries(o.params.filter(([key]) => key.trim()).map(([key, value]) => [key.trim(), plainValue(value)])) }])) }]; })); };
+    const fromControls = (all) => Object.values(all || {}).map((c) => { const options = Object.entries(c.options || {}).map(([key, o]) => ({ key, label: o.label, params: Object.entries(o.params || {}).map(([name, value]) => [name, typeof value === 'string' ? value : JSON.stringify(value)]) })); return { label: c.label, about: c.description || '', display: c.display || 'menu', start: c.default || '', options }; });
 
     // ── A prompt: a page to edit one, a dialog to make one ──
 
-    const promptForm = (d, isNew, title) => html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2">${isNew ? html`<span class="text-xs text-base-500">${title}</span>` : back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${isNew ? html`<button type="button" class="p-1 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button>` : accessButton()}</div></div>
+    const promptForm = (d, isNew, title, e = {}) => html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2">${isNew ? html`<span class="text-xs text-base-500">${title}</span>` : back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${isNew ? html`<button type="button" class="p-1 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button>` : accessButton()}</div></div>
 <div class="shrink-0 px-1 pb-2">${field('name', d.name, 'Prompt Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500"><div class="flex min-w-0 flex-1 items-center gap-0.5"><span>/</span>${field('command', d.command, 'command', 'min-w-0 flex-1 bg-transparent outline-hidden')}</div>${isNew ? '' : html`<div class="min-w-0 max-w-[45%]"><button type="button" data-do="copyId" class="w-full truncate font-mono text-xs text-base-400 hover:text-base-700 dark:hover:text-base-300">${d.id}</button></div>`}</div><div class="mt-1" data-tags>${tags(d.tags)}</div></div>
-<div class="flex min-h-0 flex-1 flex-col overflow-hidden ${BOX}"><div class="flex shrink-0 flex-wrap items-center justify-end gap-1 px-2.5 py-1.5 text-xs"><div class="min-w-0 flex-auto">${isNew ? html`<span class="text-base-500">Prompt Content</span>` : version('Live', 'flex max-w-full items-center gap-2 py-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100')}</div><span class="px-1 text-base-400" data-tip="Use {{variable}} for values to fill in">{{variable}}</span><button type="button" data-do="copyText" class="shrink-0 p-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Copy content">${icon('clipboard', 'size-3.5')}</button></div><textarea data-bind="text" spellcheck="false" class="min-h-0 w-full flex-1 resize-none bg-transparent px-3 py-2 font-mono text-xs leading-relaxed outline-hidden" aria-label="Prompt Content" placeholder="Write a summary in 50 words that summarizes {{topic}}.">${d.text}</textarea></div>
-<div class="flex shrink-0 flex-wrap items-center gap-2 py-2">${isNew ? html`<div class="flex-1"></div>` : note('Describe what changed...')}${isNew ? html`<button type="button" class="${MAIN}" data-do="savePrompt">Save & Create</button>` : saveButton('Save')}</div></div>`;
+<div class="flex min-h-0 flex-1 flex-col overflow-hidden ${BOX}"><div class="flex shrink-0 flex-wrap items-center justify-end gap-1 px-2.5 py-1.5 text-xs"><div class="min-w-0 flex-auto">${isNew ? html`<span class="text-base-500">Prompt Content</span>` : version(e.seen ? e.seen : e.from ? e.from + ' · Editing' : 'Live', 'flex max-w-full items-center gap-2 py-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100')}</div>${isNew || e.seen ? '' : html`<button type="button" class="shrink-0 rounded-md px-2 py-1 text-base-500 hover:bg-base-100 hover:text-base-900 disabled:opacity-50 dark:hover:bg-base-800 dark:hover:text-base-100" data-do="revise">Compare revision</button>`}<span class="px-1 text-base-400" data-tip="Use {{variable}} for placeholders">{{variable}}</span><button type="button" data-do="copyText" class="shrink-0 p-0.5 text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Copy content">${icon('clipboard', 'size-3.5')}</button></div>${e.compare ? html`<div class="min-h-0 flex-1" data-diff-host></div>` : html`<textarea data-bind="text" spellcheck="false" class="min-h-0 w-full flex-1 resize-none bg-transparent px-3 py-2 font-mono text-xs leading-relaxed outline-hidden" aria-label="Prompt Content" placeholder="Write a summary in 50 words that summarizes {{topic}}.">${d.text}</textarea>`}</div>
+<div class="flex shrink-0 flex-wrap items-center gap-2 py-2">${isNew ? html`<div class="flex-1"></div>` : e.seen ? html`<div class="flex-1 text-xs text-base-400">${T.fullDate(T.versions.find(find('prompts', e.id), e.seen).at)}</div><button type="button" class="${QUIET}" data-do="editVersion">Edit as new version</button>${T.versions.bar()}` : html`${note('Describe what changed...')}<label class="flex items-center gap-1.5 text-xs text-base-500"><input type="checkbox" class="size-3 rounded border-base-300 dark:border-base-600" data-live ${!e.aside && 'checked'}><span>Set as Production</span></label>`}${e.seen ? '' : isNew ? html`<button type="button" class="${MAIN}" data-do="savePrompt">Save & Create</button>` : saveButton('Save')}</div></div>`;
     const promptReady = (d) => (d.name.trim() && d.text.trim() && /^[a-z0-9_-]+$/i.test(d.command)) || bad('Enter a name, content, and a valid command.');
 
     // ── A skill or a tool: its text ──
@@ -499,26 +865,36 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
     // Where the editor from code.js goes, once the page around it is there
     const CODE = html`<div class="h-full min-h-0 w-full" data-code-host></div>`;
     let codeField = null;
+    const filesOfVersion = { tools: (d) => [{ path: 'tool.py', text: d.text, source: d.source }], prompts: (d) => [{ path: 'prompt.md', text: d.text }], skills: (d) => [{ path: 'SKILL.md', text: d.text }, ...(d.files || []).map((f) => ({ path: pathOf(d.dirs, f.dir) + f.name, text: f.text }))] };
     function mountCode() {
-      const host = box.querySelector('[data-code-host]'), e = S.edit, d = e?.draft;
+      const host = box.querySelector('[data-code-host]'), against = box.querySelector('[data-diff-host]'), e = S.edit, d = e?.draft;
+      if (e?.seen) T.versions.lock(box);
+      const words = box.querySelector('[data-words]');
+      if (words) T.translations(words, e, e.id ? find('tools', e.id).valves : [], touched);
+      if (against) T.versions.diff(against, find(e.kind, e.id), e.seen, { label: e.kind === 'skills' ? 'Current' : 'Production', files: filesOfVersion[e.kind], close: DO.compare });
       if (!host) return;
       if (e.kind === 'knowledge') {
-        const { text } = find('knowledge', e.id).files.find((f) => f.name === e.file);
+        const { text } = opened();
         codeField = T.code(host, { text: e.editing ?? text, kind: 'markdown', readOnly: e.editing === null, label: 'File content', hint: 'Add content here', onInput(now) { e.editing = now; touched(); } });
+        return;
+      }
+      const other = e.kind === 'skills' && e.file && e.file !== 'SKILL.md' && opened();
+      if (other) {
+        codeField = T.code(host, { text: other.text, kind: /\.py$/i.test(other.name) ? 'python' : 'markdown', readOnly: Boolean(e.seen), label: other.name, hint: '', onInput(text) { other.text = text; sized(text); touched(); } });
         return;
       }
       let latest; // the text on GitHub. The draft has one of its own only where it differs
       codeField = T.code(host, {
-        text: d.text, source: d.source, ...(e.kind === 'skills' && { kind: 'markdown', label: 'Skill Instructions', hint: 'Enter skill instructions in markdown...' }),
+        text: d.text, source: d.source, readOnly: Boolean(e.seen), ...(e.kind === 'skills' && { kind: 'markdown', label: 'Skill Instructions', hint: 'Enter skill instructions in markdown...' }),
         onInput(text) {
           if (text === latest) delete d.text; else d.text = text;
-          const at = box.querySelector('[data-size]');
-          if (at) at.firstChild.data = size(text);
+          sized(text);
           touched();
         },
         onLoad(text) { latest = text; follow(e, text); },
       });
     }
+    const sized = (text) => { const at = box.querySelector('[data-entry].on [data-size]'); if (at) at.firstChild.data = size(text); };
     const header = (text) => Object.fromEntries([...(/^\s*"""([^]*?)"""/.exec(text)?.[1] || '').matchAll(/^(\w+):[ \t]*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
     // GitHub can be ahead of what this page was packed with. A description of one's own stays
     function follow(e, text) {
@@ -534,41 +910,186 @@ ${shown.map((p) => html`<div><div class="${line}">${label(p.label, p.tip)}<butto
     // A tool from GitHub has no text of its own until somebody changes it
     const hasText = (d) => (d.text === undefined ? Boolean(d.source) : Boolean(d.text.trim()));
     const size = (text) => { const bytes = new Blob([text]).size; return bytes < 1024 ? bytes.toFixed(1) + ' B' : (bytes / 1024).toFixed(1) + ' KB'; };
-    const fileRow = (name, text, on, more) => html`<div role="presentation" class="flex h-7 min-w-0 items-center rounded-xl ${on ? 'bg-base-100 dark:bg-base-0/8' : 'hover:bg-base-100 dark:hover:bg-base-0/8'}"><button type="button" data-do="file:${name}" class="flex h-full min-w-0 flex-1 items-center gap-1.5 ps-5 pe-1 text-start text-xs">${icon(name === 'SKILL.md' ? 'markdown' : 'file', 'shrink-0 size-3.5 text-base-400 dark:text-base-500')}<span class="min-w-0 flex-1 truncate">${name}</span><span class="shrink-0 text-[0.6875rem] text-base-400" data-size>${size(text)}</span></button>${more ? html`<button type="button" aria-label="More" data-do="fileMenu:${name}" class="me-1 flex size-5 shrink-0 items-center justify-center text-base-400">${icon('more', 'shrink-0 size-3')}</button>` : html`<span class="w-2"></span>`}</div>`;
     const idText = (d) => html`<div class="shrink-0 truncate font-mono" data-id>${d.id}</div>`;
+
+    // ── The files of a knowledge base or a skill: folders, and what is dragged between them ──
+
+    // A file is { name, text, dir }, `dir` the id of its folder, and a folder { id, name, parent }
+    const holder = () => (S.edit.kind === 'knowledge' ? find('knowledge', S.edit.id) : S.edit.draft);
+    const keyOf = (f) => (f.dir ? f.dir + '/' : '') + f.name;
+    const allFiles = () => (S.edit.kind === 'skills' ? [{ name: 'SKILL.md', text: S.edit.draft.text, fixed: true }, ...(holder().files || [])] : holder().files);
+    const byKey = (key) => allFiles().find((f) => keyOf(f) === key);
+    const opened = () => byKey(S.edit.file);
+    const inside = (dir, of) => { for (let id = dir; id; id = holder().dirs.find((d) => d.id === id)?.parent) if (id === of) return true; return false; };
+    const dirAt = (parent, name) => { const h = holder(); h.dirs ||= []; let dir = h.dirs.find((d) => (d.parent || '') === parent && d.name === name); if (!dir) h.dirs.push(dir = { id: uuid().slice(0, 8), name, parent }); return dir.id; };
+    function putFile(path, text, parent = '') {
+      const steps = path.split('/').filter(Boolean), name = steps.pop(), dir = steps.reduce((at, step) => dirAt(at, step), parent), h = holder();
+      const file = { name, text, ...(dir && { dir }), at: Date.now(), by: T.me }, old = byKey(keyOf(file));
+      if (old?.fixed) S.edit.draft.text = text; else if (old) Object.assign(old, file); else (h.files ||= []).push(file);
+      return file;
+    }
+    const signOf = (name) => (/\.(md|mdx|markdown)$/i.test(name) ? 'markdown' : /\.(py|js|ts|css|html|json|sh|yaml|yml|svelte)$/i.test(name) ? 'code' : 'file');
+    const entry = ({ key, name, depth, dir, on, wide, more, fixed, text }) => {
+      const e = S.edit, naming = e.naming?.key === key && !!e.naming.dir === !!dir;
+      return html`<div role="presentation" class="flex h-7 min-w-0 items-center rounded-xl ${on ? 'on bg-base-100 dark:bg-base-0/8' : 'hover:bg-base-100 dark:hover:bg-base-0/8'}" style="padding-left: ${8 + depth * 16}px" draggable="${String(!fixed && !naming && !e.seen)}" data-entry="${key}"${dir ? html` data-dir data-drop="${key}"` : ''}><div ${naming ? '' : html`role="button" tabindex="0" data-walk data-do="${dir ? 'folder' : 'file'}:${key}"`} class="flex cursor-pointer h-full min-w-0 flex-1 items-center gap-1.5 pe-1 text-start text-xs" title="${name}"${dir ? T.raw(` aria-expanded="${!!wide}"`) : ''}>${dir ? icon(wide ? 'down' : 'right', 'size-3 shrink-0') : html`<span class="w-3 shrink-0"></span>`}${icon(dir ? 'folder-shut' : signOf(name), 'shrink-0 size-3.5 text-base-400 dark:text-base-500')}${naming ? html`<input data-naming value="${name}" aria-label="Rename" class="h-4 min-w-0 flex-1 bg-transparent p-0 text-xs leading-4 outline-none">` : html`<span class="min-w-0 flex-1 truncate">${name}</span>`}${dir ? '' : html`<span class="shrink-0 text-[0.6875rem] text-base-400" data-size>${size(text)}</span>`}</div>${more && !e.seen ? html`<button type="button" aria-label="More" data-do="${dir ? 'folderMenu' : 'fileMenu'}:${key}" class="me-1 flex size-5 shrink-0 items-center justify-center text-base-400">${icon('more', 'shrink-0 size-3')}</button>` : html`<span class="w-2"></span>`}</div>`;
+    };
+    const namingNew = (parent, depth) => { const n = S.edit.naming; return n?.fresh && n.parent === parent ? html`<div class="flex h-7 items-center gap-1.5 pe-2" style="padding-left: ${26 + depth * 16}px">${icon(n.fresh === 'folder' ? 'folder-shut' : 'file', 'shrink-0 size-3.5 text-base-400 dark:text-base-500')}<input data-naming aria-label="${n.fresh === 'folder' ? 'Folder' : 'File'} name" placeholder="${n.fresh === 'folder' ? 'Folder' : 'File'} name" class="h-4 w-full min-w-0 bg-transparent p-0 text-xs leading-4 outline-none"></div>` : ''; };
+    function branch(parent, depth) {
+      const e = S.edit, h = holder(), when = (f) => f.at || h.at, way = e.up ? 1 : -1;
+      const order = (a, b) => (a.fixed ? -1 : b.fixed ? 1 : e.kind === 'skills' || e.sort === 'name' ? (e.sort === 'name' ? way : 1) * a.name.localeCompare(b.name) : way * (when(a) - when(b)) || a.name.localeCompare(b.name));
+      const dirs = (h.dirs || []).filter((d) => (d.parent || '') === parent).sort((a, b) => a.name.localeCompare(b.name)), list = allFiles().filter((f) => (f.dir || '') === parent && byView(f)).sort(order);
+      return html`${namingNew(parent, depth)}${dirs.map((d) => { const wide = e.wide?.includes(d.id); return html`${entry({ key: d.id, name: d.name, depth, dir: true, wide, more: true })}${wide ? branch(d.id, depth + 1) : ''}`; })}${list.map((f) => fileEntry(f, depth))}${!list.length && !dirs.length && e.kind === 'knowledge' ? html`<p class="px-2 py-1 text-xs text-base-400" style="padding-left: ${8 + depth * 16}px">No files</p>` : ''}`;
+    }
+    const byView = (f) => !S.edit.mineOnly || ((f.by || holder().owner) === T.me) === (S.edit.mineOnly === 'created');
+    const fileEntry = (f, depth) => entry({ key: keyOf(f), name: f.name, text: f.text ?? '', depth, on: keyOf(f) === (S.edit.file || (S.edit.kind === 'skills' ? 'SKILL.md' : '')), more: !f.fixed, fixed: f.fixed });
+    function drawTree(focus) {
+      const e = S.edit, at = box.querySelector('[data-tree]'), q = (e.q || '').trim().toLowerCase();
+      if (!at) return;
+      const top = at.scrollTop, found = q && holder().files.filter((f) => byView(f) && (f.name + (e.deep ? '\n' + f.text : '')).toLowerCase().includes(q));
+      T.fill(at, html`${e.kind === 'knowledge' ? html`<div class="mb-1 rounded-xl px-2 py-1 text-xs text-base-400" data-drop="" title="Drop here to move to root">${q ? 'Search results' : 'All files'}</div>` : ''}${q ? (found.length ? found.map((f) => fileEntry(f, 0)) : html`<p class="px-2 py-1 text-xs text-base-400">No results found</p>`) : branch('', 0)}`);
+      at.scrollTop = top;
+      const field = at.querySelector('[data-naming]');
+      if (field) { field.focus(); field.setSelectionRange(0, field.value.lastIndexOf('.') > 0 ? field.value.lastIndexOf('.') : field.value.length); } else if (focus) at.querySelector(`[data-do="${CSS.escape(focus)}"]`)?.focus();
+      T.save();
+    }
+    // Everything that changes files ends here: the page of a knowledge base keeps them at once, a skill with Save
+    function filed(message) {
+      const e = S.edit;
+      if (e.kind === 'knowledge') holder().at = Date.now();
+      if (e.file && !opened()) e.file = null;
+      if (e.kind === 'knowledge') files(); else { showSkill(); touched(); }
+      if (message) T.toast(message);
+    }
+    function name(field, keepIt) {
+      const e = S.edit, n = e.naming, said = field.value.trim();
+      if (!n) return;
+      e.naming = null;
+      if (!keepIt || !said) return drawTree();
+      if (said.includes('/')) { drawTree(); return bad('A name can’t have a / in it'); }
+      const h = holder(), clash = (dir) => (dir ? (h.dirs || []).some((d) => (d.parent || '') === n.parent && d.name === said && d.id !== n.key) : byKey((n.parent ? n.parent + '/' : '') + said));
+      if (n.fresh) {
+        if (clash(n.fresh === 'folder')) { drawTree(); return bad(`${said} is there already`); }
+        if (n.fresh === 'folder') { dirAt(n.parent, said); return filed(e.kind === 'knowledge' && 'Directory created.'); }
+        e.file = keyOf(putFile(said, '', n.parent));
+        return filed();
+      }
+      const it = n.dir ? h.dirs.find((d) => d.id === n.key) : byKey(n.key);
+      if (it.name === said) return drawTree();
+      n.parent = it.parent || it.dir || '';
+      if (clash(n.dir)) { drawTree(); return bad(`${said} is there already`); }
+      it.name = said;
+      if (!n.dir && e.file === n.key) e.file = keyOf(it);
+      filed(e.kind === 'knowledge' && (n.dir ? 'Directory renamed.' : 'File renamed.'));
+    }
+    function moveInto(kind, key, to) {
+      const e = S.edit, it = kind === 'dir' ? holder().dirs?.find((d) => d.id === key) : byKey(key), field = kind === 'dir' ? 'parent' : 'dir';
+      if (!it || it.fixed || (it[field] || '') === to || (kind === 'dir' && inside(to, key))) return;
+      if (kind === 'dir' ? holder().dirs.some((d) => (d.parent || '') === to && d.name === it.name) : byKey((to ? to + '/' : '') + it.name)) return bad(`${it.name} is there already`);
+      it[field] = to;
+      if (kind === 'file' && e.file === key) e.file = keyOf(it);
+      if (to) e.wide = [...new Set([...(e.wide || []), to])];
+      filed(e.kind === 'knowledge' && (kind === 'dir' ? 'Directory moved.' : 'File moved.'));
+    }
+    function removeDir(id, all) {
+      const h = holder(), up = h.dirs.find((d) => d.id === id).parent || '', gone = all ? h.dirs.filter((d) => inside(d.id, id)).map((d) => d.id) : [id];
+      if (all) h.files = (h.files || []).filter((f) => !gone.includes(f.dir)); else { (h.files || []).forEach((f) => { if (f.dir === id) f.dir = up; }); h.dirs.forEach((d) => { if (d.parent === id) d.parent = up; }); }
+      h.dirs = h.dirs.filter((d) => !gone.includes(d.id));
+    }
+    async function upload(list, to = '') {
+      const e = S.edit, h = holder(), { count, size: most } = h.limits || {};
+      let done = 0;
+      for (const file of list) {
+        if (e.kind === 'knowledge' && count && h.files.length >= count) { bad(`This knowledge base takes ${count} files at most.`); break; }
+        if (e.kind === 'knowledge' && most && file.size > most * 1048576) { bad(`${file.name} is larger than ${most} MB.`); continue; }
+        const text = await readText(file);
+        if (S.edit !== e) return;
+        if (text) { putFile(file.webkitRelativePath || file.name, text, to); done++; }
+      }
+      if (to) e.wide = [...new Set([...(e.wide || []), to])];
+      if (done) filed(e.kind === 'knowledge' && 'File added successfully.');
+    }
+    const startNew = (fresh, parent = '') => { const e = S.edit; e.q = ''; const search = box.querySelector('[data-file-search]'); if (search) search.value = ''; if (parent) e.wide = [...new Set([...(e.wide || []), parent])]; e.naming = { fresh, parent }; drawTree(); };
+    const DROP = html`<div class="ws-drop pointer-events-none absolute inset-0 z-50 bg-base-1000/[0.02] dark:bg-base-0/[0.02]" role="status" aria-label="Drag and Drop Container"><div class="absolute left-1/2 top-1/2 flex max-w-[calc(100%-1rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-base-0/95 px-2.5 py-1.5 text-xs text-base-600 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300 dark:ring-base-0/10">${icon('up-tray', 'size-3.5')}<span class="truncate">Drop to upload</span></div></div>`;
+    const MOVES = { file: 'application/x-kb-file-move', dir: 'application/x-kb-dir-move' };
+    function listenToFiles() {
+      const has = (e, type) => [...(e.dataTransfer?.types || [])].includes(type), moves = (e) => Object.entries(MOVES).find(([, type]) => has(e, type)), over = (at) => root.querySelectorAll('[data-drop].over').forEach((row) => { if (row !== at) row.classList.remove('over'); });
+      // Firefox drags no <button>, nor anything around one: the row is what is dragged, and its name a <div>
+      T.on(root, 'dragstart', '[data-entry]', (hit, e) => {
+        const { entry: key, dir } = hit.dataset;
+        e.dataTransfer.setData(MOVES[dir === undefined ? 'file' : 'dir'], JSON.stringify(dir === undefined ? { fileId: key } : { dirId: key }));
+        e.dataTransfer.effectAllowed = 'copyMove';
+      });
+      T.on(root, 'dragover', '.ws-box', (hit, e) => {
+        if (S.edit?.seen) return;
+        const at = e.target.closest('[data-drop]');
+        over(at);
+        if (moves(e) && at) { e.preventDefault(); at.classList.add('over'); } else if (has(e, 'Files')) { e.preventDefault(); hit.classList.add('dropping'); if (at?.dataset.drop) at.classList.add('over'); }
+      });
+      T.on(root, 'dragleave', '.ws-box', (hit, e) => { if (!hit.contains(e.relatedTarget)) { hit.classList.remove('dropping'); over(); } });
+      root.addEventListener('dragend', () => over());
+      T.on(root, 'drop', '.ws-box', (hit, e) => {
+        const at = e.target.closest('[data-drop]'), move = moves(e);
+        hit.classList.remove('dropping');
+        over();
+        if (S.edit?.seen) return;
+        if (move && at) { e.preventDefault(); const { fileId, dirId } = JSON.parse(e.dataTransfer.getData(move[1])); moveInto(move[0], dirId ?? fileId, at.dataset.drop); } else if (has(e, 'Files')) { e.preventDefault(); upload([...e.dataTransfer.files], at?.dataset.drop || ''); }
+      });
+      T.on(root, 'keydown', '[data-naming]', (hit, e) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); name(hit, e.key === 'Enter'); } });
+      root.addEventListener('focusout', (e) => { if (e.target.matches('[data-naming]') && e.target.isConnected && document.hasFocus()) name(e.target, true); });
+      T.on(root, 'keydown', '[data-entry] > [data-walk]', (hit, e) => {
+        const all = [...root.querySelectorAll('[data-entry] > [data-walk]')], at = all.indexOf(hit), to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key], wide = hit.getAttribute('aria-expanded');
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit.click(); }
+        if (to !== undefined) { e.preventDefault(); all[Math.max(0, Math.min(all.length - 1, to))].focus(); }
+        if ((e.key === 'ArrowRight' && wide === 'false') || (e.key === 'ArrowLeft' && wide === 'true')) { e.preventDefault(); DO.folder(hit.parentNode.dataset.entry); }
+      });
+      T.on(root, 'dblclick', '[data-entry] > [data-walk]', (hit) => { const { entry: key, dir } = hit.parentNode.dataset; if (S.edit.kind === 'skills' && hit.parentNode.draggable) { S.edit.naming = { key, dir: dir !== undefined }; drawTree(); } });
+    }
+    const prose = (text) => html`<div class="markdown-prose h-full overflow-auto p-4 text-sm text-base-900 dark:text-base-100" data-prose>${T.raw(window.__tdpDraw.markdown(text))}</div>`;
 
     function skillEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
-<div class="shrink-0 pb-2 px-1">${field('name', d.name, 'Skill Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">${field('about', d.about, 'Skill Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}${idText(d)}</div></div>
-<div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03] md:flex-row"><div class="ws-files skill border-e border-base-50 p-1.5 dark:border-base-850/30"><div class="mb-1 flex h-7">${version('Current', 'flex h-7 max-w-full items-center gap-2 rounded-lg bg-transparent px-2 text-xs text-base-500 transition hover:text-base-900 dark:hover:text-base-100')}</div>${fileRow('SKILL.md', d.text, true)}</div>
-<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-0 dark:bg-base-900"><div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs"><span class="min-w-0 flex-1 truncate text-base-500">SKILL.md</span><button type="button" class="${SMALL}" data-do="copyText">Copy</button><button type="button" class="${SMALL}" data-do="noFiles">Download</button></div><div class="min-h-0 flex-1">${CODE}</div></div></div>
-<div class="flex shrink-0 justify-end gap-3 py-2">${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create')}</div></div>`;
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2">${back()}<div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
+<div class="shrink-0 pb-2 px-1">${T.localField(e, 'name', 'Skill Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500">${T.localField(e, 'about', 'Skill Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}${e.id ? idText(d) : field('id', d.id, 'Skill ID', 'w-40 min-w-0 bg-transparent text-end font-mono outline-hidden')}</div></div>
+<div class="ws-box relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-100/50 bg-base-50/60 dark:border-base-0/[0.025] dark:bg-base-0/[0.03] md:flex-row" data-files></div>
+<div class="flex shrink-0 justify-end gap-3 py-2">${e.seen ? T.versions.bar() : html`${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create')}`}</div></div>`;
+    }
+    function showSkill() {
+      const e = S.edit, open = opened() || byKey('SKILL.md'), all = T.versions, said = !e.id ? 'Current' : e.seen ? (all.find(find('skills', e.id), e.seen).note || e.seen) : `Current${all.of(find('skills', e.id)).length > 1 && all.find(find('skills', e.id), find('skills', e.id).live).note ? ' · ' + all.find(find('skills', e.id), find('skills', e.id).live).note : ''}`;
+      e.file = keyOf(open);
+      T.fill(box.querySelector('[data-files]'), html`${DROP}<div class="ws-files skill ws-tree flex min-h-0 flex-col border-e border-base-50 p-1.5 dark:border-base-850/30 max-md:max-h-48"><div class="mb-1 flex w-full shrink-0 items-center"><div class="min-w-0 flex-1">${e.id ? version(said, 'flex h-7 max-w-full items-center gap-2 rounded-lg bg-transparent px-2 text-xs text-base-500 transition hover:text-base-900 dark:hover:text-base-100') : ''}</div>${e.seen ? html`<span class="flex items-center px-0.5 text-base-400" role="img" aria-label="Read Only" data-tip="Read Only">${icon('lock', 'size-3')}</span>` : html`<button type="button" aria-label="Actions" data-do="skillMenu" class="flex h-7 w-6 shrink-0 items-center justify-center rounded-xl px-1 text-base-500 transition hover:text-base-900 dark:hover:text-base-100">${icon('more', 'size-4')}</button><button type="button" aria-label="New File" title="New File" data-do="newFile" class="px-1 py-1.5 rounded-xl bg-transparent transition text-xs flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100">${icon('plus', 'w-4 h-4')}</button>`}</div><div class="min-h-0 flex-1 overflow-auto" data-tree data-drop=""></div></div>
+<div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-base-0 dark:bg-base-900">${e.compare ? html`<div class="min-h-0 flex-1" data-diff-host></div>` : html`<div class="flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs"><span class="min-w-0 flex-1 truncate text-base-500">${pathOf(e.draft.dirs, open.dir)}${open.name}</span>${e.seen ? '' : html`<button type="button" class="${SMALL}" data-do="revise">Compare revision</button>`}${/\.md$/i.test(open.name) ? html`<button type="button" class="${SMALL}" data-do="preview">${e.preview ? 'Edit' : 'Preview'}</button>` : ''}<button type="button" class="${SMALL}" data-do="copyFile" aria-label="Copy content">Copy</button><button type="button" class="${SMALL}" data-do="downloadFile">Download</button></div><div class="min-h-0 flex-1">${e.preview && /\.md$/i.test(open.name) ? prose(open.text) : CODE}</div>`}</div>`);
+      drawTree();
+      mountCode();
     }
     function toolEditor(e) {
       const d = e.draft;
-      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version('Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language()}${accessButton()}</div></div>
-<div class="flex shrink-0 items-center gap-2.5 pb-2 px-1">${picture('size-9 shrink-0 rounded-lg object-cover')}<div class="min-w-0 w-full flex-1">${field('name', d.name, 'Tool Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="flex min-w-0 items-center gap-2 text-xs text-base-500">${idText(d)}${field('about', d.about, 'Tool Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}</div></div></div>
-<div class="min-h-0 flex-1 overflow-hidden rounded-lg">${CODE}</div>
-<div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs text-base-500"><div class="min-w-[min(14rem,100%)] flex-1">Warning: Tools can execute arbitrary code. Only install tools from sources you trust.</div><div class="ms-auto flex min-w-0 max-w-full shrink-0 items-center gap-3">${note('Describe this change')}${saveButton('Save', e.id && !dirty())}</div></div></div>`;
+      return html`<div class="flex h-full min-h-0 min-w-0 flex-col"><div class="flex shrink-0 items-center justify-between gap-2"><div class="flex min-w-0 items-center gap-3">${back()}${e.id ? version(e.seen || 'Production') : ''}</div><div class="flex shrink-0 items-center gap-1 pe-0.5">${T.language(e)}${accessButton()}</div></div>
+<div class="flex shrink-0 items-center gap-2.5 pb-2 px-1">${picture('size-9 shrink-0 rounded-lg object-cover')}<div class="min-w-0 w-full flex-1">${T.localField(e, 'name', 'Tool Name', 'w-full bg-transparent text-sm outline-hidden')}<div class="flex min-w-0 items-center gap-2 text-xs text-base-500">${idText(d)}${T.localField(e, 'about', 'Tool Description', 'min-w-0 flex-1 bg-transparent text-sm outline-hidden')}</div></div></div>
+<div class="min-h-0 flex-1 overflow-hidden rounded-lg">${e.compare ? html`<div class="h-full min-h-0" data-diff-host></div>` : e.lang ? html`<div class="flex h-full min-h-0" data-words></div>` : CODE}</div>
+<div class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs text-base-500"><div class="min-w-[min(14rem,100%)] flex-1">Warning: Tools can execute arbitrary code. Only install tools from sources you trust.</div><div class="ms-auto flex min-w-0 max-w-full shrink-0 items-center gap-3">${e.seen ? T.versions.bar() : html`${note('Describe this change')}${saveButton(e.id ? 'Save' : 'Save & Create', e.id && !dirty())}`}</div></div></div>`;
     }
 
     // ── A knowledge base: its files and what stands in them ──
 
     function knowledgePage(e) {
       const it = find('knowledge', e.id);
-      return html`<div class="flex h-full min-h-0 w-full flex-col overflow-hidden" id="collection-container"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">${back()}${accessButton()}</div>
+      return html`<div class="flex h-full min-h-0 w-full flex-col overflow-hidden" id="collection-container"><div class="flex min-h-7 shrink-0 items-center justify-between gap-2 pe-0.5">${back()}<div class="flex items-center gap-2"><button type="button" aria-label="More Options" data-do="baseMenu" class="flex size-6 items-center justify-center rounded-lg text-base-500 hover:bg-base-100 dark:hover:bg-base-800">${icon('more', 'size-4')}</button>${accessButton()}</div></div>
 <div class="shrink-0 px-1 pb-2.5"><input data-knowledge="name" class="w-full bg-transparent text-sm outline-hidden" aria-label="Knowledge Name" placeholder="Knowledge Name" value="${it.name}"><div class="mt-0.5 flex min-w-0 items-center gap-2 text-xs text-base-500"><input data-knowledge="about" class="min-w-0 flex-1 bg-transparent outline-hidden" aria-label="Knowledge Description" placeholder="Knowledge Description" value="${it.about}"><button type="button" class="max-w-[40%] shrink-0 truncate font-mono" title="Click to copy ID" data-do="copyId">${it.id}</button></div></div>
-<div class="mb-2 flex min-h-0 flex-1 overflow-hidden ${BOX}" data-files></div></div>`;
+<div class="ws-box relative mb-2 flex min-h-0 flex-1 overflow-hidden ${BOX}" data-files></div></div>`;
     }
     function files() {
-      const e = S.edit, it = find('knowledge', e.id), open = it.files.find((f) => f.name === e.file);
-      const found = it.files.filter((f) => f.name.toLowerCase().includes((e.q || '').toLowerCase()));
+      const e = S.edit, open = opened(), markdown = open && /\.md$/i.test(open.name);
       const mode = (label, on, act) => html`<button type="button" data-do="${act}" class="shrink-0 px-1 py-0.5 ${on ? '' : 'text-base-400'}" aria-pressed="${String(on)}">${label}</button>`;
-      T.fill(box.querySelector('[data-files]'), html`<div class="ws-files flex h-full min-h-0 flex-col border-e border-base-50 dark:border-base-850/30"><div class="flex shrink-0 items-center p-1.5">${icon('search', 'mx-1 size-3.5 shrink-0 text-base-400')}<input data-file-search class="h-7 min-w-0 flex-1 bg-transparent px-1 text-xs outline-none" aria-label="Search Files" placeholder="Search Files" value="${e.q || ''}"><button type="button" data-do="addMenu" class="px-1 py-1.5 rounded-xl bg-transparent transition text-xs flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Add Content">${icon('plus', 'w-4 h-4')}</button></div><div class="min-h-0 flex-1 overflow-auto p-1.5"><div class="mb-1 px-2 py-1 text-xs text-base-400">All files</div>${found.length ? found.map((f) => fileRow(f.name, f.text, f === open, true)) : html`<div class="px-2 py-1 text-xs text-base-500">No files</div>`}</div></div>
-${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0 dark:bg-base-900"><div class="flex h-8 shrink-0 items-center gap-1 px-2.5 text-xs"><button type="button" class="ws-back flex shrink-0 items-center gap-1 whitespace-nowrap pe-1 text-base-500" aria-label="Back to files" data-do="file:">${icon('left', 'size-3.5')}Back</button><span class="min-w-0 flex-1 truncate text-base-500">${open.name}</span>${mode('Preview', !e.indexed, 'indexed')}${mode('Indexed text', e.indexed, 'indexed:1')}${e.editing === null ? html`<button type="button" class="${QUIET}" data-do="editFile">Edit</button>` : html`<button type="button" class="${QUIET}" data-do="cancelFile">Cancel</button><button type="button" class="${MAIN}" data-do="saveFile">Save</button>`}</div><div class="min-h-0 flex-1">${CODE}</div></div>` : html`<div class="ws-none flex min-w-0 flex-1 items-center justify-center bg-base-0 text-xs text-base-400 dark:bg-base-900">Select a file to preview</div>`}`);
+      T.fill(box.querySelector('[data-files]'), html`${DROP}<div class="ws-files ws-tree flex h-full min-h-0 flex-col border-e border-base-50 dark:border-base-850/30"><div class="flex shrink-0 items-center p-1.5">${icon('search', 'mx-1 size-3.5 shrink-0 text-base-400')}<input data-file-search class="h-7 min-w-0 flex-1 bg-transparent px-1 text-xs outline-none" aria-label="Search Files" placeholder="Search Files" value="${e.q || ''}"><button type="button" data-do="fileFilter" aria-label="Filter and sort" class="flex h-7 w-6 shrink-0 items-center justify-center px-1 text-base-500">${icon('adjust', 'size-3.5')}</button><button type="button" data-do="addMenu" class="px-1 py-1.5 rounded-xl bg-transparent transition text-xs flex items-center text-base-500 hover:text-base-900 dark:hover:text-base-100" aria-label="Add Content">${icon('plus', 'w-4 h-4')}</button></div><div class="min-h-0 flex-1 overflow-auto p-1.5" data-tree></div></div>
+${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0 dark:bg-base-900"><div class="flex h-8 shrink-0 items-center gap-1 px-2.5 text-xs"><button type="button" class="ws-back flex shrink-0 items-center gap-1 whitespace-nowrap pe-1 text-base-500" aria-label="Back to files" data-do="file:">${icon('left', 'size-3.5')}Back</button><span class="min-w-0 flex-1 truncate text-base-500">${open.name}</span>${mode('Preview', !e.indexed, 'indexed')}${mode('Indexed text', !!e.indexed, 'indexed:1')}${e.editing === null ? html`<button type="button" class="${QUIET}" data-do="editFile">Edit</button>` : html`<button type="button" class="${QUIET}" data-do="cancelFile">Cancel</button><button type="button" class="${MAIN}" data-do="saveFile">Save</button>`}<button type="button" aria-label="File actions" class="shrink-0 p-1 text-base-500" data-do="viewMenu">${icon('more', 'size-3.5')}</button></div><div class="min-h-0 flex-1">${markdown && !e.indexed && !e.source ? prose(open.text) : CODE}</div></div>` : html`<div class="ws-none flex min-w-0 flex-1 items-center justify-center bg-base-0 text-xs text-base-400 dark:bg-base-900">Select a file to preview</div>`}`);
+      drawTree();
       mountCode();
       T.save();
+    }
+    // An edit that isn't saved is asked about before another file takes its place
+    function unlessEditing(next) {
+      const e = S.edit, open = e.editing !== null && opened();
+      if (open && e.editing !== open.text) T.confirm('Discard unsaved changes?', '', () => { e.editing = null; next(); }); else { e.editing = null; next(); }
     }
 
     // ── Dialogs. S.dialog says which one is open, so that a rebuild can bring it back ──
@@ -619,9 +1140,41 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
 <div class="w-full max-h-96 overflow-y-auto rounded-lg">${part('team', 'Teams')}${part('group', 'Groups')}${part('person', 'Users')}${all.length ? '' : html`<div class="text-base-500 text-xs text-center py-5 px-10">No users were found.</div>`}</div>
 <div class="flex justify-end pt-2 text-sm font-normal gap-1.5"><button type="button" class="${MAIN}" data-do="grant">Add</button></div></div></div>`;
       },
-      knowledge: ({ draft: d }) => html`<div class="w-[42rem] rounded-3xl ${PANEL}"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-2"><h3 class="text-sm font-medium">Create a knowledge base</h3><button class="self-center shrink-0 ms-2" type="button" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="flex flex-col px-4 pb-3"><div class="w-full flex flex-col gap-2.5"><div><label for="knowledge-name" class="block text-xs text-base-500 mb-2">What are you working on?</label><input id="knowledge-name" data-bind="name" value="${d.name}" class="w-full mt-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Name your knowledge base"></div><div><label for="knowledge-description" class="block text-xs text-base-500 mb-2">What are you trying to achieve?</label><textarea id="knowledge-description" data-bind="about" class="w-full mt-1 resize-none text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" rows="6" placeholder="Describe your knowledge base and objectives">${d.about}</textarea></div></div><div class="mt-2">${accessControl(d.access)}</div><div class="flex justify-end pt-3 gap-2"><button type="button" class="${QUIET}" data-do="closeDialog">Cancel</button><button type="button" class="${MAIN}" data-do="saveKnowledge">Create Knowledge</button></div></div></div>`,
+      knowledge: ({ draft: d, id, wide }) => html`<div class="w-[42rem] rounded-3xl ${PANEL}"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-2"><h3 class="text-sm font-medium">${id ? 'Settings' : 'Create a knowledge base'}</h3><button class="self-center shrink-0 ms-2" type="button" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="flex flex-col px-4 pb-3"><div class="w-full flex flex-col gap-2.5"><div><label for="knowledge-name" class="block text-xs text-base-500 mb-2">What are you working on?</label><input id="knowledge-name" data-bind="name" value="${d.name}" class="w-full mt-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Name your knowledge base"></div><div><label for="knowledge-description" class="block text-xs text-base-500 mb-2">What are you trying to achieve?</label><textarea id="knowledge-description" data-bind="about" class="w-full mt-1 resize-none text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" rows="6" placeholder="Describe your knowledge base and objectives">${d.about}</textarea></div></div>${id ? '' : html`<div class="mt-2">${accessControl(d.access)}</div>`}<button type="button" class="flex items-center gap-1 text-xs text-base-500 dark:text-base-400 hover:text-base-700 dark:hover:text-base-200 transition mt-3 self-start" aria-expanded="${String(!!wide)}" data-do="advanced">${icon('right', wide ? 'size-3 transition-transform rotate-90' : 'size-3 transition-transform')}Advanced</button>${wide ? html`<div class="mt-3 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${[['count', 'File count limit', 'Maximum total files.'], ['size', 'File size limit (MB)', 'Maximum size per file.']].map(([key, label, hint]) => html`<div><label for="knowledge-max-${key}" class="block text-xs text-base-500 mb-2">${label}</label><input id="knowledge-max-${key}" data-limit="${key}" type="number" min="1" step="1" class="w-full text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Use global setting" value="${d.limits?.[key] ?? ''}"><p class="mt-1 text-xs text-base-500">${hint}</p></div>`)}</div><p class="text-xs text-base-500">Global limits always apply.</p></div>` : ''}<div class="flex justify-end pt-3 gap-2"><button type="button" class="${QUIET}" data-do="closeDialog">Cancel</button><button type="button" class="${MAIN}" data-do="saveKnowledge">${id ? 'Save' : 'Create Knowledge'}</button></div></div></div>`,
       prompt: (d) => html`<div class="${PANEL} !w-[calc(100vw-2rem)] sm:!w-[calc(100vw-3rem)] lg:!w-[calc(100vw-4rem)] !max-w-[80rem] h-[min(54rem,calc(100dvh-4rem))] max-h-[calc(100dvh-4rem)] flex flex-col rounded-3xl"><div class="h-full min-h-0 w-full min-w-0 overflow-hidden px-5 pt-3 pb-1">${promptForm(d.draft, true, d.title)}</div></div>`,
       text: ({ draft: d }) => html`<div class="${PANEL} flex h-full w-full flex-col rounded-3xl"><div class="flex justify-end px-4 pt-3"><button type="button" class="${CLOSE}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 px-5 py-4 dark:text-base-200">${field('name', d.name, 'Title', 'w-full text-3xl bg-transparent outline-hidden')}<textarea data-bind="text" aria-label="Content" class="w-full min-h-0 flex-1 bg-transparent outline-none resize-none text-base leading-relaxed placeholder:text-base-300 dark:placeholder:text-base-600" placeholder="Write something...">${d.text}</textarea></div><div class="flex justify-end p-4"><button type="button" class="${MAIN}" data-do="saveText">Save</button></div></div>`,
+    };
+    function controlChecked() {
+      const d = S.dialog.draft;
+      dialogNow.querySelector('[data-do="applyControl"]').disabled = !controlReady(d);
+      T.fill(dialogNow.querySelector('[data-start]'), starts(d));
+      T.save();
+    }
+    const starts = (d) => html`<option value="">None</option>${d.options.filter((o) => o.label.trim()).map((o) => html`<option value="${o.key}"${T.raw(o.key === d.start ? ' selected' : '')}>${o.label}</option>`)}`;
+    DIALOGS.control = ({ at, draft: d }) => {
+      const label = 'text-xs font-normal text-base-800 dark:text-base-200', title = at < 0 ? 'Add control' : 'Edit control', cross = 'flex shrink-0 items-center justify-center rounded text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300';
+      return html`<div class="w-[30rem] rounded-3xl ${PANEL}"><div class="px-4 pb-4 pt-3 dark:text-base-200"><div class="mb-3 flex items-center justify-between gap-3"><div class="text-sm font-medium">${title}</div><button type="button" class="${ROUND_BUTTON}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><div class="space-y-2.5">
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] gap-4"><label class="block min-w-0 text-xs leading-4"><span class="${label}">Name</span><input data-bind="label" class="${FIELD}" aria-label="Control name" placeholder="e.g. Thinking" value="${d.label}"></label><label class="block min-w-0 text-xs leading-4"><span class="${label}">Default option</span><select data-start class="${FIELD} block">${starts(d)}</select></label></div>
+<label class="block text-xs leading-4"><span class="${label}">Description</span><input data-bind="about" class="${FIELD}" placeholder="Optional" value="${d.about}"></label>
+<div class="flex items-center justify-between"><span class="${label}">Display</span><div class="flex gap-1">${[['menu', 'Menu'], ['slider', 'Slider']].map(([key, name]) => html`<button type="button" data-do="display:${key}" aria-pressed="${String(d.display === key)}" class="rounded-lg px-2 py-1 text-xs transition ${d.display === key ? 'bg-base-100 text-base-900 dark:bg-base-800 dark:text-base-0' : 'text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-200'}">${name}</button>`)}</div></div>
+<div><span class="${label}">Options</span><div class="max-h-[50vh] overflow-y-auto" data-sort="options">${d.options.map((o, i) => html`<div class="sort-row border-b border-base-100/60 py-1.5 last:border-0 dark:border-base-850/60"><div class="flex items-center gap-1">${HANDLE(o.label || 'option', ROUND_BUTTON)}<input data-option="${i}:label" class="${FIELD}" aria-label="Option name" placeholder="Option name" value="${o.label}"><button type="button" class="${cross}" aria-label="Remove ${o.label || 'option'}" data-do="dropOption:${i}">${icon('xmark', 'size-3')}</button></div>
+<div class="ps-8">${o.params.map(([key, value], j) => html`<div class="mb-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-3 py-1"><label class="min-w-0"><span class="block ${label}">Parameter</span><input data-option="${i}:${j}:0" class="${FIELD}" aria-label="Custom Parameter Name" placeholder="e.g. temperature" value="${key}"></label><label class="min-w-0"><span class="block ${label}">Value</span><input data-option="${i}:${j}:1" class="${FIELD}" aria-label="Custom Parameter Value" placeholder="e.g. 0.7" value="${value}"></label><button type="button" class="mt-4 h-5 w-3 ${cross}" aria-label="Remove ${key || 'parameter'}" data-do="dropParam:${i}:${j}">${icon('xmark', 'size-3')}</button></div>`)}<button type="button" data-do="addParam:${i}" class="flex w-fit items-center gap-1.5 whitespace-nowrap py-1 text-xs text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300">${icon('plus', 'size-3')}<span>Add parameter</span></button></div></div>`)}</div>
+<button type="button" data-do="addOption" class="mt-1 flex items-center gap-1.5 py-1 text-xs text-base-500 hover:text-base-700 dark:text-base-400 dark:hover:text-base-300">${icon('plus', 'size-3')}<span>Add option</span></button></div>
+${d.display === 'slider' && d.options.length < 2 ? html`<p class="text-xs text-base-500 dark:text-base-400">Add at least two options for a slider.</p>` : ''}
+<div class="flex justify-end gap-1.5 pt-1 text-xs"><button type="button" class="${QUIET}" data-do="closeDialog">Cancel</button><button type="button" class="${MAIN}" data-do="applyControl"${T.raw(controlReady(d) ? '' : ' disabled')}>Apply</button></div></div></div></div>`;
+    };
+    // workspace/Skills/SkillImport.svelte
+    const isTaken = (it) => !it.saved && !['replace', 'skip'].includes(it.action) && S.items.skills.some((old) => old.id === it.id || old.name === it.name);
+    DIALOGS.skills = ({ list }) => {
+      const many = list.filter((it) => it.action !== 'skip' && !it.saved).length;
+      return html`<div class="flex max-h-[calc(100dvh-3rem)] w-[42rem] flex-col rounded-2xl text-base-900 dark:text-base-100 ${PANEL}"><div class="flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-2"><h2 class="text-sm font-medium">Import skills</h2><button type="button" class="${CLOSE}" aria-label="Close" data-do="closeDialog">${icon('xmark', 'size-4')}</button></div><p class="shrink-0 px-4 pb-3 text-xs leading-5 text-base-500 dark:text-base-400">New skills and copies are private. Replace saves a new version and preserves existing sharing.</p>
+<div class="min-h-0 overflow-y-auto overscroll-contain px-4">${list.length ? html`<div class="divide-y divide-base-100 dark:divide-base-850">${list.map((it, i) => {
+        const off = T.raw(it.saved ? ' disabled' : '');
+        return html`<div class="py-3 first:pt-0"><div class="flex items-start gap-3"><div class="min-w-0 flex-1 space-y-1"><input data-skill="${i}:name" aria-label="Skill name" value="${it.name}"${off} class="w-full min-w-0 rounded-md bg-transparent px-1.5 py-1 text-sm font-medium outline-hidden transition hover:bg-base-50 focus:bg-base-50 focus:ring-1 focus:ring-base-300 disabled:opacity-60 dark:hover:bg-base-850 dark:focus:bg-base-850 dark:focus:ring-base-600"><label class="flex min-w-0 items-center gap-2 px-1.5 text-xs text-base-500 dark:text-base-400"><span class="shrink-0">ID</span><input data-skill="${i}:id" aria-label="Skill ID" value="${it.id}"${T.raw(it.saved || it.action === 'replace' ? ' disabled' : '')} class="min-w-0 flex-1 rounded bg-transparent py-0.5 font-mono outline-hidden focus:ring-1 focus:ring-base-300 disabled:opacity-60 dark:focus:ring-base-600"></label></div>
+<select data-skill="${i}:action" aria-label="Import action"${off} class="h-7 w-28 shrink-0 rounded-lg border border-base-100 bg-base-50 px-2 text-xs outline-hidden focus:ring-1 focus:ring-base-300 disabled:opacity-60 dark:border-base-800 dark:bg-base-850 dark:focus:ring-base-600">${[['create', 'Create'], ['copy', 'Create copy'], ...(S.items.skills.some((old) => old.id === it.id) ? [['replace', 'Replace']] : []), ['skip', 'Skip']].map(([value, label]) => html`<option value="${value}"${T.raw(value === it.action ? ' selected' : '')}>${label}</option>`)}</select></div>
+<p data-taken="${i}"${T.raw(isTaken(it) ? '' : ' hidden')} class="mt-1.5 px-1.5 text-xs leading-5 text-amber-700 dark:text-amber-400">ID or name already exists. Choose a unique ID and name for a copy.</p><details class="group mt-1.5 px-1.5 text-xs text-base-500 dark:text-base-400"><summary class="flex w-fit cursor-pointer list-none items-center gap-1 rounded py-0.5 hover:text-base-900 dark:hover:text-base-200 [&::-webkit-details-marker]:hidden">${it.files.length + 1} ${it.files.length ? 'files' : 'file'} ${icon('down', 'size-3 transition-transform group-open:rotate-180')}</summary><div class="mt-1 max-h-32 space-y-1 overflow-y-auto rounded-lg bg-base-50 p-2 dark:bg-base-850">${[{ path: 'SKILL.md', text: it.text }, ...it.files].map((f) => html`<div class="flex items-start justify-between gap-3"><span class="min-w-0 break-all font-mono">${f.path}</span><span class="shrink-0 tabular-nums">${size(f.text)}</span></div>`)}</div></details>${it.saved || it.failed ? html`<p class="mt-1.5 px-1.5 text-xs leading-5 ${it.saved ? '' : 'text-red-500'}" role="status">${it.saved ? 'Saved' : 'Error'}</p>` : ''}</div>`;
+      })}</div>` : html`<p class="py-10 text-center text-xs text-base-500 dark:text-base-400" role="status">No skills found</p>`}</div>
+<div class="flex shrink-0 items-center justify-between gap-3 px-4 py-3"><span class="text-xs text-base-500 dark:text-base-400" aria-live="polite">${many} selected</span><button type="button" class="${MAIN}" data-do="importSkills"${T.raw(many ? '' : ' disabled')}>Import selected</button></div></div>`;
     };
     T.addAccess = DIALOGS.addAccess;
     T.accessButton = accessButton;
@@ -663,6 +1216,8 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       noFiles,
       chat: () => T.chat('new'),
       menu: (id, hit) => T.menu(hit, rowMenu(S.kind, find(S.kind, id))),
+      hide: (id) => hide(find('models', id)),
+      remove: (id) => removeItem(S.kind, find(S.kind, id)),
       filter: () => T.menu(box.querySelector('[data-filter]'), filterMenu),
       actions: (_, hit) => T.menu(hit, [
         { label: 'Enable All', icon: 'check-circle', run: () => setAll({ on: true }) },
@@ -703,11 +1258,34 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       support: () => T.support(),
 
       access: () => openDialog({ type: 'access', kind: S.edit.kind, id: S.edit.id }),
-      version: (_, hit) => T.versionMenu(hit, find(S.edit.kind, S.edit.id)),
+      version(_, hit) {
+        const e = S.edit, it = find(e.kind, e.id), look = (id) => { T.versions.look(e, it, id); show(); };
+        T.versions.menu(hit, it, { status: { prompts: 'Live', skills: 'Current' }[e.kind], seen: e.seen, pick: look, drop: (id) => { if (e.seen === id) look(null); } });
+      },
+      compare() { S.edit.compare = !S.edit.compare; show(); },
+      setLive() {
+        const e = S.edit, go = () => { T.versions.promote(find(e.kind, e.id), e.seen); pins(); openEditor(e.kind, e.id); };
+        if (dirty()) T.confirm('Discard unsaved changes?', 'Setting this version as Production will discard your unsaved changes.', go); else go();
+      },
+      // Its text as the next draft
+      editVersion() {
+        const e = S.edit;
+        Object.assign(e, { from: e.seen, seen: null, mine: undefined });
+        show();
+      },
+      revise() {
+        const e = S.edit, d = e.draft, file = e.kind === 'skills' && opened();
+        T.compareRevision({ text: e.kind === 'models' ? d.system : file && !file.fixed ? file.text : d.text, apply(text) {
+          if (e.kind === 'models') d.system = text; else if (file && !file.fixed) file.text = text; else d.text = text;
+          show();
+          touched();
+        } });
+      },
       save() {
         const e = S.edit, d = e.draft, one = KINDS[e.kind].one;
         if (e.kind === 'models') {
           if (!d.id.trim()) return bad('Model ID is required.');
+          if (/\s/.test(d.id.trim())) return bad('Model ID cannot contain whitespace.');
           if (!d.name.trim()) return bad('Model Name is required.');
           if (!d.base) return bad('Base Model is required.');
           if (keep('models', d, e.id, e.id ? 'Model updated successfully' : 'Model created successfully!')) { S.edit = null; show(); }
@@ -715,11 +1293,15 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         }
         if (e.kind === 'prompts' ? !promptReady(d) : !(d.name.trim() && d.id && hasText(d)) && !bad('Please fill in all fields.')) return;
         if (e.kind === 'tools' && d.text !== undefined) d.version = header(d.text).version || '';
+        if (e.kind === 'tools' && !e.id && !e.trusted) return trust('Tool', () => { e.trusted = true; DO.save(); });
         if (!keep(e.kind, d, e.id, `${one} ${e.id ? 'updated' : 'created'} successfully`)) return;
         if (!e.id) return openEditor(e.kind, d.id);
         // What was open stays open, with one's place in the text and what Ctrl+Z knows
-        Object.assign(e, { was: JSON.stringify(d), note: '' });
+        if (e.aside) { openEditor(e.kind, e.id); T.versions.look(S.edit, find(e.kind, e.id), e.saved); return show(); }
+        Object.assign(e, { was: JSON.stringify(d), note: '', from: null });
         box.querySelector('[data-note]').value = '';
+        const live = T.versions.find(find(e.kind, e.id), find(e.kind, e.id).live), said = box.querySelector('[data-do^="version:"] span');
+        if (said && e.kind !== 'tools') said.textContent = e.kind === 'prompts' ? 'Live' : 'Current' + (live.note ? ' · ' + live.note : '');
         T.title(title(), tab);
         touched();
       },
@@ -733,12 +1315,45 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       base: (_, hit) => T.menu(hit, BASES.map((name) => ({ label: name, on: S.edit.draft.base === name, run() { S.edit.draft.base = name; paint('base'); touched(); } })), { align: 'start' }),
       untag(tag, hit) { tagged(hit, (list) => list.filter((other) => other !== tag)); },
       fold(name) { S.edit.open[name] = !S.edit.open[name]; paint(name); T.save(); },
+      wideSystem() { const e = S.edit; e.open.system = !e.open.system; paint('system'); if (e.open.system) box.querySelector('[data-bind="system"]').focus({ preventScroll: true }); T.save(); },
+      facePicture: () => takePicture(96, (url) => { S.edit.draft.picture = url; paint('face'); touched(); }),
+      resetPicture() { delete S.edit.draft.picture; paint('face'); touched(); },
+      bannerPicture: () => takePicture(900, (url) => { S.edit.draft.banner = url; show(); touched(); }),
+      resetBanner() { delete S.edit.draft.banner; show(); touched(); },
+      suggestIn: () => openJson((list) => {
+        const d = S.edit.draft;
+        try { d.prompts = [...d.prompts.filter((p) => p.text.trim()), ...backAgain(list)]; } catch { return bad('Invalid JSON file'); }
+        paint('prompts');
+        touched();
+      }),
+      suggestOut: () => saveFile(`prompt-suggestions-export-${Date.now()}.json`, S.edit.draft.prompts.map(forth)),
+      control(i) {
+        const c = i !== undefined && S.edit.draft.controls[i];
+        openDialog({ type: 'control', at: c ? +i : -1, draft: c ? copy({ ...c, options: c.options.map((o) => ({ ...o, params: o.params.length ? o.params : [['', '']] })) }) : { label: '', about: '', display: 'menu', start: '', options: [freshOption()] } });
+      },
+      dropControl(i) { S.edit.draft.controls.splice(+i, 1); if (!S.edit.draft.controls.length) delete S.edit.draft.controls; paint('controls'); touched(); },
+      display(how) { S.dialog.draft.display = how; repaintDialog(); },
+      addOption() { S.dialog.draft.options.push(freshOption()); repaintDialog(); [...dialogNow.querySelectorAll('[data-option$=":label"]')].at(-1).focus(); },
+      dropOption(i) { const d = S.dialog.draft, [gone] = d.options.splice(+i, 1); if (d.start === gone.key) d.start = ''; repaintDialog(); },
+      addParam(i) { S.dialog.draft.options[i].params.push(['', '']); repaintDialog(); },
+      dropParam(at) { const [i, j] = at.split(':'); S.dialog.draft.options[i].params.splice(+j, 1); repaintDialog(); },
+      applyControl() {
+        const { at, draft } = S.dialog, d = S.edit.draft, made = { ...copy(draft), label: draft.label.trim(), about: draft.about.trim(), options: draft.options.map((o) => ({ ...o, label: o.label.trim(), params: o.params.filter(([key]) => key.trim()) })) };
+        if (!controlReady(draft)) return;
+        d.controls ||= [];
+        if (at < 0) d.controls.push(made); else d.controls[at] = made;
+        T.closeModal();
+        paint('controls');
+        touched();
+      },
+      localCopy(key) { T.localize(S.edit, key, S.edit.draft[key] || ''); show(); touched(); },
+      localDrop(key) { T.localize(S.edit, key, ''); show(); touched(); },
       copyJson: () => toClipboard(json(S.edit)),
       feature(path, hit) {
         const [key, name] = path.split(':'), d = S.edit.draft;
         d[key] = T.flip(hit) ? [...d[key], name] : d[key].filter((other) => other !== name);
         const at = hit.closest('details').querySelector('[data-summary]');
-        if (key !== 'start') T.fill(at, names((key === 'builtin' ? BUILTIN : FEATURES).filter((other) => d[key].includes(other))));
+        if (key !== 'start') T.fill(at, namesOf((key === 'builtin' ? BUILTIN : FEATURES).filter((other) => d[key].includes(other))));
         if (name === 'Builtin Tools') paint('builtin');
         if (key === 'features' && name === 'Code Interpreter') paint('features');
         touched();
@@ -756,33 +1371,87 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       copyId: () => toClipboard(S.edit.id, 'ID copied to clipboard'),
       copyText: () => toClipboard((S.dialog || S.edit).draft.text),
 
-      file(name) {
-        if (S.edit.kind !== 'knowledge') return;
-        Object.assign(S.edit, { file: name, editing: null });
-        files();
+      file(key) {
+        const e = S.edit;
+        if (e.kind === 'skills') { e.file = key; return showSkill(); }
+        if (key !== e.file) unlessEditing(() => { e.file = key; files(); });
       },
-      fileMenu: (name, hit) => T.menu(hit, [{ label: 'Download', run: noFiles }, '-', { label: 'Remove from knowledge', run() {
-        const it = find('knowledge', S.edit.id);
-        it.files = it.files.filter((f) => f.name !== name);
-        if (S.edit.file === name) S.edit.file = null;
-        files();
-      } }]),
+      folder(id) { const e = S.edit, wide = e.wide || []; e.wide = wide.includes(id) ? wide.filter((other) => other !== id) : [...wide, id]; drawTree('folder:' + id); },
+      fileMenu(key, hit) {
+        const e = S.edit, f = byKey(key), knowledge = e.kind === 'knowledge';
+        const remove = () => { const h = holder(); h.files = h.files.filter((other) => other !== f); filed(knowledge && 'File removed successfully.'); };
+        T.menu(hit, [{ label: 'Download', icon: 'download', run: () => saveFile(f.name, f.text, 'text/plain') }, ...(knowledge ? ['-'] : [{ label: 'Copy Path', icon: 'copy', run: () => toClipboard(pathOf(holder().dirs, f.dir) + f.name, 'Path copied') }]),
+          { label: 'Rename', icon: 'edit', run: () => { e.naming = { key }; drawTree(); } },
+          { label: knowledge ? 'Remove from knowledge' : 'Delete', icon: 'trash', run: () => T.confirm(knowledge ? 'Remove file from knowledge?' : 'Delete this file or folder?', '', remove) }]);
+      },
+      folderMenu(id, hit) {
+        const e = S.edit, wide = e.wide?.includes(id), knowledge = e.kind === 'knowledge';
+        let all = true;
+        const remove = () => {
+          removeDir(id, all);
+          filed(knowledge && 'Directory deleted.');
+        };
+        const more = [{ label: wide ? 'Collapse' : 'Expand', icon: wide ? 'down' : 'right', run: () => DO.folder(id) }], rename = { label: 'Rename', icon: 'edit', run: () => { e.naming = { key: id, dir: true }; drawTree(); } };
+        if (!knowledge) return T.menu(hit, [{ label: 'New Folder', icon: 'folder-new', run: () => startNew('folder', id) }, { label: 'New File', icon: 'file', run: () => startNew('file', id) }, '-', ...more, rename, { label: 'Delete', icon: 'trash', run: () => T.confirm('Delete this file or folder?', '', remove) }]);
+        T.menu(hit, [...more, '-', { label: 'New folder', icon: 'folder-new', run: () => startNew('folder', id) }, { label: 'Upload files', icon: 'up-circle', run: () => openFiles((list) => upload(list, id)) }, { label: 'Upload directory', icon: 'folder-open', run: () => openFiles((list) => upload(list, id), { folder: true }) },
+          { label: 'Add text content', icon: 'text', run: () => openDialog({ type: 'text', dir: id, draft: { name: '', text: '' } }) }, { label: 'Add webpage', icon: 'globe', run: () => DO.webpage() }, '-', rename,
+          { label: 'Delete folder', icon: 'trash', run() {
+            T.confirm('Delete directory?', 'Are you sure you want to delete this directory?', remove);
+            const choice = T.el(html`<label class="owui" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.75rem"><input type="checkbox" checked>Delete all contents inside this directory</label>`);
+            choice.addEventListener('change', () => { all = choice.firstChild.checked; });
+            document.querySelector('.confirm-panel .cf-text').append(choice);
+          } }]);
+      },
+      newFile: () => startNew('file'),
+      skillMenu: (_, hit) => T.menu(hit, [
+        { label: 'New File', icon: 'plus', run: () => startNew('file') }, { label: 'New Folder', icon: 'folder-shut', run: () => startNew('folder') },
+        { label: 'Upload', icon: 'up-tray', run: () => openFiles((list) => upload(list)) }, { label: 'Upload Folder', icon: 'folder-shut', run: () => openFiles((list) => upload(list), { folder: true }) },
+        ...(S.edit.id ? ['-', ...['Export .skill', 'Export JSON', 'Export ZIP'].map((label) => ({ label, icon: 'download', run: () => exportItem('skills', S.edit.draft, label) }))] : []),
+      ]),
+      preview() { S.edit.preview = !S.edit.preview; showSkill(); },
+      copyFile: () => toClipboard(opened().text),
+      downloadFile: () => saveFile(opened().name, opened().text, 'text/plain'),
+      viewMenu(_, hit) {
+        const e = S.edit, open = opened(), markdown = /\.md$/i.test(open.name);
+        T.menu(hit, [{ label: 'Download', run: () => saveFile(open.name, open.text, 'text/plain') }, ...(e.indexed ? [] : [{ label: 'Reload preview', run: files }, ...(markdown ? [{ label: e.source ? 'Rendered preview' : 'View source', run() { e.source = !e.source; files(); } }] : [])])]);
+      },
+      fileFilter(_, hit) {
+        const e = S.edit, set = (now) => () => { Object.assign(e, now); drawTree(); return true; };
+        T.menu(hit, () => [{ label: 'Search file content', on: !!e.deep, run: set({ deep: !e.deep }) }, '-',
+          ...[['', 'All'], ['created', 'Created by you'], ['shared', 'Shared with you']].map(([value, label]) => ({ label, on: (e.mineOnly || '') === value, run: set({ mineOnly: value }) })), '-',
+          ...[['name', 'Name'], ['created', 'Created'], ['updated', 'Updated']].map(([value, label]) => ({ label, on: (e.sort || 'updated') === value, run: set({ sort: value }) })),
+          { label: e.up ? 'Ascending' : 'Descending', run: set({ up: !e.up }) }]);
+      },
+      baseMenu: (_, hit) => T.menu(hit, [{ label: 'Settings', icon: 'valves', run() { const it = find('knowledge', S.edit.id); openDialog({ type: 'knowledge', id: it.id, draft: { name: it.name, about: it.about, limits: { ...it.limits } } }); } }]),
       indexed(on) { S.edit.indexed = !!on; files(); },
-      editFile() { S.edit.editing = find('knowledge', S.edit.id).files.find((f) => f.name === S.edit.file).text; S.edit.indexed = true; files(); codeField.focus(); },
+      editFile() { S.edit.editing = opened().text; S.edit.indexed = true; files(); codeField.focus(); },
       cancelFile() { S.edit.editing = null; files(); },
       saveFile() {
-        find('knowledge', S.edit.id).files.find((f) => f.name === S.edit.file).text = S.edit.editing;
+        Object.assign(opened(), { text: S.edit.editing, at: Date.now() });
         S.edit.editing = null;
-        files();
-        T.toast('File content updated successfully.');
+        filed('File content updated successfully.');
+      },
+      webpage() {
+        const el = T.modal(html`<form class="w-[30rem] rounded-3xl ${PANEL}"><div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h1 class="text-sm font-medium self-center">Attach Webpage</h1><button type="button" class="${CLOSE}" aria-label="Close modal" data-shut>${icon('xmark', 'size-4')}</button></div><div class="px-5 pb-4"><label class="mb-0.5 block text-xs text-base-500" for="webpage-url">Webpage URLs</label><textarea id="webpage-url" class="w-full flex-1 text-sm bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 dark:text-base-100" rows="3" placeholder="https://example.com" autocomplete="off" required></textarea><div class="flex justify-end gap-2 pt-3"><button type="submit" class="${MAIN}">Add</button></div></div></form>`);
+        T.on(el, 'click', '[data-shut]', T.closeModal);
+        el.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); T.closeModal(); bad('This preview can’t get anything from another website.'); });
       },
       addMenu: (_, hit) => T.menu(hit, [
-        { label: 'Upload files', icon: 'file-in', run: noFiles },
+        { label: 'New directory', icon: 'folder-new', run: () => startNew('folder') }, '-',
+        { label: 'Upload files', icon: 'up-circle', run: () => openFiles((list) => upload(list)) },
+        { label: 'Upload directory', icon: 'folder-open', run: () => openFiles((list) => upload(list), { folder: true }) },
+        { label: 'Sync directory', icon: 'sync', run: () => openFiles((list) => T.confirm('Confirm your action', `${list.length} files selected. Only new and modified files will be uploaded. Deleted files will be removed. The folder structure will be mirrored. Continue?`, () => {
+          // What was picked is the folder itself, so its name isn't a folder in here
+          const it = holder(), kept = list.map((file) => Object.defineProperty(file, 'webkitRelativePath', { value: (file.webkitRelativePath || file.name).replace(/^[^/]+\//, '') }));
+          Object.assign(it, { files: it.files.filter((f) => kept.some((file) => file.webkitRelativePath === pathOf(it.dirs, f.dir) + f.name)) });
+          it.dirs = (it.dirs || []).filter((d) => it.files.some((f) => inside(f.dir, d.id)));
+          upload(kept);
+        }), { folder: true }) },
+        { label: 'Add webpage', icon: 'globe', run: () => DO.webpage() },
         { label: 'Add text content', icon: 'text', run: () => openDialog({ type: 'text', draft: { name: '', text: '' } }) }, '-',
-        { label: 'Reset', icon: 'undo', run: () => T.confirm('Confirm your action', 'This action cannot be undone. Do you wish to continue?', () => {
-          find('knowledge', S.edit.id).files = [];
-          files();
-          T.toast('Knowledge base has been reset');
+        { label: 'Reset', icon: 'undo', run: () => T.confirm('Reset knowledge base?', 'This will remove all files and directories from this knowledge base. This action cannot be undone.', () => {
+          Object.assign(holder(), { files: [], dirs: [] });
+          filed('Knowledge base has been reset');
         }) },
       ]),
 
@@ -794,8 +1463,14 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       person(name) { const a = S.dialog.adding; a.picked = a.picked.includes(name) ? a.picked.filter((other) => other !== name) : [...a.picked, name]; repaintDialog(); },
       grant() { const { people } = accessOf(S.dialog); S.dialog.adding.picked.forEach((key) => { people[key] ||= sharingOf(S.dialog).grant || 'read'; }); accessChanged(); },
       saveKnowledge() {
-        const d = S.dialog.draft;
+        const d = S.dialog.draft, limits = d.limits || {};
         if (!d.name.trim() || !d.about.trim()) return bad('Please fill in all fields.');
+        if (S.dialog.id) {
+          Object.assign(find('knowledge', S.dialog.id), { name: d.name.trim(), about: d.about.trim(), limits: { count: +limits.count || undefined, size: +limits.size || undefined }, at: Date.now() });
+          T.closeModal();
+          show();
+          return T.toast('Knowledge updated successfully');
+        }
         if (!keep('knowledge', d, null, 'Knowledge created successfully.')) return;
         T.closeModal();
         openEditor('knowledge', d.id);
@@ -807,12 +1482,31 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         show();
       },
       saveText() {
-        const d = S.dialog.draft, it = find('knowledge', S.edit.id);
+        const d = S.dialog.draft, { dir = '' } = S.dialog;
         if (!d.name.trim() || !d.text.trim()) return bad('Please fill in all fields.');
-        it.files.push({ name: d.name.trim() + '.txt', text: d.text });
+        putFile(d.name.trim().replaceAll('/', '-') + '.txt', d.text, dir);
         T.closeModal();
-        files();
-        T.toast('File added successfully.');
+        filed('File added successfully.');
+      },
+      advanced() { const d = S.dialog; d.wide = !d.wide; repaintDialog(); },
+      importSkills() {
+        let done = 0;
+        S.dialog.list.forEach((it) => {
+          if (it.action === 'skip' || it.saved) return;
+          const old = S.items.skills.find((one) => one.id === it.id || (it.action !== 'replace' && one.name === it.name));
+          if (!it.name.trim() || !it.id.trim() || (old && it.action !== 'replace')) { it.failed = true; return; }
+          const box = { files: [], dirs: [] }, was = S.edit;
+          S.edit = { kind: 'skills', draft: box };
+          it.files.forEach((f) => putFile(f.path, f.text));
+          S.edit = was;
+          const now = { name: it.name.trim(), about: it.about, text: it.text, ...(it.files.length && copy(box)) };
+          if (old) T.versions.add(old, now, ''); else S.items.skills.push({ ...blank('skills'), ...now, id: it.id.trim(), at: Date.now() });
+          Object.assign(it, { saved: true, failed: false });
+          done++;
+        });
+        table();
+        if (done) T.toast('Skill imported successfully');
+        if (S.dialog.list.every((it) => it.saved || it.action === 'skip')) T.closeModal(); else repaintDialog();
       },
     };
 
@@ -858,10 +1552,27 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
           if (text) text.textContent = d[derived];
         }
         if (hit.matches('[data-grow]')) grow(hit.parentNode);
+        if (key === 'system') { S.edit.open.system = true; T.fill(box.querySelector('[data-variables]'), variables(hit.value)); }
+        if (key === 'label' && S.dialog?.type === 'control') controlChecked();
         if (key === 'voice') box.querySelector('[data-voice]').textContent = hit.value || 'Default';
         touched();
       });
       T.on(el, 'change', '[data-mode]', (hit) => DO.mode('', hit));
+      T.on(el, 'input', '[data-option]', (hit) => {
+        const [i, at, side] = hit.dataset.option.split(':'), o = S.dialog.draft.options[i];
+        if (at === 'label') o.label = hit.value; else o.params[at][side] = hit.value;
+        controlChecked();
+      });
+      T.on(el, 'change', '[data-start]', (hit) => { S.dialog.draft.start = hit.value; T.save(); });
+      T.on(el, 'input', '[data-local]', (hit) => { T.localize(S.edit, hit.dataset.local, hit.value); if (hit.matches('[data-grow]')) grow(hit.parentNode); touched(); });
+      T.on(el, 'change', '[data-language]', (hit) => { S.edit.lang = hit.value; show(); box.querySelector('[data-language]').focus({ preventScroll: true }); });
+      T.on(el, 'input', '[data-limit]', (hit) => { (S.dialog.draft.limits ||= {})[hit.dataset.limit] = hit.value; T.save(); });
+      T.on(el, 'input', '[data-skill]', (hit) => {
+        const [i, key] = hit.dataset.skill.split(':'), it = S.dialog.list[i];
+        it[key] = hit.value;
+        if (key === 'action') repaintDialog(); else el.querySelector(`[data-taken="${i}"]`).hidden = !isTaken(it);
+        T.save();
+      });
       T.on(el, 'input', '[data-people]', (hit) => {
         S.dialog.adding.q = hit.value;
         repaintDialog();
@@ -880,13 +1591,9 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
         if (key === 'text') grow(hit.parentNode);
         touched();
       });
-      T.on(root, 'input', '[data-file-search]', (hit) => {
-        S.edit.q = hit.value;
-        files();
-        const field = box.querySelector('[data-file-search]');
-        field.focus();
-        field.setSelectionRange(field.value.length, field.value.length);
-      });
+      T.on(root, 'input', '[data-file-search]', (hit) => { S.edit.q = hit.value; drawTree(); });
+      T.on(root, 'change', '[data-live]', (hit) => { S.edit.aside = !hit.checked; T.save(); });
+      listenToFiles();
       T.on(root, 'change', '[data-knowledge]', (hit) => {
         const it = find('knowledge', S.edit.id), value = hit.value.trim();
         if (!value) return bad('Please fill in all fields.');
@@ -902,7 +1609,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
 
     let root, box, tab, starting = true;
     setTimeout(() => { starting = false; });
-    const EDITORS = { models: modelEditor, prompts: ({ draft }) => html`<div class="h-full min-h-0 w-full min-w-0 overflow-hidden">${promptForm(draft)}</div>`, skills: skillEditor, tools: toolEditor, knowledge: knowledgePage };
+    const EDITORS = { models: modelEditor, prompts: (e) => html`<div class="h-full min-h-0 w-full min-w-0 overflow-hidden">${promptForm(e.draft, false, '', e)}</div>`, skills: skillEditor, tools: toolEditor, knowledge: knowledgePage };
     function tabs() {
       T.fill(root.querySelector('[data-kinds]'), Object.entries(KINDS).map(([kind, k]) => {
         const on = kind === S.kind;
@@ -921,7 +1628,7 @@ ${open ? html`<div class="ws-open flex min-h-0 min-w-0 flex-1 flex-col bg-base-0
       box.className = `pb-1 flex-1 min-w-0 max-h-full overflow-y-auto overflow-x-hidden ${e?.kind === 'models' ? '' : 'px-3'}`;
       if (!e) return list();
       T.fill(box, EDITORS[e.kind](e));
-      if (e.kind === 'knowledge') files(); else mountCode();
+      if (e.kind === 'knowledge') files(); else if (e.kind === 'skills') showSkill(); else mountCode();
       grow(box);
     }
     function show() {

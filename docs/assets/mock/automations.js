@@ -27,6 +27,8 @@ window.TDPMock.add({
     'auto:run': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z"></path></svg>',
     'auto:trash': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"></path></svg>',
     'auto:link': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952"></path><path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999"></path></svg>',
+    'auto:upload': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20H18"></path><path d="M12 16V4M12 4L15.5 7.5M12 4L8.5 7.5"></path></svg>',
+    'auto:download': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20H18"></path><path d="M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5"></path></svg>',
     'auto:enable': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>',
     'auto:disable': '<svg fill="none" aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"></path></svg>',
     'auto:show': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14C13.1046 14 14 13.1046 14 12C14 10.8954 13.1046 10 12 10C10.8954 10 10 10.8954 10 12C10 13.1046 10.8954 14 12 14Z"></path><path d="M21 12C19.1114 14.991 15.7183 18 12 18C8.2817 18 4.88856 14.991 3 12C5.29855 9.15825 7.99163 6 12 6C16.0084 6 18.7015 9.15825 21 12Z"></path></svg>',
@@ -43,8 +45,7 @@ window.TDPMock.add({
     const KEYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], WEEK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
     const DAY_NAMES = { MO: 'Monday', TU: 'Tuesday', WE: 'Wednesday', TH: 'Thursday', FR: 'Friday', SA: 'Saturday', SU: 'Sunday' };
     const UNITS = { HOURLY: 'hour', DAILY: 'day', WEEKLY: 'week', MONTHLY: 'month' };
-    const KINDS = { SCHEDULE: ['Schedule', 'auto:schedule'], ONCE: ['Once', 'auto:date'], CUSTOM: ['Custom', 'auto:code'] };
-    const MODELS = ['Preview Model', 'Preview Model Mini', 'Reasoning Model', 'Vision Model', 'Local Model'];
+    const KINDS = { SCHEDULE: ['Schedule', 'auto:schedule'], ONCE: ['Once', 'auto:date'], CUSTOM: ['Custom', 'auto:code'], WEBHOOK: ['Webhook', 'auto:link'] };
 
     const ICON_BUTTON = 'relative flex size-6.5 shrink-0 items-center justify-center rounded-full border border-base-100 bg-base-50/60 text-base-500 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0';
     const ROW = 'flex h-7 items-center gap-2 rounded-lg px-2 transition-colors hover:bg-base-50 dark:hover:bg-base-850/50';
@@ -91,12 +92,14 @@ window.TDPMock.add({
       if (r.unit === 'MONTHLY') return `Monthly ${r.monthDay} at ${time}`;
       return `${days ? days + ' at' : r.unit === 'DAILY' ? 'Daily at' : 'Weekly at'} ${time}`;
     }
-    const sayRules = (rules) => rules.map(sayRule).filter(Boolean).join(' + ') || 'None';
+    // The webhook stands among the schedules, always as the last one
+    const isTimed = (rule) => rule.kind !== 'WEBHOOK';
+    const sayRules = (rules) => [...rules.filter(isTimed).map(sayRule), rules.every(isTimed) ? '' : 'Webhook'].filter(Boolean).join(' + ') || 'None';
 
     // When a schedule is due from one time to another, at most so often
     function times(rule, from, to, most = Infinity) {
       const r = rule.kind === 'CUSTOM' ? fromText(rule.text) : rule, found = [];
-      if (!r) return found;
+      if (!r || !isTimed(r)) return found;
       const [hour, minute] = r.time.split(':').map(Number), start = new Date((r.kind === 'ONCE' ? r.day : r.start) + 'T00:00');
       for (let d = new Date(Math.max(new Date(from).setHours(0, 0, 0, 0), start)); d < to && found.length < most; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
         const past = Math.round((d - start) / 864e5), key = KEYS[d.getDay()];
@@ -118,15 +121,16 @@ window.TDPMock.add({
     // ── What is there, with runs before today ──
 
     const before = (days, time = '00:00') => { const d = new Date(); d.setDate(d.getDate() - days); return d.setHours(...time.split(':'), 0, 0); };
-    // One run for each time a schedule was due, the latest first. `failed` is which of them went wrong
-    const ran = (rule, chat, failed) => times(rule, new Date(rule.start + 'T00:00').getTime(), Date.now()).reverse().map((at, i) => ({ id: `${chat}-${i}`, at, ...(failed.includes(i) ? { ok: false, error: 'The model did not answer in time' } : { ok: true, chat }) }));
-    const monthly = newRule({ unit: 'MONTHLY', monthDay: 15, time: '18:00', start: iso(new Date(before(230))) }), fridays = newRule({ unit: 'WEEKLY', days: ['FR'], time: '16:00', start: iso(new Date(before(330))) });
-    const sample = (id, name, prompt, more) => ({ id, name, type: 'prompt', prompt, code: '', model: MODELS[0], to: { folder: '', channel: '', fresh: true, thread: true }, expires: '', active: true, created: before(20, '14:05'), updated: before(9, '16:40'), runs: [], ...more });
+    // One run for each time a schedule was due, the latest first. `failed` is which of them went wrong.
+    // The chats of older runs are deleted
+    const ran = (rule, chat, failed) => times(rule, new Date(rule.start + 'T00:00').getTime(), Date.now()).reverse().map((at, i) => ({ id: `${chat}-${i}`, at, ...(failed.includes(i) ? { ok: false, error: 'The model did not answer in time' } : { ok: true, chat: i ? '' : chat }) }));
+    const monthly = newRule({ unit: 'MONTHLY', monthDay: Math.min(28, new Date(before(14)).getDate()), time: '18:00', start: iso(new Date(before(230))) }), fridays = newRule({ unit: 'WEEKLY', days: ['FR'], time: '16:00', start: iso(new Date(before(330))) });
+    const sample = (id, name, prompt, more) => ({ id, name, type: 'prompt', prompt, code: '', model: 'Preview Model', to: { folder: '', channel: '', fresh: true, thread: true }, expires: '', active: true, created: before(20, '14:05'), updated: before(9, '16:40'), runs: [], ...more });
     const st = T.store('automations', {
       query: '', show: '', owner: false, status: '', tab: 'overview', runQuery: '', runStatus: '', oldest: false, drafts: {}, open: {}, form: null, next: 1,
       list: [
         sample('contrast', 'Contrast check of new themes', 'Look at the themes that were added this month and check the contrast of their text.\n\nList every pair of colors below 4.5 to 1.\n\nFor each one, suggest the nearest lightness that passes.\n\nKeep the hue and the chroma as they are.\n\nEnd with a short summary for the team.', {
-          rules: [monthly], runs: ran(monthly, 'oklch', [1]), created: before(230, '14:05'), access: { open: false, write: false, people: { 'team:accessibility': 'write' } }
+          rules: [monthly], runs: ran(monthly, 'contrast-check', [1]), created: before(230, '14:05'), access: { open: false, write: false, people: { 'team:accessibility': 'write' } }
         }),
         sample('digest', 'Weekly theme digest', 'Sum up what is new in the gallery this week in five lines. Name the theme you would try first, and why.', {
           rules: [fridays], runs: ran(fridays, 'digest', [9, 31]), created: before(330, '10:20'), access: { open: false, write: false, people: { 'team:design': 'read' } }
@@ -136,6 +140,34 @@ window.TDPMock.add({
         })
       ]
     });
+    // The address of a webhook. It leads nowhere in here
+    const hookOf = (a) => `https://openwebui.example.com/api/v1/automations/hooks/${a.id}/${a.token}`;
+    const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (n) => n.toString(16).padStart(2, '0')).join('');
+    // To the file Open WebUI writes, and from it
+    const toForm = (a) => ({
+      name: a.name, folder_id: null, is_active: a.active,
+      data: { triggers: a.rules.map((rule) => (isTimed(rule) ? { type: 'schedule', rrule: rule.kind === 'CUSTOM' ? rule.text : toText(rule).replace(' RRULE', '\nRRULE') } : { type: 'webhook', allow_get: !!rule.get })),
+        action: { type: a.type, [a.type]: a[a.type], model_id: a.model, target: a.to.channel ? { type: 'channel', channel_id: a.to.channel, new_thread: a.to.fresh, reply_in_thread: a.to.thread } : { type: 'chat', new_chat: a.to.fresh } } },
+    });
+    function fromForm(form) {
+      const { triggers = [], action = {} } = form.data || {}, target = action.target || {}, channel = target.type === 'channel' && T.store('places:channels').list[target.channel_id] ? target.channel_id : '';
+      const rules = triggers.flatMap((t) => { if (t.type === 'webhook') return [newRule({ kind: 'WEBHOOK', get: !!t.allow_get })]; const text = String(t.rrule || ''); return text ? [fromText(text) || newRule({ kind: 'CUSTOM', text })] : []; });
+      return { id: 'automation-' + st.next++, name: String(form.name || 'Automation'), type: action.type === 'code' ? 'code' : 'prompt', prompt: String(action.prompt || ''), code: String(action.code || ''), model: action.model_id || 'Preview Model', rules, expires: '', active: form.is_active !== false,
+        to: { folder: '', channel, fresh: channel ? target.new_thread !== false : target.new_chat !== false, thread: target.reply_in_thread !== false }, created: Date.now(), updated: Date.now(), runs: [], token: newToken() };
+    }
+    function importJson(after) {
+      const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
+      input.addEventListener('change', async () => {
+        try {
+          const data = JSON.parse(await input.files[0].text()), list = Array.isArray(data) ? data : data.automations || [];
+          if (!Array.isArray(list)) throw new Error('Invalid JSON format');
+          st.list.unshift(...list.map(fromForm));
+          after();
+          T.toast('Imported automations successfully');
+        } catch (e) { T.toast(e.message, 'error'); }
+      });
+      input.click();
+    }
     const byId = (id) => st.list.find((a) => a.id === id);
     T.sharing.automations = { find: byId, closed: 'Private' };
     const EDITED = ['name', 'type', 'prompt', 'code', 'rules', 'expires', 'model', 'to'];
@@ -160,15 +192,14 @@ window.TDPMock.add({
       T.toast('Automation triggered');
       T.save();
     }
-    function askDelete(a, after) {
-      T.confirm('Delete automation?', `This will delete ${a.name}.`, () => {
-        st.list = st.list.filter((x) => x !== a);
-        delete st.drafts[a.id];
-        T.toast(`Deleted ${a.name}`);
-        after();
-        T.save();
-      });
+    function remove(a, after) {
+      st.list = st.list.filter((x) => x !== a);
+      delete st.drafts[a.id];
+      T.toast(`Deleted ${a.name}`);
+      after();
+      T.save();
     }
+    const askDelete = (a, after) => T.confirm('Delete automation?', `This will delete ${a.name}.`, () => remove(a, after));
 
     // ── The list ──
 
@@ -192,6 +223,7 @@ window.TDPMock.add({
           <div class="min-w-0"><div data-tip="${last ? say(last, { dateStyle: 'full', timeStyle: 'short' }) : 'Never'}" class="truncate text-[0.6875rem] leading-5 text-base-500 dark:text-base-500">${last ? sayAgo(last) : 'Never'}</div></div>
         </div>
         <div class="flex shrink-0 flex-row items-center gap-1.5 self-center">
+          <button type="button" data-gone hidden class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500" aria-label="Delete" title="Delete">${icon('auto:trash', 'size-4')}</button>
           <button type="button" data-do="row" class="flex size-6 items-center justify-center rounded-lg text-base-400 transition dark:text-base-500" aria-label="More">${icon('auto:dots', 'size-4')}</button>
           <div class="flex h-6 items-center">${T.toggle(a.active, 'Enabled', html`data-do="toggle" data-tip="${a.active ? 'Enabled' : 'Disabled'}"`)}</div>
         </div>
@@ -233,6 +265,8 @@ window.TDPMock.add({
         T.fill(root.querySelector('[data-list]'), html`${isFiltered() ? chips() : ''}${rows.length ? html`<div class="gap-y-0.5 grid my-1">${rows.map(listRow)}</div>` : nothing()}`);
         T.save();
       };
+      let shifted = false;
+      const showGone = () => root.querySelectorAll('[data-gone]').forEach((b) => { b.hidden = !shifted; b.nextElementSibling.hidden = b.parentElement.lastElementChild.hidden = shifted; });
       const go = (id) => { st.tab = 'overview'; T.redraw(tab, { id }); };
       const clear = (keys) => { keys.forEach((key) => { st[key] = key === 'owner' ? false : ''; }); refresh(); root.querySelector('[data-do="filter"]').focus(); };
       const all = (active) => () => { found().forEach((a) => { a.active = active; }); refresh(); };
@@ -244,7 +278,8 @@ window.TDPMock.add({
       const actions = {
         filter: openFilter,
         'filter-chip': openFilter,
-        more: (b) => T.menu(b, [{ label: 'Enable All', icon: 'auto:enable', run: all(true) }, { label: 'Disable All', icon: 'auto:disable', run: all(false) }]),
+        more: (b) => T.menu(b, [{ label: 'Enable All', icon: 'auto:enable', run: all(true) }, { label: 'Disable All', icon: 'auto:disable', run: all(false) }, '-', { label: 'Import JSON', icon: 'auto:upload', run: () => importJson(refresh) },
+          { label: 'Export JSON', icon: 'auto:download', run: () => T.library.download(`automations-export-${Date.now()}.json`, JSON.stringify(st.list.map(toForm), null, 2), 'application/json') }]),
         new: (b) => T.menu(b, [{ label: 'Create with chat', icon: 'auto:bubble', run: createWithChat }, { label: 'Create manually', icon: 'auto:pencil', run: () => openForm() }]),
         row(b, a) {
           T.menu(b, [
@@ -257,10 +292,19 @@ window.TDPMock.add({
         },
         toggle(b, a) { a.active = T.flip(b); b.dataset.tip = a.active ? 'Enabled' : 'Disabled'; T.save(); if (st.status) refresh(); }
       };
-      T.on(root, 'click', '[data-do], [data-clear], [data-open]', (hit, e) => {
+      // While Shift is held a click deletes without asking
+      const shift = (e) => {
+        if (!root.isConnected) { ['keydown', 'keyup'].forEach((type) => document.removeEventListener(type, shift)); return; }
+        if (e.key !== 'Shift' || (e.type === 'keydown' && e.target.closest?.('input, textarea, [contenteditable=true]'))) return;
+        shifted = e.type === 'keydown';
+        showGone();
+      };
+      ['keydown', 'keyup'].forEach((type) => document.addEventListener(type, shift));
+      T.on(root, 'click', '[data-do], [data-gone], [data-clear], [data-open]', (hit, e) => {
         e.preventDefault();
         const row = hit.closest('[data-open]');
-        if (hit.dataset.clear) clear(hit.dataset.clear === 'all' ? ['show', 'owner', 'status'] : [hit.dataset.clear]);
+        if (hit.dataset.gone !== undefined) remove(byId(row.dataset.open), () => { refresh(); showGone(); });
+        else if (hit.dataset.clear) clear(hit.dataset.clear === 'all' ? ['show', 'owner', 'status'] : [hit.dataset.clear]);
         else if (actions[hit.dataset.do]) actions[hit.dataset.do](hit, row && byId(row.dataset.open));
         else if (hit === row) go(row.dataset.open);
       });
@@ -288,15 +332,17 @@ window.TDPMock.add({
     const dateButton = (key, day, label, cls) => html`<button type="button" data-date="${key}" class="${FIELD} ${cls} cursor-pointer text-start tabular-nums" aria-label="${label}: ${T.sayDate(day)}">${T.sayDate(day)}</button>`;
     const number = (key, value, label) => html`<input type="number" data-rule="${key}" min="1" value="${value}" class="${FIELD} w-7 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" aria-label="${label}">`;
     const timeField = (rule) => html`${word('at')}<input type="time" data-rule="time" value="${rule.time}" class="${FIELD}" aria-label="Time">`;
+    const hookFields = (rule, a) => html`<div class="flex min-h-7 min-w-0 items-center gap-2">${a && a.token && a.rules.some((r) => !isTimed(r)) ? html`<button type="button" data-do="hook" class="min-w-0 truncate text-start font-mono text-[0.6875rem] text-base-700 transition-colors hover:text-base-900 dark:text-base-300 dark:hover:text-base-0" title="Copy">${hookOf(a)}</button><button type="button" data-do="rehook" class="shrink-0 text-xs text-base-400 transition-colors hover:text-base-800 dark:text-base-500 dark:hover:text-base-200">Regenerate</button>` : word('The URL appears once saved.')}</div>
+      <div class="flex min-h-7 items-center gap-x-1"><span class="me-1 text-xs text-base-400 dark:text-base-500">Allow GET</span>${T.toggle(!!rule.get, 'Allow GET', html`data-do="get"`)}</div>`;
     const ruleFields = (rule) => rule.kind === 'CUSTOM'
       ? html`<input type="text" data-rule="text" value="${rule.text}" class="${FIELD} -ms-1 min-w-0 flex-1 font-mono text-[0.6875rem] placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="RRULE:FREQ=DAILY;BYHOUR=9;BYMINUTE=0" aria-label="Custom schedule">`
       : rule.kind === 'ONCE' ? html`${dateButton('day', rule.day, 'Date', '-ms-1')}${timeField(rule)}`
       : html`${word('Starting')}${dateButton('start', rule.start, 'Start date')}${word('every')}${number('every', rule.every, 'Interval')}
         <select data-rule="unit" class="${FIELD} cursor-pointer appearance-none" aria-label="Repeat">${Object.entries(UNITS).map(([key, name]) => html`<option value="${key}"${key === rule.unit ? T.raw(' selected') : ''}>${name}${rule.every > 1 ? 's' : ''}</option>`)}</select>
         ${word('on')}${rule.unit === 'MONTHLY' ? html`${word('day')}${number('monthDay', rule.monthDay, 'Day')}` : html`<button type="button" data-do="days" class="${FIELD} text-start" aria-label="Days">${sayDays(rule)}</button>`}${rule.unit === 'HOURLY' ? '' : timeField(rule)}`;
-    const triggers = (d) => html`${d.rules.map((rule, i) => html`<div data-at="${i}" class="group flex items-start gap-2 rounded-lg px-2 transition-colors hover:bg-base-50 dark:hover:bg-base-850/50">
+    const triggers = (d, a) => html`${d.rules.map((rule, i) => html`<div data-at="${i}" class="group flex items-start gap-2 rounded-lg px-2 transition-colors hover:bg-base-50 dark:hover:bg-base-850/50">
         <div class="flex h-7 w-[5.375rem] shrink-0 items-center"><button type="button" data-do="kind" class="flex min-w-0 items-center gap-1.5 text-xs text-base-500 transition-colors hover:text-base-800 dark:text-base-400 dark:hover:text-base-200" aria-label="Trigger">${icon(KINDS[rule.kind][1], 'size-3 shrink-0')}<span class="truncate">${KINDS[rule.kind][0]}</span></button></div>
-        <div class="min-w-0 flex-1"><div class="flex min-h-7 flex-wrap items-center gap-x-1">${ruleFields(rule)}</div></div>
+        <div class="min-w-0 flex-1">${isTimed(rule) ? html`<div class="flex min-h-7 flex-wrap items-center gap-x-1">${ruleFields(rule)}</div>` : hookFields(rule, a)}</div>
         <div class="flex h-7 shrink-0 items-center"><button type="button" data-do="remove" data-tip="Remove trigger" class="flex size-5 items-center justify-center rounded text-base-400 opacity-0 transition hover:text-base-800 focus-visible:opacity-100 group-hover:opacity-100 dark:text-base-500 dark:hover:text-base-200" aria-label="Remove trigger">${icon('x', 'size-3')}</button></div>
       </div>`)}
       <button type="button" data-do="add" class="${ROW} w-full text-xs text-base-400 hover:text-base-800 dark:text-base-500 dark:hover:text-base-200">${icon('plus', 'size-3')}Add trigger</button>`;
@@ -305,9 +351,9 @@ window.TDPMock.add({
     const pick = (act, text) => html`<div class="min-w-0 flex-1"><button type="button" data-do="${act}" class="${PICK}"><span class="min-w-0 truncate">${text}</span></button></div>`;
     const instructions = (d) => html`<div class="mt-3 text-[0.6875rem] text-base-400 dark:text-base-500">${d.type === 'code' ? 'Code' : 'Prompt'}</div>
       <div data-prompt class="relative"><textarea data-field="${d.type}" rows="1" class="auto-text mt-1 w-full resize-none overflow-hidden bg-transparent text-xs font-normal leading-relaxed text-base-700 outline-hidden placeholder:text-base-400 dark:text-base-300 dark:placeholder:text-base-500 ${d.type === 'code' ? 'font-mono' : ''}" aria-label="${d.type === 'code' ? 'Code' : 'Instructions'}" placeholder="${d.type === 'code' ? '' : 'Enter prompt here.'}">${d[d.type]}</textarea></div>`;
-    const fields = (d, active, first) => html`
+    const fields = (d, active, first, a) => html`
       <div class="${first} ${HEAD}">Triggers</div>
-      <div class="-mx-2"><div data-triggers>${triggers(d)}</div>${line('auto:date', 'Expires', html`<div class="flex min-w-0 flex-1 items-center gap-1"><input type="datetime-local" data-field="expires" value="${d.expires}" class="min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden dark:text-base-300 dark:[color-scheme:dark]" aria-label="Expires"><button type="button" data-do="forever" class="flex size-4 shrink-0 items-center justify-center rounded-full text-base-400 hover:text-base-700 dark:hover:text-base-200" aria-label="Clear"${d.expires ? '' : T.raw(' hidden')}>${icon('x', 'size-3')}</button></div>`)}</div>
+      <div class="-mx-2"><div data-triggers>${triggers(d, a)}</div>${line('auto:date', 'Expires', html`<div class="flex min-w-0 flex-1 items-center gap-1"><input type="datetime-local" data-field="expires" value="${d.expires}" class="min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden dark:text-base-300 dark:[color-scheme:dark]" aria-label="Expires"><button type="button" data-do="forever" class="flex size-4 shrink-0 items-center justify-center rounded-full text-base-400 hover:text-base-700 dark:hover:text-base-200" aria-label="Clear"${d.expires ? '' : T.raw(' hidden')}>${icon('x', 'size-3')}</button></div>`)}</div>
       <div class="mt-6 ${HEAD}">Action</div>
       <div class="-mx-2">${line('auto:code', 'Action', pick('type', d.type === 'code' ? 'Code' : 'Prompt'))}</div>
       <div data-text>${instructions(d)}</div>
@@ -320,24 +366,29 @@ window.TDPMock.add({
       </div>`;
 
     // Menus and fields write into d and say so with changed()
-    function bindFields(root, d, changed) {
+    function bindFields(root, d, changed, a) {
       const at = (el) => d.rules[el.closest('[data-at]').dataset.at];
       // Draws the triggers anew, and gives the focus to the field that stands where one was
       const redraw = (field) => {
         const key = field && ['do', 'date', 'rule'].find((name) => field.dataset[name]);
         const again = key && `[data-at="${field.closest('[data-at]').dataset.at}"] [data-${key}="${field.dataset[key]}"]`;
-        T.fill(root.querySelector('[data-triggers]'), triggers(d));
+        T.fill(root.querySelector('[data-triggers]'), triggers(d, a));
         if (again) root.querySelector(again).focus();
         changed();
       };
       const label = (act, text) => { root.querySelector(`[data-do="${act}"] span`).textContent = text; changed(); };
       const actions = {
-        add() { d.rules.push(newRule()); redraw(); },
+        add() { d.rules.splice(d.rules.filter(isTimed).length, 0, newRule()); redraw(); },
+        hook: () => T.copy(hookOf(a), 'Copied'),
+        rehook() { a.token = newToken(); redraw(); T.toast('New URL created. The old one no longer works.'); },
+        get(b) { at(b).get = T.flip(b); changed(); },
         remove(b) { d.rules.splice(b.closest('[data-at]').dataset.at, 1); redraw(); root.querySelector('[data-do="add"]').focus(); },
         kind(b) {
           const rule = at(b);
-          T.menu(b, Object.entries(KINDS).map(([kind, [name, image]]) => ({ label: name, icon: image, on: kind === rule.kind, run() {
+          // One webhook is enough
+          T.menu(b, Object.entries(KINDS).filter(([kind]) => kind !== 'WEBHOOK' || !isTimed(rule) || d.rules.every(isTimed)).map(([kind, [name, image]]) => ({ label: name, icon: image, on: kind === rule.kind, run() {
             if (kind === rule.kind) return;
+            if (kind === 'WEBHOOK') { d.rules.splice(d.rules.indexOf(rule), 1); d.rules.push(newRule({ kind })); redraw(); return; }
             if (kind === 'CUSTOM') rule.text = toText(rule);
             const soon = new Date(Date.now() + 3e5);
             if (kind === 'ONCE') Object.assign(rule, { day: iso(soon), time: `${pad(soon.getHours())}:${pad(soon.getMinutes())}` });
@@ -386,7 +437,7 @@ window.TDPMock.add({
         <div class="overflow-y-auto scrollbar-thin max-h-60"><div class="px-2 text-[0.6875rem] text-base-500 py-0.5">Models</div><div data-models></div></div>`);
       const input = box.querySelector('input');
       const draw = () => {
-        const names = MODELS.filter((name) => name.toLowerCase().includes(input.value.trim().toLowerCase()));
+        const names = T.models().map((it) => it.name).filter((name) => name.toLowerCase().includes(input.value.trim().toLowerCase()));
         T.fill(box.querySelector('[data-models]'), names.length ? names.map((name) => html`<button type="button" data-model="${name}" class="h-[1.6875rem] px-2 rounded-xl w-full text-start text-[0.8125rem] ${name === model ? 'text-base-900 dark:text-base-100' : 'text-base-700 hover:text-base-900 dark:text-base-300 dark:hover:text-base-100'}"><div class="flex text-base-1000 dark:text-base-100 line-clamp-1"><img src="${logo ? logo.src : ''}" alt="" class="rounded-md size-5 items-center me-2"><div class="truncate">${name}</div></div></button>`) : html`<div class="block px-2 py-1.5 text-[0.8125rem] text-base-700 dark:text-base-100">No results found</div>`);
       };
       draw();
@@ -462,7 +513,7 @@ window.TDPMock.add({
         const name = m.querySelector('[data-field="name"]');
         name.setCustomValidity(d.name.trim() ? '' : 'Please fill out this field.');
         if (!name.reportValidity() || complain(d)) return;
-        const a = { ...tidy(d), id: 'automation-' + st.next++, created: Date.now(), updated: Date.now(), runs: [] };
+        const a = { ...tidy(d), id: 'automation-' + st.next++, created: Date.now(), updated: Date.now(), runs: [], token: newToken() };
         st.list.unshift(a);
         T.closeModal();
         T.toast('Automation created');
@@ -492,7 +543,7 @@ window.TDPMock.add({
           </div>
         </div>
         <div class="flex items-center"><div role="tablist" aria-label="${a.name}" class="flex items-center gap-0.5 md:gap-1 text-sm font-normal pt-0.5 pb-1">${tabButton('overview', 'Overview')}${tabButton('runs', 'Run history')}</div></div>
-        ${st.tab === 'overview' ? html`<div class="mx-1 py-1">${fields(d, a.active, '')}<div data-runtime></div></div>` : html`<section class="mx-1 pb-1">
+        ${st.tab === 'overview' ? html`<div class="mx-1 py-1">${fields(d, a.active, '', a)}<div data-runtime></div></div>` : html`<section class="mx-1 pb-1">
           <div class="mb-1 flex h-7 items-center gap-1">${searchBox('runQuery', 'Search runs')}${circle('run-filter', 'Filter', 'filter', Boolean(st.runStatus))}${circle('sort', 'Sort', 'auto:sort')}</div>
           <div data-runs class="-mx-2"></div>
         </section>`}
@@ -501,8 +552,8 @@ window.TDPMock.add({
 
       const runtime = () => {
         const last = a.runs.length && Math.max(...a.runs.map((r) => r.at)), day = (at) => say(at, { month: 'short', day: 'numeric', year: 'numeric' }), text = (value) => html`<span class="min-w-0 flex-1 truncate ${VALUE}">${value}</span>`;
-        T.fill(root.querySelector('[data-runtime]'), html`${d.type === 'code' || a.rules.length || last ? html`<div class="mt-6 ${HEAD}">Runtime</div><div class="-mx-2">
-          ${a.rules.length ? line('auto:time', 'Next run', html`<span class="min-w-0 flex-1 truncate text-xs ${a.active ? 'text-base-700 dark:text-base-300' : 'text-base-400 dark:text-base-500'}">${a.active ? sayWhen(nextRun(a)) : 'Paused'}</span>`) : ''}
+        T.fill(root.querySelector('[data-runtime]'), html`${d.type === 'code' || a.rules.some(isTimed) || last ? html`<div class="mt-6 ${HEAD}">Runtime</div><div class="-mx-2">
+          ${a.rules.some(isTimed) ? line('auto:time', 'Next run', html`<span class="min-w-0 flex-1 truncate text-xs ${a.active ? 'text-base-700 dark:text-base-300' : 'text-base-400 dark:text-base-500'}">${a.active ? sayWhen(nextRun(a)) : 'Paused'}</span>`) : ''}
           ${last ? line('auto:time', 'Last run', text(sayWhen(last))) : ''}
         </div>` : ''}<div class="mt-3 text-[0.6875rem] text-base-400 dark:text-base-500">Created ${day(a.created)} · Updated ${day(a.updated)}</div>`);
       };
@@ -527,7 +578,7 @@ window.TDPMock.add({
         back: () => T.redraw(tab, {}),
         save() {
           if (complain(d)) return;
-          Object.assign(a, copyOf(tidy(d)), { updated: Date.now() });
+          Object.assign(a, copyOf(tidy(d)), { updated: Date.now(), token: a.token || newToken() });
           delete st.drafts[a.id];
           T.toast('Automation updated');
           T.redraw(tab);
@@ -551,7 +602,7 @@ window.TDPMock.add({
         refresh();
       });
       bindSearch(root, refresh);
-      bindFields(root, d, changed);
+      bindFields(root, d, changed, a);
       refresh();
 
       // A prompt of more than five lines starts folded, which needs its real width

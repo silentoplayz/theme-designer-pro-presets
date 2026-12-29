@@ -418,7 +418,9 @@
   };
 
   // Sidebar/ChatItem.svelte. days and made: how long ago it was last used and begun
-  const chatRow = (key, title, age, days, made, open) => `<div class="side-item${open ? ' active selected' : ''}" id="sidebar-chat-item" data-chat="${key}" data-days="${days}" data-made="${made}" draggable="true"><span class="chat-ico">${SVG.chatRound}</span><span class="label">${title}</span><span class="age">${age}</span>${CHAT_MENU}</div>`;
+  // Days since last Friday, when the automation wrote its digest
+  const FRIDAY = (new Date().getDay() + 2) % 7 || 7;
+  const chatRow = (key, title, age, days, made, open, archived) => `<div class="side-item${open ? ' active selected' : ''}" id="sidebar-chat-item" data-chat="${key}" data-days="${days}" data-made="${made}"${archived ? ' data-archived hidden' : ''} draggable="true"><span class="chat-ico">${SVG.chatRound}</span><span class="label">${title}</span><span class="age">${age}</span>${CHAT_MENU}</div>`;
   const CHAT_MENU = '<span class="chat-actions"><span class="chat-menu-btn" data-tip="More">' + SVG.moreHorizontal + '</span></span>';
 
   // The mock's pages (mock/core.js), and what draws its messages (mock/messages.js)
@@ -647,7 +649,7 @@ body { background: ${bg}; font-family: var(--app-font-family, -apple-system), Bl
    panel itself uses transition:slide{duration:250,axis:'x'}. */
 /* Sidebar.svelte on dev: the expanded panel is solid bg-base-50
    dark:bg-base-950, with text-base-700 / base-300 at text-[0.8125rem] */
-.sidebar-panel { width: 245px; flex-shrink: 0; background: ${sidebarBg}; border-right: 1px solid ${borderSubtle}; padding: 2px 0 0; font-size: 0.8125rem; line-height: 1.25rem; display: flex; flex-direction: column; overflow: hidden; transition: width 250ms ease, opacity 150ms ease; }
+.sidebar-panel { width: var(--sidebar-width, 245px); flex-shrink: 0; background: ${sidebarBg}; border-right: 1px solid ${borderSubtle}; padding: 2px 0 0; font-size: 0.8125rem; line-height: 1.25rem; display: flex; flex-direction: column; overflow: hidden; transition: width 250ms ease, opacity 150ms ease; }
 /* min-width:0 is required — flex items default to min-width:auto, which would
    floor the panel at its nowrap content width and defeat width:0 */
 .app.collapsed .sidebar-panel { width: 0; min-width: 0; padding-left: 0; padding-right: 0; border-right-width: 0; opacity: 0; pointer-events: none; }
@@ -678,7 +680,7 @@ body { background: ${bg}; font-family: var(--app-font-family, -apple-system), Bl
 .brand .brand-name { flex: 1; padding: 0 2px; font-size: 0.875rem; font-weight: 400; color: ${isLight ? 'var(--color-base-700)' : 'var(--color-base-200)'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand .panel-icon { width: 1.875rem; height: 1.875rem; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: ${textMuted}; }
 .brand .panel-icon svg { width: 1rem; height: 1rem; }
-.brand .brand-bell { width: 1.875rem; height: 1.875rem; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: ${textMuted}; cursor: pointer; transition: background 0.15s; }
+.brand .brand-bell { position: relative; width: 1.875rem; height: 1.875rem; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: ${textMuted}; cursor: pointer; transition: background 0.15s; }
 .brand .brand-bell svg { width: 1rem; height: 1rem; }
 .brand-dot:hover, .brand .panel-icon:hover, .brand .brand-bell:hover { background: ${navHover}; }
 .side-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; margin: 0 4px; border-radius: 12px; color: ${textSoft}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.8125rem; line-height: 1.25rem; }
@@ -765,7 +767,7 @@ nav.is-new .nav-chat-menu { display: none; }
 
 /* the sidebar's inbox: the bell swaps the rows for the notifications */
 .sidebar-panel.inbox > .side-scroll { display: none; }
-.side-inbox { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: ${isLight ? 'var(--color-base-600)' : 'var(--color-base-300)'}; }
+.side-inbox { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .side-inbox[hidden] { display: none; }
 .brand .brand-bell.on { background: ${navHover}; }
 /* ModelControls.svelte: a w-70 dropdown, at most 21rem tall */
@@ -1113,7 +1115,7 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
       <div class="side-section open" data-section-id="pinned">
         <div class="side-section-body">
           ${chatRow('brand', 'Brand palette v2', '2w', 14, 40)}
-          ${chatRow('digest', 'Weekly theme digest', '3w', 21, 28)}
+          ${chatRow('digest', 'Weekly theme digest', FRIDAY < 7 ? FRIDAY + 'd' : '1w', FRIDAY, FRIDAY)}
         </div>
       </div>
       <div class="side-section open" data-section-id="teams"><div class="side-section-body"></div></div>
@@ -1134,11 +1136,11 @@ ${opts.canvasScript ? '<canvas id="owui-theme-canvas-bg" style="position:fixed;t
           ${chatRow('gradient', 'Gradient inspiration', '3d', 3, 3)}
           ${chatRow('transparency', 'See-through panels', '4d', 4, 33)}
           ${chatRow('notes', 'Preset gallery notes', '6d', 6, 6)}
-          ${(PAGES.contents.chats || []).filter((chat) => !chat.folder).map((chat) => chatRow(chat.key, chat.title, chat.days < 7 ? chat.days + 'd' : Math.floor(chat.days / 7) + 'w', chat.days, chat.made)).join('')}
+          ${(PAGES.contents.chats || []).filter((chat) => !chat.folder).map((chat) => chatRow(chat.key, chat.title, chat.days < 7 ? chat.days + 'd' : Math.floor(chat.days / 7) + 'w', chat.days, chat.made, false, chat.archived)).join('')}
         </div>
       </div>
     </div>
-    <div class="side-inbox" id="side-inbox" hidden>No notifications found.</div>
+    <div class="side-inbox" id="side-inbox" hidden></div>
     <div class="side-foot"><div class="side-user" id="side-user" role="button" aria-label="User menu"><span class="avatar-wrap"><span class="avatar"></span><span class="status-dot"></span></span> <span data-me>You</span></div></div>
   </div>
   <main>
@@ -1368,7 +1370,7 @@ ${DRAW.script()}
       html: user('How does the 12-step gray ramp work?') +
         ai('Response Speed: 112.6 t/s | Total Duration: 3.1s | Eval Count: 301 | Session: 2410 tokens',
           '<p>Each mode generates twelve <code>--color-base-*</code> steps from a single OKLCH base. Tables inherit the palette too:</p>' +
-          draw.table(['Step', 'Lightness', 'Typical use'], [['<code>50</code>', '98%', 'Light backgrounds'], ['<code>850</code>', '27%', 'Bubbles, panels'], ['<code>950</code>', '16%', 'Sidebar']]) +
+          draw.table(['Step', 'Lightness', 'Typical use'], [['<code>50</code>', '98%', 'Light backgrounds'], ['<code>850</code>', '27%', 'Bubbles, panels'], ['<code>950</code>', '14%', 'Sidebar']]) +
           '<p>Lowering the <b>lightness</b> below its 20% default slides the whole ramp darker. Raising it lifts the background while the lightest step stays put, so text keeps its contrast all the way up.</p>',
           ['Why OKLCH instead of HSL for the ramp?',
            'How do I keep contrast accessible across all twelve steps?',
@@ -1449,7 +1451,7 @@ ${DRAW.script()}
       html: user('Summarize what changed in the gallery this week.') +
         ai('Response Speed: 102.6 t/s | Total Duration: 2.1s | Eval Count: 204 | Session: 1688 tokens',
           '<p>A busy week:</p>' +
-          '<ul><li><b>Koi Pond</b> and <b>Midsummer</b> joined the themes</li>' +
+          '<ul><li><b>Koi Pond</b> and <b>Midsummer</b> got a new version</li>' +
           '<li>Twelve Canvas FX now <b>follow your theme</b></li>' +
           '<li>The Studio can tune an animation\\'s own settings</li></ul>',
           null)
@@ -2044,7 +2046,7 @@ ${DRAW.script()}
       el.style.width = ctx.width + 'px';
       var st = ctx.status();
       el.innerHTML =
-        '<button type="button" class="mi who" data-act="do:profile"><span class="ico"><span class="avatar"></span></span><span class="label" data-me>You</span><span class="active-users" data-tip="Active Users"><i></i>1</span></button>' +
+        '<button type="button" class="mi who" data-act="do:profile"><span class="ico"><span class="avatar"></span></span><span class="label" data-me>You</span><span class="active-users" data-tip="Active Users"><i></i>' + (window.__tdpActive ? window.__tdpActive() : 4) + '</span></button>' +
         (!has('User Status') ? '' : st
           ? '<button type="button" class="mi status" data-act="do:status"><span class="ico">' + st.emoji + '</span><span class="label">' + st.text + '</span><span class="clear" data-act="do:clear-status" data-tip="Clear status">' + I.xMark + '</span></button>'
           : '<button type="button" class="mi status" data-act="do:status"><span class="ico">' + I.emojiFace + '</span><span class="label">Update your status</span></button>') +
@@ -2140,10 +2142,12 @@ ${DRAW.script()}
     });
   }
 
-  function chatAct(row, act, el) {
+  window.__tdpChatDo = chatAct;
+  function chatAct(row, act, el, many) {
     var chats = side.querySelector('[data-section-id="chats"] .side-section-body');
-    if (act === 'rename') rename(row);
-    else if (act === 'unread') {
+    // The list is sorted when the name is there: Chrome takes the focus from a field that moves
+    if (act === 'rename') { rename(row); return; }
+    if (act === 'unread') {
       if (!row.querySelector('.unread-dot')) row.insertAdjacentHTML('afterbegin', '<span class="unread-dot"></span>');
       row.classList.add('unread');
     } else if (act === 'pin') {
@@ -2160,12 +2164,15 @@ ${DRAW.script()}
       var folder = side.querySelector('.side-folder[data-id="' + el.dataset.folder + '"]');
       if (folder) folder.querySelector('.folder-children').appendChild(row);
     } else if (act === 'move-out') chats.prepend(row);
-    else if (act === 'archive' || act === 'delete') {
+    // 'drop' is Delete with Shift held, or of several that were asked about together
+    else if (act === 'archive' || act === 'delete' || act === 'drop') {
       var gone = function () {
         if (row.dataset.chat === window.__tdpChat.key()) window.__tdpOpenChat('new');
-        if (act === 'delete') row.remove();
-        else if (!row.toggleAttribute('data-archived')) chats.prepend(row);
+        var on = act === 'archive' && row.toggleAttribute('data-archived');
+        if (act !== 'archive') row.remove();
+        else if (!on) chats.prepend(row);
         changed();
+        if (act === 'archive' && !many) window.__tdpPages.toast(on ? 'Chat archived.' : 'Chat unarchived.');
       };
       // DeleteConfirmDialog.svelte: Delete asks first, Archive doesn't
       if (act === 'delete' && window.__tdpDialogs) window.__tdpDialogs.confirm('Delete chat?', 'This will delete ' + row.querySelector('.label').textContent + '.', gone);
@@ -2190,6 +2197,9 @@ ${DRAW.script()}
     var input = document.createElement('input');
     input.className = 'rename';
     input.value = old;
+    input.setAttribute('aria-label', 'Rename');
+    // Its text can be marked with the mouse then
+    row.draggable = false;
     label.hidden = true;
     label.after(input);
     row.classList.add('menu-open');
@@ -2207,6 +2217,7 @@ ${DRAW.script()}
       input.remove();
       label.hidden = false;
       row.classList.remove('menu-open');
+      row.draggable = true;
       changed();
     }
     input.addEventListener('keydown', function (e) {
@@ -2517,6 +2528,7 @@ ${DRAW.script()}
     sidebar.classList.toggle('inbox', on);
     bell.classList.toggle('on', on);
     document.getElementById('side-inbox').hidden = !on;
+    window.dispatchEvent(new CustomEvent('tdp:inbox', { detail: on }));
   });
 
   // ---- Modals: modal fixed inset-0 bg-base-1000/45 dark:bg-base-1000/60 ----
@@ -2656,7 +2668,7 @@ ${DRAW.script()}
       var on = sel === id, dot = id.slice(2) === 'Themes' && id[0] === designer.of;
       return '<button type="button" class="set-item' + (on ? ' active' : '') + '"' + (on ? ' aria-current="page"' : '') + ' data-tab="' + id + '">' + (D['set:' + id] || '') + '<span>' + (label || id.slice(2)) + '</span>' + (dot ? '<i class="set-dot" data-tip="In use"></i>' : '') + '</button>';
     }
-    function has(id) { return (id !== 'p:Personalization' || window.__tdpPages.has('Memories')) && (id !== 'p:Usage' || window.__tdpPages.shown('Settings/Usage')) && (id !== 'a:Teams' || window.__tdpPages.has('Teams')) && (!q || id.replace(/^[pa]:/, '').toLowerCase().indexOf(q) !== -1); }
+    function has(id) { return (id !== 'p:Personalization' || window.__tdpPages.has('Memories')) && (id !== 'p:Usage' || window.__tdpPages.shown('Settings/Usage')) && (id !== 'a:Teams' || window.__tdpPages.has('Teams')) && (!q || id.replace(/^[pa]:/, '').toLowerCase().indexOf(q) !== -1 || window.__tdpDialogs.finds(id, q)); }
     var out = '';
     NAV.forEach(function (group) {
       var legacy = LEGACY.filter(has), open = !!q || LEGACY.indexOf(sel) !== -1;

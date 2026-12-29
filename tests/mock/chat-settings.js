@@ -24,6 +24,18 @@ async function ask(t, frame, question) {
 const LAST = '.message-listitem:last-child .branch:not([hidden]) ';
 
 module.exports = {
+  async 'Auto-Copy Response to Clipboard copies a reply once it is there, and only then'(t) {
+    const frame = await t.mock(), copied = () => frame.locator('[data-sonner-toast]', { hasText: /cop/i }).count();
+    await frame.evaluate(() => { const copy = document.execCommand.bind(document); window.__copies = 0; document.execCommand = (name) => { if (name === 'copy') window.__copies += 1; return copy(name); }; if (navigator.clipboard) navigator.clipboard.writeText = async () => { window.__copies += 1; }; });
+    await ask(t, frame, 'Which accent goes with teal?');
+    await quiet(t, frame);
+    t.is('without it', await frame.evaluate(() => window.__copies), 0);
+    await prefer(frame, { 'Chat/Auto-Copy Response to Clipboard': true });
+    await ask(t, frame, 'And with gray?');
+    await quiet(t, frame);
+    await t.until('the notice', async () => (await copied()) > 0 || 'none');
+  },
+
   async 'Chat Direction turns messages and the message box around, but not the text in them'(t) {
     let frame = await t.mock();
     const bubble = '.user-message .bubble-row > div', name = '.chat-assistant', face = '.message-listitem img.assistant-message-profile-image';
@@ -89,7 +101,10 @@ module.exports = {
     const settings = async () => { await frame.evaluate(() => window.__tdpDialogs.settings('p:Preferences')); const { width } = await box(frame, form); await frame.click('.set-back'); return width; };
     // The window is made wide enough for a difference
     await frame.evaluate(() => { document.querySelector('.panel-icon').click(); });
+    const first = (await box(frame, row)).width;
+    await prefer(frame, { 'Chat/Widescreen Mode': false });
     const start = { row: (await box(frame, row)).width, input: (await box(frame, input)).width, form: await settings() };
+    if (first <= start.row) throw new Error('it is not on from the start');
     await prefer(frame, { 'Chat/Widescreen Mode': true });
     const wider = async (what) => {
       const now = { row: (await box(frame, row)).width, input: (await box(frame, input)).width, form: await settings() }, room = (await box(frame, '#messages-container')).width;

@@ -1814,11 +1814,11 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   background: transparent;
 }
 
-/* Beside the message box, which ends in the middle of a wide window */
+/* Above the message box, which goes from side to side. The mock isn't zoomed, but the box is */
 .preview-box {
   position: absolute;
   right: 16px;
-  bottom: 16px;
+  bottom: calc(128px / var(--zoom));
   z-index: 10;
   width: 272px;
   padding: 10px;
@@ -1829,8 +1829,6 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   border-radius: var(--r-md);
   box-shadow: 0 12px 40px oklch(0 0 0 / 0.5);
 }
-/* Above it where there is no room beside it. The mock isn't zoomed, but the box is */
-@media (max-width: 1899px) { .preview-box { bottom: calc(128px / var(--zoom)); } }
 .preview-head { display: flex; align-items: center; gap: 6px; }
 .preview-head .preview-label { margin-right: auto; }
 .preview-body { display: grid; gap: 12px; padding: 10px 4px 4px; }

@@ -17,7 +17,7 @@ People copy from these files, so everything in them has to be true and has to wo
 | `knowledge/<name>/` | a knowledge base with its files | `_about.md` |
 | `channels/*.md` | what was said in a channel before today | `people`, `unread`, `private: yes`. With `access` it is a channel by permissions, not by members |
 | `folders/*.md` | a folder, its text is the description | `name`, `icon`, `summary`, `access`, `knowledge`, `statuses` of its tasks, if they aren't Open WebUI's own |
-| `chats/*.md` | a chat | `title`, `folder`, `days`, `made`, and `access` if it is shared |
+| `chats/*.md` | a chat | `title`, `folder`, `days`, `made`, `access` if it is shared, and `archived: yes` if it is under Settings > Archived Chats |
 | `tasks/*.md` | a task, its text is the description | `title`, `folder`, `number`, `status`, `priority`, `by`, `for`, `due` in days from today, `tags`, `age`, `made`, `since` for how long it has had its status |
 | `teams/*.md` | a team, its text is the description | `name`, `code`, `icon`, `parent`, `private: yes`, `by`, `made`, `owners`, `members`, and `pinned: folder Theme work` from what it has access to |
 

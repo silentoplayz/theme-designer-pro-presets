@@ -1,7 +1,7 @@
 ---
 title: Make the small gray text easier to read in Light
 folder: theme-work
-number: 33
+number: 34
 status: todo
 priority: urgent
 by: Priya Nair

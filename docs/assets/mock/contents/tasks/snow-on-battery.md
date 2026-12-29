@@ -1,7 +1,7 @@
 ---
 title: Snow uses too much battery on the old laptop
 folder: canvas-fx
-number: 8
+number: 9
 status: in_progress
 priority: high
 by: Mia Chen

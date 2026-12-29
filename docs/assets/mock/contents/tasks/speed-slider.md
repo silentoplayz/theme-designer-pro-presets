@@ -1,7 +1,7 @@
 ---
 title: A slider for the speed of our dots
 folder: canvas-fx
-number: 9
+number: 10
 status: todo
 priority: medium
 by: You

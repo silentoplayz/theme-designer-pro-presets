@@ -44,8 +44,8 @@ What made mine three times as fast: draw the glow once into a small canvas, then
 Is there one that knows how long the chat is?
 
 ## Jonas Weber, 83d 19:46
-Put `context` in the script, and it's sent the number of messages and tokens. The sunflower in our lab grows that way.
-+ 🌻 2 mine
+Put `context` in the script, and it's sent the number of messages and tokens. **Context Mushroom Farm** grows that way.
++ 🍄 2 mine
 
 ## Jonas Weber, 7d 18:20
 I've cleaned up our guide. Messages, settings and speed are a page each: **Canvas FX guide** under [Knowledge](/workspace/knowledge)

@@ -33,4 +33,4 @@ Open WebUI has one scale of grays, `base-0` to `base-1000`, and builds everythin
 - Most of the scale is turned around between the modes, so write both: 800 for a border in Dark is 100 in Light
 - `var(--tdp-accent)` is the theme's own color, and there are `--tdp-accent-2` and `--tdp-accent-3`
 
-> Our palette as hex colors, for slides and logos: I had it written out in [a chat](/chats/ramp-in-python).
+> Our palette as hex colors, for slides and logos: it's written out in [a chat](/chats/ramp-in-python).

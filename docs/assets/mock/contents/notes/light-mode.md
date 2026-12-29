@@ -1,7 +1,7 @@
 ---
 title: Light mode without the washed-out look
 by: Mia Chen
-access: team Design write, team Accessibility
+access: public, team Design write, team Accessibility
 age: 27d
 made: 214d
 tags: color

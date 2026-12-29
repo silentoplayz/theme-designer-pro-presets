@@ -194,6 +194,7 @@ module.exports = {
     await ready(t, frame);
     t.is('the code of the clone', await frame.inputValue(FIELD) === text, true);
     await frame.click('[data-save]');
+    await frame.click('.confirm-panel .cf-btn.yes');
     await frame.click('[data-do="back"]');
     t.is('the rows', await row.count(), 2);
   },
@@ -226,6 +227,8 @@ module.exports = {
     frame = await t.open('workspace', { kind: 'knowledge' });
     await frame.locator('[data-row]', { hasText: 'Team handbook' }).click();
     await frame.click('[data-do="file:who.md"]');
+    t.is('it is drawn first', await frame.locator('[data-prose] h1').count(), 1);
+    await frame.click('[data-do="indexed:1"]');
     t.is('it can be read only', await frame.evaluate(() => document.querySelector('.code-editor textarea').readOnly), true);
     await frame.click('[data-do="editFile"]');
     await t.page.keyboard.type('New ');

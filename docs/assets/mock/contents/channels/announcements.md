@@ -5,7 +5,7 @@ access: public, Mia Chen write, group Reviewers write
 ## Mia Chen, 361d 09:00
 **One theme for every month**
 
-On the first Monday you'll find new colors here. You don't have to do anything. If you'd rather keep yours, pick a theme in **Settings**, under **Themes**, and ours won't touch it. The plan: [A year of themes](/artifacts/seasons)
+Around the first Monday you'll find new colors here. You don't have to do anything. If you'd rather keep yours, pick a theme in **Settings**, under **Themes**, and ours won't touch it. The plan: [A year of themes](/artifacts/seasons)
 + 🎉 3 mine
 
 ## You, 268d 08:45
@@ -38,7 +38,7 @@ Open WebUI is away for a few minutes. Your chats and themes stay. If your page l
 Everything is where it was. If something isn't, write to [help](/channels/help).
 + 🎉 4 mine
 
-## Mia Chen, 12d 09:00
+## Mia Chen, 22d 09:00
 **Winter theme**
 
 Snow, warm windows and a fox, until the first Monday of January. If your laptop doesn't like it, turn off **Canvas FX** in your own theme and keep the colors.

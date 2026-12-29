@@ -9,6 +9,19 @@ async function choose(frame, name, label) {
   await pick(frame, label);
 }
 
+const fs = require('fs');
+const menu = async (frame, button, label) => { await frame.locator(button).click(); await frame.locator('.tdp-menu .mi', { hasText: label }).last().click(); };
+// What a click lets out, as text
+async function download(t, act) {
+  const [file] = await Promise.all([t.page.waitForEvent('download'), act()]);
+  return { name: file.suggestedFilename(), data: fs.readFileSync(await file.path()) };
+}
+async function give(t, act, files) {
+  const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), act()]);
+  await chooser.setFiles(files);
+}
+const file = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(text) });
+
 module.exports = {
   async 'search, filter and sort change the list and its count, and a new mode keeps them'(t) {
     let frame = await t.open('workspace', { kind: 'prompts' });
@@ -187,5 +200,144 @@ module.exports = {
     await launcher().click();
     await frame.getByRole('button', { name: /^Production/ }).click();
     t.is('its version in the editor', await frame.locator('.tdp-menu [role="menuitemradio"]').getAttribute('aria-label'), 'Production');
+  },
+  async 'files of a knowledge base go into folders and back by dragging, by hand and from the outside'(t) {
+    let frame = await t.open('workspace', { kind: 'knowledge' });
+    await row(frame, 'Team handbook').click();
+    await menu(frame, '[data-do="addMenu"]', 'New directory');
+    await t.page.keyboard.type('Who we are');
+    await t.page.keyboard.press('Enter');
+    const at = () => frame.locator('[data-dir]', { hasText: 'Who we are' }), rows = () => frame.evaluate(() => [...document.querySelectorAll('[data-entry]')].map((e) => `${(parseInt(e.style.paddingLeft) - 8) / 16} ${e.querySelector('.truncate').textContent}`));
+    const start = (await rows()).filter((name) => name !== '0 who.md');
+    await frame.locator('[data-entry="who.md"]').dragTo(at());
+    await t.until('the file in the folder', async () => (await rows()).includes('1 who.md') || rows());
+    frame = await t.mode('light');
+    await frame.locator('[data-entry$="/who.md"]').dragTo(frame.locator('[data-drop=""]'));
+    await t.until('the file at the top again', async () => (await rows()).includes('0 who.md') || rows());
+    // From the desktop
+    await at().evaluate((at) => {
+      const data = new DataTransfer();
+      data.items.add(new File(['# Away'], 'away.md'));
+      ['dragover', 'drop'].forEach((type) => at.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })));
+    });
+    await t.until('the dropped file', async () => (await rows()).includes('1 away.md') || rows());
+    await at().locator('[aria-label="More"]').click();
+    await pick(frame, 'Delete folder');
+    await frame.click('.confirm-panel input');
+    await frame.click('.confirm-panel .cf-btn.yes');
+    t.is('only the folder is gone', (await rows()).sort(), [...start.filter((name) => !name.includes('Who we are')), '0 who.md', '0 away.md'].sort());
+  },
+  async 'a folder can’t go into itself, and a name can’t be there twice'(t) {
+    const frame = await t.open('workspace', { kind: 'knowledge' });
+    await row(frame, 'Theme Designer Pro handbook').click();
+    await frame.click('[data-dir] [aria-label="More"]');
+    await pick(frame, 'New folder');
+    await t.page.keyboard.type('Old');
+    await t.page.keyboard.press('Enter');
+    const inner = frame.locator('[data-dir]', { hasText: 'Old' });
+    await frame.locator('[data-dir]', { hasText: 'For admins' }).dragTo(inner);
+    t.is('where it is', await frame.locator('[data-dir]', { hasText: 'For admins' }).evaluate((e) => e.style.paddingLeft), '8px');
+    await frame.click('[data-entry="troubleshooting.md"] [aria-label="More"]');
+    await pick(frame, 'Rename');
+    await frame.fill('[data-naming]', 'designer-tour.md');
+    await t.page.keyboard.press('Enter');
+    t.is('the name', await frame.locator('[data-entry="troubleshooting.md"]').count(), 1);
+  },
+  async 'a saved change is a version, and an older one can be read, compared and made the live one'(t) {
+    let frame = await t.open('workspace', { kind: 'prompts' });
+    await row(frame, 'Weekly summary').click();
+    const text = () => frame.inputValue('[data-bind="text"]'), was = await text();
+    await frame.fill('[data-bind="text"]', was + '\nIn German.');
+    await frame.fill('[data-note]', 'In German');
+    await frame.click('[data-save]');
+    const versions = async () => { await frame.click('[data-do^="version:"]'); return frame.locator('.tdp-menu [role="menuitemradio"]'); };
+    t.is('the versions', [await (await versions()).count(), await frame.locator('.tdp-menu [role="menuitemradio"]').first().innerText().then((s) => s.includes('In German'))], [3, true]);
+    await frame.locator('.tdp-menu [role="menuitemradio"]').nth(1).click();
+    frame = await t.mode('light');
+    t.is('the one before', [await text(), await frame.evaluate(() => document.querySelector('[data-bind="text"]').readOnly)], [was, true]);
+    await frame.click('[data-do="compare"]');
+    t.is('what was added', await frame.locator('.ver-diff .add .line').allInnerTexts(), ['In German.']);
+    await frame.click('[data-do="setLive"]');
+    t.is('the live one', await text(), was);
+    await (await versions()).first().waitFor();
+    await frame.locator('.tdp-menu [aria-label="More Options"]').first().click();
+    await pick(frame, 'Delete');
+    await frame.click('.confirm-panel .cf-btn.yes');
+    t.is('one less', await (await versions()).count(), 2);
+  },
+  async 'what is exported can be imported again'(t) {
+    const frame = await t.open('workspace');
+    const one = await download(t, () => choose(frame, 'Color Coach', 'Export')), [model] = JSON.parse(one.data);
+    t.is('the model', [model.id, model.base_model_id, model.params.temperature, /^color-coach-\d+\.json$/.test(one.name)], ['color-coach', 'preview-model', 0.6, true]);
+    await give(t, () => menu(frame, '[data-do="createMenu"]', 'Import JSON'), file('m.json', JSON.stringify([{ ...model, id: 'color-twin', name: 'Color Twin' }])));
+    await row(frame, 'Color Twin').click();
+    t.is('its tools', await frame.locator('[data-part="tools"]').innerText().then((s) => s.includes('Contrast Meter, Palette Export')), true);
+    await t.open('workspace', { kind: 'skills' });
+    const skill = await download(t, () => choose(frame, 'Contrast check', 'Export .skill'));
+    await give(t, () => menu(frame, '[data-do="createMenu"]', /^Import$/), { name: skill.name, mimeType: 'application/zip', buffer: skill.data });
+    await frame.locator('[data-skill="0:id"]').fill('contrast-twin');
+    await frame.locator('[data-skill="0:name"]').fill('Contrast twin');
+    await frame.click('[data-do="importSkills"]');
+    await row(frame, 'Contrast twin').click();
+    t.is('the text of the skill', await frame.inputValue('.code-editor textarea'), t.contents.workspace.skills.find((it) => it.name === 'Contrast check').text);
+    await t.open('workspace', { kind: 'prompts' });
+    await give(t, () => menu(frame, '[data-do="createMenu"]', 'Import JSON'), file('p.json', 'no json'));
+    await t.until('a word on the wrong file', async () => (await frame.locator('[data-sonner-toast]').allInnerTexts()).some((s) => s.includes('Invalid JSON file')) || 'none');
+  },
+  async 'model controls are made in a dialog that a new mode keeps, and sorted by dragging and with the arrow keys'(t) {
+    let frame = await t.open('workspace');
+    await row(frame, 'Color Coach').click();
+    for (const name of ['Thinking', 'Mood', 'Length']) {
+      await frame.click('[data-do="control"]');
+      await frame.fill('[aria-label="Control name"]', name);
+      if (name === 'Mood') frame = await t.mode('light');
+      t.is('Apply without an option', await frame.isDisabled('[data-do="applyControl"]'), true);
+      await frame.fill('[aria-label="Option name"]', 'Low');
+      await frame.fill('[aria-label="Custom Parameter Name"]', 'temperature');
+      await frame.fill('[aria-label="Custom Parameter Value"]', '0.2');
+      await frame.click('[data-do="applyControl"]');
+    }
+    const order = () => frame.locator('[data-sort] [aria-label^="Edit "]').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label').slice(5)));
+    await frame.locator('[aria-label="Reorder Length"]').dragTo(frame.locator('[aria-label="Reorder Thinking"]'), { targetPosition: { x: 10, y: 3 } });
+    t.is('after dragging', await order(), ['Length', 'Thinking', 'Mood']);
+    await frame.locator('[aria-label="Reorder Length"]').press('ArrowDown');
+    t.is('after the arrow key', await order(), ['Thinking', 'Length', 'Mood']);
+    await frame.click('[data-do="fold:json"]');
+    t.is('in the JSON', Object.entries(JSON.parse(await frame.inputValue('[data-json]')).params.model_controls).map(([key, c]) => [key, c.options.low.params.temperature]), [['thinking', 0.2], ['length', 0.2], ['mood', 0.2]]);
+  },
+  async 'a skill has files and folders beside its own, and they are kept with Save'(t) {
+    const frame = await t.open('workspace', { kind: 'skills' });
+    await row(frame, 'Theme changelog').click();
+    await frame.click('[data-do="newFile"]');
+    await t.page.keyboard.type('example.md');
+    await t.page.keyboard.press('Enter');
+    await frame.locator('.code-editor textarea').fill('# Example');
+    await menu(frame, '[data-do="skillMenu"]', 'New Folder');
+    await t.page.keyboard.type('docs');
+    await t.page.keyboard.press('Enter');
+    await frame.locator('[data-entry="example.md"]').dragTo(frame.locator('[data-dir]'));
+    await frame.click('[data-save]');
+    await frame.click('[data-do="back"]');
+    await row(frame, 'Theme changelog').click();
+    await frame.click('[data-dir] [data-walk]');
+    await frame.click('[data-entry$="/example.md"] [data-walk]');
+    await frame.click('[data-do="preview"]');
+    t.is('its heading', await frame.locator('[data-prose] h1').innerText(), 'Example');
+  },
+  async 'a name in another language, and what Shift puts into the rows'(t) {
+    const frame = await t.open('workspace');
+    await row(frame, 'Release Writer').click();
+    await frame.selectOption('[data-language]', 'de-DE');
+    await frame.fill('[data-local="name"]', 'Notizen');
+    t.is('the language is marked', await frame.locator('[data-language] option:checked').innerText().then((s) => s.trim()), 'German (Deutsch)');
+    await frame.selectOption('[data-language]', '');
+    t.is('the name', await frame.inputValue('[data-bind="name"]'), 'Release Writer');
+    t.is('the mark', await frame.locator('[data-language] option[value="de-DE"]').textContent(), 'German (Deutsch) *');
+    await frame.click('[data-save]');
+    await t.page.keyboard.down('Shift');
+    await row(frame, 'Release Writer').locator('[aria-label="Hide"]').click();
+    await row(frame, 'Release Writer').locator('[aria-label="Show"]').waitFor();
+    await t.page.keyboard.up('Shift');
+    await row(frame, 'Release Writer').locator('[aria-label="More"]').waitFor();
   },
 };

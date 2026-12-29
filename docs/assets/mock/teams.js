@@ -121,7 +121,7 @@ window.TDPMock.add({
       return to === null || to === undefined || to === dragged || find(dragged).parent === to || (to && (roleOf(find(to)) !== 'owner' || under(to, dragged))) ? null : { to, row };
     }
     const light = (row) => side.querySelectorAll('.team-row.over').forEach((x) => { if (x !== row) x.classList.remove('over'); });
-    on(side, 'dragstart', '.team-row', (row, e) => { dragged = row.dataset.chat.slice(5); e.dataTransfer.setData('text/plain', find(dragged).name); e.dataTransfer.effectAllowed = 'move'; });
+    on(side, 'dragstart', '.team-row', (row, e) => { dragged = row.dataset.chat.slice(5); T.drag.start(e, { type: 'team', id: dragged, label: find(dragged).name, icon: teamIcon(find(dragged), 'size-3.5'), row }); });
     side.addEventListener('dragover', (e) => { const hit = landing(e); light(hit && hit.row); if (hit) { e.preventDefault(); if (hit.row) hit.row.classList.add('over'); } });
     side.addEventListener('drop', (e) => {
       const hit = landing(e);

@@ -4,7 +4,7 @@ unread: 3
 ---
 ## You, 402d 09:20
 Open WebUI is up. I've installed Theme Designer Pro on it too, so we don't all have to look at the same gray. The designer is in **Settings > Themes**.
-+ 🎉 3
++ 🎉 1
 
 ## Mia Chen, 402d 09:26
 I've been waiting for this one. Can I break it?
@@ -50,7 +50,7 @@ Hi, I'm Omar. I like things that move, so you'll mostly find me in [canvas-fx](/
 + 👋 4 mine
 
 ## You, 142d 11:02
-New people start on Monday. Please send them to [Questions new people ask](/notes/questions) and not to each of us in turn.
+New people start this week. Please send them to [Questions new people ask](/notes/questions) and not to each of us in turn.
 + 👍 3
 
 ## Sofia Rossi, 138d 10:12
@@ -70,7 +70,11 @@ If your fan gets loud, it's probably the animation and not the model. Turn off *
 ### Priya Nair, 61d 15:58
 It was the 40 open tabs. But good to know.
 
-## Priya Nair, 14d 16:30
+## Mia Chen, 22d 09:05
+Snow until January, by popular demand. It's [ASCII Snow Village](/themes/ascii_snow_village). Wait for the fox.
++ 🦊 3 mine, ❄️ 2
+
+## Priya Nair, 21d 16:30
 Theme week starts on Monday. One theme a day, and in the evening everybody gives points:
 
 | Day | Theme |
@@ -81,10 +85,6 @@ Theme week starts on Monday. One theme a day, and in the evening everybody gives
 | Thursday | [Rosé Pine](/themes/rose_pine) |
 | Friday | [The Cyanotype](/themes/the_cyanotype) |
 + 🙌 3 mine
-
-## Mia Chen, 12d 09:05
-Snow until January, by popular demand. It's [ASCII Snow Village](/themes/ascii_snow_village). Wait for the fox.
-+ 🦊 3 mine, ❄️ 2
 
 ## Priya Nair, 9d 09:12
 Koi Pond won, with 4.6 of 5 points. [The charts](/artifacts/theme-week-charts), and [what people wrote](/notes/theme-week)

@@ -14,7 +14,7 @@ window.TDPMock.contents = {
    "made": 385920,
    "folder": "canvas-fx",
    "access": {
-    "open": false,
+    "open": true,
     "write": false,
     "people": {
      "team:motion": "write",
@@ -35,7 +35,7 @@ window.TDPMock.contents = {
    "made": 361440,
    "folder": "help-desk",
    "access": {
-    "open": false,
+    "open": true,
     "write": false,
     "people": {
      "team:support": "write"
@@ -55,7 +55,7 @@ window.TDPMock.contents = {
    "made": 269280,
    "folder": "theme-work",
    "access": {
-    "open": false,
+    "open": true,
     "write": false,
     "people": {
      "team:design": "write",
@@ -97,7 +97,7 @@ window.TDPMock.contents = {
    "made": 495360,
    "folder": "theme-work",
    "access": {
-    "open": false,
+    "open": true,
     "write": false,
     "people": {
      "group:editors": "write"
@@ -126,7 +126,7 @@ window.TDPMock.contents = {
     "writing"
    ],
    "readOnly": false,
-   "md": "What we had on, and why we took it off again. Newest first.\n\n## Autumn\n\nBack to **Teal**, with a chroma of 20 instead of 30. The stronger one looked great in screenshots and tired everyone out by Thursday.\n\n## Late summer\n\nTwo weeks of [Ember Dunes](/themes/ascii_wallpapers_ember_dunes). Lovely at dusk, too warm for a whole workday. It's in the seasonal folder now.\n\n## Early summer\n\nFirst theme with glass panels. Two laptops got warm, so we took the blur off the sidebar and kept it on the menus. Nobody missed it.\n\n## Spring\n\nThe [Spring palette](/notes/palette). Also the first time we designed Light on its own instead of copying Dark. Should have done that from the start.\n\n## Winter\n\n[ASCII Snow Village](/themes/ascii_snow_village) for all of December. The only theme anyone ever asked us to bring back.\n\n## The first month\n\nBlack page, neon green text, three animations tried in one day. Jonas asked very politely whether he could have his own. That's how we found out about personal themes.\n\n## If we started again\n\n1. Start from a gallery theme\n2. One change a week, not five a day\n3. Ask the person who complains least. They've usually just switched it off"
+   "md": "What we had on, and why we took it off again. Newest first.\n\n## Autumn\n\nBack to **Teal**, with a chroma of 20 instead of 30. The stronger one looked great in screenshots and tired everyone out by Thursday.\n\n## Late summer\n\nTwo weeks of [Ember Dunes](/themes/ascii_wallpapers_ember_dunes). Lovely at dusk, too warm for a whole workday. It's in the seasonal folder now.\n\n## Early summer\n\nFirst theme with glass panels. Two laptops got warm with it, so we turned the blur down.\n\n## Spring\n\nOur first teal. Also the first time we designed Light on its own instead of copying Dark. Should have done that from the start.\n\n## Winter\n\n[ASCII Snow Village](/themes/ascii_snow_village) until the end of December. The only theme anyone ever asked us to bring back.\n\n## The first month\n\nBlack page, neon green text, three animations tried in one day. Jonas asked very politely whether he could have his own. That's how we found out about personal themes.\n\n## If we started again\n\n1. Start from a gallery theme\n2. One change a week, not five a day\n3. Ask the person who complains least. They've usually just switched it off"
   },
   {
    "id": "font-stacks",
@@ -177,7 +177,7 @@ window.TDPMock.contents = {
    "made": 308160,
    "folder": "theme-work",
    "access": {
-    "open": false,
+    "open": true,
     "write": false,
     "people": {
      "team:design": "write",
@@ -250,7 +250,7 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "Three numbers make a palette: **hue** is the color, **chroma** how strong it is, **lightness** how light the dark page gets. We've lived with every one of these for at least a week. The links put them on in the Studio.\n\n> The designer starts at a lightness of 20, and most of these are darker. In Light that would turn the page gray, so switch off **Same palette in both modes** first and leave Light at 20.\n\n## Quiet, for long days\n\n- **Slate**: hue 240, chroma 12, lightness 20. The one nobody notices, which is the point. [Try it](/palette/240-12-20)\n- **Teal**: hue 192, chroma 20, lightness 15. Ours since spring, see [the color study](/notes/teal). [Try it](/palette/192-20-15)\n- **Forest**: hue 150, chroma 20, lightness 14. [Try it](/palette/150-20-14)\n- **Paper**: hue 85, chroma 10, lightness 20. Made for Light. In Dark it's a warm charcoal. [Try it](/palette/85-10-20)\n\n## Warm\n\n- **Copper**: hue 40, chroma 30, lightness 15. [Try it](/palette/40-30-15)\n- **Sand**: hue 70, chroma 14, lightness 22. [Try it](/palette/70-14-22)\n- **Rose**: hue 350, chroma 20, lightness 17. [Try it](/palette/350-20-17)\n\n## Night\n\n- **Ink**: hue 255, chroma 6, lightness 12. Nearly black, with the smallest hint of blue. [Try it](/palette/255-6-12)\n- **Night sky**: hue 262, chroma 20, lightness 10. [Try it](/palette/262-20-10)\n- **Plum**: hue 310, chroma 26, lightness 14. [Try it](/palette/310-26-14)\n\n## Loud, for a screenshot or a Friday\n\n- **Terminal**: hue 145, chroma 32, lightness 8. [Try it](/palette/145-32-8)\n- **Neon**: hue 300, chroma 36, lightness 10. [Try it](/palette/300-36-10)\n\n## What we learned on the way\n\n1. Above a chroma of about 45 the page is a color, not a gray, and long texts get tiring\n2. The accent comes out of the palette by itself. At a chroma of 45 or more it's as strong as it gets, at 15 or less as quiet as it gets\n3. Going darker costs contrast, because the text gets darker along with the page. The numbers are in [Contrast in plain numbers](/notes/contrast)\n\nStarting from a company color? [Brand color to palette](/artifacts/brand-color) does the math. With more than 50 users, read `docs.openwebui.com/license` first: it counts your organization's own colors as branding, which needs an enterprise license."
+   "md": "Three numbers make a palette: **hue** is the color, **chroma** how strong it is, **lightness** how light the dark page gets. We've lived with every one of these for at least a week. The links put them on in the Studio.\n\n> The designer starts at a lightness of 20, and most of these are darker. In Light that would turn the page gray, so switch off **Same palette in both modes** first and leave Light at 20.\n\n## Quiet, for long days\n\n- **Slate**: hue 240, chroma 12, lightness 20. The one nobody notices, which is the point. [Try it](/palette/240-12-20)\n- **Teal**: hue 192, chroma 20, lightness 15. Ours since autumn, see [the color study](/notes/teal). [Try it](/palette/192-20-15)\n- **Forest**: hue 150, chroma 20, lightness 14. [Try it](/palette/150-20-14)\n- **Paper**: hue 85, chroma 10, lightness 20. Made for Light. In Dark it's a warm charcoal. [Try it](/palette/85-10-20)\n\n## Warm\n\n- **Copper**: hue 40, chroma 30, lightness 15. [Try it](/palette/40-30-15)\n- **Sand**: hue 70, chroma 14, lightness 22. [Try it](/palette/70-14-22)\n- **Rose**: hue 350, chroma 20, lightness 17. [Try it](/palette/350-20-17)\n\n## Night\n\n- **Ink**: hue 255, chroma 6, lightness 12. Nearly black, with the smallest hint of blue. [Try it](/palette/255-6-12)\n- **Night sky**: hue 262, chroma 20, lightness 10. [Try it](/palette/262-20-10)\n- **Plum**: hue 310, chroma 26, lightness 14. [Try it](/palette/310-26-14)\n\n## Loud, for a screenshot or a Friday\n\n- **Terminal**: hue 145, chroma 32, lightness 8. [Try it](/palette/145-32-8)\n- **Neon**: hue 300, chroma 36, lightness 10. [Try it](/palette/300-36-10)\n\n## What we learned on the way\n\n1. Above a chroma of about 45 the page is a color, not a gray, and long texts get tiring\n2. The accent comes out of the palette by itself. At a chroma of 45 or more it's as strong as it gets, at 15 or less as quiet as it gets\n3. Going darker costs contrast, because the text gets darker along with the page. The numbers are in [Contrast in plain numbers](/notes/contrast)\n\nStarting from a company color? [Brand color to palette](/artifacts/brand-color) does the math. With more than 50 users, read `docs.openwebui.com/license` first: it counts your organization's own colors as branding, which needs an enterprise license."
   },
   {
    "id": "pick-a-hue",
@@ -276,7 +276,7 @@ window.TDPMock.contents = {
    "title": "Questions new people ask",
    "by": "Priya Nair",
    "age": 7200,
-   "made": 204480,
+   "made": 362880,
    "folder": "help-desk",
    "access": {
     "open": true,
@@ -330,14 +330,14 @@ window.TDPMock.contents = {
     "color"
    ],
    "readOnly": false,
-   "md": "Open WebUI has one scale of grays, `base-0` to `base-1000`, and builds everything from it. A theme colors that scale. This is where the steps end up, for when you write CSS or wonder why two things change together.\n\n| Part | Dark | Light |\n|---|---|---|\n| The page | `900` | `0` |\n| Sidebar | `950` | `50` |\n| Your messages | `850` | `50` |\n| Menus | `850` | `0` |\n| Code blocks | `1000` | `0` |\n| Bold text, headings | `0` | `900` |\n| Text of an answer | `300` | `700` |\n| Quiet text | `500` | `500` |\n| Borders of menus | `800` | `100` |\n\n## In your own CSS\n\n```\n#sidebar {\n  border-right: 1px solid var(--color-base-800);\n}\n```\n\n- `var(--color-base-800)` follows the theme, a hex color doesn't\n- Most of the scale is turned around between the modes, so write both: 800 for a border in Dark is 100 in Light\n- `var(--tdp-accent)` is the theme's own color, and there are `--tdp-accent-2` and `--tdp-accent-3`\n\n> Our palette as hex colors, for slides and logos: I had it written out in [a chat](/chats/ramp-in-python)."
+   "md": "Open WebUI has one scale of grays, `base-0` to `base-1000`, and builds everything from it. A theme colors that scale. This is where the steps end up, for when you write CSS or wonder why two things change together.\n\n| Part | Dark | Light |\n|---|---|---|\n| The page | `900` | `0` |\n| Sidebar | `950` | `50` |\n| Your messages | `850` | `50` |\n| Menus | `850` | `0` |\n| Code blocks | `1000` | `0` |\n| Bold text, headings | `0` | `900` |\n| Text of an answer | `300` | `700` |\n| Quiet text | `500` | `500` |\n| Borders of menus | `800` | `100` |\n\n## In your own CSS\n\n```\n#sidebar {\n  border-right: 1px solid var(--color-base-800);\n}\n```\n\n- `var(--color-base-800)` follows the theme, a hex color doesn't\n- Most of the scale is turned around between the modes, so write both: 800 for a border in Dark is 100 in Light\n- `var(--tdp-accent)` is the theme's own color, and there are `--tdp-accent-2` and `--tdp-accent-3`\n\n> Our palette as hex colors, for slides and logos: it's written out in [a chat](/chats/ramp-in-python)."
   },
   {
    "id": "studio-to-instance",
    "title": "From the Studio to your Open WebUI",
    "by": "Priya Nair",
    "age": 23040,
-   "made": 332640,
+   "made": 362880,
    "folder": "help-desk",
    "access": {
     "open": true,
@@ -356,7 +356,7 @@ window.TDPMock.contents = {
    "title": "Theme week, the votes",
    "by": "Priya Nair",
    "age": 12960,
-   "made": 20160,
+   "made": 30240,
    "folder": "seasonal",
    "access": {
     "open": true,
@@ -369,7 +369,7 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "Five days, five themes, 24 of us. Everybody had the theme of the day on and gave it one to five points in the evening.\n\n| Day | Theme | Points | Votes |\n|---|---|---|---|\n| Monday | [Sapphire](/themes/sapphire) | 4.2 | 22 |\n| Tuesday | [Koi Pond](/themes/koi_pond) | 4.6 | 24 |\n| Wednesday | [Solar Flare](/themes/solar_flare) | 3.1 | 23 |\n| Thursday | [Rosé Pine](/themes/rose_pine) | 4.4 | 21 |\n| Friday | [The Cyanotype](/themes/the_cyanotype) | 3.8 | 19 |\n\nAs charts: [Theme week](/artifacts/theme-week-charts)\n\n## What people wrote\n\n> Koi Pond is the first animation I forgot about, and I mean that as praise.\n\n> Solar Flare is lovely for ten minutes.\n\n## Next time\n\n- [x] Ask for Dark or Light as well\n- [ ] Give each theme two days. One is too short to stop noticing it\n- [ ] Not in a week with a release"
+   "md": "Five days, five themes, nine of us. Everybody had the theme of the day on and gave it one to five points in the evening.\n\n| Day | Theme | Points | Votes |\n|---|---|---|---|\n| Monday | [Sapphire](/themes/sapphire) | 4.2 | 8 |\n| Tuesday | [Koi Pond](/themes/koi_pond) | 4.6 | 9 |\n| Wednesday | [Solar Flare](/themes/solar_flare) | 3.1 | 9 |\n| Thursday | [Rosé Pine](/themes/rose_pine) | 4.4 | 8 |\n| Friday | [The Cyanotype](/themes/the_cyanotype) | 3.8 | 7 |\n\nAs charts: [Theme week](/artifacts/theme-week-charts)\n\n## What people wrote\n\n> Koi Pond is the first animation I forgot about, and I mean that as praise.\n\n> Solar Flare is lovely for ten minutes.\n\n## Next time\n\n- [x] Ask for Dark or Light as well\n- [ ] Give each theme two days. One is too short to stop noticing it\n- [ ] Not in a week with a release"
   }
  ],
  "canvases": [
@@ -1014,7 +1014,7 @@ window.TDPMock.contents = {
   {
    "id": "layers",
    "title": "What lies over what",
-   "by": "You",
+   "by": "Jonas Weber",
    "age": 20160,
    "made": 377280,
    "folder": "canvas-fx",
@@ -2470,7 +2470,7 @@ window.TDPMock.contents = {
     "write": false,
     "people": {}
    },
-   "html": "<style>\n.tiles,.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:10px}\n.tiles b{display:block;font-size:24px;font-weight:600;line-height:1.3}.card h2{margin:0 0 10px}\nsvg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}svg text{fill:var(--soft)}\n.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}\n[data-go]{cursor:pointer}[data-go]:hover rect,[data-go]:focus-visible rect{opacity:.8}\n.heat{display:grid;grid-template-columns:34px repeat(10,1fr);gap:3px}.heat div{height:24px;border-radius:5px}.heat small{align-self:center;text-align:center}\n</style>\n<main style=\"max-width:900px\">\n<h1>Theme week</h1>\n<p>Five themes in five days, and what 24 of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>\n<div class=\"tiles\" id=\"tiles\"></div>\n<div class=\"two\">\n  <div class=\"card\"><h2>Points per theme, out of 5</h2><div id=\"bars\"></div></div>\n  <div class=\"card\"><h2>Which one would you keep?</h2><div id=\"ring\"></div></div>\n  <div class=\"card\"><h2>People on Dark, by hour</h2><div id=\"line\"></div></div>\n  <div class=\"card\"><h2>Messages while the theme was on</h2><div class=\"heat\" id=\"heat\"></div></div>\n</div>\n</main>\n<script>\nconst WEEK = [\n  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 22, keep: 4 },\n  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 24, keep: 11 },\n  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 23, keep: 1 },\n  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 21, keep: 6 },\n  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 19, keep: 2 },\n];\nconst COLORS = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'color-mix(in oklab, var(--accent) 45%, var(--card))'];\nconst DARK = [15, 14, 11, 9, 9, 10, 9, 10, 12, 16], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];\nconst MESSAGES = [[4, 14, 22, 19, 6, 12, 21, 18, 11, 5], [6, 17, 25, 23, 8, 16, 26, 22, 15, 8], [3, 11, 15, 12, 5, 8, 13, 10, 7, 2], [5, 16, 24, 21, 7, 15, 23, 20, 13, 6], [4, 12, 18, 14, 5, 9, 12, 8, 4, 1]];\nconst el = (id) => document.getElementById(id), sum = (list) => list.reduce((a, b) => a + b, 0);\nconst best = WEEK.reduce((a, b) => (b.points > a.points ? b : a)), votes = sum(WEEK.map((t) => t.votes));\nel('tiles').innerHTML = [['Winner', best.name], ['Its points', best.points.toFixed(1)], ['Votes in all', votes], ['Average', (sum(WEEK.map((t) => t.points * t.votes)) / votes).toFixed(1)]].map(([name, value]) => `<div class=\"card\"><small>${name}</small><b>${value}</b></div>`).join('');\n\nel('bars').innerHTML = `<svg viewBox=\"0 0 320 190\" role=\"group\" aria-label=\"Points per theme\">${[0, 1, 2, 3, 4, 5].map((n) => `<path d=\"M18 ${160 - n * 28}H320\" stroke=\"var(--line)\" stroke-dasharray=\"${n ? '2 4' : ''}\"/><text x=\"0\" y=\"${164 - n * 28}\">${n}</text>`).join('')}\n${WEEK.map((t, i) => `<g data-go=\"/themes/${t.theme}\" tabindex=\"0\" role=\"button\" aria-label=\"${t.name}, ${t.points} points. Put it on\"><title>${t.name}</title><rect x=\"${30 + i * 58}\" y=\"${160 - t.points * 28}\" width=\"38\" height=\"${t.points * 28}\" rx=\"5\" fill=\"${t === best ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 45%, var(--card))'}\"/><text x=\"${49 + i * 58}\" y=\"${152 - t.points * 28}\" text-anchor=\"middle\" style=\"fill:var(--text)\">${t.points.toFixed(1)}</text><text x=\"${49 + i * 58}\" y=\"178\" text-anchor=\"middle\">${t.day}</text></g>`).join('')}</svg>`;\nel('bars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.go) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); });\n\nlet from = 0;\nconst all = sum(WEEK.map((t) => t.keep)), round = 2 * Math.PI * 52;\nel('ring').innerHTML = `<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${WEEK.map((t) => `${t.name}: ${t.keep}`).join(', ')}\"><g transform=\"translate(160 75) rotate(-90)\" fill=\"none\" stroke-width=\"22\">${WEEK.map((t, i) => { const part = t.keep / all * round, at = from; from += part; return `<circle r=\"52\" stroke=\"${COLORS[i]}\" stroke-dasharray=\"${part - 2} ${round - part + 2}\" stroke-dashoffset=\"${-at}\"/>`; }).join('')}</g><text x=\"160\" y=\"74\" text-anchor=\"middle\" style=\"fill:var(--text);font-size:20px;font-weight:600\">${all}</text><text x=\"160\" y=\"90\" text-anchor=\"middle\">people</text></svg><div class=\"key\">${WEEK.map((t, i) => `<small><i style=\"background:${COLORS[i]}\"></i>${t.name} ${t.keep}</small>`).join('')}</div>`;\n\nconst x = (i) => 26 + i * 32, y = (n) => 140 - n * 5, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);\nel('line').innerHTML = `<svg viewBox=\"0 0 320 165\" role=\"img\" aria-label=\"People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}\">${[0, 12, 24].map((n) => `<path d=\"M24 ${y(n)}H320\" stroke=\"var(--line)\"/><text x=\"0\" y=\"${y(n) + 4}\">${n}</text>`).join('')}<path d=\"M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z\" fill=\"var(--accent-2)\" opacity=\".18\"/><path d=\"M${points.join('L')}\" fill=\"none\" stroke=\"var(--accent-2)\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>${DARK.map((n, i) => `<circle cx=\"${x(i)}\" cy=\"${y(n)}\" r=\"3\" fill=\"var(--card)\" stroke=\"var(--accent-2)\" stroke-width=\"2\"><title>${HOURS[i]}:00, ${n} people</title></circle><text x=\"${x(i)}\" y=\"158\" text-anchor=\"middle\">${HOURS[i]}</text>`).join('')}</svg>`;\n\nel('heat').innerHTML = `<span></span>${HOURS.map((h) => `<small>${h}</small>`).join('')}${MESSAGES.map((row, i) => `<small>${WEEK[i].day}</small>${row.map((n, h) => `<div title=\"${WEEK[i].day} ${HOURS[h]}:00, ${n} messages\" style=\"background:color-mix(in oklab, var(--accent-3) ${Math.round(8 + n / 26 * 92)}%, var(--card))\"></div>`).join('')}`).join('')}`;\n</script>"
+   "html": "<style>\n.tiles,.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:10px}\n.tiles b{display:block;font-size:24px;font-weight:600;line-height:1.3}.card h2{margin:0 0 10px}\nsvg{display:block;width:100%;height:auto;font:11px Inter,system-ui,sans-serif}svg text{fill:var(--soft)}\n.key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.key i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px}\n[data-go]{cursor:pointer}[data-go]:hover rect,[data-go]:focus-visible rect{opacity:.8}\n.heat{display:grid;grid-template-columns:34px repeat(10,1fr);gap:3px}.heat div{height:24px;border-radius:5px}.heat small{align-self:center;text-align:center}\n</style>\n<main style=\"max-width:900px\">\n<h1>Theme week</h1>\n<p>Five themes in five days, and what nine of us thought. The charts wear whatever theme is on. Click a bar to put its theme on.</p>\n<div class=\"tiles\" id=\"tiles\"></div>\n<div class=\"two\">\n  <div class=\"card\"><h2>Points per theme, out of 5</h2><div id=\"bars\"></div></div>\n  <div class=\"card\"><h2>Which one would you keep?</h2><div id=\"ring\"></div></div>\n  <div class=\"card\"><h2>People on Dark, by hour</h2><div id=\"line\"></div></div>\n  <div class=\"card\"><h2>Messages while the theme was on</h2><div class=\"heat\" id=\"heat\"></div></div>\n</div>\n</main>\n<script>\nconst WEEK = [\n  { theme: 'sapphire', name: 'Sapphire', day: 'Mon', points: 4.2, votes: 8, keep: 1 },\n  { theme: 'koi_pond', name: 'Koi Pond', day: 'Tue', points: 4.6, votes: 9, keep: 4 },\n  { theme: 'solar_flare', name: 'Solar Flare', day: 'Wed', points: 3.1, votes: 9, keep: 0 },\n  { theme: 'rose_pine', name: 'Rosé Pine', day: 'Thu', points: 4.4, votes: 8, keep: 3 },\n  { theme: 'the_cyanotype', name: 'The Cyanotype', day: 'Fri', points: 3.8, votes: 7, keep: 1 },\n];\nconst COLORS = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--soft)', 'color-mix(in oklab, var(--accent) 45%, var(--card))'];\nconst DARK = [6, 5, 4, 3, 3, 4, 3, 4, 5, 6], HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];\nconst MESSAGES = [[4, 14, 22, 19, 6, 12, 21, 18, 11, 5], [6, 17, 25, 23, 8, 16, 26, 22, 15, 8], [3, 11, 15, 12, 5, 8, 13, 10, 7, 2], [5, 16, 24, 21, 7, 15, 23, 20, 13, 6], [4, 12, 18, 14, 5, 9, 12, 8, 4, 1]];\nconst el = (id) => document.getElementById(id), sum = (list) => list.reduce((a, b) => a + b, 0);\nconst best = WEEK.reduce((a, b) => (b.points > a.points ? b : a)), votes = sum(WEEK.map((t) => t.votes));\nel('tiles').innerHTML = [['Winner', best.name], ['Its points', best.points.toFixed(1)], ['Votes in all', votes], ['Average', (sum(WEEK.map((t) => t.points * t.votes)) / votes).toFixed(1)]].map(([name, value]) => `<div class=\"card\"><small>${name}</small><b>${value}</b></div>`).join('');\n\nel('bars').innerHTML = `<svg viewBox=\"0 0 320 190\" role=\"group\" aria-label=\"Points per theme\">${[0, 1, 2, 3, 4, 5].map((n) => `<path d=\"M18 ${160 - n * 28}H320\" stroke=\"var(--line)\" stroke-dasharray=\"${n ? '2 4' : ''}\"/><text x=\"0\" y=\"${164 - n * 28}\">${n}</text>`).join('')}\n${WEEK.map((t, i) => `<g data-go=\"/themes/${t.theme}\" tabindex=\"0\" role=\"button\" aria-label=\"${t.name}, ${t.points} points. Put it on\"><title>${t.name}</title><rect x=\"${30 + i * 58}\" y=\"${160 - t.points * 28}\" width=\"38\" height=\"${t.points * 28}\" rx=\"5\" fill=\"${t === best ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 45%, var(--card))'}\"/><text x=\"${49 + i * 58}\" y=\"${152 - t.points * 28}\" text-anchor=\"middle\" style=\"fill:var(--text)\">${t.points.toFixed(1)}</text><text x=\"${49 + i * 58}\" y=\"178\" text-anchor=\"middle\">${t.day}</text></g>`).join('')}</svg>`;\nel('bars').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.go) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); });\n\nlet from = 0;\nconst all = sum(WEEK.map((t) => t.keep)), round = 2 * Math.PI * 52;\nel('ring').innerHTML = `<svg viewBox=\"0 0 320 150\" role=\"img\" aria-label=\"${WEEK.map((t) => `${t.name}: ${t.keep}`).join(', ')}\"><g transform=\"translate(160 75) rotate(-90)\" fill=\"none\" stroke-width=\"22\">${WEEK.map((t, i) => { const part = t.keep / all * round, at = from; from += part; return `<circle r=\"52\" stroke=\"${COLORS[i]}\" stroke-dasharray=\"${part - 2} ${round - part + 2}\" stroke-dashoffset=\"${-at}\"/>`; }).join('')}</g><text x=\"160\" y=\"74\" text-anchor=\"middle\" style=\"fill:var(--text);font-size:20px;font-weight:600\">${all}</text><text x=\"160\" y=\"90\" text-anchor=\"middle\">people</text></svg><div class=\"key\">${WEEK.map((t, i) => `<small><i style=\"background:${COLORS[i]}\"></i>${t.name} ${t.keep}</small>`).join('')}</div>`;\n\nconst x = (i) => 26 + i * 32, y = (n) => 140 - n * 13, points = DARK.map((n, i) => `${x(i)} ${y(n)}`);\nel('line').innerHTML = `<svg viewBox=\"0 0 320 165\" role=\"img\" aria-label=\"People on Dark, from 8 to 17 o’clock: ${DARK.join(', ')}\">${[0, 3, 6, 9].map((n) => `<path d=\"M24 ${y(n)}H320\" stroke=\"var(--line)\"/><text x=\"0\" y=\"${y(n) + 4}\">${n}</text>`).join('')}<path d=\"M${x(0)} ${y(0)}L${points.join('L')}L${x(9)} ${y(0)}Z\" fill=\"var(--accent-2)\" opacity=\".18\"/><path d=\"M${points.join('L')}\" fill=\"none\" stroke=\"var(--accent-2)\" stroke-width=\"2.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>${DARK.map((n, i) => `<circle cx=\"${x(i)}\" cy=\"${y(n)}\" r=\"3\" fill=\"var(--card)\" stroke=\"var(--accent-2)\" stroke-width=\"2\"><title>${HOURS[i]}:00, ${n} people</title></circle><text x=\"${x(i)}\" y=\"158\" text-anchor=\"middle\">${HOURS[i]}</text>`).join('')}</svg>`;\n\nel('heat').innerHTML = `<span></span>${HOURS.map((h) => `<small>${h}</small>`).join('')}${MESSAGES.map((row, i) => `<small>${WEEK[i].day}</small>${row.map((n, h) => `<div title=\"${WEEK[i].day} ${HOURS[h]}:00, ${n} messages\" style=\"background:color-mix(in oklab, var(--accent-3) ${Math.round(8 + n / 26 * 92)}%, var(--card))\"></div>`).join('')}`).join('')}`;\n</script>"
   }
  ],
  "workspace": {
@@ -2808,7 +2808,7 @@ window.TDPMock.contents = {
      },
      {
       "name": "open-webui.md",
-      "text": "# Our Open WebUI\n\nHue 192, chroma 20, lightness 15 in Dark. The same hue with chroma 12 at lightness 20 in Light.\n\n- No animation for everyone. People can put one on in their own theme\n- The sign-in page shows our colors and nothing else\n- Seasonal themes change on the first Monday of the month, never in the week of a release\n"
+      "text": "# Our Open WebUI\n\nHue 192, chroma 20, lightness 15 in Dark. The same hue with chroma 12 at lightness 20 in Light.\n\n- Our everyday theme has no animation. A seasonal one may have one\n- The sign-in page shows our colors and nothing else\n- Seasonal themes change around the first Monday of the month, never in the week of a release\n"
      }
     ]
    },
@@ -2859,7 +2859,7 @@ window.TDPMock.contents = {
      },
      {
       "name": "who.md",
-      "text": "# Who to ask\n\n- **Mia Chen**: colors, the seasonal themes, the diary\n- **Jonas Weber**: CSS, animations, anything that broke after an update\n- **Priya Nair**: help, Light mode, the handbook\n- **You**: the instance itself, its valves and its backups\n"
+      "text": "# Who to ask\n\n- **Mia Chen**: colors, the seasonal themes, the diary\n- **Jonas Weber**: CSS, scripts, anything that broke after an update\n- **Priya Nair**: help, Light mode, the handbook\n- **Leah Novak**: the server, the valves, the backups\n- **Omar Haddad**: animations\n- **Sofia Rossi**: pictures\n- **Kenji Mori**: the help desk\n- **Amara Okafor**: contrast, and all that has to be readable\n- **You**: the theme that everyone gets\n"
      }
     ]
    },
@@ -2895,7 +2895,7 @@ window.TDPMock.contents = {
      },
      {
       "name": "valves.md",
-      "text": "# The valves, and ours\n\nSettings > Functions, then the gear of Theme Designer Pro. They count as soon as you save. Open pages follow with their next load.\n\n| Valve | Starts | Ours | Why |\n|---|---|---|---|\n| Allow Personal Themes | on | on | Fewer debates |\n| Draft Mode Default | off | on | Nobody publishes by accident |\n| Calm Chat Column | off | on | Animations fade behind the text |\n| Enable Canvas FX | on | on | |\n| Enable Auth Page Theming | on | on | |\n| Enable Community Themes | on | on | |\n| Enable Theme Update Checks | on | on | |\n| Enable Canvas API Access | off | off | It would hand scripts the viewer's sign-in. Off is no lock, so look at a script before you install it |\n| Allowed Import Domains | empty | raw.githubusercontent.com | Enough for the gallery and for updates |\n"
+      "text": "# The valves, and ours\n\nSettings > Functions, then the gear of Theme Designer Pro. They count as soon as you save. Open pages follow with their next load.\n\n| Valve | Starts | Ours | Why |\n|---|---|---|---|\n| Allow Personal Themes | on | on | Fewer debates |\n| Draft Mode Default | off | on | Nobody publishes by accident |\n| Calm Chat Column | off | on | Animations fade behind the text |\n| Enable Canvas FX | on | on | |\n| Enable Auth Page Theming | on | on | |\n| Enable Community Themes | on | on | |\n| Enable Theme Update Checks | on | on | |\n| Enable Canvas API Access | off | off | It would hand scripts the viewer's sign-in. Off is no lock, so look at a script before you install it |\n| Allowed Import Domains | empty | raw.githubusercontent.com, openwebui.com | The gallery, updates and Community Themes |\n"
      }
     ]
    },
@@ -3130,7 +3130,7 @@ window.TDPMock.contents = {
     "owner": "Jonas Weber",
     "minutes": 25920,
     "access": {
-     "open": false,
+     "open": true,
      "write": false,
      "people": {
       "group:editors": "write"
@@ -3346,7 +3346,7 @@ window.TDPMock.contents = {
    "id": "theme_designer_pro",
    "name": "Theme Designer Pro",
    "owner": "You",
-   "minutes": 1440,
+   "minutes": 37440,
    "about": "Instance-wide theme designer for Open WebUI. Replaces the built-in dark and light modes with fully custom themes for all users, and optionally lets each user design a personal theme of their own. Registers an interactive UI at /api/v1/theme-designer, also opened from a Themes tab in Open WebUI's Admin Settings, and persists themes server-side, publishing them through the Shared Assets Protocol so every user sees the admin's theme from the first paint.",
    "version": "1.30.0",
    "valves": [
@@ -3509,7 +3509,7 @@ window.TDPMock.contents = {
      "days": 361,
      "hm": "09:00",
      "t": "9:00 AM",
-     "text": "**One theme for every month**\n\nOn the first Monday you'll find new colors here. You don't have to do anything. If you'd rather keep yours, pick a theme in **Settings**, under **Themes**, and ours won't touch it. The plan: [A year of themes](/artifacts/seasons)",
+     "text": "**One theme for every month**\n\nAround the first Monday you'll find new colors here. You don't have to do anything. If you'd rather keep yours, pick a theme in **Settings**, under **Themes**, and ours won't touch it. The plan: [A year of themes](/artifacts/seasons)",
      "reacts": [
       {
        "e": "🎉",
@@ -3593,7 +3593,7 @@ window.TDPMock.contents = {
     },
     {
      "who": "Mia Chen",
-     "days": 12,
+     "days": 22,
      "hm": "09:00",
      "t": "9:00 AM",
      "text": "**Winter theme**\n\nSnow, warm windows and a fox, until the first Monday of January. If your laptop doesn't like it, turn off **Canvas FX** in your own theme and keep the colors.",
@@ -3744,10 +3744,10 @@ window.TDPMock.contents = {
      "days": 83,
      "hm": "19:46",
      "t": "7:46 PM",
-     "text": "Put `context` in the script, and it's sent the number of messages and tokens. The sunflower in our lab grows that way.",
+     "text": "Put `context` in the script, and it's sent the number of messages and tokens. **Context Mushroom Farm** grows that way.",
      "reacts": [
       {
-       "e": "🌻",
+       "e": "🍄",
        "n": 2,
        "mine": true
       }
@@ -3973,7 +3973,7 @@ window.TDPMock.contents = {
      "days": 27,
      "hm": "11:12",
      "t": "11:12 AM",
-     "text": "People keep asking what the opacity sliders in **Surfaces** do. This is all of it:\n\n![The same sidebar solid, at 70% with blur, and at 35% without blur](/pictures/glass)\n\nWithout blur you read two things at once. That's why ours is the one in the middle.",
+     "text": "People keep asking what the opacity sliders in **Surfaces** do. This is all of it:\n\n![The same sidebar solid, at 70% with blur, and at 35% without blur](/pictures/glass)\n\nAt 35% you read two things at once. At 70% you don't, with blur or without.",
      "reacts": [
       {
        "e": "👏",
@@ -3988,7 +3988,7 @@ window.TDPMock.contents = {
      "days": 18,
      "hm": "16:40",
      "t": "4:40 PM",
-     "text": "Teal or something new for next year?",
+     "text": "Stay with our quiet teal next year, or something new?",
      "reacts": [],
      "thread": []
     },
@@ -3997,7 +3997,7 @@ window.TDPMock.contents = {
      "days": 18,
      "hm": "16:52",
      "t": "4:52 PM",
-     "text": "Teal with less of it. Chroma 20 instead of 30. [Have a look](/palette/192-20-15)",
+     "text": "Stay. Nobody has got tired of it since autumn. [Have a look](/palette/192-20-15)",
      "reacts": [
       {
        "e": "👍",
@@ -4033,7 +4033,7 @@ window.TDPMock.contents = {
      "reacts": [
       {
        "e": "🎉",
-       "n": 3
+       "n": 1
       }
      ],
      "thread": []
@@ -4202,7 +4202,7 @@ window.TDPMock.contents = {
      "days": 142,
      "hm": "11:02",
      "t": "11:02 AM",
-     "text": "New people start on Monday. Please send them to [Questions new people ask](/notes/questions) and not to each of us in turn.",
+     "text": "New people start this week. Please send them to [Questions new people ask](/notes/questions) and not to each of us in turn.",
      "reacts": [
       {
        "e": "👍",
@@ -4278,23 +4278,8 @@ window.TDPMock.contents = {
      ]
     },
     {
-     "who": "Priya Nair",
-     "days": 14,
-     "hm": "16:30",
-     "t": "4:30 PM",
-     "text": "Theme week starts on Monday. One theme a day, and in the evening everybody gives points:\n\n| Day | Theme |\n|---|---|\n| Monday | [Sapphire](/themes/sapphire) |\n| Tuesday | [Koi Pond](/themes/koi_pond) |\n| Wednesday | [Solar Flare](/themes/solar_flare) |\n| Thursday | [Rosé Pine](/themes/rose_pine) |\n| Friday | [The Cyanotype](/themes/the_cyanotype) |",
-     "reacts": [
-      {
-       "e": "🙌",
-       "n": 3,
-       "mine": true
-      }
-     ],
-     "thread": []
-    },
-    {
      "who": "Mia Chen",
-     "days": 12,
+     "days": 22,
      "hm": "09:05",
      "t": "9:05 AM",
      "text": "Snow until January, by popular demand. It's [ASCII Snow Village](/themes/ascii_snow_village). Wait for the fox.",
@@ -4307,6 +4292,21 @@ window.TDPMock.contents = {
       {
        "e": "❄️",
        "n": 2
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Priya Nair",
+     "days": 21,
+     "hm": "16:30",
+     "t": "4:30 PM",
+     "text": "Theme week starts on Monday. One theme a day, and in the evening everybody gives points:\n\n| Day | Theme |\n|---|---|\n| Monday | [Sapphire](/themes/sapphire) |\n| Tuesday | [Koi Pond](/themes/koi_pond) |\n| Wednesday | [Solar Flare](/themes/solar_flare) |\n| Thursday | [Rosé Pine](/themes/rose_pine) |\n| Friday | [The Cyanotype](/themes/the_cyanotype) |",
+     "reacts": [
+      {
+       "e": "🙌",
+       "n": 3,
+       "mine": true
       }
      ],
      "thread": []
@@ -4379,7 +4379,7 @@ window.TDPMock.contents = {
      "days": 230,
      "hm": "14:02",
      "t": "2:02 PM",
-     "text": "I published a theme and Jonas still sees the old one.",
+     "text": "We published my theme and Jonas still sees the old one.",
      "reacts": [],
      "thread": [
       {
@@ -4516,7 +4516,7 @@ window.TDPMock.contents = {
      ]
     },
     {
-     "who": "Priya Nair",
+     "who": "Sofia Rossi",
      "days": 118,
      "hm": "11:25",
      "t": "11:25 AM",
@@ -4656,7 +4656,33 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
-     "who": "Jonas Weber",
+     "who": "Kenji Mori",
+     "days": 2,
+     "hm": "10:05",
+     "t": "10:05 AM",
+     "text": "@You The page about [a theme of your own](/tasks/own-theme-guide) is nearly done. Can you read it before it goes out?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "You",
+       "days": 2,
+       "hm": "10:20",
+       "t": "10:20 AM",
+       "text": "Sure, this afternoon.",
+       "reacts": []
+      },
+      {
+       "who": "Kenji Mori",
+       "days": 2,
+       "hm": "10:21",
+       "t": "10:21 AM",
+       "text": "Thank you! The picture is still missing, Sofia is on it.",
+       "reacts": []
+      }
+     ]
+    },
+    {
+     "who": "Sofia Rossi",
      "days": 1,
      "hm": "14:31",
      "t": "2:31 PM",
@@ -4669,12 +4695,11 @@ window.TDPMock.contents = {
      "days": 1,
      "hm": "14:36",
      "t": "2:36 PM",
-     "text": "**Surfaces**, then the row **Sidebar**. 70% opacity with 12 px of blur is what we use. It needs something behind it, or it looks the same as before.",
+     "text": "**Surfaces**, then the row **Sidebar**. 70% opacity is what we use, without blur because of two old laptops. It needs something behind it, or it looks the same as before.",
      "reacts": [
       {
        "e": "👍",
-       "n": 1,
-       "mine": true
+       "n": 1
       }
      ],
      "thread": []
@@ -4875,8 +4900,7 @@ window.TDPMock.contents = {
      "reacts": [
       {
        "e": "💙",
-       "n": 3,
-       "mine": true
+       "n": 3
       }
      ],
      "thread": []
@@ -5144,6 +5168,24 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "contrast-check",
+   "title": "Contrast check of new themes",
+   "folder": "",
+   "days": 14,
+   "made": 14,
+   "rows": [
+    {
+     "you": true,
+     "text": "Look at the themes that were added this month and check the contrast of their text.\n\nList every pair of colors below 4.5 to 1.\n\nFor each one, suggest the nearest lightness that passes.\n\nKeep the hue and the chroma as they are.\n\nEnd with a short summary for the team."
+    },
+    {
+     "you": false,
+     "text": "Two of this month's themes bring a color of their own for links and buttons. On their pages:\n\n| Theme | Pair | Contrast |\n|---|---|---|\n| [The Cyanotype](/themes/the_cyanotype) | `#004395` on white, Light | 9.39 |\n| [The Cyanotype](/themes/the_cyanotype) | `#f9fcff` on `#171717`, Dark | 17.41 |\n| [ASCII Moonlit](/themes/ascii_moonlit) | `#d9d2bf` on `#171717`, Dark | 11.88 |\n| [ASCII Moonlit](/themes/ascii_moonlit) | `#857a58` on white, Light | **4.27** |\n\nOne pair is below 4.5. A little darker is enough: `#7f7454` has the same hue and reaches 4.64.\n\n**For the team:** one color to change, in the Light mode of ASCII Moonlit. The rest passes with room to spare."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "css-sidebar",
    "title": "CSS that lasts through updates",
    "folder": "theme-work",
@@ -5244,6 +5286,29 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "gradient-gone",
+   "title": "The gradient is gone with the animation",
+   "folder": "",
+   "days": 262,
+   "made": 262,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "As soon as I turn on an animation, my gradient disappears. Is that a bug?"
+    },
+    {
+     "you": false,
+     "text": "No. The animation lies over the gradient, and most scripts paint a background of their own first. That covers it.\n\nA script that clears its canvas instead lets the gradient through:\n\n```javascript\nctx.clearRect(0, 0, width, height);\n```\n\nLook for a `fillRect` over the whole canvas at the start of each frame. That's the line to replace."
+    },
+    {
+     "you": true,
+     "text": "Found it, in line 40."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "gray-or-tint",
    "title": "Gray, or a hint of color?",
    "folder": "",
@@ -5330,6 +5395,60 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "neon-green",
+   "title": "Neon green on black",
+   "folder": "",
+   "days": 389,
+   "made": 390,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "Mia wants our chat to look like an old terminal. Green on black, nothing else."
+    },
+    {
+     "you": false,
+     "text": "Three numbers get you there: hue **145**, chroma **24**, lightness **10**. [Put it on](/palette/145-24-10)\n\nEverything gray turns green with it, text included. If that's too much after an hour, lower the chroma first and leave the rest."
+    },
+    {
+     "you": true,
+     "text": "Jonas says it hurts to look at."
+    },
+    {
+     "you": false,
+     "text": "Then he can have a theme of his own. **Settings**, **Themes**, and only he sees it."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "our-blue",
+   "title": "Which hue is our old blue?",
+   "folder": "",
+   "days": 312,
+   "made": 312,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "Our old website used `#2563eb`. Which hue is that in the designer?"
+    },
+    {
+     "you": false,
+     "text": "**263**. In OKLCH the color is `oklch(0.546 0.215 262.9)`: lightness, chroma and hue.\n\nThe hue is what you take over. The chroma isn't, since 0.215 is a strong accent and far too much for a whole page. Start at 20 on the slider: [hue 263, chroma 20, lightness 15](/palette/263-20-15)"
+    },
+    {
+     "you": true,
+     "text": "And the exact blue for links?"
+    },
+    {
+     "you": false,
+     "text": "Set it as the **Accent**. The palette stays quiet, and links get the real one."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "photo-to-theme",
    "title": "A theme from a picture",
    "folder": "theme-work",
@@ -5367,11 +5486,41 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "pumpkins",
+   "title": "Pumpkins for October",
+   "folder": "",
+   "days": 84,
+   "made": 88,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "What do we put on in October? Something with pumpkins, but people still have to work."
+    },
+    {
+     "you": false,
+     "text": "[ASCII Hallows Eve](/themes/ascii_hallows_eve) from the gallery. It's drawn with letters, so it's quieter than it sounds.\n\nBefore you publish it:\n\n- Wear it yourself for a day, in Dark and in Light\n- Turn on **Calm Chat Column**, so that the animation fades behind the text\n- Decide now when it goes off again. The designer has no timer"
+    },
+    {
+     "you": true,
+     "text": "First Monday of November, then."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "ramp-in-python",
    "title": "Our palette as hex colors",
    "folder": "theme-work",
    "days": 15,
    "made": 15,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "group:editors": "read"
+    }
+   },
    "rows": [
     {
      "you": true,
@@ -5433,11 +5582,11 @@ window.TDPMock.contents = {
    "rows": [
     {
      "you": true,
-     "text": "The new background stutters on Priya's laptop and nowhere else."
+     "text": "The new background stutters on Kenji's laptop and nowhere else."
     },
     {
      "you": false,
-     "text": "Look at the badge in the **Canvas FX** tab on that laptop. It says where the animation runs:\n\n- **Background Worker**: the best case. Then it's the graphics chip, and a lighter script helps\n- **Main Thread**: the browser can't draw in a worker, so the animation shares its time with the page. Keep it simple there\n\nThen try these, one at a time:\n\n1. Fewer particles, if the script has a slider for it\n2. No blur. Blurring something that moves is a lot of work. It's in **Surfaces**, or with most gallery themes in their CSS, in the lines with `backdrop-filter`\n3. Canvas FX off, in a theme of Priya's own. Everyone else keeps it"
+     "text": "Look at the badge in the **Canvas FX** tab on that laptop. It says where the animation runs:\n\n- **Background Worker**: the best case. Then it's the graphics chip, and a lighter script helps\n- **Main Thread**: the browser can't draw in a worker, so the animation shares its time with the page. Keep it simple there\n\nThen try these, one at a time:\n\n1. Fewer particles, if the script has a slider for it\n2. No blur. Blurring something that moves is a lot of work. It's in **Surfaces**, or with most gallery themes in their CSS, in the lines with `backdrop-filter`\n3. Canvas FX off, in a theme of Kenji's own. Everyone else keeps it"
     },
     {
      "you": true,
@@ -5454,11 +5603,92 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "upload-413",
+   "title": "Upload stops with a 413",
+   "folder": "",
+   "days": 151,
+   "made": 151,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "Mia can't upload a background of 4 MB. The page says \"413 Request Entity Too Large\"."
+    },
+    {
+     "you": false,
+     "text": "That answer comes from a proxy in front of Open WebUI, and nginx is the usual one. It takes 1 MB unless you tell it otherwise:\n\n```nginx\nclient_max_body_size 64M;\n```\n\nPut it into the `server` block, then `nginx -t` and `nginx -s reload`."
+    },
+    {
+     "you": true,
+     "text": "Works. What's the limit after that?"
+    },
+    {
+     "you": false,
+     "text": "The designer's own, 5 MB for a picture. Few backgrounds need more than one."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "welcome-text",
+   "title": "A welcome text for new people",
+   "folder": "",
+   "days": 143,
+   "made": 144,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "Two people start next week. Write three sentences about themes for them, without any technical words."
+    },
+    {
+     "you": false,
+     "text": "> Open WebUI looks a bit different here, and the colors change once a month. If you'd rather have your own, open **Settings**, then **Themes**, and pick one: only you will see it. If something looks odd, ask in the help channel, somebody is always there."
+    },
+    {
+     "you": true,
+     "text": "\"Somebody is always there\" is a promise I can't keep."
+    },
+    {
+     "you": false,
+     "text": "Then end it with \"ask in the help channel, and we'll have a look.\""
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "winter-names",
+   "title": "Names for the winter theme",
+   "folder": "",
+   "days": 26,
+   "made": 27,
+   "archived": true,
+   "rows": [
+    {
+     "you": true,
+     "text": "We need a name for the winter theme. Snow, warm windows, a fox. Not \"Winter Wonderland\"."
+    },
+    {
+     "you": false,
+     "text": "1. Lights On Early\n2. The Fox Was Here\n3. Second Blanket\n4. Quiet Roofs\n5. Four in the Afternoon"
+    },
+    {
+     "you": true,
+     "text": "Number two. Mia wants to keep the name from the gallery though."
+    },
+    {
+     "you": false,
+     "text": "Then use yours in the announcement. The theme can keep its own name in the designer."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "winter-theme",
    "title": "Winter theme without the lag",
    "folder": "seasonal",
-   "days": 13,
-   "made": 361,
+   "days": 23,
+   "made": 24,
    "rows": [
     {
      "you": true,
@@ -5488,7 +5718,7 @@ window.TDPMock.contents = {
    "id": "wear-it-for-a-day",
    "title": "Wear the new theme for a day, in both modes",
    "folder": "theme-work",
-   "number": 34,
+   "number": 35,
    "status": "todo",
    "priority": "medium",
    "by": "Mia Chen",
@@ -5507,7 +5737,7 @@ window.TDPMock.contents = {
    "id": "small-gray-text",
    "title": "Make the small gray text easier to read in Light",
    "folder": "theme-work",
-   "number": 33,
+   "number": 34,
    "status": "todo",
    "priority": "urgent",
    "by": "Priya Nair",
@@ -5539,12 +5769,12 @@ window.TDPMock.contents = {
    "id": "announce-it",
    "title": "Announce the new theme before it's on",
    "folder": "seasonal",
-   "number": 13,
+   "number": 14,
    "status": "todo",
    "priority": "medium",
    "by": "You",
    "for": "Mia Chen",
-   "due": 10,
+   "due": 5,
    "tags": [
     "writing"
    ],
@@ -5558,7 +5788,7 @@ window.TDPMock.contents = {
    "id": "speed-slider",
    "title": "A slider for the speed of our dots",
    "folder": "canvas-fx",
-   "number": 9,
+   "number": 10,
    "status": "todo",
    "priority": "medium",
    "by": "You",
@@ -5577,7 +5807,7 @@ window.TDPMock.contents = {
    "id": "workspace-picture",
    "title": "Try a picture behind the Workspace page",
    "folder": "theme-work",
-   "number": 35,
+   "number": 33,
    "status": "backlog",
    "priority": "",
    "by": "Mia Chen",
@@ -5603,7 +5833,7 @@ window.TDPMock.contents = {
    "id": "snow-on-battery",
    "title": "Snow uses too much battery on the old laptop",
    "folder": "canvas-fx",
-   "number": 8,
+   "number": 9,
    "status": "in_progress",
    "priority": "high",
    "by": "Mia Chen",
@@ -5766,7 +5996,7 @@ window.TDPMock.contents = {
    "id": "grows-with-the-chat",
    "title": "A plant that grows with the length of the chat",
    "folder": "canvas-fx",
-   "number": 10,
+   "number": 8,
    "status": "backlog",
    "priority": "low",
    "by": "You",
@@ -5786,12 +6016,12 @@ window.TDPMock.contents = {
    "id": "back-to-ours",
    "title": "Put our own colors back on the first Monday",
    "folder": "seasonal",
-   "number": 14,
+   "number": 13,
    "status": "todo",
    "priority": "high",
    "by": "Mia Chen",
    "for": "You",
-   "due": 7,
+   "due": 6,
    "tags": [
     "release"
    ],
@@ -5803,14 +6033,14 @@ window.TDPMock.contents = {
   },
   {
    "id": "next-month",
-   "title": "Choose next month's theme",
+   "title": "Choose the next seasonal theme",
    "folder": "seasonal",
    "number": 12,
    "status": "in_progress",
    "priority": "medium",
    "by": "Mia Chen",
    "for": "Mia Chen",
-   "due": 9,
+   "due": 23,
    "tags": [
     "gallery"
    ],
@@ -5818,26 +6048,6 @@ window.TDPMock.contents = {
    "made": 17280,
    "since": 4320,
    "md": "On the list so far:\n\n- [Sakura](/themes/ascii_wallpapers_sakura), cherry blossom from both sides\n- [Rosé Pine](/themes/rose_pine), again\n- [The Cyanotype](/themes/the_cyanotype), for people who read in Light\n\nWhat we had before, month by month: [A year of themes](/artifacts/seasons)",
-   "comments": []
-  },
-  {
-   "id": "quiet-teal",
-   "title": "Publish the quieter teal",
-   "folder": "theme-work",
-   "number": 28,
-   "status": "done",
-   "priority": "high",
-   "by": "Mia Chen",
-   "for": "You",
-   "due": null,
-   "tags": [
-    "color",
-    "release"
-   ],
-   "age": 12960,
-   "made": 23040,
-   "since": 12960,
-   "md": "Hue 192, chroma 20, lightness 15 in Dark. In Light a chroma of 12 and a lightness of 20.\n\nIt's a draft now. **Publish** at the bottom of the designer shows it to everyone, and open pages change at once.",
    "comments": []
   },
   {
@@ -5937,13 +6147,33 @@ window.TDPMock.contents = {
    "comments": []
   },
   {
+   "id": "quiet-teal",
+   "title": "Publish the quieter teal",
+   "folder": "theme-work",
+   "number": 14,
+   "status": "done",
+   "priority": "high",
+   "by": "Mia Chen",
+   "for": "You",
+   "due": null,
+   "tags": [
+    "color",
+    "release"
+   ],
+   "age": 151200,
+   "made": 161280,
+   "since": 151200,
+   "md": "Hue 192, chroma 20, lightness 15 in Dark. In Light a chroma of 12 and a lightness of 20.\n\nIt's a draft now. **Publish** at the bottom of the designer shows it to everyone, and open pages change at once.",
+   "comments": []
+  },
+  {
    "id": "upload-limit",
    "title": "Let nginx take pictures of more than 1 MB",
    "folder": "help-desk",
    "number": 17,
    "status": "done",
    "priority": "high",
-   "by": "Mia Chen",
+   "by": "You",
    "for": "You",
    "due": null,
    "tags": [

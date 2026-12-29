@@ -1,7 +1,7 @@
 ---
 title: Wear the new theme for a day, in both modes
 folder: theme-work
-number: 34
+number: 35
 status: todo
 priority: medium
 by: Mia Chen

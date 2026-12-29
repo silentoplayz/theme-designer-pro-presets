@@ -83,6 +83,184 @@ module.exports = {
     t.is('the tabs after Delete', await tabs(frame), ['Notes']);
     t.is('the notes left', (await names(frame)).length, 5 + t.contents.notes.length);
   },
+  async 'a canvas: shapes, arrows between them, a pen, a selection, undo and a file of it'(t) {
+    let frame = await t.open('library');
+    const M = t.page.mouse, K = t.page.keyboard;
+    await frame.click(V + '[data-section="canvases"]');
+    await frame.click(V + '[aria-label="New canvas"]');
+    const count = (what) => frame.locator(V + what).count(), board = await frame.locator(V + '.board').boundingBox();
+    const drag = async (x, y, x2, y2) => { await M.move(board.x + x, board.y + y); await M.down(); await M.move(board.x + (x + x2) / 2, board.y + (y + y2) / 2, { steps: 3 }); await M.move(board.x + x2, board.y + y2, { steps: 3 }); await M.up(); };
+    // One is drawn as large as it should be, the other one put down with a click
+    await frame.click(V + '[aria-label="Shapes"]');
+    await frame.click('.page-popup [aria-label="Diamond"]');
+    await drag(120, 100, 280, 200);
+    await K.type('Ready?');
+    await K.press('Enter');
+    await frame.click(V + '[aria-label="Sticky note"]');
+    await M.click(board.x + 560, board.y + 150);
+    await K.type('Then it goes on');
+    await K.press('Escape');
+    t.is('a note that was left with Escape', (await texts(frame, V + '[data-node] > div')).join('|').includes('goes on'), false);
+    const notes = V + '[data-kind="sticky"]', diamond = V + '[data-kind="diamond"]', size = await frame.locator(diamond).boundingBox();
+    t.is('the size it was drawn in', [Math.round(size.width), Math.round(size.height)], [160, 100]);
+    // From the dot on the right side of one to the other
+    await M.move(board.x + 200, board.y + 150);
+    await drag(280, 150, 520, 150);
+    t.is('the arrow', await count('path[data-edge]'), 1);
+    await M.dblclick(board.x + 400, board.y + 150);
+    await K.type('yes');
+    await K.press('Enter');
+    t.is('what is written on it', await texts(frame, V + '.board-label'), ['yes']);
+    // The pen, and the eraser over its line
+    await M.move(board.x + 300, board.y + 400);
+    await K.press('p');
+    await drag(120, 350, 300, 420);
+    t.is('its line', await count('[data-kind="ink"]'), 1);
+    await K.press('e');
+    await drag(200, 340, 215, 440);
+    t.is('the line under the eraser', await count('[data-kind="ink"]'), 0);
+    await frame.click(V + '[aria-label="Undo"]');
+    t.is('the line after Undo', await count('[data-kind="ink"]'), 1);
+    // Everything in a frame that is drawn over an empty place is picked, and moves together
+    await K.press('v');
+    await drag(80, 60, 680, 260);
+    t.is('what is picked', await count('.board-frame'), 2);
+    const before = (await frame.locator(notes).boundingBox()).x;
+    await drag(200, 150, 260, 190);
+    t.is('the other one went along', Math.round((await frame.locator(notes).boundingBox()).x - before), 60);
+    await K.press('Delete');
+    t.is('what is left', [await count('[data-node]'), await count('path[data-edge]')], [1, 0]);
+    await K.press('Control+z');
+    t.is('and is back', [await count('[data-node]'), await count('path[data-edge]')], [3, 1]);
+    await frame.click(V + '[aria-label="More"]');
+    const [saved] = await Promise.all([t.page.waitForEvent('download'), frame.click('.mi:has-text("Export JSON Canvas")')]);
+    const file = JSON.parse(require('fs').readFileSync(await saved.path(), 'utf8'));
+    t.is('the file', [saved.suggestedFilename(), file.nodes.map((n) => n.text), file.edges.map((e) => e.label)], ['Untitled canvas.canvas', ['Ready?', ''], ['yes']]);
+    frame = await t.mode('light');
+    t.is('in a new mode', [await count('[data-node]'), await texts(frame, V + '.board-label')], [3, ['yes']]);
+  },
+  async 'the pages of a note are added, dragged into each other and into the text, and keep versions'(t) {
+    const frame = await t.mock(), M = t.page.mouse, K = t.page.keyboard;
+    await frame.evaluate(() => window.__tdpPages.open('library', { note: 'start' }, 'start'));
+    await frame.click(V + '[data-do="pages"]');
+    for (const name of ['Colors', 'Fonts', 'Links']) { await frame.click(V + '[data-add-page]'); await K.type(name); await K.press('Enter'); }
+    const rows = () => frame.locator(V + '[role="treeitem"]').evaluateAll((all) => all.map((e) => e.getAttribute('aria-level') + ' ' + e.textContent));
+    t.is('the pages', await rows(), ['1 Start here', '1 Colors', '1 Fonts', '1 Links']);
+    const row = (name) => frame.locator(V + '[role="treeitem"]', { hasText: name });
+    const drag = async (name, to, part) => {
+      const a = await row(name).boundingBox(), b = await (typeof to === 'string' ? row(to) : to).boundingBox();
+      await M.move(a.x + 10, a.y + a.height / 2);
+      await M.down();
+      await M.move(a.x + 20, a.y + a.height / 2 + 8, { steps: 3 });
+      await M.move(b.x + 30, b.y + b.height * part, { steps: 4 });
+      await M.up();
+    };
+    await drag('Links', 'Colors', 0.1);
+    t.is('one before another', await rows(), ['1 Start here', '1 Links', '1 Colors', '1 Fonts']);
+    await drag('Fonts', 'Colors', 0.5);
+    t.is('one in another', await rows(), ['1 Start here', '1 Links', '1 Colors', '2 Fonts']);
+    await drag('Colors', 'Fonts', 0.5);
+    t.is('none in one of its own', await rows(), ['1 Start here', '1 Links', '1 Colors', '2 Fonts']);
+    // On the text it leaves a link, which the other page then knows of
+    await row('Links').click();
+    await frame.click(V + '.tiptap');
+    await K.type('See ');
+    await drag('Fonts', frame.locator(V + '.tiptap p').first(), 0.5);
+    t.is('the link in the text', await texts(frame, V + '.tiptap a'), ['Fonts']);
+    await frame.click(V + '.tiptap a');
+    t.is('its page', await texts(frame, V + '[data-page-title]'), ['Fonts']);
+    await frame.click(V + '[data-panel-view="links"]');
+    t.is('what leads there', (await texts(frame, V + '[data-to] .truncate')), ['Start here › Links']);
+    await frame.click(V + '[data-panel-view="pages"]');
+    // Deleting one keeps those below it
+    await row('Colors').hover();
+    await frame.locator(V + '[data-page-id]', { hasText: 'Colors' }).locator('[data-page-menu]').click();
+    await frame.click('.mi:has-text("Delete page")');
+    await frame.click('.confirm-panel [data-do="yes"]');
+    t.is('after Delete page', await rows(), ['1 Start here', '1 Links', '1 Fonts']);
+    await row('Links').click();
+    await frame.click(V + '[aria-label="Note Menu"]');
+    await frame.click('.mi:has-text("Version history")');
+    await frame.locator('.tdp-modal [data-version]').last().click();
+    await frame.click('.tdp-modal [data-restore]');
+    t.is('the text it began with', await texts(frame, V + '[data-rich] .tiptap'), ['']);
+    const light = await t.mode('light');
+    t.is('in a new mode', await light.locator(V + '[role="treeitem"]').allTextContents(), ['Start here', 'Links', 'Fonts']);
+  },
+  async 'the outline moves a whole part, and a note has properties'(t) {
+    const frame = await t.mock();
+    await frame.evaluate(() => window.__tdpPages.open('library', { note: 'start' }, 'start'));
+    await frame.click(V + '[data-do="pages"]');
+    await frame.click(V + '[data-panel-view="outline"]');
+    const heads = () => texts(frame, V + '.tiptap h2'), was = await heads(), after = await frame.locator(V + '.tiptap h2').nth(2).evaluate((h) => h.nextElementSibling.textContent);
+    await frame.locator(V + '[data-head="2"]').dragTo(frame.locator(V + '[data-head="0"]'));
+    t.is('the headings', await heads(), [was[2], was[0], was[1], ...was.slice(3)]);
+    t.is('what stood below it', await frame.locator(V + '.tiptap h2').first().evaluate((h) => h.nextElementSibling.textContent), after);
+    await frame.click(V + '[aria-label="Undo"]');
+    t.is('after Undo', await heads(), was);
+    await frame.click(V + '[aria-label="Note Menu"]');
+    await frame.click('.mi:has-text("Add property")');
+    await t.page.keyboard.type('Status');
+    await t.page.keyboard.press('Enter');
+    await frame.fill(V + '[data-prop] input', 'Checked');
+    await t.page.keyboard.press('Enter');
+    await frame.click(V + '[data-prop-menu]');
+    await frame.hover('.mi:has-text("Type")');
+    await frame.click('.submenu .mi:has-text("List")');
+    const light = await t.mode('light');
+    t.is('the property in a new mode', [await light.locator(V + '[data-prop-menu]').getAttribute('title'), await light.inputValue(V + '[data-prop] input')], ['List', 'Checked']);
+  },
+  async 'the list: a note is carried away, moved to a folder, downloaded, and a file becomes one'(t) {
+    const frame = await t.open('library'), item = V + '[data-library-item]';
+    const data = await frame.locator(item + '[data-id="start"]').evaluate((e) => {
+      const it = new DataTransfer();
+      (e.matches('[draggable]') ? e : e.querySelector('[draggable]') || e).dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: it }));
+      return [it.getData('text/plain'), JSON.parse(it.getData('application/x-open-webui-page')).href];
+    });
+    t.is('what is carried', [JSON.parse(data[0]), data[1]], [{ type: 'note', id: 'start' }, '/notes/start']);
+    const menu = async (label, sub) => {
+      await frame.locator(item + '[data-id="start"] [data-more]').click({ force: true });
+      if (sub) { await frame.locator('.tdp-menu .mi', { hasText: label }).first().hover(); await frame.locator('.submenu .mi', { hasText: sub }).click(); } else await frame.locator('.tdp-menu .mi', { hasText: label }).click();
+    };
+    await menu('Move', 'Canvas FX');
+    t.is('its folder', /Canvas FX/.test(await frame.locator(item + '[data-id="start"]').textContent()), true);
+    await frame.locator(item + '[data-id="start"]').dragTo(frame.locator('.side-folder', { hasText: 'Help desk' }).first());
+    t.is('its folder after a drag into the sidebar', /Help desk/.test(await frame.locator(item + '[data-id="start"]').textContent()), true);
+    const [saved] = await Promise.all([t.page.waitForEvent('download'), menu('Download', '.md')]);
+    t.is('the file', saved.suggestedFilename(), 'Start here.md');
+    const before = await frame.locator(item).count();
+    await frame.locator(V + '[data-search]').evaluate((e) => {
+      const it = new DataTransfer();
+      it.items.add(new File(['# Hello\n\nFrom a file'], 'From a file.md', { type: 'text/markdown' }));
+      for (const type of ['dragenter', 'dragover', 'drop']) e.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: it }));
+    });
+    await frame.locator(item, { hasText: 'From a file' }).waitFor();
+    t.is('one more', await frame.locator(item).count(), before + 1);
+  },
+  async 'a comment is pinned to a box of a canvas and goes along with it'(t) {
+    const frame = await t.mock();
+    await frame.evaluate(() => window.__tdpPages.open('canvas', { id: 'layers' }, 'layers'));
+    await frame.waitForTimeout(300);
+    await frame.click(V + '[aria-label="Comment"]');
+    const node = await frame.locator(V + '[data-node="menus"]').boundingBox(), M = t.page.mouse;
+    await M.click(node.x + 40, node.y + 20);
+    await t.page.keyboard.type('Dark enough?');
+    await t.page.keyboard.press('Enter');
+    t.is('the comment', await texts(frame, V + '[data-card] .comment-text'), ['Dark enough?']);
+    await frame.click(V + '[data-card] .tiptap');
+    await t.page.keyboard.type('Yes, since Friday');
+    await t.page.keyboard.press('Enter');
+    t.is('with an answer', await texts(frame, V + '[data-card] .comment-text'), ['Dark enough?', 'Yes, since Friday']);
+    await t.page.keyboard.press('Escape');
+    t.is('the card after Escape', await frame.locator(V + '[data-card]').count(), 0);
+    const pin = async () => { const b = await frame.locator(V + '[data-pin]').boundingBox(); return [Math.round(b.x), Math.round(b.y)]; }, [x, y] = await pin();
+    await M.move(node.x + 200, node.y + node.height - 6);
+    await M.down();
+    await M.move(node.x + 230, node.y + node.height + 14, { steps: 4 });
+    await M.up();
+    const [x2, y2] = await pin();
+    t.is('the pin moved with its box', Math.abs(x2 - x - 30) < 3 && Math.abs(y2 - y - 20) < 3, true);
+  },
   async 'whatever says it copied something has copied it'(t) {
     const frame = await t.mock();
     await frame.evaluate(() => document.addEventListener('copy', () => { window.copied = document.activeElement.value; }));
@@ -104,8 +282,9 @@ module.exports = {
       const got = await copied(label);
       if (!wanted.test(got)) throw new Error(`${label} copied ${JSON.stringify(got.slice(0, 200))}`);
     }
-    await frame.locator('.page-view:visible [data-do="back"]').click();
-    await t.open('library');
+    // In a folder its name stands where Back would be
+    t.is('the way to the folder', await texts(frame, V + '[data-crumb]'), ['🎨Theme work']);
+    await t.open('library', {});
     for (const [page, id, wanted] of [['canvas', 'layers', '/canvases/layers'], ['artifact', 'theme-finder', '/artifacts/theme-finder']]) {
       await frame.locator(`.page-view:visible [data-section="${page === 'canvas' ? 'canvases' : 'artifacts'}"]`).click();
       await frame.locator(`.page-view:visible [data-id="${id}"] [data-more]`).click({ force: true });

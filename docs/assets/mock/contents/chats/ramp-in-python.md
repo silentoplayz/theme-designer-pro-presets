@@ -3,6 +3,7 @@ title: Our palette as hex colors
 folder: theme-work
 days: 15
 made: 15
+access: group Theme editors
 ---
 ## You
 I need our palette as hex colors for some slides. It's hue 192, chroma 20, lightness 15. Can I calculate them?

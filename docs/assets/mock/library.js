@@ -53,6 +53,13 @@
       'n-strike': path('M12 12a8.912 8.912 0 0 1-.318-.079c-1.585-.424-2.904-1.247-3.76-2.236-.873-1.009-1.265-2.19-.968-3.301.59-2.2 3.663-3.29 6.863-2.432A8.186 8.186 0 0 1 16.5 5.21M6.42 17.81c.857.99 2.176 1.812 3.761 2.237 3.2.858 6.274-.23 6.863-2.431.233-.868.044-1.779-.465-2.617M3.75 12h16.5'),
       'n-code': path('M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5'),
       'n-smile': path('M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z'),
+      'n-move': path('M8 12H16M16 12L12.5 8.5M16 12L12.5 15.5M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z'),
+      'n-folder': path('M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z'),
+      'n-download': path('M6 20L18 20M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5'),
+      'n-history': path('M12 6L12 12L18 12M21.8883 10.5C21.1645 5.68874 17.013 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C16.1006 22 19.6248 19.5318 21.1679 16M17 16H21.4C21.7314 16 22 16.2686 22 16.6V21'),
+      'n-files': path('M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z'),
+      'n-graph': svg('<circle cx="6" cy="17" r="2.5"></circle><circle cx="17" cy="6" r="2.5"></circle><circle cx="17.5" cy="18" r="2"></circle><path d="M7.8 15.2 15.2 7.8M8.5 17.2l7 .6M17.1 8.5l.3 7.5"></path>'),
+      'n-tray': path('M4 16v4h16v-4M12 3v12m-4-8 4-4 4 4'),
       'n-insert': path('M19 19L6 6M6 6L6 18.48M6 6L18.48 6'),
       'n-copied': path('M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20ZM15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9'),
       'n-canvas': svg('<path d="M21 9.6V20.4C21 20.7314 20.7314 21 20.4 21H9.6C9.26863 21 9 20.7314 9 20.4V9.6C9 9.26863 9.26863 9 9.6 9H20.4C20.7314 9 21 9.26863 21 9.6Z"></path><path d="M15 3.6V14.4C15 14.7314 14.7314 15 14.4 15H3.6C3.26863 15 3 14.7314 3 14.4V3.6C3 3.26863 3.26863 3 3.6 3H14.4C14.7314 3 15 3.26863 15 3.6Z"></path>'),
@@ -72,6 +79,19 @@
 @layer components {
   .note-bar[hidden], .note-find[hidden] { display: none; }
   .note-bar { position: absolute; z-index: 50; }
+  .note-panel { position: relative; flex-shrink: 0; max-width: calc(100% - 15rem); }
+  .note-panel[hidden] { display: none; }
+  .note-divider { position: absolute; inset: 0 -3px 0 auto; width: 6px; z-index: 20; cursor: col-resize; touch-action: none; }
+  .note-divider::after { content: ''; position: absolute; inset: 0 2.5px; background: color-mix(in oklab, var(--color-base-1000) 4%, transparent); }
+  .note-divider:is(:hover, :focus-visible)::after { background: var(--color-base-400); }
+  .dark .note-divider:not(:hover, :focus-visible)::after { background: color-mix(in oklab, var(--color-base-0) 5%, transparent); }
+  .page-row [role="treeitem"] { touch-action: none; }
+  .page-ghost { position: fixed; z-index: 100; margin: 0 !important; pointer-events: none; opacity: 0.8; }
+  .page-row[data-drop-position="inside"] { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+  .page-row[data-drop-position="before"]::before, .page-row[data-drop-position="after"]::after { content: ''; position: absolute; inset-inline: 4px; height: 1px; border-radius: 1px; background: color-mix(in srgb, currentColor 20%, transparent); pointer-events: none; }
+  .page-row[data-drop-position="before"]::before { top: -1px; }
+  .page-row[data-drop-position="after"]::after { bottom: -1px; }
+  .note-graph { --graph-line: color-mix(in oklab, var(--color-base-500) 35%, transparent); --graph-tag: var(--color-base-400); --graph-text: var(--color-base-500); }
 }`,
     run(T) {
       const { html, raw, icon } = T;
@@ -83,15 +103,24 @@
         artifacts: ['No artifacts yet', 'Ask a model to build something you want to keep, such as a tracker, a dashboard or a game.'],
       };
       const SHOW = { all: 'All', created: 'Created by you', shared: 'Shared with you' };
-      const PEOPLE = T.people;
+      const PEOPLE = T.people, FILTERS = () => ({ show: 'all', readOnly: false, owners: [], tags: [], inFolder: '' });
       const TAGS = { color: 'bg-teal-500', design: 'bg-violet-500', release: 'bg-amber-500', writing: 'bg-blue-500' };
+      // Any other tag gets the color that Open WebUI works out of its name (utils/tags.ts)
+      const DOTS = ['bg-gray-400 dark:bg-gray-500', 'bg-blue-500', 'bg-violet-500', 'bg-pink-500', 'bg-red-500', 'bg-amber-500', 'bg-green-500', 'bg-teal-500'];
+      T.contents.notes.forEach((note) => (note.tags || []).forEach((tag) => { TAGS[tag] = TAGS[tag] || DOTS[[...new TextEncoder().encode(tag)].reduce((a, b) => a + b, 0) % 8]; }));
       const NO_TAG = 'border border-dashed border-base-400 dark:border-base-500';
 
       const state = T.store('library', {
         section: 'notes', query: '', show: 'all', readOnly: false, owners: [], tags: [],
         grid: false, sort: 'updated', down: true, format: true, next: 1, notes: [...samples(), ...T.contents.notes.map(({ md, ...note }) => ({ ...aged(note), body: toHtml(md) }))],
         canvases: T.contents.canvases.map(aged), artifacts: T.contents.artifacts.map(aged),
+        others: { canvases: FILTERS(), artifacts: FILTERS() },
+        panel: { open: false, view: 'pages', width: 280, folded: [] }, pictures: {}, propsFolded: false,
       });
+      // Pictures that were put into a note stand beside those of the contents
+      Object.assign(T.contents.pictures, state.pictures);
+      // Each of the three lists has filters of its own. Those of the notes are the state's
+      const filters = () => state.others[state.section] || state;
       // What contents.js counts in minutes, as moments
       function aged({ age, made, ...it }) { return { ...it, at: Date.now() - age * 6e4, made: Date.now() - made * 6e4 }; }
       const tabs = {};
@@ -161,6 +190,7 @@
           const name = el.localName;
           if (/^h\d$/.test(name)) return '#'.repeat(+name[1]) + ' ' + lineOf(el);
           if (name === 'pre') return '```\n' + el.textContent.replace(/\n$/, '') + '\n```';
+          if (name === 'hr') return '---';
           if (name === 'img') return `![${el.alt}](/pictures/${el.dataset.shown})`;
           if (name === 'div' && el.querySelector('table')) {
             const rows = [...el.querySelectorAll('tr')].map((tr) => `| ${[...tr.children].map((cell) => [...cell.children].map(lineOf).join(' ').replace(/\n/g, ' ')).join(' | ')} |`);
@@ -177,6 +207,23 @@
       }
       function parse(body) { const box = document.createElement('div'); box.innerHTML = body; return box; }
       const mdOf = (note) => toMd(parse(note.body));
+      // The first page is the note itself. Those under it are in note.pages, as { id, title, parent, body }
+      const pagesOf = (note) => [{ id: 'main', title: note.first || note.title || 'Untitled', body: note.body, parent: '' }, ...(note.pages || [])];
+      const pageNow = (note) => (note.pages || []).find((page) => page.id === note.page);
+      // notes/utils.ts, tabRows: each page with how deep it is and what leads to it
+      function treeOf(note, folded = []) {
+        const pages = pagesOf(note), rows = [];
+        (function walk(parent, depth, path) {
+          const list = pages.filter((page) => (page.parent || '') === parent);
+          list.forEach((page, i) => {
+            const kids = pages.some((other) => other.parent === page.id), way = path + page.title;
+            rows.push({ page, depth, path: way, kids, position: i + 1, siblings: list.length });
+            if (kids && !folded.includes(page.id)) walk(page.id, depth + 1, way + ' / ');
+          });
+        })('', 0, '');
+        return rows;
+      }
+      const wholeMd = (note) => (note.pages && note.pages.length ? treeOf(note).map(({ page, path }) => `## ${path}\n\n${toMd(parse(page.body))}`).join('\n\n') : mdOf(note));
 
       // ── Notes, whoever changes them ──
 
@@ -192,6 +239,46 @@
       const kindOf = (it) => (it.nodes ? 'canvas' : it.html ? 'artifact' : 'library');
       const shelfOf = (it) => ({ canvas: 'canvases', artifact: 'artifacts', library: 'notes' }[kindOf(it)]);
       const openItem = (it) => (kindOf(it) === 'library' ? open(it.id) : T.open(kindOf(it), { id: it.id }, it.id));
+      // ── Folders: places.js has them ──
+
+      const foldersNow = () => (T.has('Folders') && T.stored('places:folders').list) || [];
+      const folderOf = (it) => foldersNow().find((f) => f.id === it.folder);
+      const KIND = { library: 'Note', canvas: 'Canvas', artifact: 'Artifact' };
+      function move(it, folder) {
+        if (!it || (it.folder || '') === (folder || '')) return;
+        it.folder = folder || undefined;
+        T.save();
+        T.toast(`${KIND[kindOf(it)]} moved successfully`);
+        // A folder's own list that is in view
+        document.querySelectorAll('.folder-view [data-library-item]').forEach((li) => { if (li.dataset.id === it.id) li.remove(); });
+        window.dispatchEvent(new CustomEvent('tdp:library', { detail: { id: it.id, folder: folder || '' } }));
+      }
+      // common/MoveToFolder.svelte
+      function moveTo(it) {
+        const list = foldersNow().filter((f) => (f.by || 'You') === 'You' || f.id === it.folder);
+        if (it.by !== 'You' || (!list.length && !it.folder)) return [];
+        return [{ label: 'Move', icon: 'n-move', sub: [
+          ...(it.folder ? [{ label: 'No folder', run: () => move(it, '') }] : []),
+          ...list.map((f) => ({ label: f.name, icon: 'n-folder', off: f.id === it.folder, on: f.id === it.folder || undefined, run: () => move(it, f.id) })),
+        ] }];
+      }
+      // notes/utils.ts: a note can go into a folder, into a message and to the tabs
+      function carry(e, note) {
+        e.dataTransfer.setData('application/x-open-webui-page', JSON.stringify({ type: 'page', href: '/notes/' + note.id, label: note.title }));
+        e.dataTransfer.setData('application/x-open-webui-drag', '');
+        e.dataTransfer.setData('text/plain', JSON.stringify({ type: 'note', id: note.id }));
+        e.dataTransfer.effectAllowed = 'copyMove';
+      }
+      T.on(document.body, 'dragstart', '[data-library-item], [data-library-card]', (row, e) => {
+        const note = noteOf(row.dataset.id);
+        if (note && !row.querySelector('[data-rename-input]')) carry(e, note);
+      });
+      function download(name, text, type = 'text/plain') {
+        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })), download: name });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1e4);
+      }
+
       T.sharing.library = { find: (id) => itemOf(id) };
       const itemOf = (id) => [...state.notes, ...state.canvases, ...state.artifacts].find((it) => it.id === id);
       function startNote() {
@@ -218,20 +305,22 @@
         if (row) row.querySelector('.label').textContent = title;
         T.save();
       }
-      function askDelete(note, after) {
-        T.confirm(`Delete ${{ library: 'note', canvas: 'canvas', artifact: 'artifact' }[kindOf(note)]}?`, `This will delete ${note.title}.`, () => {
+      function askDelete(note, after, now) {
+        const gone = () => {
           state[shelfOf(note)] = state[shelfOf(note)].filter((other) => other !== note);
           if (pinned(note.id)) pin(note);
           after();
           if (tabs[note.id]) T.close(tabs[note.id]);
           T.save();
-        });
+        };
+        if (now) gone(); else T.confirm(`Delete ${KIND[kindOf(note)].toLowerCase()}?`, `This will delete ${note.title}.`, gone);
       }
       // NoteMenu.svelte, for a row and for the editor
       function noteMenu(note, more = {}) {
         return () => [
           pinned(note.id) ? { label: 'Unpin', icon: 'n-unpin', run: () => pin(note) } : { label: 'Pin to Sidebar', icon: 'n-pin', run: () => pin(note) },
           ...(more.rename && !note.readOnly ? [{ label: 'Rename', icon: 'n-rename', run: more.rename }] : []),
+          ...moveTo(note),
           '-',
           ...(kindOf(note) === 'library' && !note.readOnly ? [{ label: 'Access', icon: 'lock', run: () => T.openAccess('library', note.id) }] : []),
           { label: 'Share', icon: 'n-share', sub: [
@@ -239,7 +328,13 @@
             ...(more.copy ? [{ label: 'Copy to clipboard', icon: 'n-copy', run: () => T.copy(mdOf(note)) }] : []),
           ] },
           '-',
+          ...(more.extra ? [...more.extra(), '-'] : []),
           ...(more.switches ? [...more.switches(), '-'] : []),
+          ...(kindOf(note) === 'library' ? [{ label: 'Download', icon: 'n-download', sub: [
+            { label: 'Plain text (.txt)', run: () => download(note.title + '.txt', wholeMd(note)) },
+            { label: 'Plain text (.md)', run: () => download(note.title + '.md', wholeMd(note), 'text/markdown') },
+            { label: 'PDF document (.pdf)', run: T.noFiles },
+          ] }] : []),
           { label: 'Delete', icon: 'n-delete', run: more.remove },
         ];
       }
@@ -278,18 +373,20 @@
       function shown() {
         const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean), sign = state.down ? -1 : 1;
         const by = (a, b) => sign * (state.sort === 'updated' ? a.at - b.at : a.title.localeCompare(b.title));
-        if (state.section !== 'notes') return state[state.section].filter((it) => words.every((word) => `${it.title} ${textOf(it)}`.toLowerCase().includes(word))).sort(by);
-        return state.notes.filter((note) => {
-          if (state.show !== 'all' && (note.by === 'You') !== (state.show === 'created')) return false;
-          if (state.readOnly && !note.readOnly) return false;
-          if (state.owners.length && !state.owners.includes(note.by)) return false;
-          if (state.tags.length && !state.tags.some((tag) => (tag === 'Untagged' ? !note.tags.length : note.tags.includes(tag)))) return false;
-          const text = words.length ? `${note.title} ${mdOf(note)}`.toLowerCase() : '';
+        const f = filters();
+        return state[state.section].filter((note) => {
+          if (f.show !== 'all' && (note.by === 'You') !== (f.show === 'created')) return false;
+          if (f.readOnly && !note.readOnly) return false;
+          if (f.owners.length && !f.owners.includes(note.by)) return false;
+          if (f.tags.length && !f.tags.some((tag) => (tag === 'Untagged' ? !note.tags.length : note.tags.includes(tag)))) return false;
+          // A search covers every folder
+          if (f.inFolder && !words.length && folderOf(note)) return false;
+          const text = words.length ? `${note.title} ${textOf(note)}`.toLowerCase() : '';
           return words.every((word) => text.includes(word));
         }).sort(by);
       }
       // The words around the first hit, beside the title
-      const textOf = (it) => (it.nodes ? it.nodes.map((node) => node.text).join(' ') : it.html ? '' : mdOf(it));
+      const textOf = (it) => (it.nodes ? it.nodes.map((node) => node.text).join(' ') : it.html ? '' : wholeMd(it));
       function snippet(note) {
         const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean), md = words.length ? textOf(note) : '';
         const hits = words.map((word) => md.toLowerCase().indexOf(word)).filter((at) => at >= 0);
@@ -305,14 +402,15 @@
           <button type="button" data-unset="${name}" class="flex h-full w-6 shrink-0 items-center justify-center border-s border-base-100 text-base-400 transition-colors hover:bg-base-100 hover:text-base-700 dark:border-base-850 dark:hover:bg-base-800 dark:hover:text-base-200" aria-label="Remove filter">${icon('x', 'size-3')}</button>
         </div>`;
       }
-      const NONE = { show: () => { state.show = 'all'; }, readOnly: () => { state.readOnly = false; }, owners: () => { state.owners = []; }, tags: () => { state.tags = []; } };
+      const NONE = { show: () => { filters().show = 'all'; }, readOnly: () => { filters().readOnly = false; }, owners: () => { filters().owners = []; }, tags: () => { filters().tags = []; }, folder: () => { filters().inFolder = ''; } };
       const several = (list) => (list.length > 2 ? `${list.length} selected` : list.join(', '));
       function chips() {
-        const out = [];
-        if (state.show !== 'all') out.push(chip('show', 'Show', SHOW[state.show]));
-        if (state.readOnly) out.push(chip('readOnly', 'Access', 'Read Only'));
-        if (state.owners.length) out.push(chip('owners', 'Owner', several(state.owners)));
-        if (state.tags.length) out.push(chip('tags', 'Tags', several(state.tags), state.tags.slice(0, 3).map((tag) => TAGS[tag] || NO_TAG)));
+        const out = [], f = filters();
+        if (f.show !== 'all') out.push(chip('show', 'Show', SHOW[f.show]));
+        if (f.readOnly) out.push(chip('readOnly', 'Access', 'Read Only'));
+        if (f.owners.length) out.push(chip('owners', 'Owner', several(f.owners)));
+        if (f.tags.length) out.push(chip('tags', 'Tags', several(f.tags), f.tags.slice(0, 3).map((tag) => TAGS[tag] || NO_TAG)));
+        if (f.inFolder && !state.query.trim()) out.push(chip('folder', 'Folder', 'No folder'));
         return out;
       }
 
@@ -323,11 +421,12 @@
       }
       // `marked`: with the sign of its kind, as in a folder, where the kinds stand together
       function row(note, marked) {
-        const words = marked ? '' : snippet(note);
-        return html`<li data-note-item data-library-item data-id="${note.id}" class="group flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-[0.375rem] text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900">
+        const words = marked ? '' : snippet(note), folder = !marked && note.tags && folderOf(note);
+        return html`<li data-note-item data-library-item data-id="${note.id}"${note.tags ? raw(' draggable="true"') : ''} class="group flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-[0.375rem] text-start transition hover:bg-base-50 focus-within:bg-base-50 dark:hover:bg-base-900 dark:focus-within:bg-base-900">
           <div class="flex min-w-0 flex-1 items-center gap-2">
             ${marked && html`<span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon({ library: 'n-page', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)], 'size-3.5')}</span>`}
             <div class="min-w-0"><a data-row-link href="/${shelfOf(note)}/${note.id}" dir="auto" class="focus-ring block h-[1.25rem] truncate rounded text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200">${note.title}</a></div>
+            ${folder && html`<span class="hidden max-w-28 shrink-0 truncate text-[0.6875rem] text-base-400 @md:block dark:text-base-500">${folder.name}</span>`}
             ${words && html`<span dir="auto" class="hidden min-w-0 flex-1 truncate text-xs text-base-400 @lg:block dark:text-base-500">${words}</span>`}
           </div>
           <div class="ms-2 flex shrink-0 items-center justify-end gap-3">
@@ -342,21 +441,32 @@
       }
       function card(note) {
         const md = note.tags ? mdOf(note).trim() : '';
-        return html`<div data-id="${note.id}" class="group relative min-w-0 self-start rounded-xl">
+        return html`<div data-id="${note.id}" class="group relative min-w-0 self-start rounded-xl"${note.tags ? raw(' data-library-card') : ''}>
           <a href="/${shelfOf(note)}/${note.id}" aria-label="${note.title}" class="focus-ring flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 pt-2 pb-1.5 text-center transition-colors duration-75 hover:bg-base-50/60 dark:hover:bg-base-0/4">
             <span class="flex h-[5.75rem] w-full shrink-0 items-center justify-center" aria-hidden="true"><span class="relative h-[5.75rem] w-[4.75rem] overflow-hidden rounded-lg border border-base-200 bg-base-0 shadow-xs dark:border-base-700 dark:bg-base-850">${md
               ? html`<span dir="auto" class="absolute start-0 top-0 block w-full whitespace-pre-line break-words p-1.5 text-start text-[10px] leading-[13px] text-base-500 dark:text-base-400"><span class="block text-base-800 dark:text-base-200">${note.title}</span>${md.slice(0, 600)}</span><span class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-base-0 from-15% to-transparent dark:from-base-850"></span>`
-              : html`<span class="flex h-full w-full items-center justify-center">${icon({ library: 'n-page', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)], 'size-5 text-base-400 dark:text-base-500')}</span>`}</span></span>
+              : drawing(note) || html`<span class="flex h-full w-full items-center justify-center">${icon({ library: 'n-page', canvas: 'n-canvas', artifact: 'n-cube' }[kindOf(note)], 'size-5 text-base-400 dark:text-base-500')}</span>`}</span></span>
             <span dir="auto" class="block w-full min-w-0 shrink-0 truncate text-[0.8125rem] leading-[18px] text-base-800 dark:text-base-200">${note.title}</span>
             <span class="block w-full min-w-0 truncate text-xs leading-4 text-base-500 dark:text-base-400">${fromNow(note.at)}</span>
           </a>
           <button type="button" data-more aria-label="More" class="absolute top-2.5 left-[calc(50%_+_12px)] flex size-6 items-center justify-center rounded-md bg-base-0/90 text-base-500 shadow-xs backdrop-blur-sm transition hover:text-base-800 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-base-800/90 dark:text-base-400 dark:hover:text-base-100 max-md:opacity-100 aria-expanded:opacity-100 opacity-0">${icon('n-dots', 'size-3')}</button>
         </div>`;
       }
+      // A canvas in small, as on its tile in Canvases.svelte
+      const COLORS = { 1: '#fb464c', 2: '#e9973f', 3: '#e0de71', 4: '#44cf6e', 5: '#53dfdd', 6: '#a882ff' };
+      function drawing(it) {
+        const list = (it.nodes || []).filter((n) => n.w);
+        if (!list.length) return '';
+        const left = Math.min(...list.map((n) => n.x)), top = Math.min(...list.map((n) => n.y)), right = Math.max(...list.map((n) => n.x + n.w)), bottom = Math.max(...list.map((n) => n.y + n.h));
+        const mid = (id) => { const n = list.find((other) => other.id === id); return n && `${n.x + n.w / 2},${n.y + n.h / 2}`; }, paint = (color, fill) => { const c = COLORS[color] || (/^#/.test(color) && color); return c ? html` style="stroke: ${c};${fill && ` fill: ${c}26;`}"` : ''; };
+        return html`<svg class="size-full p-1.5 text-base-400 dark:text-base-500" viewBox="${left} ${top} ${right - left} ${bottom - top}" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor">
+          ${list.map((n) => html`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${Math.min(n.w, n.h) / (/ellipse|pill/.test(n.kind) ? 2 : 6)}" vector-effect="non-scaling-stroke"${n.kind === 'group' ? raw(' stroke-dasharray="2 2"') : ''}${paint(n.color, true)}></rect>`)}
+          ${it.edges.map((e) => (mid(e.from) && mid(e.to) ? html`<polyline points="${mid(e.from)} ${mid(e.to)}" vector-effect="non-scaling-stroke"${paint(e.color)}></polyline>` : ''))}</svg>`;
+      }
       function rows() {
         const notes = shown(), groups = new Map();
         const arrow = (key) => state.sort === key && icon(state.down ? 'down' : 'up', 'size-2');
-        if (!notes.length && state.section !== 'notes') return nothing(state.query ? ['No results found', 'Try a different search or remove a filter.', true] : EMPTY[state.section]);
+        if (!notes.length && state.section !== 'notes') return nothing(state.query || chips().length ? ['No results found', 'Try adjusting your search or filter to find what you are looking for.'] : EMPTY[state.section]);
         if (!notes.length) return nothing(state.query || chips().length ? ['No notes found', 'Try a different search or remove a filter.', true] : ['No Notes', 'Create your first note from the + menu.']);
         notes.forEach((note) => groups.set(groupOf(note.at), [...groups.get(groupOf(note.at)) || [], note]));
         return html`<div class="@container h-full my-1"><div>
@@ -380,6 +490,11 @@
       const ROUND = 'relative flex size-6.5 shrink-0 items-center justify-center rounded-full border border-base-100 bg-base-50/60 text-base-500 transition-colors hover:bg-base-100 hover:text-base-900 aria-expanded:bg-base-100 aria-expanded:text-base-900 dark:border-base-850 dark:bg-base-850/50 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0 dark:aria-expanded:bg-base-850 dark:aria-expanded:text-base-0';
       const round = (name, label, glyph, cls) => html`<button type="button" data-do="${name}" class="${ROUND}" aria-label="${label}" title="${label}">${icon(glyph, cls)}</button>`;
 
+      // Set by the list in view, for what is changed elsewhere
+      let refresh = () => {};
+      window.addEventListener('tdp:library', () => refresh());
+      // One was dropped on a folder of the sidebar (places.js)
+      window.addEventListener('tdp:dragend', () => refresh && refresh());
       function drawList(view) {
         if (!T.has(SECTIONS[state.section])) state.section = sectionsNow()[0];
         const notes = state.section === 'notes', what = notes ? 'Search Notes' : 'Search ' + state.section;
@@ -395,8 +510,9 @@
                   <button type="button" data-do="unsearch" class="note-find flex size-4 shrink-0 items-center justify-center rounded-full hover:text-base-700 dark:hover:text-base-200" aria-label="Clear search">${icon('x', 'size-3')}</button>
                 </label>
                 <div class="flex shrink-0 items-center gap-1">
-                  ${notes && round('filter', 'Filter', 'filter', 'size-3.75')}${round('display', 'Display options', 'n-sliders', 'size-3.75')}
+                  ${round('filter', 'Filter', 'filter', 'size-3.75')}${round('display', 'Display options', 'n-sliders', 'size-3.75')}
                   ${notes && html`${round('more', 'Actions', 'n-dots', 'size-3.5')}${round('new', 'New Note', 'plus', 'size-3.5')}`}
+                  ${state.section === 'canvases' && round('canvas', 'New canvas', 'plus', 'size-3.5')}
                 </div>
               </div>
               <div data-part="chips"></div>
@@ -407,28 +523,34 @@
         const part = (name) => root.querySelector(`[data-part="${name}"]`), search = root.querySelector('[data-search]');
 
         function update() {
-          const filters = chips();
+          const active = chips(), funnel = root.querySelector('[data-do="filter"]');
+          ['text-base-800', 'dark:text-base-100'].forEach((c) => funnel.classList.toggle(c, active.length > 0));
+          ['text-base-500', 'dark:text-base-400'].forEach((c) => funnel.classList.toggle(c, !active.length));
+          T.fill(funnel, html`${icon('filter', 'size-3.75')}${active.length ? html`<span class="absolute -end-0.5 -top-0.5 size-1.5 rounded-full bg-base-800 dark:bg-base-100"></span>` : ''}`);
           T.fill(part('sections'), sectionsNow().map((id) => html`<a draggable="false" href="/library/${id}" data-section="${id}"${id === state.section ? raw(' aria-current="page"') : ''} class="min-w-fit px-1 text-sm inline-flex items-center gap-1 ${id === state.section ? 'text-base-900 dark:text-base-100' : 'text-base-300 dark:text-base-600 hover:text-base-700 dark:hover:text-base-0'} transition select-none"><span>${SECTIONS[id]}</span> <span class="text-sm opacity-60">${state[id].length}</span></a>`));
           root.querySelector('.note-find').hidden = !state.query;
-          T.fill(part('chips'), notes && filters.length ? html`<div class="flex flex-wrap items-center gap-1 px-1 pb-0.5">${filters}<button type="button" data-do="unfilter" class="flex size-5 items-center justify-center rounded-full text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Clear filters" title="Clear filters">${icon('x', 'size-3')}</button></div>` : '');
+          T.fill(part('chips'), active.length ? html`<div class="flex flex-wrap items-center gap-1 px-1 pb-0.5">${active}<button type="button" data-do="unfilter" class="flex size-5 items-center justify-center rounded-full text-base-400 transition-colors hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Clear filters" title="Clear filters">${icon('x', 'size-3')}</button></div>` : '');
           T.fill(part('rows'), rows());
           T.save();
         }
+        refresh = () => { if (root.isConnected) update(); };
         const set = (change) => () => { change(); update(); return true; };
-        const flip = (key, value) => set(() => { state[key] = state[key].includes(value) ? state[key].filter((v) => v !== value) : [...state[key], value]; });
+        const flip = (key, value) => set(() => { const f = filters(); f[key] = f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value]; });
         const dot = (cls) => html`<span class="owui"><span class="flex size-3.5 shrink-0 items-center justify-center"><span class="size-2 rounded-full ${cls}"></span></span></span>`;
         const unfilter = () => { Object.values(NONE).forEach((none) => none()); };
         const find = (text) => { search.value = state.query = text; update(); };
 
         const DO = {
           filter(button) {
+            const f = filters();
             T.menu(button, () => [
-              { label: 'Show', icon: 'n-eye', value: SHOW[state.show], sub: Object.keys(SHOW).map((key) => ({ label: SHOW[key], on: state.show === key, run: set(() => { state.show = key; if (key === 'created') { NONE.readOnly(); NONE.owners(); } }) })) },
-              ...(state.show === 'created' ? [] : [
-                { label: 'Access', icon: 'n-lock', value: state.readOnly ? 'Read Only' : 'Write', sub: [false, true].map((only) => ({ label: only ? 'Read Only' : 'Write', on: state.readOnly === only, run: set(() => { state.readOnly = only; }) })) },
-                { label: 'Owner', icon: 'n-user', value: state.owners.length, sub: PEOPLE.filter((name) => state.show !== 'shared' || name !== 'You').map((name) => ({ label: name, icon: T.avatar(name, 'size-3.5'), on: state.owners.includes(name), run: flip('owners', name) })) },
+              { label: 'Show', icon: 'n-eye', value: SHOW[f.show], sub: Object.keys(SHOW).map((key) => ({ label: SHOW[key], on: f.show === key, run: set(() => { f.show = key; if (key === 'created') { NONE.readOnly(); NONE.owners(); } }) })) },
+              ...(f.show === 'created' ? [] : [
+                { label: 'Access', icon: 'n-lock', value: f.readOnly ? 'Read Only' : 'Write', sub: [false, true].map((only) => ({ label: only ? 'Read Only' : 'Write', on: f.readOnly === only, run: set(() => { f.readOnly = only; }) })) },
+                { label: 'Owner', icon: 'n-user', count: f.owners.length || undefined, sub: [{ find: 'Find users…' }, ...PEOPLE.filter((name) => f.show !== 'shared' || name !== 'You').map((name) => ({ label: name, icon: T.avatar(name, 'size-3.5'), on: f.owners.includes(name), run: flip('owners', name) }))] },
               ]),
-              { label: 'Tags', icon: 'n-tag', value: state.tags.length, sub: ['Untagged', ...Object.keys(TAGS)].map((tag) => ({ label: tag, icon: dot(TAGS[tag] || NO_TAG), value: TAGS[tag] && state.notes.filter((note) => note.tags.includes(tag)).length, on: state.tags.includes(tag), run: flip('tags', tag) })) },
+              ...(foldersNow().length && !state.query.trim() ? [{ label: 'Folder', icon: 'n-folder', value: f.inFolder ? 'No folder' : 'All', sub: ['', 'none'].map((key) => ({ label: key ? 'No folder' : 'All', on: f.inFolder === key, run: set(() => { f.inFolder = key; }) })) }] : []),
+              ...(notes ? [{ label: 'Tags', icon: 'n-tag', count: f.tags.length || undefined, sub: ['Untagged', ...Object.keys(TAGS)].map((tag) => ({ label: tag, icon: dot(TAGS[tag] || NO_TAG), count: TAGS[tag] && state.notes.filter((note) => note.tags.includes(tag)).length, on: f.tags.includes(tag), run: flip('tags', tag) })) }] : []),
               ...(chips().length ? ['-', { label: 'Clear filters', icon: 'x', run: () => { unfilter(); update(); } }] : []),
             ], { cls: 'w-48' });
           },
@@ -438,16 +560,20 @@
               { title: 'Layout' },
               { label: 'List', icon: 'n-list', on: !state.grid, run: set(() => { state.grid = false; }) },
               { label: 'Grid', icon: 'n-grid', on: state.grid, run: set(() => { state.grid = true; }) },
-              '-',
-              { label: 'Ordering', value: sorted[state.sort], sub: [
+              ...(notes ? ['-', { label: 'Ordering', value: sorted[state.sort], sub: [
                 ...Object.keys(sorted).map((key) => ({ label: sorted[key], on: state.sort === key, run: set(() => { if (state.sort !== key) sort(key); }) })), '-',
                 { label: 'Ascending', on: !state.down, run: set(() => { state.down = false; }) },
                 { label: 'Descending', on: state.down, run: set(() => { state.down = true; }) },
-              ] },
-            ]);
+              ] }] : []),
+            ], { cls: 'w-48' });
           },
-          more(button) { T.menu(button, [{ label: 'Import txt/md', icon: 'n-upload', run: () => root.querySelector('[type=file]').click() }]); },
+          more(button) { T.menu(button, [{ label: 'Graph view', icon: 'n-graph', run: openGraph }, '-', { label: 'Import txt/md', icon: 'n-upload', run: () => root.querySelector('[type=file]').click() }], { cls: 'w-52' }); },
           new: startNote,
+          canvas() {
+            const at = Date.now(), it = { id: 'canvas-' + state.next++, title: 'Untitled canvas', by: 'You', made: at, at, nodes: [], edges: [] };
+            state.canvases.unshift(it);
+            openItem(it);
+          },
           unsearch() { find(''); search.focus(); },
           unfilter() { unfilter(); update(); },
           clear() { unfilter(); find(''); },
@@ -485,6 +611,7 @@
         });
         T.on(root, 'click', '[data-id]', (item, e) => {
           const note = itemOf(item.dataset.id), button = e.target.closest('button');
+          if (button && button.dataset.gone !== undefined) return askDelete(note, () => { update(); swap(true); }, true);
           if (!button) return e.target.closest('input') ? undefined : openItem(note);
           if (button.dataset.tags !== undefined) return T.menu(button, () => Object.keys(TAGS).map((tag) => ({ label: tag, icon: dot(TAGS[tag]), on: note.tags.includes(tag), run: () => {
             note.tags = note.tags.includes(tag) ? note.tags.filter((t) => t !== tag) : [...note.tags, tag];
@@ -504,22 +631,197 @@
           e.stopPropagation();
           if (search.value) find(''); else search.blur();
         });
-        root.querySelector('[type=file]').addEventListener('change', async (e) => {
-          const files = [...e.target.files];
-          for (const file of files) newNote(file.name.replace(/\.(md|txt)$/i, ''), toHtml(await file.text()));
-          e.target.value = '';
+        async function take(files) {
+          const known = files.filter((file) => /\.(md|txt)$/i.test(file.name));
+          for (const file of known) newNote(file.name.replace(/\.(md|txt)$/i, ''), toHtml(await file.text()));
           update();
-          if (files.length) T.toast('Imported notes successfully');
-        });
+          if (known.length) T.toast('Imported notes successfully');
+          else if (files.length) T.toast('Only txt and md files can be imported', 'error');
+        }
+        root.querySelector('[type=file]').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; take(files); });
+        if (notes) filesOver(root.querySelector('#notes-container').parentElement.parentElement, take);
+        // While Shift is held each row has Delete in place of its menu, which doesn't ask
+        const shift = (e) => {
+          if (!root.isConnected) { ['keydown', 'keyup'].forEach((type) => document.removeEventListener(type, shift)); window.removeEventListener('blur', shift); return; }
+          const on = e.type === 'keydown' && e.key === 'Shift' && notes && !e.target.closest('input, textarea');
+          if (e.type === 'blur' || e.key === 'Shift') swap(on);
+        };
+        const swap = (on) => {
+          root.querySelectorAll('.date-slot [data-more], .date-slot [data-gone]').forEach((button) => {
+            button.closest('.date-slot').classList.toggle('open', on);
+            if (on === (button.dataset.gone !== undefined)) return;
+            delete button.dataset[on ? 'more' : 'gone'];
+            button.dataset[on ? 'gone' : 'more'] = '';
+            button.setAttribute('aria-label', on ? 'Delete' : 'More');
+            T.fill(button, icon(on ? 'n-delete' : 'n-dots', 'size-3.5'));
+          });
+        };
+        ['keydown', 'keyup'].forEach((type) => document.addEventListener(type, shift));
+        window.addEventListener('blur', shift);
         root.addEventListener('keydown', (e) => {
           const step = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[e.key], links = [...root.querySelectorAll('[data-row-link]')], next = links[links.indexOf(e.target) + step];
           if (!step || !e.target.matches('[data-row-link]') || !next) return;
           e.preventDefault();
           next.focus();
+          next.scrollIntoView({ block: 'nearest' });
         });
         view.append(root);
         update();
         return SECTIONS[state.section];
+      }
+
+      // chat/MessageInput/FilesOverlay.svelte, over a box while files are held above it
+      function filesOver(box, take, more = () => {}) {
+        const over = T.el(html`<div class="pointer-events-none absolute inset-0 z-50 bg-base-1000/[0.02] dark:bg-base-0/[0.02]" role="status" aria-label="Drag and Drop Container" hidden><div class="absolute left-1/2 top-1/2 flex max-w-[calc(100%-1rem)] -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-base-0/95 px-2.5 py-1.5 text-xs text-base-600 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300 dark:ring-base-0/10">${icon('n-tray', 'size-3.5')}<span class="truncate">Drop to upload</span></div></div>`);
+        over.style.display = 'none';
+        box.classList.add('relative');
+        box.append(over);
+        const has = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files'), show = (on) => { over.hidden = !on; over.style.display = on ? '' : 'none'; };
+        box.addEventListener('dragover', (e) => { if (has(e)) { e.preventDefault(); show(true); } });
+        box.addEventListener('dragleave', (e) => { if (!box.contains(e.relatedTarget)) show(false); });
+        box.addEventListener('drop', (e) => { show(false); if (has(e) && !e.defaultPrevented) { e.preventDefault(); take([...e.dataTransfer.files], e); } else more(e); });
+      }
+
+      // ── The graph of what links to what, NoteGraphModal.svelte and NoteGraph.svelte ──
+
+      const linksOf = (note) => pagesOf(note).flatMap((page) => [...parse(page.body).querySelectorAll('a[href^="/notes/"]')].map((a) => a.getAttribute('href').slice(7).split(/[?#]/)[0]));
+      function openGraph() {
+        const look = { tags: false, orphans: true, unresolved: false }, NAMES = { tags: 'Tags', orphans: 'Orphans', unresolved: 'Unresolved links' };
+        const m = T.modal(html`<div class="m-auto max-w-full w-[70rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex h-[min(52rem,85dvh)] flex-col">
+          <div class="flex justify-between px-4 pt-3 pb-2 dark:text-base-100"><div class="self-center text-sm font-medium">Graph view</div><button type="button" data-do="close" aria-label="Close" class="self-center rounded-lg px-0 py-1 text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200">${icon('x', 'size-4')}</button></div>
+          <div class="flex h-8 items-center gap-1 px-3"><label class="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-base-400 dark:text-base-500">${icon('search', 'size-3.5 shrink-0')}<input data-search class="min-w-0 flex-1 bg-transparent text-[0.8125rem] text-base-800 outline-hidden placeholder:text-base-400 dark:text-base-100 dark:placeholder:text-base-500" placeholder="Search pages" aria-label="Search pages"></label>${round('filter', 'Filter', 'filter', 'size-3.75')}</div>
+          <div class="min-h-0 flex-1"><div class="note-graph relative h-full w-full"><canvas class="absolute inset-0 size-full touch-none" role="img" aria-label="Graph view"></canvas><div data-none class="absolute inset-0 flex items-center justify-center text-xs text-base-500" hidden>No links yet</div></div></div>
+        </div></div>`);
+        m.setAttribute('aria-label', 'Graph view');
+        const box = m.querySelector('.note-graph'), canvas = box.firstElementChild, search = m.querySelector('[data-search]'), pen = canvas.getContext('2d');
+        let nodes = [], links = [], hovered = null, held = null, pan = null, pressed = null, moved = false, adjusted = false, heat = 0, w = 0, h = 0, at = { x: 0, y: 0, k: 1 };
+        const radius = (n) => 3 + Math.sqrt(n.degree) * 2;
+        function step(alpha) {
+          links.forEach(({ a, b }) => {
+            const dx = b.x + b.vx - a.x - a.vx || 1e-6, dy = b.y + b.vy - a.y - a.vy || 1e-6, d = Math.hypot(dx, dy), pull = (d - 30) / d * alpha / Math.min(a.degree, b.degree), share = a.degree / (a.degree + b.degree);
+            b.vx -= dx * pull * share; b.vy -= dy * pull * share; a.vx += dx * pull * (1 - share); a.vy += dy * pull * (1 - share);
+          });
+          nodes.forEach((a) => {
+            nodes.forEach((b) => {
+              if (a === b) return;
+              const dx = b.x - a.x || 1e-3, dy = b.y - a.y || 1e-3, d = Math.max(1, dx * dx + dy * dy), near = radius(a) + radius(b) + 4;
+              a.vx -= dx * 30 * alpha / d; a.vy -= dy * 30 * alpha / d;
+              if (d < near * near) { const push = (near - Math.sqrt(d)) / Math.sqrt(d) * 0.5; a.vx -= dx * push; a.vy -= dy * push; }
+            });
+            a.vx -= a.x * 0.1 * alpha; a.vy -= a.y * 0.1 * alpha;
+          });
+          nodes.forEach((n) => { n.vx *= 0.6; n.vy *= 0.6; if (n === held && moved) { n.x = n.fx; n.y = n.fy; } else { n.x += n.vx; n.y += n.vy; } });
+        }
+        function build() {
+          const by = new Map(), seen = new Set();
+          links = [];
+          const add = (key, label, kind) => by.get(key) || by.set(key, { key, label, kind, degree: 0, vx: 0, vy: 0 }).get(key);
+          const join = (a, b, kind) => { const key = [a.key, b.key].sort().join('>'); if (a !== b && !seen.has(key)) { seen.add(key); links.push({ a, b, kind }); a.degree++; b.degree++; } };
+          state.notes.forEach((note) => add(note.id, note.title || 'Untitled', 'note'));
+          state.notes.forEach((note) => {
+            if (look.tags) note.tags.forEach((tag) => join(by.get(note.id), add('#' + tag, '#' + tag, 'tag'), 'tag'));
+            linksOf(note).forEach((id) => { if (noteOf(id)) join(by.get(note.id), by.get(id), 'link'); else if (look.unresolved) join(by.get(note.id), add('?' + id, 'Unresolved', 'unresolved'), 'link'); });
+          });
+          nodes = [...by.values()].filter((n) => look.orphans || n.degree);
+          // Where d3 puts them before it starts
+          nodes.forEach((n, i) => { const r = 10 * Math.sqrt(i + 0.5), a = i * Math.PI * (3 - Math.sqrt(5)); n.x = r * Math.cos(a); n.y = r * Math.sin(a); });
+          for (let alpha = 1; alpha > 0.001; alpha *= 0.9772) step(alpha);
+          box.lastElementChild.hidden = nodes.length > 0;
+          box.lastElementChild.style.display = nodes.length ? 'none' : '';
+          fit();
+        }
+        function fit() {
+          adjusted = false;
+          if (!nodes.length || !w) return;
+          const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y), pad = Math.max(...nodes.map(radius)) + 22;
+          const spans = [(w - pad * 2) / (Math.max(...xs) - Math.min(...xs)), (h - pad * 2) / (Math.max(...ys) - Math.min(...ys))].filter((v) => Number.isFinite(v) && v > 0), k = spans.length ? Math.min(8, Math.max(0.1, ...[Math.min(...spans)])) : 1;
+          at = { k, x: -(Math.min(...xs) + Math.max(...xs)) / 2 * k, y: -(Math.min(...ys) + Math.max(...ys)) / 2 * k };
+          draw();
+        }
+        function draw() {
+          if (!w) return;
+          const ratio = window.devicePixelRatio || 1, style = getComputedStyle(box), color = (name) => style.getPropertyValue(name).trim(), find = search.value.trim().toLowerCase();
+          const ink = color('--graph-text'), line = color('--graph-line'), tag = color('--graph-tag'), near = new Set(links.filter((l) => hovered && (l.a === hovered || l.b === hovered)).flatMap((l) => [l.a, l.b]));
+          pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+          pen.clearRect(0, 0, w, h);
+          pen.translate(w / 2 + at.x, h / 2 + at.y);
+          pen.scale(at.k, at.k);
+          links.forEach((l) => {
+            const lit = hovered && (l.a === hovered || l.b === hovered);
+            pen.strokeStyle = lit ? ink : line;
+            pen.setLineDash(l.kind === 'tag' ? [2, 2] : []);
+            pen.lineWidth = (lit ? 1.5 : 1) / at.k;
+            pen.beginPath(); pen.moveTo(l.a.x, l.a.y); pen.lineTo(l.b.x, l.b.y); pen.stroke();
+          });
+          pen.setLineDash([]);
+          nodes.forEach((n) => {
+            pen.globalAlpha = (find && !n.label.toLowerCase().includes(find)) || (hovered && n !== hovered && !near.has(n)) ? 0.25 : 1;
+            pen.fillStyle = n.kind === 'tag' ? tag : n.kind === 'unresolved' ? line : ink;
+            pen.beginPath(); pen.arc(n.x, n.y, radius(n), 0, Math.PI * 2); pen.fill();
+            if (at.k < 1 && !near.has(n) && n !== hovered) return;
+            pen.fillStyle = ink;
+            pen.font = `${11 / at.k}px ${style.fontFamily}`;
+            pen.textAlign = 'center';
+            pen.fillText(n.label, n.x, n.y + radius(n) + 11 / at.k);
+          });
+          pen.globalAlpha = 1;
+        }
+        // The rest settles while one is dragged, and for a moment after it
+        function settle() {
+          if (!box.isConnected) return;
+          heat = held && moved ? 0.3 : heat * 0.95;
+          step(heat);
+          draw();
+          if (heat > 0.005) requestAnimationFrame(settle); else heat = 0;
+        }
+        const toGraph = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - w / 2 - at.x) / at.k, y: (e.clientY - r.top - h / 2 - at.y) / at.k }; };
+        const nodeAt = (e) => { const p = toGraph(e); return nodes.find((n) => Math.hypot(n.x - p.x, n.y - p.y) <= radius(n) + 2 / at.k) || null; };
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          canvas.setPointerCapture(e.pointerId);
+          pressed = { x: e.clientX, y: e.clientY };
+          moved = false;
+          held = nodeAt(e);
+          pan = held ? null : { x: e.clientX - at.x, y: e.clientY - at.y };
+          canvas.style.cursor = 'grabbing';
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          if (pressed && !moved) { if (e.clientX === pressed.x && e.clientY === pressed.y) return; moved = adjusted = true; }
+          if (held) { const p = toGraph(e); held.fx = p.x; held.fy = p.y; if (!heat) { heat = 0.3; requestAnimationFrame(settle); } } else if (pan) { at.x = e.clientX - pan.x; at.y = e.clientY - pan.y; draw(); } else {
+            const n = nodeAt(e);
+            canvas.style.cursor = n && n.kind === 'note' ? 'pointer' : 'grab';
+            if (n !== hovered) { hovered = n; draw(); }
+          }
+        });
+        const release = (e) => {
+          const hit = e.type === 'pointerup' && held && !moved && held.kind === 'note' && held.key;
+          held = pan = pressed = null;
+          canvas.style.cursor = 'grab';
+          if (hit) { T.closeModal(); open(hit); }
+        };
+        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointercancel', release);
+        canvas.addEventListener('pointerleave', () => { if (!pressed) { hovered = null; draw(); } });
+        canvas.addEventListener('dblclick', fit);
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          adjusted = true;
+          const k = Math.min(8, Math.max(0.1, at.k * 2 ** (-e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 10 : 1)))), r = canvas.getBoundingClientRect(), x = e.clientX - r.left - w / 2, y = e.clientY - r.top - h / 2;
+          at = { k, x: x - (x - at.x) * k / at.k, y: y - (y - at.y) * k / at.k };
+          draw();
+        }, { passive: false });
+        search.addEventListener('input', draw);
+        T.on(m, 'click', '[data-do]', (b) => {
+          if (b.dataset.do === 'close') return T.closeModal();
+          return T.menu(b, () => [{ label: 'Show', icon: 'n-eye', count: Object.values(look).filter(Boolean).length || undefined, sub: Object.keys(NAMES).map((key) => ({ label: NAMES[key], on: look[key], run: () => { look[key] = !look[key]; build(); return true; } })) }], { cls: 'w-48' });
+        });
+        new ResizeObserver(() => {
+          const first = !w, ratio = window.devicePixelRatio || 1;
+          w = box.clientWidth; h = box.clientHeight;
+          canvas.width = w * ratio; canvas.height = h * ratio;
+          if (first || !adjusted) fit(); else draw();
+        }).observe(box);
+        build();
       }
 
       // ── The text of a note: what the editor's own commands do ──
@@ -846,6 +1148,7 @@
 
         return {
           insert, range,
+          move(run) { keep(run); done(); },
           replace(body) { ed.innerHTML = body; done(true); },
           can: () => [undo.length > 0, redo.length > 0],
           undo: () => travel(undo, redo), redo: () => travel(redo, undo),
@@ -934,7 +1237,7 @@
       const PROMPTS = ['Enhance this note and update it.', 'Summarize this note.', 'Extract action items from this note.'];
       // Answers that read the note, so that they are about what is in it
       function answer(note, question, text) {
-        const box = parse(note.body), words = (selector) => [...box.querySelectorAll(selector)].map((el) => el.textContent.trim()).filter(Boolean);
+        const box = parse((pageNow(note) || note).body), words = (selector) => [...box.querySelectorAll(selector)].map((el) => el.textContent.trim()).filter(Boolean);
         const open = words('li[data-checked=false]'), ticked = words('li[data-checked=true]'), lead = words('p')[0], parts = words('h2, h3');
         const list = (items) => items.map((item) => '- ' + item).join('\n');
         if (!lead) return 'This note is still empty. Write a line or two, then ask me again.';
@@ -1040,14 +1343,358 @@
         draw();
       }
 
+      // ── The pages of a note, and what stands beside its text ──
+
+      // A link to one page of a note is /notes/start?page=main
+      function follow(href) {
+        const [, id, page] = /^\/notes\/([^?#]+)\?page=(.+)$/.exec(href) || [], note = id && noteOf(id);
+        if (!note) { T.go(href.replace(/^(\/notes\/[^?#]+)\?.*$/, '$1')); return; }
+        note.page = decodeURIComponent(page);
+        T.open('library', { note: id }, id);
+      }
+      function caretAt(x, y) {
+        const p = document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : document.caretRangeFromPoint(x, y);
+        return p && { node: p.offsetNode || p.startContainer, offset: p.offset === undefined ? p.startOffset : p.offset };
+      }
+      function pickPictures(take) {
+        const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true });
+        input.addEventListener('change', () => take([...input.files]));
+        input.click();
+      }
+      // It stays in the page, so a large one is kept smaller
+      async function smaller(file) {
+        const url = URL.createObjectURL(file), picture = new Image();
+        picture.src = url;
+        await picture.decode().catch(() => {});
+        URL.revokeObjectURL(url);
+        const k = Math.min(1, 1000 / Math.max(picture.naturalWidth, picture.naturalHeight, 1)), sheet = Object.assign(document.createElement('canvas'), { width: Math.max(1, picture.naturalWidth * k), height: Math.max(1, picture.naturalHeight * k) });
+        sheet.getContext('2d').drawImage(picture, 0, 0, sheet.width, sheet.height);
+        return sheet.toDataURL(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png');
+      }
+
+      // Where a page lands, as pageDropMove in notes/utils.ts has it. False where it can't go
+      function branch(note, id) { const list = [id]; for (let i = 0; i < list.length; i++) (note.pages || []).forEach((page) => { if (page.parent === list[i]) list.push(page.id); }); return list; }
+      function movePage(note, id, target, position, test) {
+        if (id === 'main' || branch(note, id).includes(target) || (target === 'main' && position === 'before')) return false;
+        if (test) return true;
+        const page = note.pages.find((one) => one.id === id), at = note.pages.find((one) => one.id === target);
+        note.pages = note.pages.filter((one) => one !== page);
+        page.parent = position === 'inside' ? target : at ? at.parent : '';
+        if (position === 'inside') note.pages.push(page);
+        else note.pages.splice(at ? note.pages.indexOf(at) + (position === 'after' ? 1 : 0) : 0, 0, page);
+        return true;
+      }
+
+      // NotePanel.svelte, NoteTabs.svelte and NoteSidePanel.svelte
+      function notePanel(box, note, { cur, can, ed, text, tab, sayPage, toggle }) {
+        const now = cur === note ? 'main' : cur.id, look = state.panel, SMALL = 'flex size-5 shrink-0 items-center justify-center rounded-lg text-base-500 hover:text-base-900 dark:hover:text-base-0', ROW = 'flex w-full min-w-0 items-start gap-2 rounded-lg px-2 py-1 text-start text-[0.8125rem] text-base-700 transition hover:text-base-1000 dark:text-base-300 dark:hover:text-base-0';
+        const pageOf = (id) => pagesOf(note).find((page) => page.id === id);
+        const reveal = (id) => { for (let page = pageOf(id); page && page.parent; page = pageOf(page.parent)) look.folded = look.folded.filter((f) => f !== page.parent); };
+        const focusRow = (id) => { const row = tabs[note.id].view.querySelector(`#note-page-tab-${id}`); if (row) row.focus(); };
+        let renaming = '', carried = null, target = null;
+        function go(id, focus) {
+          if (id === now) { if (focus) focusRow(id); return; }
+          note.page = id;
+          reveal(id);
+          T.redraw(tab);
+          if (focus) focusRow(id);
+        }
+        const heads = () => [...ed.querySelectorAll('h1, h2, h3')];
+
+        function tree() {
+          const rows = treeOf(note, look.folded), active = rows.some((r) => r.page.id === now) ? now : 'main';
+          return html`<div class="min-h-0 flex-1 overflow-y-auto px-2 pb-2"><div role="tree" aria-label="Pages" data-tree>${rows.map(({ page, depth, kids, path, position, siblings }) => {
+            const is = page.id === now, folded = look.folded.includes(page.id), quiet = is ? '' : 'sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100';
+            return html`<div data-page-id="${page.id}"${target && target.id === page.id ? html` data-drop-position="${target.position}"` : ''} style="margin-inline-start: ${Math.min(depth, 6) * 12}px" class="page-row group relative flex items-center rounded-xl px-1 text-base-800 dark:text-base-200 transition ${is ? 'bg-base-50/60 dark:bg-base-800/60' : 'hover:bg-base-50/60 dark:hover:bg-base-800/60'}">
+              ${kids ? html`<button type="button" data-fold-page class="flex size-5 shrink-0 items-center justify-center rounded text-base-400 hover:text-base-700 dark:hover:text-base-200" aria-label="${folded ? 'Expand' : 'Collapse'} ${page.title}" aria-expanded="${String(!folded)}">${icon(folded ? 'right' : 'down', 'size-3')}</button>` : html`<span class="size-5 shrink-0" aria-hidden="true"></span>`}
+              ${renaming === page.id ? html`<input data-page-name maxlength="200" value="${page.title}" aria-label="Page title" class="h-[1.6875rem] min-w-0 flex-1 border-0 bg-transparent px-1 py-0 text-[0.8125rem] leading-5 font-normal outline-hidden focus:ring-0">`
+                : html`<button type="button" id="note-page-tab-${page.id}" role="treeitem" aria-level="${depth + 1}" aria-posinset="${position}" aria-setsize="${siblings}" aria-selected="${String(is)}" tabindex="${page.id === active ? 0 : -1}" title="${path}" class="flex min-w-0 flex-1 items-center h-[1.6875rem] rounded-xl px-1 text-start text-[0.8125rem] leading-5 font-normal"><span class="truncate">${page.title}</span></button>`}
+              ${can && html`<button type="button" data-add-under class="${SMALL} ${quiet}" aria-label="Add subpage to ${page.title}" title="Add subpage">${icon('plus', 'size-3.5')}</button>`}
+              <button type="button" data-page-menu class="${SMALL} ${quiet} aria-expanded:opacity-100 hover:bg-base-1000/5 dark:hover:bg-base-0/5" aria-label="Page menu">${icon('n-dots', 'size-3.5')}</button>
+            </div>`;
+          })}</div>${can && html`<button type="button" data-add-page class="mt-1 flex h-[1.6875rem] w-full items-center rounded-xl px-7 text-start text-[0.8125rem] text-base-500 hover:bg-base-50/60 hover:text-base-900 dark:hover:bg-base-800/60 dark:hover:text-base-100 transition disabled:opacity-40">Add page</button>`}</div>`;
+        }
+        const none = (what) => html`<p class="px-2 py-1 text-xs text-base-500">${what}</p>`;
+        const outline = () => { const list = heads(); return list.length ? html`<ul aria-label="Outline">${list.map((h, i) => html`<li data-head="${i}" draggable="${String(can)}"><button type="button" class="${ROW}" style="padding-inline-start: ${0.5 + (h.localName[1] - 1) * 0.75}rem"><span class="truncate">${h.textContent.trim() || 'Untitled'}</span></button></li>`)}</ul>` : none('No headings'); };
+        function links() {
+          const back = state.notes.flatMap((other) => pagesOf(other).flatMap((page) => [...parse(page.body).querySelectorAll('a[href^="/notes/"]')].filter((a) => {
+            const [id, to = 'main'] = a.getAttribute('href').slice(7).split('?page=');
+            return id === note.id && to === now && !(other === note && page.id === now);
+          }).map((a) => ({ to: `/notes/${other.id}?page=${page.id}`, title: page.id === 'main' ? other.title : `${other.title} › ${page.title}`, words: (a.closest('li, p, h1, h2, h3, td') || a.parentElement).textContent.trim() }))));
+          const out = [...ed.querySelectorAll('a[href^="/notes/"]')].map((a) => { const [id, page] = a.getAttribute('href').slice(7).split('?page='), to = noteOf(id), under = to && page && pagesOf(to).find((p) => p.id === page); return { to: a.getAttribute('href'), title: to ? (to === note && under ? under.title : to.title) : id, gone: !to }; });
+          return html`<section class="mb-3"><h3 class="px-2 pt-1 pb-0.5 text-[0.6875rem] text-base-500">Backlinks</h3>${back.length ? back.map((l) => html`<button type="button" data-to="${l.to}" class="${ROW}"><div class="min-w-0 flex-1"><div class="truncate">${l.title}</div>${l.words && html`<div class="line-clamp-2 text-xs text-base-500">${l.words}</div>`}</div></button>`) : none('No backlinks')}</section>
+            <section><h3 class="px-2 pt-1 pb-0.5 text-[0.6875rem] text-base-500">Outgoing links</h3>${out.length ? out.map((l) => html`<button type="button" data-to="${l.to}" class="${ROW}"><span class="min-w-0 flex-1 truncate ${l.gone ? 'text-base-500 line-through' : ''}">${l.title}</span></button>`) : none('No outgoing links')}</section>`;
+        }
+        function draw() {
+          toggle.setAttribute('aria-expanded', String(look.open));
+          box.hidden = !look.open;
+          if (!look.open) return;
+          box.style.width = look.width + 'px';
+          const scrolled = box.querySelector('.overflow-y-auto'), top = scrolled ? scrolled.scrollTop : 0;
+          T.fill(box, html`<section id="note-tabs-panel" aria-label="Pages" class="flex h-full min-h-0 flex-col"><div class="flex h-8 shrink-0 items-center justify-between px-3 text-xs text-base-500"><div role="tablist" class="flex items-center gap-2.5">${[['pages', 'Pages'], ['outline', 'Outline'], ['links', 'Links']].map(([id, label]) => html`<button type="button" role="tab" data-panel-view="${id}" aria-selected="${String(look.view === id)}" class="transition ${look.view === id ? 'text-base-900 dark:text-base-100' : 'hover:text-base-800 dark:hover:text-base-200'}">${label}</button>`)}</div><button type="button" data-close-panel class="flex size-5 items-center justify-center rounded-lg hover:text-base-900 dark:hover:text-base-0" aria-label="Close pages">${icon('x', 'size-3.5')}</button></div>
+            ${look.view === 'pages' ? tree() : html`<div class="min-h-0 flex-1 overflow-y-auto px-1 pb-4">${look.view === 'outline' ? outline() : links()}</div>`}</section><div class="note-divider" role="separator" aria-orientation="vertical" aria-label="Resize panel" tabindex="0"></div>`);
+          box.querySelector('.overflow-y-auto').scrollTop = top;
+        }
+        // What was done to the pages shows in both the panel and the text beside it
+        function done(id) {
+          note.at = Date.now();
+          T.save();
+          if (id && id !== now) go(id); else { sayPage(); draw(); }
+        }
+        function rename(id) {
+          renaming = id;
+          draw();
+          const field = box.querySelector('[data-page-name]');
+          let over = false;
+          const finish = (keep) => {
+            if (over) return;
+            over = true;
+            renaming = '';
+            const name = field.value.trim(), page = (note.pages || []).find((one) => one.id === id);
+            if (keep && name && name !== pageOf(id).title) { if (page) page.title = name; else note.first = name; }
+            done();
+          };
+          field.focus();
+          field.select();
+          field.addEventListener('blur', () => finish(true));
+          field.addEventListener('keydown', (e) => { if (e.isComposing || !/^(Enter|Escape)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); finish(e.key === 'Enter'); });
+        }
+        function add(parent) {
+          const titles = pagesOf(note).map((page) => page.title), id = 'p' + state.next++;
+          let n = titles.length + 1;
+          while (titles.includes('Page ' + n)) n++;
+          note.pages = [...(note.pages || []), { id, title: 'Page ' + n, parent, body: '<p><br></p>', at: Date.now() }];
+          look.folded = look.folded.filter((f) => f !== parent);
+          T.save();
+          go(id);
+          tabs[note.id].renamePage(id);
+        }
+        tab.renamePage = rename;
+        const actions = (id, button) => {
+          const page = pageOf(id), siblings = (note.pages || []).filter((p) => p.parent === page.parent), i = siblings.findIndex((p) => p.id === id), md = () => toMd(parse(page.body)), name = id === 'main' ? note.title : `${note.title} - ${page.title}`;
+          T.menu(button, [
+            ...(can ? [{ label: 'Add subpage', run: () => add(id) }, { label: 'Rename page', run: () => rename(id) }] : []),
+            ...(can && id !== 'main' ? ['-', { label: 'Move up', off: i === 0, run: () => { movePage(note, id, siblings[i - 1].id, 'before'); done(); } }, { label: 'Move down', off: i === siblings.length - 1, run: () => { movePage(note, id, siblings[i + 1].id, 'after'); done(); } }, { label: 'Move page…', run: () => moveUnder(id) }] : []),
+            ...(can ? ['-'] : []),
+            { label: 'Copy page link', run: () => T.copy(`/notes/${note.id}?page=${id}`, 'Copied link to clipboard') }, '-',
+            { label: 'Download page (.md)', run: () => download(name + '.md', md(), 'text/markdown') }, { label: 'Download page (.txt)', run: () => download(name + '.txt', md()) }, { label: 'Download page (.pdf)', run: T.noFiles },
+            ...(can && id !== 'main' ? ['-', { label: 'Delete page', run: () => T.confirm('Delete page?', `Delete "${page.title}"? This cannot be undone.${note.pages.some((p) => p.parent === id) ? ' Its subpages will be kept and moved up one level.' : ''}`, () => {
+              note.pages.forEach((p) => { if (p.parent === id) p.parent = page.parent; });
+              note.pages = note.pages.filter((p) => p.id !== id);
+              if (now === id) go(page.parent || 'main'); else done();
+            }) }] : []),
+          ], { align: 'start', cls: 'w-48' });
+        };
+        function moveUnder(id) {
+          const own = branch(note, id), page = pageOf(id), list = [['', 'Top level'], ...treeOf(note).filter((r) => !own.includes(r.page.id)).map((r) => [r.page.id, r.path])];
+          const m = T.modal(html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="px-6 py-5 dark:text-base-100"><div class="mb-2 text-lg">Move page</div><div class="text-sm text-base-500">Choose a parent page. Subpages move with this page.</div>
+            <label class="block mt-3 text-sm"><span>Parent page</span><select class="w-full mt-2 rounded-lg py-2 px-4 text-sm dark:text-base-300 dark:bg-base-900 outline-hidden">${list.map(([value, label]) => html`<option value="${value}"${value === page.parent ? raw(' selected') : ''}>${label}</option>`)}</select></label>
+            <div class="mt-6 flex justify-end gap-2 text-sm"><button type="button" data-close class="flex h-7 items-center rounded-lg px-2.5 text-xs text-base-600 transition hover:bg-base-100 dark:text-base-400 dark:hover:bg-base-850">Cancel</button><button type="button" data-yes class="flex h-7 items-center rounded-lg bg-base-900 px-2.5 text-xs text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Move</button></div></div></div>`);
+          m.setAttribute('aria-label', 'Move page');
+          T.on(m, 'click', '[data-close]', T.closeModal);
+          T.on(m, 'click', '[data-yes]', () => {
+            const to = m.querySelector('select').value, moved = note.pages.find((p) => p.id === id);
+            T.closeModal();
+            if (to === moved.parent) return;
+            moved.parent = to;
+            note.pages = [...note.pages.filter((p) => p !== moved), moved];
+            reveal(id);
+            done();
+          });
+        }
+
+        T.on(box, 'click', '[data-panel-view]', (b) => { look.view = b.dataset.panelView; draw(); T.save(); });
+        T.on(box, 'click', '[data-close-panel]', () => { look.open = false; draw(); T.save(); toggle.focus(); });
+        const idOf = (e) => e.closest('[data-page-id]').dataset.pageId;
+        T.on(box, 'click', '[data-fold-page]', (b) => { const id = idOf(b); look.folded = look.folded.includes(id) ? look.folded.filter((f) => f !== id) : [...look.folded, id]; draw(); T.save(); });
+        T.on(box, 'click', '[data-add-under]', (b) => add(idOf(b)));
+        T.on(box, 'click', '[data-add-page]', () => add(''));
+        T.on(box, 'click', '[data-page-menu]', (b) => actions(idOf(b), b));
+        T.on(box, 'click', '[role="treeitem"]', (b) => { if (!carried) go(idOf(b)); });
+        T.on(box, 'keydown', '[role="treeitem"]', (b, e) => {
+          const id = idOf(b), rows = treeOf(note, look.folded), i = rows.findIndex((r) => r.page.id === id), folded = look.folded.includes(id);
+          const fold = () => { look.folded = folded ? look.folded.filter((f) => f !== id) : [...look.folded, id]; draw(); focusRow(id); };
+          let to;
+          if (e.key === 'ArrowRight') { if (rows[i].kids && folded) fold(); else if (rows[i].kids) to = rows[i + 1].page.id; } else if (e.key === 'ArrowLeft') { if (rows[i].kids && !folded) fold(); else to = rows[i].page.parent; } else {
+            const next = { ArrowDown: Math.min(i + 1, rows.length - 1), ArrowUp: Math.max(i - 1, 0), Home: 0, End: rows.length - 1 }[e.key];
+            if (next === undefined) return;
+            to = rows[next].page.id;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          if (to) go(to, true);
+        });
+        // A page is dragged between the others, into one, or over the text, where a link to it stays
+        box.addEventListener('pointerdown', (e) => {
+          const row = e.button || !can ? null : e.target.closest('[role="treeitem"]');
+          if (!row) return;
+          const id = idOf(row), line = row.closest('[data-page-id]'), from = line.getBoundingClientRect();
+          let ghost = null;
+          const mark = (next) => {
+            if ((next && next.id) === (target && target.id) && (next && next.position) === (target && target.position)) return;
+            target = next;
+            box.querySelectorAll('[data-page-id]').forEach((r) => { if (next && r.dataset.pageId === next.id) r.dataset.dropPosition = next.position; else delete r.dataset.dropPosition; });
+          };
+          const move = (ev) => {
+            if (!ghost) {
+              if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 4) return;
+              carried = id;
+              ghost = line.cloneNode(true);
+              ghost.removeAttribute('data-page-id');
+              ghost.classList.add('owui', 'page-ghost');
+              ghost.style.cssText = `width:${from.width}px;`;
+              document.body.append(ghost);
+              line.classList.add('opacity-40');
+              getSelection().removeAllRanges();
+            }
+            ev.preventDefault();
+            ghost.style.left = from.left + ev.clientX - e.clientX + 'px';
+            ghost.style.top = from.top + ev.clientY - e.clientY + 'px';
+            const hit = document.elementFromPoint(ev.clientX, ev.clientY), over = hit && hit.closest('[data-page-id]');
+            if (!over || !box.contains(over)) { mark(null); return; }
+            const r = over.getBoundingClientRect(), part = (ev.clientY - r.top) / r.height, position = part < 0.25 ? 'before' : part > 0.75 ? 'after' : 'inside';
+            mark(movePage(note, id, over.dataset.pageId, position, true) ? { id: over.dataset.pageId, position } : null);
+          };
+          const end = (ev) => {
+            ['pointermove', 'pointerup', 'pointercancel', 'keydown'].forEach((type) => window.removeEventListener(type, type === 'pointermove' ? move : end, true));
+            if (ev.type === 'keydown' && ev.key !== 'Escape') { window.addEventListener('pointermove', move, true); ['pointerup', 'pointercancel', 'keydown'].forEach((type) => window.addEventListener(type, end, true)); return; }
+            if (!ghost) return;
+            ghost.remove();
+            line.classList.remove('opacity-40');
+            const to = target, hit = ev.type === 'pointerup' && document.elementFromPoint(ev.clientX, ev.clientY);
+            mark(null);
+            setTimeout(() => { carried = null; });
+            if (hit && ed.contains(hit)) {
+              const spot = caretAt(ev.clientX, ev.clientY);
+              ed.focus({ preventScroll: true });
+              if (spot && ed.contains(spot.node)) getSelection().setBaseAndExtent(spot.node, spot.offset, spot.node, spot.offset);
+              document.execCommand('insertHTML', false, `<a href="/notes/${note.id}?page=${id}">${T.esc(pageOf(id).title)}</a>`);
+            } else if (ev.type === 'pointerup' && to && movePage(note, id, to.id, to.position)) {
+              if (to.position === 'inside') look.folded = look.folded.filter((f) => f !== to.id);
+              done();
+            }
+          };
+          window.addEventListener('pointermove', move, true);
+          ['pointerup', 'pointercancel', 'keydown'].forEach((type) => window.addEventListener(type, end, true));
+        });
+
+        // The outline: a click goes there, a drag takes the whole part along
+        T.on(box, 'click', '[data-head]', (li) => { const h = heads()[li.dataset.head]; h.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (can) { ed.focus({ preventScroll: true }); getSelection().collapse(h, 0); } });
+        let head = null;
+        T.on(box, 'dragstart', '[data-head]', (li, e) => { head = Number(li.dataset.head); e.dataTransfer.setData('text/plain', li.textContent.trim()); e.dataTransfer.effectAllowed = 'move'; });
+        T.on(box, 'dragover', '[data-head]', (li, e) => { if (head !== null) e.preventDefault(); });
+        T.on(box, 'dragend', '[data-head]', () => { head = null; });
+        T.on(box, 'drop', '[data-head]', (li, e) => {
+          if (head === null) return;
+          e.preventDefault();
+          const list = heads(), from = list[head], to = list[li.dataset.head];
+          head = null;
+          if (from === to || from.parentElement !== ed || to.parentElement !== ed) return;
+          const part = [from];
+          for (let next = from.nextElementSibling; next && !(/^h[1-3]$/.test(next.localName) && next.localName <= from.localName); next = next.nextElementSibling) part.push(next);
+          if (part.includes(to)) return;
+          text.move(() => to.before(...part));
+        });
+        T.on(box, 'click', '[data-to]', (b) => follow(b.dataset.to));
+
+        const resize = (to) => { look.width = Math.max(180, Math.min(to, box.parentElement.clientWidth - 360)); box.style.width = look.width + 'px'; };
+        T.on(box, 'pointerdown', '.note-divider', (bar, e) => {
+          e.preventDefault();
+          bar.setPointerCapture(e.pointerId);
+          const was = look.width, move = (ev) => resize(was + ev.clientX - e.clientX);
+          bar.addEventListener('pointermove', move);
+          bar.addEventListener('pointerup', () => { bar.removeEventListener('pointermove', move); T.save(); }, { once: true });
+        });
+        T.on(box, 'keydown', '.note-divider', (bar, e) => { const by = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (by) { e.preventDefault(); resize(look.width + by); T.save(); } });
+        return { draw };
+      }
+
+      // NoteProperties.svelte
+      function properties(box, note, can) {
+        const TYPES = { text: ['Text', 'b-text'], list: ['List', 'n-bullets'], number: ['Number', 'n-hash'], checkbox: ['Checkbox', 'n-tasks'], date: ['Date', 'calendar'], datetime: ['Date & time', 'calendar'] };
+        const NAME = 'flex w-28 shrink-0 items-center gap-1.5 text-base-500 dark:text-base-400', VALUE = 'min-w-0 flex-1 truncate text-base-800 group-hover:text-base-1000 dark:text-base-100 dark:group-hover:text-base-0';
+        let adding = false;
+        const list = () => note.props || (note.props = []), change = () => { note.at = Date.now(); T.save(); draw(); };
+        const empty = (v) => v === null || v === '' || (Array.isArray(v) && !v.length);
+        const convert = (v, type) => (type === 'list' ? Array.isArray(v) ? v : v ? [String(v)] : [] : type === 'checkbox' ? v === true || v === 'true' : type === 'number' ? (empty(v) || Number.isNaN(Number(v)) ? null : Number(v)) : Array.isArray(v) ? v.join(', ') : v === null || v === false ? '' : String(v));
+        function value(p) {
+          if (p.type === 'checkbox') return html`<div class="flex h-full items-center"><button type="button" role="checkbox" data-tick aria-label="${p.name}" aria-checked="${String(!!p.value)}"${can ? '' : raw(' disabled')} class="flex size-3.5 items-center justify-center rounded border ${p.value ? 'border-base-1000 bg-base-1000 text-base-0 dark:border-base-0 dark:bg-base-0 dark:text-base-1000' : 'border-base-300 dark:border-base-600'}">${p.value ? icon('check', 'size-2.5') : ''}</button></div>`;
+          if (p.type === 'date') return html`<button type="button" data-day-of class="flex h-full min-w-0 flex-1 items-center text-start" aria-label="${p.name}"${can ? '' : raw(' disabled')}><span class="${VALUE} ${p.value ? '' : 'text-base-400! dark:text-base-500!'}">${p.value ? T.sayDate(p.value) : 'Empty'}</span></button>`;
+          if (!can) return html`<span class="${VALUE}">${empty(p.value) ? 'Empty' : [].concat(p.value).join(', ')}</span>`;
+          return html`<input type="${{ number: 'number', datetime: 'datetime-local' }[p.type] || 'text'}" value="${empty(p.value) ? '' : [].concat(p.value).join(', ')}" placeholder="Empty" aria-label="${p.name}" class="${VALUE} h-full bg-transparent outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500 dark:scheme-dark">`;
+        }
+        function draw() {
+          const now = list(), folded = state.propsFolded;
+          T.fill(box, now.length || adding ? html`<div class="mt-1 -mb-1 flex flex-col" role="group" aria-label="Properties"><button type="button" data-fold-props class="flex h-6 w-fit items-center gap-1 ps-0.5 text-xs text-base-500 transition-colors hover:text-base-900 dark:text-base-400 dark:hover:text-base-0" aria-expanded="${String(!folded)}">Properties ${folded ? html`<span class="tabular-nums text-base-400 dark:text-base-500">${now.length}</span>` : ''}${icon(folded ? 'right' : 'down', 'size-2.5 shrink-0')}</button>
+            ${folded ? '' : html`<div class="flex flex-col ps-3">${now.map((p, i) => html`<div data-prop="${i}" class="group flex h-6 w-full min-w-0 items-center gap-2 text-start text-xs transition-colors"><button type="button" data-prop-menu class="${NAME} transition-colors hover:text-base-900 dark:hover:text-base-0" title="${TYPES[p.type][0]}" aria-label="Type of ${p.name}"${can ? '' : raw(' disabled')}>${icon(TYPES[p.type][1], 'size-3.5 shrink-0')}<span class="truncate">${p.name}</span></button>${value(p)}</div>`)}
+              ${adding ? html`<input data-new-prop class="h-6 w-48 bg-transparent text-xs outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" placeholder="Property name" aria-label="Property name">` : can && html`<button type="button" data-add-prop class="flex h-6 w-fit items-center gap-1.5 text-xs text-base-400 transition-colors hover:text-base-900 dark:text-base-500 dark:hover:text-base-0">${icon('plus', 'size-3.5 shrink-0')}<span>Add property</span></button>`}</div>`}</div>` : '');
+          const field = box.querySelector('[data-new-prop]');
+          if (!field) return;
+          const finish = (keep) => {
+            if (!adding) return;
+            adding = false;
+            const name = field.value.trim(), type = /^(aliases|tags)$/.test(name) ? 'list' : (state.notes.flatMap((n) => n.props || []).find((p) => p.name === name) || { type: 'text' }).type;
+            if (keep && name && !list().some((p) => p.name === name)) { list().push({ name, type, value: convert('', type) }); change(); } else draw();
+          };
+          field.addEventListener('blur', () => finish(true));
+          field.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(e.key === 'Enter'); } });
+        }
+        const at = (e) => list()[e.closest('[data-prop]').dataset.prop];
+        const add = () => { state.propsFolded = false; adding = true; draw(); box.querySelector('[data-new-prop]').focus(); };
+        T.on(box, 'click', '[data-fold-props]', () => { state.propsFolded = !state.propsFolded; T.save(); draw(); });
+        T.on(box, 'click', '[data-add-prop]', add);
+        T.on(box, 'click', '[data-tick]', (b) => { const p = at(b); p.value = !p.value; change(); });
+        T.on(box, 'click', '[data-day-of]', (b) => { const p = at(b); T.popup(b, (pop) => {
+          T.fill(pop, html`<div></div>${p.value ? html`<button type="button" class="flex h-[1.6875rem] w-full items-center rounded-xl px-2 text-[0.8125rem] hover:bg-base-50/60 dark:hover:bg-base-800/60">Clear</button>` : ''}`);
+          T.days(pop.firstElementChild, p.value, (day) => { T.closeMenu(); p.value = day; change(); });
+          T.on(pop, 'click', ':scope > button', () => { T.closeMenu(); p.value = ''; change(); });
+        }, { align: 'start', cls: 'w-60 p-0.5' }); });
+        T.on(box, 'change', '[data-prop] input', (field) => { const p = at(field); p.value = p.type === 'list' ? field.value.split(',').map((s) => s.trim()).filter(Boolean) : convert(field.value, p.type); note.at = Date.now(); T.save(); });
+        T.on(box, 'keydown', '[data-prop] input', (field, e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); field.blur(); } });
+        T.on(box, 'click', '[data-prop-menu]', (b) => { const p = at(b); T.menu(b, () => [
+          { label: 'Type', icon: TYPES[p.type][1], value: TYPES[p.type][0], sub: Object.keys(TYPES).map((type) => ({ label: TYPES[type][0], icon: TYPES[type][1], on: p.type === type, run: () => { p.value = convert(p.value, type); p.type = type; change(); } })) }, '-',
+          { label: 'Remove', icon: 'n-delete', run: () => { note.props = list().filter((other) => other !== p); change(); } },
+        ], { align: 'start', cls: 'w-48' }); });
+        draw();
+        return { add };
+      }
+
+      // NoteHistory.svelte: what a page was before somebody wrote in it, and before it was restored
+      function keepVersion(note, page, at) {
+        const list = page.versions || (page.versions = []);
+        if (!list.length || list[0].body !== page.body) list.unshift({ at, body: page.body });
+        list.length = Math.min(list.length, 20);
+      }
+      function versions(note, page, can, after) {
+        if (page.versions) keepVersion(note, page, page.at || note.at);
+        const list = page.versions || [], say = (at) => new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+        let chosen = 0;
+        const m = T.modal(html`<div class="m-auto max-w-full w-[55rem] mx-2 shadow-3xl min-h-fit bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850"><div class="flex h-[min(36rem,80dvh)] flex-col p-1"></div></div>`), box = m.querySelector('.flex-col');
+        m.setAttribute('aria-label', 'Version history');
+        const draw = () => T.fill(box, html`<div class="flex items-center justify-between px-3 pt-2 pb-3"><div class="min-w-0"><div class="text-sm">Version history</div><div class="truncate text-xs text-base-500">${page.title}</div></div>${can && list.length ? html`<button type="button" data-restore class="rounded-full bg-base-900 px-3 py-1 text-xs text-base-0 transition hover:bg-base-800 disabled:opacity-50 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-200">Restore</button>` : ''}</div>
+          ${list.length ? html`<div class="flex min-h-0 flex-1 gap-3"><ul class="w-48 shrink-0 overflow-y-auto" aria-label="Versions">${list.map((v, i) => html`<li><button type="button" data-version="${i}" class="w-full rounded-lg px-3 py-1.5 text-start text-xs transition ${i === chosen ? 'bg-base-1000/[0.05] text-base-900 dark:bg-base-0/[0.06] dark:text-base-100' : 'text-base-600 hover:text-base-900 dark:text-base-400 dark:hover:text-base-100'}">${say(v.at)}</button></li>`)}</ul><div class="min-w-0 flex-1 overflow-y-auto pe-3 text-sm"><div class="relative w-full min-w-full input-prose-sm min-h-[12rem]"><div class="tiptap ProseMirror">${raw(list[chosen].body)}</div></div></div></div>`
+            : html`<p class="px-3 text-xs text-base-500">Versions are kept when everyone stops editing a page and before it is replaced.</p>`}`);
+        draw();
+        T.on(box, 'click', '[data-version]', (b) => { chosen = Number(b.dataset.version); draw(); });
+        T.on(box, 'click', '[data-restore]', () => {
+          const { body } = list[chosen];
+          keepVersion(note, page, Date.now());
+          page.body = body;
+          page.at = note.at = Date.now();
+          T.closeModal();
+          after();
+          T.toast('Restored');
+        });
+      }
+
       // ── The editor's page ──
 
       function drawNote(view, note, tab) {
-        const can = !note.readOnly;
+        const can = !note.readOnly, cur = pageNow(note) || note, folder = folderOf(note);
         const TOOL = 'self-center p-1 hover:enabled:bg-base-1000/5 dark:hover:enabled:bg-base-0/5 dark:hover:enabled:text-base-0 hover:enabled:text-base-1000 rounded-md transition disabled:cursor-not-allowed disabled:text-base-500 disabled:hover:text-base-500';
         const root = T.el(html`<div class="w-full h-full flex"><div class="h-full flex flex-col min-w-0 flex-1 relative"><div class="relative flex-1 w-full h-full flex justify-center" id="note-editor"><div class="w-full flex flex-col">
           <div class="shrink-0 w-full flex justify-between items-center px-1.5 md:px-3"><div class="w-full min-w-0 flex items-center">
-            <div class="flex shrink-0 ms-px md:-ms-1"><button type="button" data-do="back" aria-label="Back" data-tip="Back" class="flex h-6 w-4 items-center justify-center rounded-md text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300">${icon('left', 'size-3')}</button></div>
+            ${folder ? html`<a href="/folders/${folder.id}" data-crumb class="ms-1.5 flex max-w-48 shrink-0 items-center gap-1.5 text-sm md:ms-0.5 text-base-400 transition-colors hover:text-base-700 dark:text-base-500 dark:hover:text-base-200">${folder.icon ? html`<span class="text-sm leading-none">${folder.icon}</span>` : icon('n-folder', 'size-3.5 shrink-0')}<span class="truncate">${folder.name}</span></a>${icon('right', 'mx-1 size-3.5 shrink-0 text-base-400 dark:text-base-500')}` : html`<div class="flex shrink-0 ms-px md:-ms-1"><button type="button" data-do="back" aria-label="Back" data-tip="Back" class="flex h-6 w-4 items-center justify-center rounded-md text-base-400 transition-colors hover:text-base-700 dark:text-base-600 dark:hover:text-base-300">${icon('left', 'size-3')}</button></div>`}
             <input data-title class="w-full min-w-0 ms-0.5 text-sm font-normal bg-transparent outline-hidden" type="text" placeholder="Title" aria-label="Title" value="${note.title}"${can ? '' : raw(' disabled')}>
             <div data-generate class="self-center items-center z-10 translate-y-[0.5px] -translate-x-[0.5px] ps-2 pe-0.5 hidden"><button type="button" id="generate-title-button" data-do="generate" aria-label="Generate" data-tip="Generate" class="flex size-5 items-center justify-center self-center dark:hover:text-base-0 transition">${icon('n-sparkles', 'size-4')}</button></div>
             <div class="flex items-center gap-0.5 shrink-0">
@@ -1057,18 +1704,24 @@
             </div>
           </div></div>
           <div class="px-1.5"><div class="flex w-full bg-transparent overflow-x-auto scrollbar-none"><div class="flex gap-0.5 items-center text-xs font-normal text-base-500 dark:text-base-500 w-full">
+            <div class="min-w-0 max-w-40 ps-2 pe-1"><button type="button" data-do="pages" class="flex max-w-full items-center gap-1 bg-transparent text-xs text-base-500 hover:text-base-900 dark:hover:text-base-100 transition" aria-expanded="${String(state.panel.open)}" aria-controls="note-tabs-panel"><span class="sr-only">Toggle pages</span><span data-page-title class="truncate"></span>${icon('down', 'size-3 shrink-0')}</button></div>
             <div class="flex items-center gap-1 w-fit py-1 px-1.5 rounded-lg min-w-fit"><span>${madeAt(note.made)}</span></div>
             <div data-count class="flex items-center gap-1 px-1 min-w-fit"></div>
           </div></div></div>
-          <div class="relative flex min-h-0 flex-1"><div class="relative min-w-0 flex-1 h-full flex flex-col"><div class="min-w-0 flex-1 h-full overflow-auto px-3 pb-32 relative flex flex-col" id="note-content-container" role="tabpanel" aria-label="${note.title}">
+          <div class="relative flex min-h-0 flex-1"><div data-panel class="note-panel" hidden></div><div class="relative min-w-0 flex-1 h-full flex flex-col"><div class="min-w-0 flex-1 h-full overflow-auto px-3 pb-32 relative flex flex-col" id="note-content-container" role="tabpanel" aria-label="${cur === note ? note.title : cur.title}">
             <textarea hidden aria-label="Markdown" placeholder="Write something..." class="pt-2 flex-1 min-h-[12rem] w-full resize-none bg-transparent text-sm outline-hidden [field-sizing:content]"${can ? '' : raw(' readonly')}></textarea>
-            <div data-rich><div dir="auto" class="relative w-full min-w-full input-prose-sm ps-4 pe-0.5 pt-2 flex-1 min-h-[12rem]"><div contenteditable="${String(can)}" role="textbox" id="note-${note.id}-main" aria-multiline="true" aria-label="Write something..." class="tiptap ProseMirror">${raw(note.body)}</div></div></div>
+            <div data-props></div>
+            <div data-rich><div dir="auto" class="relative w-full min-w-full input-prose-sm ps-4 pe-0.5 pt-2 flex-1 min-h-[12rem]"><div contenteditable="${String(can)}" role="textbox" id="note-${note.id}-${cur.id === note.id ? 'main' : cur.id}" aria-multiline="true" aria-label="Write something..." class="tiptap ProseMirror">${raw(cur.body)}</div></div></div>
           </div></div></div>
         </div></div></div></div>`);
         const $ = (selector) => root.querySelector(selector), ed = $('.tiptap'), source = $('textarea'), title = $('[data-title]'), generate = $('[data-generate]'), scroller = $('#note-content-container');
+        let kept = false;
         const text = prose(ed, () => {
-          note.body = ed.innerHTML;
-          note.at = Date.now();
+          // What it was before somebody began to write stays in its versions
+          if (!kept) { kept = true; keepVersion(note, cur, cur.at || note.at); }
+          cur.body = ed.innerHTML;
+          cur.at = note.at = Date.now();
+          if (state.panel.open && state.panel.view !== 'pages') panel.draw();
           if (!note.source) source.value = '';
           count();
           T.save();
@@ -1092,8 +1745,14 @@
           back: leave,
           undo: text.undo,
           redo: text.redo,
+          pages() { state.panel.open = !state.panel.open; panel.draw(); T.save(); },
           menu: (button) => T.menu(button, noteMenu(note, {
             copy: true,
+            extra: () => [
+              ...(can ? [{ label: 'Add property', icon: 'plus', run: () => { if (cur !== note) { note.page = 'main'; T.redraw(tab); setTimeout(() => tabs[note.id].addProperty()); } else props.add(); } },
+                { label: 'Upload files', icon: 'n-files', run: () => pickPictures((files) => pictures(files)) }] : []),
+              { label: 'Version history', icon: 'n-history', run: () => versions(note, cur, can, () => T.redraw(tab)) },
+            ],
             switches: () => [
               ...(can ? [{ label: 'Formatting', icon: 'n-bold', toggle: state.format, run: () => { state.format = !state.format; T.save(); return true; } }] : []),
               { label: 'Markdown', icon: 'n-hash', toggle: !!note.source, run: () => { note.source = !note.source; showSource(); T.save(); return true; } },
@@ -1116,17 +1775,36 @@
           },
         };
         T.on(root, 'click', '[data-do]', (button) => DO[button.dataset.do](button));
-        title.addEventListener('input', () => rename(note, title.value));
+        T.on(root, 'click', '[data-crumb]', (link, e) => { e.preventDefault(); T.chat('folder:' + folder.id); });
+        const sayPage = () => { $('[data-page-title]').textContent = cur === note ? note.first || note.title || 'Untitled' : cur.title; };
+        async function pictures(files, e) {
+          const known = files.filter((file) => file.type.startsWith('image/'));
+          if (known.length < files.length) T.toast('Only pictures can be added in here', 'error');
+          for (const file of known) {
+            const name = 'own-' + Date.now().toString(36) + '-' + state.next++;
+            state.pictures[name] = T.contents.pictures[name] = await smaller(file);
+            const spot = e && caretAt(e.clientX, e.clientY);
+            if (spot && ed.contains(spot.node)) getSelection().setBaseAndExtent(spot.node, spot.offset, spot.node, spot.offset); else if (document.activeElement !== ed) getSelection().removeAllRanges();
+            text.insert(`<img src="${T.contents.pictures[name]}" alt="${T.esc(file.name)}" data-shown="${name}" contenteditable="false" class="rounded-md max-h-72 w-fit object-contain">`);
+          }
+        }
+        const panel = notePanel($('[data-panel]'), note, { cur, can, ed, text, tab, sayPage, toggle: $('[data-do="pages"]') });
+        const props = cur === note ? properties($('[data-props]'), note, can) : null;
+        tab.addProperty = () => props && props.add();
+        title.addEventListener('input', () => { rename(note, title.value); sayPage(); if (state.panel.open) panel.draw(); });
         title.addEventListener('focus', () => generate.classList.replace('hidden', 'flex'));
         title.addEventListener('blur', (e) => { if (!generate.contains(e.relatedTarget)) generate.classList.replace('flex', 'hidden'); });
         title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
         generate.addEventListener('mousedown', (e) => e.preventDefault());
         // The frame may not open anything outside. T.go knows the links to things in here
-        T.on(ed, 'click', 'a', (link, e) => { e.preventDefault(); T.go(link.getAttribute('href')); });
+        T.on(ed, 'click', 'a', (link, e) => { e.preventDefault(); follow(link.getAttribute('href')); });
         source.addEventListener('input', () => text.replace(toHtml(source.value)));
         scroller.addEventListener('scroll', () => { note.scroll = scroller.scrollTop; T.save(); });
 
         view.append(root);
+        if (can) filesOver($('#note-editor'), pictures);
+        sayPage();
+        panel.draw();
         count();
         showSource();
         if (can) formattingBar($('#note-editor'), ed, text, scroller);
@@ -1136,6 +1814,7 @@
 
       // For the pages of canvases and artifacts, and for a folder's own library
       T.library = {
+        COLORS, move, moveTo, download, filesOver,
         find: itemOf, rename, menu: noteMenu, remove: askDelete, open: openItem, groupOf,
         items: (folder) => [...state.notes, ...state.canvases, ...state.artifacts].filter((it) => it.folder === folder).sort((a, b) => b.at - a.at),
         row: (it) => row(it, true), tabs,
@@ -1181,7 +1860,7 @@
         return [
           { id: 'palette', title: 'Spring palette', by: 'You', access: { open: false, write: false, people: { 'team:design': 'write' } }, age: 0.4 * HOUR, made: 2 * DAY, tags: ['color', 'release'], md: `# Spring palette
 
-One theme for the whole team, calm enough to read in all day. The color comes from the [teal we tried last week](/notes/teal).
+One theme for the whole team, calm enough to read in all day. The color comes from our [color study](/notes/teal).
 
 ## Before Friday
 
@@ -1222,10 +1901,10 @@ Every step has the same hue. Only the lightness changes, so Dark and Light stay 
 
 - [ ] Send Mia the two versions
 - [x] Book a room for Thursday` },
-          { id: 'teal', title: 'Color study: teal', by: 'You', access: { open: false, write: false, people: { 'team:design': 'read' } }, age: 3 * DAY, made: 6 * DAY, tags: ['color'], md: `Teal at a hue of 192 with a chroma of 0.02 keeps the text calm. Above 0.05 the gray turns green and long chats get tiring.
+          { id: 'teal', title: 'Color study: teal', by: 'You', access: { open: false, write: false, people: { 'team:design': 'read' } }, age: 262 * DAY, made: 268 * DAY, tags: ['color'], md: `Teal at a hue of 192 with a chroma of 0.02 keeps the text calm. Above 0.05 the gray turns green and long chats get tiring.
 
 **Decision:** 0.02 for the page, 0.12 for buttons.` },
-          { id: 'fonts', title: 'Font pairings', by: 'Mia Chen', access: { open: false, write: false, people: { 'team:design': 'write', 'group:editors': 'write' } }, age: 5 * DAY, made: 9 * DAY, tags: ['design', 'writing'], md: `Three pairs worth a try:
+          { id: 'fonts', title: 'Font pairings', by: 'Mia Chen', access: { open: false, write: false, people: { 'team:design': 'write', 'group:editors': 'write' } }, age: 34 * DAY, made: 40 * DAY, tags: ['design', 'writing'], md: `Three pairs worth a try:
 
 - A round sans for the page, a mono for code
 - One family for both, with a heavier title

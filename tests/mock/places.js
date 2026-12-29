@@ -14,6 +14,26 @@ async function userMenu(frame, act) {
   await frame.click(`.user-menu [data-act="do:${act}"]`);
 }
 
+// A drag inside the frame: Chrome doesn't pass one by Playwright's mouse on to it. x and y are parts of the target's size
+const drag = (frame, from, to, { x = 0.5, y = 0.5, look, files } = {}) => frame.evaluate(async ([a, b, fx, fy, see, names]) => {
+  const one = a && document.querySelector(a), dataTransfer = new DataTransfer(), wait = () => new Promise((done) => setTimeout(done, 60));
+  (names || []).forEach((name) => dataTransfer.items.add(new File(['x'], name, { type: 'text/plain' })));
+  const send = (type, el, [clientX, clientY]) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX, clientY }));
+  const at = (el, px, py) => { const r = el.getBoundingClientRect(); return [r.left + r.width * px, r.top + r.height * py]; };
+  if (one) send('dragstart', one, at(one, 0.5, 0.5));
+  await wait();
+  const two = document.querySelector(b), point = at(two, fx, fy);
+  send('dragenter', two, point);
+  send('dragover', two, point);
+  await wait();
+  const seen = see && document.body.innerText.includes(see);
+  const under = document.querySelector(b) || two;
+  send('drop', under, point);
+  if (one) send('dragend', one.isConnected ? one : document.body, point);
+  await wait();
+  return seen;
+}, [from, to, x, y, look, files]);
+
 module.exports = {
   async 'Sign Out leads to the sign-in page with what the theme shows there, and signing in leads back'(t) {
     let frame = await openSidebar(t);
@@ -134,14 +154,79 @@ module.exports = {
     const groups = await frame.evaluate(() => window.__tdpPages.store('search').lists.groups.flatMap((g) => g.who)), shown = await frame.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-users] tbody tr')].map((row) => [row.querySelector('[data-role]').dataset.role, Number(row.children[3].textContent)])));
     Object.entries(shown).forEach(([who, n]) => t.is('the groups of ' + who, n, groups.filter((x) => x === who).length));
     await frame.click('[data-role="Priya Nair"]');
-    await frame.click('.mi:has-text("Admin")');
+    await frame.evaluate(() => { const f = document.querySelector('[data-d="role"]'); f.value = 'admin'; ['input', 'change'].forEach((type) => f.dispatchEvent(new Event(type, { bubbles: true }))); });
+    await frame.click('[data-people-dialog] [data-save]');
     await frame.fill('[data-find]', 'priya');
     frame = await t.mode('light');
     t.is('the names found', await names(), ['Priya Nair']);
     t.is('the new role', await text(frame, '[data-role]'), ['Change User Roleadmin']);
     await frame.click('.set-item[data-tab="a:Analytics"]');
-    await frame.click('[data-set="only:palette-helper"]');
+    await frame.click('[data-set="only:Color Coach"]');
     const colors = await frame.evaluate(() => new Set([...document.querySelectorAll('[data-point] span span')].map((bar) => bar.style.background)).size);
     t.is('the colors in the chart', colors, 1);
+  },
+
+  async 'chats, folders, menu items and sections are sorted by dragging and stay so in a new mode'(t) {
+    let frame = await openSidebar(t);
+    const pinned = () => text(frame, '[data-section-id="pinned"] .side-item .label');
+    const ROW = (name) => `.side-folder[data-folder="${name}"] > .folder-row`, inside = () => frame.evaluate(() => !!document.querySelector('.side-folder[data-folder="Theme work"] .side-folder[data-folder="Help desk"]'));
+    const had = await pinned();
+    await drag(frame, '.side-item[data-chat="oklch"]', '[data-section-id="pinned"] .side-item', { y: 0.1 });
+    t.is('pinned first', await pinned(), ['OKLCH color ramps', ...had]);
+    await drag(frame, ROW('Help desk'), ROW('Theme work'));
+    t.is('a folder in a folder', await inside(), true);
+    const was = await pages(frame);
+    await drag(frame, '.side-pages .side-item:last-child', '.side-pages .side-item', { y: 0.1 });
+    const now = await pages(frame);
+    t.is('the menu', [now.join() !== was.join(), [...now].sort().join()], [true, [...was].sort().join()]);
+    frame = await t.mode('light');
+    t.is('after a new mode', [await pinned(), await pages(frame), await inside()], [['OKLCH color ramps', ...had], now, true]);
+    await drag(frame, ROW('Help desk'), '[data-section-id="folders"] > .side-head');
+    t.is('back out of the folder', await inside(), false);
+    t.is('nothing is left of a drag', await frame.locator('.carried, .sorting').count(), 0);
+  },
+  async 'chats are picked with Shift, renamed with a double click, and the sidebar gets wider'(t) {
+    let frame = await openSidebar(t);
+    const chats = () => text(frame, '[data-section-id="chats"] .side-item .label'), had = await chats();
+    const rows = frame.locator('[data-section-id="chats"] .side-item:visible');
+    await rows.nth(0).click({ modifiers: ['Shift'] });
+    await rows.nth(1).click({ modifiers: ['Shift'] });
+    await t.until('two are picked', async () => /\b2 selected/.test(await frame.locator('body').innerText()) || 'not two');
+    await t.page.keyboard.press('Escape');
+    t.is('none are', /\d selected/.test(await frame.locator('body').innerText()), false);
+    await rows.nth(0).locator('.label').dblclick();
+    await frame.fill('.side-item input[aria-label="Rename"]', 'Another name');
+    await frame.press('.side-item input[aria-label="Rename"]', 'Enter');
+    t.is('its name', await chats(), ['Another name', ...had.slice(1)]);
+    const wide = () => frame.evaluate(() => Math.round(document.querySelector('.sidebar-panel').getBoundingClientRect().width)), from = await wide();
+    await frame.focus('#sidebar-resizer');
+    await t.page.keyboard.press('ArrowRight');
+    await t.until('wider', async () => (await wide()) === from + 10 || wide());
+    frame = await t.mode('light');
+    await t.until('wide in a new mode', async () => (await wide()) === from + 10 || wide());
+  },
+  async 'the board of a folder moves a chat to another status, and its columns and tabs change places'(t) {
+    let frame = await openSidebar(t);
+    await frame.click('.side-folder[data-folder="Theme work"] .label');
+    await frame.click('.folder-view [data-tab="Chats"]');
+    await frame.click('.folder-view [data-do="display"]');
+    await frame.locator('.tdp-menu .mi:visible', { hasText: 'Board' }).click();
+    const cards = (id) => frame.evaluate((one) => [...document.querySelectorAll(`[data-cell="${one}"] article`)].map((el) => el.dataset.chat).includes('launch'), id);
+    const columns = () => frame.evaluate(() => [...document.querySelectorAll('[data-column]')].map((el) => el.dataset.column)), order = await columns();
+    t.is('at the start', await cards('in_progress'), true);
+    await drag(frame, 'article[data-chat="launch"]', '[data-cell="done"]');
+    t.is('moved', [await cards('in_progress'), await cards('done')], [false, true]);
+    await drag(frame, '[data-column="done"] header', '[data-column="in-review"]');
+    const now = await columns();
+    t.is('the columns', [now.indexOf('done') < now.indexOf('in-review'), [...now].sort()], [true, [...order].sort()]);
+    await drag(frame, '.folder-view [data-tab="Library"]', '.folder-view [data-tab="Tasks"]', { x: 0.1 });
+    const tabs = () => text(frame, '.folder-view [data-tab]');
+    t.is('the tabs', await tabs(), ['Overview', 'Library', 'Tasks', 'Chats', 'Knowledge']);
+    frame = await t.mode('light');
+    t.is('after a new mode', [await columns(), await cards('done'), await tabs()], [now, true, ['Overview', 'Library', 'Tasks', 'Chats', 'Knowledge']]);
+    await frame.click('.folder-view [data-do="filter"]');
+    await frame.locator('.tdp-menu .mi:visible', { hasText: 'Priority' }).hover();
+    await frame.locator('.tdp-menu .mi:visible', { hasText: 'Medium' }).click();
+    await t.until('only those of medium priority', async () => (await frame.locator('article[data-folder-item]').count()) === 1 || frame.locator('article[data-folder-item]').count());
   },
 };

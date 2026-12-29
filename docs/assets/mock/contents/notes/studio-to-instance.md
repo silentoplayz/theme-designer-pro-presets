@@ -3,7 +3,7 @@ title: From the Studio to your Open WebUI
 by: Priya Nair
 access: public
 age: 16d
-made: 231d
+made: 252d
 tags: design, writing
 folder: help-desk
 ---

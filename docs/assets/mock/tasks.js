@@ -729,10 +729,16 @@ window.TDPMock.add({
         send.click();
       }, true);
     }
+    // For what else can be written about: the canvas (boards.js) keeps the list and does the rest itself
+    T.commentView = {
+      comment: (c) => comment(null, c), composer: (to, saving) => composer(null, to, saving), start: startComposer,
+      reply(to) { if (to !== undefined) st.reply = to; return st.reply; },
+    };
     function answer(at, to) {
       const page = at.closest('[data-task]');
       st.reply = to;
       T.save();
+      if (!page) { at.dispatchEvent(new Event('tdp:answered', { bubbles: true })); return; }
       fill(page.querySelector('[data-thread]'), thread(find(page.dataset.task)));
       page.querySelectorAll('[data-thread] [data-composer]').forEach((box) => { startComposer(box); box.querySelector('.tiptap').focus(); });
     }
@@ -888,7 +894,7 @@ window.TDPMock.add({
     // ── For the page of a folder ──
 
     T.tasks = {
-      view, refresh,
+      view, refresh, statusIcon, statusesOf, openStatuses,
       count: (folder) => st.list.filter((t) => t.folder === folder).length,
       // Folder overview: what is still to do, the ones changed last on top
       overview: (folder) => st.list.filter((t) => t.folder === folder && isOpen(t)).sort((a, b) => b.at - a.at).slice(0, 10).map((t) => html`<li class="group flex min-h-8 cursor-pointer items-center gap-2 py-[0.375rem] text-start text-[0.8125rem] leading-5 text-base-800 transition-colors hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0" data-open-task="${t.id}" role="button" tabindex="0"><span class="flex size-4 shrink-0 items-center justify-center">${statusIcon(statusOf(t))}</span><span class="shrink-0 text-base-400 tabular-nums dark:text-base-500">#${t.number}</span><span class="min-w-0 truncate">${t.title}</span></li>`),

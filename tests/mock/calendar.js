@@ -75,6 +75,54 @@ module.exports = {
     }
     t.is('what looks wrong', wrong, []);
   },
+  async 'an event is dragged to another day, and in a week to another time, and what repeats stays'(t) {
+    let frame = await t.open('calendar');
+    await view(frame, 'Week');
+    // Next week, so that no line of the time is in the way
+    await frame.click('[aria-label="Next"]');
+    const make = async (title, repeat) => {
+      await frame.click('[data-slot][aria-label^="Monday"][aria-label$="at 7 AM"]');
+      await frame.fill('[data-field="title"]', title);
+      if (repeat) await frame.selectOption('[data-field="repeat"]', repeat);
+      await frame.click('[data-do="save"]');
+      while (await frame.isVisible('.tdp-toast')) { await frame.click('.tdp-toast .x'); await frame.waitForTimeout(250); }
+    };
+    await make('Tidy the presets');
+    const box = await (await frame.$('[data-slot][aria-label^="Monday"][aria-label$="at 7 AM"]')).boundingBox();
+    // From its middle to two and a quarter hours further down on Tuesday: its top moves by as much
+    await frame.locator('[data-event]:has-text("Tidy the presets")').dragTo(frame.locator('[data-slot][aria-label^="Tuesday"][aria-label$="at 9 AM"]'), { sourcePosition: { x: 20, y: box.height / 2 }, targetPosition: { x: 20, y: box.height * 0.75 } });
+    const at = (day) => frame.evaluate((d) => [...document.querySelectorAll('[data-times]')][d].textContent.replace(/\s+/g, ' '), day);
+    if (!(await at(2)).includes('Tidy the presets 9:15 AM · 60m')) throw new Error('the week has ' + JSON.stringify([await at(0), await at(1), await at(2)]));
+    t.is('what is left of the preview', await frame.locator('[data-landing]').count(), 0);
+    await view(frame, 'Month');
+    const cell = '[role="presentation"]:has([data-event]:has-text("Tidy the presets"))', to = Number(await frame.getAttribute(cell, 'data-to')) + 3 * 864e5;
+    await frame.locator('[data-event]:has-text("Tidy the presets")').dragTo(frame.locator(`[data-to="${to}"]`));
+    t.is('its day', Number(await frame.getAttribute(cell, 'data-to')), to);
+    frame = await t.mode('light');
+    t.is('its day in a new mode', Number(await frame.getAttribute(cell, 'data-to')), to);
+    if (!await has(frame, '9:15AM Tidy the presets')) throw new Error('it lost its time');
+    await view(frame, 'Week');
+    await frame.click('[data-do="today"]');
+    await make('Water the plants', 'weekly');
+    t.is('whether what repeats can be dragged', await frame.getAttribute('[data-event]:has-text("Water the plants")', 'draggable'), 'false');
+  },
+  async 'a calendar takes the events of an .ics file and is published'(t) {
+    const frame = await t.open('calendar'), day = await frame.evaluate(() => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}15`; });
+    await frame.click('[aria-label="Calendars"]');
+    await frame.hover('.mi:has-text("Edit")');
+    await frame.click('.submenu .mi:has-text("Team")');
+    const file = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'SUMMARY:Fair\\, day one', `DTSTART;VALUE=DATE:${day}`, 'BEGIN:VALARM', 'SUMMARY:Not this', 'END:VALARM', 'END:VEVENT', 'BEGIN:VEVENT', 'SUMMARY:Set up the', '  stand', `DTSTART:${day}T093000`, `DTEND:${day}T110000`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const [chooser] = await Promise.all([t.page.waitForEvent('filechooser'), frame.click('[data-do="import"]')]);
+    await chooser.setFiles({ name: 'fair.ics', mimeType: 'text/calendar', buffer: Buffer.from(file) });
+    await t.until('the message', async () => (await text(frame, '.tdp-toast .t')).join() === 'Imported 2 events' || text(frame, '.tdp-toast .t'));
+    await frame.click('[role="switch"][aria-label="Publish calendar"]');
+    const link = await frame.inputValue('[aria-label="iCal link"]');
+    if (!/^\/api\/v1\/calendars\/team\/publish\/\w+\.ics$/.test(link)) throw new Error('the link is ' + link);
+    await frame.click('[data-do="reset"]');
+    if (await frame.inputValue('[aria-label="iCal link"]') === link) throw new Error('Reset link gave the same one');
+    await frame.click('[data-do="cancel"] >> nth=1');
+    if (!await has(frame, 'Fair, day one') || !await has(frame, '9:30AM Set up the stand')) throw new Error('the month has ' + await text(frame, '[data-event]'));
+  },
   async 'a calendar that is switched off takes its events along, and a new one is in the list'(t) {
     const frame = await t.open('calendar');
     await frame.click('[aria-label="Calendars"]');

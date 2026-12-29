@@ -72,7 +72,7 @@ window.TDPMock.add({
         ['Palette workshop', 4, 4, 9, 12, { place: 'Studio', text: 'Bring a photo whose colors you like.' }],
         ['Canvas FX demo', 2, 4, 16, 16.5, { text: 'Jonas shows what runs on the old laptop.' }],
         ['Themes for new colleagues', 1, 4, 10, 10.5, { text: 'How to get a theme of your own.' }],
-        ['Backup, and a restore to try it', 2, 2, 9, 9.5, { text: 'On the test instance, never on ours.' }],
+        ['Backup check', 2, 2, 9, 9.5, { text: 'Is the export complete, and is there a copy of the folder?' }],
         ['Fonts for the headings', 1, 3, 13, 14],
         ['Old laptop test', 4, 5, 10, 11, { text: 'On battery, with a long chat open.' }],
       ];
@@ -86,7 +86,7 @@ window.TDPMock.add({
         const work = (title, week, weekday, from, to, more) => { let day = nth(month, week, weekday); while (off(day)) day = plus(day, -7); put('team', title, day, from, to, more); };
         const first = nth(month, 1, 1);
         put('team', LIVE[month.getMonth()] || 'Theme of the month goes live', off(first) ? plus(first, 1) : first, 9, 9.5, { text: 'Save the one before it to the gallery first.', known: 120 });
-        work('Readability check', 2, 3, 15.5, 16.5, { text: 'With Priya and Amara: what can\'t be read in the new theme?', known: 45 });
+        work('Readability check', 2, 3, 15.5, 16.5, { text: `${m > -3 ? 'With Priya and Amara' : m > -11 ? 'With Priya' : 'With Mia'}: what can't be read in the new theme?`, known: 45 });
         work('Call with Jonas', 3, 4, 11, 11.5, { text: CALLS[n % 3], known: 30 });
         work('Gallery update', -1, 2, 14, 16, { known: 90 });
         const [title, ...when] = TEAM[n % 7], [week, weekday, place] = LUNCHES[n % 3], [what, k, on, ...rest] = OWN[n % 6];
@@ -138,7 +138,9 @@ window.TDPMock.add({
 
     // ── The page ──
 
-    let root, shown = [];
+    let root, shown = [], dragged = null, grabbed = 0, over = null;
+    // CalendarView.svelte: neither what repeats nor the run of an automation can be dragged
+    const canMove = (e) => !e.repeat && !e.run;
     const today = () => new Date(st.date);
     const headerText = () => { const d = today(); return st.view === 'day' ? `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 
@@ -158,13 +160,14 @@ window.TDPMock.add({
 
     function chip(e, i) {
       const calendar = calendarOf(e.calendar);
-      return html`<button type="button" data-event="${i}" data-tip="${e.title}${e.place ? ' · ' + e.place : ''}" class="pointer-events-auto w-full text-start text-xs flex items-start gap-1.5 py-[0.0625rem] px-0.5 rounded-md ${e.run ? 'opacity-60' : ''} hover:bg-base-50 dark:hover:bg-base-800/50 transition truncate">
+      return html`<button type="button" data-event="${i}" draggable="${String(canMove(e))}" data-tip="${e.title}${e.place ? ' · ' + e.place : ''}" class="pointer-events-auto w-full text-start text-xs flex items-start gap-1.5 py-[0.0625rem] px-0.5 rounded-md ${e.run ? 'opacity-60' : ''} hover:bg-base-50 dark:hover:bg-base-800/50 transition truncate">
         <span class="shrink-0 size-[0.4375rem] rounded-full mt-[0.3125rem]" style="background-color: ${calendar.color};"></span>
         <span class="truncate">${e.allDay ? '' : html`<span class="text-base-500 dark:text-base-400">${sayTime(e.start).replace(' ', '')}</span> `}${e.title}</span>
         <span class="sr-only">, ${calendar.name}</span>
       </button>`;
     }
 
+    const CELL = 'hover:bg-base-50/80 dark:hover:bg-base-850/30', TARGET = 'bg-base-100/60 dark:bg-base-800/40';
     function monthView() {
       const first = monthOf(today()), days = daysFrom(first, 42);
       shown = eventsIn(first, plus(first, 42));
@@ -172,7 +175,7 @@ window.TDPMock.add({
         <div class="grid grid-cols-7">${DAYS.map((d) => html`<div class="px-2 py-1.5 text-xs text-base-400 dark:text-base-500 text-start truncate">${d}</div>`)}</div>
         <div class="flex-1 grid grid-cols-7 auto-rows-fr min-h-0 rounded-2xl overflow-hidden border border-base-100/30 dark:border-base-850/30">${days.map((day, i) => {
           const events = onDay(shown, day);
-          return html`<div role="presentation" class="relative p-1 min-h-0 text-start overflow-hidden transition cursor-pointer flex flex-col ${day.getMonth() === today().getMonth() ? '' : 'opacity-40'} hover:bg-base-50/80 dark:hover:bg-base-850/30 ${i % 7 ? 'border-s border-base-100/20 dark:border-base-850/20' : ''} ${i > 6 ? 'border-t border-base-100/20 dark:border-base-850/20' : ''}">
+          return html`<div role="presentation" data-to="${+day}" class="relative p-1 min-h-0 text-start overflow-hidden transition cursor-pointer flex flex-col ${day.getMonth() === today().getMonth() ? '' : 'opacity-40'} ${CELL} ${i % 7 ? 'border-s border-base-100/20 dark:border-base-850/20' : ''} ${i > 6 ? 'border-t border-base-100/20 dark:border-base-850/20' : ''}">
             <button type="button" class="absolute inset-0" data-do="day" data-slot="${+day}" aria-label="${sayDay(day)}"></button>
             <div class="relative pointer-events-none flex justify-start px-0.5 mb-0.5"><span class="text-xs w-6 h-6 flex items-center justify-center rounded-full ${isToday(day) ? 'bg-blue-500 text-white' : 'text-base-500 dark:text-base-400'}">${day.getDate()}</span></div>
             <div class="relative pointer-events-none flex flex-col gap-0 flex-1 overflow-hidden">
@@ -208,7 +211,7 @@ window.TDPMock.add({
     function block({ e, col, cols, top, height }) {
       const { color, name } = calendarOf(e.calendar), oneLine = height < 2 * MIN_REM;
       const tint = `color-mix(in srgb, ${color} 20%, transparent)`;
-      return html`<button type="button" data-event="${shown.indexOf(e)}" class="absolute flex overflow-hidden rounded-md ps-3 pe-1.5 text-start ${oneLine ? 'items-center gap-1.5' : 'flex-col justify-start gap-0.5 py-1'} text-[0.6875rem] leading-tight text-base-800 dark:text-base-100 bg-base-0 dark:bg-base-900 hover:brightness-95 dark:hover:brightness-125 transition" style="top: ${top}rem; height: ${height}rem; inset-inline-start: calc(${col / cols * 100}% + 2px); width: calc(${100 / cols}% - 4px); background-image: linear-gradient(${tint}, ${tint});">
+      return html`<button type="button" data-event="${shown.indexOf(e)}" draggable="${String(canMove(e))}" class="absolute flex overflow-hidden rounded-md ps-3 pe-1.5 text-start ${oneLine ? 'items-center gap-1.5' : 'flex-col justify-start gap-0.5 py-1'} text-[0.6875rem] leading-tight text-base-800 dark:text-base-100 bg-base-0 dark:bg-base-900 hover:brightness-95 dark:hover:brightness-125 transition" style="top: ${top}rem; height: ${height}rem; inset-inline-start: calc(${col / cols * 100}% + 2px); width: calc(${100 / cols}% - 4px); background-image: linear-gradient(${tint}, ${tint});">
         <span class="absolute start-1 top-1 bottom-1 w-[3px] rounded-full" style="background-color: ${color};"></span>
         <div class="${oneLine ? 'truncate' : 'line-clamp-3 break-words'} font-medium">${e.title}</div>
         <div class="shrink-0 truncate text-[0.625rem] text-base-500 dark:text-base-400">${sayTime(e.start)}${!oneLine && e.end > e.start ? ` · ${Math.round((e.end - e.start) / 6e4)}m` : ''}</div>
@@ -221,21 +224,21 @@ window.TDPMock.add({
       const columns = `grid-template-columns: 4rem repeat(${days.length}, minmax(0, 1fr));`, hours = Array.from({ length: 24 }, (_, h) => h);
       const zone = new Intl.DateTimeFormat('en-US', { timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName');
       shown = eventsIn(days[0], plus(days[days.length - 1], 1));
-      const byDay = days.map((day) => onDay(shown, day)), now = days.some(isToday);
+      const byDay = days.map((day) => Object.assign(onDay(shown, day), { day: +day })), now = days.some(isToday);
       return html`<div class="flex-1 flex flex-col min-h-0 px-3 pb-3"><div class="flex-1 min-h-0 overflow-x-auto overflow-y-hidden rounded-2xl border border-base-100/30 dark:border-base-850/30"><div class="flex h-full flex-col ${st.view === 'week' ? 'min-w-[43.75rem]' : ''}">
         <div class="shrink-0 border-b border-base-100/30 dark:border-base-850/30">
           <div class="grid" style="${columns}">
             <div class="self-center pe-2 text-end text-[0.625rem] text-base-400 dark:text-base-500 truncate">${zone && zone.value}</div>
             ${days.map((day) => html`<button type="button" data-do="day" data-slot="${+day}" class="flex items-center justify-center gap-1.5 py-2 text-xs border-s border-base-100/20 dark:border-base-850/20 hover:bg-base-50/50 dark:hover:bg-base-850/20 transition" aria-label="${sayDay(day)}"><span class="font-medium text-base-800 dark:text-base-100">${DAYS[day.getDay()]}</span><span class="${isToday(day) ? 'font-medium text-base-800 dark:text-base-100' : 'text-base-400 dark:text-base-500'}">${day.getDate()}</span></button>`)}
           </div>
-          ${shown.some((e) => e.allDay) ? html`<div class="grid" style="${columns}"><div></div>${byDay.map((events) => html`<div role="presentation" class="min-w-0 px-0.5 pb-1 border-s border-base-100/20 dark:border-base-850/20">${events.filter((e) => e.allDay).map((e) => chip(e, shown.indexOf(e)))}</div>`)}</div>` : ''}
+          ${shown.some((e) => e.allDay) ? html`<div class="grid" style="${columns}"><div></div>${byDay.map((events) => html`<div role="presentation" data-to="${events.day}" class="min-w-0 px-0.5 pb-1 border-s border-base-100/20 dark:border-base-850/20">${events.filter((e) => e.allDay).map((e) => chip(e, shown.indexOf(e)))}</div>`)}</div>` : ''}
         </div>
         <div data-hours class="min-h-0 flex-1 overflow-y-auto"><div class="grid" style="${columns} height: ${24 * HOUR_REM}rem;">
           <div class="relative select-none">
             ${hours.slice(1).map((h) => html`<div data-hour="${h}" class="absolute end-2 -translate-y-1/2 text-[0.625rem] text-base-400 dark:text-base-500" style="top: ${h * HOUR_REM}rem;">${sayTime(new Date(2000, 0, 1, h))}</div>`)}
             ${now ? html`<div data-now class="absolute end-2 -translate-y-1/2 text-[0.625rem] font-medium text-blue-500"></div>` : ''}
           </div>
-          ${days.map((day, i) => html`<div role="presentation" class="relative border-s border-base-100/20 dark:border-base-850/20">
+          ${days.map((day, i) => html`<div role="presentation" data-to="${+day}" data-times class="relative border-s border-base-100/20 dark:border-base-850/20">
             ${hours.map((h) => html`<button type="button" data-do="hour" data-slot="${new Date(day).setHours(h)}" class="absolute inset-x-0 transition hover:bg-base-50/50 dark:hover:bg-base-850/20 ${h ? 'border-t border-base-100/15 dark:border-base-850/15' : ''}" style="top: ${h * HOUR_REM}rem; height: ${HOUR_REM}rem;" aria-label="${say(new Date(day).setHours(h), { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric' })}"></button>`)}
             ${layout(day, byDay[i]).map(block)}
             ${now ? html`<div data-now class="absolute inset-x-0 z-10 h-px pointer-events-none ${isToday(day) ? 'bg-blue-500' : 'bg-blue-500/30'}"></div>` : ''}
@@ -264,6 +267,7 @@ window.TDPMock.add({
       root.querySelector('[data-header]').textContent = headerText();
       root.querySelector('[data-view]').textContent = word(st.view);
       root.querySelector('[data-dot]').hidden = !st.hidden.length;
+      ['text-base-800', 'dark:text-base-100'].forEach((c) => root.querySelector('[data-do="calendars"]').classList.toggle(c, !!st.hidden.length));
       T.fill(root.lastElementChild, st.view === 'month' ? monthView() : timeView());
       placeNow();
       scroll();
@@ -278,6 +282,97 @@ window.TDPMock.add({
     function focusSlot(at) {
       const slot = root.querySelector(`[data-slot="${new Date(at).setHours(st.view === 'month' ? 0 : new Date(at).getHours(), 0, 0, 0)}"]`);
       if (slot) slot.focus();
+    }
+
+    // ── Dragging an event to another day, and where there are hours to another time ──
+
+    // As far below the pointer as it was grabbed, in steps of a quarter of an hour
+    function minuteAt(column, e) {
+      const box = column.getBoundingClientRect(), minute = (e.clientY - grabbed - box.top) / box.height * 1440;
+      return Math.min(1425, Math.max(0, Math.round(minute / 15) * 15));
+    }
+    function light(cell, minute) {
+      if (over && over !== cell) {
+        over.querySelectorAll('[data-landing]').forEach((mark) => mark.remove());
+        TARGET.split(' ').forEach((c) => over.classList.remove(c));
+        if (over.dataset.month) { CELL.split(' ').forEach((c) => over.classList.add(c)); delete over.dataset.month; }
+      }
+      over = cell;
+      if (!cell) return;
+      if (!('times' in cell.dataset)) {
+        if (st.view === 'month') { cell.dataset.month = '1'; CELL.split(' ').forEach((c) => cell.classList.remove(c)); }
+        TARGET.split(' ').forEach((c) => cell.classList.add(c));
+      } else if (!dragged.allDay) {
+        const mark = cell.querySelector('[data-landing]') || cell.appendChild(T.el(html`<div data-landing class="absolute inset-x-0.5 rounded-md bg-base-100/60 dark:bg-base-800/40 pointer-events-none"></div>`));
+        mark.style.top = `${minute / 60 * HOUR_REM}rem`;
+        mark.style.height = `${Math.max(MIN_REM, (dragged.end - dragged.start) / HOUR * HOUR_REM)}rem`;
+      }
+    }
+    function dragging() {
+      const cellAt = (e) => (dragged && e.target.closest ? e.target.closest('[data-to]') : null);
+      T.on(root, 'dragstart', '[data-event]', (b, e) => {
+        dragged = shown[b.dataset.event];
+        if (!canMove(dragged)) { dragged = null; e.preventDefault(); return; }
+        grabbed = dragged.allDay ? 0 : e.clientY - b.getBoundingClientRect().top;
+        e.dataTransfer.setData('text/plain', dragged.id);
+        e.dataTransfer.effectAllowed = 'move';
+        if (b.closest('[data-times]')) b.classList.add('opacity-50');
+      });
+      root.addEventListener('dragover', (e) => {
+        const cell = cellAt(e);
+        light(cell, cell && minuteAt(cell, e));
+        if (cell) e.preventDefault();
+      });
+      root.addEventListener('drop', (e) => {
+        const cell = cellAt(e), event = cell && st.events.find((x) => x.id === dragged.id);
+        if (!event) return;
+        e.preventDefault();
+        const day = new Date(Number(cell.dataset.to)), start = new Date(event.start), minute = minuteAt(cell, e);
+        start.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+        if ('times' in cell.dataset && !event.allDay) start.setHours(0, minute, 0, 0);
+        light(null);
+        dragged = null;
+        if (+start === event.start) return draw();
+        event.end += start - event.start;
+        event.start = +start;
+        show();
+      });
+      root.addEventListener('dragend', (e) => { light(null); dragged = null; if (e.target.classList) e.target.classList.remove('opacity-50'); });
+    }
+
+    // ── An .ics file: its events, those that repeat too as far as a calendar in here can ──
+
+    function readIcs(text) {
+      const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/), found = [];
+      const plain = (s) => (s || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim();
+      const date = (s) => {
+        const [, y, mo, d, h, mi, z] = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)\d\d(Z?))?/.exec(s || '') || [];
+        return !y ? NaN : z ? Date.UTC(y, mo - 1, d, h, mi) : +new Date(y, mo - 1, d, h || 0, mi || 0);
+      };
+      let one = null, inside = 0;
+      lines.forEach((line) => {
+        if (/^BEGIN:/i.test(line)) { if (/VEVENT/i.test(line)) { one = {}; inside = 0; } else inside++; return; }
+        if (/^END:/i.test(line)) { if (/VEVENT/i.test(line) && one) { found.push(one); one = null; } else inside--; return; }
+        const at = line.indexOf(':'), name = line.slice(0, at).split(';')[0].toUpperCase();
+        // An alarm within an event has fields of the same names
+        if (one && !inside && at > 0) one[name] = line.slice(at + 1);
+      });
+      return found.map((e) => {
+        const start = date(e.DTSTART), allDay = !/T/.test(e.DTSTART || ''), end = date(e.DTEND), rule = /FREQ=(\w+)/i.exec(e.RRULE || '');
+        const repeat = !rule ? '' : /BYDAY=MO,TU,WE,TH,FR(;|$)/i.test(e.RRULE) ? 'weekdays' : rule[1].toLowerCase();
+        return { title: plain(e.SUMMARY) || 'Untitled', place: plain(e.LOCATION), text: plain(e.DESCRIPTION), alert: -1, repeat: ['daily', 'weekdays', 'weekly', 'monthly', 'yearly'].includes(repeat) ? repeat : '', allDay, start, end: allDay ? (end > start ? end : +plus(new Date(start), 1)) - 6e4 : Math.max(start, end || start) };
+      }).filter((e) => e.start);
+    }
+    function importIcs(calendar) {
+      const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.ics,text/calendar' });
+      input.addEventListener('change', () => input.files[0] && input.files[0].text().then((text) => {
+        const events = readIcs(text);
+        if (!events.length) return T.toast('No events found in this file', 'error');
+        events.forEach((e) => st.events.push({ id: 'event-' + st.next++, calendar, ...e }));
+        T.toast(`Imported ${events.length} ${events.length === 1 ? 'event' : 'events'}`);
+        show();
+      }));
+      input.click();
     }
 
     // ── Menus ──
@@ -308,7 +403,10 @@ window.TDPMock.add({
         })),
         '-',
         { label: 'Edit', sub: own().map((c) => ({ label: c.name, icon: dot(c), run: () => openForm({ kind: 'calendar', id: c.id, name: c.name, color: c.color }) })) },
-        { label: 'New calendar', icon: 'plus', run: () => openForm({ kind: 'calendar', id: null, name: '', color: COLORS[0] }) }
+        { label: 'New calendar', icon: 'plus', run: () => openForm({ kind: 'calendar', id: null, name: '', color: COLORS[0] }) },
+        // Both of them need a server that fetches the events
+        { label: 'Subscribe to calendar…', icon: 'plus', off: true },
+        { label: 'Add CalDAV account…', icon: 'plus', off: true }
       );
     }
 
@@ -380,11 +478,17 @@ window.TDPMock.add({
       const swatch = (color) => html`<button type="button" data-color="${color}" class="size-6 rounded-full transition-all border-2 ${f.color === color ? 'border-base-800 dark:border-base-0 scale-110' : 'border-transparent hover:scale-110'}" style="background-color: ${color};" aria-label="${color}"></button>`;
       return html`${COLORS.map(swatch)}<label class="size-6 rounded-full overflow-hidden cursor-pointer border-2 transition-all ${COLORS.includes(f.color) ? 'border-transparent hover:scale-110' : 'border-base-800 dark:border-base-0 scale-110'}" style="background-color: ${f.color};" title="Custom color"><input type="color" data-field="color" value="${f.color}" aria-label="Custom color" class="opacity-0 w-0 h-0 absolute"></label>`;
     };
+    const SMALL = 'shrink-0 text-xs text-base-500 transition hover:text-base-700 disabled:opacity-60 dark:text-base-400 dark:hover:text-base-200';
+    const linkOf = (c) => `/api/v1/calendars/${c.id}/publish/${c.publish}.ics`;
+    const publishing = (f, c = calendarOf(f.id)) => html`<div class="flex items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs text-base-500">Publish calendar</div><div class="text-xs text-base-400 dark:text-base-500">Anyone with the link can see this calendar’s events.</div></div>${T.toggle(!!c.publish, 'Publish calendar', T.raw('data-do="publish"'))}</div>
+      ${c.publish ? html`<input type="text" readonly value="${linkOf(c)}" aria-label="iCal link" class="mt-1.5 w-full text-xs text-base-600 dark:text-base-400 bg-transparent outline-hidden truncate"><div class="flex items-center gap-3 mt-1"><button type="button" data-do="copy" class="${SMALL}">Copy</button><button type="button" data-do="reset" class="${SMALL}">Reset link</button></div>` : ''}`;
     const calendarForm = (f) => html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
       <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : 'New Calendar'}</h3>${f.id && T.accessButton('ms-auto')}<button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
       <div class="px-4 pb-2 flex flex-col gap-3">
         <div><label for="calendar-name" class="block mb-1 text-xs text-base-500">Name</label><input id="calendar-name" type="text" data-field="name" value="${f.name}" class="${FIELD}" placeholder="Calendar name"></div>
         <div><div class="mb-1 text-xs text-base-500">Color</div><div data-colors class="flex items-center gap-2 flex-wrap">${swatches(f)}</div></div>
+        ${f.id ? html`<div class="flex items-center gap-2"><div class="min-w-0 flex-1 text-xs text-base-500">Copy the events of an .ics file into this calendar.</div><button type="button" data-do="import" class="${SMALL}">Import .ics</button></div>
+        <div data-publish>${publishing(f)}</div>` : ''}
       </div>
       <div class="flex items-center px-4 pb-3.5 pt-2 gap-2">
         ${f.id && f.id !== 'personal' ? html`<button type="button" data-do="delete" class="${QUIET_BUTTON}">Delete</button>` : ''}
@@ -398,6 +502,11 @@ window.TDPMock.add({
       m.setAttribute('aria-label', isEvent ? f.title || 'Event' : f.id ? 'Edit' : 'New Calendar');
       st.form = f;
       T.save();
+      const publish = (on) => {
+        calendarOf(f.id).publish = on ? Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 8)).join('') : '';
+        T.fill(m.querySelector('[data-publish]'), publishing(f));
+        T.save();
+      };
       const recolor = () => { T.fill(m.querySelector('[data-colors]'), swatches(f)); T.save(); };
       T.on(m, 'input', '[data-field]', (field) => {
         const name = field.dataset.field;
@@ -413,6 +522,10 @@ window.TDPMock.add({
         access: () => T.openAccess('calendars', f.id, { back: { ...f } }),
         save: () => save(m, f),
         delete: () => remove(f),
+        import: () => importIcs(f.id),
+        publish: () => publish(!calendarOf(f.id).publish),
+        reset: () => publish(true),
+        copy: () => T.copy(linkOf(calendarOf(f.id)), 'Copied'),
         date: () => T.pickDate(b, f.day, (day) => { f.day = day; T.fill(m.querySelector('[data-when]'), when(f)); T.save(); })
       })[b.dataset.do]());
     }
@@ -498,6 +611,7 @@ window.TDPMock.add({
           if (!e.run) return openEvent(st.events.find((x) => x.id === e.id));
           if (e.run.chat) T.chat(e.run.chat); else T.open('automations', { id: e.run.automation });
         });
+        dragging();
         let later;
         root.addEventListener('scroll', (e) => {
           if (!e.target.matches('[data-hours]') || !root.offsetParent) return;
