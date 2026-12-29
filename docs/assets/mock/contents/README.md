@@ -21,7 +21,7 @@ People copy from these files, so everything in them has to be true and has to wo
 | `shared/*.md` | a chat that somebody else shares, in Search under "Shared with you" | `title`, `by`, `days`, `access`. The questions stand under the name in `by` |
 | `tasks/*.md` | a task, its text is the description | `title`, `folder`, `number`, `status`, `priority`, `by`, `for`, `due` in days from today, `tags`, `age`, `made`, `since` for how long it has had its status |
 | `comments/*.md` | what people said about a note, a chat, a canvas or something in the workspace | `on: note start`, `chat first-theme`, `canvas tabs`, `prompts Review my CSS` |
-| `machines/<name>/` | a machine: the files its file browser shows | `_machine.json`: what its Settings say, who may use it, `ages` of its files, and `fromRepo` for files that come from this repository. With `repo: true` the machine is this repository: its files are the ones on `main` at the moment, to read only |
+| `machines/<name>/` | a machine: the files its file browser shows | `_machine.json`: what its Settings say, who may use it, `ages` of its files, and `fromRepo` for files that come from this repository. `clones` are folders that Git keeps, with the files of `fromRepo` in them as the last commit, and `edits` is what was changed in one since, `[before, after]`. With `repo: true` the machine is this repository: its files are the ones on `main` at the moment, to read only |
 | `teams/*.md` | a team, its text is the description | `name`, `code`, `icon`, `parent`, `private: yes`, `by`, `made`, `owners`, `members`, and `pinned: folder Theme work` from what it has access to |
 
 Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock.
@@ -42,4 +42,3 @@ Links go to things in the mock, or do something:
 | `![A harbor](/pictures/harbor)` | shows that picture. In a note it stands alone in its line |
 | `/themes/koi_pond` | puts that theme of the gallery on, in the Studio around the mock |
 | `/palette/192-20-15` | sets hue, chroma and lightness there |
-| `/site/gallery` | opens a page of the website. The names are in `openSite` in `ui.js` |

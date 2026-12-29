@@ -30,6 +30,7 @@ window.TDPMock.add({
     folder: '<path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/>',
     trash: '<path d="M20 9L18.005 20.3463C17.8369 21.3026 17.0062 22 16.0353 22H7.96474C6.99379 22 6.1631 21.3026 5.99496 20.3463L4 9"/><path d="M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6"/>',
     split: '<path d="M3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z"/><path d="M12 3V21"/>',
+    diff: '<path d="M9 8H15"/><path d="M12 5V11"/><path d="M9 16H15"/>',
     swap: '<path d="M7.5 4.5L4.5 7.5L7.5 10.5"/><path d="M16.5 13.5L19.5 16.5L16.5 19.5"/><path d="M5 7.5H19.5"/><path d="M19 16.5H4.5"/>',
     said: '<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z"/>',
     grid: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>', list: '<path d="M8 6H20"/><path d="M4 6.01L4.01 5.99889"/><path d="M4 12.01L4.01 11.9989"/><path d="M4 18.01L4.01 17.9989"/><path d="M8 12H20"/><path d="M8 18H20"/>',
@@ -52,6 +53,8 @@ window.TDPMock.add({
 .doc-paper.pdf { font-family: Helvetica, Arial, sans-serif; font-size: 14px; }
 .doc-said { background: rgba(250,204,21,.20); border-bottom: 1px solid rgba(180,130,30,.55); border-radius: 2px; cursor: help; }
 .doc-said:focus-visible { outline: 2px solid #b4821e; }
+.machine-files [data-open] { -webkit-touch-callout: none; user-select: none; }
+.file-ghost { position: fixed; left: 0; top: 0; z-index: 99999; pointer-events: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 8px; padding: 6px 10px; background: #374151; color: #fff; font-size: 12px; }
 .file-over { background: rgb(59 130 246 / 15%) !important; box-shadow: inset 0 0 0 2px rgb(59 130 246 / 60%); }
 .file-tick { flex-shrink: 0; } .grid .file-tick { position: absolute; top: 0.375rem; left: 0.375rem; z-index: 10; margin: 0; }
 .file-band { position: fixed; z-index: 10002; pointer-events: none; border: 1px solid rgb(59 130 246 / 70%); background: rgb(59 130 246 / 10%); }
@@ -96,7 +99,7 @@ window.TDPMock.add({
 `,
   run(T) {
     const { html } = T, icon = (name, cls) => T.icon('mc-' + name, cls), MIN = 6e4, chat = window.__tdpChat;
-    const st = T.store('machines', { made: null, disks: {}, stopped: {}, ended: {}, up: {}, git: {}, commits: {}, view: 'list', hidden: false, sort: 'name', asc: true, open: null });
+    const st = T.store('machines', { made: null, disks: {}, clones: {}, stopped: {}, ended: {}, up: {}, git: {}, commits: {}, view: 'list', hidden: false, sort: 'name', asc: true, open: null });
     const PLACE = 'This preview has no such machine, and connects to none.';
     const copy = (it) => JSON.parse(JSON.stringify(it));
     const plain = (text) => text.toLowerCase();
@@ -294,7 +297,6 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
     });
     const isPicture = (path) => /\.(png|jpe?g|gif|webp|svg|ico|avif)$/i.test(path), isBinary = (path) => isPicture(path) || /\.(woff2?|ttf|zip|pdf|mp4|webm)$/i.test(path), HUGE = 1.5e6;
     const TYPES = { svg: 'image/svg+xml', ico: 'image/x-icon', jpg: 'image/jpeg' }, picture = (path) => T.latest(path, 'bytes').then((bytes1) => new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(new Blob([bytes1], { type: TYPES[endOf(path)] || 'image/' + endOf(path) })); }));
-    const onGitHub = (path) => T.go('/site/' + (isDir(path) || !path ? 'dir/' : 'file/') + path.replace(/\/$/, ''));
 
     function disk(name) {
       const id = machine(name).id, it = given(name);
@@ -305,8 +307,10 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
       ((it && it.files) || []).forEach((file) => {
         const parts = file.path.split('/');
         parts.slice(0, -1).forEach((_, i) => { out[parts.slice(0, i + 1).join('/') + '/'] ||= { at: now - file.age * MIN }; });
-        out[file.path] = { at: now - file.age * MIN, ...(file.source ? { source: file.source } : { text: file.text }), ...(file.comments && { comments: file.comments.map(function dated(c) { return { ...c, at: now - c.age * MIN, replies: (c.replies || []).map(dated) }; }) }) };
+        out[file.path] = { at: now - file.age * MIN, ...(file.source ? { source: file.source, ...(file.edit && { edit: file.edit }) } : { text: file.text }), ...(file.comments && { comments: file.comments.map(function dated(c) { return { ...c, at: now - c.age * MIN, replies: (c.replies || []).map(dated) }; }) }) };
       });
+      // What Git remembers of a folder that it keeps: its files as they were committed
+      st.clones[id] = ((it && it.clones) || []).map((root) => ({ root, base: Object.fromEntries(it.files.filter((file) => file.source && file.path.startsWith(root)).map((file) => [file.path.slice(root.length), file.source])) }));
       return out;
     }
     const nameOf = (path) => path.replace(/\/$/, '').split('/').pop(), dirOf = (path) => path.replace(/[^/]+\/?$/, ''), isDir = (path) => path.endsWith('/'), endOf = (path) => (/\.(\w+)$/.exec(path) || ['', ''])[1].toLowerCase();
@@ -314,10 +318,39 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
     const simple = (text) => text.replace(/<[^>\n]+>/g, '').replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g, '$1').replace(/^(-{3,}|\s*[·|]\s*)$/gm, '').replace(/\n{3,}/g, '\n\n');
     const isOffice = (path) => /\.(docx|xlsx|pptx|pdf)$/i.test(path);
     const bytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
-    const textOf = (file) => (file.text === undefined ? T.latest(file.source) : Promise.resolve(file.text));
+    const textOf = (file) => (file.text === undefined ? T.latest(file.source).then((text) => { committed[file.source] = text; return file.edit ? text.replace(file.edit[0], () => file.edit[1]) : text; }) : Promise.resolve(file.text)), committed = {};
     const madeOf = (path, file) => (isOffice(path) && !file.blob ? { docx, xlsx, pptx, pdf }[endOf(path)](file) : file.text);
     const sizeOf = (path, file) => { if (file.size !== undefined) return file.size; if (file.text === undefined) return null; const whole = madeOf(path, file); return whole instanceof Blob ? whole.size : new TextEncoder().encode(whole).length; };
     const sizes = new Map(), sizeNow = (path, file) => { const key = path + '\n' + file.text; if (!sizes.has(key)) sizes.set(key, sizeOf(path, file)); return sizes.get(key); };
+
+    // ── What Git says about a file: MARKS and gitTreeStatus.ts ──
+
+    const MARKS = { untracked: ['U', 'Untracked', 'text-[#476f36] dark:text-[#91bd91]', 4], modified: ['M', 'Modified', 'text-[#735c2a] dark:text-[#c7ad78]', 3], deleted: ['D', 'Deleted', 'text-rose-600/85 dark:text-rose-300/85', 6] };
+    const counted = new Map();
+    function howMany(was, now) {
+      const key = was + '\0' + now;
+      if (!counted.has(key)) { const lines = !was ? null : differences(wordsIn('', was), wordsIn('', now), (a, b) => a === b); counted.set(key, lines ? { add: lines.filter((l) => l.type === 'added').length, del: lines.filter((l) => l.type === 'removed').length } : { add: now ? wordsIn('', now).length : 0, del: 0 }); }
+      return counted.get(key);
+    }
+    // Every path with a change, and the folders above it. `missing` are files that GitHub has to send before one can tell how much
+    function gitStatus(name) {
+      const out = new Map(), missing = [], all = disk(name);
+      if (!all || isRepo(name)) return { out, missing };
+      for (const { root, base } of st.clones[machine(name).id] || []) {
+        if (!(root in all)) continue;
+        const add = (path, one) => { for (let at = path; ; at = dirOf(at)) { const before = out.get(at); if (!before || MARKS[one.status][3] > MARKS[before.status][3]) out.set(at, one); if (at === root) break; } };
+        for (const [rel, source] of Object.entries(base)) if (!((root + rel) in all)) add(root + rel, { status: 'deleted', path: root + rel });
+        for (const path of Object.keys(all)) {
+          if (isDir(path) || !path.startsWith(root)) continue;
+          const file = all[path], source = base[path.slice(root.length)], is = { path, source, binary: isOffice(path) };
+          if (source && file.source === source && file.text === undefined && !file.edit) continue;
+          if (file.text === undefined || (source && committed[source] === undefined)) { missing.push(...[file.text === undefined && file, source && { source }].filter(Boolean)); add(path, { ...is, status: source ? 'modified' : 'untracked' }); continue; }
+          if (source && committed[source] === file.text) continue;
+          add(path, { ...is, status: source ? 'modified' : 'untracked', ...(!is.binary && howMany(source ? committed[source] : '', file.text)) });
+        }
+      }
+      return { out, missing };
+    }
 
     function files(name, open = '', was = {}) {
       const fixed = isRepo(name), all = disk(name), nav = { dir: open ? dirOf(open) : '', file: open || null, back: [], next: [], wide: new Set(), seek: null, naming: null, raw: false, sheet: 0, slide: 0, zoom: 1, picked: new Set(), ...was };
@@ -326,7 +359,7 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
       const bar = box.querySelector('[data-bar]'), list = box.querySelector('[data-list]'), seek = box.querySelector('[data-seek]'), bulk = box.querySelector('[data-bulk]'), root = given(name) && (fixed || !given(name).of) ? given(name).system.host : 'home';
       let code = null, draft = null;
       // A question takes this window's place, so it comes back as it was
-      const again = () => files(name, nav.file || '', { dir: nav.dir, back: nav.back, next: nav.next, wide: nav.wide, picked: new Set([...nav.picked].filter((p) => p in all)) });
+      const again = () => files(name, nav.file || '', { dir: nav.dir, back: nav.back, next: nav.next, wide: nav.wide, many: nav.many, picked: new Set([...nav.picked].filter((p) => p in all)) });
       const LINE = 'shrink-0 flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-500 dark:text-base-400 hover:text-base-800 dark:hover:text-base-200 disabled:opacity-30';
       const line = (sign, label, how, off, on) => html`<button type="button" class="${LINE} ${on ? 'text-base-800 dark:text-base-200' : ''}" aria-label="${label}" data-tip="${label}" data-how="${how}"${T.raw((off ? ' disabled' : '') + (on === undefined ? '' : ` aria-pressed="${on}"`))}>${icon(sign, sign === 'refresh' ? 'size-2.5' : 'size-3')}</button>`;
       const here = (dir) => {
@@ -337,20 +370,20 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
       const tone = (path) => (isDir(path) ? icon('folder', 'size-3.5 shrink-0 text-base-500 dark:text-base-400') : T.icon('box-file-' + ({ docx: 'page-text', xlsx: 'csv' }[endOf(path)] || (nameOf(path) === 'LICENSE' ? 'page-text' : T.fileKind(path))), 'size-3.5 shrink-0 text-base-400 dark:text-base-500'));
       function drawBar() {
         const at = nav.dir.split('/').filter(Boolean), crumb = (label, path, last) => html`<button type="button" data-dir="${path}" class="text-xs shrink-0 p-0 transition ${last ? 'text-base-700 dark:text-base-300' : 'text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-400'}">${label}</button>`, slash = html`<span class="text-base-300 dark:text-base-600 text-xs shrink-0 select-none">/</span>`;
-        const file = nav.file && all[nav.file], isMd = nav.file && /\.(md|markdown)$/i.test(nav.file), size = file && sizeNow(nav.file, file);
+        const file = nav.file && all[nav.file], isMd = nav.file && /\.(md|markdown)$/i.test(nav.file), size = file && sizeNow(nav.file, file), mine = file && git.get(nav.file);
         T.fill(bar, html`<div class="flex shrink-0 items-center gap-0.5 px-1">${line('back', 'Back', 'back', !nav.back.length)}${line('next', 'Forward', 'next', !nav.next.length)}</div>
-<div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-none">${crumb(root, '', !at.length && !file)}${at.map((part, i) => html`${slash}${crumb(part, at.slice(0, i + 1).join('/') + '/', i === at.length - 1 && !file)}`)}${file && html`${slash}<span class="text-xs shrink-0 p-0 text-base-700 dark:text-base-300">${nameOf(nav.file)}</span>`}</div>
-${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text-base-400/75">${bytes(size)}</span>`}${line('refresh', 'Refresh', 'refresh')}${file ? html`${isMd && html`${line('pencil', 'Editor', 'rich', false, !nav.raw)}${line('code', 'Source', 'raw', false, nav.raw)}`}${!isOffice(nav.file) && !(fixed && (isBinary(nav.file) || file.size > HUGE)) && line('copy', 'Copy', 'copy')}${line('download', 'Download', 'download')}${!fixed && (endOf(nav.file) === 'xlsx' || !isOffice(nav.file)) && line('check', 'Save', 'save', draft === null)}` : html`${line('sort', 'Sort', 'sort')}${line('find', 'Search', 'seek')}${line('dots', 'Actions', 'more')}`}`);
+<div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-none">${crumb(root, '', !at.length && !file)}${at.map((part, i) => html`${slash}${crumb(part, at.slice(0, i + 1).join('/') + '/', i === at.length - 1 && !file)}`)}${file && html`${slash}<span class="text-xs shrink-0 p-0 text-base-700 dark:text-base-300">${nameOf(nav.file)}</span>${mine && html`<span class="flex shrink-0 items-center gap-1 font-mono text-[0.625rem]" data-git-file>${mine.binary ? html`<span class="text-base-500 dark:text-base-400">${MARKS[mine.status][0]}</span>` : mine.add !== undefined && html`<span class="text-green-600 dark:text-green-400">+${mine.add}</span><span class="text-base-500 dark:text-base-400">-${mine.del}</span>`}</span>`}`}</div>
+${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text-base-400/75">${bytes(size)}</span>`}${file && (mine || nav.diff) && html`${nav.diff && line(st.diff === 'split' ? 'split' : 'list', 'Diff settings', 'look')}${line('diff', nav.diff ? 'Hide diff' : 'Show diff', 'diff', false, !!nav.diff)}`}${line('refresh', 'Refresh', 'refresh')}${file ? html`${isMd && html`${line('pencil', 'Editor', 'rich', false, !nav.raw)}${line('code', 'Source', 'raw', false, nav.raw)}`}${!isOffice(nav.file) && !(fixed && (isBinary(nav.file) || file.size > HUGE)) && line('copy', 'Copy', 'copy')}${line('download', 'Download', 'download')}${!fixed && (endOf(nav.file) === 'xlsx' || !isOffice(nav.file)) && line('check', 'Save', 'save', draft === null)}` : html`${line('sort', 'Sort', 'sort')}${line('find', 'Search', 'seek')}${line('dots', 'Actions', 'more')}`}`);
       }
       const count = (dir) => { const n = here(dir).length; return n === 1 ? '1 item' : n + ' items'; };
       const naming = (depth, was, wide) => html`<input data-naming class="${wide ? 'w-full min-w-0 text-center rounded ring-1 ring-blue-500' : 'min-w-0 flex-1'} bg-transparent py-0.5 text-xs outline-hidden" value="${was}" placeholder="${nav.naming.dir ? 'Folder name' : 'File name'}" aria-label="${nav.naming.dir ? 'Folder name' : 'File name'}" autocomplete="off">`;
       function row(path, depth) {
         const isIn = isDir(path), renamed = nav.naming && nav.naming.path === path, wide = isIn && nav.wide.has(path), size = isIn ? null : sizeNow(path, all[path]);
-        return html`<li class="group min-w-0" data-file="${path}"><div class="w-full flex items-center transition-colors duration-75 hover:bg-base-100 dark:hover:bg-base-0/10">${isIn ? html`<button type="button" data-wide style="margin-inline-start: ${8 + depth * 16}px" class="me-1.5 flex w-3 shrink-0 items-center self-stretch justify-center text-base-400 dark:text-base-600" aria-label="${wide ? 'Collapse' : 'Expand'}">${icon(wide ? 'down' : 'next', 'size-3')}</button>` : html`<span class="me-1.5 w-3 shrink-0" style="margin-inline-start: ${8 + depth * 16}px"></span>`}${renamed ? html`<div class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pe-2">${tone(path)}${naming(depth, nameOf(path))}</div>` : html`<button type="button" data-open draggable="true" class="flex min-w-0 flex-1 items-center rounded-xl gap-1.5 py-1.5 pe-2 text-start">${tone(path)}<span class="flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-xs text-base-400 shrink-0">${isIn ? count(path) : size !== null && bytes(size)}</span></button>`}<button type="button" data-row-more aria-label="More" class="shrink-0 flex h-5 w-5 items-center justify-center me-1 rounded transition text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-400">${icon('dots', 'size-3')}</button></div></li>${wide && branch(path, depth + 1)}`;
+        return html`<li class="group min-w-0" data-file="${path}"><div class="w-full flex items-center transition-colors duration-75 hover:bg-base-100 dark:hover:bg-base-0/10">${isIn ? html`<button type="button" data-wide style="margin-inline-start: ${8 + depth * 16}px" class="me-1.5 flex w-3 shrink-0 items-center self-stretch justify-center text-base-400 dark:text-base-600" aria-label="${wide ? 'Collapse' : 'Expand'}">${icon(wide ? 'down' : 'next', 'size-3')}</button>` : html`<span class="me-1.5 w-3 shrink-0" style="margin-inline-start: ${8 + depth * 16}px"></span>`}${renamed ? html`<div class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pe-2">${tone(path)}${naming(depth, nameOf(path))}</div>` : html`<button type="button" data-open draggable="true" class="flex min-w-0 flex-1 items-center rounded-xl gap-1.5 py-1.5 pe-2 text-start">${tone(path)}<span data-called class="flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-xs text-base-400 shrink-0">${isIn ? count(path) : size !== null && bytes(size)}</span></button>`}<button type="button" data-row-more aria-label="More" class="shrink-0 flex h-5 w-5 items-center justify-center me-1 rounded transition text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-400">${icon('dots', 'size-3')}</button></div></li>${wide && branch(path, depth + 1)}`;
       }
       const fresh = (depth) => html`<li class="flex h-7 items-center gap-1.5 pe-2" style="padding-inline-start: ${26 + depth * 16}px">${nav.naming.dir ? icon('folder', 'size-3.5') : T.icon('box-file-empty-page', 'size-3.5')}${naming(depth, '')}</li>`;
       const branch = (dir, depth) => html`${nav.naming && !nav.naming.path && nav.naming.in === dir && fresh(depth)}${here(dir).map((path) => row(path, depth))}`;
-      const tile = (path) => html`<li class="group min-w-0 self-start" data-file="${path}"><div class="relative rounded-xl">${nav.naming && nav.naming.path === path ? html`<div class="flex h-24 flex-col items-center gap-1 px-1 py-2">${tone(path)}${naming(0, nameOf(path), true)}</div>` : html`<button type="button" data-open draggable="true" aria-label="${nameOf(path)}" class="flex h-24 w-full min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center"><span class="flex h-10 items-center justify-center [&_svg]:size-8">${tone(path)}</span><span class="w-full truncate text-xs leading-4 text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-[11px] text-base-500 dark:text-base-400">${isDir(path) && count(path)}</span></button>`}<button type="button" data-row-more aria-label="More" class="absolute end-0 top-0 flex h-6 w-6 items-center justify-center rounded text-base-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">${icon('dots', 'size-3')}</button></div></li>`;
+      const tile = (path) => html`<li class="group min-w-0 self-start" data-file="${path}"><div class="relative rounded-xl">${nav.naming && nav.naming.path === path ? html`<div class="flex h-24 flex-col items-center gap-1 px-1 py-2">${tone(path)}${naming(0, nameOf(path), true)}</div>` : html`<button type="button" data-open draggable="true" aria-label="${nameOf(path)}" class="flex h-24 w-full min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center"><span class="flex h-10 items-center justify-center [&_svg]:size-8">${tone(path)}</span><span data-called class="w-full truncate text-xs leading-4 text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="flex items-center justify-center gap-1 text-[11px] text-base-500 dark:text-base-400">${isDir(path) && count(path)}</span></button>`}<button type="button" data-row-more aria-label="More" class="absolute end-0 top-0 flex h-6 w-6 items-center justify-center rounded text-base-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">${icon('dots', 'size-3')}</button></div></li>`;
       const nothing = (text) => html`<div class="flex h-full items-center justify-center p-6 text-center"><div class="text-xs text-base-400 dark:text-base-500">${text}</div></div>`;
       function drawList() {
         hush();
@@ -358,7 +391,8 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         mark();
         code = null;
         if (!all) return T.fill(list, nothing(fixed ? html`<span class="flex items-center gap-2" role="status">${T.icon('spinner', 'size-4')}Reading the repository on GitHub…</span>` : PLACE));
-        if (nav.file) return drawFile();
+        gitNow();
+        if (nav.file) { drawFile(); if (nav.diff) showDiff(); return; }
         list.style.overflow = '';
         if (nav.seek !== null && nav.seek.trim()) {
           const q = plain(nav.seek.trim()), inside = Object.keys(all).filter((p) => p.startsWith(nav.dir) && (st.hidden || !/(^|\/)\./.test(p)));
@@ -371,6 +405,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         const rows = here(nav.dir);
         T.fill(list, !rows.length && !nav.naming ? nothing('This folder is empty') : st.view === 'grid' ? html`<ul class="grid gap-1 p-2" style="grid-template-columns: repeat(auto-fill, minmax(min(80px, 100%), 1fr))">${nav.naming && !nav.naming.path && html`<li class="flex h-24 min-w-0 flex-col items-center gap-1 px-1 py-2">${nav.naming.dir ? icon('folder', 'size-8') : T.icon('box-file-empty-page', 'size-8')}${naming(0, '', true)}</li>`}${rows.map(tile)}</ul>` : html`<ul>${branch(nav.dir, 0)}</ul>`);
         mark();
+        gitMarks();
         const field = list.querySelector('[data-naming]');
         if (field) { field.focus(); const dot = nav.naming.dir ? -1 : field.value.lastIndexOf('.'); field.setSelectionRange(0, dot > 0 ? dot : field.value.length); }
       }
@@ -388,7 +423,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         // It may have been moved or deleted since
         while (path && !(path in all)) path = dirOf(path);
         if (!quiet) { nav.back.push(where()); nav.next = []; }
-        Object.assign(nav, isDir(path) || !path ? { dir: path, file: null } : { dir: dirOf(path), file: path, raw: false, sheet: 0, slide: 0, zoom: 1 }, { naming: null, picked: new Set() });
+        Object.assign(nav, isDir(path) || !path ? { dir: path, file: null } : { dir: dirOf(path), file: path, raw: false, sheet: 0, slide: 0, zoom: 1, diff: false }, { naming: null, picked: new Set(), many: false });
         draft = null;
         draw();
       }
@@ -404,21 +439,23 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
           return;
         }
         T.fill(list, html`<div class="h-full min-h-0"></div>`);
-        code = T.code(list.firstElementChild, { text: file.text, source: file.source, kind: /\.py$/.test(path) ? 'python' : 'markdown', label: nameOf(path), hint: '', onLoad: (text) => { file.text = text; drawBar(); still(); }, onInput: (text) => { if (!fixed) change(text === file.text ? null : text); } });
+        // One that was changed here comes from GitHub as it was, and gets the change
+        if (file.text === undefined && file.edit) { const wait = list.firstElementChild; T.fill(wait, html`<div class="flex h-full items-center justify-center">${T.icon('spinner', 'size-4')}</div>`); textOf(file).then((text) => { file.text = text; if (wait.isConnected) draw(); }, () => { if (wait.isConnected) T.fill(wait, html`<p class="p-4 text-xs" role="alert">GitHub didn’t answer, so the file isn’t here yet.</p>`); }); return; }
+        code = T.code(list.firstElementChild, { text: file.text, source: file.source, kind: /\.py$/.test(path) ? 'python' : 'markdown', label: nameOf(path), hint: '', onLoad: (text) => { if (file.source) committed[file.source] ??= text; file.text = text; drawBar(); still(); }, onInput: (text) => { if (!fixed) change(text === file.text ? null : text); } });
         still();
       }
       function still() { const field = fixed && list.querySelector('textarea'); if (field) field.readOnly = true; }
-      // A picture as it is, and what is too much for an editor on GitHub alone
+      // A picture as it is, and of what is too much for an editor only its size
       function far(path, file) {
-        const wait = T.el(html`<div class="flex h-full items-center justify-center p-6 text-center text-xs text-base-500 dark:text-base-400"><div class="flex flex-col items-center gap-2" data-far>${isPicture(path) ? T.icon('spinner', 'size-4') : html`<p>${file.size > HUGE ? `${bytes(file.size)} is too much for this preview` : 'Preview not available'}</p><button type="button" class="underline underline-offset-2" data-github>Open on GitHub</button>`}</div></div>`), inside = wait.firstElementChild;
+        const wait = T.el(html`<div class="flex h-full items-center justify-center p-6 text-center text-xs text-base-500 dark:text-base-400"><div class="flex flex-col items-center gap-2" data-far>${isPicture(path) ? T.icon('spinner', 'size-4') : html`<p>${file.size > HUGE ? `${bytes(file.size)} is too much for this preview` : 'Preview not available'}</p><p>Download brings all of it.</p>`}</div></div>`), inside = wait.firstElementChild;
         list.replaceChildren(wait);
-        T.on(wait, 'click', '[data-github]', () => onGitHub(path));
         if (isPicture(path)) picture(path).then((url) => T.fill(inside, html`<img src="${url}" alt="${nameOf(path)}" style="max-width: 100%; max-height: 62dvh">`), () => T.fill(inside, 'GitHub didn’t answer, so the file isn’t here yet.'));
       }
-      function save() { const file = all[nav.file]; file.text = draft; file.at = Date.now(); draft = null; T.save(); drawBar(); T.toast('File saved'); }
+      function save() { const file = all[nav.file]; file.text = draft; file.at = Date.now(); draft = null; T.save(); gitNow(); drawBar(); if (nav.diff) showDiff(); T.toast('File saved'); }
       const free = (path) => { if (!(path in all) && !(path + '/' in all) && !(path.replace(/\/$/, '') in all)) return true; T.toast(`${nameOf(path)} already exists`, 'error'); return false; };
       function rename(path, now) {
         Object.keys(all).filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => { all[now + p.slice(path.length)] = all[p]; delete all[p]; });
+        ((!fixed && st.clones[machine(name).id]) || []).forEach((one) => { if (isDir(path) && one.root.startsWith(path)) one.root = now + one.root.slice(path.length); });
         [nav.wide, nav.picked].forEach((set) => [...set].filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => { set.delete(p); set.add(now + p.slice(path.length)); }));
       }
       function named(field) {
@@ -461,6 +498,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
 
       // ── Several at once (BulkActionBar.svelte): Ctrl or Shift and a click, or a frame around them ──
 
+      const TICK = ['bg-base-100', 'border-base-400', 'text-base-700', 'dark:bg-base-700', 'dark:border-base-500', 'dark:text-base-200'];
       let last = null, band = null;
       const shownNow = () => [...list.querySelectorAll('[data-file]')].map((li) => li.dataset.file);
       function choose(path, range) {
@@ -470,12 +508,13 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         mark();
       }
       function mark() {
-        const n = nav.picked.size, two = [...nav.picked], can = n === 2 && !two.some(isDir), at = document.activeElement;
+        const n = nav.picked.size, modeOn = !!nav.many, two = [...nav.picked], can = n === 2 && !two.some(isDir), at = document.activeElement;
         list.querySelectorAll('[data-file]').forEach((li) => {
           const on = nav.picked.has(li.dataset.file), shape = li.firstElementChild, tick = li.querySelector('[data-tick]');
           (st.view === 'grid' ? ['bg-blue-50', 'dark:bg-blue-500/15'] : ['bg-base-100', 'dark:bg-base-0/8']).forEach((cls) => shape.classList.toggle(cls, on));
-          if (tick && !on) tick.remove();
-          else if (on && !tick) (li.querySelector('[data-open]') || shape).before(T.el(html`<button type="button" role="checkbox" aria-checked="true" data-tick aria-label="Select ${nameOf(li.dataset.file)}" class="file-tick me-1.5 flex size-3 items-center justify-center rounded-[3px] border bg-base-100 border-base-400 text-base-700 dark:bg-base-700 dark:border-base-500 dark:text-base-200">${icon('check', 'size-2')}</button>`));
+          if (tick && !on && !modeOn) tick.remove();
+          else if (tick) { tick.setAttribute('aria-checked', String(on)); TICK.forEach((cls) => tick.classList.toggle(cls, on)); tick.firstElementChild.style.visibility = on ? '' : 'hidden'; }
+          else if (on || modeOn) (li.querySelector('[data-open]') || shape).before(T.el(html`<button type="button" role="checkbox" aria-checked="${String(on)}" data-tick aria-label="Select ${nameOf(li.dataset.file)}" class="file-tick me-1.5 flex size-3 items-center justify-center rounded-[3px] border border-base-300 dark:border-base-600 ${on ? TICK.join(' ') : ''}"><span${T.raw(on ? '' : ' style="visibility: hidden"')}>${icon('check', 'size-2')}</span></button>`));
         });
         if (nav.file || nav.seek || !n) { bulk.textContent = ''; return; }
         const b = (sign, label, how, off) => html`<button type="button" class="flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-300 disabled:opacity-30" data-bulk-do="${how}" data-tip="${label}" aria-label="${label}"${T.raw(off ? ' disabled' : '')}>${icon(sign, 'size-3')}</button>`;
@@ -484,12 +523,14 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         if (held) bulk.querySelector(`[data-bulk-do="${held}"]`).focus();
       }
       const BULK = {
-        compare: () => compare(name, [...nav.picked], again), all: () => { shownNow().forEach((p) => nav.picked.add(p)); mark(); }, none: () => { nav.picked.clear(); mark(); }, delete: dropAll,
+        compare: () => compare(name, [...nav.picked], again), all: () => { shownNow().forEach((p) => nav.picked.add(p)); mark(); }, none: () => { nav.picked.clear(); nav.many = false; mark(); }, delete: dropAll,
         download: () => { const some = [...nav.picked]; if (some.length === 1 && !isDir(some[0])) download(some[0]); else download(nav.dir, some); },
       };
       T.on(bulk, 'click', '[data-bulk-do]', (hit) => BULK[hit.dataset.bulkDo]());
       function bandStep(e) {
         if (!band || e.pointerId !== band.id) return;
+        // A finger has to rest first, or it scrolls the list
+        if (!band.armed) { if (Math.hypot(e.clientX - band.x, e.clientY - band.y) > 5) bandEnd(); return; }
         if (!band.el && Math.hypot(e.clientX - band.x, e.clientY - band.y) < 5) return;
         const at = list.getBoundingClientRect(), k = (n, a, z) => Math.max(a, Math.min(z, n));
         if (!band.el) { band.el = T.el(html`<div class="file-band" aria-hidden="true"></div>`); document.body.append(band.el); list.setPointerCapture(band.id); }
@@ -500,14 +541,18 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         list.querySelectorAll('[data-file]').forEach((li) => { const r = li.getBoundingClientRect(), p = li.dataset.file; if (r.left >= box1.right || r.right <= box1.left || r.top >= box1.bottom || r.bottom <= box1.top) return; if (band.turn && band.was.has(p)) nav.picked.delete(p); else nav.picked.add(p); });
         mark();
       }
-      function bandEnd(back) { if (!band) return; if (back && band.el) { nav.picked = band.was; mark(); } if (band.el) band.el.remove(); band = null; window.removeEventListener('keydown', bandKey, true); }
+      function bandEnd(back) { if (!band) return; clearTimeout(band.timer); if (back && band.el) { nav.picked = band.was; mark(); } if (band.el) band.el.remove(); band = null; window.removeEventListener('keydown', bandKey, true); }
       function bandKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); bandEnd(true); } }
       list.addEventListener('pointerdown', (e) => {
-        if (e.button || !e.isPrimary || e.pointerType === 'touch' || !all || nav.file || nav.seek || nav.naming || e.target.closest('button, input, a, [draggable="true"]') || e.clientX >= list.getBoundingClientRect().left + list.clientWidth) return;
-        e.preventDefault();
-        band = { id: e.pointerId, x: e.clientX, y: e.clientY, scroll: list.scrollTop, was: new Set(nav.picked), add: e.shiftKey || e.ctrlKey || e.metaKey, turn: e.ctrlKey || e.metaKey };
+        if (band && !e.isPrimary) { bandEnd(true); return; }
+        if (e.button || !e.isPrimary || !all || nav.file || nav.seek || nav.naming || e.target.closest('button, input, a, [draggable="true"]') || e.clientX >= list.getBoundingClientRect().left + list.clientWidth) return;
+        const finger = e.pointerType === 'touch';
+        if (!finger) e.preventDefault();
+        band = { armed: !finger, id: e.pointerId, x: e.clientX, y: e.clientY, scroll: list.scrollTop, was: new Set(nav.picked), add: e.shiftKey || e.ctrlKey || e.metaKey, turn: e.ctrlKey || e.metaKey };
+        if (finger) band.timer = setTimeout(() => { if (band) band.armed = true; }, 500);
         window.addEventListener('keydown', bandKey, true);
       });
+      list.addEventListener('touchmove', (e) => { if (band && band.armed) e.preventDefault(); }, { passive: false });
       list.addEventListener('pointermove', bandStep);
       list.addEventListener('pointerup', () => bandEnd());
       list.addEventListener('pointercancel', () => bandEnd(true));
@@ -526,7 +571,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
           T.toast(`Moved ${nameOf(p)}`);
           moved++;
         }
-        if (moved) { nav.picked.clear(); draw(); }
+        if (moved) { nav.picked.clear(); nav.many = false; draw(); }
       }
       const light = (el) => { if (over === el) return; clearTimeout(opening); if (over) over.classList.remove('file-over'); over = el; if (el) el.classList.add('file-over'); };
       // Where it would land: { dir, el }, with an element to light up
@@ -543,19 +588,22 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         nav.wide.add(path);
         T.fill(fold, icon('down', 'size-3'));
         fold.setAttribute('aria-label', 'Collapse');
-        li.after(...T.el(html`<ul>${branch(path, (parseInt(fold.style.marginInlineStart) - 8) / 16 + 1)}</ul>`).children);
+        const more1 = T.el(html`<ul>${branch(path, (parseInt(fold.style.marginInlineStart) - 8) / 16 + 1)}</ul>`).children;
+        li.after(...more1);
         mark();
+        gitMarks();
       }
       list.addEventListener('dragstart', (e) => {
         const li = e.target.closest && e.target.closest('[data-file]');
         if (!li) return;
-        if (fixed) { e.preventDefault(); return; }
+        // The browser's own drag, which some start under a finger too
+        if (fixed || (finger1 && e.isTrusted)) { e.preventDefault(); return; }
         const path = li.dataset.file;
         unglance();
         moving = nav.picked.has(path) ? [...nav.picked] : [path];
         e.dataTransfer.setData(MOVE, JSON.stringify({ paths: moving }));
         e.dataTransfer.effectAllowed = 'move';
-        if (moving.length > 1) { const load = T.el(html`<div class="file-load">${moving.length} items</div>`); document.body.append(load); e.dataTransfer.setDragImage(load, 0, 0); requestAnimationFrame(() => load.remove()); }
+        if (moving.length > 1 && e.isTrusted) { const load = T.el(html`<div class="file-load">${moving.length} items</div>`); document.body.append(load); e.dataTransfer.setDragImage(load, 0, 0); requestAnimationFrame(() => load.remove()); }
       });
       list.addEventListener('dragend', () => { moving = null; light(null); });
       // Chrome says dragover from the second move over an element on. A quick drop comes before that
@@ -580,6 +628,112 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         T.cover();
         if (paths) move(paths, to1.dir); else take([...e.dataTransfer.files], nav.dir);
       });
+
+      // ── The marks of Git: a color for the name, and how many lines came and went ──
+
+      let git = new Map(), asked = false;
+      function gitNow() {
+        const { out, missing } = gitStatus(name);
+        git = out;
+        if (!missing.length || asked) return;
+        asked = true;
+        Promise.all(missing.map((file) => textOf(file).then((text) => { if (file.edit && file.text === undefined) file.text = text; }))).then(() => { if (!box.isConnected) return; gitNow(); if (draft === null || nav.file) drawBar(); if (!nav.file) { sizes.clear(); gitMarks(); } else if (nav.diff) showDiff(); }, () => {});
+      }
+      function gitMarks() {
+        list.querySelectorAll('[data-file]').forEach((li) => {
+          const path = li.dataset.file, one = git.get(path), called = li.querySelector('[data-called]'), old = li.querySelector('[data-git]');
+          if (old) old.remove();
+          if (!called) return;
+          Object.values(MARKS).forEach(([, , cls]) => called.classList.remove(...cls.split(' ')));
+          ['text-base-800', 'dark:text-base-200'].forEach((cls) => called.classList.toggle(cls, !one));
+          if (!one) return;
+          const [sign, label, color] = MARKS[one.status], says = `${isDir(path) ? `Contains ${label}` : label} · Unstaged changes`;
+          called.classList.add(...color.split(' '));
+          const mark1 = T.el(html`<span role="img" data-git="${sign}" aria-label="${says}" title="${says}" class="flex shrink-0 items-center gap-1 text-[0.625rem] font-mono font-medium ${st.view === 'grid' ? 'mx-0.5' : 'mx-1'}">${isDir(path) ? html`<span class="size-1.5 rounded-full bg-current ${color}"></span>` : one.binary || one.add === undefined ? html`<span class="${color}">${sign}</span>` : html`<span class="text-green-600 dark:text-green-400">+${one.add}</span><span class="text-red-500 dark:text-red-400">-${one.del}</span>`}</span>`);
+          if (st.view === 'grid') called.nextElementSibling.prepend(mark1); else called.after(mark1);
+        });
+      }
+      // The file itself stays below, with what was typed into it
+      const hideDiff = () => { const now = list.querySelector('[data-changes-of]'); if (now) now.remove(); [...list.children].forEach((el) => { el.style.display = ''; }); };
+      function showDiff() {
+        hideDiff();
+        hush();
+        const one = git.get(nav.file), file = all[nav.file];
+        [...list.children].forEach((el) => { el.style.display = 'none'; });
+        const place = T.el(html`<div class="flex h-full min-h-0 flex-col text-xs text-base-600 dark:text-base-400" role="region" aria-label="File changes" data-changes-of></div>`), note = (text) => html`<div class="flex h-full items-center justify-center p-3 text-center text-xs text-base-400">${text}</div>`;
+        list.append(place);
+        if (!one) T.fill(place, note('No changes'));
+        else if (one.binary) T.fill(place, note('Binary file changed'));
+        else if (one.add === undefined) T.fill(place, note(T.icon('spinner', 'size-4')));
+        else T.fill(place, diffOf(one.source ? wordsIn('', committed[one.source]) : [], wordsIn('', file.text)).lines || note('No changes'));
+      }
+
+      // ── The same with a finger: it rests on a row for half a second, which selects it, and pulls it along then ──
+
+      let finger1 = null;
+      function touchEnd() {
+        if (!finger1) return;
+        const f = finger1;
+        clearTimeout(f.timer);
+        cancelAnimationFrame(f.frame);
+        if (f.ghost) f.ghost.remove();
+        finger1 = null;
+        moving = null;
+        light(null);
+        document.removeEventListener('touchmove', touchMove);
+        document.removeEventListener('touchstart', touchMore);
+        document.removeEventListener('touchend', touchUp);
+        document.removeEventListener('touchcancel', touchEnd);
+        window.removeEventListener('blur', touchEnd);
+      }
+      // What a mouse would say, so that every place takes a drop in one way
+      const says = (el, type, f) => !!el && el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: f.load, clientX: f.at.clientX, clientY: f.at.clientY })) === false;
+      function touchStep() {
+        const f = finger1;
+        if (!f || !f.ghost) return;
+        f.ghost.style.transform = `translate(${f.at.clientX + 12}px, ${f.at.clientY + 12}px)`;
+        const now = document.elementFromPoint(f.at.clientX, f.at.clientY);
+        if (now !== f.over) { says(f.over, 'dragleave', f); f.over = now; says(now, 'dragenter', f); }
+        f.taken = says(now, 'dragover', f);
+        const edge = list.getBoundingClientRect();
+        if (now && list.contains(now)) list.scrollTop += f.at.clientY < edge.top + 28 ? -6 : f.at.clientY > edge.bottom - 28 ? 6 : 0;
+        f.frame = requestAnimationFrame(touchStep);
+      }
+      function touchMove(e) {
+        const f = finger1;
+        if (!f || e.touches.length !== 1) { touchEnd(); return; }
+        f.at = e.touches[0];
+        const far1 = Math.hypot(f.at.clientX - f.from.clientX, f.at.clientY - f.from.clientY) > 8;
+        if (!f.held) { if (far1) touchEnd(); return; }
+        e.preventDefault();
+        if (f.ghost || !far1 || fixed) return;
+        f.load = new DataTransfer();
+        if (says(f.row, 'dragstart', f) || !moving) { touchEnd(); return; }
+        f.ghost = T.el(html`<div class="file-ghost">${moving.length > 1 ? `${moving.length} items` : nameOf(moving[0])}</div>`);
+        document.body.append(f.ghost);
+        touchStep();
+      }
+      function touchUp(e) {
+        const f = finger1;
+        if (!f) return;
+        if (f.held && e.cancelable) e.preventDefault();
+        if (f.ghost) { f.at = e.changedTouches[0] || f.at; cancelAnimationFrame(f.frame); touchStep(); if (f.taken) says(f.over, 'drop', f); }
+        touchEnd();
+      }
+      function touchMore(e) { if (e.touches.length > 1) touchEnd(); }
+      list.addEventListener('touchstart', (e) => {
+        touchEnd();
+        const row1 = e.target.closest('[data-open]');
+        if (!row1 || e.touches.length !== 1) return;
+        const f = finger1 = { row: row1, from: e.touches[0], at: e.touches[0], held: false };
+        f.timer = setTimeout(() => { f.held = true; unglance(); nav.many = true; const path = row1.closest('[data-file]').dataset.file; if (nav.picked.has(path)) mark(); else choose(path); }, 500);
+        document.addEventListener('touchmove', touchMove, { passive: false });
+        document.addEventListener('touchstart', touchMore, { passive: true });
+        document.addEventListener('touchend', touchUp, { passive: false });
+        document.addEventListener('touchcancel', touchEnd);
+        window.addEventListener('blur', touchEnd);
+      }, { passive: true });
+      list.addEventListener('contextmenu', (e) => { if (finger1 || (band && band.timer)) e.preventDefault(); });
 
       // ── A look at a file while the mouse rests on it (FileHoverPreview.svelte) ──
 
@@ -614,28 +768,30 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         refresh: () => { if (fixed) sizes.clear(); if (draft === null) draw(); },
         rich: () => { if (draft === null) { nav.raw = false; draw(); } else T.toast('Save the file first', 'error'); }, raw: () => { nav.raw = true; draw(); },
         copy: () => textOf(all[nav.file]).then((text) => T.copy(draft ?? text)), download: () => download(nav.file), save,
+        diff: () => { nav.diff = !nav.diff; if (nav.diff) showDiff(); else hideDiff(); drawBar(); },
+        look: (hit) => T.menu(hit, diffMenu(() => { showDiff(); drawBar(); })),
         seek: () => { nav.seek = nav.seek === null ? '' : null; draw(); const field = seek.querySelector('input'); field.value = ''; if (nav.seek !== null) field.focus(); },
         sort: (hit) => T.menu(hit, [sorted('name', 'Name'), sorted('size', 'Size'), sorted('date', 'Date Modified')]),
         more: (hit) => T.menu(hit, [...(fixed ? [] : [{ label: 'New File', icon: icon('page', 'size-3.5'), run: () => start(nav.dir, false) }, { label: 'New Folder', icon: icon('newdir', 'size-3.5'), run: () => start(nav.dir, true) }, { label: 'Upload', icon: icon('upload', 'size-3.5'), run: () => upload() }, { label: 'Upload Folder', icon: icon('upload', 'size-3.5'), run: () => upload(true) }]), { label: 'Download', icon: icon('tray', 'size-3.5'), run: () => download(nav.dir) },
-          ...(fixed ? [{ label: 'Open on GitHub', icon: icon('branch', 'size-3.5'), run: () => onGitHub(nav.dir) }] : []), { label: st.hidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: icon('eye', 'size-3.5'), run: () => { st.hidden = !st.hidden; draw(); } }, '-', viewed('grid', 'Grid view'), viewed('list', 'List view')]),
+          { label: st.hidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: icon('eye', 'size-3.5'), run: () => { st.hidden = !st.hidden; draw(); } }, '-', viewed('grid', 'Grid view'), viewed('list', 'List view')]),
       };
       T.on(box, 'click', '[data-close]', () => leave(() => T.closeModal()));
       T.on(bar, 'click', '[data-how]', (hit) => HOW[hit.dataset.how](hit));
       T.on(bar, 'click', '[data-dir]', (hit) => to(hit.dataset.dir));
       T.on(list, 'click', '[data-hit]', (hit) => to(hit.dataset.hit));
       T.on(list, 'click', '[data-wide]', (hit) => { const path = hit.closest('[data-file]').dataset.file; if (!nav.wide.delete(path)) nav.wide.add(path); draw(); });
-      T.on(list, 'click', '[data-open]', (hit, e) => { const path = hit.closest('[data-file]').dataset.file; if (e.ctrlKey || e.metaKey || e.shiftKey) choose(path, e.shiftKey); else to(path); });
+      T.on(list, 'click', '[data-open]', (hit, e) => { const path = hit.closest('[data-file]').dataset.file; if (e.ctrlKey || e.metaKey || e.shiftKey || nav.many) choose(path, e.shiftKey); else to(path); });
       T.on(list, 'click', '[data-tick]', (hit, e) => choose(hit.closest('[data-file]').dataset.file, e.shiftKey));
       T.on(list, 'click', '[data-row-more]', (hit) => {
         const path = hit.closest('[data-file]').dataset.file, isIn = isDir(path), r = (label, sign, run, danger) => ({ label, icon: icon(sign, 'size-3.5'), run, danger });
         T.menu(hit, [...(isIn ? [...(fixed ? [] : [r('New Folder', 'newdir', () => start(path, true)), r('New File', 'page', () => start(path, false)), '-']), r('Open Folder', 'folder', () => to(path)), ...(st.view === 'list' ? [r(nav.wide.has(path) ? 'Collapse' : 'Expand', nav.wide.has(path) ? 'down' : 'next', () => { if (!nav.wide.delete(path)) nav.wide.add(path); draw(); })] : [])] : [r('Open', 'eye', () => to(path)), r('Download', 'tray', () => download(path)), r('Select for Compare', 'split', () => { st.beside = [name, path]; }), ...(st.beside && st.beside[0] === name && st.beside[1] !== path && st.beside[1] in all ? [r('Compare with Selected', 'split', () => compare(name, [st.beside[1], path], again))] : [])]),
-          r('Copy Path', 'copy', () => T.copy('/home/user/' + path, 'Path copied')), ...(fixed ? [r('Open on GitHub', 'branch', () => onGitHub(path))] : [r('Rename', 'pencil', () => { nav.naming = { path, dir: isIn }; draw(); }), r('Delete', 'trash', () => remove(path))])]);
+          r('Copy Path', 'copy', () => T.copy('/home/user/' + path, 'Path copied')), ...(fixed ? [] : [r('Rename', 'pencil', () => { nav.naming = { path, dir: isIn }; draw(); }), r('Delete', 'trash', () => remove(path))])]);
       });
       list.addEventListener('keydown', (e) => { if (!e.target.matches('[data-naming]')) return; if (e.key === 'Enter') { e.preventDefault(); named(e.target); } });
       list.addEventListener('focusout', (e) => { if (e.target.matches('[data-naming]') && e.target.isConnected) named(e.target); });
       seek.addEventListener('input', (e) => { nav.seek = e.target.value; drawList(); });
       box.addEventListener('keydown', (e) => { if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (draft !== null) save(); } });
-      Object.assign(next, { escape(field) { if (field.matches('[data-naming]')) { nav.naming = null; draw(); } else if (field.matches('[data-value]')) view.back(); else HOW.seek(); }, clear() { if (!nav.picked.size) return false; nav.picked.clear(); mark(); return true; }, after: (then) => then({ to: (path) => { nav.back.push({ dir: '', file: null }); to(path, true); } }), typed(text) { draft = text; nav.raw = true; drawList(); if (code) code.set(text); else if (view.sheet) view.sheet(text); drawBar(); } });
+      Object.assign(next, { escape(field) { if (field.matches('[data-naming]')) { nav.naming = null; draw(); } else if (field.matches('[data-value]')) view.back(); else HOW.seek(); }, clear() { if (!nav.picked.size && !nav.many) return false; nav.picked.clear(); nav.many = false; mark(); return true; }, after: (then) => then({ to: (path) => { nav.back.push({ dir: '', file: null }); to(path, true); } }), typed(text) { draft = text; nav.raw = true; drawList(); if (code) code.set(text); else if (view.sheet) view.sheet(text); drawBar(); } });
       if (nav.file && !was.back) nav.back.push({ dir: nav.dir, file: null });
       if (!all) {
         drawList();
@@ -837,22 +993,30 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         try {
           const texts = await Promise.all(now.map((path) => textOf(all[path])));
           if (!result.isConnected) return;
-          const bare = (text) => (st.blank ? text.replace(/\s+/g, '') : text), lines = differences(wordsIn(now[0], texts[0]), wordsIn(now[1], texts[1]), (x, y) => bare(x) === bare(y));
-          const count = (type) => lines.filter((l) => l.type === type).length, hunks = [];
-          pair(lines);
-          lines.forEach((l, i) => { if (l.type === 'same' && !lines.slice(Math.max(0, i - 3), i + 4).some((near) => near.type !== 'same')) return; const open = hunks.at(-1); if (open && open.end === i - 1) { open.lines.push(l); open.end = i; } else hunks.push({ end: i, lines: [l] }); });
-          const part = (l) => (!l.cut ? l.text : html`${l.text.slice(0, l.cut[0])}<mark>${l.text.slice(l.cut[0], l.cut[1])}</mark>${l.text.slice(l.cut[1])}`), sign = { added: '+', removed: '−', same: ' ' };
-          const half = (l, side) => html`<div class="diff-half ${l ? l.type : ''}"><span class="n">${l && (side ? l.now : l.old)}</span><span class="m" aria-hidden="true">${l && sign[l.type]}</span><span class="c">${l && (side && l.type === 'same' ? l.other : part(l))}</span></div>`;
-          const rows = (hunk) => { if (st.diff !== 'split') return hunk.lines.map((l) => html`<div class="diff-row ${l.type}"><span class="n">${l.old}</span><span class="n">${l.now}</span><span class="m" aria-hidden="true">${sign[l.type]}</span><span class="c">${part(l)}</span></div>`); return groups(hunk.lines).flatMap((g) => (g.same ? [html`<div class="diff-row">${half(g.same, 0)}${half(g.same, 1)}</div>`] : Array.from({ length: Math.max(g.out.length, g.in.length) }, (_, i) => html`<div class="diff-row">${half(g.out[i], 0)}${half(g.in[i], 1)}</div>`))); };
-          const span = (hunk, key) => { const own = hunk.lines.filter((l) => l[key] !== ''); return `${own.length ? own[0][key] : 0},${own.length}`; };
-          T.fill(result, html`<div class="flex shrink-0 items-center gap-2 border-b border-base-1000/5 px-3 py-1 dark:border-base-0/5" aria-live="polite"><span class="text-green-600 dark:text-green-400" role="img" aria-label="${count('added')} added lines">+${count('added')}</span><span class="text-base-500 dark:text-base-400" role="img" aria-label="${count('removed')} removed lines">−${count('removed')}</span>${now.some(isOffice) && html`<span class="ms-auto text-[11px] text-base-400">Text only</span>`}</div>${hunks.length ? html`<div class="diff-lines min-h-0 flex-1 overflow-auto" tabindex="0" role="region" aria-label="File differences"><div class="diff-all ${st.diff === 'split' ? 'split' : ''}">${hunks.map((hunk) => html`<div class="select-none bg-base-1000/[0.025] px-3 text-base-400 dark:bg-base-0/[0.025] dark:text-base-600">@@ -${span(hunk, 'old')} +${span(hunk, 'now')} @@</div>${rows(hunk)}`)}</div></div>` : html`<p class="flex flex-1 items-center justify-center p-4 text-center" role="status">No text differences</p>`}`);
+          const { added, removed, lines } = diffOf(wordsIn(now[0], texts[0]), wordsIn(now[1], texts[1]));
+          T.fill(result, html`<div class="flex shrink-0 items-center gap-2 border-b border-base-1000/5 px-3 py-1 dark:border-base-0/5" aria-live="polite"><span class="text-green-600 dark:text-green-400" role="img" aria-label="${added} added lines">+${added}</span><span class="text-base-500 dark:text-base-400" role="img" aria-label="${removed} removed lines">−${removed}</span>${now.some(isOffice) && html`<span class="ms-auto text-[11px] text-base-400">Text only</span>`}</div>${lines || html`<p class="flex flex-1 items-center justify-center p-4 text-center" role="status">No text differences</p>`}`);
         } catch (error) { if (result.isConnected) T.fill(result, html`<div class="flex flex-1 flex-col items-center justify-center p-4 text-center" role="alert"><p>GitHub didn’t answer, so there is nothing to compare yet.</p><button type="button" class="mt-2 rounded px-1.5 py-0.5" data-do-diff="run">Retry</button></div>`); }
       }
-      const looks = (as, label, sign) => ({ label, icon: icon(sign, 'size-3'), on: (st.diff || 'unified') === as, run: () => { st.diff = as; T.save(); run(); } });
-      const HOW = { run, swap: () => { two = [two[1], two[0]]; run(); }, look: (hit) => T.menu(hit, [looks('unified', 'Unified', 'list'), looks('split', 'Split', 'split'), '-', { label: 'Hide whitespace', on: !!st.blank, run: () => { st.blank = !st.blank; T.save(); run(); } }]) };
+      const HOW = { run, swap: () => { two = [two[1], two[0]]; run(); }, look: (hit) => T.menu(hit, diffMenu(run)) };
       T.on(box, 'click', '[data-do-diff]', (hit) => HOW[hit.dataset.doDiff](hit));
       T.on(box, 'click', '[data-close]', () => T.closeModal());
       run();
+    }
+    // How two lists of lines differ, drawn with three lines around each change
+    function diffOf(before, after) {
+      const bare = (text) => (st.blank ? text.replace(/\s+/g, '') : text), lines = differences(before, after, (x, y) => bare(x) === bare(y)), hunks = [];
+      pair(lines);
+      lines.forEach((l, i) => { if (l.type === 'same' && !lines.slice(Math.max(0, i - 3), i + 4).some((near) => near.type !== 'same')) return; const open = hunks.at(-1); if (open && open.end === i - 1) { open.lines.push(l); open.end = i; } else hunks.push({ end: i, lines: [l] }); });
+      const part = (l) => (!l.cut ? l.text : html`${l.text.slice(0, l.cut[0])}<mark>${l.text.slice(l.cut[0], l.cut[1])}</mark>${l.text.slice(l.cut[1])}`), sign = { added: '+', removed: '−', same: ' ' }, count = (type) => lines.filter((l) => l.type === type).length;
+      const half = (l, side) => html`<div class="diff-half ${l ? l.type : ''}"><span class="n">${l && (side ? l.now : l.old)}</span><span class="m" aria-hidden="true">${l && sign[l.type]}</span><span class="c">${l && (side && l.type === 'same' ? l.other : part(l))}</span></div>`;
+      const rows = (hunk) => (st.diff !== 'split' ? hunk.lines.map((l) => html`<div class="diff-row ${l.type}"><span class="n">${l.old}</span><span class="n">${l.now}</span><span class="m" aria-hidden="true">${sign[l.type]}</span><span class="c">${part(l)}</span></div>`)
+        : groups(hunk.lines).flatMap((g) => (g.same ? [html`<div class="diff-row">${half(g.same, 0)}${half(g.same, 1)}</div>`] : Array.from({ length: Math.max(g.out.length, g.in.length) }, (_, i) => html`<div class="diff-row">${half(g.out[i], 0)}${half(g.in[i], 1)}</div>`))));
+      const span = (hunk, key) => { const own = hunk.lines.filter((l) => l[key] !== ''); return `${own.length ? own[0][key] : 0},${own.length}`; };
+      return { added: count('added'), removed: count('removed'), lines: hunks.length > 0 && html`<div class="diff-lines min-h-0 flex-1 overflow-auto" tabindex="0" role="region" aria-label="File differences"><div class="diff-all ${st.diff === 'split' ? 'split' : ''}">${hunks.map((hunk) => html`<div class="select-none bg-base-1000/[0.025] px-3 text-base-400 dark:bg-base-0/[0.025] dark:text-base-600">@@ -${span(hunk, 'old')} +${span(hunk, 'now')} @@</div>${rows(hunk)}`)}</div></div>` };
+    }
+    function diffMenu(run) {
+      const looks = (as, label, sign) => ({ label, icon: icon(sign, 'size-3'), on: (st.diff || 'unified') === as, run: () => { st.diff = as; T.save(); run(); } });
+      return [looks('unified', 'Unified', 'list'), looks('split', 'Split', 'split'), '-', { label: 'Hide whitespace', on: !!st.blank, run: () => { st.blank = !st.blank; T.save(); run(); } }];
     }
     // Lines taken out and put in at the same place belong together
     function groups(lines) {

@@ -12,7 +12,7 @@ age: 2d
 made: 5d
 ---
 1. **Export All Backups** in the designer's Docs
-2. Copy the new version from [GitHub](/site/repo)
+2. Copy the new version from GitHub
 3. **Settings > Functions**, open Theme Designer Pro, paste it over the old one and save
 
 Nobody has to sign out, and no theme is lost. Open pages follow with their next load.

@@ -357,20 +357,6 @@
     return Object.keys(palette).length ? { palette } : null;
   }
 
-  // The pages that links inside the mock may open. The frame says which by name, never an address
-  function openSite(to) {
-    const pages = {
-      home: ROOT, install: ROOT + '#install', gallery: ROOT + 'gallery/', studio: ROOT + 'studio/', docs: ROOT + 'docs/',
-      repo: REPO, discussions: REPO + '/discussions', submit: REPO + '/issues/new?template=theme-submission.yml',
-      launcher: REPO + '/tree/main/launcher', format: REPO + '/blob/main/schemas/theme-format.md', 'canvas-fx': REPO + '/blob/main/canvas-fx/README.md',
-      support: 'https://buymeacoffee.com/iamg30',
-    };
-    if (Object.hasOwn(pages, to)) window.open(pages[to], '_blank', 'noopener');
-    // A file or folder of the repository, as in file/themes/koi_pond.json
-    const [, kind, path] = /^(file|dir)\/([^?#\\]*)$/.exec(to) || [];
-    if (kind && !path.split('/').includes('..')) window.open(`${REPO}/${kind === 'file' ? 'blob' : 'tree'}/main/${path.split('/').map(encodeURIComponent).join('/')}`, '_blank', 'noopener');
-  }
-
   const LOAD_FAILED = 'That preset didn\'t load. Check your connection and try again.';
 
   // ---- A live mock Open WebUI inside a viewport (home demo and Studio) ----
@@ -440,7 +426,6 @@
         held.splice(0).forEach(tell);
         Object.keys(styles).forEach(sendCss);
       }
-      if (e.data.kind === 'site') openSite(e.data.to);
       if (e.data.kind === 'logo' && typeof e.data.src === 'string') logo = e.data.src;
       if (e.data.kind === 'designer' && o.designer) {
         const picked = designerPick(e.data.pick, o.designer.catalog());
@@ -503,6 +488,8 @@
       designerChanged() {
         if (o.designer) tell({ lists: lists(), now: o.designer.now() });
       },
+      // Before the mock is there, its splash screen has the mode already
+      splash(mode) { if (msg) msg.classList.toggle('light', mode === 'light'); },
       loadFailed() {
         const data = { failed: LOAD_FAILED, now: o.designer.now() };
         if (ready) tell(data);
@@ -707,7 +694,7 @@
   initChrome();
 
   window.TDPUI = {
-    ROOT, REPO, RAW, openSite, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
+    ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     lookStage, designerLists, designerPick, LOAD_FAILED,

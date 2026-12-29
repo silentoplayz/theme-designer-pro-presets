@@ -128,6 +128,7 @@
 
   function render() {
     const token = ++mountToken;
+    stage.splash(state.mode);
     // Let a burst of changes settle into one rebuild
     setTimeout(() => {
       if (token === mountToken) stage.show(previewOpts(state.mode));

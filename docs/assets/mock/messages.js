@@ -739,7 +739,8 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         title: 'Preview', icon: 'code',
         draw(view, params) {
           T.fill(view, html`<iframe title="Preview" class="block border-0 h-full w-full bg-white" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>`);
-          view.firstElementChild.srcdoc = params.code || '';
+          // Its links would load into the frame, in place of the page. At the end, as the page starts with its doctype
+          view.firstElementChild.srcdoc = (params.code || '') + T.stay;
           return 'Preview';
         },
       });

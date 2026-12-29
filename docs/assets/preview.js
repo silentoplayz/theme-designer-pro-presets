@@ -3103,7 +3103,6 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
     if (e.data.kind === 'sidebarchange') currentSidebarCollapsed = !!e.data.collapsed;
     if (e.data.kind === 'mockstate' && e.data.state) currentMockState = e.data.state;
     if (e.data.kind === 'designer') onDesigner(e.source, e.data);
-    if (e.data.kind === 'site') window.TDPUI.openSite(e.data.to);
     if (e.data.kind === 'status' && typeof e.data.text === 'string') setStatus(e.data.text);
     // a frame just mounted (including after a mode-pill rebuild) — answer it
     if (e.data.kind === 'ready') {

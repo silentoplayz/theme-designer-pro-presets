@@ -33,4 +33,4 @@ In part. The designer's **CSS** button downloads the theme as a stylesheet, for 
 
 ## Who do I ask?
 
-[help](/channels/help), or the [discussions](/site/discussions) on GitHub.
+[help](/channels/help), or the discussions on GitHub.

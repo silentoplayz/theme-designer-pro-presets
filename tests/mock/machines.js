@@ -217,7 +217,7 @@ module.exports = {
     t.is('nothing new in it', (await frame.locator('.page-menu .mi').allInnerTexts()).filter((x) => /New|Upload/.test(x)), []);
     await t.page.keyboard.press('Escape');
     await frame.click('[data-file="LICENSE"] [data-row-more]');
-    t.is('its menu', (await frame.locator('.page-menu .mi').allInnerTexts()).map((x) => x.trim()), ['Open', 'Download', 'Select for Compare', 'Copy Path', 'Open on GitHub']);
+    t.is('its menu', (await frame.locator('.page-menu .mi').allInnerTexts()).map((x) => x.trim()), ['Open', 'Download', 'Select for Compare', 'Copy Path']);
     await t.page.keyboard.press('Escape');
     await call(frame, 'files', 'Presets repo', 'package.json');
     await t.until('a file', async () => { const got = await frame.locator(FILES + 'textarea').inputValue({ timeout: 2000 }); return got === fs1.readFileSync(path.join(ROOT, 'package.json'), 'utf8') || got.slice(0, 60); });
@@ -228,7 +228,7 @@ module.exports = {
     const file = await saved(t, () => button(frame, 'Download'));
     t.is('the same picture', fs1.readFileSync(file).equals(fs1.readFileSync(path.join(ROOT, image))), true);
     await call(frame, 'files', 'Presets repo', 'bundles/everything.json');
-    t.is('what is too much', await frame.locator('[data-github]').count(), 1);
+    t.is('what is too much', /is too much for this preview/.test(await frame.innerText('[data-far]')), true);
   },
   async 'without an answer from GitHub the repository can be asked for again'(t) {
     let answers = false;
@@ -239,6 +239,54 @@ module.exports = {
     answers = true;
     await frame.click('[data-again]');
     await frame.waitForSelector('[data-file="themes/"]');
+  },
+  async 'Git marks what changed in a folder it keeps, and shows how'(t) {
+    const frame = await t.mock(), clone = 'theme-designer-pro-presets/', mark = async (path) => frame.locator(`[data-file="${path}"] [data-git]`).evaluateAll((all) => all.map((e) => e.getAttribute('aria-label').split(' · ')[0] + e.textContent)[0] || '');
+    await call(frame, 'files', 'Workshop');
+    t.is('the folder', [await mark(clone), await mark('reviews/')], ['Contains Untracked', '']);
+    await frame.click(`[data-file="${clone}"] [data-open]`);
+    await frame.click(`[data-file="${clone}themes/"] [data-wide]`);
+    await t.until('one line changed', async () => { const got = await mark(clone + 'themes/koi_pond.json'); return got === 'Modified+1-1' || got; });
+    t.is('new and as it was', [await mark(clone + 'our-changes.md'), await mark(clone + 'LICENSE')], ['Untracked+8-0', '']);
+    await frame.click(`[data-file="${clone}themes/koi_pond.json"] [data-open]`);
+    await button(frame, 'Show diff');
+    t.is('the line', await frame.locator('[data-changes-of] mark').allInnerTexts(), ['7', '4']);
+    await button(frame, 'Diff settings'); await menu(frame, 'Split');
+    await frame.waitForSelector('[data-changes-of] .split');
+    await button(frame, 'Hide diff');
+    const field = frame.locator(FILES + 'textarea'), text = await field.inputValue();
+    await field.fill(text.replace('"l": 14', '"l": 17'));
+    await button(frame, 'Save');
+    t.is('as it was again', await frame.locator('[data-git-file]').count(), 0);
+    await button(frame, 'Back');
+    t.is('no mark', await mark(clone + 'themes/koi_pond.json'), '');
+    await frame.click(`[data-file="${clone}LICENSE"] [data-row-more]`); await menu(frame, 'Delete'); await yes(frame);
+    await frame.waitForSelector(FILES);
+    await frame.click('[data-bar] [data-dir=""]');
+    t.is('one that is gone', await mark(clone), 'Contains Deleted');
+  },
+  async 'with a finger: resting on a row selects it, and pulls it into a folder'(t) {
+    const frame = await t.mock();
+    await call(frame, 'files', 'Workshop');
+    // Touches as a screen says them. Firefox has them only where there is one, so its other names stand in
+    const touch = (from, to, rest) => frame.evaluate(async ([a, b, ms]) => {
+      const row = document.querySelector(a), mid = (el) => { const r = el.getBoundingClientRect(); return { clientX: r.left + 60, clientY: r.top + r.height / 2 }; }, wait = (n) => new Promise((done) => setTimeout(done, n));
+      const say = (type, at) => { const e = new Event(type, { bubbles: true, cancelable: true }), one = { identifier: 1, target: row, ...at }; Object.assign(e, { touches: type === 'touchend' ? [] : [one], changedTouches: [one] }); row.dispatchEvent(e); return e.defaultPrevented; };
+      const start = mid(row), end = b && mid(document.querySelector(b));
+      say('touchstart', start);
+      await wait(ms);
+      if (end) for (let i = 1; i <= 5; i++) { say('touchmove', { clientX: start.clientX + (end.clientX - start.clientX) * i / 5, clientY: start.clientY + (end.clientY - start.clientY) * i / 5 }); await wait(30); }
+      return say('touchend', end || start);
+    }, [from, to, rest]);
+    const row = (path) => `[data-file="${path}"] [data-open]`;
+    t.is('a short touch is a click', await touch(row('contrast_meter.py'), '', 50), false);
+    t.is('a quick pull scrolls', [await touch(row('contrast_meter.py'), row('handover/'), 50), (await rows(frame)).includes('contrast_meter.py')], [false, true]);
+    await touch(row('contrast_meter.py'), '', 560);
+    t.is('selected, and a box for each', [await frame.locator('[data-bulk]').innerText().then((x) => x.trim()), await frame.locator('[data-tick]').count()], ['1 selected', 4]);
+    await frame.click(row('reviews/'));
+    t.is('a tap selects now', await frame.locator('[data-tick][aria-checked="true"]').count(), 2);
+    await touch(row('contrast_meter.py'), row('handover/'), 560);
+    t.is('both moved', [await rows(frame), await frame.locator('[data-tick]').count(), await frame.locator('.file-ghost').count()], [['handover/', 'theme-designer-pro-presets/'], 0, 0]);
   },
   async 'its Settings: a session opens its chat or is stopped, and a name for commits is kept'(t) {
     const frame = await t.mock();

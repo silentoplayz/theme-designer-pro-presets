@@ -7,7 +7,7 @@ made: 252d
 tags: design, writing
 folder: help-desk
 ---
-Four ways to take a theme home. All of them need the Theme Designer Pro function on your Open WebUI, and [installing it](/site/install) takes an admin a few minutes.
+Four ways to take a theme home. All of them need the Theme Designer Pro function on your Open WebUI, and installing it takes an admin a few minutes.
 
 ## 1. Install on my Open WebUI
 

@@ -110,6 +110,7 @@
 
   async function mount() {
     const token = ++mountToken;
+    stage.splash(state.mode);
     const bg = state.bg;
     const own = ownMode();
     let failed = false;

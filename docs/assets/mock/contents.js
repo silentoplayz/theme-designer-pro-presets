@@ -167,7 +167,7 @@ window.TDPMock.contents = {
     "design"
    ],
    "readOnly": false,
-   "md": "All from the [gallery](/site/gallery). A click puts it on in the Studio, where you can change it before you take it home.\n\n## To work in\n\n- [Rosé Pine](/themes/rose_pine): soft, balanced, good in both modes\n- [Obsidian](/themes/obsidian): neutral grays, with a trace of navy in Dark\n- [Sovereign](/themes/sovereign): navy, fine lines, a very slow pattern at the edges\n- [Sapphire](/themes/sapphire): blue glass, no animation\n\n## To look at\n\n- [Koi Pond](/themes/koi_pond): fish along the edges\n- [Lantern Festival](/themes/lantern_festival): one more lantern for every tap\n- [Astral Projection](/themes/astral_projection): star charts\n- [ASCII Snow Village](/themes/ascii_snow_village): wait for the fox\n\n## To make somebody laugh\n\n- [Windows Hot Dog Stand](/themes/windows_hotdog_stand). You'll know if you were there\n\nOne for each month is in [A year of themes](/artifacts/seasons)."
+   "md": "All from the gallery. A click puts it on in the Studio, where you can change it before you take it home.\n\n## To work in\n\n- [Rosé Pine](/themes/rose_pine): soft, balanced, good in both modes\n- [Obsidian](/themes/obsidian): neutral grays, with a trace of navy in Dark\n- [Sovereign](/themes/sovereign): navy, fine lines, a very slow pattern at the edges\n- [Sapphire](/themes/sapphire): blue glass, no animation\n\n## To look at\n\n- [Koi Pond](/themes/koi_pond): fish along the edges\n- [Lantern Festival](/themes/lantern_festival): one more lantern for every tap\n- [Astral Projection](/themes/astral_projection): star charts\n- [ASCII Snow Village](/themes/ascii_snow_village): wait for the fox\n\n## To make somebody laugh\n\n- [Windows Hot Dog Stand](/themes/windows_hotdog_stand). You'll know if you were there\n\nOne for each month is in [A year of themes](/artifacts/seasons)."
   },
   {
    "id": "light-mode",
@@ -289,7 +289,7 @@ window.TDPMock.contents = {
     "writing"
    ],
    "readOnly": false,
-   "md": "## Can I have my own theme?\n\nYes, if the admin left **Allow Personal Themes** on. There's a **Themes** tab in your own settings. Only you see the result, on every browser you sign in with.\n\n## Will my theme change what others see?\n\nNo. Only the **Themes** tab in the **Admin** section does that.\n\n## Can I go back?\n\n**Undo** goes back up to 49 changes. **Use instance theme** takes your own theme off and keeps your gallery.\n\n## Does it work on my phone?\n\nYour theme does, with your account. For designing, a bigger screen is nicer.\n\n## Is it safe to install a theme from the gallery?\n\nA theme is colors and CSS, and sometimes a script for its animation. The designer asks before a file or a link puts one with a script on, because the script runs for everyone who sees the theme. Everything in the gallery is reviewed before it goes in.\n\n## Can I use it without the function?\n\nIn part. The designer's **CSS** button downloads the theme as a stylesheet, for Open WebUI's `custom.css`. An animation isn't CSS, so it stays behind.\n\n## Who do I ask?\n\n[help](/channels/help), or the [discussions](/site/discussions) on GitHub."
+   "md": "## Can I have my own theme?\n\nYes, if the admin left **Allow Personal Themes** on. There's a **Themes** tab in your own settings. Only you see the result, on every browser you sign in with.\n\n## Will my theme change what others see?\n\nNo. Only the **Themes** tab in the **Admin** section does that.\n\n## Can I go back?\n\n**Undo** goes back up to 49 changes. **Use instance theme** takes your own theme off and keeps your gallery.\n\n## Does it work on my phone?\n\nYour theme does, with your account. For designing, a bigger screen is nicer.\n\n## Is it safe to install a theme from the gallery?\n\nA theme is colors and CSS, and sometimes a script for its animation. The designer asks before a file or a link puts one with a script on, because the script runs for everyone who sees the theme. Everything in the gallery is reviewed before it goes in.\n\n## Can I use it without the function?\n\nIn part. The designer's **CSS** button downloads the theme as a stylesheet, for Open WebUI's `custom.css`. An animation isn't CSS, so it stays behind.\n\n## Who do I ask?\n\n[help](/channels/help), or the discussions on GitHub."
   },
   {
    "id": "start",
@@ -349,7 +349,7 @@ window.TDPMock.contents = {
     "writing"
    ],
    "readOnly": false,
-   "md": "Four ways to take a theme home. All of them need the Theme Designer Pro function on your Open WebUI, and [installing it](/site/install) takes an admin a few minutes.\n\n## 1. Install on my Open WebUI\n\nThe big button. It asks for your address once, then opens your own designer with the theme ready to import. Nothing changes until you confirm it there.\n\n- Admins can send a theme to the **instance designer**, for everyone\n- Everybody else sends it to their **personal designer**, which needs **Allow Personal Themes** on\n\n## 2. Download, then drop\n\n**Download** gives you a `.json` file. Drop it anywhere on the designer. It goes on right away, and **Undo** takes it back. This is the way for an instance that your browser can reach but doesn't want links to.\n\n## 3. Copy and paste\n\n**Copy JSON**, click an empty spot in the designer, press `Ctrl+V`. The designer reads it and asks what to do with it.\n\n## 4. A link\n\nThe share button copies a link that holds the whole design. Open it on another computer and go on where you were, or send it to somebody for an opinion.\n\n> A theme with an animation asks once more, because the script runs in the browser of everyone who sees the theme. A theme from a file, the clipboard or another website also keeps its animation off the sign-in page until you choose otherwise."
+   "md": "Four ways to take a theme home. All of them need the Theme Designer Pro function on your Open WebUI, and installing it takes an admin a few minutes.\n\n## 1. Install on my Open WebUI\n\nThe big button. It asks for your address once, then opens your own designer with the theme ready to import. Nothing changes until you confirm it there.\n\n- Admins can send a theme to the **instance designer**, for everyone\n- Everybody else sends it to their **personal designer**, which needs **Allow Personal Themes** on\n\n## 2. Download, then drop\n\n**Download** gives you a `.json` file. Drop it anywhere on the designer. It goes on right away, and **Undo** takes it back. This is the way for an instance that your browser can reach but doesn't want links to.\n\n## 3. Copy and paste\n\n**Copy JSON**, click an empty spot in the designer, press `Ctrl+V`. The designer reads it and asks what to do with it.\n\n## 4. A link\n\nThe share button copies a link that holds the whole design. Open it on another computer and go on where you were, or send it to somebody for an opinion.\n\n> A theme with an animation asks once more, because the script runs in the browser of everyone who sees the theme. A theme from a file, the clipboard or another website also keeps its animation off the sign-in page until you choose otherwise."
   },
   {
    "id": "theme-week",
@@ -1949,9 +1949,7 @@ window.TDPMock.contents = {
      "y": 200,
      "w": 230,
      "h": 76,
-     "text": "The rules in full are",
-     "link": "on the website",
-     "href": "/site/docs"
+     "text": "The rules in full are in the Docs, on the website"
     }
    ],
    "edges": [
@@ -4528,7 +4526,7 @@ window.TDPMock.contents = {
        "days": 118,
        "hm": "11:27",
        "t": "11:27 AM",
-       "text": "As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the [Studio](/site/studio) on the website is a pretend Open WebUI, where nothing can go wrong.",
+       "text": "As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the Studio on the website is a pretend Open WebUI, where nothing can go wrong.",
        "reacts": [
         {
          "e": "👍",
@@ -6035,7 +6033,7 @@ window.TDPMock.contents = {
    "age": 2880,
    "made": 7200,
    "since": 7200,
-   "md": "1. **Export All Backups** in the designer's Docs\n2. Copy the new version from [GitHub](/site/repo)\n3. **Settings > Functions**, open Theme Designer Pro, paste it over the old one and save\n\nNobody has to sign out, and no theme is lost. Open pages follow with their next load.",
+   "md": "1. **Export All Backups** in the designer's Docs\n2. Copy the new version from GitHub\n3. **Settings > Functions**, open Theme Designer Pro, paste it over the old one and save\n\nNobody has to sign out, and no theme is lost. Open pages follow with their next load.",
    "comments": []
   },
   {
@@ -6173,7 +6171,7 @@ window.TDPMock.contents = {
    "age": 15840,
    "made": 15840,
    "since": 15840,
-   "md": "A script with `'context'` in quotes is sent the number of messages and an estimate of the tokens. One leaf per message, and a flower once the chat gets long. It has to look finished at zero as well.\n\n`canvas-fx/context_mushroom_farm.js` on [GitHub](/site/repo) does something like it, so read that one first.",
+   "md": "A script with `'context'` in quotes is sent the number of messages and an estimate of the tokens. One leaf per message, and a flower once the chat gets long. It has to look finished at zero as well.\n\n`canvas-fx/context_mushroom_farm.js` on GitHub does something like it, so read that one first.",
    "comments": []
   },
   {
@@ -7150,6 +7148,9 @@ window.TDPMock.contents = {
     "Workshop",
     "workshop@example.com"
    ],
+   "clones": [
+    "theme-designer-pro-presets/"
+   ],
    "access": {
     "open": false,
     "write": false,
@@ -7293,6 +7294,11 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "path": "theme-designer-pro-presets/our-changes.md",
+     "age": 4320,
+     "text": "# Our changes\n\nWhat we changed in our copy of the repository, so that nobody has to guess.\n\n- **Koi Pond, Dark:** lightness 14 instead of 17. The water was too bright on the big screen in the meeting room\n- **Koi Pond, Light:** as it was\n\nOnce a week of evenings has gone well, we suggest it on GitHub.\n"
+    },
+    {
      "path": "contrast_meter.py",
      "age": 43200,
      "source": "docs/assets/mock/contents/tools/contrast_meter.py"
@@ -7319,8 +7325,12 @@ window.TDPMock.contents = {
     },
     {
      "path": "theme-designer-pro-presets/themes/koi_pond.json",
-     "age": 17280,
-     "source": "themes/koi_pond.json"
+     "age": 4320,
+     "source": "themes/koi_pond.json",
+     "edit": [
+      "\"l\": 17,",
+      "\"l\": 14,"
+     ]
     }
    ]
   }

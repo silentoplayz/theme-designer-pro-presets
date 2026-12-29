@@ -16,8 +16,8 @@ Open WebUI Inc.
 Open WebUI
 ==============================================================================
 
-The mock Open WebUI in the previews: assets/preview.js, assets/owui-logo.png and
-the files in assets/mock/ that say so at their top. They hold markup, CSS,
+The mock Open WebUI in the previews: assets/preview.js, assets/owui-logo.png,
+assets/owui-splash.png, assets/owui-splash-dark.png and the files in assets/mock/ that say so at their top. They hold markup, CSS,
 icons and texts of Open WebUI 0.14.3 (https://github.com/open-webui/open-webui),
 changed to work without a server. Its license, the notice about which license
 covers what, and the licenses of its older parts:

@@ -359,7 +359,8 @@ module.exports = {
   async 'on the home page the mock\'s Gradient tab works too, and the Studio opens with what was made there'(t) {
     await t.page.goto(new URL('../', t.page.url()).href);
     let frame = await openTab(t);
-    await press(frame, `${TAB} [data-set="gradientEnabled"]`);
+    // The home page builds the mock anew for it. The rows are in the old frame as well, until that goes
+    await t.rebuilt('the mock with a gradient', () => press(frame, `${TAB} [data-set="gradientEnabled"]`));
     await t.until('its first stops', async () => { frame = await openTab(t); const got = (await rows(frame, TAB)).length; return got === 3 || got; });
     await put(frame, `${TAB} [data-set="gradientAngle"]`, 20);
     await put(frame, `${TAB} [data-rows="stops"] .gb-row:nth-child(1) [type="color"]`, '#ff0000');

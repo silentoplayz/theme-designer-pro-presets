@@ -270,7 +270,7 @@ const comments = list('comments', '.md').map((name) => {
 // table under a heading for each sheet, and what people said in it at its end, as in comments/. `fromRepo` are files of this
 // repository, which the mock gets from GitHub once they are opened
 const machines = fs.readdirSync(path.join(DIR, 'machines')).sort().map((slug) => {
-  const where = `machines/${slug}`, { fromRepo, ages, access, ...it } = JSON.parse(read('machines', slug, '_machine.json')), files = [];
+  const where = `machines/${slug}`, { fromRepo, ages, access, edits = {}, ...it } = JSON.parse(read('machines', slug, '_machine.json')), files = [];
   const mayUse = (who) => who === it.by || !it.of || Object.keys(shared.people).some((key) => key === who || (key.startsWith('team:') && teams.find((team) => team.id === key.slice(5)).members.some((m) => m.who === who)));
   const shared = it.of ? accessOf(access, where, it.by) : null;
   const ageOf = (name) => minutes(ages[name] || ages[''], `${where}/${name}`);
@@ -291,7 +291,7 @@ const machines = fs.readdirSync(path.join(DIR, 'machines')).sort().map((slug) =>
     }
     files.push({ path: name, age, text: text.trim() + '\n', comments: said });
   }
-  for (const [name, source] of Object.entries(fromRepo)) { if (!fs.existsSync(path.join(ROOT, source))) problems.push(`${where}: no ${source} in this repository`); files.push({ path: name, age: ageOf(name), source }); }
+  for (const [name, source] of Object.entries(fromRepo)) { if (!fs.existsSync(path.join(ROOT, source))) problems.push(`${where}: no ${source} in this repository`); files.push({ path: name, age: ageOf(name), source, ...(edits[name] && { edit: edits[name] }) }); if (edits[name] && !fs.readFileSync(path.join(ROOT, source), 'utf8').includes(edits[name][0])) problems.push(`${where}: ${source} has no ${edits[name][0]} to change any more`); }
   for (const name of Object.keys(ages)) if (name && !files.some((file) => file.path === name)) problems.push(`${where}: no file ${name}`);
   for (const one of it.sessions) { one.age = minutes(one.age, where); if (!chats.some((chat) => chat.key === one.chat)) problems.push(`${where}: no chat "${one.chat}"`); }
   return { ...it, ...(shared && { access: shared }), files };

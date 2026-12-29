@@ -50,7 +50,7 @@ The reload did it.
 ## Sofia Rossi, 118d 11:25
 How do I try a theme without anyone seeing it?
 ### Mia Chen, 118d 11:27
-As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the [Studio](/site/studio) on the website is a pretend Open WebUI, where nothing can go wrong.
+As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the Studio on the website is a pretend Open WebUI, where nothing can go wrong.
 + 👍 2 mine
 
 ## Amara Okafor, 88d 10:30

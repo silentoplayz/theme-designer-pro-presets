@@ -72,14 +72,11 @@ module.exports = {
     t.is('back to its default', await frame.locator('[data-valve="designer_url"]').count(), 0);
   },
 
-  async 'the heart says where to support it, and its link opens that page'(t) {
+  async 'the heart says where to support it, in text, as it is outside of the mock'(t) {
     const frame = await functions(t);
-    await t.page.evaluate(() => { window.open = (to) => { window.__opened = to; }; });
     await button(frame, 'Support').click();
-    const link = frame.locator('.fn-valves a'), at = /^funding_url: (.*)$/m.exec(from(EVENT))[1];
-    t.is('its address', await link.innerText(), at);
-    await link.click();
-    await t.until('the page it opens', async () => { const got = await t.page.evaluate(() => window.__opened); return got === at || String(got); });
+    const at = /^funding_url: (.*)$/m.exec(from(EVENT))[1];
+    t.is('the address, and no link', [(await frame.innerText('.fn-valves')).includes('Support this plugin: ' + at), await frame.locator('.fn-valves a').count()], [true, 0]);
   },
 
   async 'a new function takes its name from the code, asks first, and can be deleted'(t) {

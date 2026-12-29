@@ -599,7 +599,6 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     //   /chats/oklch  /workspace/skills  /s/shared-list-themes
     //   /themes/koi_pond    the theme in the page around this frame
     //   /palette/192-20-18  the palette's hue, chroma and lightness there
-    //   /site/gallery       a page of the website, in a tab of its own
     var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'], tasks: ['task', 'id'], s: ['shared-chat', 'key'] };
     function tell(data) { try { parent.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} }
     function wear(pick, said) {
@@ -626,7 +625,6 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       else if (kind === 'chats') T.chat(id);
       else if (kind === 'teams') T.chat('team:' + id);
       else if (kind === 'workspace') open('workspace', { kind: id });
-      else if (kind === 'site') tell({ kind: 'site', to: id });
       else if (kind === 'palette') { var n = id.split('-').map(Number), too = brand(logo); wear({ h: n[0], c: n[1], l: n[2] }, (too ? 'Palette and logo' : 'Palette') + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
       else if (kind === 'themes' && name) {
         var put = function () { wear({ theme: id + '.json' }, name + ' put on'); };
@@ -634,6 +632,28 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
         else put();
       }
     }
+    // Nothing else can be clicked. An address from outside would load into this frame, in place of the mock, and be the
+    // website itself or a page that refuses to be shown in a frame. So such a link is text like the words around it
+    var LEADS = Object.keys(PLACES).concat('chats', 'teams', 'workspace', 'palette', 'themes', 'folders', 'library').map(function (kind) { return '[href^="/' + kind + '/"]'; }).join(', ');
+    var OUT = 'a[href]:not(' + LEADS + ', [href="#"], [download])', rule = document.createElement('style');
+    rule.textContent = OUT + ' { pointer-events: none !important; color: inherit !important; text-decoration: none !important; }';
+    document.head.append(rule);
+    // The keyboard and scripts can still press one
+    ['click', 'auxclick'].forEach(function (type) {
+      document.addEventListener(type, function (e) {
+        var link = e.target.closest && e.target.closest('a[href]');
+        if (link && (link.matches(OUT) || (type === 'auxclick' && !link.download))) e.preventDefault();
+      }, true);
+    });
+    // A file or a link let go where nothing takes it would open in the frame too
+    ['dragover', 'drop'].forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        var has = e.dataTransfer ? [].slice.call(e.dataTransfer.types) : [], field = e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]');
+        if (e.defaultPrevented || !(has.includes('Files') || (has.includes('text/uri-list') && !field))) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'none';
+      });
+    });
     document.addEventListener('click', function (e) {
       var link = e.target.closest && e.target.closest('.owui a[href^="/"]');
       if (!link || e.defaultPrevented) return;
@@ -697,6 +717,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       faces: FACES,
       // What a link such as /notes/start does
       follow: function (href) { go(href); },
+      // For a page in a frame of its own: only links to a place in it work, and downloads. The browser takes even #here
+      // for a place on the website, which would load into the frame
+      stay: '<' + 'script>["click","auxclick"].forEach(function(t){addEventListener(t,function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.hasAttribute("download"))return;e.preventDefault();var h=a.getAttribute("href"),to=h[0]==="#"&&document.getElementById(decodeURIComponent(h.slice(1)));if(to)to.scrollIntoView()},true)})</' + 'script>',
       // 'now', '3h', '2d': what Open WebUI writes beside a row, for days before today
       ago: function (days) { return days < 7 ? days + 'd' : Math.floor(days / 7) + 'w'; }
     };

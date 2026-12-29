@@ -7,7 +7,7 @@ made: 156d
 tags: design
 folder: seasonal
 ---
-All from the [gallery](/site/gallery). A click puts it on in the Studio, where you can change it before you take it home.
+All from the gallery. A click puts it on in the Studio, where you can change it before you take it home.
 
 ## To work in
 

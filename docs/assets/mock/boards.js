@@ -936,7 +936,7 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
     // On its page, and as a widget on Home (composer.js)
     T.artifactFrame = (it) => {
       const frame = T.el(html`<iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>`), tag = 'script';  // this file travels in a script of its own
-      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}</body></html>`;
+      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}${T.stay}</body></html>`;
       frames.add(frame);
       return frame;
     };

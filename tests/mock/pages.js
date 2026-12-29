@@ -50,6 +50,24 @@ module.exports = {
     await t.page.mouse.click(...at);
     await t.until('Workspace', () => frame.evaluate(() => { const title = document.querySelector('.page-tab:not(.off) .t'); return title?.textContent === 'Models' || String(title?.textContent); }));
   },
+  async 'Open WebUI\'s splash screen stands in the Studio and on Home until the mock is there, in the mode it will have'(t) {
+    await t.context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const msg = document.querySelector('.viewport-msg'), logo = msg && getComputedStyle(msg, '::after');
+      if (msg) window.__splash = [msg.hidden, msg.innerText.trim(), getComputedStyle(msg).backgroundColor, /url\("([^"]+)"/.exec(logo.backgroundImage)[1]];
+    }));
+    for (const at of [PAGES.studio, PAGES.home]) {
+      await t.page.goto(new URL(at, t.page.url()).href);
+      const [hidden, text, color, logo] = await t.page.evaluate(() => window.__splash);
+      t.is('while it loads', [hidden, text, color], [false, 'Loading the preview…', 'rgb(0, 0, 0)']);
+      t.is('its logo', await t.page.evaluate((src) => new Promise((done) => { const img = new Image(); img.onload = () => done(img.naturalWidth); img.onerror = () => done(0); img.src = src; }), logo), 500);
+      if (at === PAGES.home) await t.page.locator('#demo-viewport').scrollIntoViewIfNeeded();
+      await t.mock();
+      await t.until('gone', () => t.page.locator('.viewport-msg').isHidden());
+    }
+    await t.page.goto(new URL('studio/', t.page.url()).href);
+    await t.mode('light');
+    t.is('in Light', await t.page.locator('.viewport-msg').evaluate((msg) => { msg.hidden = false; const now = getComputedStyle(msg).backgroundColor; msg.hidden = true; return now; }), 'rgb(255, 255, 255)');
+  },
   async 'no page asks Google for anything: the fonts are the website\'s own, and the licenses of others are a click away'(t) {
     const base = t.page.url(), asked = [];
     t.page.on('request', (request) => asked.push(request.url()));

@@ -26,5 +26,7 @@
     "theme-designer-pro-presets/schemas/theme-format.md": "schemas/theme-format.md",
     "theme-designer-pro-presets/themes/koi_pond.json": "themes/koi_pond.json"
   },
-  "ages": { "reviews/winter-theme.docx": "4d", "reviews/contrast.xlsx": "13d", "handover/update.pdf": "6d", "handover/for-newcomers.pptx": "5d", ".bashrc": "40d", "contrast_meter.py": "30d", "": "12d" }
+  "clones": ["theme-designer-pro-presets/"],
+  "edits": { "theme-designer-pro-presets/themes/koi_pond.json": ["\"l\": 17,", "\"l\": 14,"] },
+  "ages": { "reviews/winter-theme.docx": "4d", "reviews/contrast.xlsx": "13d", "handover/update.pdf": "6d", "handover/for-newcomers.pptx": "5d", ".bashrc": "40d", "theme-designer-pro-presets/our-changes.md": "3d", "theme-designer-pro-presets/themes/koi_pond.json": "3d", "contrast_meter.py": "30d", "": "12d" }
 }

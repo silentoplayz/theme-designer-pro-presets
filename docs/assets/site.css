@@ -543,14 +543,30 @@ p { text-wrap: pretty; }
   background: transparent;
 }
 .viewport .viewport-msg[hidden] { display: none; }
+/* Open WebUI's splash screen (#splash-screen in its app.html), with what is
+   happening below the logo. It covers the mock until that is drawn */
 .viewport .viewport-msg {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
+  z-index: 1;
+  background: #000;
+  color: #a3a3a3;
   font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
 }
+.viewport .viewport-msg::before { content: ''; display: block; height: calc(44% + var(--s, 1) * 112px); }
+.viewport .viewport-msg::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 0;
+  right: 0;
+  height: calc(var(--s, 1) * 96px);
+  background: url('owui-splash-dark.png') center / contain no-repeat;
+}
+.viewport .viewport-msg.light { background: #fff; color: #525252; }
+.viewport .viewport-msg.light::after { background-image: url('owui-splash.png'); }
 
 .dock {
   display: grid;
