@@ -1957,7 +1957,7 @@ iframe { color-scheme: normal; }
   display: grid;
   gap: 12px;
 }
-.studio-note { font-size: 0.82rem; color: var(--faint); }
+.studio-note { font-size: 0.82rem; color: var(--faint); text-align: center; }
 .studio-panel {
   display: grid;
   gap: 4px;
