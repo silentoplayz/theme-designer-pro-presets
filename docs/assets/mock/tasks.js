@@ -39,7 +39,7 @@ window.TDPMock.add({
   run(T) {
     const { html, raw, icon, el, fill, on } = T;
     const body = document.body, MINUTE = 6e4, DAY = 864e5;
-    const PEOPLE = ['You', 'Jonas Weber', 'Mia Chen', 'Priya Nair'];
+    const PEOPLE = T.people;
 
     // ── Dates, as utils/tasks.ts and utils/index.ts write them ──
 

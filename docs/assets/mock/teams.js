@@ -36,7 +36,7 @@ window.TDPMock.add({
     const { html, raw, icon, el, fill, on } = T;
     const body = document.body, side = document.querySelector('.side-scroll'), msgs = document.getElementById('messages-container');
     const LOGO = document.querySelector('.brand-dot img').src, DAY = 864e5;
-    const PEOPLE = ['Jonas Weber', 'Mia Chen', 'Priya Nair', 'You'];
+    const PEOPLE = T.people.slice().sort((a, b) => a.localeCompare(b));
     const mail = (who) => (who === T.me ? 'you' : who.split(' ')[0].toLowerCase()) + '@example.com';
     const KINDS = { folders: 'Folders', models: 'Models', knowledge: 'Knowledge', prompts: 'Prompts', skills: 'Skills', tools: 'Tools' };
     const copy = (value) => JSON.parse(JSON.stringify(value));

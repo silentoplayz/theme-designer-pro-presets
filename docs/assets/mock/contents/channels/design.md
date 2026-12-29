@@ -1,5 +1,5 @@
 ---
-people: You, Mia Chen, Jonas Weber
+people: You, Mia Chen, Jonas Weber, Sofia Rossi, Amara Okafor
 ---
 ## Mia Chen, 318d 10:10
 I'm collecting palettes we could live with. So far it's twelve, and you can put each one on with a click: [Palettes that work](/notes/palettes)
@@ -26,9 +26,23 @@ I made something for it: [Brand color to palette](/artifacts/brand-color). It al
 ### Mia Chen, 171d 11:58
 That took me an afternoon last time.
 
+## Sofia Rossi, 124d 14:20
+I've started on pictures for the backgrounds. The designer takes files up to 5 MB, and mine stay well below that. What do you want on them?
+### Mia Chen, 124d 14:31
+Something quiet on the left. The sidebar is there, and text on a busy picture is hard to read.
+### Sofia Rossi, 124d 14:33
+So the interesting part goes to the right.
++ 🎨 2 mine
+
 ## Mia Chen, 96d 15:20
 Rule for myself: hue first, chroma second, everything else after lunch.
 + 😄 2 mine
+
+## Amara Okafor, 70d 09:50
+Please try each picture in Light as well. White text on a pale sky was invisible yesterday.
+### Sofia Rossi, 70d 10:05
+A bit of **Dimming** in **Backgrounds** and it's fine again. I'll look at both modes from now on.
++ 👍 3 mine
 
 ## Jonas Weber, 40d 10:03
 `.rounded-3xl` in custom CSS will bite us one day. I hold on to `#sidebar`, `#message-input-container` and `.markdown-prose` now. The full list is in the skill **CSS for Open WebUI** in the [workspace](/workspace/skills).

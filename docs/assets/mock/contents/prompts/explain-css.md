@@ -1,6 +1,6 @@
 ---
 name: Explain this CSS
-by: Jonas Weber
+by: Kenji Mori
 access: public
 age: 52d
 tags: code

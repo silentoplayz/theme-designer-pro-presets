@@ -83,7 +83,7 @@
         artifacts: ['No artifacts yet', 'Ask a model to build something you want to keep, such as a tracker, a dashboard or a game.'],
       };
       const SHOW = { all: 'All', created: 'Created by you', shared: 'Shared with you' };
-      const PEOPLE = ['You', 'Mia Chen', 'Jonas Weber', 'Priya Nair'];
+      const PEOPLE = T.people;
       const TAGS = { color: 'bg-teal-500', design: 'bg-violet-500', release: 'bg-amber-500', writing: 'bg-blue-500' };
       const NO_TAG = 'border border-dashed border-base-400 dark:border-base-500';
 

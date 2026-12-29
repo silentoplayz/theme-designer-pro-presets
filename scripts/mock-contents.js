@@ -19,7 +19,7 @@ const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'docs', 'assets', 'mock', 'contents');
 const OUT = path.join(DIR, '..', 'contents.js');
 
-const PEOPLE = ['You', 'Mia Chen', 'Jonas Weber', 'Priya Nair', 'Preview Model'];
+const PEOPLE = ['You', 'Mia Chen', 'Jonas Weber', 'Priya Nair', 'Leah Novak', 'Omar Haddad', 'Sofia Rossi', 'Kenji Mori', 'Amara Okafor', 'Lucas Meyer', 'Preview Model'];
 const SITE = ['home', 'install', 'gallery', 'studio', 'docs', 'submit', 'discussions', 'repo', 'launcher', 'format', 'canvas-fx'];
 // What the mock's own files hold besides these
 const BUILT_IN = {
@@ -60,7 +60,7 @@ function accessOf(text, where, owner) {
   if (!text) problems.push(`${where}: "access" is missing. Who may see it?`);
   if (text !== 'private') for (const part of split(text)) {
     const [, kind, name, write] = /^(?:(team|group) )?(.+?)( write)?$/.exec(part);
-    const key = kind ? { team: TEAMS, group: GROUPS }[kind][name] : PEOPLE.slice(0, 4).includes(name) && name !== owner && name;
+    const key = kind ? { team: TEAMS, group: GROUPS }[kind][name] : name !== 'Preview Model' && PEOPLE.includes(name) && name !== owner && name;
     if (!kind && name === 'public') { out.open = true; out.write = !!write; } else if (!key) problems.push(`${where}: "${part}" is no access. Teams and groups go by their names, and an owner has it anyway`);
     else out.people[kind ? `${kind}:${key}` : name] = write ? 'write' : 'read';
   }

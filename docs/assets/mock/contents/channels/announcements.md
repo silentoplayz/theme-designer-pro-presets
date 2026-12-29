@@ -1,5 +1,5 @@
 ---
-people: You, Mia Chen, Jonas Weber, Priya Nair
+people: You, Mia Chen, Jonas Weber, Priya Nair, Leah Novak, Omar Haddad, Sofia Rossi, Kenji Mori, Amara Okafor
 access: public, Mia Chen write, group Reviewers write
 ---
 ## Mia Chen, 361d 09:00
@@ -31,6 +31,12 @@ Teal, a bit quieter than in spring. [Try it in the Studio](/palette/192-20-15), 
 
 Open WebUI is away for a few minutes. Your chats and themes stay. If your page looks odd afterwards, reload it once.
 + 👍 3
+
+## Leah Novak, 26d 18:25
+**The update is done**
+
+Everything is where it was. If something isn't, write to [help](/channels/help).
++ 🎉 4 mine
 
 ## Mia Chen, 12d 09:00
 **Winter theme**

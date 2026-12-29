@@ -536,7 +536,8 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
 
     // T.avatar('Mia Chen', 'size-5'): the picture of a person. Text beside it says the name
-    var FACES = { You: '#6366f1, #ec4899', 'Mia Chen': '#f59e0b, #ef4444', 'Jonas Weber': '#10b981, #3b82f6', 'Priya Nair': '#8b5cf6, #0ea5e9' };
+    var FACES = { You: '#6366f1, #ec4899', 'Mia Chen': '#f59e0b, #ef4444', 'Jonas Weber': '#10b981, #3b82f6', 'Priya Nair': '#8b5cf6, #0ea5e9',
+      'Leah Novak': '#475569, #14b8a6', 'Omar Haddad': '#dc2626, #7c3aed', 'Sofia Rossi': '#db2777, #f97316', 'Kenji Mori': '#0369a1, #22c55e', 'Amara Okafor': '#a16207, #65a30d', 'Lucas Meyer': '#64748b, #94a3b8' };
     function avatar(name, cls) {
       return html`<span aria-hidden="true" class="page-avatar rounded-full! ${cls}" style="background: linear-gradient(135deg, ${FACES[name] || FACES.You})">${name === 'You' ? '' : name.charAt(0)}</span>`;
     }
@@ -648,6 +649,9 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       // What else has an access list than the things of the workspace: { folders: { find, title } }. workspace.js
       // has the dialog, T.openAccess('folders', id), and reads from here how that one is different
       sharing: {},
+      // Everyone who has an account here. mock-contents.js has the same names
+      people: Object.keys(FACES),
+      faces: FACES,
       // What a link such as /notes/start does
       follow: function (href) { go(href); },
       // 'now', '3h', '2d': what Open WebUI writes beside a row, for days before today

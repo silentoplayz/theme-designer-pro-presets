@@ -954,6 +954,7 @@
         { by: 'Mia Chen', did: 'commented on', what: 'Theme ideas', page: 'library', age: '2h', kind: 'comments' },
         { by: 'You', did: 'scheduled', what: 'Gallery update', page: 'calendar', age: '5h', kind: 'calendar' },
         { by: 'Preview Model', did: 'replied in', what: 'OKLCH color ramps', chat: 'oklch', age: '1d', kind: 'chats' },
+        { by: 'Amara Okafor', did: 'commented on', what: 'Release checklist', page: 'library', age: '1d', kind: 'comments' },
         { by: 'You', did: 'created', what: 'Spring palette', page: 'library', age: '1d', kind: 'notes' },
         { by: 'Preview Model', did: 'replied in', what: 'Canvas FX ideas', chat: 'fx', age: '2d', kind: 'chats' },
         { by: 'Priya Nair', did: 'updated', what: 'Theme recipes', page: 'workspace', age: '3d', kind: 'knowledge' },

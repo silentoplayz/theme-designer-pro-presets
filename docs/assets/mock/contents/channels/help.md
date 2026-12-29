@@ -1,5 +1,5 @@
 ---
-people: You, Mia Chen, Jonas Weber, Priya Nair
+people: You, Mia Chen, Jonas Weber, Priya Nair, Leah Novak, Omar Haddad, Sofia Rossi, Kenji Mori, Amara Okafor
 unread: 2
 ---
 ## Priya Nair, 251d 09:00
@@ -18,6 +18,14 @@ Does he have a theme of his own on?
 I do. **Use instance theme** in my **Themes** tab, and there it is. And back to mine.
 + 😄 2
 
+## Omar Haddad, 199d 21:14
+My script does nothing. The page is just dark.
+### Jonas Weber, 199d 21:20
+Is **Canvas FX** on, for the mode you're looking at?
+### Omar Haddad, 199d 21:22
+It was on for Light. I was in Dark.
++ 😄 3 mine
+
 ## Jonas Weber, 183d 10:36
 The designer says 404 since this morning.
 ### You, 183d 10:44
@@ -32,11 +40,26 @@ nginx stops at 1 MB unless you tell it otherwise. I've set `client_max_body_size
 ### Mia Chen, 151d 16:33
 There it is.
 
+## Kenji Mori, 132d 11:05
+Somebody has our new theme on the laptop and the old one on the phone. Which one is theirs?
+### Leah Novak, 132d 11:12
+Reload the phone first. If it's still the old one after that, look for a theme of their own under **Settings**, **Themes**.
+### Kenji Mori, 132d 11:20
+The reload did it.
+
 ## Priya Nair, 118d 11:25
 How do I try a theme without anyone seeing it?
 ### Mia Chen, 118d 11:27
 As your own theme, in your **Themes** tab. Only you see it, on every page. **Draft** keeps it on the designer's page. And the [Studio](/site/studio) on the website is a pretend Open WebUI, where nothing can go wrong.
 + 👍 2 mine
+
+## Amara Okafor, 88d 10:30
+Where can I see if a palette passes, without measuring it myself?
+### Mia Chen, 88d 10:34
+**Core Palette** in the designer has a contrast report for each mode. For two colors of your own there's the [Contrast checker](/artifacts/contrast-checker).
+### Amara Okafor, 88d 10:41
+Good. I'll keep measuring what lies on a picture, since the report can't see that.
++ 🙏 2 mine
 
 ## Jonas Weber, 72d 13:50
 I pasted CSS and nothing happens.

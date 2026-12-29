@@ -5,7 +5,7 @@ number: 8
 status: in_progress
 priority: high
 by: Mia Chen
-for: Jonas Weber
+for: Omar Haddad
 due: 2
 tags: performance
 age: 4h
@@ -18,5 +18,5 @@ Its fan starts after a minute. On battery that's an hour less.
 - Draw each flake once into a small canvas, then stamp it with `drawImage`
 - No `shadowBlur`
 
-## Jonas Weber, 4h
+## Omar Haddad, 4h
 Stamping alone brought it from 9 ms to 3 ms a frame. Fewer flakes next.

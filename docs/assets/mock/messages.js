@@ -67,7 +67,7 @@
   }
   function marks(text) {
     return esc(text).split(/(`[^`]+`)/).map((part, i) => (i % 2 ? `<code>${part.slice(1, -1)}</code>` : part
-      .replace(/!\[([^\]]*)\]\(\/pictures\/([\w-]+)\)/g, (all, alt, name) => picture(name, alt)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
+      .replace(/!\[([^\]]*)\]\(\/pictures\/([\w-]+)\)/g, (all, alt, name) => picture(name, alt)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)@(Preview Model|You|Mia|Jonas|Priya|Leah|Omar|Sofia|Kenji|Amara)\b/g, '$1<span class="ch-mention">@$2</span>'))).join('');
   }
   function markdown(text) {
     const lines = text.split('\n'), ITEM = /^(?:[-*]|\d+\.) +/, SPECIAL = /^(?:#{1,4} |```|\||> ?|[-*] |\d+\. |---$)/;

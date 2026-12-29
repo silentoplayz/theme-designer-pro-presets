@@ -1,5 +1,5 @@
 ---
-people: You, Mia Chen, Jonas Weber, Priya Nair
+people: You, Mia Chen, Jonas Weber, Priya Nair, Leah Novak, Omar Haddad, Sofia Rossi, Kenji Mori, Amara Okafor
 unread: 3
 ---
 ## You, 402d 09:20
@@ -32,6 +32,12 @@ I'll pretend I didn't read that.
 I'm writing down everything people ask me about themes. First page: [A theme doesn't show](/notes/not-showing). Tell me what's missing.
 + 🙏 3 mine
 
+## You, 268d 09:02
+Leah Novak looks after the server from today. If something is slow or gone, that's who to ask.
+### Leah Novak, 268d 09:20
+Hello! I've started with a backup.
++ ❤️ 3 mine
+
 ## Mia Chen, 214d 13:30
 Light has colors of its own now. The page is white again instead of dirty gray. How: [Light mode without the washed-out look](/notes/light-mode)
 + ☀️ 2
@@ -39,9 +45,25 @@ Light has colors of its own now. The page is white again instead of dirty gray. 
 ## Priya Nair, 214d 13:34
 As the person who works in Light all day: thank you.
 
+## Omar Haddad, 205d 09:30
+Hi, I'm Omar. I like things that move, so you'll mostly find me in [canvas-fx](/channels/canvas-fx).
++ 👋 4 mine
+
 ## You, 142d 11:02
 New people start on Monday. Please send them to [Questions new people ask](/notes/questions) and not to each of us in turn.
 + 👍 3
+
+## Sofia Rossi, 138d 10:12
+First day! I draw. If you need a picture behind a page, ask me.
+### Kenji Mori, 138d 10:15
+Mine too. I'll help Priya with the questions, once I'm out of my own.
++ 👋 5 mine
+
+## Amara Okafor, 96d 09:40
+Hello everyone. I work in Light, with the page at 200%. If a theme can't be read that way, you'll hear it from me first.
+### Priya Nair, 96d 09:42
+Finally, I'm not alone in here.
++ 👋 6 mine
 
 ## Jonas Weber, 61d 15:47
 If your fan gets loud, it's probably the animation and not the model. Turn off **Canvas FX** in your own theme and compare. What costs what: [Gradient, animation or picture?](/notes/backgrounds)

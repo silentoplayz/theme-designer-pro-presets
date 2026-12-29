@@ -60,7 +60,7 @@ window.TDPMock.add({
 
     // ── What is in it ──
 
-    const PEOPLE = ['Jonas Weber', 'Mia Chen', 'Priya Nair'];
+    const PEOPLE = T.people.filter((who) => who !== 'You').sort((a, b) => a.localeCompare(b));
     const BASES = ['Preview Model', 'Preview Model Mini', 'Reasoning Model'];
     const slug = (name, mark = '-') => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, mark).replace(/^[-_]|[-_]$/g, '');
     const copy = (value) => JSON.parse(JSON.stringify(value));

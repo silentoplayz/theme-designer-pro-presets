@@ -129,7 +129,10 @@ module.exports = {
     const names = () => text(frame, '[data-users] tbody td:first-child .truncate');
     await userMenu(frame, 'users');
     await frame.click('[data-by="Name"]');
-    t.is('the names in order', await names(), ['Jonas Weber', 'Mia Chen', 'Priya Nair', 'You']);
+    t.is('the names in order', await names(), ['Amara Okafor', 'Jonas Weber', 'Kenji Mori', 'Leah Novak', 'Lucas Meyer', 'Mia Chen', 'Omar Haddad', 'Priya Nair', 'Sofia Rossi', 'You']);
+    t.is('everyone who can be picked elsewhere', (await frame.evaluate(() => window.__tdpPages.people)).slice().sort(), await names());
+    const groups = await frame.evaluate(() => window.__tdpPages.store('search').lists.groups.flatMap((g) => g.who)), shown = await frame.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-users] tbody tr')].map((row) => [row.querySelector('[data-role]').dataset.role, Number(row.children[3].textContent)])));
+    Object.entries(shown).forEach(([who, n]) => t.is('the groups of ' + who, n, groups.filter((x) => x === who).length));
     await frame.click('[data-role="Priya Nair"]');
     await frame.click('.mi:has-text("Admin")');
     await frame.fill('[data-find]', 'priya');

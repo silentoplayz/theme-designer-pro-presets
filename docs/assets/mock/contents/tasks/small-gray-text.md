@@ -8,7 +8,7 @@ by: Priya Nair
 for: You
 due: 1
 tags: contrast
-age: 5h
+age: 3h
 made: 2d
 ---
 Dates and hints in Light are paler than the 4.5 to 1 that normal text needs. The palest gray there passes on no page, and that's Open WebUI's own.
@@ -19,3 +19,6 @@ Dates and hints in Light are paler than the 4.5 to 1 that normal text needs. The
 
 ## Priya Nair, 5h
 The report only measures the palette. A gradient or a picture behind the text isn't in it, so please look at the sidebar as well.
+
+## Amara Okafor, 3h
+And at 200%, please. I can test it as soon as it's in a draft.

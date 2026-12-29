@@ -749,7 +749,6 @@ window.TDPMock.add({
     }, true);
 
     // ── Channels (channel/Channel.svelte), each a page tab of its own ──
-    const PEOPLE = { You: ['#6366f1', '#ec4899'], 'Mia Chen': ['#f59e0b', '#ef4444'], 'Jonas Weber': ['#10b981', '#3b82f6'], 'Priya Nair': ['#8b5cf6', '#06b6d4'] };
     const MODEL = 'Preview Model';
     let made = 0;
     const said = (who, t, hm, text, more) => Object.assign({ id: ++made, who, t, hm, text, reacts: [], thread: [] }, more);
@@ -757,7 +756,7 @@ window.TDPMock.add({
       next: 100,
       list: {
         general: {
-          unread: 3, people: Object.keys(PEOPLE), typing: said('Mia Chen', '2:45 PM', '14:45', 'Shipping it after lunch 🚀'),
+          unread: 3, people: [], typing: said('Mia Chen', '2:45 PM', '14:45', 'Shipping it after lunch 🚀'),
           messages: [
             said('Mia Chen', '2:14 PM', '14:14', 'Morning! The new version of <strong>Koi Pond</strong> just landed in the gallery 🎏', { reacts: [{ e: '👍', n: 3, mine: true }, { e: '🎨', n: 2 }] }),
             said('Mia Chen', '2:15 PM', '14:15', 'Light keeps the pond-water gradient, Dark runs the canvas.'),
@@ -799,6 +798,7 @@ window.TDPMock.add({
       channels.ready = true;
       T.contents.channels.forEach(({ name, messages, ...c }) => {
         const own = channels.list[name] || (channels.list[name] = { ...c, private: c.private, messages: [] });
+        own.people = c.people;
         own.messages.unshift(...messages.map(written));
       });
       const ids = Object.values(channels.list).flatMap((c) => c.messages.flatMap((m) => [m, ...m.thread]));
@@ -813,7 +813,7 @@ window.TDPMock.add({
       return days < 1 ? '' : days < 2 ? 'Yesterday' : at.toLocaleDateString('en-US', days < 300 ? { month: 'long', day: 'numeric' } : { month: 'long', day: 'numeric', year: 'numeric' });
     }
     const face = (who, size) => (who === MODEL ? html`<img class="${size} rounded-full object-cover" alt="" src="${LOGO}">`
-      : html`<span class="ch-face ${size} rounded-full" style="background:linear-gradient(135deg, ${PEOPLE[who].join(', ')})">${who[0]}</span>`);
+      : html`<span class="ch-face ${size} rounded-full" style="background:linear-gradient(135deg, ${T.faces[who]})">${who[0]}</span>`);
     const everyone = (c) => c.messages.flatMap((m) => [m, ...m.thread]);
     const byId = (c, id) => everyone(c).find((m) => m.id === Number(id));
     const typed = (text) => T.esc(text.trim()).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
@@ -1082,10 +1082,13 @@ window.TDPMock.add({
       list: [
         { name: 'You', role: 'admin', email: 'you@example.com', groups: 1, seen: 0, made: 402 }, { name: 'Jonas Weber', role: 'user', email: 'jonas@example.com', groups: 2, seen: 12, made: 398 },
         { name: 'Mia Chen', role: 'user', email: 'mia@example.com', groups: 1, seen: 1, made: 402 }, { name: 'Priya Nair', role: 'user', email: 'priya@example.com', groups: 1, seen: 47, made: 331 },
+        { name: 'Leah Novak', role: 'admin', email: 'leah@example.com', groups: 0, seen: 3, made: 268 }, { name: 'Omar Haddad', role: 'user', email: 'omar@example.com', groups: 1, seen: 26, made: 205 },
+        { name: 'Sofia Rossi', role: 'user', email: 'sofia@example.com', groups: 1, seen: 8, made: 138 }, { name: 'Kenji Mori', role: 'user', email: 'kenji@example.com', groups: 0, seen: 1, made: 138 },
+        { name: 'Amara Okafor', role: 'user', email: 'amara@example.com', groups: 1, seen: 35, made: 96 }, { name: 'Lucas Meyer', role: 'pending', email: 'lucas@example.com', groups: 0, seen: 1440, made: 1 },
       ],
     });
     const badge = (role) => html`<div class="font-normal ${{ admin: 'bg-blue-500/20 text-blue-700 dark:text-blue-200', user: 'bg-green-500/20 text-green-700 dark:text-green-200', pending: 'bg-base-500/20 text-base-700 dark:text-base-200' }[role]} w-fit px-[0.3125rem] rounded-lg text-xs uppercase">${role}</div>`;
-    const seen = (minutes) => (minutes < 1 ? 'a few seconds ago' : minutes < 2 ? 'a minute ago' : minutes < 60 ? `${minutes} minutes ago` : `${Math.round(minutes / 1440)} days ago`);
+    const seen = (minutes) => (minutes < 1 ? 'a few seconds ago' : minutes < 2 ? 'a minute ago' : minutes < 60 ? `${minutes} minutes ago` : minutes < 2160 ? 'a day ago' : `${Math.round(minutes / 1440)} days ago`);
     const COLUMNS = { Name: (u) => u.name, Role: (u) => u.role, Email: (u) => u.email, Groups: null, 'Last Active': (u) => u.seen, 'Created at': (u) => -u.made };
     function userRows() {
       const by = COLUMNS[users.by], q = users.q.toLowerCase();
@@ -1155,9 +1158,9 @@ window.TDPMock.add({
       const sum = (k) => total.reduce((all, t) => all + t[k], 0), chats = Math.ceil(sum(0) / 3), tokens = sum(1) + sum(2);
       const tab = (key, name) => html`<button type="button" class="analytics-tab ${stats[key] === name && 'tab-selected'}" aria-pressed="${String(stats[key] === name)}" data-set="${key}:${name}">${name}</button>`;
       const pick = (key, names, name, cls) => html`<select class="${cls}" aria-label="${name}" data-pick-stat="${key}">${names.map((n) => html`<option ${stats[key] === n && 'selected'}>${n}</option>`)}</select>`;
-      const parts = [0.46, 0.29, 0.25], people = users.list.filter((u) => u.role !== 'pending');
-      const table = stats.table === 'Models' ? MODELS.map((id, m) => ({ name: id, color: colorOf(id), Messages: total[m][0], Users: Math.min(people.length, 3 - (m > 1)), Chats: Math.ceil(total[m][0] / 3), Input: total[m][1], Output: total[m][2] }))
-        : people.slice(0, 3).map((u, i) => ({ name: u.name, Messages: Math.round(sum(0) * parts[i]), Chats: Math.round(chats * parts[i]), Input: sum(1) * parts[i], Output: sum(2) * parts[i] }));
+      const parts = [0.24, 0.18, 0.15, 0.12, 0.09, 0.08, 0.06, 0.05, 0.03], people = users.list.filter((u) => u.role !== 'pending');
+      const table = stats.table === 'Models' ? MODELS.map((id, m) => ({ name: id, color: colorOf(id), Messages: total[m][0], Users: Math.max(1, people.length - 3 * m), Chats: Math.ceil(total[m][0] / 3), Input: total[m][1], Output: total[m][2] }))
+        : people.slice(0, parts.length).map((u, i) => ({ name: u.name, Messages: Math.round(sum(0) * parts[i]), Chats: Math.round(chats * parts[i]), Input: sum(1) * parts[i], Output: sum(2) * parts[i] }));
       table.forEach((r) => { r.Total = r.Input + r.Output; });
       const heads = Object.keys(table[0] || {}).filter((k) => /^[A-Z]/.test(k));
       const by = heads.includes(stats.by) ? stats.by : 'Total';

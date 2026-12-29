@@ -1,6 +1,6 @@
 ---
 title: Pick a hue
-by: Mia Chen
+by: Sofia Rossi
 access: public
 age: 12d
 made: 96d

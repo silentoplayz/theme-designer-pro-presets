@@ -61,7 +61,7 @@ window.TDPMock.add({
       values: {}, saved: {},
       lists: {
         webhooks: [], connectors: [], machines: [], sources: [], routers: [], banners: [], translations: [], actions: [],
-        groups: [{ id: 'editors', n: 3, who: ['You', 'Jonas Weber', 'Mia Chen'], v: { Name: 'Theme editors', Description: 'Write CSS and change what the instance wears' } }, { id: 'reviewers', n: 2, who: ['Jonas Weber', 'Priya Nair'], v: { Name: 'Reviewers', Description: 'Check what goes live' } }],
+        groups: [{ id: 'editors', n: 5, who: ['You', 'Jonas Weber', 'Mia Chen', 'Omar Haddad', 'Sofia Rossi'], v: { Name: 'Theme editors', Description: 'Write CSS and change what the instance wears' } }, { id: 'reviewers', n: 3, who: ['Jonas Weber', 'Priya Nair', 'Amara Okafor'], v: { Name: 'Reviewers', Description: 'Check what goes live' } }],
         connections: [
           { on: true, v: { URL: 'https://models.example.com/v1', 'API Type': 'Chat Completions' } },
           { on: true, v: { URL: 'http://host.docker.internal:11434', type: 'Ollama' } },

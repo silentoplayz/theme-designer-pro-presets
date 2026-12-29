@@ -1,5 +1,5 @@
 ---
-people: You, Jonas Weber, Mia Chen
+people: You, Jonas Weber, Mia Chen, Omar Haddad
 ---
 ## Jonas Weber, 244d 19:10
 For everybody who wants to write an animation: it's one JavaScript file that runs in a worker, beside the page. No `document`, no `window`. The canvas comes with the first message.
@@ -20,6 +20,14 @@ Mine works, but it gets faster on Mia's screen.
 ## Jonas Weber, 238d 20:31
 Hers has 144 frames a second. Move by the time that went by, not by a fixed step per frame. At most 0.1 seconds, or everything jumps when you come back to the tab.
 + 💡 2 mine
+
+## Omar Haddad, 204d 19:20
+My first one is rain on a window. How do I know if it's too heavy?
+### Jonas Weber, 204d 19:26
+Run it on the old laptop, on battery, with a long chat open. If the fan stays off, it goes in.
+### Omar Haddad, 203d 08:50
+The fan came on after four minutes. Fewer drops, then.
++ 🌧️ 2 mine
 
 ## Mia Chen, 176d 18:44
 How do I get a slider for the speed? I see them for other scripts.
@@ -42,3 +50,7 @@ Put `context` in the script, and it's sent the number of messages and tokens. Th
 ## Jonas Weber, 7d 18:20
 I've cleaned up our guide. Messages, settings and speed are a page each: **Canvas FX guide** under [Knowledge](/workspace/knowledge)
 + 🙏 2
+
+## Omar Haddad, 4d 18:35
+I've taken over the snow from Jonas. First I'll draw each flake once and stamp it, as you showed us.
++ ❄️ 3 mine

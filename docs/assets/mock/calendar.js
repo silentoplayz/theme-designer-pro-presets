@@ -86,7 +86,7 @@ window.TDPMock.add({
         const work = (title, week, weekday, from, to, more) => { let day = nth(month, week, weekday); while (off(day)) day = plus(day, -7); put('team', title, day, from, to, more); };
         const first = nth(month, 1, 1);
         put('team', LIVE[month.getMonth()] || 'Theme of the month goes live', off(first) ? plus(first, 1) : first, 9, 9.5, { text: 'Save the one before it to the gallery first.', known: 120 });
-        work('Readability check', 2, 3, 15.5, 16.5, { text: 'With Priya: what can\'t be read in the new theme?', known: 45 });
+        work('Readability check', 2, 3, 15.5, 16.5, { text: 'With Priya and Amara: what can\'t be read in the new theme?', known: 45 });
         work('Call with Jonas', 3, 4, 11, 11.5, { text: CALLS[n % 3], known: 30 });
         work('Gallery update', -1, 2, 14, 16, { known: 90 });
         const [title, ...when] = TEAM[n % 7], [week, weekday, place] = LUNCHES[n % 3], [what, k, on, ...rest] = OWN[n % 6];

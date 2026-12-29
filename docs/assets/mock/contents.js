@@ -30,7 +30,7 @@ window.TDPMock.contents = {
   {
    "id": "backup",
    "title": "Backups",
-   "by": "Priya Nair",
+   "by": "Leah Novak",
    "age": 67680,
    "made": 361440,
    "folder": "help-desk",
@@ -213,7 +213,7 @@ window.TDPMock.contents = {
   {
    "id": "our-valves",
    "title": "How we've set the valves",
-   "by": "Priya Nair",
+   "by": "Leah Novak",
    "age": 28800,
    "made": 357120,
    "folder": "help-desk",
@@ -255,7 +255,7 @@ window.TDPMock.contents = {
   {
    "id": "pick-a-hue",
    "title": "Pick a hue",
-   "by": "Mia Chen",
+   "by": "Sofia Rossi",
    "age": 17280,
    "made": 138240,
    "folder": "theme-work",
@@ -1399,7 +1399,7 @@ window.TDPMock.contents = {
   {
    "id": "off-and-on",
    "title": "Off, on and a new version",
-   "by": "Priya Nair",
+   "by": "Leah Novak",
    "age": 27360,
    "made": 230400,
    "folder": "help-desk",
@@ -2966,7 +2966,7 @@ window.TDPMock.contents = {
    },
    {
     "name": "Explain this CSS",
-    "owner": "Jonas Weber",
+    "owner": "Kenji Mori",
     "minutes": 74880,
     "access": {
      "open": true,
@@ -3486,7 +3486,12 @@ window.TDPMock.contents = {
     "You",
     "Mia Chen",
     "Jonas Weber",
-    "Priya Nair"
+    "Priya Nair",
+    "Leah Novak",
+    "Omar Haddad",
+    "Sofia Rossi",
+    "Kenji Mori",
+    "Amara Okafor"
    ],
    "unread": 0,
    "private": false,
@@ -3572,6 +3577,21 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "Leah Novak",
+     "days": 26,
+     "hm": "18:25",
+     "t": "6:25 PM",
+     "text": "**The update is done**\n\nEverything is where it was. If something isn't, write to [help](/channels/help).",
+     "reacts": [
+      {
+       "e": "🎉",
+       "n": 4,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "Mia Chen",
      "days": 12,
      "hm": "09:00",
@@ -3593,7 +3613,8 @@ window.TDPMock.contents = {
    "people": [
     "You",
     "Jonas Weber",
-    "Mia Chen"
+    "Mia Chen",
+    "Omar Haddad"
    ],
    "unread": 0,
    "private": false,
@@ -3636,6 +3657,38 @@ window.TDPMock.contents = {
       }
      ],
      "thread": []
+    },
+    {
+     "who": "Omar Haddad",
+     "days": 204,
+     "hm": "19:20",
+     "t": "7:20 PM",
+     "text": "My first one is rain on a window. How do I know if it's too heavy?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 204,
+       "hm": "19:26",
+       "t": "7:26 PM",
+       "text": "Run it on the old laptop, on battery, with a long chat open. If the fan stays off, it goes in.",
+       "reacts": []
+      },
+      {
+       "who": "Omar Haddad",
+       "days": 203,
+       "hm": "08:50",
+       "t": "8:50 AM",
+       "text": "The fan came on after four minutes. Fewer drops, then.",
+       "reacts": [
+        {
+         "e": "🌧️",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
     },
     {
      "who": "Mia Chen",
@@ -3714,6 +3767,21 @@ window.TDPMock.contents = {
       }
      ],
      "thread": []
+    },
+    {
+     "who": "Omar Haddad",
+     "days": 4,
+     "hm": "18:35",
+     "t": "6:35 PM",
+     "text": "I've taken over the snow from Jonas. First I'll draw each flake once and stamp it, as you showed us.",
+     "reacts": [
+      {
+       "e": "❄️",
+       "n": 3,
+       "mine": true
+      }
+     ],
+     "thread": []
     }
    ]
   },
@@ -3722,7 +3790,9 @@ window.TDPMock.contents = {
    "people": [
     "You",
     "Mia Chen",
-    "Jonas Weber"
+    "Jonas Weber",
+    "Sofia Rossi",
+    "Amara Okafor"
    ],
    "unread": 0,
    "private": false,
@@ -3819,6 +3889,38 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "who": "Sofia Rossi",
+     "days": 124,
+     "hm": "14:20",
+     "t": "2:20 PM",
+     "text": "I've started on pictures for the backgrounds. The designer takes files up to 5 MB, and mine stay well below that. What do you want on them?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Mia Chen",
+       "days": 124,
+       "hm": "14:31",
+       "t": "2:31 PM",
+       "text": "Something quiet on the left. The sidebar is there, and text on a busy picture is hard to read.",
+       "reacts": []
+      },
+      {
+       "who": "Sofia Rossi",
+       "days": 124,
+       "hm": "14:33",
+       "t": "2:33 PM",
+       "text": "So the interesting part goes to the right.",
+       "reacts": [
+        {
+         "e": "🎨",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
      "who": "Mia Chen",
      "days": 96,
      "hm": "15:20",
@@ -3832,6 +3934,30 @@ window.TDPMock.contents = {
       }
      ],
      "thread": []
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 70,
+     "hm": "09:50",
+     "t": "9:50 AM",
+     "text": "Please try each picture in Light as well. White text on a pale sky was invisible yesterday.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Sofia Rossi",
+       "days": 70,
+       "hm": "10:05",
+       "t": "10:05 AM",
+       "text": "A bit of **Dimming** in **Backgrounds** and it's fine again. I'll look at both modes from now on.",
+       "reacts": [
+        {
+         "e": "👍",
+         "n": 3,
+         "mine": true
+        }
+       ]
+      }
+     ]
     },
     {
      "who": "Jonas Weber",
@@ -3888,7 +4014,12 @@ window.TDPMock.contents = {
     "You",
     "Mia Chen",
     "Jonas Weber",
-    "Priya Nair"
+    "Priya Nair",
+    "Leah Novak",
+    "Omar Haddad",
+    "Sofia Rossi",
+    "Kenji Mori",
+    "Amara Okafor"
    ],
    "unread": 3,
    "private": false,
@@ -4005,6 +4136,30 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "You",
+     "days": 268,
+     "hm": "09:02",
+     "t": "9:02 AM",
+     "text": "Leah Novak looks after the server from today. If something is slow or gone, that's who to ask.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Leah Novak",
+       "days": 268,
+       "hm": "09:20",
+       "t": "9:20 AM",
+       "text": "Hello! I've started with a backup.",
+       "reacts": [
+        {
+         "e": "❤️",
+         "n": 3,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
      "who": "Mia Chen",
      "days": 214,
      "hm": "13:30",
@@ -4028,6 +4183,21 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "Omar Haddad",
+     "days": 205,
+     "hm": "09:30",
+     "t": "9:30 AM",
+     "text": "Hi, I'm Omar. I like things that move, so you'll mostly find me in [canvas-fx](/channels/canvas-fx).",
+     "reacts": [
+      {
+       "e": "👋",
+       "n": 4,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "You",
      "days": 142,
      "hm": "11:02",
@@ -4040,6 +4210,54 @@ window.TDPMock.contents = {
       }
      ],
      "thread": []
+    },
+    {
+     "who": "Sofia Rossi",
+     "days": 138,
+     "hm": "10:12",
+     "t": "10:12 AM",
+     "text": "First day! I draw. If you need a picture behind a page, ask me.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Kenji Mori",
+       "days": 138,
+       "hm": "10:15",
+       "t": "10:15 AM",
+       "text": "Mine too. I'll help Priya with the questions, once I'm out of my own.",
+       "reacts": [
+        {
+         "e": "👋",
+         "n": 5,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 96,
+     "hm": "09:40",
+     "t": "9:40 AM",
+     "text": "Hello everyone. I work in Light, with the page at 200%. If a theme can't be read that way, you'll hear it from me first.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Priya Nair",
+       "days": 96,
+       "hm": "09:42",
+       "t": "9:42 AM",
+       "text": "Finally, I'm not alone in here.",
+       "reacts": [
+        {
+         "e": "👋",
+         "n": 6,
+         "mine": true
+        }
+       ]
+      }
+     ]
     },
     {
      "who": "Jonas Weber",
@@ -4131,7 +4349,12 @@ window.TDPMock.contents = {
     "You",
     "Mia Chen",
     "Jonas Weber",
-    "Priya Nair"
+    "Priya Nair",
+    "Leah Novak",
+    "Omar Haddad",
+    "Sofia Rossi",
+    "Kenji Mori",
+    "Amara Okafor"
    ],
    "unread": 2,
    "private": false,
@@ -4177,6 +4400,38 @@ window.TDPMock.contents = {
         {
          "e": "😄",
          "n": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Omar Haddad",
+     "days": 199,
+     "hm": "21:14",
+     "t": "9:14 PM",
+     "text": "My script does nothing. The page is just dark.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 199,
+       "hm": "21:20",
+       "t": "9:20 PM",
+       "text": "Is **Canvas FX** on, for the mode you're looking at?",
+       "reacts": []
+      },
+      {
+       "who": "Omar Haddad",
+       "days": 199,
+       "hm": "21:22",
+       "t": "9:22 PM",
+       "text": "It was on for Light. I was in Dark.",
+       "reacts": [
+        {
+         "e": "😄",
+         "n": 3,
+         "mine": true
         }
        ]
       }
@@ -4235,6 +4490,32 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "who": "Kenji Mori",
+     "days": 132,
+     "hm": "11:05",
+     "t": "11:05 AM",
+     "text": "Somebody has our new theme on the laptop and the old one on the phone. Which one is theirs?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Leah Novak",
+       "days": 132,
+       "hm": "11:12",
+       "t": "11:12 AM",
+       "text": "Reload the phone first. If it's still the old one after that, look for a theme of their own under **Settings**, **Themes**.",
+       "reacts": []
+      },
+      {
+       "who": "Kenji Mori",
+       "days": 132,
+       "hm": "11:20",
+       "t": "11:20 AM",
+       "text": "The reload did it.",
+       "reacts": []
+      }
+     ]
+    },
+    {
      "who": "Priya Nair",
      "days": 118,
      "hm": "11:25",
@@ -4251,6 +4532,38 @@ window.TDPMock.contents = {
        "reacts": [
         {
          "e": "👍",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 88,
+     "hm": "10:30",
+     "t": "10:30 AM",
+     "text": "Where can I see if a palette passes, without measuring it myself?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Mia Chen",
+       "days": 88,
+       "hm": "10:34",
+       "t": "10:34 AM",
+       "text": "**Core Palette** in the designer has a contrast report for each mode. For two colors of your own there's the [Contrast checker](/artifacts/contrast-checker).",
+       "reacts": []
+      },
+      {
+       "who": "Amara Okafor",
+       "days": 88,
+       "hm": "10:41",
+       "t": "10:41 AM",
+       "text": "Good. I'll keep measuring what lies on a picture, since the report can't see that.",
+       "reacts": [
+        {
+         "e": "🙏",
          "n": 2,
          "mine": true
         }
@@ -4374,7 +4687,12 @@ window.TDPMock.contents = {
     "You",
     "Mia Chen",
     "Jonas Weber",
-    "Priya Nair"
+    "Priya Nair",
+    "Leah Novak",
+    "Omar Haddad",
+    "Sofia Rossi",
+    "Kenji Mori",
+    "Amara Okafor"
    ],
    "unread": 1,
    "private": false,
@@ -4442,6 +4760,21 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "who": "Omar Haddad",
+     "days": 164,
+     "hm": "17:12",
+     "t": "5:12 PM",
+     "text": "I've counted: 214 lanterns. Then the battery was empty.",
+     "reacts": [
+      {
+       "e": "😂",
+       "n": 4,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "Mia Chen",
      "days": 110,
      "hm": "17:02",
@@ -4466,12 +4799,41 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "Sofia Rossi",
+     "days": 110,
+     "hm": "17:10",
+     "t": "5:10 PM",
+     "text": "[Rosé Pine](/themes/rose_pine). Nothing moves, and I get to look at my own drawing behind it.",
+     "reacts": [
+      {
+       "e": "🌹",
+       "n": 3
+      }
+     ],
+     "thread": []
+    },
+    {
      "who": "Jonas Weber",
      "days": 55,
      "hm": "17:10",
      "t": "5:10 PM",
      "text": "[Synthwave 1984](/themes/synthwave_1984). Only with headphones on.",
      "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Kenji Mori",
+     "days": 55,
+     "hm": "17:14",
+     "t": "5:14 PM",
+     "text": "[Koi Pond](/themes/koi_pond), all week. One question answered, one look at the fish.",
+     "reacts": [
+      {
+       "e": "🐟",
+       "n": 4,
+       "mine": true
+      }
+     ],
      "thread": []
     },
     {
@@ -4498,6 +4860,21 @@ window.TDPMock.contents = {
      "reacts": [
       {
        "e": "🎏",
+       "n": 3,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 6,
+     "hm": "17:09",
+     "t": "5:09 PM",
+     "text": "[Sapphire](/themes/sapphire) in Light, at 200%. I can read all of it.",
+     "reacts": [
+      {
+       "e": "💙",
        "n": 3,
        "mine": true
       }
@@ -5139,7 +5516,7 @@ window.TDPMock.contents = {
    "tags": [
     "contrast"
    ],
-   "age": 300,
+   "age": 180,
    "made": 2880,
    "since": 2880,
    "md": "Dates and hints in Light are paler than the 4.5 to 1 that normal text needs. The palest gray there passes on no page, and that's Open WebUI's own.\n\n1. Open **Core Palette** and read the contrast report for Light\n2. Put in the snippet for pale text, the last one in [CSS we keep coming back to](/notes/css)\n3. Look at the dates in the Library, where it's worst",
@@ -5148,6 +5525,12 @@ window.TDPMock.contents = {
      "who": "Priya Nair",
      "age": 300,
      "text": "The report only measures the palette. A gradient or a picture behind the text isn't in it, so please look at the sidebar as well.",
+     "replies": []
+    },
+    {
+     "who": "Amara Okafor",
+     "age": 180,
+     "text": "And at 200%, please. I can test it as soon as it's in a draft.",
      "replies": []
     }
    ]
@@ -5198,7 +5581,7 @@ window.TDPMock.contents = {
    "status": "backlog",
    "priority": "",
    "by": "Mia Chen",
-   "for": "",
+   "for": "Sofia Rossi",
    "due": null,
    "tags": [
     "backgrounds"
@@ -5207,7 +5590,14 @@ window.TDPMock.contents = {
    "made": 5760,
    "since": 5760,
    "md": "**Backgrounds** gives each page a picture of its own, for everyone. The Workspace is the plainest one we have.\n\nIt can be a file up to 5 MB or an address. **Dimming** is for all pages at once, and each picture has an **Opacity** of its own. Quiet pictures work best, the page is full of lists.",
-   "comments": []
+   "comments": [
+    {
+     "who": "Sofia Rossi",
+     "age": 5760,
+     "text": "I have a hill in fog that has nothing on it. Sounds dull, and that's what this page needs.",
+     "replies": []
+    }
+   ]
   },
   {
    "id": "snow-on-battery",
@@ -5217,7 +5607,7 @@ window.TDPMock.contents = {
    "status": "in_progress",
    "priority": "high",
    "by": "Mia Chen",
-   "for": "Jonas Weber",
+   "for": "Omar Haddad",
    "due": 2,
    "tags": [
     "performance"
@@ -5228,7 +5618,7 @@ window.TDPMock.contents = {
    "md": "Its fan starts after a minute. On battery that's an hour less.\n\n- Fewer flakes on a small screen\n- Draw each flake once into a small canvas, then stamp it with `drawImage`\n- No `shadowBlur`",
    "comments": [
     {
-     "who": "Jonas Weber",
+     "who": "Omar Haddad",
      "age": 240,
      "text": "Stamping alone brought it from 9 ms to 3 ms a frame. Fewer flakes next.",
      "replies": []
@@ -5295,7 +5685,7 @@ window.TDPMock.contents = {
    "status": "todo",
    "priority": "low",
    "by": "You",
-   "for": "Jonas Weber",
+   "for": "Leah Novak",
    "due": 12,
    "tags": [
     "server"
@@ -5304,7 +5694,14 @@ window.TDPMock.contents = {
    "made": 8640,
    "since": 8640,
    "md": "Everyone else gets a new theme at once. They sit behind a proxy of their own.\n\nMy guess: it holds the live stream back. nginx lets it through by itself, others may need buffering turned off for `/api/v1/theme-designer/events`.",
-   "comments": []
+   "comments": [
+    {
+     "who": "Leah Novak",
+     "age": 8640,
+     "text": "Plausible. I'll ask who looks after that proxy, and try it with buffering off for that one address.",
+     "replies": []
+    }
+   ]
   },
   {
    "id": "own-theme-guide",
@@ -5314,7 +5711,7 @@ window.TDPMock.contents = {
    "status": "in_progress",
    "priority": "medium",
    "by": "Priya Nair",
-   "for": "Priya Nair",
+   "for": "Kenji Mori",
    "due": 4,
    "tags": [
     "writing"
@@ -5328,6 +5725,12 @@ window.TDPMock.contents = {
      "who": "You",
      "age": 2880,
      "text": "Could you add that it stays on when we change the theme for everyone? That's the question I get most.",
+     "replies": []
+    },
+    {
+     "who": "Kenji Mori",
+     "age": 120,
+     "text": "It's in. Sofia is making the picture.",
      "replies": []
     }
    ]
@@ -5579,6 +5982,14 @@ window.TDPMock.contents = {
     {
      "who": "Priya Nair",
      "role": "member"
+    },
+    {
+     "who": "Sofia Rossi",
+     "role": "member"
+    },
+    {
+     "who": "Amara Okafor",
+     "role": "member"
     }
    ],
    "pinned": [
@@ -5611,7 +6022,15 @@ window.TDPMock.contents = {
      "role": "owner"
     },
     {
+     "who": "Leah Novak",
+     "role": "owner"
+    },
+    {
      "who": "You",
+     "role": "member"
+    },
+    {
+     "who": "Kenji Mori",
      "role": "member"
     }
    ],
@@ -5647,6 +6066,10 @@ window.TDPMock.contents = {
     {
      "who": "Mia Chen",
      "role": "member"
+    },
+    {
+     "who": "Omar Haddad",
+     "role": "member"
     }
    ],
    "pinned": [
@@ -5672,6 +6095,10 @@ window.TDPMock.contents = {
    "members": [
     {
      "who": "Priya Nair",
+     "role": "owner"
+    },
+    {
+     "who": "Amara Okafor",
      "role": "owner"
     },
     {
