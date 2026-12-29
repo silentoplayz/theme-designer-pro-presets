@@ -2115,6 +2115,8 @@ iframe { color-scheme: normal; }
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, oklch(0.85 0.15 var(--h1)), oklch(0.5 0.18 calc(var(--h1) + 60)));
 }
+/* None, as the first gradient: a line through an empty one */
+.fx-pick button[data-off] .fx-dot { background: linear-gradient(to top left, transparent calc(50% - 0.5px), var(--faint) 0 calc(50% + 0.5px), transparent 0) var(--surface-2); box-shadow: 0 0 0 1px var(--faint) inset; }
 .fx-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-row-tag { font-size: 0.72rem; color: var(--faint); white-space: nowrap; }
 

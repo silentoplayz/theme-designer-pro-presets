@@ -100,6 +100,9 @@ module.exports = {
     t.is('the message', await text(frame, '[data-log="main"] .ch-prose strong'), ['teal']);
     t.is('the thread', await text(frame, '[data-log="thread"] .ch-prose'), ['Is teal still in?', 'It is.']);
     t.is('the draft', await frame.inputValue('[data-box="main"] textarea'), 'half a thought');
+    await frame.click('.ch-thread [data-act="unthread"]');
+    t.is('the thread once closed', await frame.locator('.ch-thread').count(), 0);
+    t.is('what stands beside the messages', await frame.evaluate(() => document.querySelector('[data-log="main"]').closest('.flex-1.relative').parentElement.innerText.match(/^0$/m)), null);
     await frame.click('.channel-page [data-act="options"]');
     await frame.click('.mi:has-text("Edit channel")');
     await frame.click('[data-delete]');

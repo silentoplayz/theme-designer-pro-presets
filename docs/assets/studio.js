@@ -465,7 +465,7 @@
         <span class="fx-row-name">${UI.esc(title)}</span>
         <span class="fx-row-tag">Theme's own</span>
       </button>` : '';
-    const offRow = q ? '' : `<button type="button" role="option" data-off="1" aria-selected="${!isOn(cur(), 'fx')}"><span class="fx-row-name">None</span></button>`;
+    const offRow = q ? '' : `<button type="button" role="option" data-off="1" aria-selected="${!isOn(cur(), 'fx')}"><span class="fx-dot"></span><span class="fx-row-name">None</span></button>`;
     $('fx-pick').innerHTML = offRow + ownRow + (list.length ? list.map((x) => {
       const blocked = UI.fxBlocked(x);
       const tags = UI.fxTags(x).filter((t) => t !== 'Interactive');

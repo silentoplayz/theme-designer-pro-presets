@@ -63,6 +63,10 @@ module.exports = {
     await start(t, 'ascii_wallpapers_ember_dunes.json');
     t.is('what is selected', await chosen(t), ['Canvas FX', 'Theme\'s own']);
     t.is('the first row after None', await t.page.textContent('#fx-pick button:nth-child(2) .fx-row-name'), 'Ember Dunes (ASCII Wallpapers)');
+    t.is('rows whose name starts elsewhere than None, or None cut off', await t.page.evaluate(() => {
+      const names = [...document.querySelectorAll('#fx-pick .fx-row-name')], left = names[0].getBoundingClientRect().left;
+      return names.filter((el) => Math.abs(el.getBoundingClientRect().left - left) > 1).length + (names[0].scrollWidth > names[0].clientWidth ? 1 : 0);
+    }), 0);
     has('the hint', await hint(t), 'keeps its own colors');
     await t.page.fill('#fx-search', 'ember dunes');
     await t.until('the search', async () => { const n = await t.page.locator('#fx-pick button').count(); return n === 2 || n; });

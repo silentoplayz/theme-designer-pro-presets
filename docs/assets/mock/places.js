@@ -832,7 +832,7 @@ window.TDPMock.add({
     }
     const NAV = 'flex size-6 items-center justify-center cursor-pointer rounded-lg text-base-500 transition hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200';
     function channelPage(name, c) {
-      const mark = c.private ? icon('p-lock', 'size-3.5') : icon('p-hash', 'size-3.5'), of = c.thread && byId(c, c.thread);
+      const mark = c.private ? icon('p-lock', 'size-3.5') : icon('p-hash', 'size-3.5'), of = c.thread ? byId(c, c.thread) : null;
       return html`<div id="channel-container" class="channel-page @container h-full max-h-full w-full max-w-full min-w-0 flex flex-col" data-channel="${name}">
         <nav class="sticky top-0 z-30 w-full shrink-0 px-1.5 md:px-3 pt-0.5 pb-1 flex items-center drag-region">
           <div class="min-w-0 flex-1 flex items-center gap-1.5"><div class="size-4 shrink-0 justify-center flex items-center">${mark}</div><div class="min-w-0 truncate text-start text-[0.9375rem] font-normal text-base-700 dark:text-base-300">${name}</div></div>
@@ -860,7 +860,7 @@ window.TDPMock.add({
     const pageOf = (name) => document.querySelector(`.channel-page[data-channel="${name}"]`);
     // The lists as they are now, without touching what is being typed below them
     function drawLog(name) {
-      const page = pageOf(name), c = channels.list[name], of = c.thread && byId(c, c.thread);
+      const page = pageOf(name), c = channels.list[name], of = c.thread ? byId(c, c.thread) : null;
       if (page) {
         fill(page.querySelector('[data-log="main"]'), channelLog(name, c));
         const thread = page.querySelector('[data-log="thread"]');
