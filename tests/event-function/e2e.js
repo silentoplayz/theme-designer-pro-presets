@@ -13541,7 +13541,7 @@ async function mock(page) {
   let found;
   await waitFor('the preview', async () => {
     for (const frame of page.frames().slice(1).reverse()) {
-      if (await frame.evaluate(() => Boolean(window.__tdpDialogs)).catch(() => false)) { found = frame; return true; }
+      if (await frame.evaluate(() => Boolean(window.__tdpPages && window.innerWidth)).catch(() => false)) { found = frame; return true; }
     }
     return 'no frame';
   });
@@ -13690,11 +13690,14 @@ test('the Controls menu in the website\'s preview stays at its button and inside
     const click = (selector) => preview.evaluate((s) => document.querySelector(s).click(), selector);
     for (const what of ['#chat-controls-button', ...['valves', 'system', 'params', 'params', 'valves'].map((name) => `.cc-sec[data-sec="${name}"] .cc-head`), '.cc-top']) {
       await click(what);
-      const [top, gap] = await preview.evaluate(() => {
-        const [menu, button] = ['controls-pane', 'chat-controls-button'].map((id) => document.getElementById(id).getBoundingClientRect());
-        return [menu.top, button.top - menu.bottom];
+      // The preview can still get its size, which the menu hears of a frame later
+      await waitFor(`the menu at its button after a click on ${what}`, async () => {
+        const [top, gap] = await preview.evaluate(() => {
+          const [menu, button] = ['controls-pane', 'chat-controls-button'].map((id) => document.getElementById(id).getBoundingClientRect());
+          return [menu.top, button.top - menu.bottom];
+        });
+        return (top >= 0 && gap >= 0 && gap <= 8) || `it begins at ${top} and ends ${gap} above its button`;
       });
-      if (top < 0 || gap < 0 || gap > 8) throw new Error(`after a click on ${what} it begins at ${top} and ends ${gap} above its button`);
     }
     expectNoErrors(page);
   } finally {
@@ -13710,7 +13713,7 @@ test('the website\'s documentation draws a diagram once it is near, and keeps it
     for (const loads of [true, false]) {
       let asked = 0;
       const page = await openSite(async (context) => {
-        await context.route('https://cdnjs.cloudflare.com/**', (r) => {
+        await context.route('**/assets/vendor/*', (r) => {
           const url = r.request().url();
           // Small stand-ins for the libraries: what is tested is this site's part
           if (/marked/.test(url)) return r.fulfill(text('window.marked = { parse: (md) => md };'));
@@ -13720,8 +13723,6 @@ test('the website\'s documentation draws a diagram once it is near, and keeps it
         });
         const page = `<h2>Top</h2><p style="height: 4000px">Text</p><h2>How it works</h2><pre><code class="language-mermaid">${diagram.replace(/</g, '&lt;')}</code></pre><pre><code class="language-js">let a;</code></pre>`;
         await context.route(RAW + '**', (r) => r.fulfill(text(/event-function/.test(r.request().url()) ? page : '<h2>No diagram</h2>')));
-        // The stand-in isn't the library its address and hash name
-        await context.addInitScript(() => Object.defineProperty(HTMLScriptElement.prototype, 'integrity', { set() {} }));
       });
       await page.goto(home + 'docs/');
       await page.waitForSelector('#doc-content pre', { state: 'attached', timeout: WAIT_MS });

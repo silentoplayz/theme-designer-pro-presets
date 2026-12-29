@@ -12,6 +12,7 @@
  *   t.mock()            the mock's frame, once it is ready. Ask again after a rebuild
  *   t.open(name, params) opens a page of the mock and returns the frame
  *   t.mode('light')     picks a mode, which builds the frame anew
+ *   t.rebuilt(what, fn) does what builds the frame anew, waits for that and returns it
  *   t.until(what, fn)   waits until fn returns true, and says what it returned last
  *   t.is(what, got, want)
  *   t.contents          what docs/assets/mock/contents/ holds, as the mock is given it
@@ -80,13 +81,13 @@ async function setUp(browser, base, size) {
   return {
     page, mock, until, errors, context, contents,
     async open(name, params) { const frame = await mock(); await frame.evaluate(([n, p]) => { window.__tdpPages.open(n, p); }, [name, params]); return frame; },
-    async mode(key) {
-      const before = await mock();
-      await before.evaluate(() => { window.__old = true; });
-      await page.locator(`button[data-mode="${key}"]`).first().click();
-      await until('the frame of the new mode', async () => (await (await mock()).evaluate(() => !window.__old)) || 'the old one');
+    async rebuilt(what, change) {
+      await (await mock()).evaluate(() => { window.__old = true; });
+      await change();
+      await until(what, async () => (await (await mock()).evaluate(() => !window.__old)) || 'the old one');
       return mock();
     },
+    mode(key) { return this.rebuilt('the frame of the new mode', () => page.locator(`button[data-mode="${key}"]`).first().click()); },
     is(what, got, want) { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); },
   };
 }
