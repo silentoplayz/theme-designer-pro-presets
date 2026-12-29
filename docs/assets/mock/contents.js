@@ -6914,6 +6914,74 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "name": "Presets repo",
+   "of": "Company server",
+   "by": "You",
+   "scope": "",
+   "image": "",
+   "cpu": "1",
+   "memory": "1Gi",
+   "storage": "",
+   "startDir": "theme-designer-pro-presets",
+   "repo": true,
+   "instances": [
+    {
+     "name": "Presets repo",
+     "running": true
+    }
+   ],
+   "system": {
+    "host": "theme-designer-pro-presets",
+    "os": "Linux",
+    "arch": "x86_64",
+    "cores": 1,
+    "cpu": 2,
+    "memory": [
+     0.2,
+     1
+    ],
+    "disk": [
+     0.3,
+     10
+    ],
+    "up": 27540,
+    "ip": "10.0.4.18"
+   },
+   "sessions": [],
+   "processes": [
+    [
+     "open-terminal",
+     1,
+     84
+    ],
+    [
+     "bash",
+     0,
+     4
+    ]
+   ],
+   "git": [
+    [
+     "github.com",
+     ""
+    ]
+   ],
+   "commits": [
+    "",
+    ""
+   ],
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read",
+     "team:motion": "read",
+     "team:support": "read"
+    }
+   },
+   "files": []
+  },
+  {
    "name": "Theme tests",
    "of": "Company server",
    "by": "You",
@@ -7095,6 +7163,33 @@ window.TDPMock.contents = {
      "path": ".bashrc",
      "age": 57600,
      "text": "alias ll='ls -la'\nexport EDITOR=nano\n"
+    },
+    {
+     "path": "handover/for-newcomers.pptx",
+     "age": 7200,
+     "text": "# Theme Designer Pro\n\nTen minutes for everybody who is new here\n\n# Two kinds of themes\n\n- The instance theme is for everyone, and admins make it\n- A personal theme is yours alone, and covers the instance theme\n- Both are under Settings, in the Themes tab\n\n# Your first theme\n\n1. Open your personal designer\n2. Pick a hue, and keep the chroma low\n3. Look at Dark and at Light\n4. Save it to the gallery\n\n# Good to know\n\n- The gallery on the website has themes to start from\n- Animations run in your browser, not on the server\n- Undo takes back the last change\n\n# Where to ask\n\n- The help channel, for anything that looks wrong\n- The design channel, for colors and ideas\n- The Library has a guide called Start here\n",
+     "comments": [
+      {
+       "who": "Sofia Rossi",
+       "age": 7200,
+       "text": "Can we say how low? I took 80 on my first day.",
+       "replies": [
+        {
+         "who": "Leah Novak",
+         "age": 7200,
+         "text": "Under 20 is a good start. I'll say it out loud, the slide is full enough."
+        }
+       ],
+       "quote": "keep the chroma low"
+      },
+      {
+       "who": "Jonas Weber",
+       "age": 5760,
+       "text": "Somebody asks this every time. Thanks for adding it.",
+       "replies": [],
+       "quote": "not on the server"
+      }
+     ]
     },
     {
      "path": "handover/update.pdf",

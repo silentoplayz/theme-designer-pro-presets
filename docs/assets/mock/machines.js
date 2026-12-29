@@ -2,7 +2,7 @@
 /**
  * What the menu of a machine opens, after chat/MessageInput/MachineItemMenu.svelte, MachineFilesModal,
  * MachineSettingsModal, UserMachinesModal and chat/FileNav/ of Open WebUI 0.14.3: its files, with the
- * comments inside of Word, Excel and PDF files, its Settings, and Restart, Stop and Start.
+ * comments inside of Word, Excel, PowerPoint and PDF files, its Settings, and Restart, Stop and Start.
  * What is on the machines comes from contents/machines/.
  *
  *   T.machines.all()             the machines one can pick: { name, id, server }
@@ -29,6 +29,9 @@ window.TDPMock.add({
     newdir: '<path d="m13.06 6.31-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/><path d="M12 10.5v6m3-3H9"/>',
     folder: '<path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/>',
     trash: '<path d="M20 9L18.005 20.3463C17.8369 21.3026 17.0062 22 16.0353 22H7.96474C6.99379 22 6.1631 21.3026 5.99496 20.3463L4 9"/><path d="M21 6L15.375 6M3 6L8.625 6M8.625 6V4C8.625 2.89543 9.52043 2 10.625 2H13.375C14.4796 2 15.375 2.89543 15.375 4V6M8.625 6L15.375 6"/>',
+    split: '<path d="M3 20.4V3.6C3 3.26863 3.26863 3 3.6 3H20.4C20.7314 3 21 3.26863 21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z"/><path d="M12 3V21"/>',
+    swap: '<path d="M7.5 4.5L4.5 7.5L7.5 10.5"/><path d="M16.5 13.5L19.5 16.5L16.5 19.5"/><path d="M5 7.5H19.5"/><path d="M19 16.5H4.5"/>',
+    said: '<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z"/>',
     grid: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>', list: '<path d="M8 6H20"/><path d="M4 6.01L4.01 5.99889"/><path d="M4 12.01L4.01 11.9989"/><path d="M4 18.01L4.01 17.9989"/><path d="M8 12H20"/><path d="M8 18H20"/>',
     shell: '<path d="M13 17H20"/><path d="M5 7L10 12L5 17"/>', branch: '<path d="M18 8C19.1046 8 20 7.10457 20 6C20 4.89543 19.1046 4 18 4C16.8954 4 16 4.89543 16 6C16 7.10457 16.8954 8 18 8Z"/><path d="M6 8C7.10457 8 8 7.10457 8 6C8 4.89543 7.10457 4 6 4C4.89543 4 4 4.89543 4 6C4 7.10457 4.89543 8 6 8Z"/><path d="M6 20C7.10457 20 8 19.1046 8 18C8 16.8954 7.10457 16 6 16C4.89543 16 4 16.8954 4 18C4 19.1046 4.89543 20 6 20Z"/><path d="M6 8V16"/><path d="M18 8V9C18 11.2091 16.2091 13 14 13H6"/>',
     pulse: '<path d="M2 12h4l3-8 6 16 3-8h4"/>', restart: '<path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
@@ -49,6 +52,31 @@ window.TDPMock.add({
 .doc-paper.pdf { font-family: Helvetica, Arial, sans-serif; font-size: 14px; }
 .doc-said { background: rgba(250,204,21,.20); border-bottom: 1px solid rgba(180,130,30,.55); border-radius: 2px; cursor: help; }
 .doc-said:focus-visible { outline: 2px solid #b4821e; }
+.file-over { background: rgb(59 130 246 / 15%) !important; box-shadow: inset 0 0 0 2px rgb(59 130 246 / 60%); }
+.file-tick { flex-shrink: 0; } .grid .file-tick { position: absolute; top: 0.375rem; left: 0.375rem; z-index: 10; margin: 0; }
+.file-band { position: fixed; z-index: 10002; pointer-events: none; border: 1px solid rgb(59 130 246 / 70%); background: rgb(59 130 246 / 10%); }
+.file-load { position: fixed; top: -1000px; left: -1000px; padding: 0.25rem 0.625rem; border-radius: 0.5rem; background: #374151; color: #fff; font-size: 0.75rem; white-space: nowrap; }
+.file-glance { position: fixed; z-index: 10001; width: 20rem; max-width: calc(100vw - 1.5rem); overflow: hidden; pointer-events: none; }
+.file-glance .doc-desk { padding: 0.5rem; overflow: hidden; } .file-glance .doc-desk + div, .file-glance .slides-list, .file-glance .slides-bar { display: none !important; }
+.file-glance .slides { grid-template-columns: minmax(0, 1fr); } .file-glance .slides-stage { padding: 0.5rem; }
+.file-glance pre { white-space: pre-wrap; overflow-wrap: anywhere; } .file-glance table { font-size: 0.625rem; } .file-glance td { padding: 1px 6px 1px 0; white-space: nowrap; }
+.slides { position: relative; display: grid; grid-template-columns: 9rem minmax(0, 1fr); height: 100%; outline: none; }
+.slides-list { overflow-y: auto; padding: 0.75rem 0.5rem 4rem; }
+.slides-stage { min-width: 0; min-height: 0; overflow: auto; display: grid; padding: 1rem 1.5rem 3.75rem; container-type: size; }
+.slides-stage > .slide { margin: auto; width: calc(min(100cqw, 100cqh * 16 / 9) * var(--zoom, 1)); }
+.file-glance .slides-stage > .slide { width: 100%; }
+.slide { container-type: inline-size; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.375rem; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 8%); }
+.slide-face { position: relative; height: 100%; padding: 6cqw 7cqw; border-left: 1.2cqw solid #2563eb; color: #111827; font-family: Calibri, Carlito, Arial, sans-serif; font-size: 2.5cqw; line-height: 1.3; }
+.slide-face.first { display: flex; flex-direction: column; justify-content: center; }
+.slide-face h1 { margin: 0 0 3cqw; font-size: 4.17cqw; font-weight: 600; line-height: 1.15; } .slide-face.first h1 { font-size: 5.6cqw; margin-bottom: 1.5cqw; }
+.slide-face :is(ul, ol) { margin: 0; padding-left: 3.4cqw; } .slide-face ul { list-style: disc; } .slide-face ol { list-style: decimal; } .slide-face li { margin: 0 0 1.4cqw; } .slide-face p { margin: 0 0 1.4cqw; }
+.slide-said { position: relative; } .slide-said button { position: absolute; left: 0.25rem; top: 50%; transform: translateY(-50%); }
+.diff-view { width: min(80rem, calc(100vw - 2rem)); height: min(46rem, calc(100dvh - 2rem)); }
+.diff-lines { font: 0.75rem/1.64 ui-monospace, SFMono-Regular, Menlo, monospace; } .diff-all { width: max-content; min-width: 100%; } .diff-all.split { width: 100%; }
+.diff-row { display: grid; grid-template-columns: 2.75rem 2.75rem 1.25rem auto; min-height: 1.64em; } .split .diff-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.diff-half { display: grid; grid-template-columns: 2.75rem 1.25rem minmax(0, 1fr); } .diff-half + .diff-half { border-left: 1px solid rgb(128 128 128 / 15%); }
+.diff-lines .n { user-select: none; padding: 0 0.5rem; text-align: right; color: var(--color-base-400); } .diff-lines .m { user-select: none; text-align: center; } .diff-lines .c { white-space: pre; padding-right: 0.5rem; } .split .c { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-lines .added { background: rgb(34 197 94 / 15%); box-shadow: inset 3px 0 0 #22c55e; } .diff-lines .removed { background: rgb(239 68 68 / 13%); box-shadow: inset 3px 0 0 #ef4444; } .diff-lines .added mark { background: rgb(34 197 94 / 35%); color: inherit; } .diff-lines .removed mark { background: rgb(239 68 68 / 32%); color: inherit; }
 .doc-card .part + .part { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(0 0 0 / 5%); }
 .dark .doc-card .part + .part { border-color: rgb(255 255 255 / 10%); }
 .sheet-view { flex: 1; min-height: 0; overflow: auto; background: #fff; color: #202124; }
@@ -121,7 +149,7 @@ window.TDPMock.add({
     // ── Windows. A question takes the place of one, so each can be opened again as it was ──
 
     let view = null;
-    const show = (next, content, cls) => { const box = T.modal(content, cls, () => { if (view === next) { view = null; st.open = null; hush(); T.save(); } }); view = next; st.open = next.keep; T.save(); return box; };
+    const show = (next, content, cls) => { const box = T.modal(content, cls, () => { if (next.unglance) next.unglance(); if (view === next) { view = null; st.open = null; hush(); T.save(); } }); view = next; st.open = next.keep; T.save(); return box; };
     const CLOSE = html`<button type="button" aria-label="Close" data-close class="shrink-0 text-base-500 hover:text-base-900 dark:hover:text-base-100">${icon('x', 'size-4')}</button>`;
     const PANEL = 'm-auto rounded-3xl bg-base-0 text-base-900 dark:bg-base-900 dark:text-base-100 border border-base-0 dark:border-base-850 shadow-3xl';
     const QUIET = 'flex size-6 shrink-0 items-center justify-center rounded-lg text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-200';
@@ -256,8 +284,21 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
 
     // ── Its files. A folder is a path that ends with / ──
 
+    // The one that is this repository. GitHub says what is in it, so it is never older than that, and only to read
+    let repo = null;
+    const isRepo = (name) => !!(given(name) || {}).repo;
+    const readRepo = () => T.latest('', 'repo').then((list) => {
+      const out = {};
+      list.forEach(([path, size]) => { path.split('/').slice(0, -1).forEach((_, i, parts) => { out[parts.slice(0, i + 1).join('/') + '/'] ||= { at: 0 }; }); out[path] = { at: 0, size, source: path }; });
+      repo = out;
+    });
+    const isPicture = (path) => /\.(png|jpe?g|gif|webp|svg|ico|avif)$/i.test(path), isBinary = (path) => isPicture(path) || /\.(woff2?|ttf|zip|pdf|mp4|webm)$/i.test(path), HUGE = 1.5e6;
+    const TYPES = { svg: 'image/svg+xml', ico: 'image/x-icon', jpg: 'image/jpeg' }, picture = (path) => T.latest(path, 'bytes').then((bytes1) => new Promise((done) => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(new Blob([bytes1], { type: TYPES[endOf(path)] || 'image/' + endOf(path) })); }));
+    const onGitHub = (path) => T.go('/site/' + (isDir(path) || !path ? 'dir/' : 'file/') + path.replace(/\/$/, ''));
+
     function disk(name) {
       const id = machine(name).id, it = given(name);
+      if (isRepo(name)) return repo;
       if (st.disks[id]) return st.disks[id];
       if (!it && !ownOf(name)) return null;
       const now = Date.now(), out = st.disks[id] = {};
@@ -271,20 +312,21 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
     const nameOf = (path) => path.replace(/\/$/, '').split('/').pop(), dirOf = (path) => path.replace(/[^/]+\/?$/, ''), isDir = (path) => path.endsWith('/'), endOf = (path) => (/\.(\w+)$/.exec(path) || ['', ''])[1].toLowerCase();
     // Badges, pictures and links to files beside it lead nowhere in here
     const simple = (text) => text.replace(/<[^>\n]+>/g, '').replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\((?!https?:)[^)]*\)/g, '$1').replace(/^(-{3,}|\s*[·|]\s*)$/gm, '').replace(/\n{3,}/g, '\n\n');
-    const isOffice = (path) => /\.(docx|xlsx|pdf)$/i.test(path);
+    const isOffice = (path) => /\.(docx|xlsx|pptx|pdf)$/i.test(path);
     const bytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
     const textOf = (file) => (file.text === undefined ? T.latest(file.source) : Promise.resolve(file.text));
-    const madeOf = (path, file) => (isOffice(path) && !file.blob ? { docx, xlsx, pdf }[endOf(path)](file) : file.text);
-    const sizeOf = (path, file) => { if (file.text === undefined) return null; const whole = madeOf(path, file); return whole instanceof Blob ? whole.size : new TextEncoder().encode(whole).length; };
+    const madeOf = (path, file) => (isOffice(path) && !file.blob ? { docx, xlsx, pptx, pdf }[endOf(path)](file) : file.text);
+    const sizeOf = (path, file) => { if (file.size !== undefined) return file.size; if (file.text === undefined) return null; const whole = madeOf(path, file); return whole instanceof Blob ? whole.size : new TextEncoder().encode(whole).length; };
     const sizes = new Map(), sizeNow = (path, file) => { const key = path + '\n' + file.text; if (!sizes.has(key)) sizes.set(key, sizeOf(path, file)); return sizes.get(key); };
 
-    function files(name, open = '') {
-      const all = disk(name), nav = { dir: open ? dirOf(open) : '', file: open || null, back: [], next: [], wide: new Set(), seek: null, naming: null, raw: false, sheet: 0, zoom: 1 };
+    function files(name, open = '', was = {}) {
+      const fixed = isRepo(name), all = disk(name), nav = { dir: open ? dirOf(open) : '', file: open || null, back: [], next: [], wide: new Set(), seek: null, naming: null, raw: false, sheet: 0, slide: 0, zoom: 1, picked: new Set(), ...was };
       const next = { keep: ['files', name, open] };
-      const box = show(next, html`<div class="${PANEL} machine-files" role="document" aria-label="Files on ${name}"><div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><h2 class="min-w-0 truncate text-sm font-medium">${name}</h2>${CLOSE}</div><div class="flex min-h-0 flex-col" style="height: 70dvh" role="region" aria-label="File browser"><div class="m-0 flex items-center gap-1 px-1 pb-0.5 shrink-0" data-bar></div><div data-seek hidden class="flex h-8 shrink-0 items-center gap-1.5 border-b border-base-200/40 px-3 dark:border-base-850/20">${icon('find', 'size-3 shrink-0 text-base-400')}<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="Search files and contents" aria-label="Search files and contents"></div><div class="flex-1 overflow-y-auto min-h-0 min-w-0" data-list></div></div></div></div>`);
-      const bar = box.querySelector('[data-bar]'), list = box.querySelector('[data-list]'), seek = box.querySelector('[data-seek]'), root = given(name) && !given(name).of ? given(name).system.host : 'home';
+      const box = show(next, html`<div class="${PANEL} machine-files" role="document" aria-label="Files on ${name}"><div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><h2 class="min-w-0 truncate text-sm font-medium">${name}</h2>${CLOSE}</div><div class="flex min-h-0 flex-col" style="height: 70dvh" role="region" aria-label="File browser"><div class="m-0 flex items-center gap-1 px-1 pb-0.5 shrink-0" data-bar></div><div data-seek hidden class="flex h-8 shrink-0 items-center gap-1.5 border-b border-base-200/40 px-3 dark:border-base-850/20">${icon('find', 'size-3 shrink-0 text-base-400')}<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="Search files and contents" aria-label="Search files and contents"></div><div class="flex-1 overflow-y-auto min-h-0 min-w-0" data-list></div><div class="relative z-20 h-0 shrink-0" data-bulk></div></div></div></div>`);
+      const bar = box.querySelector('[data-bar]'), list = box.querySelector('[data-list]'), seek = box.querySelector('[data-seek]'), bulk = box.querySelector('[data-bulk]'), root = given(name) && (fixed || !given(name).of) ? given(name).system.host : 'home';
       let code = null, draft = null;
-      const again = () => { files(name, nav.file || ''); if (!nav.file) go(nav.dir); }, go = (to) => { const now = view && view.go; if (now) now(to); };
+      // A question takes this window's place, so it comes back as it was
+      const again = () => files(name, nav.file || '', { dir: nav.dir, back: nav.back, next: nav.next, wide: nav.wide, picked: new Set([...nav.picked].filter((p) => p in all)) });
       const LINE = 'shrink-0 flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-500 dark:text-base-400 hover:text-base-800 dark:hover:text-base-200 disabled:opacity-30';
       const line = (sign, label, how, off, on) => html`<button type="button" class="${LINE} ${on ? 'text-base-800 dark:text-base-200' : ''}" aria-label="${label}" data-tip="${label}" data-how="${how}"${T.raw((off ? ' disabled' : '') + (on === undefined ? '' : ` aria-pressed="${on}"`))}>${icon(sign, sign === 'refresh' ? 'size-2.5' : 'size-3')}</button>`;
       const here = (dir) => {
@@ -298,22 +340,24 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
         const file = nav.file && all[nav.file], isMd = nav.file && /\.(md|markdown)$/i.test(nav.file), size = file && sizeNow(nav.file, file);
         T.fill(bar, html`<div class="flex shrink-0 items-center gap-0.5 px-1">${line('back', 'Back', 'back', !nav.back.length)}${line('next', 'Forward', 'next', !nav.next.length)}</div>
 <div class="flex items-center gap-1.5 flex-1 min-w-0 overflow-x-auto scrollbar-none">${crumb(root, '', !at.length && !file)}${at.map((part, i) => html`${slash}${crumb(part, at.slice(0, i + 1).join('/') + '/', i === at.length - 1 && !file)}`)}${file && html`${slash}<span class="text-xs shrink-0 p-0 text-base-700 dark:text-base-300">${nameOf(nav.file)}</span>`}</div>
-${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text-base-400/75">${bytes(size)}</span>`}${line('refresh', 'Refresh', 'refresh')}${file ? html`${isMd && html`${line('pencil', 'Editor', 'rich', false, !nav.raw)}${line('code', 'Source', 'raw', false, nav.raw)}`}${!isOffice(nav.file) && line('copy', 'Copy', 'copy')}${line('download', 'Download', 'download')}${(endOf(nav.file) === 'xlsx' || !isOffice(nav.file)) && line('check', 'Save', 'save', draft === null)}` : html`${line('sort', 'Sort', 'sort')}${line('find', 'Search', 'seek')}${line('dots', 'Actions', 'more')}`}`);
+${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text-base-400/75">${bytes(size)}</span>`}${line('refresh', 'Refresh', 'refresh')}${file ? html`${isMd && html`${line('pencil', 'Editor', 'rich', false, !nav.raw)}${line('code', 'Source', 'raw', false, nav.raw)}`}${!isOffice(nav.file) && !(fixed && (isBinary(nav.file) || file.size > HUGE)) && line('copy', 'Copy', 'copy')}${line('download', 'Download', 'download')}${!fixed && (endOf(nav.file) === 'xlsx' || !isOffice(nav.file)) && line('check', 'Save', 'save', draft === null)}` : html`${line('sort', 'Sort', 'sort')}${line('find', 'Search', 'seek')}${line('dots', 'Actions', 'more')}`}`);
       }
       const count = (dir) => { const n = here(dir).length; return n === 1 ? '1 item' : n + ' items'; };
       const naming = (depth, was, wide) => html`<input data-naming class="${wide ? 'w-full min-w-0 text-center rounded ring-1 ring-blue-500' : 'min-w-0 flex-1'} bg-transparent py-0.5 text-xs outline-hidden" value="${was}" placeholder="${nav.naming.dir ? 'Folder name' : 'File name'}" aria-label="${nav.naming.dir ? 'Folder name' : 'File name'}" autocomplete="off">`;
       function row(path, depth) {
         const isIn = isDir(path), renamed = nav.naming && nav.naming.path === path, wide = isIn && nav.wide.has(path), size = isIn ? null : sizeNow(path, all[path]);
-        return html`<li class="group min-w-0" data-file="${path}"><div class="w-full flex items-center transition-colors duration-75 hover:bg-base-100 dark:hover:bg-base-0/10">${isIn ? html`<button type="button" data-wide style="margin-inline-start: ${8 + depth * 16}px" class="me-1.5 flex w-3 shrink-0 items-center self-stretch justify-center text-base-400 dark:text-base-600" aria-label="${wide ? 'Collapse' : 'Expand'}">${icon(wide ? 'down' : 'next', 'size-3')}</button>` : html`<span class="me-1.5 w-3 shrink-0" style="margin-inline-start: ${8 + depth * 16}px"></span>`}${renamed ? html`<div class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pe-2">${tone(path)}${naming(depth, nameOf(path))}</div>` : html`<button type="button" data-open class="flex min-w-0 flex-1 items-center rounded-xl gap-1.5 py-1.5 pe-2 text-start">${tone(path)}<span class="flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-xs text-base-400 shrink-0">${isIn ? count(path) : size !== null && bytes(size)}</span></button>`}<button type="button" data-row-more aria-label="More" class="shrink-0 flex h-5 w-5 items-center justify-center me-1 rounded transition text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-400">${icon('dots', 'size-3')}</button></div></li>${wide && branch(path, depth + 1)}`;
+        return html`<li class="group min-w-0" data-file="${path}"><div class="w-full flex items-center transition-colors duration-75 hover:bg-base-100 dark:hover:bg-base-0/10">${isIn ? html`<button type="button" data-wide style="margin-inline-start: ${8 + depth * 16}px" class="me-1.5 flex w-3 shrink-0 items-center self-stretch justify-center text-base-400 dark:text-base-600" aria-label="${wide ? 'Collapse' : 'Expand'}">${icon(wide ? 'down' : 'next', 'size-3')}</button>` : html`<span class="me-1.5 w-3 shrink-0" style="margin-inline-start: ${8 + depth * 16}px"></span>`}${renamed ? html`<div class="flex min-w-0 flex-1 items-center gap-1.5 py-1 pe-2">${tone(path)}${naming(depth, nameOf(path))}</div>` : html`<button type="button" data-open draggable="true" class="flex min-w-0 flex-1 items-center rounded-xl gap-1.5 py-1.5 pe-2 text-start">${tone(path)}<span class="flex-1 truncate text-xs text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-xs text-base-400 shrink-0">${isIn ? count(path) : size !== null && bytes(size)}</span></button>`}<button type="button" data-row-more aria-label="More" class="shrink-0 flex h-5 w-5 items-center justify-center me-1 rounded transition text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-400">${icon('dots', 'size-3')}</button></div></li>${wide && branch(path, depth + 1)}`;
       }
       const fresh = (depth) => html`<li class="flex h-7 items-center gap-1.5 pe-2" style="padding-inline-start: ${26 + depth * 16}px">${nav.naming.dir ? icon('folder', 'size-3.5') : T.icon('box-file-empty-page', 'size-3.5')}${naming(depth, '')}</li>`;
       const branch = (dir, depth) => html`${nav.naming && !nav.naming.path && nav.naming.in === dir && fresh(depth)}${here(dir).map((path) => row(path, depth))}`;
-      const tile = (path) => html`<li class="group min-w-0 self-start" data-file="${path}"><div class="relative rounded-xl">${nav.naming && nav.naming.path === path ? html`<div class="flex h-24 flex-col items-center gap-1 px-1 py-2">${tone(path)}${naming(0, nameOf(path), true)}</div>` : html`<button type="button" data-open aria-label="${nameOf(path)}" class="flex h-24 w-full min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center"><span class="flex h-10 items-center justify-center [&_svg]:size-8">${tone(path)}</span><span class="w-full truncate text-xs leading-4 text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-[11px] text-base-500 dark:text-base-400">${isDir(path) && count(path)}</span></button>`}<button type="button" data-row-more aria-label="More" class="absolute end-0 top-0 flex h-6 w-6 items-center justify-center rounded text-base-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">${icon('dots', 'size-3')}</button></div></li>`;
+      const tile = (path) => html`<li class="group min-w-0 self-start" data-file="${path}"><div class="relative rounded-xl">${nav.naming && nav.naming.path === path ? html`<div class="flex h-24 flex-col items-center gap-1 px-1 py-2">${tone(path)}${naming(0, nameOf(path), true)}</div>` : html`<button type="button" data-open draggable="true" aria-label="${nameOf(path)}" class="flex h-24 w-full min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-center"><span class="flex h-10 items-center justify-center [&_svg]:size-8">${tone(path)}</span><span class="w-full truncate text-xs leading-4 text-base-800 dark:text-base-200">${nameOf(path)}</span><span class="text-[11px] text-base-500 dark:text-base-400">${isDir(path) && count(path)}</span></button>`}<button type="button" data-row-more aria-label="More" class="absolute end-0 top-0 flex h-6 w-6 items-center justify-center rounded text-base-400 opacity-0 group-hover:opacity-100 focus-visible:opacity-100">${icon('dots', 'size-3')}</button></div></li>`;
       const nothing = (text) => html`<div class="flex h-full items-center justify-center p-6 text-center"><div class="text-xs text-base-400 dark:text-base-500">${text}</div></div>`;
       function drawList() {
         hush();
+        unglance();
+        mark();
         code = null;
-        if (!all) return T.fill(list, nothing(PLACE));
+        if (!all) return T.fill(list, nothing(fixed ? html`<span class="flex items-center gap-2" role="status">${T.icon('spinner', 'size-4')}Reading the repository on GitHub…</span>` : PLACE));
         if (nav.file) return drawFile();
         list.style.overflow = '';
         if (nav.seek !== null && nav.seek.trim()) {
@@ -326,6 +370,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         }
         const rows = here(nav.dir);
         T.fill(list, !rows.length && !nav.naming ? nothing('This folder is empty') : st.view === 'grid' ? html`<ul class="grid gap-1 p-2" style="grid-template-columns: repeat(auto-fill, minmax(min(80px, 100%), 1fr))">${nav.naming && !nav.naming.path && html`<li class="flex h-24 min-w-0 flex-col items-center gap-1 px-1 py-2">${nav.naming.dir ? icon('folder', 'size-8') : T.icon('box-file-empty-page', 'size-8')}${naming(0, '', true)}</li>`}${rows.map(tile)}</ul>` : html`<ul>${branch(nav.dir, 0)}</ul>`);
+        mark();
         const field = list.querySelector('[data-naming]');
         if (field) { field.focus(); const dot = nav.naming.dir ? -1 : field.value.lastIndexOf('.'); field.setSelectionRange(0, dot > 0 ? dot : field.value.length); }
       }
@@ -340,15 +385,18 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       const where = () => ({ dir: nav.dir, file: nav.file });
       function to(path, quiet) {
         if (draft !== null) { const goTo = path; return leave((inner) => inner.to(goTo)); }
+        // It may have been moved or deleted since
+        while (path && !(path in all)) path = dirOf(path);
         if (!quiet) { nav.back.push(where()); nav.next = []; }
-        Object.assign(nav, isDir(path) || !path ? { dir: path, file: null } : { dir: dirOf(path), file: path, raw: false, sheet: 0, zoom: 1 }, { naming: null });
+        Object.assign(nav, isDir(path) || !path ? { dir: path, file: null } : { dir: dirOf(path), file: path, raw: false, sheet: 0, slide: 0, zoom: 1 }, { naming: null, picked: new Set() });
         draft = null;
         draw();
       }
       function drawFile() {
         const path = nav.file, file = all[path];
         list.style.overflow = 'hidden';
-        if (isOffice(path)) return endOf(path) === 'xlsx' ? sheet(list, file, nav, change) : paper(list, file, endOf(path), nav);
+        if (fixed && (isBinary(path) || file.size > HUGE)) return far(path, file);
+        if (isOffice(path)) return endOf(path) === 'xlsx' ? sheet(list, file, nav, change) : endOf(path) === 'pptx' ? slides(list, file, nav) : paper(list, file, endOf(path), nav);
         if (/\.(md|markdown)$/i.test(path) && !nav.raw) {
           T.fill(list, html`<div class="h-full overflow-y-auto px-6 py-4 input-prose text-sm" data-rich>${file.text === undefined && html`<div class="flex justify-center py-6">${T.icon('spinner', 'size-4')}</div>`}</div>`);
           const rich = list.firstElementChild;
@@ -356,72 +404,248 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
           return;
         }
         T.fill(list, html`<div class="h-full min-h-0"></div>`);
-        code = T.code(list.firstElementChild, { text: file.text, source: file.source, kind: /\.py$/.test(path) ? 'python' : 'markdown', label: nameOf(path), hint: '', onLoad: (text) => { file.text = text; drawBar(); }, onInput: (text) => change(text === file.text ? null : text) });
+        code = T.code(list.firstElementChild, { text: file.text, source: file.source, kind: /\.py$/.test(path) ? 'python' : 'markdown', label: nameOf(path), hint: '', onLoad: (text) => { file.text = text; drawBar(); still(); }, onInput: (text) => { if (!fixed) change(text === file.text ? null : text); } });
+        still();
+      }
+      function still() { const field = fixed && list.querySelector('textarea'); if (field) field.readOnly = true; }
+      // A picture as it is, and what is too much for an editor on GitHub alone
+      function far(path, file) {
+        const wait = T.el(html`<div class="flex h-full items-center justify-center p-6 text-center text-xs text-base-500 dark:text-base-400"><div class="flex flex-col items-center gap-2" data-far>${isPicture(path) ? T.icon('spinner', 'size-4') : html`<p>${file.size > HUGE ? `${bytes(file.size)} is too much for this preview` : 'Preview not available'}</p><button type="button" class="underline underline-offset-2" data-github>Open on GitHub</button>`}</div></div>`), inside = wait.firstElementChild;
+        list.replaceChildren(wait);
+        T.on(wait, 'click', '[data-github]', () => onGitHub(path));
+        if (isPicture(path)) picture(path).then((url) => T.fill(inside, html`<img src="${url}" alt="${nameOf(path)}" style="max-width: 100%; max-height: 62dvh">`), () => T.fill(inside, 'GitHub didn’t answer, so the file isn’t here yet.'));
       }
       function save() { const file = all[nav.file]; file.text = draft; file.at = Date.now(); draft = null; T.save(); drawBar(); T.toast('File saved'); }
       const free = (path) => { if (!(path in all) && !(path + '/' in all) && !(path.replace(/\/$/, '') in all)) return true; T.toast(`${nameOf(path)} already exists`, 'error'); return false; };
+      function rename(path, now) {
+        Object.keys(all).filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => { all[now + p.slice(path.length)] = all[p]; delete all[p]; });
+        [nav.wide, nav.picked].forEach((set) => [...set].filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => { set.delete(p); set.add(now + p.slice(path.length)); }));
+      }
       function named(field) {
         const n = nav.naming, text = field.value.trim().replace(/\//g, '');
         if (!n) return;
         nav.naming = null;
         if (text && n.path && text !== nameOf(n.path)) {
           const now = dirOf(n.path) + text + (isDir(n.path) ? '/' : '');
-          if (free(now)) Object.keys(all).filter((p) => p === n.path || (isDir(n.path) && p.startsWith(n.path))).forEach((p) => { all[now + p.slice(n.path.length)] = all[p]; delete all[p]; });
+          if (free(now)) rename(n.path, now);
         } else if (text && !n.path && free(n.in + text)) all[n.in + text + (n.dir ? '/' : '')] = n.dir ? { at: Date.now() } : { at: Date.now(), text: '' };
         draw();
       }
       const start = (dir, isNew) => { if (dir !== nav.dir) nav.wide.add(dir); nav.naming = { in: dir, dir: isNew }; draw(); };
-      function upload(folder) {
-        T.openFiles(async (list) => {
-          const dir = nav.dir;
+      async function take(list, dir) {
           for (const one of list) {
             const text = await one.text().catch(() => null), path = dir + (one.webkitRelativePath || one.name);
             if (text === null || text.includes('\0')) { T.toast(`${one.name}: this preview can only read files with text in them`, 'error'); continue; }
             path.split('/').slice(0, -1).forEach((_, i, parts) => { all[parts.slice(0, i + 1).join('/') + '/'] ||= { at: Date.now() }; });
             all[path] = { at: Date.now(), text };
           }
+          T.save();
           if (box.isConnected) draw();
-        }, { folder });
       }
-      async function download(path) {
+      const upload = (folder) => T.openFiles((list) => take(list, nav.dir), { folder });
+      async function download(path, some) {
         try {
-          if (path && !isDir(path)) { const file = all[path], whole = madeOf(path, { ...file, text: await textOf(file) }); return T.saveFile(nameOf(path), whole, 'text/plain'); }
-          const parts = await Promise.all(Object.keys(all).filter((p) => p.startsWith(path) && !isDir(p)).map(async (p) => { const whole = madeOf(p, { ...all[p], text: await textOf(all[p]) }); return { path: p.slice(path.length), text: whole instanceof Blob ? new Uint8Array(await whole.arrayBuffer()) : whole }; }));
+          const whole = async (p) => { const file = all[p]; if (fixed && isBinary(p)) return T.latest(p, 'bytes'); const made = madeOf(p, { ...file, text: await textOf(file) }); return made instanceof Blob ? new Uint8Array(await made.arrayBuffer()) : made; };
+          if (path && !isDir(path)) { const file = await whole(path); return T.saveFile(nameOf(path), new Blob([file])); }
+          const paths = Object.keys(all).filter((p) => p.startsWith(path) && !isDir(p) && (!some || some.some((one) => p === one || (isDir(one) && p.startsWith(one))))), parts = [];
+          if (paths.length > 20) T.toast('Preparing download...');
+          for (let at = 0; at < paths.length; at += 12) parts.push(...await Promise.all(paths.slice(at, at + 12).map(async (p) => ({ path: p.slice(path.length), text: await whole(p) }))));
           T.saveFile((nameOf(path) || plain(name).replace(/ /g, '-')) + '.zip', T.zip(parts));
         } catch { T.toast('GitHub didn’t answer', 'error'); }
       }
       const sorted = (by, label) => ({ label, value: '', on: st.sort === by, run: () => { if (st.sort === by) st.asc = !st.asc; else Object.assign(st, { sort: by, asc: true }); draw(); } });
       const viewed = (as, label) => ({ label, icon: icon(as, 'size-3.5'), on: st.view === as, run: () => { st.view = as; draw(); } });
-      const remove = (path) => T.confirm(`Delete ${nameOf(path)}?`, 'This action cannot be undone. Do you wish to continue?', () => { Object.keys(all).filter((p) => p === path || (isDir(path) && p.startsWith(path))).forEach((p) => delete all[p]); T.save(); again(); }, again, 'Delete');
+      const drop = (paths) => { Object.keys(all).filter((p) => paths.some((path) => p === path || (isDir(path) && p.startsWith(path)))).forEach((p) => delete all[p]); T.save(); again(); };
+      const remove = (path) => T.confirm(`Delete ${nameOf(path)}?`, 'This action cannot be undone. Do you wish to continue?', () => drop([path]), again, 'Delete');
+      const dropAll = () => { const paths = [...nav.picked]; T.confirm(`Delete ${paths.length} items?`, 'This action cannot be undone. Do you wish to continue?', () => { drop(paths); T.toast(`Deleted ${paths.length} of ${paths.length} items`); }, again, 'Delete'); };
+
+      // ── Several at once (BulkActionBar.svelte): Ctrl or Shift and a click, or a frame around them ──
+
+      let last = null, band = null;
+      const shownNow = () => [...list.querySelectorAll('[data-file]')].map((li) => li.dataset.file);
+      function choose(path, range) {
+        const rows = shownNow(), off = nav.picked.has(path), from = range && !off && rows.includes(last) ? rows.indexOf(last) : rows.indexOf(path), at = rows.indexOf(path);
+        rows.slice(Math.min(from, at), Math.max(from, at) + 1).forEach((p) => (off ? nav.picked.delete(p) : nav.picked.add(p)));
+        if (!range || last === null) last = path;
+        mark();
+      }
+      function mark() {
+        const n = nav.picked.size, two = [...nav.picked], can = n === 2 && !two.some(isDir), at = document.activeElement;
+        list.querySelectorAll('[data-file]').forEach((li) => {
+          const on = nav.picked.has(li.dataset.file), shape = li.firstElementChild, tick = li.querySelector('[data-tick]');
+          (st.view === 'grid' ? ['bg-blue-50', 'dark:bg-blue-500/15'] : ['bg-base-100', 'dark:bg-base-0/8']).forEach((cls) => shape.classList.toggle(cls, on));
+          if (tick && !on) tick.remove();
+          else if (on && !tick) (li.querySelector('[data-open]') || shape).before(T.el(html`<button type="button" role="checkbox" aria-checked="true" data-tick aria-label="Select ${nameOf(li.dataset.file)}" class="file-tick me-1.5 flex size-3 items-center justify-center rounded-[3px] border bg-base-100 border-base-400 text-base-700 dark:bg-base-700 dark:border-base-500 dark:text-base-200">${icon('check', 'size-2')}</button>`));
+        });
+        if (nav.file || nav.seek || !n) { bulk.textContent = ''; return; }
+        const b = (sign, label, how, off) => html`<button type="button" class="flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-300 disabled:opacity-30" data-bulk-do="${how}" data-tip="${label}" aria-label="${label}"${T.raw(off ? ' disabled' : '')}>${icon(sign, 'size-3')}</button>`;
+        const held = bulk.contains(at) && at.dataset.bulkDo;
+        T.fill(bulk, html`<div class="pointer-events-none absolute inset-x-0 flex justify-center px-2" style="bottom: 1rem"><div class="pointer-events-auto min-w-0 rounded-full bg-base-0 shadow-sm ring-1 ring-base-100 dark:bg-base-850 dark:ring-base-800"><div class="flex h-6 shrink-0 items-center gap-1 ps-3 pe-2" role="toolbar" aria-label="Selected files"><span class="text-[0.6875rem] font-normal text-base-600 dark:text-base-400 flex-1 truncate" role="status">${n} selected</span>${b('split', 'Compare', 'compare', !can)}${b('check', 'Select All', 'all')}${b('download', 'Download', 'download')}${b('trash', 'Delete', 'delete', fixed)}${b('x', 'Deselect', 'none')}</div></div></div>`);
+        if (held) bulk.querySelector(`[data-bulk-do="${held}"]`).focus();
+      }
+      const BULK = {
+        compare: () => compare(name, [...nav.picked], again), all: () => { shownNow().forEach((p) => nav.picked.add(p)); mark(); }, none: () => { nav.picked.clear(); mark(); }, delete: dropAll,
+        download: () => { const some = [...nav.picked]; if (some.length === 1 && !isDir(some[0])) download(some[0]); else download(nav.dir, some); },
+      };
+      T.on(bulk, 'click', '[data-bulk-do]', (hit) => BULK[hit.dataset.bulkDo]());
+      function bandStep(e) {
+        if (!band || e.pointerId !== band.id) return;
+        if (!band.el && Math.hypot(e.clientX - band.x, e.clientY - band.y) < 5) return;
+        const at = list.getBoundingClientRect(), k = (n, a, z) => Math.max(a, Math.min(z, n));
+        if (!band.el) { band.el = T.el(html`<div class="file-band" aria-hidden="true"></div>`); document.body.append(band.el); list.setPointerCapture(band.id); }
+        list.scrollTop += e.clientY < at.top + 24 ? -8 : e.clientY > at.bottom - 24 ? 8 : 0;
+        const x = k(e.clientX, at.left, at.right), y = k(e.clientY, at.top, at.bottom), y0 = band.y + band.scroll - list.scrollTop, box1 = { left: Math.min(x, band.x), right: Math.max(x, band.x), top: Math.min(y, y0), bottom: Math.max(y, y0) };
+        Object.assign(band.el.style, { left: box1.left + 'px', width: box1.right - box1.left + 'px', top: Math.max(at.top, box1.top) + 'px', height: Math.max(0, Math.min(at.bottom, box1.bottom) - Math.max(at.top, box1.top)) + 'px' });
+        nav.picked = new Set(band.add ? band.was : []);
+        list.querySelectorAll('[data-file]').forEach((li) => { const r = li.getBoundingClientRect(), p = li.dataset.file; if (r.left >= box1.right || r.right <= box1.left || r.top >= box1.bottom || r.bottom <= box1.top) return; if (band.turn && band.was.has(p)) nav.picked.delete(p); else nav.picked.add(p); });
+        mark();
+      }
+      function bandEnd(back) { if (!band) return; if (back && band.el) { nav.picked = band.was; mark(); } if (band.el) band.el.remove(); band = null; window.removeEventListener('keydown', bandKey, true); }
+      function bandKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); bandEnd(true); } }
+      list.addEventListener('pointerdown', (e) => {
+        if (e.button || !e.isPrimary || e.pointerType === 'touch' || !all || nav.file || nav.seek || nav.naming || e.target.closest('button, input, a, [draggable="true"]') || e.clientX >= list.getBoundingClientRect().left + list.clientWidth) return;
+        e.preventDefault();
+        band = { id: e.pointerId, x: e.clientX, y: e.clientY, scroll: list.scrollTop, was: new Set(nav.picked), add: e.shiftKey || e.ctrlKey || e.metaKey, turn: e.ctrlKey || e.metaKey };
+        window.addEventListener('keydown', bandKey, true);
+      });
+      list.addEventListener('pointermove', bandStep);
+      list.addEventListener('pointerup', () => bandEnd());
+      list.addEventListener('pointercancel', () => bandEnd(true));
+
+      // ── Moving: onto a folder, onto a part of the path above, or beside the rows into the open folder ──
+
+      let moving = null, over = null, opening = 0;
+      const MOVE = 'application/x-machine-file-move';
+      function move(paths, dir) {
+        const roots = paths.filter((p) => p in all && !paths.some((other) => other !== p && isDir(other) && p.startsWith(other)));
+        let moved = 0;
+        for (const p of roots) {
+          const now = dir + nameOf(p) + (isDir(p) ? '/' : '');
+          if (now === p || (isDir(p) && dir.startsWith(p)) || !free(now)) continue;
+          rename(p, now);
+          T.toast(`Moved ${nameOf(p)}`);
+          moved++;
+        }
+        if (moved) { nav.picked.clear(); draw(); }
+      }
+      const light = (el) => { if (over === el) return; clearTimeout(opening); if (over) over.classList.remove('file-over'); over = el; if (el) el.classList.add('file-over'); };
+      // Where it would land: { dir, el }, with an element to light up
+      function target(e) {
+        const at = e.target.nodeType === 1 ? e.target : e.target.parentElement, crumb = at.closest('[data-dir]'), li = at.closest('[data-file]');
+        if (crumb) return { dir: crumb.dataset.dir, el: crumb };
+        if (nav.file || nav.seek || !list.contains(at)) return null;
+        return li && isDir(li.dataset.file) ? { dir: li.dataset.file, el: li.firstElementChild, li } : { dir: nav.dir, el: null };
+      }
+      // The rows stay the ones they are: a drag ends when its own row is drawn anew
+      function unfoldNow(li) {
+        const path = li.dataset.file, fold = li.querySelector('[data-wide]');
+        if (!fold || nav.wide.has(path)) return;
+        nav.wide.add(path);
+        T.fill(fold, icon('down', 'size-3'));
+        fold.setAttribute('aria-label', 'Collapse');
+        li.after(...T.el(html`<ul>${branch(path, (parseInt(fold.style.marginInlineStart) - 8) / 16 + 1)}</ul>`).children);
+        mark();
+      }
+      list.addEventListener('dragstart', (e) => {
+        const li = e.target.closest && e.target.closest('[data-file]');
+        if (!li) return;
+        if (fixed) { e.preventDefault(); return; }
+        const path = li.dataset.file;
+        unglance();
+        moving = nav.picked.has(path) ? [...nav.picked] : [path];
+        e.dataTransfer.setData(MOVE, JSON.stringify({ paths: moving }));
+        e.dataTransfer.effectAllowed = 'move';
+        if (moving.length > 1) { const load = T.el(html`<div class="file-load">${moving.length} items</div>`); document.body.append(load); e.dataTransfer.setDragImage(load, 0, 0); requestAnimationFrame(() => load.remove()); }
+      });
+      list.addEventListener('dragend', () => { moving = null; light(null); });
+      // Chrome says dragover from the second move over an element on. A quick drop comes before that
+      ['dragenter', 'dragover'].forEach((type) => box.addEventListener(type, (e) => {
+        const files1 = e.dataTransfer.types.includes('Files'), to1 = (moving || files1) && all && !fixed && target(e);
+        if (!to1 || (files1 && nav.file)) { light(null); if (type === 'dragover') T.cover(); return; }
+        e.preventDefault();
+        e.stopPropagation();
+        if (files1) { const at = list.getBoundingClientRect(); T.cover({ left: at.left, top: at.top, right: at.right, bottom: at.bottom }, 'box-upload-tray', 'Drop to upload'); return; }
+        const isNew = over !== to1.el;
+        light(to1.el);
+        if (isNew && to1.li && st.view === 'list') opening = setTimeout(() => { if (moving) unfoldNow(to1.li); }, 600);
+      }));
+      box.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !box.contains(e.relatedTarget)) light(null); });
+      box.addEventListener('drop', (e) => {
+        const to1 = all && !fixed && target(e), paths = moving;
+        light(null);
+        moving = null;
+        if (!to1 || (!paths && (nav.file || !e.dataTransfer.files.length))) return;
+        e.preventDefault();
+        e.stopPropagation();
+        T.cover();
+        if (paths) move(paths, to1.dir); else take([...e.dataTransfer.files], nav.dir);
+      });
+
+      // ── A look at a file while the mouse rests on it (FileHoverPreview.svelte) ──
+
+      let glanceSoon = 0, glanced = null;
+      function unglance() { clearTimeout(glanceSoon); if (glanced) glanced.remove(); glanced = null; }
+      function glance(hit) {
+        const path = hit.closest('[data-file]').dataset.file, file = all[path], size = file && sizeNow(path, file);
+        if (!file || !hit.isConnected || moving || band || document.querySelector('.tdp-menu:not([hidden])')) return;
+        const shape = glanced = T.el(html`<div class="owui file-glance rounded-2xl bg-base-0 text-base-900 ring-1 ring-base-1000/5 dark:bg-base-850 dark:text-base-100 dark:ring-base-0/10 shadow-lg" role="tooltip" aria-label="File preview"><div class="flex items-center gap-1.5 border-b border-base-50/60 px-2 py-1.5 dark:border-base-800/25">${tone(path)}<div class="min-w-0 flex-1 truncate text-xs font-normal leading-4">${nameOf(path)}</div>${size !== null && html`<span class="shrink-0 text-[0.625rem] text-base-500 dark:text-base-400">${bytes(size)}</span>`}</div><div class="h-60 overflow-hidden text-xs" inert data-inside></div></div>`), inside = shape.querySelector('[data-inside]');
+        const end = endOf(path);
+        document.body.append(shape);
+        if (end === 'pptx') slides(inside, file, { slide: 0, zoom: 1 });
+        else if (end === 'xlsx') T.fill(inside, html`<div class="p-2"><table>${sheetsOf(file.text)[0].rows.slice(0, 16).map((cells) => html`<tr>${cells.map((cell) => html`<td>${cell}</td>`)}</tr>`)}</table></div>`);
+        else if (isOffice(path)) paper(inside, file, end, { zoom: 0.36 });
+        else if (fixed && (isBinary(path) || file.size > 2e5)) { if (isPicture(path)) picture(path).then((url) => T.fill(inside, html`<div class="flex h-full items-center justify-center p-2"><img src="${url}" alt="" style="max-width: 100%; max-height: 100%"></div>`), () => {}); else T.fill(inside, html`<div class="px-3 py-4 text-xs text-base-500 dark:text-base-400">Preview not available</div>`); }
+        else textOf(file).then((text) => { if (!inside.isConnected) return; const first = text.slice(0, 2400); T.fill(inside, /^(md|markdown)$/.test(end) ? html`<div class="input-prose p-2 text-xs">${T.raw(T.library.toHtml(simple(first)))}</div>` : html`<pre class="p-2 font-mono text-[0.625rem] leading-4">${first}</pre>`); inside.querySelectorAll('img').forEach((img) => img.remove()); }, () => T.fill(inside, html`<div class="px-3 py-4 text-xs text-base-500 dark:text-base-400">Preview not available</div>`));
+        const at = hit.getBoundingClientRect(), size1 = shape.getBoundingClientRect();
+        shape.style.left = Math.max(12, Math.min(innerWidth - size1.width - 12, at.left + at.width / 2 - size1.width / 2)) + 'px';
+        shape.style.top = (at.top - size1.height - 12 >= 8 ? at.top - size1.height - 12 : Math.min(innerHeight - size1.height - 8, at.bottom + 12)) + 'px';
+      }
+      T.on(list, 'pointerover', '[data-open]', (hit, e) => {
+        if (e.pointerType !== 'mouse' || hit.contains(e.relatedTarget)) return;
+        unglance();
+        if (!isDir(hit.closest('[data-file]').dataset.file)) glanceSoon = setTimeout(() => glance(hit), 300);
+      });
+      T.on(list, 'pointerout', '[data-open]', (hit, e) => { if (!hit.contains(e.relatedTarget)) unglance(); });
+      ['pointerdown', 'scroll'].forEach((type) => list.addEventListener(type, unglance, true));
+      next.unglance = unglance;
       const HOW = {
         back: () => { if (draft !== null) return leave((inner) => inner.to(dirOf(nav.file))); const at = nav.back.pop(); nav.next.push(where()); to(at.file || at.dir, true); },
         next: () => { const at = nav.next.pop(); nav.back.push(where()); to(at.file || at.dir, true); },
-        refresh: () => { if (draft === null) draw(); },
+        refresh: () => { if (fixed) sizes.clear(); if (draft === null) draw(); },
         rich: () => { if (draft === null) { nav.raw = false; draw(); } else T.toast('Save the file first', 'error'); }, raw: () => { nav.raw = true; draw(); },
         copy: () => textOf(all[nav.file]).then((text) => T.copy(draft ?? text)), download: () => download(nav.file), save,
         seek: () => { nav.seek = nav.seek === null ? '' : null; draw(); const field = seek.querySelector('input'); field.value = ''; if (nav.seek !== null) field.focus(); },
         sort: (hit) => T.menu(hit, [sorted('name', 'Name'), sorted('size', 'Size'), sorted('date', 'Date Modified')]),
-        more: (hit) => T.menu(hit, [{ label: 'New File', icon: icon('page', 'size-3.5'), run: () => start(nav.dir, false) }, { label: 'New Folder', icon: icon('newdir', 'size-3.5'), run: () => start(nav.dir, true) }, { label: 'Upload', icon: icon('upload', 'size-3.5'), run: () => upload() }, { label: 'Upload Folder', icon: icon('upload', 'size-3.5'), run: () => upload(true) }, { label: 'Download', icon: icon('tray', 'size-3.5'), run: () => download(nav.dir) },
-          { label: st.hidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: icon('eye', 'size-3.5'), run: () => { st.hidden = !st.hidden; draw(); } }, '-', viewed('grid', 'Grid view'), viewed('list', 'List view')]),
+        more: (hit) => T.menu(hit, [...(fixed ? [] : [{ label: 'New File', icon: icon('page', 'size-3.5'), run: () => start(nav.dir, false) }, { label: 'New Folder', icon: icon('newdir', 'size-3.5'), run: () => start(nav.dir, true) }, { label: 'Upload', icon: icon('upload', 'size-3.5'), run: () => upload() }, { label: 'Upload Folder', icon: icon('upload', 'size-3.5'), run: () => upload(true) }]), { label: 'Download', icon: icon('tray', 'size-3.5'), run: () => download(nav.dir) },
+          ...(fixed ? [{ label: 'Open on GitHub', icon: icon('branch', 'size-3.5'), run: () => onGitHub(nav.dir) }] : []), { label: st.hidden ? 'Hide Hidden Files' : 'Show Hidden Files', icon: icon('eye', 'size-3.5'), run: () => { st.hidden = !st.hidden; draw(); } }, '-', viewed('grid', 'Grid view'), viewed('list', 'List view')]),
       };
       T.on(box, 'click', '[data-close]', () => leave(() => T.closeModal()));
       T.on(bar, 'click', '[data-how]', (hit) => HOW[hit.dataset.how](hit));
       T.on(bar, 'click', '[data-dir]', (hit) => to(hit.dataset.dir));
       T.on(list, 'click', '[data-hit]', (hit) => to(hit.dataset.hit));
       T.on(list, 'click', '[data-wide]', (hit) => { const path = hit.closest('[data-file]').dataset.file; if (!nav.wide.delete(path)) nav.wide.add(path); draw(); });
-      T.on(list, 'click', '[data-open]', (hit) => to(hit.closest('[data-file]').dataset.file));
+      T.on(list, 'click', '[data-open]', (hit, e) => { const path = hit.closest('[data-file]').dataset.file; if (e.ctrlKey || e.metaKey || e.shiftKey) choose(path, e.shiftKey); else to(path); });
+      T.on(list, 'click', '[data-tick]', (hit, e) => choose(hit.closest('[data-file]').dataset.file, e.shiftKey));
       T.on(list, 'click', '[data-row-more]', (hit) => {
         const path = hit.closest('[data-file]').dataset.file, isIn = isDir(path), r = (label, sign, run, danger) => ({ label, icon: icon(sign, 'size-3.5'), run, danger });
-        T.menu(hit, [...(isIn ? [r('New Folder', 'newdir', () => start(path, true)), r('New File', 'page', () => start(path, false)), '-', r('Open Folder', 'folder', () => to(path)), ...(st.view === 'list' ? [r(nav.wide.has(path) ? 'Collapse' : 'Expand', nav.wide.has(path) ? 'down' : 'next', () => { if (!nav.wide.delete(path)) nav.wide.add(path); draw(); })] : [])] : [r('Open', 'eye', () => to(path)), r('Download', 'tray', () => download(path))]),
-          r('Copy Path', 'copy', () => T.copy('/home/user/' + path, 'Path copied')), r('Rename', 'pencil', () => { nav.naming = { path, dir: isIn }; draw(); }), r('Delete', 'trash', () => remove(path))]);
+        T.menu(hit, [...(isIn ? [...(fixed ? [] : [r('New Folder', 'newdir', () => start(path, true)), r('New File', 'page', () => start(path, false)), '-']), r('Open Folder', 'folder', () => to(path)), ...(st.view === 'list' ? [r(nav.wide.has(path) ? 'Collapse' : 'Expand', nav.wide.has(path) ? 'down' : 'next', () => { if (!nav.wide.delete(path)) nav.wide.add(path); draw(); })] : [])] : [r('Open', 'eye', () => to(path)), r('Download', 'tray', () => download(path)), r('Select for Compare', 'split', () => { st.beside = [name, path]; }), ...(st.beside && st.beside[0] === name && st.beside[1] !== path && st.beside[1] in all ? [r('Compare with Selected', 'split', () => compare(name, [st.beside[1], path], again))] : [])]),
+          r('Copy Path', 'copy', () => T.copy('/home/user/' + path, 'Path copied')), ...(fixed ? [r('Open on GitHub', 'branch', () => onGitHub(path))] : [r('Rename', 'pencil', () => { nav.naming = { path, dir: isIn }; draw(); }), r('Delete', 'trash', () => remove(path))])]);
       });
       list.addEventListener('keydown', (e) => { if (!e.target.matches('[data-naming]')) return; if (e.key === 'Enter') { e.preventDefault(); named(e.target); } });
       list.addEventListener('focusout', (e) => { if (e.target.matches('[data-naming]') && e.target.isConnected) named(e.target); });
       seek.addEventListener('input', (e) => { nav.seek = e.target.value; drawList(); });
       box.addEventListener('keydown', (e) => { if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (draft !== null) save(); } });
-      Object.assign(next, { escape(field) { if (field.matches('[data-naming]')) { nav.naming = null; draw(); } else if (field.matches('[data-value]')) view.back(); else HOW.seek(); }, go: (dir) => { nav.dir = dir; draw(); }, after: (then) => then({ to: (path) => { nav.back.push({ dir: '', file: null }); to(path, true); } }), typed(text) { draft = text; nav.raw = true; drawList(); if (code) code.set(text); else if (view.sheet) view.sheet(text); drawBar(); } });
-      if (nav.file) nav.back.push({ dir: nav.dir, file: null });
-      if (!all) { T.fill(list, nothing(PLACE)); return; }
+      Object.assign(next, { escape(field) { if (field.matches('[data-naming]')) { nav.naming = null; draw(); } else if (field.matches('[data-value]')) view.back(); else HOW.seek(); }, clear() { if (!nav.picked.size) return false; nav.picked.clear(); mark(); return true; }, after: (then) => then({ to: (path) => { nav.back.push({ dir: '', file: null }); to(path, true); } }), typed(text) { draft = text; nav.raw = true; drawList(); if (code) code.set(text); else if (view.sheet) view.sheet(text); drawBar(); } });
+      if (nav.file && !was.back) nav.back.push({ dir: nav.dir, file: null });
+      if (!all) {
+        drawList();
+        if (fixed) readRepo().then(() => { if (view === next) files(name, open, was); }, () => {
+          if (view !== next) return;
+          T.fill(list, nothing(html`<p role="alert">GitHub didn’t answer, so the files aren’t here yet.</p><button type="button" class="mt-2 underline underline-offset-2" data-again>Try again</button>`));
+          list.querySelector('[data-again]').addEventListener('click', () => files(name, open, was));
+        });
+        return;
+      }
       draw();
     }
 
@@ -475,6 +699,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       const field = document.activeElement, on = view && field && field.matches('.machine-files input');
       if (card) { hush(); return true; }
       if (on && view.escape) { view.escape(field); return true; }
+      if (view && view.clear && view.clear()) return true;
       return !!escape && escape();
     };
 
@@ -537,6 +762,114 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       draw();
     }
 
+    // ── Slides (common/PptxPreview.svelte) ──
+
+    const slidesOf = (text) => text.split(/^# /m).slice(1).map((part) => { const at = part.indexOf('\n'), rows = blocks(at < 0 ? '' : part.slice(at)); return { title: (at < 0 ? part : part.slice(0, at)).trim(), rows }; });
+    function slides(root, file, nav) {
+      const all = slidesOf(file.text), comments = file.comments || [];
+      const marked = (text) => { const c = comments.findIndex((one) => text.includes(one.quote)); if (c < 0) return text; const end = text.indexOf(comments[c].quote) + comments[c].quote.length; return html`${text.slice(0, end)}<span class="slide-said"><button type="button" data-said="${c}" aria-haspopup="dialog" class="flex size-5 items-center justify-center rounded bg-base-0/95 text-base-500 hover:text-base-700 shadow-sm ring-1 ring-base-1000/5 dark:bg-base-850/95 dark:text-base-300" aria-label="Comment: ${comments[c].who}">${icon('said', 'size-3')}</button></span>${text.slice(end)}`; };
+      // The small ones are buttons, and there is no button in a button
+      const face = ({ title, rows }, i, said = (text) => text) => { const kind = rows[0] && rows[0].kind, body = rows.map((b) => (kind === 'p' ? html`<p>${said(b.text)}</p>` : html`<li>${said(b.text)}</li>`)); return html`<div class="slide-face ${i ? '' : 'first'}"><h1>${said(title)}</h1>${kind === 'ol' ? html`<ol>${body}</ol>` : kind === 'li' ? html`<ul>${body}</ul>` : body}</div>`; };
+      const b = 'shrink-0 min-w-7 h-7 inline-flex items-center justify-center p-1.5 rounded-md hover:bg-base-100 dark:hover:bg-base-800 transition text-base-500 dark:text-base-400 disabled:opacity-30';
+      T.fill(root, html`<div class="slides" tabindex="0" role="application" aria-label="Slide preview"><aside class="slides-list scrollbar-thin border-r border-base-50 dark:border-base-850/30" aria-label="Slides">${all.map((one, i) => html`<button type="button" data-slide="${i}" class="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-2 w-full mb-3 p-0 text-left" aria-label="Slide ${i + 1}"><span class="pt-1.5 text-[0.6875rem] font-medium text-right text-base-400 dark:text-base-500">${i + 1}</span><span class="slide block" inert>${face(one, i)}</span></button>`)}</aside><section class="slides-stage"><div class="slide" data-stage></div></section><div class="slides-bar absolute bottom-3 -translate-x-1/2 z-10 flex items-center gap-0.5 rounded-lg bg-base-0/90 dark:bg-base-850/90 shadow-lg border border-base-200/60 dark:border-base-800 px-1 py-0.5" style="left: calc(9rem + (100% - 9rem) / 2)"><button type="button" class="${b}" data-step="-1" aria-label="Previous slide">${icon('back', 'size-3.5')}</button><span class="shrink-0 min-w-12 text-center text-[0.6875rem] text-base-500 dark:text-base-400 tabular-nums" data-at></span><button type="button" class="${b}" data-step="1" aria-label="Next slide">${icon('next', 'size-3.5')}</button><button type="button" class="${b}" data-zoom="-0.25" aria-label="Zoom out">−</button><button type="button" class="${b} min-w-12 text-[0.6875rem]" data-zoom="0" aria-label="Reset zoom"></button><button type="button" class="${b}" data-zoom="0.25" aria-label="Zoom in">+</button></div></div>`);
+      const box = root.firstElementChild, stage = box.querySelector('[data-stage]');
+      function set() {
+        hush();
+        T.fill(stage, face(all[nav.slide], nav.slide, marked));
+        stage.style.setProperty('--zoom', nav.zoom);
+        box.querySelector('[data-at]').textContent = `${nav.slide + 1} / ${all.length}`;
+        box.querySelector('[data-zoom="0"]').textContent = Math.round(nav.zoom * 100) + '%';
+        box.querySelectorAll('[data-slide]').forEach((el, i) => { el.toggleAttribute('aria-current', i === nav.slide); if (i === nav.slide) el.setAttribute('aria-current', 'true'); el.lastElementChild.style.opacity = i === nav.slide ? 1 : 0.55; });
+        box.querySelector('[data-step="-1"]').disabled = !nav.slide;
+        box.querySelector('[data-step="1"]').disabled = nav.slide === all.length - 1;
+      }
+      function turn(i) { const now = Math.max(0, Math.min(all.length - 1, i)); if (now === nav.slide) return; Object.assign(nav, { slide: now, zoom: 1 }); set(); box.querySelector(`[data-slide="${now}"]`).scrollIntoView({ block: 'nearest' }); }
+      T.on(box, 'click', '[data-slide]', (hit) => turn(Number(hit.dataset.slide)));
+      T.on(box, 'click', '[data-step]', (hit) => turn(nav.slide + Number(hit.dataset.step)));
+      T.on(box, 'click', '[data-zoom]', (hit) => { const by = Number(hit.dataset.zoom); nav.zoom = by ? Math.min(4, Math.max(0.25, nav.zoom + by)) : 1; set(); });
+      box.addEventListener('keydown', (e) => { if (e.altKey || e.ctrlKey || e.metaKey || !/^Arrow/.test(e.key)) return; e.preventDefault(); turn(nav.slide + (/Up|Left/.test(e.key) ? -1 : 1)); });
+      let rolled = 0, rolledAt = 0;
+      box.querySelector('.slides-stage').addEventListener('wheel', (e) => {
+        if (e.ctrlKey || nav.zoom > 1) return;
+        e.preventDefault();
+        rolled += e.deltaMode ? e.deltaY * 40 : e.deltaY;
+        if (Math.abs(rolled) < 80 || Date.now() - rolledAt < 450) return;
+        turn(nav.slide + Math.sign(rolled));
+        rolled = 0;
+        rolledAt = Date.now();
+      }, { passive: false });
+      set();
+      sayers(box, '[data-said]', (hit) => comments[hit.dataset.said]);
+    }
+
+    // ── Two files beside each other (FileCompare.svelte) ──
+
+    const wordsIn = (path, text) => (!isOffice(path) ? text.replace(/\n$/, '').split('\n') : endOf(path) === 'xlsx' ? sheetsOf(text).flatMap(({ title, rows }) => [title, ...rows.map((row) => row.join('\t'))]) : endOf(path) === 'pptx' ? slidesOf(text).flatMap(({ title, rows }) => [title, ...rows.map((b1) => b1.text)]) : blocks(text).map((b1) => b1.text));
+    // The longest run of lines that both have, in order. What stands between is taken out or put in
+    function differences(a, b, same) {
+      let from = 0, endA = a.length, endB = b.length;
+      while (from < endA && from < endB && same(a[from], b[from])) from++;
+      while (endA > from && endB > from && same(a[endA - 1], b[endB - 1])) { endA--; endB--; }
+      const n = endA - from, m = endB - from, out = [], push = (type, i, j) => out.push({ type, old: type === 'added' ? '' : i + 1, now: type === 'removed' ? '' : j + 1, text: type === 'added' ? b[j] : a[i], other: type === 'same' ? b[j] : '' });
+      for (let i = 0; i < from; i++) push('same', i, i);
+      if (n * m > 9e6) { for (let i = 0; i < n; i++) push('removed', from + i, 0); for (let j = 0; j < m; j++) push('added', 0, from + j); } else {
+        const long = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+        for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) long[i][j] = same(a[from + i], b[from + j]) ? long[i + 1][j + 1] + 1 : Math.max(long[i + 1][j], long[i][j + 1]);
+        for (let i = 0, j = 0; i < n || j < m;) {
+          if (i < n && j < m && same(a[from + i], b[from + j])) push('same', from + i++, from + j++);
+          else if (i < n && (j === m || long[i + 1][j] >= long[i][j + 1])) push('removed', from + i++, 0);
+          else push('added', 0, from + j++);
+        }
+      }
+      for (let i = endA, j = endB; i < a.length; i++, j++) push('same', i, j);
+      return out;
+    }
+    function compare(name, [left, right], back) {
+      const all = disk(name), next = { keep: ['files', name, ''] };
+      let two = [left, right];
+      const box = T.modal(html`<div class="${PANEL} diff-view overflow-hidden" role="document"><div class="flex h-full min-h-0 flex-col text-xs font-normal text-base-600 dark:text-base-400" data-diff></div></div>`, '', () => { if (view === next) { view = null; setTimeout(back); } }), inside = box.querySelector('[data-diff]');
+      view = next;
+      const line = (sign, label, how) => html`<button type="button" class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-base-400 transition-colors duration-100 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" data-do-diff="${how}" data-tip="${label}" aria-label="${label}">${icon(sign, 'size-3')}</button>`;
+      async function run() {
+        const now = two;
+        T.fill(inside, html`<div class="flex shrink-0 items-center gap-3 px-5 pt-4 pb-2"><h2 class="min-w-0 flex-1 font-medium text-base-900 dark:text-base-100">Compare files</h2>${line('swap', 'Swap', 'swap')}${line('refresh', 'Refresh', 'run')}${line(st.diff === 'split' ? 'split' : 'list', 'Diff settings', 'look')}${CLOSE}</div><div class="grid shrink-0 grid-cols-2 border-b border-base-1000/5 dark:border-base-0/5">${now.map((path) => html`<div class="min-w-0 truncate px-3 py-2 font-normal text-base-700 dark:text-base-300" title="/home/user/${path}">${nameOf(path)}</div>`)}</div><div class="flex min-h-0 flex-1 flex-col" data-result><div class="flex flex-1 items-center justify-center gap-2 p-4" role="status">${T.icon('spinner', 'size-3')}Extracting text and comparing…</div></div>`);
+        const result = inside.querySelector('[data-result]');
+        try {
+          const texts = await Promise.all(now.map((path) => textOf(all[path])));
+          if (!result.isConnected) return;
+          const bare = (text) => (st.blank ? text.replace(/\s+/g, '') : text), lines = differences(wordsIn(now[0], texts[0]), wordsIn(now[1], texts[1]), (x, y) => bare(x) === bare(y));
+          const count = (type) => lines.filter((l) => l.type === type).length, hunks = [];
+          pair(lines);
+          lines.forEach((l, i) => { if (l.type === 'same' && !lines.slice(Math.max(0, i - 3), i + 4).some((near) => near.type !== 'same')) return; const open = hunks.at(-1); if (open && open.end === i - 1) { open.lines.push(l); open.end = i; } else hunks.push({ end: i, lines: [l] }); });
+          const part = (l) => (!l.cut ? l.text : html`${l.text.slice(0, l.cut[0])}<mark>${l.text.slice(l.cut[0], l.cut[1])}</mark>${l.text.slice(l.cut[1])}`), sign = { added: '+', removed: '−', same: ' ' };
+          const half = (l, side) => html`<div class="diff-half ${l ? l.type : ''}"><span class="n">${l && (side ? l.now : l.old)}</span><span class="m" aria-hidden="true">${l && sign[l.type]}</span><span class="c">${l && (side && l.type === 'same' ? l.other : part(l))}</span></div>`;
+          const rows = (hunk) => { if (st.diff !== 'split') return hunk.lines.map((l) => html`<div class="diff-row ${l.type}"><span class="n">${l.old}</span><span class="n">${l.now}</span><span class="m" aria-hidden="true">${sign[l.type]}</span><span class="c">${part(l)}</span></div>`); return groups(hunk.lines).flatMap((g) => (g.same ? [html`<div class="diff-row">${half(g.same, 0)}${half(g.same, 1)}</div>`] : Array.from({ length: Math.max(g.out.length, g.in.length) }, (_, i) => html`<div class="diff-row">${half(g.out[i], 0)}${half(g.in[i], 1)}</div>`))); };
+          const span = (hunk, key) => { const own = hunk.lines.filter((l) => l[key] !== ''); return `${own.length ? own[0][key] : 0},${own.length}`; };
+          T.fill(result, html`<div class="flex shrink-0 items-center gap-2 border-b border-base-1000/5 px-3 py-1 dark:border-base-0/5" aria-live="polite"><span class="text-green-600 dark:text-green-400" role="img" aria-label="${count('added')} added lines">+${count('added')}</span><span class="text-base-500 dark:text-base-400" role="img" aria-label="${count('removed')} removed lines">−${count('removed')}</span>${now.some(isOffice) && html`<span class="ms-auto text-[11px] text-base-400">Text only</span>`}</div>${hunks.length ? html`<div class="diff-lines min-h-0 flex-1 overflow-auto" tabindex="0" role="region" aria-label="File differences"><div class="diff-all ${st.diff === 'split' ? 'split' : ''}">${hunks.map((hunk) => html`<div class="select-none bg-base-1000/[0.025] px-3 text-base-400 dark:bg-base-0/[0.025] dark:text-base-600">@@ -${span(hunk, 'old')} +${span(hunk, 'now')} @@</div>${rows(hunk)}`)}</div></div>` : html`<p class="flex flex-1 items-center justify-center p-4 text-center" role="status">No text differences</p>`}`);
+        } catch (error) { if (result.isConnected) T.fill(result, html`<div class="flex flex-1 flex-col items-center justify-center p-4 text-center" role="alert"><p>GitHub didn’t answer, so there is nothing to compare yet.</p><button type="button" class="mt-2 rounded px-1.5 py-0.5" data-do-diff="run">Retry</button></div>`); }
+      }
+      const looks = (as, label, sign) => ({ label, icon: icon(sign, 'size-3'), on: (st.diff || 'unified') === as, run: () => { st.diff = as; T.save(); run(); } });
+      const HOW = { run, swap: () => { two = [two[1], two[0]]; run(); }, look: (hit) => T.menu(hit, [looks('unified', 'Unified', 'list'), looks('split', 'Split', 'split'), '-', { label: 'Hide whitespace', on: !!st.blank, run: () => { st.blank = !st.blank; T.save(); run(); } }]) };
+      T.on(box, 'click', '[data-do-diff]', (hit) => HOW[hit.dataset.doDiff](hit));
+      T.on(box, 'click', '[data-close]', () => T.closeModal());
+      run();
+    }
+    // Lines taken out and put in at the same place belong together
+    function groups(lines) {
+      const out = [];
+      lines.forEach((l) => { if (l.type === 'same') { out.push({ same: l }); return; } if (!out.length || out.at(-1).same) out.push({ out: [], in: [] }); out.at(-1)[l.type === 'removed' ? 'out' : 'in'].push(l); });
+      return out;
+    }
+    function pair(lines) {
+      groups(lines).forEach((g) => { if (g.same) return; g.out.slice(0, g.in.length).forEach((a, i) => {
+        const b = g.in[i], least = Math.min(a.text.length, b.text.length);
+        let from = 0, end = 0;
+        while (from < least && a.text[from] === b.text[from]) from++;
+        while (end < least - from && a.text.at(-1 - end) === b.text.at(-1 - end)) end++;
+        if (from + end > least * 0.3) { a.cut = [from, a.text.length - end]; b.cut = [from, b.text.length - end]; }
+      }); });
+    }
+
     // ── The same as real files, for a download. The comments are in them too ──
 
     const X = (text) => T.esc(text), HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', iso = (at) => new Date(at).toISOString().slice(0, 19) + 'Z', initials = (who) => who.split(' ').map((part) => part[0]).join('');
@@ -567,6 +900,33 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         { path: 'word/numbering.xml', text: `${HEAD}<w:numbering ${W}>${level(1, 'bullet', '•')}${level(2, 'decimal', '%1.')}<w:num w:numId="1"><w:abstractNumId w:val="1"/></w:num>${nums}</w:numbering>` },
         { path: 'word/comments.xml', text: `${HEAD}<w:comments ${W}>${said.map((c, i) => `<w:comment w:id="${i}" w:author="${X(c.who)}" w:date="${iso(c.at)}" w:initials="${X(initials(c.who))}"><w:p>${run(c.text)}</w:p></w:comment>`).join('')}</w:comments>` },
       ])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+
+    function pptx(file) {
+      const A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="' + OFFICE + '" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', all = slidesOf(file.text), said = flat(file), who = [...new Set(said.map((c) => c.who))];
+      const tree = (shapes) => `<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${shapes}</p:spTree></p:cSld>`, at = (x, y, w, h) => `<a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm>`;
+      const text = (id, name, kind, place, rows, size, anchor) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr/><p:nvPr><p:ph type="${kind}"${kind === 'body' ? ' idx="1"' : ''}/></p:nvPr></p:nvSpPr><p:spPr>${place}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="${anchor}"/><a:lstStyle/>${rows.map((b) => `<a:p><a:pPr${b.kind === 'li' || b.kind === 'ol' ? ' marL="457200" indent="-457200"' : ' marL="0" indent="0"'}><a:spcAft><a:spcPts val="1000"/></a:spcAft>${b.kind === 'li' ? '<a:buFont typeface="Arial"/><a:buChar char="•"/>' : b.kind === 'ol' ? '<a:buFont typeface="+mj-lt"/><a:buAutoNum type="arabicPeriod"/>' : '<a:buNone/>'}</a:pPr><a:r><a:rPr lang="en-US" sz="${size}"${kind === 'title' ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="111827"/></a:solidFill><a:latin typeface="Calibri"/></a:rPr><a:t>${X(b.text)}</a:t></a:r></a:p>`).join('')}</p:txBody></p:sp>`;
+      const bar = `<p:sp><p:nvSpPr><p:cNvPr id="9" name="Bar"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr>${at(0, 0, 146304, 6858000)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="2563EB"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
+      const slide = ({ title, rows }, i) => `${HEAD}<p:sld ${A}>${tree(text(2, 'Title', 'title', at(868680, i ? 640080 : 2286000, 10454640, 914400), [{ text: title }], i ? 4000 : 5400, 'b') + (rows.length ? text(3, 'Text', 'body', at(868680, i ? 1828800 : 3337560, 10454640, i ? 4389120 : 1097280), rows, 2400, 't') : ''))}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+      const inIt = (i) => said.map((c, n) => ({ ...c, n })).filter((c) => [all[i].title, ...all[i].rows.map((b) => b.text)].some((words) => words.includes(c.quote)));
+      const notes = (i) => `${HEAD}<p:cmLst ${A}>${inIt(i).map((c) => `<p:cm authorId="${who.indexOf(c.who)}" dt="${iso(c.at).slice(0, 19)}.000" idx="${c.n + 1}"><p:pos x="5400" y="${1300 + 300 * Math.max(0, all[i].rows.findIndex((b) => b.text.includes(c.quote)))}"/><p:text>${X(c.text)}</p:text></p:cm>`).join('')}</p:cmLst>`;
+      const colors = { dk1: '111827', lt1: 'FFFFFF', dk2: '1F2937', lt2: 'F3F4F6', accent1: '2563EB', accent2: '0EA5E9', accent3: '10B981', accent4: 'F59E0B', accent5: 'EF4444', accent6: '8B5CF6', hlink: '2563EB', folHlink: '8B5CF6' }, fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>', font = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>';
+      const theme = `${HEAD}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">${Object.entries(colors).map(([name, hex]) => `<a:${name}><a:srgbClr val="${hex}"/></a:${name}>`).join('')}</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>${fill.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${`<a:ln w="9525">${fill}</a:ln>`.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${fill.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+      const holders = text(2, 'Title', 'title', at(868680, 640080, 10454640, 914400), [{ text: 'Title' }], 4000, 'b') + text(3, 'Text', 'body', at(868680, 1828800, 10454640, 4389120), [{ text: 'Text' }], 2400, 't');
+      const kinds = [['ppt/presentation.xml', 'presentation.main'], ['ppt/slideMasters/slideMaster1.xml', 'slideMaster'], ['ppt/slideLayouts/slideLayout1.xml', 'slideLayout'], ...(said.length ? [['ppt/commentAuthors.xml', 'commentAuthors']] : []), ...all.map((_, i) => [`ppt/slides/slide${i + 1}.xml`, 'slide']), ...all.map((_, i) => inIt(i).length && [`ppt/comments/comment${i + 1}.xml`, 'comments']).filter(Boolean)].map(([part, type]) => [part, 'presentationml.' + type]);
+      return new Blob([T.zip([
+        { path: '[Content_Types].xml', text: types([...kinds, ['ppt/theme/theme1.xml', 'theme']]) },
+        { path: '_rels/.rels', text: rels([['officeDocument', 'ppt/presentation.xml']]) },
+        { path: 'ppt/presentation.xml', text: `${HEAD}<p:presentation ${A}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${all.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>` },
+        { path: 'ppt/_rels/presentation.xml.rels', text: rels([['slideMaster', 'slideMasters/slideMaster1.xml'], ['theme', 'theme/theme1.xml'], ...all.map((_, i) => ['slide', `slides/slide${i + 1}.xml`]), ...(said.length ? [['commentAuthors', 'commentAuthors.xml']] : [])]) },
+        { path: 'ppt/theme/theme1.xml', text: theme },
+        { path: 'ppt/slideMasters/slideMaster1.xml', text: `${HEAD}<p:sldMaster ${A}>${tree(bar + holders).replace('<p:cSld>', '<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>')}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>` },
+        { path: 'ppt/slideMasters/_rels/slideMaster1.xml.rels', text: rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ['theme', '../theme/theme1.xml']]) },
+        { path: 'ppt/slideLayouts/slideLayout1.xml', text: `${HEAD}<p:sldLayout ${A} type="obj">${tree(holders)}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>` },
+        { path: 'ppt/slideLayouts/_rels/slideLayout1.xml.rels', text: rels([['slideMaster', '../slideMasters/slideMaster1.xml']]) },
+        ...(said.length ? [{ path: 'ppt/commentAuthors.xml', text: `${HEAD}<p:cmAuthorLst ${A}>${who.map((name, i) => `<p:cmAuthor id="${i}" name="${X(name)}" initials="${X(initials(name))}" lastIdx="${said.length}" clrIdx="${i}"/>`).join('')}</p:cmAuthorLst>` }] : []),
+        ...all.flatMap((one, i) => [{ path: `ppt/slides/slide${i + 1}.xml`, text: slide(one, i) }, { path: `ppt/slides/_rels/slide${i + 1}.xml.rels`, text: rels([['slideLayout', '../slideLayouts/slideLayout1.xml'], ...(inIt(i).length ? [['comments', `../comments/comment${i + 1}.xml`]] : [])]) }, ...(inIt(i).length ? [{ path: `ppt/comments/comment${i + 1}.xml`, text: notes(i) }] : [])]),
+      ])], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
     }
 
     function xlsx(file) {
@@ -630,6 +990,6 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
     setTimeout(() => window.dispatchEvent(new Event('tdp:machines')));
     T.machines = { all, more, running, files, settings, manage, canMake: () => links().some((it) => it.server) };
     // What was open before the mode changed
-    if (st.open && machine(st.open[1])) { const [what, name, more1] = st.open; setTimeout(() => (what === 'files' ? files(name, more1 && disk(name)[more1] ? more1 : '') : settings(name, more1))); }
+    if (st.open && machine(st.open[1])) { const [what, name, more1] = st.open; setTimeout(() => (what === 'files' ? files(name, more1 && ((isRepo(name) || disk(name)[more1]) ? more1 : '')) : settings(name, more1))); }
   },
 });

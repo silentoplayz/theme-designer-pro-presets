@@ -65,6 +65,7 @@
     'file-css': line('<path d="M4 3L5.77778 20.0899L12 22L18.2222 20.0899L20 3H4Z"></path><path d="M7 7H16.5L15.5 17L12 18L8.5 17L8.25 14.5"></path><path d="M16 11.5H7.5"></path>'),
     'file-html': line('<path d="M4 3L5.77778 20.0899L12 22L18.2222 20.0899L20 3H4Z"></path><path d="M17 7H7.5L8 11.5H16L15.5 17L12 18L8.5 17L8.25 14.5"></path>'),
     'file-csv': line('<path d="M4 5.6C4 5.26863 4.26863 5 4.6 5H19.4C19.7314 5 20 5.26863 20 5.6V18.4C20 18.7314 19.7314 19 19.4 19H4.6C4.26863 19 4 18.7314 4 18.4V5.6Z"></path><path d="M4 10H20M4 14H20M10 5V19M15 5V19"></path><text x="12" y="13.5" text-anchor="middle" font-size="5" font-weight="700" fill="currentColor" stroke="none">CSV</text>'),
+    'file-pptx': line('<rect x="3" y="4" width="18" height="13" rx="1.5"></rect><path d="M12 17V20M8.5 20.5H15.5"></path><path d="M10.5 13.5V7.5H12.5a1.75 1.75 0 0 1 0 3.5H10.5"></path>'),
     info: line('<path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"></path>'),
     down: line('<path d="m19.5 8.25-7.5 7.5-7.5-7.5"></path>', 2.5),
     compare: line('<path d="M13.8476 13.317L9.50515 18.2798C8.70833 19.1905 7.29167 19.1905 6.49485 18.2798L2.15238 13.317C1.49259 12.563 1.49259 11.437 2.15238 10.683L6.49485 5.72018C7.29167 4.80952 8.70833 4.80952 9.50515 5.72017L13.8476 10.683C14.5074 11.437 14.5074 12.563 13.8476 13.317Z"></path><path d="M13 19L17.8844 13.3016C18.5263 12.5526 18.5263 11.4474 17.8844 10.6984L13 5"></path><path d="M17 19L21.8844 13.3016C22.5263 12.5526 22.5263 11.4474 21.8844 10.6984L17 5"></path>', 2),
@@ -193,7 +194,7 @@
       T.fileKind = fileKind;
       function fileKind(name) {
         const end = name.toLowerCase().split('.').pop();
-        const kinds = { markdown: 'md mdx markdown', pdf: 'pdf', image: 'jpg jpeg png gif webp bmp ico avif tiff', json: 'json jsonc json5', speaker: 'mp3 wav ogg flac m4a aac opus wma', 'page-text': 'txt', js: 'js mjs cjs', css: 'css scss sass less', html: 'html htm', csv: 'csv tsv' };
+        const kinds = { markdown: 'md mdx markdown', pdf: 'pdf', image: 'jpg jpeg png gif webp bmp ico avif tiff', json: 'json jsonc json5', speaker: 'mp3 wav ogg flac m4a aac opus wma', 'page-text': 'txt', js: 'js mjs cjs', css: 'css scss sass less', html: 'html htm', csv: 'csv tsv', pptx: 'pptx' };
         return Object.keys(kinds).find((kind) => kinds[kind].split(' ').includes(end)) || 'empty-page';
       }
 

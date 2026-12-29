@@ -651,17 +651,20 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
 
     // T.latest('launcher/...py') is a promise of that file as it is on GitHub now. The page around has it
+    // T.latest('docs/icon.png', 'bytes') is the same for a file that isn't text, and T.latest('', 'repo') the list of all
+    // files that the repository has, each with its size
     var waiting = {};
-    function latest(source) {
-      waiting[source] = waiting[source] || new Promise(function (done, failed) {
+    function latest(source, kind) {
+      var what = kind || 'code', key = what + ':' + source;
+      waiting[key] = waiting[key] || new Promise(function (done, failed) {
         window.addEventListener('message', function heard(e) {
-          if (e.source !== parent || !e.data || e.data.__tdpPreview !== true || e.data.kind !== 'code' || e.data.source !== source) return;
+          if (e.source !== parent || !e.data || e.data.__tdpPreview !== true || e.data.kind !== what || (what !== 'repo' && e.data.source !== source)) return;
           window.removeEventListener('message', heard);
-          if (e.data.failed) { delete waiting[source]; failed(new Error('no answer from GitHub')); } else done(e.data.text);
+          if (e.data.failed) { delete waiting[key]; failed(new Error('no answer from GitHub')); } else done(what === 'code' ? e.data.text : what === 'repo' ? e.data.files : new Uint8Array(e.data.bytes));
         });
-        tell({ kind: 'code', source: source });
+        tell({ kind: what, source: source });
       });
-      return waiting[source];
+      return waiting[key];
     }
 
     var T = {

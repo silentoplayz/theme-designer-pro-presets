@@ -2899,9 +2899,25 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   // it is the latest there. This page keeps it, as the frame is built anew all the time
   const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || []), ...PAGES.contents.machines.flatMap((it) => it.files), { source: 'event-function/CHANGELOG.md' }, { source: 'launcher/README.md' }].map((it) => it.source).filter(Boolean);
   const code = {};
+  // One of the mock's machines is this repository: GitHub says which files it has now, and those can be asked for too
+  let listed = null;
+  const inRepo = new Set();
+  const listRepo = () => listed = listed || fetch('https://api.github.com/repos/silentoplayz/theme-designer-pro-presets/git/trees/main?recursive=1').then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(({ tree }) => tree.filter((it) => it.type === 'blob').map((it) => { inRepo.add(it.path); return [it.path, it.size]; }));
   window.addEventListener('message', (e) => {
     const d = e.data;
-    if (!d || d.__tdpPreview !== true || d.kind !== 'code' || !SOURCES.includes(d.source)) return;
+    if (!d || d.__tdpPreview !== true) return;
+    if (d.kind === 'repo') {
+      const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'repo' }, data), '*'); } catch (err) {} };
+      listRepo().then((files) => answer({ files }), () => { listed = null; answer({ failed: true }); });
+      return;
+    }
+    if (d.kind === 'bytes' && inRepo.has(d.source)) {
+      const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'bytes', source: d.source }, data), '*'); } catch (err) {} };
+      fetch(window.TDPUI.RAW + d.source.split('/').map(encodeURIComponent).join('/')).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.arrayBuffer(); }).then((bytes) => answer({ bytes }), () => answer({ failed: true }));
+      return;
+    }
+    if (d.kind !== 'code' || !(SOURCES.includes(d.source) || inRepo.has(d.source))) return;
     code[d.source] = code[d.source] || fetch(window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
     const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'code', source: d.source }, data), '*'); } catch (err) {} };
     code[d.source].then((text) => answer({ text }), () => { delete code[d.source]; answer({ failed: true }); });

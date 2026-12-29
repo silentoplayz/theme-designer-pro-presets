@@ -28,6 +28,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 const contents = JSON.parse(/^window\.TDPMock\.contents = ([\s\S]*);$/m.exec(fs.readFileSync(path.join(ROOT, 'docs', 'assets', 'mock', 'contents.js'), 'utf8'))[1]);
 
+let repoFiles = null;
+const REPO_FILES = () => repoFiles ||= require('child_process').execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((file) => file && fs.existsSync(path.join(ROOT, file)));
+
 function serve() {
   const server = http.createServer((req, res) => {
     let file = path.join(ROOT, 'docs', decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -59,6 +62,8 @@ async function setUp(browser, base, size) {
     return fs.existsSync(file) ? route.fulfill({ path: file, headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fulfill({ status: 404, body: '' });
   });
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|raw\.githubusercontent)/, (route) => route.abort());
+  // GitHub's list of the repository, out of the files that are here
+  await context.route('https://api.github.com/repos/silentoplayz/theme-designer-pro-presets/git/trees/**', (route) => route.fulfill({ json: { tree: REPO_FILES().map((file) => ({ type: 'blob', path: file, size: fs.statSync(path.join(ROOT, file)).size })) }, headers: { 'Access-Control-Allow-Origin': '*' } }));
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // 2152398850 is Firefox's number for a download that ended because the page was left

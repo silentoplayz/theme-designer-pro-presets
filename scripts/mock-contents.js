@@ -276,7 +276,7 @@ const machines = fs.readdirSync(path.join(DIR, 'machines')).sort().map((slug) =>
   const ageOf = (name) => minutes(ages[name] || ages[''], `${where}/${name}`);
   for (const one of fs.readdirSync(path.join(DIR, 'machines', slug), { recursive: true, withFileTypes: true })) {
     if (!one.isFile() || one.name === '_machine.json') continue;
-    const full = path.relative(path.join(DIR, 'machines', slug), path.join(one.parentPath, one.name)).split(path.sep).join('/'), name = full.replace(/\.(docx|xlsx|pdf)\.md$/, '.$1');
+    const full = path.relative(path.join(DIR, 'machines', slug), path.join(one.parentPath, one.name)).split(path.sep).join('/'), name = full.replace(/\.(docx|xlsx|pptx|pdf)\.md$/, '.$1');
     if (name === full) { files.push({ path: name, age: ageOf(name), text: read('machines', slug, full) }); continue; }
     const [text, said] = saidIn('\n' + read('machines', slug, full), `${where}/${full}`), age = ageOf(name);
     for (const c of said) {

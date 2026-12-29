@@ -21,14 +21,14 @@ People copy from these files, so everything in them has to be true and has to wo
 | `shared/*.md` | a chat that somebody else shares, in Search under "Shared with you" | `title`, `by`, `days`, `access`. The questions stand under the name in `by` |
 | `tasks/*.md` | a task, its text is the description | `title`, `folder`, `number`, `status`, `priority`, `by`, `for`, `due` in days from today, `tags`, `age`, `made`, `since` for how long it has had its status |
 | `comments/*.md` | what people said about a note, a chat, a canvas or something in the workspace | `on: note start`, `chat first-theme`, `canvas tabs`, `prompts Review my CSS` |
-| `machines/<name>/` | a machine: the files its file browser shows | `_machine.json`: what its Settings say, who may use it, `ages` of its files, and `fromRepo` for files that come from this repository |
+| `machines/<name>/` | a machine: the files its file browser shows | `_machine.json`: what its Settings say, who may use it, `ages` of its files, and `fromRepo` for files that come from this repository. With `repo: true` the machine is this repository: its files are the ones on `main` at the moment, to read only |
 | `teams/*.md` | a team, its text is the description | `name`, `code`, `icon`, `parent`, `private: yes`, `by`, `made`, `owners`, `members`, and `pinned: folder Theme work` from what it has access to |
 
 Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock.
 
 `access` says who may see a thing and who may change it: `private`, or a list such as `public, team Design write, group Reviewers, Mia Chen`. Without `write` they can only read. `public` is everyone who is signed in. The script stops where it is missing. A team's page shows what the team has access to, and the groups are the ones in the mock's Settings: Theme editors and Reviewers.
 
-On a machine, `plan.docx.md`, `plan.xlsx.md` and `plan.pdf.md` are documents written in Markdown, and the mock makes real ones out of them for a download. A sheet is a table under a heading with its name. What people said in a document stands at its end, written as in `comments/`, and the passage of a sheet is a cell, `> Grays!B2`.
+On a machine, `plan.docx.md`, `plan.xlsx.md`, `plan.pdf.md` and `plan.pptx.md` are documents written in Markdown, and the mock makes real ones out of them for a download. A sheet is a table under a heading with its name, and a slide is what stands under a `# ` heading. What people said in a document stands at its end, written as in `comments/`, and the passage of a sheet is a cell, `> Grays!B2`.
 
 `age` and `made` say how long ago something changed and was made: `40m`, `5h`, `12d`. An item with the name of one that `workspace.js` holds adds to that one.
 

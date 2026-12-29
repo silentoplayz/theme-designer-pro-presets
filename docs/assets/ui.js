@@ -366,6 +366,9 @@
       support: 'https://buymeacoffee.com/iamg30',
     };
     if (Object.hasOwn(pages, to)) window.open(pages[to], '_blank', 'noopener');
+    // A file or folder of the repository, as in file/themes/koi_pond.json
+    const [, kind, path] = /^(file|dir)\/([^?#\\]*)$/.exec(to) || [];
+    if (kind && !path.split('/').includes('..')) window.open(`${REPO}/${kind === 'file' ? 'blob' : 'tree'}/main/${path.split('/').map(encodeURIComponent).join('/')}`, '_blank', 'noopener');
   }
 
   const LOAD_FAILED = 'That preset didn\'t load. Check your connection and try again.';
