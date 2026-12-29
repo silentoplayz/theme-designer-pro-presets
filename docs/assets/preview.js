@@ -2858,7 +2858,8 @@ try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e
   function mountMockFrame(stage, srcdoc) {
     const frame = document.createElement('iframe');
     frame.className = 'preview-frame';
-    frame.setAttribute('sandbox', 'allow-scripts');
+    // An artifact in the mock's library can hand out files. No theme's script runs in this document
+    frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
     frame.setAttribute('title', 'Theme preview');
     frame.setAttribute('allowtransparency', 'true');
     frame.srcdoc = srcdoc;

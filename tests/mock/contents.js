@@ -1,4 +1,5 @@
 // What docs/assets/mock/contents/ puts into the mock: its links, canvases, artifacts, channels and folders
+const fs = require('fs');
 const V = '.page-view:not([hidden]) ';
 const follow = (frame, href) => frame.evaluate((to) => {
   const link = Object.assign(document.createElement('a'), { href: to });
@@ -75,6 +76,51 @@ module.exports = {
     t.is('hue, chroma and lightness', [file.dark, file.light].map((m) => [m.h, m.c, m.l]), [[18, 20, 15], [18, 12, 20]]);
     await page.click('#put');
     await t.until('the sliders', async () => (await palette(t)).join() === '18,20,15' || palette(t));
+  },
+  async 'exact brand colors become a custom.css, and an empty one in Dark follows Light'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), css = () => page.textContent('#css');
+    const step = async (where, n) => new RegExp(`^${where.replace(/[.()]/g, '\\$&')} \\{\\n(?:  .*\\n)*?  --app-base-${n}: (#[0-9a-f]{6});`, 'm').exec(await css())[1];
+    const day = 'html:not(.dark)', dim = 'html.dark';
+    for (const [id, hex] of Object.entries({ 'light-side': '#7c3aed', 'light-hover': '#6d28d9', 'light-main': 'fffdf5', 'light-login': '#0b2545', 'dark-main': '#101820' })) await page.fill('#' + id, hex);
+    t.is('Light, as given', [await step(day + ' #sidebar', 50), await step(day + ' #sidebar', 100), await step(day, 0), await step(day + ' #auth-page', 0)], ['#7c3aed', '#6d28d9', '#fffdf5', '#0b2545']);
+    t.is('Dark, as given, and a dark color that stays', [await step(dim, 900), await step(dim + ' #auth-page', 1000)], ['#101820', '#0b2545']);
+    const [side, over] = [await step(dim + ' #sidebar', 950), await step(dim + ' #sidebar', 900)];
+    t.is('the sidebar in Dark', [/^#[0-3]/.test(side), side !== over], [true, true]);
+    // Every step that colors text can be read on every page it is on
+    const poor = await page.evaluate(() => {
+      const bad = [], all = [...document.getElementById('css').textContent.matchAll(/^(html\S*)( #\S+)? \{\n((?:  --app.*\n)+)/gm)];
+      for (const [, mode, area = '', body] of all) {
+        const steps = Object.fromEntries([...body.matchAll(/base-(\d+): (#\w+)/g)].map((m) => [m[1], m[2]])), dark = mode === 'html.dark';
+        const pages = area === ' #sidebar' ? (dark ? [950, 900] : [50, 100]) : area ? [dark ? 1000 : 0] : [dark ? 900 : 0];
+        for (const n of dark ? [0, 50, 100, 200, 300, 400, 500, 600] : [400, 500, 600, 700, 800, 850, 900, 950, 1000]) for (const at of pages) if (ratio(steps[n], steps[at]) < ((dark ? n > 400 : n < 600) ? 3 : 4.5)) bad.push(`${mode}${area} ${n} on ${at}`);
+      }
+      return [all.length, bad];
+    });
+    t.is('rules, and text that is hard to read', poor, [6, []]);
+    t.is('nothing to warn of', await page.locator('#light-says b').count(), 0);
+    await page.fill('#light-hover', '#8b5cf6');
+    t.is('white on it has 4.23', (await page.textContent('#light-says')).includes('hard to read on the sidebar under the mouse (4.23)'), true);
+    await page.fill('#light-side', '');
+    t.is('an emptied field follows the brand color', await step(day + ' #sidebar', 50), await page.getAttribute('#light-side', 'placeholder'));
+  },
+  async 'a logo becomes every file Open WebUI has, in one .zip'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150"><rect width="300" height="150" fill="#e11d48"/></svg>';
+    await page.setInputFiles('#logo', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+    await t.until('the icons', async () => await page.locator('#icons img').count() === 8);
+    const [download] = await Promise.all([t.page.waitForEvent('download'), page.click('#zip')]);
+    t.is('its name', download.suggestedFilename(), 'open-webui-brand.zip');
+    const zip = fs.readFileSync(await download.path()), files = {};
+    for (let at = 0; zip.readUInt32LE(at) === 0x04034b50;) {
+      const size = zip.readUInt32LE(at + 18), name = zip.toString('utf8', at + 30, at + 30 + zip.readUInt16LE(at + 26)), from = at + 30 + name.length;
+      files[name] = zip.subarray(from, from + size);
+      at = from + size;
+    }
+    const wide = (name) => files[name].toString('latin1', 1, 4) === 'PNG' && files[name].readUInt32BE(16) === files[name].readUInt32BE(20) && files[name].readUInt32BE(16);
+    t.is('the pictures', Object.fromEntries(Object.keys(files).filter((n) => n.endsWith('.png')).map((n) => [n, wide(n)])), { 'favicon.png': 512, 'favicon-96x96.png': 96, 'logo.png': 500, 'splash.png': 500, 'splash-dark.png': 500, 'apple-touch-icon.png': 180, 'web-app-manifest-192x192.png': 192, 'web-app-manifest-512x512.png': 512 });
+    t.is('the icon', [files['favicon.ico'].readUInt16LE(2), files['favicon.ico'].readUInt32LE(14) + 22 === files['favicon.ico'].length], [1, true]);
+    t.is('the CSS', files['custom.css'].toString(), await page.textContent('#css'));
   },
   async 'the theme finder narrows down, and a click puts one on'(t) {
     await follow(await t.mock(), '/artifacts/theme-finder');

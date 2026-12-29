@@ -232,7 +232,7 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
       draw(view, params, tab) {
         const it = T.library.find(params.id);
         if (!it) { gone(view); return 'Artifact'; }
-        const root = T.el(html`<div class="flex h-full w-full flex-col"><div class="min-h-0 flex-1"><iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div></div>`), frame = root.querySelector('iframe');
+        const root = T.el(html`<div class="flex h-full w-full flex-col"><div class="min-h-0 flex-1"><iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe></div></div>`), frame = root.querySelector('iframe');
         root.prepend(head(it, tab));
         const tag = 'script';  // this file travels in a script of its own
         frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}</body></html>`;

@@ -1,75 +1,248 @@
 <!--
 title: Brand color to palette
 by: Jonas Weber
-age: 11d
+age: 2d
 made: 171d
 folder: theme-work
 -->
+<style>
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}.fields label{display:grid;gap:4px}.fields .row{gap:6px;flex-wrap:nowrap}.fields input[type=text]{width:100%}
+.look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{display:block;width:40px;height:40px;margin:0 auto 8px;border-radius:50%}
+.icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}
+#css{max-height:260px}
+</style>
 <main>
 <h1>Brand color to palette</h1>
-<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI.</p>
-<p><small>For more than 50 users, check the license first: docs.openwebui.com/license counts an instance in your organization's own colors as branding, which needs an enterprise license.</small></p>
+<p>Give it the color of your company or your project. It works out the hue, chroma and lightness that carry it through Open WebUI, and makes the files for it: a <code>custom.css</code> and your logo in every size.</p>
+<p><small>For more than 50 users, check the license first: docs.openwebui.com/license counts an instance in your organization's own colors or with its logo as branding, which needs an enterprise license.</small></p>
 <div class="row"><input type="color" id="color" aria-label="Your color"><input type="text" id="hex" size="9" aria-label="Your color as hex"><span class="row" id="strength" role="group" aria-label="How strong"><button data-c="8">Hint</button><button data-c="20">Normal</button><button data-c="34">Strong</button></span></div>
-<h2>Dark</h2><div id="dark"></div>
-<h2>Light</h2><div id="light"></div>
-<h2>Take it along</h2>
+<p style="margin-top:10px"><small>Were you given exact colors? Type them in below. A field you leave empty follows your color, and an empty one in Dark follows the color you gave for Light.</small></p>
+<h2>Light</h2><div id="light"></div><div class="fields" data-fields="light"></div><div class="look" id="light-look"></div><p style="margin-top:6px"><small id="light-says"></small></p>
+<h2>Dark</h2><div id="dark"></div><div class="fields" data-fields="dark"></div><div class="look" id="dark-look"></div><p style="margin-top:6px"><small id="dark-says"></small></p>
+<h2>Logo and icons</h2>
+<div class="fields"><label><small>Logo, square if you can (PNG or SVG)</small><input type="file" id="logo" accept="image/*"></label><label><small>Another one for Dark, if it needs it</small><input type="file" id="logo-dark" accept="image/*"></label></div>
+<div class="icons" id="icons"></div>
+<h2>For Open WebUI itself</h2>
+<div class="row"><button id="zip">Download everything (.zip)</button><button id="save-css">Download custom.css</button><button id="copy-css">Copy the CSS</button><small id="said-css" role="status"></small></div>
+<p style="margin-top:8px"><small>Works on Open WebUI 0.14.0 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</small></p>
+<pre class="card" id="css" tabindex="0"></pre>
+<h2>For Theme Designer Pro</h2>
 <div class="row"><button id="put">Put the palette on</button><button id="copy">Copy as a theme file</button><small id="said" role="status"></small></div>
-<p style="margin-top:8px"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It gives your color to links and to the message box while you type. The palette alone sets only the grays.</small></p>
+<p style="margin-top:8px"><small>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files above.</small></p>
 <pre class="card" id="file" tabindex="0"></pre>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
 const STEPS = { 50: 0.98, 100: 0.94, 200: 0.92, 300: 0.85, 400: 0.77, 500: 0.69, 600: 0.51, 700: 0.42, 800: 0.32, 850: 0.27, 900: 0.18, 950: 0.14 };
 const toHex = (rgb) => '#' + rgb.map((v) => Math.min(1, Math.max(0, v))).map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0')).join('');
-function fromOklch(l, c, h) {
-  const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180);
+function fromLab(l, a, b) {
   const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3, M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3, S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
   return [4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S, -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S, -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S];
 }
+const fromOklch = (l, c, h) => fromLab(l, c * Math.cos(h * Math.PI / 180), c * Math.sin(h * Math.PI / 180));
 const linear = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-function toOklch(hex) {
+function toLab(hex) {
   const [r, g, b] = linear(hex), L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const l = 0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, x = 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, y = 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S;
-  return [l, Math.hypot(x, y), (Math.atan2(y, x) * 180 / Math.PI + 360) % 360];
+  return [0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, 1.9779984951 * L - 2.428592205 * M + 0.4505937099 * S, 0.0259040371 * L + 0.7827717662 * M - 0.808675766 * S];
 }
+const toOklch = (hex) => { const [l, a, b] = toLab(hex); return [l, Math.hypot(a, b), (Math.atan2(b, a) * 180 / Math.PI + 360) % 360]; };
+const mix = (over, under, part) => { const a = toLab(over), b = toLab(under); return toHex(fromLab(...a.map((v, i) => v * part + b[i] * (1 - part)))); };
 const bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
 const ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 // Open WebUI shows no accent by itself
 const CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };
 let color = '#7c3aed', chroma = 20;
+const AREAS = { side: 'Sidebar', hover: 'Sidebar, mouse over', main: 'Main background', login: 'Login page' };
+const given = { light: {}, dark: {} };
+const ink = (page) => (ratio('#ffffff', page) > ratio('#000000', page) ? '#ffffff' : '#000000');
+const cut = (n) => (Math.floor(n * 100) / 100).toFixed(2);
 // The color itself where it can be read on the page, else the nearest lightness that can
-function accent(page, up) {
-  const [l, c, h] = toOklch(color);
+function accent(page) {
+  const [l, c, h] = toOklch(color), up = ink(page) === '#ffffff';
   let hex = color;
   for (let i = 0; ratio(hex, page) < 4.5 && i < 100; i++) hex = toHex(fromOklch(l + (up ? 1 : -1) * i / 100, c, h));
   return hex;
 }
-function mode(name, h, c, l) {
-  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));
-  const page = name === 'dark' ? steps[900] : toHex(fromOklch(1, c / 1000, h)), hex = accent(page, name === 'dark');
-  $(name).innerHTML = `<div style="display:flex;border-radius:10px;overflow:hidden">${Object.entries(steps).map(([step, s]) => `<span title="${step}: ${s}" style="flex:1;height:34px;background:${s}"></span>`).join('')}</div>
-    <div class="card row" style="margin-top:8px;background:${page};color:${name === 'dark' ? steps[100] : steps[700]}"><span>Text on your page, <span style="color:${hex};text-decoration:underline">a link in your color</span>, <span style="color:${name === 'dark' ? steps[500] : steps[600]}">and the small print</span></span></div>
-    <p style="margin-top:6px"><small>Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${(Math.floor(ratio(hex, page) * 100) / 100).toFixed(2)}${hex === color ? ', your color as it is' : ', your color ' + (name === 'dark' ? 'lighter' : 'darker') + ', so that it can be read'}.</small></p>`;
-  return { h, c, l, accent: hex };
+// How much of the text color each of Open WebUI's steps has in it, by its own
+// formula for two-color themes. In Light 0 is the page, in Dark 900 is
+const PARTS = {
+  light: { 0: 0, 50: 2, 100: 6, 200: 8, 300: 15, 400: 23, 500: 31, 600: 49, 700: 58, 800: 68, 850: 73, 900: 80, 950: 84, 1000: 100 },
+  dark: { 0: 100, 50: 97.5, 100: 92.5, 200: 90, 300: 81.25, 400: 71.25, 500: 61.25, 600: 38.75, 700: 27.5, 800: 15, 850: 8.75, 900: 0, 950: -20, 1000: -60 },
+};
+// The steps for one area. Those that color text get as much more of it as they need to be read on every one of its pages
+function scale(name, page, others = []) {
+  const text = ink(page), steps = {};
+  for (const [step, percent] of Object.entries(PARTS[name])) {
+    const s = Number(step), need = name === 'light' ? (s >= 600 ? 4.5 : s >= 400 ? 3 : 0) : (s <= 400 ? 4.5 : s <= 600 ? 3 : 0);
+    let part = percent / 100, hex = part < 0 ? mix('#000000', page, -part) : mix(text, page, part);
+    while (need && part < 1 && [page, ...others].some((p) => ratio(hex, p) < need)) { part = Math.min(1, part + 0.02); hex = mix(text, page, part); }
+    steps[step] = hex;
+  }
+  return steps;
 }
+// A color for Light, made dark enough for Dark. One that is dark already stays, and white or a gray says nothing
+function night(hex, to) { const [l, c, h] = toOklch(hex); return l <= 0.35 ? hex : c < 0.02 ? '' : toHex(fromOklch(to, Math.min(c, 0.06), h)); }
+function areas(name, own) {
+  const mine = given[name], day = given.light, dark = name === 'dark';
+  const pick = (key, to, or) => mine[key] || (dark && day[key] && night(day[key], to)) || or;
+  const main = pick('main', 0.2, dark ? own[900] : own.page), side = pick('side', 0.17, dark ? own[950] : own[50]), login = pick('login', 0.17, dark ? own[950] : own.page);
+  // Towards the text, as Open WebUI does, unless that makes the text hard to read
+  const toward = mix(ink(side), side, 0.08), away = mix(ink(side) === '#ffffff' ? '#000000' : '#ffffff', side, 0.12);
+  return { main, side, login, hover: mine.hover || (ratio(ink(side), toward) >= 4.5 ? toward : away) };
+}
+function palette(name, h, c, l) {
+  const steps = Object.fromEntries(Object.entries(STEPS).map(([step, base]) => [step, toHex(fromOklch(Math.max(0, Math.min(0.98, base + l / 100 - 0.2)), c / 1000, h))]));
+  $(name).innerHTML = `<div style="display:flex;border-radius:10px;overflow:hidden">${Object.entries(steps).map(([step, s]) => `<span title="${step}: ${s}" style="flex:1;height:34px;background:${s}"></span>`).join('')}</div>`;
+  return { ...steps, page: toHex(fromOklch(1, c / 1000, h)) };
+}
+function mode(name, h, c, l) {
+  const own = palette(name, h, c, l), at = areas(name, own), dark = name === 'dark', hex = accent(at.main);
+  const main = scale(name, at.main), side = scale(name, at.side, [at.hover]), login = scale(name, at.login);
+  // The step that paints each area is the color asked for, to the digit
+  Object.assign(side, dark ? { 950: at.side, 900: at.hover } : { 50: at.side, 100: at.hover });
+  if (dark) login[1000] = at.login;
+  const strong = dark ? 100 : 700, soft = dark ? 400 : 600;
+  for (const key of Object.keys(AREAS)) {
+    $(`${name}-${key}`).placeholder = at[key];
+    $(`${name}-${key}-color`).value = at[key];
+  }
+  const logo = shown[name] ? `<img src="${shown[name]}" alt="">` : '';
+  $(name + '-look').innerHTML = `<div style="background:${at.side};color:${side[dark ? 300 : 700]}"><div class="item">New Chat</div><div class="item" style="background:${at.hover}">Mouse over</div><div class="item">Search</div><div class="item" style="color:${side[dark ? 500 : 400]}">Yesterday</div></div>
+    <div style="background:${at.main};color:${main[strong]}">Text on your page, <span style="color:${hex};text-decoration:underline">a link in your color</span>, <span style="color:${main[soft]}">and the small print</span></div>
+    <div style="background:${at.login};color:${login[dark ? 100 : 900]};text-align:center">${logo}Sign in<div style="margin-top:8px;height:22px;border-radius:7px;background:${dark ? login[850] : login[50]};border:1px solid ${dark ? login[800] : login[200]}"></div></div>`;
+  const text = dark ? 300 : 700, low = [];
+  for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);
+  $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
+  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, accent: hex, at } };
+}
+const rule = (where, steps) => `${where} {\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\n')}\n}`;
+function sheet(light, dark) {
+  const day = 'html:not(.dark)', dim = 'html.dark';
+  return [
+    '/* custom.css for Open WebUI 0.14.0 or later, made with "Brand color to palette" */',
+    '/* The main area, menus and dialogs */', rule(day, light.main), rule(dim, dark.main),
+    '/* The sidebar. The mouse over a row, and the row that is open: 100 in Light, 900 in Dark */', rule(day + ' #sidebar', light.side), rule(dim + ' #sidebar', dark.side),
+    `${day} #sidebar { background-color: var(--app-base-50); }\n${dim} #sidebar { background-color: var(--app-base-950); }\n${day} #sidebar .selected { background-color: var(--app-base-100); }\n${dim} #sidebar .selected { background-color: var(--app-base-900); }`,
+    '/* The login page, and the logo while Open WebUI loads */', rule(day + ' #auth-page', light.login), rule(dim + ' #auth-page', dark.login),
+    `${day} body #splash-screen { background: ${light.at.login}; }\n${dim} body #splash-screen { background: ${dark.at.login}; }`,
+    '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),
+  ].join('\n\n') + '\n';
+}
+let page = '#ffffff';
 function draw() {
   const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;
   $('color').value = color;
   if (document.activeElement !== $('hex')) $('hex').value = color;
   document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));
   const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);
-  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark, ...CSS }, light: { ...light, ...CSS } }, null, 2);
-  $('put').dataset.go = `/palette/${dark.h}-${dark.c}-${dark.l}`;
+  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);
+  $('css').textContent = sheet(light.css, dark.css);
+  $('put').dataset.go = `/palette/${dark.file.h}-${dark.file.c}-${dark.file.l}`;
+  if (page !== light.css.at.main) { page = light.css.at.main; icons(); }
 }
+for (const box of document.querySelectorAll('[data-fields]')) {
+  const name = box.dataset.fields;
+  box.innerHTML = Object.entries(AREAS).map(([key, label]) => `<div><small>${label}</small><div class="row"><input type="color" id="${name}-${key}-color" aria-label="${label}, ${name}"><input type="text" id="${name}-${key}" aria-label="${label}, ${name}, as hex"></div></div>`).join('');
+  box.oninput = (e) => {
+    const [, key, picked] = e.target.id.split('-'), text = $(`${name}-${key}`), m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());
+    if (picked) text.value = e.target.value;
+    else if (!m && e.target.value.trim()) return;
+    if (m) given[name][key] = '#' + m[1].toLowerCase(); else delete given[name][key];
+    draw();
+  };
+}
+// The files Open WebUI has in its static folder: size, how much of it the logo
+// fills, and whether it needs a background. Phones cut a circle out of the
+// last two, and iPhones show black where the touch icon is see-through
+const ICONS = [['favicon.png', 512], ['favicon-96x96.png', 96], ['logo.png', 500], ['splash.png', 500], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true], ['web-app-manifest-192x192.png', 192, 0.64, true], ['web-app-manifest-512x512.png', 512, 0.64, true]];
+const logos = {}, shown = {};
+let files = [], turn = 0;
+const picture = (img, size, fill = 1, back) => new Promise((done) => {
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = canvas.getContext('2d');
+  if (back) { g.fillStyle = page; g.fillRect(0, 0, size, size); }
+  const w = img.naturalWidth || 512, h = img.naturalHeight || 512, by = size * fill / Math.max(w, h);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (size - w * by) / 2, (size - h * by) / 2, w * by, h * by);
+  canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/png');
+});
+const base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+const asText = (text) => new TextEncoder().encode(text);
+async function icons() {
+  if (!logos.light) return;
+  const mine = ++turn, made = [];
+  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(logos[which] || logos.light, size, fill, back)]);
+  // An .ico may hold a PNG: 6 bytes, 16 about the picture, then the picture
+  const small = await picture(logos.light, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);
+  [[2, 1], [4, 1], [10, 1], [12, 32]].forEach(([at, n]) => view.setUint16(at, n, true));
+  ico[6] = ico[7] = 32;
+  view.setUint32(14, small.length, true);
+  view.setUint32(18, 22, true);
+  ico.set(small, 22);
+  // Browsers that can show it prefer this one, so the old logo would stay in the tab
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,${base64(made[0][1])}"/></svg>`;
+  if (mine !== turn) return;
+  files = [...made, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];
+  $('icons').innerHTML = made.map(([name, bytes], i) => `<figure><img src="data:image/png;base64,${base64(bytes)}" alt=""${ICONS[i][4] ? ' style="background:#000"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';
+}
+for (const [id, which] of [['logo', 'light'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {
+  const file = e.target.files[0], reader = new FileReader();
+  if (!file) return;
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      logos[which] = img;
+      if (which === 'light' || !logos.light) logos.light = img;
+      // The login page has one logo for both modes
+      shown.light = shown.dark = logos.light.src;
+      $('said-css').textContent = '';
+      draw();
+      icons();
+    };
+    img.onerror = () => { $('said-css').textContent = file.name + " can't be read as a picture"; };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+// A .zip without compression, which pictures wouldn't gain from
+const crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+function zip(list) {
+  const parts = [], index = [];
+  let at = 0;
+  for (const [name, bytes] of list) {
+    const title = asText(name), sum = crc(bytes);
+    const about = (size, start) => { const v = new DataView(new ArrayBuffer(size)); v.setUint32(0, start, true); const o = size === 46 ? 6 : 4; v.setUint16(o - (size === 46 ? 2 : 0), 20, true); v.setUint16(o, 20, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, sum, true); v.setUint32(o + 14, bytes.length, true); v.setUint32(o + 18, bytes.length, true); v.setUint16(o + 22, title.length, true); if (size === 46) v.setUint32(42, at, true); return new Uint8Array(v.buffer); };
+    index.push(about(46, 0x02014b50), title);
+    parts.push(about(30, 0x04034b50), title, bytes);
+    at += 30 + title.length + bytes.length;
+  }
+  const end = new DataView(new ArrayBuffer(22)), size = index.reduce((sum, part) => sum + part.length, 0);
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, list.length, true);
+  end.setUint16(10, list.length, true);
+  end.setUint32(12, size, true);
+  end.setUint32(16, at, true);
+  return new Blob([...parts, ...index, end], { type: 'application/zip' });
+}
+function save(name, blob) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));
+$('zip').onclick = async () => {
+  if (logos.light) await icons();
+  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));
+  $('said-css').textContent = logos.light ? '' : 'Without a logo, only the CSS is in it';
+};
 $('color').oninput = (e) => { color = e.target.value; draw(); };
 $('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };
 $('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };
-$('copy').onclick = () => {
+for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-css']]) $(button).onclick = () => {
   const range = document.createRange();
-  range.selectNodeContents($('file'));
+  range.selectNodeContents($(from));
   getSelection().removeAllRanges();
   getSelection().addRange(range);
-  $('said').textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';
+  $(said).textContent = document.execCommand('copy') ? 'Copied' : 'Selected. Press Ctrl+C';
 };
 draw();
 </script>
