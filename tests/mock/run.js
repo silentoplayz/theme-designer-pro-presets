@@ -4,7 +4,7 @@
  * the Studio, in a real browser. They need no Open WebUI.
  *
  *   node tests/mock/run.js [part ...]       all parts, or those named: calendar library
- *   TEST_BROWSER=firefox, PLAYWRIGHT_MODULE=path, HEADED=1
+ *   TEST_BROWSER=firefox, PLAYWRIGHT_MODULE=path, HEADED=1, TEST_TIME=2026-06-17T00:03:00Z
  *
  * Each file beside this one exports tests: { 'what it does': async (t) => { ... } }.
  * A test gets a fresh page:
@@ -64,6 +64,12 @@ async function setUp(browser, base, size) {
   await context.route(/^https?:\/\/(?!127\.0\.0\.1|raw\.githubusercontent)/, (route) => route.abort());
   // GitHub's list of the repository, out of the files that are here
   await context.route('https://api.github.com/repos/silentoplayz/theme-designer-pro-presets/git/trees/**', (route) => route.fulfill({ json: { tree: REPO_FILES().map((file) => ({ type: 'blob', path: file, size: fs.statSync(path.join(ROOT, file)).size })) }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  // TEST_TIME runs everything as if it were that time
+  // (only the date moves: Playwright's own clock would replace the timers and the drawing too)
+  if (process.env.TEST_TIME) await context.addInitScript((by) => {
+    const Real = Date;
+    window.Date = class extends Real { constructor(...args) { super(...(args.length ? args : [Real.now() + by])); } static now() { return Real.now() + by; } };
+  }, new Date(process.env.TEST_TIME) - Date.now());
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // 2152398850 is Firefox's number for a download that ended because the page was left

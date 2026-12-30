@@ -24,7 +24,7 @@ const unzip = (zip) => {
   }
   return files;
 };
-const download = async (t, page) => { const [file] = await Promise.all([t.page.waitForEvent('download'), page.click('#zip')]); return { name: file.suggestedFilename(), files: unzip(fs.readFileSync(await file.path())) }; };
+const download = async (t, page) => { await page.click('[data-who="few"]'); const [file] = await Promise.all([t.page.waitForEvent('download'), page.click('#zip')]); return { name: file.suggestedFilename(), files: unzip(fs.readFileSync(await file.path())) }; };
 // A picture for the logo fields: a box of one color on a see-through canvas
 const pick = async (page, id, color, [w, h], [x, y, bw, bh] = [0, 0, w, h]) => {
   const png = await page.evaluate(([color, w, h, x, y, bw, bh]) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d'); g.fillStyle = color; g.fillRect(x, y, bw, bh); return c.toDataURL().split(',')[1]; }, [color, w, h, x, y, bw, bh]);
@@ -236,7 +236,7 @@ module.exports = {
     await pick(page, '#background', '#16a34a', [600, 300]);
     await t.until('a background', async () => (await page.textContent('#background-drop .name')) === 'picture.png');
     await page.click('#background-drop button');
-    await t.until('none', async () => (await page.isHidden('#license')) && (await page.textContent('#background-says')) === '');
+    await t.until('none', async () => (await page.textContent('#background-says')) === '');
   },
   async 'Put the palette on takes the footers along, on the login page and below the message box, until Start over'(t) {
     let frame = await t.mock();
@@ -330,38 +330,47 @@ module.exports = {
     t.is('all of them', await colors(files), { 'favicon.png': '#e11d48', 'splash.png': '#0b2545', 'splash-dark.png': '#bbf7d0', [SWAP]: '#fde047' });
     t.is('the preview of Dark has it', await page.locator('#dark-login-page img').first().getAttribute('src'), 'data:image/png;base64,' + files[SWAP].toString('base64'));
   },
-  async 'position, background and footers become settings for the license, and only what is filled in'(t) {
+  async 'files are there for up to 50 people, and for more it says who sets a branding up'(t) {
     await follow(await t.mock(), '/artifacts/brand-color');
-    const page = await inner(t), css = () => page.textContent('#css'), settings = async () => JSON.parse(await page.textContent('#settings')).metadata, all = async () => JSON.parse(await page.textContent('#settings'));
-    await page.evaluate(() => document.querySelectorAll('details').forEach((it) => { it.open = true; }));
-    t.is('nothing to say', [await page.isVisible('#license'), /#auth-page #logo/.test(await css())], [false, false]);
+    const page = await inner(t), files = () => page.locator('[data-files]').evaluateAll((list) => [...new Set(list.map((it) => it.offsetParent !== null))]), says = () => page.textContent('#who-says');
+    t.is('before a choice', [await files(), await page.locator('.stage:visible').count() > 0], [[false], true]);
+    await page.click('[data-who="many"]');
+    t.is('more than 50', [await files(), (await says()).includes('need an enterprise license') && (await says()).includes('docs.openwebui.com/enterprise')], [[false], true]);
+    await page.click('[data-who="few"]');
+    t.is('up to 50', [await files(), (await says()).includes('If more people join')], [[true], true]);
+    await page.click('[data-who="many"]');
+    t.is('and back', await files(), [false]);
+  },
+  // This page is for everyone, so nothing of these may be in what it gives out
+  async 'what comes with an enterprise license is only a preview'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), css = () => page.textContent('#css'), plain = await css();
     await page.fill('#name', '  Example  "Chat" ');
-    t.is('a name stands beside the metadata, as Open WebUI reads it', [await all(), await page.isVisible('#name-says')], [{ name: 'Example "Chat"' }, true]);
-    t.is('it is in the preview', await page.locator('.stage').evaluateAll((list) => list.filter((it) => it.textContent.includes('Example "Chat"')).length), 4);
+    t.is('the name is in the preview', await page.locator('.stage').evaluateAll((list) => list.filter((it) => it.textContent.includes('Example "Chat"')).length), 4);
     await page.selectOption('#position', 'center');
-    t.is('both', await all(), { name: 'Example "Chat"', metadata: { auth_logo_position: 'center' } });
-    await page.fill('#name', '');
-    t.is('the center', [await settings(), await css().then((it) => it.includes('#auth-page #logo { border-radius: 0; }'))], [{ auth_logo_position: 'center' }, true]);
-    await page.fill('#size', '10');
-    t.is('a size', /#auth-page #logo \{ width: 10rem; .*border-radius: 0; \}/.test(await css()), true);
-    await page.fill('#size', '6');
-    t.is('the size it comes with', /#logo \{ width/.test(await css()), false);
-    await page.selectOption('#position', 'top-right');
+    await page.fill('#login-text', 'Example footer');
+    await page.fill('#input-text', 'AI can make mistakes.');
+    await pick(page, '#background', '#16a34a', [2400, 1200]);
+    await t.until('the background', () => page.locator('#light-chat, #dark-chat').evaluateAll((list) => list.every((it) => [it, ...it.querySelectorAll('div')].some((d) => /linear-gradient.*url\(/.test(getComputedStyle(d).backgroundImage)))));
+    const { files } = await download(t, page);
+    t.is('none of it is in the files', [Object.keys(files), files['custom.css'].toString() === plain, /Example/.test(await page.textContent('#file'))], [['custom.css'], true, false]);
+  },
+  async 'the size of the login logo goes into the CSS, and the footers say what is wrong with them'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), css = () => page.textContent('#css');
+    t.is('as it comes', (await css()).includes('#auth-page #logo'), false);
     await page.fill('#size', '8');
-    t.is('in a corner it is smaller on phones, and the form starts below', /@media[^{]*\{\n  #auth-page #logo \{ width: 4rem; \}\n  #auth-container > div \{ padding-top: 7\.5rem/.test(await css()), true);
-    await page.selectOption('#position', '');
-    t.is('the first choice is no setting', await page.isVisible('#license'), false);
-    for (const [text, link, md] of [
-      ['© 2026 Example', '', '© 2026 Example'], ['Help', 'example.com/a_(b)', '[Help](https://example.com/a_%28b%29)'], ['[A] *b* $1 \\(c\\)', 'http://example.com', '[&#91;A&#93; &#42;b&#42; &#36;1 &#92;(c&#92;)](http://example.com/)'],
-      ['# 1', '', '&#35; 1'], ['2026. All', '', '2026&#46; All'], ['Help', 'javascript:alert(1)', 'Help'], ['Help', 'mailto:a@example.test', 'Help'], ['Help', 'localhost:8080', '[Help](https://localhost:8080/)'],
-    ]) {
-      await page.fill('#login-text', text);
+    t.is('a size', /#auth-page #logo \{ width: 8rem; .*border-radius: 0; \}/.test(await css()), true);
+    t.is('on phones it is smaller, and the form starts below', /@media[^{]*\{\n  #auth-page #logo \{ width: 4rem; \}\n  #auth-container > div \{ padding-top: 7\.5rem/.test(await css()), true);
+    await page.fill('#size', '1.5');
+    t.is('back', (await css()).includes('#auth-page #logo'), false);
+    for (const [link, out] of [['', false], ['example.com/a_(b)', false], ['javascript:alert(1)', true], ['mailto:a@example.test', true], ['localhost:8080', false]]) {
+      await page.fill('#login-text', 'Help');
       await page.fill('#login-link', link);
-      t.is(`${text} ${link}`, await settings(), { login_footer: md });
-      t.is('a link that is left out is said so', (await page.textContent('#login-says')).includes('left out'), md === 'Help');
+      t.is(`a link that is left out is said so: ${link}`, (await page.textContent('#login-says')).includes('left out'), out);
     }
     await page.fill('#login-text', '');
-    t.is('a link alone', [await page.isVisible('#license'), (await page.textContent('#login-says')).includes('Add a text')], [false, true]);
+    t.is('a link alone', (await page.textContent('#login-says')).includes('Add a text'), true);
     const said = () => page.textContent('#input-says');
     await page.fill('#input-text', 'AI can make mistakes.');
     t.is('short', await said(), '');
@@ -371,14 +380,6 @@ module.exports = {
     t.is('too long for phones', (await said()).startsWith('Too long for phones'), true);
     await page.fill('#input-text', 'AI can make mistakes. Please check important information. '.repeat(4));
     t.is('too long', (await said()).startsWith('Too long.'), true);
-    await page.fill('#input-text', 'AI can make mistakes.');
-    await pick(page, '#background', '#16a34a', [2400, 1200]);
-    await t.until('the background', async () => (await page.textContent('#background-says')).startsWith('background.png, 1920 × 960') || page.textContent('#background-says'));
-    t.is('it is in the preview', await page.locator('#light-chat, #dark-chat').evaluateAll((list) => list.map((it) => /linear-gradient\(to top.*url\("data:image\/png/.test(it.innerHTML.replace(/&quot;/g, '"')) || [...it.querySelectorAll('div')].some((d) => /linear-gradient.*url\(/.test(getComputedStyle(d).backgroundImage)))), [true, true]);
-    const { files } = await download(t, page);
-    t.is('the file', [[16, 20].map((at) => files['background.png'].readUInt32BE(at)), JSON.parse(files['metadata.json'].toString())], [[1920, 960], { metadata: { input_footer: 'AI can make mistakes.', background_image_url: '/static/background.png' } }]);
-    await page.click('#copy-settings');
-    await t.until('Copied', async () => (await page.textContent('#said-settings')) !== '');
   },
   async 'the size of the login logo is shown beside its slider, and nothing moves while it is dragged'(t) {
     await follow(await t.mock(), '/artifacts/brand-color');

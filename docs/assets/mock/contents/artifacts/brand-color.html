@@ -35,11 +35,14 @@ aside{position:sticky;top:0;padding:20px 0 12px}aside .line{margin:0 0 10px}asid
 </style>
 <main>
 <div>
-<p>Give it the color of a company or a project, and a logo. It works out the colors that carry it through Open WebUI, and makes the files: a <code>custom.css</code> and the logo in every size. Everything else is optional.</p>
-<p>For more than 50 users, check the license first: docs.openwebui.com/license counts an instance in an organization's own colors or with its logo as branding, which needs an enterprise license.</p>
+<p>Give it the color of a company or a project, and a logo. It works out the colors that carry it through Open WebUI, and makes the files for it: a <code>custom.css</code> and the logo in every size. Everything else is optional.</p>
 
-<section><h2>Name and color</h2>
-<div class="line"><label for="name">Name<small>In the sidebar, on the login page and in the browser tab. Empty: Open WebUI</small></label><input type="text" id="name" style="width:210px" autocomplete="off"></div>
+<section><h2>Who is it for?</h2>
+<div class="line"><div>People who can use the instance<small>Counted over any 30 days, as in Open WebUI's license</small></div><span class="seg" id="who" role="group" aria-label="People who can use the instance"><button data-who="few">Up to 50</button><button data-who="many">More than 50</button></span></div>
+<p class="note" id="who-says" role="status"></p>
+</section>
+
+<section><h2>Color</h2>
 <div class="line"><label for="hex">Brand color</label><div class="side"><input type="color" id="color" aria-label="Your color"><input type="text" id="hex" size="9" aria-label="Your color as hex" spellcheck="false"></div></div>
 <div class="line"><div>Strength<small>How much of it is in the grays</small></div><span class="seg" id="strength" role="group" aria-label="How strong"><button data-c="8">Hint</button><button data-c="20">Normal</button><button data-c="34">Strong</button></span></div>
 </section>
@@ -62,36 +65,31 @@ aside{position:sticky;top:0;padding:20px 0 12px}aside .line{margin:0 0 10px}asid
 </section>
 
 <section><h2>Login page</h2>
-<div class="line"><label for="position">Logo position</label><span class="pick"><select id="position"><option value="">Top left, as it comes</option><option value="center">Center, above the form</option><option value="top-right">Top right</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></div>
 <div class="line"><label for="size">Logo size</label><div class="side"><small id="size-says"></small><input type="range" id="size" min="1" max="14" step="0.5"></div></div>
-<div class="line"><label for="login-text">Footer</label></div>
-<div class="pair"><input type="text" id="login-text" placeholder="Text"><input type="text" id="login-link" placeholder="Link, if it has one" aria-label="Link of the login page footer"></div>
-<p class="note" id="login-says" role="status"></p>
 </section>
 
-<section><h2>Chat</h2>
-<div class="line"><div>Background image<small>Behind chats, not on the login page, under a strong tint of the main background</small></div><div class="drop" style="width:210px" id="background-drop"></div></div>
-<p class="note" id="background-says" role="status"></p>
-<p class="note">Open WebUI fills the window with it, so on some screens the edges are out of sight. It's only the default: a background that people pick for themselves, or one of a model or a folder, replaces it.</p>
+<section><h2>With an enterprise license</h2>
+<p>These are part of an enterprise license, and Open WebUI sets them up for its customers. Here they are only a preview, so they aren't in the files.</p>
+<div class="line"><label for="name">Name<small>In the sidebar, on the login page and in the browser tab</small></label><input type="text" id="name" style="width:210px" autocomplete="off"></div>
+<div class="line"><label for="position">Logo position on the login page</label><span class="pick"><select id="position"><option value="">Top left, as it comes</option><option value="center">Center, above the form</option><option value="top-right">Top right</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></span></div>
+<div class="line"><label for="login-text">Footer of the login page</label></div>
+<div class="pair"><input type="text" id="login-text" placeholder="Text"><input type="text" id="login-link" placeholder="Link, if it has one" aria-label="Link of the login page footer"></div>
+<p class="note" id="login-says" role="status"></p>
 <div class="line"><label for="input-text">Footer below the message box</label></div>
 <div class="pair"><input type="text" id="input-text" placeholder="Text"><input type="text" id="input-link" placeholder="Link, if it has one" aria-label="Link of the message box footer"></div>
 <p class="note" id="input-says" role="status"></p>
+<div class="line"><div>Background image<small>Behind chats, not on the login page, under a strong tint of the main background</small></div><div class="drop" style="width:210px" id="background-drop"></div></div>
+<p class="note" id="background-says" role="status"></p>
+<p class="note">Open WebUI fills the window with it, so on some screens the edges are out of sight. It's only the default: a background that people pick for themselves, or one of a model or a folder, replaces it.</p>
 </section>
 
-<section id="license" hidden><h2>Settings for the license</h2>
-<p><b>These go in the customer's license, not on their server.</b> The name, the logo's position, the background and the footers are license settings, so mounting the files alone won't apply them. They are in the .zip too, as <code>metadata.json</code>.</p>
-<p id="name-says" hidden>Without the license, <code>WEBUI_NAME</code> on the server sets the name, but then Open WebUI writes (Open WebUI) behind it.</p>
-<div class="row"><button id="copy-settings">Copy the settings</button><small id="said-settings" role="status"></small></div>
-<pre class="card" id="settings" tabindex="0"></pre>
-</section>
-
-<section><h2>Files for Open WebUI</h2>
+<section data-files hidden><h2>Files for Open WebUI</h2>
 <p>For Open WebUI 0.12.5 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</p>
 <div class="row"><button id="save-css">Download custom.css</button><button id="copy-css">Copy the CSS</button><small id="said-copy" role="status"></small></div>
 <details><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>custom.css</summary><pre class="card" id="css" tabindex="0"></pre></details>
 </section>
 
-<section><h2>File for Theme Designer Pro</h2>
+<section data-files hidden><h2>File for Theme Designer Pro</h2>
 <p>Save the copied text as a <code>.json</code> file and drop it on the designer, or paste it there with Ctrl+V. It has the palette, and gives your color to links and to the message box while you type. The exact colors and the logo are only in the files for Open WebUI.</p>
 <div class="row"><button id="copy">Copy as a theme file</button><small id="said" role="status"></small></div>
 <details><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>Theme file</summary><pre class="card" id="file" tabindex="0"></pre></details>
@@ -101,7 +99,7 @@ aside{position:sticky;top:0;padding:20px 0 12px}aside .line{margin:0 0 10px}asid
 <aside id="preview" aria-label="Preview">
 <div class="line"><h2>Preview</h2><span class="seg" id="show" role="group" aria-label="Mode of the preview"><button data-show="light">Light</button><button data-show="dark">Dark</button></span></div>
 <div class="stages"><div class="stage near in-light" id="light-chat"></div><div class="stage in-light" id="light-login-page"></div><div class="stage near in-dark" id="dark-chat"></div><div class="stage in-dark" id="dark-login-page"></div></div>
-<div class="row"><button class="main" id="zip">Download everything (.zip)</button><button id="put">Put the palette on</button></div>
+<div class="row"><button class="main" id="zip" data-files hidden>Download everything (.zip)</button><button id="put">Put the palette on</button></div>
 <small id="said-css" role="status"></small>
 <small class="hint"><b>Put the palette on</b> shows it in here, with the name, the logo and the footers. For the footer of the login page, pick <b>Sign Out</b> in the user menu. Reload the page, or press <b>Start over</b>, to get the old look back.</small>
 </aside>
@@ -225,11 +223,8 @@ function mode(name, h, c, l) {
   $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
   return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };
 }
-// ── What Open WebUI reads from the license, and the size of the logo on the login page ──
+// ── The footers, and the size of the logo on the login page ──
 const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const code = (c) => `&#${c.charCodeAt(0)};`;
-// Text that stays text. Backslashes won't do: Open WebUI reads \[ as the start of a formula
-const plain = (text) => text.trim().replace(/\s+/g, ' ').replace(/[\\`*_[\]<>~|$]|&(?=#?\w+;)/g, code).replace(/^[#+=:-]/, code).replace(/^(\d+)([.)])(?=\s|$)/, (all, n, c) => n + code(c));
 // A whole address, or null for one that isn't of a website
 function address(text) {
   let link = text.trim();
@@ -251,7 +246,7 @@ function footer(which) {
     : link === null ? '<b>This link is left out.</b> It has to be the address of a website, with http or https.'
       : room > ROOM.desk ? '<b>Too long.</b> The message box shows one line, and the end of this is cut off.'
         : room > ROOM.phone ? '<b>Too long for phones.</b> The message box shows one line, and there the end of this is cut off.' : '';
-  return { text, link, md: text && (link ? `[${plain(text)}](${link})` : plain(text)) };
+  return { text, link };
 }
 // How many pixels of text fit into the one line below the message box
 const ROOM = { desk: 740, phone: 330 };
@@ -261,18 +256,12 @@ const usual = () => (position() === 'center' ? 6 : 1.5);
 const logoSize = () => size || usual();
 // It is cut to a circle. The small one in the corner stays as it comes
 const whole = () => position() === 'center' || logoSize() !== usual();
-function settings() {
-  const all = { login_footer: footer('login').md, input_footer: footer('input').md, auth_logo_position: position(), background_image_url: backdrop ? '/static/background.png' : '' };
-  const own = Object.fromEntries(Object.entries(all).filter(([, value]) => value));
-  // As Open WebUI reads a license: the name stands beside the metadata
-  return { ...(called() && { name: called() }), ...(Object.keys(own).length && { metadata: own }) };
-}
+// For the files the logo is in its corner, since where it stands comes with the license
 function loginLogo() {
-  if (!whole()) return [];
-  const rem = logoSize(), out = ['/* The logo on the login page, whole instead of cut to a circle */'];
-  out.push(`#auth-page #logo { ${rem === usual() ? '' : `width: ${rem}rem; height: auto; max-width: 100%; `}border-radius: 0; }`);
-  // In a corner it lies over the page, so on small screens it gets less room and the form starts below it
-  if (position() !== 'center' && rem > usual()) out.push(`@media (max-width: 56rem) {\n  #auth-page #logo { width: ${Math.min(rem, 4)}rem; }\n  #auth-container > div { padding-top: ${Math.min(rem, 4) + 3.5}rem; }\n}`);
+  if (!size) return [];
+  const out = ['/* The logo on the login page, whole instead of cut to a circle */', `#auth-page #logo { width: ${size}rem; height: auto; max-width: 100%; border-radius: 0; }`];
+  // It lies over the page there, so on small screens it gets less room and the form starts below it
+  if (size > 1.5) out.push(`@media (max-width: 56rem) {\n  #auth-page #logo { width: ${Math.min(size, 4)}rem; }\n  #auth-container > div { padding-top: ${Math.min(size, 4) + 3.5}rem; }\n}`);
   return [out.join('\n')];
 }
 const rule = (where, steps) => `${where} {\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\n')}\n}`;
@@ -302,13 +291,9 @@ function draw() {
   if (document.activeElement !== $('hex')) $('hex').value = color;
   document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));
   const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);
-  $('file').textContent = JSON.stringify({ name: called() || 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);
+  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);
   $('css').textContent = sheet(light.css, dark.css);
-  const own = settings();
-  $('license').hidden = !Object.keys(own).length;
   $('put').dataset.footers = JSON.stringify(Object.fromEntries(['login', 'input'].map((name) => [name, footer(name)]).filter(([, it]) => it.text).map(([name, { text, link }]) => [name, { text, link: link || '' }])));
-  $('settings').textContent = JSON.stringify(own, null, 2);
-  $('name-says').hidden = !called();
   $('put').dataset.brandName = called();
   // Only when there is something to choose
   $('blank').hidden = !Object.keys(given.light).some((key) => !given.dark[key]);
@@ -477,35 +462,36 @@ for (const [id, which] of [['logo', 'logo'], ...['icon', 'dark', 'splash', 'spla
   };
   reader.readAsDataURL(file);
 };
-// The picture behind chats, whole and in its own proportions. It lies under a strong tint, so it needs no more than
-// this many pixels, and fewer if the file gets heavy
+// The picture behind chats, small enough for the preview
 let load = 0;
 $('background').onchange = (e) => {
-  const file = e.target.files[0], mine = ++load, says = (text) => { if (mine === load) $('background-says').innerHTML = text; };
-  const use = (found) => { if (mine === load) { backdrop = found; fillDrop($('background-drop'), found && file.name, found && found.src); draw(); } };
-  if (!file) { says(''); use(null); return; }
+  const file = e.target.files[0], mine = ++load, use = (found, why = '') => { if (mine !== load) return; backdrop = found; $('background-says').innerHTML = why; fillDrop($('background-drop'), found && file.name, found && found.src); draw(); };
+  if (!file) { use(null); return; }
   const img = new Image(), reader = new FileReader();
-  img.onerror = () => { use(null); says(`<b>${esc(file.name)}</b> can't be read as a picture`); };
-  img.onload = async () => {
-    const [w, h] = [img.naturalWidth || 1920, img.naturalHeight || 1080], vector = /svg/.test(file.type);
-    let bytes, by, canvas;
-    for (const most of [1920, 1600, 1280, 1024, 800]) {
-      by = vector ? most / Math.max(w, h) : Math.min(1, most / Math.max(w, h));
-      canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) });
-      const g = canvas.getContext('2d');
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(img, 0, 0, canvas.width, canvas.height);
-      bytes = new Uint8Array(await (await new Promise((done) => canvas.toBlob(done, 'image/png'))).arrayBuffer());
-      if (bytes.length <= 1.5e6) break;
-    }
-    says(`background.png, ${canvas.width} × ${canvas.height}, ${bytes.length < 1e5 ? Math.ceil(bytes.length / 1e3) + ' KB' : (bytes.length / 1e6).toFixed(1) + ' MB'}`);
-    use({ bytes, src: canvas.toDataURL('image/png') });
+  img.onerror = () => use(null, `<b>${esc(file.name)}</b> can't be read as a picture`);
+  img.onload = () => {
+    const [w, h] = [img.naturalWidth || 1600, img.naturalHeight || 900], by = 1000 / Math.max(w, h), canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) });
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    use({ src: canvas.toDataURL() });
   };
   reader.onload = () => { img.src = reader.result; };
   reader.readAsDataURL(file);
 };
+// Open WebUI's license lets up to 50 people have a branding of their own. For more, it's Open WebUI that sets one up
+const WHO = {
+  '': 'Pick one to go on. The preview works either way.',
+  few: "You may change Open WebUI's branding yourself, and the files for it are below. If more people join, you need an enterprise license, or Open WebUI's own look back.",
+  many: "<b>A name, a logo or colors of an organization need an enterprise license here.</b> Open WebUI sets them up for its customers, so there are no files to take from this page. Show the preview to whoever decides, and ask at docs.openwebui.com/enterprise.",
+};
+function who(name) {
+  $('who-says').innerHTML = WHO[name];
+  document.querySelectorAll('[data-who]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.who === name)));
+  document.querySelectorAll('[data-files]').forEach((it) => { it.hidden = name !== 'few'; });
+}
+$('who').onclick = (e) => { const b = e.target.closest('[data-who]'); if (b) who(b.dataset.who); };
+who('');
 $('position').onchange = () => draw();
-$('size').oninput = (e) => { size = Number(e.target.value) === usual() ? 0 : Number(e.target.value); draw(); };
+$('size').oninput = (e) => { size = Number(e.target.value); if (!position() && size === usual()) size = 0; draw(); };
 for (const id of ['name', 'login-text', 'login-link', 'input-text', 'input-link']) $(id).oninput = () => draw();
 // A .zip without compression, which pictures wouldn't gain from
 const crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
@@ -535,15 +521,14 @@ function save(name, blob) {
 $('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));
 $('zip').onclick = async () => {
   if (Object.keys(picked).length) await icons();
-  const more = [...files, ...(backdrop ? [['background.png', backdrop.bytes]] : []), ...($('license').hidden ? [] : [['metadata.json', asText($('settings').textContent + '\n')]])];
-  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...more]));
-  $('said-css').textContent = more.length ? '' : 'Without a logo, only the CSS is in it';
+  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));
+  $('said-css').textContent = files.length ? '' : 'Without a logo, only the CSS is in it';
 };
 $('color').oninput = (e) => { color = e.target.value; draw(); };
 $('hex').oninput = (e) => { const hex = asHex(e.target.value); if (hex) { color = hex; e.target.removeAttribute('aria-invalid'); draw(); } };
 $('hex').onchange = (e) => { if (!asHex(e.target.value)) e.target.setAttribute('aria-invalid', 'true'); };
 $('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };
-for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-copy'], ['copy-settings', 'settings', 'said-settings']]) $(button).onclick = () => {
+for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-copy']]) $(button).onclick = () => {
   // Text in a closed part can't be selected
   const range = document.createRange(), part = $(from).closest('details');
   if (part) part.open = true;
