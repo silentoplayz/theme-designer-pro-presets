@@ -149,6 +149,7 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 @media (prefers-color-scheme: dark) {
 html[data-theme="system"], :root[data-theme="system"] {
   --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
@@ -190,6 +191,7 @@ html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [
 html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 
 }
 
@@ -682,124 +684,124 @@ her: removed
 #=# bootloader: enforceTheme default valves, /auth, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 192-192 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 194-205 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 212-212 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 214-225 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 309-309 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
-- lines 311-481 (171): '/*[OWUI_GRADIENT_START]*/' .. ''
+- lines 194-194 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 196-207 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 214-214 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 216-227 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 311-311 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
+- lines 313-483 (171): '/*[OWUI_GRADIENT_START]*/' .. ''
 
 #=# bootloader: enforceTheme default valves, /auth, dark, flat css only
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 192-192 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 194-205 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 212-212 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 214-225 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 309-309 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
-- lines 311-332 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
-- lines 334-341 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
+- lines 194-194 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 196-207 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 214-214 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 216-227 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 311-311 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
+- lines 313-334 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
+- lines 336-343 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
 + 
-- lines 344-365 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
-- lines 367-374 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
-- lines 378-399 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
-- lines 401-408 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
-- lines 411-432 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
-- lines 434-463 (30): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_CUSTOM_END]*/'
-- lines 467-481 (15): '/*[OWUI_CUSTOM_START]*/' .. ''
+- lines 346-367 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
+- lines 369-376 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
+- lines 380-401 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
+- lines 403-410 (8): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_GRADIENT_END]*/'
+- lines 413-434 (22): '/*[OWUI_GRADIENT_START]*/' .. '}'
+- lines 436-465 (30): "@property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }" .. '/*[OWUI_CUSTOM_END]*/'
+- lines 469-483 (15): '/*[OWUI_CUSTOM_START]*/' .. ''
 
 #=# bootloader: enforceTheme default valves, /auth, light, sections
 data-theme 'light', class 'light'
 /theme.css, changed:
-- lines 1-185 (185): '/*[OWUI_VARS_START]*/' .. ''
-- lines 318-318 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
+- lines 1-187 (187): '/*[OWUI_VARS_START]*/' .. ''
+- lines 320-320 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 351-351 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 353-353 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 385-385 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 387-387 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 418-418 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 420-420 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
 
 #=# bootloader: enforceTheme default valves, /auth, light, flat css only
 data-theme 'light', class 'light'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-184 (108): '/*[OWUI_PAL_LIGHT_END]*/' .. '/*[OWUI_VARS_END]*/'
-- lines 318-318 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
+- lines 77-186 (110): '/*[OWUI_PAL_LIGHT_END]*/' .. '/*[OWUI_VARS_END]*/'
+- lines 320-320 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 351-351 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 353-353 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 385-385 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 387-387 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 418-418 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 420-420 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
 
 #=# bootloader: enforceTheme default valves, /, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 1-185 (185): '/*[OWUI_VARS_START]*/' .. ''
-- lines 192-192 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 194-205 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 212-212 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 214-225 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 309-444 (136): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_END]*/'
+- lines 1-187 (187): '/*[OWUI_VARS_START]*/' .. ''
+- lines 194-194 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 196-207 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 214-214 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 216-227 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 311-446 (136): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_END]*/'
 
 #=# bootloader: enforceTheme default valves, /, dark, flat css only
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-184 (108): '/*[OWUI_PAL_LIGHT_END]*/' .. '/*[OWUI_VARS_END]*/'
-- lines 192-192 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 194-205 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 212-212 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
-- lines 214-225 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
-- lines 309-309 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
-- lines 311-444 (134): '/*[OWUI_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_END]*/'
+- lines 77-186 (110): '/*[OWUI_PAL_LIGHT_END]*/' .. '/*[OWUI_VARS_END]*/'
+- lines 194-194 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 196-207 (12): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 214-214 (1): '/*[OWUI_CLEAR_GRADIENT_START]*/' .. '/*[OWUI_CLEAR_GRADIENT_START]*/'
+- lines 216-227 (12): 'html[data-theme="system"] .app, html[data-theme="system"] #theme-designer-container, html[data-theme' .. '/*[OWUI_CLEAR_GRADIENT_END]*/'
+- lines 311-311 (1): '/*[OWUI_LIVE_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_START]*/'
+- lines 313-446 (134): '/*[OWUI_GRADIENT_START]*/' .. '/*[OWUI_LIVE_GRADIENT_END]*/'
 
 #=# bootloader: enforceTheme default valves, /, dark, personal theme
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 318-318 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
+- lines 320-320 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 351-351 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 353-353 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 385-385 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 387-387 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 418-418 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 420-420 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
 
 #=# bootloader: enforceTheme default valves, /, light, sections
 data-theme 'light', class 'light'
 /theme.css, changed:
-- lines 318-318 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
+- lines 320-320 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 351-351 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 353-353 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 385-385 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 387-387 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 418-418 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 420-420 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 446-481 (36): '/*[OWUI_CUSTOM_START]*/' .. ''
+- lines 448-483 (36): '/*[OWUI_CUSTOM_START]*/' .. ''
 
 #=# bootloader: enforceTheme default valves, /, light, flat css only
 data-theme 'light', class 'light'
 /theme.css, changed:
-- lines 318-318 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
+- lines 320-320 (1): ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h' .. ':root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="h'
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) body::-tdp-off { content: none !important; display: none !important; }
-- lines 351-351 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 353-353 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 385-385 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
+- lines 387-387 (1): ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content' .. ':is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::before { content'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
-- lines 418-418 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
+- lines 420-420 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
-- lines 446-451 (6): '/*[OWUI_CUSTOM_START]*/' .. '}'
-- lines 453-453 (1): '/*[OWUI_CUSTOM_END]*/' .. '/*[OWUI_CUSTOM_END]*/'
-- lines 456-461 (6): '/*[OWUI_CUSTOM_START]*/' .. '}'
-- lines 463-463 (1): '/*[OWUI_CUSTOM_END]*/' .. '/*[OWUI_CUSTOM_END]*/'
-- lines 467-471 (5): '/*[OWUI_CUSTOM_START]*/' .. '/*[OWUI_CUSTOM_END]*/'
+- lines 448-453 (6): '/*[OWUI_CUSTOM_START]*/' .. '}'
+- lines 455-455 (1): '/*[OWUI_CUSTOM_END]*/' .. '/*[OWUI_CUSTOM_END]*/'
+- lines 458-463 (6): '/*[OWUI_CUSTOM_START]*/' .. '}'
+- lines 465-465 (1): '/*[OWUI_CUSTOM_END]*/' .. '/*[OWUI_CUSTOM_END]*/'
+- lines 469-473 (5): '/*[OWUI_CUSTOM_START]*/' .. '/*[OWUI_CUSTOM_END]*/'
 + 
-- lines 474-478 (5): '/*[OWUI_CUSTOM_START]*/' .. '/*[OWUI_CUSTOM_END]*/'
+- lines 476-480 (5): '/*[OWUI_CUSTOM_START]*/' .. '/*[OWUI_CUSTOM_END]*/'
 + 
 
 #=# bootloader: enforceTheme default valves, /, light, personal theme
@@ -810,7 +812,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-481 (405): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-483 (407): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

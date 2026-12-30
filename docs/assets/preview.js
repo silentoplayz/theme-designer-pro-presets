@@ -124,6 +124,7 @@
     [['::selection'], 'background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important;'],
     [[`${PROSE} blockquote`], 'border-color: var(--tdp-accent-3) !important;'],
     [[`${PROSE} li::marker`], 'color: var(--tdp-accent-3) !important;'],
+    [['.text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500)'], 'color: var(--tdp-on-accent) !important;'],
   ];
   // The mock's sidebar and Settings have rows of their own. Its links lead somewhere in it or are text
   const HERE = { 0: [`${PROSE} a[href^="/"]`], 6: ['.side-item.active', '.set-item.active'] };

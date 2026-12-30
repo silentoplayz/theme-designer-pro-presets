@@ -130,6 +130,7 @@ true
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 @media (prefers-color-scheme: light) {
 html[data-theme="system"], :root[data-theme="system"] {
   --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
@@ -171,6 +172,7 @@ html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [
 html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 
 }
 
@@ -290,6 +292,7 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 @media (prefers-color-scheme: dark) {
 html[data-theme="system"], :root[data-theme="system"] {
   --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
@@ -331,6 +334,7 @@ html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [
 html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
 html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
 
 }
 
@@ -585,8 +589,8 @@ data-theme 'light', class 'light'
 #=# bootloader: enforceTheme every valve flipped, /auth, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 1-157 (157): '/*[OWUI_VARS_START]*/' .. 'html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-pro'
-- lines 159-602 (444): '}' .. ''
+- lines 1-159 (159): '/*[OWUI_VARS_START]*/' .. 'html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .b'
+- lines 161-606 (446): '}' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

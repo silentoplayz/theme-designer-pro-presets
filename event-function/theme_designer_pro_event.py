@@ -12429,6 +12429,8 @@ const Css = (() => {
         [['::selection'], 'background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important;'],
         [[`${PROSE} blockquote`], 'border-color: var(--tdp-accent-3) !important;'],
         [[`${PROSE} li::marker`], 'color: var(--tdp-accent-3) !important;'],
+        // Today in calendars and the count on the bell, white on what was a blue
+        [['.text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500)'], `color: ${ON} !important;`],
     // The designer's page keeps its own accent, which it measures
     ].map(([places, declarations]) => [places.map((place) => `:where(body:not(#tool-body)) ${place}`), declarations]);
 

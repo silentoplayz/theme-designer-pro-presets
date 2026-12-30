@@ -13444,9 +13444,11 @@ test('the designer says what uses each accent, and its switch gives them to Open
     for (const what of ['tab', 'marked']) if (after[what] === before[what]) throw new Error(`${what} is still ${after[what]}`);
     if (process.env.SHOTS) await app.screenshot({ path: process.env.SHOTS + '-settings.png' });
     await app.keyboard.press('Escape');
-    await app.evaluate(() => { const el = document.createElement('div'); el.className = 'markdown-prose'; el.innerHTML = '<a href="/x" id="t-a">a</a><blockquote id="t-q">q</blockquote><button id="t-b">b</button>'; document.querySelector('.app').append(el); });
+    await app.evaluate(() => { const el = document.createElement('div'); el.className = 'markdown-prose'; el.innerHTML = '<a href="/x" id="t-a">a</a><blockquote id="t-q">q</blockquote><button id="t-b">b</button><span id="t-n" class="bg-blue-500 text-white">30</span>'; document.querySelector('.app').append(el); });
     const look = async () => [await now('#t-a', 'color'), await now('#t-q', 'border-left-color'), ...(await paint(app, ['var(--color-blue-500)']))].join(' ');
     await waitFor('links, quotes and what was blue', async () => { const got = await look(); return got === `${ORANGE} rgb(170, 0, 255) 255,136,0` || got; });
+    // Today in the calendar: white on an orange this light is hard to read
+    await waitFor('a black number on it', async () => { const got = await now('#t-n', 'color'); return /^(oklch\(0 0 0\)|rgb\(0, 0, 0\))$/.test(got) || got; });
     // The designer measures its own accent, and keeps it
     const own = await designer.evaluate(() => { const knob = document.getElementById('draft-switch'); return [getComputedStyle(knob).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent')]; });
     if (own[0] === ORANGE) throw new Error('the designer took the accent for itself');
