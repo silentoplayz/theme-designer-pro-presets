@@ -71,6 +71,10 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      # The job that builds these runs beside this one, so the committed ones are from the push before
+      - name: Build the catalog and the counts of these presets
+        run: npm run build:badges && npm run build:catalog
+
       - name: The spec, the schema, the designer and the Studio agree
         run: node tests/theme-format/check.js
 
