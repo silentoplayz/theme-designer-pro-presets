@@ -28,6 +28,7 @@
   const FILTERS = {
     'canvas-fx': 'hasFX',
     gradient: 'hasGradient',
+    'custom-css': 'hasCSS',
     overrides: 'hasOverrides',
   };
 
