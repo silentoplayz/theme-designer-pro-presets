@@ -9,8 +9,12 @@ module.exports = {
       headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/javascript',
       body: /marked/.test(route.request().url()) ? `window.marked = { parse: () => ${JSON.stringify(lines)} };` : 'window.DOMPurify = { sanitize: (html) => html };',
     }));
-    for (const [width, zoom] of [[1300, 1], [1400, 1.1], [1536, 1.2], [1920, 1.2], [2560, 1.2]]) {
-      await t.page.setViewportSize({ width, height: 800 });
+    // How much larger, how wide the content is where the window is wider than that, and the Studio's panel
+    for (const [width, height, zoom, wide, panel] of [
+      [1300, 800, 1, 0, 420], [1400, 800, 1.1, 0, 420], [1536, 800, 1.2, 0, 420], [1920, 800, 1.2, 1733, 504], [1920, 1080, 1.3, 1747, 504],
+      [2560, 800, 1.2, 2237, 504], [2560, 1290, 1.5, 2316, 504], [3840, 2000, 2, 3408, 630],
+    ]) {
+      await t.page.setViewportSize({ width, height });
       const headers = new Set();
       for (const [name, at] of Object.entries(PAGES)) {
         await t.page.goto(new URL(at, base).href);
@@ -26,12 +30,11 @@ module.exports = {
         });
         headers.add(got.header);
         t.is(`${name} at ${width}: what sticks out to the right, and below`, [got.wider, got.below], [0, 0]);
-        // The Studio's panel, and the other pages where the window is wider than they get
-        if (name === 'studio') t.is(`the panel at ${width}`, got.content, width < 1920 ? 420 : 504);
-        else if (width >= 1920) t.is(`${name}: the width of its content`, got.content, 1517);
+        if (name === 'studio') t.is(`the panel at ${width} × ${height}`, got.content, panel);
+        else if (wide) t.is(`${name} at ${width} × ${height}: the width of its content`, got.content, wide);
       }
-      t.is(`the header at ${width}`, headers.size, 1);
-      t.is(`its height at ${width}`, Number([...headers][0].split(' ')[0].split(',')[2]), Math.round(64 * zoom));
+      t.is(`the header at ${width} × ${height}`, headers.size, 1);
+      t.is(`its height at ${width} × ${height}`, Number([...headers][0].split(' ')[0].split(',')[2]), Math.round(64 * zoom));
     }
   },
   async 'in a wide window the gallery\'s drawer ends with the window, and a click in the Studio\'s mock lands where the mouse is'(t) {
