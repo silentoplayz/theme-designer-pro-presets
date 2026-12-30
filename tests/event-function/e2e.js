@@ -14022,8 +14022,11 @@ test('after an update a page of an admin makes the instance theme\'s css anew, o
       await new Promise((r) => setTimeout(r, 2500));
       if (ofUser.length) throw new Error('a user\'s page made the instance\'s css anew: ' + ofUser);
       const page = await signedInPage(admin), asked = countRenewals(page);
+      // Open WebUI's own start page throws an error when it is left before its banners are there
+      const banners = page.waitForResponse((r) => r.url().includes('/configs/banners'), { timeout: WAIT_MS }).then((r) => r.finished());
       await page.goto(BASE);
       await expectRenewed(admin, '', want);
+      await banners;
       await waitFor('the open page of a user', () => theirs.evaluate(() => {
         const css = document.getElementById('owui-dev-live-theme')?.textContent || '';
         return Boolean(css) && !css.includes('an older version');
