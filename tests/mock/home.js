@@ -40,7 +40,7 @@ module.exports = {
     for (let i = 0; i < 6; i++) {
       await p.reload();
       const now = await look();
-      t.is('how many', [now.fx.length, now.gradients.length, now.themes.length].concat(new Set([...now.fx, ...now.gradients, ...now.themes]).size), [6, 12, 4, 22]);
+      t.is('how many', [now.fx.length, now.gradients.length, now.themes.length].concat(new Set(['fx', 'gradients', 'themes'].flatMap((kind) => now[kind].map((file) => `${kind}/${file}`))).size), [6, 12, 4, 22]);
       for (const kind of ['fx', 'themes']) t.is(`${kind} that were there before`, now[kind].filter((x) => before[kind].includes(x)), []);
       const again = now.gradients.filter((x) => before.gradients.includes(x)).length, all = catalog.gradients.length;
       if (again > Math.max(0, 24 - all)) throw new Error(`${again} gradients were there before`);

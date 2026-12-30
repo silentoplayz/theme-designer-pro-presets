@@ -260,8 +260,7 @@ module.exports = {
       await p.locator('.preview-pill:not(.active)').click();
       await t.until('the other mode', async () => await p.locator('.coming').count() === 0 || 'still coming');
       // The box goes with the page: what it says is of the preset that is shown
-      const seen = await p.evaluate(() => [...window.__seen]);
-      if (!names.slice(0, 2).every((name) => seen.includes(name))) throw new Error(`${kind}: only ${seen} were seen`);
+      await t.until(`${kind}: both seen`, async () => { const seen = await p.evaluate(() => [...window.__seen]); return names.slice(0, 2).every((name) => seen.includes(name)) || String(seen); });
       await p.click('#preview-close-btn');
       t.is('what is left after closing', await p.locator('#preview-stage *').count(), 0);
     }
@@ -281,6 +280,31 @@ module.exports = {
     await p.evaluate(() => document.querySelectorAll('#grid .card')[2].querySelector('[data-act="preview"]').click());
     await t.until('the message without one before', async () => (await p.textContent('#preview-status')).includes('Could not load') || p.textContent('#preview-status'));
     t.is('it can be seen', await p.locator('#preview-overlay').evaluate((e) => e.classList.contains('waiting')), false);
+  },
+  async 'no filter leads to an empty page: each says how many themes the category has, and one without any cannot be chosen'(t) {
+    const p = t.page, chips = () => p.locator('#filters .chip').evaluateAll((all) => all.map((c) => [c.dataset.filter, Number(c.querySelector('.chip-count').textContent), c.disabled, c.getAttribute('aria-pressed') === 'true']));
+    await p.goto(new URL('../gallery/#themes', p.url()).href);
+    await p.reload();
+    await p.waitForSelector('#grid .card');
+    const kinds = await p.locator('#kinds .chip').evaluateAll((all) => all.map((c) => c.dataset.kind));
+    for (const kind of kinds) {
+      await p.click(`#kinds [data-kind="${kind}"]`);
+      for (const [filter, count, off] of await chips()) {
+        t.is(`${kind} ${filter}: off`, off, count === 0);
+        if (off) continue;
+        await p.click(`#filters [data-filter="${filter}"]`);
+        t.is(`${kind} ${filter}: cards`, Number(await p.locator('#result-count b').textContent()), count);
+      }
+      await p.click('#filters [data-filter="all"]');
+    }
+    // A filter that the next category has nothing for is taken off, also out of a link
+    const list = (await p.evaluate(() => window.TDPUI.loadCatalog())).themes, some = (kind) => list.some((x) => x.category === kind && Object.values(x.modes).some((m) => m.hasOverrides));
+    const none = kinds.find((kind) => kind && !some(kind));
+    if (!none) return;
+    await p.goto(new URL(`../gallery/#themes?kind=${none}&filter=overrides`, p.url()).href);
+    await p.reload();
+    await p.waitForSelector('#grid .card');
+    t.is('the filter in use', (await chips()).find((c) => c[3])[0], 'all');
   },
   async 'gradients show without a connection to GitHub, and a theme whose connection breaks is asked for again'(t) {
     const p = t.page, title = (name) => t.until(name, async () => (await p.textContent('#preview-title')) === name && await p.locator('.waiting, .coming').count() === 0 || p.textContent('#preview-title'));
@@ -354,7 +378,7 @@ module.exports = {
     t.is('each card says so', await p.locator('#grid .card-meta .badge:first-child').evaluateAll((all) => [...new Set(all.map((x) => x.textContent))]), ['Calm']);
     await p.fill('#search', 'ledger');
     await p.waitForFunction(() => document.querySelectorAll('#grid .card').length === 1);
-    await p.click('#filters [data-filter="canvas-fx"]');
+    await p.click('#filters [data-filter="gradient"]');
     t.is('nothing left', [await cards(), await p.isVisible('#empty')], [0, true]);
     await p.click('#clear-search');
     t.is('all again', [await cards(), await pressed()], [catalog.themes.length, ['']]);

@@ -28,7 +28,6 @@
   const FILTERS = {
     'canvas-fx': 'hasFX',
     gradient: 'hasGradient',
-    'custom-css': 'hasCSS',
     overrides: 'hasOverrides',
   };
 
@@ -96,6 +95,20 @@
     syncControls();
   }
 
+  // Which of these themes have what a filter asks for
+  const passing = (list, filter) => (FILTERS[filter] ? list.filter((t) => Object.values(t.modes || {}).some((m) => m[FILTERS[filter]])) : list);
+
+  // Each filter says how many themes of the chosen category it has, so that none leads to an empty page
+  function countFilters() {
+    const list = catalog.themes.filter((t) => !state.kind || t.category === state.kind);
+    if (!passing(list, state.filter).length) state.filter = 'all';  // the category before had some
+    filters.querySelectorAll('.chip').forEach((chip) => {
+      const count = passing(list, chip.dataset.filter).length;
+      chip.querySelector('.chip-count').textContent = count;
+      chip.disabled = !count;
+    });
+  }
+
   function items() {
     let list = (catalog && catalog[state.category]) || [];
     if (state.q) {
@@ -105,10 +118,7 @@
       );
     }
     if (state.kind) list = list.filter((item) => kindOf(item) === state.kind);
-    if (state.category === 'themes' && state.filter !== 'all') {
-      const key = FILTERS[state.filter];
-      list = list.filter((t) => Object.values(t.modes || {}).some((m) => m[key]));
-    }
+    if (state.category === 'themes') list = passing(list, state.filter);
     list = [...list];
     const name = (x) => UI.displayName(x).toLowerCase();
     if (state.sort === 'name-asc') list.sort((a, b) => name(a).localeCompare(name(b)));
@@ -212,6 +222,7 @@
     kinds.classList.toggle('hidden', !kinds.innerHTML);
     kinds.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
     filters.classList.toggle('hidden', state.category !== 'themes');
+    if (catalog && state.category === 'themes') countFilters();
     filters.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === state.filter ? 'true' : 'false'));
     search.placeholder = 'Search ' + NOUNS[state.category][1];
   }

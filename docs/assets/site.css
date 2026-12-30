@@ -699,7 +699,8 @@ p { text-wrap: pretty; }
   font-size: 0.82rem;
   transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
-.chip:hover { border-color: var(--line-2); color: var(--text); }
+.chip:hover:not(:disabled) { border-color: var(--line-2); color: var(--text); }
+.chip:disabled { opacity: 0.45; cursor: default; }
 .chip[aria-pressed='true'] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
 .chip .swatch { width: 12px; height: 12px; border-radius: 4px; }
 .chip-count { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 0.78rem; }
@@ -2352,7 +2353,6 @@ iframe { color-scheme: normal; }
 .fx-settings > .studio-hint { padding: 0 12px; margin: 0 0 4px; }
 .fx-settings-body { display: grid; gap: 14px; padding: 8px 12px 14px; }
 .fx-settings > .chip { margin: 0 12px; }
-.fx-settings > .chip:disabled { opacity: 0.45; cursor: default; }
 .fx-set-section {
   margin: 6px 0 -4px;
   font-size: 0.68rem;

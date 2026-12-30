@@ -51,7 +51,8 @@ module.exports = {
     // "Shows on" is part of the theme, and reaches the frame as a variable
     const vars = await t.page.evaluate(() => window.TDPEngine.themeVars({ customCssEnabled: true, customCSS: 'a{}', customCssShowAuth: false }, 'dark'));
     if (!JSON.stringify(vars).includes('--tdp-not-on-auth')) throw new Error('the frame does not hear of "Shows on"');
-    await frame.evaluate(() => document.documentElement.style.setProperty('--tdp-not-on-auth', 'customCss'));
+    // In a rule, because the page's own style is written anew with every message about colors
+    await frame.evaluate(() => document.head.insertAdjacentHTML('beforeend', '<style>:root { --tdp-not-on-auth: customCss !important; }</style>'));
     await userMenu(frame, 'signout');
     t.is('custom CSS that only shows in the app', await off('customCss'), 'not all');
     await frame.click('[data-sign-in]');
