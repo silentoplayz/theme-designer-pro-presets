@@ -5543,6 +5543,32 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "reading-test",
+   "title": "A reading test for themes",
+   "folder": "",
+   "days": 3,
+   "made": 3,
+   "rows": [
+    {
+     "you": true,
+     "text": "I'm checking a new theme. Give me one long answer with everything in it that an answer can hold: headings, lists, links, a quote, code, a wide table and a lot of plain text. I'll read all of it, in Dark and in Light."
+    },
+    {
+     "you": false,
+     "text": "# A reading test\n\nRead this at your usual distance and speed. If you slow down anywhere, or lean in, the theme is in the way at that place. **Bold words** should stand out without shouting, `inline code` should look like code, and a [link](/notes/contrast) should be easy to find without being the first thing you see.\n\n## Plain text, and a lot of it\n\nMost of what people look at in Open WebUI is this: paragraphs, one after another, for hours. That's why the text comes first and the picture behind it second. A background can be rich at the edges of the page and quiet in the middle, where the lines are. If shapes pass behind the words, the eye follows them, and the sentence has to be read twice.\n\nContrast is measured between the text and whatever is right behind it at that moment. A color that passes on the plain background can fail on a bright cloud, a wave or a leaf that drifts by. So measure at the brightest place in Dark, and at the darkest one in Light.\n\n### What to look at\n\n- The gray text, which is the first to go: dates, descriptions, placeholders and the names of settings that are off\n- Lines that hold more than one kind of text, such as **bold**, `code` and [a link](/notes/light-mode) side by side\n  - Points inside of points, which sit a little further in\n  - And a second one, to see the distance between them\n- The end of a long line, on the right, where many animations begin\n\n### In this order\n\n1. Read the first paragraph aloud.\n2. Look away for a moment, and find your place again.\n3. Scroll while something moves behind the text.\n4. Do the same in the other mode.\n\n> A theme is good when you forget about it after a minute, and are glad to see it again the next morning.\n>\n> Nobody has to like every color in it.\n\n---\n\n#### Numbers in a table\n\n| Pair | Where | Dark | Light | Enough? |\n|---|---|---|---|---|\n| Answer on the page | every chat | 4.5 or more | 4.5 or more | **yes**, the higher the calmer |\n| Large headings | from 24 px, or 18.7 px in bold | 3 or more | 3 or more | yes |\n| Icons and the edges of fields | everywhere | 3 or more | 3 or more | yes |\n| Text that is switched off | menus, forms | no rule | no rule | still nice to be able to read |\n\nThe limits are those of WCAG 2, level AA. This is how to work one out:\n\n```python\ndef luminance(color):\n    \"\"\"How bright a color such as \"#1e90ff\" is, from 0 to 1.\"\"\"\n    parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]\n    r, g, b = [p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]\n    return 0.2126 * r + 0.7152 * g + 0.0722 * b\n\ndef contrast(one, two):\n    high, low = sorted((luminance(one), luminance(two)), reverse=True)\n    return (high + 0.05) / (low + 0.05)\n\nprint(round(contrast(\"#ffffff\", \"#767676\"), 2))  # the lightest gray that passes on white\n```\n```output\n4.54\n```\n\nAnd in CSS, a quiet place behind the text for a theme with a busy background:\n\n```css\n/* For the Dark mode: only behind the messages, and only a little */\n#messages-container {\n  background: color-mix(in oklab, var(--color-base-900) 60%, transparent);\n}\n```"
+    },
+    {
+     "you": true,
+     "text": "And something short after it? Not every answer is an essay."
+    },
+    {
+     "you": false,
+     "text": "Sure. **Yes**, *mostly*, and it depends on the background."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "share-theme",
    "title": "Sending a theme to a friend",
    "folder": "",
