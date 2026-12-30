@@ -222,8 +222,8 @@
     });
     syncPalette();
     recolor();
-    // The page's own colors follow, as on the home page
-    window.TDPSite.set({ h: cur().h, c: Math.min(cur().c, 80) }, false);
+    // The page's own colors follow and are remembered, as on the home page
+    window.TDPSite.set({ h: cur().h, c: Math.min(cur().c, 80) });
     queueSave();
   }
 
@@ -237,7 +237,7 @@
     targets().forEach((k) => E.setBase(state.modes[k], { h: hue, c: chroma }));
     syncPalette();
     recolor();
-    window.TDPSite.set({ h: hue, c: chroma }, false);
+    window.TDPSite.set({ h: hue, c: chroma });
     queueSave();
   });
 

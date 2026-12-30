@@ -74,6 +74,20 @@ module.exports = {
     await t.mode('light');
     if ((await hint(t)).includes('by hand')) throw new Error('Light kept its own shades, though both modes were changed');
   },
+  async 'the page keeps the colors its sliders and Randomize gave it after a reload, until Start over'(t) {
+    const p = t.page, page = () => p.evaluate(() => ['--h', '--c'].map((x) => document.documentElement.style.getPropertyValue(x)));
+    const again = async () => { await p.waitForTimeout(700); await p.reload(); await t.mock(); return page(); };
+    const before = await page();
+    await slide(t, '#h', 48);
+    await slide(t, '#c', 150);
+    t.is('after a reload', [await again(), await p.inputValue('#h')], [['48', '0.05'], '48']);
+    await p.click('#randomize');
+    const random = await page();
+    t.is('Randomize after a reload', await again(), random);
+    await p.click('#reset-all');
+    t.is('Start over', [await page(), await again()], [['265', '0.024'], ['265', '0.024']]);
+    t.is('as at first', before, ['265', '0.024']);
+  },
   async 'the sliders in the mock\'s Themes tab have the colored bars of the Studio\'s, and both follow the hue'(t) {
     const bars = (at, name, key) => at.evaluate(([n, k]) => ['h', 'c', 'l'].map((id) => getComputedStyle(document.querySelector(k.replace('$', id))).getPropertyValue(n).replace(/\s+/g, '')), [name, key]);
     await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="lch"]').click(); });

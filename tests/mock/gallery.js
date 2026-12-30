@@ -134,9 +134,10 @@ module.exports = {
     await sort.focus();
     await p.keyboard.press('Enter');
     await p.evaluate(() => scrollBy({ top: 60, behavior: 'instant' }));
-    await p.waitForTimeout(400);
-    const [button, open] = await p.evaluate(() => ['#sort', '.select-list'].map((s) => document.querySelector(s)?.getBoundingClientRect().toJSON()));
-    if (!open || Math.min(Math.abs(open.top - button.bottom - 6), Math.abs(button.top - open.bottom - 6)) > 2) throw new Error('it is not at its button after scrolling: ' + JSON.stringify([button, open]));
+    await t.until('the list at its button', () => p.evaluate(() => {
+      const [button, open] = ['#sort', '.select-list'].map((s) => document.querySelector(s)?.getBoundingClientRect());
+      return (!!open && Math.min(Math.abs(open.top - button.bottom - 6), Math.abs(button.top - open.bottom - 6)) <= 2) || JSON.stringify([button, open]);
+    }));
     t.is('where the keys begin', await active(), 'Name, Z to A');
     await p.keyboard.press('ArrowDown');
     t.is('one further', await active(), 'Newest first');
