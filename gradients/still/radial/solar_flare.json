@@ -2,17 +2,20 @@
   "name": "Solar Flare",
   "type": "radial",
   "stops": [
-    { "color": "#ffb347", "position": 0 },
-    { "color": "#c2441e", "position": 35 },
-    { "color": "#5c1a0a", "position": 65 },
-    { "color": "#0f0503", "position": 100 }
+    { "color": "#712900", "position": 0 },
+    { "color": "#6b2300", "position": 15 },
+    { "color": "#611800", "position": 30 },
+    { "color": "#5a0e00", "position": 46 },
+    { "color": "#4e0a03", "position": 62 },
+    { "color": "#3c0a06", "position": 81 },
+    { "color": "#2c0a06", "position": 100 }
   ],
   "angle": 0,
-  "intensity": 95,
+  "intensity": 100,
   "animation": false,
   "speed": 8,
   "radialPosX": 50,
-  "radialPosY": 40,
+  "radialPosY": 16,
   "radialShape": "ellipse",
   "radialSize": "farthest-corner"
 }

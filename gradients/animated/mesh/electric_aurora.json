@@ -2,52 +2,24 @@
   "name": "Electric Aurora",
   "type": "mesh",
   "stops": [
-    {
-      "color": "#8c0ebe",
-      "position": 0
-    },
-    {
-      "color": "#4614db",
-      "position": 50
-    },
-    {
-      "color": "#170a38",
-      "position": 100
-    }
+    { "color": "#003734", "position": 0 },
+    { "color": "#004e13", "position": 50 },
+    { "color": "#031c7f", "position": 100 }
   ],
-  "angle": 252,
-  "intensity": 85,
+  "angle": 0,
+  "intensity": 100,
   "animation": true,
-  "speed": 8,
-  "radialPosX": 26,
-  "radialPosY": 23,
-  "radialShape": "circle",
-  "radialSize": "farthest-side",
+  "speed": 28,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
   "meshPoints": [
-    {
-      "color": "#cbe82c",
-      "x": 15,
-      "y": 15,
-      "spread": 53
-    },
-    {
-      "color": "#40f2a5",
-      "x": 85,
-      "y": 15,
-      "spread": 56
-    },
-    {
-      "color": "#c5b80d",
-      "x": 15,
-      "y": 85,
-      "spread": 40
-    },
-    {
-      "color": "#81f33f",
-      "x": 85,
-      "y": 85,
-      "spread": 57
-    }
+    { "color": "#003734", "x": 50, "y": 100, "spread": 44 },
+    { "color": "#004e13", "x": 0, "y": 100, "spread": 62 },
+    { "color": "#031c7f", "x": 100, "y": 70, "spread": 58 },
+    { "color": "#003233", "x": 24, "y": 0, "spread": 60 },
+    { "color": "#003237", "x": 80, "y": 0, "spread": 56 }
   ],
-  "meshBgColor": "#006ee0"
+  "meshBgColor": "#00383b"
 }

@@ -1,0 +1,21 @@
+{
+  "name": "Harbor Morning",
+  "type": "radial",
+  "stops": [
+    { "color": "#ffebd0", "position": 0 },
+    { "color": "#ffefda", "position": 15 },
+    { "color": "#fff3e3", "position": 30 },
+    { "color": "#f2f5f3", "position": 43 },
+    { "color": "#e5f6ff", "position": 55 },
+    { "color": "#e2f3ff", "position": 78 },
+    { "color": "#e0f2ff", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 100,
+  "radialPosY": 0,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

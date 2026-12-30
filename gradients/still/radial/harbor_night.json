@@ -1,0 +1,23 @@
+{
+  "name": "Harbor Night",
+  "type": "radial",
+  "stops": [
+    { "color": "#593400", "position": 0 },
+    { "color": "#552e00", "position": 13 },
+    { "color": "#4d2608", "position": 26 },
+    { "color": "#3b2429", "position": 37 },
+    { "color": "#292144", "position": 48 },
+    { "color": "#1a235a", "position": 60 },
+    { "color": "#0c2466", "position": 72 },
+    { "color": "#0b205b", "position": 86 },
+    { "color": "#0a1a4c", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 100,
+  "radialPosY": 100,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

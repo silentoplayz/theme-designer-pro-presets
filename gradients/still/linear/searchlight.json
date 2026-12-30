@@ -1,0 +1,23 @@
+{
+  "name": "Searchlight",
+  "type": "linear",
+  "stops": [
+    { "color": "#060e2c", "position": 0 },
+    { "color": "#0a1c58", "position": 24 },
+    { "color": "#0a122f", "position": 34 },
+    { "color": "#5b3200", "position": 43 },
+    { "color": "#583100", "position": 48 },
+    { "color": "#583000", "position": 53 },
+    { "color": "#0a1230", "position": 62 },
+    { "color": "#0a1c58", "position": 72 },
+    { "color": "#060e2c", "position": 100 }
+  ],
+  "angle": 135,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

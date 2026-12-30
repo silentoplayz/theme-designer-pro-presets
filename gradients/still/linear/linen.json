@@ -1,0 +1,19 @@
+{
+  "name": "Linen",
+  "type": "linear",
+  "stops": [
+    { "color": "#fbf9f4", "position": 0 },
+    { "color": "#faf7f0", "position": 25 },
+    { "color": "#f8f3e9", "position": 50 },
+    { "color": "#f8f0e2", "position": 75 },
+    { "color": "#f8eedc", "position": 100 }
+  ],
+  "angle": 115,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

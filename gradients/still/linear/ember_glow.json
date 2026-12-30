@@ -2,13 +2,18 @@
   "name": "Ember Glow",
   "type": "linear",
   "stops": [
-    { "color": "#1a0a00", "position": 0 },
-    { "color": "#3d1503", "position": 30 },
-    { "color": "#8b2500", "position": 60 },
-    { "color": "#2a0e00", "position": 100 }
+    { "color": "#140602", "position": 0 },
+    { "color": "#1a0703", "position": 14 },
+    { "color": "#250904", "position": 28 },
+    { "color": "#4c0800", "position": 39 },
+    { "color": "#6b0b00", "position": 50 },
+    { "color": "#4c0700", "position": 60 },
+    { "color": "#250704", "position": 70 },
+    { "color": "#170503", "position": 85 },
+    { "color": "#100402", "position": 100 }
   ],
   "angle": 160,
-  "intensity": 90,
+  "intensity": 100,
   "animation": false,
   "speed": 8,
   "radialPosX": 50,

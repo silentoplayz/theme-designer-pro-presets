@@ -1,0 +1,23 @@
+{
+  "name": "Peony Day",
+  "type": "mesh",
+  "stops": [
+    { "color": "#fff9fc", "position": 0 },
+    { "color": "#ffeaf2", "position": 50 },
+    { "color": "#ffeaf4", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#fff9fc", "x": 60, "y": 0, "spread": 56 },
+    { "color": "#ffeaf2", "x": 0, "y": 100, "spread": 70 },
+    { "color": "#ffeaf4", "x": 100, "y": 100, "spread": 70 }
+  ],
+  "meshBgColor": "#ffeaf3"
+}

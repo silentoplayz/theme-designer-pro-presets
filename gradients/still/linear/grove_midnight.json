@@ -1,0 +1,19 @@
+{
+  "name": "Grove Midnight",
+  "type": "linear",
+  "stops": [
+    { "color": "#1f3500", "position": 0 },
+    { "color": "#113403", "position": 23 },
+    { "color": "#00330c", "position": 45 },
+    { "color": "#00371d", "position": 73 },
+    { "color": "#003e28", "position": 100 }
+  ],
+  "angle": 138,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

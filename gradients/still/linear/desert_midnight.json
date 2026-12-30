@@ -1,0 +1,21 @@
+{
+  "name": "Desert Midnight",
+  "type": "linear",
+  "stops": [
+    { "color": "#0f2778", "position": 0 },
+    { "color": "#1c206e", "position": 21 },
+    { "color": "#291961", "position": 42 },
+    { "color": "#41184d", "position": 56 },
+    { "color": "#591434", "position": 70 },
+    { "color": "#631e1c", "position": 85 },
+    { "color": "#672a00", "position": 100 }
+  ],
+  "angle": 176,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

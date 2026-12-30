@@ -1,0 +1,19 @@
+{
+  "name": "Open Sky",
+  "type": "linear",
+  "stops": [
+    { "color": "#dff1ff", "position": 0 },
+    { "color": "#e2f3ff", "position": 20 },
+    { "color": "#e6f5ff", "position": 40 },
+    { "color": "#eef8fe", "position": 70 },
+    { "color": "#f5fbfd", "position": 100 }
+  ],
+  "angle": 185,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

@@ -2,23 +2,24 @@
   "name": "Plasma Field",
   "type": "mesh",
   "stops": [
-    { "color": "#e11d48", "position": 0 },
-    { "color": "#7c3aed", "position": 50 },
-    { "color": "#0f172a", "position": 100 }
+    { "color": "#57105f", "position": 0 },
+    { "color": "#65001f", "position": 50 },
+    { "color": "#35177e", "position": 100 }
   ],
   "angle": 0,
-  "intensity": 80,
+  "intensity": 100,
   "animation": true,
-  "speed": 5,
+  "speed": 28,
   "radialPosX": 50,
   "radialPosY": 50,
-  "radialShape": "circle",
-  "radialSize": "farthest-side",
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
   "meshPoints": [
-    { "color": "#f43f5e", "x": 10, "y": 20, "spread": 55 },
-    { "color": "#8b5cf6", "x": 90, "y": 10, "spread": 50 },
-    { "color": "#06b6d4", "x": 20, "y": 85, "spread": 48 },
-    { "color": "#f97316", "x": 80, "y": 80, "spread": 52 }
+    { "color": "#57105f", "x": 52, "y": 96, "spread": 40 },
+    { "color": "#65001f", "x": 8, "y": 18, "spread": 60 },
+    { "color": "#35177e", "x": 92, "y": 10, "spread": 60 },
+    { "color": "#004f63", "x": 12, "y": 90, "spread": 56 },
+    { "color": "#622c00", "x": 92, "y": 86, "spread": 56 }
   ],
-  "meshBgColor": "#0f0720"
+  "meshBgColor": "#420b46"
 }

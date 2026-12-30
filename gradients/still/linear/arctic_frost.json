@@ -2,13 +2,18 @@
   "name": "Arctic Frost",
   "type": "linear",
   "stops": [
-    { "color": "#0a1628", "position": 0 },
-    { "color": "#1a3a5c", "position": 35 },
-    { "color": "#2e6b8a", "position": 65 },
-    { "color": "#0d1f33", "position": 100 }
+    { "color": "#0a1424", "position": 0 },
+    { "color": "#0a1728", "position": 22 },
+    { "color": "#091d2f", "position": 44 },
+    { "color": "#003144", "position": 55 },
+    { "color": "#004354", "position": 66 },
+    { "color": "#003749", "position": 75 },
+    { "color": "#092537", "position": 84 },
+    { "color": "#091d2d", "position": 92 },
+    { "color": "#081826", "position": 100 }
   ],
   "angle": 200,
-  "intensity": 85,
+  "intensity": 100,
   "animation": false,
   "speed": 8,
   "radialPosX": 50,

@@ -2,18 +2,22 @@
   "name": "Aurora Shimmer",
   "type": "radial",
   "stops": [
-    { "color": "#0d1b2a", "position": 0 },
-    { "color": "#1b4965", "position": 25 },
-    { "color": "#5fa8d3", "position": 50 },
-    { "color": "#bee9e8", "position": 75 },
-    { "color": "#62b6cb", "position": 100 }
+    { "color": "#0a1a60", "position": 0 },
+    { "color": "#06124f", "position": 16 },
+    { "color": "#040e37", "position": 32 },
+    { "color": "#00262a", "position": 43 },
+    { "color": "#003825", "position": 54 },
+    { "color": "#002a23", "position": 64 },
+    { "color": "#00171f", "position": 73 },
+    { "color": "#020e15", "position": 87 },
+    { "color": "#02080e", "position": 100 }
   ],
   "angle": 0,
-  "intensity": 75,
+  "intensity": 100,
   "animation": true,
-  "speed": 4,
-  "radialPosX": 50,
-  "radialPosY": 50,
+  "speed": 28,
+  "radialPosX": 84,
+  "radialPosY": 10,
   "radialShape": "ellipse",
   "radialSize": "farthest-corner"
 }

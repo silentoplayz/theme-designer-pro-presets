@@ -1,0 +1,19 @@
+{
+  "name": "Lavender Dusk",
+  "type": "linear",
+  "stops": [
+    { "color": "#501c38", "position": 0 },
+    { "color": "#431c4f", "position": 23 },
+    { "color": "#361764", "position": 45 },
+    { "color": "#341d76", "position": 73 },
+    { "color": "#362587", "position": 100 }
+  ],
+  "angle": 160,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

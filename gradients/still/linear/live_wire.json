@@ -1,0 +1,23 @@
+{
+  "name": "Live Wire",
+  "type": "linear",
+  "stops": [
+    { "color": "#002e98", "position": 0 },
+    { "color": "#00228c", "position": 2 },
+    { "color": "#001680", "position": 4 },
+    { "color": "#051465", "position": 8 },
+    { "color": "#08134f", "position": 12 },
+    { "color": "#070c2d", "position": 21 },
+    { "color": "#06081c", "position": 30 },
+    { "color": "#05050f", "position": 65 },
+    { "color": "#040408", "position": 100 }
+  ],
+  "angle": 90,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

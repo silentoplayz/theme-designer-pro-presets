@@ -1,0 +1,21 @@
+{
+  "name": "Lavender Noon",
+  "type": "linear",
+  "stops": [
+    { "color": "#ffedd8", "position": 0 },
+    { "color": "#faedef", "position": 10 },
+    { "color": "#f6ecff", "position": 20 },
+    { "color": "#f6edff", "position": 35 },
+    { "color": "#f5edff", "position": 50 },
+    { "color": "#f3edff", "position": 75 },
+    { "color": "#f2edff", "position": 100 }
+  ],
+  "angle": 150,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

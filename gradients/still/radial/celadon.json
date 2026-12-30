@@ -1,0 +1,19 @@
+{
+  "name": "Celadon",
+  "type": "radial",
+  "stops": [
+    { "color": "#f3f9ef", "position": 0 },
+    { "color": "#eef9ee", "position": 25 },
+    { "color": "#e4f8ec", "position": 50 },
+    { "color": "#d9f8ea", "position": 75 },
+    { "color": "#cff9e8", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 0,
+  "radialPosY": 0,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

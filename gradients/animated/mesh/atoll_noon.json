@@ -1,0 +1,23 @@
+{
+  "name": "Atoll Noon",
+  "type": "mesh",
+  "stops": [
+    { "color": "#c1f8ff", "position": 0 },
+    { "color": "#bcfdf5", "position": 50 },
+    { "color": "#fff0e0", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": true,
+  "speed": 28,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#c1f8ff", "x": 60, "y": 100, "spread": 50 },
+    { "color": "#bcfdf5", "x": 6, "y": 88, "spread": 50 },
+    { "color": "#fff0e0", "x": 90, "y": 0, "spread": 60 }
+  ],
+  "meshBgColor": "#d3f7fb"
+}

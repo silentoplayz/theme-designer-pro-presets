@@ -1,0 +1,19 @@
+{
+  "name": "Cotton Candy",
+  "type": "linear",
+  "stops": [
+    { "color": "#ffe9f8", "position": 0 },
+    { "color": "#feeefc", "position": 24 },
+    { "color": "#f9f5ff", "position": 48 },
+    { "color": "#d4fbfd", "position": 74 },
+    { "color": "#a3fff9", "position": 100 }
+  ],
+  "angle": 112,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

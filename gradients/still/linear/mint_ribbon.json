@@ -1,0 +1,23 @@
+{
+  "name": "Mint Ribbon",
+  "type": "linear",
+  "stops": [
+    { "color": "#fbfffd", "position": 0 },
+    { "color": "#f9fffc", "position": 16 },
+    { "color": "#f4fffb", "position": 32 },
+    { "color": "#d4ffed", "position": 41 },
+    { "color": "#b3ffe0", "position": 50 },
+    { "color": "#d4ffed", "position": 59 },
+    { "color": "#f3fffa", "position": 68 },
+    { "color": "#f8fffc", "position": 84 },
+    { "color": "#fbfffd", "position": 100 }
+  ],
+  "angle": 135,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

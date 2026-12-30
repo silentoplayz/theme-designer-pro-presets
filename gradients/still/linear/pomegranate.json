@@ -1,0 +1,19 @@
+{
+  "name": "Pomegranate",
+  "type": "linear",
+  "stops": [
+    { "color": "#730014", "position": 0 },
+    { "color": "#650011", "position": 21 },
+    { "color": "#590011", "position": 42 },
+    { "color": "#4f061f", "position": 71 },
+    { "color": "#480a2a", "position": 100 }
+  ],
+  "angle": 62,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

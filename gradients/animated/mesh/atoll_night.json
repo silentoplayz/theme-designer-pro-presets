@@ -1,0 +1,23 @@
+{
+  "name": "Atoll Night",
+  "type": "mesh",
+  "stops": [
+    { "color": "#002c5f", "position": 0 },
+    { "color": "#004d45", "position": 50 },
+    { "color": "#003538", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": true,
+  "speed": 28,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#002c5f", "x": 100, "y": 70, "spread": 75 },
+    { "color": "#004d45", "x": 0, "y": 100, "spread": 75 },
+    { "color": "#003538", "x": 44, "y": 0, "spread": 60 }
+  ],
+  "meshBgColor": "#002d35"
+}

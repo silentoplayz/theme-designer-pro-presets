@@ -16,6 +16,12 @@ gradients/
     └── radial/
 ```
 
+## For Dark or for Light
+
+Each gradient is made for one mode. A dark one behind Light's dark text can't be read, and the other way round. Which mode it is follows from its colors, and the [gallery](https://silentoplayz.github.io/theme-designer-pro-presets/gallery/#gradients) sorts them by it. Six places come as a pair, one for each mode: Atoll (Noon, Night), Desert (Morning, Midnight), Grove (Morning, Midnight), Harbor (Morning, Night), Lavender (Noon, Dusk) and Peony (Day, Night).
+
+A new gradient lies behind small gray text on every page, so keep its brightest spots in Dark, and its darkest in Light, away from the left column and the middle.
+
 ## Importing
 
 - **File**: Gradient tab → Import → select a `.json` file

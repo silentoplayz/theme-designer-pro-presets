@@ -1,0 +1,23 @@
+{
+  "name": "Hydrangea",
+  "type": "mesh",
+  "stops": [
+    { "color": "#e4f1ff", "position": 0 },
+    { "color": "#f4ecff", "position": 50 },
+    { "color": "#ebefff", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#e4f1ff", "x": 0, "y": 0, "spread": 62 },
+    { "color": "#f4ecff", "x": 100, "y": 100, "spread": 62 },
+    { "color": "#ebefff", "x": 0, "y": 100, "spread": 50 }
+  ],
+  "meshBgColor": "#edefff"
+}

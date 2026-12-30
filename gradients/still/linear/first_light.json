@@ -1,0 +1,21 @@
+{
+  "name": "First Light",
+  "type": "linear",
+  "stops": [
+    { "color": "#f0eeff", "position": 0 },
+    { "color": "#f8ecfb", "position": 21 },
+    { "color": "#ffebf4", "position": 42 },
+    { "color": "#ffece8", "position": 58 },
+    { "color": "#ffeddd", "position": 74 },
+    { "color": "#ffeddb", "position": 87 },
+    { "color": "#ffecda", "position": 100 }
+  ],
+  "angle": 178,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

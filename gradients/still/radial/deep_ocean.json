@@ -2,9 +2,12 @@
   "name": "Deep Ocean",
   "type": "radial",
   "stops": [
-    { "color": "#1e4d6e", "position": 0 },
-    { "color": "#0e2a3f", "position": 40 },
+    { "color": "#164261", "position": 0 },
+    { "color": "#133954", "position": 20 },
+    { "color": "#0e293e", "position": 40 },
+    { "color": "#0a1f2f", "position": 58 },
     { "color": "#071520", "position": 75 },
+    { "color": "#050f16", "position": 88 },
     { "color": "#030a0f", "position": 100 }
   ],
   "angle": 0,

@@ -2,12 +2,12 @@
   "name": "Twilight Garden",
   "type": "mesh",
   "stops": [
-    { "color": "#2d1b4e", "position": 0 },
-    { "color": "#1a3a4a", "position": 50 },
-    { "color": "#0f1a2e", "position": 100 }
+    { "color": "#482975", "position": 0 },
+    { "color": "#053f36", "position": 50 },
+    { "color": "#47217b", "position": 100 }
   ],
   "angle": 0,
-  "intensity": 80,
+  "intensity": 100,
   "animation": false,
   "speed": 8,
   "radialPosX": 50,
@@ -15,10 +15,10 @@
   "radialShape": "ellipse",
   "radialSize": "farthest-corner",
   "meshPoints": [
-    { "color": "#6b3fa0", "x": 20, "y": 20, "spread": 45 },
-    { "color": "#2d8a7a", "x": 80, "y": 25, "spread": 50 },
-    { "color": "#4a2080", "x": 25, "y": 80, "spread": 42 },
-    { "color": "#1a6b5a", "x": 75, "y": 75, "spread": 48 }
+    { "color": "#482975", "x": 20, "y": 22, "spread": 50 },
+    { "color": "#053f36", "x": 86, "y": 18, "spread": 54 },
+    { "color": "#47217b", "x": 24, "y": 84, "spread": 50 },
+    { "color": "#074a3d", "x": 84, "y": 92, "spread": 56 }
   ],
-  "meshBgColor": "#0f0f1e"
+  "meshBgColor": "#10101d"
 }

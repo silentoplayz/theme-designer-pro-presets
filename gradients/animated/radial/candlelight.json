@@ -1,0 +1,23 @@
+{
+  "name": "Candlelight",
+  "type": "radial",
+  "stops": [
+    { "color": "#673b00", "position": 0 },
+    { "color": "#532e00", "position": 15 },
+    { "color": "#3e1f00", "position": 30 },
+    { "color": "#3b1d01", "position": 42 },
+    { "color": "#381c04", "position": 54 },
+    { "color": "#291405", "position": 67 },
+    { "color": "#180a04", "position": 80 },
+    { "color": "#100603", "position": 90 },
+    { "color": "#0a0402", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": true,
+  "speed": 26,
+  "radialPosX": 50,
+  "radialPosY": 100,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Wet Slate",
+  "type": "linear",
+  "stops": [
+    { "color": "#1e2e36", "position": 0 },
+    { "color": "#1b2b33", "position": 25 },
+    { "color": "#192931", "position": 50 },
+    { "color": "#203336", "position": 75 },
+    { "color": "#2b403e", "position": 100 }
+  ],
+  "angle": 165,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

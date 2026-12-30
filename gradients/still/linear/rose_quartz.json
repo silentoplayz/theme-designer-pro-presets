@@ -1,0 +1,19 @@
+{
+  "name": "Rose Quartz",
+  "type": "linear",
+  "stops": [
+    { "color": "#ffeaf1", "position": 0 },
+    { "color": "#ffeaf1", "position": 23 },
+    { "color": "#ffebf1", "position": 45 },
+    { "color": "#faecf7", "position": 73 },
+    { "color": "#f3edff", "position": 100 }
+  ],
+  "angle": 80,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

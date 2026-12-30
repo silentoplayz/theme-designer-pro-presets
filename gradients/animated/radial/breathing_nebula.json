@@ -2,17 +2,20 @@
   "name": "Breathing Nebula",
   "type": "radial",
   "stops": [
-    { "color": "#6b21a8", "position": 0 },
-    { "color": "#3730a3", "position": 30 },
-    { "color": "#1e1b4b", "position": 60 },
-    { "color": "#0a0a1a", "position": 100 }
+    { "color": "#480c77", "position": 0 },
+    { "color": "#3a147a", "position": 18 },
+    { "color": "#29177a", "position": 36 },
+    { "color": "#251a6e", "position": 52 },
+    { "color": "#221c5c", "position": 68 },
+    { "color": "#191743", "position": 84 },
+    { "color": "#10102c", "position": 100 }
   ],
   "angle": 0,
-  "intensity": 90,
+  "intensity": 100,
   "animation": true,
-  "speed": 3,
+  "speed": 30,
   "radialPosX": 50,
   "radialPosY": 50,
-  "radialShape": "circle",
-  "radialSize": "farthest-side"
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
 }

@@ -1,0 +1,21 @@
+{
+  "name": "Desert Morning",
+  "type": "linear",
+  "stops": [
+    { "color": "#dff2ff", "position": 0 },
+    { "color": "#eff5f7", "position": 21 },
+    { "color": "#fdf7eb", "position": 42 },
+    { "color": "#fff4db", "position": 57 },
+    { "color": "#fff0ce", "position": 72 },
+    { "color": "#ffeece", "position": 86 },
+    { "color": "#ffedcf", "position": 100 }
+  ],
+  "angle": 176,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

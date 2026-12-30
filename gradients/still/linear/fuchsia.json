@@ -1,0 +1,19 @@
+{
+  "name": "Fuchsia",
+  "type": "linear",
+  "stops": [
+    { "color": "#760051", "position": 0 },
+    { "color": "#630047", "position": 25 },
+    { "color": "#550043", "position": 50 },
+    { "color": "#4d0065", "position": 75 },
+    { "color": "#370a89", "position": 100 }
+  ],
+  "angle": 42,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

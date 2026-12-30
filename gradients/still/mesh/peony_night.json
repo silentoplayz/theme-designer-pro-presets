@@ -1,0 +1,23 @@
+{
+  "name": "Peony Night",
+  "type": "mesh",
+  "stops": [
+    { "color": "#690033", "position": 0 },
+    { "color": "#4c155b", "position": 50 },
+    { "color": "#761930", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#690033", "x": 100, "y": 70, "spread": 72 },
+    { "color": "#4c155b", "x": 0, "y": 10, "spread": 70 },
+    { "color": "#761930", "x": 30, "y": 100, "spread": 60 }
+  ],
+  "meshBgColor": "#3f0925"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Patina",
+  "type": "linear",
+  "stops": [
+    { "color": "#00362b", "position": 0 },
+    { "color": "#00362c", "position": 18 },
+    { "color": "#00362e", "position": 36 },
+    { "color": "#002824", "position": 47 },
+    { "color": "#051a1a", "position": 58 },
+    { "color": "#291a12", "position": 66 },
+    { "color": "#481a02", "position": 74 },
+    { "color": "#592200", "position": 87 },
+    { "color": "#642a00", "position": 100 }
+  ],
+  "angle": 125,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

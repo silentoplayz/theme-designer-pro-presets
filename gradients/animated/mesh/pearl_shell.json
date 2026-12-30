@@ -1,0 +1,24 @@
+{
+  "name": "Pearl Shell",
+  "type": "mesh",
+  "stops": [
+    { "color": "#ffeaf0", "position": 0 },
+    { "color": "#dcf2ff", "position": 50 },
+    { "color": "#ffecdc", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": true,
+  "speed": 30,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#ffeaf0", "x": 24, "y": 100, "spread": 50 },
+    { "color": "#dcf2ff", "x": 80, "y": 100, "spread": 54 },
+    { "color": "#ffecdc", "x": 40, "y": 0, "spread": 50 },
+    { "color": "#f1edff", "x": 100, "y": 20, "spread": 50 }
+  ],
+  "meshBgColor": "#feeff3"
+}

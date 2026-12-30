@@ -1,0 +1,19 @@
+{
+  "name": "Buttercup",
+  "type": "radial",
+  "stops": [
+    { "color": "#ffeec5", "position": 0 },
+    { "color": "#ffefc5", "position": 23 },
+    { "color": "#ffefc5", "position": 45 },
+    { "color": "#fff2cc", "position": 73 },
+    { "color": "#fff4d5", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 0,
+  "radialPosY": 100,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

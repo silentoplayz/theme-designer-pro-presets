@@ -1,0 +1,19 @@
+{
+  "name": "Grove Morning",
+  "type": "linear",
+  "stops": [
+    { "color": "#f7f5d1", "position": 0 },
+    { "color": "#edf7cf", "position": 24 },
+    { "color": "#e0f8cc", "position": 48 },
+    { "color": "#d1fbcf", "position": 74 },
+    { "color": "#c4fdd4", "position": 100 }
+  ],
+  "angle": 125,
+  "intensity": 100,
+  "animation": true,
+  "speed": 30,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner"
+}

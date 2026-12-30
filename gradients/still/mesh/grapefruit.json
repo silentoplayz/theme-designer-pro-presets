@@ -1,0 +1,23 @@
+{
+  "name": "Grapefruit",
+  "type": "mesh",
+  "stops": [
+    { "color": "#ffebe5", "position": 0 },
+    { "color": "#ffebe5", "position": 50 },
+    { "color": "#ffedd4", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#ffebe5", "x": 0, "y": 100, "spread": 74 },
+    { "color": "#ffebe5", "x": 100, "y": 100, "spread": 74 },
+    { "color": "#ffedd4", "x": 0, "y": 0, "spread": 50 }
+  ],
+  "meshBgColor": "#fffbf5"
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Fresh Snow",
+  "type": "mesh",
+  "stops": [
+    { "color": "#dde9ff", "position": 0 },
+    { "color": "#eff5ff", "position": 50 },
+    { "color": "#ffffff", "position": 100 }
+  ],
+  "angle": 0,
+  "intensity": 100,
+  "animation": false,
+  "speed": 8,
+  "radialPosX": 50,
+  "radialPosY": 50,
+  "radialShape": "ellipse",
+  "radialSize": "farthest-corner",
+  "meshPoints": [
+    { "color": "#dde9ff", "x": 64, "y": 100, "spread": 50 },
+    { "color": "#eff5ff", "x": 100, "y": 70, "spread": 46 },
+    { "color": "#ffffff", "x": 20, "y": 10, "spread": 60 }
+  ],
+  "meshBgColor": "#f5faff"
+}
