@@ -3834,8 +3834,37 @@ async function openUpdateList(admin, answer = async () => true, offered = ['Embe
   });
   await page.click('#check-updates-btn');
   await page.waitForSelector(page.row(names.indexOf(offered.at(-1))), { state: 'visible', timeout: WAIT_MS });
+  // What the list says over its rows, the themes in it, and Update All
+  page.list = () => page.evaluate(() => {
+    const all = document.getElementById('update-all-btn'), rows = [...document.querySelectorAll('#update-results-list .update-result-row')];
+    return `${document.getElementById('updates-left').innerText.toLowerCase()}: ${rows.map((row) => row.innerText.split('\n')[0]).join() || 'none'}; ${getComputedStyle(all).display === 'none' ? 'no button' : all.textContent}`;
+  });
+  page.expectList = (want) => waitFor('the list', async () => { const got = await page.list(); return got === want || got; });
   return page;
 }
+
+test('a theme leaves the list of updates once it is updated or ignored, and the keyboard goes on with the next one', async ({ admin }) => {
+  const page = await openUpdateList(admin);
+  await page.expectList('updates available (3): Ember,Reef,Dune; Update All');
+  const focused = () => page.evaluate(() => { const at = document.activeElement; return `${at.textContent} ${at.closest('.update-result-row')?.innerText.split('\n')[0] || ''}`.trim(); });
+  await page.focus(page.row(1));
+  await page.keyboard.press('Enter');
+  await page.expectList('updates available (2): Ember,Dune; Update All');
+  if (await focused() !== 'Update Dune') throw new Error('after Reef the focus is on ' + await focused());
+  await page.focus('#update-results-list [data-update-index="2"] button:text-is("Ignore")');
+  await page.keyboard.press('Enter');
+  await page.expectList('updates available (1): Ember; Update All');
+  if (await focused() !== 'Update Ember') throw new Error('after Dune the focus is on ' + await focused());
+  await page.keyboard.press('Enter');
+  await page.expectList('✓ 2 theme(s) updated: none; no button');
+  if (await focused() !== 'Close') throw new Error('after the last one the focus is on ' + await focused());
+  await page.expectGallery('two updated, Dune ignored', 'Ember 2.0.0, Reef 2.0.0, Dune 1.0.0');
+  // What was ignored is this one step: the next version is offered again
+  const kept = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ignored_updates'))));
+  if (JSON.stringify(kept) !== '[{"from":"1.0.0","to":"2.0.0"}]') throw new Error('ignored: ' + JSON.stringify(kept));
+  if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 
 test('a double click on Update in the list of updates installs that theme once and reports no failure', async ({ admin }) => {
   const page = await openUpdateList(admin);
@@ -3861,8 +3890,9 @@ test('Update All leaves out a theme its row has updated or is updating, in its q
   await page.expectGallery('all three updated', 'Ember 2.0.0, Reef 2.0.0, Dune 2.0.0');
   await waitFor('the end of Update All', async () => page.notices.some((text) => /^(⚠️ )?Updated \d/.test(text)) || page.notices.join(' / '));
   await new Promise((r) => setTimeout(r, 1000));
-  const button = await page.$eval('#update-all-btn', (b) => b.textContent), wrong = page.notices.filter((text) => /could not|gallery has changed/.test(text));
-  if (asked !== 'Install 1 update?' || button !== 'All Updated!' || wrong.length) throw new Error(`it asked "${asked}", its button says "${button}", and it reported: ${page.notices.join(' / ')}`);
+  await page.expectList('✓ 3 theme(s) updated: none; no button');
+  const wrong = page.notices.filter((text) => /could not|gallery has changed/.test(text));
+  if (asked !== 'Install 1 update?' || wrong.length) throw new Error(`it asked "${asked}", and it reported: ${page.notices.join(' / ')}`);
   if (page.downloads.slice().sort().join() !== 'Dune,Ember,Reef') throw new Error('downloaded: ' + page.downloads.join());
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   await page.context().close();
@@ -3871,7 +3901,6 @@ test('Update All leaves out a theme its row has updated or is updating, in its q
 test('Update All leaves out an update that was ignored, and has nothing to do once every row is ignored', async ({ admin }) => {
   const page = await openUpdateList(admin);
   const ignore = (i) => page.click(`#update-results-list [data-update-index="${i}"] button:text-is("Ignore")`);
-  const all = () => page.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
   // Not while the row's update is on its way: it is installed all the same
   await page.click(page.row(2));
   await ignore(2);
@@ -3884,16 +3913,15 @@ test('Update All leaves out an update that was ignored, and has nothing to do on
   await page.click('#ask-modal-confirm-btn');
   await waitFor('the end of Update All', async () => page.notices.some((text) => /^(⚠️ )?Updated \d/.test(text)) || page.notices.join(' / '));
   await page.expectGallery('Ember updated and Reef left alone', 'Ember 2.0.0, Reef 1.0.0, Dune 2.0.0');
-  const row = await page.textContent(page.row(1)), button = await all();
-  if (asked !== 'Install 1 update?' || row !== 'Update' || button.text !== 'All Updated!' || !button.off) throw new Error(`it asked "${asked}", the ignored row says "${row}", and Update All: ${JSON.stringify(button)}`);
+  await page.expectList('✓ 2 theme(s) updated: none; no button');
+  if (asked !== 'Install 1 update?') throw new Error(`it asked "${asked}"`);
   if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   await page.context().close();
 
   const again = await openUpdateList(admin);
   // Ignored for this version step in the browser that did it, and this is another one
   for (const i of [0, 1, 2]) await again.click(`#update-results-list [data-update-index="${i}"] button:text-is("Ignore")`);
-  const left = await again.$eval('#update-all-btn', (b) => ({ text: b.textContent, off: b.disabled }));
-  if (left.text !== 'Update All' || !left.off) throw new Error('with every row ignored, Update All: ' + JSON.stringify(left));
+  await again.expectList('no updates left: none; no button');
   if (again.errors.length) throw new Error('page errors: ' + again.errors.join(' | '));
   await again.context().close();
 });
@@ -3978,13 +4006,14 @@ test('a theme whose update finishes after Check for Updates was pressed again is
       await page.expectGallery('Ember updated', 'Ember 2.0.0, Reef 1.0.0, Dune 1.0.0');
       await new Promise((r) => setTimeout(r, 1500));
       let got = `${await rows()}; ${await all()}`;
-      if (got !== '0 Updated! (off), 1 Update; Update All') wrong.push(`${when}, the rows and Update All: ${got}`);
+      if (got !== '1 Update; Update All') wrong.push(`${when}, the rows and Update All: ${got}`);
       if (page.downloads.join() !== 'Ember') wrong.push(`${when}, downloaded: ${page.downloads.join()}`);
       if (page.notices.some((text) => /gallery has changed/.test(text))) wrong.push(`${when}, it said: ${page.notices.join(' / ')}`);
       await page.click(page.row(1));
       await page.expectGallery('Reef updated', 'Ember 2.0.0, Reef 2.0.0, Dune 1.0.0');
+      await new Promise((r) => setTimeout(r, 1000));
       got = `${await rows()}; ${await all()}`;
-      if (got !== '0 Updated! (off), 1 Updated! (off); All Updated! (off)') wrong.push(`${when}, with both updated: ${got}`);
+      if (got !== '; hidden (off)' && got !== '; hidden') wrong.push(`${when}, with both updated: ${got}`);
     }
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
     await page.context().close();
@@ -9626,8 +9655,7 @@ test('Update All says what happened to each theme, and retries only the failures
     await page.click('#update-all-btn');
     await answerAsk(page);
     await expectToast(page, /Updated 1 of 2: 1 could not be applied/);
-    const rows = (await updateRows(page)).join(' | ');
-    if (rows !== 'Fetched: Updated!, done | Refused: Update') throw new Error('the rows say: ' + rows);
+    await waitFor('the rows', async () => { const rows = (await updateRows(page)).join(' | '); return rows === 'Refused: Update' || rows; });
     if (await updateAll() !== 'Retry Failed') throw new Error('Update All reads: ' + await updateAll());
     await waitFor('the one update saved', async () => (await versions()) === '2.0.0,1.0.0' || versions());
 
@@ -9637,7 +9665,7 @@ test('Update All says what happened to each theme, and retries only the failures
     await answerAsk(page);
     await expectToast(page, /Updated 1 theme\(s\)!/);
     if (page.asked.join() !== themeUrl('Refused')) throw new Error('the retry fetched: ' + page.asked.join(', '));
-    if (await updateAll() !== 'All Updated!, done') throw new Error('Update All reads: ' + await updateAll());
+    if (await page.isVisible('#update-all-btn')) throw new Error('with nothing left, Update All reads: ' + await updateAll());
     await waitFor('every update saved', async () => (await versions()) === '2.0.0,2.0.0' || versions());
     expectNoErrors(page);
   } finally {

@@ -52,6 +52,7 @@ Nothing gets lost:
 
 In the designer:
 
+- **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it and an **Ignore** beside it that made no sense any more. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.
 - **Hue, Chroma and Lightness have colored bars,** as in the Studio on the website. Each shows what it changes, and Chroma and Lightness do so in the hue you picked.
 - **Animated gradients move on their cards** in the Gradient tab, so you see what they do before you pick one. They keep still if your device asks for less motion.
 - **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.

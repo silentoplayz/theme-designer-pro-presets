@@ -17931,7 +17931,8 @@ const Updates = (() => {
     const coming = new Set();
     const isLeft = ({ installed, ignored }) => !installed && !ignored;
 
-    function isComing({ local }) {
+    function isComing({ local, ...update }) {
+        if (!isLeft(update)) return true;  // its row is on the way out, and the keyboard still reaches it
         if (coming.has(local)) Dialog.toast('This update is already being installed');
         return coming.has(local);
     }
@@ -17969,10 +17970,16 @@ const Updates = (() => {
     }
 
     const resultsMarkup = (updates, upToDate, errors) => html`${[
-        updates.length && html`${headline('#10b981', 'margin-bottom: 10px;', `Updates Available (${updates.length})`)}${updates.map(updateRow)}${batchWarning(updates)}`,
+        updates.length && html`<div id="updates-left">${leftText(updates)}</div>${updates.map(updateRow)}<div id="updates-warning">${batchWarning(updates)}</div>`,
         upToDate && html`<div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 12px; text-align:center;">✓ ${upToDate} theme(s) up to date</div>`,
         errors.length && html`${headline('#ef4444', 'margin: 12px 0 10px;', `Errors (${errors.length})`)}${errors.map(errorRow)}`,
     ].filter(Boolean)}`;
+
+    // Over the rows: how many are left, and once none is, what became of them
+    function leftText(updates) {
+        const left = updates.filter(isLeft).length, installed = updates.filter((update) => update.installed).length;
+        return headline('#10b981', 'margin-bottom: 10px;', left ? `Updates Available (${left})` : installed ? `✓ ${installed} theme(s) updated` : 'No updates left');
+    }
 
     const headline = (color, margin, text) => html`<div style="font-size: 0.7rem; font-weight: 700; color: ${color}; text-transform: uppercase; letter-spacing: 1px; ${margin}">${text}</div>`;
 
@@ -18027,26 +18034,40 @@ const Updates = (() => {
         open(true);
     }
 
-    function ignoreOffer(item, button) {
+    function ignoreOffer(item) {
         const update = offered[item], { from, to } = update;
         if (isComing(update)) return;
         ignore(update);
         update.ignored = true;
-        if (!offered.some(isLeft)) showAllButton($('update-all-btn').textContent, false);
-        Object.assign(button.closest('.update-result-row').style, { opacity: '0.3', pointerEvents: 'none' });
+        takeOut(item);
         Dialog.toast(`Ignored v${from} → v${to}`);
+    }
+
+    // A row that is done leaves the list. Not at once: a second click on its button
+    // would land on the next theme's, which moves up into its place
+    function takeOut(item) {
+        const row = $(`batch-upd-row-${item}`), list = offered, left = list.filter(isLeft);
+        fill($('updates-left'), leftText(offered));
+        fill($('updates-warning'), html`${batchWarning(left)}`);
+        if (!left.length) $('update-all-btn').style.display = 'none';
+        Object.assign(row.style, { opacity: '0.4', pointerEvents: 'none' });
+        setTimeout(() => {
+            const hadFocus = row.contains(document.activeElement);
+            row.remove();
+            if (!hadFocus) return;
+            // For the keyboard, which would have to start over from the top
+            const below = list.findIndex((update, i) => i > item && isLeft(update)), next = below < 0 ? list.findLastIndex(isLeft) : below;
+            document.querySelector(next < 0 ? '#update-results-modal [data-dismiss]' : `#batch-upd-row-${next} .btn-primary`).focus();
+        }, 700);
     }
 
     // From install(), wherever the update came from
     function sayInstalled(local) {
         const item = offered.findIndex((update) => update.local === local);
-        if (item < 0) return;
+        if (item < 0 || !isLeft(offered[item])) return;  // an ignored one has no row any more
         offered[item].installed = true;
-        const button = $(`batch-upd-row-${item}`).querySelector('.btn-primary');
-        button.innerText = 'Updated!';
-        button.disabled = true;
-        button.style.opacity = '0.5';
-        if (!offered.some(isLeft)) showAllButton('All Updated!', false);
+        $(`batch-upd-row-${item}`).querySelector('.btn-primary').innerText = 'Updated!';
+        takeOut(item);
     }
 
     async function whileComing(updates, work) {
@@ -18087,7 +18108,7 @@ const Updates = (() => {
         }
         if (list === offered) {
             const left = list.some(isLeft);  // without a failure, one that its row is still installing
-            showAllButton(failed ? 'Retry Failed' : left ? 'Update All' : 'All Updated!', left);
+            showAllButton(failed ? 'Retry Failed' : 'Update All', left);
         }
         Dialog.announce(failed
             ? `⚠️ Updated ${updates.length - failed} of ${updates.length}: ${failed} could not be applied`
