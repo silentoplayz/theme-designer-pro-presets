@@ -13,6 +13,16 @@ const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('p
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
 module.exports = {
+  async 'shades a theme locks stay as they are under the sliders, also when its file says nothing of locks, and the hint says so'(t) {
+    for (const file of ['ledger.json', 'ascii_dragon.json']) {
+      await start(t, file);
+      has(file + ': the hint', await hint(t), 'locked, so the sliders leave them');
+      const before = await ramp(t);
+      await slide(t, '#h', 159);
+      t.is(file + ': the shades that changed', changed(before, await ramp(t)), 0);
+    }
+  },
+
   async 'a palette slider replaces the shades a theme sets by hand, in the panel and in the mock, and a reload keeps that'(t) {
     await start(t, 'ascii_wallpapers_ember_dunes.json');
     has('the hint', await hint(t), 'Moving a slider replaces them');

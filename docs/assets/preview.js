@@ -55,13 +55,14 @@
   }
 
   // Changes any of h, c and l of a mode. The shades set by hand go with it, but
-  // for the locked ones, as with the designer's sliders (its setBase)
+  // for the locked ones, as with the designer's sliders (its setBase). A theme
+  // that says nothing of locks has them all locked
   function setBase(mode, base) {
     Object.assign(mode, base);
     // The switch and the accents leave the shades alone
     if (Object.keys(base).length && !['h', 'c', 'l'].some((key) => key in base)) return;
     Object.keys(mode.overrides || {}).forEach((step) => {
-      if (!(mode.locks && mode.locks[step] === true)) delete mode.overrides[step];
+      if (mode.locks && mode.locks[step] !== true) delete mode.overrides[step];
     });
   }
 

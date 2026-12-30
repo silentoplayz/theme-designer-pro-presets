@@ -191,6 +191,15 @@
     });
   }
 
+  // What a slider does to the shades a theme sets by hand: it replaces them, but for the locked ones
+  function shadesNote(m) {
+    const shades = Object.keys(m.overrides || {}), locked = shades.filter((step) => m.locks && m.locks[step] === true);
+    if (!shades.length) return '';
+    if (!locked.length) return 'These shades were picked by hand. Moving a slider replaces them.';
+    return locked.length === shades.length ? 'These shades were picked by hand and are locked, so the sliders leave them as they are. They can be unlocked in the designer.'
+      : 'Some of these shades are locked, and the sliders leave those as they are. They can be unlocked in the designer.';
+  }
+
   // What keeps the sliders from showing much, so that they don't look broken
   let follows = { script: '', theme: false };
   function syncPaletteNote() {
@@ -200,7 +209,7 @@
       : hasFx && !follows.theme ? 'This animation keeps its own colors' : '';
     const note = $('palette-note');
     note.textContent = m.paletteEnabled === false ? 'The palette is off, so this mode has Open WebUI\'s own grays and the sliders show nothing.' : [
-      Object.keys(m.overrides || {}).length ? 'These shades were picked by hand. Moving a slider replaces them.' : '',
+      shadesNote(m),
       over && over + ', so the sliders show less here. Pick None under Background to see the palette on the page.',
     ].filter(Boolean).join(' ');
     note.classList.toggle('hidden', !note.textContent);
@@ -891,11 +900,12 @@
 
   // A mode as the designer reads it from a file (schemas/theme-format.md):
   // a missing OLED is Dark at lightness 0, a missing Her is Light,
-  // override text from before the switch existed is on, and an accent
-  // that isn't a color is generated
+  // override text from before the switch existed is on, shades without a word
+  // on locks are all locked, and an accent that isn't a color is generated
   function readMode(theme, k) {
     const from = theme[k] || (k === 'oled' ? Object.assign(clone(theme.dark || {}), { l: 0 }) : k === 'her' ? theme.light || theme.dark : null) || {};
     const m = Object.assign(clone(DEFAULT_MODE), clone(from));
+    if (from.locks === undefined) Object.keys(m.overrides || {}).forEach((step) => { m.locks[step] = true; });
     if (from.manualOverridesEnabled === undefined && typeof from.manualOverrides === 'string' && from.manualOverrides.trim()) {
       m.manualOverridesEnabled = true;
     }
