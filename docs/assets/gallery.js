@@ -229,6 +229,20 @@
     search.placeholder = 'Search ' + NOUNS[state.category][1];
   }
 
+  // The themes' pictures come beforehand, so that another category has its own at once
+  const pictures = [];
+  function fetchPictures() {
+    const waiting = catalog.themes.map((t) => (t.modes[UI.presentModes(t.modes)[0]] || {}).card).filter(Boolean);
+    const next = () => {
+      if (!waiting.length) return;
+      const pic = new Image();
+      pictures.push(pic);
+      pic.onload = pic.onerror = next;
+      pic.src = '../cards/' + waiting.shift();
+    };
+    for (let i = 0; i < 6; i++) next();
+  }
+
   function render() {
     if (!catalog) return;
     UI.live.stop();
@@ -611,6 +625,7 @@
       drawKinds();
       render();
       openFromHash();
+      fetchPictures();
     })
     .catch(() => {
       $('loading').innerHTML = '<p>The preset list didn\'t load. Check your connection and reload the page.</p>';

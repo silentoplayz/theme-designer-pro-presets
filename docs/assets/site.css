@@ -1341,6 +1341,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   border: 1px solid var(--edge-m);
   box-shadow: 0 4px 14px oklch(0 0 0 / 0.18);
 }
+.mini.has-pic :not(.mini-pic) { visibility: hidden; }
 .mini-pic {
   position: absolute;
   inset: 0;

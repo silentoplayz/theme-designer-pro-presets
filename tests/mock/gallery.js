@@ -281,6 +281,28 @@ module.exports = {
     await t.until('the message without one before', async () => (await p.textContent('#preview-status')).includes('Could not load') || p.textContent('#preview-status'));
     t.is('it can be seen', await p.locator('#preview-overlay').evaluate((e) => e.classList.contains('waiting')), false);
   },
+  async 'another category shows its pictures at once, without a sketch before them, and a picture that is missing leaves the sketch'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/#themes', p.url()).href);
+    await p.reload();
+    await p.waitForSelector('#grid .card');
+    await p.waitForLoadState('networkidle');
+    for (const from of ['#kinds [data-kind="Retro"]', '#kinds [data-kind="Calm"]', '.cat[data-category="canvasFx"]', '.cat[data-category="themes"]']) {
+      const wrong = await p.evaluate(async (click) => {
+        document.querySelector(click).click();
+        let frames = 0;
+        for (let i = 0; i < 12; i++) {
+          await new Promise(requestAnimationFrame);
+          const seen = [...document.querySelectorAll('#grid .mini')].filter((m) => m.getBoundingClientRect().top < innerHeight);
+          if (seen.some((m) => !m.querySelector('.mini-pic')?.complete || getComputedStyle(m.querySelector('.mini-lines')).visibility !== 'hidden')) frames++;
+        }
+        return frames;
+      }, from);
+      t.is(`${from}: frames with something else`, wrong, 0);
+    }
+    await p.evaluate(() => { document.querySelector('#grid .mini-pic').src = '../cards/none.webp'; });
+    await t.until('the sketch', async () => await p.evaluate(() => getComputedStyle(document.querySelector('#grid .mini-lines')).visibility === 'visible') || 'hidden');
+  },
   async 'no filter leads to an empty page: each says how many themes the category has, and one without any cannot be chosen'(t) {
     const p = t.page, options = () => p.locator('#filter option').evaluateAll((all) => all.map((o) => [o.value, Number((/\((\d+)\)$/.exec(o.text) || [])[1]), o.disabled, o.selected]));
     await p.goto(new URL('../gallery/#themes', p.url()).href);

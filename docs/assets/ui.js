@@ -127,7 +127,8 @@
     const glow = fx ? `--mh:${Math.round(mode.h || 0)};` : '';
     // One with colors of its own can be dark in Light, so its page isn't white
     const own = mode && mode.overrides && mode.overrides['--color-gray-50'];
-    return `<div class="mini${fx ? ' has-fx' : ''}${own ? ' has-own' : ''}" data-mode="${modeKey}" style="${esc(glow + varsStyle(vars))}" aria-hidden="true">
+    // With a picture, the sketch is only for one that doesn't load: seen for a moment before it, it flickers
+    return `<div class="mini${fx ? ' has-fx' : ''}${own ? ' has-own' : ''}${mode && mode.card ? ' has-pic' : ''}" data-mode="${modeKey}" style="${esc(glow + varsStyle(vars))}" aria-hidden="true">
       <div class="mini-side"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="mini-main">
         <div class="mini-bubble"></div>
@@ -135,17 +136,30 @@
         <div class="mini-code"></div>
         <div class="mini-input"></div>
       </div>
-      ${mode && mode.card ? `<img class="mini-pic" src="${esc(ROOT + 'cards/' + mode.card)}" alt="" width="720" height="450" loading="lazy" decoding="async">` : ''}
+      ${mode && mode.card ? `<img class="mini-pic" src="${esc(ROOT + 'cards/' + mode.card)}" alt="" width="720" height="450" decoding="sync">` : ''}
     </div>`;
   }
 
   function setMiniMode(thumb, mode, modeKey) {
-    const old = thumb.querySelector('.mini');
     const tmp = document.createElement('div');
     tmp.innerHTML = miniHTML(mode, modeKey);
-    if (old) old.replaceWith(tmp.firstElementChild);
-    else thumb.prepend(tmp.firstElementChild);
+    const mini = tmp.firstElementChild, pic = mini.querySelector('.mini-pic');
+    const swap = () => {
+      if (thumb.nextMini !== mini) return;  // another mode was picked meanwhile
+      const old = thumb.querySelector('.mini');
+      if (old) old.replaceWith(mini);
+      else thumb.prepend(mini);
+    };
+    thumb.nextMini = mini;
+    // The picture before it stays until this one is here
+    if (pic && !pic.complete) pic.decode().then(swap, swap);
+    else swap();
   }
+  document.addEventListener('error', (e) => {
+    if (!(e.target instanceof HTMLImageElement) || !e.target.matches('.mini-pic')) return;
+    e.target.parentElement.classList.remove('has-pic');
+    e.target.remove();
+  }, true);
 
   function themeFeatures(modes) {
     const out = new Set();
