@@ -1,3 +1,4 @@
+const fs = require('fs'), path = require('path');
 // The gallery's full-screen preview, whose box lies over the mock (docs/assets/preview.js)
 const show = async (t, kind, file) => {
   await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
@@ -5,6 +6,34 @@ const show = async (t, kind, file) => {
 };
 
 module.exports = {
+  async 'a theme\'s card shows its picture in each mode, and the sketch in its colors where there is none or it doesn\'t load'(t) {
+    const pictures = fs.readdirSync(path.join(__dirname, '../../docs/cards')).filter((f) => f.startsWith('ledger-'));
+    const [dark, light] = ['-dark-', '-light-'].map((m) => pictures.find((f) => f.includes(m)));
+    await t.page.route('**/catalog.json', async (route) => {
+      const answer = await route.fetch(), catalog = await answer.json();
+      for (const theme of catalog.themes) for (const m of Object.values(theme.modes)) delete m.card;
+      const of = (file) => catalog.themes.find((x) => x.file === file).modes;
+      Object.assign(of('ledger.json').dark, { card: dark });
+      Object.assign(of('ledger.json').light, { card: light });
+      Object.assign(of('emerald.json').dark, { card: 'not-there.webp' });
+      await route.fulfill({ response: answer, json: catalog });
+    });
+    await t.page.goto(new URL('../gallery/#themes', t.page.url()).href);
+    await t.page.reload();
+    const card = (name) => t.page.locator('.card', { has: t.page.getByRole('heading', { name, exact: true }) });
+    const shown = (name) => card(name).evaluate((e) => {
+      const r = e.querySelector('.thumb').getBoundingClientRect(), img = e.querySelector('.mini-pic');
+      return [img ? img.getAttribute('src').split('/').pop() : '', img ? img.naturalWidth : 0, img && img.naturalWidth ? Math.round(img.getBoundingClientRect().width - r.width) : 0];
+    });
+    await card('Ledger').scrollIntoViewIfNeeded();
+    await t.until('the picture', async () => { const got = await shown('Ledger'); return JSON.stringify(got) === JSON.stringify([dark, 720, 0]) || got; });
+    await card('Ledger').locator('.mode-dot[data-mode="light"]').click();
+    await t.until('the one in Light', async () => { const got = await shown('Ledger'); return JSON.stringify(got) === JSON.stringify([light, 720, 0]) || got; });
+    t.is('without a picture', await shown('Amethyst'), ['', 0, 0]);
+    await card('Emerald').scrollIntoViewIfNeeded();
+    t.is('one that is gone', (await shown('Emerald'))[1], 0);
+    t.is('its sketch', await card('Emerald').locator('.mini-input').isVisible(), true);
+  },
   async 'the box of the preview is at the lower right, clear of the message box, and the mock starts at the very top'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
     for (const [width, height] of [[2560, 1200], [1900, 1000], [1536, 760], [1280, 720], [390, 800]]) {

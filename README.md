@@ -127,7 +127,7 @@ Runs on pushes to `main` that change a preset or a script: `.js` in `canvas-fx/`
    - **Bundles:** flags that match what each bundle contains
    - **Skills:** Open WebUI's frontmatter rules, examples that still match the `canvas-fx/` scripts they copy, templates that meet the house standard, and no symbolic links
    - **Manifest:** `manifest.json` against its schema
-2. **Build** the bundles, `manifest.json`, the preset counts in this README's badges and on the website's Home page, `docs/catalog.json` (the list the website draws from), and `docs/og-preview.png` (the site's link-preview image, drawn again only when the gallery's counts or its template change).
+2. **Build** the bundles, `manifest.json`, the preset counts in this README's badges and on the website's Home page, `docs/catalog.json` (the list the website draws from), the pictures of new and changed themes in `docs/cards`, and `docs/og-preview.png` (the site's link-preview image, drawn again only when the gallery's counts or its template change).
 3. **Commit** the generated files when anything changed.
 
 On pull requests that change a `.js` file in `canvas-fx/` or a `.json` file in `themes/` or `gradients/`, only the validation step runs, so contributors see right away whether their presets are formatted correctly.

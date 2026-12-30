@@ -118,7 +118,8 @@
     return vars[modeKey === 'light' ? '--color-gray-100' : '--color-gray-900'];
   }
 
-  // A small Open WebUI drawn with the theme's own ramp
+  // A small Open WebUI drawn with the theme's own ramp, and over it the theme's
+  // picture, once it is there (scripts/render-cards.js)
   function miniHTML(mode, modeKey) {
     const vars = window.TDPEngine.themeVars(mode, modeKey);
     // A theme with a moving background gets a glow in its hue, as a hint of it
@@ -134,6 +135,7 @@
         <div class="mini-code"></div>
         <div class="mini-input"></div>
       </div>
+      ${mode && mode.card ? `<img class="mini-pic" src="${esc(ROOT + 'cards/' + mode.card)}" alt="" width="720" height="450" loading="lazy" decoding="async">` : ''}
     </div>`;
   }
 

@@ -68,6 +68,7 @@ npm run build:badges  # the counts on the Home page
 | `assets/gallery.js` | The gallery's filtering, cards, drawer and shareable links |
 | `assets/docs.js` | The list of Markdown files the documentation shows, and how it draws them and their links |
 | `catalog.json` | Generated list of every preset (see above) |
+| `cards/` | The themes' pictures on their cards, taken by [`scripts/render-cards.js`](../scripts/render-cards.js). The bundle build takes those of new and changed themes |
 | `og-preview.png` | The image shown when someone shares a link to the site, drawn by [`scripts/render-og-image.js`](../scripts/render-og-image.js) from [`scripts/og-image.html`](../scripts/og-image.html). Its counts come from `catalog.json`, and the bundle build draws it again whenever they change. |
 
 ### Install links

@@ -13,6 +13,8 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `process-submission.js` | Process GitHub Issue theme submissions (used by CI) |
 | `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image in Dark and one in Light (used by CI) |
 | `render-og-image.js` | Draw the site's link-preview image with the gallery's current counts (used by CI) |
+| `render-cards.js` | Photograph the themes for their cards in the gallery (used by CI) |
+| `card-pictures.js` | What those pictures are called, for `render-cards.js` and `build-catalog.js` |
 | `stamp-site.js` | Give the website's scripts and styles addresses that change with their content (used by CI) |
 | `update-badges.js` | Update the preset counts in the badges of `README.md` and on the website's Home page |
 | `canvas-script.js` | What a Canvas FX script's source says about it, for `build-catalog.js` and `checks.js`. Needs no package |
@@ -334,6 +336,24 @@ node scripts/stamp-site.js <folder of the website>
 ```
 
 It stops with an error when a page names a script or a stylesheet that isn't there.
+
+---
+
+## `render-cards.js`
+
+Photographs every theme in Dark and in Light on the website's mock Open WebUI, for its card in the gallery. A theme with an animation or a gradient is shown on an empty start page, any other on a chat with the sidebar.
+
+The pictures are in `docs/cards`, named after the theme, the mode and a hash of the mode's settings. So only new and changed themes are photographed, and pictures no theme needs any more are deleted. `build-catalog.js` lists the pictures it finds, so run this before it. A theme without a picture gets a small sketch in its colors. The bundle build runs it on every push to `main` that changes the gallery.
+
+### Usage
+
+```bash
+npm install --no-save playwright-core@1.56.1
+npm run build:cards
+# or: node scripts/render-cards.js [--force] [--only=<part of a file name>]
+```
+
+`--force` photographs them all again, for a change to the mock. It needs Google Chrome installed, which GitHub's Ubuntu runners have.
 
 ---
 

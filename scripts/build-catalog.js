@@ -16,6 +16,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { followsTheme } = require('./canvas-script');
 const { LISTS, categoryOf } = require('./theme-categories');
+const { CARDS, cardsOf } = require('./card-pictures');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -105,6 +106,7 @@ function buildThemes() {
       importUrl: `${RAW_BASE}/themes/${file}`,
     };
 
+    const cards = cardsOf(file, data);
     for (const mode of ['dark', 'light', 'oled', 'her']) {
       if (!data[mode]) continue;
       const m = data[mode];
@@ -117,6 +119,8 @@ function buildThemes() {
         hasGradient: !!(m.gradientEnabled && m.gradientStops && m.gradientStops.length > 0),
         hasOverrides: !!(m.overrides && Object.keys(m.overrides).length > 0),
       };
+      // Its picture on the card, which render-cards.js took
+      if (cards[mode] && fs.existsSync(path.join(CARDS, cards[mode]))) entry.modes[mode].card = cards[mode];
       // The steps a theme sets itself, which its card is drawn with
       if (entry.modes[mode].hasOverrides) entry.modes[mode].overrides = m.overrides;
     }

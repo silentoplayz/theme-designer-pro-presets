@@ -22,6 +22,7 @@ const { ROOT, Shared } = require('../previews/designer.js');
 const { prepare } = require(path.join(ROOT, 'scripts/process-submission.js'));
 const { checkTheme } = require(path.join(ROOT, 'scripts/checks.js'));
 const { followsTheme } = require(path.join(ROOT, 'scripts/canvas-script.js'));
+const { cardsOf } = require(path.join(ROOT, 'scripts/card-pictures.js'));
 const { LISTS, categoryOf } = require(path.join(ROOT, 'scripts/theme-categories.js'));
 
 let failed = 0, done = 0;
@@ -213,8 +214,10 @@ test('the Home page has the counts of the catalog, and the build commits them', 
   assert.match(read('.github/workflows/build-bundles.yml'), /git add .*docs\/index\.html/);
 });
 
-test('what the build job runs before it installs anything needs no package', () => {
-  const steps = fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8').split(/^  build:$/m)[1].split(/npm (?:ci|install)/)[0];
+test('what the build job runs without installing anything needs no package', () => {
+  // A step that installs has what it asks for, and none of the others does: what it installed is there by luck
+  const build = fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8').split(/^  build:$/m)[1];
+  const steps = build.split(/^      - /m).filter((step) => !/npm (?:ci|install)/.test(step)).join('');
   const scripts = [...steps.matchAll(/node (scripts\/[\w-]+\.js)/g)].map(([, file]) => path.join(ROOT, file)), asked = new Set();
   assert.ok(scripts.length >= 4, `it runs ${scripts.length} scripts`);
   for (const file of scripts) {  // which grows with the files they load
@@ -264,6 +267,17 @@ test('the gallery\'s categories name each theme once, and only themes that exist
   assert.deepEqual(listed.filter((f, i) => listed.indexOf(f) !== i), [], 'twice');
   assert.deepEqual(listed.filter((f) => !there.includes(f)), [], 'no such theme');
   assert.deepEqual([categoryOf('ledger.json'), categoryOf('night_train.json'), categoryOf('ascii_dragon.json'), categoryOf('just_submitted.json')], ['Calm', 'Scenic', 'ASCII', null]);
+});
+
+test('a card\'s picture is named after what is in its mode, so only a changed mode needs a new one', () => {
+  const theme = { name: 'A', version: '1.0.0', dark: mode(), light: mode() };
+  const before = cardsOf('a_theme.json', theme);
+  assert.match(before.dark, /^a_theme-dark-[0-9a-f]{8}\.webp$/);
+  assert.deepEqual(cardsOf('a_theme.json', { ...theme, version: '1.0.1' }), before);
+  const after = cardsOf('a_theme.json', { ...theme, light: mode({ h: 20 }) });
+  assert.equal(after.dark, before.dark);
+  assert.notEqual(after.light, before.light);
+  assert.deepEqual(Object.keys(cardsOf('a_theme.json', { dark: mode() })), ['dark']);
 });
 
 console.log(failed ? `\n❌ Scripts: ${failed} of ${done} checks failed` : `✅ Scripts: ${done} checks passed`);

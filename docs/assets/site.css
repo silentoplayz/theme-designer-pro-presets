@@ -1340,6 +1340,13 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   border: 1px solid var(--edge-m);
   box-shadow: 0 4px 14px oklch(0 0 0 / 0.18);
 }
+.mini-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .mini-flags {
   position: absolute;
   left: 8px;
