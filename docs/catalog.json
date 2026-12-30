@@ -3948,6 +3948,64 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json"
     },
     {
+      "name": "Chalk",
+      "file": "chalk.json",
+      "description": "A slate blackboard ruled in squares in Dark, squared paper and blue ink in Light. Three chalks have one job each: yellow is where you are, blue is what you can use, pink is what is marked.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Calm",
+      "dateAdded": "2026-12-30T15:19:56-05:00",
+      "modes": {
+        "dark": {
+          "h": 225,
+          "c": 10,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0eee9",
+            "--color-gray-100": "#ebe9e4",
+            "--color-gray-200": "#e3e2dd",
+            "--color-gray-300": "#d2d1cc",
+            "--color-gray-400": "#c6c8c3",
+            "--color-gray-500": "#acb3b1",
+            "--color-gray-600": "#959d9f",
+            "--color-gray-700": "#5d6669",
+            "--color-gray-800": "#414b4e",
+            "--color-gray-850": "#333d40",
+            "--color-gray-900": "#272f33",
+            "--color-gray-950": "#192123"
+          }
+        },
+        "light": {
+          "h": 255,
+          "c": 10,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#ebf1f7",
+            "--color-gray-100": "#dbe4ef",
+            "--color-gray-200": "#c6d2e2",
+            "--color-gray-300": "#a6b6ca",
+            "--color-gray-400": "#5b6e8e",
+            "--color-gray-500": "#4d6184",
+            "--color-gray-600": "#3c527c",
+            "--color-gray-700": "#273c6b",
+            "--color-gray-800": "#1c2f5c",
+            "--color-gray-850": "#162751",
+            "--color-gray-900": "#112045",
+            "--color-gray-950": "#0d1936"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chalk.json"
+    },
+    {
       "name": "Chongqing Fog City",
       "file": "chongqing_fog_city.json",
       "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
@@ -4490,6 +4548,64 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ledger.json"
+    },
+    {
+      "name": "Lighthouse",
+      "file": "lighthouse.json",
+      "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Scenic",
+      "dateAdded": "2026-12-30T15:19:56-05:00",
+      "modes": {
+        "dark": {
+          "h": 176,
+          "c": 22,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f1f7f4",
+            "--color-gray-100": "#e3ebe7",
+            "--color-gray-200": "#d8e2de",
+            "--color-gray-300": "#c3d0cb",
+            "--color-gray-400": "#b6c5be",
+            "--color-gray-500": "#a0b1ab",
+            "--color-gray-600": "#8fa29c",
+            "--color-gray-700": "#496259",
+            "--color-gray-800": "#2a4a41",
+            "--color-gray-850": "#1b3730",
+            "--color-gray-900": "#0c231e",
+            "--color-gray-950": "#071713"
+          }
+        },
+        "light": {
+          "h": 200,
+          "c": 6,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#eceeed",
+            "--color-gray-100": "#dfe3e2",
+            "--color-gray-200": "#cfd6d5",
+            "--color-gray-300": "#a3afaf",
+            "--color-gray-400": "#4e5e63",
+            "--color-gray-500": "#435358",
+            "--color-gray-600": "#3a494f",
+            "--color-gray-700": "#334248",
+            "--color-gray-800": "#24343a",
+            "--color-gray-850": "#1b2a30",
+            "--color-gray-900": "#0c161a",
+            "--color-gray-950": "#081114"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json"
     },
     {
       "name": "Lumina Aurora",
@@ -5273,6 +5389,64 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json"
     },
     {
+      "name": "Stoneware",
+      "file": "stoneware.json",
+      "description": "Bare clay beside a quiet page: pale and dry with iron-brown ink in Light, dark kiln umber with ash-gray text in Dark. Celadon, a gray-green glaze, marks only what is on, linked or picked.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Calm",
+      "dateAdded": "2026-12-30T15:19:56-05:00",
+      "modes": {
+        "dark": {
+          "h": 50,
+          "c": 15,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#ece7de",
+            "--color-gray-100": "#e4dfd5",
+            "--color-gray-200": "#dbd5ca",
+            "--color-gray-300": "#c8c0b4",
+            "--color-gray-400": "#b5ab9e",
+            "--color-gray-500": "#a99c90",
+            "--color-gray-600": "#8f8074",
+            "--color-gray-700": "#5e4f45",
+            "--color-gray-800": "#483c34",
+            "--color-gray-850": "#352d26",
+            "--color-gray-900": "#181310",
+            "--color-gray-950": "#140e0b"
+          }
+        },
+        "light": {
+          "h": 55,
+          "c": 20,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#f0e7df",
+            "--color-gray-100": "#e5d8ce",
+            "--color-gray-200": "#d6c3b7",
+            "--color-gray-300": "#baa294",
+            "--color-gray-400": "#71574a",
+            "--color-gray-500": "#664b3f",
+            "--color-gray-600": "#593e33",
+            "--color-gray-700": "#493026",
+            "--color-gray-800": "#3a241b",
+            "--color-gray-850": "#331e17",
+            "--color-gray-900": "#2c1812",
+            "--color-gray-950": "#24130e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json"
+    },
+    {
       "name": "Synthwave 1984",
       "file": "synthwave_1984.json",
       "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
@@ -5319,6 +5493,62 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/synthwave_1984.json"
+    },
+    {
+      "name": "Terraces",
+      "file": "terraces.json",
+      "description": "A hillside of flooded rice terraces lies low on the page. Dark is a few minutes after sunset, with the last light in the water; Light is a misty spring morning in young green.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Scenic",
+      "dateAdded": "2026-12-30T15:19:56-05:00",
+      "modes": {
+        "dark": {
+          "h": 355,
+          "c": 21,
+          "l": 33,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#faf1e8",
+            "--color-gray-100": "#f0e5dc",
+            "--color-gray-200": "#e8dcd3",
+            "--color-gray-300": "#d5c8c0",
+            "--color-gray-400": "#cec2bd",
+            "--color-gray-500": "#c8bbb8",
+            "--color-gray-600": "#c2b5b3",
+            "--color-gray-700": "#806c75",
+            "--color-gray-800": "#5f4a53",
+            "--color-gray-850": "#4b373f"
+          }
+        },
+        "light": {
+          "h": 125,
+          "c": 12,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "overrides": {
+            "--color-gray-50": "#ecefe3",
+            "--color-gray-100": "#dce2d0",
+            "--color-gray-200": "#d0d8c2",
+            "--color-gray-300": "#8b9680",
+            "--color-gray-400": "#525d47",
+            "--color-gray-500": "#4c5742",
+            "--color-gray-600": "#414c38",
+            "--color-gray-700": "#37412f",
+            "--color-gray-800": "#283122",
+            "--color-gray-850": "#20291b",
+            "--color-gray-900": "#171f13",
+            "--color-gray-950": "#11180e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/terraces.json"
     },
     {
       "name": "The Cyanotype",

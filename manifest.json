@@ -1,11 +1,11 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-30T17:54:07.493Z",
+  "generated": "2026-12-30T20:22:26.133Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.30.0",
     "date": "2026-12-30",
-    "code": "9310c8fc9235c68e",
+    "code": "a82c8534a4fb51b1",
     "earlier": [
       "06274812e8c83305",
       "242fe784a3e1275b",
@@ -16,6 +16,7 @@
       "573a00a8d5b761eb",
       "66d83a0cce58e8b5",
       "6e9d3a35f8c35b0d",
+      "9310c8fc9235c68e",
       "acb156388333bf44",
       "bde14996fa4be723",
       "cb2d201bb553c569",
@@ -408,6 +409,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json",
       "file": "themes/blue_lightning.json"
     },
+    "chalk": {
+      "name": "Chalk",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A slate blackboard ruled in squares in Dark, squared paper and blue ink in Light. Three chalks have one job each: yellow is where you are, blue is what you can use, pink is what is marked.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chalk.json",
+      "file": "themes/chalk.json"
+    },
     "chongqing_fog_city": {
       "name": "Chongqing Fog City",
       "version": "1.0.0",
@@ -495,6 +504,14 @@
       "description": "Pale green account-book paper and blue-black ink in Light, the same desk by lamplight in Dark. A thin red margin line divides the sidebar from the page, and tables are ruled like a ledger's.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ledger.json",
       "file": "themes/ledger.json"
+    },
+    "lighthouse": {
+      "name": "Lighthouse",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json",
+      "file": "themes/lighthouse.json"
     },
     "lumina_aurora": {
       "name": "Lumina Aurora",
@@ -616,6 +633,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json",
       "file": "themes/sovereign.json"
     },
+    "stoneware": {
+      "name": "Stoneware",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Bare clay beside a quiet page: pale and dry with iron-brown ink in Light, dark kiln umber with ash-gray text in Dark. Celadon, a gray-green glaze, marks only what is on, linked or picked.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json",
+      "file": "themes/stoneware.json"
+    },
     "synthwave_1984": {
       "name": "Synthwave 1984",
       "version": "2.0.0",
@@ -623,6 +648,14 @@
       "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/synthwave_1984.json",
       "file": "themes/synthwave_1984.json"
+    },
+    "terraces": {
+      "name": "Terraces",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A hillside of flooded rice terraces lies low on the page. Dark is a few minutes after sunset, with the last light in the water; Light is a misty spring morning in young green.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/terraces.json",
+      "file": "themes/terraces.json"
     },
     "the_cyanotype": {
       "name": "The Cyanotype",
