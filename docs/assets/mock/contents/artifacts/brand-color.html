@@ -11,6 +11,7 @@ folder: theme-work
 .look{display:grid;grid-template-columns:1fr 1.5fr 1fr;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.look>div{padding:12px;min-width:0}.look .item{padding:3px 8px;border-radius:9px}.look img{border-radius:50%}.look .field{margin-top:8px;padding:3px 8px;border:1px solid;border-radius:8px;font-size:12px}
 .icons{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.icons figure{margin:0;text-align:center;font-size:11px;color:var(--soft)}.icons img{display:block;height:48px;margin:0 auto 4px;border:1px solid var(--line);border-radius:8px}.icons .real{border:0;border-radius:0}
 #css{max-height:260px}
+details{margin-top:12px}summary{cursor:pointer}.fields label{align-content:start}.fields select,.fields input[type=file]{width:100%;min-width:0}.fields input[type=range]{flex:1;min-width:0}.warn{font-weight:600}
 </style>
 <main>
 <h1>Brand color to palette</h1>
@@ -21,13 +22,38 @@ folder: theme-work
 <h2>Light</h2><div id="light"></div><div class="fields" data-fields="light"></div><div class="look" id="light-look"></div><p style="margin-top:6px"><small id="light-says"></small></p>
 <h2>Dark</h2><div id="dark"></div><div class="fields" data-fields="dark"></div><div class="look" id="dark-look"></div><p style="margin-top:6px"><small id="dark-says"></small></p>
 <h2>Logo and icons</h2>
-<div class="fields"><label><small>Logo (PNG or SVG)</small><input type="file" id="logo" accept="image/*"></label><label><small>Square icon, if the logo isn't square</small><input type="file" id="logo-icon" accept="image/*"></label><label><small>Another logo for Dark, if it needs one</small><input type="file" id="logo-dark" accept="image/*"></label></div>
+<p><small>A logo is enough. It's used in every place that you don't give a picture of its own.</small></p>
+<div class="fields"><label><b>Logo</b><input type="file" id="logo" accept="image/*"><small>PNG or SVG. The splash screen, which shows while Open WebUI loads, and all the places below</small></label><label><b>Square icon</b><input type="file" id="logo-icon" accept="image/*"><small>Sidebar, login page, browser tab and phones. For a logo that isn't square, or has text</small></label><label><b>Logo for Dark</b><input type="file" id="logo-dark" accept="image/*"><small>Splash screen, sidebar and login page in Dark</small></label></div>
+<details><summary>More pictures, if you need them</summary>
+<div class="fields"><label><b>Splash image</b><input type="file" id="logo-splash" accept="image/*"><small>Only the splash screen, such as the logo with its text. Empty: the logo</small></label><label><b>Splash image for Dark</b><input type="file" id="logo-splashdark" accept="image/*"><small>Only the splash screen in Dark. Empty: the logo for Dark, the splash image or the logo</small></label><label><b>Square icon for Dark</b><input type="file" id="logo-icondark" accept="image/*"><small>Only the sidebar and login page in Dark. Empty: the logo for Dark</small></label></div>
+<p style="margin-top:8px"><small>The sidebar shows the icon in a circle, so corners are cut off there. The browser tab has the same icon in Light and in Dark. So have models without a picture of their own, in chats and in lists.</small></p>
+</details>
 <p style="margin-top:8px"><small id="logo-says" role="status"></small></p>
 <div class="icons" id="icons"></div>
+<h2>Login page, background and footers</h2>
+<p><small>All of it is optional. The previews above show it.</small></p>
+<details><summary>Logo position, background image and footers</summary>
+<div class="fields">
+<label><b>Logo on the login page</b><select id="position"><option value="">Top left, as it comes</option><option value="center">Center, above the form</option><option value="top-right">Top right</option></select></label>
+<label><b>Its size</b><span class="row"><input type="range" id="size" min="1" max="14" step="0.5"><small id="size-says"></small></span></label>
+<label><b>Background image</b><input type="file" id="background" accept="image/*"><small id="background-says" role="status"></small></label>
+</div>
+<p style="margin-top:8px"><small>The background is behind chats, not on the login page, under a strong tint of the main background. Open WebUI fills the window with it, so on some screens the edges are out of sight. It's only the default: a background that people pick for themselves, or one of a model or a folder, replaces it.</small></p>
+<div class="fields">
+<label><b>Login page footer</b><input type="text" id="login-text" placeholder="Text"><input type="text" id="login-link" placeholder="Link, if it has one" aria-label="Link of the login page footer"><small id="login-says" role="status"></small></label>
+<label><b>Message box footer</b><input type="text" id="input-text" placeholder="Text"><input type="text" id="input-link" placeholder="Link, if it has one" aria-label="Link of the message box footer"><small id="input-says" role="status"></small></label>
+</div>
+</details>
 <h2>For Open WebUI itself</h2>
 <div class="row"><button id="zip">Download everything (.zip)</button><button id="save-css">Download custom.css</button><button id="copy-css">Copy the CSS</button><small id="said-css" role="status"></small></div>
-<p style="margin-top:8px"><small>Works on Open WebUI 0.14.0 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</small></p>
+<p style="margin-top:8px"><small>Works on Open WebUI 0.12.5 or later, without Theme Designer Pro. The files replace those of the same name in <code>/app/build/static</code> in the container. Open WebUI copies them from there when it starts, so mount them there and restart it.</small></p>
 <pre class="card" id="css" tabindex="0"></pre>
+<div id="license" hidden>
+<h2>Settings for the license</h2>
+<p><small><b>These go in the customer's license, not on their server.</b> The logo's position, the background and the footers are license settings, so mounting the files alone won't apply them. They are in the .zip too, as <code>metadata.json</code>.</small></p>
+<div class="row" style="margin-top:8px"><button id="copy-settings">Copy the settings</button><small id="said-settings" role="status"></small></div>
+<pre class="card" id="settings" tabindex="0"></pre>
+</div>
 <h2>For Theme Designer Pro</h2>
 <div class="row"><button id="put">Put the palette on</button><button id="copy">Copy as a theme file</button><small id="said" role="status"></small></div>
 <p style="margin-top:8px"><small><b>Put the palette on</b> shows it here, with your logo wherever Open WebUI has its own. Reload the page, or press <b>Start over</b>, to get the old one back.</small></p>
@@ -123,20 +149,71 @@ function mode(name, h, c, l) {
     $(`${name}-${key}-color`).value = at[key];
   }
   // favicon.png, at the sizes and in the circle that Open WebUI shows it in
-  const logo = (size) => (shown ? `<img src="${shown}" width="${size}" height="${size}" alt="">` : '');
-  $(name + '-look').innerHTML = `<div style="background:${at.side};color:${side[dark ? 300 : 700]}">${shown ? `<div class="item row" style="gap:8px;margin-bottom:4px">${logo(20)}Open WebUI</div>` : ''}<div class="item">New Chat</div><div class="item" style="background:${at.hover}">Mouse over</div><div class="item">Search</div><div class="item" style="color:${side[dark ? 500 : 400]}">Yesterday</div></div>
-    <div style="background:${at.main};color:${main[strong]}">Text on your page, <span style="color:${hex};text-decoration:underline">a link in your color</span>, <span style="color:${main[soft]}">and the small print</span></div>
-    <div style="background:${at.login};color:${login[dark ? 100 : 900]};">${logo(24)}<div>Sign in</div><div class="field" style="background:${field};border-color:${dark ? over(login[0], at.login, 0.04) : over(login[100], at.login, 0.5)};color:${faint}">Enter Your Email</div></div>`;
+  const face = dark && shownDark || shown, logo = (size, more = '') => (face ? `<img src="${face}" width="${size}" height="${size}" alt="" style="${more}">` : '');
+  const foot = (which, color) => (footer(which).text ? `<div style="margin-top:8px;text-align:center;font-size:11px;overflow:hidden;text-overflow:ellipsis;${which === 'input' ? 'white-space:nowrap;' : ''}color:${color}">${esc(footer(which).text)}</div>` : '');
+  // The picture behind chats, under Open WebUI's tint
+  const tint = (part) => `color-mix(in oklab, ${at.main} ${part}%, transparent)`, behind = backdrop ? `background-image:linear-gradient(to top, ${dark ? `${tint(90)}, ${tint(65)}` : `${tint(95)}, ${tint(80)}`}), url(${backdrop.src});background-size:cover;background-position:center;` : '';
+  $(name + '-look').innerHTML = `<div style="background:${at.side};color:${side[dark ? 300 : 700]}">${face ? `<div class="item row" style="gap:8px;margin-bottom:4px">${logo(20)}Open WebUI</div>` : ''}<div class="item">New Chat</div><div class="item" style="background:${at.hover}">Mouse over</div><div class="item">Search</div><div class="item" style="color:${side[dark ? 500 : 400]}">Yesterday</div></div>
+    <div style="background-color:${at.main};${behind}color:${main[strong]}">Text on your page, <span style="color:${hex};text-decoration:underline">a link in your color</span>, <span style="color:${main[soft]}">and the small print</span>${foot('input', main[500])}</div>
+    <div style="background:${at.login};color:${login[dark ? 100 : 900]};">${face ? `<div style="text-align:${{ '': 'left', center: 'center' }[position()] || 'right'}">${logo(logoSize() * 16, `max-width:100%;height:auto;${whole() ? 'border-radius:0' : ''}`)}</div>` : ''}<div>Sign in</div><div class="field" style="background:${field};border-color:${dark ? over(login[0], at.login, 0.04) : over(login[100], at.login, 0.5)};color:${faint}">Enter Your Email</div>${foot('login', login[dark ? 400 : 600])}</div>`;
   const low = [];
   for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login], ["login page's fields", login[text], field], ["login page's hint text", faint, field]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);
   $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
   return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };
 }
+// ── What Open WebUI reads from the license, and the size of the logo on the login page ──
+const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const code = (c) => `&#${c.charCodeAt(0)};`;
+// Text that stays text. Backslashes won't do: Open WebUI reads \[ as the start of a formula
+const plain = (text) => text.trim().replace(/\s+/g, ' ').replace(/[\\`*_[\]<>~|$]|&(?=#?\w+;)/g, code).replace(/^[#+=:-]/, code).replace(/^(\d+)([.)])(?=\s|$)/, (all, n, c) => n + code(c));
+// A whole address, or null for one that isn't of a website
+function address(text) {
+  let link = text.trim();
+  if (!link) return '';
+  if (!/^https?:\/\//i.test(link)) {
+    if (/^(\/|[a-z][a-z\d+.-]*:(?!\d))/i.test(link)) return null;
+    link = 'https://' + link;
+  }
+  try {
+    const url = new URL(link);
+    return /\.|^localhost$/.test(url.hostname) ? url.href.replace(/[()\\`|]/g, (c) => '%' + c.charCodeAt(0).toString(16)) : null;
+  } catch (e) { return null; }
+}
+const wide = document.createElement('canvas').getContext('2d');
+wide.font = '12px Inter, system-ui, sans-serif';
+function footer(which) {
+  const text = $(which + '-text').value.trim().replace(/\s+/g, ' '), link = address($(which + '-link').value), room = which === 'input' && wide.measureText(text).width;
+  $(which + '-says').innerHTML = !text ? (link === '' ? '' : '<b>Add a text.</b> A link alone isn\'t shown.')
+    : link === null ? '<b>This link is left out.</b> It has to be the address of a website, with http or https.'
+      : room > ROOM.desk ? '<b>Too long.</b> The message box shows one line, and the end of this is cut off.'
+        : room > ROOM.phone ? '<b>Too long for phones.</b> The message box shows one line, and there the end of this is cut off.' : '';
+  return { text, link, md: text && (link ? `[${plain(text)}](${link})` : plain(text)) };
+}
+// How many pixels of text fit into the one line below the message box
+const ROOM = { desk: 740, phone: 330 };
+let backdrop = null, size = 0;
+const position = () => $('position').value;
+const usual = () => (position() === 'center' ? 6 : 1.5);
+const logoSize = () => size || usual();
+// It is cut to a circle. The small one in the corner stays as it comes
+const whole = () => position() === 'center' || logoSize() !== usual();
+function settings() {
+  const all = { login_footer: footer('login').md, input_footer: footer('input').md, auth_logo_position: position(), background_image_url: backdrop ? '/static/background.png' : '' };
+  return Object.fromEntries(Object.entries(all).filter(([, value]) => value));
+}
+function loginLogo() {
+  if (!whole()) return [];
+  const rem = logoSize(), out = ['/* The logo on the login page, whole instead of cut to a circle */'];
+  out.push(`#auth-page #logo { ${rem === usual() ? '' : `width: ${rem}rem; height: auto; max-width: 100%; `}border-radius: 0; }`);
+  // In a corner it lies over the page, so on small screens it gets less room and the form starts below it
+  if (position() !== 'center' && rem > usual()) out.push(`@media (max-width: 56rem) {\n  #auth-page #logo { width: ${Math.min(rem, 4)}rem; }\n  #auth-container > div { padding-top: ${Math.min(rem, 4) + 3.5}rem; }\n}`);
+  return [out.join('\n')];
+}
 const rule = (where, steps) => `${where} {\n${Object.entries(steps).map(([step, hex]) => `  --app-base-${step}: ${hex};`).join('\n')}\n}`;
 function sheet(light, dark) {
   const day = 'html:not(.dark)', dim = 'html.dark';
   return [
-    '/* custom.css for Open WebUI 0.14.0 or later, made with "Brand color to palette" */',
+    '/* custom.css for Open WebUI 0.12.5 or later, made with "Brand color to palette" */',
     '/* The main area, menus and dialogs */', rule(day, light.main), rule(dim, dark.main),
     '/* The sidebar. The mouse over a row, and the row that is open: 100 in Light, 900 in Dark */', rule(day + ' #sidebar', light.side), rule(dim + ' #sidebar', dark.side),
     `${day} #sidebar { background-color: var(--app-base-50); }\n${dim} #sidebar { background-color: var(--app-base-950); }\n${day} #sidebar .selected { background-color: var(--app-base-100); }\n${dim} #sidebar .selected { background-color: var(--app-base-900); }`,
@@ -144,6 +221,11 @@ function sheet(light, dark) {
     `${day} body #splash-screen { background: ${light.at.login}; }\n${dim} body #splash-screen { background: ${dark.at.login}; }`,
     '/* The hint text in the login page\'s fields */', `${day} #auth-page input::placeholder { color: ${light.faint}; }\n${dim} #auth-page input::placeholder { color: ${dark.faint}; }`,
     '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),
+    ...loginLogo(),
+    ...(source('icondark') ? ['/* The icon for Dark in the sidebar and on the login page */', 'html.dark img[src$="/static/favicon.png"] { content: url("/static/favicon-dark.png"); }'] : []),
+    '/* Versions before 0.13.5 have other names for the same colors. Later ones know --color-base-0, and keep their own white and black */',
+    `html, #sidebar, #auth-page {\n${Object.keys(STEPS).map((step) => `  --color-gray-${step}: var(--app-base-${step});`).join('\n')}\n  --own-white: color-mix(in srgb, var(--color-base-0) 0%, #fff);\n  --own-black: color-mix(in srgb, var(--color-base-0) 0%, #000);\n  --color-white: var(--own-white, var(--app-base-0));\n  --color-black: var(--own-black, var(--app-base-1000));\n}`,
+    `/* The message box of 0.13.4, which has a gray of its own in Dark */\n${dim} #message-input-container[class*="oklch(0.24_0_0)"] { background-color: color-mix(in oklab, var(--app-base-850) 50%, var(--app-base-900)); }`,
   ].join('\n\n') + '\n';
 }
 let page = '#ffffff';
@@ -155,6 +237,11 @@ function draw() {
   const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);
   $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);
   $('css').textContent = sheet(light.css, dark.css);
+  const own = settings();
+  $('license').hidden = !Object.keys(own).length;
+  $('settings').textContent = JSON.stringify({ metadata: own }, null, 2);
+  $('size').value = logoSize();
+  $('size-says').textContent = `${logoSize()}rem${logoSize() === usual() ? ', as it comes' : ''}`;
   $('put').dataset.go = `/palette/${dark.file.h}-${dark.file.c}-${dark.file.l}`;
   if (page !== light.css.at.main) { page = light.css.at.main; icons(); }
 }
@@ -173,10 +260,11 @@ for (const box of document.querySelectorAll('[data-fields]')) {
 // fills, and whether it needs a background. Phones cut a circle out of the
 // last two, and iPhones show black where the touch icon is see-through. The last
 // word is the picture it's made from
-const ICONS = [['favicon.png', 512, 1, false, 'icon'], ['favicon-96x96.png', 96, 1, false, 'icon'], ['logo.png', 500, 1, false, 'logo'], ['splash.png', 500, 1, false, 'logo'], ['splash-dark.png', 500, 1, false, 'dark'], ['apple-touch-icon.png', 180, 0.8, true, 'icon'], ['web-app-manifest-192x192.png', 192, 0.64, true, 'icon'], ['web-app-manifest-512x512.png', 512, 0.64, true, 'icon']];
+const ICONS = [['favicon.png', 512, 1, false, 'icon'], ['favicon-96x96.png', 96, 1, false, 'icon'], ['logo.png', 500, 1, false, 'logo'], ['splash.png', 500, 1, false, 'splash'], ['splash-dark.png', 500, 1, false, 'splashdark'], ['apple-touch-icon.png', 180, 0.8, true, 'icon'], ['web-app-manifest-192x192.png', 192, 0.64, true, 'icon'], ['web-app-manifest-512x512.png', 512, 0.64, true, 'icon'], ['favicon-dark.png', 512, 1, false, 'icondark']];
 // What was picked, and what is used where nothing was
 const picked = {};
-const use = (which) => picked[which] || picked.logo || picked.icon || picked.dark;
+const INSTEAD = { logo: ['logo', 'icon', 'dark'], icon: ['icon', 'logo', 'dark'], splash: ['splash', 'logo', 'icon', 'dark'], splashdark: ['splashdark', 'dark', 'splash', 'logo', 'icon'], icondark: ['icondark', 'dark'] };
+const source = (which) => picked[INSTEAD[which].find((name) => picked[name])];
 let files = [], turn = 0;
 // A picture without the see-through space around it, as { img, x, y, w, h }
 function trim(img) {
@@ -189,24 +277,42 @@ function trim(img) {
   const [sx, sy] = [w / canvas.width, h / canvas.height];
   return { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };
 }
-const picture = (from, size, fill = 1, back) => new Promise((done) => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size }), g = canvas.getContext('2d');
+// `width`, if it isn't square
+const picture = (from, size, fill = 1, back, width = size) => new Promise((done) => {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height: size }), g = canvas.getContext('2d');
   if (back) { g.fillStyle = page; g.fillRect(0, 0, size, size); }
-  const by = size * fill / Math.max(from.w, from.h), w = from.w * by, h = from.h * by;
+  const by = fill * Math.min(width / from.w, size / from.h), w = from.w * by, h = from.h * by;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(from.img, from.x, from.y, from.w, from.h, (size - w) / 2, (size - h) / 2, w, h);
+  g.drawImage(from.img, from.x, from.y, from.w, from.h, (width - w) / 2, (size - h) / 2, w, h);
   canvas.toBlob(async (blob) => done(new Uint8Array(await blob.arrayBuffer())), 'image/png');
 });
-let shown = '';
+let shown = '', shownDark = '';
 const base64 = (bytes) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
 const asText = (text) => new TextEncoder().encode(text);
 async function icons() {
   // Somebody may pick another picture while these are drawn
-  const mine = ++turn, made = [], from = { logo: use('logo'), icon: use('icon'), dark: use('dark') };
-  if (!from.logo) { files = []; shown = $('put').dataset.logo = $('icons').innerHTML = ''; draw(); return; }
-  for (const [name, size, fill, back, which] of ICONS) made.push([name, await picture(from[which], size, fill, back)]);
+  const mine = ++turn, made = [];
+  for (const [name, size, fill, back, which] of ICONS) {
+    const from = source(which);
+    if (!from) continue;
+    // Open WebUI shows the splash screen's picture at a set height. A splash image may be up to three times as wide,
+    // which a phone has room for. A logo in its place stays in a square
+    const width = picked.splash === from || picked.splashdark === from ? Math.round(size * Math.min(3, Math.max(1, from.w / from.h))) : size;
+    made.push([name, await picture(from, size, fill, back, width), width, size, /dark/.test(which)]);
+  }
+  const src = (name) => { const found = made.find((it) => it[0] === name); return found ? `data:image/png;base64,${base64(found[1])}` : ''; };
+  const list = made.map(([name, bytes]) => [name, bytes]), figures = made.map(([name, , w, h, night]) => `<figure><img src="${src(name)}" alt=""${night ? ' style="background:#000"' : ''}>${name}<br>${w} × ${h}</figure>`).join('');
+  if (!source('icon')) {
+    if (mine !== turn) return;
+    files = list;
+    shown = $('put').dataset.logo = '';
+    shownDark = src('favicon-dark.png');
+    $('icons').innerHTML = figures;
+    draw();
+    return;
+  }
   // An .ico may hold a PNG: 6 bytes, 16 about the picture, then the picture
-  const small = await picture(from.icon, 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);
+  const small = await picture(source('icon'), 32), ico = new Uint8Array(22 + small.length), view = new DataView(ico.buffer);
   [[2, 1], [4, 1], [10, 1], [12, 32]].forEach(([at, n]) => view.setUint16(at, n, true));
   ico[6] = ico[7] = 32;
   view.setUint32(14, small.length, true);
@@ -215,9 +321,10 @@ async function icons() {
   // Browsers that can show it prefer this one, so the old logo would stay in the tab
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,${base64(made[0][1])}"/></svg>`;
   if (mine !== turn) return;
-  files = [...made, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];
-  shown = $('put').dataset.logo = `data:image/png;base64,${base64(made[0][1])}`;
-  $('icons').innerHTML = `<figure><span class="row" style="height:48px;margin-bottom:4px;justify-content:center"><img class="real" src="${shown}" alt="" style="height:16px;margin:0"><img class="real" src="${shown}" alt="" style="height:32px;margin:0"></span>In real size:<br>16 and 32</figure>` + made.map(([name, bytes], i) => `<figure><img src="data:image/png;base64,${base64(bytes)}" alt=""${ICONS[i][4] === 'dark' ? ' style="background:#000"' : ''}>${name}<br>${ICONS[i][1]} × ${ICONS[i][1]}</figure>`).join('') + '<figure><br>and favicon.ico, favicon.svg</figure>';
+  files = [...list, ['favicon.ico', ico], ['favicon.svg', asText(svg)]];
+  shown = $('put').dataset.logo = src('favicon.png');
+  shownDark = src('favicon-dark.png');
+  $('icons').innerHTML = `<figure><span class="row" style="height:48px;margin-bottom:4px;justify-content:center"><img class="real" src="${shown}" alt="" style="height:16px;margin:0"><img class="real" src="${shown}" alt="" style="height:32px;margin:0"></span>In real size:<br>16 and 32</figure>` + figures + '<figure><br>and favicon.ico, favicon.svg</figure>';
   draw();
 }
 // Half as long again as it is high, or as wide, is where small icons start to suffer
@@ -226,14 +333,17 @@ function shape({ w, h }) {
   return by < 1.5 ? '' : w > h ? `${much} times as wide as it is tall` : `${much} times as tall as it is wide`;
 }
 function advise() {
-  const { logo, icon } = picked, small = 'the browser tab, Open WebUI\'s sidebar and the login page';
+  const { logo, icon, icondark, dark } = picked, small = 'the browser tab, Open WebUI\'s sidebar and the login page';
   let text = '';
   if (icon && shape(icon)) text = `<b>Your square icon isn't square.</b> It's ${shape(icon)}, so it gets very small in ${small}. Pick one that's about as wide as it is tall.`;
   else if (icon && logo) text = 'Your square icon is used for the small icons, and your logo for logo.png and the picture while Open WebUI loads.';
-  else if (use('logo') && shape(use('logo'))) text = `<b>This logo is too ${use('logo').w > use('logo').h ? 'wide' : 'tall'} for the small icons.</b> It's ${shape(use('logo'))}. The whole logo has to fit into a small square, so in ${small} it may be too small to read. Add a square icon, and those use it instead.`;
+  else if (source('logo') && shape(source('logo'))) text = `<b>This logo is too ${source('logo').w > source('logo').h ? 'wide' : 'tall'} for the small icons.</b> It's ${shape(source('logo'))}. The whole logo has to fit into a small square, so in ${small} it may be too small to read. Add a square icon, and those use it instead.`;
+  // Only what the first sentence doesn't say already
+  const own = icondark || ((icon || (logo && !shape(logo))) && dark);
+  if (own && shape(own)) text += `${text ? '<br>' : ''}<b>Your ${icondark ? "square icon for Dark isn't square" : `logo for Dark is too ${own.w > own.h ? 'wide' : 'tall'} for the small icons`}.</b> It's ${shape(own)}, so it gets very small in the sidebar and the login page in Dark. ${icondark ? 'Pick one' : 'Add a square icon for Dark'} that's about as wide as it is tall.`;
   $('logo-says').innerHTML = text;
 }
-for (const [id, which] of [['logo', 'logo'], ['logo-icon', 'icon'], ['logo-dark', 'dark']]) $(id).onchange = (e) => {
+for (const [id, which] of [['logo', 'logo'], ...['icon', 'dark', 'splash', 'splashdark', 'icondark'].map((name) => ['logo-' + name, name])]) $(id).onchange = (e) => {
   const file = e.target.files[0], reader = new FileReader(), refresh = () => { advise(); icons(); };
   $('said-css').textContent = '';
   if (!file) { delete picked[which]; refresh(); return; }
@@ -246,6 +356,36 @@ for (const [id, which] of [['logo', 'logo'], ['logo-icon', 'icon'], ['logo-dark'
   };
   reader.readAsDataURL(file);
 };
+// The picture behind chats, whole and in its own proportions. It lies under a strong tint, so it needs no more than
+// this many pixels, and fewer if the file gets heavy
+let load = 0;
+$('background').onchange = (e) => {
+  const file = e.target.files[0], mine = ++load, says = (text) => { if (mine === load) $('background-says').innerHTML = text; };
+  const use = (found) => { if (mine === load) { backdrop = found; draw(); } };
+  if (!file) { says(''); use(null); return; }
+  const img = new Image(), reader = new FileReader();
+  img.onerror = () => { use(null); says(`<b>${esc(file.name)}</b> can't be read as a picture`); };
+  img.onload = async () => {
+    const [w, h] = [img.naturalWidth || 1920, img.naturalHeight || 1080], vector = /svg/.test(file.type);
+    let bytes, by, canvas;
+    for (const most of [1920, 1600, 1280, 1024, 800]) {
+      by = vector ? most / Math.max(w, h) : Math.min(1, most / Math.max(w, h));
+      canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) });
+      const g = canvas.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, 0, 0, canvas.width, canvas.height);
+      bytes = new Uint8Array(await (await new Promise((done) => canvas.toBlob(done, 'image/png'))).arrayBuffer());
+      if (bytes.length <= 1.5e6) break;
+    }
+    says(`background.png, ${canvas.width} × ${canvas.height}, ${bytes.length < 1e5 ? Math.ceil(bytes.length / 1e3) + ' KB' : (bytes.length / 1e6).toFixed(1) + ' MB'}`);
+    use({ bytes, src: canvas.toDataURL('image/png') });
+  };
+  reader.onload = () => { img.src = reader.result; };
+  reader.readAsDataURL(file);
+};
+$('position').onchange = () => draw();
+$('size').oninput = (e) => { size = Number(e.target.value) === usual() ? 0 : Number(e.target.value); draw(); };
+for (const id of ['login-text', 'login-link', 'input-text', 'input-link']) $(id).oninput = () => draw();
 // A .zip without compression, which pictures wouldn't gain from
 const crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
 function zip(list) {
@@ -273,14 +413,15 @@ function save(name, blob) {
 }
 $('save-css').onclick = () => save('custom.css', new Blob([$('css').textContent], { type: 'text/css' }));
 $('zip').onclick = async () => {
-  if (use('logo')) await icons();
-  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));
-  $('said-css').textContent = use('logo') ? '' : 'Without a logo, only the CSS is in it';
+  if (Object.keys(picked).length) await icons();
+  const more = [...files, ...(backdrop ? [['background.png', backdrop.bytes]] : []), ...($('license').hidden ? [] : [['metadata.json', asText($('settings').textContent + '\n')]])];
+  save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...more]));
+  $('said-css').textContent = more.length ? '' : 'Without a logo, only the CSS is in it';
 };
 $('color').oninput = (e) => { color = e.target.value; draw(); };
 $('hex').oninput = (e) => { const m = /^#?([0-9a-f]{6})$/i.exec(e.target.value.trim()); if (m) { color = '#' + m[1].toLowerCase(); draw(); } };
 $('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };
-for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-css']]) $(button).onclick = () => {
+for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-css'], ['copy-settings', 'settings', 'said-settings']]) $(button).onclick = () => {
   const range = document.createRange();
   range.selectNodeContents($(from));
   getSelection().removeAllRanges();

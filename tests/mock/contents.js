@@ -36,9 +36,9 @@ const painted = (page, png) => page.evaluate(async (src) => {
   await img.decode();
   const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }), g = c.getContext('2d');
   g.drawImage(img, 0, 0);
-  const at = (x, y) => [...g.getImageData(x, y, 1, 1).data], mid = Math.floor(img.width / 2), hex = (p) => '#' + p.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), color = hex(at(mid, mid));
-  const run = (get) => Array.from({ length: img.width }, (_, i) => get(i)).filter((p) => p[3] > 128 && hex(p) === color).length;
-  return [color, Math.round(100 * run((i) => at(i, mid)) / img.width), Math.round(100 * run((i) => at(mid, i)) / img.width)];
+  const at = (x, y) => [...g.getImageData(x, y, 1, 1).data], mid = Math.floor(img.width / 2), half = Math.floor(img.height / 2), hex = (p) => '#' + p.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join(''), color = hex(at(mid, half));
+  const run = (get, length) => Array.from({ length }, (_, i) => get(i)).filter((p) => p[3] > 128 && hex(p) === color).length;
+  return [color, Math.round(100 * run((i) => at(i, half), img.width) / img.width), Math.round(100 * run((i) => at(mid, i), img.height) / img.width)];
 }, 'data:image/png;base64,' + png.toString('base64'));
 const palette = (t) => t.page.evaluate(() => ['h', 'c', 'l'].map((id) => Number(document.getElementById(id).value)));
 
@@ -227,6 +227,95 @@ module.exports = {
       });
       t.is(hex, got, Array(2).fill({ rules: 1, read: true, lighter: true, warned: false, typed: true, shown: ['Enter Your Email', true] }));
     }
+  },
+  async 'splash images and icons for Dark: each has its place, and an empty one falls back'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), says = () => page.textContent('#logo-says'), SWAP = 'favicon-dark.png';
+    await page.evaluate(() => document.querySelectorAll('details').forEach((it) => { it.open = true; }));
+    const colors = async (files) => { const got = {}; for (const name of ['favicon.png', 'splash.png', 'splash-dark.png', SWAP]) if (files[name]) got[name] = (await painted(page, files[name]))[0]; return got; };
+    await pick(page, '#logo', '#e11d48', [300, 300]);
+    let { files } = await download(t, page);
+    t.is('only a logo', [await colors(files), files['custom.css'].toString().includes(SWAP), 'metadata.json' in files], [{ 'favicon.png': '#e11d48', 'splash.png': '#e11d48', 'splash-dark.png': '#e11d48' }, false, false]);
+    await pick(page, '#logo-splash', '#0b2545', [900, 300]);
+    ({ files } = await download(t, page));
+    t.is('a splash image', await colors(files), { 'favicon.png': '#e11d48', 'splash.png': '#0b2545', 'splash-dark.png': '#0b2545' });
+    t.is('it is as wide as it was, and whole', [[16, 20].map((at) => files['splash.png'].readUInt32BE(at)), await painted(page, files['splash.png'])], [[1500, 500], ['#0b2545', 100, 33]]);
+    await pick(page, '#logo-dark', '#93c5fd', [900, 300]);
+    await t.until('the warning', async () => (await says()).includes('Your logo for Dark is too wide') || says());
+    ({ files } = await download(t, page));
+    t.is('a logo for Dark', await colors(files), { 'favicon.png': '#e11d48', 'splash.png': '#0b2545', 'splash-dark.png': '#93c5fd', [SWAP]: '#93c5fd' });
+    t.is('its rule', files['custom.css'].toString().includes('html.dark img[src$="/static/favicon.png"] { content: url("/static/favicon-dark.png"); }'), true);
+    await pick(page, '#logo-icondark', '#fde047', [300, 300]);
+    await pick(page, '#logo-splashdark', '#bbf7d0', [300, 300]);
+    await t.until('no warning', async () => !(await says()).includes('for Dark') || says());
+    ({ files } = await download(t, page));
+    t.is('all of them', await colors(files), { 'favicon.png': '#e11d48', 'splash.png': '#0b2545', 'splash-dark.png': '#bbf7d0', [SWAP]: '#fde047' });
+    t.is('the preview of Dark has it', await page.locator('#dark-look img').first().getAttribute('src'), 'data:image/png;base64,' + files[SWAP].toString('base64'));
+  },
+  async 'position, background and footers become settings for the license, and only what is filled in'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), css = () => page.textContent('#css'), settings = async () => JSON.parse(await page.textContent('#settings')).metadata;
+    await page.evaluate(() => document.querySelectorAll('details').forEach((it) => { it.open = true; }));
+    t.is('nothing to say', [await page.isVisible('#license'), /#auth-page #logo/.test(await css())], [false, false]);
+    await page.selectOption('#position', 'center');
+    t.is('the center', [await settings(), await css().then((it) => it.includes('#auth-page #logo { border-radius: 0; }'))], [{ auth_logo_position: 'center' }, true]);
+    await page.fill('#size', '10');
+    t.is('a size', /#auth-page #logo \{ width: 10rem; .*border-radius: 0; \}/.test(await css()), true);
+    await page.fill('#size', '6');
+    t.is('the size it comes with', /#logo \{ width/.test(await css()), false);
+    await page.selectOption('#position', 'top-right');
+    await page.fill('#size', '8');
+    t.is('in a corner it is smaller on phones, and the form starts below', /@media[^{]*\{\n  #auth-page #logo \{ width: 4rem; \}\n  #auth-container > div \{ padding-top: 7\.5rem/.test(await css()), true);
+    await page.selectOption('#position', '');
+    t.is('the first choice is no setting', await page.isVisible('#license'), false);
+    for (const [text, link, md] of [
+      ['© 2026 Example', '', '© 2026 Example'], ['Help', 'example.com/a_(b)', '[Help](https://example.com/a_%28b%29)'], ['[A] *b* $1 \\(c\\)', 'http://example.com', '[&#91;A&#93; &#42;b&#42; &#36;1 &#92;(c&#92;)](http://example.com/)'],
+      ['# 1', '', '&#35; 1'], ['2026. All', '', '2026&#46; All'], ['Help', 'javascript:alert(1)', 'Help'], ['Help', 'mailto:a@example.test', 'Help'], ['Help', 'localhost:8080', '[Help](https://localhost:8080/)'],
+    ]) {
+      await page.fill('#login-text', text);
+      await page.fill('#login-link', link);
+      t.is(`${text} ${link}`, await settings(), { login_footer: md });
+      t.is('a link that is left out is said so', (await page.textContent('#login-says')).includes('left out'), md === 'Help');
+    }
+    await page.fill('#login-text', '');
+    t.is('a link alone', [await page.isVisible('#license'), (await page.textContent('#login-says')).includes('Add a text')], [false, true]);
+    const said = () => page.textContent('#input-says');
+    await page.fill('#input-text', 'AI can make mistakes.');
+    t.is('short', await said(), '');
+    await page.fill('#input-text', 'AI can make mistakes. Please check what matters.');
+    t.is('a line on a phone', await said(), '');
+    await page.fill('#input-text', 'AI can make mistakes. Please check important information. '.repeat(2));
+    t.is('too long for phones', (await said()).startsWith('Too long for phones'), true);
+    await page.fill('#input-text', 'AI can make mistakes. Please check important information. '.repeat(4));
+    t.is('too long', (await said()).startsWith('Too long.'), true);
+    await page.fill('#input-text', 'AI can make mistakes.');
+    await pick(page, '#background', '#16a34a', [2400, 1200]);
+    await t.until('the background', async () => (await page.textContent('#background-says')).startsWith('background.png, 1920 × 960') || page.textContent('#background-says'));
+    t.is('it is in the preview', await page.locator('#light-look, #dark-look').evaluateAll((list) => list.map((it) => /linear-gradient\(to top.*url\("data:image\/png/.test(it.innerHTML.replace(/&quot;/g, '"')) || [...it.querySelectorAll('div')].some((d) => /linear-gradient.*url\(/.test(getComputedStyle(d).backgroundImage)))), [true, true]);
+    const { files } = await download(t, page);
+    t.is('the file', [[16, 20].map((at) => files['background.png'].readUInt32BE(at)), JSON.parse(files['metadata.json'].toString())], [[1920, 960], { metadata: { input_footer: 'AI can make mistakes.', background_image_url: '/static/background.png' } }]);
+    await page.click('#copy-settings');
+    await t.until('Copied', async () => (await page.textContent('#said-settings')) !== '');
+  },
+  async 'the CSS has every step under the old names too, and newer versions keep their white and black'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t);
+    const got = await t.page.evaluate((css) => {
+      const box = document.createElement('iframe');
+      document.body.append(box);
+      const all = ['', ':root { --color-base-0: #fff; }'].map((own) => {
+        const doc = box.contentDocument;
+        doc.head.innerHTML = '';
+        for (const text of [own, css, 'p { background: var(--color-white); color: var(--color-black); border-color: var(--color-gray-500); }']) doc.head.append(Object.assign(doc.createElement('style'), { textContent: text }));
+        doc.body.innerHTML = '<p></p>';
+        const c = box.contentWindow.getComputedStyle(doc.querySelector('p')), step = (n) => new RegExp(`base-${n}: (#\\w+)`).exec(css)[1];
+        const hex = (v) => '#' + (/srgb/.test(v) ? v.match(/[\d.]+/g).slice(0, 3).map((n) => n * 255) : v.match(/\d+/g).slice(0, 3)).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+        return [hex(c.backgroundColor) === (own ? '#ffffff' : step(0)), hex(c.color) === (own ? '#000000' : step(1000)), hex(c.borderTopColor) === step(500)];
+      });
+      box.remove();
+      return all;
+    }, await page.textContent('#css'));
+    t.is('before 0.13.5, and after', got, [[true, true, true], [true, true, true]]);
   },
   async 'the theme finder narrows down, and a click puts one on'(t) {
     await follow(await t.mock(), '/artifacts/theme-finder');
