@@ -8,10 +8,10 @@
 
 const CATEGORIES = {
   // Little or nothing moves, and the colors come first
-  Calm: `amethyst emerald frosted_glass gemstone_glow ledger obsidian rose_pine ruby sapphire`,
+  Calm: `amethyst chalk emerald frosted_glass gemstone_glow ledger obsidian rose_pine ruby sapphire stoneware`,
   // A place or a landscape to look at
   Scenic: `bioluminescence blue_lightning chongqing_fog_city four_seasons_desynced koi_pond lantern_festival
-    lumina_aurora midsummer night_train parallax_vista`,
+    lighthouse lumina_aurora midsummer night_train parallax_vista terraces`,
   // Pictures drawn in characters
   ASCII: `ascii_big_fish ascii_cloud_drift ascii_dragon ascii_fireflies ascii_hallows_eve ascii_honu_lagoon
     ascii_jellyfish ascii_koi_pond ascii_moonlit ascii_murmuration ascii_paper_boats ascii_reef ascii_revelation
