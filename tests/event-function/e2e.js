@@ -4282,6 +4282,73 @@ test('a designer whose stream got an HTTP error reconnects and reloads for a sav
   if (!await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => false)) throw new Error('the designer reloaded again with nothing missed');
 });
 
+test('a designer that hears late what was saved before its own first saves takes that for nobody else\'s, but not a version somebody went back to', async ({ admin }) => {
+  const library = JSON.stringify({ snapshots: [galleryTheme('Ember', 10), galleryTheme('Reef', 190)] });
+  // The first report of the designer's stream waits: for the answer to its theme, with the one to its gallery
+  // still on the way, or for both
+  for (const [when, answers] of [['between the two answers', 1], ['after both answers', 2]]) {
+    await api('POST', ROUTE, { css: `/* ${++huesSaved} */`, state: JSON.stringify(hued(100)), library }, admin);
+    const page = await openPage({ token: admin });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.addInitScript(({ answers, events }) => {
+      const send = window.fetch, listen = EventSource.prototype.addEventListener;
+      let landed = 0, report;
+      const reported = new Promise((r) => { report = r; });
+      window.__tdpReports = 0;
+      window.fetch = async (...given) => {
+        const isSave = given[1]?.method === 'POST' && !String(given[0]).includes('/events');
+        if (isSave && landed === 1 && answers === 1) await reported.then(() => new Promise((r) => setTimeout(r, 300)));
+        const answer = await send(...given);
+        if (isSave && new URL(given[0], location.href).pathname === events.replace(/\/events$/, '') && ++landed === answers) setTimeout(report, 200);
+        return answer;
+      };
+      EventSource.prototype.addEventListener = function (name, run, ...rest) {
+        return listen.call(this, name, async (event) => {
+          if (event.data && JSON.parse(event.data).resync) { await reported; window.__tdpReports++; }
+          run.call(this, event);
+        }, ...rest);
+      };
+    }, { answers, events: ROUTE + '/events' });
+    // What the stream says first is what the server had before these saves
+    await page.route((url) => url.pathname === ROUTE, async (route) => {
+      if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 700));
+      await route.continue().catch(() => {});
+    });
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await page.evaluate(() => { window.__tdpNotReloaded = true; });
+    await waitFor(`the report ${when}`, () => page.evaluate(() => window.__tdpReports >= 2 || window.__tdpReports), 15000);
+    await new Promise((r) => setTimeout(r, 1500));
+    const got = await page.evaluate(() => [Boolean(window.__tdpNotReloaded), Saves.isBehind, Library.isPaused, Others.willReload].join());
+    if (got !== 'true,false,false,false') throw new Error(`a report ${when}: not reloaded, behind, gallery paused, will reload: ${got}`);
+    await page.context().close();
+  }
+
+  // This designer replaces a version. While its stream is down somebody goes back to that one: this time the report is news
+  const first = { css: `/* ${++huesSaved} */`, state: JSON.stringify(hued(100)), library };
+  await api('POST', ROUTE, first, admin);
+  const page = await openPage({ token: admin });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.addInitScript(() => {
+    const Stream = window.EventSource;
+    window.EventSource = class extends Stream { constructor(...given) { super(...given); window.tdpStream = this; } };
+  });
+  let opening;  // what the designer saves as it opens
+  page.on('request', (q) => { const sent = q.method() === 'POST' && new URL(q.url()).pathname === ROUTE && JSON.parse(q.postData() || '{}'); if (sent?.css) opening ||= sent; });
+  await page.goto(BASE + ROUTE);
+  await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+  await new Promise((r) => setTimeout(r, 2500));
+  const version = () => page.evaluate(() => Others.heldTags('theme')), before = await version();
+  await page.evaluate(() => Theme.change((mode) => { mode.h = 200; }));
+  await waitFor('its own change saved', async () => { const { dark } = (await savedState(admin)); return dark.h === 200 || dark.h; });
+  await page.evaluate(() => { window.__tdpNotReloaded = true; window.tdpStream.close(); });
+  const again = await api('POST', ROUTE, { css: opening.css, state: opening.state, sections: opening.sections }, admin);
+  const now = JSON.stringify([again.json.cssTag, again.json.stateTag].map((tag) => tag.replace(/^W\//, '')));
+  if (now !== before) throw new Error(`not the same version again: ${now}, not ${before}`);
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await waitFor('the reload for the version somebody went back to', async () => !await page.evaluate(() => !!window.__tdpNotReloaded).catch(() => true), 20000);
+});
+
 // A theme the Theme Designer Pro Launcher would sign, applied the way its chat
 // card applies it: the designer in a frame, told by postMessage
 // opts.personal applies it to the token's own theme, opts.mode to one mode; opts.before(page) runs in the chat's tab first, opts.ready(page) before the designer gets the theme

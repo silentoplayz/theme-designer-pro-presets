@@ -56,6 +56,7 @@ They cover how a theme reaches each page:
 - an Animation Settings control changed right after typing in the Canvas FX editor keeping its value and focus
 - a save in another designer reloading this one only once it stops typing and every save it queued has gone out, with what was typed saved and the last save's whole theme winning
 - a designer whose live connection got a proxy's 502 reconnecting, and reloading for a save made while it was down but not again once it holds that save
+- a designer that hears late what was saved before its own first saves not taking that for another designer's, and reloading when somebody went back to a version it had replaced
 - an open page having the custom CSS of the theme that is current, whether a save arrives twice, out of order or without a change to it, none of the instance's under a personal theme, and a browser that can't read CSS aside keeping what it has until the next load
 - a save made while a page's first live connection fails reaching it, a proxy's sign-in page changing nothing, and a personal theme back once the function is on again
 - an animation that throws hearing of each mouse move once, one that fails as it starts resting until the theme has another, and one whose frame is loaded again hearing everything again but the pointer's moves

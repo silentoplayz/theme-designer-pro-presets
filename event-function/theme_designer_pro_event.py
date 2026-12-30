@@ -14369,7 +14369,9 @@ const Others = (() => {
     function hold(kind, said) {
         const tags = tagsIn(kind, said);
         if (!tags) return;
+        replaced[kind]?.add(heldTags(kind));
         held[kind] = tags;
+        replaced[kind]?.delete(heldTags(kind));
         if (news[kind] === heldTags(kind)) delete news[kind];
     }
 
@@ -14383,10 +14385,24 @@ const Others = (() => {
     const news = {};
     function hear(kind, said) {
         const tags = tagsIn(kind, said), saved = tags && JSON.stringify(tags);
+        if (said.resync && isOutOfDate(kind, saved)) return;
         if (saved && held[kind] && saved !== heldTags(kind)) news[kind] = saved;
         else delete news[kind];
     }
     const missed = (kind) => kind in news;
+
+    // A stream begins with what is saved. The saves a page makes as it opens can
+    // land after the server has read that, and be answered before it gets here:
+    // then it names a version that this page has replaced, and nobody else saved.
+    // So those are kept from the opening of a stream to its first report. Not
+    // longer: after a gap the same version can be somebody's who went back to it.
+    let replaced = {};
+    const expectReport = () => { replaced = { theme: new Set(), personal: new Set(), library: new Set() }; };
+    function isOutOfDate(kind, saved) {
+        const before = replaced[kind];
+        delete replaced[kind];
+        return Boolean(before?.has(saved));
+    }
 
     // A save the page makes by itself while it opens carries `settle`, or two
     // open designers would reload each other for ever
@@ -14504,7 +14520,12 @@ const Others = (() => {
         // Opened after the page has loaded: a browser calls an earlier stream
         // interrupted. Each connection begins with what is saved now.
         const listen = () => {
-            const stream = openStream(() => `${CONFIG.base}/events?_badge=${Date.now()}${CONFIG.personal ? '&scope=me' : ''}`, MESSAGES);
+            const address = () => {
+                expectReport();
+                return `${CONFIG.base}/events?_badge=${Date.now()}${CONFIG.personal ? '&scope=me' : ''}`;
+            };
+            // After an error the browser may connect again by itself
+            const stream = openStream(address, { ...MESSAGES, error: expectReport });
             // As on every page: if the person stays after all, it comes back
             window.addEventListener('beforeunload', () => stream.pause(3000));
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream.isClosed) stream.reopen(); });
