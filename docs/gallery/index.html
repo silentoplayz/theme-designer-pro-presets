@@ -81,29 +81,34 @@
           <input type="search" id="search" placeholder="Search" autocomplete="off" spellcheck="false">
           <kbd>/</kbd>
         </label>
-        <label>
-          <span class="sr-only">Sort by</span>
-          <select class="select" id="sort">
-            <option value="name-asc">Name, A to Z</option>
-            <option value="name-desc">Name, Z to A</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-        </label>
       </div>
     </div>
 
     <div class="container">
-      <div class="filters g-kinds hidden" id="kinds" role="group" aria-label="Category"></div>
       <div class="g-sub">
-        <div class="filters" id="filters" role="group" aria-label="Show themes with">
-          <button type="button" class="chip" data-filter="all" aria-pressed="true">Any <span class="chip-count"></span></button>
-          <button type="button" class="chip" data-filter="canvas-fx" aria-pressed="false">Canvas FX <span class="chip-count"></span></button>
-          <button type="button" class="chip" data-filter="gradient" aria-pressed="false">Gradient <span class="chip-count"></span></button>
-          <button type="button" class="chip" data-filter="custom-css" aria-pressed="false">Custom CSS <span class="chip-count"></span></button>
-          <button type="button" class="chip" data-filter="overrides" aria-pressed="false">Overrides <span class="chip-count"></span></button>
+        <div class="kinds hidden" id="kinds" role="group" aria-label="Category"></div>
+        <div class="g-tools">
+          <div class="result-count" id="result-count" aria-live="polite"></div>
+          <label id="filter-label">
+            <span class="sr-only">Themes with</span>
+            <select class="select" id="filter">
+              <option value="all">Any feature</option>
+              <option value="canvas-fx">Canvas FX</option>
+              <option value="gradient">Gradient</option>
+              <option value="custom-css">Custom CSS</option>
+              <option value="overrides">Overrides</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Sort by</span>
+            <select class="select" id="sort">
+              <option value="name-asc">Name, A to Z</option>
+              <option value="name-desc">Name, Z to A</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
         </div>
-        <div class="result-count" id="result-count" aria-live="polite"></div>
       </div>
 
       <div class="grid" id="grid"></div>

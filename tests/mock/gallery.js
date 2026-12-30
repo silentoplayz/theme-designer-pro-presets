@@ -282,20 +282,20 @@ module.exports = {
     t.is('it can be seen', await p.locator('#preview-overlay').evaluate((e) => e.classList.contains('waiting')), false);
   },
   async 'no filter leads to an empty page: each says how many themes the category has, and one without any cannot be chosen'(t) {
-    const p = t.page, chips = () => p.locator('#filters .chip').evaluateAll((all) => all.map((c) => [c.dataset.filter, Number(c.querySelector('.chip-count').textContent), c.disabled, c.getAttribute('aria-pressed') === 'true']));
+    const p = t.page, options = () => p.locator('#filter option').evaluateAll((all) => all.map((o) => [o.value, Number((/\((\d+)\)$/.exec(o.text) || [])[1]), o.disabled, o.selected]));
     await p.goto(new URL('../gallery/#themes', p.url()).href);
     await p.reload();
     await p.waitForSelector('#grid .card');
-    const kinds = await p.locator('#kinds .chip').evaluateAll((all) => all.map((c) => c.dataset.kind));
+    const kinds = await p.locator('#kinds .kind').evaluateAll((all) => all.map((c) => c.dataset.kind));
     for (const kind of kinds) {
       await p.click(`#kinds [data-kind="${kind}"]`);
-      for (const [filter, count, off] of await chips()) {
+      for (const [filter, count, off] of await options()) {
         t.is(`${kind} ${filter}: off`, off, count === 0);
-        if (off) continue;
-        await p.click(`#filters [data-filter="${filter}"]`);
+        if (off || filter === 'all') continue;
+        await p.selectOption('#filter', filter);
         t.is(`${kind} ${filter}: cards`, Number(await p.locator('#result-count b').textContent()), count);
       }
-      await p.click('#filters [data-filter="all"]');
+      await p.selectOption('#filter', 'all');
     }
     // A filter that the next category has nothing for is taken off, also out of a link
     const list = (await p.evaluate(() => window.TDPUI.loadCatalog())).themes, some = (kind) => list.some((x) => x.category === kind && Object.values(x.modes).some((m) => m.hasOverrides));
@@ -304,7 +304,7 @@ module.exports = {
     await p.goto(new URL(`../gallery/#themes?kind=${none}&filter=overrides`, p.url()).href);
     await p.reload();
     await p.waitForSelector('#grid .card');
-    t.is('the filter in use', (await chips()).find((c) => c[3])[0], 'all');
+    t.is('the filter in use', (await options()).find((c) => c[3])[0], 'all');
   },
   async 'gradients show without a connection to GitHub, and a theme whose connection breaks is asked for again'(t) {
     const p = t.page, title = (name) => t.until(name, async () => (await p.textContent('#preview-title')) === name && await p.locator('.waiting, .coming').count() === 0 || p.textContent('#preview-title'));
@@ -368,24 +368,24 @@ module.exports = {
   async 'themes are sorted into categories, which go together with search and filter and into the address'(t) {
     const url = new URL('../gallery/', t.page.url()).href, p = t.page;
     await p.goto(url);
-    await p.waitForSelector('#kinds .chip');
+    await p.waitForSelector('#kinds .kind');
     const catalog = await p.evaluate(() => window.TDPUI.loadCatalog()), of = (kind) => catalog.themes.filter((x) => x.category === kind);
     const cards = () => p.locator('#grid .card').count(), pressed = () => p.locator('#kinds [aria-pressed="true"]').evaluateAll((all) => all.map((x) => x.dataset.kind));
-    t.is('the buttons', await p.locator('#kinds .chip').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.themes.length}`, ...catalog.themeCategories.map((k) => `${k} ${of(k).length}`)]);
+    t.is('the buttons', await p.locator('#kinds .kind').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.themes.length}`, ...catalog.themeCategories.map((k) => `${k} ${of(k).length}`)]);
     t.is('at first', [await cards(), await pressed()], [catalog.themes.length, ['']]);
     await p.click('#kinds [data-kind="Calm"]');
     t.is('Calm', [await cards(), await pressed(), await p.evaluate(() => location.hash)], [of('Calm').length, ['Calm'], '#themes?kind=Calm']);
     t.is('each card says so', await p.locator('#grid .card-meta .badge:first-child').evaluateAll((all) => [...new Set(all.map((x) => x.textContent))]), ['Calm']);
     await p.fill('#search', 'ledger');
     await p.waitForFunction(() => document.querySelectorAll('#grid .card').length === 1);
-    await p.click('#filters [data-filter="gradient"]');
+    await p.selectOption('#filter', 'gradient');
     t.is('nothing left', [await cards(), await p.isVisible('#empty')], [0, true]);
     await p.click('#clear-search');
     t.is('all again', [await cards(), await pressed()], [catalog.themes.length, ['']]);
     // Gradients are sorted by the mode they are made for, and the other tabs have none
     await p.click('.cat[data-category="gradients"]');
     const forLight = catalog.gradients.filter((g) => g.mode === 'light');
-    t.is('for gradients', await p.locator('#kinds .chip').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.gradients.length}`, `For Dark ${catalog.gradients.length - forLight.length}`, `For Light ${forLight.length}`]);
+    t.is('for gradients', await p.locator('#kinds .kind').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.gradients.length}`, `For Dark ${catalog.gradients.length - forLight.length}`, `For Light ${forLight.length}`]);
     await p.click('#kinds [data-kind="light"]');
     t.is('For Light', [await cards(), await p.evaluate(() => location.hash)], [forLight.length, '#gradients?kind=light']);
     await p.locator('#grid .card').first().hover();

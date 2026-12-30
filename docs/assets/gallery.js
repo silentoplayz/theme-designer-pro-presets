@@ -39,7 +39,7 @@
   const grid = $('grid');
   const search = $('search');
   const sort = $('sort');
-  const filters = $('filters');
+  const filter = $('filter');
   const kinds = $('kinds');
   const drawer = $('drawer');
   const drawerContent = $('drawer-content');
@@ -91,7 +91,7 @@
     if (!all.some(([value]) => value === state.kind)) state.kind = '';  // an old link, or a typing mistake
     kinds.innerHTML = !all.length ? '' : [['', 'All'], ...all].map(([value, label]) => {
       const count = value ? list.filter((item) => kindOf(item) === value).length : list.length;
-      return `<button type="button" class="chip" data-kind="${UI.esc(value)}">${UI.esc(label)} <span class="chip-count">${count}</span></button>`;
+      return `<button type="button" class="kind" data-kind="${UI.esc(value)}">${UI.esc(label)} <span class="kind-count">${count}</span></button>`;
     }).join('');
     syncControls();
   }
@@ -103,11 +103,13 @@
   function countFilters() {
     const list = catalog.themes.filter((t) => !state.kind || t.category === state.kind);
     if (!passing(list, state.filter).length) state.filter = 'all';  // the category before had some
-    filters.querySelectorAll('.chip').forEach((chip) => {
-      const count = passing(list, chip.dataset.filter).length;
-      chip.querySelector('.chip-count').textContent = count;
-      chip.disabled = !count;
+    [...filter.options].slice(1).forEach((option) => {
+      const count = passing(list, option.value).length;
+      option.dataset.label = option.dataset.label || option.text;
+      option.text = `${option.dataset.label} (${count})`;
+      option.disabled = !count;
     });
+    filter.value = state.filter;
   }
 
   function items() {
@@ -221,10 +223,9 @@
     search.value = state.q;
     sort.value = state.sort;
     kinds.classList.toggle('hidden', !kinds.innerHTML);
-    kinds.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
-    filters.classList.toggle('hidden', state.category !== 'themes');
+    kinds.querySelectorAll('.kind').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
+    $('filter-label').classList.toggle('hidden', state.category !== 'themes');
     if (catalog && state.category === 'themes') countFilters();
-    filters.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === state.filter ? 'true' : 'false'));
     search.placeholder = 'Search ' + NOUNS[state.category][1];
   }
 
@@ -241,6 +242,8 @@
     $('result-count').innerHTML = visible.length === total
       ? `<b>${total}</b> ${total === 1 ? one : many}`
       : `<b>${visible.length}</b> of ${total} ${many}`;
+    // The tab and the category say how many they have. Only a search or a filter leaves something to add
+    $('result-count').classList.toggle('sr-only', !state.q && state.filter === 'all');
     writeHash();
   }
 
@@ -535,18 +538,15 @@
   });
 
   kinds.addEventListener('click', (e) => {
-    const c = e.target.closest('.chip');
+    const c = e.target.closest('.kind');
     if (!c) return;
     state.kind = c.dataset.kind;
     syncControls();
     render();
   });
 
-  filters.addEventListener('click', (e) => {
-    const c = e.target.closest('.chip');
-    if (!c) return;
-    state.filter = c.dataset.filter;
-    syncControls();
+  filter.addEventListener('change', () => {
+    state.filter = filter.value;
     render();
   });
 
