@@ -4,12 +4,15 @@
  * Build Theme Update Manifest
  *
  * Scans themes/*.json and generates a centralized manifest.json
- * listing every theme with its version, author, and update URL.
+ * listing every theme with its version, author, and update URL, and the
+ * version of the event function, which its designer compares with its own.
  *
  * Usage:
  *   node scripts/build-manifest.js
  */
 
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -19,6 +22,44 @@ const MANIFEST_PATH = path.join(ROOT, 'manifest.json');
 
 const BASE_URL = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main';
 const MANIFEST_URL = `${BASE_URL}/manifest.json`;
+
+// ── The event function ──
+// Fixes can come out under the same version number, so the file itself counts
+// too: `code` is the start of its SHA-256, and `earlier` those of the files that
+// were published under this number before. The function takes its own in the same
+// way (code_here in the file), and one it doesn't know is somebody's edited copy.
+
+const FUNCTION = 'event-function/theme_designer_pro_event.py';
+
+const codeOf = (text) => crypto.createHash('sha256').update(text.replace(/\r\n?/g, '\n').trim()).digest('hex').slice(0, 16);
+const versionOf = (text) => /^version: *(\S+)/m.exec(text)?.[1];
+
+function functionNow(root = ROOT, before = null) {
+  const text = fs.readFileSync(path.join(root, FUNCTION), 'utf8');
+  const code = codeOf(text), version = versionOf(text);
+  if (before?.code === code && before.version === version) return before;
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const earlier = new Set(before?.version === version ? [...before.earlier, before.code] : []);
+  let date = new Date().toISOString().slice(0, 10);
+  try {
+    const commits = git('log', '--format=%H %cs', '--', FUNCTION).trim().split('\n').filter(Boolean).map((line) => line.split(' '));
+    for (const [commit, day] of commits) {
+      const old = git('show', `${commit}:${FUNCTION}`);
+      if (versionOf(old) !== version) break;
+      if (codeOf(old) === code) date = day;
+      else earlier.add(codeOf(old));
+    }
+  } catch (e) {
+    // Without git, what the last manifest says is all there is
+  }
+  earlier.delete(code);
+  return { version, date, code, earlier: [...earlier].sort() };
+}
+
+if (require.main !== module) {
+  module.exports = { codeOf, functionNow };
+  return;
+}
 
 console.log('Building theme manifest...');
 
@@ -54,22 +95,23 @@ for (const file of themeFiles) {
   if (!themes[stem].description) delete themes[stem].description;
 }
 
-// Keep the previous timestamp when no theme changed, so a build with
+// Keep the previous timestamp when nothing changed, so a build with
 // nothing new doesn't commit a manifest that differs only in its date
-let generated = new Date().toISOString();
+let generated = new Date().toISOString(), previous = {};
 try {
-  const previous = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-  if (previous.generated && JSON.stringify(previous.themes) === JSON.stringify(themes)) {
-    generated = previous.generated;
-  }
+  previous = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 } catch (e) {
   // No manifest yet, or an unreadable one: write a fresh timestamp
 }
+const eventFunction = functionNow(ROOT, previous.function);
+const same = (key, now) => JSON.stringify(previous[key]) === JSON.stringify(now);
+if (previous.generated && same('themes', themes) && same('function', eventFunction)) generated = previous.generated;
 
 const manifest = {
   manifestVersion: '1.0',
   generated,
   manifestUrl: MANIFEST_URL,
+  function: eventFunction,
   themes
 };
 

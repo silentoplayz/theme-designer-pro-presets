@@ -68,7 +68,7 @@ required_open_webui_version: 0.14.0
 #   new Worker              CANVAS_JS
 #   srcdoc                  CANVAS_JS inFrame
 #   https://                OUTSIDE, NET_JS, DESIGNER_MARKUP, DIALOG_JS, DESIGNER_DOCS,
-#                           BACKGROUNDS_JS, COMMUNITY_JS
+#                           BACKGROUNDS_JS, COMMUNITY_JS, RELEASE_JS
 #   subprocess              nowhere
 #   httpx                   nowhere
 #   aiohttp                 nowhere
@@ -305,6 +305,7 @@ BROWSER_KEYS = {
     "tool_seen": Key("owui_tdp_seen"),
     "tool_dismissed": Key("owui_tdp_tool_dismissed"),
     "own_theme_hidden": Key("owui_tdp_own_theme_hidden"),  # an admin read that their own theme covers the instance's
+    "release_hidden": Key("owui_tdp_release_hidden"),      # the newer version of this function an admin wants no word of
     # the designer's own
     "draft": Key("owui_theme_draft_mode", "owui_tdp_me_draft_mode", lasts="tab", wiped=True),
     "unsaved": Key("owui_tdp_unsaved_theme", "owui_tdp_me_unsaved_theme", lasts="tab"),
@@ -358,7 +359,7 @@ OPEN_WEBUI_FONT = "/assets/fonts/Inter-Variable.ttf"  # the designer's text
 # address and an address typed into Load from URL come on top, within Allowed
 # Import Domains. A picture a theme names by address is loaded by every page.
 OUTSIDE = {
-    # when they look at Community Themes, or for updates
+    # when they look at Community Themes, or for updates, this function's own included
     "updates": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
     "catalog": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/docs/catalog.json",
     "all_themes": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/themes-all.json",
@@ -506,7 +507,7 @@ class Valves(BaseModel):
     )
     enable_theme_update_checks: bool = Field(
         default=True,
-        description="Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL.",
+        description="Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. The instance designer also says when a newer Theme Designer Pro is out. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL.",
     )
     enable_community_themes: bool = Field(
         default=True,
@@ -2453,13 +2454,26 @@ DESIGNER_HEADERS = {
 }
 
 
+async def code_here() -> str | None:
+    """Which file this is: the start of its SHA-256, as the project's list of
+    versions has it (scripts/build-manifest.js). Read from Open WebUI's database,
+    since code that runs can't see its own text."""
+    with harmless("the designer then goes by the version number alone", Exception):
+        from open_webui.models.functions import Functions
+
+        own = await Functions.get_function_by_id(RELOAD_FUNCTION_ID)
+        text = own.content.replace("\r\n", "\n").replace("\r", "\n").strip()
+        return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16]
+    return None
+
+
 @handler
 async def show_designer(ask: Ask):
     from starlette.responses import HTMLResponse
 
     apply = read_apply_token(ask.request.query_params.get("apply"), ask.scope, ask.user)
     try:
-        page, status = await asyncio.to_thread(designer_page, ask.scope, ask.valves, apply, users_own(ask.user)), 200
+        page, status = await asyncio.to_thread(designer_page, ask.scope, ask.valves, apply, users_own(ask.user), await code_here()), 200
     except OSError as e:
         # It would open on an empty gallery or on the defaults, and save those
         log.warning("[Theme Pro] The designer doesn't open, as a saved file can't be read: %s", e)
@@ -6684,6 +6698,7 @@ def render_loader(facts: dict) -> Source:
 #   CHAT_THEMES_JS      a theme from a chat
 #   PERSONAL_JS         what only a personal designer has
 #   OWN_THEME_JS        what only the instance designer has: a word to an admin with a theme of their own
+#   RELEASE_JS          the same: a word when a newer version of this file is out
 #   RESET_JS            Reset Mode, Global Reset, Factory Reset
 #   TABS_JS             tabs, mode buttons, keyboard shortcuts
 #   START_JS            startDesigner, which starts all of these in order
@@ -8240,7 +8255,7 @@ html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-publis
     color: var(--accent); font-size: 0.7rem; font-weight: 700; white-space: nowrap;
 }
 /* A bar above the tabs that asks or says something: about a theme from the Tool
-   this function replaced, a change the server didn't take, or an admin's own theme */
+   this function replaced, a change the server didn't take, an admin's own theme, or a newer version */
 .tdp-tool-offer {
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
     width: calc(100% - 24px); max-width: 1920px; margin: 12px auto 0; padding: 10px 14px;
@@ -8248,6 +8263,8 @@ html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-publis
     color: var(--text-main); font-size: 0.8rem;
 }
 .tdp-tool-offer span { flex: 1; min-width: 12rem; }
+.tdp-tool-offer div { display: flex; gap: 12px; }
+.tdp-tool-offer a { text-decoration: none; }
 """
 
 
@@ -17556,11 +17573,14 @@ const Updates = (() => {
 
     // The repository's list of all its themes with their versions. Null when
     // nobody may ask for it or it can't be read.
+    let onRead = null;  // told of each list that was read
     async function manifest() {
         if (!Net.updatesAllowed) return null;
         try {
             const list = await Net.json(CONFIG.outside.updates);
-            return list.manifestVersion && list.themes ? list : null;
+            if (!list.manifestVersion || !list.themes) return null;
+            Shared.guard('the notice of a newer version', () => onRead?.(list));
+            return list;
         } catch (error) {
             note('the list of versions can\'t be read', error);
             return null;
@@ -18089,7 +18109,8 @@ const Updates = (() => {
         });
     }
 
-    return { start, compare, manifest, theme, comesAsItIs, install, scriptRisk, reachesSignIn, addsRemoteCss, scriptWarning, diff };
+    return {
+        whenRead(run) { onRead = run; }, start, compare, manifest, theme, comesAsItIs, install, scriptRisk, reachesSignIn, addsRemoteCss, scriptWarning, diff };
 })();
 """
 
@@ -19683,6 +19704,58 @@ const OwnTheme = (() => {
 """
 
 
+RELEASE_JS = r"""
+// Says when a newer version of this file is out. The project's list of versions
+// tells, which the designer reads anyway for its themes, so nothing more is asked
+// for. Fixes can come out under the same version number: the list names the files
+// that had this number before, and one it doesn't name is a copy somebody edited.
+const Release = (() => {
+    'use strict';
+    const { $, html, fill } = Dom;
+    const { Stored } = Shared;
+
+    const PROJECT = 'https://github.com/silentoplayz/theme-designer-pro-presets/blob/main/event-function/';
+
+    // The list is remote data: what isn't as expected says nothing
+    function isNewer({ version, code, earlier }) {
+        const step = Updates.compare(version, CONFIG.version);
+        return step > 0 || (step === 0 && code !== CONFIG.code && Array.isArray(earlier) && earlier.includes(CONFIG.code));
+    }
+
+    function heard({ function: newest }) {
+        const isWhole = /^\d+\.\d+\.\d+$/.test(newest?.version) && /^[0-9a-f]{16}$/.test(newest.code);
+        const isNews = isWhole && isNewer(newest) && Stored.read('release_hidden') !== newest.code;
+        $('tdp-release')?.remove();
+        if (isNews) show(newest);
+    }
+
+    function show({ version, date, code }) {
+        const day = new Date(date), when = isNaN(day) ? '' : ` on ${day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}`;
+        const text = version === CONFIG.version
+            ? `Theme Designer Pro was updated${when}, still as version ${version}. Yours is from before that.`
+            : `Theme Designer Pro ${version} is out. You have ${CONFIG.version}.`;
+        const bar = Object.assign(document.createElement('div'), { id: 'tdp-release', className: 'tdp-tool-offer' });
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'A newer version');
+        fill(bar, html`<span>${text}</span><div><a class="btn" href="${PROJECT}CHANGELOG.md" target="_blank" rel="noopener noreferrer">What’s new</a><a class="btn btn-primary" href="${PROJECT}theme_designer_pro_event.py" target="_blank" rel="noopener noreferrer">Get it on GitHub</a><button type="button" class="btn" data-tooltip="Until the next one is out">Hide</button></div>`);
+        bar.querySelector('button').addEventListener('click', () => {
+            Stored.write('release_hidden', code);
+            bar.remove();
+        });
+        document.querySelector('.tabs').before(bar);
+    }
+
+    function start() {
+        if (CONFIG.apply?.kind === 'theme') return;  // the hidden page of a chat
+        Updates.whenRead(heard);
+        if (!CONFIG.communityThemes) Updates.manifest();  // which reads it otherwise
+    }
+
+    return { start };
+})();
+"""
+
+
 RESET_JS = r"""
 // Reset Mode, Global Reset and Factory Reset.
 const Reset = (() => {
@@ -19960,7 +20033,10 @@ function startDesigner() {
     if (CONFIG.personal) Personal.start();
     relayPointer();
     Others.start();
-    if (!CONFIG.personal) OwnTheme.show();  // which asks Others
+    if (!CONFIG.personal) {
+        OwnTheme.show();  // which asks Others
+        Release.start();
+    }
     Library.sayKeptAs();
     setTimeout(Transfer.openLink);  // once, when all of this is done
     // Once the page is complete, the browser would fill its controls as they were
@@ -20052,7 +20128,7 @@ DESIGNER_PARTS = (
     SCREEN_JS, PALETTE_JS, CODE_JS, SCRIPT_SETTINGS_JS, CANVAS_TAB_JS, CONSULTANT_JS,
     GRADIENT_JS, SURFACES_JS, BACKGROUNDS_JS,
     GALLERY_JS, JSON_EDITORS_JS, UPDATES_JS, COMMUNITY_JS,
-    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, OWN_THEME_JS,
+    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, OWN_THEME_JS, RELEASE_JS,
     RESET_JS, TABS_JS, START_JS,
 )
 
@@ -20060,8 +20136,8 @@ DESIGNER_PARTS = (
 def scripts_for(personal: bool) -> Source:
     """What a user can do with their own theme alone, like going back to the
     instance's, isn't even in the instance designer."""
-    left_out = OWN_THEME_JS if personal else PERSONAL_JS
-    parts = [part for part in DESIGNER_PARTS if part is not left_out]
+    left_out = (OWN_THEME_JS, RELEASE_JS) if personal else (PERSONAL_JS,)
+    parts = [part for part in DESIGNER_PARTS if part not in left_out]
     return Source("".join(SCRIPT_TAG.fill(CODE=Source(part)) for part in (shared_script(personal), *parts)))
 
 
@@ -20087,7 +20163,7 @@ def render_renewal(scope: Scope, valves, saved: str | None) -> Source:
     return RENEWAL_PAGE.fill(SCRIPTS=_css_scripts, WORK=work)
 
 
-def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | None = None) -> str:
+def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | None = None, code: str | None = None) -> str:
     """The designer for the instance's theme, or for one user's. Both are the
     same page. What differs is told to it: where to save, which storage keys
     are its own, and whose theme it opens with.
@@ -20109,7 +20185,7 @@ def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | 
     if not (apply and apply.get("kind") == "theme"):
         with harmless("the notice waits for the next designer", OSError):
             kept_as = take_library_notice(scope)
-    return render_designer(scope, valves, saved, has_own, library, held, apply, kept_as, resets_before(scope))
+    return render_designer(scope, valves, saved, has_own, library, held, apply, kept_as, resets_before(scope), code)
 
 
 def resets_before(scope: Scope) -> dict:
@@ -20136,13 +20212,14 @@ def theme_to_open(scope: Scope) -> str | None:
 
 def render_designer(scope: Scope, valves, saved: str | None, has_own: bool, library: str | None = None,
                     held: dict | None = None, apply: dict | None = None, kept_as: str | None = None,
-                    resets: dict | None = None) -> Source:
+                    resets: dict | None = None, code: str | None = None) -> Source:
     base, personal = route_base(valves), scope != INSTANCE
     config = {
         "personal": personal,
         "user": scope.user_id,
         "hasOwnTheme": has_own,
         "version": VERSION,
+        "code": code,
         "maker": MAKER,
         "base": base,
         "saveTo": base + ("/me" if personal else ""),
@@ -20214,6 +20291,8 @@ model_pictures chat_picture
 personal_css personal_state personal_after personal_owner
 tool_seen tool_state tool_css tool_dismissed
 own_theme_hidden
+// a notice of a newer version that was hidden
+release_hidden
 // the personal designer's own
 own:last_author own:themes
 own:canvas_presets own:css_presets own:gradient_presets

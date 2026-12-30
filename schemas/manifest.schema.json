@@ -20,6 +20,32 @@
       "format": "uri",
       "description": "Self-referencing URL where this manifest is hosted."
     },
+    "function": {
+      "type": "object",
+      "description": "The newest event function, for the notice in its designer.",
+      "required": ["version", "date", "code", "earlier"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "The day this file was published, as YYYY-MM-DD.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "code": {
+          "type": "string",
+          "description": "The first 16 digits of the file's SHA-256, without the space around it.",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "earlier": {
+          "type": "array",
+          "description": "The same of the files published earlier under this version number.",
+          "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+        }
+      }
+    },
     "themes": {
       "type": "object",
       "description": "Map of theme filename stems to their metadata.",

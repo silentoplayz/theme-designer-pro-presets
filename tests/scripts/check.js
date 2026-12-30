@@ -13,7 +13,7 @@
  */
 
 const assert = require('assert');
-const { spawnSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 const fs = require('fs');
 const { isBuiltin } = require('module');
 const os = require('os');
@@ -224,6 +224,38 @@ test('what the build job runs before it installs anything needs no package', () 
     }
   }
   assert.deepEqual([...asked].filter((name) => !isBuiltin(name)), []);
+});
+
+test('the manifest names the newest event function, and those published before under its number', () => {
+  const { codeOf, functionNow } = require('../../scripts/build-manifest.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tdp-manifest-'));
+  try {
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: root, stdio: 'pipe' });
+    const file = path.join(root, 'event-function/theme_designer_pro_event.py');
+    const text = (version, what) => `"""\nversion: ${version}\n"""\n# ${what}\n`;
+    const publish = (...of) => { fs.writeFileSync(file, text(...of)); git('add', '.'); git('commit', '-qm', 'x'); return codeOf(text(...of)); };
+    fs.mkdirSync(path.dirname(file));
+    git('init', '-q');
+    publish('1.0.0', 'old');
+    const first = publish('1.1.0', 'first'), second = publish('1.1.0', 'second'), third = publish('1.1.0', 'third');
+    const now = functionNow(root);
+    assert.deepEqual([now.version, now.code, now.earlier], ['1.1.0', third, [first, second].sort()]);
+    assert.match(now.date, /^\d{4}-\d\d-\d\d$/);
+    assert.equal(functionNow(root, now), now);  // unchanged, so the manifest is too
+    // Back to an earlier file: that one is the newest then
+    publish('1.1.0', 'first');
+    assert.deepEqual([functionNow(root).code, functionNow(root).earlier], [first, [second, third].sort()]);
+    // Without the history, the last manifest still knows
+    fs.rmSync(path.join(root, '.git'), { recursive: true });
+    assert.deepEqual(functionNow(root, now).earlier, [second, third].sort());
+    fs.writeFileSync(file, text('1.2.0', 'next'));
+    assert.deepEqual(functionNow(root, now).earlier, []);
+    // As pasted: other line ends, and no space around it
+    assert.equal(codeOf('a\r\nb\r\n'), codeOf('a\nb'));
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
+  assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8'), /- 'event-function\/theme_designer_pro_event\.py'/);
 });
 
 console.log(failed ? `\n❌ Scripts: ${failed} of ${done} checks failed` : `✅ Scripts: ${done} checks passed`);

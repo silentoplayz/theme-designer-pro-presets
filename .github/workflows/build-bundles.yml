@@ -8,6 +8,7 @@ on:
       - 'themes/*.json'
       - 'gradients/**/*.json'
       - 'schemas/*.json'
+      - 'event-function/theme_designer_pro_event.py'
       - 'scripts/*.js'
       - 'scripts/og-image.html'
   pull_request:

@@ -14066,6 +14066,72 @@ test('only who may save a theme can have its css made anew', async ({ admin, use
   if ((await savedFiles(admin, '')).css !== before) throw new Error('the css changed');
 });
 
+// ── The notice of a newer version ──
+
+test('the instance designer says when a newer version of the function is out, also under the same number, until it is hidden', async ({ admin }) => {
+  const { codeOf } = require('../../scripts/build-manifest.js');
+  const content = fs.readFileSync(FUNCTION_FILE, 'utf8'), code = codeOf(content), version = /^version: *(\S+)/m.exec(content)[1];
+  const other = (n) => String(n).repeat(16);
+  let list = {}, asked = 0;
+  const page = await openPage({ token: admin });
+  await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+  await page.route(/^https:\/\/raw\.githubusercontent\.com\//, (route) => {
+    const isList = route.request().url().endsWith('/manifest.json');
+    if (isList) asked++;
+    route.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(isList ? { manifestVersion: '1.0', themes: {}, ...list } : { themes: [] }) });
+  });
+  const bar = page.locator('#tdp-release');
+  // What the designer says when the list has this, null for nothing
+  const says = async (newest, query = '') => {
+    list = { function: newest };
+    asked = 0;
+    await page.goto(BASE + ROUTE + query);
+    await waitFor('the list of versions', async () => asked > 0, 10000);
+    await new Promise((r) => setTimeout(r, 400));
+    if (asked !== 1) throw new Error(`the list was asked for ${asked} times`);
+    return await bar.count() ? (await bar.innerText()).replace(/\s+/g, ' ') : null;
+  };
+  const expect = async (what, newest, want, query) => {
+    const got = await says(newest, query);
+    if (want ? !want.test(got || '') : got !== null) throw new Error(`${what}: it says ${JSON.stringify(got)}`);
+  };
+  try {
+    if (await page.goto(BASE + ROUTE).then(() => page.evaluate(() => CONFIG.code)) !== code) throw new Error('Open WebUI holds another text than the file, so the designer can\'t tell which one it is');
+    const later = { version: '99.0.0', date: '2026-12-31', code: other(1), earlier: [] };
+    const again = { version, date: '2026-12-31', code: other(2), earlier: [other(3), code] };
+    await expect('this very version', { ...again, code, earlier: [other(3)] }, null);
+    await expect('an older version', { ...later, version: '1.0.0' }, null);
+    await expect('a copy somebody edited', { ...again, earlier: [other(3)] }, null);
+    await expect('no word on the function', undefined, null);
+    await expect('nonsense', { version: { a: 1 }, date: [], code: '<b>', earlier: 'x' }, null);
+    await expect('a personal designer', later, null, '?scope=me');
+    await expect('a later version', later, /Theme Designer Pro 99\.0\.0 is out\. You have [\d.]+\./);
+    await expect('the same number', again, /was updated on December 31, still as version [\d.]+\./);
+    const links = await bar.locator('a').evaluateAll((all) => all.map((a) => `${a.href} ${a.rel}`));
+    if (!/CHANGELOG\.md noopener noreferrer$/.test(links[0]) || !/theme_designer_pro_event\.py noopener noreferrer$/.test(links[1])) throw new Error('its links: ' + links);
+    await bar.locator('text=Hide').click();
+    if (await bar.count()) throw new Error('it stays after Hide');
+    await expect('the hidden one', again, null);
+    await expect('the next one', { ...again, code: other(4) }, /was updated/);
+
+    // Community Themes read the list otherwise. With update checks off nobody does. Open WebUI hands
+    // new settings to the function a moment after it has saved them
+    const isOff = (name) => waitFor(`${name} off`, () => page.goto(BASE + ROUTE).then(() => page.evaluate((key) => CONFIG[key] === false, name)));
+    await setValves(admin, { enable_community_themes: false });
+    await isOff('communityThemes');
+    await expect('without Community Themes', later, /is out/);
+    await setValves(admin, { enable_theme_update_checks: false });
+    await isOff('themeUpdateChecks');
+    asked = 0;
+    await page.goto(BASE + ROUTE);
+    await new Promise((r) => setTimeout(r, 2500));
+    if (asked || await bar.count()) throw new Error(`with update checks off the list was asked for ${asked} times`);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await setValves(admin, {});
+  }
+});
+
 // ── Run ──
 
 (async () => {

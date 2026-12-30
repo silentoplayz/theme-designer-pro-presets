@@ -3388,7 +3388,7 @@ window.TDPMock.contents = {
      "title": "Enable Theme Update Checks",
      "type": "bool",
      "default": true,
-     "about": "Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL."
+     "about": "Let the designer check installed themes for newer versions: the Updates button, each theme's own update check, and the Update badges in Community Themes. The instance designer also says when a newer Theme Designer Pro is out. When disabled, the designer makes none of these requests to GitHub or to a theme's update URL."
     },
     {
      "key": "enable_community_themes",

@@ -103,7 +103,7 @@ https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/b
 | Path | What it is |
 |---|---|
 | [`docs/`](docs/) | The [website](https://silentoplayz.github.io/theme-designer-pro-presets/): the home page, the Studio, the preset gallery and the documentation. [`docs/README.md`](docs/README.md) says how to run it locally. |
-| [`manifest.json`](manifest.json) | Every theme with its current version and update link, so the designer can check all themes for updates in one request. Built by CI. |
+| [`manifest.json`](manifest.json) | Every theme with its current version and update link, so the designer can check all themes for updates in one request, and the newest event function, for the notice in its designer. Built by CI. |
 | [`schemas/`](schemas/) | JSON schemas for themes, gradients, the Canvas FX and everything bundles, the manifest and the designer's CSS backups, and [`theme-format.md`](schemas/theme-format.md), the written spec of the theme format. |
 | [`scripts/`](scripts/) | Validation, the build scripts CI runs, the submission bot's scripts, tools that split the designer's export files into presets, and one that prints a map of the event function's file. [`scripts/README.md`](scripts/README.md) describes each one. |
 | [`tests/`](tests/) | End-to-end tests of the event function and the Launcher on a throwaway Open WebUI in headless Chrome, checks of the event function that need no Open WebUI, a harness that screenshots and measures one Canvas FX script, a comparison of the website's and the Launcher's previews with the designer, and the check that the theme format's spec, schema, designer and Studio agree. |

@@ -188,7 +188,7 @@ Exits with code `1` if any hard errors are found. Warnings are printed but don't
 
 ## `build-manifest.js`
 
-Generates a centralized `manifest.json` listing every theme with its version, author, and update URL. Used by Theme Designer Pro's bulk update checker to compare versions in a single fetch.
+Generates a centralized `manifest.json` listing every theme with its version, author, and update URL, and the newest event function. Used by Theme Designer Pro's bulk update checker to compare versions in a single fetch.
 
 ### Usage
 
@@ -206,6 +206,12 @@ A `manifest.json` at the repo root with this structure:
   "manifestVersion": "1.0",
   "generated": "2026-06-16T12:00:00.000Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/.../manifest.json",
+  "function": {
+    "version": "1.30.0",
+    "date": "2026-12-30",
+    "code": "242fe784a3e1275b",
+    "earlier": ["42105cae8b98dc21"]
+  },
   "themes": {
     "sovereign": {
       "name": "Sovereign",
@@ -217,7 +223,9 @@ A `manifest.json` at the repo root with this structure:
 }
 ```
 
-Themes without a `version` field default to `"0.0.0"`. Empty `author` and `description` fields are omitted for cleaner output. `generated` stays as it was when no theme changed.
+Themes without a `version` field default to `"0.0.0"`. Empty `author` and `description` fields are omitted for cleaner output. `generated` stays as it was when nothing changed.
+
+`function` lets the designer tell admins that a newer version is out. `code` is the start of the file's SHA-256, and `earlier` has those of the files published before under the same version number, from the git history. A copy whose code is in neither was edited by somebody, and hears only of a higher version number.
 
 ---
 
