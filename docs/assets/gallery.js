@@ -198,7 +198,7 @@
     document.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-selected', b.dataset.category === state.category ? 'true' : 'false'));
     search.value = state.q;
     sort.value = state.sort;
-    kinds.classList.toggle('hidden', state.category !== 'themes');
+    kinds.classList.toggle('hidden', state.category !== 'themes' || !catalog?.themeCategories);
     kinds.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
     filters.classList.toggle('hidden', state.category !== 'themes');
     filters.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === state.filter ? 'true' : 'false'));

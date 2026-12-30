@@ -61,7 +61,9 @@
   }
 
   async function loadCatalog() {
-    const res = await fetch(ROOT + 'catalog.json');
+    // Asks the server each time whether it changed. GitHub Pages lets a browser keep it for ten
+    // minutes, and an old list beside a new page lacks themes and what the page expects of it
+    const res = await fetch(ROOT + 'catalog.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
   }

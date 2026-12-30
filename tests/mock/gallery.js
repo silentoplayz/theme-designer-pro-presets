@@ -87,4 +87,17 @@ module.exports = {
       t.is(`a link to ${kind}`, [await cards(), await pressed()], [count, [kind === 'Gone' ? '' : kind]]);
     }
   },
+  async 'the list of presets is never an old one out of the browser\'s cache, and one without categories shows no empty row'(t) {
+    const p = t.page, url = new URL('../gallery/', p.url()).href;
+    // GitHub Pages: ten minutes in the cache
+    const catalog = await p.evaluate(() => window.TDPUI.loadCatalog()), { themeCategories, ...before } = catalog;
+    let now = { ...before, themes: catalog.themes.slice(0, 5).map(({ category, ...x }) => x) };
+    await p.route('**/catalog.json', (route) => route.fulfill({ json: now, headers: { 'cache-control': 'max-age=600' } }));
+    const seen = async () => { await p.goto('about:blank'); await p.goto(url); await p.waitForSelector('.card'); return [await p.locator('.card').count(), await p.isVisible('#kinds')]; };
+    t.is('an older list', await seen(), [5, false]);
+    now = catalog;
+    t.is('the new one at once', await seen(), [catalog.themes.length, true]);
+    const asked = await p.evaluate(async () => { const was = window.fetch; let how; window.fetch = (u, o) => { how = o; return was(u, o); }; await window.TDPUI.loadCatalog(); window.fetch = was; return how && how.cache; });
+    t.is('how it asks', asked, 'no-cache');
+  },
 };
