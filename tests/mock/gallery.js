@@ -308,6 +308,28 @@ module.exports = {
     await p.evaluate(() => { document.querySelector('#grid .mini-pic').src = '../cards/none.webp'; });
     await t.until('the sketch', async () => await p.evaluate(() => getComputedStyle(document.querySelector('#grid .mini-lines')).visibility === 'visible') || 'hidden');
   },
+  async 'an animation\'s card shows its picture and plays in the same size, and its categories and the bundles count right'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/#canvasFx', p.url()).href);
+    await p.reload();
+    await p.locator('#grid .card').first().waitFor();
+    const catalog = await p.evaluate(() => window.TDPUI.loadCatalog()), of = (name) => catalog.canvasFx.filter((x) => x.category === name).length;
+    t.is('without a picture or a category', catalog.canvasFx.filter((x) => !x.card || !x.category).map((x) => x.file), []);
+    t.is('the buttons', await p.locator('#kinds .kind').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.canvasFx.length}`, ...catalog.fxCategories.map((name) => `${name} ${of(name)}`)]);
+    await p.click('#kinds [data-kind="Space"]');
+    t.is('Space', await p.locator('#grid .card').count(), of('Space'));
+    const thumb = p.locator('#grid .thumb-fx[data-fx]').first();
+    await thumb.hover();
+    await thumb.locator('iframe').waitFor();
+    const [area, frame] = await thumb.evaluate((e) => [e, e.querySelector('iframe')].map((x) => x.getBoundingClientRect()).map((r) => [Math.round(r.width), Math.round(r.height)]));
+    if (area.some((side, i) => Math.abs(side - frame[i]) > 3)) throw new Error(`it plays in ${frame}, on a card of ${area}`);
+    await t.until('the picture gone', async () => await thumb.locator('.fx-pic').evaluate((e) => getComputedStyle(e).opacity) === '0' || 'there');
+    await p.mouse.move(5, 5);
+    await t.until('the picture back', async () => await thumb.locator('.fx-pic').evaluate((e) => getComputedStyle(e).opacity) === '1' || 'gone');
+    await p.click('.cat[data-category="bundles"]');
+    const everything = p.locator('.card', { has: p.locator('.card-title', { hasText: 'Everything' }) });
+    t.is('Everything', [await everything.locator('.badge').textContent(), await everything.locator('.thumb-bundle i').count()], [`${catalog.themes.length + catalog.canvasFx.length + catalog.gradients.length} presets`, 6]);
+  },
   async 'no filter leads to an empty page: each says how many themes the category has, and one without any cannot be chosen'(t) {
     const p = t.page, options = () => p.locator('#filter option').evaluateAll((all) => all.map((o) => [o.value, Number((/\((\d+)\)$/.exec(o.text) || [])[1]), o.disabled, o.selected]));
     await p.goto(new URL('../gallery/#themes', p.url()).href);
@@ -420,7 +442,7 @@ module.exports = {
     await t.until('its preview in Light', async () => await (await t.mock()).evaluate(() => document.documentElement.classList.contains('light')));
     await p.click('#preview-close-btn');
     await p.click('.cat[data-category="canvasFx"]');
-    t.is('for animations', [await p.isVisible('#kinds'), await p.evaluate(() => location.hash)], [false, '#canvasFx']);
+    t.is('for animations', [await p.isVisible('#kinds'), await p.evaluate(() => location.hash)], [true, '#canvasFx']);
     // A shared link opens with it, and one to a category that is gone shows all
     for (const [kind, count] of [['ASCII', of('ASCII').length], ['Gone', catalog.themes.length]]) {
       await p.goto('about:blank');

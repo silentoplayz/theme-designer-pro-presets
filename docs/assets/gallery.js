@@ -80,10 +80,11 @@
   const MODE_NAMES = { dark: 'For Dark', light: 'For Light' };
   function kindsNow() {
     if (state.category === 'themes') return (catalog.themeCategories || []).map((name) => [name, name]);
+    if (state.category === 'canvasFx') return (catalog.fxCategories || []).map((name) => [name, name]);
     if (state.category === 'gradients' && catalog.gradients.every((g) => g.mode)) return Object.entries(MODE_NAMES);
     return [];
   }
-  const kindOf = (item) => (state.category === 'themes' ? item.category : item.mode);
+  const kindOf = (item) => (state.category === 'gradients' ? item.mode : item.category);
 
   // One button for each of them, and one for all
   function drawKinds() {
@@ -133,17 +134,32 @@
 
   // ---- Visuals ----
 
-  function bundleCount(b) {
-    const c = catalog;
+  // What is in a bundle, by the kinds it has, and what its card says
+  function bundleParts(b) {
+    const { themes, canvasFx, gradients } = catalog;
     switch (b.file) {
-      case 'canvas-fx-all.json': return c.canvasFx.length;
-      case 'themes-all.json': return c.themes.length;
-      case 'gradients-all.json': return c.gradients.length;
-      case 'gradients-animated.json': return c.gradients.filter((g) => g.animated).length;
-      case 'gradients-still.json': return c.gradients.filter((g) => !g.animated).length;
-      case 'everything.json': return c.themes.length + c.canvasFx.length + c.gradients.length;
+      case 'canvas-fx-all.json': return { canvasFx, says: 'Every animation in the gallery.' };
+      case 'themes-all.json': return { themes, says: 'Every theme in the gallery, each with its Dark and its Light mode.' };
+      case 'gradients-all.json': return { gradients, says: 'Every gradient in the gallery, for Dark and for Light.' };
+      case 'gradients-animated.json': return { gradients: gradients.filter((g) => g.animated), says: 'The gradients that move.' };
+      case 'gradients-still.json': return { gradients: gradients.filter((g) => !g.animated), says: 'The gradients that hold still.' };
+      case 'everything.json': return { themes, canvasFx, gradients, says: 'The whole gallery: themes, animations and gradients.' };
       default: return null;
     }
+  }
+  const countOf = ({ themes = [], canvasFx = [], gradients = [] }) => themes.length + canvasFx.length + gradients.length;
+
+  // Six of them, spread over the whole list
+  function bundleTiles({ themes = [], canvasFx = [], gradients = [] }) {
+    const picture = (file) => `background-image:url('${document.body.dataset.root}cards/${file}')`;
+    const kinds = [
+      themes.map((t) => (t.modes.dark || {}).card).filter(Boolean).map(picture),
+      canvasFx.map((x) => x.card).filter(Boolean).map(picture),
+      gradients.map((g) => UI.gradientStyle(g)),
+    ].filter((list) => list.length);
+    const each = 6 / kinds.length;
+    const tiles = kinds.map((list) => Array.from({ length: each }, (_, i) => list[Math.floor((i + 0.5) * list.length / each)]));
+    return Array.from({ length: each }, (_, i) => tiles.map((list) => list[i])).flat().map((style) => `<i style="${UI.esc(style)}"></i>`).join('');
   }
 
   function visual(item, category, opts) {
@@ -164,8 +180,8 @@
       case 'gradients':
         return `<div class="thumb thumb-grad" style="${UI.esc(UI.gradientStyle(item))}"></div>`;
       case 'bundles': {
-        const n = bundleCount(item);
-        return `<div class="thumb thumb-bundle" aria-hidden="true"><div class="stack"><i></i><i></i><i>${n != null ? n : ''}</i></div></div>`;
+        const parts = bundleParts(item);
+        return `<div class="thumb thumb-bundle" aria-hidden="true">${parts ? bundleTiles(parts) : ''}</div>`;
       }
     }
     return '';
@@ -187,16 +203,21 @@
       if (item.version) b.push(`<span class="badge">v${UI.esc(item.version)}</span>`);
       return b.join('') + modeDots(item, UI.presentModes(item.modes)[0]);
     }
-    if (category === 'canvasFx') return UI.fxTags(item).map((t) => `<span class="badge">${t}</span>`).join('');
+    if (category === 'canvasFx') return (item.category ? [item.category] : []).concat(UI.fxTags(item)).map((t) => `<span class="badge">${t}</span>`).join('');
     if (category === 'gradients') {
       b.push(`<span class="badge">${UI.esc((item.type || 'linear')[0].toUpperCase() + (item.type || 'linear').slice(1))}</span>`);
       if (item.mode) b.push(`<span class="badge">${MODE_NAMES[item.mode]}</span>`);
       if (item.animated) b.push('<span class="badge badge-accent">Animated</span>');
       return b.join('');
     }
-    if (category === 'bundles') return '<span class="badge">One import link</span>';
+    if (category === 'bundles') {
+      const parts = bundleParts(item);
+      return parts ? `<span class="badge">${countOf(parts)} presets</span>` : '';
+    }
     return '';
   }
+
+  const says = (item, category) => item.description || (category === 'bundles' && (bundleParts(item) || {}).says) || '';
 
   function card(item, category, i) {
     const name = UI.displayName(item);
@@ -210,7 +231,7 @@
       </div>
       <div class="card-body">
         <h2 class="card-title">${UI.esc(name)}</h2>
-        ${item.description ? `<p class="card-desc">${UI.esc(item.description)}</p>` : ''}
+        ${says(item, category) ? `<p class="card-desc">${UI.esc(says(item, category))}</p>` : ''}
         <div class="card-meta">${cardMeta(item, category)}</div>
       </div>
     </article>`;
@@ -229,10 +250,10 @@
     search.placeholder = 'Search ' + NOUNS[state.category][1];
   }
 
-  // The themes' pictures come beforehand, so that another category has its own at once
+  // The pictures come beforehand, so that another category has its own at once
   const pictures = [];
   function fetchPictures() {
-    const waiting = catalog.themes.map((t) => (t.modes[UI.presentModes(t.modes)[0]] || {}).card).filter(Boolean);
+    const waiting = [...catalog.themes.map((t) => (t.modes[UI.presentModes(t.modes)[0]] || {}).card), ...catalog.canvasFx.map((x) => x.card)].filter(Boolean);
     const next = () => {
       if (!waiting.length) return;
       const pic = new Image();
@@ -467,7 +488,7 @@
         </div>
         ${modes.length > 1 ? `<div class="seg" id="drawer-modes" role="group" aria-label="Mode to preview">${modes.map((m, i) =>
           `<button type="button" data-mode="${m}" aria-pressed="${i === 0}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
-        ${item.description ? `<p class="drawer-desc">${UI.esc(item.description)}</p>` : ''}
+        ${says(item, cat) ? `<p class="drawer-desc">${UI.esc(says(item, cat))}</p>` : ''}
         <div class="drawer-actions">
           <button type="button" class="btn btn-primary" data-act="install">${ICONS.install}Install on my Open WebUI</button>
           ${PREVIEWABLE.includes(cat) ? `<button type="button" class="btn btn-ghost" data-act="preview">${ICONS.expand}Full-screen preview</button>` : ''}

@@ -15,8 +15,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { followsTheme } = require('./canvas-script');
-const { LISTS, categoryOf } = require('./theme-categories');
-const { CARDS, cardsOf } = require('./card-pictures');
+const { LISTS, categoryOf, FX_LISTS, fxCategoryOf } = require('./theme-categories');
+const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat } = require('./card-pictures');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -163,7 +163,11 @@ function buildCanvasFx() {
     if (!entries[entries.length - 1].description) {
       delete entries[entries.length - 1].description;
     }
+    if (fxCategoryOf(file)) entries[entries.length - 1].category = fxCategoryOf(file);
     if (followsTheme(source)) entries[entries.length - 1].followsTheme = true;
+    // Its picture, which render-cards.js took, and what it is drawn with there
+    const picture = fs.existsSync(CARDS) && fxCardIn(fs.readdirSync(CARDS), fxCardOf(file, source));
+    if (picture) Object.assign(entries[entries.length - 1], picture, { hue: fxHue(file) }, isAroundChat(file) && { middle: true });
   }
 
   console.log(`  ✓ canvasFx — ${entries.length} entries`);
@@ -283,6 +287,7 @@ const catalog = {
   repo: REPO_URL,
   rawBase: RAW_BASE,
   themeCategories: LISTS.map(([name]) => name),
+  fxCategories: FX_LISTS.map(([name]) => name),
   themes: buildThemes(),
   canvasFx: buildCanvasFx(),
   gradients: buildGradients(),

@@ -443,6 +443,28 @@
   paintLooks();
   renderLayers();
 
+  // ---- The function's code, for the first step of the install ----
+
+  const CODE = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/event-function/theme_designer_pro_event.py';
+  if ($('copy-code')) $('copy-code').addEventListener('click', async (e) => {
+    const button = e.currentTarget, label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Copying…';
+    try {
+      const code = UI.fetchCached(CODE);
+      // Safari only lets a page copy right at the click, so it's given a promise of the text
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': code.then((text) => new Blob([text], { type: 'text/plain' })) })]).catch(async () => navigator.clipboard.writeText(await code));
+      } else await navigator.clipboard.writeText(await code);
+      const version = /^version:\s*(\S+)/m.exec(await code);
+      UI.showToast(`${version ? `Version ${version[1]}` : 'The code'} is copied. Paste it over the starter code in Open WebUI.`);
+    } catch (err) {
+      UI.showToast('The code couldn\'t be copied. Open the file beside it and copy it on GitHub.', true);
+    }
+    button.disabled = false;
+    button.textContent = label;
+  });
+
   // ---- Catalog-driven pieces ----
 
   function galleryLink(category, file) {

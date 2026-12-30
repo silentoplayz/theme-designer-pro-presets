@@ -91,7 +91,7 @@ module.exports = {
   async 'Docs loads its scripts and draws its badges and diagrams from here, not from elsewhere'(t) {
     const asked = [];
     t.page.on('request', (request) => asked.push(new URL(request.url()).hostname));
-    await t.page.goto(new URL(PAGES.docs, t.page.url()).href);
+    await t.page.goto(new URL(PAGES.docs + '#function', t.page.url()).href);
     await t.page.waitForSelector('#doc-content .doc-badge', { timeout: 8000 });
     t.is('its badges', (await t.page.locator('.doc-badge').allTextContents()).some((text) => /^version\d+\.\d+\.\d+$/.test(text)), true);
     await t.page.evaluate(() => document.querySelector('#doc-content code.language-mermaid').scrollIntoView());

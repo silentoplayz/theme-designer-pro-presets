@@ -55,20 +55,22 @@ npm run build:badges  # the counts on the Home page
 | `index.html` | The home page: live demo, features, install steps. Also forwards old gallery links (`/#canvasFx?q=…`) to the gallery. |
 | `studio/index.html` | The Studio: a palette for each mode, a background made of a gradient, a Canvas FX animation or both, the gradient builder, the animation's own settings, Surfaces, a live preview, and a theme file to download or copy |
 | `gallery/index.html` | The preset gallery: type tabs, categories of themes, search, sort, filters, the detail drawer and the full-screen preview |
-| `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a filter |
+| `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a search through all of them |
+| `docs/start.md` | Its first page, from the install to a first theme |
+| `404.html` | What GitHub Pages shows under an address that leads nowhere. Its links count from the site's folder, set in its `<base>` |
 | `assets/site.css` | All styling for every page. `--zoom` makes the pages larger where there is room: 20% from 1536 px of width, in the Studio from 1920 |
 | `assets/fonts.css`, `assets/fonts/` | The website's fonts, each with its license |
 | `LICENSES.txt` | The licenses of what is by others: Open WebUI's code in the mock, and icons. A new file with code of Open WebUI says so in its first line, as the files in `assets/mock/` do |
 | `assets/palette.js` | The site's own palette. Every color in `site.css` comes from one hue and one chroma, which the home page's sliders change and the browser remembers |
 | `assets/preview.js` | The preview engine: the designer's palette math, the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
 | `assets/mock/gradient.js` | Gradients: the designer's math and limits, the short form they have in a link, and the builder, which is in the Studio's panel and in the **Gradient** tab of the mock's Settings |
-| `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails that play on hover, the install dialog, copying, the header |
+| `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails, a picture that plays on hover, the install dialog, copying, the header |
 | `assets/home.js` | The home page's demo, palette ramp and preset strips |
 | `assets/studio.js` | The Studio's state, controls, animation settings, share links and export. Its theme file has the same shape as the designer's own export, so it imports like any other |
 | `assets/gallery.js` | The gallery's filtering, cards, drawer and shareable links |
-| `assets/docs.js` | The list of Markdown files the documentation shows, and how it draws them and their links |
+| `assets/docs.js` | The list of Markdown files the documentation shows, how it draws them and their links, and the search |
 | `catalog.json` | Generated list of every preset (see above) |
-| `cards/` | The themes' pictures on their cards, taken by [`scripts/render-cards.js`](../scripts/render-cards.js). The bundle build takes those of new and changed themes |
+| `cards/` | The pictures on the cards of themes and animations, taken by [`scripts/render-cards.js`](../scripts/render-cards.js). The bundle build takes those of what is new or changed |
 | `og-preview.png` | The image shown when someone shares a link to the site, drawn by [`scripts/render-og-image.js`](../scripts/render-og-image.js) from [`scripts/og-image.html`](../scripts/og-image.html). Its counts come from `catalog.json`, and the bundle build draws it again whenever they change. |
 
 ### Install links

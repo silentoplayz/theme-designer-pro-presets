@@ -25,6 +25,7 @@ Every script follows the house standard in [`canvas-fx/README.md`](canvas-fx/REA
 - [ ] **WebGL:** premultiplied alpha, `webglcontextlost` handled, shader errors to `console.error`
 - [ ] **A header** with `Title:` and a one-line `Description:`, and **at least 10 settings** as top-level constants with `(min-max)` ranges
 - [ ] **4 to 14 KB,** never over 20 KB, with no external imports
+- [ ] **Named under one category** in `scripts/theme-categories.js` (`FX_CATEGORIES`), unless its file name begins with `ascii_`
 
 ### Themes
 

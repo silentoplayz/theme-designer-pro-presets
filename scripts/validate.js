@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { checkSchema, checkCanvasScript, checkTheme } = require('./checks');
-const { categoryOf } = require('./theme-categories');
+const { categoryOf, fxCategoryOf } = require('./theme-categories');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -103,6 +103,7 @@ function validateCanvasFx() {
   console.log(`\n🎨 Canvas FX: ${files.length} scripts`);
 
   for (const f of files) check(f, (report) => checkCanvasScript(fs.readFileSync(path.join(dir, f), 'utf8'), report));
+  files.filter((f) => !fxCategoryOf(f)).forEach((f) => warn(f, 'has no category in the gallery yet. Add it to scripts/theme-categories.js'));
 }
 
 // ── Theme Validation ──

@@ -8,6 +8,13 @@
     "Retro",
     "Abstract"
   ],
+  "fxCategories": [
+    "Nature",
+    "Space",
+    "ASCII",
+    "Tech",
+    "Abstract"
+  ],
   "themes": [
     {
       "name": "Aether Nebula",
@@ -5866,14 +5873,22 @@
       "description": "Silky filaments in your theme's colors stream through a slowly shifting noise field, leave fading trails, thin out behind the chat and curl around a moving cursor.",
       "dateAdded": "2026-10-16T08:52:25-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/aetheric_flow.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-aetheric_flow-4015cb43-x1.5.webp",
+      "strength": 1.5,
+      "hue": 2
     },
     {
       "name": "ASCII Big Fish Eat Little Fish",
       "file": "ascii_big_fish.js",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish aquarium, with its real fish, sharks, schools, scenery and renderer, over the theme's background: curious fish turn toward the cursor, a tap splashes the water, and with Playable on your cursor steers a fish that eats, grows and can be eaten.",
       "dateAdded": "2026-10-29T20:39:47-04:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_big_fish.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_big_fish.js",
+      "category": "ASCII",
+      "card": "fx-ascii_big_fish-5999aab1-x1.5.webp",
+      "strength": 1.5,
+      "hue": 155
     },
     {
       "name": "ASCII Cloud Drift",
@@ -5881,14 +5896,23 @@
       "description": "A sky painted in character tiles beside the chat: puffy clouds drift past at three depths under a slow sun, flocks of birds flap across, clouds lift away from the cursor, a tap sends a gust that scatters them, and now and then a hot-air balloon rises through.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_cloud_drift.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_cloud_drift-73a365d3-x1.webp",
+      "strength": 1,
+      "hue": 133
     },
     {
       "name": "ASCII Dragon",
       "file": "ascii_dragon.js",
       "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_dragon.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_dragon.js",
+      "category": "ASCII",
+      "card": "fx-ascii_dragon-4a38ef83-x1.webp",
+      "strength": 1,
+      "hue": 311,
+      "middle": true
     },
     {
       "name": "ASCII Fireflies",
@@ -5896,14 +5920,23 @@
       "description": "A night meadow painted in characters beside the chat: fireflies wander and blink over swaying grass and wildflowers under a tree and a sky of twinkling stars; they drift toward the cursor, a tap sets off a wave of flashes spreading outward, and now and then the whole meadow blinks in sync.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_fireflies.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_fireflies-47c5affa-x1.5.webp",
+      "strength": 1.5,
+      "hue": 100
     },
     {
       "name": "ASCII Hallow's Eve",
       "file": "ascii_hallows_eve.js",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost.",
       "dateAdded": "2026-10-31T18:07:49-04:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_hallows_eve.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_hallows_eve.js",
+      "category": "ASCII",
+      "card": "fx-ascii_hallows_eve-7334cceb-x1.webp",
+      "strength": 1,
+      "hue": 228,
+      "middle": true
     },
     {
       "name": "ASCII Honu Lagoon",
@@ -5911,7 +5944,11 @@
       "description": "A Hawaiian lagoon painted in character tiles beside the chat: green sea turtles glide past stroking their flippers, little yellow fish dart in schools, sea grass sways over sand and rocks under a rippling surface, fish scatter from the cursor, a tap sends up a burst of bubbles, and now and then a pod of spinner dolphins races by.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_honu_lagoon.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_honu_lagoon-fea0cc79-x1.webp",
+      "strength": 1,
+      "hue": 283
     },
     {
       "name": "ASCII Jellyfish",
@@ -5919,7 +5956,11 @@
       "description": "The deep sea painted in character tiles beside the chat: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down; jellies ease away from the cursor, a tap sends out a ring of light that makes the nearest ones pulse, and now and then a bloom of tiny jellies rises together.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_jellyfish.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_jellyfish-388db802-x1.webp",
+      "strength": 1,
+      "hue": 325
     },
     {
       "name": "ASCII Koi Pond",
@@ -5927,7 +5968,11 @@
       "description": "A koi pond seen from above, painted in character tiles beside the chat: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, rain rings spread on the water, koi drift over to the cursor, a tap scatters food they race to eat, and now and then a dragonfly lands on a pad.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_koi_pond.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_koi_pond-9de9b826-x1.webp",
+      "strength": 1,
+      "hue": 115
     },
     {
       "name": "ASCII Moonlit",
@@ -5935,14 +5980,23 @@
       "description": "A quiet late-night scene painted in character tiles beside the chat, kept dim for low strain: a full moon with a faint halo, thin clouds crossing it, sparse twinkling stars, dark hills and a still lake that breaks the moon's reflection into flickering strokes; stars brighten near the cursor, a tap spreads a soft ring, and now and then a shooting star slips past.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_moonlit.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_moonlit-1b4dd223-x1.webp",
+      "strength": 1,
+      "hue": 331
     },
     {
       "name": "ASCII Murmuration",
       "file": "ascii_murmuration.js",
       "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_murmuration.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_murmuration.js",
+      "category": "ASCII",
+      "card": "fx-ascii_murmuration-26dbfd4c-x1.webp",
+      "strength": 1,
+      "hue": 321,
+      "middle": true
     },
     {
       "name": "ASCII Paper Boats",
@@ -5950,7 +6004,11 @@
       "description": "Paper boats painted in character tiles beside the chat, bobbing on rows of rolling waves as soft rain falls and splashes; boats drift away from the cursor, a tap sets a new boat on the water, and now and then a paper crane flaps across the sky.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_paper_boats.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_paper_boats-a4f9a548-x1.webp",
+      "strength": 1,
+      "hue": 290
     },
     {
       "name": "ASCII Reef",
@@ -5958,14 +6016,23 @@
       "description": "A reef painted in character tiles beside the chat: kelp sways over coral and sand, schools of fish flick their tails as they swim past and veer from the cursor, bubbles rise, a tap sends out a ring of bubbles, and now and then a whale glides by far behind.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_reef.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_reef-f2ef5c04-x1.webp",
+      "strength": 1,
+      "hue": 305
     },
     {
       "name": "ASCII Revelation",
       "file": "ascii_revelation.js",
       "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_revelation.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_revelation.js",
+      "category": "ASCII",
+      "card": "fx-ascii_revelation-51a1a599-x1.webp",
+      "strength": 1,
+      "hue": 212,
+      "middle": true
     },
     {
       "name": "ASCII Snow Village",
@@ -5973,189 +6040,322 @@
       "description": "A winter village painted in character tiles beside the chat: pines and cabins with flickering windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths that drifts from the cursor; a tap blows a puff of snow aside, and now and then a fox trots through.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_snow_village.js",
-      "followsTheme": true
+      "category": "ASCII",
+      "followsTheme": true,
+      "card": "fx-ascii_snow_village-fd45e205-x1.webp",
+      "strength": 1,
+      "hue": 268
     },
     {
       "name": "ASCII Specter",
       "file": "ascii_specter.js",
       "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_specter.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_specter.js",
+      "category": "ASCII",
+      "card": "fx-ascii_specter-dcb36c5f-x3.webp",
+      "strength": 3,
+      "hue": 306,
+      "middle": true
     },
     {
       "name": "ASCII Starry Night",
       "file": "ascii_starry_night.js",
       "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_starry_night.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_starry_night.js",
+      "category": "ASCII",
+      "card": "fx-ascii_starry_night-97137f26-x1.webp",
+      "strength": 1,
+      "hue": 109,
+      "middle": true
     },
     {
       "name": "ASCII Tree of Life",
       "file": "ascii_tree_of_life.js",
       "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_tree_of_life.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_tree_of_life.js",
+      "category": "ASCII",
+      "card": "fx-ascii_tree_of_life-a78ce3ee-x1.webp",
+      "strength": 1,
+      "hue": 237,
+      "middle": true
     },
     {
       "name": "Alpine Dawn (ASCII Wallpapers)",
       "file": "ascii_wallpapers_alpine_dawn.js",
       "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_alpine_dawn.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_alpine_dawn.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_alpine_dawn-4cdebc9c-x1.webp",
+      "strength": 1,
+      "hue": 235,
+      "middle": true
     },
     {
       "name": "Aurora (ASCII Wallpapers)",
       "file": "ascii_wallpapers_aurora.js",
       "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_aurora.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_aurora.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_aurora-b10560d0-x1.webp",
+      "strength": 1,
+      "hue": 262,
+      "middle": true
     },
     {
       "name": "Autumn Leaves (ASCII Wallpapers)",
       "file": "ascii_wallpapers_autumn_leaves.js",
       "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_autumn_leaves.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_autumn_leaves.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_autumn_leaves-26815ef5-x1.webp",
+      "strength": 1,
+      "hue": 163,
+      "middle": true
     },
     {
       "name": "Bamboo Grove (ASCII Wallpapers)",
       "file": "ascii_wallpapers_bamboo_grove.js",
       "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_bamboo_grove.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_bamboo_grove.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_bamboo_grove-e411dc4a-x1.webp",
+      "strength": 1,
+      "hue": 72,
+      "middle": true
     },
     {
       "name": "Cloud Drift (ASCII Wallpapers)",
       "file": "ascii_wallpapers_cloud_drift.js",
       "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_cloud_drift.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_cloud_drift.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_cloud_drift-217c837d-x1.webp",
+      "strength": 1,
+      "hue": 107,
+      "middle": true
     },
     {
       "name": "Digital Rain (ASCII Wallpapers)",
       "file": "ascii_wallpapers_digital_rain.js",
       "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_digital_rain.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_digital_rain.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_digital_rain-9a1c174f-x1.5.webp",
+      "strength": 1.5,
+      "hue": 78,
+      "middle": true
     },
     {
       "name": "Ember Dunes (ASCII Wallpapers)",
       "file": "ascii_wallpapers_ember_dunes.js",
       "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_ember_dunes.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_ember_dunes.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_ember_dunes-d8661e27-x1.webp",
+      "strength": 1,
+      "hue": 263,
+      "middle": true
     },
     {
       "name": "Fireflies (ASCII Wallpapers)",
       "file": "ascii_wallpapers_fireflies.js",
       "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_fireflies.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_fireflies.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_fireflies-6b0be2b0-x2.webp",
+      "strength": 2,
+      "hue": 110,
+      "middle": true
     },
     {
       "name": "Honu Lagoon (ASCII Wallpapers)",
       "file": "ascii_wallpapers_honu_lagoon.js",
       "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_honu_lagoon.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_honu_lagoon.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_honu_lagoon-0c72db5a-x1.webp",
+      "strength": 1,
+      "hue": 191,
+      "middle": true
     },
     {
       "name": "Jellyfish (ASCII Wallpapers)",
       "file": "ascii_wallpapers_jellyfish.js",
       "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_jellyfish.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_jellyfish.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_jellyfish-217ff3b6-x1.webp",
+      "strength": 1,
+      "hue": 296,
+      "middle": true
     },
     {
       "name": "Koi Pond (ASCII Wallpapers)",
       "file": "ascii_wallpapers_koi_pond.js",
       "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_koi_pond.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_koi_pond.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_koi_pond-0d20b211-x1.webp",
+      "strength": 1,
+      "hue": 233,
+      "middle": true
     },
     {
       "name": "Lava Lamp (ASCII Wallpapers)",
       "file": "ascii_wallpapers_lava_lamp.js",
       "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_lava_lamp.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_lava_lamp.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_lava_lamp-1a126a32-x1.webp",
+      "strength": 1,
+      "hue": 123,
+      "middle": true
     },
     {
       "name": "Moonlit (ASCII Wallpapers)",
       "file": "ascii_wallpapers_moonlit.js",
       "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_moonlit.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_moonlit.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_moonlit-4c93ba77-x1.webp",
+      "strength": 1,
+      "hue": 337,
+      "middle": true
     },
     {
       "name": "Morning Tide (ASCII Wallpapers)",
       "file": "ascii_wallpapers_morning_tide.js",
       "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_morning_tide.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_morning_tide.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_morning_tide-5460022d-x1.webp",
+      "strength": 1,
+      "hue": 125,
+      "middle": true
     },
     {
       "name": "Night Rain (ASCII Wallpapers)",
       "file": "ascii_wallpapers_night_rain.js",
       "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_night_rain.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_night_rain.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_night_rain-c181ee21-x1.webp",
+      "strength": 1,
+      "hue": 264,
+      "middle": true
     },
     {
       "name": "Paper Boats (ASCII Wallpapers)",
       "file": "ascii_wallpapers_paper_boats.js",
       "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_paper_boats.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_paper_boats.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_paper_boats-3ee87ce8-x1.webp",
+      "strength": 1,
+      "hue": 235,
+      "middle": true
     },
     {
       "name": "Retro Sunset (ASCII Wallpapers)",
       "file": "ascii_wallpapers_retro_sunset.js",
       "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_retro_sunset.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_retro_sunset.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_retro_sunset-2353b321-x1.webp",
+      "strength": 1,
+      "hue": 92,
+      "middle": true
     },
     {
       "name": "Sakura (ASCII Wallpapers)",
       "file": "ascii_wallpapers_sakura.js",
       "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sakura.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sakura.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_sakura-d8dd5837-x1.webp",
+      "strength": 1,
+      "hue": 39,
+      "middle": true
     },
     {
       "name": "Sky Lanterns (ASCII Wallpapers)",
       "file": "ascii_wallpapers_sky_lanterns.js",
       "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sky_lanterns.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sky_lanterns.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_sky_lanterns-d70deef4-x1.5.webp",
+      "strength": 1.5,
+      "hue": 168,
+      "middle": true
     },
     {
       "name": "Snowfall (ASCII Wallpapers)",
       "file": "ascii_wallpapers_snowfall.js",
       "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_snowfall.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_snowfall.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_snowfall-7129853e-x1.webp",
+      "strength": 1,
+      "hue": 88,
+      "middle": true
     },
     {
       "name": "Spiral Galaxy (ASCII Wallpapers)",
       "file": "ascii_wallpapers_spiral_galaxy.js",
       "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_spiral_galaxy.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_spiral_galaxy.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_spiral_galaxy-a6191f0c-x3.webp",
+      "strength": 3,
+      "hue": 12,
+      "middle": true
     },
     {
       "name": "Windy Meadow (ASCII Wallpapers)",
       "file": "ascii_wallpapers_windy_meadow.js",
       "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_windy_meadow.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_windy_meadow.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wallpapers_windy_meadow-37bd2343-x1.webp",
+      "strength": 1,
+      "hue": 195,
+      "middle": true
     },
     {
       "name": "ASCII Wonderland Syndrome",
       "file": "ascii_wonderland_syndrome.js",
       "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
-      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wonderland_syndrome.js"
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wonderland_syndrome.js",
+      "category": "ASCII",
+      "card": "fx-ascii_wonderland_syndrome-eb99ca11-x1.webp",
+      "strength": 1,
+      "hue": 336
     },
     {
       "name": "Aurora Borealis",
@@ -6163,7 +6363,11 @@
       "description": "Soft aurora ribbons with rising light rays in your theme's colors sway across the top of the screen, thin behind the chat and bow away from the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/aurora_borealis.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-aurora_borealis-201df5c3-x1.webp",
+      "strength": 1,
+      "hue": 104
     },
     {
       "name": "Bubble Pop",
@@ -6171,7 +6375,11 @@
       "description": "Iridescent bubbles in your theme's colors rise along the sides of the screen and drift away from a moving cursor; tap one to pop it, and its close neighbors pop after it.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/bubble_pop.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-bubble_pop-1b54e54f-x3.webp",
+      "strength": 3,
+      "hue": 107
     },
     {
       "name": "Butterfly Garden",
@@ -6179,7 +6387,11 @@
       "description": "Butterflies with wings in your theme's colors flutter along the sides of the screen leaving sparkle trails, flowers sway along the bottom edge, and a moving cursor draws the nearest butterflies after it.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/butterfly_garden.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-butterfly_garden-e066f5b8-x1.webp",
+      "strength": 1,
+      "hue": 89
     },
     {
       "name": "Celestial Orrery",
@@ -6187,7 +6399,11 @@
       "description": "A brass orrery in a corner of the screen: gemstone planets with fading trails circle a pulsing star on engraved rings and turning gears, speed up near the cursor, and ride a pulse wave from the star on each tap.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/celestial_orrery.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-celestial_orrery-ff56858d-x4.webp",
+      "strength": 4,
+      "hue": 227
     },
     {
       "name": "Cell Division",
@@ -6195,7 +6411,11 @@
       "description": "Translucent cells in the theme's accent colors grow, pinch in two and jostle in the outer thirds of the screen, keeping clear of the chat column, shying from the cursor and dividing when tapped.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/cell_division.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-cell_division-2830fb7a-x1.5.webp",
+      "strength": 1.5,
+      "hue": 170
     },
     {
       "name": "Chongqing Fog City (WebGL)",
@@ -6203,7 +6423,11 @@
       "description": "Layered neon towers of a river city drift past in river mist and mirror onto rippling water, dipping and dimming behind the chat while the cursor turns your head.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/chongqing_fog_city_webgl.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-chongqing_fog_city_webgl-4645786a-x1.webp",
+      "strength": 1,
+      "hue": 179
     },
     {
       "name": "Circuit Board",
@@ -6211,7 +6435,11 @@
       "description": "Circuit traces grow along a grid at the sides of the screen, glow at their pads, retire and regrow, and carry signal pulses wherever the cursor passes or taps.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/circuit_board.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-circuit_board-5e2e1e4e-x4.webp",
+      "strength": 4,
+      "hue": 110
     },
     {
       "name": "Constellation Map",
@@ -6219,7 +6447,11 @@
       "description": "Drifting, twinkling stars in your theme's colors link into faint constellations, thin behind the chat, lean gently toward the cursor and light up where you tap.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/constellation_map.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-constellation_map-ba1e7173-x4.5.webp",
+      "strength": 4.5,
+      "hue": 35
     },
     {
       "name": "Context Mushroom Farm",
@@ -6227,7 +6459,11 @@
       "description": "A grow bed along the bottom of the screen where mycelium spreads, pins rise and glowing caps open as the chat's context fills, with spores that drift toward the cursor and a token badge in the corner.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/context_mushroom_farm.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-context_mushroom_farm-afb8646e-x3.webp",
+      "strength": 3,
+      "hue": 112
     },
     {
       "name": "Context Reactor (WebGL)",
@@ -6235,7 +6471,11 @@
       "description": "A plasma core in the lower corner that heats with your conversation's context fill, idles dim on a new chat and throws warm warning flares past 85%.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/context_reactor_webgl.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-context_reactor_webgl-da929e3b-x1.webp",
+      "strength": 1,
+      "hue": 286
     },
     {
       "name": "Data Stream",
@@ -6243,7 +6483,11 @@
       "description": "Packets of light in your theme's accents stream along faint horizontal lanes like network traffic, dim behind the chat, swirl around the cursor and ping out from a tap.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/data_stream.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-data_stream-df51fed8-x2.webp",
+      "strength": 2,
+      "hue": 177
     },
     {
       "name": "Deep Ocean",
@@ -6251,7 +6495,11 @@
       "description": "A seafloor in your theme's colors, with light shafts, glowing jellyfish, plankton, swaying kelp and caustics on the sand, kept to the sides of the chat; the cursor stirs the current and a tap sends a sonar ring.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/deep_ocean.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-deep_ocean-c1bcefa4-x1.webp",
+      "strength": 1,
+      "hue": 27
     },
     {
       "name": "Diagnostic HUD",
@@ -6259,7 +6507,11 @@
       "description": "A small developer panel docked in a corner that shows every runtime message channel with its count and age, frame timing, canvas size and pixel ratio, theme, reduced motion, context data and a short event log.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/diagnostic_hud.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-diagnostic_hud-2f309d81-x1.5.webp",
+      "strength": 1.5,
+      "hue": 159
     },
     {
       "name": "Ember Dream",
@@ -6267,7 +6519,11 @@
       "description": "Campfire embers rise from the bottom of the screen in your theme's colors, cool as they climb, thin out behind the chat, scatter when the cursor sweeps past and burst from a tap.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ember_dream.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-ember_dream-f92dbf36-x3.5.webp",
+      "strength": 3.5,
+      "hue": 205
     },
     {
       "name": "Falling Leaves",
@@ -6275,7 +6531,11 @@
       "description": "Autumn leaves tinted toward your theme's colors tumble down the sides of the screen on a gentle breeze, thin out behind the chat, and lift in an updraft while the cursor moves.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/falling_leaves.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-falling_leaves-e710f4f6-x1.5.webp",
+      "strength": 1.5,
+      "hue": 16
     },
     {
       "name": "Firefly Meadow",
@@ -6283,7 +6543,11 @@
       "description": "Fireflies blink in short bursts over swaying grass and ground mist under a crescent moon; now and then one flashes a J-shaped mating arc, a tap sends the nearest one on its own, and the cursor turns the breeze.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/firefly_meadow.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-firefly_meadow-ee41ba3b-x2.5.webp",
+      "strength": 2.5,
+      "hue": 292
     },
     {
       "name": "Fluid Ribbons",
@@ -6291,7 +6555,11 @@
       "description": "Twisting silk ribbons in the theme's accent colors wander the outer thirds of the screen, glow softly where they cross, lean toward a moving cursor and fade to a whisper over the chat column.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/fluid_ribbons.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-fluid_ribbons-7e15eb5c-x1.webp",
+      "strength": 1,
+      "hue": 270
     },
     {
       "name": "Glitch Grid",
@@ -6299,7 +6567,11 @@
       "description": "A faint HUD grid with drafting measurements at its edges, where cells, scan lines and blocks glitch now and then in the outer thirds, away from the chat.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/glitch_grid.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-glitch_grid-cf7fc5dd-x6.webp",
+      "strength": 6,
+      "hue": 206
     },
     {
       "name": "Ink Bloom",
@@ -6307,7 +6579,11 @@
       "description": "Drops of ink in the theme's accent colors bloom and diffuse in the outer thirds of the screen with soft tide-line edges, fading out over the chat column; the cursor stirs them and a tap lets a drop fall.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ink_bloom.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-ink_bloom-b7f93820-x1.webp",
+      "strength": 1,
+      "hue": 54
     },
     {
       "name": "Iridescent Liquid Glass (WebGL)",
@@ -6315,7 +6591,11 @@
       "description": "Domain-warped veins of thin-film glass in your theme's accents fold slowly at the screen's edges, thin behind the chat, brighten under the cursor and ripple where you tap.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/iridescent_liquid_glass_webgl.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-iridescent_liquid_glass_webgl-36ffcbd1-x1.webp",
+      "strength": 1,
+      "hue": 185
     },
     {
       "name": "Koi Pond (WebGL)",
@@ -6323,7 +6603,11 @@
       "description": "A clear pond seen from above, tinted by your theme, where koi glide along its edges under lily pads and caustic light, follow a nearby cursor, scatter from a tap's ripple and now and then kiss the surface.",
       "dateAdded": "2026-10-16T08:51:32-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/koi_pond_webgl.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-koi_pond_webgl-2663fb2a-x1.webp",
+      "strength": 1,
+      "hue": 336
     },
     {
       "name": "Lantern Festival",
@@ -6331,7 +6615,11 @@
       "description": "Paper lanterns flicker-lit from inside rise in the margins beside the chat over still water that reflects their glow, drifting from the cursor; now and then a cluster is released together, and a tap sends up one more.",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lantern_festival.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-lantern_festival-f632880f-x2.webp",
+      "strength": 2,
+      "hue": 120
     },
     {
       "name": "Lava Lamp",
@@ -6339,7 +6627,11 @@
       "description": "Soft blobs in your theme's colors warm at the bottom, rise, cool and sink again like a lava lamp, glowing where they meet, thinning behind the chat and drifting toward the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lava_lamp.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-lava_lamp-18957c54-x1.webp",
+      "strength": 1,
+      "hue": 76
     },
     {
       "name": "Liquid Chrome (WebGL)",
@@ -6347,7 +6639,11 @@
       "description": "A domain-warped pool of liquid chrome tinted by your theme that gathers at the screen's edges and corners, leaves the chat clear and leans toward the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/liquid_chrome_webgl.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-liquid_chrome_webgl-ceb62617-x1.webp",
+      "strength": 1,
+      "hue": 41
     },
     {
       "name": "Living Sky",
@@ -6355,7 +6651,12 @@
       "description": "Follows your local time: the sun or a phase-correct moon rides an arc in an outer third over layered mountains, with horizon glow, drifting clouds, night stars and a theme tint.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/living_sky.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-living_sky-91e2fc21-x1.5.webp",
+      "strength": 1.5,
+      "hue": 322,
+      "middle": true
     },
     {
       "name": "Matrix Rain",
@@ -6363,7 +6664,11 @@
       "description": "Classic digital rain of Latin, katakana or mixed glyphs in your theme's accent, with glowing heads, fading trails, a calm chat column, and faster streams near the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/matrix_rain.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-matrix_rain-7f494d57-x2.5.webp",
+      "strength": 2.5,
+      "hue": 45
     },
     {
       "name": "Molten Forge (WebGL)",
@@ -6371,7 +6676,11 @@
       "description": "Domain-warped lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat while the cursor stokes the heat and leans the flow.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/molten_forge_webgl.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-molten_forge_webgl-b8163b57-x1.webp",
+      "strength": 1,
+      "hue": 190
     },
     {
       "name": "Aether Nebula (WebGL)",
@@ -6379,7 +6688,11 @@
       "description": "Domain-warped nebula gas in your theme's accent colors that gathers at the screen's edges, thins behind the chat, parts around the cursor and now and then blooms.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/nebula_webgl.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-nebula_webgl-62088291-x1.5.webp",
+      "strength": 1.5,
+      "hue": 13
     },
     {
       "name": "Neural Network",
@@ -6387,7 +6700,11 @@
       "description": "Layers of drifting nodes linked by faint connections, with pulses of light that travel between them and set off cascades, sent by the cursor and by a tap.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/neural_network.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-neural_network-8ad9d7ad-x4.webp",
+      "strength": 4,
+      "hue": 296
     },
     {
       "name": "Ocean Waves",
@@ -6395,7 +6712,11 @@
       "description": "Layered translucent swells in your theme's colors roll across the lower screen with lit crests, rising bubbles and drifting caustic light, thin behind the chat and lift under the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ocean_waves.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-ocean_waves-bc603171-x1.5.webp",
+      "strength": 1.5,
+      "hue": 177
     },
     {
       "name": "Parallax Vista (WebGL)",
@@ -6403,7 +6724,11 @@
       "description": "Layered dusk mountain ranges open into a valley behind the chat, a soft sun glows beside it, mist pools in the folds and fireflies drift past, every layer shifting by its depth as the cursor moves.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/parallax_vista_webgl.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-parallax_vista_webgl-18986332-x1.webp",
+      "strength": 1,
+      "hue": 244
     },
     {
       "name": "Plasma Flow (WebGPU)",
@@ -6411,7 +6736,11 @@
       "description": "Domain-warped plasma currents in your theme's accent colors, drawn with a WebGPU shader (soft drifting color blobs where WebGPU is missing), that thin behind the chat and bend toward the cursor with a fading glow.",
       "dateAdded": "2026-10-16T10:16:51-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/plasma_flow_webgpu.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-plasma_flow_webgpu-973069e2-x1.5.webp",
+      "strength": 1.5,
+      "hue": 107
     },
     {
       "name": "Retro Sun",
@@ -6419,7 +6748,11 @@
       "description": "A synthwave sun with scrolling stripe cutouts sets low in an outer third over a perspective grid that rolls toward you, under calm twinkling stars; the glow swells when the cursor comes near.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/retro_sun.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-retro_sun-b0d777b5-x1.webp",
+      "strength": 1,
+      "hue": 141
     },
     {
       "name": "Rose Window (WebGL)",
@@ -6427,7 +6760,12 @@
       "description": "A cathedral rose window of mirrored Voronoi glass in your theme's accents glows in the margin beside the chat, lit by a slow sunbeam that the cursor tilts, with dust motes drifting in the light.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/rose_window_webgl.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-rose_window_webgl-b3d8e600-x1.webp",
+      "strength": 1,
+      "hue": 223,
+      "middle": true
     },
     {
       "name": "Sandstorm",
@@ -6435,7 +6773,11 @@
       "description": "Sand grains stream sideways at varied depths over low dunes, thickening as soft gust waves roll through; the sand thins behind the chat and parts around the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sandstorm.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-sandstorm-e0f16b27-x2.webp",
+      "strength": 2,
+      "hue": 281
     },
     {
       "name": "Snow Globe",
@@ -6443,7 +6785,11 @@
       "description": "Snow in three depths drifts down the sides of the screen on a slow breeze, a few large flakes turn as crystals and glint, a moving cursor swirls the flakes, and a thin drift settles along the bottom edge.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/snow_globe.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-snow_globe-62906c63-x3.5.webp",
+      "strength": 3.5,
+      "hue": 226
     },
     {
       "name": "Solar Tide (WebGL)",
@@ -6451,7 +6797,11 @@
       "description": "A sun and moon follow your local time along an arc in the margin beside the chat, laying a glitter path on a calm sea below, with dawn and dusk glow on the horizon and stars at night.",
       "dateAdded": "2026-10-16T10:07:34-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/solar_tide_webgl.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-solar_tide_webgl-e342028b-x2.webp",
+      "strength": 2,
+      "hue": 117
     },
     {
       "name": "Tactical Liquid Grid",
@@ -6459,7 +6809,11 @@
       "description": "A field of crosshairs that the cursor shoves aside like elastic fabric, lighting up in your theme's accents as they spring back, faded behind the chat.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/tactical_liquid_grid.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-tactical_liquid_grid-427190af-x3.5.webp",
+      "strength": 3.5,
+      "hue": 245
     },
     {
       "name": "Tap Fireworks",
@@ -6467,7 +6821,11 @@
       "description": "Tap anywhere to burst a firework in your theme's accent colors, quick taps on one spot build bigger bursts, and small rockets go up beside the chat column while you rest.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/tap_fireworks.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-tap_fireworks-4305a024-x2.5.webp",
+      "strength": 2.5,
+      "hue": 132
     },
     {
       "name": "Terminator (WebGL)",
@@ -6475,7 +6833,11 @@
       "description": "A slowly turning planet beside the chat whose daylight follows your local time, with a warm sunset line, city lights on the night side, drifting clouds, an atmosphere halo and faint stars; moving the cursor across it nudges its spin.",
       "dateAdded": "2026-10-16T10:16:51-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/terminator_webgl.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-terminator_webgl-110f6930-x1.webp",
+      "strength": 1,
+      "hue": 285
     },
     {
       "name": "The Genesis Lattice",
@@ -6483,7 +6845,11 @@
       "description": "Conway's Game of Life drawn as a breathing 3D mesh of glowing nodes and bonds in the theme's accent colors, dense at the screen's edges and faint over the chat column; the cursor sows new life and tilts the mesh.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_genesis_lattice.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-the_genesis_lattice-a7e113f5-x1.webp",
+      "strength": 1,
+      "hue": 12
     },
     {
       "name": "Thunderhead (WebGL)",
@@ -6491,7 +6857,11 @@
       "description": "Domain-warped storm clouds with silver edges churn across the top of the screen over slanted rain; lightning now and then tears down beside the chat column, sometimes twice, and sweeping the cursor sideways gusts the wind.",
       "dateAdded": "2026-10-16T10:16:51-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/thunderhead_webgl.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-thunderhead_webgl-0f167a27-x1.webp",
+      "strength": 1,
+      "hue": 25
     },
     {
       "name": "Thunderstorm",
@@ -6499,7 +6869,11 @@
       "description": "Slanting rain at three depths under drifting cloud banks, with branching lightning that strikes beside the chat column above a low city skyline; tap to call a strike.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/thunderstorm.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-thunderstorm-f3af3dc6-x3.webp",
+      "strength": 3,
+      "hue": 204
     },
     {
       "name": "Topographic Map",
@@ -6507,7 +6881,11 @@
       "description": "Contour lines and soft elevation fills over slowly flowing terrain in your theme's colors, fading behind the chat column; the cursor raises a gentle hill that settles once it stops.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/topographic_map.js",
-      "followsTheme": true
+      "category": "Tech",
+      "followsTheme": true,
+      "card": "fx-topographic_map-9702519c-x1.5.webp",
+      "strength": 1.5,
+      "hue": 213
     },
     {
       "name": "Total Eclipse (WebGL)",
@@ -6515,7 +6893,11 @@
       "description": "A black moon beside the chat wreathed in a slowly flowing corona with a thin red chromosphere and faint stars; now and then a diamond-ring flare lights its outer rim, and the cursor gently parallaxes the scene.",
       "dateAdded": "2026-10-16T10:16:51-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/total_eclipse_webgl.js",
-      "followsTheme": true
+      "category": "Space",
+      "followsTheme": true,
+      "card": "fx-total_eclipse_webgl-50117f74-x1.webp",
+      "strength": 1,
+      "hue": 55
     },
     {
       "name": "Voronoi Prism (WebGL)",
@@ -6523,7 +6905,11 @@
       "description": "Two layers of drifting stained-glass Voronoi cells tinted with your theme's accents, fading behind the chat, with edges that flare under the cursor.",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/voronoi_prism_webgl.js",
-      "followsTheme": true
+      "category": "Abstract",
+      "followsTheme": true,
+      "card": "fx-voronoi_prism_webgl-d598d5c0-x1.webp",
+      "strength": 1,
+      "hue": 230
     },
     {
       "name": "Voxel Flyover (WebGL)",
@@ -6531,7 +6917,11 @@
       "description": "A calm glide over an endless block world of grass, stone, snow, sand and flat water that fades into your theme's background with distance and behind the chat, under a pixel-square sun; the camera leans toward the cursor.",
       "dateAdded": "2026-10-16T10:16:51-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/voxel_coaster_webgl.js",
-      "followsTheme": true
+      "category": "Nature",
+      "followsTheme": true,
+      "card": "fx-voxel_coaster_webgl-a9fe94ac-x1.webp",
+      "strength": 1,
+      "hue": 186
     }
   ],
   "gradients": [

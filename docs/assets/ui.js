@@ -156,7 +156,7 @@
     else swap();
   }
   document.addEventListener('error', (e) => {
-    if (!(e.target instanceof HTMLImageElement) || !e.target.matches('.mini-pic')) return;
+    if (!(e.target instanceof HTMLImageElement) || !e.target.matches('.mini-pic, .fx-pic')) return;
     e.target.parentElement.classList.remove('has-pic');
     e.target.remove();
   }, true);
@@ -231,7 +231,10 @@
       try {
         const script = await fetchScript(url);
         if (token !== this.token) return;
-        window.TDPEngine.mountEngineFrame(thumb, script);
+        // As large as its picture was taken, made smaller, so that it goes on from what is seen there
+        const { mountEngineFrame, cardScene, CARD_SIZE } = window.TDPEngine, { hue, strength, middle } = thumb.dataset;
+        const frame = mountEngineFrame(thumb, script, hue ? cardScene({ hue: Number(hue), strength: Number(strength), middle: middle === 'true' }) : null);
+        if (hue) frame.style.cssText = `width:${CARD_SIZE.width}px;height:${CARD_SIZE.height}px;transform-origin:0 0;transform:scale(${thumb.clientWidth / CARD_SIZE.width})`;
         thumb.classList.add('is-live');
         setPlayLabel(thumb, true);
       } catch (e) {
@@ -275,12 +278,15 @@
 
   function fxThumbHTML(item, extraClass) {
     const blocked = fxBlocked(item);
+    // Its picture. Without one, some colors made from its name
+    const pic = item.card ? `<img class="fx-pic" src="${esc(ROOT + 'cards/' + item.card)}" alt="" width="720" height="450" decoding="sync">` : '';
     if (blocked) {
-      return `<div class="thumb thumb-fx ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}">
+      return `<div class="thumb thumb-fx ${pic && 'has-pic'} ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}">${pic}
         <span class="thumb-play thumb-note">${blocked}</span>
       </div>`;
     }
-    return `<div class="thumb thumb-fx ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}" data-fx="${esc(item.importUrl)}">
+    const scene = pic ? ` data-hue="${Number(item.hue)}" data-strength="${Number(item.strength)}" data-middle="${!!item.middle}"` : '';
+    return `<div class="thumb thumb-fx ${pic && 'has-pic'} ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}" data-fx="${esc(item.importUrl)}"${scene}>${pic}
       ${supportsFx ? `<button type="button" class="thumb-play">${ICONS.play}<span>${canHover.matches ? 'Hover to play' : 'Play'}</span></button>` : ''}
     </div>`;
   }

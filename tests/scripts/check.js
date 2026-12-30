@@ -22,8 +22,8 @@ const { ROOT, Shared } = require('../previews/designer.js');
 const { prepare } = require(path.join(ROOT, 'scripts/process-submission.js'));
 const { checkTheme } = require(path.join(ROOT, 'scripts/checks.js'));
 const { followsTheme } = require(path.join(ROOT, 'scripts/canvas-script.js'));
-const { cardsOf } = require(path.join(ROOT, 'scripts/card-pictures.js'));
-const { LISTS, categoryOf } = require(path.join(ROOT, 'scripts/theme-categories.js'));
+const { cardsOf, fxCardOf, fxCardIn, fxHue } = require(path.join(ROOT, 'scripts/card-pictures.js'));
+const { LISTS, categoryOf, FX_LISTS, fxCategoryOf } = require(path.join(ROOT, 'scripts/theme-categories.js'));
 
 let failed = 0, done = 0;
 function test(name, run) {
@@ -267,6 +267,24 @@ test('the gallery\'s categories name each theme once, and only themes that exist
   assert.deepEqual(listed.filter((f, i) => listed.indexOf(f) !== i), [], 'twice');
   assert.deepEqual(listed.filter((f) => !there.includes(f)), [], 'no such theme');
   assert.deepEqual([categoryOf('ledger.json'), categoryOf('night_train.json'), categoryOf('ascii_dragon.json'), categoryOf('just_submitted.json')], ['Calm', 'Scenic', 'ASCII', null]);
+});
+
+test('every animation is in one of the gallery\'s categories', () => {
+  const there = fs.readdirSync(path.join(ROOT, 'canvas-fx')).filter((f) => f.endsWith('.js')), listed = FX_LISTS.flatMap(([, files]) => files).filter(Boolean);
+  assert.deepEqual(listed.filter((f, i) => listed.indexOf(f) !== i || f.startsWith('ascii_')), [], 'twice');
+  assert.deepEqual(listed.filter((f) => !there.includes(f + '.js')), [], 'no such animation');
+  assert.deepEqual([fxCategoryOf('ascii_reef.js'), fxCategoryOf('nebula_webgl.js'), fxCategoryOf('just_submitted.js')], ['ASCII', 'Space', null]);
+});
+
+test('an animation\'s picture is named after its code, and says how strongly it is drawn', () => {
+  const card = fxCardOf('a_script.js', 'one\ntwo');
+  assert.match(card, /^fx-a_script-[0-9a-f]{8}\.webp$/);
+  assert.equal(fxCardOf('a_script.js', 'one\r\ntwo'), card, 'other line ends');
+  assert.notEqual(fxCardOf('a_script.js', 'one'), card);
+  const taken = card.replace('.webp', '-x2.5.webp');
+  assert.deepEqual(fxCardIn(['fx-a_script-00000000-x1.webp', taken], card), { card: taken, strength: 2.5 });
+  assert.equal(fxCardIn(['fx-a_script-00000000-x1.webp'], card), null);
+  assert.equal(fxHue('a_script.js'), fxHue('a_script.js'));
 });
 
 test('a card\'s picture is named after what is in its mode, so only a changed mode needs a new one', () => {

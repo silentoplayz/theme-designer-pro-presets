@@ -237,14 +237,61 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
 
   const supportsFx = typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.transferControlToOffscreen;
 
+  // The same colors as CanvasContext.palette (theme_designer_pro_event.py). The mock's frame gets
+  // it as text, so it uses nothing from around it
+  function buildCanvasTheme(readVar, toRgb, mode, hue, chroma, set) {
+    var dark = mode === 'dark';
+    var hex = function(c) { return '#' + c.map(function(v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
+    var ramp = {}, rampRgb = {};
+    var ends = { 0: '#ffffff', 1000: '#000000' };
+    [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000].forEach(function(s) {
+      rampRgb[s] = toRgb(readVar('--color-base-' + s) || readVar('--color-gray-' + s) || ends[s] || '#808080');
+      ramp[s] = hex(rampRgb[s]);
+    });
+    // Accents in the theme's hue, as colorful as the theme itself
+    var ac = chroma > 0 ? Math.min(0.18, Math.max(0.06, chroma / 250)) : 0;
+    var al = dark ? 0.74 : 0.56;
+    var accent = function(dh) { return toRgb('oklch(' + al + ' ' + ac.toFixed(3) + ' ' + ((hue + dh + 360) % 360).toFixed(1) + ')'); };
+    // A theme can set its own accents as '#rrggbb'. Checked again
+    // here: the state can come from an older build or be edited.
+    var pick = function(k, dh) {
+      var v = set && set[k];
+      return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? toRgb(v.toLowerCase()) : accent(dh);
+    };
+    var src = {
+      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100],
+      text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
+      accent: pick('accent', 0), accent2: pick('accent2', 40), accent3: pick('accent3', -40)
+    };
+    var colors = {}, rgb = {};
+    Object.keys(src).forEach(function(k) {
+      colors[k] = hex(src[k]);
+      rgb[k] = src[k].map(function(v) { return Math.round(v / 2.55) / 100; });
+    });
+    return { type: 'theme', mode: mode, dark: dark, hue: hue, chroma: chroma / 1000, colors: colors, rgb: rgb, ramp: ramp };
+  }
+
+  // What a script gets on a card: colors as a theme with this hue has them, a long conversation, and
+  // no chat column to keep quiet behind: it lies beside the card, or for a scene arranged around it (`middle`),
+  // in the middle and with no width left, once a script has added its margin. `strength` lifts one that is drawn faintly for behind a chat
+  const CARD_SIZE = { width: 800, height: 500 };
+  function cardScene({ hue, strength, middle }) {
+    const vars = themeVars({ h: hue, c: 60, l: 20 }, 'dark');
+    const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const toRgb = (value) => { brush.fillStyle = value; brush.fillRect(0, 0, 1, 1); return [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)]; };
+    return { strength: strength || 1, middle: !!middle, theme: buildCanvasTheme((name) => vars[name] || '', toRgb, 'dark', hue, 60) };
+  }
+
   // The frame hands its worker the pointer and what the page sends it, and says
   // what went wrong
-  function engineSrcdoc(scriptText) {
-    return `<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style><canvas id="c"></canvas>
+  function engineSrcdoc(scriptText, scene) {
+    const lift = scene && scene.strength > 1 ? `<svg width="0" height="0" style="position:absolute"><filter id="lift" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="${Number(scene.strength)}"/></feComponentTransfer></filter></svg><style>canvas{filter:url(#lift)}</style>` : '';
+    return `<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>${lift}<canvas id="c"></canvas>
+<script type="application/json" id="scene">${JSON.stringify(scene || null)}<\/script>
 <script type="application/json" id="src">${JSON.stringify(scriptText).replace(/</g, '\\u003c')}<\/script>
 <script>
 (function () {
-  var canvas = document.getElementById('c'), worker = null, waiting = [];
+  var canvas = document.getElementById('c'), worker = null, waiting = [], scene = JSON.parse(document.getElementById('scene').textContent), theme = scene && scene.theme;
   var say = function (text) { parent.postMessage({ __tdpEngine: true, error: text }, '*'); };
   var post = function (m, t) { if (worker) { try { worker.postMessage(m, t); } catch (e) {} } else waiting.push(m); };
   addEventListener('message', function (e) { if (e.source === parent && e.data && e.data.__tdpEngine === true) post(e.data.message); });
@@ -265,7 +312,8 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     worker.onerror = function (e) { say('Script error: ' + (e.message || 'the animation failed to run.')); };
     canvas.width = innerWidth; canvas.height = innerHeight;
     var off = canvas.transferControlToOffscreen();
-    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } }, [off]);
+    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
+    if (theme) post({ type: 'context', messages: 24, chars: 240000, estimatedTokens: 60000 });
     waiting.splice(0).forEach(function (m) { post(m); });
   })();
 })();
@@ -273,12 +321,12 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
   }
 
   // On a gallery card, in its details and under the full-screen mock chat
-  function mountEngineFrame(parentEl, scriptText) {
+  function mountEngineFrame(parentEl, scriptText, scene) {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.setAttribute('title', 'Canvas FX preview');
     frame.setAttribute('tabindex', '-1');
-    frame.srcdoc = engineSrcdoc(scriptText);
+    frame.srcdoc = engineSrcdoc(scriptText, scene);
     parentEl.appendChild(frame);
     return frame;
   }
@@ -1305,38 +1353,7 @@ ${inStyle(parts.css['theme-customCss'])}
     var d = px.getImageData(0, 0, 1, 1).data;
     return [d[0], d[1], d[2]];
   };
-  // The same colors as CanvasContext.palette (theme_designer_pro_event.py)
-  function buildCanvasTheme(readVar, toRgb, mode, hue, chroma, set) {
-    var dark = mode === 'dark';
-    var hex = function(c) { return '#' + c.map(function(v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(''); };
-    var ramp = {}, rampRgb = {};
-    var ends = { 0: '#ffffff', 1000: '#000000' };
-    [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950, 1000].forEach(function(s) {
-      rampRgb[s] = toRgb(readVar('--color-base-' + s) || readVar('--color-gray-' + s) || ends[s] || '#808080');
-      ramp[s] = hex(rampRgb[s]);
-    });
-    // Accents in the theme's hue, as colorful as the theme itself
-    var ac = chroma > 0 ? Math.min(0.18, Math.max(0.06, chroma / 250)) : 0;
-    var al = dark ? 0.74 : 0.56;
-    var accent = function(dh) { return toRgb('oklch(' + al + ' ' + ac.toFixed(3) + ' ' + ((hue + dh + 360) % 360).toFixed(1) + ')'); };
-    // A theme can set its own accents as '#rrggbb'. Checked again
-    // here: the state can come from an older build or be edited.
-    var pick = function(k, dh) {
-      var v = set && set[k];
-      return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? toRgb(v.toLowerCase()) : accent(dh);
-    };
-    var src = {
-      background: rampRgb[dark ? 900 : 0], surface: rampRgb[dark ? 850 : 100],
-      text: rampRgb[dark ? 100 : 900], muted: rampRgb[dark ? 400 : 500],
-      accent: pick('accent', 0), accent2: pick('accent2', 40), accent3: pick('accent3', -40)
-    };
-    var colors = {}, rgb = {};
-    Object.keys(src).forEach(function(k) {
-      colors[k] = hex(src[k]);
-      rgb[k] = src[k].map(function(v) { return Math.round(v / 2.55) / 100; });
-    });
-    return { type: 'theme', mode: mode, dark: dark, hue: hue, chroma: chroma / 1000, colors: colors, rgb: rgb, ramp: ramp };
-  }
+  ${buildCanvasTheme}
   // What the mock chat says about itself (see sendContext), kept for the next
   // worker too
   var toWorker = null, waiting = null;
@@ -3054,6 +3071,8 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     mountMockFrame,
     supportsFx,
     mountEngineFrame,
+    cardScene,
+    CARD_SIZE,
   };
 
   // The home page has no full-screen preview

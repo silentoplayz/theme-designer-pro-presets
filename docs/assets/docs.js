@@ -10,6 +10,7 @@
 
   // The pages, in the sidebar's order: [key, file, title, one-line summary]
   const PAGES = [
+    ['start', 'docs/docs/start.md', 'Start here', 'From the install to your first theme'],
     ['function', 'event-function/README.md', 'Event function', 'Install, use and configure Theme Designer Pro'],
     ['changelog', 'event-function/CHANGELOG.md', 'Release notes', 'What changed in each version'],
     ['theme-format', 'schemas/theme-format.md', 'Theme format', 'Every field of a theme file'],
@@ -25,7 +26,8 @@
   const content = $('doc-content');
   const toc = $('docs-toc');
   const pagesNav = $('docs-pages');
-  const filter = $('docs-filter');
+  const search = $('docs-filter');
+  const results = $('docs-results');
   const meta = $('docs-meta');
   const side = document.querySelector('.docs-side');
   const cache = {};
@@ -183,6 +185,8 @@
     const slug = slugger();
     content.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
       h.id = slug(h.textContent);
+      // The files' headings open with an emoji, which GitHub's pages are used to and this one isn't
+      if (h.firstChild && h.firstChild.nodeType === 3) h.firstChild.data = h.firstChild.data.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '');
       const a = document.createElement('a');
       a.className = 'heading-link';
       a.href = '#' + current + '/' + h.id;
@@ -218,34 +222,75 @@
     });
     if (inRelease) html += '</details>';
     toc.innerHTML = html || '<p class="toc-empty">No sections</p>';
-    indexSections();
     const count = toc.querySelector('.toc-count');
     if (count) count.textContent = releaseCount;
-    applyFilter();
     watchSections(heads);
   }
 
-  // Each section's words, heading to next heading, for the filter
-  let sectionText = {};
-  function indexSections() {
-    sectionText = {};
-    let id = null;
-    [...content.children].forEach((el) => {
-      if (/^H[23]$/.test(el.tagName)) id = el.id;
-      if (id) sectionText[id] = (sectionText[id] || '') + ' ' + el.textContent.toLowerCase();
-    });
+  // ---- Search, through all pages ----
+
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+  async function load(file) {
+    if (!cache[file]) {
+      const res = await fetch(RAW + file, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      cache[file] = await res.text();
+    }
+    return cache[file];
   }
 
-  function applyFilter() {
-    const q = filter.value.trim().toLowerCase();
-    toc.querySelectorAll('.toc-link').forEach((a) => {
-      a.hidden = !!q && a.textContent.toLowerCase().indexOf(q) === -1 && (sectionText[a.dataset.id] || '').indexOf(q) === -1;
+  // A page's sections, from each heading to the next, as plain text
+  function sectionsOf([key, file, title]) {
+    const holder = Object.assign(document.createElement('template'), { innerHTML: DOMPurify.sanitize(marked.parse(cache[file], { gfm: true })) }).content;
+    const slug = slugger(), sections = [];
+    [...holder.children].forEach((el) => {
+      if (/^H[1-4]$/.test(el.tagName)) sections.push({ key, page: title, id: slug(el.textContent), head: plain(el.textContent), text: '' });
+      else if (sections.length) sections[sections.length - 1].text += ' ' + [...el.querySelectorAll('li, td, th, p')].reduce((all, part) => (part.querySelector('li, td, th, p') ? all : all + ' ' + part.textContent), '') + (el.querySelector('li, td, th, p') ? '' : el.textContent);
     });
-    toc.querySelectorAll('.toc-group').forEach((g) => {
-      const any = [...g.querySelectorAll('.toc-link')].some((a) => !a.hidden);
-      g.hidden = !!q && !any;
-      if (q && any) g.open = true;
+    return sections.map((s) => ({ ...s, text: s.text.replace(/\[!\w+\]|\s+/g, ' ').replace(/ {2,}/g, ' ').trim() }));
+  }
+
+  let index = null;
+  function indexAll() {
+    index = index || Promise.all(PAGES.map((page) => load(page[1]).then(() => sectionsOf(page), () => []))).then((all) => {
+      if (all.some((sections) => !sections.length)) index = null;  // one page didn't load: tried again with the next search
+      return all.flat();
     });
+    return index;
+  }
+
+  // The text around the first word that was found, with all of them marked
+  function excerpt(text, words) {
+    const at = Math.min(...words.map((w) => text.toLowerCase().indexOf(w)).filter((i) => i >= 0), text.length);
+    const from = at === text.length || at < 60 ? 0 : text.indexOf(' ', at - 50) + 1;
+    const cut = text.slice(from, from + 150);
+    return (from ? '… ' : '') + mark(cut) + (from + 150 < text.length ? ' …' : '');
+    function mark(piece) {
+      const some = new RegExp('(' + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      return piece.split(some).map((part, i) => (i % 2 ? '<mark>' + escape(part) + '</mark>' : escape(part))).join('');
+    }
+  }
+
+  let asked = 0;
+  async function find() {
+    const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean), turn = ++asked;
+    const on = words.join('').length > 1;
+    results.hidden = !on;
+    toc.hidden = pagesNav.hidden = on;
+    if (!on) { results.innerHTML = ''; return; }
+    if (!results.innerHTML) results.innerHTML = '<p class="toc-empty">Searching…</p>';
+    const all = await indexAll();
+    if (turn !== asked) return;
+    const hits = all.map((s) => {
+      const head = s.head.toLowerCase(), text = s.text.toLowerCase();
+      if (!words.every((w) => head.includes(w) || text.includes(w))) return null;
+      // A heading that has the words counts most, then a section that is about them
+      const rank = words.reduce((sum, w) => sum + (head.includes(w) ? 20 : 0) + Math.min(text.split(w).length - 1, 6), 0);
+      return { ...s, rank: s.key === 'changelog' || /^what['’]s new/i.test(s.head) ? rank / 4 : rank };
+    }).filter(Boolean).sort((a, b) => b.rank - a.rank);
+    results.innerHTML = `<p class="toc-empty" role="status">${hits.length ? `${hits.length} ${hits.length === 1 ? 'section' : 'sections'}${hits.length > 20 ? ', the best 20 first' : ''}` : 'Nothing found'}</p>` +
+      hits.slice(0, 20).map((s) => `<a class="docs-hit" href="#${s.key}/${escape(s.id)}"><span class="s">${escape(s.page)}</span><span class="t">${escape(s.head)}</span><span class="x">${excerpt(s.text, words)}</span></a>`).join('');
   }
 
   // The contents follow the reader: the section in view is marked
@@ -289,7 +334,19 @@
   // and the files link to it that way; the ids here leave it out
   function scrollTo(anchor) {
     const el = anchor && (document.getElementById(anchor) || document.getElementById(anchor.replace(/^-/, '')));
-    if (el) { el.scrollIntoView(); mark(el.id); }
+    if (!el) return;
+    // A long way is no view worth gliding past
+    el.scrollIntoView({ behavior: Math.abs(el.getBoundingClientRect().top) > 2 * innerHeight ? 'instant' : 'auto' });
+    mark(el.id);
+  }
+
+  // Under a page, the one before it and the one after it
+  function neighbors(page) {
+    const at = PAGES.indexOf(page), nav = Object.assign(document.createElement('nav'), { className: 'docs-next' });
+    nav.setAttribute('aria-label', 'Other documents');
+    nav.innerHTML = [[PAGES[at - 1], 'Previous'], [PAGES[at + 1], 'Next']].map(([other, word]) =>
+      (other ? `<a class="is-${word.toLowerCase()}" href="#${other[0]}"><span class="s">${word}</span><span class="t">${other[2]}</span></a>` : '')).join('');
+    return nav;
   }
 
   async function open(page, anchor) {
@@ -302,13 +359,10 @@
     content.innerHTML = '<p class="muted">Loading ' + title + '…</p>';
     toc.innerHTML = '';
     try {
-      if (!cache[file]) {
-        const res = await fetch(RAW + file, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        cache[file] = await res.text();
-      }
+      await load(file);
       if (current !== key) return;
       render(cache[file], file);
+      content.append(neighbors(page));
       buildToc();
       if (anchor) scrollTo(anchor);
       else window.scrollTo(0, 0);
@@ -317,7 +371,11 @@
     }
   }
 
-  filter.addEventListener('input', applyFilter);
+  search.addEventListener('input', find);
+  search.addEventListener('focus', () => indexAll(), { once: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); search.focus(); }
+  });
   window.addEventListener('hashchange', route);
 
   // On a phone the sidebar folds above the page, and a pick closes it

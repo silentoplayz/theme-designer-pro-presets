@@ -1,5 +1,5 @@
 /**
- * The gallery's categories, and which theme is in which
+ * The gallery's categories, and which theme or animation is in which
  *
  * Every theme is in exactly one, by its file name without `.json`. A new theme
  * goes into this list too: validate.js reminds you, and until then the gallery
@@ -31,6 +31,24 @@ const CATEGORIES = {
     toxic_nebula_smog_core`,
 };
 
+// The same for the Canvas FX scripts, but for the ones drawn in characters: their names begin with ascii_
+const FX_CATEGORIES = {
+  // Plants, animals, weather and water
+  Nature: `butterfly_garden context_mushroom_farm deep_ocean ember_dream falling_leaves firefly_meadow koi_pond_webgl
+    lantern_festival ocean_waves parallax_vista_webgl sandstorm snow_globe thunderhead_webgl thunderstorm
+    voxel_coaster_webgl`,
+  // The sky, the planets and the stars
+  Space: `aurora_borealis celestial_orrery constellation_map living_sky nebula_webgl retro_sun solar_tide_webgl
+    terminator_webgl total_eclipse_webgl`,
+  ASCII: '',
+  // Data, grids and cities
+  Tech: `chongqing_fog_city_webgl circuit_board context_reactor_webgl data_stream diagnostic_hud glitch_grid matrix_rain
+    neural_network tactical_liquid_grid the_genesis_lattice topographic_map`,
+  // Shapes, light and color
+  Abstract: `aetheric_flow bubble_pop cell_division fluid_ribbons ink_bloom iridescent_liquid_glass_webgl lava_lamp
+    liquid_chrome_webgl molten_forge_webgl plasma_flow_webgpu rose_window_webgl tap_fireworks voronoi_prism_webgl`,
+};
+
 const LISTS = Object.entries(CATEGORIES).map(([name, files]) => [name, files.split(/\s+/)]);
 
 /** The category of a theme's file, or null */
@@ -39,4 +57,12 @@ function categoryOf(file) {
   return (LISTS.find(([, files]) => files.includes(stem)) || [null])[0];
 }
 
-module.exports = { LISTS, categoryOf };
+const FX_LISTS = Object.entries(FX_CATEGORIES).map(([name, files]) => [name, files.split(/\s+/)]);
+
+/** The category of an animation's file, or null */
+function fxCategoryOf(file) {
+  const stem = file.replace(/\.js$/, '');
+  return stem.startsWith('ascii_') ? 'ASCII' : (FX_LISTS.find(([, files]) => files.includes(stem)) || [null])[0];
+}
+
+module.exports = { LISTS, categoryOf, FX_LISTS, fxCategoryOf };

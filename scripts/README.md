@@ -13,12 +13,12 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `process-submission.js` | Process GitHub Issue theme submissions (used by CI) |
 | `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image in Dark and one in Light (used by CI) |
 | `render-og-image.js` | Draw the site's link-preview image with the gallery's current counts (used by CI) |
-| `render-cards.js` | Photograph the themes for their cards in the gallery (used by CI) |
+| `render-cards.js` | Photograph the themes and animations for their cards in the gallery (used by CI) |
 | `card-pictures.js` | What those pictures are called, for `render-cards.js` and `build-catalog.js` |
 | `stamp-site.js` | Give the website's scripts and styles addresses that change with their content (used by CI) |
 | `update-badges.js` | Update the preset counts in the badges of `README.md` and on the website's Home page |
 | `canvas-script.js` | What a Canvas FX script's source says about it, for `build-catalog.js` and `checks.js`. Needs no package |
-| `theme-categories.js` | The gallery's categories, and which theme is in which. Add a new theme here |
+| `theme-categories.js` | The gallery's categories, and which theme or animation is in which. Add a new one here |
 | `checks.js` | The rules for a theme, a script and custom CSS, for `validate.js` and `process-submission.js` |
 | `validate.js` | Validate all preset files against JSON schemas (via Ajv) and quality rules |
 
@@ -343,7 +343,9 @@ It stops with an error when a page names a script or a stylesheet that isn't the
 
 Photographs every theme in Dark and in Light on the website's mock Open WebUI, for its card in the gallery. A theme with an animation or a gradient is shown on an empty start page, any other on a chat with the sidebar.
 
-The pictures are in `docs/cards`, named after the theme, the mode and a hash of the mode's settings. So only new and changed themes are photographed, and pictures no theme needs any more are deleted. `build-catalog.js` lists the pictures it finds, so run this before it. A theme without a picture gets a small sketch in its colors. The bundle build runs it on every push to `main` that changes the gallery.
+The pictures are in `docs/cards`, named after the theme, the mode and a hash of the mode's settings. So only new and changed themes are photographed, and pictures no theme needs any more are deleted. `build-catalog.js` lists the pictures it finds, so run this before it. A card without a picture gets a sketch in its colors. The bundle build runs it on every push to `main` that changes the gallery.
+
+An animation is photographed alone, in Dark: `fx-<script>-<hash>-x<strength>.webp`, with a hash of its code. Most are quiet, for behind a chat, and would be black on a card, so the script measures how far each is from the empty page and draws it up to six times as strong. The card plays it with the same strength, colors and size, which `catalog.json` tells it. The full-screen preview shows it as it is. A script whose scene is arranged around the chat is named in `isAroundChat` (`card-pictures.js`).
 
 ### Usage
 
@@ -353,7 +355,7 @@ npm run build:cards
 # or: node scripts/render-cards.js [--force] [--only=<part of a file name>]
 ```
 
-`--force` photographs them all again, for a change to the mock. It needs Google Chrome installed, which GitHub's Ubuntu runners have.
+`--force` photographs them all again, for a change to the mock. `CARDS_AT_ONCE=8` in the environment takes more than three at once, and `CARDS_GPU=1` lets Chrome use the graphics card. It needs Google Chrome installed, which GitHub's Ubuntu runners have.
 
 ---
 

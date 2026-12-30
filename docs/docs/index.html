@@ -56,12 +56,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="docs-side-body" id="docs-side-body">
-        <nav class="docs-pages" id="docs-pages" aria-label="Documents"></nav>
         <label class="docs-filter">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="sr-only">Filter sections</span>
-          <input type="search" id="docs-filter" placeholder="Filter sections" autocomplete="off">
+          <span class="sr-only">Search the documentation</span>
+          <input type="search" id="docs-filter" placeholder="Search the docs" autocomplete="off">
+          <kbd aria-hidden="true">/</kbd>
         </label>
+        <nav class="docs-results" id="docs-results" aria-label="Search results" hidden></nav>
+        <nav class="docs-pages" id="docs-pages" aria-label="Documents"></nav>
         <nav class="docs-toc" id="docs-toc" aria-label="On this page"></nav>
       </div>
     </aside>
