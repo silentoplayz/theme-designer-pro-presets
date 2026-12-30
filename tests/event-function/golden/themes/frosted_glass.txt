@@ -1,7 +1,7 @@
 # themes/frosted_glass.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 4445e6bf1624
+sha256 dbcd41bdf07d
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -187,7 +187,7 @@ each mode's customCSS, changed:
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
 - lines 5-5 (1): ':root {' .. ':root {'
 + & {
-- lines 131-131 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
+- lines 133-133 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
 + & { scrollbar-color: var(--glass-line) transparent; }
 + }
 + 
@@ -197,9 +197,9 @@ each mode's customCSS, changed:
 + /*[OWUI_CUSTOM_START]*/
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
-- lines 138-138 (1): ':root {' .. ':root {'
+- lines 140-140 (1): ':root {' .. ':root {'
 + & {
-- lines 264-264 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
+- lines 268-268 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
 + & { scrollbar-color: var(--glass-line) transparent; }
 + }
 + 
@@ -210,9 +210,9 @@ each mode's customCSS, changed:
 + /*[OWUI_CUSTOM_START]*/
 + /* Custom CSS (Auto-Scoped) */
 + html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-- lines 271-271 (1): ':root {' .. ':root {'
+- lines 275-275 (1): ':root {' .. ':root {'
 + & {
-- lines 394-394 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
+- lines 400-400 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
 + & { scrollbar-color: var(--glass-line) transparent; }
 + }
 + 
@@ -222,9 +222,9 @@ each mode's customCSS, changed:
 + /*[OWUI_CUSTOM_START]*/
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
-- lines 401-401 (1): ':root {' .. ':root {'
+- lines 407-407 (1): ':root {' .. ':root {'
 + & {
-- lines 524-524 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
+- lines 532-532 (1): 'html { scrollbar-color: var(--glass-line) transparent; }' .. 'html { scrollbar-color: var(--glass-line) transparent; }'
 + & { scrollbar-color: var(--glass-line) transparent; }
 + }
 + 
@@ -404,7 +404,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-750 (674): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-758 (682): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'
