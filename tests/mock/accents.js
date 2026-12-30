@@ -19,6 +19,10 @@ module.exports = {
     t.is('a link that leads nowhere, and a switch that is off', [await now(frame, '#t-out', 'color') === ORANGE, await now(frame, '#t-off', 'background-color') === ORANGE], [false, false]);
     t.is('the count of unread notifications, which is Open WebUI\'s own markup', await now(frame, '.owui .bg-sky-500', 'background-color'), ORANGE);
     t.is('its number is readable on it', /^(oklch\(0 |rgb\(0, 0, 0\))/.test(await now(frame, '.owui .bg-sky-500.text-white', 'color')), true);
+    // As in Open WebUI, where a theme's own CSS comes after these rules
+    await frame.evaluate(() => { const el = document.getElementById('theme-customCss'); window.wasCss = el.textContent; el.textContent += '.text-white:is(.bg-sky-500) { color: rgb(1, 2, 3) !important; } .markdown-prose blockquote { border-color: rgb(4, 5, 6) !important; }'; });
+    t.is('custom CSS has the last word', [await now(frame, '.owui .bg-sky-500.text-white', 'color'), (await look()).quote], ['rgb(1, 2, 3)', 'rgb(4, 5, 6)']);
+    await frame.evaluate(() => { document.getElementById('theme-customCss').textContent = window.wasCss; });
     t.is('the thumb is readable on it', /^(oklch\(0 |rgb\(0, 0, 0\))/.test(await now(frame, '#t-on > *', 'background-color')), true);
     t.is('the open chat and marked text', [await row() === before[0], await marked() === before[1]], [false, false]);
     t.is('what it says', await says(t), ['Links, switches, Send', 'Selected items', 'Marked text, quotes, lists']);

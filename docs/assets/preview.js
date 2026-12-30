@@ -130,10 +130,11 @@
   const HERE = { 0: [`${PROSE} a[href^="/"]`], 6: ['.side-item.active', '.set-item.active'] };
   function accentCss(modeKey) {
     const root = 'html[data-accents]', on = modeKey === 'light' ? '#fff' : '#000';
+    // A theme's custom CSS comes later and wins with the same weight, as in the function, so the scope adds none.
     // Open WebUI's own markup sits in .owui, which has these blues once more (scripts/mock-css.js)
     return `${root}, ${root} .owui { ${BLUES.map(([name, value]) => `${name}: ${value} !important;`).join(' ')} --tdp-on-accent: ${on}; }
 @supports (color: oklch(from red l c h)) { ${root} { --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0); } }
-${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] || [])] : HERE[i]).map((place) => `${root} body ${place}`).join(', ')} { ${declarations} }`).join('\n')}`;
+${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] || [])] : HERE[i]).map((place) => `:where(${root} body) ${place}`).join(', ')} { ${declarations} }`).join('\n')}`;
   }
 
   // Whether an animation takes the theme's colors, as scripts/canvas-script.js tells
