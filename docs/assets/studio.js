@@ -480,7 +480,7 @@
       </button>`;
     const html = '<button type="button" data-off="1"><span class="grad"></span><span class="grad-name">None</span></button>' +
       (own ? tile(own, 'Theme\'s own', 'The gradient this theme comes with', 'data-own="1"') : '') +
-      (catalog.gradients || []).map((g) => tile(g, g.name, g.name, `data-file="${UI.esc(g.file)}"`)).join('');
+      G.inOrder(catalog.gradients || [], state.mode).map((g) => tile(g, g.name, g.name, `data-file="${UI.esc(g.file)}"`)).join('');
     if (html !== tiles) $('grad-pick').innerHTML = tiles = html;
     const on = isOn(cur(), 'gradient'), picked = on && presetGradient(state.mode);
     $('grad-pick').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.off ? !on : b.dataset.own ? isOwn('gradient') : b.dataset.file === picked));
@@ -1192,6 +1192,8 @@
       const g = (catalog.gradients || []).find((x) => x.file === hash.get('gradient'));
       let made = null; // one of the visitor's own, as G.short() wrote it
       if (!g) try { made = G.long(JSON.parse(hash.get('gradient'))); } catch (e) {}
+      // A new design starts in the mode the gradient is made for
+      if (g && g.mode && !hash.get('preset') && !hash.get('mode')) state.mode = g.mode;
       if (g) applyGradient(g);
       else if (made) targets().forEach((k) => Object.assign(state.modes[k], clone(made)));
     }

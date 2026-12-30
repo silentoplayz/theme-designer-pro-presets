@@ -3356,7 +3356,8 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     try {
       const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
       if (!g) return;
-      const mode = modeNow(kept);
+      // One picked in the mock stays in the mode it is in. One opened from its card starts in its own
+      const mode = kept ? modeNow(kept) : item.mode || 'dark';
       const settings = GRADIENT.fromPreset(g);
       if (!gradientLayers(settings)) throw new Error('gradient has no renderable stops');
       showGradient(settings, mode, kept);

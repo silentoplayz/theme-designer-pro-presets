@@ -7,6 +7,8 @@ const openTab = async (t) => {
   await frame.evaluate(() => { if (!document.querySelector('.gb-tab')) { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="bg"]').click(); } });
   return frame;
 };
+const catalogOf = (t) => t.page.evaluate(() => window.TDPUI.loadCatalog());
+const stopsOf = async (t, file) => (await catalogOf(t)).gradients.find((g) => g.file === file).stops.length;
 const begin = async (t, preset = 'neon_drift.json') => {
   await t.mock();
   await t.page.click('#bg-seg [data-bg="gradient"]');
@@ -67,16 +69,17 @@ const everyControl = (inTab) => async (t) => {
   t.is('the stops then', (await rows(at, box)).slice(1, 3), [['#00ff00', '33'], ['#00ff00', '38']]);
   await does('Remove', () => press(at, `${stops} [data-do="remove"]`));
   await does('Add', () => press(at, `${box} [data-rows="stops"] + [data-do="add"]`));
-  t.is('how many stops', (await rows(at, box)).length, 6);
+  const count = await stopsOf(t, 'neon_drift.json') + 1;
+  t.is('how many stops', (await rows(at, box)).length, count);
   await does('Reverse', () => press(at, `${box} [data-do="reverse"]`));
   await does('Distribute', () => press(at, `${box} [data-do="distribute"]`));
-  t.is('the positions then', (await rows(at, box)).map(([, place]) => place), ['0', '20', '40', '60', '80', '100']);
+  t.is('the positions then', (await rows(at, box)).map(([, place]) => place), Array.from({ length: count }, (_, i) => String(Math.round(i * 100 / (count - 1)))));
   await does('Radial', () => pickType(at, box, 'radial'));
   await does('Circle', () => press(at, `${box} [value="circle"]`));
   await does('Closest Side', () => press(at, `${box} [value="closest-side"]`));
   await does('Transfer', async () => { await press(at, `${box} [data-do="transfer"]`); await press(at, `${box} [data-do="send"]`); }, false);
   await does('Mesh', () => pickType(at, box, 'mesh'));
-  t.is('the points a transfer made', (await rows(at, box)).length, 6);
+  t.is('the points a transfer made', (await rows(at, box)).length, count);
   await does('the base color', () => put(at, `${box} [data-base]`, '#ff8800'));
   await does('a spread', () => put(at, `${points} [type="range"]`, 72));
   await does('a point\'s color', () => put(at, `${points} [type="color"]`, '#ff00aa'));
@@ -248,7 +251,7 @@ module.exports = {
     await put(t.page, `${SIDE} [data-set="gradientAngle"]`, 20);
     await t.page.click('#grad-pick [data-off]');
     const off = await shown(t.page, SIDE);
-    t.is('how many stops it has while it is off', JSON.parse(off).rows.length, 5);
+    t.is('how many stops it has while it is off', JSON.parse(off).rows.length, await stopsOf(t, 'neon_drift.json'));
     await t.until('the mock without it', async () => { const got = await behind(frame); return got.startsWith('none') || got; });
     await saved(t);
     await t.page.reload();
@@ -305,12 +308,13 @@ module.exports = {
   async 'the tab\'s gallery searches, filters and has None, and Escape closes the two and not Settings'(t) {
     const frame = await begin(t), { keyboard } = t.page;
     const cards = () => frame.evaluate(() => [...document.querySelectorAll('.gb-gallery .td-card')].map((b) => b.textContent));
-    t.is('how many at first', (await cards()).length, 14);
+    const all = (await catalogOf(t)).gradients.length + 1;  // and None
+    t.is('how many at first', (await cards()).length, all);
     await frame.click('[data-tool="search"]');
     await keyboard.type('aur');
     t.is('found', await cards(), ['Aurora Shimmer', 'Electric Aurora']);
     await keyboard.press('Escape');
-    t.is('all again', (await cards()).length, 14);
+    t.is('all again', (await cards()).length, all);
     await frame.click('[data-tool="filter"]');
     await frame.click('[data-only="mesh"]');
     const meshes = await cards();

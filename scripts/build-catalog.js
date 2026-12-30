@@ -189,6 +189,17 @@ function collectGradientFiles(dir, relDir) {
   return results;
 }
 
+// The mode a gradient is made for: a light one behind Dark's white text is unreadable, and the
+// other way round
+function modeOf(data) {
+  const colors = data.type === 'mesh' ? [data.meshBgColor, ...data.meshPoints.map((p) => p.color)] : data.stops.map((s) => s.color);
+  const light = colors.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).map((c) => {
+    const [r, g, b] = [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  });
+  return light.reduce((sum, x) => sum + x, 0) > light.length * 0.4 ? 'light' : 'dark';
+}
+
 function buildGradients() {
   const baseDir = path.join(ROOT, 'gradients');
   if (!fs.existsSync(baseDir)) return [];
@@ -204,6 +215,7 @@ function buildGradients() {
       file: filename,
       type: data.type || 'linear',
       animated: !!data.animation,
+      mode: modeOf(data),
       stops: data.stops || [],
       // The rest of the fields the gallery needs to draw the gradient exactly
       // as the designer does (docs/assets/preview.js gradientLayers)

@@ -333,7 +333,7 @@
       listsOf.set(catalog, {
         themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
         fx: (catalog.canvasFx || []).map((x) => ({ file: x.file, name: displayName(x), tags: fxTags(x).join(' · '), off: fxBlocked(x) })).sort(byName),
-        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), type: g.type || 'linear', card: window.TDPGradient.card(g) })).sort(byName),
+        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), type: g.type || 'linear', mode: g.mode, card: window.TDPGradient.card(g) })).sort(byName),
       });
     }
     return listsOf.get(catalog);

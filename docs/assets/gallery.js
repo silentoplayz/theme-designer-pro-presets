@@ -61,7 +61,7 @@
   function hashFor(p) {
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
-    if (state.category === 'themes' && state.kind) params.set('kind', state.kind);
+    if (state.kind) params.set('kind', state.kind);
     if (state.filter !== 'all') params.set('filter', state.filter);
     if (state.sort !== 'name-asc') params.set('sort', state.sort);
     if (p) params.set('p', p);
@@ -75,13 +75,23 @@
 
   // ---- Filtering ----
 
-  // One button for each category of themes, in the catalog's order
+  // What a type is sorted into, as [value, label]: themes into the catalog's categories,
+  // gradients by the mode they are made for
+  const MODE_NAMES = { dark: 'For Dark', light: 'For Light' };
+  function kindsNow() {
+    if (state.category === 'themes') return (catalog.themeCategories || []).map((name) => [name, name]);
+    if (state.category === 'gradients' && catalog.gradients.every((g) => g.mode)) return Object.entries(MODE_NAMES);
+    return [];
+  }
+  const kindOf = (item) => (state.category === 'themes' ? item.category : item.mode);
+
+  // One button for each of them, and one for all
   function drawKinds() {
-    const names = catalog.themeCategories || [];
-    if (!names.includes(state.kind)) state.kind = '';  // an old link, or a typing mistake
-    kinds.innerHTML = ['', ...names].map((name) => {
-      const count = name ? catalog.themes.filter((t) => t.category === name).length : catalog.themes.length;
-      return `<button type="button" class="chip" data-kind="${UI.esc(name)}">${UI.esc(name || 'All')} <span class="chip-count">${count}</span></button>`;
+    const all = kindsNow(), list = catalog[state.category] || [];
+    if (!all.some(([value]) => value === state.kind)) state.kind = '';  // an old link, or a typing mistake
+    kinds.innerHTML = !all.length ? '' : [['', 'All'], ...all].map(([value, label]) => {
+      const count = value ? list.filter((item) => kindOf(item) === value).length : list.length;
+      return `<button type="button" class="chip" data-kind="${UI.esc(value)}">${UI.esc(label)} <span class="chip-count">${count}</span></button>`;
     }).join('');
     syncControls();
   }
@@ -94,7 +104,7 @@
         [it.name, it.file, it.description, it.author].some((s) => (s || '').toLowerCase().includes(q))
       );
     }
-    if (state.category === 'themes' && state.kind) list = list.filter((t) => t.category === state.kind);
+    if (state.kind) list = list.filter((item) => kindOf(item) === state.kind);
     if (state.category === 'themes' && state.filter !== 'all') {
       const key = FILTERS[state.filter];
       list = list.filter((t) => Object.values(t.modes || {}).some((m) => m[key]));
@@ -167,6 +177,7 @@
     if (category === 'canvasFx') return UI.fxTags(item).map((t) => `<span class="badge">${t}</span>`).join('');
     if (category === 'gradients') {
       b.push(`<span class="badge">${UI.esc((item.type || 'linear')[0].toUpperCase() + (item.type || 'linear').slice(1))}</span>`);
+      if (item.mode) b.push(`<span class="badge">${MODE_NAMES[item.mode]}</span>`);
       if (item.animated) b.push('<span class="badge badge-accent">Animated</span>');
       return b.join('');
     }
@@ -198,7 +209,7 @@
     document.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-selected', b.dataset.category === state.category ? 'true' : 'false'));
     search.value = state.q;
     sort.value = state.sort;
-    kinds.classList.toggle('hidden', state.category !== 'themes' || !catalog?.themeCategories);
+    kinds.classList.toggle('hidden', !kinds.innerHTML);
     kinds.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
     filters.classList.toggle('hidden', state.category !== 'themes');
     filters.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === state.filter ? 'true' : 'false'));
@@ -226,7 +237,8 @@
     state.category = cat;
     state.kind = '';
     state.filter = 'all';
-    syncControls();
+    if (catalog) drawKinds();
+    else syncControls();
     render();
   }
 

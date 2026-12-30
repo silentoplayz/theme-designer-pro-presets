@@ -204,6 +204,9 @@
         gradientMeshPoints: g.meshPoints, gradientMeshBgColor: g.meshBgColor,
       });
 
+      // Those made for this mode first, each half in the order it had
+      const inOrder = (presets, mode) => [...presets].sort((a, b) => (b.mode === mode) - (a.mode === mode));
+
       // Two gradients with the same print are one and the same, but for how strong it is and whether it moves
       const TUNING = { gradientEnabled: true, gradientIntensity: 100, gradientAnimation: false };
       const print = (data) => JSON.stringify(clean({ ...data, ...TUNING }));
@@ -737,7 +740,7 @@
         };
       }
 
-      T.gradient = { clean, changes, fromPreset, presetOf, print, short, long, layers, inStrip, css, card, paced, build };
+      T.gradient = { clean, changes, fromPreset, presetOf, inOrder, print, short, long, layers, inStrip, css, card, paced, build };
 
       // ── In the frame ──
 
@@ -765,7 +768,7 @@
       document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.gb-tools')) leave(); });
 
       function drawCards(presets) {
-        const words = (query || '').trim().toLowerCase(), left = presets.filter((x) => (!only || x.type === only) && x.name.toLowerCase().includes(words)), isWhole = left.length === presets.length;
+        const words = (query || '').trim().toLowerCase(), left = inOrder(presets, document.documentElement.classList.contains('light') ? 'light' : 'dark').filter((x) => (!only || x.type === only) && x.name.toLowerCase().includes(words)), isWhole = left.length === presets.length;
         const none = isWhole ? '<button type="button" class="td-card gb-chip" data-pick="none" data-file="gradient" aria-pressed="false"><b>None</b></button>' : '';
         host.querySelector('.gb-title small').textContent = `| ${isWhole ? '' : left.length + '/'}${presets.length}`;
         host.querySelector('.gb-gallery').innerHTML = left.length ? `<div class="gb-grid">${none}${left.map((x) => `<button type="button" class="td-card gb-chip" data-pick="gradient" data-file="${T.esc(x.file)}" aria-pressed="false"><span style="${T.esc(x.card)}"></span><b>${T.esc(x.name)}</b></button>`).join('')}</div>`

@@ -13,6 +13,19 @@ const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('p
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
 module.exports = {
+  async 'a link to a gradient opens in the mode it is made for, and those for the mode shown come first in the list'(t) {
+    const { gradients } = await t.page.evaluate(() => window.TDPUI.loadCatalog());
+    const firsts = () => t.page.locator('#grad-pick [data-file]').evaluateAll((all) => all.map((b) => b.dataset.file));
+    for (const mode of ['light', 'dark']) {
+      const of = gradients.filter((g) => g.mode === mode).map((g) => g.file), url = t.page.url().split('#')[0];
+      await t.page.goto('about:blank');
+      await t.page.goto(`${url}#gradient=${of[0]}`);
+      await t.until('the mock in ' + mode, async () => { const got = await (await t.mock()).evaluate(() => document.documentElement.className); return got.includes(mode) || got; });
+      await t.until('the list', async () => (await firsts()).length === gradients.length || (await firsts()).length);
+      t.is('first in ' + mode, (await firsts()).slice(0, of.length), of);
+    }
+  },
+
   async 'shades a theme locks stay as they are under the sliders, also when its file says nothing of locks, and the hint says so'(t) {
     for (const file of ['ledger.json', 'ascii_dragon.json']) {
       await start(t, file);

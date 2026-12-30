@@ -18,6 +18,9 @@ on:
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
       - 'docs/assets/preview.js'
+      - 'docs/assets/gallery.js'
+      - 'docs/assets/home.js'
+      - 'docs/index.html'
       - 'docs/assets/mock/**'
       - 'docs/assets/docs.js'
       - 'docs/studio/**'
@@ -35,6 +38,9 @@ on:
       - 'docs/assets/studio.js'
       - 'docs/assets/ui.js'
       - 'docs/assets/preview.js'
+      - 'docs/assets/gallery.js'
+      - 'docs/assets/home.js'
+      - 'docs/index.html'
       - 'docs/assets/mock/**'
       - 'docs/assets/docs.js'
       - 'docs/studio/**'
@@ -94,6 +100,10 @@ jobs:
       # Drives the runner's installed Chrome, so there's no browser download
       - name: Install playwright-core
         run: npm install --no-save --no-audit --no-fund playwright-core@1.56.1
+
+      # The job that builds these runs beside this one, so the committed ones are from the push before
+      - name: Build the catalog and the counts of these presets
+        run: npm run build:badges && npm run build:catalog
 
       - name: Run the tests
         run: node tests/mock/run.js

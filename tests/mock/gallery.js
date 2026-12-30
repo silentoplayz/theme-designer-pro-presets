@@ -105,9 +105,18 @@ module.exports = {
     t.is('nothing left', [await cards(), await p.isVisible('#empty')], [0, true]);
     await p.click('#clear-search');
     t.is('all again', [await cards(), await pressed()], [catalog.themes.length, ['']]);
-    // The other tabs have none
+    // Gradients are sorted by the mode they are made for, and the other tabs have none
     await p.click('.cat[data-category="gradients"]');
-    t.is('for gradients', [await p.isVisible('#kinds'), await p.evaluate(() => location.hash)], [false, '#gradients']);
+    const forLight = catalog.gradients.filter((g) => g.mode === 'light');
+    t.is('for gradients', await p.locator('#kinds .chip').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.gradients.length}`, `For Dark ${catalog.gradients.length - forLight.length}`, `For Light ${forLight.length}`]);
+    await p.click('#kinds [data-kind="light"]');
+    t.is('For Light', [await cards(), await p.evaluate(() => location.hash)], [forLight.length, '#gradients?kind=light']);
+    await p.locator('#grid .card').first().hover();
+    await p.locator('#grid .card [data-act="preview"]').first().click();
+    await t.until('its preview in Light', async () => await (await t.mock()).evaluate(() => document.documentElement.classList.contains('light')));
+    await p.click('#preview-close-btn');
+    await p.click('.cat[data-category="canvasFx"]');
+    t.is('for animations', [await p.isVisible('#kinds'), await p.evaluate(() => location.hash)], [false, '#canvasFx']);
     // A shared link opens with it, and one to a category that is gone shows all
     for (const [kind, count] of [['ASCII', of('ASCII').length], ['Gone', catalog.themes.length]]) {
       await p.goto('about:blank');

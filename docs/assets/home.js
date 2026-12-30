@@ -8,6 +8,27 @@
   const G = window.TDPGradient;
   const $ = (id) => document.getElementById(id);
 
+  // ---- Something else on every visit ----
+
+  // What each section showed before the reload. Without storage a repeat is only less likely
+  const LAST = 'tdp-home-last';
+  let last = {};
+  try { last = JSON.parse(sessionStorage.getItem(LAST)) || {}; } catch (e) {}
+  const shown = {};
+
+  // `count` of the list by chance, those that weren't there last time first. `fits(item, picks)`
+  // can refuse one that doesn't go with the others
+  function pick(section, list, count, idOf, fits = () => true) {
+    const before = last[section] || [];
+    const mixed = list.map((item) => [before.includes(idOf(item)) + Math.random() * 0.9, item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+    const picks = [];
+    for (const item of mixed) if (picks.length < count && fits(item, picks)) picks.push(item);
+    for (const item of mixed) if (picks.length < count && !picks.includes(item)) picks.push(item);
+    shown[section] = picks.map(idOf);
+    try { sessionStorage.setItem(LAST, JSON.stringify({ ...last, ...shown })); } catch (e) {}
+    return picks;
+  }
+
   // ---- Live demo ----
 
   const BACKGROUNDS = [
@@ -16,7 +37,7 @@
     { id: 'ocean', label: 'Deep ocean', fx: 'deep_ocean.js' },
     { id: 'chrome', label: 'Liquid chrome', fx: 'liquid_chrome_webgl.js', webgl: true },
     // The chat's text needs a dark mesh behind it in Dark, and a bright one in Light
-    { id: 'gradient', label: 'Mesh gradient', gradient: 'twilight_garden.json', gradientInLight: 'electric_aurora.json' },
+    { id: 'gradient', label: 'Mesh gradient', gradient: 'twilight_garden.json', gradientInLight: 'pearl_shell.json' },
   ].filter((b) => !b.webgl || UI.hasWebGL);
   const gradientOf = (bg) => (state.mode === 'light' && bg.gradientInLight) || bg.gradient || '';
 
@@ -373,9 +394,10 @@
 
   // ---- Instance and personal ----
 
+  const [apart] = pick('personal', [80, 130, 180, 230, 280], 1, String);  // how far its hue is from the instance's
   function renderLayers() {
     const inst = mode();
-    const personal = { h: (state.h + 80) % 360, c: 45, l: 20 };
+    const personal = { h: (state.h + apart) % 360, c: 45, l: 20 };
     $('layers').innerHTML = `
       <div class="layer">
         <div class="layer-label"><b>Instance theme</b><span class="tag">everyone</span></div>
@@ -389,10 +411,27 @@
 
   // ---- Chat-to-theme ----
 
-  (function renderMoss() {
-    const vars = E.themeVars({ h: 142, c: 45, l: 20 });
+  // [what is asked for, what the answer calls it, the theme's name, hue, chroma]
+  const ASKED = [
+    ['a forest green theme', 'a dark green', 'Moss', 142, 45],
+    ['a deep sea theme', 'a deep blue', 'Deep Sea', 245, 60],
+    ['a warm copper theme', 'a dark copper brown', 'Copper', 50, 45],
+    ['a theme like red wine', 'a dark wine red', 'Merlot', 12, 60],
+    ['a lavender theme', 'a dark violet', 'Lavender', 300, 55],
+    ['a theme for a tropical lagoon', 'a dark turquoise', 'Lagoon', 195, 45],
+    ['a theme like old gold', 'a dark golden brown', 'Old Gold', 88, 45],
+    ['a raspberry pink theme', 'a dark raspberry pink', 'Raspberry', 350, 65],
+  ];
+  (function renderAsked() {
+    const [[asked, color, name, h, c]] = pick('asked', ASKED, 1, (x) => x[2]);
+    const vars = E.themeVars({ h, c, l: 20 });
     $('moss').innerHTML = ['950', '900', '800', '600', '400', '200']
       .map((s) => `<i style="background:${vars['--color-gray-' + s]}"></i>`).join('');
+    // Missing when the browser still has the page from before: it then keeps its own words
+    const say = (id, text) => { if ($(id)) $(id).textContent = text; };
+    say('asked', `Make me ${asked}`);
+    say('answered', `It's ${color} with frosted panels and a gradient behind them. Press Apply theme on the card to put it on.`);
+    say('asked-name', name);
   })();
 
   renderRamp();
@@ -401,17 +440,14 @@
 
   // ---- Catalog-driven pieces ----
 
-  const FX_PICKS = ['deep_ocean.js', 'firefly_meadow.js', 'constellation_map.js', 'ink_bloom.js', 'lava_lamp.js', 'retro_sun.js'];
-  const THEME_PICKS = ['Synthwave 1984', 'Bioluminescence', 'Project Singularity', 'Retro Terminal (CRT)'];
-
   function galleryLink(category, file) {
     return `gallery/#${category}?p=${encodeURIComponent(file)}`;
   }
 
   function renderFx() {
-    const all = catalog.canvasFx || [];
-    let picks = FX_PICKS.map((f) => all.find((x) => x.file === f)).filter(Boolean);
-    if (picks.length < 6) picks = picks.concat(all.filter((x) => !picks.includes(x)).slice(0, 6 - picks.length));
+    // Those that run in this browser, and one ASCII animation at most: there are many of them
+    const isAscii = (fx) => /ascii/i.test(fx.name);
+    const picks = pick('fx', (catalog.canvasFx || []).filter((x) => !UI.fxBlocked(x)), 6, (x) => x.file, (x, others) => !isAscii(x) || !others.some(isAscii));
     const grid = $('fx-grid');
     grid.innerHTML = picks.map((fx) =>
       `<div class="fx-tile">${UI.fxThumbHTML(fx)}<a class="fx-name" style="pointer-events:auto" href="${galleryLink('canvasFx', fx.file)}">${UI.esc(UI.displayName(fx))}</a></div>`
@@ -420,15 +456,14 @@
   }
 
   function renderGradients() {
-    $('grad-strip').innerHTML = (catalog.gradients || []).slice(0, 12).map((g) =>
+    $('grad-strip').innerHTML = pick('gradients', catalog.gradients || [], 12, (x) => x.file).map((g) =>
       `<a href="${galleryLink('gradients', g.file)}"><span class="grad" style="${UI.esc(UI.gradientStyle(g))}"></span>${UI.esc(g.name)}</a>`
     ).join('');
   }
 
   function renderThemePicks() {
-    const all = catalog.themes || [];
-    let picks = THEME_PICKS.map((n) => all.find((t) => t.name === n)).filter(Boolean);
-    if (picks.length < 4) picks = picks.concat(all.filter((x) => !picks.includes(x)).slice(0, 4 - picks.length));
+    // Each from another category
+    const picks = pick('themes', catalog.themes || [], 4, (x) => x.file, (x, others) => !others.some((o) => o.category === x.category));
     $('theme-picks').innerHTML = picks.map((t) => {
       const modes = UI.presentModes(t.modes);
       const first = modes[0] || 'dark';
