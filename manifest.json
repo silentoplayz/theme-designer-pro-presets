@@ -1,11 +1,11 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-30T14:55:19.550Z",
+  "generated": "2026-12-30T17:54:07.493Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.30.0",
     "date": "2026-12-30",
-    "code": "fe4ceef1e00416ee",
+    "code": "9310c8fc9235c68e",
     "earlier": [
       "06274812e8c83305",
       "242fe784a3e1275b",
@@ -19,7 +19,8 @@
       "acb156388333bf44",
       "bde14996fa4be723",
       "cb2d201bb553c569",
-      "cfc0ba7df72ffdee"
+      "cfc0ba7df72ffdee",
+      "fe4ceef1e00416ee"
     ]
   },
   "themes": {
@@ -73,9 +74,9 @@
     },
     "ascii_dragon": {
       "name": "ASCII Dragon",
-      "version": "1.0.2",
+      "version": "2.0.0",
       "author": "silentoplayz (G30)",
-      "description": "A celestial dragon drawn in characters winds through a sea of clouds under a full moon, chasing a flaming pearl, with jade scales, gold belly plates, a flame mane and whiskers, and a shimmer rippling down its length; the pearl follows the cursor, and a tap calls lightning down that the dragon lunges for. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
+      "description": "A dragon drawn in characters circles the page after a flaming pearl, past a full moon and over banks of cloud, the same behind every page and quiet enough to read on. Dark is a green-black night, Light is ink on paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_dragon.json",
       "file": "themes/ascii_dragon.json"
     },
@@ -487,6 +488,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lantern_festival.json",
       "file": "themes/lantern_festival.json"
     },
+    "ledger": {
+      "name": "Ledger",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Pale green account-book paper and blue-black ink in Light, the same desk by lamplight in Dark. A thin red margin line divides the sidebar from the page, and tables are ruled like a ledger's.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ledger.json",
+      "file": "themes/ledger.json"
+    },
     "lumina_aurora": {
       "name": "Lumina Aurora",
       "version": "2.0.0",
@@ -526,6 +535,14 @@
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json",
       "file": "themes/neo_tactical_archive_01.json"
+    },
+    "night_train": {
+      "name": "Night Train",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The view from a train window at night: low hills, a few lit houses and telegraph poles drift by at the bottom of the page, and the text is lit like a page under a reading lamp. In Light it is the same line on a foggy morning.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/night_train.json",
+      "file": "themes/night_train.json"
     },
     "obsidian": {
       "name": "Obsidian",
