@@ -588,7 +588,7 @@ p { text-wrap: pretty; }
 
 .dock {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(160px, 1fr) auto;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
   gap: 18px 28px;
   align-items: end;
   padding: 18px 20px 20px;
@@ -707,6 +707,7 @@ p { text-wrap: pretty; }
 
 .dock-note { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
 
+@media (max-width: 1000px) { .dock { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) {
   .dock { grid-template-columns: 1fr; gap: 16px; padding: 16px; }
   .dock-note { margin-left: 0; }
@@ -2098,7 +2099,7 @@ iframe { color-scheme: normal; }
 .seg button.is-on::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
 
 .range-light {
-  --track: linear-gradient(90deg, oklch(0.16 0.03 var(--studio-h, 265)), oklch(0.98 0.03 var(--studio-h, 265)));
+  --track: linear-gradient(90deg, oklch(0.16 0.03 var(--studio-h, var(--h))), oklch(0.98 0.03 var(--studio-h, var(--h))));
 }
 
 #randomize { justify-self: start; }

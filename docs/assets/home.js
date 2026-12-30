@@ -184,6 +184,7 @@
 
   const hue = $('hue');
   const chroma = $('chroma');
+  const lightness = $('lightness');
   const hueOut = $('hue-out');
   const chromaOut = $('chroma-out');
 
@@ -192,6 +193,8 @@
     chroma.value = state.c;
     hueOut.textContent = Math.round(state.h) + '°';
     chromaOut.textContent = (state.c / 1000).toFixed(3);
+    lightness.value = state.l;
+    $('lightness-out').textContent = Math.round(state.l) + '%';
   }
 
   // The Studio picks up where the demo leaves off
@@ -241,6 +244,8 @@
 
   hue.addEventListener('input', () => slide({ h: Number(hue.value) }));
   chroma.addEventListener('input', () => slide({ c: Number(chroma.value) }));
+  // The website has no lightness of its own, so nothing tells the shades further down about it
+  lightness.addEventListener('input', () => { slide({ l: Number(lightness.value) }); renderRamp(); });
   hue.addEventListener('change', () => onPalette(true));
   chroma.addEventListener('change', () => onPalette(true));
 

@@ -73,7 +73,8 @@ async function setUp(browser, base, size) {
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // 2152398850 is Firefox's number for a download that ended because the page was left
-  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|NS_ERROR|Failed to load resource|status=2152398850/.test(m.text())) errors.push(m.text()); });
+  // juggler is Playwright's own part of Firefox, which reports a worker whose page is reloaded while it loads
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|NS_ERROR|Failed to load resource|status=2152398850|chrome:\/\/juggler\//.test(m.text())) errors.push(m.text()); });
   await page.goto(base + 'studio/');
   // The Studio builds its first frame anew once its presets are there, so the
   // frame has to stay the same for a moment

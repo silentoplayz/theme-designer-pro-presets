@@ -21,6 +21,22 @@ module.exports = {
     t.is('the counts at first', first, first.map(([name]) => [name, String(counts[name])]));
     t.is('the counts with the catalog', await t.page.evaluate(() => window.__read()), first);
   },
+  async 'the Lightness slider changes the preview, the shades below and the link to the Studio, and Reset takes it back'(t) {
+    const p = t.page;
+    await p.goto(new URL('../', p.url()).href);
+    await p.waitForSelector('#demo-viewport iframe');
+    const frame = await t.mock();
+    const look = async () => [await frame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-base-900')), await p.locator('[data-step="900"]').evaluate((e) => e.style.background), await p.textContent('#lightness-out')];
+    const before = await look();
+    await p.locator('#lightness').fill('60');
+    await t.until('the preview', async () => (await look())[0] !== before[0] || 'the same');
+    const after = await look();
+    if (after[1] === before[1]) throw new Error('the shades are the same');
+    t.is('what it says', [before[2], after[2]], ['20%', '60%']);
+    if (!/[#&]l=60/.test(await p.getAttribute('#to-studio', 'href'))) throw new Error('the Studio does not hear of it: ' + await p.getAttribute('#to-studio', 'href'));
+    await p.click('#reset-hue');
+    await t.until('Reset', async () => (await look())[2] === '20%' && (await look())[1] === before[1] || String(await look()));
+  },
   async 'every reload shows other animations, gradients, themes and colors, and what is shown leads where it says'(t) {
     const p = t.page, home = new URL('../', p.url()).href;
     const look = async () => {

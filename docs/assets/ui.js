@@ -772,7 +772,13 @@
     }
     const leave = () => close(false);
     const outside = (e) => { if (!list.contains(e.target) && e.target !== select) close(false); };
-    const scrolled = (e) => { if (e.target !== list) close(false); };
+    // It goes along with its button, for one reached by Tab still scrolls into sight as the list opens
+    const scrolled = (e) => {
+      if (e.target === list) return;
+      const { top, bottom } = select.getBoundingClientRect();
+      if (bottom < 0 || top > innerHeight) close(false);
+      else place();
+    };
 
     function choose(row) {
       const index = Number(row.dataset.index), isNew = index !== select.selectedIndex;
@@ -780,6 +786,24 @@
       if (!isNew) return;
       select.selectedIndex = index;
       ['input', 'change'].forEach((type) => select.dispatchEvent(new Event(type, { bubbles: true })));
+    }
+
+    // Below the button, or above it where there is more room. The page is zoomed on large screens,
+    // and what is measured is not
+    function place() {
+      const at = select.getBoundingClientRect(), gap = 6, edge = 12;
+      const zoom = select.offsetWidth ? at.width / select.offsetWidth : 1;
+      list.style.zoom = zoom;
+      list.style.minWidth = `${at.width / zoom}px`;
+      const below = innerHeight - at.bottom - gap - edge, above = at.top - gap - edge;
+      const isUp = below < Math.min(list.offsetHeight * zoom, 220) && above > below;
+      list.style.maxHeight = `${Math.min(380, (isUp ? above : below) / zoom)}px`;
+      list.classList.toggle('up', isUp);
+      const { width, height } = list.getBoundingClientRect();
+      // A wider one ends where a button on the right side ends
+      const left = at.left > innerWidth / 2 ? at.right - width : at.left;
+      list.style.left = `${Math.max(edge, Math.min(left, innerWidth - edge - width)) / zoom}px`;
+      list.style.top = `${(isUp ? at.top - gap - height : at.bottom + gap) / zoom}px`;
     }
 
     function open() {
@@ -794,21 +818,7 @@
       document.body.appendChild(list);
       select.classList.add('is-open');
 
-      // Below the button, or above it where there is more room. The page is zoomed on large screens,
-      // and what is measured is not
-      const at = select.getBoundingClientRect(), gap = 6, edge = 12;
-      const zoom = select.offsetWidth ? at.width / select.offsetWidth : 1;
-      list.style.zoom = zoom;
-      list.style.minWidth = `${at.width / zoom}px`;
-      const below = innerHeight - at.bottom - gap - edge, above = at.top - gap - edge;
-      const isUp = below < Math.min(list.offsetHeight * zoom, 220) && above > below;
-      list.style.maxHeight = `${Math.min(380, (isUp ? above : below) / zoom)}px`;
-      list.classList.toggle('up', isUp);
-      const { width, height } = list.getBoundingClientRect();
-      // A wider one ends where a button on the right side ends
-      const left = at.left > innerWidth / 2 ? at.right - width : at.left;
-      list.style.left = `${Math.max(edge, Math.min(left, innerWidth - edge - width)) / zoom}px`;
-      list.style.top = `${(isUp ? at.top - gap - height : at.bottom + gap) / zoom}px`;
+      place();
 
       list.addEventListener('pointermove', (e) => mark(e.target.closest('[role="option"]:not([aria-disabled])'), false));
       list.addEventListener('click', (e) => {

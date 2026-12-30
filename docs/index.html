@@ -106,6 +106,10 @@
                 <span class="field-label">Chroma <output id="chroma-out">0.024</output></span>
                 <input class="range range-chroma" id="chroma" type="range" min="0" max="80" step="1" value="24">
               </label>
+              <label class="field">
+                <span class="field-label">Lightness <output id="lightness-out">20%</output></span>
+                <input class="range range-light" id="lightness" type="range" min="0" max="100" step="1" value="20">
+              </label>
               <div class="field">
                 <span class="field-label">Mode</span>
                 <div class="seg" id="mode-seg" role="group" aria-label="Mode">
@@ -116,7 +120,7 @@
               <div class="dock-row-2">
                 <span class="field-label" style="margin-right:4px">Background</span>
                 <div class="chips" id="bg-chips" role="group" aria-label="Background"></div>
-                <span class="dock-note">The sliders recolor this page too. <button type="button" class="chip" id="reset-hue" aria-label="Reset hue and chroma" style="height:26px;margin-left:6px">Reset</button> <a class="chip" id="to-studio" href="studio/" style="height:26px">Continue in the Studio →</a></span>
+                <span class="dock-note">Hue and chroma recolor this page too. <button type="button" class="chip" id="reset-hue" aria-label="Reset the sliders" style="height:26px;margin-left:6px">Reset</button> <a class="chip" id="to-studio" href="studio/" style="height:26px">Continue in the Studio →</a></span>
               </div>
             </div>
           </div>
