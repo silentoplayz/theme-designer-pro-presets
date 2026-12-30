@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { followsTheme } = require('./canvas-script');
+const { LISTS, categoryOf } = require('./theme-categories');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -98,6 +99,7 @@ function buildThemes() {
       description: data.description || '',
       author: data.author || '',
       version: data.version || '0.0.0',
+      category: categoryOf(file),
       dateAdded: getDateAdded(`themes/${file}`),
       modes: {},
       importUrl: `${RAW_BASE}/themes/${file}`,
@@ -122,6 +124,7 @@ function buildThemes() {
     // Strip empty optional fields for cleaner output
     if (!entry.description) delete entry.description;
     if (!entry.author) delete entry.author;
+    if (!entry.category) delete entry.category;
 
     themes.push(entry);
   }
@@ -263,6 +266,7 @@ function buildBundles() {
 const catalog = {
   repo: REPO_URL,
   rawBase: RAW_BASE,
+  themeCategories: LISTS.map(([name]) => name),
   themes: buildThemes(),
   canvasFx: buildCanvasFx(),
   gradients: buildGradients(),

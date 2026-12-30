@@ -59,4 +59,32 @@ module.exports = {
       return JSON.stringify(got) === '["light","1.3x","20.8px"]' || got;
     });
   },
+  async 'themes are sorted into categories, which go together with search and filter and into the address'(t) {
+    const url = new URL('../gallery/', t.page.url()).href, p = t.page;
+    await p.goto(url);
+    await p.waitForSelector('#kinds .chip');
+    const catalog = await p.evaluate(() => window.TDPUI.loadCatalog()), of = (kind) => catalog.themes.filter((x) => x.category === kind);
+    const cards = () => p.locator('#grid .card').count(), pressed = () => p.locator('#kinds [aria-pressed="true"]').evaluateAll((all) => all.map((x) => x.dataset.kind));
+    t.is('the buttons', await p.locator('#kinds .chip').evaluateAll((all) => all.map((x) => x.textContent.trim())), [`All ${catalog.themes.length}`, ...catalog.themeCategories.map((k) => `${k} ${of(k).length}`)]);
+    t.is('at first', [await cards(), await pressed()], [catalog.themes.length, ['']]);
+    await p.click('#kinds [data-kind="Calm"]');
+    t.is('Calm', [await cards(), await pressed(), await p.evaluate(() => location.hash)], [of('Calm').length, ['Calm'], '#themes?kind=Calm']);
+    t.is('each card says so', await p.locator('#grid .card-meta .badge:first-child').evaluateAll((all) => [...new Set(all.map((x) => x.textContent))]), ['Calm']);
+    await p.fill('#search', 'ledger');
+    await p.waitForFunction(() => document.querySelectorAll('#grid .card').length === 1);
+    await p.click('#filters [data-filter="canvas-fx"]');
+    t.is('nothing left', [await cards(), await p.isVisible('#empty')], [0, true]);
+    await p.click('#clear-search');
+    t.is('all again', [await cards(), await pressed()], [catalog.themes.length, ['']]);
+    // The other tabs have none
+    await p.click('.cat[data-category="gradients"]');
+    t.is('for gradients', [await p.isVisible('#kinds'), await p.evaluate(() => location.hash)], [false, '#gradients']);
+    // A shared link opens with it, and one to a category that is gone shows all
+    for (const [kind, count] of [['ASCII', of('ASCII').length], ['Gone', catalog.themes.length]]) {
+      await p.goto('about:blank');
+      await p.goto(`${url}#themes?kind=${kind}`);
+      await p.waitForSelector('#grid .card');
+      t.is(`a link to ${kind}`, [await cards(), await pressed()], [count, [kind === 'Gone' ? '' : kind]]);
+    }
+  },
 };

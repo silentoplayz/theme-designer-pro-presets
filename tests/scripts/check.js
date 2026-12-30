@@ -22,6 +22,7 @@ const { ROOT, Shared } = require('../previews/designer.js');
 const { prepare } = require(path.join(ROOT, 'scripts/process-submission.js'));
 const { checkTheme } = require(path.join(ROOT, 'scripts/checks.js'));
 const { followsTheme } = require(path.join(ROOT, 'scripts/canvas-script.js'));
+const { LISTS, categoryOf } = require(path.join(ROOT, 'scripts/theme-categories.js'));
 
 let failed = 0, done = 0;
 function test(name, run) {
@@ -256,6 +257,13 @@ test('the manifest names the newest event function, and those published before u
     fs.rmSync(root, { recursive: true });
   }
   assert.match(fs.readFileSync(path.join(ROOT, '.github/workflows/build-bundles.yml'), 'utf8'), /- 'event-function\/theme_designer_pro_event\.py'/);
+});
+
+test('the gallery\'s categories name each theme once, and only themes that exist', () => {
+  const listed = LISTS.flatMap(([, files]) => files), there = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+  assert.deepEqual(listed.filter((f, i) => listed.indexOf(f) !== i), [], 'twice');
+  assert.deepEqual(listed.filter((f) => !there.includes(f)), [], 'no such theme');
+  assert.deepEqual([categoryOf('ledger.json'), categoryOf('night_train.json'), categoryOf('ascii_dragon.json'), categoryOf('just_submitted.json')], ['Calm', 'Scenic', 'ASCII', null]);
 });
 
 console.log(failed ? `\n❌ Scripts: ${failed} of ${done} checks failed` : `✅ Scripts: ${done} checks passed`);

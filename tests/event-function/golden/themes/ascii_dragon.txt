@@ -1,11 +1,13 @@
 # themes/ascii_dragon.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 18eaa5e5b804
-dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+sha256 7fe72761f68d
+dark: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+light: added from DEFAULT_MODE_DATA: gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+dark.locks: added {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}
+light.locks: added {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}
+oled: added {"h": 172, "c": 14, "l": 0, "overrides": {"--color-gray-50": "#f6f9f4", "--color-gray-100": "#e8ece7", "--color-gray-200": "#dde3dd", "--color-gray-300": "#c8d0ca", "--color-gray-400": "#bcc7c0", "--color-gray-500": "#b4c2ba", "--color-gray-600": "#899891", "--color-gray-700": "#4d5c56", "--color-gray-800": "#2b3934", "--color-gray-850": "#1e2b27", "--color-gray-900": "#0d1513", "--color-gray-950": "#060d0b"}, "locks": {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}, "paletteEnabled": true, "accent": "#66cba8", "accent2": "#3f8a72", "accent3": "#f28a45", "accentsInApp": true, "customCSS": "<1579 chars, sha256 374d10555da4>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<20432 chars, sha256 fb750cdd44b6>", "manualOverrides": "--app-base-0: #fbfcf9;\n--app-base-1000: #030605;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 90, "c": 16, "l": 20, "overrides": {"--color-gray-50": "#f3efe5", "--color-gray-100": "#ebe6da", "--color-gray-200": "#e0dbce", "--color-gray-300": "#cac5b8", "--color-gray-400": "#636357", "--color-gray-500": "#55584d", "--color-gray-600": "#495148", "--color-gray-700": "#3b463e", "--color-gray-800": "#26312c", "--color-gray-850": "#1c2722", "--color-gray-900": "#101916", "--color-gray-950": "#080f0c"}, "locks": {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}, "paletteEnabled": true, "accent": "#195c4a", "accent2": "#4d8a75", "accent3": "#c43e1c", "accentsInApp": true, "customCSS": "<1435 chars, sha256 8ad9d54188c8>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<20432 chars, sha256 fb750cdd44b6>", "manualOverrides": "--app-base-0: #faf7ef;\n--app-base-1000: #020504;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -18,22 +20,22 @@ true
 /*[OWUI_PAL_LIGHT_START]*/
 /* --- LIGHT MODE VARIABLES --- */
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]):not([style*="--app-bg"]) {
-  --app-base-0: #050712 !important;
-  --app-base-50: #0a0e24 !important;
-  --app-base-100: #0e142e !important;
-  --app-base-200: #151c3e !important;
-  --app-base-300: #252e5c !important;
-  --app-base-400: #36407a !important;
-  --app-base-500: #757ead !important;
-  --app-base-600: #9ba3cc !important;
-  --app-base-700: #b4bce0 !important;
-  --app-base-800: #cbd1eb !important;
-  --app-base-850: #dde0f3 !important;
-  --app-base-900: #eef0fb !important;
-  --app-base-950: #f5f6fd !important;
-  --app-base-1000: #f6f8fd !important;
-  --app-bg: #050712 !important;
-  --app-fg: #f6f8fd !important;
+  --app-base-0: #faf7ef !important;
+  --app-base-50: #f3efe5 !important;
+  --app-base-100: #ebe6da !important;
+  --app-base-200: #e0dbce !important;
+  --app-base-300: #cac5b8 !important;
+  --app-base-400: #636357 !important;
+  --app-base-500: #55584d !important;
+  --app-base-600: #495148 !important;
+  --app-base-700: #3b463e !important;
+  --app-base-800: #26312c !important;
+  --app-base-850: #1c2722 !important;
+  --app-base-900: #101916 !important;
+  --app-base-950: #080f0c !important;
+  --app-base-1000: #020504 !important;
+  --app-bg: #faf7ef !important;
+  --app-fg: #020504 !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
   --color-gray-200: var(--app-base-200) !important;
@@ -48,28 +50,28 @@ true
   --color-gray-950: var(--app-base-950) !important;
 }
 :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-  --tdp-accent: #f5c542 !important;
-  --tdp-accent-2: #2a3f8a !important;
-  --tdp-accent-3: #3fd6a0 !important;
+  --tdp-accent: #195c4a !important;
+  --tdp-accent-2: #4d8a75 !important;
+  --tdp-accent-3: #c43e1c !important;
 }
 @media (prefers-color-scheme: light) {
   html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
-    --app-base-0: #050712 !important;
-    --app-base-50: #0a0e24 !important;
-    --app-base-100: #0e142e !important;
-    --app-base-200: #151c3e !important;
-    --app-base-300: #252e5c !important;
-    --app-base-400: #36407a !important;
-    --app-base-500: #757ead !important;
-    --app-base-600: #9ba3cc !important;
-    --app-base-700: #b4bce0 !important;
-    --app-base-800: #cbd1eb !important;
-    --app-base-850: #dde0f3 !important;
-    --app-base-900: #eef0fb !important;
-    --app-base-950: #f5f6fd !important;
-    --app-base-1000: #f6f8fd !important;
-    --app-bg: #050712 !important;
-    --app-fg: #f6f8fd !important;
+    --app-base-0: #faf7ef !important;
+    --app-base-50: #f3efe5 !important;
+    --app-base-100: #ebe6da !important;
+    --app-base-200: #e0dbce !important;
+    --app-base-300: #cac5b8 !important;
+    --app-base-400: #636357 !important;
+    --app-base-500: #55584d !important;
+    --app-base-600: #495148 !important;
+    --app-base-700: #3b463e !important;
+    --app-base-800: #26312c !important;
+    --app-base-850: #1c2722 !important;
+    --app-base-900: #101916 !important;
+    --app-base-950: #080f0c !important;
+    --app-base-1000: #020504 !important;
+    --app-bg: #faf7ef !important;
+    --app-fg: #020504 !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
     --color-gray-200: var(--app-base-200) !important;
@@ -84,44 +86,116 @@ true
     --color-gray-950: var(--app-base-950) !important;
   }
   html[data-theme="system"], :root[data-theme="system"] {
-    --tdp-accent: #f5c542 !important;
-    --tdp-accent-2: #2a3f8a !important;
-    --tdp-accent-3: #3fd6a0 !important;
+    --tdp-accent: #195c4a !important;
+    --tdp-accent-2: #4d8a75 !important;
+    --tdp-accent-3: #c43e1c !important;
   }
+}
+/* --- LIGHT MODE ACCENTS --- */
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #fff !important;
+}
+@supports (color: oklch(from red l c h)) {
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+@media (prefers-color-scheme: light) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #fff !important;
+}
+@supports (color: oklch(from red l c h)) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], html[data-theme="system"] :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), html[data-theme="system"] :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+
 }
 
 /*[OWUI_PAL_LIGHT_END]*/
-/* --- LIGHT MODE MANUAL OVERRIDES --- */
-:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-  --color-white: #050712 !important;
-  --color-black: #f6f8fd !important;
-}
-@media (prefers-color-scheme: light) {
-  html[data-theme="system"], :root[data-theme="system"] {
-    --color-white: #050712 !important;
-    --color-black: #f6f8fd !important;
-  }
-}
-
 /*[OWUI_PAL_DARK_START]*/
 /* --- DARK MODE VARIABLES --- */
 html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-theme="dark"]:not([style*="--app-bg"]) {
-  --app-base-0: #f6f8fd !important;
-  --app-base-50: #f5f6fd !important;
-  --app-base-100: #eef0fb !important;
-  --app-base-200: #dde0f3 !important;
-  --app-base-300: #cbd1eb !important;
-  --app-base-400: #b4bce0 !important;
-  --app-base-500: #9ba3cc !important;
-  --app-base-600: #757ead !important;
-  --app-base-700: #36407a !important;
-  --app-base-800: #252e5c !important;
-  --app-base-850: #151c3e !important;
-  --app-base-900: #0e142e !important;
-  --app-base-950: #0a0e24 !important;
-  --app-base-1000: #050712 !important;
-  --app-bg: #0e142e !important;
-  --app-fg: #f6f8fd !important;
+  --app-base-0: #fbfcf9 !important;
+  --app-base-50: #f6f9f4 !important;
+  --app-base-100: #e8ece7 !important;
+  --app-base-200: #dde3dd !important;
+  --app-base-300: #c8d0ca !important;
+  --app-base-400: #bcc7c0 !important;
+  --app-base-500: #b4c2ba !important;
+  --app-base-600: #899891 !important;
+  --app-base-700: #4d5c56 !important;
+  --app-base-800: #2b3934 !important;
+  --app-base-850: #1e2b27 !important;
+  --app-base-900: #0d1513 !important;
+  --app-base-950: #060d0b !important;
+  --app-base-1000: #030605 !important;
+  --app-bg: #0d1513 !important;
+  --app-fg: #fbfcf9 !important;
   --color-gray-50: var(--app-base-50) !important;
   --color-gray-100: var(--app-base-100) !important;
   --color-gray-200: var(--app-base-200) !important;
@@ -136,28 +210,28 @@ html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-them
   --color-gray-950: var(--app-base-950) !important;
 }
 html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-  --tdp-accent: #f5c542 !important;
-  --tdp-accent-2: #2a3f8a !important;
-  --tdp-accent-3: #3fd6a0 !important;
+  --tdp-accent: #66cba8 !important;
+  --tdp-accent-2: #3f8a72 !important;
+  --tdp-accent-3: #f28a45 !important;
 }
 @media (prefers-color-scheme: dark) {
   html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
-    --app-base-0: #f6f8fd !important;
-    --app-base-50: #f5f6fd !important;
-    --app-base-100: #eef0fb !important;
-    --app-base-200: #dde0f3 !important;
-    --app-base-300: #cbd1eb !important;
-    --app-base-400: #b4bce0 !important;
-    --app-base-500: #9ba3cc !important;
-    --app-base-600: #757ead !important;
-    --app-base-700: #36407a !important;
-    --app-base-800: #252e5c !important;
-    --app-base-850: #151c3e !important;
-    --app-base-900: #0e142e !important;
-    --app-base-950: #0a0e24 !important;
-    --app-base-1000: #050712 !important;
-    --app-bg: #0e142e !important;
-    --app-fg: #f6f8fd !important;
+    --app-base-0: #fbfcf9 !important;
+    --app-base-50: #f6f9f4 !important;
+    --app-base-100: #e8ece7 !important;
+    --app-base-200: #dde3dd !important;
+    --app-base-300: #c8d0ca !important;
+    --app-base-400: #bcc7c0 !important;
+    --app-base-500: #b4c2ba !important;
+    --app-base-600: #899891 !important;
+    --app-base-700: #4d5c56 !important;
+    --app-base-800: #2b3934 !important;
+    --app-base-850: #1e2b27 !important;
+    --app-base-900: #0d1513 !important;
+    --app-base-950: #060d0b !important;
+    --app-base-1000: #030605 !important;
+    --app-bg: #0d1513 !important;
+    --app-fg: #fbfcf9 !important;
     --color-gray-50: var(--app-base-50) !important;
     --color-gray-100: var(--app-base-100) !important;
     --color-gray-200: var(--app-base-200) !important;
@@ -172,25 +246,97 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
     --color-gray-950: var(--app-base-950) !important;
   }
   html[data-theme="system"], :root[data-theme="system"] {
-    --tdp-accent: #f5c542 !important;
-    --tdp-accent-2: #2a3f8a !important;
-    --tdp-accent-3: #3fd6a0 !important;
+    --tdp-accent: #66cba8 !important;
+    --tdp-accent-2: #3f8a72 !important;
+    --tdp-accent-3: #f28a45 !important;
   }
+}
+/* --- DARK MODE ACCENTS --- */
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #000 !important;
+}
+@supports (color: oklch(from red l c h)) {
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+@media (prefers-color-scheme: dark) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #000 !important;
+}
+@supports (color: oklch(from red l c h)) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], html[data-theme="system"] :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), html[data-theme="system"] :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+
 }
 
 /*[OWUI_PAL_DARK_END]*/
-/* --- DARK MODE MANUAL OVERRIDES --- */
-html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-  --color-white: #f6f8fd !important;
-  --color-black: #050712 !important;
-}
-@media (prefers-color-scheme: dark) {
-  html[data-theme="system"], :root[data-theme="system"] {
-    --color-white: #f6f8fd !important;
-    --color-black: #050712 !important;
-  }
-}
-
 /*[OWUI_VARS_END]*/
 
 
@@ -204,47 +350,52 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 
 
 #=# designer: generateThemeSections custom
-@shared d1db72b67f73
+@shared 75a06ba472fb
 
 #=# designer: generateCoreCSS
 = vars + structural + gradient + custom
 
 #=# designer: dark mode
 _shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#f5c542", "--tdp-accent-2": "#2a3f8a", "--tdp-accent-3": "#3fd6a0"}
-contrast Main text on background: #f5f6fd on #0e142e = 16.82 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b4bce0 on #0e142e = 9.68 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5f6fd on #151c3e = 15.37 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5f6fd on #0a0e24 = 17.69 (aaa true, aa true, aaLarge true)
+accentVars: {"--tdp-accent": "#66cba8", "--tdp-accent-2": "#3f8a72", "--tdp-accent-3": "#f28a45"}
+contrast Main text on background: #f6f9f4 on #0d1513 = 17.44 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #bcc7c0 on #0d1513 = 10.64 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #f6f9f4 on #1e2b27 = 13.83 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #f6f9f4 on #060d0b = 18.48 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
-parseSettings: line 27 at 21 len 5 PAUSED bool false label "Paused" section "" hint "hold the scene still, as the original's Pause"
-parseSettings: line 28 at 21 len 2 FPS number 30 10..60 step 1 label "Fps" section "" hint "frames a second; the original draws 30 (10-60)"
-parseSettings: line 29 at 21 len 1 TIME_SCALE number 1 0.25..3 step 0.01 label "Time scale" section "" hint "how fast the scene moves (0.25-3)"
-parseSettings: line 30 at 21 len 2 CELL_SIZE number 14 8..24 step 1 label "Cell size" section "" hint "height of one character cell in px, as the original (8-24)"
-parseSettings: line 31 at 21 len 3 MAX_DPR number 1.5 1..2 step 0.01 label "Max dpr" section "" hint "sharpest pixel ratio drawn; the original stops at 1.5 (1-2)"
-parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Center calm" section "" hint "how much solid shapes dissolve behind the chat; 1 is the original (0-1)"
-parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
-parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
-parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
+parseSettings: line 10 at 17 len 1 STRENGTH number 1 0.2..2 step 0.01 label "Strength" section "" hint "how strongly everything shows (0.2-2)"
+parseSettings: line 11 at 14 len 1 SPEED number 1 0..3 step 1 label "Speed" section "" hint "how fast the dragon swims (0-3)"
+parseSettings: line 12 at 13 len 4 HOLD number 0.55 0..1 step 0.01 label "Hold" section "" hint "how long a cell keeps its character while the dragon moves under it (0-1)"
+parseSettings: line 13 at 20 len 1 DRAGON_SIZE number 1 0.6..1.5 step 0.001 label "Dragon size" section "" hint "how thick the dragon is (0.6-1.5)"
+parseSettings: line 14 at 15 len 4 LENGTH number 0.66 0.3..0.85 step 0.001 label "Length" section "" hint "how much of its ring the dragon fills (0.3-0.85)"
+parseSettings: line 15 at 13 len 1 CELL number 1 0.7..1.5 step 0.001 label "Cell" section "" hint "how large the characters are (0.7-1.5)"
+parseSettings: line 16 at 16 len 2 MAX_FPS number 15 5..30 step 1 label "Max fps" section "" hint "drawings a second (5-30)"
+parseSettings: line 17 at 18 len 4 SHOW_MOON bool true label "Show moon" section "" hint "the full moon"
+parseSettings: line 18 at 15 len 1 CLOUDS number 1 0..1 step 1 label "Clouds" section "" hint "how strongly the clouds show (0-1)"
+parseSettings: line 19 at 16 len 3 SIDEBAR number 245 0..400 step 1 label "Sidebar" section "" hint "room at the left for an open sidebar, kept free also when it is closed (0-400)"
+parseSettings: line 20 at 17 len 3 RICHNESS number 1.6 1..2 step 0.01 label "Richness" section "" hint "how much richer than the theme's accents its colors are (1-2)"
+parseSettings: line 21 at 21 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
+parseSettings: line 22 at 19 len 9 BODY_COLOR color "#5fb89a" quote ' label "Body color" section "" hint "the dragon without FOLLOW_THEME"
+parseSettings: line 23 at 19 len 9 PALE_COLOR color "#b9c4bd" quote ' label "Pale color" section "" hint "mane, moon and clouds without it"
+parseSettings: line 24 at 20 len 9 PEARL_COLOR color "#f0894a" quote ' label "Pearl color" section "" hint "the pearl without it"
 
 #=# designer: light mode
-@shared 36b2aedb8269
+@shared e54798ed5e64
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#f5c542", "--tdp-accent-2": "#2a3f8a", "--tdp-accent-3": "#3fd6a0"}
-contrast Main text on background: #f5f6fd on #0e142e = 16.82 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b4bce0 on #0e142e = 9.68 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5f6fd on #151c3e = 15.37 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5f6fd on #0a0e24 = 17.69 (aaa true, aa true, aaLarge true)
+accentVars: {"--tdp-accent": "#66cba8", "--tdp-accent-2": "#3f8a72", "--tdp-accent-3": "#f28a45"}
+contrast Main text on background: #f6f9f4 on #0d1513 = 17.44 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #bcc7c0 on #0d1513 = 10.64 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #f6f9f4 on #1e2b27 = 13.83 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #f6f9f4 on #060d0b = 18.48 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
 #=# designer: her mode
-@shared 36b2aedb8269
+@shared e54798ed5e64
 
 #=# python: _css_balanced
 css True, custom section True
@@ -373,8 +524,8 @@ data-theme 'light', class 'light'
 #=# bootloader: enforceTheme every valve flipped, /auth, dark, sections
 data-theme 'dark', class 'dark'
 /theme.css, changed:
-- lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-666 (590): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 1-157 (157): '/*[OWUI_VARS_START]*/' .. 'html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-pro'
+- lines 159-484 (326): '}' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

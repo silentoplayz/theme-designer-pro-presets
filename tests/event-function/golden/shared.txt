@@ -22,6 +22,16 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# 097291f84c41
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#24507e", "--tdp-accent-2": "#6f9450", "--tdp-accent-3": "#7d9468"}
+contrast Main text on background: #091224 on #e6edda = 15.57 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3e4f5f on #e6edda = 7.03 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #091224 on #d6e0cc = 13.70 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #091224 on #e6edda = 15.57 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+
 #=# 0fd3e8e0a112
 each mode's customCSS, changed:
 - lines 1-1 (1): ':root {' .. ':root {'
@@ -137,17 +147,6 @@ contrast Main text on background: #f2f8f7 on #0b1826 = 16.66 (aaa true, aa true,
 contrast Muted text on background: #92adb2 on #0b1826 = 7.54 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #f2f8f7 on #0f1e2e = 15.69 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #f2f8f7 on #0b1826 = 16.66 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 36b2aedb8269
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#f5c542", "--tdp-accent-2": "#2a3f8a", "--tdp-accent-3": "#3fd6a0"}
-contrast Main text on background: #f5f6fd on #0a0e24 = 17.69 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9ba3cc on #0a0e24 = 7.72 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5f6fd on #0e142e = 16.82 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5f6fd on #0a0e24 = 17.69 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -293,6 +292,16 @@ her.themeShowAuth: true -> false
 her.customCssShowAuth: true -> false
 her.canvasShowAuth: true -> false
 _hiddenBackgrounds.auth: removed
+
+#=# 510923a1bc61
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#c69c50", "--tdp-accent-2": "#b0935a", "--tdp-accent-3": "#a08a58"}
+contrast Main text on background: #eee8d5 on #0f2119 = 13.69 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b8b099 on #0f2119 = 7.75 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #eee8d5 on #1a2d24 = 11.86 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #eee8d5 on #081711 = 15.02 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
 
 #=# 5e687c90ef57
 _shippedVars: 0 overridden, defaults false
@@ -442,6 +451,44 @@ html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-
 /*[OWUI_STRUCTURAL_END]*/
 
 
+#=# 75a06ba472fb
+each mode's customCSS, changed:
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: light) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: dark) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
+
 #=# 813b46023145
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#f2cf5b", "--tdp-accent-2": "#3b6cbc", "--tdp-accent-3": "#f4cf4e"}
@@ -525,6 +572,17 @@ contrast Main text on background: #151a20 on #fdf6f0 = 16.34 (aaa true, aa true,
 contrast Muted text on background: #49555f on #fdf6f0 = 7.14 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #151a20 on #f0e4db = 14.02 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #151a20 on #fdf6f0 = 16.34 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# a0b55e0971b9
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#95580c", "--tdp-accent-2": "#5c8294", "--tdp-accent-3": "#6b8b99"}
+contrast Main text on background: #0d161b on #eff3f4 = 16.38 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #404e54 on #eff3f4 = 7.72 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d161b on #d6dee1 = 13.41 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d161b on #eff3f4 = 16.38 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -729,60 +787,6 @@ each mode's customCSS, changed:
 + }
 + 
 
-#=# d1db72b67f73
-each mode's customCSS, changed:
-- lines 1-1 (1): ':root {' .. ':root {'
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-+ & {
-- lines 84-84 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 122-122 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: light) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 205-205 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 243-243 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-+ & {
-- lines 326-326 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 329-329 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: dark) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 412-412 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
-
 #=# d49f176f7b9c
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#d5e59d", "--tdp-accent-2": "#1b493a", "--tdp-accent-3": "#d6df9c"}
@@ -857,6 +861,17 @@ contrast Muted text on background: #a5afca on #0d1224 = 8.49 (aaa true, aa true,
 contrast Main text on elevated surfaces: #f4f6fc on #141a2e = 15.97 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #f4f6fc on #0d1224 = 17.21 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# e54798ed5e64
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#195c4a", "--tdp-accent-2": "#4d8a75", "--tdp-accent-3": "#c43e1c"}
+contrast Main text on background: #080f0c on #f3efe5 = 16.87 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #495148 on #f3efe5 = 7.16 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #080f0c on #ebe6da = 15.56 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #080f0c on #f3efe5 = 16.87 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 

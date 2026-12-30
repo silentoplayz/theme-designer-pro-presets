@@ -1681,6 +1681,9 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 
 /* Filter chips row (themes) */
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.g-kinds { padding-top: 22px; }
+.g-kinds:not(.hidden) + .g-sub { padding-top: 10px; }
+.g-kinds .chip { font-size: 0.92rem; }
 
 /* ---------- Detail drawer ---------- */
 

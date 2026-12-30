@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { checkSchema, checkCanvasScript, checkTheme } = require('./checks');
+const { categoryOf } = require('./theme-categories');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -125,6 +126,7 @@ function validateThemes() {
     }
 
     check(f, (report) => checkTheme(f, data, seenNames, report));
+    if (!categoryOf(f)) warn(f, 'has no category in the gallery yet. Add it to scripts/theme-categories.js');
   }
 }
 

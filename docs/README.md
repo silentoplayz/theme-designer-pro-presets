@@ -54,7 +54,7 @@ npm run build:badges  # the counts on the Home page
 |---|---|
 | `index.html` | The home page: live demo, features, install steps. Also forwards old gallery links (`/#canvasFx?q=…`) to the gallery. |
 | `studio/index.html` | The Studio: a palette for each mode, a background made of a gradient, a Canvas FX animation or both, the gradient builder, the animation's own settings, Surfaces, a live preview, and a theme file to download or copy |
-| `gallery/index.html` | The preset gallery: type tabs, search, sort, filters, the detail drawer and the full-screen preview |
+| `gallery/index.html` | The preset gallery: type tabs, categories of themes, search, sort, filters, the detail drawer and the full-screen preview |
 | `docs/index.html` | The documentation: the repository's own Markdown files, with a table of contents and a filter |
 | `assets/site.css` | All styling for every page. `--zoom` makes the pages larger where there is room: 20% from 1536 px of width, in the Studio from 1920 |
 | `assets/fonts.css`, `assets/fonts/` | The website's fonts, each with its license |
@@ -111,6 +111,7 @@ The gallery keeps its state in the address, so any view can be shared:
 
 ```
 gallery/#canvasFx?q=aurora&sort=newest
+gallery/#themes?kind=Calm                    ← one category of themes
 gallery/#themes?filter=canvas-fx
 gallery/#gradients?p=electric_aurora.json     ← opens that preset's details
 ```

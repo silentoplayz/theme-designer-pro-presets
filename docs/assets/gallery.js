@@ -1,6 +1,7 @@
 /* Theme Designer Pro site: preset gallery.
    URL state lives in the hash, in the same format as v1 so old links work:
-   #category?q=search&filter=value&sort=value&p=file */
+   #category?q=search&kind=value&filter=value&sort=value&p=file
+   There, category is the tab, and kind a category of themes, such as Calm */
 (function () {
   'use strict';
 
@@ -31,7 +32,7 @@
     overrides: 'hasOverrides',
   };
 
-  const state = { category: 'themes', q: '', filter: 'all', sort: 'name-asc', p: null };
+  const state = { category: 'themes', q: '', kind: '', filter: 'all', sort: 'name-asc', p: null };
   let catalog = null;
   let visible = [];
 
@@ -39,6 +40,7 @@
   const search = $('search');
   const sort = $('sort');
   const filters = $('filters');
+  const kinds = $('kinds');
   const drawer = $('drawer');
   const drawerContent = $('drawer-content');
 
@@ -50,6 +52,7 @@
     state.category = CATEGORIES.includes(cat) ? cat : 'themes';
     const params = new URLSearchParams(qs || '');
     state.q = params.get('q') || '';
+    state.kind = params.get('kind') || '';
     state.filter = FILTERS[params.get('filter')] ? params.get('filter') : 'all';
     state.sort = ['name-asc', 'name-desc', 'newest', 'oldest'].includes(params.get('sort')) ? params.get('sort') : 'name-asc';
     state.p = params.get('p');
@@ -58,6 +61,7 @@
   function hashFor(p) {
     const params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
+    if (state.category === 'themes' && state.kind) params.set('kind', state.kind);
     if (state.filter !== 'all') params.set('filter', state.filter);
     if (state.sort !== 'name-asc') params.set('sort', state.sort);
     if (p) params.set('p', p);
@@ -71,6 +75,17 @@
 
   // ---- Filtering ----
 
+  // One button for each category of themes, in the catalog's order
+  function drawKinds() {
+    const names = catalog.themeCategories || [];
+    if (!names.includes(state.kind)) state.kind = '';  // an old link, or a typing mistake
+    kinds.innerHTML = ['', ...names].map((name) => {
+      const count = name ? catalog.themes.filter((t) => t.category === name).length : catalog.themes.length;
+      return `<button type="button" class="chip" data-kind="${UI.esc(name)}">${UI.esc(name || 'All')} <span class="chip-count">${count}</span></button>`;
+    }).join('');
+    syncControls();
+  }
+
   function items() {
     let list = (catalog && catalog[state.category]) || [];
     if (state.q) {
@@ -79,6 +94,7 @@
         [it.name, it.file, it.description, it.author].some((s) => (s || '').toLowerCase().includes(q))
       );
     }
+    if (state.category === 'themes' && state.kind) list = list.filter((t) => t.category === state.kind);
     if (state.category === 'themes' && state.filter !== 'all') {
       const key = FILTERS[state.filter];
       list = list.filter((t) => Object.values(t.modes || {}).some((m) => m[key]));
@@ -143,6 +159,7 @@
   function cardMeta(item, category) {
     const b = [];
     if (category === 'themes') {
+      if (item.category) b.push(`<span class="badge">${UI.esc(item.category)}</span>`);
       UI.themeFeatures(item.modes).filter((f) => f === 'Custom CSS' || f === 'Overrides').forEach((f) => b.push(`<span class="badge">${f}</span>`));
       if (item.version) b.push(`<span class="badge">v${UI.esc(item.version)}</span>`);
       return b.join('') + modeDots(item, UI.presentModes(item.modes)[0]);
@@ -181,6 +198,8 @@
     document.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-selected', b.dataset.category === state.category ? 'true' : 'false'));
     search.value = state.q;
     sort.value = state.sort;
+    kinds.classList.toggle('hidden', state.category !== 'themes');
+    kinds.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
     filters.classList.toggle('hidden', state.category !== 'themes');
     filters.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === state.filter ? 'true' : 'false'));
     search.placeholder = 'Search ' + NOUNS[state.category][1];
@@ -205,6 +224,7 @@
   function setCategory(cat) {
     if (cat === state.category) return;
     state.category = cat;
+    state.kind = '';
     state.filter = 'all';
     syncControls();
     render();
@@ -392,6 +412,14 @@
     setCategory(next.dataset.category);
   });
 
+  kinds.addEventListener('click', (e) => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    state.kind = c.dataset.kind;
+    syncControls();
+    render();
+  });
+
   filters.addEventListener('click', (e) => {
     const c = e.target.closest('.chip');
     if (!c) return;
@@ -416,6 +444,7 @@
 
   $('clear-search').addEventListener('click', () => {
     state.q = '';
+    state.kind = '';
     state.filter = 'all';
     syncControls();
     render();
@@ -431,6 +460,7 @@
 
   window.addEventListener('hashchange', () => {
     readHash();
+    if (catalog) drawKinds();
     syncControls();
     render();
     openFromHash();
@@ -456,6 +486,7 @@
         const el = document.querySelector(`.cat-count[data-count="${k}"]`);
         if (el) el.textContent = (c[k] || []).length;
       });
+      drawKinds();
       render();
       openFromHash();
     })

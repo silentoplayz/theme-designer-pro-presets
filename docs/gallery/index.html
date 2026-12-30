@@ -94,9 +94,10 @@
     </div>
 
     <div class="container">
+      <div class="filters g-kinds hidden" id="kinds" role="group" aria-label="Category"></div>
       <div class="g-sub">
         <div class="filters" id="filters" role="group" aria-label="Show themes with">
-          <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">Any</button>
           <button type="button" class="chip" data-filter="canvas-fx" aria-pressed="false">Canvas FX</button>
           <button type="button" class="chip" data-filter="gradient" aria-pressed="false">Gradient</button>
           <button type="button" class="chip" data-filter="custom-css" aria-pressed="false">Custom CSS</button>
@@ -109,7 +110,7 @@
       <div class="empty hidden" id="empty">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <p>Nothing here matches. The search carries over to the other tabs.</p>
-        <button type="button" class="btn btn-ghost btn-sm" id="clear-search">Clear search and filter</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-search">Clear search and filters</button>
       </div>
       <div class="loading" id="loading">
         <div class="spinner"></div>

@@ -33,6 +33,8 @@ Every script follows the house standard in [`canvas-fx/README.md`](canvas-fx/REA
   ```
   https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/your_theme.json
   ```
+- [ ] In a pull request, named under one category in `scripts/theme-categories.js`. After a submission through the form, a maintainer adds it
+- [ ] **The same background on every page:** swapping pages doesn't change, move or fade what is behind the text
 - [ ] **Both modes designed:** Dark and Light each read well, and neither is a copy of the other's colors
 - [ ] **Palette from hue, chroma and lightness;** step overrides only where the generator can't get there
 - [ ] **Custom CSS follows the CSS rules below**

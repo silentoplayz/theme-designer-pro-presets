@@ -16,6 +16,7 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `stamp-site.js` | Give the website's scripts and styles addresses that change with their content (used by CI) |
 | `update-badges.js` | Update the preset counts in the badges of `README.md` and on the website's Home page |
 | `canvas-script.js` | What a Canvas FX script's source says about it, for `build-catalog.js` and `checks.js`. Needs no package |
+| `theme-categories.js` | The gallery's categories, and which theme is in which. Add a new theme here |
 | `checks.js` | The rules for a theme, a script and custom CSS, for `validate.js` and `process-submission.js` |
 | `validate.js` | Validate all preset files against JSON schemas (via Ajv) and quality rules |
 
