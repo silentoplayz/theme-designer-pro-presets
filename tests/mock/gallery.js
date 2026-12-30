@@ -190,6 +190,8 @@ module.exports = {
         await p.mouse.move(x, y);
         await p.mouse.down();
         await p.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+        // The Chrome that visitors have gives the moves to the mock otherwise. The tests' one doesn't (run.js)
+        t.is('the mock hears the pointer meanwhile', await p.evaluate(() => getComputedStyle(document.querySelector('.preview-stage iframe')).pointerEvents), 'none');
         await p.mouse.move(Math.max(1, x + dx), Math.max(1, y + dy), { steps: 4 });
         await p.mouse.up();
       };
@@ -198,6 +200,7 @@ module.exports = {
       await drag(-300, -200);
       const second = await box();
       near('to the left', second.x, first.x - 300);
+      t.is('and hears it again', await p.evaluate(() => getComputedStyle(document.querySelector('.preview-stage iframe')).pointerEvents), 'auto');
       near('up', second.y, first.y - 200);
       // The next preset, the other mode and a folded box leave it there
       await p.locator('.preview-pill', { hasText: 'Light' }).click();

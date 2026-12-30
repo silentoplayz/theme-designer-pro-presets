@@ -3332,6 +3332,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     const from = { x: e.clientX, y: e.clientY }, start = putBox() || { x: 0, y: 0 };
     box.setPointerCapture(e.pointerId);
     box.classList.add('dragging');
+    overlay.classList.add('box-moves');
     const move = (ev) => {
       moved.x = start.x + ev.clientX - from.x;
       moved.y = start.y + ev.clientY - from.y;
@@ -3339,6 +3340,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     };
     const end = () => {
       box.classList.remove('dragging');
+      overlay.classList.remove('box-moves');
       box.removeEventListener('pointermove', move);
       ['pointerup', 'pointercancel'].forEach((type) => box.removeEventListener(type, end));
       Object.assign(moved, putBox());
