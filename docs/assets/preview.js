@@ -1429,7 +1429,13 @@ ${inStyle(parts.css['theme-customCss'])}
   window.addEventListener('touchstart', function (e) { post('touchstart', { touches: touchList(e) }); }, { passive: true });
   window.addEventListener('touchmove', function (e) { post('touchmove', { touches: touchList(e) }); }, { passive: true });
   window.addEventListener('touchend', function (e) { post('touchend', { touches: touchList(e) }); }, { passive: true });
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') post('escape', {}); });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') post('escape', {});
+    // To the next preset of the gallery, while nothing in here has the keys
+    var by = { ArrowLeft: -1, ArrowRight: 1 }[e.key], at = document.activeElement;
+    if (!by || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (at && at !== document.body)) return;
+    if (!document.querySelector('.tdp-modal, .tdp-menu')) post('step', { by: by });
+  });
 })();
 
 ${DRAW.script()}
@@ -2014,6 +2020,13 @@ ${DRAW.script()}
     el.addEventListener('click', onMenuClick);
     el.addEventListener('mouseover', onMenuHover);
     requestAnimationFrame(function () { if (open && open.el === el) el.classList.add('in'); });
+    // Worked out once, it can be off: what is around the button, or in the menu, may still settle.
+    // So an open menu stays with its button
+    requestAnimationFrame(function follow() {
+      if (!open || open.el !== el) return;
+      place();
+      requestAnimationFrame(follow);
+    });
   }
 
   // Both open downward unless there is more room above (the input bar's and
@@ -2021,6 +2034,7 @@ ${DRAW.script()}
   function place() {
     if (!open) return;
     var el = open.el, r = open.trigger.getBoundingClientRect();
+    if (!r.width && !r.height && el.style.left) return;  // the button was drawn anew under it, or is hidden
     var spec = SPECS[open.kind];
     var w = el.offsetWidth, h = el.offsetHeight;
     // An end-aligned menu is placed by its right edge, so only that side
@@ -3054,7 +3068,11 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   const box = overlay.querySelector('.preview-box');
   const foldBtn = document.getElementById('preview-fold-btn');
 
-  let active = null; // { destroy() }
+  // A preview is built out of sight and shown once its mock is drawn, all of it at once. Until then
+  // the one before it stays, or the gallery's page.
+  // { el, controls, title, frame, destroy() }: el holds the gradient or the animation, and the mock
+  let scene = null; // the newest
+  let shownScene = null;
   let currentMockChat = 'default'; // survives mode-pill rebuilds within one preview
   let currentSidebarCollapsed = false; // ditto, so switching modes keeps the rail state
   let currentMockState = null; // ditto, for what was changed inside the mock
@@ -3079,7 +3097,8 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     try { win.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer', now: designer.now() }, data), '*'); } catch (e) {}
   }
   function onDesigner(win, data) {
-    if (!designer) return;
+    // What a mock says that is about to go comes too late
+    if (!designer || !scene || !scene.frame || win !== scene.frame.contentWindow) return;
     catalogThen((all) => {
       if (!designer) return;
       const what = window.TDPUI.designerPick(data.pick, all);
@@ -3099,9 +3118,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
         designer.gradient(what.gradientSettings);
         tellDesigner(win);
       }
-      else if (what.theme) previewTheme(what.theme, true);
-      else if (what.fx) previewCanvasFx(what.fx, true);
-      else if (what.gradient) previewGradient(what.gradient, true);
+      else if (what.theme) { moveTo(what.theme, 'themes'); previewTheme(what.theme, true); }
+      else if (what.fx) { moveTo(what.fx, 'canvasFx'); previewCanvasFx(what.fx, true); }
+      else if (what.gradient) { moveTo(what.gradient, 'gradients'); previewGradient(what.gradient, true); }
       else previewNothing();
     });
   }
@@ -3111,24 +3130,131 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     statusEl.classList.toggle('visible', !!msg);
   }
 
+  // ---- Back and forward ----
+
+  // What the gallery showed when the preview was opened, as it was searched, filtered and sorted
+  let series = null; // { items, category, at }
+  const steps = document.getElementById('preview-steps'); // missing when the browser still has the page from before
+  function showPlace() {
+    if (!steps) return;
+    steps.hidden = !series;
+    if (!series) return;
+    const { items, at } = series;
+    document.getElementById('preview-place').textContent = `${at + 1} of ${items.length}`;
+    steps.querySelectorAll('[data-step]').forEach((b) => {
+      const by = Number(b.dataset.step), label = `${by < 0 ? 'Previous' : 'Next'}: ${window.TDPUI.displayName(neighbor(by))}`;
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    });
+  }
+  // The last is followed by the first
+  function neighbor(by) {
+    const { items, at } = series;
+    return items[(at + by + items.length) % items.length];
+  }
+  // One picked in the mock's Themes tab may be in the list as well
+  function moveTo(item, category) {
+    const at = series && series.category === category ? series.items.findIndex((x) => x.file === item.file) : -1;
+    if (at < 0) return;
+    series.at = at;
+  }
+  // The mock stays on the page it is on
+  function step(by) {
+    if (!series) return;
+    const item = neighbor(by);
+    moveTo(item, series.category);
+    open(item, series.category, STEP);
+  }
+  if (steps) steps.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-step]');
+    if (b) step(Number(b.dataset.step));
+  });
+
+  // ---- Shown all at once ----
+
+  const SLOW = 2500; // from then on it says that it is loading
+  let slowTimer = null;
+
+  function newScene(title) {
+    if (scene && scene !== shownScene) scrap(scene);
+    const el = document.createElement('div'), controls = document.createElement('div');
+    el.className = 'preview-scene coming';
+    controls.className = 'preview-controls-box';
+    stage.appendChild(el);
+    scene = { el, controls, title, frame: null, destroy: null };
+  }
+  function scrap(old) {
+    if (old.destroy) old.destroy();
+    old.el.remove();
+  }
+  function setTitle(of, title) {
+    of.title = title;
+    if (of === shownScene) titleEl.textContent = title;
+  }
+  function reveal(of) {
+    if (of !== scene || of === shownScene) return;
+    const old = shownScene;
+    shownScene = of;
+    of.el.classList.remove('coming');
+    controlsEl.replaceChildren(of.controls);
+    titleEl.textContent = of.title;
+    showPlace();
+    if (old) scrap(old);
+    endWait();
+  }
+  function endWait() {
+    clearTimeout(slowTimer);
+    overlay.classList.remove('waiting', 'slow');
+  }
+  function whenDrawn(frame, use) {
+    const done = () => {
+      clearTimeout(timer);
+      window.removeEventListener('message', onDrawn);
+      use();
+    };
+    const onDrawn = (e) => {
+      if (e.source === frame.contentWindow && e.data && e.data.__tdpPreview === true && e.data.kind === 'drawn') done();
+    };
+    const timer = setTimeout(done, 4000);
+    window.addEventListener('message', onDrawn);
+  }
+
+  // The mock in another mode takes the place of the one before once it is drawn, together with
+  // what `behind` changes under it
+  function putMock(opts, behind = () => {}) {
+    const of = scene, fresh = mountMock(opts), isFirst = !of.frame;
+    of.frame = fresh;
+    if (isFirst) behind();
+    else fresh.classList.add('coming');
+    whenDrawn(fresh, () => {
+      if (of.frame !== fresh) return;
+      if (!isFirst) behind();
+      fresh.classList.remove('coming');
+      of.el.querySelectorAll('.preview-frame').forEach((f) => { if (f !== fresh) f.remove(); });
+      reveal(of);
+    });
+    return fresh;
+  }
+
   function closePreview() {
     turn++;
-    if (active && active.destroy) active.destroy();
-    active = null;
+    series = null;
+    [scene, shownScene].forEach((of) => { if (of) scrap(of); });
+    scene = shownScene = null;
     designer = null;
-    stage.innerHTML = '';
-    stage.style.background = '';
     controlsEl.innerHTML = '';
     setStatus('');
+    endWait();
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 
-  // `kept`: picked in the mock's own Themes tab, so the mock stays as it is
+  // `kept`: picked in the mock's own Themes tab, or STEP for back and forward, so the mock
+  // stays as it is
+  const STEP = 'step';
   function openOverlay(title, kept) {
-    if (active && active.destroy) active.destroy();
-    active = null;
+    newScene(title);
     if (!kept) {
       currentMockChat = 'default';
       currentSidebarCollapsed = false;
@@ -3136,11 +3262,13 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       currentTextScale = 1;
       fold(false);
     }
-    stage.style.background = '';
-    titleEl.textContent = title;
-    stage.innerHTML = '';
-    controlsEl.innerHTML = '';
     setStatus('');
+    if (!shownScene) {
+      titleEl.textContent = title;
+      overlay.classList.add('waiting');
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => overlay.classList.add('slow'), SLOW);
+    }
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -3162,6 +3290,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       if (mine !== turn) return null;
       if (!kept) throw err;
       Array.from(stage.querySelectorAll('iframe')).forEach((f) => tellDesigner(f.contentWindow, { failed: window.TDPUI.LOAD_FAILED }));
+      if (kept === STEP) setStatus(`${window.TDPUI.displayName(item)}: ${window.TDPUI.LOAD_FAILED}`);
       return null;
     }
     if (mine !== turn) return null;
@@ -3184,8 +3313,50 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   }
   foldBtn.addEventListener('click', () => fold(!box.classList.contains('folded')));
 
+  // It can be dragged out of the way, and stays there until the page is left. A double click
+  // brings it back to its corner
+  const moved = { x: 0, y: 0 }; // in pixels of the window
+  function putBox() {
+    box.style.translate = '';
+    if (!moved.x && !moved.y) return;
+    // Where it would go, kept inside the window. The box has a zoom of its own on large screens
+    const at = box.getBoundingClientRect(), zoom = at.width / box.offsetWidth || 1, edge = 8;
+    const within = (by, from, to, size) => Math.max(edge - from, Math.min(size - edge - to, by));
+    const x = within(moved.x, at.left, at.right, innerWidth), y = within(moved.y, at.top, at.bottom, innerHeight);
+    box.style.translate = `${x / zoom}px ${y / zoom}px`;
+    return { x, y };
+  }
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button, input, .preview-pills')) return;
+    e.preventDefault();
+    const from = { x: e.clientX, y: e.clientY }, start = putBox() || { x: 0, y: 0 };
+    box.setPointerCapture(e.pointerId);
+    box.classList.add('dragging');
+    const move = (ev) => {
+      moved.x = start.x + ev.clientX - from.x;
+      moved.y = start.y + ev.clientY - from.y;
+      putBox();
+    };
+    const end = () => {
+      box.classList.remove('dragging');
+      box.removeEventListener('pointermove', move);
+      ['pointerup', 'pointercancel'].forEach((type) => box.removeEventListener(type, end));
+      Object.assign(moved, putBox());
+    };
+    box.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel'].forEach((type) => box.addEventListener(type, end));
+  });
+  box.addEventListener('dblclick', (e) => {
+    if (e.target.closest('button, input, .preview-pills')) return;
+    Object.assign(moved, { x: 0, y: 0 });
+    putBox();
+  });
+  // Its size changes when it folds up, and with what the next preset has in it
+  new ResizeObserver(() => { if (!box.classList.contains('dragging')) putBox(); }).observe(box);
+  window.addEventListener('resize', putBox);
+
   function mountMock(opts) {
-    return mountMockFrame(stage, buildMockSrcdoc(Object.assign({
+    return mountMockFrame(scene.el, buildMockSrcdoc(Object.assign({
       designer: designerData(designer.now()),
       initialChat: currentMockChat,
       initialCollapsed: currentSidebarCollapsed,
@@ -3197,6 +3368,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   window.addEventListener('message', (e) => {
     if (!e.data || e.data.__tdpPreview !== true || !overlay.classList.contains('open')) return;
     if (e.data.kind === 'escape') closePreview();
+    if (e.data.kind === 'step') step(e.data.by === -1 ? -1 : 1);
     if (e.data.kind === 'chatchange' && typeof e.data.chat === 'string') currentMockChat = e.data.chat;
     if (e.data.kind === 'textscale' && e.data.scale >= 1 && e.data.scale <= 1.5) { currentTextScale = Number(e.data.scale); showTextScale(); }
     if (e.data.kind === 'sidebarchange') currentSidebarCollapsed = !!e.data.collapsed;
@@ -3216,6 +3388,10 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
         e.stopImmediatePropagation();
         closePreview();
       }
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!by || !series || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest('input')) return;
+      e.preventDefault();
+      step(by);
     },
     true
   );
@@ -3257,12 +3433,12 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     };
     wrap.appendChild(slider);
     wrap.appendChild(out);
-    controlsEl.appendChild(wrap);
+    scene.controls.appendChild(wrap);
 
     const note = document.createElement('span');
     note.className = 'preview-hint';
     note.textContent = 'A mock of Open WebUI, so small details can differ';
-    controlsEl.appendChild(note);
+    scene.controls.appendChild(note);
     return note;
   }
 
@@ -3300,20 +3476,21 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     let surfaces = SURFACES.read(before && before.surfaces);
     // Without one, the builder keeps the last, turned off
     let gradient = behind ? behind.settings : GRADIENT.clean({ ...(before && before.gradientSettings), gradientEnabled: false });
-    let frame = null, shown = defaultMode;
+    const mine = scene;
+    let shown = defaultMode;
     const renderMode = (modeKey) => {
-      if (frame) frame.remove();
       shown = modeKey;
       // The mock body is transparent here, so the stage is the effect's
       // backdrop — it must match the app's body: white for light (scripts
       // that don't paint a background rely on it, and the light sidebar's
       // gray-50 wash only reads correctly over white).
-      stage.style.background = modeKey === 'light' ? '#ffffff' : '';
-      if (behind) behind.paint(gradient, modeKey === 'light');
-      frame = mountMock({ modeKey, vars: themeVars(effectPalette, modeKey), surfaces: SURFACES.css(surfaces, modeKey), transparent: true });
+      putMock({ modeKey, vars: themeVars(effectPalette, modeKey), surfaces: SURFACES.css(surfaces, modeKey), transparent: true }, () => {
+        mine.el.style.background = modeKey === 'light' ? '#ffffff' : '';
+        if (behind) behind.paint(gradient, modeKey === 'light');
+      });
     };
     const pills = pillGroup(['dark', 'light'], defaultMode, renderMode);
-    controlsEl.append(pills, ...controls);
+    scene.controls.append(pills, ...controls);
     addMockNote();
     designer = {
       now: () => Object.assign({}, plain, effectPalette, lookNow(Object.assign({}, plain, effectPalette), shown), inUse(gradient), { gradientSettings: gradient, surfaces: SURFACES.now(surfaces) }),
@@ -3338,7 +3515,6 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       mode: () => shown,
     };
     renderMode(defaultMode);
-    return { remove: () => { if (frame) frame.remove(); } };
   }
 
   // ---- Per-type preview flows ----
@@ -3348,21 +3524,21 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     turn++;
     const mode = modeNow(true);
     openOverlay('No background', true);
-    const mock = mockOverEffect(mode, () => ({}), true);
-    active = { destroy: () => mock.remove() };
+    mockOverEffect(mode, () => ({}), true);
   }
 
   async function previewGradient(item, kept) {
     try {
       const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
       if (!g) return;
-      // One picked in the mock stays in the mode it is in. One opened from its card starts in its own
-      const mode = kept ? modeNow(kept) : item.mode || 'dark';
+      // One picked in the mock stays in the mode it is in. One opened from its card, or the next one, starts in its own
+      const mode = kept && kept !== STEP ? modeNow(kept) : item.mode || 'dark';
       const settings = GRADIENT.fromPreset(g);
       if (!gradientLayers(settings)) throw new Error('gradient has no renderable stops');
       showGradient(settings, mode, kept);
       setStatus('');
     } catch (err) {
+      reveal(scene);
       setStatus('Could not load this gradient: ' + err.message);
     }
   }
@@ -3370,20 +3546,19 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   // A preset, or what somebody makes of one in the builder of the mock's Themes tab
   const MADE = 'Your gradient';
   function showGradient(settings, mode, kept) {
-    const bgEl = document.createElement('div');
+    const mine = scene, bgEl = document.createElement('div');
     bgEl.className = 'preview-gradient-bg';
-    stage.appendChild(bgEl);
+    mine.el.appendChild(bgEl);
     const keepPace = GRADIENT.paced(bgEl);
     const itemOf = (gradient) => (catalog ? catalog.gradients : []).find((g) => g.file === GRADIENT.presetOf(gradient, catalog.gradients));
-    const mock = mockOverEffect(mode, (gradient) => ({ gradient: gradient.gradientEnabled && (itemOf(gradient) || {}).file || '', on: { gradient: gradient.gradientEnabled } }), kept, [], {
+    mockOverEffect(mode, (gradient) => ({ gradient: gradient.gradientEnabled && (itemOf(gradient) || {}).file || '', on: { gradient: gradient.gradientEnabled } }), kept, [], {
       settings,
       paint(gradient, light) {
         applyGradientToEl(bgEl, gradient.gradientEnabled ? gradientLayers(gradient, light) : null);
         keepPace();
-        if (catalog) titleEl.textContent = (itemOf(gradient) || { name: MADE }).name;
+        if (catalog) setTitle(mine, (itemOf(gradient) || { name: MADE }).name);
       },
     });
-    active = { destroy: () => mock.remove() };
   }
 
   async function previewCanvasFx(item, kept) {
@@ -3391,8 +3566,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       const src = await loadFor(item, false, { name: 'Canvas FX', loading: 'Loading script…' }, kept);
       if (src === null) return;
       const mode = modeNow(kept);
-      const engine = startCanvasEngine(src, stage, setStatus);
-      if (!engine) return;
+      const engine = startCanvasEngine(src, scene.el, setStatus);
+      if (!engine) { reveal(scene); return; }
+      scene.destroy = () => engine.destroy();
       const hint = document.createElement('span');
       hint.className = 'preview-hint';
       hint.textContent = 'Move, click, or touch to interact';
@@ -3419,9 +3595,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
         controls.push(wrap);
       }
 
-      const mock = mockOverEffect(mode, () => ({ fx: item.file }), kept, controls);
-      active = { destroy() { engine.destroy(); mock.remove(); } };
+      mockOverEffect(mode, () => ({ fx: item.file }), kept, controls);
     } catch (err) {
+      reveal(scene);
       setStatus('Could not load this script: ' + err.message);
     }
   }
@@ -3452,7 +3628,6 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       };
 
       const renderMode = (modeKey) => {
-        if (frame) { frame.remove(); frame = null; }
         shown = modeKey;
         setStatus('');
 
@@ -3460,7 +3635,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
         const hasCanvas = mode.canvasEnabled && mode.canvasScript && mode.canvasScript.trim();
         const gLayers = mode.gradientEnabled ? gradientLayers(mode, modeKey === 'light') : null;
 
-        frame = mountMock({
+        frame = putMock({
           modeKey,
           vars: themeVars(mode, modeKey),
           customCSS: mode.customCssEnabled !== false ? mode.customCSS || '' : '',
@@ -3472,28 +3647,31 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
 
       if (present.length > 1) {
         pills = pillGroup(present, first, renderMode);
-        controlsEl.appendChild(pills);
+        scene.controls.appendChild(pills);
       }
       addMockNote();
       renderMode(first);
-
-      active = {
-        destroy() {
-          if (frame) frame.remove();
-        },
-      };
     } catch (err) {
+      reveal(scene);
       setStatus('Could not load this theme: ' + err.message);
     }
   }
 
   // ---- Public entry ----
 
-  window.openPreview = function (item, category) {
+  function open(item, category, kept) {
     switch (category) {
-      case 'gradients': return previewGradient(item);
-      case 'canvasFx': return previewCanvasFx(item);
-      case 'themes': return previewTheme(item);
+      case 'gradients': return previewGradient(item, kept);
+      case 'canvasFx': return previewCanvasFx(item, kept);
+      case 'themes': return previewTheme(item, kept);
     }
+  }
+
+  // `items`: the list it is from, for the buttons that go back and forward
+  window.openPreview = function (item, category, items = []) {
+    const at = items.findIndex((x) => x.file === item.file);
+    series = at >= 0 && items.length > 1 ? { items, category, at } : null;
+    showPlace();
+    return open(item, category);
   };
 })();

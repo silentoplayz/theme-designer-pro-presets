@@ -271,7 +271,7 @@
   function openPreview(item) {
     if (drawer.open) drawer.close();
     UI.live.stop();
-    if (window.openPreview) window.openPreview(item, state.category);
+    if (window.openPreview) window.openPreview(item, state.category, visible);
   }
 
   // ---- Drawer ----
@@ -292,6 +292,7 @@
 
   drawer.addEventListener('close', () => {
     UI.live.stop();
+    stopLive();
     drawerContent.innerHTML = '';
     state.p = null;
     writeHash();
@@ -320,8 +321,102 @@
     }).join('')}</div>`;
   }
 
+  // ---- The live mock in the drawer ----
+
+  // A theme's picture there is only what is seen until its mock is drawn, which takes its place.
+  // It begins on the page that the picture shows (scripts/render-cards.js)
+  const E = window.TDPEngine, G = window.TDPGradient, Surfaces = window.TDPSurfaces;
+  let liveStage = null, liveHost = null, live = null; // live: { item, theme, mode }
+  let liveTurn = 0;
+
+  function liveLayers() {
+    const m = live.theme[live.mode];
+    return m.gradientEnabled ? E.gradientLayers(m, live.mode === 'light') : null;
+  }
+  function drawLive() {
+    const m = live.theme[live.mode];
+    liveStage.show({
+      modeKey: live.mode,
+      vars: E.themeVars(m, live.mode),
+      customCSS: m.customCssEnabled !== false ? m.customCSS || '' : '',
+      canvasScript: m.canvasEnabled && m.canvasScript && m.canvasScript.trim() ? m.canvasScript : null,
+      gradient: liveLayers(),
+      surfaces: Surfaces.css(m, live.mode),
+      transparent: false,
+    });
+  }
+  function stopLive() {
+    liveTurn++;
+    live = null;
+    if (liveStage) liveStage.clear();
+  }
+
+  // What is picked in the mock's own Themes tab changes this copy of the theme
+  async function pickLive(what) {
+    if (!live) return;
+    const mine = live, m = live.theme[live.mode];
+    if (what.mode) { const b = drawerContent.querySelector(`#drawer-modes [data-mode="${what.mode}"]`); if (b) b.click(); }
+    else if (what.theme) openDrawer(what.theme);
+    else if (what.palette) { E.setBase(m, what.palette); liveStage.pushVars(E.themeVars(m, live.mode)); }
+    else if (what.surfaces) { Object.assign(m, what.surfaces); liveStage.pushCss('theme-surfaces', Surfaces.css(m, live.mode)); }
+    else if (what.gradientSettings) { Object.assign(m, what.gradientSettings); liveStage.pushCss('theme-gradient', G.css(liveLayers())); }
+    else {
+      try {
+        const script = what.fx ? await UI.fetchCached(what.fx.importUrl, false) : '';
+        if (live !== mine) return;
+        // None in one of the two lists leaves the other alone
+        if (what.none !== 'gradient') Object.assign(m, { canvasEnabled: !!script, canvasScript: script });
+        if (what.none !== 'fx') m.gradientEnabled = false;
+        if (what.gradient) Object.assign(m, G.fromPreset(what.gradient));
+        drawLive();
+      } catch (e) { liveStage.loadFailed(); }
+    }
+  }
+
+  async function showLive(item, mode) {
+    stopLive();
+    // Somebody who wants less motion keeps the picture of an animated theme
+    if (UI.reducedMotion.matches && item.modes[mode].hasFX) return;
+    const mine = liveTurn;
+    if (!liveHost) {
+      liveHost = document.createElement('div');
+      liveHost.className = 'viewport drawer-live';
+    }
+    drawerContent.querySelector('.drawer-visual').appendChild(liveHost);
+    if (!liveStage) {
+      liveStage = UI.mockStage(liveHost, { set hidden(on) { liveHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', {
+        size: [1200, 750],
+        designer: {
+          catalog: () => catalog,
+          now() {
+            if (!live) return {};
+            const m = live.theme[live.mode];
+            return { ...E.lookNow(m, live.mode), h: m.h, c: m.c, l: m.l, theme: live.item.file, on: { fx: !!m.canvasEnabled, gradient: !!m.gradientEnabled }, gradientSettings: G.clean(m), surfaces: Surfaces.now(m) };
+          },
+          pick: pickLive,
+        },
+      });
+    }
+    let theme;
+    try {
+      theme = structuredClone(await UI.fetchCached(item.importUrl, true));
+      // Not while the drawer still slides in
+      await Promise.allSettled(drawer.getAnimations().map((a) => a.finished));
+    } catch (e) { return; } // the picture stays
+    if (mine !== liveTurn || !theme[mode]) return;
+    live = { item, theme, mode };
+    const m = theme[mode], isScene = !!((m.canvasEnabled && m.canvasScript) || m.gradientEnabled);
+    liveStage.start({ chat: isScene ? 'new' : 'default', collapsed: isScene });
+    drawLive();
+  }
+  // Escape inside the mock closes the drawer, as beside it
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.__tdpPreview === true && e.data.kind === 'escape' && live && liveHost.querySelector('iframe')?.contentWindow === e.source) drawer.close();
+  });
+
   function openDrawer(item) {
     const cat = state.category;
+    stopLive();
     const name = UI.displayName(item);
     drawerItem = item;
     $('drawer-kind').textContent = KIND[cat];
@@ -382,6 +477,8 @@
         const b = e.target.closest('button[data-mode]');
         if (!b) return;
         UI.setMiniMode(drawerContent.querySelector('[data-theme-thumb]'), item.modes[b.dataset.mode], b.dataset.mode);
+        if (live && live.theme[b.dataset.mode]) { live.mode = b.dataset.mode; drawLive(); }
+        else showLive(item, b.dataset.mode);
         seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       });
     }
@@ -391,6 +488,7 @@
     state.p = item.file;
     writeHash();
 
+    if (cat === 'themes' && modes.length) showLive(item, modes[0]);
     UI.wireFxThumbs(drawerContent);
     const fx = drawerContent.querySelector('.thumb-fx[data-fx]');
     if (fx && !UI.reducedMotion.matches) UI.live.play(fx, fx.getAttribute('data-fx'));

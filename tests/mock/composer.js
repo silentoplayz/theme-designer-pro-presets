@@ -23,6 +23,22 @@ const drag = (frame, from, to, { x = 0.5, y = 0.5, look, files } = {}) => frame.
 }, [from, to, x, y, look, files]);
 
 module.exports = {
+  async 'the model menu stays with its button when what is around it moves'(t) {
+    const frame = await t.mock();
+    await frame.click('#model-selector-model-button');
+    const off = () => frame.evaluate(() => {
+      const menu = document.querySelector('.page-popup').getBoundingClientRect(), button = document.querySelector('#model-selector-model-button').getBoundingClientRect();
+      return [Math.round(menu.right - button.right), Math.round(button.top - menu.bottom)].join();
+    });
+    await t.until('at the button', async () => (await off()) === '0,2' || off());
+    // As if the page had settled only now: nothing says so to the menu
+    await frame.evaluate(() => { document.querySelector('main').style.cssText += ';padding: 0 16px 17px 0; box-sizing: border-box'; });
+    await t.until('still at the button', async () => (await off()) === '0,2' || off());
+    await frame.evaluate(() => { document.querySelector('.page-popup [role="listbox"]').style.maxHeight = '100px'; });
+    await t.until('with fewer rows', async () => (await off()) === '0,2' || off());
+    await frame.click('[data-compare]');
+    t.is('after Compare', await off(), '0,2');
+  },
   async 'a message from Home starts a chat that stays'(t) {
     let frame = await t.mock();
     await frame.evaluate(() => window.__tdpOpenChat('new'));

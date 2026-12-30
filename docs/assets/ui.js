@@ -384,6 +384,7 @@
     let frame = null;
     function fit() {
       const w = viewport.clientWidth;
+      if (!w) return;
       // `wide` keeps the desktop layout even on a phone, for a short preview
       const small = w < 640 && !o.wide;
       // 800 tall keeps the longest mock chat above the input bar
@@ -399,6 +400,7 @@
         vw = Math.max(1100, Math.min(1440, w), Math.ceil(820 * w / h));
         vh = Math.round(vw * h / w);
       }
+      if (o.size) [vw, vh] = o.size;
       viewport.style.setProperty('--vw', vw);
       viewport.style.setProperty('--vh', vh);
       viewport.style.setProperty('--s', String(w / vw));
@@ -470,7 +472,7 @@
           window.removeEventListener('message', onReady);
           clearTimeout(timer);
           if (old && old !== frame) old.remove();
-          if (msg) msg.hidden = true;
+          if (msg && frame === fresh) msg.hidden = true;
         };
         const onReady = (e) => {
           if (e.source === fresh.contentWindow && e.data && e.data.kind === 'drawn') done();
@@ -483,6 +485,14 @@
         frame = null;
         ready = false;
         if (msg) msg.hidden = false;
+      },
+      // Begin anew with another theme, on this page of the mock
+      start(page) {
+        this.clear();
+        mock = null;
+        shown = '';
+        chat = page.chat;
+        collapsed = page.collapsed;
       },
       // Recolor the running mock without rebuilding it
       pushVars(vars) {
@@ -706,6 +716,126 @@
   }
 
   initChrome();
+
+  // ---- Dropdowns ----
+
+  // A select keeps its button and everything it does. Only the list that opens is the site's own,
+  // since browsers draw theirs as they like. On a touch screen it is the phone's, made for fingers
+  function dressSelect(select) {
+    let list = null, active = null, typed = '', typedAt = 0;
+    const rows = () => [...list.children];
+
+    function mark(row, scroll = true) {
+      if (!row || row === active) return;
+      if (active) active.classList.remove('active');
+      active = row;
+      row.classList.add('active');
+      list.setAttribute('aria-activedescendant', row.id);
+      if (scroll) row.scrollIntoView({ block: 'nearest' });
+    }
+    function close(focus = true) {
+      if (!list) return;
+      list.remove();
+      list = active = null;
+      select.classList.remove('is-open');
+      document.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('scroll', scrolled, true);
+      window.removeEventListener('resize', leave);
+      window.removeEventListener('blur', leave);
+      if (focus) select.focus({ preventScroll: true });
+    }
+    const leave = () => close(false);
+    const outside = (e) => { if (!list.contains(e.target) && e.target !== select) close(false); };
+    const scrolled = (e) => { if (e.target !== list) close(false); };
+
+    function choose(row) {
+      const index = Number(row.dataset.index), isNew = index !== select.selectedIndex;
+      close();
+      if (!isNew) return;
+      select.selectedIndex = index;
+      ['input', 'change'].forEach((type) => select.dispatchEvent(new Event(type, { bubbles: true })));
+    }
+
+    function open() {
+      list = document.createElement('div');
+      list.className = 'select-list';
+      list.id = `${select.id}-list`;
+      list.tabIndex = -1;
+      list.setAttribute('role', 'listbox');
+      list.setAttribute('aria-label', select.labels && select.labels[0] ? (select.labels[0].querySelector('.sr-only') || select.labels[0]).textContent.trim() : '');
+      list.innerHTML = [...select.options].map((o, i) => (o.hidden ? '' :
+        `<div role="option" id="${select.id}-list-${i}" data-index="${i}" aria-selected="${i === select.selectedIndex}"${o.disabled ? ' aria-disabled="true"' : ''}><span>${esc(o.text)}</span></div>`)).join('');
+      document.body.appendChild(list);
+      select.classList.add('is-open');
+
+      // Below the button, or above it where there is more room. The page is zoomed on large screens,
+      // and what is measured is not
+      const at = select.getBoundingClientRect(), gap = 6, edge = 12;
+      const zoom = select.offsetWidth ? at.width / select.offsetWidth : 1;
+      list.style.zoom = zoom;
+      list.style.minWidth = `${at.width / zoom}px`;
+      const below = innerHeight - at.bottom - gap - edge, above = at.top - gap - edge;
+      const isUp = below < Math.min(list.offsetHeight * zoom, 220) && above > below;
+      list.style.maxHeight = `${Math.min(380, (isUp ? above : below) / zoom)}px`;
+      list.classList.toggle('up', isUp);
+      const { width, height } = list.getBoundingClientRect();
+      // A wider one ends where a button on the right side ends
+      const left = at.left > innerWidth / 2 ? at.right - width : at.left;
+      list.style.left = `${Math.max(edge, Math.min(left, innerWidth - edge - width)) / zoom}px`;
+      list.style.top = `${(isUp ? at.top - gap - height : at.bottom + gap) / zoom}px`;
+
+      list.addEventListener('pointermove', (e) => mark(e.target.closest('[role="option"]:not([aria-disabled])'), false));
+      list.addEventListener('click', (e) => {
+        const row = e.target.closest('[role="option"]:not([aria-disabled])');
+        if (row) choose(row);
+      });
+      list.addEventListener('keydown', onKey);
+      document.addEventListener('pointerdown', outside, true);
+      window.addEventListener('scroll', scrolled, true);
+      window.addEventListener('resize', leave);
+      window.addEventListener('blur', leave);
+      list.focus({ preventScroll: true });
+      const now = list.querySelector('[aria-selected="true"]');
+      mark(now || rows()[0]);
+      if (now) now.scrollIntoView({ block: 'center' });
+    }
+
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey) return;
+      const all = rows().filter((row) => !row.hasAttribute('aria-disabled')), i = all.indexOf(active);
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1, PageDown: i + 8, PageUp: i - 8 }[e.key];
+      const isTyping = e.key.length === 1 && (e.key !== ' ' || (typed && Date.now() - typedAt < 700));
+      if (to !== undefined && !(e.altKey && e.key === 'ArrowUp')) mark(all[Math.max(0, Math.min(all.length - 1, to))]);
+      else if (e.key === 'Escape' || e.key === 'ArrowUp') close();
+      else if (e.key === 'Tab') { close(); return; }
+      else if (isTyping) {
+        // The first letters of a name. One letter again and again goes through all that begin with it
+        typed = Date.now() - typedAt < 700 ? typed + e.key.toLowerCase() : e.key.toLowerCase();
+        typedAt = Date.now();
+        const isSame = [...typed].every((ch) => ch === typed[0]), text = isSame ? typed[0] : typed;
+        const from = isSame ? i + 1 : i;
+        mark([...all.slice(from), ...all.slice(0, from)].find((row) => row.textContent.toLowerCase().startsWith(text)));
+      } else if ((e.key === 'Enter' || e.key === ' ') && active) choose(active);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    let isTouch = false;
+    select.addEventListener('pointerdown', (e) => { isTouch = e.pointerType === 'touch'; });
+    select.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || isTouch || select.disabled) return;
+      e.preventDefault();
+      if (list) close();
+      else open();
+    });
+    select.addEventListener('keydown', (e) => {
+      if (list || e.ctrlKey || e.metaKey || !(['Enter', ' ', 'ArrowDown', 'ArrowUp', 'F4'].includes(e.key))) return;
+      e.preventDefault();
+      open();
+    });
+  }
+  document.querySelectorAll('select.select').forEach(dressSelect);
 
   window.TDPUI = {
     ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,

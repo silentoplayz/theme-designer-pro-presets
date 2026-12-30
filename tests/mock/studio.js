@@ -13,6 +13,28 @@ const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('p
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
 module.exports = {
+  async 'the list of themes opens where the chosen one is, finds a name by its letters, and stays in the window'(t) {
+    const p = t.page, list = p.locator('.select-list');
+    await p.waitForFunction(() => document.querySelector('#preset').options.length > 50);
+    for (const [width, height] of [[1280, 720], [1900, 1000], [2560, 1290], [1280, 480]]) {
+      await p.setViewportSize({ width, height });
+      await p.locator('#preset').scrollIntoViewIfNeeded();
+      await p.click('#preset');
+      await list.evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished))); // it slides in
+      const [l, b] = await p.evaluate(() => ['.select-list', '#preset'].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => ({ top: r.top, bottom: r.bottom, left: r.left, width: r.width })));
+      if (l.top < 0 || l.bottom > height || (l.top < b.bottom && l.bottom > b.top) || Math.abs(l.left - b.left) > 1 || Math.abs(l.width - b.width) > 1) throw new Error(`at ${width}x${height}: ${JSON.stringify([l, b])}`);
+      await p.keyboard.press('Escape');
+    }
+    await p.click('#preset');
+    await p.keyboard.type('sapph');
+    t.is('found', await list.locator('.active').textContent(), 'Sapphire');
+    await p.keyboard.press('Enter');
+    await t.until('the theme', async () => (await p.inputValue('#name')).startsWith('Sapphire') || p.inputValue('#name'));
+    await p.click('#preset');
+    const seen = await list.evaluate((e) => { const r = e.querySelector('[aria-selected="true"]').getBoundingClientRect(), all = e.getBoundingClientRect(); return [e.querySelector('[aria-selected="true"]').textContent, r.top >= all.top && r.bottom <= all.bottom]; });
+    t.is('it opens at', seen, ['Sapphire', true]);
+    await p.keyboard.press('Escape');
+  },
   async 'a link to a gradient opens in the mode it is made for, and those for the mode shown come first in the list'(t) {
     const { gradients } = await t.page.evaluate(() => window.TDPUI.loadCatalog());
     const firsts = () => t.page.locator('#grad-pick [data-file]').evaluateAll((all) => all.map((b) => b.dataset.file));

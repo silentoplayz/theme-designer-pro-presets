@@ -2,6 +2,7 @@ const fs = require('fs'), path = require('path');
 // The gallery's full-screen preview, whose box lies over the mock (docs/assets/preview.js)
 const show = async (t, kind, file) => {
   await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
+  await t.until('the preview', async () => await t.page.locator('#preview-overlay.waiting, .coming').count() === 0 || 'still waiting');
   return t.mock();
 };
 
@@ -49,11 +50,232 @@ module.exports = {
         });
         // On a phone, Settings has a row of its own above the tab
         if (Math.max(mock.tops[0], mock.tops[1]) > 10 || mock.tops[2] > (width < 768 ? 90 : 60)) throw new Error(`${at}: something starts only at ${mock.tops}`);
-        if (box.right > 20 || box.right < 0 || box.left < width / 2 || box.top < 0) throw new Error(`${at}: the box is at ${JSON.stringify(box)}`);
+        if (box.right > 20 || box.right < 0 || box.left < (width < 768 ? 0 : width / 2) || box.top < 0) throw new Error(`${at}: the box is at ${JSON.stringify(box)}`);
         // Beside the message box or above it
         if (width - box.left > mock.right && box.bottom < mock.top) throw new Error(`${at}: the box ${JSON.stringify(box)} covers the message box ${JSON.stringify(mock)}`);
       }
     }
+  },
+  async 'the preview goes back and forward through what the gallery shows, by its buttons and by the arrow keys, and stays on its page'(t) {
+    const p = t.page, title = () => p.textContent('#preview-title'), place = () => p.innerText('#preview-place');
+    const at = (name, where) => t.until(name, async () => { const got = [await title(), await place()].join(', '); return got === `${name}, ${where}` || got; });
+    const isLight = async () => (await t.mock()).evaluate(() => document.documentElement.classList.contains('light'));
+    await p.goto(new URL('../gallery/#gradients?q=desert', p.url()).href);
+    await p.reload();
+    await p.locator('#grid .card').nth(1).waitFor();
+    const names = await p.locator('#grid .card-title').allTextContents();
+    t.is('the list', names, ['Desert Midnight', 'Desert Morning']);
+    await p.locator('#grid .card').first().hover();
+    await p.locator('#grid .card [data-act="preview"]').first().click();
+    await at('Desert Midnight', '1 of 2');
+    await (await t.mock()).evaluate(() => window.__tdpPages.open('library'));
+    const heading = async () => (await t.mock()).evaluate(() => [...document.querySelectorAll('.page-tab')].map((x) => x.textContent.trim()).join());
+    const page = await heading();
+    t.is('the page', page, 'Notes');
+    await p.click('[data-step="1"]');
+    await at('Desert Morning', '2 of 2');
+    await t.until('in its own mode', isLight);
+    await t.until('still on that page', async () => (await heading()) === page || heading());
+    await p.keyboard.press('ArrowRight');
+    await at('Desert Midnight', '1 of 2');
+    t.is('and that one in Dark', await isLight(), false);
+    await p.keyboard.press('ArrowLeft');
+    await at('Desert Morning', '2 of 2');
+    // With the box folded up, too
+    await p.click('#preview-fold-btn');
+    await p.click('[data-step="-1"]');
+    await t.until('folded', async () => (await title()) === 'Desert Midnight' || title());
+    t.is('it stays folded', await p.isVisible('#preview-title'), false);
+    await p.click('#preview-close-btn');
+    // Themes keep the mode that was picked, and quick presses skip those in between
+    await p.click('.cat[data-category="themes"]');
+    await p.fill('#search', '');
+    await p.waitForFunction(() => document.querySelectorAll('#grid .card').length > 50);
+    await p.click('#kinds [data-kind="Calm"]');  // none of these has an animation, so they load fast
+    const all = await p.locator('#grid .card-title').allTextContents();
+    await p.locator('#grid .card').first().hover();
+    await p.locator('#grid .card [data-act="preview"]').first().click();
+    await at(all[0], `1 of ${all.length}`);
+    await p.locator('.preview-pill', { hasText: 'Light' }).click();
+    for (let i = 0; i < 4; i++) await p.click('[data-step="1"]');
+    await at(all[4], `5 of ${all.length}`);
+    t.is('still in Light', await isLight(), true);
+    t.is('one mock at a time', await p.locator('#preview-stage iframe').count(), 1);
+    // One picked in the mock's own Themes tab is where it goes on from
+    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="emerald.json"]').click(); });
+    await at('Emerald', `${all.indexOf('Emerald') + 1} of ${all.length}`);
+    await p.click('[data-step="1"]');
+    await at(all[all.indexOf('Emerald') + 1], `${all.indexOf('Emerald') + 2} of ${all.length}`);
+  },
+  async 'the dropdown opens a list of the site\'s own, by mouse and by keys, and does what the browser\'s does'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/#themes', p.url()).href);
+    await p.reload();
+    await p.locator('#grid .card').first().waitFor();
+    const list = p.locator('.select-list'), sort = p.locator('#sort'), first = () => p.locator('#grid .card-title').first().textContent();
+    const active = () => list.locator('.active').textContent(), a = await first();
+    await sort.click();
+    t.is('the list', [await list.locator('[role="option"]').allTextContents(), await list.locator('[aria-selected="true"]').textContent()], [['Name, A to Z', 'Name, Z to A', 'Newest first', 'Oldest first'], 'Name, A to Z']);
+    t.is('its name', await list.getAttribute('aria-label'), 'Sort by');
+    await list.evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished))); // it slides in
+    const boxes = await p.evaluate(() => ['#sort', '.select-list'].map((s) => document.querySelector(s).getBoundingClientRect()).map((r) => [r.left, r.right, r.top, r.bottom]));
+    if (boxes[1][2] < boxes[0][3] || Math.abs(boxes[1][1] - boxes[0][1]) > 1) throw new Error('it is not under its button: ' + JSON.stringify(boxes));
+    await list.locator('text=Name, Z to A').click();
+    t.is('picked', [await list.count(), await sort.inputValue(), await p.evaluate(() => location.hash)], [0, 'name-desc', '#themes?sort=name-desc']);
+    if (await first() === a) throw new Error('the cards are in the same order');
+    // A second press on the button, one beside the list, and Escape close it and change nothing
+    for (const [how, close] of [['the button', () => sort.click()], ['beside it', () => p.mouse.click(5, 300)], ['Escape', () => p.keyboard.press('Escape')], ['Tab', () => p.keyboard.press('Tab')]]) {
+      await sort.click();
+      t.is(`open before ${how}`, await list.count(), 1);
+      await close();
+      t.is(`after ${how}`, [await list.count(), await sort.inputValue()], [0, 'name-desc']);
+    }
+    // Keys alone
+    await sort.focus();
+    await p.keyboard.press('Enter');
+    t.is('where the keys begin', await active(), 'Name, Z to A');
+    await p.keyboard.press('ArrowDown');
+    t.is('one further', await active(), 'Newest first');
+    await p.keyboard.press('End');
+    await p.keyboard.press('ArrowDown');
+    t.is('the end', await active(), 'Oldest first');
+    await p.keyboard.press('n');
+    t.is('a letter', await active(), 'Name, A to Z');
+    await p.keyboard.press('Enter');
+    t.is('taken', [await list.count(), await sort.inputValue(), await first(), await p.evaluate(() => document.activeElement.id)], [0, 'name-asc', a, 'sort']);
+  },
+  async 'a theme\'s details show its live mock in the place of the picture, in each mode, and nothing is left of it afterwards'(t) {
+    const p = t.page, live = p.locator('.drawer-live'), card = (name) => p.locator('.card', { has: p.getByRole('heading', { name, exact: true }) });
+    await p.goto(new URL('../gallery/#themes?kind=Calm', p.url()).href);
+    await p.reload();
+    await card('Amethyst').click();
+    const drawn = (what) => t.until(what, async () => await p.locator('.drawer-live.drawn iframe').count() === 1 || 'not drawn');
+    await drawn('the mock');
+    // It fills the picture's place, laid out as on a desktop
+    const at = await p.evaluate(() => ['.drawer-visual .thumb', '.drawer-live', '.drawer-live iframe'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }));
+    for (const box of at.slice(1)) if (box.some((v, i) => Math.abs(v - at[0][i]) > 2)) throw new Error('it is beside the picture: ' + JSON.stringify(at));
+    let frame = await t.mock();
+    const base = () => frame.evaluate(() => [innerWidth, document.documentElement.classList.contains('light'), getComputedStyle(document.documentElement).getPropertyValue('--color-base-900').trim()]);
+    const dark = await base();
+    t.is('its width, which Firefox rounds, and mode', [Math.abs(dark[0] - 1200) < 10, dark[1]], [true, false]);
+    // It can be used, and the other mode stays on the page
+    await frame.evaluate(() => window.__tdpPages.open('library'));
+    await p.click('#drawer-modes [data-mode="light"]');
+    await t.until('Light', async () => { frame = await t.mock(); return (await base())[1] || 'still Dark'; });
+    await t.until('one frame', async () => await live.locator('iframe').count() === 1 || 'two');
+    t.is('the page', await frame.evaluate(() => document.querySelector('.page-tab')?.textContent.trim()), 'Notes');
+    // A theme picked in the mock's own Themes tab opens that one's details
+    await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); });
+    await frame.locator('[data-pick][data-file="emerald.json"]').first().evaluate((e) => e.click());
+    await t.until('the other theme', async () => (await p.textContent('#drawer-title')) === 'Emerald' || p.textContent('#drawer-title'));
+    await drawn('its mock');
+    if (JSON.stringify(dark) === JSON.stringify(await (frame = await t.mock(), base()))) throw new Error('it has the colors of the theme before');
+    await p.click('#drawer-close');
+    await t.until('closed', async () => await p.locator('.drawer-live iframe').count() === 0 || 'still there');
+    // One that can't be loaded keeps its picture
+    await p.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ body: 'not a theme', headers: { 'Access-Control-Allow-Origin': '*' } }));
+    await card('Ruby').click();
+    await p.waitForTimeout(1200);
+    t.is('without the file', [await p.locator('.drawer-live.drawn').count(), await p.locator('.drawer-visual .mini').isVisible()], [0, true]);
+  },
+  async 'the box can be dragged out of the way, stays inside the window and where it was put, and its controls still work'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/', p.url()).href);
+    for (const [width, height] of [[1280, 720], [2560, 1290]]) {
+      await p.setViewportSize({ width, height });
+      await show(t, 'themes', 'amethyst.json');
+      const box = () => p.evaluate(() => { const r = document.querySelector('.preview-box').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), right: Math.round(innerWidth - r.right), bottom: Math.round(innerHeight - r.bottom) }; });
+      const drag = async (dx, dy) => {
+        const at = await p.locator('#preview-title').boundingBox(), x = at.x + 10, y = at.y + 8;
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        await p.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+        await p.mouse.move(Math.max(1, x + dx), Math.max(1, y + dy), { steps: 4 });
+        await p.mouse.up();
+      };
+      const near = (what, a, b) => { if (Math.abs(a - b) > 2) throw new Error(`${what} at ${width}: ${a}, not ${b}`); };
+      const first = await box();
+      await drag(-300, -200);
+      const second = await box();
+      near('to the left', second.x, first.x - 300);
+      near('up', second.y, first.y - 200);
+      // The next preset, the other mode and a folded box leave it there
+      await p.locator('.preview-pill', { hasText: 'Light' }).click();
+      await t.until('Light', async () => await p.locator('.coming').count() === 0 || 'not yet');
+      await show(t, 'themes', 'emerald.json');
+      near('with another theme', (await box()).right, second.right);
+      await p.click('#preview-fold-btn');
+      await p.click('#preview-fold-btn');
+      near('after folding', (await box()).right, second.right);
+      // No further than the edge, and from there it follows at once
+      await drag(-width, -height);
+      const corner = await box();
+      near('the left edge', corner.x, 8);
+      near('the top edge', corner.y, 8);
+      await drag(50, 40);
+      near('back from the edge', (await box()).x, 58);
+      await p.locator('#preview-title').dblclick();
+      near('in its corner again', (await box()).right, first.right);
+      // A slider is no handle
+      await p.locator('.preview-scale input').click();
+      near('after the slider', (await box()).right, first.right);
+      await t.until('the slider', async () => await p.locator('.preview-scale input').inputValue() !== '1' || 'did not move');
+      await p.click('#preview-close-btn');
+    }
+  },
+  async 'the preview is shown all at once: on opening, forward, in another mode, and nothing of it before its mock is drawn'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/#gradients', p.url()).href);
+    await p.reload();
+    await p.locator('#grid .card').first().waitFor();
+    // Every frame of the page: what of the preview can be seen
+    await p.evaluate(() => {
+      const drawn = new Set(), overlay = document.getElementById('preview-overlay'), wrong = window.__wrong = [];
+      window.__seen = new Set();
+      window.addEventListener('message', (e) => { if (e.data && e.data.kind === 'drawn') drawn.add(e.source); }, true);
+      const look = () => {
+        requestAnimationFrame(look);
+        if (!overlay.classList.contains('open') || Number(getComputedStyle(overlay).opacity) < 0.01) return;
+        const scenes = [...overlay.querySelectorAll('.preview-scene:not(.coming)')], frames = scenes.flatMap((el) => [...el.querySelectorAll('.preview-frame:not(.coming)')]);
+        if (scenes.length !== 1 || frames.length !== 1 || !drawn.has(frames[0].contentWindow)) wrong.push([document.getElementById('preview-title').textContent, scenes.length, frames.length, frames.map((f) => drawn.has(f.contentWindow))]);
+        else window.__seen.add(document.getElementById('preview-title').textContent);
+      };
+      look();
+    });
+    const title = (want) => t.until(want, async () => { const got = await p.textContent('#preview-title'); return (got === want && await p.locator('.coming').count() === 0) || got; });
+    for (const kind of ['gradients', 'canvasFx', 'themes']) {
+      await p.click(`.cat[data-category="${kind}"]`);
+      // Those that need no graphics card, which the test's browser hasn't got
+      if (kind === 'themes') await p.click('#kinds [data-kind="Calm"]');
+      await p.fill('#search', kind === 'canvasFx' ? 'meadow' : '');
+      await p.waitForFunction((few) => (document.querySelectorAll('#grid .card').length < 5) === few, kind === 'canvasFx');
+      const names = await p.locator('#grid .card-title').allTextContents();
+      await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
+      await title(names[0]);
+      await p.keyboard.press('ArrowRight');
+      await title(names[1]);
+      await p.locator('.preview-pill:not(.active)').click();
+      await t.until('the other mode', async () => await p.locator('.coming').count() === 0 || 'still coming');
+      // The box goes with the page: what it says is of the preset that is shown
+      const seen = await p.evaluate(() => [...window.__seen]);
+      if (!names.slice(0, 2).every((name) => seen.includes(name))) throw new Error(`${kind}: only ${seen} were seen`);
+      await p.click('#preview-close-btn');
+      t.is('what is left after closing', await p.locator('#preview-stage *').count(), 0);
+    }
+    t.is('what was seen too early', await p.evaluate(() => window.__wrong), []);
+    // One that can't be loaded says so, and the one before it stays
+    await p.click('.cat[data-category="gradients"]');
+    await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
+    await t.until('open', async () => await p.locator('.preview-scene:not(.coming)').count() === 1 || 'not yet');
+    const before = await p.textContent('#preview-title');
+    await p.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ body: 'not a preset', headers: { 'Access-Control-Allow-Origin': '*' } }));
+    await p.click('[data-step="1"]');
+    await t.until('the message', async () => (await p.textContent('#preview-status')).includes('load') || p.textContent('#preview-status'));
+    t.is('what is still shown', [await p.textContent('#preview-title'), await p.locator('.preview-frame').count()], [before, 1]);
+    await p.click('#preview-close-btn');
+    await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
+    await t.until('the message without one before', async () => (await p.textContent('#preview-status')).includes('Could not load') || p.textContent('#preview-status'));
+    t.is('it can be seen', await p.locator('#preview-overlay').evaluate((e) => e.classList.contains('waiting')), false);
   },
   async 'the box folds up to its two buttons, stays so in another mode, and is open again in the next preview'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);

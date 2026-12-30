@@ -151,6 +151,15 @@
     <div class="preview-box" role="group" aria-labelledby="preview-title">
       <div class="preview-head">
         <span class="preview-label">Live preview</span>
+        <span id="preview-steps" class="preview-steps" hidden>
+          <span id="preview-place" class="preview-place"></span>
+          <button type="button" class="preview-close" data-step="-1" aria-keyshortcuts="ArrowLeft">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="preview-close" data-step="1" aria-keyshortcuts="ArrowRight">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </span>
         <button type="button" class="preview-close" id="preview-fold-btn" aria-controls="preview-body" aria-expanded="true" aria-label="Hide the preview's settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
