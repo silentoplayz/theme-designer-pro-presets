@@ -50,6 +50,8 @@ module.exports = {
     });
     // By the mouse: Playwright's own clicks miss in a frame that is scaled
     const at = await t.page.evaluate(([x, y]) => { const r = [...document.querySelectorAll('.studio .viewport iframe')].pop().getBoundingClientRect(); return [r.left + x * r.width, r.top + y * r.height]; }, part);
+    // The splash screen lies over the mock until it is there
+    await t.until('the mock under the mouse', () => t.page.evaluate((point) => { const top = document.elementFromPoint(...point); return top.tagName === 'IFRAME' || top.className; }, at));
     await t.page.mouse.click(...at);
     await t.until('Workspace', () => frame.evaluate(() => { const title = document.querySelector('.page-tab:not(.off) .t'); return title?.textContent === 'Models' || String(title?.textContent); }));
   },
