@@ -188,14 +188,14 @@ window.TDPMock.add({
         <div class="w-full h-full absolute top-0 start-0 bg-base-0 dark:bg-base-1000"></div>
         <div class="fixed inset-0 h-dvh overflow-y-auto bg-transparent w-full z-50 text-base-900 dark:text-base-100" id="auth-container"><div class="w-full p-6 min-h-full flex flex-col"><div class="my-auto flex flex-col justify-center items-center"><div id="auth-login-card" class="my-auto w-full sm:max-w-xs">
           <div class="flex flex-col">
-            <div><h1 class="text-base font-medium tracking-tight">Sign in to Open WebUI</h1></div>
+            <div><h1 class="text-base font-medium tracking-tight">Sign in to <span data-brand-name>Open WebUI</span></h1></div>
             <div class="mt-5 flex flex-col gap-2.5">
               <div><label for="email" class="mb-1 block text-xs text-base-800 dark:text-base-200">Email</label><input type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" id="email" autocomplete="off" class="h-7 w-full rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500" placeholder="Enter Your Email" value="${auth.email}"></div>
               <div><label for="password" class="mb-1 block text-xs text-base-800 dark:text-base-200">Password</label><div class="relative flex flex-1 h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-blue-500"><input id="password" class="auth-dots min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700" placeholder="Enter Your Password" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><button type="button" class="min-w-6 ps-2 bg-transparent text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-pressed="false" aria-label="Make password visible in the user interface">${icon('p-eye', 'size-4')}</button></div></div>
             </div>
             <button type="button" class="mt-5 flex h-7 w-full items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0" data-sign-in>Sign in</button>
             <div class="mt-4"></div>
-          </div></div></div></div></div>
+          </div></div><div class="max-w-3xl mx-auto text-center"><div class="mt-2 text-[0.6875rem] text-base-600 dark:text-base-400 marked" data-footer="login" style="display: none"></div></div></div></div></div>
         <div class="fixed top-0 m-10 z-50 start-0"><img id="logo" class="w-6 rounded-full" alt="" src="${LOGO}"></div>
       </div></div>`);
       const [email, password] = page.querySelectorAll('input'), eye = page.querySelector('[aria-pressed]');
@@ -215,6 +215,7 @@ window.TDPMock.add({
       page.querySelector('[data-sign-in]').addEventListener('click', signIn);
       page.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) signIn(); });
       document.body.append(page);
+      T.drawBrand();
       T.save();
     }
     // The app's shortcuts have nothing to open there

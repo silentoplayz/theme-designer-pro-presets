@@ -108,6 +108,7 @@
         <button type="button" id="chat-controls-button" data-controls class="flex size-7 shrink-0 items-center justify-center rounded-lg text-base-500 transition-colors hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200" aria-label="Model controls" aria-haspopup="true" aria-expanded="false" data-tip="Model controls">${svg('knobs', 'size-4')}</button>
       </div>
     </div>
+    <div class="text-xs text-base-500 text-center line-clamp-1 marked" data-footer="input" style="display: none"></div>
   </form>
 </div></div></div>`;
 
@@ -1532,6 +1533,7 @@
         root.querySelectorAll('[id]').forEach((el) => { el.id = ids[el.id] || `${name}-${el.id}`; });
         root.querySelector('[data-box="card"]').dataset.composerId = name;
         slot.append(root);
+        T.drawBrand();
         return composer(root, place);
       };
       // For the call window (call.js)

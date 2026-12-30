@@ -916,10 +916,12 @@ button,input,select{font:inherit;color:inherit}button{padding:5px 11px;border:1p
 input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}code,pre{font:12px/1.5 ui-monospace,monospace}pre{margin:0;overflow:auto;white-space:pre}`;
     // data-go="/themes/koi_pond" on anything in it goes where a link in a note would. With
-    // data-logo beside it, a PNG as a data: address, the mock wears that logo, and with an empty one its own
+    // data-logo beside it, a PNG as a data: address, the mock wears that logo, and with an empty one its own.
+    // data-footers does the same for the footers: {"login":{"text":"…","link":"https://…"},"input":{…}},
+    // and data-brand-name for the name
     const TALK = `(()=>{const dress=(d)=>{const r=document.documentElement;r.className=d.dark?'dark':'light';for(const k in d.vars)r.style.setProperty(k,d.vars[k]);window.theme=d.now;dispatchEvent(new Event('theme'))};window.dress=dress;
 addEventListener('message',(e)=>{if(e.source===parent&&e.data&&e.data.tdpColors)dress(e.data.tdpColors)});
-addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent.postMessage({tdpGo:t.dataset.go,tdpLogo:t.dataset.logo},'*')})})();`;
+addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent.postMessage({tdpGo:t.dataset.go,tdpLogo:t.dataset.logo,tdpFooters:t.dataset.footers,tdpName:t.dataset.brandName},'*')})})();`;
     const frames = new Set();
     T.page('artifact', {
       title: 'Artifact', icon: 'n-cube',
@@ -936,13 +938,15 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
     // On its page, and as a widget on Home (composer.js)
     T.artifactFrame = (it) => {
       const frame = T.el(html`<iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>`), tag = 'script';  // this file travels in a script of its own
-      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}${T.stay}</body></html>`;
+      // Open WebUI's font, which this frame has as data (inter.js)
+      const font = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule && /Inter/.test(rule.cssText)).map((rule) => rule.cssText).join('');
+      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${font}${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}${T.stay}</body></html>`;
       frames.add(frame);
       return frame;
     };
     window.addEventListener('message', (e) => {
       const from = [...frames].find((frame) => frame.isConnected && frame.contentWindow === e.source);
-      if (from && e.data && typeof e.data.tdpGo === 'string') T.go(e.data.tdpGo, e.data.tdpLogo);
+      if (from && e.data && typeof e.data.tdpGo === 'string') T.go(e.data.tdpGo, e.data.tdpLogo, e.data.tdpFooters, e.data.tdpName);
     });
     // A slider in the Studio changes the colors without building this frame anew
     new MutationObserver(() => { const now = colors(); frames.forEach((frame) => { if (frame.isConnected) frame.contentWindow.postMessage({ tdpColors: now }, '*'); else frames.delete(frame); }); })

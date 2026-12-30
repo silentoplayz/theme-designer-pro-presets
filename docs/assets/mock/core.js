@@ -608,24 +608,61 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
     // Open WebUI shows favicon.png wherever this frame shows its logo, so one rule changes them all, also those
     // that are drawn later. The page around keeps it for the next frame. An empty one is the logo as it was
-    function brand(src, kept) {
+    function brandLogo(src) {
       if (typeof src !== 'string' || !/^(data:image\/png;base64,[A-Za-z0-9+/]+=*)?$/.test(src)) return false;
       var style = document.getElementById('tdp-logo'), was = window.__tdpChat.logo;
       if (!style) { style = document.createElement('style'); style.id = 'tdp-logo'; document.head.append(style); }
       style.textContent = src && 'img[src="' + was + '"]{content:url("' + src + '")}[data-face]{background-image:url("' + src + '")!important}';
-      if (!kept) tell({ kind: 'logo', src: src });
       return !!src;
     }
+    // The footers that a license can give Open WebUI, below its message box and its sign-in form. Its links look like
+    // links and lead nowhere, as all those out of here. The places are empty elements with a data-footer
+    var footers = {};
+    function drawBrand() {
+      drawName();
+      document.querySelectorAll('[data-footer]').forEach(function (box) {
+        var it = footers[box.dataset.footer];
+        box.style.display = it ? '' : 'none';
+        fill(box, it && html`<p>${it.link ? html`<span class="underline">${it.text}</span>` : it.text}</p>`);
+      });
+    }
+    function brandFooters(given) {
+      if (typeof given !== 'string') return 0;
+      var all = {};
+      try { all = JSON.parse(given) || {}; } catch (e) {}
+      footers = {};
+      ['login', 'input'].forEach(function (name) {
+        var it = all[name];
+        if (it && typeof it.text === 'string' && it.text.trim()) footers[name] = { text: it.text.trim().slice(0, 500), link: !!it.link };
+      });
+      drawBrand();
+      return Object.keys(footers).length;
+    }
+    // The name that a license can give it, in the places with a data-brand-name
+    var OWN = 'Open WebUI', called = '';
+    function drawName() { document.querySelectorAll('[data-brand-name]').forEach(function (it) { it.textContent = called || OWN; }); }
+    function brandName(given) {
+      if (typeof given !== 'string') return false;
+      called = given.trim().slice(0, 100);
+      drawName();
+      return !!called;
+    }
+    // All of a brand. What isn't given stays as it is. Returns what is on now, in words
+    function brand(src, given, name, kept) {
+      var titled = brandName(name), logo = brandLogo(src), count = brandFooters(given);
+      if (!kept && (typeof src === 'string' || typeof given === 'string' || typeof name === 'string')) tell({ kind: 'brand', src: src, footers: given, name: name });
+      return [titled && 'name', logo && 'logo', count && (count > 1 ? 'footers' : 'footer')].filter(Boolean);
+    }
     window.addEventListener('message', function (e) {
-      if (e.source === parent && e.data && e.data.__tdpPreview === true && e.data.kind === 'logo') brand(e.data.src, true);
+      if (e.source === parent && e.data && e.data.__tdpPreview === true && e.data.kind === 'brand') brand(e.data.src, e.data.footers, e.data.name, true);
     });
-    function go(href, logo) {
+    function go(href, logo, given, title) {
       var kind = href.split('/')[1], id = href.split('/').slice(2).join('/'), params = {}, name = CONTENTS.themes[id];
       if (PLACES[kind]) { params[PLACES[kind][1]] = id; open(PLACES[kind][0], params, id); }
       else if (kind === 'chats') T.chat(id);
       else if (kind === 'teams') T.chat('team:' + id);
       else if (kind === 'workspace') open('workspace', { kind: id });
-      else if (kind === 'palette') { var n = id.split('-').map(Number), too = brand(logo); wear({ h: n[0], c: n[1], l: n[2] }, (too ? 'Palette and logo' : 'Palette') + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
+      else if (kind === 'palette') { var n = id.split('-').map(Number), on = ['Palette'].concat(brand(logo, given, title)), last = on.length > 1 ? ' and ' + on.pop() : ''; wear({ h: n[0], c: n[1], l: n[2] }, on.join(', ') + last + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
       else if (kind === 'themes' && name) {
         var put = function () { wear({ theme: id + '.json' }, name + ' put on'); };
         if (D.atStake()) confirm('Put ' + name + ' on?', 'It takes the place of the design you have now.', put, null, 'Put it on');
@@ -688,7 +725,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
 
     var T = {
-      esc: esc, pref: pref, latest: latest, contents: CONTENTS, go: go, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
+      esc: esc, pref: pref, latest: latest, contents: CONTENTS, go: go, drawBrand: drawBrand, brandName: function () { return called || OWN; }, html: html, raw: function (t) { return new Raw(t); }, icon: icon, fill: fill, el: el, on: on,
       store: store, stored: stored, save: save,
       page: function (name, def) { pages[name] = def; },
       open: open, close: function (tab) { close(tab || active); }, title: function (text, tab) { title(tab || active, text); save(); },

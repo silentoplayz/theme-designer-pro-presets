@@ -1170,7 +1170,7 @@ ${inStyle(parts.css['theme-customCss'])}
   </div>
   <div id="backdrop"></div>
   <div class="sidebar-panel owui bg-base-50 dark:bg-base-950" id="sidebar" data-state="true">
-    <div class="brand"><div class="brand-dot"><img src="${LOGO}" alt=""></div><span class="brand-name">Open WebUI</span><span class="brand-bell" role="button" aria-label="Notifications" data-tip="Notifications">${SVG.bell}</span><span class="panel-icon" data-tip="Close Sidebar">${SVG.panel}</span></div>
+    <div class="brand"><div class="brand-dot"><img src="${LOGO}" alt=""></div><span class="brand-name" data-brand-name>Open WebUI</span><span class="brand-bell" role="button" aria-label="Notifications" data-tip="Notifications">${SVG.bell}</span><span class="panel-icon" data-tip="Close Sidebar">${SVG.panel}</span></div>
     <!-- mock/places.js adds the pinned pages, the sections' heads, the channels
          and the folders, and makes them work -->
     <div class="side-scroll">
