@@ -216,6 +216,50 @@ module.exports = {
     await page.fill('#dark-main', '#123456');
     t.is('put right', [await page.getAttribute('#dark-main', 'aria-invalid'), await page.textContent('#areas-says'), (await steps())[900]], [null, '', '#123456']);
   },
+  async 'without a brand color a request gets no color it did not name'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), css = () => page.textContent('#css'), file = async () => JSON.parse(await page.textContent('#file')), hex = () => page.inputValue('#hex');
+    t.is('the example', [await hex(), (await css()).includes('.markdown-prose a {')], ['#7c3aed', true]);
+    await page.fill('#light-main', '#f5e6c8');
+    t.is('left out', [await hex(), (await css()).includes('.markdown-prose a {'), (await css()).includes('#message-input-container:focus-within')], ['', false, false]);
+    const { dark, light } = await file();
+    t.is('nor in the theme file', [dark.c, light.c, 'accent' in dark, 'customCSS' in light], [0, 0, false, false]);
+    t.is('the sidebar is a gray', await page.evaluate(() => toOklch(document.getElementById('light-side').placeholder)[1] < 0.001), true);
+    await page.fill('#hex', '#075f3a');
+    t.is('with one', [(await css()).includes('.markdown-prose a { color: #075f3a; }'), (await file()).light.c > 0], [true, true]);
+    await page.fill('#hex', '');
+    await page.press('#hex', 'Tab');
+    t.is('and without again', [(await css()).includes('.markdown-prose a {'), await page.getAttribute('#hex', 'aria-invalid')], [false, null]);
+    await page.fill('#light-main', '');
+    await page.press('#light-main', 'Tab');
+    t.is('the example is back', await hex(), '#7c3aed');
+  },
+  async 'a logo that is hard to see on a background is said so, once another one is there it is not'(t) {
+    await follow(await t.mock(), '/artifacts/brand-color');
+    const page = await inner(t), says = () => page.textContent('#sight-says'), on = async (what, want) => t.until(what, async () => (want ? want.test(await says()) : await says() === '') || says());
+    // A box in the middle of a see-through canvas, and one that is all of it. A round one has see-through corners
+    const round = async (id, color, back = 'transparent') => {
+      const png = await page.evaluate(([color, back]) => { const c = Object.assign(document.createElement('canvas'), { width: 300, height: 300 }), g = c.getContext('2d'); g.fillStyle = back; g.fillRect(0, 0, 300, 300); g.fillStyle = color; g.beginPath(); g.arc(150, 150, 150, 0, 7); g.fill(); return c.toDataURL().split(',')[1]; }, [color, back]);
+      await page.setInputFiles(id, { name: 'picture.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    };
+    await round('#logo', '#0d3f40');
+    await on('dark green in Dark', /^Your logo is hard to see in Dark while Open WebUI loads, in the sidebar, on the login page\. Much of it is almost as dark as the background there\. Add a lighter one for Dark\.$/);
+    await round('#logo-dark', '#a7f3d0');
+    await on('with a lighter one for Dark', null);
+    await round('#logo', '#fffbeb');
+    await on('a pale one in Light', /^Your logo is hard to see in Light .* Pick a darker one\.$/);
+    await page.fill('#light-login', '#14532d');
+    await page.fill('#light-side', '#14532d');
+    await on('on a dark Light', null);
+    await page.fill('#light-login', '');
+    await page.fill('#light-side', '');
+    await on('and back', /in Light/);
+    await round('#logo', '#ffffff', '#e11d48');
+    await on('one with a background of its own', null);
+    await page.click('[data-which="dark"] button');
+    await round('#logo', '#e11d48');
+    await on('one that can be seen in both', null);
+  },
   async 'every place for a picture says what it shows, and gives its picture back'(t) {
     await follow(await t.mock(), '/artifacts/brand-color');
     const page = await inner(t), said = () => page.locator('[data-which]').evaluateAll((list) => list.map((it) => it.querySelector('.name').textContent));

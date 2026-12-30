@@ -43,7 +43,7 @@ aside{position:sticky;top:0;padding:20px 0 12px}aside .line{margin:0 0 10px}asid
 </section>
 
 <section><h2>Color</h2>
-<div class="line"><label for="hex">Brand color</label><div class="side"><input type="color" id="color" aria-label="Your color"><input type="text" id="hex" size="9" aria-label="Your color as hex" spellcheck="false"></div></div>
+<div class="line"><label for="hex">Brand color<small>For links, and for every color that isn't given below</small></label><div class="side"><input type="color" id="color" aria-label="Your color"><input type="text" id="hex" size="9" aria-label="Your color as hex" spellcheck="false"></div></div>
 <div class="line"><div>Strength<small>How much of it is in the grays</small></div><span class="seg" id="strength" role="group" aria-label="How strong"><button data-c="8">Hint</button><button data-c="20">Normal</button><button data-c="34">Strong</button></span></div>
 </section>
 
@@ -60,6 +60,7 @@ aside{position:sticky;top:0;padding:20px 0 12px}aside .line{margin:0 0 10px}asid
 <p>PNG, JPG or SVG. A logo is enough: it's used in every place that you don't give a picture of its own. A JPG has no see-through parts, so its background shows as a box.</p>
 <div class="table" id="pictures"><span class="top"></span><span class="top">Light</span><span class="top">Dark</span></div>
 <p class="note" id="logo-says" role="status"></p>
+<p class="note" id="sight-says" role="status"></p>
 <p class="note">The sidebar shows the icon in a circle, so corners are cut off there. The browser tab has the same icon in Light and in Dark. So have models without a picture of their own, in chats and in lists.</p>
 <details id="all"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>All the files</summary><div class="icons" id="icons"></div></details>
 </section>
@@ -124,7 +125,10 @@ const bright = (hex) => linear(hex).reduce((sum, v, i) => sum + v * [0.2126, 0.7
 const ratio = (a, b) => { const [hi, lo] = [bright(a), bright(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 // Open WebUI shows no accent by itself
 const CSS = { customCssEnabled: true, customCSS: '.markdown-prose a { color: var(--tdp-accent); }\n#message-input-container:focus-within { border-color: var(--tdp-accent); }' };
-let color = '#7c3aed', chroma = 20;
+// The first color is only an example. Once a request names its own colors, nothing of it goes into them
+const EXAMPLE = '#7c3aed';
+let color = EXAMPLE, chroma = 20, chosen = false;
+const isLeftOut = () => !chosen && [given.light, given.dark].some((colors) => Object.keys(colors).length);
 // Open WebUI's own name, until there is another
 const called = () => $('name').value.trim().replace(/\s+/g, ' ');
 // A color as people write it: #1A2B3C, 1a2b3c or #abc
@@ -211,7 +215,7 @@ function mode(name, h, c, l) {
   const tint = (part) => `color-mix(in oklab, ${at.main} ${part}%, transparent)`, behind = backdrop ? `background-image:linear-gradient(to top, ${dark ? `${tint(90)}, ${tint(65)}` : `${tint(95)}, ${tint(80)}`}), url(${backdrop.src});background-size:cover;background-position:center;` : '';
   const chip = face ? `<img src="${face}" alt="" style="width:${u(20)};height:${u(20)};border-radius:50%">` : `<i style="width:${u(20)};height:${u(20)};border-radius:50%;background:${side[dark ? 700 : 300]}"></i>`;
   $(name + '-chat').innerHTML = `<div style="${text13}"><div style="width:${u(190)};flex:none;background:${at.side};color:${side[text]};padding:${u(10)} ${u(8)}"><div style="display:flex;align-items:center;gap:${u(8)};padding:${u(4)} ${u(8)} ${u(10)};color:${side[dark ? 100 : 900]}">${chip}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(called() || 'Open WebUI')}</span></div>${item('New Chat')}${item('Mouse over', `background:${at.hover}`)}${item('Workspace')}${item('Today', `margin-top:${u(10)};font-size:${u(11)};color:${side[dark ? 500 : 400]}`)}${item('A chat')}</div>
-    <div style="flex:1;min-width:0;background-color:${at.main};${behind}color:${main[strong]};display:flex;flex-direction:column;align-items:center;padding:${u(18)} ${u(24)} ${u(8)}"><div style="align-self:flex-end;padding:${u(7)} ${u(14)};border-radius:${u(20)};background:${main[dark ? 850 : 50]}">Is this our color?</div><div style="width:100%;margin-top:${u(18)};line-height:1.65">It is. This is text on your page, with <span style="color:${hex};text-decoration:underline">a link in your color</span>.<div style="font-size:${u(11)};color:${main[soft]}">And this is the small print.</div></div><div style="flex:1"></div>
+    <div style="flex:1;min-width:0;background-color:${at.main};${behind}color:${main[strong]};display:flex;flex-direction:column;align-items:center;padding:${u(18)} ${u(24)} ${u(8)}"><div style="align-self:flex-end;padding:${u(7)} ${u(14)};border-radius:${u(20)};background:${main[dark ? 850 : 50]}">Is this our color?</div><div style="width:100%;margin-top:${u(18)};line-height:1.65">It is. This is text on your page, with <span style="${isLeftOut() ? '' : `color:${hex};`}text-decoration:underline">${isLeftOut() ? 'a link' : 'a link in your color'}</span>.<div style="font-size:${u(11)};color:${main[soft]}">And this is the small print.</div></div><div style="flex:1"></div>
     <div style="width:100%;height:${u(78)};flex:none;margin-bottom:${u(7)};padding:${u(12)} ${u(16)};border-radius:${u(24)};border:1px solid ${main[dark ? 800 : 200]};background:${dark ? over(main[850], at.main, 0.55) : at.main};color:${main[500]};position:relative">Send a Message<i style="position:absolute;right:${u(10)};bottom:${u(10)};width:${u(28)};height:${u(28)};border-radius:50%;background:${main[dark ? 50 : 1000]}"></i></div>${foot('input', 12, main[500])}</div></div>`;
   const corner = position() !== 'center', spot = `width:${u(logoSize() * 16)};flex:none;${whole() ? '' : 'border-radius:50%;'}${corner ? `position:absolute;top:${u(40)};${position() ? 'right' : 'left'}:${u(40)}` : `margin-bottom:${u(24)}`}`;
   // Without a logo, a box in its place
@@ -220,8 +224,8 @@ function mode(name, h, c, l) {
   $(name + '-login-page').innerHTML = `<div style="background:${at.login};color:${login[dark ? 100 : 900]};flex-direction:column;align-items:center;justify-content:center;font-size:${u(12)}">${big}<div style="width:${u(320)};flex:none"><div style="font-size:${u(16)};font-weight:500;margin-bottom:${u(20)}">Sign in to ${esc(called() || 'Open WebUI')}</div>${['Email', 'Password'].map((label) => `<div style="margin-bottom:${u(4)};color:${login[dark ? 200 : 800]}">${label}</div><div class="field" style="height:${u(28)};margin-bottom:${u(10)};padding:${u(5)} ${u(8)};border:1px solid ${edge};border-radius:${u(8)};background:${field};color:${faint}">Enter Your ${label}</div>`).join('')}<div style="height:${u(28)};margin-top:${u(20)};padding-top:${u(5)};border-radius:${u(8)};text-align:center;background:${login[dark ? 100 : 900]};color:${login[dark ? 900 : 0]}">Sign in</div></div><div style="height:${u(24)};flex:none"></div>${foot('login', 11, login[dark ? 400 : 600])}</div>`;
   const low = [];
   for (const [what, hex, page] of [['main background', main[text], at.main], ['sidebar', side[text], at.side], ['sidebar under the mouse', side[text], at.hover], ['login page', login[text], at.login], ["login page's fields", login[text], field], ["login page's hint text", faint, field]]) if (ratio(hex, page) < 4.5) low.push(`${what} (${cut(ratio(hex, page))})`);
-  $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}${hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
-  return { file: { h, c, l, accent: accent(dark ? own[900] : own.page) }, css: { main, side, login, faint, accent: hex, at } };
+  $(name + '-says').innerHTML = `Hue ${h}, chroma ${c}, lightness ${l}. ${isLeftOut() ? 'Links look like the text, as no brand color is given' : `Accent <code>${hex}</code>, contrast ${cut(ratio(hex, at.main))}`}${isLeftOut() ? '' : hex === color ? ', your color as it is' : ', your color ' + (toLab(hex)[0] > toLab(color)[0] ? 'lighter' : 'darker') + ', so that it can be read'}.${low.length ? ` <b>Text is hard to read on the ${low.join(' and the ')}.</b> No text color reaches 4.5 there. Try a lighter or a darker one.` : ''}`;
+  return { file: { h, c, l, ...(!isLeftOut() && { accent: accent(dark ? own[900] : own.page) }) }, css: { main, side, login, faint, accent: hex, at } };
 }
 // ── The footers, and the size of the logo on the login page ──
 const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -275,7 +279,7 @@ function sheet(light, dark) {
     '/* The login page, and the logo while Open WebUI loads */', rule(day + ' #auth-page', light.login), rule(dim + ' #auth-page', dark.login),
     `${day} body #splash-screen { background: ${light.at.login}; }\n${dim} body #splash-screen { background: ${dark.at.login}; }`,
     '/* The hint text in the login page\'s fields */', `${day} #auth-page input::placeholder { color: ${light.faint}; }\n${dim} #auth-page input::placeholder { color: ${dark.faint}; }`,
-    '/* Links, and the message box while you type */', ...[[day, light], [dim, dark]].map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),
+    ...(isLeftOut() ? [] : ['/* Links, and the message box while you type */']), ...(isLeftOut() ? [] : [[day, light], [dim, dark]]).map(([where, m]) => `${where} .markdown-prose a { color: ${m.accent}; }\n${where} #message-input-container:focus-within { border-color: ${m.accent}; }`),
     ...loginLogo(),
     ...(source('icondark') ? ['/* The icon for Dark in the sidebar and on the login page */', 'html.dark img[src$="/static/favicon.png"] { content: url("/static/favicon-dark.png"); }'] : []),
     '/* Versions before 0.13.5 have other names for the same colors. Later ones know --color-base-0, and keep their own white and black */',
@@ -286,12 +290,13 @@ function sheet(light, dark) {
 }
 let page = '#ffffff';
 function draw() {
-  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, gray = c < 0.02;
-  $('color').value = color;
-  if (document.activeElement !== $('hex')) $('hex').value = color;
+  const [, c, h] = toOklch(color), hue = Math.round(h) % 360, none = isLeftOut(), gray = none || c < 0.02;
+  $('color').value = none ? '#808080' : color;
+  $('hex').placeholder = 'Not given';
+  if (document.activeElement !== $('hex')) $('hex').value = none ? '' : color;
   document.querySelectorAll('[data-c]').forEach((b) => b.setAttribute('aria-pressed', String(!gray && Number(b.dataset.c) === chroma)));
   const dark = mode('dark', gray ? 250 : hue, gray ? 0 : chroma, 15), light = mode('light', gray ? 250 : hue, gray ? 0 : Math.round(chroma * 0.6), 20);
-  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...CSS }, light: { ...light.file, ...CSS } }, null, 2);
+  $('file').textContent = JSON.stringify({ name: 'My brand', version: '1.0.0', dark: { ...dark.file, ...(none ? {} : CSS) }, light: { ...light.file, ...(none ? {} : CSS) } }, null, 2);
   $('css').textContent = sheet(light.css, dark.css);
   $('put').dataset.footers = JSON.stringify(Object.fromEntries(['login', 'input'].map((name) => [name, footer(name)]).filter(([, it]) => it.text).map(([name, { text, link }]) => [name, { text, link: link || '' }])));
   $('put').dataset.brandName = called();
@@ -301,6 +306,7 @@ function draw() {
   $('size').value = logoSize();
   $('size-says').textContent = `${logoSize()}rem${logoSize() === usual() ? ', as it comes' : ''}`;
   $('put').dataset.go = `/palette/${dark.file.h}-${dark.file.c}-${dark.file.l}`;
+  sight(light.css.at, dark.css.at);
   if (page !== light.css.at.main) { page = light.css.at.main; icons(); }
 }
 $('areas').insertAdjacentHTML('beforeend', Object.entries(AREAS).map(([key, label]) => `<span class="what">${label}</span>${['light', 'dark'].map((name) => `<div class="shade" data-in="${name}"><input type="color" id="${name}-${key}-color" aria-label="${label}, ${name}"><input type="text" id="${name}-${key}" spellcheck="false" aria-label="${label}, ${name}, as hex"></div>`).join('')}`).join('') + '<span class="what">Shades</span><div class="ramp" id="light"></div><div class="ramp" id="dark"></div>');
@@ -357,7 +363,7 @@ const INSTEAD = { logo: ['logo', 'icon', 'dark'], dark: ['dark', 'logo', 'icon']
 const source = (which) => picked[INSTEAD[which].find((name) => picked[name])];
 let files = [], turn = 0;
 // Every place says what it shows, its own picture or the one that is used instead
-const CALLED = { logo: 'the logo', dark: 'the logo for Dark', icon: 'the square icon', splash: 'the splash image' };
+const CALLED = { logo: 'the logo', dark: 'the logo for Dark', icon: 'the square icon', splash: 'the splash image', splashdark: 'the splash image for Dark', icondark: 'the square icon for Dark' };
 function drops() {
   for (const box of document.querySelectorAll('[data-which]')) {
     const which = box.dataset.which, from = (which === 'icondark' ? ['icondark', 'dark', 'icon', 'logo'] : INSTEAD[which]).find((name) => picked[name]), it = picked[from];
@@ -380,7 +386,39 @@ function trim(img) {
   for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[4 * (y * canvas.width + x) + 3] > 12) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = y; }
   if (right < 0) return null;
   const [sx, sy] = [w / canvas.width, h / canvas.height];
-  return { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };
+  const found = { img, x: left * sx, y: top * sy, w: (right - left + 1) * sx, h: (bottom - top + 1) * sy };
+  return { ...found, parts: parts(found) };
+}
+// What a picture is made of, to tell whether it can be seen on a page: how bright its pixels are, in squares of 5 by 5.
+// One with a background of its own can be seen on any
+function parts({ img, x, y, w, h }) {
+  const by = 60 / Math.max(w, h), canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w * by)), height: Math.max(1, Math.round(h * by)) }), g = canvas.getContext('2d'), squares = {};
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
+  const { data } = g.getImageData(0, 0, canvas.width, canvas.height), solid = (px, py) => data[4 * (py * canvas.width + px) + 3] > 200, [right, bottom] = [canvas.width - 1, canvas.height - 1];
+  if (solid(0, 0) && solid(right, 0) && solid(0, bottom) && solid(right, bottom)) return [];
+  for (let py = 0; py <= bottom; py++) for (let px = 0; px <= right; px++) if (solid(px, py)) (squares[[Math.floor(px / 5), Math.floor(py / 5)]] ||= []).push(bright(toHex([0, 1, 2].map((i) => data[4 * (py * canvas.width + px) + i] / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)))));
+  return Object.values(squares);
+}
+// Half of it is nearly as bright as the page. Good logos often have a pale or a dark part, and can be seen all the same
+function isHardToSee({ parts }, page) {
+  const under = bright(page), lost = parts.filter((square) => square.filter((v) => (Math.max(v, under) + 0.05) / (Math.min(v, under) + 0.05) < 2).length > square.length / 2);
+  return parts.length > 0 && lost.length > parts.length / 2;
+}
+function sight(light, dark) {
+  const says = [];
+  for (const [mode, at, places] of [['Light', light, { splash: 'splash', icon: 'icon' }], ['Dark', dark, { splash: 'splashdark', icon: picked.icondark || picked.dark ? 'icondark' : 'icon' }]]) {
+    const where = new Map(), look = (which, page, place) => { const it = source(which); if (it && isHardToSee(it, page)) where.set(it, [...(where.get(it) || []), place]); };
+    look(places.splash, at.login, 'while Open WebUI loads');
+    look(places.icon, at.side, 'in the sidebar');
+    look(places.icon, at.login, 'on the login page');
+    for (const [it, list] of where) {
+      const name = Object.keys(CALLED).find((which) => picked[which] === it), own = mode === 'Dark' && !/dark/i.test(name), better = ink(at.login) === '#ffffff' ? 'lighter' : 'darker';
+      says.push(`<b>${CALLED[name].replace('the', 'Your')} is hard to see in ${mode}</b> ${list.join(list.length > 2 ? ', ' : ' and ')}. Much of it is almost as ${better === 'lighter' ? 'dark' : 'light'} as the background there. ${own ? `Add a ${better} one for Dark.` : `Pick a ${better} one.`}`);
+    }
+  }
+  const text = says.join('<br>');
+  if ($('sight-says').innerHTML !== text) $('sight-says').innerHTML = text;
 }
 // `width`, if it isn't square
 const picture = (from, size, fill = 1, back, width = size) => new Promise((done) => {
@@ -524,9 +562,9 @@ $('zip').onclick = async () => {
   save('open-webui-brand.zip', zip([['custom.css', asText($('css').textContent)], ...files]));
   $('said-css').textContent = files.length ? '' : 'Without a logo, only the CSS is in it';
 };
-$('color').oninput = (e) => { color = e.target.value; draw(); };
-$('hex').oninput = (e) => { const hex = asHex(e.target.value); if (hex) { color = hex; e.target.removeAttribute('aria-invalid'); draw(); } };
-$('hex').onchange = (e) => { if (!asHex(e.target.value)) e.target.setAttribute('aria-invalid', 'true'); };
+$('color').oninput = (e) => { color = e.target.value; chosen = true; draw(); };
+$('hex').oninput = (e) => { const hex = asHex(e.target.value); if (hex || !e.target.value.trim()) { color = hex || EXAMPLE; chosen = Boolean(hex); e.target.removeAttribute('aria-invalid'); draw(); } };
+$('hex').onchange = (e) => { if (e.target.value.trim() && !asHex(e.target.value)) e.target.setAttribute('aria-invalid', 'true'); };
 $('strength').onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) { chroma = Number(b.dataset.c); draw(); } };
 for (const [button, from, said] of [['copy', 'file', 'said'], ['copy-css', 'css', 'said-copy']]) $(button).onclick = () => {
   // Text in a closed part can't be selected
