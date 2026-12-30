@@ -13932,6 +13932,140 @@ test('the website\'s documentation draws a diagram once it is near, and keeps it
   }
 });
 
+// ── CSS made anew after an update ──
+
+// The saved theme's css and state, the instance's or with `who` a user's own
+async function savedFiles(token, who) {
+  const read = async (name) => (await fetch(`${BASE}${ROUTE}${who}/${name}?_=${Math.random()}`, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })).text();
+  return { css: await read('theme.css'), state: await read('state.json') };
+}
+
+// Has a designer save a theme, then puts it back as an older version's designer
+// would have saved it: other css for the same settings, and no word on who made it.
+// Gives what this version's designer made of it.
+async function savedByOlder(token, who, hue) {
+  await api('POST', ROUTE + who, { css: `/* ${++huesSaved} */`, state: JSON.stringify(hued(hue, { customCssEnabled: true, customCSS: '.tdp-mine { color: red; }' })), origin: 'olderdesigner' }, token);
+  const page = await signedInPage(token);
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === ROUTE + who && /"css"/.test(r.request().postData() || ''), { timeout: WAIT_MS });
+  await page.goto(BASE + ROUTE + (who && '?scope=me'));
+  const { css, state, sections } = (await saved).request().postDataJSON();
+  await page.context().close();
+  const older = Object.fromEntries(Object.entries(sections).map(([name, text]) => [name, name === 'structural' ? text + '/* an older version */' : text]));
+  await api('POST', ROUTE + who, { css: css.replace(sections.structural, older.structural), state, sections: older, origin: 'olderdesigner' }, token);
+  const now = await savedFiles(token, who);
+  if (!now.css.includes('an older version')) throw new Error('the older css was not saved');
+  return { css, sections, state: now.state };
+}
+
+// A page of somebody who signed in through Open WebUI, which leaves its cookie too: a frame has nothing else
+async function signedInPage(token) {
+  const page = await openPage({ token });
+  await page.context().addCookies([{ name: 'token', value: token, url: BASE }]);
+  return page;
+}
+
+// Counts what a page asks of the renewal's routes
+function countRenewals(page) {
+  const asked = [];
+  page.on('request', (r) => { if (r.url().includes('/renewal')) asked.push(`${r.method()} ${new URL(r.url()).pathname.replace(ROUTE, '')}`); });
+  return asked;
+}
+
+const expectRenewed = (token, who, want) => waitFor(`the css of ${who || 'the instance'}`, async () => {
+  const got = await savedFiles(token, who);
+  if (got.css !== want.css) return got.css.includes('an older version') ? 'still the older one' : 'another one';
+  const [before, after] = [want.state, got.state].map((text) => JSON.parse(text));
+  if (JSON.stringify(after._cssSections) !== JSON.stringify(want.sections)) return 'its sections are others';
+  delete before._cssSections;
+  delete after._cssSections;
+  return JSON.stringify(before) === JSON.stringify(after) || 'the settings changed too';
+}, 15000);
+
+test('after an update a page of an admin makes the instance theme\'s css anew, once, and open pages of others follow', async ({ admin, user }) => {
+  for (const personal of [true, false]) {
+    await setValves(admin, { allow_personal_themes: personal });
+    try {
+      const want = await savedByOlder(admin, '', personal ? 210 : 130);
+      const theirs = await signedInPage(user), ofUser = countRenewals(theirs);
+      await theirs.goto(BASE);
+      await loaderReady(theirs);
+      await new Promise((r) => setTimeout(r, 2500));
+      if (ofUser.length) throw new Error('a user\'s page made the instance\'s css anew: ' + ofUser);
+      const page = await signedInPage(admin), asked = countRenewals(page);
+      await page.goto(BASE);
+      await expectRenewed(admin, '', want);
+      await waitFor('the open page of a user', () => theirs.evaluate(() => {
+        const css = document.getElementById('owui-dev-live-theme')?.textContent || '';
+        return Boolean(css) && !css.includes('an older version');
+      }), 15000);
+      await waitFor('the frame gone', () => page.evaluate(() => !document.getElementById('owui-tdp-renewal')), 5000);
+      if (asked.join() !== 'GET /renewal,POST /renewal') throw new Error('the page asked ' + asked);
+      await page.reload();
+      await loaderReady(page);
+      await new Promise((r) => setTimeout(r, 2500));
+      if (asked.length !== 2) throw new Error('the next page asked again: ' + asked);
+      if (page.errors.length) throw new Error(page.errors.join('; '));
+      await page.context().close();
+      await theirs.context().close();
+    } finally {
+      await setValves(admin, {});
+    }
+  }
+  await leaveInstanceClean(admin);
+});
+
+test('after an update a user\'s next page makes the css of their own theme anew', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const want = await savedByOlder(user, '/me', 300);
+  const page = await signedInPage(user), asked = countRenewals(page);
+  await page.goto(BASE);
+  await expectRenewed(user, '/me', want);
+  if (asked.join() !== 'GET /me/renewal,POST /me/renewal') throw new Error('the page asked ' + asked);
+  await waitFor('the theme on the page', () => page.evaluate(() => {
+    const css = document.getElementById('owui-dev-live-theme')?.textContent || '';
+    return css.includes('.tdp-mine') && !css.includes('an older version');
+  }));
+  await leaveUserClean(user);
+});
+
+test('css is not made anew when a script saved it, when a newer version made it, or when the settings changed meanwhile', async ({ admin }) => {
+  const css = async () => (await savedFiles(admin, '')).css;
+  // A script's save names no designer. The marks are the same as a designer's
+  const byScript = markerTheme('by a script');
+  await saveTheme(admin, byScript);
+  const page = await signedInPage(admin), asked = countRenewals(page);
+  const look = async (what) => {
+    await page.goto(BASE);
+    await loaderReady(page);
+    await new Promise((r) => setTimeout(r, 2500));
+    if (asked.length) throw new Error(`${what}: the page asked ${asked}`);
+  };
+  await look('css of a script');
+  if (await css() !== byScript.css) throw new Error('the css of a script is another one now');
+
+  const want = await savedByOlder(admin, '', 45), older = await css();
+  await runInOpenWebui(admin, ['import hashlib, json', 'css = open(os.path.join(THEME, "open_theme_designer.css"), encoding="utf-8", newline="").read()',
+    'with open(os.path.join(THEME, "open_theme_designer_made_by.json"), "w") as f:',
+    '    json.dump({"css": hashlib.md5(css.encode()).hexdigest(), "maker": "0" * 32, "version": "99.0.0"}, f)']);
+  await look('css of a newer version');
+  if (await css() !== older) throw new Error('the css of a newer version is another one now');
+
+  // Somebody saves while the frame is at work
+  const state = 'made from other settings', late = await api('POST', ROUTE + '/renewal', { css: want.css, sections: want.sections, state, maker: '1'.repeat(32) }, admin);
+  if (late.status !== 409 || await css() !== older) throw new Error(`css made from older settings: ${late.status}`);
+  await leaveInstanceClean(admin);
+});
+
+test('only who may save a theme can have its css made anew', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance'));
+  const before = (await savedFiles(admin, '')).css, body = { css: 'a{}', sections: { vars: 'a{}', structural: '', gradient: '', custom: '' }, state: '' };
+  for (const [method, path, token, status] of [['GET', '/renewal', user, 401], ['POST', '/renewal', user, 401], ['GET', '/renewal', null, 401], ['POST', '/me/renewal', null, 401], ['POST', '/renewal', admin, 409]]) {
+    const got = await api(method, ROUTE + path, method === 'POST' ? body : undefined, token);
+    if (got.status !== status && !(status === 401 && got.status === 403)) throw new Error(`${method} ${path} answered ${got.status}`);
+  }
+  if ((await savedFiles(admin, '')).css !== before) throw new Error('the css changed');
+});
+
 // ── Run ──
 
 (async () => {

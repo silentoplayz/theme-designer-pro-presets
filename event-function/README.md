@@ -380,6 +380,7 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
    | `open_theme_designer.css` | The generated CSS, served at `{designer_url}/theme.css` |
    | `open_theme_designer.json` | The full theme state, served at `{designer_url}/state.json` |
    | `open_theme_designer_sections.json` | The CSS in its four sections (`vars`, `structural`, `gradient`, `custom`), so that a page can leave one out |
+   | `open_theme_designer_made_by.json` | Which version of the designer's scripts made that CSS, so that an update can tell whether to make it anew |
    | `open_theme_designer_library.json` | The gallery: saved themes and presets |
    | `open_theme_designer_library.json.corrupt-<date>-<time>` | A damaged gallery that was set aside (see below) |
    | `open_theme_designer_library.json.kept` | The names of those, until a designer has told you |
@@ -472,7 +473,7 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
    - If the new code fails to load, the editor shows the error and the version that was running stays.
    - With Redis, the other workers load the new code too, over the channel `<REDIS_KEY_PREFIX>:live-reload:function_<function id>` (for example `open-webui:live-reload:function_theme_designer_pro`), which also carries switching off and on. Without Redis, each loads it with the next event it handles.
    - A page that is open keeps the bootloader it was loaded with until it is reloaded.
-   - The designer page generates the theme's CSS. What a new version changes there reaches pages once an admin opens the designer in Live mode, which saves the theme as it opens. A personal theme gets it when its owner opens their own **Themes** tab.
+   - A theme's CSS is made in the browser and saved with the theme. When a new version writes it differently, saved themes follow by themselves. The next page an admin loads makes the instance theme's CSS anew, in a hidden frame and from the saved settings, which stay as they are. A personal theme follows with the next page its owner loads. CSS that a script of yours saved through the API stays as it is.
 
 ---
 
@@ -522,6 +523,9 @@ All routes are registered under the configurable `designer_url` base (default: `
 | GET | `{designer_url}/me/library.json` | Signed in | The user's own preset library (`{}` when there is none, when personal themes are off and without a valid sign-in) |
 | GET | `{designer_url}/events` | Public | SSE endpoint for real-time push updates; a signed-in page also hears about its own personal theme. Each worker holds up to 8192 streams |
 | POST | `{designer_url}/events/bind` | Signed in | Ties one open `/events` stream to the signed-in user, so their personal saves and Chat Background Image changes reach it. The body is `{"cid": "..."}`, the id from the stream's first message; anything else, or more than 4 KB, answers 400 |
+| GET | `{designer_url}/renewal` | Admin | After an update: the page that makes the instance theme's CSS anew in a hidden frame (see [How It Works](#-how-it-works-under-the-hood)) |
+| POST | `{designer_url}/renewal` | Admin | Takes that CSS. 409 when the theme's settings have changed meanwhile |
+| GET, POST | `{designer_url}/me/renewal` | Signed in | The same for the user's personal theme (403 while personal themes are off) |
 | GET | `{designer_url}/auth-background` | Public | The sign-in page picture (404 when there is none) |
 | POST, DELETE | `{designer_url}/auth-background` | Admin | Uploads or removes the sign-in page picture |
 | GET | `{designer_url}/page-background?page=…` | Signed in | The instance theme's picture for one of the Other pages (404 when there is none). `page` is `workspace`, `notes`, `calendar`, `tasks`, `teams`, `channels`, `settings`, `automations` or `playground`, and any other name answers 400. Without `page` it is the one picture that themes from before 1.27.0 have for all of them |

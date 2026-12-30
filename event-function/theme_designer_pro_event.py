@@ -126,6 +126,7 @@ ELEMENTS = {
     "underlay": "owui-theme-bg-color",     # <div>: the color behind an animation
     "canvas": "owui-theme-canvas-bg",      # <canvas> or <iframe>: the animation
     "runner": "owui-canvas-script-runner", # <script>: an animation that needs the page
+    "renewal": "owui-tdp-renewal",         # <iframe>: for a moment, unseen, after an update (Renewal)
     # In Settings, for the Themes tabs. Their classes all start with tdp-, and
     # the designer sits there in an <iframe>
     "settings_style": "owui-tdp-settings-style",
@@ -224,6 +225,11 @@ ROUTES = (
     Row("GET HEAD", "/me/state.json", "on personal user", 0, "serve_theme", EMPTY_BUT_401, old="GET HEAD"),
     Row("GET HEAD", "/events", "", 0, "open_stream", old="GET HEAD"),
     Row("POST", "/events/bind", "same-origin user", 4 * KB, "claim_stream", old="POST"),
+    # after an update: a page that makes the CSS of the saved theme anew, and takes it
+    Row("GET HEAD", "/renewal", "on admin", 0, "show_renewal"),
+    Row("POST", "/renewal", "on same-origin json 64mb admin", 64 * MB, "renew_theme"),
+    Row("GET HEAD", "/me/renewal", "on personal-page user", 0, "show_renewal"),
+    Row("POST", "/me/renewal", "on same-origin json 64mb personal user", 64 * MB, "renew_theme"),
     # the saved themes and presets, for the designer
     Row("GET HEAD", "/library.json", "on admin", 0, "serve_library"),
     Row("GET HEAD", "/me/library.json", "on personal user", 0, "serve_library", EMPTY),
@@ -253,6 +259,7 @@ FILES = {
     "css": "open_theme_designer.css",                    # the theme as a stylesheet
     "sections": "open_theme_designer_sections.json",     # the same, in its four parts
     "state": "open_theme_designer.json",                 # the theme as the designer edits it
+    "made_by": "open_theme_designer_made_by.json",       # which version of the scripts wrote that stylesheet
     "library": "open_theme_designer_library.json",       # saved themes and presets
     "library_notice": "open_theme_designer_library.json.kept",  # names of damaged libraries set aside
     "reset": "open_theme_designer_reset.json",           # that a reset deleted the theme, and which one
@@ -885,14 +892,15 @@ class Outdated(Exception):
     """Somebody else saved since the designer read what its save is made from."""
 
 
-def store_theme(scope: Scope, css: str, sections, state: str, library: str | None = None, check=lambda: None) -> bool:
+def store_theme(scope: Scope, css: str, sections, state: str, library: str | None = None, check=lambda: None, maker=None) -> bool:
     """Saves one theme, with the library when one came along. False when all of
     it is stored already, so that nobody is told and two open designers can't
     make each other reload. `check` runs under the lock, before anything is
-    written, and may raise Outdated."""
+    written, and may raise Outdated. `maker` says which scripts made the css."""
     parts = valid_sections(sections)
     with saving():
         if is_stored(scope, css, parts, state, library):
+            sign(scope, css, maker)
             return False
         check()
         files = [(scope.file("css"), css)]
@@ -907,8 +915,82 @@ def store_theme(scope: Scope, css: str, sections, state: str, library: str | Non
         if library:
             files.append((scope.file("library"), library))
         write_together(files)
+        sign(scope, css, maker)
         log.info("[Theme Pro] Saved theme to %s (%d files, %d bytes of CSS)", scope.folder, len(files), len(css))
     return True
+
+
+# ── Which scripts made a theme's CSS ──
+# The designer makes the CSS and pages get it as it was saved, so what an update
+# changes in it would wait until somebody opens that theme's designer. Instead a
+# note beside the css names the scripts that made it (MAKER). When they aren't
+# this file's, the next page of an admin, or for their own theme of its owner,
+# makes the css anew from the saved settings, which stay as they are.
+
+
+def sign(scope: Scope, css: str, maker) -> None:
+    """The note. It names the css it is about too: an older version of this file
+    saves without one, and what it leaves lying there then counts no more. An
+    empty maker is a script of somebody's, whose css is never made anew."""
+    if not isinstance(maker, str) or not re.fullmatch(r"([0-9a-f]{32})?", maker):
+        return
+    css = css.replace("\r\n", "\n").replace("\r", "\n")  # as read_file gives it back
+    note = compact({"css": version_of(css), "maker": maker, "version": VERSION})
+    with harmless("without it the css is made anew once more", OSError):
+        if note != read_file(scope.file("made_by")):
+            write_together([(scope.file("made_by"), note)])
+
+
+_renewals = {}  # scope -> (stamps of the files, whether the css needs to be made anew)
+
+
+def needs_renewal(scope: Scope) -> bool:
+    """Whether other scripts than this file's made the saved css."""
+    kinds = ("css", "state", "made_by")
+    stamps = [stamp(scope.file(kind)) for kind in kinds]
+    if not all(stamps[:2]):
+        return False
+    last = _renewals.get(scope)
+    if not last or last[0] != stamps:
+        with harmless("asked again with the next page", OSError):
+            last = (stamps, is_made_by_others(*(read_file(scope.file(kind)) for kind in kinds)))
+            keep(_renewals, scope, last)
+            return last[1]
+        return False
+    return last[1]
+
+
+def is_made_by_others(css: str | None, state: str | None, note: str | None) -> bool:
+    # CSS without the designer's marks is somebody's own, and a state nobody can
+    # read makes none
+    if not css or "/*[OWUI_VARS_START]*/" not in css or not is_json_object(state):
+        return False
+    made = json.loads(note) if is_json_object(note) else {}
+    if made.get("css") != version_of(css):
+        return True
+    if made.get("maker") == "":
+        return False
+    # During an update two versions of this file can run side by side. The older
+    # one leaves the newer one's css alone, or they would take turns for ever
+    return made.get("maker") != MAKER and numbers_in(made.get("version")) <= numbers_in(VERSION)
+
+
+def numbers_in(version) -> list:
+    return [int(number) for number in re.findall(r"\d+", str(version))]
+
+
+def renew_css(scope: Scope, css: str, sections: dict, state_version: str, maker) -> bool:
+    """Puts css made anew in the place of the saved one. Raises Outdated when it
+    isn't made from the settings that are saved by now. False when it is the same."""
+    with saving():
+        if version_of(read_file(scope.file("state")) or "") != state_version:
+            raise Outdated
+        is_new = css != read_file(scope.file("css")) or sections != saved_sections(scope)
+        if is_new:
+            write_together([(scope.file("css"), css), (scope.file("sections"), json.dumps(sections))])
+            log.info("[Theme Pro] Made the CSS in %s anew with version %s", scope.folder, VERSION)
+        sign(scope, css, maker)
+    return is_new
 
 
 def is_stored(scope: Scope, css: str, parts: dict | None, state: str, library: str | None) -> bool:
@@ -968,7 +1050,8 @@ def reset(scope: Scope, wipe_library: bool) -> None:
     library, a user's own without, unless asked. No theme in a library shows an
     uploaded picture."""
     with_library = scope == INSTANCE or wipe_library
-    files = {scope.file("css"): "theme CSS", scope.file("state"): "theme state", scope.file("sections"): "CSS sections"}
+    files = {scope.file("css"): "theme CSS", scope.file("state"): "theme state", scope.file("sections"): "CSS sections",
+             scope.file("made_by"): "note on the CSS"}
     files |= dict.fromkeys(picture_files(scope), "uploaded picture")
     if with_library:
         files[scope.file("library")] = "theme gallery"  # last: when another can't be deleted, it is still there
@@ -1360,6 +1443,7 @@ def library_tag(scope: Scope) -> str | None:
 def forget(scope: Scope) -> None:
     """Drops what is kept in memory of an account that is gone."""
     _library_tags.pop(scope, None)
+    _renewals.pop(scope, None)
     for name in BODIES:
         _kept_for_one.pop((name, scope), None)
 
@@ -2287,7 +2371,10 @@ async def save_whole_theme(ask: Ask, body: dict, who: dict):
     if state and not await asyncio.to_thread(is_json_object, state):
         return refuse(400, "state must be a JSON object")
     check = made_from(body, lambda: list(tags_of(scope, ask.valves).values()))
-    if not await asyncio.to_thread(store_theme, scope, css, body.get("sections"), state, body.get("library") or None, check):
+    # Only designers name themselves (origin). One from before the update, still
+    # open, names no maker, and what it saves is made anew
+    maker = body.get("maker") if who["origin"] else ""
+    if not await asyncio.to_thread(store_theme, scope, css, body.get("sections"), state, body.get("library") or None, check, maker):
         answer = {"status": "ok", "noop": True, "bytes": len(css)}
     else:
         tags = await (asyncio.to_thread(prepare, app) if scope == INSTANCE else asyncio.to_thread(tags_of, scope, ask.valves))
@@ -2298,6 +2385,58 @@ async def save_whole_theme(ask: Ask, body: dict, who: dict):
     # script taken out there would be lost.
     sent = await asyncio.to_thread(css_as_sent, css, ask.valves, scope)
     return json_answer(answer if sent == css else {**answer, "css": sent})
+
+
+# ── CSS made anew after an update ──
+
+
+@handler
+async def show_renewal(ask: Ask):
+    """The page that does it, in a frame nobody sees (Renewal). It carries the
+    scripts that make a theme's CSS and the saved settings, or nothing to do."""
+    from starlette.responses import HTMLResponse
+
+    page = await asyncio.to_thread(renewal_page, ask.scope, ask.valves)
+    return HTMLResponse(page, headers=DESIGNER_HEADERS)
+
+
+@handler
+async def renew_theme(ask: Ask):
+    app, scope = ask.request.app, ask.scope
+    try:
+        body = await read_json(ask)
+    except TooLarge:
+        return refuse(413, "Request body exceeds 64MB limit")
+    css, sections = (body.get("css"), valid_sections(body.get("sections"))) if isinstance(body, dict) else (None, None)
+    if not css or not isinstance(css, str) or not sections:
+        return refuse(400, "Expected css and its sections")
+    if too_large := part_too_large(body):
+        return refuse(413, too_large)
+    before = await asyncio.to_thread(tags_of, scope, ask.valves)
+    try:
+        is_new = await asyncio.to_thread(renew_css, scope, css, sections, str(body.get("state")), body.get("maker"))
+    except Outdated:
+        return refuse(409, "Something newer was saved elsewhere")
+    except Exception:
+        log.exception("[Theme Pro] Error saving CSS made anew")
+        return refuse(500, "Failed to save theme data")
+    if is_new:
+        tags = await (asyncio.to_thread(prepare, app) if scope == INSTANCE else asyncio.to_thread(tags_of, scope, ask.valves))
+        # As for what a designer saves as it opens: no other one reloads for it
+        say_theme_saved(app, scope, tags, settle=True, over=list(before.values()))
+    return json_answer({"status": "ok", "noop": not is_new})
+
+
+def renewals_for(user, valves) -> list:
+    """The pages that make anew what this person may save, as addresses under
+    the Designer URL."""
+    found = []
+    with harmless("asked again with the next page", OSError):
+        if user.role == "admin" and needs_renewal(INSTANCE):
+            found.append("/renewal")
+        if valves.allow_personal_themes and needs_renewal(users_own(user)):
+            found.append("/me/renewal")
+    return found
 
 
 # ── The designer page ──
@@ -2386,9 +2525,11 @@ async def claim_stream(ask: Ask):
     app = ask.request.app
     if not claim(app, claimed, ask.user.id):  # another worker may hold it
         relay_message(app, f"{CONTROL}bind {claimed} {ask.user.id}\n\n")
+    renewals = await asyncio.to_thread(renewals_for, ask.user, ask.valves) if reload_active(app) else []
     # A save that landed before the claim reached no stream of this user's. The
     # page fetches again when it holds other tags than these
-    return json_answer({"status": "ok", **await asyncio.to_thread(tags_of, users_own(ask.user), ask.valves)})
+    return json_answer({"status": "ok", **await asyncio.to_thread(tags_of, users_own(ask.user), ask.valves),
+                        **({"renewals": renewals} if renewals else {})})
 
 
 @handler
@@ -2413,6 +2554,9 @@ async def open_stream(ask: Ask):
     if listener := await listener_of(ask):
         stream._tdp_user = listener
     edits = await scope_of_designer(ask)
+    # Without personal themes few pages claim their stream. This has all do it,
+    # until one is an admin's
+    stale = reload_active(ask.request.app) and await asyncio.to_thread(needs_renewal, INSTANCE)
 
     async def messages():
         # Counted from the first byte on: a browser that left before it never
@@ -2423,7 +2567,7 @@ async def open_stream(ask: Ask):
             if worker.streams_ending:  # since the check above, which this stream missed
                 return
             yield "retry: 3000\n\n: " + "x" * 4096 + "\n\n: stream-ready\n\n"  # the x's fill a proxy's buffer
-            yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, **({"uid": listener} if listener else {})})
+            yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, **({"uid": listener} if listener else {}), **({"stale": True} if stale else {})})
             if edits is not None:
                 # Read only now: a save after this moment reaches the stream
                 yield await first_report(stream, edits, ask.valves, users_own(ask.user))
@@ -3663,6 +3807,7 @@ def asset_register(
 #   ACCOUNT_JS          who is signed in
 #   WORN_JS             which theme this page wears: the person's own, or the instance's
 #   LOOK_JS             puts it on the page and keeps it there
+#   RENEWAL_JS          has the CSS of a saved theme made anew after an update
 #   LIVE_JS             what reaches the page while it is open
 #   PICTURES_JS         background pictures: how much of them shows
 #   CANVAS_CONTEXT_JS   what an animation is told about the colors and the chat
@@ -4630,6 +4775,44 @@ const Look = (() => {
 """
 
 
+RENEWAL_JS = r"""
+// After an update the CSS of a saved theme can be an older version's. The server
+// tells whoever may save that theme, and this page has it made anew: in a frame,
+// with the designer's own scripts, which no page carries otherwise.
+const Renewal = (() => {
+    'use strict';
+
+    const seen = new Set();  // once for each page: what fails now, the next page tries again
+    let last = Promise.resolve();
+
+    function start(addresses) {
+        for (const address of addresses) {
+            if (seen.has(address)) continue;
+            seen.add(address);
+            last = last.then(() => run(PAGE.base + address));
+        }
+    }
+
+    // Ends when the frame says it is done, or after half a minute
+    async function run(url) {
+        const frame = document.createElement('iframe');
+        frame.id = ELEMENTS.renewal;
+        frame.hidden = true;
+        frame.setAttribute('aria-hidden', 'true');
+        frame.src = url;
+        await new Promise((done) => {
+            frame.addEventListener('done', done);
+            setTimeout(done, 30000);
+            document.body.append(frame);
+        });
+        frame.remove();
+    }
+
+    return { start };
+})();
+"""
+
+
 LIVE_JS = r"""
 // What reaches this page while it is open: the server's stream, a designer in
 // another tab of this browser, and the page itself coming back to the front.
@@ -4639,7 +4822,7 @@ const Live = (() => {
 
     let stream = null;
     let tries = 0;  // of a connection, also those that failed
-    let mine = { id: null, user: null };  // what the server calls this stream, and whose it is as far as a cookie said
+    let mine = { id: null, user: null, stale: false };  // what the server calls this stream, whose it is as far as a cookie said, and whether the instance theme's CSS is an older version's
     let claimed = null;                   // the stream and account last claimed
     let notBefore = 0;                    // a refused claim rests half a minute
 
@@ -4651,7 +4834,7 @@ const Live = (() => {
         open() { tries++; },
         error() { tries++; },
         hello(data) {
-            mine = { id: data.cid || null, user: data.uid || null };
+            mine = { id: data.cid || null, user: data.uid || null, stale: data.stale === true };
             claimed = null;
             notBefore = 0;
             claim();
@@ -4710,7 +4893,7 @@ const Live = (() => {
     async function claim() {
         if (!mine.id) return;
         const who = Account.user();
-        if (!who || (!PAGE.personalThemes && (mine.user === who || !Pictures.fadesOwn()))) return;
+        if (!who || (!PAGE.personalThemes && !mine.stale && (mine.user === who || !Pictures.fadesOwn()))) return;
         const key = `${mine.id} ${who}`;
         if (claimed === key || Date.now() < notBefore) return;
         claimed = key;
@@ -4722,10 +4905,11 @@ const Live = (() => {
             notBefore = Date.now() + 30000;
             return;
         }
+        const saved = await answer.json().catch((error) => note('a claim without tags makes the page look again', error));
+        if (Array.isArray(saved?.renewals)) guard('CSS made anew', () => Renewal.start(saved.renewals));
         if (!PAGE.personalThemes) return;
         // A save between this page's own look and the claim was announced to
         // nobody. The answer names what is saved now
-        const saved = await answer.json().catch((error) => note('a claim without tags makes the page look again', error));
         if (!await Worn.isCurrent(saved, who) && claimed === key) Worn.refresh();
     }
 
@@ -6430,7 +6614,7 @@ LOADER_PARTS = (
     shared_script(False),
     Template("ACCOUNT_JS", ACCOUNT_JS).fill(WHO_AM_I=OPEN_WEBUI_API["account"]),
     Template("WORN_JS", WORN_JS).fill(LAST_RESET=LAST_RESET, ASKED=ASKED),
-    LOOK_JS, LIVE_JS,
+    LOOK_JS, RENEWAL_JS, LIVE_JS,
     Template("PICTURES_JS", PICTURES_JS).fill(OPEN_WEBUI_API=OPEN_WEBUI_API),
     CANVAS_CONTEXT_JS, CANVAS_JS,
 )
@@ -6503,6 +6687,8 @@ def render_loader(facts: dict) -> Source:
 #   RESET_JS            Reset Mode, Global Reset, Factory Reset
 #   TABS_JS             tabs, mode buttons, keyboard shortcuts
 #   START_JS            startDesigner, which starts all of these in order
+#   After an update
+#   RENEWAL_MARKUP      the page that makes the CSS of a saved theme anew
 
 
 DESIGNER_STYLE = r"""/* What the designer page looks like. Each part has one place, in the order of
@@ -8810,7 +8996,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Turning the Function Off and On:</b> Turning the function off fires <code>function.disabling</code>. Theme Designer Pro then broadcasts a <code>theme-disable</code> event that strips the theme from every open page. It also withdraws its CSS from <code>/static/custom.css</code> and removes the <b>Themes</b> tabs from open Settings dialogs. The loader stays published but inactive, so its live connection survives. Turning it back on fires <code>function.enabling</code>, which republishes the CSS, reactivates the loader, and broadcasts the theme to every page.</li>
                     <li><b>Server Sync:</b> Changes save to the server automatically by POST to <code>{{html:BASE}}</code> (or <code>{{html:BASE}}/me</code> for a personal theme): a single change at once, and while you drag a slider, 250 ms after you stop. The server saves the CSS, sections and state files and broadcasts a version token; the next request for <code>/static/loader.js</code> or <code>/static/custom.css</code> already includes the save. Open pages fetch the new theme within a moment of the broadcast, spread over up to two seconds when many are connected so they don&rsquo;t all ask at once. A page whose live connection dropped and came back, and every page after a Factory Reset, fetches over the same spread. A page in a background tab fetches it when it&rsquo;s shown again. A theme save the server doesn&rsquo;t take, because the function is off, the save failed on the way (a server error or no connection) or the server refused it (the message says why), is never sent again on its own, since another designer may have saved since. The instance designer switches to Draft mode with a message, and the change waits there as a draft until you <b>Publish</b> it, after you turn the function back on if it was off, or fix what the save was refused for. The personal designer, which has no Draft mode, holds its saves with a <b>Retry</b> bar; Retry sends them, and asks first if your theme was saved somewhere else since. The held theme is also kept in the browser tab, so a reload, or a designer in Settings that was closed, offers to save it when the personal designer next opens. A library change that fails waits on the page and goes with your next library change. When another designer saves the gallery, a page in Live mode reloads to show it. One that doesn&rsquo;t reload, in Draft mode or holding a personal save, pauses its gallery saves until it reloads, since each one sends the whole gallery: it keeps the draft or the unsaved theme and says so. A gallery change still waiting then, or made while paused, is not saved, and the page says so after it reloads. One the server refuses, such as one over the size limit, says why. Leaving or reloading the page asks first while a personal save or a library change waits, and in the moment any change takes to reach the server. While a personal save waits, the designer doesn&rsquo;t reload for another tab&rsquo;s save. A reset or <b>Use instance theme</b> drops what waits.</li>
                     <li><b>Draft Mode:</b> Switch between <b>Live</b> and <b>Draft</b> with the switch in the footer. In Draft mode, changes stay on the designer page; they aren&rsquo;t saved to the server or pushed to other users until you click <b>Publish</b> or switch back to Live. See Section 9.</li>
-                    <li><b>Hot Reload:</b> The function hot-reloads when you save its new code in <b>Settings &gt; Functions</b>; no server restart is needed. The theme&rsquo;s CSS is built in the designer page, so CSS changes a new version brings reach Open WebUI pages once an admin opens the instance designer in Live mode, which saves the theme as it opens. A personal theme is rebuilt when its owner opens their own designer.</li>
+                    <li><b>Hot Reload:</b> The function hot-reloads when you save its new code in <b>Settings &gt; Functions</b>; no server restart is needed. When a new version writes a theme&rsquo;s CSS differently, saved themes follow by themselves: the instance theme with the next page an admin loads, and a personal theme with the next page its owner loads. The theme&rsquo;s settings stay as they are, and nobody has to open the designer.</li>
                     <li><b>Auto-Save:</b> Your active theme configuration is saved automatically after every change. Use the <b>Save (+)</b> button only to create named snapshots in your theme gallery.</li>
                     <li><b>Core Palette:</b> The OKLCH color palette is enabled by default for all modes. Use the <b>Enabled</b> toggle in the Core Palette section to disable palette generation for a specific mode if you prefer to manage colors entirely through manual overrides.</li>
                     <li><b>Auth Pages:</b> You can selectively toggle theme components (Colors, Custom CSS, Canvas FX, and Gradient Background) for the Login/Signup screens using each one&rsquo;s <b>Shows on</b> choice: <b>App</b>, <b>App + sign-in</b> or <b>Sign-in only</b>. A new theme shows its colors, custom CSS and gradient on both, and its animation in the app only, because a hostile script on the sign-in page could read a password. For the same reason a theme from a file, the clipboard or an address comes in with its animation in the app only, whatever it says, and the notice tells you. The themes of this project&rsquo;s own repository come in as published, from Community Themes, an install link or their address, and a gallery backup from disk comes in exactly as it was saved. An update of a theme leaves the choice as you have it. An animation that it adds to a mode without one goes where the theme&rsquo;s other modes have theirs, and the first animation of a theme comes in as from an import. <b>Sign-in only</b> keeps that component off the rest of Open WebUI, so it shows on the Login/Signup screens alone: a gradient or an animation for the sign-in page that stays out of your chats, for example. With the <b>Enable Auth Page Theming</b> valve off, these choices are hidden and set to <b>App</b>. A personal theme never reaches the auth pages, which always show the instance theme, so the designer in a user&rsquo;s own Settings hides these choices.</li>
@@ -11707,6 +11893,23 @@ const Format = (() => {
     const hidesAny = ({ models, folders, pages, chat, dimming, behind, auth }) =>
         [models, folders, pages].some((map) => Object.keys(map).length > 0) || chat < 100 || dimming < 100 || !behind || !!auth;
 
+    // The modes of a saved theme, in full. The steps a theme sets are locked, or
+    // the next move of a slider drops them
+    function savedModes(theme) {
+        if (isOld(theme)) {
+            const { dark, oled, light, her } = upgrade(theme);
+            return Object.fromEntries(Object.entries({ dark, oled, light, her }).map(([mode, data]) => [mode, cleanMode(data)]));
+        }
+        const added = { customCssEnabled: false, autoScope: true, canvasEnabled: false, canvasScript: '' };
+        const complete = (data) => {
+            const full = { ...data, locks: { ...data.locks, ...locked(Object.keys(data.overrides || {})) } };
+            for (const [field, value] of Object.entries(added)) if (full[field] === undefined) full[field] = value;
+            return cleanMode(full);
+        };
+        const all = allModes(theme);
+        return { ...all, ...Object.fromEntries(MODES.map((mode) => [mode, complete(all[mode])])) };
+    }
+
     // ── Comparing ──
 
     // The same text for the same values: the order of keys doesn't count, and
@@ -11741,7 +11944,7 @@ const Format = (() => {
     return {
         FIELDS, PARTS, SURFACE_LAYERS, SURFACE_FIELDS, SURFACE_LOOKS, ACCENT_FIELDS, MODE_LABELS, MESH_START, fieldsOf,
         finite, number, within, hex, balanced, token, objects, stableText,
-        defaultLightness, freshMode, locked, cleanMode, fullMode, details, modeIn, allModes, isOld, isEntry, upgrade, fromFile, fromEntry, animates, inAppOnly, tidy,
+        defaultLightness, freshMode, locked, cleanMode, fullMode, details, modeIn, allModes, savedModes, isOld, isEntry, upgrade, fromFile, fromEntry, animates, inAppOnly, tidy,
         cleanThemes, repair, codePreset, codePresets, gradientPreset, gradientPresets, gradientText, fromPreset,
         backgrounds, hidesAny, pictureUrlOk, differences, sameMode, sameModes, sameTheme, copyFields,
     };
@@ -12812,7 +13015,7 @@ const Server = (() => {
         let answer, text;
         if (!isOwn) unanswered++;
         try {
-            answer = await send(root, { method: 'POST', byCookie: true, json: { ...what, origin: tabId } });
+            answer = await send(root, { method: 'POST', byCookie: true, json: { ...what, origin: tabId, maker: CONFIG.maker } });
             text = await answer.text().catch(() => '');
         } catch (error) {
             return { failed: true, status: 0, reason: error.message, again: true };
@@ -19771,28 +19974,12 @@ function startDesigner() {
 function opened(saved) {
     const { _activeThemeRef, _activeCanvasRef, _activeCssRef, _activeGradientRef, _hiddenBackgrounds, ...theme } = saved || {};
     const none = Theme.NO_REFS.theme;
-    const modes = saved ? modesIn(theme) : Reset.freshModes();
+    const modes = saved ? Format.savedModes(theme) : Reset.freshModes();
     return {
         modes: CONFIG.authPageTheming ? modes : withoutSignIn(modes),
         refs: { theme: _activeThemeRef || none, canvas: _activeCanvasRef || none, css: _activeCssRef || none, gradient: _activeGradientRef || none },
         backgrounds: Format.backgrounds(_hiddenBackgrounds, { personal: CONFIG.personal, base: CONFIG.base }),
     };
-}
-
-// The steps a theme sets are locked, or the next move of a slider drops them
-function modesIn(theme) {
-    if (Format.isOld(theme)) {
-        const { dark, oled, light, her } = Format.upgrade(theme);
-        return Object.fromEntries(Object.entries({ dark, oled, light, her }).map(([mode, data]) => [mode, Format.cleanMode(data)]));
-    }
-    const added = { customCssEnabled: false, autoScope: true, canvasEnabled: false, canvasScript: '' };
-    const complete = (data) => {
-        const full = { ...data, locks: { ...data.locks, ...Format.locked(Object.keys(data.overrides || {})) } };
-        for (const [field, value] of Object.entries(added)) if (full[field] === undefined) full[field] = value;
-        return Format.cleanMode(full);
-    };
-    const all = Format.allModes(theme);
-    return { ...all, ...Object.fromEntries(Shared.MODES.map((mode) => [mode, complete(all[mode])])) };
 }
 
 // With Enable Auth Page Theming off, nothing of a theme shows on the sign-in
@@ -19817,10 +20004,38 @@ startDesigner();
 """
 
 
+RENEWAL_MARKUP = r"""<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Theme Designer Pro</title></head>
+<body>
+{{raw:SCRIPTS}}<script>
+// What the designer would make of the saved settings, and nothing else: the
+// server keeps those as they are, and takes this only while they are.
+(async () => {
+    const WORK = {{js:WORK}};
+    try {
+        const saved = WORK && JSON.parse(WORK.saved);
+        if (!Format.isEntry(saved)) return;  // the designer can't read such a theme either
+        const sections = Css.sections(Format.savedModes(saved));
+        const { saveTo, state, maker } = WORK;
+        await Shared.send(saveTo, { method: 'POST', byCookie: true, json: { css: Css.joined(sections), sections, state, maker } });
+    } catch (error) {
+        console.error('[Theme Pro] The CSS stays as it was saved', error);
+    } finally {
+        window.frameElement?.dispatchEvent(new Event('done'));
+    }
+})();
+</script>
+</body>
+</html>
+"""
+
+
 # ── The designer page, put together ──
 DESIGNER = Template("DESIGNER_MARKUP", DESIGNER_MARKUP)
 DOCS = Template("DESIGNER_DOCS", DESIGNER_DOCS)
 NOTICE_PAGE = Template("NOTICE_MARKUP", NOTICE_MARKUP)
+RENEWAL_PAGE = Template("RENEWAL_MARKUP", RENEWAL_MARKUP)
 SCRIPT_TAG = Template("a script", "<script>{{script:CODE}}</script>\n")
 
 # In this order, after SHARED_JS. Each is a script of its own, so that an error
@@ -19851,6 +20066,25 @@ def scripts_for(personal: bool) -> Source:
 
 
 _scripts = {personal: scripts_for(personal) for personal in (False, True)}
+
+# All that a theme's CSS depends on besides its settings. An update that changes
+# any of it has saved themes made anew, and any other doesn't
+CSS_PARTS = (shared_script(False), FORMAT_JS, COLOR_JS, CSS_JS)
+MAKER = version_of("".join(CSS_PARTS))
+_css_scripts = Source("".join(SCRIPT_TAG.fill(CODE=Source(part)) for part in CSS_PARTS))
+
+
+def renewal_page(scope: Scope, valves) -> str:
+    saved = None
+    with harmless("nothing is made anew, and the next page asks again", OSError):
+        saved = read_file(scope.file("state")) if needs_renewal(scope) else None
+    return render_renewal(scope, valves, saved)
+
+
+def render_renewal(scope: Scope, valves, saved: str | None) -> Source:
+    path = "/renewal" if scope == INSTANCE else "/me/renewal"
+    work = saved and {"saved": saved, "state": version_of(saved), "maker": MAKER, "saveTo": route_base(valves) + path}
+    return RENEWAL_PAGE.fill(SCRIPTS=_css_scripts, WORK=work)
 
 
 def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | None = None) -> str:
@@ -19909,6 +20143,7 @@ def render_designer(scope: Scope, valves, saved: str | None, has_own: bool, libr
         "user": scope.user_id,
         "hasOwnTheme": has_own,
         "version": VERSION,
+        "maker": MAKER,
         "base": base,
         "saveTo": base + ("/me" if personal else ""),
         "held": held or {},
@@ -20012,6 +20247,7 @@ def rehearse() -> None:
     settings = Valves(**{name: True for name, field in Valves.model_fields.items() if field.annotation is bool})
     for scope in (INSTANCE, Scope("someone")):
         render_designer(scope, settings, nasty, True, library=nasty, kept_as=nasty)
+        render_renewal(scope, settings, nasty)
     for sources, make in BODIES.values():
         make(*[nasty] * len(sources), settings, INSTANCE)
     NOTICE_PAGE.fill(TITLE=nasty, MESSAGE=nasty)
