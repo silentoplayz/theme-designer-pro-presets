@@ -1,4 +1,6 @@
 // The counts on the website's Home page
+const { themes, canvasFx, gradients } = require('../../docs/catalog.json');
+
 module.exports = {
   async 'the counts are right as the page is served, and stay as they are while it loads'(t) {
     await t.context.addInitScript(() => {
@@ -9,11 +11,9 @@ module.exports = {
     let release;
     const held = new Promise((go) => { release = go; });
     await t.context.route('**/catalog.json', async (route) => { await held; await route.continue(); });
-    const answer = t.page.waitForResponse('**/catalog.json');
     await t.page.goto(new URL('../', t.page.url()).href, { waitUntil: 'domcontentloaded' });
     const first = await t.page.evaluate(() => window.__counts);
     release();
-    const { themes, canvasFx, gradients } = await (await answer).json();
     await t.page.waitForSelector('#fx-grid .fx-tile'); // drawn from the catalog
     const counts = { themes: themes.length, canvasFx: canvasFx.length, gradients: gradients.length };
     counts.total = counts.themes + counts.canvasFx + counts.gradients;
