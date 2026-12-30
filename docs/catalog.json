@@ -195,7 +195,7 @@
       "file": "ascii_big_fish.json",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dateAdded": "2026-10-29T20:40:26-04:00",
       "modes": {
         "dark": {
@@ -4131,7 +4131,7 @@
       "file": "frosted_glass.json",
       "description": "Clear frosted glass over your own picture. Set a Chat Background Image in Settings > Preferences, or on a model or folder: it shows sharp on the home page and frosts behind a conversation, under a glass sidebar, composer, menus, tooltips and dialogs with a lit rim and glass lines. Smoked glass in Dark and milk glass in Light. One setting, --glass-strength, sets blur and tint together.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
         "dark": {

@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-29T23:54:19.881Z",
+  "generated": "2026-12-30T00:15:51.956Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "themes": {
     "aether_nebula_flow": {
@@ -37,7 +37,7 @@
     },
     "ascii_big_fish": {
       "name": "ASCII Big Fish Eat Little Fish",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_big_fish.json",
@@ -421,7 +421,7 @@
     },
     "frosted_glass": {
       "name": "Frosted Glass",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Clear frosted glass over your own picture. Set a Chat Background Image in Settings > Preferences, or on a model or folder: it shows sharp on the home page and frosts behind a conversation, under a glass sidebar, composer, menus, tooltips and dialogs with a lit rim and glass lines. Smoked glass in Dark and milk glass in Light. One setting, --glass-strength, sets blur and tint together.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/frosted_glass.json",
