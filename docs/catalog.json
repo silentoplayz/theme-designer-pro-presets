@@ -25,7 +25,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "aether_nebula_flow-dark-f81e2196.webp"
         },
         "light": {
           "h": 255,
@@ -34,7 +35,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "aether_nebula_flow-light-bd5030ae.webp"
         },
         "oled": {
           "h": 268,
@@ -73,7 +75,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "amber_command_1979-dark-4da19b6b.webp"
         },
         "light": {
           "h": 80,
@@ -82,7 +85,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "amber_command_1979-light-ca40ca4e.webp"
         },
         "oled": {
           "h": 68,
@@ -121,7 +125,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "amethyst-dark-a22bf6a7.webp"
         },
         "light": {
           "h": 302,
@@ -130,7 +135,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "amethyst-light-32e964a7.webp"
         },
         "oled": {
           "h": 298,
@@ -169,7 +175,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "apollo_analogue_futurism-dark-84eae8b8.webp"
         },
         "light": {
           "h": 88,
@@ -178,7 +185,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "apollo_analogue_futurism-light-efc07a0c.webp"
         },
         "oled": {
           "h": 75,
@@ -217,7 +225,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_big_fish-dark-a0326417.webp"
         },
         "light": {
           "h": 200,
@@ -226,7 +235,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_big_fish-light-be1e492d.webp"
         },
         "oled": {
           "h": 220,
@@ -265,7 +275,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_cloud_drift-dark-6a7d4b2b.webp"
         },
         "light": {
           "h": 215,
@@ -274,7 +285,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_cloud_drift-light-c6737e04.webp"
         },
         "oled": {
           "h": 230,
@@ -314,6 +326,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_dragon-dark-8c96f5b4.webp",
           "overrides": {
             "--color-gray-50": "#f6f9f4",
             "--color-gray-100": "#e8ece7",
@@ -337,6 +350,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_dragon-light-be7e69a9.webp",
           "overrides": {
             "--color-gray-50": "#f3efe5",
             "--color-gray-100": "#ebe6da",
@@ -371,7 +385,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_fireflies-dark-16b8321c.webp"
         },
         "light": {
           "h": 120,
@@ -380,7 +395,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_fireflies-light-6c635917.webp"
         },
         "oled": {
           "h": 155,
@@ -420,6 +436,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_hallows_eve-dark-60f46cf5.webp",
           "overrides": {
             "--color-gray-50": "#faf5f0",
             "--color-gray-100": "#f6eee6",
@@ -443,6 +460,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_hallows_eve-light-ccb82771.webp",
           "overrides": {
             "--color-gray-50": "#10071c",
             "--color-gray-100": "#160b24",
@@ -523,7 +541,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_honu_lagoon-dark-f58672e6.webp"
         },
         "light": {
           "h": 185,
@@ -532,7 +551,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_honu_lagoon-light-67977811.webp"
         },
         "oled": {
           "h": 195,
@@ -571,7 +591,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_jellyfish-dark-41d0c2e3.webp"
         },
         "light": {
           "h": 225,
@@ -580,7 +601,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_jellyfish-light-3af2f560.webp"
         },
         "oled": {
           "h": 260,
@@ -619,7 +641,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_koi_pond-dark-e74768bb.webp"
         },
         "light": {
           "h": 155,
@@ -628,7 +651,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_koi_pond-light-879b0fbd.webp"
         },
         "oled": {
           "h": 175,
@@ -667,7 +691,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_moonlit-dark-bb093145.webp"
         },
         "light": {
           "h": 240,
@@ -676,7 +701,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_moonlit-light-a7d94066.webp"
         },
         "oled": {
           "h": 250,
@@ -716,6 +742,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_murmuration-dark-c49c8f65.webp",
           "overrides": {
             "--color-gray-50": "#fdf5f0",
             "--color-gray-100": "#fbeee6",
@@ -739,6 +766,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_murmuration-light-f94d94ca.webp",
           "overrides": {
             "--color-gray-50": "#140a1e",
             "--color-gray-100": "#1a0d24",
@@ -819,7 +847,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_paper_boats-dark-2727204a.webp"
         },
         "light": {
           "h": 205,
@@ -828,7 +857,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_paper_boats-light-4e6f809f.webp"
         },
         "oled": {
           "h": 215,
@@ -867,7 +897,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_reef-dark-007ec55e.webp"
         },
         "light": {
           "h": 190,
@@ -876,7 +907,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_reef-light-210a6798.webp"
         },
         "oled": {
           "h": 215,
@@ -916,6 +948,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_revelation-dark-0535327e.webp",
           "overrides": {
             "--color-gray-50": "#faf3ec",
             "--color-gray-100": "#f6ebe0",
@@ -939,6 +972,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_revelation-light-7b71b0f2.webp",
           "overrides": {
             "--color-gray-50": "#0e0305",
             "--color-gray-100": "#140608",
@@ -1019,7 +1053,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_snow_village-dark-0466d869.webp"
         },
         "light": {
           "h": 220,
@@ -1028,7 +1063,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ascii_snow_village-light-2016a797.webp"
         },
         "oled": {
           "h": 250,
@@ -1068,6 +1104,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_specter-dark-000eec96.webp",
           "overrides": {
             "--color-gray-50": "#f0f4f8",
             "--color-gray-100": "#e6ecf4",
@@ -1091,6 +1128,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_specter-light-96595864.webp",
           "overrides": {
             "--color-gray-50": "#090c12",
             "--color-gray-100": "#0d1219",
@@ -1172,6 +1210,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_starry_night-dark-9c61ad29.webp",
           "overrides": {
             "--color-gray-50": "#f5f7fd",
             "--color-gray-100": "#eef1fb",
@@ -1195,6 +1234,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_starry_night-light-0082b2aa.webp",
           "overrides": {
             "--color-gray-50": "#0b1530",
             "--color-gray-100": "#0f1b3a",
@@ -1276,6 +1316,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_tree_of_life-dark-44a8f099.webp",
           "overrides": {
             "--color-gray-50": "#1d1509",
             "--color-gray-100": "#291d0d",
@@ -1299,6 +1340,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_tree_of_life-light-0e34ce34.webp",
           "overrides": {
             "--color-gray-50": "#fbf2da",
             "--color-gray-100": "#eedfb9",
@@ -1380,6 +1422,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_alpine_dawn-dark-77304220.webp",
           "overrides": {
             "--color-gray-50": "#151222",
             "--color-gray-100": "#1d1a30",
@@ -1403,6 +1446,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_alpine_dawn-light-c1f833ea.webp",
           "overrides": {
             "--color-gray-50": "#f7f3fd",
             "--color-gray-100": "#e5dff2",
@@ -1484,6 +1528,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_aurora-dark-feb4d2cb.webp",
           "overrides": {
             "--color-gray-50": "#f2f8f7",
             "--color-gray-100": "#e9f4f2",
@@ -1507,6 +1552,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_aurora-light-2b3c1760.webp",
           "overrides": {
             "--color-gray-50": "#0b1826",
             "--color-gray-100": "#0f1e2e",
@@ -1588,6 +1634,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_autumn_leaves-dark-d6c6ca4c.webp",
           "overrides": {
             "--color-gray-50": "#1d120b",
             "--color-gray-100": "#29190f",
@@ -1611,6 +1658,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_autumn_leaves-light-5216c8af.webp",
           "overrides": {
             "--color-gray-50": "#fdf3e6",
             "--color-gray-100": "#f2dfc9",
@@ -1692,6 +1740,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_bamboo_grove-dark-60e39a20.webp",
           "overrides": {
             "--color-gray-50": "#101a10",
             "--color-gray-100": "#162516",
@@ -1715,6 +1764,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_bamboo_grove-light-a8ef2ed8.webp",
           "overrides": {
             "--color-gray-50": "#f2f8ee",
             "--color-gray-100": "#d8e6d3",
@@ -1796,6 +1846,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_cloud_drift-dark-e52075e3.webp",
           "overrides": {
             "--color-gray-50": "#101b22",
             "--color-gray-100": "#162630",
@@ -1819,6 +1870,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_cloud_drift-light-0c8dd5a9.webp",
           "overrides": {
             "--color-gray-50": "#f0faff",
             "--color-gray-100": "#d2e5ee",
@@ -1900,6 +1952,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_digital_rain-dark-a3ac05bf.webp",
           "overrides": {
             "--color-gray-50": "#e8ffef",
             "--color-gray-100": "#d9ffe4",
@@ -1923,6 +1976,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_digital_rain-light-2c375c83.webp",
           "overrides": {
             "--color-gray-50": "#04110a",
             "--color-gray-100": "#07180e",
@@ -2004,6 +2058,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_ember_dunes-dark-58be8f3b.webp",
           "overrides": {
             "--color-gray-50": "#fdf2e9",
             "--color-gray-100": "#fbeadb",
@@ -2027,6 +2082,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_ember_dunes-light-68270c9d.webp",
           "overrides": {
             "--color-gray-50": "#1f1024",
             "--color-gray-100": "#28162a",
@@ -2108,6 +2164,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_fireflies-dark-7eab8e53.webp",
           "overrides": {
             "--color-gray-50": "#f6f7ec",
             "--color-gray-100": "#f0f2df",
@@ -2131,6 +2188,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_fireflies-light-701fe83c.webp",
           "overrides": {
             "--color-gray-50": "#0b1b15",
             "--color-gray-100": "#10221a",
@@ -2212,6 +2270,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_honu_lagoon-dark-165d6377.webp",
           "overrides": {
             "--color-gray-50": "#f5fcfa",
             "--color-gray-100": "#effaf6",
@@ -2235,6 +2294,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_honu_lagoon-light-d89c3fb8.webp",
           "overrides": {
             "--color-gray-50": "#103c45",
             "--color-gray-100": "#174650",
@@ -2316,6 +2376,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_jellyfish-dark-0e683d0e.webp",
           "overrides": {
             "--color-gray-50": "#f4f7fa",
             "--color-gray-100": "#edf1f7",
@@ -2339,6 +2400,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_jellyfish-light-460f83ab.webp",
           "overrides": {
             "--color-gray-50": "#0b1520",
             "--color-gray-100": "#101e2a",
@@ -2420,6 +2482,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_koi_pond-dark-e6132a52.webp",
           "overrides": {
             "--color-gray-50": "#f6faf2",
             "--color-gray-100": "#f0f7e9",
@@ -2443,6 +2506,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_koi_pond-light-c60cb539.webp",
           "overrides": {
             "--color-gray-50": "#193d34",
             "--color-gray-100": "#23493e",
@@ -2524,6 +2588,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_lava_lamp-dark-8afa3d9b.webp",
           "overrides": {
             "--color-gray-50": "#fff5eb",
             "--color-gray-100": "#ffeede",
@@ -2547,6 +2612,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_lava_lamp-light-a1b6a8ae.webp",
           "overrides": {
             "--color-gray-50": "#170620",
             "--color-gray-100": "#1f0b26",
@@ -2628,6 +2694,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_moonlit-dark-794c32cc.webp",
           "overrides": {
             "--color-gray-50": "#f4f6fc",
             "--color-gray-100": "#edf0fa",
@@ -2651,6 +2718,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_moonlit-light-204b4b57.webp",
           "overrides": {
             "--color-gray-50": "#0d1224",
             "--color-gray-100": "#141a2e",
@@ -2732,6 +2800,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_morning_tide-dark-28af14e2.webp",
           "overrides": {
             "--color-gray-50": "#151a20",
             "--color-gray-100": "#1d242d",
@@ -2755,6 +2824,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_morning_tide-light-12e8d17d.webp",
           "overrides": {
             "--color-gray-50": "#fdf6f0",
             "--color-gray-100": "#f0e4db",
@@ -2836,6 +2906,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_night_rain-dark-f22eb147.webp",
           "overrides": {
             "--color-gray-50": "#f1f5fb",
             "--color-gray-100": "#e8eef8",
@@ -2859,6 +2930,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_night_rain-light-b55bc9be.webp",
           "overrides": {
             "--color-gray-50": "#0d1424",
             "--color-gray-100": "#121a2c",
@@ -2940,6 +3012,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_paper_boats-dark-17923199.webp",
           "overrides": {
             "--color-gray-50": "#13201e",
             "--color-gray-100": "#1b2c29",
@@ -2963,6 +3036,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_paper_boats-light-b4fceb96.webp",
           "overrides": {
             "--color-gray-50": "#f0f8f3",
             "--color-gray-100": "#d4e3dc",
@@ -3044,6 +3118,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_retro_sunset-dark-c3a90cce.webp",
           "overrides": {
             "--color-gray-50": "#fdf2ff",
             "--color-gray-100": "#fbeaff",
@@ -3067,6 +3142,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_retro_sunset-light-400b88b5.webp",
           "overrides": {
             "--color-gray-50": "#10042a",
             "--color-gray-100": "#170937",
@@ -3148,6 +3224,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_sakura-dark-574a2ec4.webp",
           "overrides": {
             "--color-gray-50": "#25161c",
             "--color-gray-100": "#342027",
@@ -3171,6 +3248,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_sakura-light-8b3af096.webp",
           "overrides": {
             "--color-gray-50": "#fff4f7",
             "--color-gray-100": "#f5dfe6",
@@ -3252,6 +3330,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_sky_lanterns-dark-3d52ea61.webp",
           "overrides": {
             "--color-gray-50": "#f8f5ef",
             "--color-gray-100": "#f4eee4",
@@ -3275,6 +3354,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_sky_lanterns-light-836a57f8.webp",
           "overrides": {
             "--color-gray-50": "#0d1230",
             "--color-gray-100": "#131839",
@@ -3356,6 +3436,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_snowfall-dark-cfc99afd.webp",
           "overrides": {
             "--color-gray-50": "#101921",
             "--color-gray-100": "#16232e",
@@ -3379,6 +3460,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_snowfall-light-3fcd64e8.webp",
           "overrides": {
             "--color-gray-50": "#f3f8fc",
             "--color-gray-100": "#d9e4ed",
@@ -3460,6 +3542,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_spiral_galaxy-dark-00e162ff.webp",
           "overrides": {
             "--color-gray-50": "#f5f2ff",
             "--color-gray-100": "#eeeaff",
@@ -3483,6 +3566,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_spiral_galaxy-light-752174d2.webp",
           "overrides": {
             "--color-gray-50": "#0a081e",
             "--color-gray-100": "#100d28",
@@ -3564,6 +3648,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_windy_meadow-dark-0dfdd8ab.webp",
           "overrides": {
             "--color-gray-50": "#101d12",
             "--color-gray-100": "#172919",
@@ -3587,6 +3672,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wallpapers_windy_meadow-light-f80a1503.webp",
           "overrides": {
             "--color-gray-50": "#f3f9ee",
             "--color-gray-100": "#d9e8d3",
@@ -3668,6 +3754,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wonderland_syndrome-dark-8d0d896c.webp",
           "overrides": {
             "--color-gray-50": "#f8f5ff",
             "--color-gray-100": "#f4efff",
@@ -3691,6 +3778,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ascii_wonderland_syndrome-light-714dd148.webp",
           "overrides": {
             "--color-gray-50": "#0e091e",
             "--color-gray-100": "#140d28",
@@ -3771,7 +3859,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "astral_projection-dark-ddfd033e.webp"
         },
         "light": {
           "h": 256,
@@ -3780,7 +3869,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "astral_projection-light-22576c06.webp"
         },
         "oled": {
           "h": 262,
@@ -3819,7 +3909,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "bio_digital_synthesis-dark-5614a8a6.webp"
         },
         "light": {
           "h": 200,
@@ -3828,7 +3919,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "bio_digital_synthesis-light-b6e02862.webp"
         },
         "oled": {
           "h": 318,
@@ -3867,7 +3959,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "bioluminescence-dark-ee3e4b02.webp"
         },
         "light": {
           "h": 212,
@@ -3876,7 +3969,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "bioluminescence-light-75a9f676.webp"
         },
         "oled": {
           "h": 228,
@@ -3915,7 +4009,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "blue_lightning-dark-de1f0395.webp"
         },
         "light": {
           "h": 240,
@@ -3924,7 +4019,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "blue_lightning-light-660bcbdd.webp"
         },
         "oled": {
           "h": 250,
@@ -3964,6 +4060,7 @@
           "hasFX": false,
           "hasGradient": true,
           "hasOverrides": true,
+          "card": "chalk-dark-4b75f9bf.webp",
           "overrides": {
             "--color-gray-50": "#f0eee9",
             "--color-gray-100": "#ebe9e4",
@@ -3987,6 +4084,7 @@
           "hasFX": false,
           "hasGradient": true,
           "hasOverrides": true,
+          "card": "chalk-light-13ed99cd.webp",
           "overrides": {
             "--color-gray-50": "#ebf1f7",
             "--color-gray-100": "#dbe4ef",
@@ -4021,7 +4119,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "chongqing_fog_city-dark-90e48523.webp"
         },
         "light": {
           "h": 212,
@@ -4030,7 +4129,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "chongqing_fog_city-light-873d8574.webp"
         },
         "oled": {
           "h": 210,
@@ -4069,7 +4169,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "emerald-dark-97d6b281.webp"
         },
         "light": {
           "h": 160,
@@ -4078,7 +4179,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "emerald-light-21fe65e9.webp"
         },
         "oled": {
           "h": 162,
@@ -4117,7 +4219,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "entropy_data_storm-dark-f43eb4ae.webp"
         },
         "light": {
           "h": 100,
@@ -4126,7 +4229,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "entropy_data_storm-light-6b280087.webp"
         },
         "oled": {
           "h": 95,
@@ -4165,7 +4269,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "four_seasons_desynced-dark-07c7ae1e.webp"
         },
         "light": {
           "h": 62,
@@ -4174,7 +4279,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "four_seasons_desynced-light-faaf4e44.webp"
         },
         "oled": {
           "h": 240,
@@ -4213,7 +4319,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "frosted_glass-dark-2aa4a672.webp"
         },
         "light": {
           "h": 240,
@@ -4222,7 +4329,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "frosted_glass-light-67fa45f0.webp"
         },
         "oled": {
           "h": 250,
@@ -4267,7 +4375,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "gemstone_glow-dark-6dfd87f8.webp"
         },
         "light": {
           "h": 250,
@@ -4276,7 +4385,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "gemstone_glow-light-6dfd87f8.webp"
         },
         "oled": {
           "h": 250,
@@ -4315,7 +4425,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "iridescent_liquid_glass-dark-1997c9f2.webp"
         },
         "light": {
           "h": 300,
@@ -4324,7 +4435,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "iridescent_liquid_glass-light-17d904f5.webp"
         },
         "oled": {
           "h": 310,
@@ -4363,7 +4475,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "kinetic_thermal_plasma_core-dark-f3840346.webp"
         },
         "light": {
           "h": 232,
@@ -4372,7 +4485,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "kinetic_thermal_plasma_core-light-72ad506c.webp"
         },
         "oled": {
           "h": 235,
@@ -4411,7 +4525,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "koi_pond-dark-a5cc7e00.webp"
         },
         "light": {
           "h": 198,
@@ -4420,7 +4535,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "koi_pond-light-e3fff718.webp"
         },
         "oled": {
           "h": 200,
@@ -4459,7 +4575,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "lantern_festival-dark-2ab38fca.webp"
         },
         "light": {
           "h": 62,
@@ -4468,7 +4585,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "lantern_festival-light-d1df215c.webp"
         },
         "oled": {
           "h": 272,
@@ -4508,6 +4626,7 @@
           "hasFX": false,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ledger-dark-d9c097d2.webp",
           "overrides": {
             "--color-gray-50": "#eee8d5",
             "--color-gray-100": "#e8e1cd",
@@ -4531,6 +4650,7 @@
           "hasFX": false,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "ledger-light-a0617852.webp",
           "overrides": {
             "--color-gray-50": "#e6edda",
             "--color-gray-100": "#d6e0cc",
@@ -4566,6 +4686,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "lighthouse-dark-6d1c818b.webp",
           "overrides": {
             "--color-gray-50": "#f1f7f4",
             "--color-gray-100": "#e3ebe7",
@@ -4589,6 +4710,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "lighthouse-light-fa885316.webp",
           "overrides": {
             "--color-gray-50": "#eceeed",
             "--color-gray-100": "#dfe3e2",
@@ -4623,7 +4745,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "lumina_aurora-dark-41408fb7.webp"
         },
         "light": {
           "h": 268,
@@ -4632,7 +4755,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "lumina_aurora-light-bbde9cf3.webp"
         },
         "oled": {
           "h": 272,
@@ -4671,7 +4795,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "matrix_rain-dark-b1ec3112.webp"
         },
         "light": {
           "h": 150,
@@ -4680,7 +4805,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "matrix_rain-light-7b201dd8.webp"
         },
         "oled": {
           "h": 148,
@@ -4719,7 +4845,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "midsummer-dark-4eb9ccf2.webp"
         },
         "light": {
           "h": 125,
@@ -4728,7 +4855,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "midsummer-light-f0aa64bd.webp"
         },
         "oled": {
           "h": 265,
@@ -4767,7 +4895,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "molten_forge-dark-e09a7777.webp"
         },
         "light": {
           "h": 55,
@@ -4776,7 +4905,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "molten_forge-light-59a899c4.webp"
         },
         "oled": {
           "h": 38,
@@ -4815,7 +4945,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "neo_tactical_archive_01-dark-0f92fd9f.webp"
         },
         "light": {
           "h": 230,
@@ -4824,7 +4955,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "neo_tactical_archive_01-light-6b4194fc.webp"
         },
         "oled": {
           "h": 235,
@@ -4864,6 +4996,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "night_train-dark-b38ac896.webp",
           "overrides": {
             "--color-gray-50": "#f8f1e3",
             "--color-gray-100": "#eee6d6",
@@ -4884,6 +5017,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "night_train-light-ae3a0dfb.webp",
           "overrides": {
             "--color-gray-50": "#eff3f4",
             "--color-gray-100": "#d6dee1",
@@ -4918,7 +5052,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "obsidian-dark-59700754.webp"
         },
         "light": {
           "h": 250,
@@ -4927,7 +5062,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "obsidian-light-6f777d14.webp"
         },
         "oled": {
           "h": 250,
@@ -4966,7 +5102,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "parallax_vista-dark-b0c8b9b3.webp"
         },
         "light": {
           "h": 262,
@@ -4975,7 +5112,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "parallax_vista-light-6aa11428.webp"
         },
         "oled": {
           "h": 272,
@@ -5014,7 +5152,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "pink_hues-dark-35f820d1.webp"
         },
         "light": {
           "h": 352,
@@ -5023,7 +5162,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "pink_hues-light-567859e2.webp"
         },
         "oled": {
           "h": 354,
@@ -5062,7 +5202,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "project_singularity-dark-f4407f3e.webp"
         },
         "light": {
           "h": 285,
@@ -5071,7 +5212,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "project_singularity-light-ea9de69b.webp"
         },
         "oled": {
           "h": 280,
@@ -5111,6 +5253,7 @@
           "hasFX": false,
           "hasGradient": true,
           "hasOverrides": true,
+          "card": "rose_pine-dark-e29c93d3.webp",
           "overrides": {
             "--color-gray-100": "#e0def4",
             "--color-gray-200": "#c5c2db",
@@ -5133,6 +5276,7 @@
           "hasFX": false,
           "hasGradient": true,
           "hasOverrides": true,
+          "card": "rose_pine-light-f6673858.webp",
           "overrides": {
             "--color-gray-50": "#f4ede8",
             "--color-gray-100": "#f2e9e1",
@@ -5212,7 +5356,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ruby-dark-8cdd2348.webp"
         },
         "light": {
           "h": 12,
@@ -5221,7 +5366,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "ruby-light-82328d50.webp"
         },
         "oled": {
           "h": 15,
@@ -5260,7 +5406,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "sapphire-dark-0233477e.webp"
         },
         "light": {
           "h": 250,
@@ -5269,7 +5416,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "sapphire-light-de6ac461.webp"
         },
         "oled": {
           "h": 260,
@@ -5308,7 +5456,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "solar_flare-dark-5e46e0a1.webp"
         },
         "light": {
           "h": 82,
@@ -5317,7 +5466,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "solar_flare-light-f636f3b9.webp"
         },
         "oled": {
           "h": 70,
@@ -5356,7 +5506,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "sovereign-dark-52d6d434.webp"
         },
         "light": {
           "h": 252,
@@ -5365,7 +5516,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "sovereign-light-87c9fa82.webp"
         },
         "oled": {
           "h": 258,
@@ -5405,6 +5557,7 @@
           "hasFX": false,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "stoneware-dark-3be855f7.webp",
           "overrides": {
             "--color-gray-50": "#ece7de",
             "--color-gray-100": "#e4dfd5",
@@ -5428,6 +5581,7 @@
           "hasFX": false,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "stoneware-light-4bb5d250.webp",
           "overrides": {
             "--color-gray-50": "#f0e7df",
             "--color-gray-100": "#e5d8ce",
@@ -5462,7 +5616,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "synthwave_1984-dark-a34354a8.webp"
         },
         "light": {
           "h": 305,
@@ -5471,7 +5626,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "synthwave_1984-light-2c787697.webp"
         },
         "oled": {
           "h": 295,
@@ -5511,6 +5667,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "terraces-dark-66204984.webp",
           "overrides": {
             "--color-gray-50": "#faf1e8",
             "--color-gray-100": "#f0e5dc",
@@ -5532,6 +5689,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
+          "card": "terraces-light-b66b9770.webp",
           "overrides": {
             "--color-gray-50": "#ecefe3",
             "--color-gray-100": "#dce2d0",
@@ -5566,7 +5724,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "the_cyanotype-dark-21a0ab64.webp"
         },
         "light": {
           "h": 250,
@@ -5575,7 +5734,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "the_cyanotype-light-eec02e3c.webp"
         },
         "oled": {
           "h": 248,
@@ -5614,7 +5774,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "toxic_nebula_smog_core-dark-c3bf73e7.webp"
         },
         "light": {
           "h": 300,
@@ -5623,7 +5784,8 @@
           "hasCSS": true,
           "hasFX": true,
           "hasGradient": false,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "toxic_nebula_smog_core-light-b715502c.webp"
         },
         "oled": {
           "h": 300,
@@ -5662,7 +5824,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "windows_hotdog_stand-dark-cd2ee02d.webp"
         },
         "light": {
           "h": 27,
@@ -5671,7 +5834,8 @@
           "hasCSS": true,
           "hasFX": false,
           "hasGradient": true,
-          "hasOverrides": false
+          "hasOverrides": false,
+          "card": "windows_hotdog_stand-light-53b78cb9.webp"
         },
         "oled": {
           "h": 27,
@@ -6372,35 +6536,90 @@
   ],
   "gradients": [
     {
+      "name": "Grove Morning",
+      "file": "grove_morning.json",
+      "type": "linear",
+      "animated": true,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#f7f5d1",
+          "position": 0
+        },
+        {
+          "color": "#edf7cf",
+          "position": 24
+        },
+        {
+          "color": "#e0f8cc",
+          "position": 48
+        },
+        {
+          "color": "#d1fbcf",
+          "position": 74
+        },
+        {
+          "color": "#c4fdd4",
+          "position": 100
+        }
+      ],
+      "angle": 125,
+      "intensity": 100,
+      "speed": 30,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/linear/grove_morning.json"
+    },
+    {
       "name": "Neon Drift",
       "file": "neon_drift.json",
       "type": "linear",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#0a001a",
+          "color": "#14003a",
           "position": 0
         },
         {
-          "color": "#1a0040",
-          "position": 25
+          "color": "#1b004e",
+          "position": 14
         },
         {
-          "color": "#00c8ff",
-          "position": 50
+          "color": "#142a58",
+          "position": 24
         },
         {
-          "color": "#ff00aa",
-          "position": 75
+          "color": "#004458",
+          "position": 33
         },
         {
-          "color": "#0a001a",
+          "color": "#132c5b",
+          "position": 43
+        },
+        {
+          "color": "#200659",
+          "position": 52
+        },
+        {
+          "color": "#260658",
+          "position": 74
+        },
+        {
+          "color": "#730055",
+          "position": 91
+        },
+        {
+          "color": "#3e004a",
           "position": 100
         }
       ],
       "angle": 135,
-      "intensity": 75,
-      "speed": 6,
+      "intensity": 100,
+      "speed": 28,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
       "radialPosX": 50,
@@ -6413,31 +6632,48 @@
       "file": "sunset_tide.json",
       "type": "linear",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#1a0a1e",
+          "color": "#34145c",
           "position": 0
         },
         {
-          "color": "#4a1942",
+          "color": "#3b1149",
           "position": 25
         },
         {
-          "color": "#c0392b",
-          "position": 45
+          "color": "#45092f",
+          "position": 50
         },
         {
-          "color": "#e67e22",
-          "position": 65
+          "color": "#590915",
+          "position": 62
         },
         {
-          "color": "#1a0a1e",
+          "color": "#631900",
+          "position": 74
+        },
+        {
+          "color": "#4a0b0c",
+          "position": 79
+        },
+        {
+          "color": "#250817",
+          "position": 84
+        },
+        {
+          "color": "#180514",
+          "position": 92
+        },
+        {
+          "color": "#100412",
           "position": 100
         }
       ],
       "angle": 180,
-      "intensity": 80,
-      "speed": 4,
+      "intensity": 100,
+      "speed": 28,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
       "radialPosX": 50,
@@ -6446,114 +6682,287 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/linear/sunset_tide.json"
     },
     {
+      "name": "Atoll Night",
+      "file": "atoll_night.json",
+      "type": "mesh",
+      "animated": true,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#002c5f",
+          "position": 0
+        },
+        {
+          "color": "#004d45",
+          "position": 50
+        },
+        {
+          "color": "#003538",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 28,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#002c5f",
+          "x": 100,
+          "y": 70,
+          "spread": 75
+        },
+        {
+          "color": "#004d45",
+          "x": 0,
+          "y": 100,
+          "spread": 75
+        },
+        {
+          "color": "#003538",
+          "x": 44,
+          "y": 0,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#002d35",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/mesh/atoll_night.json"
+    },
+    {
+      "name": "Atoll Noon",
+      "file": "atoll_noon.json",
+      "type": "mesh",
+      "animated": true,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#c1f8ff",
+          "position": 0
+        },
+        {
+          "color": "#bcfdf5",
+          "position": 50
+        },
+        {
+          "color": "#fff0e0",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 28,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#c1f8ff",
+          "x": 60,
+          "y": 100,
+          "spread": 50
+        },
+        {
+          "color": "#bcfdf5",
+          "x": 6,
+          "y": 88,
+          "spread": 50
+        },
+        {
+          "color": "#fff0e0",
+          "x": 90,
+          "y": 0,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#d3f7fb",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/mesh/atoll_noon.json"
+    },
+    {
       "name": "Electric Aurora",
       "file": "electric_aurora.json",
       "type": "mesh",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#8c0ebe",
+          "color": "#003734",
           "position": 0
         },
         {
-          "color": "#4614db",
+          "color": "#004e13",
           "position": 50
         },
         {
-          "color": "#170a38",
+          "color": "#031c7f",
           "position": 100
         }
       ],
-      "angle": 252,
-      "intensity": 85,
-      "speed": 8,
-      "radialShape": "circle",
-      "radialSize": "farthest-side",
-      "radialPosX": 26,
-      "radialPosY": 23,
+      "angle": 0,
+      "intensity": 100,
+      "speed": 28,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
       "meshPoints": [
         {
-          "color": "#cbe82c",
-          "x": 15,
-          "y": 15,
-          "spread": 53
+          "color": "#003734",
+          "x": 50,
+          "y": 100,
+          "spread": 44
         },
         {
-          "color": "#40f2a5",
-          "x": 85,
-          "y": 15,
+          "color": "#004e13",
+          "x": 0,
+          "y": 100,
+          "spread": 62
+        },
+        {
+          "color": "#031c7f",
+          "x": 100,
+          "y": 70,
+          "spread": 58
+        },
+        {
+          "color": "#003233",
+          "x": 24,
+          "y": 0,
+          "spread": 60
+        },
+        {
+          "color": "#003237",
+          "x": 80,
+          "y": 0,
           "spread": 56
-        },
-        {
-          "color": "#c5b80d",
-          "x": 15,
-          "y": 85,
-          "spread": 40
-        },
-        {
-          "color": "#81f33f",
-          "x": 85,
-          "y": 85,
-          "spread": 57
         }
       ],
-      "meshBgColor": "#006ee0",
+      "meshBgColor": "#00383b",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/mesh/electric_aurora.json"
+    },
+    {
+      "name": "Pearl Shell",
+      "file": "pearl_shell.json",
+      "type": "mesh",
+      "animated": true,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffeaf0",
+          "position": 0
+        },
+        {
+          "color": "#dcf2ff",
+          "position": 50
+        },
+        {
+          "color": "#ffecdc",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 30,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#ffeaf0",
+          "x": 24,
+          "y": 100,
+          "spread": 50
+        },
+        {
+          "color": "#dcf2ff",
+          "x": 80,
+          "y": 100,
+          "spread": 54
+        },
+        {
+          "color": "#ffecdc",
+          "x": 40,
+          "y": 0,
+          "spread": 50
+        },
+        {
+          "color": "#f1edff",
+          "x": 100,
+          "y": 20,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#feeff3",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/mesh/pearl_shell.json"
     },
     {
       "name": "Plasma Field",
       "file": "plasma_field.json",
       "type": "mesh",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#e11d48",
+          "color": "#57105f",
           "position": 0
         },
         {
-          "color": "#7c3aed",
+          "color": "#65001f",
           "position": 50
         },
         {
-          "color": "#0f172a",
+          "color": "#35177e",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 80,
-      "speed": 5,
-      "radialShape": "circle",
-      "radialSize": "farthest-side",
+      "intensity": 100,
+      "speed": 28,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
       "radialPosX": 50,
       "radialPosY": 50,
       "meshPoints": [
         {
-          "color": "#f43f5e",
-          "x": 10,
-          "y": 20,
-          "spread": 55
+          "color": "#57105f",
+          "x": 52,
+          "y": 96,
+          "spread": 40
         },
         {
-          "color": "#8b5cf6",
-          "x": 90,
+          "color": "#65001f",
+          "x": 8,
+          "y": 18,
+          "spread": 60
+        },
+        {
+          "color": "#35177e",
+          "x": 92,
           "y": 10,
-          "spread": 50
+          "spread": 60
         },
         {
-          "color": "#06b6d4",
-          "x": 20,
-          "y": 85,
-          "spread": 48
+          "color": "#004f63",
+          "x": 12,
+          "y": 90,
+          "spread": 56
         },
         {
-          "color": "#f97316",
-          "x": 80,
-          "y": 80,
-          "spread": 52
+          "color": "#622c00",
+          "x": 92,
+          "y": 86,
+          "spread": 56
         }
       ],
-      "meshBgColor": "#0f0720",
+      "meshBgColor": "#420b46",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/mesh/plasma_field.json"
     },
@@ -6562,35 +6971,52 @@
       "file": "aurora_shimmer.json",
       "type": "radial",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#0d1b2a",
+          "color": "#0a1a60",
           "position": 0
         },
         {
-          "color": "#1b4965",
-          "position": 25
+          "color": "#06124f",
+          "position": 16
         },
         {
-          "color": "#5fa8d3",
-          "position": 50
+          "color": "#040e37",
+          "position": 32
         },
         {
-          "color": "#bee9e8",
-          "position": 75
+          "color": "#00262a",
+          "position": 43
         },
         {
-          "color": "#62b6cb",
+          "color": "#003825",
+          "position": 54
+        },
+        {
+          "color": "#002a23",
+          "position": 64
+        },
+        {
+          "color": "#00171f",
+          "position": 73
+        },
+        {
+          "color": "#020e15",
+          "position": 87
+        },
+        {
+          "color": "#02080e",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 75,
-      "speed": 4,
+      "intensity": 100,
+      "speed": 28,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
-      "radialPosX": 50,
-      "radialPosY": 50,
+      "radialPosX": 84,
+      "radialPosY": 10,
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/radial/aurora_shimmer.json"
     },
@@ -6599,64 +7025,144 @@
       "file": "breathing_nebula.json",
       "type": "radial",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#6b21a8",
+          "color": "#480c77",
           "position": 0
         },
         {
-          "color": "#3730a3",
-          "position": 30
+          "color": "#3a147a",
+          "position": 18
         },
         {
-          "color": "#1e1b4b",
-          "position": 60
+          "color": "#29177a",
+          "position": 36
         },
         {
-          "color": "#0a0a1a",
+          "color": "#251a6e",
+          "position": 52
+        },
+        {
+          "color": "#221c5c",
+          "position": 68
+        },
+        {
+          "color": "#191743",
+          "position": 84
+        },
+        {
+          "color": "#10102c",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 90,
-      "speed": 3,
-      "radialShape": "circle",
-      "radialSize": "farthest-side",
+      "intensity": 100,
+      "speed": 30,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
       "radialPosX": 50,
       "radialPosY": 50,
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/radial/breathing_nebula.json"
     },
     {
-      "name": "Cosmic Ripple",
-      "file": "cosmic_ripple.json",
+      "name": "Candlelight",
+      "file": "candlelight.json",
       "type": "radial",
       "animated": true,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#0ea5e9",
+          "color": "#673b00",
           "position": 0
         },
         {
-          "color": "#0369a1",
-          "position": 25
+          "color": "#532e00",
+          "position": 15
         },
         {
-          "color": "#1e1b4b",
-          "position": 55
+          "color": "#3e1f00",
+          "position": 30
         },
         {
-          "color": "#020617",
+          "color": "#3b1d01",
+          "position": 42
+        },
+        {
+          "color": "#381c04",
+          "position": 54
+        },
+        {
+          "color": "#291405",
+          "position": 67
+        },
+        {
+          "color": "#180a04",
+          "position": 80
+        },
+        {
+          "color": "#100603",
+          "position": 90
+        },
+        {
+          "color": "#0a0402",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 85,
-      "speed": 5,
+      "intensity": 100,
+      "speed": 26,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
-      "radialPosX": 65,
-      "radialPosY": 35,
+      "radialPosX": 50,
+      "radialPosY": 100,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/radial/candlelight.json"
+    },
+    {
+      "name": "Cosmic Ripple",
+      "file": "cosmic_ripple.json",
+      "type": "radial",
+      "animated": true,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#00445f",
+          "position": 0
+        },
+        {
+          "color": "#003b5e",
+          "position": 13
+        },
+        {
+          "color": "#002e64",
+          "position": 26
+        },
+        {
+          "color": "#1b236c",
+          "position": 42
+        },
+        {
+          "color": "#25196e",
+          "position": 58
+        },
+        {
+          "color": "#191253",
+          "position": 79
+        },
+        {
+          "color": "#0c0c34",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 28,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 62,
+      "radialPosY": 20,
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/animated/radial/cosmic_ripple.json"
     },
@@ -6665,26 +7171,47 @@
       "file": "arctic_frost.json",
       "type": "linear",
       "animated": false,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#0a1628",
+          "color": "#0a1424",
           "position": 0
         },
         {
-          "color": "#1a3a5c",
-          "position": 35
+          "color": "#0a1728",
+          "position": 22
         },
         {
-          "color": "#2e6b8a",
-          "position": 65
+          "color": "#091d2f",
+          "position": 44
         },
         {
-          "color": "#0d1f33",
+          "color": "#003144",
+          "position": 55
+        },
+        {
+          "color": "#004354",
+          "position": 66
+        },
+        {
+          "color": "#003749",
+          "position": 75
+        },
+        {
+          "color": "#092537",
+          "position": 84
+        },
+        {
+          "color": "#091d2d",
+          "position": 92
+        },
+        {
+          "color": "#081826",
           "position": 100
         }
       ],
       "angle": 200,
-      "intensity": 85,
+      "intensity": 100,
       "speed": 8,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
@@ -6694,30 +7221,181 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/arctic_frost.json"
     },
     {
+      "name": "Cotton Candy",
+      "file": "cotton_candy.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffe9f8",
+          "position": 0
+        },
+        {
+          "color": "#feeefc",
+          "position": 24
+        },
+        {
+          "color": "#f9f5ff",
+          "position": 48
+        },
+        {
+          "color": "#d4fbfd",
+          "position": 74
+        },
+        {
+          "color": "#a3fff9",
+          "position": 100
+        }
+      ],
+      "angle": 112,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/cotton_candy.json"
+    },
+    {
+      "name": "Desert Midnight",
+      "file": "desert_midnight.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#0f2778",
+          "position": 0
+        },
+        {
+          "color": "#1c206e",
+          "position": 21
+        },
+        {
+          "color": "#291961",
+          "position": 42
+        },
+        {
+          "color": "#41184d",
+          "position": 56
+        },
+        {
+          "color": "#591434",
+          "position": 70
+        },
+        {
+          "color": "#631e1c",
+          "position": 85
+        },
+        {
+          "color": "#672a00",
+          "position": 100
+        }
+      ],
+      "angle": 176,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/desert_midnight.json"
+    },
+    {
+      "name": "Desert Morning",
+      "file": "desert_morning.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#dff2ff",
+          "position": 0
+        },
+        {
+          "color": "#eff5f7",
+          "position": 21
+        },
+        {
+          "color": "#fdf7eb",
+          "position": 42
+        },
+        {
+          "color": "#fff4db",
+          "position": 57
+        },
+        {
+          "color": "#fff0ce",
+          "position": 72
+        },
+        {
+          "color": "#ffeece",
+          "position": 86
+        },
+        {
+          "color": "#ffedcf",
+          "position": 100
+        }
+      ],
+      "angle": 176,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/desert_morning.json"
+    },
+    {
       "name": "Ember Glow",
       "file": "ember_glow.json",
       "type": "linear",
       "animated": false,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#1a0a00",
+          "color": "#140602",
           "position": 0
         },
         {
-          "color": "#3d1503",
-          "position": 30
+          "color": "#1a0703",
+          "position": 14
         },
         {
-          "color": "#8b2500",
+          "color": "#250904",
+          "position": 28
+        },
+        {
+          "color": "#4c0800",
+          "position": 39
+        },
+        {
+          "color": "#6b0b00",
+          "position": 50
+        },
+        {
+          "color": "#4c0700",
           "position": 60
         },
         {
-          "color": "#2a0e00",
+          "color": "#250704",
+          "position": 70
+        },
+        {
+          "color": "#170503",
+          "position": 85
+        },
+        {
+          "color": "#100402",
           "position": 100
         }
       ],
       "angle": 160,
-      "intensity": 90,
+      "intensity": 100,
       "speed": 8,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
@@ -6727,10 +7405,309 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/ember_glow.json"
     },
     {
+      "name": "First Light",
+      "file": "first_light.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#f0eeff",
+          "position": 0
+        },
+        {
+          "color": "#f8ecfb",
+          "position": 21
+        },
+        {
+          "color": "#ffebf4",
+          "position": 42
+        },
+        {
+          "color": "#ffece8",
+          "position": 58
+        },
+        {
+          "color": "#ffeddd",
+          "position": 74
+        },
+        {
+          "color": "#ffeddb",
+          "position": 87
+        },
+        {
+          "color": "#ffecda",
+          "position": 100
+        }
+      ],
+      "angle": 178,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/first_light.json"
+    },
+    {
+      "name": "Fuchsia",
+      "file": "fuchsia.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#760051",
+          "position": 0
+        },
+        {
+          "color": "#630047",
+          "position": 25
+        },
+        {
+          "color": "#550043",
+          "position": 50
+        },
+        {
+          "color": "#4d0065",
+          "position": 75
+        },
+        {
+          "color": "#370a89",
+          "position": 100
+        }
+      ],
+      "angle": 42,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/fuchsia.json"
+    },
+    {
+      "name": "Grove Midnight",
+      "file": "grove_midnight.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#1f3500",
+          "position": 0
+        },
+        {
+          "color": "#113403",
+          "position": 23
+        },
+        {
+          "color": "#00330c",
+          "position": 45
+        },
+        {
+          "color": "#00371d",
+          "position": 73
+        },
+        {
+          "color": "#003e28",
+          "position": 100
+        }
+      ],
+      "angle": 138,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/grove_midnight.json"
+    },
+    {
+      "name": "Lavender Dusk",
+      "file": "lavender_dusk.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#501c38",
+          "position": 0
+        },
+        {
+          "color": "#431c4f",
+          "position": 23
+        },
+        {
+          "color": "#361764",
+          "position": 45
+        },
+        {
+          "color": "#341d76",
+          "position": 73
+        },
+        {
+          "color": "#362587",
+          "position": 100
+        }
+      ],
+      "angle": 160,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/lavender_dusk.json"
+    },
+    {
+      "name": "Lavender Noon",
+      "file": "lavender_noon.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffedd8",
+          "position": 0
+        },
+        {
+          "color": "#faedef",
+          "position": 10
+        },
+        {
+          "color": "#f6ecff",
+          "position": 20
+        },
+        {
+          "color": "#f6edff",
+          "position": 35
+        },
+        {
+          "color": "#f5edff",
+          "position": 50
+        },
+        {
+          "color": "#f3edff",
+          "position": 75
+        },
+        {
+          "color": "#f2edff",
+          "position": 100
+        }
+      ],
+      "angle": 150,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/lavender_noon.json"
+    },
+    {
+      "name": "Linen",
+      "file": "linen.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#fbf9f4",
+          "position": 0
+        },
+        {
+          "color": "#faf7f0",
+          "position": 25
+        },
+        {
+          "color": "#f8f3e9",
+          "position": 50
+        },
+        {
+          "color": "#f8f0e2",
+          "position": 75
+        },
+        {
+          "color": "#f8eedc",
+          "position": 100
+        }
+      ],
+      "angle": 115,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/linen.json"
+    },
+    {
+      "name": "Live Wire",
+      "file": "live_wire.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#002e98",
+          "position": 0
+        },
+        {
+          "color": "#00228c",
+          "position": 2
+        },
+        {
+          "color": "#001680",
+          "position": 4
+        },
+        {
+          "color": "#051465",
+          "position": 8
+        },
+        {
+          "color": "#08134f",
+          "position": 12
+        },
+        {
+          "color": "#070c2d",
+          "position": 21
+        },
+        {
+          "color": "#06081c",
+          "position": 30
+        },
+        {
+          "color": "#05050f",
+          "position": 65
+        },
+        {
+          "color": "#040408",
+          "position": 100
+        }
+      ],
+      "angle": 90,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/live_wire.json"
+    },
+    {
       "name": "Midnight Indigo",
       "file": "midnight_indigo.json",
       "type": "linear",
       "animated": false,
+      "mode": "dark",
       "stops": [
         {
           "color": "#0a0a2e",
@@ -6760,26 +7737,341 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/midnight_indigo.json"
     },
     {
-      "name": "Twilight Garden",
-      "file": "twilight_garden.json",
-      "type": "mesh",
+      "name": "Mint Ribbon",
+      "file": "mint_ribbon.json",
+      "type": "linear",
       "animated": false,
+      "mode": "light",
       "stops": [
         {
-          "color": "#2d1b4e",
+          "color": "#fbfffd",
           "position": 0
         },
         {
-          "color": "#1a3a4a",
+          "color": "#f9fffc",
+          "position": 16
+        },
+        {
+          "color": "#f4fffb",
+          "position": 32
+        },
+        {
+          "color": "#d4ffed",
+          "position": 41
+        },
+        {
+          "color": "#b3ffe0",
           "position": 50
         },
         {
-          "color": "#0f1a2e",
+          "color": "#d4ffed",
+          "position": 59
+        },
+        {
+          "color": "#f3fffa",
+          "position": 68
+        },
+        {
+          "color": "#f8fffc",
+          "position": 84
+        },
+        {
+          "color": "#fbfffd",
+          "position": 100
+        }
+      ],
+      "angle": 135,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/mint_ribbon.json"
+    },
+    {
+      "name": "Open Sky",
+      "file": "open_sky.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#dff1ff",
+          "position": 0
+        },
+        {
+          "color": "#e2f3ff",
+          "position": 20
+        },
+        {
+          "color": "#e6f5ff",
+          "position": 40
+        },
+        {
+          "color": "#eef8fe",
+          "position": 70
+        },
+        {
+          "color": "#f5fbfd",
+          "position": 100
+        }
+      ],
+      "angle": 185,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/open_sky.json"
+    },
+    {
+      "name": "Patina",
+      "file": "patina.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#00362b",
+          "position": 0
+        },
+        {
+          "color": "#00362c",
+          "position": 18
+        },
+        {
+          "color": "#00362e",
+          "position": 36
+        },
+        {
+          "color": "#002824",
+          "position": 47
+        },
+        {
+          "color": "#051a1a",
+          "position": 58
+        },
+        {
+          "color": "#291a12",
+          "position": 66
+        },
+        {
+          "color": "#481a02",
+          "position": 74
+        },
+        {
+          "color": "#592200",
+          "position": 87
+        },
+        {
+          "color": "#642a00",
+          "position": 100
+        }
+      ],
+      "angle": 125,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/patina.json"
+    },
+    {
+      "name": "Pomegranate",
+      "file": "pomegranate.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#730014",
+          "position": 0
+        },
+        {
+          "color": "#650011",
+          "position": 21
+        },
+        {
+          "color": "#590011",
+          "position": 42
+        },
+        {
+          "color": "#4f061f",
+          "position": 71
+        },
+        {
+          "color": "#480a2a",
+          "position": 100
+        }
+      ],
+      "angle": 62,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/pomegranate.json"
+    },
+    {
+      "name": "Rose Quartz",
+      "file": "rose_quartz.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffeaf1",
+          "position": 0
+        },
+        {
+          "color": "#ffeaf1",
+          "position": 23
+        },
+        {
+          "color": "#ffebf1",
+          "position": 45
+        },
+        {
+          "color": "#faecf7",
+          "position": 73
+        },
+        {
+          "color": "#f3edff",
+          "position": 100
+        }
+      ],
+      "angle": 80,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/rose_quartz.json"
+    },
+    {
+      "name": "Searchlight",
+      "file": "searchlight.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#060e2c",
+          "position": 0
+        },
+        {
+          "color": "#0a1c58",
+          "position": 24
+        },
+        {
+          "color": "#0a122f",
+          "position": 34
+        },
+        {
+          "color": "#5b3200",
+          "position": 43
+        },
+        {
+          "color": "#583100",
+          "position": 48
+        },
+        {
+          "color": "#583000",
+          "position": 53
+        },
+        {
+          "color": "#0a1230",
+          "position": 62
+        },
+        {
+          "color": "#0a1c58",
+          "position": 72
+        },
+        {
+          "color": "#060e2c",
+          "position": 100
+        }
+      ],
+      "angle": 135,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/searchlight.json"
+    },
+    {
+      "name": "Wet Slate",
+      "file": "wet_slate.json",
+      "type": "linear",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#1e2e36",
+          "position": 0
+        },
+        {
+          "color": "#1b2b33",
+          "position": 25
+        },
+        {
+          "color": "#192931",
+          "position": 50
+        },
+        {
+          "color": "#203336",
+          "position": 75
+        },
+        {
+          "color": "#2b403e",
+          "position": 100
+        }
+      ],
+      "angle": 165,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/linear/wet_slate.json"
+    },
+    {
+      "name": "Fresh Snow",
+      "file": "fresh_snow.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#dde9ff",
+          "position": 0
+        },
+        {
+          "color": "#eff5ff",
+          "position": 50
+        },
+        {
+          "color": "#ffffff",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 80,
+      "intensity": 100,
       "speed": 8,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
@@ -6787,51 +8079,395 @@
       "radialPosY": 50,
       "meshPoints": [
         {
-          "color": "#6b3fa0",
-          "x": 20,
-          "y": 20,
-          "spread": 45
-        },
-        {
-          "color": "#2d8a7a",
-          "x": 80,
-          "y": 25,
+          "color": "#dde9ff",
+          "x": 64,
+          "y": 100,
           "spread": 50
         },
         {
-          "color": "#4a2080",
-          "x": 25,
-          "y": 80,
-          "spread": 42
+          "color": "#eff5ff",
+          "x": 100,
+          "y": 70,
+          "spread": 46
         },
         {
-          "color": "#1a6b5a",
-          "x": 75,
-          "y": 75,
-          "spread": 48
+          "color": "#ffffff",
+          "x": 20,
+          "y": 10,
+          "spread": 60
         }
       ],
-      "meshBgColor": "#0f0f1e",
+      "meshBgColor": "#f5faff",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/fresh_snow.json"
+    },
+    {
+      "name": "Grapefruit",
+      "file": "grapefruit.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffebe5",
+          "position": 0
+        },
+        {
+          "color": "#ffebe5",
+          "position": 50
+        },
+        {
+          "color": "#ffedd4",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#ffebe5",
+          "x": 0,
+          "y": 100,
+          "spread": 74
+        },
+        {
+          "color": "#ffebe5",
+          "x": 100,
+          "y": 100,
+          "spread": 74
+        },
+        {
+          "color": "#ffedd4",
+          "x": 0,
+          "y": 0,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#fffbf5",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/grapefruit.json"
+    },
+    {
+      "name": "Hydrangea",
+      "file": "hydrangea.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#e4f1ff",
+          "position": 0
+        },
+        {
+          "color": "#f4ecff",
+          "position": 50
+        },
+        {
+          "color": "#ebefff",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#e4f1ff",
+          "x": 0,
+          "y": 0,
+          "spread": 62
+        },
+        {
+          "color": "#f4ecff",
+          "x": 100,
+          "y": 100,
+          "spread": 62
+        },
+        {
+          "color": "#ebefff",
+          "x": 0,
+          "y": 100,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#edefff",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/hydrangea.json"
+    },
+    {
+      "name": "Peony Day",
+      "file": "peony_day.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#fff9fc",
+          "position": 0
+        },
+        {
+          "color": "#ffeaf2",
+          "position": 50
+        },
+        {
+          "color": "#ffeaf4",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#fff9fc",
+          "x": 60,
+          "y": 0,
+          "spread": 56
+        },
+        {
+          "color": "#ffeaf2",
+          "x": 0,
+          "y": 100,
+          "spread": 70
+        },
+        {
+          "color": "#ffeaf4",
+          "x": 100,
+          "y": 100,
+          "spread": 70
+        }
+      ],
+      "meshBgColor": "#ffeaf3",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/peony_day.json"
+    },
+    {
+      "name": "Peony Night",
+      "file": "peony_night.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#690033",
+          "position": 0
+        },
+        {
+          "color": "#4c155b",
+          "position": 50
+        },
+        {
+          "color": "#761930",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#690033",
+          "x": 100,
+          "y": 70,
+          "spread": 72
+        },
+        {
+          "color": "#4c155b",
+          "x": 0,
+          "y": 10,
+          "spread": 70
+        },
+        {
+          "color": "#761930",
+          "x": 30,
+          "y": 100,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#3f0925",
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/peony_night.json"
+    },
+    {
+      "name": "Twilight Garden",
+      "file": "twilight_garden.json",
+      "type": "mesh",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#482975",
+          "position": 0
+        },
+        {
+          "color": "#053f36",
+          "position": 50
+        },
+        {
+          "color": "#47217b",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "meshPoints": [
+        {
+          "color": "#482975",
+          "x": 20,
+          "y": 22,
+          "spread": 50
+        },
+        {
+          "color": "#053f36",
+          "x": 86,
+          "y": 18,
+          "spread": 54
+        },
+        {
+          "color": "#47217b",
+          "x": 24,
+          "y": 84,
+          "spread": 50
+        },
+        {
+          "color": "#074a3d",
+          "x": 84,
+          "y": 92,
+          "spread": 56
+        }
+      ],
+      "meshBgColor": "#10101d",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/mesh/twilight_garden.json"
+    },
+    {
+      "name": "Buttercup",
+      "file": "buttercup.json",
+      "type": "radial",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#ffeec5",
+          "position": 0
+        },
+        {
+          "color": "#ffefc5",
+          "position": 23
+        },
+        {
+          "color": "#ffefc5",
+          "position": 45
+        },
+        {
+          "color": "#fff2cc",
+          "position": 73
+        },
+        {
+          "color": "#fff4d5",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 0,
+      "radialPosY": 100,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/buttercup.json"
+    },
+    {
+      "name": "Celadon",
+      "file": "celadon.json",
+      "type": "radial",
+      "animated": false,
+      "mode": "light",
+      "stops": [
+        {
+          "color": "#f3f9ef",
+          "position": 0
+        },
+        {
+          "color": "#eef9ee",
+          "position": 25
+        },
+        {
+          "color": "#e4f8ec",
+          "position": 50
+        },
+        {
+          "color": "#d9f8ea",
+          "position": 75
+        },
+        {
+          "color": "#cff9e8",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 0,
+      "radialPosY": 0,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/celadon.json"
     },
     {
       "name": "Deep Ocean",
       "file": "deep_ocean.json",
       "type": "radial",
       "animated": false,
+      "mode": "dark",
       "stops": [
         {
-          "color": "#1e4d6e",
+          "color": "#164261",
           "position": 0
         },
         {
-          "color": "#0e2a3f",
+          "color": "#133954",
+          "position": 20
+        },
+        {
+          "color": "#0e293e",
           "position": 40
+        },
+        {
+          "color": "#0a1f2f",
+          "position": 58
         },
         {
           "color": "#071520",
           "position": 75
+        },
+        {
+          "color": "#050f16",
+          "position": 88
         },
         {
           "color": "#030a0f",
@@ -6849,35 +8485,148 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/deep_ocean.json"
     },
     {
-      "name": "Solar Flare",
-      "file": "solar_flare.json",
+      "name": "Harbor Morning",
+      "file": "harbor_morning.json",
       "type": "radial",
       "animated": false,
+      "mode": "light",
       "stops": [
         {
-          "color": "#ffb347",
+          "color": "#ffebd0",
           "position": 0
         },
         {
-          "color": "#c2441e",
-          "position": 35
+          "color": "#ffefda",
+          "position": 15
         },
         {
-          "color": "#5c1a0a",
-          "position": 65
+          "color": "#fff3e3",
+          "position": 30
         },
         {
-          "color": "#0f0503",
+          "color": "#f2f5f3",
+          "position": 43
+        },
+        {
+          "color": "#e5f6ff",
+          "position": 55
+        },
+        {
+          "color": "#e2f3ff",
+          "position": 78
+        },
+        {
+          "color": "#e0f2ff",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 95,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 100,
+      "radialPosY": 0,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/harbor_morning.json"
+    },
+    {
+      "name": "Harbor Night",
+      "file": "harbor_night.json",
+      "type": "radial",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#593400",
+          "position": 0
+        },
+        {
+          "color": "#552e00",
+          "position": 13
+        },
+        {
+          "color": "#4d2608",
+          "position": 26
+        },
+        {
+          "color": "#3b2429",
+          "position": 37
+        },
+        {
+          "color": "#292144",
+          "position": 48
+        },
+        {
+          "color": "#1a235a",
+          "position": 60
+        },
+        {
+          "color": "#0c2466",
+          "position": 72
+        },
+        {
+          "color": "#0b205b",
+          "position": 86
+        },
+        {
+          "color": "#0a1a4c",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "speed": 8,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "radialPosX": 100,
+      "radialPosY": 100,
+      "dateAdded": "2026-12-30T16:11:37-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/harbor_night.json"
+    },
+    {
+      "name": "Solar Flare",
+      "file": "solar_flare.json",
+      "type": "radial",
+      "animated": false,
+      "mode": "dark",
+      "stops": [
+        {
+          "color": "#712900",
+          "position": 0
+        },
+        {
+          "color": "#6b2300",
+          "position": 15
+        },
+        {
+          "color": "#611800",
+          "position": 30
+        },
+        {
+          "color": "#5a0e00",
+          "position": 46
+        },
+        {
+          "color": "#4e0a03",
+          "position": 62
+        },
+        {
+          "color": "#3c0a06",
+          "position": 81
+        },
+        {
+          "color": "#2c0a06",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
       "speed": 8,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner",
       "radialPosX": 50,
-      "radialPosY": 40,
+      "radialPosY": 16,
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/gradients/still/radial/solar_flare.json"
     }

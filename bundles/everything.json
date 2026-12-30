@@ -360,34 +360,84 @@
   "isCanvasBackup": true,
   "gradient_presets": [
     {
+      "name": "Grove Morning",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#f7f5d1",
+          "position": 0
+        },
+        {
+          "color": "#edf7cf",
+          "position": 24
+        },
+        {
+          "color": "#e0f8cc",
+          "position": 48
+        },
+        {
+          "color": "#d1fbcf",
+          "position": 74
+        },
+        {
+          "color": "#c4fdd4",
+          "position": 100
+        }
+      ],
+      "angle": 125,
+      "intensity": 100,
+      "animation": true,
+      "speed": 30,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
       "name": "Neon Drift",
       "type": "linear",
       "stops": [
         {
-          "color": "#0a001a",
+          "color": "#14003a",
           "position": 0
         },
         {
-          "color": "#1a0040",
-          "position": 25
+          "color": "#1b004e",
+          "position": 14
         },
         {
-          "color": "#00c8ff",
-          "position": 50
+          "color": "#142a58",
+          "position": 24
         },
         {
-          "color": "#ff00aa",
-          "position": 75
+          "color": "#004458",
+          "position": 33
         },
         {
-          "color": "#0a001a",
+          "color": "#132c5b",
+          "position": 43
+        },
+        {
+          "color": "#200659",
+          "position": 52
+        },
+        {
+          "color": "#260658",
+          "position": 74
+        },
+        {
+          "color": "#730055",
+          "position": 91
+        },
+        {
+          "color": "#3e004a",
           "position": 100
         }
       ],
       "angle": 135,
-      "intensity": 75,
+      "intensity": 100,
       "animation": true,
-      "speed": 6,
+      "speed": 28,
       "radialPosX": 50,
       "radialPosY": 50,
       "radialShape": "ellipse",
@@ -398,172 +448,363 @@
       "type": "linear",
       "stops": [
         {
-          "color": "#1a0a1e",
+          "color": "#34145c",
           "position": 0
         },
         {
-          "color": "#4a1942",
+          "color": "#3b1149",
           "position": 25
         },
         {
-          "color": "#c0392b",
-          "position": 45
+          "color": "#45092f",
+          "position": 50
         },
         {
-          "color": "#e67e22",
-          "position": 65
+          "color": "#590915",
+          "position": 62
         },
         {
-          "color": "#1a0a1e",
+          "color": "#631900",
+          "position": 74
+        },
+        {
+          "color": "#4a0b0c",
+          "position": 79
+        },
+        {
+          "color": "#250817",
+          "position": 84
+        },
+        {
+          "color": "#180514",
+          "position": 92
+        },
+        {
+          "color": "#100412",
           "position": 100
         }
       ],
       "angle": 180,
-      "intensity": 80,
+      "intensity": 100,
       "animation": true,
-      "speed": 4,
+      "speed": 28,
       "radialPosX": 50,
       "radialPosY": 50,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner"
     },
     {
+      "name": "Atoll Night",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#002c5f",
+          "position": 0
+        },
+        {
+          "color": "#004d45",
+          "position": 50
+        },
+        {
+          "color": "#003538",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": true,
+      "speed": 28,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#002c5f",
+          "x": 100,
+          "y": 70,
+          "spread": 75
+        },
+        {
+          "color": "#004d45",
+          "x": 0,
+          "y": 100,
+          "spread": 75
+        },
+        {
+          "color": "#003538",
+          "x": 44,
+          "y": 0,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#002d35"
+    },
+    {
+      "name": "Atoll Noon",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#c1f8ff",
+          "position": 0
+        },
+        {
+          "color": "#bcfdf5",
+          "position": 50
+        },
+        {
+          "color": "#fff0e0",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": true,
+      "speed": 28,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#c1f8ff",
+          "x": 60,
+          "y": 100,
+          "spread": 50
+        },
+        {
+          "color": "#bcfdf5",
+          "x": 6,
+          "y": 88,
+          "spread": 50
+        },
+        {
+          "color": "#fff0e0",
+          "x": 90,
+          "y": 0,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#d3f7fb"
+    },
+    {
       "name": "Electric Aurora",
       "type": "mesh",
       "stops": [
         {
-          "color": "#8c0ebe",
+          "color": "#003734",
           "position": 0
         },
         {
-          "color": "#4614db",
+          "color": "#004e13",
           "position": 50
         },
         {
-          "color": "#170a38",
+          "color": "#031c7f",
           "position": 100
         }
       ],
-      "angle": 252,
-      "intensity": 85,
+      "angle": 0,
+      "intensity": 100,
       "animation": true,
-      "speed": 8,
-      "radialPosX": 26,
-      "radialPosY": 23,
-      "radialShape": "circle",
-      "radialSize": "farthest-side",
+      "speed": 28,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
       "meshPoints": [
         {
-          "color": "#cbe82c",
-          "x": 15,
-          "y": 15,
-          "spread": 53
+          "color": "#003734",
+          "x": 50,
+          "y": 100,
+          "spread": 44
         },
         {
-          "color": "#40f2a5",
-          "x": 85,
-          "y": 15,
+          "color": "#004e13",
+          "x": 0,
+          "y": 100,
+          "spread": 62
+        },
+        {
+          "color": "#031c7f",
+          "x": 100,
+          "y": 70,
+          "spread": 58
+        },
+        {
+          "color": "#003233",
+          "x": 24,
+          "y": 0,
+          "spread": 60
+        },
+        {
+          "color": "#003237",
+          "x": 80,
+          "y": 0,
           "spread": 56
-        },
-        {
-          "color": "#c5b80d",
-          "x": 15,
-          "y": 85,
-          "spread": 40
-        },
-        {
-          "color": "#81f33f",
-          "x": 85,
-          "y": 85,
-          "spread": 57
         }
       ],
-      "meshBgColor": "#006ee0"
+      "meshBgColor": "#00383b"
+    },
+    {
+      "name": "Pearl Shell",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#ffeaf0",
+          "position": 0
+        },
+        {
+          "color": "#dcf2ff",
+          "position": 50
+        },
+        {
+          "color": "#ffecdc",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": true,
+      "speed": 30,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#ffeaf0",
+          "x": 24,
+          "y": 100,
+          "spread": 50
+        },
+        {
+          "color": "#dcf2ff",
+          "x": 80,
+          "y": 100,
+          "spread": 54
+        },
+        {
+          "color": "#ffecdc",
+          "x": 40,
+          "y": 0,
+          "spread": 50
+        },
+        {
+          "color": "#f1edff",
+          "x": 100,
+          "y": 20,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#feeff3"
     },
     {
       "name": "Plasma Field",
       "type": "mesh",
       "stops": [
         {
-          "color": "#e11d48",
+          "color": "#57105f",
           "position": 0
         },
         {
-          "color": "#7c3aed",
+          "color": "#65001f",
           "position": 50
         },
         {
-          "color": "#0f172a",
+          "color": "#35177e",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 80,
+      "intensity": 100,
       "animation": true,
-      "speed": 5,
+      "speed": 28,
       "radialPosX": 50,
       "radialPosY": 50,
-      "radialShape": "circle",
-      "radialSize": "farthest-side",
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
       "meshPoints": [
         {
-          "color": "#f43f5e",
-          "x": 10,
-          "y": 20,
-          "spread": 55
+          "color": "#57105f",
+          "x": 52,
+          "y": 96,
+          "spread": 40
         },
         {
-          "color": "#8b5cf6",
-          "x": 90,
+          "color": "#65001f",
+          "x": 8,
+          "y": 18,
+          "spread": 60
+        },
+        {
+          "color": "#35177e",
+          "x": 92,
           "y": 10,
-          "spread": 50
+          "spread": 60
         },
         {
-          "color": "#06b6d4",
-          "x": 20,
-          "y": 85,
-          "spread": 48
+          "color": "#004f63",
+          "x": 12,
+          "y": 90,
+          "spread": 56
         },
         {
-          "color": "#f97316",
-          "x": 80,
-          "y": 80,
-          "spread": 52
+          "color": "#622c00",
+          "x": 92,
+          "y": 86,
+          "spread": 56
         }
       ],
-      "meshBgColor": "#0f0720"
+      "meshBgColor": "#420b46"
     },
     {
       "name": "Aurora Shimmer",
       "type": "radial",
       "stops": [
         {
-          "color": "#0d1b2a",
+          "color": "#0a1a60",
           "position": 0
         },
         {
-          "color": "#1b4965",
-          "position": 25
+          "color": "#06124f",
+          "position": 16
         },
         {
-          "color": "#5fa8d3",
-          "position": 50
+          "color": "#040e37",
+          "position": 32
         },
         {
-          "color": "#bee9e8",
-          "position": 75
+          "color": "#00262a",
+          "position": 43
         },
         {
-          "color": "#62b6cb",
+          "color": "#003825",
+          "position": 54
+        },
+        {
+          "color": "#002a23",
+          "position": 64
+        },
+        {
+          "color": "#00171f",
+          "position": 73
+        },
+        {
+          "color": "#020e15",
+          "position": 87
+        },
+        {
+          "color": "#02080e",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 75,
+      "intensity": 100,
       "animation": true,
-      "speed": 4,
-      "radialPosX": 50,
-      "radialPosY": 50,
+      "speed": 28,
+      "radialPosX": 84,
+      "radialPosY": 10,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner"
     },
@@ -572,58 +813,132 @@
       "type": "radial",
       "stops": [
         {
-          "color": "#6b21a8",
+          "color": "#480c77",
           "position": 0
         },
         {
-          "color": "#3730a3",
-          "position": 30
+          "color": "#3a147a",
+          "position": 18
         },
         {
-          "color": "#1e1b4b",
-          "position": 60
+          "color": "#29177a",
+          "position": 36
         },
         {
-          "color": "#0a0a1a",
+          "color": "#251a6e",
+          "position": 52
+        },
+        {
+          "color": "#221c5c",
+          "position": 68
+        },
+        {
+          "color": "#191743",
+          "position": 84
+        },
+        {
+          "color": "#10102c",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 90,
+      "intensity": 100,
       "animation": true,
-      "speed": 3,
+      "speed": 30,
       "radialPosX": 50,
       "radialPosY": 50,
-      "radialShape": "circle",
-      "radialSize": "farthest-side"
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Candlelight",
+      "type": "radial",
+      "stops": [
+        {
+          "color": "#673b00",
+          "position": 0
+        },
+        {
+          "color": "#532e00",
+          "position": 15
+        },
+        {
+          "color": "#3e1f00",
+          "position": 30
+        },
+        {
+          "color": "#3b1d01",
+          "position": 42
+        },
+        {
+          "color": "#381c04",
+          "position": 54
+        },
+        {
+          "color": "#291405",
+          "position": 67
+        },
+        {
+          "color": "#180a04",
+          "position": 80
+        },
+        {
+          "color": "#100603",
+          "position": 90
+        },
+        {
+          "color": "#0a0402",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": true,
+      "speed": 26,
+      "radialPosX": 50,
+      "radialPosY": 100,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
     },
     {
       "name": "Cosmic Ripple",
       "type": "radial",
       "stops": [
         {
-          "color": "#0ea5e9",
+          "color": "#00445f",
           "position": 0
         },
         {
-          "color": "#0369a1",
-          "position": 25
+          "color": "#003b5e",
+          "position": 13
         },
         {
-          "color": "#1e1b4b",
-          "position": 55
+          "color": "#002e64",
+          "position": 26
         },
         {
-          "color": "#020617",
+          "color": "#1b236c",
+          "position": 42
+        },
+        {
+          "color": "#25196e",
+          "position": 58
+        },
+        {
+          "color": "#191253",
+          "position": 79
+        },
+        {
+          "color": "#0c0c34",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 85,
+      "intensity": 100,
       "animation": true,
-      "speed": 5,
-      "radialPosX": 65,
-      "radialPosY": 35,
+      "speed": 28,
+      "radialPosX": 62,
+      "radialPosY": 20,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner"
     },
@@ -632,24 +947,162 @@
       "type": "linear",
       "stops": [
         {
-          "color": "#0a1628",
+          "color": "#0a1424",
           "position": 0
         },
         {
-          "color": "#1a3a5c",
-          "position": 35
+          "color": "#0a1728",
+          "position": 22
         },
         {
-          "color": "#2e6b8a",
-          "position": 65
+          "color": "#091d2f",
+          "position": 44
         },
         {
-          "color": "#0d1f33",
+          "color": "#003144",
+          "position": 55
+        },
+        {
+          "color": "#004354",
+          "position": 66
+        },
+        {
+          "color": "#003749",
+          "position": 75
+        },
+        {
+          "color": "#092537",
+          "position": 84
+        },
+        {
+          "color": "#091d2d",
+          "position": 92
+        },
+        {
+          "color": "#081826",
           "position": 100
         }
       ],
       "angle": 200,
-      "intensity": 85,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Cotton Candy",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#ffe9f8",
+          "position": 0
+        },
+        {
+          "color": "#feeefc",
+          "position": 24
+        },
+        {
+          "color": "#f9f5ff",
+          "position": 48
+        },
+        {
+          "color": "#d4fbfd",
+          "position": 74
+        },
+        {
+          "color": "#a3fff9",
+          "position": 100
+        }
+      ],
+      "angle": 112,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Desert Midnight",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#0f2778",
+          "position": 0
+        },
+        {
+          "color": "#1c206e",
+          "position": 21
+        },
+        {
+          "color": "#291961",
+          "position": 42
+        },
+        {
+          "color": "#41184d",
+          "position": 56
+        },
+        {
+          "color": "#591434",
+          "position": 70
+        },
+        {
+          "color": "#631e1c",
+          "position": 85
+        },
+        {
+          "color": "#672a00",
+          "position": 100
+        }
+      ],
+      "angle": 176,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Desert Morning",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#dff2ff",
+          "position": 0
+        },
+        {
+          "color": "#eff5f7",
+          "position": 21
+        },
+        {
+          "color": "#fdf7eb",
+          "position": 42
+        },
+        {
+          "color": "#fff4db",
+          "position": 57
+        },
+        {
+          "color": "#fff0ce",
+          "position": 72
+        },
+        {
+          "color": "#ffeece",
+          "position": 86
+        },
+        {
+          "color": "#ffedcf",
+          "position": 100
+        }
+      ],
+      "angle": 176,
+      "intensity": 100,
       "animation": false,
       "speed": 8,
       "radialPosX": 50,
@@ -662,24 +1115,314 @@
       "type": "linear",
       "stops": [
         {
-          "color": "#1a0a00",
+          "color": "#140602",
           "position": 0
         },
         {
-          "color": "#3d1503",
-          "position": 30
+          "color": "#1a0703",
+          "position": 14
         },
         {
-          "color": "#8b2500",
+          "color": "#250904",
+          "position": 28
+        },
+        {
+          "color": "#4c0800",
+          "position": 39
+        },
+        {
+          "color": "#6b0b00",
+          "position": 50
+        },
+        {
+          "color": "#4c0700",
           "position": 60
         },
         {
-          "color": "#2a0e00",
+          "color": "#250704",
+          "position": 70
+        },
+        {
+          "color": "#170503",
+          "position": 85
+        },
+        {
+          "color": "#100402",
           "position": 100
         }
       ],
       "angle": 160,
-      "intensity": 90,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "First Light",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#f0eeff",
+          "position": 0
+        },
+        {
+          "color": "#f8ecfb",
+          "position": 21
+        },
+        {
+          "color": "#ffebf4",
+          "position": 42
+        },
+        {
+          "color": "#ffece8",
+          "position": 58
+        },
+        {
+          "color": "#ffeddd",
+          "position": 74
+        },
+        {
+          "color": "#ffeddb",
+          "position": 87
+        },
+        {
+          "color": "#ffecda",
+          "position": 100
+        }
+      ],
+      "angle": 178,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Fuchsia",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#760051",
+          "position": 0
+        },
+        {
+          "color": "#630047",
+          "position": 25
+        },
+        {
+          "color": "#550043",
+          "position": 50
+        },
+        {
+          "color": "#4d0065",
+          "position": 75
+        },
+        {
+          "color": "#370a89",
+          "position": 100
+        }
+      ],
+      "angle": 42,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Grove Midnight",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#1f3500",
+          "position": 0
+        },
+        {
+          "color": "#113403",
+          "position": 23
+        },
+        {
+          "color": "#00330c",
+          "position": 45
+        },
+        {
+          "color": "#00371d",
+          "position": 73
+        },
+        {
+          "color": "#003e28",
+          "position": 100
+        }
+      ],
+      "angle": 138,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Lavender Dusk",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#501c38",
+          "position": 0
+        },
+        {
+          "color": "#431c4f",
+          "position": 23
+        },
+        {
+          "color": "#361764",
+          "position": 45
+        },
+        {
+          "color": "#341d76",
+          "position": 73
+        },
+        {
+          "color": "#362587",
+          "position": 100
+        }
+      ],
+      "angle": 160,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Lavender Noon",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#ffedd8",
+          "position": 0
+        },
+        {
+          "color": "#faedef",
+          "position": 10
+        },
+        {
+          "color": "#f6ecff",
+          "position": 20
+        },
+        {
+          "color": "#f6edff",
+          "position": 35
+        },
+        {
+          "color": "#f5edff",
+          "position": 50
+        },
+        {
+          "color": "#f3edff",
+          "position": 75
+        },
+        {
+          "color": "#f2edff",
+          "position": 100
+        }
+      ],
+      "angle": 150,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Linen",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#fbf9f4",
+          "position": 0
+        },
+        {
+          "color": "#faf7f0",
+          "position": 25
+        },
+        {
+          "color": "#f8f3e9",
+          "position": 50
+        },
+        {
+          "color": "#f8f0e2",
+          "position": 75
+        },
+        {
+          "color": "#f8eedc",
+          "position": 100
+        }
+      ],
+      "angle": 115,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Live Wire",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#002e98",
+          "position": 0
+        },
+        {
+          "color": "#00228c",
+          "position": 2
+        },
+        {
+          "color": "#001680",
+          "position": 4
+        },
+        {
+          "color": "#051465",
+          "position": 8
+        },
+        {
+          "color": "#08134f",
+          "position": 12
+        },
+        {
+          "color": "#070c2d",
+          "position": 21
+        },
+        {
+          "color": "#06081c",
+          "position": 30
+        },
+        {
+          "color": "#05050f",
+          "position": 65
+        },
+        {
+          "color": "#040408",
+          "position": 100
+        }
+      ],
+      "angle": 90,
+      "intensity": 100,
       "animation": false,
       "speed": 8,
       "radialPosX": 50,
@@ -718,24 +1461,310 @@
       "radialSize": "farthest-corner"
     },
     {
-      "name": "Twilight Garden",
-      "type": "mesh",
+      "name": "Mint Ribbon",
+      "type": "linear",
       "stops": [
         {
-          "color": "#2d1b4e",
+          "color": "#fbfffd",
           "position": 0
         },
         {
-          "color": "#1a3a4a",
+          "color": "#f9fffc",
+          "position": 16
+        },
+        {
+          "color": "#f4fffb",
+          "position": 32
+        },
+        {
+          "color": "#d4ffed",
+          "position": 41
+        },
+        {
+          "color": "#b3ffe0",
           "position": 50
         },
         {
-          "color": "#0f1a2e",
+          "color": "#d4ffed",
+          "position": 59
+        },
+        {
+          "color": "#f3fffa",
+          "position": 68
+        },
+        {
+          "color": "#f8fffc",
+          "position": 84
+        },
+        {
+          "color": "#fbfffd",
+          "position": 100
+        }
+      ],
+      "angle": 135,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Open Sky",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#dff1ff",
+          "position": 0
+        },
+        {
+          "color": "#e2f3ff",
+          "position": 20
+        },
+        {
+          "color": "#e6f5ff",
+          "position": 40
+        },
+        {
+          "color": "#eef8fe",
+          "position": 70
+        },
+        {
+          "color": "#f5fbfd",
+          "position": 100
+        }
+      ],
+      "angle": 185,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Patina",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#00362b",
+          "position": 0
+        },
+        {
+          "color": "#00362c",
+          "position": 18
+        },
+        {
+          "color": "#00362e",
+          "position": 36
+        },
+        {
+          "color": "#002824",
+          "position": 47
+        },
+        {
+          "color": "#051a1a",
+          "position": 58
+        },
+        {
+          "color": "#291a12",
+          "position": 66
+        },
+        {
+          "color": "#481a02",
+          "position": 74
+        },
+        {
+          "color": "#592200",
+          "position": 87
+        },
+        {
+          "color": "#642a00",
+          "position": 100
+        }
+      ],
+      "angle": 125,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Pomegranate",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#730014",
+          "position": 0
+        },
+        {
+          "color": "#650011",
+          "position": 21
+        },
+        {
+          "color": "#590011",
+          "position": 42
+        },
+        {
+          "color": "#4f061f",
+          "position": 71
+        },
+        {
+          "color": "#480a2a",
+          "position": 100
+        }
+      ],
+      "angle": 62,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Rose Quartz",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#ffeaf1",
+          "position": 0
+        },
+        {
+          "color": "#ffeaf1",
+          "position": 23
+        },
+        {
+          "color": "#ffebf1",
+          "position": 45
+        },
+        {
+          "color": "#faecf7",
+          "position": 73
+        },
+        {
+          "color": "#f3edff",
+          "position": 100
+        }
+      ],
+      "angle": 80,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Searchlight",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#060e2c",
+          "position": 0
+        },
+        {
+          "color": "#0a1c58",
+          "position": 24
+        },
+        {
+          "color": "#0a122f",
+          "position": 34
+        },
+        {
+          "color": "#5b3200",
+          "position": 43
+        },
+        {
+          "color": "#583100",
+          "position": 48
+        },
+        {
+          "color": "#583000",
+          "position": 53
+        },
+        {
+          "color": "#0a1230",
+          "position": 62
+        },
+        {
+          "color": "#0a1c58",
+          "position": 72
+        },
+        {
+          "color": "#060e2c",
+          "position": 100
+        }
+      ],
+      "angle": 135,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Wet Slate",
+      "type": "linear",
+      "stops": [
+        {
+          "color": "#1e2e36",
+          "position": 0
+        },
+        {
+          "color": "#1b2b33",
+          "position": 25
+        },
+        {
+          "color": "#192931",
+          "position": 50
+        },
+        {
+          "color": "#203336",
+          "position": 75
+        },
+        {
+          "color": "#2b403e",
+          "position": 100
+        }
+      ],
+      "angle": 165,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Fresh Snow",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#dde9ff",
+          "position": 0
+        },
+        {
+          "color": "#eff5ff",
+          "position": 50
+        },
+        {
+          "color": "#ffffff",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 80,
+      "intensity": 100,
       "animation": false,
       "speed": 8,
       "radialPosX": 50,
@@ -744,47 +1773,362 @@
       "radialSize": "farthest-corner",
       "meshPoints": [
         {
-          "color": "#6b3fa0",
-          "x": 20,
-          "y": 20,
-          "spread": 45
-        },
-        {
-          "color": "#2d8a7a",
-          "x": 80,
-          "y": 25,
+          "color": "#dde9ff",
+          "x": 64,
+          "y": 100,
           "spread": 50
         },
         {
-          "color": "#4a2080",
-          "x": 25,
-          "y": 80,
-          "spread": 42
+          "color": "#eff5ff",
+          "x": 100,
+          "y": 70,
+          "spread": 46
         },
         {
-          "color": "#1a6b5a",
-          "x": 75,
-          "y": 75,
-          "spread": 48
+          "color": "#ffffff",
+          "x": 20,
+          "y": 10,
+          "spread": 60
         }
       ],
-      "meshBgColor": "#0f0f1e"
+      "meshBgColor": "#f5faff"
+    },
+    {
+      "name": "Grapefruit",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#ffebe5",
+          "position": 0
+        },
+        {
+          "color": "#ffebe5",
+          "position": 50
+        },
+        {
+          "color": "#ffedd4",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#ffebe5",
+          "x": 0,
+          "y": 100,
+          "spread": 74
+        },
+        {
+          "color": "#ffebe5",
+          "x": 100,
+          "y": 100,
+          "spread": 74
+        },
+        {
+          "color": "#ffedd4",
+          "x": 0,
+          "y": 0,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#fffbf5"
+    },
+    {
+      "name": "Hydrangea",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#e4f1ff",
+          "position": 0
+        },
+        {
+          "color": "#f4ecff",
+          "position": 50
+        },
+        {
+          "color": "#ebefff",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#e4f1ff",
+          "x": 0,
+          "y": 0,
+          "spread": 62
+        },
+        {
+          "color": "#f4ecff",
+          "x": 100,
+          "y": 100,
+          "spread": 62
+        },
+        {
+          "color": "#ebefff",
+          "x": 0,
+          "y": 100,
+          "spread": 50
+        }
+      ],
+      "meshBgColor": "#edefff"
+    },
+    {
+      "name": "Peony Day",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#fff9fc",
+          "position": 0
+        },
+        {
+          "color": "#ffeaf2",
+          "position": 50
+        },
+        {
+          "color": "#ffeaf4",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#fff9fc",
+          "x": 60,
+          "y": 0,
+          "spread": 56
+        },
+        {
+          "color": "#ffeaf2",
+          "x": 0,
+          "y": 100,
+          "spread": 70
+        },
+        {
+          "color": "#ffeaf4",
+          "x": 100,
+          "y": 100,
+          "spread": 70
+        }
+      ],
+      "meshBgColor": "#ffeaf3"
+    },
+    {
+      "name": "Peony Night",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#690033",
+          "position": 0
+        },
+        {
+          "color": "#4c155b",
+          "position": 50
+        },
+        {
+          "color": "#761930",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#690033",
+          "x": 100,
+          "y": 70,
+          "spread": 72
+        },
+        {
+          "color": "#4c155b",
+          "x": 0,
+          "y": 10,
+          "spread": 70
+        },
+        {
+          "color": "#761930",
+          "x": 30,
+          "y": 100,
+          "spread": 60
+        }
+      ],
+      "meshBgColor": "#3f0925"
+    },
+    {
+      "name": "Twilight Garden",
+      "type": "mesh",
+      "stops": [
+        {
+          "color": "#482975",
+          "position": 0
+        },
+        {
+          "color": "#053f36",
+          "position": 50
+        },
+        {
+          "color": "#47217b",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 50,
+      "radialPosY": 50,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner",
+      "meshPoints": [
+        {
+          "color": "#482975",
+          "x": 20,
+          "y": 22,
+          "spread": 50
+        },
+        {
+          "color": "#053f36",
+          "x": 86,
+          "y": 18,
+          "spread": 54
+        },
+        {
+          "color": "#47217b",
+          "x": 24,
+          "y": 84,
+          "spread": 50
+        },
+        {
+          "color": "#074a3d",
+          "x": 84,
+          "y": 92,
+          "spread": 56
+        }
+      ],
+      "meshBgColor": "#10101d"
+    },
+    {
+      "name": "Buttercup",
+      "type": "radial",
+      "stops": [
+        {
+          "color": "#ffeec5",
+          "position": 0
+        },
+        {
+          "color": "#ffefc5",
+          "position": 23
+        },
+        {
+          "color": "#ffefc5",
+          "position": 45
+        },
+        {
+          "color": "#fff2cc",
+          "position": 73
+        },
+        {
+          "color": "#fff4d5",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 0,
+      "radialPosY": 100,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Celadon",
+      "type": "radial",
+      "stops": [
+        {
+          "color": "#f3f9ef",
+          "position": 0
+        },
+        {
+          "color": "#eef9ee",
+          "position": 25
+        },
+        {
+          "color": "#e4f8ec",
+          "position": 50
+        },
+        {
+          "color": "#d9f8ea",
+          "position": 75
+        },
+        {
+          "color": "#cff9e8",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 0,
+      "radialPosY": 0,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
     },
     {
       "name": "Deep Ocean",
       "type": "radial",
       "stops": [
         {
-          "color": "#1e4d6e",
+          "color": "#164261",
           "position": 0
         },
         {
-          "color": "#0e2a3f",
+          "color": "#133954",
+          "position": 20
+        },
+        {
+          "color": "#0e293e",
           "position": 40
+        },
+        {
+          "color": "#0a1f2f",
+          "position": 58
         },
         {
           "color": "#071520",
           "position": 75
+        },
+        {
+          "color": "#050f16",
+          "position": 88
         },
         {
           "color": "#030a0f",
@@ -801,32 +2145,136 @@
       "radialSize": "farthest-corner"
     },
     {
-      "name": "Solar Flare",
+      "name": "Harbor Morning",
       "type": "radial",
       "stops": [
         {
-          "color": "#ffb347",
+          "color": "#ffebd0",
           "position": 0
         },
         {
-          "color": "#c2441e",
-          "position": 35
+          "color": "#ffefda",
+          "position": 15
         },
         {
-          "color": "#5c1a0a",
-          "position": 65
+          "color": "#fff3e3",
+          "position": 30
         },
         {
-          "color": "#0f0503",
+          "color": "#f2f5f3",
+          "position": 43
+        },
+        {
+          "color": "#e5f6ff",
+          "position": 55
+        },
+        {
+          "color": "#e2f3ff",
+          "position": 78
+        },
+        {
+          "color": "#e0f2ff",
           "position": 100
         }
       ],
       "angle": 0,
-      "intensity": 95,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 100,
+      "radialPosY": 0,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Harbor Night",
+      "type": "radial",
+      "stops": [
+        {
+          "color": "#593400",
+          "position": 0
+        },
+        {
+          "color": "#552e00",
+          "position": 13
+        },
+        {
+          "color": "#4d2608",
+          "position": 26
+        },
+        {
+          "color": "#3b2429",
+          "position": 37
+        },
+        {
+          "color": "#292144",
+          "position": 48
+        },
+        {
+          "color": "#1a235a",
+          "position": 60
+        },
+        {
+          "color": "#0c2466",
+          "position": 72
+        },
+        {
+          "color": "#0b205b",
+          "position": 86
+        },
+        {
+          "color": "#0a1a4c",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
+      "animation": false,
+      "speed": 8,
+      "radialPosX": 100,
+      "radialPosY": 100,
+      "radialShape": "ellipse",
+      "radialSize": "farthest-corner"
+    },
+    {
+      "name": "Solar Flare",
+      "type": "radial",
+      "stops": [
+        {
+          "color": "#712900",
+          "position": 0
+        },
+        {
+          "color": "#6b2300",
+          "position": 15
+        },
+        {
+          "color": "#611800",
+          "position": 30
+        },
+        {
+          "color": "#5a0e00",
+          "position": 46
+        },
+        {
+          "color": "#4e0a03",
+          "position": 62
+        },
+        {
+          "color": "#3c0a06",
+          "position": 81
+        },
+        {
+          "color": "#2c0a06",
+          "position": 100
+        }
+      ],
+      "angle": 0,
+      "intensity": 100,
       "animation": false,
       "speed": 8,
       "radialPosX": 50,
-      "radialPosY": 40,
+      "radialPosY": 16,
       "radialShape": "ellipse",
       "radialSize": "farthest-corner"
     }
