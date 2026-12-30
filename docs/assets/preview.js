@@ -2036,7 +2036,9 @@ ${DRAW.script()}
     var el = open.el, r = open.trigger.getBoundingClientRect();
     if (!r.width && !r.height && el.style.left) return;  // the button was drawn anew under it, or is hidden
     var spec = SPECS[open.kind];
-    var w = el.offsetWidth, h = el.offsetHeight;
+    // Not offsetWidth and offsetHeight: Firefox rounds them differently from place to place, so that
+    // the menu would jitter, and they can be those of a menu that is still growing as it opens
+    var size = getComputedStyle(el), w = parseFloat(size.width), h = parseFloat(size.height);
     // An end-aligned menu is placed by its right edge, so only that side
     // keeps the gap from the window
     var left = spec.align === 'end' ? r.right - w : r.left;
@@ -2899,7 +2901,7 @@ ${DRAW.script()}
     var d = e.data;
     if (e.source !== parent || !d || d.__tdpPreview !== true || d.kind !== 'designer') return;
     if (d.now) designer.now = d.now;
-    if (d.failed) toast(d.failed);
+    if (d.failed) window.__tdpPages.toast(d.failed, 'error');
     var waited = !designer.lists;
     if (d.lists) designer.lists = d.lists;
     if (d.open) settings('p:Themes');
@@ -3285,12 +3287,12 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     }
     let loaded;
     try {
-      loaded = await fetchRaw(item.importUrl, asJSON);
+      loaded = structuredClone(await window.TDPUI.fetchPreset(item, asJSON));
     } catch (err) {
       if (mine !== turn) return null;
       if (!kept) throw err;
-      Array.from(stage.querySelectorAll('iframe')).forEach((f) => tellDesigner(f.contentWindow, { failed: window.TDPUI.LOAD_FAILED }));
-      if (kept === STEP) setStatus(`${window.TDPUI.displayName(item)}: ${window.TDPUI.LOAD_FAILED}`);
+      if (kept !== STEP) Array.from(stage.querySelectorAll('iframe')).forEach((f) => tellDesigner(f.contentWindow, { failed: window.TDPUI.LOAD_FAILED }));
+      else setStatus(`${window.TDPUI.displayName(item)}: ${window.TDPUI.LOAD_FAILED}`);
       return null;
     }
     if (mine !== turn) return null;
@@ -3397,12 +3399,6 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     },
     true
   );
-
-  async function fetchRaw(url, asJSON) {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return asJSON ? res.json() : res.text();
-  }
 
   // Every preview type renders on the same mock chat, so the caveat applies to
   // all three, not just themes. Appended last so it trails any pills or

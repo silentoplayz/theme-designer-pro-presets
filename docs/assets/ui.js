@@ -369,12 +369,24 @@
   function fetchCached(url, json) {
     const key = url + (json ? '#json' : '');
     if (!sourceCache.has(key)) {
-      sourceCache.set(key, fetch(url).then((r) => {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return json ? r.json() : r.text();
-      }).catch((e) => { sourceCache.delete(key); throw e; }));
+      sourceCache.set(key, fetchAgain(url).then((r) => (json ? r.json() : r.text())).catch((e) => { sourceCache.delete(key); throw e; }));
     }
     return sourceCache.get(key);
+  }
+  // A connection to GitHub that broke is no reason to say a preset didn't load: two more tries
+  async function fetchAgain(url) {
+    for (const wait of [300, 1000, 0]) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) return r;
+        if (!wait || (r.status < 500 && r.status !== 429)) throw Object.assign(new Error('HTTP ' + r.status), { final: true });
+      } catch (e) { if (!wait || e.final) throw e; }
+      await new Promise((next) => setTimeout(next, wait));
+    }
+  }
+  // A preset of the catalog, which holds all of a gradient, so that one needs no request
+  function fetchPreset(item, json) {
+    return item.importUrl.includes('/gradients/') ? Promise.resolve({ ...item, animation: item.animated }) : fetchCached(item.importUrl, json);
   }
 
   // The mock is laid out at a desktop size and scaled to fit, so it reads
@@ -842,7 +854,7 @@
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     lookStage, designerLists, designerPick, LOAD_FAILED,
-    gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, mockStage, wireFxThumbs, live, hashNum,
+    gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, fetchPreset, mockStage, wireFxThumbs, live, hashNum,
     installTarget, openInstallSetup, installPreset, installTheme, hostOf, installLink, normalizeBase,
   };
 })();

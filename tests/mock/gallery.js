@@ -267,7 +267,9 @@ module.exports = {
     }
     t.is('what was seen too early', await p.evaluate(() => window.__wrong), []);
     // One that can't be loaded says so, and the one before it stays
-    await p.click('.cat[data-category="gradients"]');
+    await p.goto(new URL('../gallery/#themes?kind=Calm', p.url()).href);
+    await p.reload();
+    await p.waitForSelector('#grid .card');
     await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
     await t.until('open', async () => await p.locator('.preview-scene:not(.coming)').count() === 1 || 'not yet');
     const before = await p.textContent('#preview-title');
@@ -276,9 +278,35 @@ module.exports = {
     await t.until('the message', async () => (await p.textContent('#preview-status')).includes('load') || p.textContent('#preview-status'));
     t.is('what is still shown', [await p.textContent('#preview-title'), await p.locator('.preview-frame').count()], [before, 1]);
     await p.click('#preview-close-btn');
-    await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
+    await p.evaluate(() => document.querySelectorAll('#grid .card')[2].querySelector('[data-act="preview"]').click());
     await t.until('the message without one before', async () => (await p.textContent('#preview-status')).includes('Could not load') || p.textContent('#preview-status'));
     t.is('it can be seen', await p.locator('#preview-overlay').evaluate((e) => e.classList.contains('waiting')), false);
+  },
+  async 'gradients show without a connection to GitHub, and a theme whose connection breaks is asked for again'(t) {
+    const p = t.page, title = (name) => t.until(name, async () => (await p.textContent('#preview-title')) === name && await p.locator('.waiting, .coming').count() === 0 || p.textContent('#preview-title'));
+    let asked = 0, broken = Infinity;
+    await p.route('https://raw.githubusercontent.com/**', (route) => (++asked <= broken ? route.fulfill({ status: 503, body: '', headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fallback()));
+    const open = async (hash) => {
+      await p.goto(new URL('../gallery/' + hash, p.url()).href);
+      await p.reload();
+      await p.waitForSelector('#grid .card');
+      const names = await p.locator('#grid .card-title').allTextContents();
+      await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
+      return names;
+    };
+    const gradients = await open('#gradients');
+    await title(gradients[0]);
+    await p.click('[data-step="1"]');
+    await title(gradients[1]);
+    t.is('requests for two gradients', asked, 0);
+    broken = 1;
+    await title((await open('#themes?kind=Calm'))[0]);
+    t.is('requests for the theme', asked, 2);
+    // Picked in the mock, one that doesn't load is said there, as an error
+    broken = Infinity;
+    const frame = await t.mock();
+    await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="ruby.json"]').click(); });
+    await t.until('the message', async () => await frame.evaluate(() => !!document.querySelector('.tdp-toasts .bad')) || 'none');
   },
   async 'the box folds up to its two buttons, stays so in another mode, and is open again in the next preview'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);

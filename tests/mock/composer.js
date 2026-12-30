@@ -23,6 +23,28 @@ const drag = (frame, from, to, { x = 0.5, y = 0.5, look, files } = {}) => frame.
 }, [from, to, x, y, look, files]);
 
 module.exports = {
+  async 'the model menu keeps still, and opens in its place, where a browser measures it as it is drawn and rounds it now up, now down'(t) {
+    const frame = await t.mock();
+    await frame.evaluate(() => {
+      let up = false;
+      for (const [name, side] of [['offsetWidth', 'width'], ['offsetHeight', 'height']]) {
+        const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name).get;
+        Object.defineProperty(HTMLElement.prototype, name, { get() { return this.matches('.tdp-menu') ? Math.floor(this.getBoundingClientRect()[side]) + ((up = !up) ? 1 : 0) : own.call(this); } });
+      }
+    });
+    const places = await frame.evaluate(async () => {
+      const button = document.querySelector('#model-selector-model-button'), seen = new Set();
+      button.click();
+      for (let i = 0; i < 60; i++) {
+        const menu = document.querySelector('.page-popup');
+        seen.add(`${menu.style.left} ${menu.style.top}`);
+        await new Promise(requestAnimationFrame);
+      }
+      const at = document.querySelector('.page-popup').getBoundingClientRect(), by = button.getBoundingClientRect();
+      return [seen.size, Math.abs(at.right - by.right) < 0.1, Math.abs(by.top - at.bottom - 2) < 0.1];
+    });
+    t.is('how many places it had, and whether it is at its button', places, [1, true, true]);
+  },
   async 'the model menu stays with its button when what is around it moves'(t) {
     const frame = await t.mock();
     await frame.click('#model-selector-model-button');

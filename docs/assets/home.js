@@ -143,7 +143,7 @@
         if (item) canvasScript = await UI.fetchCached(item.importUrl, false);
       } else if (bg.gradient) {
         const item = findItem('gradients', gradientOf(bg));
-        if (item) gradient = E.gradientLayers(await UI.fetchCached(item.importUrl, true), state.mode === 'light');
+        if (item) gradient = E.gradientLayers(await UI.fetchPreset(item, true), state.mode === 'light');
       }
     } catch (e) {
       // Offline or rate-limited: show the theme without the background
