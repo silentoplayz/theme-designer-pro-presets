@@ -129,7 +129,8 @@
   const HERE = { 0: [`${PROSE} a[href^="/"]`], 6: ['.side-item.active', '.set-item.active'] };
   function accentCss(modeKey) {
     const root = 'html[data-accents]', on = modeKey === 'light' ? '#fff' : '#000';
-    return `${root} { ${BLUES.map(([name, value]) => `${name}: ${value} !important;`).join(' ')} --tdp-on-accent: ${on}; }
+    // Open WebUI's own markup sits in .owui, which has these blues once more (scripts/mock-css.js)
+    return `${root}, ${root} .owui { ${BLUES.map(([name, value]) => `${name}: ${value} !important;`).join(' ')} --tdp-on-accent: ${on}; }
 @supports (color: oklch(from red l c h)) { ${root} { --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0); } }
 ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] || [])] : HERE[i]).map((place) => `${root} body ${place}`).join(', ')} { ${declarations} }`).join('\n')}`;
   }

@@ -17,6 +17,7 @@ module.exports = {
     await t.page.locator('#accents-in-app').evaluate((el) => el.click());
     await t.until('on', async () => { const got = JSON.stringify(await look()); return got === JSON.stringify({ link: ORANGE, on: ORANGE, blue: ORANGE, quote: 'rgb(170, 0, 255)' }) || got; });
     t.is('a link that leads nowhere, and a switch that is off', [await now(frame, '#t-out', 'color') === ORANGE, await now(frame, '#t-off', 'background-color') === ORANGE], [false, false]);
+    t.is('the count of unread notifications, which is Open WebUI\'s own markup', await now(frame, '.owui .bg-sky-500', 'background-color'), ORANGE);
     t.is('the thumb is readable on it', /^(oklch\(0 |rgb\(0, 0, 0\))/.test(await now(frame, '#t-on > *', 'background-color')), true);
     t.is('the open chat and marked text', [await row() === before[0], await marked() === before[1]], [false, false]);
     t.is('what it says', await says(t), ['Links, switches, Send', 'Selected items', 'Marked text, quotes, lists']);
