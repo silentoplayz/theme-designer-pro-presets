@@ -37,6 +37,34 @@ module.exports = {
     await p.click('#reset-hue');
     await t.until('Reset', async () => (await look())[2] === '20%' && (await look())[1] === before[1] || String(await look()));
   },
+  async 'a link to a palette shows its colors, also after a theme with fixed ones: at Home, in the Studio and in the gallery\'s preview'(t) {
+    const p = t.page, at = (path) => new URL(path, new URL('../', p.url())).href;
+    const STEPS = ['100', '400', '800', '850', '900', '950'];
+    let frame;
+    const follow = async (href) => { frame = await t.mock(); await frame.evaluate((to) => window.__tdpPages.follow(to), href); };
+    const seen = async () => { frame = await t.mock(); return frame.evaluate((steps) => [...steps.map((s) => getComputedStyle(document.documentElement).getPropertyValue('--color-gray-' + s).trim()), document.getElementById('theme-gradient')?.textContent.trim() || 'no gradient', document.getElementById('theme-customCss')?.textContent.trim() ? 'CSS' : 'no CSS'], STEPS); };
+    const wanted = await p.evaluate((steps) => { const vars = window.TDPEngine.themeVars({ h: 220, c: 18, l: 14 }, 'dark'); return steps.map((s) => vars['--color-gray-' + s]); }, STEPS);
+    const check = async (where, theme) => {
+      await t.until(`${where}: ${theme} is on`, async () => { const now = await seen().catch(() => []); return now[4] && now[4] !== wanted[4] || String(now); });
+      await follow('/palette/220-18-14');
+      await t.until(`${where}: the palette after ${theme}`, async () => { const now = await seen().catch(() => []); return now.slice(0, STEPS.length).join() === wanted.join() && !/#1[0-9a-f]{5}/.test(now[STEPS.length]) && now.at(-1) === 'no CSS' || String(now); });
+    };
+    await p.goto(at('?')); await p.waitForSelector('#demo-viewport iframe'); await p.waitForSelector('#fx-grid .fx-tile');
+    for (const theme of ['rose_pine', 'frosted_glass', 'sapphire']) { await follow('/themes/' + theme); await check('Home', theme); }
+    if (!/h=220&c=18&l=14/.test(await p.getAttribute('#to-studio', 'href'))) throw new Error('the link to the Studio: ' + await p.getAttribute('#to-studio', 'href'));
+
+    await p.goto(at('studio/#preset=rose_pine.json'));
+    await check('Studio', 'rose_pine');
+    t.is('the Studio\'s list and sliders', await p.evaluate(() => ['preset', 'h', 'c', 'l'].map((id) => document.getElementById(id).value)), ['', '220', '18', '14']);
+    await p.reload();
+    await t.until('the Studio after a reload', async () => { const now = await seen().catch(() => []); return now.slice(0, STEPS.length).join() === wanted.join() || String(now); });
+
+    await p.goto(at('gallery/#themes?q=ros%C3%A9'));
+    await p.locator('#grid .card [data-act="preview"]').first().click();
+    await p.waitForSelector('#preview-overlay.open iframe');
+    await check('Gallery', 'rose_pine');
+    t.is('its title', await p.textContent('#preview-title'), 'Hue 220, chroma 18, lightness 14');
+  },
   async 'every reload shows other animations, gradients, themes and colors, and what is shown leads where it says'(t) {
     const p = t.page, home = new URL('../', p.url()).href;
     const look = async () => {

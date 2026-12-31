@@ -2746,6 +2746,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       const what = window.TDPUI.designerPick(data.pick, all);
       if (!what) return;
       if (what.mode) designer.setMode(what.mode);
+      else if (what.whole && designer.isTheme) previewPalette(what.palette);
       else if (what.palette) {
         const vars = designer.tune(what.palette);
         try { win.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
@@ -3193,6 +3194,15 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     mockOverEffect(mode, () => ({}), true);
   }
 
+  // A palette's link, in place of a theme, whose fixed colors would cover it
+  function previewPalette(colors) {
+    turn++;
+    const mode = modeNow(true);
+    openOverlay(`Hue ${colors.h}, chroma ${colors.c}, lightness ${colors.l}`, true);
+    designer = { now: () => colors };
+    mockOverEffect(mode, () => ({}), true);
+  }
+
   async function previewGradient(item, kept) {
     try {
       const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
@@ -3279,6 +3289,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       let frame = null, shown = first, pills = null;
       designer = {
         now: () => ({ ...lookNow(theme[shown], shown), h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
+        isTheme: true,
         tune(palette) {
           setBase(theme[shown], palette);
           return themeVars(theme[shown], shown);

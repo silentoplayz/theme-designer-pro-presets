@@ -622,7 +622,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     //   /notes/start  /canvases/layers  /artifacts/contrast  /channels/help  /tasks/link-color  /teams/design
     //   /chats/oklch  /workspace/skills  /s/shared-list-themes
     //   /themes/koi_pond    the theme in the page around this frame
-    //   /palette/192-20-18  the palette's hue, chroma and lightness there
+    //   /palette/192-20-18  a palette there, in place of the theme, whose fixed colors would cover it
     var PLACES = { notes: ['library', 'note'], canvases: ['canvas', 'id'], artifacts: ['artifact', 'id'], channels: ['channel', 'name'], tasks: ['task', 'id'], s: ['shared-chat', 'key'] };
     function tell(data) { try { parent.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} }
     function wear(pick, said) {
@@ -686,7 +686,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
       else if (kind === 'chats') T.chat(id);
       else if (kind === 'teams') T.chat('team:' + id);
       else if (kind === 'workspace') open('workspace', { kind: id });
-      else if (kind === 'palette') { var n = id.split('-').map(Number), on = ['Palette'].concat(brand(logo, given, title)), last = on.length > 1 ? ' and ' + on.pop() : ''; wear({ h: n[0], c: n[1], l: n[2] }, on.join(', ') + last + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
+      else if (kind === 'palette') { var n = id.split('-').map(Number), on = ['Palette'].concat(brand(logo, given, title)), last = on.length > 1 ? ' and ' + on.pop() : ''; wear({ h: n[0], c: n[1], l: n[2], whole: true }, on.join(', ') + last + ' put on: hue ' + n[0] + ', chroma ' + n[1] + ', lightness ' + n[2]); }
       else if (kind === 'themes' && name) {
         var put = function () { wear({ theme: id + '.json' }, name + ' put on'); };
         if (D.atStake()) confirm('Put ' + name + ' on?', 'It takes the place of the design you have now.', put, null, 'Put it on');

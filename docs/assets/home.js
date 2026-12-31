@@ -75,6 +75,7 @@
       pick(what) {
         if (what.mode) setMode(what.mode);
         else if (what.theme) pickTheme(what.theme);
+        else if (what.whole && state.theme) wearPalette(what.palette);
         else if (what.palette) setPalette(what.palette);
         else if (what.surfaces) setSurfaces(what.surfaces);
         else if (what.gradientSettings) changeGradient(what.gradientSettings);
@@ -225,6 +226,17 @@
     if (h === undefined && c === undefined && l === undefined) { updateStudioLink(); pushVars(); return; }
     Object.assign(state, { h: h ?? state.h, c: c ?? state.c, l: l ?? state.l });
     onPalette(false);
+  }
+  // A palette's link. The theme goes, since its fixed colors would cover the palette, but not what was picked over it
+  function wearPalette(colors) {
+    const bg = state.bg;
+    themeToken++;
+    Object.assign(state, colors, { theme: null, look: null });
+    if (bg.settings && bg.settings.gradientEnabled) bg.own = false;
+    else if (bg === OWN || bg.own) state.bg = BACKGROUNDS[0];
+    syncChips();
+    onPalette(false);
+    mount();
   }
   // This page has no switch for the palette, so its sliders turn it on
   function slide(change) {

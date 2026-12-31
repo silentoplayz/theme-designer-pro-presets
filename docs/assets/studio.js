@@ -104,6 +104,7 @@
       },
       pick(what) {
         if (what.mode) setMode(what.mode);
+        else if (what.whole && state.preset) wearPalette(what.palette);
         else if (what.palette) Object.keys(what.palette).forEach((key) => setPalette(key, what.palette[key]));
         else if (what.theme) loadPreset(what.theme.file);
         else if (what.surfaces) setSurfaces(what.surfaces);
@@ -225,6 +226,27 @@
     recolor();
     // The page's own colors follow and are remembered, as on the home page
     window.TDPSite.set({ h: cur().h, c: Math.min(cur().c, 80) });
+    queueSave();
+  }
+
+  // A palette's link. The theme goes from every mode, since its fixed colors would cover the palette. A background
+  // or surfaces that differ from the theme's were picked by the visitor, and stay
+  function wearPalette(colors) {
+    MODES.forEach((k) => {
+      const m = state.modes[k], came = state.came[k] || {}, next = blankMode(k, colors.h, colors.c);
+      const own = clone(came.background || {}), now = {};
+      OWN_FIELDS.forEach((f) => { now[f] = clone(m[f]); });
+      if (JSON.stringify(now) !== JSON.stringify(own)) Object.assign(next, now);
+      else state.refs[k] = {};
+      if (Surfaces.code(m) !== came.surfaces) Object.keys(m).filter((f) => f.startsWith('surface')).forEach((f) => { next[f] = m[f]; });
+      if (k !== 'oled') next.l = colors.l;
+      state.modes[k] = next;
+    });
+    Object.assign(state, { name: '', preset: '', linked: true, came: {} });
+    $('preset-note').classList.add('hidden');
+    syncAll();
+    render();
+    window.TDPSite.set({ h: colors.h, c: Math.min(colors.c, 80) });
     queueSave();
   }
 

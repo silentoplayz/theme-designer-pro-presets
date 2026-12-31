@@ -395,7 +395,8 @@
     for (const [key, max] of [['h', 360], ['c', 150], ['l', 100]]) {
       if (typeof p[key] === 'number' && p[key] >= 0 && p[key] <= max) palette[key] = p[key];
     }
-    return Object.keys(palette).length ? { palette } : null;
+    // `whole`: a palette of its own, out of a link, in place of the theme there is
+    return Object.keys(palette).length ? { palette, whole: p.whole === true } : null;
   }
 
   const LOAD_FAILED = 'That preset didn\'t load. Check your connection and try again.';
