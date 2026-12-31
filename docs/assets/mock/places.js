@@ -1703,7 +1703,7 @@ window.TDPMock.add({
     const bare = (content) => html`<div class="owui" style="display:contents">${content}</div>`;
     if (!/page/.test(document.body.dataset.effects)) document.querySelector('main > nav').prepend(el(bare(html`<div class="contents md:hidden"><div id="navbar-bg-gradient-to-b" class="bg-linear-to-b via-40% to-97% from-base-0/90 via-base-0/50 to-transparent dark:from-base-900/90 dark:via-base-900/50 dark:to-transparent pointer-events-none absolute inset-0 -bottom-10 z-[-1]"></div></div>`)));
     window.__tdpDialogs.fades = bare(html`<div class="hidden sidebar-bg-gradient-to-b bg-linear-to-b from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 top-0 h-6"></div><div class="hidden sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 bottom-0 h-6"></div>`).text;
-    document.querySelector('.side-foot').prepend(el(html`<div class="sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"></div>`));
+    document.querySelector('.side-foot').prepend(el(html`<div class="sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -mt-6"></div>`));
     // preview.js draws these for the mouse only
     document.querySelectorAll('.side-item, .side-user, .rail-btn, .brand [data-tip]').forEach((row) => { row.tabIndex = 0; row.setAttribute('role', 'button'); if (row.matches('.panel-icon')) row.setAttribute('aria-label', row.dataset.tip); });
     drawPins();

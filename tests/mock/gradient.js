@@ -33,7 +33,10 @@ const rows = async (at, box) => JSON.parse(await shown(at, box)).rows;
 const behind = (frame) => frame.evaluate(() => { const s = getComputedStyle(document.body); return `${s.backgroundImage} ${s.backgroundImage === 'none' ? '' : s.backgroundColor}`; });
 const agree = (t, frame) => t.until('the sidebar and the tab show the same', async () => { const a = await shown(t.page, SIDE), b = await shown(frame, TAB); return a === b || [a, b]; });
 // A slider or a color field, as a hand moves it
-const put = (at, css, value) => at.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [css, value]);
+const put = async (at, css, value) => {
+  await at.waitForSelector(css, { state: 'attached' });  // a tab that has just opened is drawn a moment later
+  await at.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [css, value]);
+};
 const press = (at, css) => at.evaluate((s) => document.querySelector(s).click(), css);
 const pickType = (at, box, type) => press(at, `${box} [data-choice="gradientType"][value="${type}"]`);
 const saved = async (t) => { await t.page.waitForTimeout(400); return JSON.parse(await t.page.evaluate(() => localStorage.getItem('tdp-studio'))); };  // a save waits 300 ms

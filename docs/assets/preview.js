@@ -418,7 +418,7 @@ body { background: ${bg}; font-family: var(--app-font-family, -apple-system), Bl
 .side-pages > .side-item { height: 1.875rem; padding: 0 8px; }
 .side-pages .side-item svg { width: 0.9375rem; height: 0.9375rem; }
 .side-scroll::-webkit-scrollbar { display: none; }
-.side-user { display: flex; align-items: center; gap: 8px; margin: 0 4px; padding: 6px 8px; border-radius: 12px; color: ${textMain}; font-weight: 400; font-size: 0.8125rem; line-height: 1.25rem; cursor: pointer; transition: background 0.15s; }
+.side-user { display: flex; align-items: center; gap: 8px; margin: 0 4px; padding: 6px 8px; border-radius: 12px; color: ${textMain}; font-weight: 400; font-size: 0.8125rem; line-height: 1.25rem; cursor: pointer; }
 .side-user:hover { background: ${navHover}; }
 .brand .panel-icon, .brand-dot { cursor: pointer; transition: background 0.15s, color 0.15s; }
 .avatar { width: 1.375rem; height: 1.375rem; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); flex-shrink: 0; }
@@ -703,6 +703,8 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .side-user .avatar { width: 1.375rem; height: 1.375rem; }
 .side-user { gap: 12px; margin: 0; padding: 6px; }
 .side-foot { position: relative; z-index: 10; margin-top: -8px; padding: 4px 4px 6px; }
+/* Above the fade, which is solid down here and hides them if a browser paints it last */
+.side-foot > :not(.sidebar-bg-gradient-to-t) { position: relative; z-index: 1; }
 
 /* ---- More dropdowns (common/DropdownMenu.svelte): ChatMenu, UserMenu, the
    Chats header's More, submenus and the reaction picker ---- */

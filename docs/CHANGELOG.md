@@ -16,6 +16,7 @@ New:
 
 Fixed:
 
+- **Your name and picture** at the bottom of the preview's sidebar could vanish in Firefox while the pointer was on them.
 - **The button that sends a comment** in the preview has an arrow.
 - **A direct link to a theme** shows it live in the preview, not only its picture.
 
