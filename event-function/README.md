@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, themes saved on the server, live push to every open page (SSE), draft mode, and personal themes for every user.
 
-![Version](https://img.shields.io/badge/version-1.32.0-blue)
+![Version](https://img.shields.io/badge/version-1.33.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.14.0-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -774,13 +774,17 @@ Object.keys(sessionStorage)
 
 ## 📝 What's New
 
-The current version is **1.32.0**. It needs Open WebUI 0.14.0 or later. On Open WebUI 0.13, stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py).
+The current version is **1.33.0**. It needs Open WebUI 0.14.0 or later. On Open WebUI 0.13, stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py).
+
+- **A Themes widget for Home,** with the community themes. It's off until you turn on **Show Themes Widget**. See [The Themes Widget](#-the-themes-widget).
+
+New in 1.32.0, earlier the same day:
 
 - **The designer uses the whole window.** In a large one the page no longer scrolls: what a tab starts with stays in view, and galleries scroll in themselves.
 - **Core Palette, Gradient, Surfaces and Backgrounds have new designs,** with large colors, previews and text.
 - **The code editors grow with your code** where the presets leave room.
 
-New in 1.31.0, a day before it:
+New in 1.31.0, from December 30:
 
 - **A theme you click goes on both modes,** Dark and Light. **Themes on both modes** in the footer turns this off.
 - **Nothing you import goes live without a question.** It goes into your gallery, and the designer asks whether to apply it.

@@ -4,12 +4,18 @@ What changed in each version of the [event function](README.md), newest first. T
 
 To see what changed in the code, open [the file's history](https://github.com/silentoplayz/theme-designer-pro-presets/commits/main/event-function/theme_designer_pro_event.py) on GitHub and pick a version. Open WebUI's own comparison stops at 5,000 lines, and this file has more than 19,000.
 
+## 1.33.0 (2026-12-31)
+
+Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.31.0 or older,** read [1.32.0](#1320-2026-12-31) as well.
+
+- **A Themes widget for Home.** Turn on **Show Themes Widget** in the function's valves, and people can put the community themes on their Home: a picture of each, where a click puts a theme on for them alone, and **Undo** brings back what they had. It's off until you turn it on, and needs Open WebUI 0.14.1 or later. Made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol)
+- **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
+
 ## 1.32.0 (2026-12-31)
 
 The designer has a new layout that uses the whole window. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.30.0 or older,** read [1.31.0](#1310-2026-12-30) as well.
 
 - **Scheduled themes.** With **Schedule** in the header, a theme from your gallery goes on for everyone at a time you choose, once or every year, and off again. Then the theme from before comes back by itself. If you change the theme meanwhile, yours stays, and you can still bring the other one back. More in section 14 of the Docs.
-- **A Themes widget for Home.** Turn on **Show Themes Widget** in the function's valves, and people can put the community themes on their Home: two rows of pictures, where a click puts a theme on for them alone, and **Undo** brings back what they had. It's off until you turn it on, and needs Open WebUI 0.14.1 or later. Made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol)
 - **Animations can react to the AI.** A Canvas FX script can be told when the AI waits, thinks, uses a tool, writes or is done, and how much it writes. Never what it says. In the new **Word Rain**, every few letters fall as one bright drop, and in **Koi Pond** the koi circle while the AI thinks. **Play a Reply** in the Canvas FX tab tries it out without a chat, and such scripts have the badge **Reacts to AI**. How to write one is in section 12 of the Docs.
 - **In a large enough window, the page no longer scrolls.** What a tab starts with stays in view, and galleries and long lists scroll in themselves. Community Themes shares the Themes tab with your gallery half and half, and Core Palette shows its four parts beside each other. This starts at a designer 1000 pixels wide and 940 high. In a smaller one the page scrolls as before.
 - **The Core Palette tab has a new design.** The twelve steps are large color fields, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
@@ -36,7 +42,6 @@ The designer has a new layout that uses the whole window. Your themes, gallery a
 - **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
 - **The CSS and Canvas FX editors grow with your code**, up to about half of the tab, or more where the presets leave room.
 - **Switches, labels and buttons on all tabs have larger text.**
-- **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
 
 If you updated to 1.31.0 on December 31, you may have some of these new designs already. The motions came a few hours after the first 1.32.0, so if you have that one, paste the file once more.
 
