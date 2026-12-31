@@ -14,6 +14,7 @@ New:
 
 Fixed:
 
+- **The button that sends a comment** in the preview has an arrow.
 - **A direct link to a theme** shows it live in the preview, not only its picture.
 
 ## 2026-12-30

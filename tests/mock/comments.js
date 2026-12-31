@@ -26,6 +26,7 @@ module.exports = {
     t.is('the button', await frame.getAttribute(button, 'aria-label'), `Comments (${n})`);
     await frame.click(button);
     t.is('all of them', (await said(frame, BOX)).length, n);
+    t.is('an arrow on the button that sends', await frame.locator(BOX + '[data-field] [data-say] svg path').count(), 1);
     await frame.fill(BOX + '[data-field] .tiptap', 'One of mine');
     await t.page.keyboard.press('Enter');
     await t.until('the last one', async () => { const got = (await said(frame, BOX)).at(-1); return got === 'One of mine' || got; });

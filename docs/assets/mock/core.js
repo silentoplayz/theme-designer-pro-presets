@@ -223,6 +223,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     }
     function icon(name, cls) {
       var svg = ICONS[name] || '';
+      if (name && !svg) console.error('The mock has no icon ' + name);  // the tests fail on it
       return new Raw(cls ? svg.replace(/^<svg([^>]*?)(?: class="[^"]*")?([^>]*)>/, '<svg$1 class="' + cls + '"$2>') : svg);
     }
     function fill(el, content) { el.innerHTML = plain(content); return el; }
