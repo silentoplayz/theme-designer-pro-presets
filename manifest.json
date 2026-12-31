@@ -1,11 +1,11 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-30T20:22:26.133Z",
+  "generated": "2026-12-31T01:29:33.063Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.30.0",
     "date": "2026-12-30",
-    "code": "a82c8534a4fb51b1",
+    "code": "1d8a4df368446e16",
     "earlier": [
       "06274812e8c83305",
       "242fe784a3e1275b",
@@ -17,6 +17,7 @@
       "66d83a0cce58e8b5",
       "6e9d3a35f8c35b0d",
       "9310c8fc9235c68e",
+      "a82c8534a4fb51b1",
       "acb156388333bf44",
       "bde14996fa4be723",
       "cb2d201bb553c569",
@@ -609,6 +610,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ruby.json",
       "file": "themes/ruby.json"
     },
+    "salt_flat": {
+      "name": "Salt Flat",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A flooded salt flat. Far mountains and the sky lie mirrored in still water, with the pattern of the salt at your feet. Dark is the last light after sunset; Light is a hazy morning.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/salt_flat.json",
+      "file": "themes/salt_flat.json"
+    },
     "sapphire": {
       "name": "Sapphire",
       "version": "2.0.0",
@@ -641,6 +650,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json",
       "file": "themes/stoneware.json"
     },
+    "sunroom_76": {
+      "name": "Sunroom 76",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A band of flat stripes in mustard, burnt orange, rust and brown runs across the page, sun-faded on cream paper in Light and lamplit on dark wood in Dark.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunroom_76.json",
+      "file": "themes/sunroom_76.json"
+    },
     "synthwave_1984": {
       "name": "Synthwave 1984",
       "version": "2.0.0",
@@ -672,6 +689,14 @@
       "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json",
       "file": "themes/toxic_nebula_smog_core.json"
+    },
+    "window_light": {
+      "name": "Window Light",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Light falls through a window onto a plaster wall, with the shadow of a branch that sways a little now and then. Light is late sun on a cool white wall, Dark is a street lamp in the same room at night.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/window_light.json",
+      "file": "themes/window_light.json"
     },
     "windows_hotdog_stand": {
       "name": "Windows Hot Dog Stand",

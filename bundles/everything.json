@@ -11611,6 +11611,304 @@
       }
     },
     {
+      "name": "Salt Flat",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A flooded salt flat. Far mountains and the sky lie mirrored in still water, with the pattern of the salt at your feet. Dark is the last light after sunset; Light is a hazy morning.",
+      "targetVersion": "0.14.0",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/salt_flat.json",
+      "repositoryUrl": "https://github.com/silentoplayz/theme-designer-pro-presets",
+      "dark": {
+        "h": 230,
+        "c": 36,
+        "l": 26,
+        "overrides": {
+          "--color-gray-50": "#f1f5f5",
+          "--color-gray-100": "#e6ecec",
+          "--color-gray-200": "#dce3e4",
+          "--color-gray-300": "#d0d9db",
+          "--color-gray-400": "#cdd6d9",
+          "--color-gray-500": "#c8d2d5",
+          "--color-gray-600": "#c4ced2",
+          "--color-gray-700": "#5f7a86",
+          "--color-gray-800": "#2f4b58",
+          "--color-gray-850": "#193440",
+          "--color-gray-950": "#07171f"
+        },
+        "manualOverrides": "--app-base-0: #f8fafa;\n--app-base-1000: #08181f;",
+        "manualOverridesEnabled": true,
+        "accent": "#fcb2a3",
+        "accent2": "#5fa3bb",
+        "accent3": "#d9a66a",
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceComposerOpacity": 92,
+        "surfaceComposerBlur": 10,
+        "paletteEnabled": true,
+        "accentsInApp": true,
+        "customCSS": "/* The land: far mountains and the place of the sun, their mirror image, and salt on the ground. They lie over the gradient and\n   under the interface, on every page alike. The gradient tells <body> to stay fixed, and this layer copies that: it is eight\n   windows tall, so where the gradient doesn't show, such as a sign-in page it is switched off for, the picture lies far below the window */\nbody::after { content: \"\"; position: fixed; z-index: -1; inset: 0 0 auto; height: 800vh; pointer-events: none; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2600 650' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%239a6a5d' stop-opacity='0.46'/%3E%3Cstop offset='0.2' stop-color='%239a6a5d' stop-opacity='0.396'/%3E%3Cstop offset='0.45' stop-color='%239a6a5d' stop-opacity='0.230'/%3E%3Cstop offset='0.72' stop-color='%239a6a5d' stop-opacity='0.074'/%3E%3Cstop offset='1' stop-color='%239a6a5d' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='294' y2='338'%3E%3Cstop offset='0' stop-color='%232a3a4c' stop-opacity='0.5'/%3E%3Cstop offset='0.55' stop-color='%232a3a4c' stop-opacity='0.42'/%3E%3Cstop offset='1' stop-color='%232a3a4c' stop-opacity='0.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='n' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='276' y2='338'%3E%3Cstop offset='0' stop-color='%23203144' stop-opacity='0.72'/%3E%3Cstop offset='0.55' stop-color='%23203144' stop-opacity='0.61'/%3E%3Cstop offset='1' stop-color='%23203144' stop-opacity='0.16'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.35' stop-color='%23fff' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='1'/%3E%3C/linearGradient%3E%3Cmask id='k' maskUnits='userSpaceOnUse' x='0' y='338' width='2600' height='312'%3E%3Cpath fill='url%28%23w)' d='M0 411.6H2600V650H0z'/%3E%3C/mask%3E%3C/defs%3E%3ClinearGradient id='q' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='328' y2='348'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cmask id='v'%3E%3Cpath fill='url%28%23q)' d='M0 0H2600V650H0z'/%3E%3C/mask%3E%3Cellipse mask='url%28%23v)' cx='1846' cy='338' rx='820' ry='225' fill='url%28%23s)'/%3E%3Cg id='l'%3E%3Cpath fill='url%28%23f)' d='M-9 338L0 310L9 310.8L18 307.5L27 305.1L36 304L45 302.1L54 304.3L63 304.7L72 303.5L81 302.7L90 302.2L99 302.2L108 305.3L117 306.9L126 309.5L135 311.8L144 313.3L153 312L162 312L171 314.1L180 315.1L189 315.2L198 319L207 321L216 322.5L225 322.6L234 322.5L243 323.7L252 324.5L261 324L270 324.1L279 325.2L288 327.1L297 327.2L306 327.4L315 327.9L324 327.4L333 325.5L342 324.2L351 321.4L360 320.8L369 319.5L378 317.9L387 316.1L396 314.7L405 310.8L414 311.2L423 311.5L432 310.9L441 312.6L450 313.7L459 315.5L468 316.4L477 316.6L486 316.8L495 318.7L504 320.7L513 321.6L522 322.8L531 324L540 324.6L549 326.2L558 326.2L567 327.1L576 328.6L585 330.1L594 332L603 332.9L612 333.2L621 333.8L630 334.6L639 334.8L648 334.6L657 333.5L666 332.5L675 331.3L684 330.4L693 331.2L702 329.6L711 329.9L720 329.9L729 329.5L738 328.7L747 327.6L756 329.2L765 328.1L774 326.6L783 326.5L792 326.4L801 325.9L810 327.7L819 327.8L828 327.1L837 327.6L846 329.5L855 329.5L864 329.7L873 330.3L882 331.4L891 330.8L900 331.7L909 331.8L918 332.5L927 333.3L936 333.1L945 334L954 334.8L963 335.2L972 335.4L981 334.6L990 334.6L999 334.7L1008 335.1L1017 335.2L1026 335.4L1035 335.8L1044 336L1053 336.4L1062 336.7L1071 337L1080 337.3L1089 338zM1971 338L1980 337L1989 336.4L1998 335.7L2007 334.8L2016 333.7L2025 334.9L2034 333.5L2043 331.9L2052 330.4L2061 329.5L2070 328.7L2079 327.8L2088 327.1L2097 326.3L2106 325.4L2115 324.6L2124 323.7L2133 323.3L2142 321.7L2151 321.6L2160 321.6L2169 320.8L2178 318.7L2187 319.2L2196 318.2L2205 318.8L2214 320.2L2223 320.8L2232 322.5L2241 323.6L2250 324.5L2259 325.2L2268 325.6L2277 325.7L2286 326.5L2295 326.2L2304 326.2L2313 326.3L2322 325.4L2331 322.8L2340 323L2349 320.3L2358 318L2367 317.2L2376 315.6L2385 313.7L2394 313.2L2403 312.1L2412 310L2421 308.4L2430 306L2439 306L2448 305.8L2457 305.3L2466 304.4L2475 302.5L2484 302.5L2493 302.7L2502 304L2511 305.6L2520 305.9L2529 304.7L2538 304.9L2547 306.6L2556 308.2L2565 309.4L2574 309.3L2583 309.4L2592 309.8V338z'/%3E%3Cpath fill='url%28%23n)' d='M-9 338L0 334L9 331.4L18 330.5L27 330.1L36 329.9L45 328.9L54 329.1L63 327.7L72 328L81 327.8L90 326.1L99 324L108 320.7L117 317.7L126 313.8L135 310.6L144 309L153 309.4L162 310.2L171 309.6L180 309.9L189 310.8L198 310.7L207 305.4L216 302.1L225 301L234 300.4L243 297.8L252 294L261 287.7L270 287.1L279 289L288 289.3L297 290.3L306 291.5L315 293.7L324 295.1L333 296.4L342 296.7L351 299.9L360 301.1L369 302.8L378 305.1L387 308.2L396 310.3L405 312.5L414 314.2L423 315L432 315.7L441 316.5L450 318.9L459 320.5L468 320.8L477 321.1L486 322.4L495 325.1L504 325.9L513 327.4L522 329.1L531 330.8L540 331.9L549 330.7L558 329.7L567 328.9L576 328.8L585 329L594 328.1L603 327.1L612 325.9L621 325.1L630 324.2L639 322.1L648 322.9L657 323.2L666 323.8L675 324L684 323.9L693 325.1L702 327.3L711 327.7L720 328.2L729 329.1L738 330.2L747 331.3L756 332.5L765 333L774 333.7L783 335L792 334.8L801 335.5L810 335.9L819 336.4L828 336.9L837 338zM2151 338L2160 337.4L2169 336.8L2178 336.3L2187 335.6L2196 334.9L2205 333.1L2214 331.9L2223 331.1L2232 331L2241 330.1L2250 328.9L2259 327.2L2268 325.3L2277 325L2286 325.3L2295 324.3L2304 323.3L2313 322.6L2322 321.8L2331 320.1L2340 316.5L2349 314.4L2358 313.6L2367 313.4L2376 313.2L2385 311.4L2394 310.6L2403 311.4L2412 312.6L2421 314.5L2430 315L2439 316.9L2448 318.1L2457 318.2L2466 317.4L2475 319.5L2484 319.3L2493 318L2502 316L2511 313.3L2520 310.7L2529 308.3L2538 307.1L2547 308.6L2556 310.2L2565 309.9L2574 309.4L2583 305.5L2592 302.3V338z'/%3E%3C/g%3E%3Cuse href='%23l' transform='matrix(1 0 0 -1 0 676)' opacity='0.62'/%3E%3Cpath mask='url%28%23k)' fill='none' stroke='%23a9c4cf' stroke-opacity='0.15' stroke-width='1.5' stroke-linejoin='round' d='M-461 843L157 678M130 863L587 662M776 785L968 660M1281 810L1252 674M1842 827L1694 679M2349 808L2084 687M2818 785L2472 669M-461 843L-347 932L130 863L53 1000L776 785L996 907L1281 810L1647 983L1842 827L2265 930L2349 808L3280 1004L2818 785M-223 632L113 561M151 628L402 557M420 629L664 561M823 627L891 562M1111 637L1165 571M1494 636L1443 570M1838 630L1701 558M2159 622L1939 562M2495 636L2176 556M2790 616L2469 555M-223 632L-191 666L151 628L157 678L420 629L587 662L823 627L968 660L1111 637L1252 674L1494 636L1694 679L1838 630L2084 687L2159 622L2472 669L2495 636L2788 653L2790 616M-68 533L89 508M63 545L311 510M316 546L519 503M581 537L722 507M848 535L897 506M1093 539L1078 508M1318 542L1319 508M1535 538L1483 505M1780 539L1698 511M2017 536L1895 508M2257 537L2083 504M2472 536L2287 507M2727 544L2476 508M-68 533L-152 562L63 545L113 561L316 546L402 557L581 537L664 561L848 535L891 562L1093 539L1165 571L1318 542L1443 570L1535 538L1701 558L1780 539L1939 562L2017 536L2176 556L2257 537L2469 555L2472 536L2698 555L2727 544M-49 493L120 473M124 495L267 473M273 496L409 476M461 498L574 476M676 492L759 473M848 496L910 475M1002 496L1045 475M1199 498L1206 477M1398 497L1383 476M1580 493L1524 476M1783 496L1684 476M1946 492L1832 472M2134 497L1994 473M2292 494L2169 475M2482 496L2335 475M2644 491L2503 477M-49 493L-115 510L124 495L89 508L273 496L311 510L461 498L519 503L676 492L722 507L848 496L897 506L1002 496L1078 508L1199 498L1319 508L1398 497L1483 505L1580 493L1698 511L1783 496L1895 508L1946 492L2083 504L2134 497L2287 507L2292 494L2476 508L2482 496L2652 504L2644 491M-28 466L97 452M130 464L253 450M290 463L380 451M428 463L500 452M555 465L633 454M696 466L784 451M844 465L893 450M1007 468L1034 450M1157 467L1170 453M1285 466L1288 451M1460 467L1424 451M1614 465L1575 452M1727 463L1693 451M1874 464L1817 452M2028 466L1989 453M2187 464L2100 453M2348 468L2235 452M2503 468L2386 454M2656 468L2505 452M-28 466L-34 472L130 464L120 473L290 463L267 473L428 463L409 476L555 465L574 476L696 466L759 473L844 465L910 475L1007 468L1045 475L1157 467L1206 477L1285 466L1383 476L1460 467L1524 476L1614 465L1684 476L1727 463L1832 472L1874 464L1994 473L2028 466L2169 475L2187 464L2335 475L2348 468L2503 477L2503 468L2662 475L2656 468M2 445L106 434M85 446L206 436M243 444L327 437M350 446L432 436M486 445L560 435M602 445L674 436M734 446L789 435M847 447L905 435M999 446L1008 435M1118 447L1133 435M1241 445L1238 434M1353 447L1360 437M1484 447L1485 436M1631 447L1576 435M1733 445L1692 434M1868 445L1803 434M2006 447L1913 436M2110 444L2033 435M2273 448L2163 436M2361 445L2274 436M2479 444L2406 437M2621 447L2489 436M-164 452L2 445L-8 450L85 446L97 452L243 444L253 450L350 446L380 451L486 445L500 452L602 445L633 454L734 446L784 451L847 447L893 450L999 446L1034 450L1118 447L1170 453L1241 445L1288 451L1353 447L1424 451L1484 447L1575 452L1631 447L1693 451L1733 445L1817 452L1868 445L1989 453L2006 447L2100 453L2110 444L2235 452L2273 448L2386 454L2361 445L2505 452L2479 444L2611 451L2621 447L2750 451M-18 432L94 424M112 431L193 423M203 433L304 424M335 431L406 422M423 432L503 424M519 433L599 424M659 430L700 424M753 430L804 423M879 430L911 423M979 431L989 425M1072 431L1105 423M1182 432L1196 424M1298 432L1299 425M1409 430L1390 423M1516 433L1505 423M1637 432L1594 424M1730 432L1696 424M1846 430L1783 423M1951 430L1898 423M2067 431L1980 422M2192 433L2102 424M2275 430L2189 423M2384 431L2290 423M2471 430L2396 423M2591 431L2497 424M-127 436L-18 432L-24 437L112 431L106 434L203 433L206 436L335 431L327 437L423 432L432 436L519 433L560 435L659 430L674 436L753 430L789 435L879 430L905 435L979 431L1008 435L1072 431L1133 435L1182 432L1238 434L1298 432L1360 437L1409 430L1485 436L1516 433L1576 435L1637 432L1692 434L1730 432L1803 434L1846 430L1913 436L1951 430L2033 435L2067 431L2163 436L2192 433L2274 436L2275 430L2406 437L2384 431L2489 436L2471 430L2614 436L2591 431L2697 434'/%3E%3C/svg%3E\") 71% 100% / max(100vw, 200vh) 50vh no-repeat; background-attachment: inherit; }\n/* A phone sees a fifth of it: the piece with the mountains beside the light */\n@media (max-aspect-ratio: 1/1) { body::after { background-position-x: 95%; } }\n/* What you wrote lies in blue water, so your own questions are easy to find in a long chat */\n.chat-user .rounded-3xl { background-color: #26505f !important; }\n/* Answers in the palette's salt white: Open WebUI gives them a gray and pure white of their own */\n.markdown-prose { color: var(--color-gray-200); }\n.markdown-prose :is(strong, h1, h2, h3, h4, h5, h6) { color: var(--color-gray-50); }\n/* The picked search result looks like every other selected row */\n[id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent); }\n/* The hints in empty fields: 2.2 to 1 in Open WebUI */\n[class~=\"placeholder:text-base-300\"]::placeholder { color: var(--color-gray-600); }\n/* Other months, and what an automation put in the calendar: a quieter ink instead of Open WebUI's fade, which the glow and the mountains swallow. Their dots stay faint */\n.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start), :is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) :not(.text-white) { color: var(--color-gray-400) !important; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) span.shrink-0.rounded-full { opacity: 0.6; }\n/* What Settings fades to half because it is off, a little less so */\nbody:has(#settings-tabs-container) div.opacity-50 { opacity: 0.6; }\n/* The message box has an edge, or it melts into the water */\n#message-input-container { --color-base-850: #142b36; --color-gray-850: #142b36; border-color: color-mix(in oklab, var(--tdp-accent-2) 34%, transparent); }\n/* The boxes of the Playground and of comments are clear in Open WebUI: the shore would run through them */\n[class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"],\n[class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"] { background-color: rgb(20 43 54 / 90%); border-color: color-mix(in oklab, var(--tdp-accent-2) 28%, transparent); }\n/* The faintest lines, but not the edge of the closed sidebar: a calendar's grid, table rows, the edges of code */\n:is([class*=\"dark:border-base-850/\"], [class*=\"dark:divide-base-850/\"] > *, hr):not([class~=\"border-e-[0.5px]\"]) { border-color: color-mix(in oklab, var(--color-gray-600) 26%, transparent); }\n/* Fields and pickers are 3% white in Open WebUI: the shore would run through them */\n[class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button) { background-color: rgb(24 50 62 / 90%); }\n/* A picker's own fill is !important in a layer, which nothing here can win against, so this one lies on top of it */\nselect[class~=\"dark:border-base-0/[0.04]\"] { box-shadow: inset 0 0 0 1.5rem rgb(24 50 62 / 90%); }\n[class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button, :focus, :focus-within) { border-color: color-mix(in oklab, var(--tdp-accent-2) 30%, transparent); }\n/* Tags are clear in Open WebUI, and their edge is gone in the afterglow */\nspan[class~=\"rounded-full\"][class~=\"border-base-100/60\"] { background-color: rgb(20 43 54 / 70%); border-color: color-mix(in oklab, var(--tdp-accent-2) 34%, transparent); }\n/* The gradient tints the open sidebar and the fade under a chat's title with its darkest color, which here is the far shore. The sidebar is solid, and the fade has the color of the sky up there */\n#sidebar:not(.h-full), #settings-tabs-container { background: var(--app-base-950) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n:is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { --tw-gradient-from: var(--app-base-950) !important; }\n#navbar-bg-gradient-to-b { --tw-gradient-from: #031b2d !important; --tw-gradient-via: color-mix(in srgb, #031b2d 55%, transparent) !important; }\n/* The same in the search of Settings */\n#settings-tabs-container input::placeholder { color: var(--color-gray-600); }\n/* The bar above the lists of users, groups and teams has the page's plain color, which lies on this sky like a strip of paper */\ndiv.sticky.top-0.z-10:not(.grid)[class~=\"bg-base-0\"][class~=\"dark:bg-base-900\"] { background-color: #031b2d; }\n/* The open tab, a little clearer on the sky */\n.panel-tab:has([role=\"tab\"][aria-selected=\"true\"]) { background-color: color-mix(in oklab, var(--tdp-accent-2) 30%, transparent); }\n/* The lines of a table in an answer are darker than the glow, so they vanish in it. Salt white with a fixed strength shows on all of the sky, the one under the head stronger. Open WebUI's own can't be outweighed, so the step they use changes in that cell, and what is in the cell gets it back */\n.markdown-prose { --head-was: var(--app-base-800); --row-was: var(--app-base-850); }\n.markdown-prose th { --app-base-800: color-mix(in srgb, var(--color-gray-100) 38%, transparent); }\n.markdown-prose td { --app-base-850: color-mix(in srgb, var(--color-gray-100) 20%, transparent); }\n.markdown-prose th > * { --app-base-800: var(--head-was); }\n.markdown-prose td > * { --app-base-850: var(--row-was); }",
+        "customCssEnabled": true,
+        "canvasEnabled": false,
+        "gradientEnabled": true,
+        "gradientType": "linear",
+        "gradientAngle": 180,
+        "gradientStops": [
+          {
+            "color": "#031b2d",
+            "position": 0
+          },
+          {
+            "color": "#032032",
+            "position": 13
+          },
+          {
+            "color": "#032638",
+            "position": 26
+          },
+          {
+            "color": "#052b3e",
+            "position": 36
+          },
+          {
+            "color": "#093143",
+            "position": 44
+          },
+          {
+            "color": "#103546",
+            "position": 50
+          },
+          {
+            "color": "#163948",
+            "position": 55
+          },
+          {
+            "color": "#1d3c4b",
+            "position": 59
+          },
+          {
+            "color": "#253e4d",
+            "position": 62.5
+          },
+          {
+            "color": "#2f404f",
+            "position": 65.5
+          },
+          {
+            "color": "#3a404f",
+            "position": 68
+          },
+          {
+            "color": "#463f4e",
+            "position": 70
+          },
+          {
+            "color": "#513e4b",
+            "position": 71.8
+          },
+          {
+            "color": "#5a3e45",
+            "position": 73.3
+          },
+          {
+            "color": "#5f3d40",
+            "position": 74.5
+          },
+          {
+            "color": "#603d3d",
+            "position": 75.25
+          },
+          {
+            "color": "#48363b",
+            "position": 76.75
+          },
+          {
+            "color": "#45363c",
+            "position": 77.5
+          },
+          {
+            "color": "#3d353f",
+            "position": 79
+          },
+          {
+            "color": "#333342",
+            "position": 80.8
+          },
+          {
+            "color": "#273242",
+            "position": 83
+          },
+          {
+            "color": "#1c3040",
+            "position": 85.5
+          },
+          {
+            "color": "#132e3d",
+            "position": 88.5
+          },
+          {
+            "color": "#0c2b3b",
+            "position": 92
+          },
+          {
+            "color": "#072838",
+            "position": 96
+          },
+          {
+            "color": "#042636",
+            "position": 100
+          }
+        ],
+        "gradientIntensity": 100,
+        "gradientAnimation": false,
+        "gradientShowAuth": true
+      },
+      "light": {
+        "h": 235,
+        "c": 14,
+        "l": 20,
+        "overrides": {
+          "--color-gray-50": "#eaf1f4",
+          "--color-gray-100": "#d8e3e8",
+          "--color-gray-200": "#c6d4db",
+          "--color-gray-300": "#81939c",
+          "--color-gray-400": "#3a4a53",
+          "--color-gray-500": "#33434c",
+          "--color-gray-600": "#2d3d46",
+          "--color-gray-700": "#283740",
+          "--color-gray-800": "#22313a",
+          "--color-gray-850": "#1b2931",
+          "--color-gray-900": "#13202a",
+          "--color-gray-950": "#0d1820"
+        },
+        "manualOverrides": "--app-base-0: #f9fbfb;",
+        "manualOverridesEnabled": true,
+        "accent": "#912845",
+        "accent2": "#5b9ab4",
+        "accent3": "#b9773a",
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceComposerOpacity": 92,
+        "surfaceComposerBlur": 10,
+        "paletteEnabled": true,
+        "accentsInApp": true,
+        "customCSS": "/* The land: far mountains and the place of the sun, their mirror image, and salt on the ground. They lie over the gradient and\n   under the interface, on every page alike. The gradient tells <body> to stay fixed, and this layer copies that: it is eight\n   windows tall, so where the gradient doesn't show, such as a sign-in page it is switched off for, the picture lies far below the window */\nbody::after { content: \"\"; position: fixed; z-index: -1; inset: 0 0 auto; height: 800vh; pointer-events: none; background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2600 650' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='s'%3E%3Cstop offset='0' stop-color='%23fff3d6' stop-opacity='0.95'/%3E%3Cstop offset='0.2' stop-color='%23fff3d6' stop-opacity='0.817'/%3E%3Cstop offset='0.45' stop-color='%23fff3d6' stop-opacity='0.475'/%3E%3Cstop offset='0.72' stop-color='%23fff3d6' stop-opacity='0.152'/%3E%3Cstop offset='1' stop-color='%23fff3d6' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='f' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='294' y2='338'%3E%3Cstop offset='0' stop-color='%238fb0c6' stop-opacity='0.44'/%3E%3Cstop offset='0.55' stop-color='%238fb0c6' stop-opacity='0.38'/%3E%3Cstop offset='1' stop-color='%238fb0c6' stop-opacity='0.12'/%3E%3C/linearGradient%3E%3ClinearGradient id='n' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='276' y2='338'%3E%3Cstop offset='0' stop-color='%237fa3bb' stop-opacity='0.46'/%3E%3Cstop offset='0.55' stop-color='%237fa3bb' stop-opacity='0.40'/%3E%3Cstop offset='1' stop-color='%237fa3bb' stop-opacity='0.14'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' x2='0' y1='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='0.35' stop-color='%23fff' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='1'/%3E%3C/linearGradient%3E%3Cmask id='k' maskUnits='userSpaceOnUse' x='0' y='338' width='2600' height='312'%3E%3Cpath fill='url%28%23w)' d='M0 411.6H2600V650H0z'/%3E%3C/mask%3E%3C/defs%3E%3ClinearGradient id='q' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='328' y2='348'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cmask id='v'%3E%3Cpath fill='url%28%23q)' d='M0 0H2600V650H0z'/%3E%3C/mask%3E%3Cellipse mask='url%28%23v)' cx='1846' cy='338' rx='820' ry='225' fill='url%28%23s)'/%3E%3Cg id='l'%3E%3Cpath fill='url%28%23f)' d='M-9 338L0 310L9 310.8L18 307.5L27 305.1L36 304L45 302.1L54 304.3L63 304.7L72 303.5L81 302.7L90 302.2L99 302.2L108 305.3L117 306.9L126 309.5L135 311.8L144 313.3L153 312L162 312L171 314.1L180 315.1L189 315.2L198 319L207 321L216 322.5L225 322.6L234 322.5L243 323.7L252 324.5L261 324L270 324.1L279 325.2L288 327.1L297 327.2L306 327.4L315 327.9L324 327.4L333 325.5L342 324.2L351 321.4L360 320.8L369 319.5L378 317.9L387 316.1L396 314.7L405 310.8L414 311.2L423 311.5L432 310.9L441 312.6L450 313.7L459 315.5L468 316.4L477 316.6L486 316.8L495 318.7L504 320.7L513 321.6L522 322.8L531 324L540 324.6L549 326.2L558 326.2L567 327.1L576 328.6L585 330.1L594 332L603 332.9L612 333.2L621 333.8L630 334.6L639 334.8L648 334.6L657 333.5L666 332.5L675 331.3L684 330.4L693 331.2L702 329.6L711 329.9L720 329.9L729 329.5L738 328.7L747 327.6L756 329.2L765 328.1L774 326.6L783 326.5L792 326.4L801 325.9L810 327.7L819 327.8L828 327.1L837 327.6L846 329.5L855 329.5L864 329.7L873 330.3L882 331.4L891 330.8L900 331.7L909 331.8L918 332.5L927 333.3L936 333.1L945 334L954 334.8L963 335.2L972 335.4L981 334.6L990 334.6L999 334.7L1008 335.1L1017 335.2L1026 335.4L1035 335.8L1044 336L1053 336.4L1062 336.7L1071 337L1080 337.3L1089 338zM1971 338L1980 337L1989 336.4L1998 335.7L2007 334.8L2016 333.7L2025 334.9L2034 333.5L2043 331.9L2052 330.4L2061 329.5L2070 328.7L2079 327.8L2088 327.1L2097 326.3L2106 325.4L2115 324.6L2124 323.7L2133 323.3L2142 321.7L2151 321.6L2160 321.6L2169 320.8L2178 318.7L2187 319.2L2196 318.2L2205 318.8L2214 320.2L2223 320.8L2232 322.5L2241 323.6L2250 324.5L2259 325.2L2268 325.6L2277 325.7L2286 326.5L2295 326.2L2304 326.2L2313 326.3L2322 325.4L2331 322.8L2340 323L2349 320.3L2358 318L2367 317.2L2376 315.6L2385 313.7L2394 313.2L2403 312.1L2412 310L2421 308.4L2430 306L2439 306L2448 305.8L2457 305.3L2466 304.4L2475 302.5L2484 302.5L2493 302.7L2502 304L2511 305.6L2520 305.9L2529 304.7L2538 304.9L2547 306.6L2556 308.2L2565 309.4L2574 309.3L2583 309.4L2592 309.8V338z'/%3E%3Cpath fill='url%28%23n)' d='M-9 338L0 334L9 331.4L18 330.5L27 330.1L36 329.9L45 328.9L54 329.1L63 327.7L72 328L81 327.8L90 326.1L99 324L108 320.7L117 317.7L126 313.8L135 310.6L144 309L153 309.4L162 310.2L171 309.6L180 309.9L189 310.8L198 310.7L207 305.4L216 302.1L225 301L234 300.4L243 297.8L252 294L261 287.7L270 287.1L279 289L288 289.3L297 290.3L306 291.5L315 293.7L324 295.1L333 296.4L342 296.7L351 299.9L360 301.1L369 302.8L378 305.1L387 308.2L396 310.3L405 312.5L414 314.2L423 315L432 315.7L441 316.5L450 318.9L459 320.5L468 320.8L477 321.1L486 322.4L495 325.1L504 325.9L513 327.4L522 329.1L531 330.8L540 331.9L549 330.7L558 329.7L567 328.9L576 328.8L585 329L594 328.1L603 327.1L612 325.9L621 325.1L630 324.2L639 322.1L648 322.9L657 323.2L666 323.8L675 324L684 323.9L693 325.1L702 327.3L711 327.7L720 328.2L729 329.1L738 330.2L747 331.3L756 332.5L765 333L774 333.7L783 335L792 334.8L801 335.5L810 335.9L819 336.4L828 336.9L837 338zM2151 338L2160 337.4L2169 336.8L2178 336.3L2187 335.6L2196 334.9L2205 333.1L2214 331.9L2223 331.1L2232 331L2241 330.1L2250 328.9L2259 327.2L2268 325.3L2277 325L2286 325.3L2295 324.3L2304 323.3L2313 322.6L2322 321.8L2331 320.1L2340 316.5L2349 314.4L2358 313.6L2367 313.4L2376 313.2L2385 311.4L2394 310.6L2403 311.4L2412 312.6L2421 314.5L2430 315L2439 316.9L2448 318.1L2457 318.2L2466 317.4L2475 319.5L2484 319.3L2493 318L2502 316L2511 313.3L2520 310.7L2529 308.3L2538 307.1L2547 308.6L2556 310.2L2565 309.9L2574 309.4L2583 305.5L2592 302.3V338z'/%3E%3C/g%3E%3Cuse href='%23l' transform='matrix(1 0 0 -1 0 676)' opacity='0.62'/%3E%3Cpath mask='url%28%23k)' fill='none' stroke='%23ffffff' stroke-opacity='0.5' stroke-width='1.5' stroke-linejoin='round' d='M-461 843L157 678M130 863L587 662M776 785L968 660M1281 810L1252 674M1842 827L1694 679M2349 808L2084 687M2818 785L2472 669M-461 843L-347 932L130 863L53 1000L776 785L996 907L1281 810L1647 983L1842 827L2265 930L2349 808L3280 1004L2818 785M-223 632L113 561M151 628L402 557M420 629L664 561M823 627L891 562M1111 637L1165 571M1494 636L1443 570M1838 630L1701 558M2159 622L1939 562M2495 636L2176 556M2790 616L2469 555M-223 632L-191 666L151 628L157 678L420 629L587 662L823 627L968 660L1111 637L1252 674L1494 636L1694 679L1838 630L2084 687L2159 622L2472 669L2495 636L2788 653L2790 616M-68 533L89 508M63 545L311 510M316 546L519 503M581 537L722 507M848 535L897 506M1093 539L1078 508M1318 542L1319 508M1535 538L1483 505M1780 539L1698 511M2017 536L1895 508M2257 537L2083 504M2472 536L2287 507M2727 544L2476 508M-68 533L-152 562L63 545L113 561L316 546L402 557L581 537L664 561L848 535L891 562L1093 539L1165 571L1318 542L1443 570L1535 538L1701 558L1780 539L1939 562L2017 536L2176 556L2257 537L2469 555L2472 536L2698 555L2727 544M-49 493L120 473M124 495L267 473M273 496L409 476M461 498L574 476M676 492L759 473M848 496L910 475M1002 496L1045 475M1199 498L1206 477M1398 497L1383 476M1580 493L1524 476M1783 496L1684 476M1946 492L1832 472M2134 497L1994 473M2292 494L2169 475M2482 496L2335 475M2644 491L2503 477M-49 493L-115 510L124 495L89 508L273 496L311 510L461 498L519 503L676 492L722 507L848 496L897 506L1002 496L1078 508L1199 498L1319 508L1398 497L1483 505L1580 493L1698 511L1783 496L1895 508L1946 492L2083 504L2134 497L2287 507L2292 494L2476 508L2482 496L2652 504L2644 491M-28 466L97 452M130 464L253 450M290 463L380 451M428 463L500 452M555 465L633 454M696 466L784 451M844 465L893 450M1007 468L1034 450M1157 467L1170 453M1285 466L1288 451M1460 467L1424 451M1614 465L1575 452M1727 463L1693 451M1874 464L1817 452M2028 466L1989 453M2187 464L2100 453M2348 468L2235 452M2503 468L2386 454M2656 468L2505 452M-28 466L-34 472L130 464L120 473L290 463L267 473L428 463L409 476L555 465L574 476L696 466L759 473L844 465L910 475L1007 468L1045 475L1157 467L1206 477L1285 466L1383 476L1460 467L1524 476L1614 465L1684 476L1727 463L1832 472L1874 464L1994 473L2028 466L2169 475L2187 464L2335 475L2348 468L2503 477L2503 468L2662 475L2656 468M2 445L106 434M85 446L206 436M243 444L327 437M350 446L432 436M486 445L560 435M602 445L674 436M734 446L789 435M847 447L905 435M999 446L1008 435M1118 447L1133 435M1241 445L1238 434M1353 447L1360 437M1484 447L1485 436M1631 447L1576 435M1733 445L1692 434M1868 445L1803 434M2006 447L1913 436M2110 444L2033 435M2273 448L2163 436M2361 445L2274 436M2479 444L2406 437M2621 447L2489 436M-164 452L2 445L-8 450L85 446L97 452L243 444L253 450L350 446L380 451L486 445L500 452L602 445L633 454L734 446L784 451L847 447L893 450L999 446L1034 450L1118 447L1170 453L1241 445L1288 451L1353 447L1424 451L1484 447L1575 452L1631 447L1693 451L1733 445L1817 452L1868 445L1989 453L2006 447L2100 453L2110 444L2235 452L2273 448L2386 454L2361 445L2505 452L2479 444L2611 451L2621 447L2750 451M-18 432L94 424M112 431L193 423M203 433L304 424M335 431L406 422M423 432L503 424M519 433L599 424M659 430L700 424M753 430L804 423M879 430L911 423M979 431L989 425M1072 431L1105 423M1182 432L1196 424M1298 432L1299 425M1409 430L1390 423M1516 433L1505 423M1637 432L1594 424M1730 432L1696 424M1846 430L1783 423M1951 430L1898 423M2067 431L1980 422M2192 433L2102 424M2275 430L2189 423M2384 431L2290 423M2471 430L2396 423M2591 431L2497 424M-127 436L-18 432L-24 437L112 431L106 434L203 433L206 436L335 431L327 437L423 432L432 436L519 433L560 435L659 430L674 436L753 430L789 435L879 430L905 435L979 431L1008 435L1072 431L1133 435L1182 432L1238 434L1298 432L1360 437L1409 430L1485 436L1516 433L1576 435L1637 432L1692 434L1730 432L1803 434L1846 430L1913 436L1951 430L2033 435L2067 431L2163 436L2192 433L2274 436L2275 430L2406 437L2384 431L2489 436L2471 430L2614 436L2591 431L2697 434'/%3E%3C/svg%3E\") 71% 100% / max(100vw, 200vh) 50vh no-repeat; background-attachment: inherit; }\n/* A phone sees a fifth of it: the piece with the mountains beside the light */\n@media (max-aspect-ratio: 1/1) { body::after { background-position-x: 95%; } }\n/* What you wrote lies in blue water, so your own questions are easy to find in a long chat */\n.chat-user .rounded-3xl { background-color: #aed2e4 !important; }\n/* The picked search result looks like every other selected row */\n[id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 24%, transparent); }\n/* Hints in empty fields: 1.6 to 1 in Open WebUI */\n[class~=\"placeholder:text-base-300\"]::placeholder { color: var(--color-gray-400); }\n/* Tabs that aren't open: 1.6 to 1 in Open WebUI */\n.min-w-fit.text-base-300:not(:hover) { color: var(--color-gray-500); }\n.min-w-fit > .opacity-60 { opacity: 0.9; }\n/* Other months, and what an automation put in the calendar: a quieter ink instead of Open WebUI's fade, which the glow and the mountains swallow. Their dots stay faint */\n.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start), :is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) :not(.text-white) { color: var(--color-gray-400) !important; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) span.shrink-0.rounded-full { opacity: 0.6; }\n/* Open WebUI draws its fields with a third or half of a pale gray, which is nothing on a colored sky */\n[class~=\"border\"]:is([class~=\"border-base-100/30\"], [class~=\"border-base-100/50\"]):not(:focus, [class~=\"grid\"]) { border-color: var(--color-gray-200); }\n/* The boxes of the Playground and of comments are clear in Open WebUI: the shore would run through them */\n[class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"],\n[class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"] { background-color: color-mix(in oklab, var(--app-base-0) 88%, transparent); }\n/* The lines of a calendar's grid */\n:is([class~=\"border-base-100/20\"], .grid[class~=\"border-base-100/30\"]) { border-color: color-mix(in oklab, var(--color-gray-300) 34%, transparent); }\n/* The lines between the rows of a table and the parts of an answer are paler than this sky in Open WebUI */\n.markdown-prose { --app-base-50: color-mix(in oklab, var(--color-gray-300) 34%, transparent); }\n.markdown-prose hr { border-color: color-mix(in oklab, var(--color-gray-300) 60%, transparent) !important; }\n/* Fields, pickers and tags are clear in Open WebUI as well */\n[class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }\n/* A picker's own fill is !important in a layer, which nothing here can win against, so this one lies on top of it */\nselect[class~=\"dark:border-base-0/[0.04]\"] { box-shadow: inset 0 0 0 1.5rem color-mix(in oklab, var(--app-base-0) 90%, transparent); }\nspan[class~=\"rounded-full\"][class~=\"border-base-100/60\"] { background-color: color-mix(in oklab, var(--app-base-0) 85%, transparent); }\n[class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button, :focus, :focus-within),\nspan[class~=\"rounded-full\"][class~=\"border-base-100/60\"] { border-color: color-mix(in oklab, var(--color-gray-300) 30%, var(--color-gray-200)); }\n/* The gradient tints the open sidebar and the fade under a chat's title with its darkest color, which here is the far shore. The sidebar is solid, and the fade has the color of the sky up there */\n#sidebar:not(.h-full), #settings-tabs-container { background: var(--app-base-50) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n:is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { --tw-gradient-from: var(--app-base-50) !important; }\n#navbar-bg-gradient-to-b { --tw-gradient-from: #c6e3f2 !important; --tw-gradient-via: color-mix(in srgb, #c6e3f2 55%, transparent) !important; }\n/* The line under a table's head is stronger than those between its rows. Open WebUI's own can't be outweighed, so its step is deeper in that cell, and what is in the cell gets it back */\n.markdown-prose { --head-was: var(--app-base-100); }\n.markdown-prose th { --app-base-100: color-mix(in oklab, var(--color-gray-300) 80%, transparent); }\n.markdown-prose th > * { --app-base-100: var(--head-was); }\n/* The roles in the list of users: their green and blue were chosen for a white page */\n[class~=\"text-emerald-600\"][class~=\"bg-emerald-500/[0.18]\"] { color: #076b4c; }\n[class~=\"text-[#5e6ad2]\"][class~=\"bg-[#5e6ad2]/[0.18]\"] { color: #4650b4; }\n/* The same in the search of Settings */\n#settings-tabs-container input::placeholder { color: var(--color-gray-400); }\n/* The bar above the lists of users, groups and teams has the page's plain color, which lies on this sky like a strip of paper */\ndiv.sticky.top-0.z-10:not(.grid)[class~=\"bg-base-0\"][class~=\"dark:bg-base-900\"] { background-color: #c6e3f2; }\n/* The open tab, a little clearer on the sky */\n.panel-tab:has([role=\"tab\"][aria-selected=\"true\"]) { background-color: color-mix(in oklab, var(--app-base-0) 62%, transparent); }\n/* Open WebUI's glow behind the message box of the home page is made for a white page. Here it is a pale cloud with edges */\n.pointer-events-none.bg-base-0\\/40.blur-2xl { display: none; }\n/* The lines between follow-up questions and those of a chart, which are paler than this sky */\nhr[class~=\"border-base-100/30\"] { border-color: color-mix(in oklab, var(--color-gray-300) 34%, transparent); }\nspan[class~=\"h-px\"][class~=\"bg-base-100\"] { background-color: color-mix(in oklab, var(--color-gray-300) 36%, transparent); }",
+        "customCssEnabled": true,
+        "canvasEnabled": false,
+        "gradientEnabled": true,
+        "gradientType": "linear",
+        "gradientAngle": 180,
+        "gradientStops": [
+          {
+            "color": "#c6e3f2",
+            "position": 0
+          },
+          {
+            "color": "#cbe7f3",
+            "position": 13
+          },
+          {
+            "color": "#d1ebf5",
+            "position": 26
+          },
+          {
+            "color": "#d9eff5",
+            "position": 36
+          },
+          {
+            "color": "#e0f2f5",
+            "position": 44
+          },
+          {
+            "color": "#e5f3f5",
+            "position": 50
+          },
+          {
+            "color": "#eaf4f3",
+            "position": 55
+          },
+          {
+            "color": "#eef5ef",
+            "position": 59
+          },
+          {
+            "color": "#f2f4eb",
+            "position": 62.5
+          },
+          {
+            "color": "#f6f2e7",
+            "position": 65.5
+          },
+          {
+            "color": "#faf0e3",
+            "position": 68
+          },
+          {
+            "color": "#fcedde",
+            "position": 70
+          },
+          {
+            "color": "#ffebda",
+            "position": 71.8
+          },
+          {
+            "color": "#ffe9d9",
+            "position": 73.3
+          },
+          {
+            "color": "#ffe7d8",
+            "position": 74.5
+          },
+          {
+            "color": "#ffe6d7",
+            "position": 75.25
+          },
+          {
+            "color": "#efe3da",
+            "position": 76.75
+          },
+          {
+            "color": "#ece3dc",
+            "position": 77.5
+          },
+          {
+            "color": "#e8e4de",
+            "position": 79
+          },
+          {
+            "color": "#e4e5e1",
+            "position": 80.8
+          },
+          {
+            "color": "#dee6e5",
+            "position": 83
+          },
+          {
+            "color": "#d8e6e8",
+            "position": 85.5
+          },
+          {
+            "color": "#d3e5ea",
+            "position": 88.5
+          },
+          {
+            "color": "#cde4eb",
+            "position": 92
+          },
+          {
+            "color": "#c7e1eb",
+            "position": 96
+          },
+          {
+            "color": "#c3dfeb",
+            "position": 100
+          }
+        ],
+        "gradientIntensity": 100,
+        "gradientAnimation": false,
+        "gradientShowAuth": true
+      }
+    },
+    {
       "name": "Sapphire",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
@@ -12119,6 +12417,251 @@
       }
     },
     {
+      "name": "Sunroom 76",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A band of flat stripes in mustard, burnt orange, rust and brown runs across the page, sun-faded on cream paper in Light and lamplit on dark wood in Dark.",
+      "targetVersion": "0.14.0",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunroom_76.json",
+      "repositoryUrl": "https://github.com/silentoplayz/theme-designer-pro-presets",
+      "dark": {
+        "h": 55,
+        "c": 20,
+        "l": 20,
+        "paletteEnabled": true,
+        "accent": "#eeb15b",
+        "accent2": "#df8f48",
+        "accent3": "#dc7a44",
+        "accentsInApp": true,
+        "overrides": {
+          "--color-gray-50": "#f0e7d5",
+          "--color-gray-100": "#eadeca",
+          "--color-gray-200": "#e3d6bf",
+          "--color-gray-300": "#ddcdb4",
+          "--color-gray-400": "#d9c6ab",
+          "--color-gray-500": "#d7c2a7",
+          "--color-gray-600": "#d3bda1",
+          "--color-gray-700": "#7e634b",
+          "--color-gray-800": "#4d382b",
+          "--color-gray-850": "#34231a",
+          "--color-gray-900": "#24160e",
+          "--color-gray-950": "#160d09"
+        },
+        "locks": {
+          "--color-gray-50": true,
+          "--color-gray-100": true,
+          "--color-gray-200": true,
+          "--color-gray-300": true,
+          "--color-gray-400": true,
+          "--color-gray-500": true,
+          "--color-gray-600": true,
+          "--color-gray-700": true,
+          "--color-gray-800": true,
+          "--color-gray-850": true,
+          "--color-gray-900": true,
+          "--color-gray-950": true
+        },
+        "manualOverrides": "--app-base-0: #f7efe0;\n--app-base-1000: #0d0705;",
+        "manualOverridesEnabled": true,
+        "customCSS": "/* The top of a chat fades into the paper. From the gradient it would get the darkest stripe, and so would the\n   strip above the message box, which needs none: the box is solid */\n#navbar-bg-gradient-to-b { --tw-gradient-from: var(--app-bg) !important; --tw-gradient-via: color-mix(in srgb, var(--app-bg) 60%, transparent) !important; }\n#chat-container#chat-container .bg-linear-to-t:not(.bg-cover + div), #note-editor .bg-linear-to-t { background-image: none !important; }\n\n/* The open sidebar and the tabs of Settings are solid, and so are their fades */\n#sidebar:not(.h-full), #settings-tabs-container { background-color: var(--app-base-950) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n:is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { --tw-gradient-from: var(--app-base-950) !important; }\n\n/* Answers and notes: brown ink and cream instead of Open WebUI's cool grays */\n:is(.markdown-prose, .markdown-prose-sm, .markdown-prose-xs, .input-prose, .input-prose-sm) {\n\t--tw-prose-invert-body: var(--app-base-200); --tw-prose-invert-headings: var(--app-base-0); --tw-prose-invert-bold: var(--app-base-0); --tw-prose-invert-code: var(--app-base-50); --tw-prose-invert-quotes: var(--app-base-100);\n}\n\n/* Tables lie on a sheet of their own, off the stripes */\n:is(.markdown-prose table, table.table-auto) { background-color: var(--app-bg); border-radius: 0.75rem; }\n\n/* Tabs that aren't open are for clicking, and look like it. Hints in empty fields can be read */\n.min-w-fit.text-base-300:not(:hover) { color: var(--app-base-500); }\n.min-w-fit > .opacity-60 { opacity: 0.9; }\n:is([class~=\"placeholder:text-base-300\"], .modal input)::placeholder { color: var(--app-base-500); }\n\n/* Amber: you are here. The open page or chat in the sidebar, the open tab, the picked search result and the section of Settings.\n   (.side-item and .set-item are the rows of the website's preview) */\n#sidebar :is(.selected, [class^=\"bg-base-1000/[0.035]\"], [class*=\" bg-base-1000/[0.035]\"], .side-item.active), #settings-tabs-container :is([aria-selected=\"true\"], .set-item.active),\n.panel-tab:is([class~=\"bg-base-1000/[0.03]\"], :has([role=\"tab\"][aria-selected=\"true\"])), [id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 30%, transparent) !important; }\n/* The chosen one of Models, Knowledge and the like has a line under it */\n.min-w-fit.text-base-900[class~=\"dark:text-base-100\"], a.min-w-fit.px-1.text-sm:not(.text-base-300), .analytics-tab.tab-selected { box-shadow: inset 0 -2px 0 var(--tdp-accent); }\n\n/* Tags are clear in Open WebUI, and keys nearly so in Dark. Here they are solid, or a stripe runs through them */\nspan[class~=\"rounded-full\"][class~=\"border-base-100/60\"] { background-color: var(--app-bg); border-color: var(--app-base-800); }\n\nspan[class~=\"rounded-full\"][class~=\"dark:bg-base-0/6\"], .tool-call-allow-button { background-color: var(--app-base-850); }\n/* One source more, at 50% in Open WebUI */\n[class~=\"text-base-1000/50\"][class~=\"dark:text-base-0/50\"] { color: color-mix(in oklab, var(--app-fg) 70%, transparent); }\n\n/* Fields that are nearly clear in Open WebUI, such as those of the playground and of comments, get a ground */\n[class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"], [class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"], [class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button) { background-color: var(--app-base-850); }\n\n/* The calendar's grid holds on the stripes as well, and the days of other months, which Open WebUI fades to 40%, and what an automation will do, at 60%,\n   have a quieter color instead: faded, they were lost on a stripe */\n:is([class~=\"border-base-100/20\"], .grid[class~=\"border-base-100/30\"]) { border-color: color-mix(in oklab, var(--app-fg) 11%, transparent); }\n.opacity-40.min-h-0.text-start.overflow-hidden, .grid[class~=\"border-base-100/30\"] .opacity-60 { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, .grid[class~=\"border-base-100/30\"] .opacity-60) :is(button, span):not(.text-white) { color: var(--app-base-600); }\n/* This month's days are in full ink instead, so that it still stands out */\n.min-h-0.text-start.overflow-hidden:not(.opacity-40) > .justify-start > span.text-base-500 { color: var(--app-base-100); }\n.markdown-prose hr { border-color: color-mix(in oklab, var(--app-fg) 18%, transparent) !important; }\nbody:has(#settings-tabs-container) div.opacity-50 { opacity: 0.62; }\n\n/* A toast is lighter than the messages it covers */\n[data-sonner-toast] { --color-base-850: var(--app-base-800); border-color: var(--app-base-700); }\n",
+        "customCssEnabled": true,
+        "autoScope": true,
+        "canvasEnabled": false,
+        "canvasScript": "",
+        "gradientEnabled": true,
+        "gradientType": "linear",
+        "gradientAngle": 166,
+        "gradientStops": [
+          {
+            "color": "#24160e",
+            "position": 0
+          },
+          {
+            "color": "#24160e",
+            "position": 66.2
+          },
+          {
+            "color": "#3c2316",
+            "position": 66.2
+          },
+          {
+            "color": "#3c2316",
+            "position": 70
+          },
+          {
+            "color": "#5c1c08",
+            "position": 70
+          },
+          {
+            "color": "#5c1c08",
+            "position": 74.5
+          },
+          {
+            "color": "#682c00",
+            "position": 74.5
+          },
+          {
+            "color": "#682c00",
+            "position": 80.5
+          },
+          {
+            "color": "#6f4500",
+            "position": 80.5
+          },
+          {
+            "color": "#6f4500",
+            "position": 88
+          },
+          {
+            "color": "#24160e",
+            "position": 88
+          },
+          {
+            "color": "#24160e",
+            "position": 100
+          }
+        ],
+        "gradientIntensity": 100,
+        "gradientAnimation": false,
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceSidebarBlur": 0,
+        "surfaceComposerOpacity": 100,
+        "surfaceComposerBlur": 0,
+        "surfacePanelOpacity": 100,
+        "surfacePanelBlur": 0,
+        "surfaceCardsOpacity": 100,
+        "surfaceCardsBlur": 0,
+        "surfaceButtonsOpacity": 100,
+        "surfaceButtonsBlur": 0,
+        "surfaceMenuOpacity": 100,
+        "surfaceMenuBlur": 0,
+        "surfaceDialogOpacity": 100,
+        "surfaceDialogBlur": 0,
+        "surfaceBackdropOpacity": 60,
+        "surfaceBackdropBlur": 0,
+        "surfaceFadeOpacity": 0
+      },
+      "light": {
+        "h": 78,
+        "c": 22,
+        "l": 20,
+        "paletteEnabled": true,
+        "accent": "#74270b",
+        "accent2": "#e99f47",
+        "accent3": "#983a14",
+        "accentsInApp": true,
+        "overrides": {
+          "--color-gray-50": "#f2e5cd",
+          "--color-gray-100": "#e9d8bc",
+          "--color-gray-200": "#dec7a7",
+          "--color-gray-300": "#99795e",
+          "--color-gray-400": "#50301f",
+          "--color-gray-500": "#4f2f1e",
+          "--color-gray-600": "#4e2d1d",
+          "--color-gray-700": "#432518",
+          "--color-gray-800": "#341c12",
+          "--color-gray-850": "#2d180f",
+          "--color-gray-900": "#27140d",
+          "--color-gray-950": "#22110b"
+        },
+        "locks": {
+          "--color-gray-50": true,
+          "--color-gray-100": true,
+          "--color-gray-200": true,
+          "--color-gray-300": true,
+          "--color-gray-400": true,
+          "--color-gray-500": true,
+          "--color-gray-600": true,
+          "--color-gray-700": true,
+          "--color-gray-800": true,
+          "--color-gray-850": true,
+          "--color-gray-900": true,
+          "--color-gray-950": true
+        },
+        "manualOverrides": "--app-base-0: #f8efdd;\n--app-base-1000: #20100a;",
+        "manualOverridesEnabled": true,
+        "customCSS": "/* The top of a chat fades into the paper. From the gradient it would get the darkest stripe, and so would the\n   strip above the message box, which needs none: the box is solid */\n#navbar-bg-gradient-to-b { --tw-gradient-from: var(--app-bg) !important; --tw-gradient-via: color-mix(in srgb, var(--app-bg) 60%, transparent) !important; }\n#chat-container#chat-container .bg-linear-to-t:not(.bg-cover + div), #note-editor .bg-linear-to-t { background-image: none !important; }\n\n/* The open sidebar and the tabs of Settings are solid, and so are their fades */\n#sidebar:not(.h-full), #settings-tabs-container { background-color: var(--app-base-50) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }\n:is(#sidebar, #settings-tabs-container) :is(.sidebar-bg-gradient-to-t, .sidebar-bg-gradient-to-b) { --tw-gradient-from: var(--app-base-50) !important; }\n\n/* Answers and notes: brown ink and cream instead of Open WebUI's cool grays */\n:is(.markdown-prose, .markdown-prose-sm, .markdown-prose-xs, .input-prose, .input-prose-sm) {\n\t--tw-prose-body: var(--app-base-850); --tw-prose-headings: var(--app-base-950); --tw-prose-bold: var(--app-base-950); --tw-prose-code: var(--app-base-900); --tw-prose-quotes: var(--app-base-850);\n}\n\n/* Tables lie on a sheet of their own, off the stripes */\n:is(.markdown-prose table, table.table-auto) { background-color: var(--app-bg); border-radius: 0.75rem; }\n\n/* Tabs that aren't open are for clicking, and look like it. Hints in empty fields can be read */\n.min-w-fit.text-base-300:not(:hover) { color: var(--app-base-500); }\n.min-w-fit > .opacity-60 { opacity: 0.9; }\n:is([class~=\"placeholder:text-base-300\"], .modal input)::placeholder { color: var(--app-base-500); }\n\n/* Amber: you are here. The open page or chat in the sidebar, the open tab, the picked search result and the section of Settings.\n   (.side-item and .set-item are the rows of the website's preview) */\n#sidebar :is(.selected, [class^=\"bg-base-1000/[0.035]\"], [class*=\" bg-base-1000/[0.035]\"], .side-item.active), #settings-tabs-container :is([aria-selected=\"true\"], .set-item.active),\n.panel-tab:is([class~=\"bg-base-1000/[0.03]\"], :has([role=\"tab\"][aria-selected=\"true\"])), [id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 38%, transparent) !important; }\n/* The chosen one of Models, Knowledge and the like has a line under it */\n.min-w-fit.text-base-900[class~=\"dark:text-base-100\"], a.min-w-fit.px-1.text-sm:not(.text-base-300), .analytics-tab.tab-selected { box-shadow: inset 0 -2px 0 var(--tdp-accent); }\n\n/* Tags are clear in Open WebUI, and keys nearly so in Dark. Here they are solid, or a stripe runs through them */\nspan[class~=\"rounded-full\"][class~=\"border-base-100/60\"] { background-color: var(--app-bg); border-color: var(--app-base-200); }\n\n/* One source more, at 50% in Open WebUI */\n[class~=\"text-base-1000/50\"][class~=\"dark:text-base-0/50\"] { color: color-mix(in oklab, var(--app-fg) 70%, transparent); }\n/* The roles of people: Open WebUI's green and violet, dark enough for cream */\n[class~=\"bg-emerald-500/[0.18]\"][class~=\"text-emerald-600\"] { color: #06644a; }\n[class~=\"text-[#5e6ad2]\"] { color: #4a55b5; }\n\n/* The box you write in is a fresh sheet, lighter than the paper */\n#message-input-container, [id^=\"note-chat-input-\"][id$=\"-wrapper\"] { --color-base-0: #fffaef; }\n/* So is every field and picker, with the same edge. A picker's own fill can't be outweighed, so this one lies on top of it */\n[class~=\"border-base-100/50\"][class*=\"bg-base-50/40\"]:not(button, a, span), .modal .set-search, div:has(> #search-input-settings-modal) { background-color: #fffaef; }\nselect[class~=\"border-base-100/50\"] { box-shadow: inset 0 0 0 1.5rem #fffaef; }\n[class~=\"border-base-100/50\"][class*=\"bg-base-50/40\"]:not(button, a, span):not(:focus, :focus-within), .modal .set-search:not(:focus-within), div:has(> #search-input-settings-modal):not(:focus-within) { border-color: color-mix(in oklab, var(--app-base-300) 70%, var(--app-base-200)); }\n\n/* A switch that is off is an outline: filled, it melted into the brown stripe */\n[role=\"switch\"][aria-checked=\"false\"] { background-color: #fffaef; box-shadow: inset 0 0 0 1.5px var(--app-base-400); }\n[role=\"switch\"][aria-checked=\"false\"] > span { background-color: var(--app-base-400); }\n\n/* Fields that are nearly clear in Open WebUI, such as those of the playground and of comments, get a ground */\n[class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"], [class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"], [class~=\"dark:border-base-0/[0.04]\"][class*=\"bg-base-0/[0.03]\"]:not(button) { background-color: #fffaef; }\n[class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"]:not(:focus, :focus-within), [class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"]:not(:focus, :focus-within) { border-color: color-mix(in oklab, var(--app-base-300) 70%, var(--app-base-200)); }\n\n/* The calendar's grid holds on the stripes as well, and the days of other months, which Open WebUI fades to 40%, and what an automation will do, at 60%,\n   have a quieter color instead: faded, they were lost on a stripe */\n:is([class~=\"border-base-100/20\"], .grid[class~=\"border-base-100/30\"]) { border-color: color-mix(in oklab, var(--app-fg) 11%, transparent); }\n.opacity-40.min-h-0.text-start.overflow-hidden, .grid[class~=\"border-base-100/30\"] .opacity-60 { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, .grid[class~=\"border-base-100/30\"] .opacity-60) :is(button, span):not(.text-white) { color: var(--app-base-400); }\n/* This month's days are in full ink instead, so that it still stands out */\n.min-h-0.text-start.overflow-hidden:not(.opacity-40) > .justify-start > span.text-base-500 { color: var(--app-base-900); }\n.markdown-prose hr { border-color: color-mix(in oklab, var(--app-fg) 18%, transparent) !important; }\nbody:has(#settings-tabs-container) div.opacity-50 { opacity: 0.62; }\n",
+        "customCssEnabled": true,
+        "autoScope": true,
+        "canvasEnabled": false,
+        "canvasScript": "",
+        "gradientEnabled": true,
+        "gradientType": "linear",
+        "gradientAngle": 166,
+        "gradientStops": [
+          {
+            "color": "#f8efdd",
+            "position": 0
+          },
+          {
+            "color": "#f8efdd",
+            "position": 66.2
+          },
+          {
+            "color": "#cfa683",
+            "position": 66.2
+          },
+          {
+            "color": "#cfa683",
+            "position": 70
+          },
+          {
+            "color": "#e98961",
+            "position": 70
+          },
+          {
+            "color": "#e98961",
+            "position": 74.5
+          },
+          {
+            "color": "#f8a558",
+            "position": 74.5
+          },
+          {
+            "color": "#f8a558",
+            "position": 80.5
+          },
+          {
+            "color": "#f7c863",
+            "position": 80.5
+          },
+          {
+            "color": "#f7c863",
+            "position": 88
+          },
+          {
+            "color": "#f8efdd",
+            "position": 88
+          },
+          {
+            "color": "#f8efdd",
+            "position": 100
+          }
+        ],
+        "gradientIntensity": 100,
+        "gradientAnimation": false,
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceSidebarBlur": 0,
+        "surfaceComposerOpacity": 100,
+        "surfaceComposerBlur": 0,
+        "surfacePanelOpacity": 100,
+        "surfacePanelBlur": 0,
+        "surfaceCardsOpacity": 100,
+        "surfaceCardsBlur": 0,
+        "surfaceButtonsOpacity": 100,
+        "surfaceButtonsBlur": 0,
+        "surfaceMenuOpacity": 100,
+        "surfaceMenuBlur": 0,
+        "surfaceDialogOpacity": 100,
+        "surfaceDialogBlur": 0,
+        "surfaceBackdropOpacity": 35,
+        "surfaceBackdropBlur": 0,
+        "surfaceFadeOpacity": 0
+      }
+    },
+    {
       "name": "Synthwave 1984",
       "version": "2.0.0",
       "author": "silentoplayz (G30)",
@@ -12498,6 +13041,88 @@
         "customCssShowAuth": true,
         "canvasShowAuth": true,
         "gradientShowAuth": true
+      }
+    },
+    {
+      "name": "Window Light",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Light falls through a window onto a plaster wall, with the shadow of a branch that sways a little now and then. Light is late sun on a cool white wall, Dark is a street lamp in the same room at night.",
+      "targetVersion": "0.14.0",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/window_light.json",
+      "repositoryUrl": "https://github.com/silentoplayz/theme-designer-pro-presets",
+      "dark": {
+        "h": 264,
+        "c": 12,
+        "l": 20,
+        "overrides": {
+          "--color-gray-50": "#f3f0e9",
+          "--color-gray-100": "#ebe7e0",
+          "--color-gray-200": "#e0dcd4",
+          "--color-gray-300": "#d4d1c9",
+          "--color-gray-400": "#c9c5bf",
+          "--color-gray-500": "#b9b5af",
+          "--color-gray-600": "#aba7a1",
+          "--color-gray-700": "#51555e",
+          "--color-gray-800": "#383c43",
+          "--color-gray-850": "#292c33",
+          "--color-gray-900": "#17191e",
+          "--color-gray-950": "#0f1113"
+        },
+        "manualOverrides": "--app-base-0: #f9f7f1;\n--app-base-1000: #090b0f;",
+        "manualOverridesEnabled": true,
+        "accent": "#f0bd74",
+        "accent2": "#e39c3c",
+        "accent3": "#8fa287",
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceComposerOpacity": 92,
+        "surfaceComposerBlur": 8,
+        "paletteEnabled": true,
+        "accentsInApp": true,
+        "customCSS": "/* Answers in the palette's own grays: Open WebUI gives them a gray and a pure white of their own */\n:is(.markdown-prose, .markdown-prose-sm, .markdown-prose-xs, .input-prose, .input-prose-sm) {\n\t--tw-prose-invert-body: var(--app-base-200); --tw-prose-invert-headings: var(--app-base-0); --tw-prose-invert-bold: var(--app-base-0); --tw-prose-invert-code: var(--app-base-50); --tw-prose-invert-quotes: var(--app-base-100);\n}\n/* Tabs that aren't open are for clicking, and look like it */\n.min-w-fit.text-base-300:not(:hover) { color: var(--app-base-500); }\n.min-w-fit.text-base-300 > .opacity-60 { opacity: 0.9; }\n/* The calendar's grid, on the light too */\n[class~=\"border-base-100/20\"], [class~=\"border-base-100/15\"], [class~=\"border-base-100/30\"]:has([class~=\"border-base-100/20\"]) { border-color: color-mix(in oklab, var(--app-base-400) 13%, transparent); }\n/* What is switched off in Settings can still be read */\nbody:has(#settings-tabs-container) div.opacity-50 { opacity: 0.68; }\n/* The picked search result looks like every other selected row */\n[id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 22%, transparent); }\n/* Fields are plates in the shade, also where the light falls on them. A select's own background can't be outweighed, so its plate is a shadow that fills it */\n:root { --wl-plate: color-mix(in oklab, var(--app-base-850) 70%, var(--app-base-900)); --wl-edge: color-mix(in oklab, var(--app-base-700) 80%, transparent); }\n:is([class~=\"bg-base-50/40\"][class~=\"border\"]:not(button), [class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"], [class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"]) { background-color: var(--wl-plate) !important; }\nselect[class~=\"!bg-base-50/40\"][class~=\"border\"] { box-shadow: inset 0 0 0 2rem var(--wl-plate); }\n:is([class~=\"bg-base-50/40\"], select[class~=\"!bg-base-50/40\"])[class~=\"border\"]:not(button, :focus, :focus-within) { border-color: var(--wl-edge); }\n[class~=\"placeholder:text-base-300\"]::placeholder { color: var(--app-base-600); }\n/* The roles in the list of users and the number of more sources, on the light too */\n.rounded-xs.capitalize[class~=\"dark:text-[#919eff]\"] { color: #a8b3ff; }\n[class~=\"text-base-1000/50\"][class~=\"dark:text-base-0/50\"] { color: color-mix(in oklab, var(--app-fg) 64%, transparent); }\n.cm-editor .cm-gutters, .cm-editor .cm-activeLineGutter { color: var(--app-base-500) !important; }\n:root { --wl-quiet: var(--app-base-600); --wl-rule: color-mix(in oklab, var(--app-base-400) 20%, transparent); }\n/* The tab that is open lies in the light, like the picked row of a list */\n.panel-tab:has([role=\"tab\"][aria-selected=\"true\"]) { background-color: color-mix(in oklab, var(--tdp-accent-2) 26%, var(--app-bg)); color: var(--app-base-50); }\n/* Other months, and what an automation put in the calendar: a quieter ink instead of a faded one, which the light swallows. Their dots stay faint */\n.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start), :is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) :not(.text-white) { color: var(--wl-quiet) !important; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) span.shrink-0.rounded-full { opacity: 0.6; }\n/* Lines that have to hold over the panes too: a chart's grid, and between the questions that follow an answer */\n.h-px.flex-1[class~=\"bg-base-100\"] { background-color: var(--wl-rule); }\nhr[class~=\"border-base-100/30\"] { border-color: var(--wl-rule); }\n#settings-tabs-container input::placeholder { color: var(--app-base-600); }",
+        "customCssEnabled": true,
+        "canvasScript": "/**\n * Title: Window Light\n * Description: Light falls through a window onto a wall, with the soft shadow of a branch outside. The leaves sway a little now and then, and hold still in between.\n */\n\n/* ────────── CONFIGURABLE VARIABLES ────────── */\nconst LIGHT        = 1;     // how strong the light on the wall is (0.2-1.5)\nconst LEAVES       = 1;     // how many leaves hang before the window (0-1.5)\nconst LEAF_SIZE    = 1;     // how large their shadows are (0.6-1.6)\nconst SHADE        = 0.86;  // how much light a leaf takes away (0.3-1)\nconst SOFTNESS     = 1;     // how soft the edges are (0.5-2)\nconst SLOPE        = 0.27;  // how steeply the light falls away from the window (0.1-0.5)\nconst SWAY         = 1;     // how far the leaves move (0-2)\nconst CALM         = 1;     // how long the air stands still between two breezes (0.5-3)\nconst PLASTER      = 1;     // how much of the wall's uneven plaster the light shows (0-2)\nconst MAX_FPS      = 20;    // frame cap; the leaves move a few pixels a second (10-60)\nconst FOLLOW_THEME = true;  // take the light's color from the theme's palette\nconst COLOR_NIGHT  = '#e39c3c';  // the lamp at night when not following the theme\nconst COLOR_DARK   = '#17181e';  // the wall at night when not following the theme\nconst COLOR_DAY    = '#fff6e0';  // light by day when not following the theme\n/* ──────────────────────────────────────────── */\n\n// It looks the same on every page: nothing here asks what is open. Where the leaves are comes from\n// the clock alone, so a restart carries on in the same place\n\nconst COLS = 4, ROWS = 2;\nconst SCALE = 0.5;          // everything is soft, so half the resolution is enough\nconst BLURS = [0.055, 0.12, 0.24];  // edges of a leaf, as shares of its length: near, middle, far\n\nlet canvas, ctx, w = 0, h = 0, unit = 1, reduced = false, dark = true, color = [232, 196, 140];\nlet wall = null, leaves = [], margins = [], stem = null, twigs = [], box = [0, 0, 1, 1], last = 0, held = false, fresh = true;\n\nfunction rgb(hex) {\n\tconst n = parseInt(hex.slice(1), 16);\n\treturn [(n >> 16) & 255, (n >> 8) & 255, n & 255];\n}\nfunction hash(n, seed) {\n\tlet x = Math.imul(n ^ (seed * 374761393), 668265263);\n\tx = Math.imul(x ^ (x >>> 15), 2246822519);\n\treturn ((x ^ (x >>> 13)) >>> 0) / 4294967296;\n}\nfunction smooth(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }\nfunction noise(x, seed) {\n\tconst i = Math.floor(x), f = x - i, a = hash(i, seed);\n\treturn a + (hash(i + 1, seed) - a) * f * f * (3 - 2 * f);\n}\nfunction noise2(x, y, seed) {\n\tconst j = Math.floor(y), f = y - j, a = noise(x, seed + j * 31);\n\treturn a + (noise(x, seed + (j + 1) * 31) - a) * f * f * (3 - 2 * f);\n}\n\n// ── The window's place on the wall ──\nfunction place() {\n\tunit = Math.max(0.55, Math.min(1.5, h / 1300));\n\tconst wide = Math.max(Math.min(w * 0.665, h * 1.31), Math.min(w * 0.86, 560)), tall = Math.min(h * 0.6, Math.max(wide * 0.72, 420));\n\treturn { x: w - wide - w * 0.032, y: h * 0.09, wide, tall };\n}\n\n// How much light a row of panes lets through at a place: 0 behind the frame, 1 in a pane\nfunction panes(at, size, count, bar, soft) {\n\tlet l = smooth(at / soft + 0.5) * smooth((size - at) / soft + 0.5);\n\tfor (let i = 1; i < count; i++) {\n\t\tconst b = (count === 4 && i === 2 ? 1.9 : 1) * bar / 2, d = at - size * i / count;\n\t\tl *= 1 - (smooth((d + b) / soft + 0.5) - smooth((d - b) / soft + 0.5));\n\t}\n\treturn l;\n}\n\n// The light on the wall without the leaves, made once per size and color\nfunction paintWall() {\n\tconst p = place(), cw = canvas.width, ch = canvas.height;\n\twall = new OffscreenCanvas(cw, ch);\n\tconst c = wall.getContext('2d'), pic = c.createImageData(cw, ch), d = pic.data, bar = 15 * unit, grain = dark ? 4 : 9, bounce = dark ? 0.12 : 0;\n\tfor (let j = 0, k = 0; j < ch; j++) {\n\t\tfor (let i = 0; i < cw; i++, k += 4) {\n\t\t\tconst x = i / SCALE, y = j / SCALE, u = x - p.x, v = y - p.y - SLOPE * u, far = u / p.wide;\n\t\t\td[k] = color[0]; d[k + 1] = color[1]; d[k + 2] = color[2];\n\t\t\t// Edges get softer the farther the light has come\n\t\t\tconst soft = (13 + 26 * Math.max(0, far)) * unit * SOFTNESS;\n\t\t\tlet l = u < -soft || v < -soft || u > p.wide + soft || v > p.tall + soft ? 0 : panes(u, p.wide, COLS, bar, soft) * panes(v, p.tall, ROWS, bar, soft);\n\t\t\tif (l > 0) {\n\t\t\t\tconst smear = noise2(x / (210 * unit) + y / (900 * unit), y / (46 * unit), 5) * 0.6 + noise2(x / (70 * unit), y / (19 * unit), 9) * 0.4;\n\t\t\t\tl *= (1 - (dark ? 0.3 : 0.1) * far) * (1 - PLASTER * (dark ? 0.16 : 0.13) * smear);\n\t\t\t}\n\t\t\t// The light that the patch throws back onto the wall around it\n\t\t\tconst gx = Math.max(0, -u, u - p.wide) / (420 * unit), gy = Math.max(0, -v, v - p.tall) / (420 * unit), g = Math.exp(-(gx * gx + gy * gy) * 2.2) * bounce;\n\t\t\td[k + 3] = Math.max(0, Math.min(255, 245 * (l * (1 - bounce) + g) + Math.min(g * 255, grain) * (hash(k, 3) - 0.5) * 2));\n\t\t}\n\t}\n\tc.putImageData(pic, 0, 0);\n}\n\n\n// ── Leaves: a few shapes, each in three softnesses ──\nfunction blur(pic, size, r) {\n\tif (r < 1) return;\n\tconst a = new Float32Array(size * size), b = new Float32Array(size * size), d = pic.data;\n\tfor (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];\n\tfor (let pass = 0; pass < 3; pass++) {\n\t\tfor (const [from, to, step, line] of [[a, b, 1, size], [b, a, size, 1]]) {\n\t\t\tfor (let n = 0; n < size; n++) {\n\t\t\t\tlet sum = 0;\n\t\t\t\tfor (let i = -r; i < size; i++) {\n\t\t\t\t\tif (i + r < size) sum += from[n * line + (i + r) * step];\n\t\t\t\t\tif (i - r - 1 >= 0) sum -= from[n * line + (i - r - 1) * step];\n\t\t\t\t\tif (i >= 0) to[n * line + i * step] = sum / (2 * r + 1);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tfor (let i = 0; i < a.length; i++) d[i * 4 + 3] = a[i];\n}\n\nconst PIC = 160;  // a leaf's picture: its stalk is at 40, its tip at 120\nfunction growLeaves() {\n\tmargins = BLURS.map((soft) => Math.min(40, Math.ceil(soft * 80 * SOFTNESS * 1.75) + 1));\n\tleaves = BLURS.map((soft, i) => [0, 1, 2, 3].map((kind) => {\n\t\tconst margin = margins[i], pic = new OffscreenCanvas(PIC, PIC), c = pic.getContext('2d'), fat = 17 + kind * 2.2, bend = (kind - 1.5) * 5;\n\t\tc.beginPath();\n\t\tc.moveTo(40, 80);\n\t\tc.bezierCurveTo(56, 80 - fat * 1.25 + bend, 88, 80 - fat * 1.1 + bend, 120, 80 + bend * 1.6);\n\t\tc.bezierCurveTo(90, 80 + fat * 1.15 + bend, 58, 80 + fat * 1.2 + bend, 40, 80);\n\t\tc.fill();\n\t\tconst data = c.getImageData(0, 0, PIC, PIC);\n\t\tblur(data, PIC, Math.round(soft * 80 * SOFTNESS / 1.7));\n\t\tc.putImageData(data, 0, 0);\n\t\t// Only as much around the leaf as its soft edge needs, which is what a frame costs\n\t\tconst cut = new OffscreenCanvas(80 + 2 * margin, 64 + 2 * margin);\n\t\tcut.getContext('2d').drawImage(pic, margin - 40, margin - 48);\n\t\treturn cut;\n\t}));\n\tstem = new OffscreenCanvas(8, 16);\n\tconst s = stem.getContext('2d'), g = s.createLinearGradient(0, 0, 0, 16);\n\tg.addColorStop(0, 'rgba(0,0,0,0)');\n\tg.addColorStop(0.5, 'rgba(0,0,0,1)');\n\tg.addColorStop(1, 'rgba(0,0,0,0)');\n\ts.fillStyle = g;\n\ts.fillRect(0, 0, 8, 16);\n}\n\n// The branches: the way each one takes, and the twigs along it. Lengths are shares of the light's height\nconst BRANCHES = [\n\t// from the right, from above, angle, bend, length, softness, leaf size, seed\n\t[0.10, 0.02, 2.75, -0.62, 1.10, 2, 1.35, 7],\n\t[0.30, -0.12, 2.25, -0.35, 0.80, 1, 1.12, 23],\n\t[-0.10, 0.10, 2.98, -0.75, 1.32, 0, 1, 61],\n\t[-0.08, 0.62, 2.80, -0.45, 0.50, 1, 1.15, 88],\n];\nfunction growTwigs() {\n\ttwigs = [];\n\tconst p = place(), leaf = 104 * unit * LEAF_SIZE, narrow = Math.min(1, p.wide / p.tall / 1.7);\n\tfor (const [right, above, angle, bend, share, deep, big, seed] of BRANCHES) {\n\t\tconst long = share * narrow, n = Math.round(7.5 * long * LEAVES + 2), len = long * p.tall, x0 = p.x + p.wide * (1 - right), step = len / n;\n\t\tlet x = x0, y = p.y + SLOPE * (x0 - p.x) + above * p.tall;\n\t\tfor (let i = 0; i <= n; i++) {\n\t\t\tconst f = i / n, a = angle + bend * f, side = i & 1 ? 1 : -1, r = hash(seed + i, 41), end = i === n;\n\t\t\tconst reach = end ? 0.2 : (0.34 - 0.2 * f) * (0.55 + 0.75 * r) * narrow;\n\t\t\ttwigs.push({\n\t\t\t\tx, y, nx: x + Math.cos(a) * step, ny: y + Math.sin(a) * step, end, at: f, deep, thick: (13 - 8 * f + deep * 9) * unit,\n\t\t\t\tangle: end ? a : a + side * (0.6 + 0.35 * hash(seed + i, 42)), bend: end ? -0.1 : -side * 0.35 - 0.12, long: reach * p.tall, size: leaf * big,\n\t\t\t\tcount: Math.max(2, Math.round(reach * p.tall / (leaf * big * 0.42))), phase: seed + i * 0.35, seed: seed * 40 + i * 12, push: 0, next: 0,\n\t\t\t});\n\t\t\tx += Math.cos(a) * step;\n\t\t\ty += Math.sin(a) * step;\n\t\t}\n\t}\n\t// Twigs beside the light cast no shadow. The rest is all that is ever drawn again, in canvas pixels\n\tconst edge = 150 * unit, inLight = (x, y) => { const u = x - p.x, v = y - p.y - SLOPE * u; return u > -edge && u < p.wide + edge && v > -edge && v < p.tall + edge; };\n\ttwigs = twigs.filter((t) => inLight(t.x, t.y) || inLight(t.x + Math.cos(t.angle) * t.long, t.y + Math.sin(t.angle) * t.long));\n\tlet left = w, top = h, right = 0, low = 0;\n\tfor (const t of twigs) {\n\t\tconst reach = t.long + t.size * 1.6 + 20 * unit;\n\t\tleft = Math.min(left, t.x - reach);\n\t\tright = Math.max(right, t.x + reach);\n\t\ttop = Math.min(top, t.y - reach);\n\t\tlow = Math.max(low, t.y + reach);\n\t}\n\tconst x0 = Math.max(0, Math.floor(left * SCALE)), y0 = Math.max(0, Math.floor(top * SCALE));\n\tbox = [x0, y0, Math.max(1, Math.min(canvas.width, Math.ceil(right * SCALE)) - x0), Math.max(1, Math.min(canvas.height, Math.ceil(low * SCALE)) - y0)];\n}\n\n// ── The air: still most of the time, then a breeze that comes and goes over several seconds ──\nfunction breeze(t, phase) {\n\tconst e = smooth((noise(t / (19 * CALM) + phase * 0.012, 71) - 0.48) / 0.45);\n\treturn e * (Math.sin(t * 0.5 + phase) * 0.6 + Math.sin(t * 0.31 + phase * 1.7) * 0.5 + 0.35);\n}\n\nfunction soften(x0, y0, x1, y1, thick) {\n\tconst dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, cs = dx / l * SCALE, sn = dy / l * SCALE;\n\tctx.setTransform(cs, sn, -sn, cs, x0 * SCALE, y0 * SCALE);\n\tctx.drawImage(stem, -1, -thick / 2, l + 2, thick);\n}\n\nfunction hang(t) {\n\tconst push = t.push, step = t.long / t.count, dark = SHADE * (1 - t.deep * 0.16), move = push * t.at * 7 * unit;\n\tlet x = t.x + move * 0.4, y = t.y + move;\n\tctx.globalAlpha = dark * 0.8;\n\tif (!t.end) soften(x, y, t.nx + move * 0.4, t.ny + move, t.thick);\n\tfor (let i = 0; i <= t.count; i++) {\n\t\tconst f = i / t.count, a = t.angle + t.bend * f + push * 0.045 * (0.3 + f), nx = x + Math.cos(a) * step, ny = y + Math.sin(a) * step;\n\t\tconst r = hash(t.seed + i, 51), side = i === t.count ? 0 : i & 1 ? 1 : -1;\n\t\tif (i < t.count) {\n\t\t\tctx.globalAlpha = dark * 0.6;\n\t\t\tsoften(x, y, nx, ny, (7 + t.deep * 8) * unit);\n\t\t}\n\t\tif (i || t.count < 3) {\n\t\t\t// Some leaves are seen from the side, so they are narrow\n\t\t\tconst turn = a + side * (0.5 + r * 0.6) + push * 0.06 * (r - 0.3), s = t.size * (0.62 + 0.55 * hash(t.seed + i, 52)) / 80 * SCALE, thin = 0.42 + 0.68 * hash(t.seed + i, 53);\n\t\t\tconst cs = Math.cos(turn) * s, sn = Math.sin(turn) * s;\n\t\t\tctx.globalAlpha = dark;\n\t\t\tctx.setTransform(cs, sn, -sn * thin, cs * thin, x * SCALE, y * SCALE);\n\t\t\tctx.drawImage(leaves[t.deep][(r * 4) | 0], -margins[t.deep], -32 - margins[t.deep]);\n\t\t}\n\t\tx = nx;\n\t\ty = ny;\n\t}\n}\n\n// True when a leaf has moved far enough since the last picture to be seen\nfunction stir(time) {\n\tlet most = 0;\n\tfor (let i = 0; i < twigs.length; i++) {\n\t\tconst t = twigs[i];\n\t\tt.next = breeze(time, t.phase) * SWAY;\n\t\tmost = Math.max(most, Math.abs(t.next - t.push));\n\t}\n\treturn most > 0.004;\n}\n\nfunction draw(time, all) {\n\tconst x = box[0], y = box[1], wide = box[2], tall = box[3];\n\tstir(time);\n\tfor (let i = 0; i < twigs.length; i++) twigs[i].push = twigs[i].next;\n\tctx.setTransform(1, 0, 0, 1, 0, 0);\n\tctx.globalAlpha = 1;\n\tctx.globalCompositeOperation = 'source-over';\n\tif (all) {\n\t\tctx.clearRect(0, 0, canvas.width, canvas.height);\n\t\tctx.drawImage(wall, 0, 0);\n\t} else {\n\t\tctx.clearRect(x, y, wide, tall);\n\t\tctx.drawImage(wall, x, y, wide, tall, x, y, wide, tall);\n\t}\n\tctx.globalCompositeOperation = 'destination-out';\n\tfor (let i = 0; i < twigs.length; i++) hang(twigs[i]);\n}\n\nfunction clock() { return reduced ? 1000 : (Date.now() / 1000) % 86400; }\n\nfunction frame(now) {\n\trequestAnimationFrame(frame);\n\tif (now - last < 1000 / MAX_FPS - 2 || held || !wall) return;\n\tlast = now;\n\tif (reduced) held = true;\n\tconst time = clock();\n\tif (fresh || stir(time)) draw(time, fresh);\n\tfresh = false;\n}\n\nfunction size(d) {\n\tw = d.width;\n\th = d.height;\n\tcanvas.width = Math.max(1, Math.round(w * SCALE));\n\tcanvas.height = Math.max(1, Math.round(h * SCALE));\n\tpaintWall();\n\tgrowTwigs();\n\theld = false;\n\tdraw(clock(), true);\n}\n\nfunction dye(theme) {\n\tif (theme) dark = theme.dark !== false;\n\tconst own = !FOLLOW_THEME || !theme || !theme.colors, c = own ? {} : theme.colors;\n\t// At night the lamp adds a little to the wall's own color; by day the sun makes it almost white\n\tconst wallColor = rgb(c.background || COLOR_DARK), lamp = rgb(c.accent2 || COLOR_NIGHT), sun = c.accent ? rgb(c.accent).map((v) => 255 - (255 - v) * 0.06) : rgb(COLOR_DAY);\n\tcolor = dark ? wallColor.map((v, i) => v + (lamp[i] - v) * Math.min(1, 0.222 * LIGHT)) : sun.map((v) => 255 - (255 - v) * LIGHT);\n}\n\nself.onmessage = (e) => {\n\tconst d = e.data;\n\tswitch (d.type) {\n\t\tcase 'init':\n\t\t\tcanvas = d.canvas;\n\t\t\tctx = canvas.getContext('2d');\n\t\t\treduced = !!d.reducedMotion;\n\t\t\tdye(d.theme);\n\t\t\tgrowLeaves();\n\t\t\tsize(d);\n\t\t\trequestAnimationFrame(frame);\n\t\t\tbreak;\n\t\tcase 'resize': size(d); break;\n\t\tcase 'theme':\n\t\t\tdye(d);\n\t\t\tpaintWall();\n\t\t\theld = false;\n\t\t\tfresh = true;\n\t\t\tbreak;\n\t\tcase 'motion':\n\t\t\treduced = !!d.reducedMotion;\n\t\t\theld = false;\n\t\t\tfresh = true;\n\t\t\tbreak;\n\t}\n};\n",
+        "canvasEnabled": true,
+        "canvasShowAuth": true,
+        "gradientEnabled": false
+      },
+      "light": {
+        "h": 270,
+        "c": 8,
+        "l": 20,
+        "overrides": {
+          "--color-gray-50": "#d0d4dd",
+          "--color-gray-100": "#c6cad3",
+          "--color-gray-200": "#b5b9c3",
+          "--color-gray-300": "#91959f",
+          "--color-gray-400": "#4e525e",
+          "--color-gray-500": "#484d59",
+          "--color-gray-600": "#424755",
+          "--color-gray-700": "#373d4b",
+          "--color-gray-800": "#282e3b",
+          "--color-gray-850": "#212633",
+          "--color-gray-900": "#171b26",
+          "--color-gray-950": "#0f121c"
+        },
+        "manualOverrides": "--app-base-0: #dee2ea;\n--app-base-1000: #080b14;",
+        "manualOverridesEnabled": true,
+        "accent": "#855400",
+        "accent2": "#eab54d",
+        "accent3": "#7d8f72",
+        "surfacesEnabled": true,
+        "surfaceSidebarOpacity": 100,
+        "surfaceComposerOpacity": 92,
+        "surfaceComposerBlur": 8,
+        "surfaceBackdropOpacity": 40,
+        "paletteEnabled": true,
+        "accentsInApp": true,
+        "customCSS": ":root { --wl-paper: #fdfbf6; --wl-line: color-mix(in oklab, var(--app-base-300) 42%, transparent); }\n/* What lies on the wall is white paper: the message box, code, menus, toasts and dialogs. The wall itself is in the shade */\n:is(#message-input-container, [id^=\"note-chat-input-\"][id$=\"-wrapper\"], .app-dropdown-menu, .tippy-box, [data-sonner-toast], [role=\"menu\"], .modal:not(:has(#settings-tabs-container)), .markdown-prose .overflow-clip.rounded-2xl) { --app-base-0: var(--wl-paper); --color-base-0: var(--wl-paper); }\n.markdown-prose .overflow-clip.rounded-2xl { border-color: var(--wl-line); }\n.cm-editor .cm-gutters { color: var(--app-base-400) !important; }\n/* The box you write in has an edge, on the light and in the shade */\n:is(#message-input-container, [id^=\"note-chat-input-\"][id$=\"-wrapper\"]) { border-color: var(--wl-line) !important; }\n/* Answers in the palette's own ink */\n:is(.markdown-prose, .markdown-prose-sm, .markdown-prose-xs, .input-prose, .input-prose-sm) {\n\t--tw-prose-body: var(--app-base-800); --tw-prose-headings: var(--app-base-950); --tw-prose-bold: var(--app-base-950); --tw-prose-code: var(--app-base-900); --tw-prose-quotes: var(--app-base-900);\n}\n/* Tabs that aren't open are for clicking, and look like it */\n.min-w-fit.text-base-300:not(:hover) { color: var(--app-base-400); }\n.min-w-fit > .opacity-60 { opacity: 0.8; }\n.min-w-fit.text-base-300 > .opacity-60 { opacity: 1; }\n/* The calendar's grid, on the light too */\n[class~=\"border-base-100/20\"], [class~=\"border-base-100/15\"], [class~=\"border-base-100/30\"]:has([class~=\"border-base-100/20\"]) { border-color: color-mix(in oklab, var(--app-base-600) 15%, transparent); }\n/* What is switched off in Settings can still be read */\nbody:has(#settings-tabs-container) div.opacity-50 { opacity: 0.68; }\n/* The picked search result looks like every other selected row */\n[id^=\"search-result-\"][aria-selected=\"true\"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 26%, transparent); }\n/* Fields are paper too. A select's own background can't be outweighed, so its paper is a shadow that fills it */\n:is([class~=\"bg-base-50/40\"][class~=\"border\"]:not(button), #settings-tabs-container :has(> input), [class~=\"border-base-100/30\"][class~=\"rounded-xl\"][class~=\"w-full\"], [class~=\"bg-base-0/5\"][class~=\"rounded-2xl\"]) { background-color: var(--wl-paper) !important; }\nselect[class~=\"!bg-base-50/40\"][class~=\"border\"] { box-shadow: inset 0 0 0 2rem var(--wl-paper); }\n:is([class~=\"bg-base-50/40\"], select[class~=\"!bg-base-50/40\"])[class~=\"border\"]:not(button, :focus, :focus-within) { border-color: color-mix(in oklab, var(--app-base-300) 75%, transparent); }\n[class~=\"placeholder:text-base-300\"]::placeholder { color: #6d717c; }\n/* The roles in the list of users lie on the shaded wall, so they get the inks Open WebUI has for high contrast */\n.rounded-xs.capitalize[class~=\"text-[#5e6ad2]\"] { color: #434eb8; }\n.rounded-xs.capitalize[class~=\"text-emerald-600\"] { color: #006045; }\n[class~=\"text-base-1000/50\"][class~=\"dark:text-base-0/50\"] { color: color-mix(in oklab, var(--app-fg) 66%, transparent); }\n:root { --wl-quiet: #5b6070; --wl-rule: color-mix(in oklab, var(--app-base-600) 20%, transparent); }\n/* The tab that is open lies in the light, like the picked row of a list */\n.panel-tab:has([role=\"tab\"][aria-selected=\"true\"]) { background-color: color-mix(in oklab, var(--tdp-accent-2) 38%, var(--app-bg)); color: var(--app-base-900); }\n/* Other months, and what an automation put in the calendar: a quieter ink instead of a faded one, which the light swallows. Their dots stay faint */\n.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start { opacity: 1; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start), :is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) :not(.text-white) { color: var(--wl-quiet) !important; }\n:is(.opacity-40.min-h-0.text-start.overflow-hidden, button.opacity-60.truncate.text-start) span.shrink-0.rounded-full { opacity: 0.6; }\n/* Lines that have to hold over the panes too: a chart's grid, and between the questions that follow an answer */\n.h-px.flex-1[class~=\"bg-base-100\"] { background-color: var(--wl-rule); }\nhr[class~=\"border-base-100/30\"] { border-color: var(--wl-rule); }\n#settings-tabs-container input::placeholder { color: #6d717c; }\n/* Your own messages are a deeper shade, on the wall and on the light */\n.rounded-3xl[class~=\"bg-base-50\"][class~=\"dark:bg-base-850\"] { background-color: color-mix(in oklab, var(--app-base-50), var(--app-base-100)); }",
+        "customCssEnabled": true,
+        "canvasScript": "/**\n * Title: Window Light\n * Description: Light falls through a window onto a wall, with the soft shadow of a branch outside. The leaves sway a little now and then, and hold still in between.\n */\n\n/* ────────── CONFIGURABLE VARIABLES ────────── */\nconst LIGHT        = 1;     // how strong the light on the wall is (0.2-1.5)\nconst LEAVES       = 1;     // how many leaves hang before the window (0-1.5)\nconst LEAF_SIZE    = 1;     // how large their shadows are (0.6-1.6)\nconst SHADE        = 0.86;  // how much light a leaf takes away (0.3-1)\nconst SOFTNESS     = 1;     // how soft the edges are (0.5-2)\nconst SLOPE        = 0.27;  // how steeply the light falls away from the window (0.1-0.5)\nconst SWAY         = 1;     // how far the leaves move (0-2)\nconst CALM         = 1;     // how long the air stands still between two breezes (0.5-3)\nconst PLASTER      = 1;     // how much of the wall's uneven plaster the light shows (0-2)\nconst MAX_FPS      = 20;    // frame cap; the leaves move a few pixels a second (10-60)\nconst FOLLOW_THEME = true;  // take the light's color from the theme's palette\nconst COLOR_NIGHT  = '#e39c3c';  // the lamp at night when not following the theme\nconst COLOR_DARK   = '#17181e';  // the wall at night when not following the theme\nconst COLOR_DAY    = '#fff6e0';  // light by day when not following the theme\n/* ──────────────────────────────────────────── */\n\n// It looks the same on every page: nothing here asks what is open. Where the leaves are comes from\n// the clock alone, so a restart carries on in the same place\n\nconst COLS = 4, ROWS = 2;\nconst SCALE = 0.5;          // everything is soft, so half the resolution is enough\nconst BLURS = [0.055, 0.12, 0.24];  // edges of a leaf, as shares of its length: near, middle, far\n\nlet canvas, ctx, w = 0, h = 0, unit = 1, reduced = false, dark = true, color = [232, 196, 140];\nlet wall = null, leaves = [], margins = [], stem = null, twigs = [], box = [0, 0, 1, 1], last = 0, held = false, fresh = true;\n\nfunction rgb(hex) {\n\tconst n = parseInt(hex.slice(1), 16);\n\treturn [(n >> 16) & 255, (n >> 8) & 255, n & 255];\n}\nfunction hash(n, seed) {\n\tlet x = Math.imul(n ^ (seed * 374761393), 668265263);\n\tx = Math.imul(x ^ (x >>> 15), 2246822519);\n\treturn ((x ^ (x >>> 13)) >>> 0) / 4294967296;\n}\nfunction smooth(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }\nfunction noise(x, seed) {\n\tconst i = Math.floor(x), f = x - i, a = hash(i, seed);\n\treturn a + (hash(i + 1, seed) - a) * f * f * (3 - 2 * f);\n}\nfunction noise2(x, y, seed) {\n\tconst j = Math.floor(y), f = y - j, a = noise(x, seed + j * 31);\n\treturn a + (noise(x, seed + (j + 1) * 31) - a) * f * f * (3 - 2 * f);\n}\n\n// ── The window's place on the wall ──\nfunction place() {\n\tunit = Math.max(0.55, Math.min(1.5, h / 1300));\n\tconst wide = Math.max(Math.min(w * 0.665, h * 1.31), Math.min(w * 0.86, 560)), tall = Math.min(h * 0.6, Math.max(wide * 0.72, 420));\n\treturn { x: w - wide - w * 0.032, y: h * 0.09, wide, tall };\n}\n\n// How much light a row of panes lets through at a place: 0 behind the frame, 1 in a pane\nfunction panes(at, size, count, bar, soft) {\n\tlet l = smooth(at / soft + 0.5) * smooth((size - at) / soft + 0.5);\n\tfor (let i = 1; i < count; i++) {\n\t\tconst b = (count === 4 && i === 2 ? 1.9 : 1) * bar / 2, d = at - size * i / count;\n\t\tl *= 1 - (smooth((d + b) / soft + 0.5) - smooth((d - b) / soft + 0.5));\n\t}\n\treturn l;\n}\n\n// The light on the wall without the leaves, made once per size and color\nfunction paintWall() {\n\tconst p = place(), cw = canvas.width, ch = canvas.height;\n\twall = new OffscreenCanvas(cw, ch);\n\tconst c = wall.getContext('2d'), pic = c.createImageData(cw, ch), d = pic.data, bar = 15 * unit, grain = dark ? 4 : 9, bounce = dark ? 0.12 : 0;\n\tfor (let j = 0, k = 0; j < ch; j++) {\n\t\tfor (let i = 0; i < cw; i++, k += 4) {\n\t\t\tconst x = i / SCALE, y = j / SCALE, u = x - p.x, v = y - p.y - SLOPE * u, far = u / p.wide;\n\t\t\td[k] = color[0]; d[k + 1] = color[1]; d[k + 2] = color[2];\n\t\t\t// Edges get softer the farther the light has come\n\t\t\tconst soft = (13 + 26 * Math.max(0, far)) * unit * SOFTNESS;\n\t\t\tlet l = u < -soft || v < -soft || u > p.wide + soft || v > p.tall + soft ? 0 : panes(u, p.wide, COLS, bar, soft) * panes(v, p.tall, ROWS, bar, soft);\n\t\t\tif (l > 0) {\n\t\t\t\tconst smear = noise2(x / (210 * unit) + y / (900 * unit), y / (46 * unit), 5) * 0.6 + noise2(x / (70 * unit), y / (19 * unit), 9) * 0.4;\n\t\t\t\tl *= (1 - (dark ? 0.3 : 0.1) * far) * (1 - PLASTER * (dark ? 0.16 : 0.13) * smear);\n\t\t\t}\n\t\t\t// The light that the patch throws back onto the wall around it\n\t\t\tconst gx = Math.max(0, -u, u - p.wide) / (420 * unit), gy = Math.max(0, -v, v - p.tall) / (420 * unit), g = Math.exp(-(gx * gx + gy * gy) * 2.2) * bounce;\n\t\t\td[k + 3] = Math.max(0, Math.min(255, 245 * (l * (1 - bounce) + g) + Math.min(g * 255, grain) * (hash(k, 3) - 0.5) * 2));\n\t\t}\n\t}\n\tc.putImageData(pic, 0, 0);\n}\n\n\n// ── Leaves: a few shapes, each in three softnesses ──\nfunction blur(pic, size, r) {\n\tif (r < 1) return;\n\tconst a = new Float32Array(size * size), b = new Float32Array(size * size), d = pic.data;\n\tfor (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];\n\tfor (let pass = 0; pass < 3; pass++) {\n\t\tfor (const [from, to, step, line] of [[a, b, 1, size], [b, a, size, 1]]) {\n\t\t\tfor (let n = 0; n < size; n++) {\n\t\t\t\tlet sum = 0;\n\t\t\t\tfor (let i = -r; i < size; i++) {\n\t\t\t\t\tif (i + r < size) sum += from[n * line + (i + r) * step];\n\t\t\t\t\tif (i - r - 1 >= 0) sum -= from[n * line + (i - r - 1) * step];\n\t\t\t\t\tif (i >= 0) to[n * line + i * step] = sum / (2 * r + 1);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tfor (let i = 0; i < a.length; i++) d[i * 4 + 3] = a[i];\n}\n\nconst PIC = 160;  // a leaf's picture: its stalk is at 40, its tip at 120\nfunction growLeaves() {\n\tmargins = BLURS.map((soft) => Math.min(40, Math.ceil(soft * 80 * SOFTNESS * 1.75) + 1));\n\tleaves = BLURS.map((soft, i) => [0, 1, 2, 3].map((kind) => {\n\t\tconst margin = margins[i], pic = new OffscreenCanvas(PIC, PIC), c = pic.getContext('2d'), fat = 17 + kind * 2.2, bend = (kind - 1.5) * 5;\n\t\tc.beginPath();\n\t\tc.moveTo(40, 80);\n\t\tc.bezierCurveTo(56, 80 - fat * 1.25 + bend, 88, 80 - fat * 1.1 + bend, 120, 80 + bend * 1.6);\n\t\tc.bezierCurveTo(90, 80 + fat * 1.15 + bend, 58, 80 + fat * 1.2 + bend, 40, 80);\n\t\tc.fill();\n\t\tconst data = c.getImageData(0, 0, PIC, PIC);\n\t\tblur(data, PIC, Math.round(soft * 80 * SOFTNESS / 1.7));\n\t\tc.putImageData(data, 0, 0);\n\t\t// Only as much around the leaf as its soft edge needs, which is what a frame costs\n\t\tconst cut = new OffscreenCanvas(80 + 2 * margin, 64 + 2 * margin);\n\t\tcut.getContext('2d').drawImage(pic, margin - 40, margin - 48);\n\t\treturn cut;\n\t}));\n\tstem = new OffscreenCanvas(8, 16);\n\tconst s = stem.getContext('2d'), g = s.createLinearGradient(0, 0, 0, 16);\n\tg.addColorStop(0, 'rgba(0,0,0,0)');\n\tg.addColorStop(0.5, 'rgba(0,0,0,1)');\n\tg.addColorStop(1, 'rgba(0,0,0,0)');\n\ts.fillStyle = g;\n\ts.fillRect(0, 0, 8, 16);\n}\n\n// The branches: the way each one takes, and the twigs along it. Lengths are shares of the light's height\nconst BRANCHES = [\n\t// from the right, from above, angle, bend, length, softness, leaf size, seed\n\t[0.10, 0.02, 2.75, -0.62, 1.10, 2, 1.35, 7],\n\t[0.30, -0.12, 2.25, -0.35, 0.80, 1, 1.12, 23],\n\t[-0.10, 0.10, 2.98, -0.75, 1.32, 0, 1, 61],\n\t[-0.08, 0.62, 2.80, -0.45, 0.50, 1, 1.15, 88],\n];\nfunction growTwigs() {\n\ttwigs = [];\n\tconst p = place(), leaf = 104 * unit * LEAF_SIZE, narrow = Math.min(1, p.wide / p.tall / 1.7);\n\tfor (const [right, above, angle, bend, share, deep, big, seed] of BRANCHES) {\n\t\tconst long = share * narrow, n = Math.round(7.5 * long * LEAVES + 2), len = long * p.tall, x0 = p.x + p.wide * (1 - right), step = len / n;\n\t\tlet x = x0, y = p.y + SLOPE * (x0 - p.x) + above * p.tall;\n\t\tfor (let i = 0; i <= n; i++) {\n\t\t\tconst f = i / n, a = angle + bend * f, side = i & 1 ? 1 : -1, r = hash(seed + i, 41), end = i === n;\n\t\t\tconst reach = end ? 0.2 : (0.34 - 0.2 * f) * (0.55 + 0.75 * r) * narrow;\n\t\t\ttwigs.push({\n\t\t\t\tx, y, nx: x + Math.cos(a) * step, ny: y + Math.sin(a) * step, end, at: f, deep, thick: (13 - 8 * f + deep * 9) * unit,\n\t\t\t\tangle: end ? a : a + side * (0.6 + 0.35 * hash(seed + i, 42)), bend: end ? -0.1 : -side * 0.35 - 0.12, long: reach * p.tall, size: leaf * big,\n\t\t\t\tcount: Math.max(2, Math.round(reach * p.tall / (leaf * big * 0.42))), phase: seed + i * 0.35, seed: seed * 40 + i * 12, push: 0, next: 0,\n\t\t\t});\n\t\t\tx += Math.cos(a) * step;\n\t\t\ty += Math.sin(a) * step;\n\t\t}\n\t}\n\t// Twigs beside the light cast no shadow. The rest is all that is ever drawn again, in canvas pixels\n\tconst edge = 150 * unit, inLight = (x, y) => { const u = x - p.x, v = y - p.y - SLOPE * u; return u > -edge && u < p.wide + edge && v > -edge && v < p.tall + edge; };\n\ttwigs = twigs.filter((t) => inLight(t.x, t.y) || inLight(t.x + Math.cos(t.angle) * t.long, t.y + Math.sin(t.angle) * t.long));\n\tlet left = w, top = h, right = 0, low = 0;\n\tfor (const t of twigs) {\n\t\tconst reach = t.long + t.size * 1.6 + 20 * unit;\n\t\tleft = Math.min(left, t.x - reach);\n\t\tright = Math.max(right, t.x + reach);\n\t\ttop = Math.min(top, t.y - reach);\n\t\tlow = Math.max(low, t.y + reach);\n\t}\n\tconst x0 = Math.max(0, Math.floor(left * SCALE)), y0 = Math.max(0, Math.floor(top * SCALE));\n\tbox = [x0, y0, Math.max(1, Math.min(canvas.width, Math.ceil(right * SCALE)) - x0), Math.max(1, Math.min(canvas.height, Math.ceil(low * SCALE)) - y0)];\n}\n\n// ── The air: still most of the time, then a breeze that comes and goes over several seconds ──\nfunction breeze(t, phase) {\n\tconst e = smooth((noise(t / (19 * CALM) + phase * 0.012, 71) - 0.48) / 0.45);\n\treturn e * (Math.sin(t * 0.5 + phase) * 0.6 + Math.sin(t * 0.31 + phase * 1.7) * 0.5 + 0.35);\n}\n\nfunction soften(x0, y0, x1, y1, thick) {\n\tconst dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, cs = dx / l * SCALE, sn = dy / l * SCALE;\n\tctx.setTransform(cs, sn, -sn, cs, x0 * SCALE, y0 * SCALE);\n\tctx.drawImage(stem, -1, -thick / 2, l + 2, thick);\n}\n\nfunction hang(t) {\n\tconst push = t.push, step = t.long / t.count, dark = SHADE * (1 - t.deep * 0.16), move = push * t.at * 7 * unit;\n\tlet x = t.x + move * 0.4, y = t.y + move;\n\tctx.globalAlpha = dark * 0.8;\n\tif (!t.end) soften(x, y, t.nx + move * 0.4, t.ny + move, t.thick);\n\tfor (let i = 0; i <= t.count; i++) {\n\t\tconst f = i / t.count, a = t.angle + t.bend * f + push * 0.045 * (0.3 + f), nx = x + Math.cos(a) * step, ny = y + Math.sin(a) * step;\n\t\tconst r = hash(t.seed + i, 51), side = i === t.count ? 0 : i & 1 ? 1 : -1;\n\t\tif (i < t.count) {\n\t\t\tctx.globalAlpha = dark * 0.6;\n\t\t\tsoften(x, y, nx, ny, (7 + t.deep * 8) * unit);\n\t\t}\n\t\tif (i || t.count < 3) {\n\t\t\t// Some leaves are seen from the side, so they are narrow\n\t\t\tconst turn = a + side * (0.5 + r * 0.6) + push * 0.06 * (r - 0.3), s = t.size * (0.62 + 0.55 * hash(t.seed + i, 52)) / 80 * SCALE, thin = 0.42 + 0.68 * hash(t.seed + i, 53);\n\t\t\tconst cs = Math.cos(turn) * s, sn = Math.sin(turn) * s;\n\t\t\tctx.globalAlpha = dark;\n\t\t\tctx.setTransform(cs, sn, -sn * thin, cs * thin, x * SCALE, y * SCALE);\n\t\t\tctx.drawImage(leaves[t.deep][(r * 4) | 0], -margins[t.deep], -32 - margins[t.deep]);\n\t\t}\n\t\tx = nx;\n\t\ty = ny;\n\t}\n}\n\n// True when a leaf has moved far enough since the last picture to be seen\nfunction stir(time) {\n\tlet most = 0;\n\tfor (let i = 0; i < twigs.length; i++) {\n\t\tconst t = twigs[i];\n\t\tt.next = breeze(time, t.phase) * SWAY;\n\t\tmost = Math.max(most, Math.abs(t.next - t.push));\n\t}\n\treturn most > 0.004;\n}\n\nfunction draw(time, all) {\n\tconst x = box[0], y = box[1], wide = box[2], tall = box[3];\n\tstir(time);\n\tfor (let i = 0; i < twigs.length; i++) twigs[i].push = twigs[i].next;\n\tctx.setTransform(1, 0, 0, 1, 0, 0);\n\tctx.globalAlpha = 1;\n\tctx.globalCompositeOperation = 'source-over';\n\tif (all) {\n\t\tctx.clearRect(0, 0, canvas.width, canvas.height);\n\t\tctx.drawImage(wall, 0, 0);\n\t} else {\n\t\tctx.clearRect(x, y, wide, tall);\n\t\tctx.drawImage(wall, x, y, wide, tall, x, y, wide, tall);\n\t}\n\tctx.globalCompositeOperation = 'destination-out';\n\tfor (let i = 0; i < twigs.length; i++) hang(twigs[i]);\n}\n\nfunction clock() { return reduced ? 1000 : (Date.now() / 1000) % 86400; }\n\nfunction frame(now) {\n\trequestAnimationFrame(frame);\n\tif (now - last < 1000 / MAX_FPS - 2 || held || !wall) return;\n\tlast = now;\n\tif (reduced) held = true;\n\tconst time = clock();\n\tif (fresh || stir(time)) draw(time, fresh);\n\tfresh = false;\n}\n\nfunction size(d) {\n\tw = d.width;\n\th = d.height;\n\tcanvas.width = Math.max(1, Math.round(w * SCALE));\n\tcanvas.height = Math.max(1, Math.round(h * SCALE));\n\tpaintWall();\n\tgrowTwigs();\n\theld = false;\n\tdraw(clock(), true);\n}\n\nfunction dye(theme) {\n\tif (theme) dark = theme.dark !== false;\n\tconst own = !FOLLOW_THEME || !theme || !theme.colors, c = own ? {} : theme.colors;\n\t// At night the lamp adds a little to the wall's own color; by day the sun makes it almost white\n\tconst wallColor = rgb(c.background || COLOR_DARK), lamp = rgb(c.accent2 || COLOR_NIGHT), sun = c.accent ? rgb(c.accent).map((v) => 255 - (255 - v) * 0.06) : rgb(COLOR_DAY);\n\tcolor = dark ? wallColor.map((v, i) => v + (lamp[i] - v) * Math.min(1, 0.222 * LIGHT)) : sun.map((v) => 255 - (255 - v) * LIGHT);\n}\n\nself.onmessage = (e) => {\n\tconst d = e.data;\n\tswitch (d.type) {\n\t\tcase 'init':\n\t\t\tcanvas = d.canvas;\n\t\t\tctx = canvas.getContext('2d');\n\t\t\treduced = !!d.reducedMotion;\n\t\t\tdye(d.theme);\n\t\t\tgrowLeaves();\n\t\t\tsize(d);\n\t\t\trequestAnimationFrame(frame);\n\t\t\tbreak;\n\t\tcase 'resize': size(d); break;\n\t\tcase 'theme':\n\t\t\tdye(d);\n\t\t\tpaintWall();\n\t\t\theld = false;\n\t\t\tfresh = true;\n\t\t\tbreak;\n\t\tcase 'motion':\n\t\t\treduced = !!d.reducedMotion;\n\t\t\theld = false;\n\t\t\tfresh = true;\n\t\t\tbreak;\n\t}\n};\n",
+        "canvasEnabled": true,
+        "canvasShowAuth": true,
+        "gradientEnabled": false
       }
     },
     {

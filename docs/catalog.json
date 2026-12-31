@@ -5398,6 +5398,65 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ruby.json"
     },
     {
+      "name": "Salt Flat",
+      "file": "salt_flat.json",
+      "description": "A flooded salt flat. Far mountains and the sky lie mirrored in still water, with the pattern of the salt at your feet. Dark is the last light after sunset; Light is a hazy morning.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Scenic",
+      "dateAdded": "2026-12-30T20:01:29-05:00",
+      "modes": {
+        "dark": {
+          "h": 230,
+          "c": 36,
+          "l": 26,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "card": "salt_flat-dark-6948c473.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f5f5",
+            "--color-gray-100": "#e6ecec",
+            "--color-gray-200": "#dce3e4",
+            "--color-gray-300": "#d0d9db",
+            "--color-gray-400": "#cdd6d9",
+            "--color-gray-500": "#c8d2d5",
+            "--color-gray-600": "#c4ced2",
+            "--color-gray-700": "#5f7a86",
+            "--color-gray-800": "#2f4b58",
+            "--color-gray-850": "#193440",
+            "--color-gray-950": "#07171f"
+          }
+        },
+        "light": {
+          "h": 235,
+          "c": 14,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "card": "salt_flat-light-87509675.webp",
+          "overrides": {
+            "--color-gray-50": "#eaf1f4",
+            "--color-gray-100": "#d8e3e8",
+            "--color-gray-200": "#c6d4db",
+            "--color-gray-300": "#81939c",
+            "--color-gray-400": "#3a4a53",
+            "--color-gray-500": "#33434c",
+            "--color-gray-600": "#2d3d46",
+            "--color-gray-700": "#283740",
+            "--color-gray-800": "#22313a",
+            "--color-gray-850": "#1b2931",
+            "--color-gray-900": "#13202a",
+            "--color-gray-950": "#0d1820"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/salt_flat.json"
+    },
+    {
       "name": "Sapphire",
       "file": "sapphire.json",
       "description": "Blue glass over a deep sapphire gradient in Dark, pale sky in Light. Headings, links and the input ring take the stone's blue.",
@@ -5608,6 +5667,66 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json"
     },
     {
+      "name": "Sunroom 76",
+      "file": "sunroom_76.json",
+      "description": "A band of flat stripes in mustard, burnt orange, rust and brown runs across the page, sun-faded on cream paper in Light and lamplit on dark wood in Dark.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Retro",
+      "dateAdded": "2026-12-30T20:01:29-05:00",
+      "modes": {
+        "dark": {
+          "h": 55,
+          "c": 20,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "card": "sunroom_76-dark-b7aa5b9a.webp",
+          "overrides": {
+            "--color-gray-50": "#f0e7d5",
+            "--color-gray-100": "#eadeca",
+            "--color-gray-200": "#e3d6bf",
+            "--color-gray-300": "#ddcdb4",
+            "--color-gray-400": "#d9c6ab",
+            "--color-gray-500": "#d7c2a7",
+            "--color-gray-600": "#d3bda1",
+            "--color-gray-700": "#7e634b",
+            "--color-gray-800": "#4d382b",
+            "--color-gray-850": "#34231a",
+            "--color-gray-900": "#24160e",
+            "--color-gray-950": "#160d09"
+          }
+        },
+        "light": {
+          "h": 78,
+          "c": 22,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": false,
+          "hasGradient": true,
+          "hasOverrides": true,
+          "card": "sunroom_76-light-fdbf15da.webp",
+          "overrides": {
+            "--color-gray-50": "#f2e5cd",
+            "--color-gray-100": "#e9d8bc",
+            "--color-gray-200": "#dec7a7",
+            "--color-gray-300": "#99795e",
+            "--color-gray-400": "#50301f",
+            "--color-gray-500": "#4f2f1e",
+            "--color-gray-600": "#4e2d1d",
+            "--color-gray-700": "#432518",
+            "--color-gray-800": "#341c12",
+            "--color-gray-850": "#2d180f",
+            "--color-gray-900": "#27140d",
+            "--color-gray-950": "#22110b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunroom_76.json"
+    },
+    {
       "name": "Synthwave 1984",
       "file": "synthwave_1984.json",
       "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
@@ -5814,6 +5933,66 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json"
+    },
+    {
+      "name": "Window Light",
+      "file": "window_light.json",
+      "description": "Light falls through a window onto a plaster wall, with the shadow of a branch that sways a little now and then. Light is late sun on a cool white wall, Dark is a street lamp in the same room at night.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Calm",
+      "dateAdded": "2026-12-30T20:01:29-05:00",
+      "modes": {
+        "dark": {
+          "h": 264,
+          "c": 12,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "window_light-dark-d3ce1a19.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f0e9",
+            "--color-gray-100": "#ebe7e0",
+            "--color-gray-200": "#e0dcd4",
+            "--color-gray-300": "#d4d1c9",
+            "--color-gray-400": "#c9c5bf",
+            "--color-gray-500": "#b9b5af",
+            "--color-gray-600": "#aba7a1",
+            "--color-gray-700": "#51555e",
+            "--color-gray-800": "#383c43",
+            "--color-gray-850": "#292c33",
+            "--color-gray-900": "#17191e",
+            "--color-gray-950": "#0f1113"
+          }
+        },
+        "light": {
+          "h": 270,
+          "c": 8,
+          "l": 20,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "window_light-light-8ba483db.webp",
+          "overrides": {
+            "--color-gray-50": "#d0d4dd",
+            "--color-gray-100": "#c6cad3",
+            "--color-gray-200": "#b5b9c3",
+            "--color-gray-300": "#91959f",
+            "--color-gray-400": "#4e525e",
+            "--color-gray-500": "#484d59",
+            "--color-gray-600": "#424755",
+            "--color-gray-700": "#373d4b",
+            "--color-gray-800": "#282e3b",
+            "--color-gray-850": "#212633",
+            "--color-gray-900": "#171b26",
+            "--color-gray-950": "#0f121c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/window_light.json"
     },
     {
       "name": "Windows Hot Dog Stand",
