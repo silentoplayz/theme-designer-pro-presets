@@ -483,6 +483,16 @@ module.exports = {
     const gallery = await mock();
     t.is('the same style', gallery[0] === studio[0], true);
     t.is('the same script', gallery[1] === studio[1], true);
+    // One that was taken before the preview was there, and is called after
+    await p.keyboard.press('Escape');
+    await p.goto(url, { waitUntil: 'commit' });
+    await p.waitForFunction(() => window.openPreview && document.querySelector('#grid .card'));
+    await p.evaluate(async () => {
+      const early = window.openPreview;
+      while (window.openPreview === early) await new Promise((r) => setTimeout(r, 20));
+      early({ ...(await window.TDPUI.loadCatalog()).themes.find((x) => x.file === 'ledger.json') }, 'themes');
+    });
+    await t.until('an early request opens it too', async () => await p.locator('#preview-overlay.open').count() === 1 || 'not open');
     t.is('each part once', await p.evaluate(() => document.querySelectorAll('script[src*="mock/places.js"]:not([type])').length), 1);
   },
 };

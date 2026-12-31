@@ -336,11 +336,12 @@
     const script = Object.assign(document.createElement('script'), { src: later.src, async: false, onload: done, onerror: fail });
     document.body.append(script);
   })));
-  window.openPreview = (...asked) => {
-    const slow = setTimeout(() => UI.showToast('Loading the preview…'), 400), mine = window.openPreview;
-    return loadPreview().then(() => { if (window.openPreview !== mine) return window.openPreview(...asked); }, () => UI.showToast('The preview didn\'t load. Check your connection and reload the page.'))
+  const openLater = (...asked) => {
+    const slow = setTimeout(() => UI.showToast('Loading the preview…'), 400);
+    return loadPreview().then(() => { if (window.openPreview !== openLater) return window.openPreview(...asked); }, () => UI.showToast('The preview didn\'t load. Check your connection and reload the page.'))
       .finally(() => clearTimeout(slow));
   };
+  window.openPreview = openLater;
 
   // ---- Drawer ----
 
