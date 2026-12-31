@@ -53,6 +53,7 @@ import time
 import types
 import warnings
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -831,6 +832,65 @@ def _(tdp, app):
     with mock.patch.object(tdp, "store_library", another_saves_too), mock.patch.object(tdp, "json_answer", lambda body: body):
         answer = asyncio.run(tdp.save_only_library(ask, {"library": '{"snapshots": ["mine"]}'}, {}))
     return answer["tag"] == tdp.version_of('{"snapshots": ["mine"]}')
+
+
+def planned(tdp, start, end, zone="America/New_York", **more):
+    """An entry of the schedule, with times as the clocks of its zone show them."""
+    from zoneinfo import ZoneInfo
+    start, end = (int(datetime.fromisoformat(at).replace(tzinfo=ZoneInfo(zone)).timestamp()) for at in (start, end))
+    return tdp.cleaned_entry({"name": "One", "start": start, "end": end, "zone": zone, **more})
+
+
+def begins(tdp, entry, count):
+    from zoneinfo import ZoneInfo
+    return [datetime.fromtimestamp(start, ZoneInfo(entry["zone"])).strftime("%Y-%m-%d %H:%M")
+            for start, _ in itertools.islice(tdp.times_of(entry), count)]
+
+
+@promise("A theme scheduled for every evening goes on at the same time of day before and after summer time begins")
+def _(tdp, app):
+    entry = planned(tdp, "2090-03-09T18:00", "2090-03-10T06:00", repeat="daily")
+    lengths = {end - start for start, end in itertools.islice(tdp.times_of(entry), 4)}
+    return {at[-5:] for at in begins(tdp, entry, 30)} == {"18:00"} and lengths == {12 * 3600, 11 * 3600}
+
+
+@promise("A theme for the 31st of every month, or for a leap day of every year, is on the last day of a shorter one, and back on its own day after")
+def _(tdp, app):
+    monthly = begins(tdp, planned(tdp, "2090-01-31T00:00", "2090-02-01T00:00", repeat="monthly"), 3)
+    yearly = begins(tdp, planned(tdp, "2084-02-29T00:00", "2084-03-01T00:00", yearly=True), 9)
+    return [at[:10] for at in monthly] == ["2090-01-31", "2090-02-28", "2090-03-31"] and yearly[1][:10] == "2085-02-28" and yearly[8][:10] == "2092-02-29"
+
+
+@promise("A theme for some days of every week is on those days alone, from its first")
+def _(tdp, app):
+    return [at[:10] for at in begins(tdp, planned(tdp, "2090-01-01T00:00", "2090-01-02T00:00", repeat="weekly", days=[5, 6]), 4)] \
+        == ["2090-01-01", "2090-01-07", "2090-01-08", "2090-01-14"]
+
+
+@promise("Of two scheduled themes that overlap the rarer goes on, of two alike the shorter, and none that is switched off")
+def _(tdp, app):
+    now = time.time()
+    every = lambda name, repeat, hours, **more: {"id": name, "name": name, "start": now - 60, "end": now + hours * 3600, "repeat": repeat, **more}
+    evening, holiday, winter = every("evening", "daily", 5), every("holiday", "yearly", 48), every("winter", "yearly", 900)
+    due = lambda *entries: tdp.due_now({"entries": list(entries)})["id"]
+    return due(evening, holiday) == due(winter, holiday, evening) == "holiday" and due(evening, {**holiday, "off": True}) == "evening" \
+        and due({"id": "old", "start": now - 60, "end": now + 60, "yearly": True}, evening) == "old"
+
+
+@promise("A schedule refuses what repeats before it is over, and an entry with the same times goes on counting from its first")
+def _(tdp, app):
+    refused = 0
+    for start, end, more in (("2090-01-01T00:00", "2090-01-03T00:00", {"repeat": "daily"}), ("2090-01-01T00:00", "2090-01-09T00:00", {"repeat": "weekly"}),
+                             ("2090-01-01T00:00", "2090-01-03T00:00", {"repeat": "weekly", "days": [4, 5]}), ("2090-01-01T00:00", "2090-02-01T00:00", {"repeat": "monthly"}),
+                             ("2090-01-01T00:00", "2090-01-02T00:00", {"repeat": "sometimes"})):
+        try:
+            planned(tdp, start, end, **more)
+        except tdp.NotPossible:
+            refused += 1
+    entry = planned(tdp, "2090-01-31T00:00", "2090-02-01T00:00", repeat="monthly")
+    first = entry["first"]
+    tdp.move_on(entry, 0)
+    return refused == 5 and tdp.cleaned_entry({**entry, "first": None}, entry)["first"] == first
 
 
 @promise("A save made from an older theme or gallery is refused before anything is written")

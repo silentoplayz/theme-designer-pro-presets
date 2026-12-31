@@ -9,6 +9,10 @@ To see what changed in the code, open [the file's history](https://github.com/si
 Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.31.0 or older,** read [1.32.0](#1320-2026-12-31) as well.
 
 - **A Themes widget for Home.** People can put the community themes on their Home: a picture of each, where a click puts a theme on for them alone, and **Undo** brings back what they had. It needs Open WebUI 0.14.1 or later, and is there from the start. To do without it, turn off **Show Themes Widget** in the function's valves. Made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol)
+- **Scheduled themes have a calendar.** **Schedule** in the header shows a month with your themes in it. Click a day or drag over several to put a theme there, and drag a theme to other days. Beside it is what comes next, with a switch to leave one out for a while.
+- **Scheduled themes can repeat every day, week or month,** not only every year: a dark theme every evening, or another one every Friday. They keep their time of day when summer time begins.
+- **Scheduled themes may overlap.** The rarer one goes on, so a holiday wins over a theme for every evening. Until now the second one was refused.
+- **Another theme for a scheduled one:** click it and choose it, also to take a newer version from your gallery. Before, you had to remove it and add it again.
 - **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
 
 ## 1.32.0 (2026-12-31)

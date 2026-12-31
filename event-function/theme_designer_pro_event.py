@@ -1122,12 +1122,15 @@ def last_reset_id(scope: Scope) -> str:
 # come back at the end. So everything that holds for a save holds here. What an
 # admin changes by hand meanwhile stays, and the one from before can be fetched.
 #
-# The schedule: {"entries": [{id, name, start, end, yearly}], "on": {id, name,
-# modes} or None, "kept": {name} or None, "turn": how often the theme changed}.
-# Times are seconds since 1970, so the server's time zone plays no part.
+# The schedule: {"entries": [...], "on": {id, name, modes} or None, "kept": {name}
+# or None, "turn": how often the theme changed}. An entry is {id, name, start,
+# end, repeat, days, zone, first, off, color, yearly}. `start` and `end` are the
+# next time it is on, or this one, in seconds since 1970. One that repeats moves on
+# when its time is over, counted from `first` on the clock of its time zone: 6 PM
+# stays 6 PM in summer. One of the first versions has only `yearly`, which is
+# written still, for them.
 
 SCHEDULED_AT_MOST = 20
-A_YEAR = 366 * 24 * 3600
 _plans = {}  # "schedule" -> (stamp, text)
 
 
@@ -1230,12 +1233,76 @@ def put_on(plan: dict, entry: dict) -> None:
     log.info("[Theme Pro] The scheduled theme %s is on", entry["name"])
 
 
-def years_later(at: float, years: int) -> float:
+# How rare a theme is, the rarest first. When two are due, the rarer one goes on:
+# a holiday wins over a theme for every evening. Of two alike, the shorter.
+REPEATS = ("", "yearly", "monthly", "weekly", "daily")
+
+
+def repeat_of(entry: dict) -> str:
+    return entry.get("repeat") or ("yearly" if entry.get("yearly") else "")
+
+
+def zone_named(name: Any):
+    """A time zone by its name, as browsers give it, or None."""
+    from zoneinfo import ZoneInfo
+
+    with harmless("a zone nobody knows is none", ValueError, OSError, KeyError):
+        return ZoneInfo(name) if isinstance(name, str) and name else None
+    return None
+
+
+def on_the_clock(entry: dict, start: float, end: float) -> tuple:
+    """The zone of an entry, and two times as the clocks there show them."""
     from datetime import datetime, timezone
 
-    then = datetime.fromtimestamp(at, timezone.utc)
-    leap_day = (then.month, then.day) == (2, 29)
-    return then.replace(year=then.year + years, day=28 if leap_day else then.day).timestamp()
+    zone = zone_named(entry.get("zone")) or timezone.utc
+    return zone, *(datetime.fromtimestamp(at, zone).replace(tzinfo=None) for at in (start, end))
+
+
+def times_of(entry: dict):
+    """(start, end) of every time it is on, from the first. Without an end for
+    one that repeats."""
+    from calendar import monthrange
+    from datetime import timedelta
+
+    repeat, (start, end) = repeat_of(entry), entry.get("first") or (entry["start"], entry["end"])
+    if not repeat:
+        yield start, end
+        return
+    zone, begins, ends = on_the_clock(entry, start, end)
+    days = entry.get("days") or [begins.weekday()]
+    for number in itertools.count():
+        if repeat in ("daily", "weekly"):
+            at = begins + timedelta(days=number)
+            if repeat == "weekly" and at.weekday() not in days:
+                continue
+        else:  # the 31st is the last day of a shorter month
+            months = begins.month - 1 + number * (12 if repeat == "yearly" else 1)
+            year, month = begins.year + months // 12, months % 12 + 1
+            at = begins.replace(year=year, month=month, day=min(begins.day, monthrange(year, month)[1]))
+        one = tuple(when.replace(tzinfo=zone).timestamp() for when in (at, at + (ends - begins)))
+        if one[0] < one[1]:  # not so when it falls into the hour that summer time skips
+            yield one
+
+
+def move_on(entry: dict, after: float) -> None:
+    """To the first time it is on that begins later than the one now and isn't
+    over at `after`."""
+    entry["start"], entry["end"] = next(
+        (start, end) for start, end in times_of(entry) if start > entry["start"] and end > after)
+
+
+def times_between(plan: dict, since: float, until: float) -> dict:
+    """For a calendar: when each entry is on, by its id. Of what is over or was
+    ended early, nothing."""
+    return {entry["id"]: [one for one in itertools.takewhile(lambda one: one[0] < until, times_of(entry))
+                          if one[0] >= entry["start"] and one[1] > since] for entry in plan["entries"]}
+
+
+def due_now(plan: dict) -> dict | None:
+    now = time.time()
+    due = [entry for entry in plan["entries"] if entry["start"] <= now < entry["end"] and not entry.get("off")]
+    return min(due, key=lambda entry: (REPEATS.index(repeat_of(entry)), entry["end"] - entry["start"], -entry["start"]), default=None)
 
 
 def follow_plan(change=lambda plan: None) -> dict:
@@ -1247,8 +1314,12 @@ def follow_plan(change=lambda plan: None) -> dict:
         plan = read_plan()
         change(plan)
         now = time.time()
-        due = next((entry for entry in plan["entries"] if entry["start"] <= now < entry["end"]), None)
-        on = plan["on"]
+        for entry in [entry for entry in plan["entries"] if entry["end"] <= now]:
+            if repeat_of(entry):
+                move_on(entry, now)
+            else:
+                plan["entries"].remove(entry)
+        due, on = due_now(plan), plan["on"]
         if on and (not due or due["id"] != on["id"]):
             if is_as_scheduled(plan):
                 bring_back(plan)
@@ -1256,13 +1327,7 @@ def follow_plan(change=lambda plan: None) -> dict:
                 plan["kept"] = {"name": on["name"]}
             plan["on"] = None
             log.info("[Theme Pro] The scheduled theme %s is over", on["name"])
-        for entry in [entry for entry in plan["entries"] if entry["end"] <= now]:
-            if entry["yearly"]:
-                while entry["end"] <= now:
-                    entry["start"], entry["end"] = years_later(entry["start"], 1), years_later(entry["end"], 1)
-            else:
-                plan["entries"].remove(entry)
-        if due and not plan["on"] and due in plan["entries"]:
+        if due and not plan["on"]:
             put_on(plan, due)
         gone = {entry["id"] for entry in json.loads(before)["entries"]} - {entry["id"] for entry in plan["entries"]}
         if compact(plan) != before:
@@ -1274,35 +1339,43 @@ def follow_plan(change=lambda plan: None) -> dict:
 
 def is_something_due(plan: dict) -> bool:
     """Without the lock, for the clock: hardly ever."""
-    now, on = time.time(), plan["on"]
-    due = next((entry["id"] for entry in plan["entries"] if entry["start"] <= now < entry["end"]), None)
-    return due != (on["id"] if on else None) or any(entry["end"] <= now for entry in plan["entries"])
-
-
-def times_of(entry: dict) -> list:
-    """When it is on, for the next years."""
-    return [(years_later(entry["start"], years), years_later(entry["end"], years)) for years in range(5 if entry["yearly"] else 1)]
+    now, on, due = time.time(), plan["on"], due_now(plan)
+    return (due and due["id"]) != (on and on["id"]) or any(entry["end"] <= now for entry in plan["entries"])
 
 
 class NotPossible(Exception):
     """A change of the schedule that is refused, with what to tell the admin."""
 
 
-def cleaned_entry(data: dict, others: list) -> dict:
-    """Name and times of an entry as the schedule keeps them."""
+def cleaned_entry(data: dict, before: dict | None = None) -> dict:
+    """Name and times of an entry as the schedule keeps them. `before` is what it
+    was: with the same times it goes on counting from its first."""
     start, end = (data.get(name) for name in ("start", "end"))
     if not all(isinstance(at, (int, float)) and not isinstance(at, bool) and 0 < at < 4e9 for at in (start, end)):
         raise NotPossible("Choose when it starts and when it ends.")
     if end <= start:
         raise NotPossible("It has to end after it starts.")
-    if end <= time.time():
+    repeat, days, color = repeat_of(data), data.get("days"), data.get("color")
+    if repeat not in REPEATS:
+        raise NotPossible("It can't repeat like that.")
+    days = sorted({day for day in days if type(day) is int and 0 <= day < 7}) if repeat == "weekly" and isinstance(days, list) else []
+    entry = {"name": str(data.get("name") or "Theme")[:200], "start": int(start), "end": int(end), "repeat": repeat,
+             "yearly": repeat == "yearly", "days": days, "zone": data["zone"] if zone_named(data.get("zone")) else "",
+             "first": [int(start), int(end)], "off": data.get("off") is True,
+             "color": color if isinstance(color, str) and re.fullmatch("#[0-9a-f]{6}", color) else ""}
+    _, begins, ends = on_the_clock(entry, start, end)
+    gaps = [(later - day) % 7 or 7 for day, later in zip(days, days[1:] + days[:1])]
+    longest = {"": 366, "yearly": 365, "monthly": 28, "weekly": min(gaps, default=7), "daily": 1}[repeat]
+    if (ends - begins).total_seconds() > longest * 24 * 3600:
+        raise NotPossible("A scheduled theme can be on for a year at most." if longest > 31 else
+                          f"Repeated like this, it can be on for {longest} day{'s' if longest > 1 else ''} at a time at most.")
+    if before and all(entry[name] == before.get(name) for name in ("start", "end", "repeat", "days", "zone")):
+        entry["first"] = before["first"]
+    elif repeat:
+        entry["start"] = 0
+        move_on(entry, time.time())
+    elif end <= time.time():
         raise NotPossible("That time is over already.")
-    if end - start > A_YEAR:
-        raise NotPossible("A scheduled theme can be on for a year at most.")
-    entry = {"name": str(data.get("name") or "Theme")[:200], "start": int(start), "end": int(end), "yearly": data.get("yearly") is True}
-    for other in others:
-        if any(a < d and c < b for a, b in times_of(entry) for c, d in times_of(other)):
-            raise NotPossible(f"{other['name']} is scheduled for some of that time.")
     return entry
 
 
@@ -2652,24 +2725,38 @@ async def save_whole_theme(ask: Ask, body: dict, who: dict):
 # ── The schedule ──
 
 
-def plan_as_told(plan: dict) -> dict:
-    """For the designer: without the themes, and whether one that is on was
-    changed by hand, which then stays."""
+def month_asked(since: Any, until: Any) -> tuple | None:
+    """The time its calendar shows: two months at most."""
+    with harmless("then it gets no times", ValueError, TypeError, OverflowError):
+        since, until = int(since), int(until)
+        return (since, until) if 0 < since < until < 4e9 and until - since < 62 * 24 * 3600 else None
+    return None
+
+
+def plan_as_told(plan: dict, month: tuple | None) -> dict:
+    """For the designer: without the themes, with the times of the month it
+    shows, and whether one that is on was changed by hand, which then stays."""
     on = plan["on"]
-    return {"entries": sorted(plan["entries"], key=lambda entry: entry["start"]), "kept": plan["kept"],
+    entries = [{**entry, "repeat": repeat_of(entry)} for entry in plan["entries"]]
+    since, until = month if month else (0, 0)
+    return {"entries": sorted(entries, key=lambda entry: entry["start"]), "kept": plan["kept"],
+            "times": times_between(plan, since, until),
             "on": on and {"id": on["id"], "changed": not is_as_scheduled(plan)}}
 
 
 @handler
 async def show_schedule(ask: Ask):
-    told = await asyncio.to_thread(lambda: plan_as_told(read_plan()))
+    asked = ask.request.query_params
+    month = month_asked(asked.get("since"), asked.get("until"))
+    told = await asyncio.to_thread(lambda: plan_as_told(read_plan(), month))
     return json_answer(told, {"Cache-Control": "no-store"})
 
 
 @handler
 async def change_schedule(ask: Ask):
-    """One change: a theme to add, new times for one, an end before its time, or
-    what becomes of the theme from before one that was changed by hand."""
+    """One change: a theme to add, new times or another theme for one, one to
+    switch off or on, an end before its time, or what becomes of the theme from
+    before one that was changed by hand."""
     try:
         body = await read_json(ask)
     except TooLarge:
@@ -2689,18 +2776,25 @@ async def change_schedule(ask: Ask):
         log.exception("[Theme Pro] Error changing the schedule")
         return refuse(500, "Failed to save the schedule")
     await say_plan_followed(ask.request.app, plan)
-    return json_answer({"status": "ok", **await asyncio.to_thread(plan_as_told, plan)})
+    return json_answer({"status": "ok", **await asyncio.to_thread(plan_as_told, plan, month_asked(body.get("since"), body.get("until")))})
 
 
-def add_to_plan(plan: dict, body: dict) -> None:
+def keep_theme(entry: dict, body: dict) -> None:
+    """The theme of an entry, in a file of its own. Another theme makes it another
+    entry, so that one that is on now goes off and on again."""
     css, state, sections = body.get("css"), body.get("state"), valid_sections(body.get("sections"))
     if not (css and isinstance(css, str) and sections and is_json_object(state)):
         raise NotPossible("This theme can't be scheduled.")
-    if len(plan["entries"]) >= SCHEDULED_AT_MOST:
-        raise NotPossible(f"The schedule holds {SCHEDULED_AT_MOST} themes at most.")
-    entry = {"id": os.urandom(8).hex(), **cleaned_entry(body, plan["entries"])}
+    entry["id"] = os.urandom(8).hex()
     theme = {"css": css, "sections": sections, "state": without_sections(state), "maker": body.get("maker")}
     write_together([(INSTANCE.file("scheduled", entry["id"]), compact(theme))])
+
+
+def add_to_plan(plan: dict, body: dict) -> None:
+    if len(plan["entries"]) >= SCHEDULED_AT_MOST:
+        raise NotPossible(f"The schedule holds {SCHEDULED_AT_MOST} themes at most.")
+    entry = cleaned_entry(body)
+    keep_theme(entry, body)
     plan["entries"].append(entry)
 
 
@@ -2712,16 +2806,23 @@ def entry_named(plan: dict, body: dict) -> dict:
 
 
 def move_in_plan(plan: dict, body: dict) -> None:
+    """Its times, and its theme if one is sent."""
     entry = entry_named(plan, body)
-    others = [other for other in plan["entries"] if other is not entry]
-    entry.update(cleaned_entry({**body, "name": entry["name"]}, others))
+    new = {"off": entry.get("off"), "color": entry.get("color"), **body}
+    entry.update(cleaned_entry(new if "css" in body else {**new, "name": entry["name"]}, entry))
+    if "css" in body:
+        keep_theme(entry, body)
+
+
+def switch_in_plan(plan: dict, body: dict) -> None:
+    entry_named(plan, body)["off"] = body.get("off") is True
 
 
 def end_in_plan(plan: dict, body: dict) -> None:
-    """One that comes every year is on again next year."""
+    """One that repeats is on again the next time."""
     entry = entry_named(plan, body)
-    if entry["yearly"]:
-        entry["start"], entry["end"] = years_later(entry["start"], 1), years_later(entry["end"], 1)
+    if repeat_of(entry):
+        move_on(entry, time.time())
     else:
         plan["entries"].remove(entry)
 
@@ -2741,6 +2842,7 @@ def forget_in_plan(plan: dict, body: dict) -> None:
 PLAN_CHANGES = {
     "add": add_to_plan,
     "move": move_in_plan,
+    "switch": switch_in_plan,
     "end": end_in_plan,
     "remove": lambda plan, body: plan["entries"].remove(entry_named(plan, body)),
     "back": go_back_in_plan,
@@ -9729,31 +9831,101 @@ html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-discar
 }
 /* A bar above the tabs that asks or says something: about a theme from the Tool
    this function replaced, a change the server didn't take, an admin's own theme, or a newer version */
-/* Scheduled themes */
+/* Scheduled themes: a month, and beside it what comes next or one of them */
 .schedule-sign { font-size: 13px; line-height: 1; }
-.schedule-panel { width: 640px; text-align: left; }
-.schedule-panel .section-title { margin-bottom: 8px; }
-.schedule-panel .modal-scroll { margin: 0 -4px; padding: 0 4px; }  /* room for the ring around a field in use */
-.schedule-note { margin: 0 0 16px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; }
-.schedule-row {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-    margin-bottom: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 0.85rem;
+.schedule-panel { --line: color-mix(in srgb, var(--text-main) 13%, transparent); width: 1120px; height: 760px; padding: 24px; text-align: left; }
+.schedule-parts { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; height: 100%; }
+.schedule-month, .schedule-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.schedule-head { display: flex; align-items: center; gap: 6px; min-height: 34px; margin-bottom: 10px; }
+.schedule-head h3 { flex: 1; margin: 0; color: var(--text-main); font-size: 1.05rem; font-weight: 600; letter-spacing: normal; text-transform: none; }
+.schedule-head .btn:not(.btn-icon) { padding: 6px 14px; font-size: 0.75rem; }
+.schedule-head .is-back svg { rotate: 90deg; }
+.schedule-head .is-next svg { rotate: -90deg; }
+.schedule-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: 6px; color: var(--text-muted); font-size: 0.72rem; }
+.schedule-days span { padding-left: 8px; }
+#schedule-grid {
+    display: grid; flex: 1; grid-auto-rows: minmax(0, 1fr); min-height: 0; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 14px; user-select: none; touch-action: pan-y;
 }
+.schedule-week { display: grid; position: relative; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 0; }
+.schedule-week + .schedule-week { border-top: 1px solid var(--line); }
+.schedule-cell { min-width: 0; }
+.schedule-cell + .schedule-cell { border-left: 1px solid var(--line); }
+.schedule-day { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; height: 100%; padding: 4px 6px; font-size: 0.72rem; cursor: pointer; }
+.schedule-day:hover, .schedule-cell.is-picked .schedule-day { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.schedule-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.schedule-day b { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; font-weight: 500; }
+.schedule-cell.is-other b { color: var(--text-muted); opacity: 0.6; }
+.schedule-cell.is-today b { background: var(--accent-fill); color: white; font-weight: 700; }
+.schedule-day span { color: var(--text-muted); font-size: 0.65rem; line-height: 20px; }
+.schedule-bars { display: grid; position: absolute; inset: 28px 0 0; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 20px; row-gap: 2px; overflow: hidden; pointer-events: none; }
+.schedule-bar {
+    --one: var(--accent);
+    display: flex; align-items: center; gap: 5px; min-width: 0; margin: 0 3px; padding: 0 7px; overflow: hidden; border-radius: 6px;
+    background: color-mix(in srgb, var(--one) 34%, var(--bg-surface));
+    color: var(--text-main); font-size: 0.68rem; font-weight: 600; line-height: 20px; white-space: nowrap; pointer-events: auto; cursor: pointer;
+}
+.schedule-bar:hover { background: color-mix(in srgb, var(--one) 50%, var(--bg-surface)); }
+.schedule-bar::before, .schedule-dot { content: ''; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--one, var(--accent)); }
+.schedule-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.schedule-bar small { flex-shrink: 0; color: var(--text-muted); font-size: inherit; font-weight: 400; }
+.schedule-bar.is-short { background: none; font-weight: 500; }
+.schedule-bar.is-short:hover { background: rgba(128, 128, 128, 0.2); }
+.schedule-bar.goes-on { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.schedule-bar.went-on { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.schedule-bar.is-off { opacity: 0.5; text-decoration: line-through; }
+.schedule-bar.is-draft { outline: 1.5px dashed var(--one); outline-offset: -1.5px; pointer-events: none; }
+
+.schedule-scroll { flex: 1; min-height: 0; margin: -4px -5px 0; padding: 4px 5px 0; overflow-y: auto; scrollbar-width: thin; }
+.schedule-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 0.82rem; }
+.schedule-row:hover { border-color: var(--text-muted); }
 .schedule-row.is-on { border-color: var(--accent); }
-.schedule-when { margin-top: 4px; color: var(--text-muted); font-size: 0.75rem; }
-.schedule-tag { margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); font-size: 0.7rem; font-weight: 700; }
-.schedule-actions { display: flex; gap: 6px; }
-.schedule-actions .owui-code-btn { border: 1px solid var(--border); }
-.schedule-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; }
-.schedule-form label:not(.toggle-label) { display: grid; gap: 6px; min-width: 0; }
-.schedule-form .modal-input { margin: 0; color-scheme: dark; }  /* for the calendar's icon */
-body.light-mode .schedule-form .modal-input { color-scheme: light; }
-.schedule-buttons .btn:disabled { opacity: 0.45; cursor: default; }
-.schedule-theme, .schedule-yearly { grid-column: 1 / -1; }
-#schedule-status { min-height: 1.4em; margin-top: 12px; color: var(--text-muted); font-size: 0.8rem; }
+.schedule-row.is-off button { opacity: 0.6; }
+.schedule-row button { display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 9px; min-width: 0; cursor: pointer; }
+.schedule-row button b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.schedule-row small { grid-column: 2; color: var(--text-muted); font-size: 0.72rem; line-height: 1.45; }
+.schedule-row small.is-now { color: var(--accent-text); font-weight: 600; }
+.schedule-note { margin: 0; padding: 12px 2px; color: var(--text-muted); font-size: 0.76rem; line-height: 1.6; }
+
+#schedule-form { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#schedule-form[hidden], #schedule-coming[hidden], #schedule-form [hidden] { display: none; }
+#schedule-coming { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.schedule-field { display: grid; gap: 5px; margin-bottom: 14px; color: var(--text-muted); font-size: 0.74rem; }
+.schedule-field .modal-input { min-width: 0; margin: 0; padding: 9px 10px; border-radius: 10px; font-size: 0.8rem; color-scheme: dark; }  /* for the calendar's icon */
+body.light-mode .schedule-field .modal-input { color-scheme: light; }
+.schedule-field > div { display: flex; gap: 6px; }
+.schedule-field input[type="date"] { flex: 1; }
+.schedule-field input[type="time"] { flex: none; width: auto; }
+.schedule-form-switch { justify-content: space-between; margin-bottom: 14px; font-size: 0.8rem; }
+#schedule-colors { display: flex; height: 8px; overflow: hidden; border-radius: 4px; }
+#schedule-colors i { flex: 1; }
+.schedule-field > .schedule-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.schedule-weekdays label { position: relative; }
+.schedule-weekdays input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.schedule-weekdays span { display: grid; place-items: center; height: 30px; border: 1px solid var(--line); border-radius: 9px; color: var(--text-main); font-size: 0.72rem; }
+.schedule-weekdays input:checked + span { border-color: transparent; background: var(--accent-fill); color: white; }
+.schedule-weekdays input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+#schedule-says { margin: 0 0 10px; color: var(--text-main); font-size: 0.78rem; line-height: 1.55; }
+#schedule-says small { display: block; margin-top: 4px; color: var(--text-muted); font-size: 0.74rem; }
+#schedule-status { color: var(--text-muted); font-size: 0.76rem; line-height: 1.5; }
 #schedule-status.is-problem { color: var(--warning-text); }
-.schedule-buttons { display: flex; gap: 12px; margin-top: 12px; }
-.schedule-buttons .btn { flex: 1; }
+.schedule-buttons { display: flex; gap: 8px; margin-top: 12px; }
+.schedule-buttons .btn { flex: 1; padding: 8px 10px; }
+@media (max-width: 1000px) {
+    .schedule-panel { height: auto; padding: 18px; }
+    .schedule-parts { grid-template-columns: minmax(0, 1fr); height: auto; }
+    #schedule-grid { flex: none; height: 432px; }
+    .schedule-panel .modal-scroll { margin: 0 -4px; padding: 0 4px; }
+    .schedule-scroll { flex: none; overflow: visible; }
+}
+@media (max-width: 560px) {
+    #schedule-grid { height: 324px; }
+    .schedule-bars { grid-auto-rows: 7px; }
+    .schedule-bar { padding: 0; }
+    .schedule-bar:not(.is-short) { background: var(--one); }
+    .schedule-bar.is-short { justify-content: center; }
+    .schedule-bar > *, .schedule-bar:not(.is-short)::before { display: none; }
+}
 
 .tdp-tool-offer {
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
@@ -11646,13 +11818,16 @@ self.onmessage = (e) =&gt; {
                 </ul>
                 <h4>Scheduled Themes</h4>
                 <p>With <b>Schedule</b> in the header, a theme from the gallery goes on for everyone at a time you choose, such as a holiday, and off again. Then the theme from before comes back by itself. No designer has to be open. Only the instance designer has it.</p>
+                <p>In its month, click a day or drag over several to schedule a theme there. Click a theme to change it, or drag it to other days. Nothing is saved before you press <b>Save</b>. The arrow keys move from day to day, Page Up and Page Down from month to month, and Enter begins a theme on that day.</p>
                 <ul>
                     <li><b>Times</b> are in your browser&rsquo;s time zone and hold for everyone at the same moment. A change takes up to 10 seconds. If the server is down at that time, it catches up when it starts.</li>
-                    <li><b>Every Year</b> repeats it on the same dates. <b>End Now</b> then ends it for this year only.</li>
+                    <li><b>Repeats:</b> every day, on some days of every week, every month or every year. It stays on the clock of the time zone you made it in, so 6 PM is 6 PM in summer too. The 31st is the last day of a shorter month.</li>
+                    <li><b>When two overlap,</b> the rarer one goes on: one that doesn&rsquo;t repeat wins over every year, then every month, every week and every day. Of two alike, the shorter. So a holiday goes on although another theme is there for every evening.</li>
+                    <li><b>The switch</b> beside a theme leaves it out for as long as it is off. <b>End Now</b> ends it before its time. One that repeats is on again the next time.</li>
                     <li><b>If you change the theme meanwhile,</b> your change stays when the time is over. The designer offers to bring back the theme from before, for as long as you don&rsquo;t choose <b>Keep Mine</b> and no other scheduled theme goes on.</li>
-                    <li><b>The schedule keeps the theme as it was when you added it.</b> If you change it in the gallery later, or delete it there, the schedule doesn&rsquo;t follow. Remove it and add it again.</li>
+                    <li><b>The schedule keeps the theme as it was when you added it.</b> If you change it in the gallery later, or delete it there, the schedule doesn&rsquo;t follow. To use the newer one, click it in the schedule and choose it under <b>Theme</b>.</li>
                     <li><b>The Backgrounds tab stays as it is,</b> as when you apply a theme.</li>
-                    <li><b>Limits:</b> one theme at a time, a year at most, and 20 in the schedule.</li>
+                    <li><b>Limits:</b> a year at a time and 20 themes in the schedule. One that repeats has to end before it begins again.</li>
                 </ul>
                 <h4>Preset Galleries</h4>
                 <div class="doc-table-wrap doc-compare">
@@ -12618,7 +12793,7 @@ const Dialog = (() => {
         ...Object.fromEntries([...QUESTIONS, ...NAMES].map(({ id, button }) => [id, button])),
     };
     // Backspace closes the others. Here it may be meant for a text, or for the page
-    const KEEPS_BACKSPACE = ['save-modal', 'rename-modal', 'save-json-edit-modal', 'snapshot-json-edit-modal',
+    const KEEPS_BACKSPACE = ['schedule-modal', 'save-modal', 'rename-modal', 'save-json-edit-modal', 'snapshot-json-edit-modal',
         ...NAMES.map(({ id }) => id), 'ai-consult-modal', 'tab-docs'];
 
     function onKey(event) {
@@ -22314,27 +22489,36 @@ const Personal = (() => {
 SCHEDULE_JS = r"""
 // Scheduled themes: a theme of the gallery goes on at a time and off again, and
 // the server does both (Part 4). Its CSS is made here, as if it were applied now.
+// The server also says when each is on in the month shown, so that only it counts
+// weeks and years.
 const Schedule = (() => {
     'use strict';
-    const { $, html, fill } = Dom;
+    const { $, html, fill, icon } = Dom;
 
     const ADDRESS = CONFIG.base + '/schedule';
     let plan = { entries: [], on: null, kept: null };
-    let moving = null;  // the id of the entry whose times are being changed
+    let month = null, chosen = null;  // the first day of the month shown, and the day the keyboard is at
+    let draft = null;                 // what is in the form: see begin()
+    let asked = 0;
 
     // ── What the server says ──
 
     async function ask(change) {
+        const turn = ++asked;
+        const shown = month ? { since: firstShown() / 1000, until: day(firstShown(), 42) / 1000 } : {};
         let answer;
         try {
-            answer = await Shared.send(ADDRESS, change ? { method: 'POST', byCookie: true, json: change } : { byCookie: true, cache: 'no-store' });
+            answer = await Shared.send(change ? ADDRESS : `${ADDRESS}?${new URLSearchParams(shown)}`, change ? { method: 'POST', byCookie: true, json: { ...change, ...shown } } : { byCookie: true, cache: 'no-store' });
         } catch {
             return 'The server could not be reached.';
         }
         const said = await answer.json().catch(() => null);  // a proxy's page is no JSON
         if (!answer.ok || !Array.isArray(said?.entries)) return said?.error || `The server answered with HTTP ${answer.status}.`;
+        if (turn !== asked) return null;  // a later month is on its way
         plan = said;
+        if (draft?.id && !entryOf(draft.id)) draft = null;
         draw();
+        if ($('schedule-modal')) drawForm();
         return null;
     }
 
@@ -22343,14 +22527,14 @@ const Schedule = (() => {
         const wasOn = plan.on?.id, problem = await ask(change);
         say(problem || '', !!problem);
         if (problem) {
-            if (Dialog.top()?.id !== 'schedule-modal') Dialog.toast(problem);
+            if (Dialog.top()?.id !== 'schedule-modal' || !draft) Dialog.toast(problem);
+            if ($('schedule-modal')) drawList();  // a switch goes back to what it was
             return;
         }
-        moving = null;
         if (Dialog.top()?.id === 'schedule-modal') {
             // The theme just changed, and the designer reloads once no dialog is open
             if (plan.on?.id !== wasOn) Dialog.hide('schedule-modal');
-            else drawForm();
+            else if (draft) leaveForm();
         }
         Dialog.toast(plan.kept && change.do !== 'add' ? 'Its Time Is Over. Your Changes Stay' : done);
     }
@@ -22364,108 +22548,410 @@ const Schedule = (() => {
     // ── Times ──
     // The server keeps seconds since 1970. Here they are in this browser's time zone
 
-    const written = (at) => new Date(at * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-    const inField = (date) => new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    const fromField = (id) => Math.round(new Date($(id).value).getTime() / 1000);  // NaN when nothing is chosen
+    const DAY = 24 * 3600;
+    const date = (at) => new Date(at * 1000);
+    const day = (of, more = 0) => new Date(of.getFullYear(), of.getMonth(), of.getDate() + more);
+    const number = (of) => Date.UTC(of.getFullYear(), of.getMonth(), of.getDate()) / 1000 / DAY;  // of a day, to count with
+    const inField = (of) => new Date(of - of.getTimezoneOffset() * 60000).toISOString().slice(0, 16).split('T');  // day, time
+    const fromField = (text, time = '00:00') => new Date(`${text}T${time}`);
+    const weekday = (of) => (of.getDay() + 6) % 7;  // as the server counts: Monday is 0
+    const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    const inWords = (options) => { const format = new Intl.DateTimeFormat([], options); return (of) => format.format(of); };
+    const minutes = inWords({ timeStyle: 'short' }), hours = inWords({ hour: 'numeric' });
+    const clock = (of) => of.getMinutes() ? minutes(of) : hours(of);  // 6 PM
+    const shortDay = inWords({ month: 'short', day: 'numeric' }), fullDay = inWords({ dateStyle: 'full' });
+    const datedDay = inWords({ dateStyle: 'medium' }), monthName = inWords({ month: 'long', year: 'numeric' });
+    const written = (at) => inWords({ dateStyle: 'medium', timeStyle: 'short' })(date(at));
+    const dayName = (one, how) => inWords({ weekday: how })(new Date(2024, 0, 1 + one));  // that was a Monday
+    const isWholeDays = (start, end) => [start, end].every((one) => one - day(one) === 0);
+    const listed = (words) => new Intl.ListFormat('en').format(words);
+
+    // "Every year, Oct 25 to Oct 31". One that repeats has no year
+    function whenIsIt({ start: from, end: to, repeat, days }) {
+        const start = date(from), end = date(to), whole = isWholeDays(start, end), last = whole ? day(end, -1) : end;
+        const isShort = number(start) === number(last) || to - from < DAY, nameOf = repeat ? shortDay : datedDay;
+        const times = whole ? '' : `${clock(start)} to ${clock(end)}`;
+        if (repeat === 'daily' || (repeat === 'weekly' && isShort)) {
+            const every = repeat === 'daily' || days.length === 7 ? 'Every day' : `Every ${listed((days.length ? days : [weekday(start)]).map((one) => dayName(one, days.length > 2 ? 'short' : 'long')))}`;
+            return times ? `${every}, ${times}` : every;
+        }
+        const whens = {
+            '': isShort ? [nameOf(start), times] : [whole ? `${nameOf(start)} to ${nameOf(last)}` : `${written(from)} to ${written(to)}`],
+            weekly: [`Every week, ${dayName(weekday(start), 'long')} to ${dayName(weekday(last), 'long')}`, times],
+            monthly: [`Every month, day ${start.getDate()}${isShort ? '' : ` to ${last.getDate()}`}`, times],
+            yearly: [`Every year, ${nameOf(start)}${isShort ? '' : ` to ${nameOf(last)}`}`, times],
+        };
+        return whens[repeat].filter(Boolean).join(', ');
+    }
+
+    function inHowLong(at) {
+        const away = number(date(at)) - number(new Date());
+        const [count, unit] = away < 14 ? [away, 'day'] : away < 60 ? [Math.round(away / 7), 'week'] : [Math.round(away / 30.4), 'month'];
+        return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(count, unit);
+    }
 
     // ── The dialog ──
 
-    const DIALOG = html`<div class="control-group modal-panel modal-panel-info modal-panel-tall schedule-panel">
-        <div class="section-title" id="schedule-title">Scheduled Themes</div>
-        <p class="schedule-note">A theme from your gallery goes on for everyone at the time you choose. When its time is over, the theme from before comes back by itself.</p>
-        <div class="modal-scroll">
-            <div id="schedule-list"></div>
-            <div class="schedule-form">
-                <label class="schedule-theme"><span id="schedule-theme-label">Theme</span><select id="schedule-theme" class="modal-input"></select></label>
-                <label>Starts<input type="datetime-local" id="schedule-start" class="modal-input"></label>
-                <label>Ends<input type="datetime-local" id="schedule-end" class="modal-input"></label>
-                <label class="toggle-label schedule-yearly"><input type="checkbox" class="cb-input" id="schedule-yearly"> Every year</label>
+    const REPEATS = { '': 'Doesn’t repeat', daily: 'Every day', weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
+    const field = (label, inside) => html`<label class="schedule-field">${label}${inside}</label>`;
+    const dateAndTime = (label, id) => html`<div class="schedule-field"><span>${label}</span><div><input type="date" id="schedule-${id}-day" class="modal-input" aria-label="${label}: day" required><input type="time" id="schedule-${id}-time" class="modal-input" aria-label="${label}: time" required></div></div>`;
+
+    const DIALOG = html`<div class="control-group modal-panel modal-panel-info modal-panel-tall schedule-panel"><div class="modal-scroll"><div class="schedule-parts">
+        <div class="schedule-month">
+            <div class="schedule-head">
+                <h3 id="schedule-title" aria-live="polite"></h3>
+                <button type="button" class="btn" data-action="schedule-today">Today</button>
+                <button type="button" class="btn btn-icon is-back" data-action="schedule-turn" data-item="-1" aria-label="Previous month">${icon('chevron')}</button>
+                <button type="button" class="btn btn-icon is-next" data-action="schedule-turn" data-item="1" aria-label="Next month">${icon('chevron')}</button>
             </div>
-            <div id="schedule-status" role="status"></div>
+            <div class="schedule-days" aria-hidden="true">${[6, 0, 1, 2, 3, 4, 5].map((one) => html`<span>${dayName(one, 'short')}</span>`)}</div>
+            <div id="schedule-grid"></div>
         </div>
-        <div class="schedule-buttons"><button type="button" class="btn" id="schedule-close">Close</button><button type="button" class="btn btn-primary" id="schedule-add">Add to Schedule</button></div>
-    </div>`;
+        <div class="schedule-side">
+            <div id="schedule-coming">
+                <div class="schedule-head"><h3>Scheduled Themes</h3><button type="button" class="btn btn-primary" id="schedule-new" data-action="schedule-new">New</button></div>
+                <div class="schedule-scroll" id="schedule-list"></div>
+                <div class="schedule-buttons"><button type="button" class="btn" data-dismiss="schedule-modal">Close</button></div>
+            </div>
+            <form id="schedule-form" hidden>
+                <div class="schedule-head"><h3 id="schedule-form-title"></h3></div>
+                <div class="schedule-scroll">
+                    ${field('Theme', html`<select id="schedule-theme" class="modal-input"></select><span id="schedule-colors" aria-hidden="true"></span>`)}
+                    <label class="toggle-label schedule-form-switch">Whole days<input type="checkbox" class="cb-input" id="schedule-whole"></label>
+                    ${dateAndTime('Starts', 'start')}${dateAndTime('Ends', 'end')}
+                    ${field('Repeats', html`<select id="schedule-repeat" class="modal-input">${Object.entries(REPEATS).map(([value, label]) => html`<option value="${value}">${label}</option>`)}</select>`)}
+                    <div class="schedule-field" id="schedule-on-days" role="group" aria-label="On these days"><div class="schedule-weekdays">${[0, 1, 2, 3, 4, 5, 6].map((one) => html`<label><input type="checkbox" value="${one}" aria-label="${dayName(one, 'long')}"><span aria-hidden="true">${dayName(one, 'short').slice(0, 2)}</span></label>`)}</div></div>
+                    <p id="schedule-says"></p>
+                </div>
+                <div id="schedule-status" role="status"></div>
+                <div class="schedule-buttons" id="schedule-more"><button type="button" class="btn btn-danger" data-action="schedule-remove">Remove</button><button type="button" class="btn" id="schedule-end-now" data-action="schedule-end">End Now</button></div>
+                <div class="schedule-buttons"><button type="button" class="btn" data-action="schedule-cancel">Cancel</button><button type="submit" class="btn btn-primary" id="schedule-save"></button></div>
+            </form>
+        </div>
+    </div></div></div>`;
 
     function build() {
         const dialog = document.createElement('div');
         dialog.className = 'modal-overlay';
         dialog.id = 'schedule-modal';
-        for (const [name, value] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-labelledby', 'schedule-title']]) dialog.setAttribute(name, value);
+        for (const [name, value] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Scheduled themes']]) dialog.setAttribute(name, value);
         fill(dialog, DIALOG);
         document.body.append(dialog);
-        $('schedule-close').addEventListener('click', () => {
-            if (!moving) return Dialog.hide(dialog.id);
-            moving = null;
-            drawForm();
+        $('schedule-form').addEventListener('input', edited);
+        $('schedule-form').addEventListener('submit', (event) => { event.preventDefault(); save(); });
+        // Escape leaves the form first, then the dialog
+        dialog.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !draft || event.repeat) return;
+            event.preventDefault();
+            event.stopPropagation();
+            leaveForm();
         });
-        $('schedule-add').addEventListener('click', add);
+        $('schedule-grid').addEventListener('pointerdown', press);
+        $('schedule-grid').addEventListener('keydown', byKey);
+        new ResizeObserver(() => drawMonth()).observe($('schedule-grid'));
     }
 
-    async function open() {
+    function open() {
         if (!$('schedule-modal')) build();
-        moving = null;
-        say('');
+        draft = null;
+        chosen = day(new Date());
+        month = new Date(chosen.getFullYear(), chosen.getMonth());
+        Dialog.show('schedule-modal');
         draw();
         drawForm();
-        Dialog.show('schedule-modal');
+        look();
+    }
+
+    async function look() {
         const problem = await ask();
-        if (problem) say(problem, true);
+        if (problem) Dialog.toast(problem);
     }
 
     function draw() {
         showBar();
         if (!$('schedule-modal')) return;
-        const row = (one) => {
-            const isOn = plan.on?.id === one.id, button = (action, text) => html`<button type="button" class="owui-code-btn" data-action="${action}" data-item="${one.id}" aria-label="${text}: ${one.name}">${text}</button>`;
-            return html`<div class="schedule-row${isOn ? ' is-on' : ''}"><div><b>${one.name}</b>${isOn ? html`<span class="schedule-tag">On now</span>` : ''}${one.yearly ? html`<span class="schedule-tag">Every year</span>` : ''}
-                <div class="schedule-when">${written(one.start)} to ${written(one.end)}</div></div>
-                <div class="schedule-actions">${isOn ? button('schedule-end', 'End Now') : ''}${button('schedule-move', 'Change Times')}${button('schedule-remove', 'Remove')}</div></div>`;
-        };
-        fill($('schedule-list'), plan.entries.length ? html`${plan.entries.map(row)}` : html`<div class="empty-state">Nothing is scheduled.</div>`);
+        drawMonth();
+        drawList();
+    }
+
+    // ── The month ──
+
+    const firstShown = () => day(month, -month.getDay());  // weeks begin on Sunday, as in Open WebUI's calendar
+    const colorOf = ({ color, name }) => color || themeColor(Library.themes.findIndex((theme) => theme.name === name));
+    const themeColor = (place) => {
+        const theme = Library.themes[place];
+        return theme ? Color.toHex(Css.accents(Format.modeIn(theme, 'dark'), 'dark')['--tdp-accent']) : '';
+    };
+
+    // Everything the month shows: from which day to which, longest first
+    function shownTimes() {
+        const all = plan.entries.filter(({ id }) => id !== draft?.id)
+            .flatMap((one) => (plan.times?.[one.id] || []).map(([start, end]) => ({ ...one, start, end, color: colorOf(one) })));
+        const now = draft && drafted();
+        if (now) for (const [start, end] of draftTimes(now)) all.push({ ...now, start, end, name: draftName() || 'New', color: themeColor(draft.theme) || (draft.id && colorOf(entryOf(draft.id))), isDraft: true });
+        return all.map((one) => {
+            const start = date(one.start), end = date(one.end), isShort = one.end - one.start < DAY - 3600 && !isWholeDays(start, end);
+            return { ...one, isShort, from: number(start), to: isShort ? number(start) : number(new Date(end - 1)) };
+        }).sort((a, b) => (b.to - b.from) - (a.to - a.from) || a.start - b.start);
+    }
+
+    // As the server will count them. A month shows no second time of the slower ones
+    function draftTimes({ start, end, repeat, days }) {
+        if (!['daily', 'weekly'].includes(repeat)) return [[start, end]];
+        const first = date(start), last = date(end), to = number(firstShown()) + 42, all = [];
+        const later = (of, more) => Math.round(new Date(of.getFullYear(), of.getMonth(), of.getDate() + more, of.getHours(), of.getMinutes()) / 1000);
+        for (let more = 0; number(first) + more < to; more++) {
+            if (repeat === 'weekly' && !days.includes(weekday(day(first, more)))) continue;
+            all.push([later(first, more), later(last, more)]);
+        }
+        return all;
+    }
+
+    function drawMonth() {
+        const grid = $('schedule-grid');
+        if (!grid?.checkVisibility() || grab?.moved) return;  // while it is dragged on, nothing under the pointer is replaced
+        $('schedule-title').textContent = monthName(month);
+        const first = firstShown(), today = number(new Date()), all = shownTimes(), narrow = matchMedia('(max-width: 560px)').matches;
+        const room = Math.max(1, Math.floor((parseFloat(getComputedStyle(grid).height) / 6 - 28) / (narrow ? 9 : 22)));
+        const weeks = [0, 1, 2, 3, 4, 5].map((week) => {
+            const from = number(day(first, week * 7)), rows = [], hidden = Array(7).fill(0);
+            const bars = all.filter((one) => one.to >= from && one.from < from + 7).map((one) => {
+                const a = Math.max(one.from - from, 0), b = Math.min(one.to - from, 6);
+                let row = rows.findIndex((taken) => !taken.slice(a, b + 1).some(Boolean));
+                if (row < 0) row = rows.push(Array(7).fill(false)) - 1;
+                rows[row].fill(true, a, b + 1);
+                if (row >= room) {
+                    for (let at = a; at <= b; at++) hidden[at]++;
+                    return '';
+                }
+                const looks = [one.isShort && 'is-short', one.off && 'is-off', one.isDraft && 'is-draft', one.from < from && 'went-on', one.to > from + 6 && 'goes-on'].filter(Boolean).join(' ');
+                return html`<div class="schedule-bar ${looks}" style="grid-area:${row + 1} / ${a + 1} / auto / ${b + 2};${one.color ? `--one:${one.color}` : ''}" data-entry="${one.id}" title="${one.name}: ${whenIsIt(one)}">${one.isShort ? html`<small>${clock(date(one.start))}</small>` : ''}<span>${one.name}</span></div>`;
+            });
+            return html`<div class="schedule-week">${[0, 1, 2, 3, 4, 5, 6].map((column) => {
+                const of = day(first, week * 7 + column), at = from + column, names = all.filter((one) => one.from <= at && one.to >= at && !one.isDraft).map(({ name }) => name);
+                return html`<div class="schedule-cell${of.getMonth() === month.getMonth() ? '' : ' is-other'}${at === today ? ' is-today' : ''}" data-item="${inField(of)[0]}"><button type="button" class="plain-button schedule-day" data-control="day" data-action="schedule-day" tabindex="${at === number(chosen) ? 0 : -1}" aria-label="${fullDay(of)}${names.length ? `: ${listed(names)}` : ''}"${at === today ? html` aria-current="date"` : ''}><b>${of.getDate()}</b>${hidden[column] ? html`<span>+${hidden[column]}</span>` : ''}</button></div>`;
+            })}<div class="schedule-bars">${bars}</div></div>`;
+        });
+        fill(grid, html`${weeks}`);
+    }
+
+    // Shows the month of a day, which is then the one the keyboard is at
+    function goTo(of) {
+        const before = +month;
+        chosen = day(of);
+        const first = number(firstShown());
+        if (number(of) < first || number(of) >= first + 42 || of.getMonth() !== month.getMonth()) month = new Date(of.getFullYear(), of.getMonth());
+        drawMonth();
+        if (+month !== before) look();
+    }
+
+    function byKey(event) {
+        const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }, months = { PageUp: -1, PageDown: 1 };
+        if (!(event.key in steps) && !(event.key in months)) return;
+        event.preventDefault();
+        const last = new Date(chosen.getFullYear(), chosen.getMonth() + (months[event.key] || 0) + 1, 0).getDate();
+        goTo(event.key in steps ? day(chosen, steps[event.key]) : new Date(chosen.getFullYear(), chosen.getMonth() + months[event.key], Math.min(chosen.getDate(), last)));
+        $('schedule-grid').querySelector('.schedule-day[tabindex="0"]').focus();
+    }
+
+    // ── The mouse on it ──
+    // A click on a day begins a theme there, and dragging picks more days. A theme
+    // that is dragged gets other days in the form, where nothing is saved yet
+
+    let grab = null;  // { from, to, entry, moved } while a button is down
+    const cellAt = ({ clientX, clientY }) => document.elementsFromPoint(clientX, clientY).find((one) => one.matches('#schedule-grid .schedule-cell'))?.dataset.item;
+
+    function press(event) {
+        const at = cellAt(event);
+        if (event.button || !at) return;
+        grab = { from: at, to: at, entry: event.target.closest('[data-entry]')?.dataset.entry, moved: false };
+        window.addEventListener('pointermove', drag);
+        window.addEventListener('pointerup', letGo);
+        window.addEventListener('pointercancel', letGo);
+    }
+
+    function drag(event) {
+        const at = cellAt(event);
+        if (!at || at === grab.to || event.pointerType === 'touch') return;  // a finger scrolls
+        grab.to = at;
+        grab.moved = true;
+        const [a, b] = picked().map(number);
+        for (const cell of $('schedule-grid').querySelectorAll('.schedule-cell')) {
+            const one = number(fromField(cell.dataset.item));
+            cell.classList.toggle('is-picked', one >= a && one <= b);
+        }
+    }
+
+    // The days under the drag: from one to the other, or where a theme would be
+    function picked() {
+        const from = fromField(grab.from), to = fromField(grab.to), one = entryOf(grab.entry);
+        if (!one) return from < to ? [from, to] : [to, from];
+        const seen = shownTimes().find(({ id, from: a, to: b }) => id === one.id && a <= number(from) && b >= number(from)), by = number(to) - number(from);
+        return seen ? [day(date(seen.start), by), day(date(seen.start), by + seen.to - seen.from)] : [to, to];
+    }
+
+    function letGo(event) {
+        for (const [name, run] of [['pointermove', drag], ['pointerup', letGo], ['pointercancel', letGo]]) window.removeEventListener(name, run);
+        const { from, to, entry, moved } = grab, one = entryOf(entry), [a, b] = picked();
+        // The click that follows a drag begins nothing
+        setTimeout(() => { grab = null; });
+        for (const cell of $('schedule-grid').querySelectorAll('.is-picked')) cell.classList.remove('is-picked');
+        if (event.type === 'pointercancel') return;
+        if (!moved) return void (one && edit(one.id));
+        grab.moved = false;
+        if (from === to) return;
+        if (!one) return begin(a, b);
+        const by = number(fromField(to)) - number(fromField(from));
+        edit(one.id, ['daily', 'weekly'].includes(one.repeat) ? 0 : by);
+    }
+
+    // ── What comes next ──
+
+    function drawList() {
+        const rank = ({ id, off }) => plan.on?.id === id ? 0 : off ? 2 : 1;
+        const rows = [...plan.entries].sort((a, b) => rank(a) - rank(b) || a.start - b.start).map((one) => {
+            const isOn = plan.on?.id === one.id, color = colorOf(one), hasBegun = one.start * 1000 <= Date.now();
+            const next = isOn ? `On now, until ${written(one.end)}` : one.off ? 'Off' : hasBegun ? 'Another theme is on instead' : one.repeat ? `Next: ${inHowLong(one.start)}, ${shortDay(date(one.start))}` : `Starts ${inHowLong(one.start)}`;
+            return html`<div class="schedule-row${isOn ? ' is-on' : ''}${one.off ? ' is-off' : ''}" data-item="${one.id}"><button type="button" class="plain-button" data-control="edit" data-action="schedule-edit"><i class="schedule-dot"${color ? html` style="--one:${color}"` : ''}></i><b>${one.name}</b><small>${whenIsIt(one)}</small><small${isOn ? html` class="is-now"` : ''}>${next}</small></button><input type="checkbox" class="cb-input" data-control="switch" data-action="schedule-switch" aria-label="${one.name}"></div>`;
+        });
+        fill($('schedule-list'), html`${rows}<p class="schedule-note">${rows.length
+            ? 'When two overlap, the rarer one goes on: a holiday wins over a theme for every evening. Of two alike, the shorter.'
+            : 'Give a theme from your gallery a time, and it goes on for everyone by itself. Afterwards the theme from before comes back. Click a day, or drag over several.'}</p>`);
+        for (const box of $('schedule-list').querySelectorAll('.cb-input')) box.checked = !entryOf(box.closest('[data-item]').dataset.item).off;
+    }
+
+    // ── One of them ──
+
+    const entryOf = (id) => plan.entries.find((one) => one.id === id);
+    const draftName = () => draft.theme === null ? (draft.id ? entryOf(draft.id)?.name : '') : Library.themes[draft.theme]?.name || `Theme ${draft.theme + 1}`;
+
+    // The draft as an entry, or null while a field is empty or the end comes first
+    function drafted() {
+        const { whole, startDay, startTime, endDay, endTime, repeat, days } = draft;
+        const start = fromField(startDay, whole ? '00:00' : startTime), end = whole ? day(fromField(endDay), 1) : fromField(endDay, endTime);
+        if (!(start < end)) return null;
+        return { id: draft.id, start: Math.round(start / 1000), end: Math.round(end / 1000), repeat, days: repeat === 'weekly' ? days : [] };
+    }
+
+    function begin(from, to = from) {
+        const startDay = inField(from)[0];
+        draft = { id: null, theme: null, whole: true, startDay, startTime: '18:00', endDay: inField(to)[0], endTime: '18:00', repeat: '', days: [weekday(from)] };
+        openForm(from);
+    }
+
+    function edit(id, by = 0) {
+        const one = entryOf(id);
+        if (!one) return;
+        const start = date(one.start), end = date(one.end), whole = isWholeDays(start, end);
+        const moved = (of) => { const to = new Date(of); to.setDate(to.getDate() + by); return to; };
+        const [startDay, startTime] = inField(moved(start)), [endDay, endTime] = inField(moved(whole ? day(end, -1) : end));
+        draft = { id, theme: null, whole, startDay, startTime: whole ? '18:00' : startTime, endDay, endTime: whole ? '18:00' : endTime, repeat: one.repeat, days: one.days?.length ? [...one.days] : [weekday(start)] };
+        openForm(moved(start));
+    }
+
+    function openForm(of) {
+        const themes = Library.themes.map(({ name }, place) => ({ name: name || `Theme ${place + 1}`, place })).sort((a, b) => a.name.localeCompare(b.name));
+        fill($('schedule-theme'), html`<option value="">${draft.id ? `${entryOf(draft.id).name}, as it is` : themes.length ? 'Choose a theme' : 'Your gallery is empty'}</option>${themes.map(({ name, place }) => html`<option value="${place}">${name}</option>`)}`);
+        $('schedule-theme').value = '';
+        say('');
+        goTo(of);
+        drawForm();
+        $('schedule-theme').focus({ preventScroll: true });
+        if (matchMedia('(max-width: 1000px)').matches) $('schedule-form').scrollIntoView({ block: 'nearest' });
+    }
+
+    function leaveForm() {
+        const { id } = draft;
+        draft = null;
+        drawMonth();
+        drawForm();
+        ($('schedule-list').querySelector(`[data-item="${id}"] button`) || $('schedule-new')).focus({ preventScroll: true });
     }
 
     function drawForm() {
-        const one = plan.entries.find(({ id }) => id === moving), themes = Library.themes;
-        const start = one ? new Date(one.start * 1000) : new Date(Math.ceil(Date.now() / 3600000) * 3600000);
-        const end = one ? new Date(one.end * 1000) : new Date(start.getTime() + 7 * 24 * 3600000);
-        fill($('schedule-theme'), one ? html`<option>${one.name}</option>` : html`${themes.map(({ name }, place) => html`<option value="${place}">${name || `Theme ${place + 1}`}</option>`)}`);
-        $('schedule-theme').disabled = Boolean(one) || !themes.length;
-        $('schedule-start').value = inField(start);
-        $('schedule-end').value = inField(end);
-        $('schedule-yearly').checked = one?.yearly ?? false;
-        $('schedule-add').textContent = one ? 'Save Times' : 'Add to Schedule';
-        $('schedule-add').disabled = !one && !themes.length;
-        $('schedule-close').textContent = one ? 'Cancel' : 'Close';
-        if (!one && !themes.length) say('Save or install a theme first. Your gallery is empty.');
+        $('schedule-form').hidden = !draft;
+        $('schedule-coming').hidden = Boolean(draft);
+        if (!draft) return;
+        const { id, whole, startDay, startTime, endDay, endTime, repeat, days } = draft;
+        $('schedule-form-title').textContent = id ? entryOf(id).name : 'New';
+        $('schedule-save').textContent = id ? 'Save' : 'Add';
+        $('schedule-more').hidden = !id;
+        $('schedule-end-now').hidden = plan.on?.id !== id;
+        $('schedule-whole').checked = whole;
+        for (const [name, value] of [['start-day', startDay], ['start-time', startTime], ['end-day', endDay], ['end-time', endTime], ['repeat', repeat]]) {
+            if ($(`schedule-${name}`).value !== value) $(`schedule-${name}`).value = value;
+        }
+        for (const name of ['start-time', 'end-time']) $(`schedule-${name}`).hidden = $(`schedule-${name}`).disabled = whole;
+        $('schedule-on-days').hidden = repeat !== 'weekly';
+        for (const box of $('schedule-on-days').querySelectorAll('input')) box.checked = days.includes(Number(box.value));
+        const theme = Library.themes[draft.theme ?? -1];
+        fill($('schedule-colors'), theme ? html`${Object.values(Css.variables(theme[Theme.shown])).map((color) => html`<i style="background:${color}"></i>`)}` : html``);
+        fill($('schedule-says'), sayDraft());
+    }
+
+    // The rarer one first, then the shorter, as the server decides (due_now)
+    const rarity = ({ repeat }) => ['', 'yearly', 'monthly', 'weekly', 'daily'].indexOf(repeat);
+    function sayDraft() {
+        const now = drafted();
+        if (!now) return html`It has to end after it starts.`;
+        const other = shownTimes().find((one) => !one.isDraft && !one.off && one.start < now.end && one.end > now.start);
+        const wins = other && (rarity(now) - rarity(other) || (now.end - now.start) - (other.end - other.start)) <= 0;
+        return html`${whenIsIt(now)}.${other ? html`<small>${wins ? html`It goes on instead of <b>${other.name}</b> where the two overlap.` : html`<b>${other.name}</b> goes on instead where the two overlap.`}</small>` : ''}${now.start * 1000 <= Date.now() && now.end * 1000 > Date.now() ? html`<small>It goes on for everyone when you save.</small>` : ''}`;
+    }
+
+    function edited(event) {
+        const before = { ...draft }, { id } = event.target;
+        const place = $('schedule-theme').value;
+        Object.assign(draft, {
+            theme: place === '' ? null : Number(place), whole: $('schedule-whole').checked, repeat: $('schedule-repeat').value,
+            startDay: $('schedule-start-day').value, startTime: $('schedule-start-time').value, endDay: $('schedule-end-day').value, endTime: $('schedule-end-time').value,
+            days: [...$('schedule-on-days').querySelectorAll('input:checked')].map((box) => Number(box.value)),
+        });
+        if (!draft.days.length) draft.days = before.days;  // the last one stays
+        if (id === 'schedule-start-day' && draft.startDay && before.startDay) {  // the end and the weekday go with it
+            const from = fromField(before.startDay), to = fromField(draft.startDay);
+            if (draft.endDay) draft.endDay = inField(day(fromField(draft.endDay), number(to) - number(from)))[0];
+            if (before.days.length === 1 && before.days[0] === weekday(from)) draft.days = [weekday(to)];
+        }
+        // All of every day would be always, so that begins as every night
+        if (draft.repeat === 'daily' && before.repeat !== 'daily') {
+            if (draft.whole) Object.assign(draft, { whole: false, startTime: '18:00', endTime: '06:00' });
+            draft.endDay = draft.startDay;
+        }
+        // 6 PM to 6 AM ends on the next day
+        if (!draft.whole && draft.endDay === draft.startDay && draft.startDay && draft.endTime <= draft.startTime) draft.endDay = inField(day(fromField(draft.startDay), 1))[0];
+        say('');
+        if (id === 'schedule-start-day' && draft.startDay) goTo(fromField(draft.startDay));
+        else drawMonth();
+        drawForm();
     }
 
     // ── Changes ──
 
-    function add() {
-        const times = { start: fromField('schedule-start'), end: fromField('schedule-end'), yearly: $('schedule-yearly').checked };
-        if (!(times.start < times.end)) return say('Choose when it starts, and a later time for its end.', true);
-        if (moving) return send({ do: 'move', id: moving, ...times }, 'Times Changed');
-        const place = Number($('schedule-theme').value), theme = Library.themes[place];
-        if (!theme) return say('Choose a theme.', true);
-        Theme.finishEdits();
-        const modes = Sync.wholeTheme(place), sections = Css.sections(modes), none = Theme.NO_REFS.theme;
-        const state = JSON.stringify({ ...modes, _activeThemeRef: none, _activeCanvasRef: none, _activeCssRef: none, _activeGradientRef: none });
-        const name = theme.name || `Theme ${place + 1}`;
-        send({ do: 'add', name, ...times, css: Css.joined(sections), sections, state, maker: CONFIG.maker }, `${name} Scheduled`);
+    function save() {
+        const now = drafted();
+        if (!now) return say('Choose when it starts, and a later time for its end.', true);
+        if (!draft.id && draft.theme === null) return say(Library.themes.length ? 'Choose a theme.' : 'Save or install a theme first. Your gallery is empty.', true);
+        const { start, end, repeat, days } = now, one = entryOf(draft.id), color = draft.theme === null ? undefined : themeColor(draft.theme);
+        // The same times in another browser stay on the clock they were made for
+        const isSame = one && one.start === start && one.end === end && one.repeat === repeat && String(one.days || []) === String(days);
+        const change = { do: draft.id ? 'move' : 'add', ...(draft.id && { id: draft.id }), start, end, repeat, days, zone: isSame && one.zone ? one.zone : ZONE, ...(color && { color }) };
+        const name = draftName();
+        if (draft.theme !== null) {
+            Theme.finishEdits();
+            const modes = Sync.wholeTheme(draft.theme), sections = Css.sections(modes), none = Theme.NO_REFS.theme;
+            const state = JSON.stringify({ ...modes, _activeThemeRef: none, _activeCanvasRef: none, _activeCssRef: none, _activeGradientRef: none });
+            Object.assign(change, { name, css: Css.joined(sections), sections, state, maker: CONFIG.maker });
+        }
+        send(change, draft.id ? `${name} Saved` : `${name} Scheduled`);
     }
 
-    async function remove(id) {
-        const one = plan.entries.find((entry) => entry.id === id);
+    async function remove() {
+        const one = entryOf(draft?.id);
         if (!one) return;
-        const ends = plan.on?.id === id ? ' It is on now, so the theme from before comes back.' : '';
-        if (await Dialog.confirm('Remove from the Schedule?', `${one.name} stays in your gallery.${ends}`, 'Remove')) send({ do: 'remove', id }, 'Removed from the Schedule');
-    }
-
-    function move(id) {
-        moving = id;
-        say('');
-        drawForm();
-        $('schedule-start').focus();
+        const ends = plan.on?.id === one.id ? ' It is on now, and goes off for everyone.' : '';
+        if (await Dialog.confirm('Remove from the Schedule?', `${one.name} stays in your gallery.${ends}`, 'Remove')) send({ do: 'remove', id: one.id }, 'Removed from the Schedule');
     }
 
     // ── The bar above the tabs ──
@@ -22500,8 +22986,14 @@ const Schedule = (() => {
         if (!button.isConnected) $('json-view-btn').before(button);
         Controls.actions({
             'schedule-open': open,
-            'schedule-end': (id) => send({ do: 'end', id }, 'The Theme from Before Is Back'),
-            'schedule-move': move,
+            'schedule-end': (id) => send({ do: 'end', id: id || draft.id }, 'It Is Over'),
+            'schedule-today': () => goTo(new Date()),
+            'schedule-turn': (by) => goTo(new Date(month.getFullYear(), month.getMonth() + Number(by), 1)),
+            'schedule-day': (of) => { if (!grab?.moved) begin(fromField(of)); },
+            'schedule-new': () => begin(day(new Date(), 1)),
+            'schedule-edit': (id) => edit(id),
+            'schedule-switch': (id, box) => send({ do: 'switch', id, off: !box.checked }, box.checked ? 'Switched On' : 'Switched Off'),
+            'schedule-cancel': leaveForm,
             'schedule-remove': remove,
             'schedule-back': () => send({ do: 'back' }, 'The Theme from Before Is Back'),
             'schedule-keep': () => send({ do: 'keep' }, 'Your Theme Stays'),

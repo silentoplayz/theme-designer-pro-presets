@@ -1254,6 +1254,16 @@ async function clearPlan(admin) {
   await changePlan(admin, { do: 'keep' });
 }
 
+// Its fields, one after the other, as a person fills them
+const fillSchedule = (designer, values) => designer.evaluate((values) => {
+  for (const [name, value] of Object.entries(values)) {
+    const field = document.getElementById('schedule-' + name);
+    if (field.type === 'checkbox') field.checked = value;
+    else field.value = field.tagName === 'SELECT' ? ([...field.options].find((one) => one.text === value) || {}).value ?? value : value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}, values);
+
 test('a theme scheduled in the designer goes on for open pages, and the one from before comes back by itself', async ({ admin }) => {
   await saveTheme(admin, markerTheme('instance', { h: 140, c: 50 }));
   const before = await savedLibrary(admin);
@@ -1269,12 +1279,14 @@ test('a theme scheduled in the designer goes on for open pages, and the one from
     const first = await colorOf();
     await designer.click('#schedule-btn');
     // It has begun, and ends in a few seconds: further than a field of minutes can tell, so the end moves after
-    await designer.evaluate(() => {
-      const field = (ms) => { const d = new Date(Date.now() + ms); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-      document.getElementById('schedule-start').value = field(-120000);
-      document.getElementById('schedule-end').value = field(3600000);
-    });
-    await designer.click('#schedule-add');
+    await designer.click('#schedule-new');
+    await fillSchedule(designer, { theme: 'Winter Lights', whole: false });
+    await fillSchedule(designer, await designer.evaluate(() => {
+      const field = (ms) => { const d = new Date(Date.now() + ms); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16).split('T'); };
+      const [start, end] = [field(-120000), field(3600000)];
+      return { 'start-day': start[0], 'start-time': start[1], 'end-day': end[0], 'end-time': end[1] };
+    }));
+    await designer.click('#schedule-save');
     await waitFor('the winter theme on an open page', async () => await colorOf() !== first || first);
     if (await hueSaved(admin) !== 210) throw new Error('another theme is on: ' + await hueSaved(admin));
     await waitFor('the bar in the designer', async () => /Winter Lights is on by schedule/.test(await designer.textContent('#tdp-schedule').catch(() => '')) || 'no bar', 20000);
@@ -1331,12 +1343,21 @@ test('the schedule refuses what can\'t be, moves a yearly theme on, and goes wit
     await changePlan(admin, { do: 'add', name: 'Nothing', start: seconds(100), end: seconds(200) }, 400);
     await changePlan(admin, { do: 'dance' }, 400);
     let plan = await changePlan(admin, entry('Birthday', 300, { start: seconds(-60), end: seconds(day), yearly: true }));
-    await changePlan(admin, entry('Clash', 1, { start: seconds(3600), end: seconds(2 * day) }), 400);
-    // Next year too, whether or not a leap day lies between
-    await changePlan(admin, entry('Clash next year', 1, { start: seconds(364 * day), end: seconds(367 * day) }), 400);
     const [{ id, start }] = plan.entries;
     if (await hueSaved(admin) !== 300) throw new Error('the birthday isn\'t on');
-    plan = await changePlan(admin, { do: 'end', id });
+    // A rarer one takes its place, and gives it back
+    plan = await changePlan(admin, entry('Party', 60, { start: seconds(-60), end: seconds(2 * day) }));
+    if (await hueSaved(admin) !== 60 || plan.on?.id === id) throw new Error('the birthday goes on instead of the party');
+    const party = plan.on.id;
+    plan = await changePlan(admin, { do: 'switch', id: party, off: true });
+    if (await hueSaved(admin) !== 300 || plan.on?.id !== id) throw new Error('the party is still on after it was switched off');
+    await changePlan(admin, { do: 'switch', id: party, off: false });
+    if (await hueSaved(admin) !== 60) throw new Error('the party isn\'t back');
+    plan = await changePlan(admin, { do: 'remove', id: party });
+    // Another theme at the same times: it is the one on now
+    plan = await changePlan(admin, { ...entry('Birthday', 320, { start, end: plan.entries[0].end, yearly: true }), do: 'move', id });
+    if (await hueSaved(admin) !== 320 || plan.entries.length !== 1) throw new Error('the birthday keeps its old theme');
+    plan = await changePlan(admin, { do: 'end', id: plan.on.id });
     const later = (plan.entries[0].start - start) / day;
     if (![365, 366].includes(later) || plan.on || await hueSaved(admin) !== 140) throw new Error(`a year later: ${later} days, ${JSON.stringify(plan)}`);
     await changePlan(admin, entry('Soon', 200, { start: seconds(-60), end: seconds(3600) }));
@@ -1345,6 +1366,67 @@ test('the schedule refuses what can\'t be, moves a yearly theme on, and goes wit
     if (plan.entries.length || plan.on || plan.kept) throw new Error('left after a Factory Reset: ' + JSON.stringify(plan));
   } finally {
     await clearPlan(admin);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('the month of the schedule: days picked by dragging, a theme dragged to other days, its form, the switch and the keyboard', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { h: 140 }));
+  const before = await savedLibrary(admin);
+  try {
+    await saveLibrary(admin, { snapshots: ['Winter Lights', 'Evening'].map((name) => ({ name, ...JSON.parse(markerTheme('winter', { h: 210, c: 60 }).state) })) });
+    const designer = await openDesigner(admin);
+    await designer.click('#schedule-btn');
+    // Next month, so that all of its days are ahead
+    await designer.click('[data-action="schedule-turn"][data-item="1"]');
+    const month = await designer.evaluate(() => { const now = new Date(); return new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1)).toISOString().slice(0, 8); });
+    // The month is drawn anew with each answer, so an element can be gone for a moment
+    const boxOf = async (locator) => { let box; await waitFor('its place', async () => (box = await locator.boundingBox()) ? true : 'none'); return box; };
+    const at = async (day) => { const box = await boxOf(designer.locator(`.schedule-cell[data-item="${month}${day}"]`)); return [box.x + box.width / 2, box.y + box.height - 4]; };
+    const drag = async (from, to) => { await designer.mouse.move(...from); await designer.mouse.down(); await designer.mouse.move(...to, { steps: 6 }); await designer.mouse.up(); };
+    const days = () => designer.evaluate(() => ['start', 'end'].map((name) => document.getElementById(`schedule-${name}-day`).value.slice(-2)).join('-'));
+    const entries = async () => (await api('GET', PLAN, undefined, admin)).json.entries;
+    const bar = (name) => designer.locator('.schedule-bar', { hasText: name }).first();
+
+    await drag(await at(12), await at(10));
+    if (await days() !== '10-12') throw new Error('dragging picked ' + await days());
+    await fillSchedule(designer, { theme: 'Winter Lights', repeat: 'yearly' });
+    await designer.click('#schedule-save');
+    await waitFor('the theme in the month', async () => await bar('Winter Lights').isVisible() || 'not there');
+    const [winter] = await entries();
+    if (winter.end - winter.start < 2.9 * 86400 || winter.repeat !== 'yearly') throw new Error('saved is ' + JSON.stringify(winter));
+
+    const box = await boxOf(bar('Winter Lights'));
+    await drag([box.x + 12, box.y + 6], await at(17));
+    if (await days() !== '17-19') throw new Error('dragged to the 17th it is on ' + await days());
+    if ((await entries())[0].start !== winter.start) throw new Error('it was saved without a word');
+    await designer.keyboard.press('Escape');
+    if (!await designer.isVisible('#schedule-list')) throw new Error('Escape closed more than the form');
+
+    await designer.click(`.schedule-cell[data-item="${month}04"] button`);
+    await fillSchedule(designer, { theme: 'Evening', repeat: 'daily' });
+    if (!/6 PM to 6 AM/.test(await designer.textContent('#schedule-says'))) throw new Error('every day begins as ' + await designer.textContent('#schedule-says'));
+    if (!/Winter Lights goes on instead/.test(await designer.textContent('#schedule-says'))) {
+      // Said for the time that is chosen, so on a day of both
+      await fillSchedule(designer, { 'start-day': `${month}11` });
+      if (!/Winter Lights goes on instead/.test(await designer.textContent('#schedule-says'))) throw new Error('nothing about the overlap: ' + await designer.textContent('#schedule-says'));
+    }
+    await designer.click('#schedule-save');
+    await waitFor('the second one', async () => (await entries()).length === 2 || 'one');
+    const row = designer.locator('.schedule-row', { hasText: 'Evening' });
+    await row.locator('.cb-input').click();
+    await waitFor('the switch', async () => (await entries()).find(({ name }) => name === 'Evening').off || 'on');
+
+    await designer.focus(`.schedule-cell[data-item="${month}15"] button`);
+    await designer.click('#schedule-title');
+    await designer.evaluate((day) => document.querySelector(`.schedule-cell[data-item="${day}"] button`).focus(), `${month}15`);
+    await designer.keyboard.press('Enter');
+    if (await days() !== '15-15') throw new Error('Enter on the 15th begins ' + await days());
+    await designer.keyboard.press('Escape');
+    if (designer.errors.length) throw new Error('page errors: ' + designer.errors.join('; '));
+  } finally {
+    await clearPlan(admin);
+    await saveLibrary(admin, before);
     await saveTheme(admin, markerTheme('instance'));
   }
 });
