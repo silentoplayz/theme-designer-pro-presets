@@ -614,7 +614,11 @@ test('the AI Consultant asks the model chosen from the list in its setting, else
     if (chosen.json?.model !== STUB) throw new Error('the chosen model wasn\'t asked: ' + chosen.status + ' ' + JSON.stringify(chosen.json));
     // One that is gone still shows as the choice
     await setValves(admin, { ai_consultant_model: 'a-model-that-is-gone' });
-    options = await offered();
+    // Open WebUI answers before the function has the new setting
+    for (const start = Date.now(); Date.now() - start < 5000; await new Promise((r) => setTimeout(r, 100))) {
+      options = await offered();
+      if (label(options, 'a-model-that-is-gone')) break;
+    }
     if (label(options, 'a-model-that-is-gone') !== 'a-model-that-is-gone (not available)') throw new Error('the choice went missing: ' + JSON.stringify(options));
     if (!label(options, STUB)) throw new Error('the other models went missing: ' + JSON.stringify(options));
   } finally {

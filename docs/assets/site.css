@@ -41,8 +41,8 @@
   --r-sm: 10px;
   --r-pill: 999px;
 
-  --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font: 'Geist', 'Geist Stand-in', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Instrument Serif', 'Instrument Serif Stand-in', 'Iowan Old Style', Georgia, serif;
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --max: 1200px;
@@ -2519,6 +2519,8 @@ iframe { color-scheme: normal; }
 
 /* Tables, code and boxes take all the room there is. Lines of text stay short enough to read */
 .doc-body > :is(p, ul, ol, blockquote:not(.doc-alert)), .doc-body :is(.doc-alert, details) > :is(p, ul, ol) { max-width: 900px; }
+/* Room for a page before its text is here, so that the footer doesn't jump away */
+#doc-content { min-height: 100vh; }
 .doc-body { color: var(--text-2); font-size: 0.97rem; line-height: 1.7; outline: none; }
 .doc-body > * + * { margin-top: 1em; }
 .doc-body h1, .doc-body h2, .doc-body h3, .doc-body h4 { position: relative; color: var(--text); line-height: 1.25; letter-spacing: -0.01em; }
