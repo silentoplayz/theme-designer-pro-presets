@@ -743,6 +743,7 @@ class Tools:
             border: none;
             display: block;
             background: #09090b;
+            color-scheme: normal;
             transform: scale({scale});
             transform-origin: 0 0;
         }}
@@ -771,6 +772,12 @@ class Tools:
         ></iframe>
     </div>
     <script>
+        // As in the card below: with another color-scheme than the frame's, this page gets an opaque background
+        try {{
+            document.documentElement.style.colorScheme = getComputedStyle(window.frameElement).colorScheme;
+        }} catch (e) {{
+            document.documentElement.style.colorScheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }}
         // Without that setting, this frame has no origin, so the browser
         // sends the designer no sign-in and it could only show an error.
         if (window.origin === 'null') {{
@@ -804,7 +811,7 @@ CARD_HTML = r"""<!DOCTYPE html>
 <title>Theme</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-/* No color-scheme: one that differs from the chat's gives the frame an opaque background */
+/* The color-scheme is set below: one that differs from the frame's gives it an opaque background */
 :root { --fg: #ececec; --muted: #9b9b9b; --line: rgb(255 255 255 / .09); --card: rgb(255 255 255 / .035); --chip: rgb(255 255 255 / .07); --chip-hover: rgb(255 255 255 / .12); --ok: #22a06b; }
 html.light { --fg: #171717; --muted: #6b6b6b; --line: rgb(0 0 0 / .09); --card: rgb(0 0 0 / .02); --chip: rgb(0 0 0 / .05); --chip-hover: rgb(0 0 0 / .09); --ok: #1a7f52; }
 body { background: transparent; font: 13px/1.4 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); padding: 2px; }
@@ -911,6 +918,11 @@ button:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
     catch (e) { return !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches; }
   })();
   if (!parentDark) document.documentElement.classList.add('light');
+  // Since 0.14.1 Open WebUI gives the frame a color-scheme. A page with another one gets an opaque background
+  document.documentElement.style.colorScheme = (function () {
+    try { return getComputedStyle(window.frameElement).colorScheme; }
+    catch (e) { return parentDark ? 'dark' : 'light'; }
+  })();
   var target = D.mode && D.mode !== 'all' ? D.mode : (parentDark ? 'dark' : 'light');
   var shown = target === 'oled' ? 'dark' : target === 'her' ? 'light' : target;
 

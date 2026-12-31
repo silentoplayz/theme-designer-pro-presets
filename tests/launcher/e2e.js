@@ -125,6 +125,9 @@ async function setUp() {
     const sub = await card.locator('#sub').textContent();
     assert(/^Your theme · Koi Pond · glass$/.test(sub), sub);
     assert.equal(designerFrames(page).length, 0, 'the designer must not open');
+    // With two different ones the browser puts white behind the card, and its text is white
+    const schemes = await card.evaluate(() => [frameElement, document.documentElement].map((el) => getComputedStyle(el).colorScheme));
+    assert.equal(schemes[1], schemes[0], 'the color-scheme of the card and of its frame');
     const data = await cardData(card); const theme = JSON.parse(data.theme);
     assert(theme.dark.canvasEnabled && /Koi Pond/.test(theme.dark.canvasScript));
     assert(theme.dark.customCssEnabled && theme.light.customCssEnabled && theme.oled.l === 0 && theme.light.l === 20);

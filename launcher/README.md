@@ -107,6 +107,7 @@ A theme from a chat changes nothing until you press **Apply** on its card. **App
 
 Security fixes, please update.
 
+- **The card can be read in dark mode again.** On Open WebUI 0.14.1 and later it was white, with a white name and a white **Preview** button.
 - **The card shows the colors the theme gets.** For a theme with a lightness of 21 to 30, the preview was lighter than what **Apply** then gave you. The preview of Light had a gray page where Open WebUI's is white, and animations in it were told that gray.
 - **The animation of a theme for everyone runs in the app only, not on the sign-in page.** The designer starts new themes that way too, because a hostile script on the sign-in page could read a password. To show it there too, open the designer's **Canvas FX** tab and set **Shows on** to **App + sign-in**, or to **Sign-in only**. Themes you applied before stay as they are.
 - **Animations from your own catalog run isolated**, like those a model writes. One that needs the page no longer works, and applying them needs Theme Designer Pro 1.18.0. Nothing changes for the default catalog.
