@@ -12,11 +12,13 @@
     name: 'gradient',
     css: `
 @property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@property --owui-gradient-dx { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@property --owui-gradient-dy { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --owui-gradient-flow { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes tdp-preview-gradient-shift {
-  0%, 100% { --owui-gradient-turn: -20deg; --owui-gradient-dx: -6%; --owui-gradient-dy: 6%; }
-  50% { --owui-gradient-turn: 20deg; --owui-gradient-dx: 6%; --owui-gradient-dy: -6%; }
+  from { --owui-gradient-turn: 0deg; --owui-gradient-flow: 0%; }
+  to { --owui-gradient-turn: 360deg; --owui-gradient-flow: 200%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes tdp-preview-gradient-shift { to { --owui-gradient-turn: 0deg; --owui-gradient-flow: 0%; } }
 }
 /* The Gradient tab, at the designer's own sizes, which UI Scale leaves alone */
 .gb-tab { --gb-deep: var(--color-base-900); --gb-surface: var(--color-base-850); --gb-raised: var(--color-base-800); --gb-line: var(--color-base-800); --gb-text: var(--color-base-50); --gb-muted: var(--color-base-400); --gb-panel: rgb(0 0 0 / 0.45); --gb-row: var(--gb-deep); --gb-card: var(--gb-deep); --gb-track: #000; --gb-soft: rgb(255 255 255 / 0.1); --gb-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--gb-text); font-size: 16px; }
@@ -106,7 +108,8 @@
 .gb-tab .gb-base .gb-swatch { width: 34px; height: 34px; }
 .gb-tab .gb-sliders { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .gb-tab .gb-slider { flex: 1 1 calc(50% - 12px); min-width: 0; }
-.gb-tab .gb-slider[data-for="gradientAnimationSpeed"] { flex-basis: 100%; margin-top: 24px; }
+.gb-tab .gb-motion { margin-top: 20px; }
+.gb-tab .gb-motion .gb-sliders { margin-top: 16px; }
 .gb-tab .gb-slider .field-label { display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--gb-muted); font-size: 16.8px; font-weight: 600; line-height: 20px; user-select: none; }
 .gb-tab .gb-slider output { color: var(--td-accent); font-family: var(--gb-mono); font-weight: 700; }
 .gb-tab input[type="range"] { appearance: none; flex: 1; display: block; width: 100%; min-width: 0; height: 16px; margin: 0; background: transparent; cursor: pointer; }
@@ -188,6 +191,9 @@
         gradientIntensity: amount(100, 0, 100),
         gradientAnimation: toggle,
         gradientAnimationSpeed: amount(8, 2, 30),
+        gradientAnimationStyle: choice('drift', 'flow', 'spin', 'breathe'),
+        gradientAnimationRange: amount(50, 10, 100),
+        gradientAnimationReverse: toggle,
         gradientRadialPosX: amount(50, 0, 100),
         gradientRadialPosY: amount(50, 0, 100),
         gradientRadialShape: choice('ellipse', 'circle'),
@@ -205,6 +211,7 @@
       const fromPreset = (g) => clean({
         gradientEnabled: true, gradientType: g.type, gradientAngle: g.angle, gradientStops: g.stops, gradientIntensity: g.intensity,
         gradientAnimation: g.animation ?? g.animated, gradientAnimationSpeed: g.speed,
+        gradientAnimationStyle: g.motion, gradientAnimationRange: g.range, gradientAnimationReverse: g.reverse,
         gradientRadialPosX: g.radialPosX, gradientRadialPosY: g.radialPosY, gradientRadialShape: g.radialShape, gradientRadialSize: g.radialSize,
         gradientMeshPoints: g.meshPoints, gradientMeshBgColor: g.meshBgColor,
       });
@@ -229,6 +236,7 @@
       // For a link: what differs from a new gradient, under one letter each, and the colors in a row
       const LETTERS = {
         gradientEnabled: 'o', gradientType: 't', gradientAngle: 'a', gradientStops: 's', gradientIntensity: 'i', gradientAnimation: 'm', gradientAnimationSpeed: 'v',
+        gradientAnimationStyle: 'w', gradientAnimationRange: 'g', gradientAnimationReverse: 'u',
         gradientRadialPosX: 'x', gradientRadialPosY: 'y', gradientRadialShape: 'r', gradientRadialSize: 'z', gradientMeshPoints: 'p', gradientMeshBgColor: 'b',
       };
       const IN_A_ROW = { gradientStops: ['color', 'position'], gradientMeshPoints: ['color', 'x', 'y', 'spread'] };
@@ -260,12 +268,56 @@
         if (!(pct < 100)) return color;
         return `color-mix(in oklab, ${color} ${pct}%, ${behind})`;
       }
-      // An animated gradient sways around its layout through custom properties the keyframes move
-      function at(value, animated, axis, i) {
-        if (!animated) return `${value}%`;
-        const sign = (axis === 'x' ? i % 2 : (i >> 1) % 2) ? '-' : '+';
-        return `calc(${value}% ${sign} var(--owui-gradient-d${axis}, 0%))`;
+      // Animate, as in the designer
+      // One round of the clock takes --owui-gradient-turn from 0 to 360 degrees. Whatever
+      // follows whole turns of it is at its end where it began, so nothing jumps or turns back.
+      const wave = (turns, ahead = 0) => `sin(var(--owui-gradient-turn, 0deg)${turns === 1 ? '' : ` * ${turns}`}${ahead ? ` + ${ahead}deg` : ''})`;
+      const tenth = (n) => Math.round(n * 10) / 10;
+      const swayed = (value, unit, ...parts) => `calc(${value}${unit}${parts.map(([by, of]) => ` + ${tenth(by)}${unit} * ${of}`).join('')})`;
+
+      // Where the center of a radial gradient or the point `i` of a mesh is. `range` is Range, 10 to 100
+      function placeOf(style, isMesh, range, x, y, i = 0) {
+        const own = i * 137 % 360;  // far from the points before and after it
+        let across = null, down = null;
+        if (style === 'drift') {
+          across = [[range * 0.3, wave(1, own)], [range * 0.15, wave(2, own * 2 % 360)]];
+          down = [[range * 0.3, wave(1, (own + 70) % 360)], [range * 0.15, wave(3, own)]];
+        } else if (style === 'flow' && isMesh) {  // like floats when a wave goes through
+          const ahead = Math.round(x * 3.6 + y * 1.8) % 360;
+          across = [[range * 0.3, wave(1, (ahead + 90) % 360)]];
+          down = [[range * 0.5, wave(1, ahead)]];
+        } else if (style === 'spin' && isMesh) {  // all of them around the middle of the page
+          across = [[x - 50, wave(1, 90)], [50 - y, wave(1)]];
+          down = [[x - 50, wave(1)], [y - 50, wave(1, 90)]];
+          x = y = 50;
+        } else if (style === 'spin') {
+          across = [[range * 0.5, wave(1, 90)]];
+          down = [[range * 0.5, wave(1)]];
+        }
+        return across ? `${swayed(x, '%', ...across)} ${swayed(y, '%', ...down)}` : `${x}% ${y}%`;
       }
+
+      // The stops of a gradient in motion, sorted ones as { color, position }. A stream of
+      // them goes there and back, so that it can repeat without a seam
+      function stopsOf(style, type, range, stops) {
+        if (style === 'flow' && type !== 'conic') {
+          const back = [...stops].reverse().map(({ color, position }) => ({ color, position: 200 - position }));
+          const all = [{ color: stops[0].color, position: 0 }, ...stops, ...back, { color: stops[0].color, position: 200 }];
+          return all.map(({ color, position }) => `${color} calc(${position}% + var(--owui-gradient-flow, 0%))`).join(', ');
+        }
+        return stops.map(({ color, position }) => {
+          const by = style === 'drift' ? [range * 0.3, wave(2)]
+            : style === 'breathe' ? [(type === 'radial' ? position : position - 50) * range * 0.008, wave(1)] : null;
+          return `${color} ${by && by[0] ? swayed(position, '%', by) : `${position}%`}`;
+        }).join(', ');
+      }
+      const angleOf = (style, type, range, angle) => style === 'drift' ? swayed(angle, 'deg', [range * 0.7, wave(1)])
+        : style === 'spin' || (style === 'flow' && type === 'conic') ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
+      const spreadOf = (style, range, spread, i) => style === 'breathe' ? swayed(spread, '%', [spread * range * 0.008, wave(1, i * 137 % 360)]) : `${spread}%`;
+      const repeats = (style, type) => style === 'flow' && type !== 'conic' ? 'repeating-' : '';
+      // Range is for the motions that go only so far, Reverse for those that go round
+      const hasRange = (style, type) => style === 'drift' || style === 'breathe' || (style === 'flow' && type === 'mesh') || (style === 'spin' && type === 'radial');
+      const hasReverse = (style) => style === 'flow' || style === 'spin';
 
       // What lies over a gradient is tinted with its dark end (a mesh's base color,
       // or the darkest stop), so that the gradient shines through: the sidebar at
@@ -297,35 +349,38 @@
         const intensity = firstOf(g.intensity, g.gradientIntensity, 100);
         const faded = (color) => strengthColor(color, intensity, backdrop(!light));
         const animated = !!(g.animation || g.gradientAnimation || g.animated);
-        const speed = firstOf(g.speed, g.gradientAnimationSpeed, 8);
+        const speed = FIELDS.gradientAnimationSpeed.read(firstOf(g.speed, g.gradientAnimationSpeed)) * 3;
+        const style = animated ? FIELDS.gradientAnimationStyle.read(firstOf(g.motion, g.gradientAnimationStyle)) : '';
+        const range = FIELDS.gradientAnimationRange.read(firstOf(g.range, g.gradientAnimationRange));
+        const timing = `tdp-preview-gradient-shift ${speed}s linear infinite${firstOf(g.reverse, g.gradientAnimationReverse) && hasReverse(style) ? ' reverse' : ''}`;
 
         if (type === 'mesh') {
           const points = g.meshPoints || g.gradientMeshPoints || [];
           if (points.length < 2) return null;
           const base = g.meshBgColor || g.gradientMeshBgColor || '#0a0a12';
           const image = points
-            .map((p, i) => `radial-gradient(at ${at(p.x, animated, 'x', i)} ${at(p.y, animated, 'y', i)}, ${faded(p.color)} 0%, transparent ${p.spread}%)`)
+            .map((p, i) => `radial-gradient(at ${placeOf(style, true, range, p.x, p.y, i)}, ${faded(p.color)} 0%, transparent ${spreadOf(style, range, p.spread, i)})`)
             .join(', ');
-          return { background: faded(base), backgroundImage: image, animated, speed, ...overGradient(base, intensity, light) };
+          return { background: faded(base), backgroundImage: image, animated, speed, timing, ...overGradient(base, intensity, light) };
         }
 
         const stops = g.stops || g.gradientStops || [];
         if (stops.length < 2) return null;
         const inOrder = [...stops].sort((a, b) => (a.position || 0) - (b.position || 0));
-        const colors = inOrder.map((s) => `${faded(s.color)} ${s.position || 0}%`).join(', ');
+        const colors = stopsOf(style, type, range, inOrder.map((s) => ({ color: faded(s.color), position: s.position || 0 })));
         let image;
         if (type === 'radial') {
           const shape = firstOf(g.radialShape, g.gradientRadialShape, 'ellipse');
           const size = firstOf(g.radialSize, g.gradientRadialSize, 'farthest-corner');
           const x = firstOf(g.radialPosX, g.gradientRadialPosX, 50);
           const y = firstOf(g.radialPosY, g.gradientRadialPosY, 50);
-          image = `radial-gradient(${shape} ${size} at ${at(x, animated, 'x', 0)} ${at(y, animated, 'y', 0)}, ${colors})`;
+          image = `${repeats(style, type)}radial-gradient(${shape} ${size} at ${placeOf(style, false, range, x, y)}, ${colors})`;
         } else {
           const angle = firstOf(g.angle, g.gradientAngle, 135);
-          const direction = animated ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
-          image = type === 'conic' ? `conic-gradient(from ${direction}, ${colors})` : `linear-gradient(${direction}, ${colors})`;
+          const direction = angleOf(style, type, range, angle);
+          image = type === 'conic' ? `conic-gradient(from ${direction}, ${colors})` : `${repeats(style, type)}linear-gradient(${direction}, ${colors})`;
         }
-        return { background: null, backgroundImage: image, animated, speed, ...overGradient(darkestStop(inOrder), intensity, light) };
+        return { background: null, backgroundImage: image, animated, speed, timing, ...overGradient(darkestStop(inOrder), intensity, light) };
       }
       // The same, but null when a page shows none of it: at a Strength of 0
       const layers = (g, light) => (Number(firstOf(g.intensity, g.gradientIntensity, 100)) <= 0 ? null : drawn(g, light));
@@ -340,7 +395,7 @@
           length = now;
         };
       }
-      const motion = ({ animated, speed }) => (animated ? `animation: tdp-preview-gradient-shift ${speed}s ease-in-out infinite;` : '');
+      const motion = ({ animated, timing }) => (animated ? `animation: ${timing};` : '');
       // The rules of the mock's page with these layers behind it, and none for null
       const css = (look) => (!look ? '' : `body { ${look.background ? `background-color: ${look.background} !important;` : ''} background-image: ${look.backgroundImage} !important; background-attachment: fixed !important; ${motion(look)} }
 .app, main, main nav, .set-panel { background: transparent !important; }
@@ -370,7 +425,9 @@
       const FEWEST = 2;   // without two nothing is drawn, and none can be removed
       const TYPES = [['linear', 'Linear'], ['radial', 'Radial'], ['mesh', 'Mesh']];
       const SIZES = [['farthest-corner', 'Farthest Corner'], ['closest-side', 'Closest Side'], ['farthest-side', 'Farthest Side'], ['closest-corner', 'Closest Corner']];
-      const UNITS = { gradientAngle: '°', gradientIntensity: '%', gradientAnimationSpeed: 's' };
+      const UNITS = { gradientAngle: '°', gradientIntensity: '%', gradientAnimationSpeed: 's', gradientAnimationRange: '%' };
+      const reads = (field, value) => Math.round(field === 'gradientAnimationSpeed' ? value * 3 : value) + UNITS[field];
+      const MOTIONS = [['drift', 'Drift'], ['flow', 'Flow'], ['spin', 'Spin'], ['breathe', 'Breathe']];
       const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       // What it begins with when it is turned on without colors
       const FIRST_STOPS = [{ color: '#0f0c29', position: 0 }, { color: '#302b63', position: 50 }, { color: '#24243e', position: 100 }];
@@ -402,7 +459,7 @@
         const switchOf = (field, label) => `<label class="switch gb-switch"><input type="checkbox" data-set="${field}"><span class="switch-ui" aria-hidden="true"></span><span>${label}</span></label>`;
         const switches = `<div class="gb-switches">${switchOf('gradientEnabled', 'Enabled')}${switchOf('gradientAnimation', 'Animate')}</div>`;
         const choiceOf = (field, name, cls, choices) => `<div class="seg gb-choice ${cls}" role="group" aria-label="${name}">${choices.map(([value, label]) => `<button type="button" data-choice="${field}" value="${value}">${label}</button>`).join('')}</div>`;
-        const slider = (field, name) => `<label class="field gb-slider" data-for="${field}"><span class="field-label"><span data-start="${field}" title="Double-click to reset to ${FIELDS[field].start}${UNITS[field]}">${name}</span> <output></output></span><input class="range" type="range" data-set="${field}" min="${FIELDS[field].lo}" max="${FIELDS[field].hi}" aria-label="${name}"></label>`;
+        const slider = (field, name) => `<label class="field gb-slider" data-for="${field}"><span class="field-label"><span data-start="${field}" title="Double-click to reset to ${reads(field, FIELDS[field].start)}">${name}</span> <output></output></span><input class="range" type="range" data-set="${field}" min="${FIELDS[field].lo}" max="${FIELDS[field].hi}" aria-label="${name}"></label>`;
         const head = (name, counts) => `<span>${name}</span>${counts ? `<span class="fx-settings-count gb-count" data-count="${counts}"></span>` : ''}`;
         const section = (name, cls, body, { open = true, counts = '' } = {}) => (folds
           ? `<details class="fx-settings gb-part ${cls}"${open ? ' open' : ''}><summary>${head(name, counts)}</summary><div class="fx-settings-body">${body}</div></details>`
@@ -420,7 +477,7 @@
           look: folds ? '<div class="gb-look"><div class="gb-bar"></div></div>' : section('Preview', 'gb-look', '<div class="gb-bar"></div>'),
           points: folds ? '' : section('Color stops', 'gb-points', colorList('points'), { counts: 'points' }),
           stops: section('Color stops', 'gb-colors', `<div>${colorList('stops')}</div>`, { counts: 'stops' }),
-          controls: (folds ? (_, body) => body : (_, body) => section('', 'gb-more', body))('Controls', `<div class="gb-sliders">${slider('gradientAngle', 'Gradient Direction')}${slider('gradientIntensity', 'Strength')}${slider('gradientAnimationSpeed', 'Animation Speed')}</div>`),
+          controls: (folds ? (_, body) => body : (_, body) => section('', 'gb-more', body))('Controls', `<div class="gb-sliders">${slider('gradientAngle', 'Gradient Direction')}${slider('gradientIntensity', 'Strength')}</div><div class="gb-motion"><div class="gb-head"><span>Motion</span>${switchOf('gradientAnimationReverse', 'Reverse')}</div>${choiceOf('gradientAnimationStyle', 'Motion', 'seg-wide gb-types', MOTIONS)}<div class="gb-sliders">${slider('gradientAnimationSpeed', 'Duration')}${slider('gradientAnimationRange', 'Range')}</div></div>`),
           actions: section(folds ? 'Quick actions' : '', 'gb-more', `<div class="gb-actions">${[['reverse', '⇄ Reverse', 'Turn the colors around'], ['distribute', '⫶ Distribute', 'Space the colors evenly'], ['random', '✦ Random', 'Make a random gradient'], ['reset', '⟲ Reset', 'Turn the gradient off and clear it'], ['transfer', '⇌ Transfer Colors', 'Copy these colors to the other types']].map(([does, label, tip]) => `<button type="button" class="chip" data-do="${does}" title="${tip}">${label}</button>`).join('')}</div>
             <div class="gb-transfer" hidden><div>Transfer colors from <b></b> to:</div><div class="gb-targets">${TYPES.map(([value, label]) => `<label><input type="checkbox" value="${value}"> ${label}</label>`).join('')}</div><div class="gb-send"><button type="button" class="chip" data-do="transfer">Cancel</button><button type="button" class="chip" data-do="send">Transfer</button></div></div>`, { open: false }),
         };
@@ -444,18 +501,22 @@
         };
 
         function draw() {
-          const { gradientType: type, gradientEnabled: on, gradientAnimation: moves } = data, isMesh = type === 'mesh', isRadial = type === 'radial';
+          const { gradientType: type, gradientEnabled: on, gradientAnimation: moves, gradientAnimationStyle: style } = data, isMesh = type === 'mesh', isRadial = type === 'radial';
           for (const input of all('[data-set]')) {
             const value = data[input.dataset.set];
             if (input.type === 'checkbox') { input.checked = value; continue; }
             if (Number(input.value) !== value) input.value = value;
-            text(input.parentNode.querySelector('output'), Math.round(value) + UNITS[input.dataset.set]);
+            text(input.parentNode.querySelector('output'), reads(input.dataset.set, value));
           }
           find('[data-set="gradientAnimation"]').parentNode.classList.toggle('off', !on);
           for (const button of all('[data-choice]')) put(button, 'aria-pressed', button.value === data[button.dataset.choice]);
-          for (const [css, shows] of [['.gb-radial', isRadial], ['.gb-net', isMesh], ...(folds ? [] : [['.gb-points', isMesh]]), ['.gb-look', !isMesh], ['.gb-colors', !isMesh], ['[data-for="gradientAngle"]', !isMesh && !isRadial], ['[data-for="gradientAnimationSpeed"]', moves]]) find(css).hidden = !shows;
+          for (const [css, shows] of [['.gb-radial', isRadial], ['.gb-net', isMesh], ...(folds ? [] : [['.gb-points', isMesh]]), ['.gb-look', !isMesh], ['.gb-colors', !isMesh], ['[data-for="gradientAngle"]', !isMesh && !isRadial], ['.gb-motion', moves], ['[data-for="gradientAnimationRange"]', hasRange(style, type)]]) find(css).hidden = !shows;
+          find('[data-set="gradientAnimationReverse"]').parentNode.hidden = !hasReverse(style);
           const look = drawn(folds ? inStrip({ ...data, gradientAnimation: false }) : { ...data, gradientAnimation: false }, light);
-          paint(find('.gb-bar'), isMesh ? null : look);
+          // The preview moves as the page does, the pads that one works on stand still
+          const moving = moves && !isMesh ? drawn(folds ? inStrip(data) : data, light) : null, bar = find('.gb-bar');
+          paint(bar, isMesh ? null : moving || look);
+          if (bar.style.animation !== (moving ? moving.timing : '')) bar.style.animation = moving ? moving.timing : '';
           find('.gb-bar').classList.toggle('empty', !look);
           for (const name of ['stops', 'points']) drawRows(name);
           for (const place of all('[data-count]')) text(place, `${data[LISTS[place.dataset.count].field].length}/${MOST}${folds ? '' : ' ' + place.dataset.count}`);

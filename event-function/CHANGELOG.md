@@ -11,12 +11,13 @@ The designer has a new layout that uses the whole window. Your themes, gallery a
 - **In a large enough window, the page no longer scrolls.** What a tab starts with stays in view, and galleries and long lists scroll in themselves. Community Themes shares the Themes tab with your gallery half and half, and Core Palette shows its four parts beside each other. This starts at a designer 1000 pixels wide and 940 high. In a smaller one the page scrolls as before.
 - **The Core Palette tab has a new design.** The twelve steps are large color fields, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
 - **The Gradient tab shows the gradient beside its settings,** in a large preview that turns with the direction. Before, it was a thin strip and you had to scroll. A long list of colors scrolls in itself, so the sliders and buttons stay in view.
+- **Animated gradients really move.** Until now a gradient swayed a little to one side and back. Now there are four motions that loop without turning back: **Drift** lets the colors wander, **Flow** streams them across the page, **Spin** turns them round, and **Breathe** lets them swell and shrink. With them come Duration, Range and Reverse, and the preview moves too. Themes and presets that were animated before drift now, a third as fast as they swayed. For people whose system asks for less motion, the gradient stands still.
 - **Surfaces shows its layers in two columns.**
 - **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
 - **The CSS and Canvas FX editors grow with your code**, up to about half of the tab, or more where the presets leave room.
 - **Switches, labels and buttons on all tabs have larger text.**
 
-If you updated to 1.31.0 on December 31, you may have some of these new designs already.
+If you updated to 1.31.0 on December 31, you may have some of these new designs already. The motions came a few hours after the first 1.32.0, so if you have that one, paste the file once more.
 
 ## 1.31.0 (2026-12-30)
 

@@ -81,7 +81,10 @@ The accents, set or generated, color nothing by themselves unless `accentsInApp`
 | `gradientMeshBgColor` | CSS color | `#0a0a12` | The color behind a mesh gradient's points |
 | `gradientIntensity` | number, 0 to 100 | 100 | Strength: how strongly the gradient shows, in percent. Below 100 each color, a mesh's base color too, fades toward the mode's background |
 | `gradientAnimation` | boolean | false | Whether the gradient moves |
-| `gradientAnimationSpeed` | number, 2 to 30 | 8 | Seconds for one cycle of the movement |
+| `gradientAnimationSpeed` | number, 2 to 30 | 8 | A third of the seconds that one round of the motion takes |
+| `gradientAnimationStyle` | `drift`, `flow`, `spin` or `breathe` | `drift` | How the gradient moves |
+| `gradientAnimationRange` | number, 10 to 100 | 50 | How far it moves. For drift and breathe, flow of a mesh and spin of a radial gradient |
+| `gradientAnimationReverse` | boolean | false | Flow and spin the other way |
 
 ### Surfaces
 

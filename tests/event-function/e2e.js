@@ -12782,8 +12782,9 @@ test('no tab makes the page scroll in a window with room: what is at its end scr
       await page.setViewportSize({ width, height });
       for (const [tab, ends] of Object.entries(ENDS)) {
         await open(tab);
-        for (const type of tab === 'bg' ? ['linear', 'radial', 'mesh'] : ['']) {
-          if (type) await page.click(`[data-gtype="${type}"]`);
+        for (const type of tab === 'bg' ? ['linear', 'radial', 'mesh', 'mesh in motion', 'radial in motion', 'linear in motion'] : ['']) {
+          if (type) await page.click(`[data-gtype="${type.split(' ')[0]}"]`);
+          if (type) await page.$eval('#toggle-gradient-animation', (e, on) => { if (e.checked !== on) e.click(); }, type.endsWith('motion'));
           if (await over() > 0) throw new Error(`${tab} ${type} at ${width} × ${height} is ${await over()} px too high`);
         }
         for (const id of ends) if (!await scrolls(id)) throw new Error(`${id} doesn't scroll at ${width} × ${height}`);
@@ -12795,6 +12796,47 @@ test('no tab makes the page scroll in a window with room: what is at its end scr
     await page.setViewportSize({ width: 1400, height: 800 });
     await open('lch');
     if (await over() <= 0) throw new Error('in a low window Core Palette is cut off');
+  });
+});
+
+test('each motion of a gradient moves the page, ends where it began, and has just the controls it uses', async ({ admin }) => {
+  const stops = [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }];
+  const points = [{ color: '#ff0000', x: 20, y: 30, spread: 40 }, { color: '#0000ff', x: 80, y: 70, spread: 40 }];
+  await inDesigner(admin, { flags: { gradientEnabled: true, gradientAnimation: true, gradientType: 'linear', gradientStops: stops, gradientMeshPoints: points } }, async (page) => {
+    await page.click('#tab-btn-bg');
+    const shown = () => page.evaluate(() => ['gradient-range-row', 'gradient-reverse-label'].map((id) => document.getElementById(id).offsetHeight > 0).join());
+    // Range and Reverse, for linear, radial and mesh
+    const CONTROLS = { drift: ['true,false', 'true,false', 'true,false'], flow: ['false,true', 'false,true', 'true,true'], spin: ['false,true', 'true,true', 'false,true'], breathe: ['true,false', 'true,false', 'true,false'] };
+    for (const [motion, wanted] of Object.entries(CONTROLS)) {
+      await page.click(`[data-motion="${motion}"]`);
+      for (const [i, type] of ['linear', 'radial', 'mesh'].entries()) {
+        await page.click(`[data-gtype="${type}"]`);
+        if (await shown() !== wanted[i]) throw new Error(`${type} ${motion}: Range and Reverse are ${await shown()}, not ${wanted[i]}`);
+        const seen = await page.evaluate(() => {
+          const box = document.createElement('div'), data = Theme.now.modes[Theme.shown];
+          box.style.backgroundImage = Css.gradientImage(data, true);
+          if (!box.style.backgroundImage) return ['not taken by the browser'];
+          box.style.animation = Css.motion(data)[0].slice('animation: '.length);
+          document.body.append(box);
+          const [clock] = box.getAnimations();
+          clock.pause();
+          const { duration } = clock.effect.getTiming();
+          const at = (share) => { clock.currentTime = duration * share; const { backgroundImage } = getComputedStyle(box); return backgroundImage; };
+          const all = [at(0), at(0.2), at(0.45), at(0.7)];
+          box.remove();
+          return all;
+        });
+        if (new Set(seen).size !== 4) throw new Error(`${type} ${motion} stands still: ${seen.join(' | ').slice(0, 400)}`);
+      }
+    }
+    await page.click('[data-gtype="linear"]');
+    await page.click('[data-motion="flow"]');
+    await page.click('label:has(#toggle-gradient-reverse)');
+    const preview = await page.$eval('#gradient-preview-bar', (e) => [e.getAnimations().length, getComputedStyle(e).animationDirection].join());
+    if (preview !== '1,reverse') throw new Error('the preview: ' + preview);
+    await waitFor('the motion saved', async () => { const { dark } = await savedState(admin); return (dark.gradientAnimationStyle === 'flow' && dark.gradientAnimationReverse === true) || JSON.stringify([dark.gradientAnimationStyle, dark.gradientAnimationReverse]); });
+    const css = (await api('GET', ROUTE + '/theme.css', undefined, admin)).text;
+    if (!/animation: owui-gradient-shift 24s linear infinite reverse/.test(css) || !css.includes('repeating-linear-gradient(')) throw new Error('the CSS for pages lacks the motion');
   });
 });
 

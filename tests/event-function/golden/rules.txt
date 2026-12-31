@@ -460,7 +460,7 @@ Security Warning1 of these update changes custom CSS, which is applied instance-
 "Gradient" -> "Linear gradient, Mesh gradient"
 
 #=# [I-215] applying a gradient preset stored before presets were checked
-{"name": "a", "stops": [{"color": "red; } body { background: url(https://h.test/x)", "position": 0}, {"color": "#123456", "position": "100%"}], "angle": "1deg; }"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#123456", "position": 0}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+{"name": "a", "stops": [{"color": "red; } body { background: url(https://h.test/x)", "position": 0}, {"color": "#123456", "position": "100%"}], "angle": "1deg; }"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#123456", "position": 0}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "overrides": {}, "locks": {}} ->
   | 
   | /*[OWUI_GRADIENT_START]*/
   | /* System Gradient Background */
@@ -486,7 +486,7 @@ Security Warning1 of these update changes custom CSS, which is applied instance-
   | }
   | /*[OWUI_GRADIENT_END]*/
   | 
-{"name": "b", "type": "radial", "radialShape": "circle; }", "radialSize": "huge", "radialPosX": "red; } body { background: url(https://h.test/x)", "stops": [null, {"color": "url(x)"}, {"color": "#000", "position": 1000000000}], "intensity": "x", "speed": 5000} -> {"gradientEnabled": true, "gradientType": "radial", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#000", "position": 100}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 30, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+{"name": "b", "type": "radial", "radialShape": "circle; }", "radialSize": "huge", "radialPosX": "red; } body { background: url(https://h.test/x)", "stops": [null, {"color": "url(x)"}, {"color": "#000", "position": 1000000000}], "intensity": "x", "speed": 5000} -> {"gradientEnabled": true, "gradientType": "radial", "gradientAngle": 135, "gradientStops": [{"color": "#000000", "position": 0}, {"color": "#000", "position": 100}], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 30, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "overrides": {}, "locks": {}} ->
   | 
   | /*[OWUI_GRADIENT_START]*/
   | /* System Gradient Background */
@@ -512,7 +512,7 @@ Security Warning1 of these update changes custom CSS, which is applied instance-
   | }
   | /*[OWUI_GRADIENT_END]*/
   | 
-{"name": "c", "type": "mesh", "meshBgColor": "red; } body { background: url(https://h.test/x)", "meshPoints": [{"color": "red; } body { background: url(https://h.test/x)", "x": "red; } body { background: url(https://h.test/x)", "y": 5, "spread": 99}, 7, {"color": "#fff"}]} -> {"gradientEnabled": true, "gradientType": "mesh", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [{"color": "#000000", "x": 50, "y": 5, "spread": 99}, {"color": "#fff", "x": 50, "y": 50, "spread": 50}], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} ->
+{"name": "c", "type": "mesh", "meshBgColor": "red; } body { background: url(https://h.test/x)", "meshPoints": [{"color": "red; } body { background: url(https://h.test/x)", "x": "red; } body { background: url(https://h.test/x)", "y": 5, "spread": 99}, 7, {"color": "#fff"}]} -> {"gradientEnabled": true, "gradientType": "mesh", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [{"color": "#000000", "x": 50, "y": 5, "spread": 99}, {"color": "#fff", "x": 50, "y": 50, "spread": 50}], "gradientMeshBgColor": "#0a0a12", "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "overrides": {}, "locks": {}} ->
   | 
   | /*[OWUI_GRADIENT_START]*/
   | /* Mesh Gradient Background */
@@ -539,8 +539,8 @@ Security Warning1 of these update changes custom CSS, which is applied instance-
   | }
   | /*[OWUI_GRADIENT_END]*/
   | 
-{"name": "d", "type": "spiral", "stops": "x", "meshPoints": {}} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} -> ""
-{"name": "e"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "overrides": {}, "locks": {}} -> ""
+{"name": "d", "type": "spiral", "stops": "x", "meshPoints": {}} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "overrides": {}, "locks": {}} -> ""
+{"name": "e"} -> {"gradientEnabled": true, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientAnimation": false, "gradientIntensity": 100, "gradientAnimationSpeed": 8, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "overrides": {}, "locks": {}} -> ""
 
 #=# [I-218] Allowed Import Domains over every remote read
 "https://example.com/a.json" -> "direct" -> "read; asked https://example.com/a.json"

@@ -211,7 +211,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     if (!layers) return;
     if (layers.background) el.style.backgroundColor = layers.background;
     el.style.backgroundImage = layers.backgroundImage;
-    if (layers.animated) el.style.animation = `tdp-preview-gradient-shift ${layers.speed}s ease-in-out infinite`;
+    if (layers.animated) el.style.animation = layers.timing;
   }
 
   // ---- Canvas FX engine (Worker-only, mirrors the designer's protocol) ----

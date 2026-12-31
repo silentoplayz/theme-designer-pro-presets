@@ -54,7 +54,22 @@
       "type": "number",
       "minimum": 2,
       "maximum": 30,
-      "description": "Seconds per animation cycle"
+      "description": "A third of the seconds that one round of the motion takes"
+    },
+    "motion": {
+      "type": "string",
+      "enum": ["drift", "flow", "spin", "breathe"],
+      "description": "How it moves; drift where nothing is said"
+    },
+    "range": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 100,
+      "description": "How far it moves, in percent"
+    },
+    "reverse": {
+      "type": "boolean",
+      "description": "Whether flow and spin go the other way"
     },
     "radialPosX": {
       "type": "number",

@@ -7337,6 +7337,10 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
 .gradient-part:not([style*="none"]) ~ .gradient-part { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
 .gradient-part .slider-row { margin-bottom: 0; }
 .gradient-count { font-size: 0.85rem; color: var(--text-muted); }
+#gradient-motion { margin-top: 20px; }
+.gradient-motion-head { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-bottom: 8px; }
+.gradient-motion-sliders { display: flex; gap: 24px; margin-top: 16px; }
+.gradient-motion-sliders > div { flex: 1; min-width: 0; }
 .gradient-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @container (min-width: 1000px) {
     .gradient-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
@@ -7662,6 +7666,16 @@ body.light-mode .bg-view { --shade: var(--color-base-0, #ffffff); --low: 0.95%; 
     .gradient-stops-list { max-height: clamp(130px, 40vh - 215px, 400px); }
     .mesh-stops-list { max-height: clamp(150px, 45vh - 215px, 400px); }
     #mesh-editor-pad { height: clamp(160px, 45vh - 230px, 360px); }
+
+    /* Its motion in one row, and as much less of the list */
+    #gradient-motion:not([style*="none"]) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 0 24px; align-items: end; margin-top: 14px; }
+    .gradient-motion-head { grid-column: 1 / -1; }
+    .gradient-motion-sliders { margin-top: 0; }
+    .gradient-motion-sliders .slider-row { gap: 10px; }
+    #tab-bg:has(#gradient-motion:not([style*="none"])) {
+        .gradient-stops-list { max-height: clamp(96px, 40vh - 295px, 320px); }
+        .mesh-stops-list { max-height: clamp(96px, 45vh - 320px, 320px); }
+    }
 
     #tab-surfaces > .control-group { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 320px; }
     #tab-surfaces > .control-group > * { flex-shrink: 0; }
@@ -8744,7 +8758,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 <div>Gradient Background</div>
                 <div class="flex-center">
                     <label class="toggle-label" data-tooltip="Enable gradient background for this mode"><input type="checkbox" id="toggle-gradient-bg" class="cb-input"> Enabled</label>
-                    <label class="toggle-label" data-tooltip="Slowly sway the gradient around the layout you set, in a loop"><input type="checkbox" id="toggle-gradient-animation" class="cb-input"> Animate</label>
+                    <label class="toggle-label" data-tooltip="Set the gradient in motion, in an endless loop"><input type="checkbox" id="toggle-gradient-animation" class="cb-input"> Animate</label>
                     <div class="toggle-label auth-where" data-tooltip="Gradient for this mode can show in the app, on the Login/Signup pages, or both" data-shows-on="gradient"></div>
                 </div>
             </div>
@@ -8837,8 +8851,21 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <div class="slider-row" id="gradient-angle-row" data-slider="gradient-angle"></div>
                         <div class="slider-row" data-slider="gradient-intensity"></div>
                     </div>
-                    <div id="gradient-speed-row-wrapper">
-                        <div class="slider-row" id="gradient-speed-row" style="margin-top: 24px; display: none;" data-slider="gradient-speed"></div>
+                    <div id="gradient-motion" style="display: none;">
+                        <div class="gradient-motion-head">
+                            <div class="sub-label">Motion</div>
+                            <label class="toggle-label" id="gradient-reverse-label" data-tooltip="Move the other way"><input type="checkbox" id="toggle-gradient-reverse" class="cb-input"> Reverse</label>
+                        </div>
+                        <div class="gradient-type-pills" id="gradient-motion-pills" role="group" aria-label="Motion">
+                            <button class="gradient-type-pill" data-motion="drift" data-tooltip="The colors wander, each on its own way">Drift</button>
+                            <button class="gradient-type-pill" data-motion="flow" data-tooltip="The colors stream across the page">Flow</button>
+                            <button class="gradient-type-pill" data-motion="spin" data-tooltip="It turns all the way round">Spin</button>
+                            <button class="gradient-type-pill" data-motion="breathe" data-tooltip="The colors swell and shrink">Breathe</button>
+                        </div>
+                        <div class="gradient-motion-sliders">
+                            <div class="slider-row" id="gradient-speed-row" data-slider="gradient-speed"></div>
+                            <div class="slider-row" id="gradient-range-row" data-slider="gradient-range"></div>
+                        </div>
                     </div>
                 </div>
                 <div class="gradient-part">
@@ -10302,7 +10329,7 @@ self.onmessage = (e) =&gt; {
                             <li><b>Buttons below the sliders:</b> <b>Reverse</b> flips the stop order, <b>Distribute</b> spaces the stops evenly, and <b>Transfer Colors</b> copies the current colors to the other gradient types. On a mesh, Reverse mirrors the points through the center and Distribute lays them out on an even grid. A linear or radial gradient takes up to 16 stops, and each stop has a duplicate button beside its remove button.</li>
                             <li><b>Direction (Linear):</b> A slider controls the gradient angle (0° to 360°). Double-click the label to reset to the default 135°.</li>
                             <li><b>Strength:</b> A slider sets how strongly the gradient shows (0 to 100%). Below 100% each color, a mesh&rsquo;s base color too, fades toward the mode&rsquo;s background. At 100% the colors show exactly as picked, and at 0% it is as if there were no gradient. The sidebar, which lets the gradient through, fades back to its own color the same way. Double-click to reset to 100%.</li>
-                            <li><b>Animate Gradient:</b> Enable a looping animation that sways the gradient around the layout you set, so every color stays on screen: a linear or conic gradient&rsquo;s direction swings 20&deg; each way, a radial gradient&rsquo;s center drifts, and each mesh point drifts near where you placed it, neighbors in opposite directions. An additional speed slider (2 to 30 seconds, 8 by default) sets how long one sway takes. Browsers without CSS <code>@property</code> show the gradient still.</li>
+                            <li><b>Animate:</b> Sets the gradient in motion, in an endless loop. <b>Drift</b> lets the colors wander, each point of a mesh on its own way. <b>Flow</b> streams them across the page, <b>Spin</b> turns them all the way round, and <b>Breathe</b> lets them swell and shrink. <b>Duration</b> sets how long one round takes, <b>Range</b> how far a motion goes, and <b>Reverse</b> turns Flow and Spin around. The preview moves too. For people whose system asks for less motion, and in browsers without CSS <code>@property</code>, the gradient stands still.</li>
                             <li><b>Enabled Toggle:</b> Turn the gradient on/off without losing your stop configuration.</li>
                             <li><b>Shows on:</b> Controls whether the gradient appears in the app, on Login/Signup screens too (the default), or on those screens only. The <b>Enable Auth Page Theming</b> valve hides it and sets it to <b>App</b>.</li>
                             <li><b>Reset / Random:</b> <b>Reset</b> turns the gradient off and returns every gradient setting to its default. <b>Random</b> gives it random colors and a random direction. A gradient that is on keeps its type; otherwise the type is random too.</li>
@@ -10514,7 +10541,7 @@ self.onmessage = (e) =&gt; {
                             <tr><td><span class="doc-code-inline">Tab</span></td><td>In a gallery, reaches each card (Enter or Space applies it, as a click does) and then the card&rsquo;s own buttons (Edit, Overwrite, Delete, Export); a card&rsquo;s buttons show while one of them has keyboard focus. A toolbar&rsquo;s search box is in the Tab order only while it is open, and a button&rsquo;s tooltip shows while it has keyboard focus</td></tr>
                             <tr><td><span class="doc-code-inline">Arrow keys</span>, <span class="doc-code-inline">Home</span></td><td>Move the radial gradient&rsquo;s center (Shift for bigger steps); Home recenters it</td></tr>
                             <tr><td><span class="doc-code-inline">Arrow keys</span>, <span class="doc-code-inline">Delete</span>, <span class="doc-code-inline">Tab</span></td><td>With the mesh pad focused: move the selected point (Shift for 5 steps), remove it with Delete or Backspace (a mesh keeps 2 points), or switch points with Tab and Shift+Tab, which leave the pad after the last point or before the first</td></tr>
-                            <tr><td><span class="doc-code-inline">Double-click</span> slider label</td><td>Reset the Hue, Chroma, Lightness, Gradient Direction, Strength, Animation Speed or a Surfaces slider to its default; on the Accent Colors label, set all three accents back to automatic</td></tr>
+                            <tr><td><span class="doc-code-inline">Double-click</span> slider label</td><td>Reset the Hue, Chroma, Lightness, Gradient Direction, Strength, Duration, Range or a Surfaces slider to its default; on the Accent Colors label, set all three accents back to automatic</td></tr>
                             <tr><td><span class="doc-code-inline">Double-click</span> on a gradient pad</td><td>On the radial pad, recenter it; on a mesh point, remove it</td></tr>
                             <tr><td><span class="doc-code-inline">Escape</span></td><td>Close the Documentation panel</td></tr>
                         </tbody>
@@ -11560,7 +11587,10 @@ const Controls = (() => {
         paletteSlider('l', 'Lightness', (v) => `${Math.round(v)}%`),
         slider('gradient-angle', 'gradientAngle', 'Gradient Direction', '°', { name: 'Gradient direction' }),
         slider('gradient-intensity', 'gradientIntensity', 'Strength', '%', { tip: 'How strongly the gradient shows over the background. Double-click to reset to 100%' }),
-        slider('gradient-speed', 'gradientAnimationSpeed', 'Animation Speed', 's', { name: 'Animation speed' }),
+        slider('gradient-speed', 'gradientAnimationSpeed', 'Duration', 's', {
+            name: 'Duration of one round', show: (v) => `${v * 3}s`, tip: 'How long one round takes: longer is calmer. Double-click to reset to 24s',
+        }),
+        slider('gradient-range', 'gradientAnimationRange', 'Range', '%', { name: 'Range of the motion', tip: 'How far it moves. Double-click to reset to 50%' }),
         ...Format.SURFACE_LAYERS.flatMap(surfaceSliders),
     ];
     const startOf = ({ field }) => field === 'l' ? Format.defaultLightness(Theme.shown) : Format.FIELDS[field].start;
@@ -11925,7 +11955,10 @@ const Format = (() => {
         gradientRadialSize: choice('gradient', 'farthest-corner', ['closest-side', 'closest-corner', 'farthest-side', 'farthest-corner']),
         gradientMeshPoints: list('gradient', (p) => point(p)),
         gradientMeshBgColor: { part: 'gradient', start: '#0a0a12', read: (v) => token(v, '#0a0a12') },
-        gradientAnimationSpeed: amount('gradient', 8, 2, 30),  // at 0 it would stand still
+        gradientAnimationSpeed: amount('gradient', 8, 2, 30),  // a third of the seconds one round takes
+        gradientAnimationStyle: choice('gradient', 'drift', ['drift', 'flow', 'spin', 'breathe']),
+        gradientAnimationRange: amount('gradient', 50, 10, 100),
+        gradientAnimationReverse: toggle('gradient', false),
         gradientShowAuth: toggle('auth', true), themeShowAuth: toggle('auth', true),
         customCssShowAuth: toggle('auth', true), canvasShowAuth: toggle('auth', true),
         themeAuthOnly: toggle('auth', false), customCssAuthOnly: toggle('auth', false),
@@ -12104,6 +12137,7 @@ const Format = (() => {
     // What a gradient preset calls the settings of a mode
     const PRESET_FIELDS = {
         type: 'gradientType', angle: 'gradientAngle', intensity: 'gradientIntensity', animation: 'gradientAnimation', speed: 'gradientAnimationSpeed',
+        motion: 'gradientAnimationStyle', range: 'gradientAnimationRange', reverse: 'gradientAnimationReverse',
         radialPosX: 'gradientRadialPosX', radialPosY: 'gradientRadialPosY', radialShape: 'gradientRadialShape', radialSize: 'gradientRadialSize',
         meshBgColor: 'gradientMeshBgColor',
     };
@@ -13006,47 +13040,94 @@ const Css = (() => {
     }
     const meshBase = (data, isDark) => fadedColor(data, word(data, 'gradientMeshBgColor'), isDark);
 
-    // Animate moves a gradient around the layout that was set, and never past
-    // the page: a direction swings, a center and each point of a mesh drift.
-    // The offsets are registered, or they couldn't be animated; a browser that
-    // doesn't know @property shows the gradient still.
+    // Animate. docs/assets/mock/gradient.js has the same functions for the website.
+    // The clock is registered, or it couldn't be animated; a browser that doesn't
+    // know @property shows the gradient still, and so does one asked for less motion.
     const MOTION = `
 @property --owui-gradient-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@property --owui-gradient-dx { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-@property --owui-gradient-dy { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --owui-gradient-flow { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes owui-gradient-shift {
-  0%, 100% { --owui-gradient-turn: -20deg; --owui-gradient-dx: -6%; --owui-gradient-dy: 6%; }
-  50% { --owui-gradient-turn: 20deg; --owui-gradient-dx: 6%; --owui-gradient-dy: -6%; }
+  from { --owui-gradient-turn: 0deg; --owui-gradient-flow: 0%; }
+  to { --owui-gradient-turn: 360deg; --owui-gradient-flow: 200%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes owui-gradient-shift { to { --owui-gradient-turn: 0deg; --owui-gradient-flow: 0%; } }
 }
 `;
-    const direction = (degrees, moves) => moves ? `calc(${degrees}deg + var(--owui-gradient-turn, 0deg))` : `${degrees}deg`;
-    const place = (x, y, moves, i = 0) => !moves ? `${x}% ${y}%`
-        // Points side by side drift in opposite directions
-        : `calc(${x}% ${i % 2 ? '-' : '+'} var(--owui-gradient-dx, 0%)) calc(${y}% ${(i >> 1) % 2 ? '-' : '+'} var(--owui-gradient-dy, 0%))`;
+    // One round of the clock takes --owui-gradient-turn from 0 to 360 degrees. Whatever
+    // follows whole turns of it is at its end where it began, so nothing jumps or turns back.
+    const wave = (turns, ahead = 0) => `sin(var(--owui-gradient-turn, 0deg)${turns === 1 ? '' : ` * ${turns}`}${ahead ? ` + ${ahead}deg` : ''})`;
+    const tenth = (n) => Math.round(n * 10) / 10;
+    const swayed = (value, unit, ...parts) => `calc(${value}${unit}${parts.map(([by, of]) => ` + ${tenth(by)}${unit} * ${of}`).join('')})`;
+
+    // Where the center of a radial gradient or the point `i` of a mesh is. `range` is Range, 10 to 100
+    function placeOf(style, isMesh, range, x, y, i = 0) {
+        const own = i * 137 % 360;  // far from the points before and after it
+        let across = null, down = null;
+        if (style === 'drift') {
+            across = [[range * 0.3, wave(1, own)], [range * 0.15, wave(2, own * 2 % 360)]];
+            down = [[range * 0.3, wave(1, (own + 70) % 360)], [range * 0.15, wave(3, own)]];
+        } else if (style === 'flow' && isMesh) {  // like floats when a wave goes through
+            const ahead = Math.round(x * 3.6 + y * 1.8) % 360;
+            across = [[range * 0.3, wave(1, (ahead + 90) % 360)]];
+            down = [[range * 0.5, wave(1, ahead)]];
+        } else if (style === 'spin' && isMesh) {  // all of them around the middle of the page
+            across = [[x - 50, wave(1, 90)], [50 - y, wave(1)]];
+            down = [[x - 50, wave(1)], [y - 50, wave(1, 90)]];
+            x = y = 50;
+        } else if (style === 'spin') {
+            across = [[range * 0.5, wave(1, 90)]];
+            down = [[range * 0.5, wave(1)]];
+        }
+        return across ? `${swayed(x, '%', ...across)} ${swayed(y, '%', ...down)}` : `${x}% ${y}%`;
+    }
+
+    // The stops of a gradient in motion, sorted ones as { color, position }. A stream of
+    // them goes there and back, so that it can repeat without a seam
+    function stopsOf(style, type, range, stops) {
+        if (style === 'flow' && type !== 'conic') {
+            const back = [...stops].reverse().map(({ color, position }) => ({ color, position: 200 - position }));
+            const all = [{ color: stops[0].color, position: 0 }, ...stops, ...back, { color: stops[0].color, position: 200 }];
+            return all.map(({ color, position }) => `${color} calc(${position}% + var(--owui-gradient-flow, 0%))`).join(', ');
+        }
+        return stops.map(({ color, position }) => {
+            const by = style === 'drift' ? [range * 0.3, wave(2)]
+                : style === 'breathe' ? [(type === 'radial' ? position : position - 50) * range * 0.008, wave(1)] : null;
+            return `${color} ${by && by[0] ? swayed(position, '%', by) : `${position}%`}`;
+        }).join(', ');
+    }
+    const angleOf = (style, type, range, angle) => style === 'drift' ? swayed(angle, 'deg', [range * 0.7, wave(1)])
+        : style === 'spin' || (style === 'flow' && type === 'conic') ? `calc(${angle}deg + var(--owui-gradient-turn, 0deg))` : `${angle}deg`;
+    const spreadOf = (style, range, spread, i) => style === 'breathe' ? swayed(spread, '%', [spread * range * 0.008, wave(1, i * 137 % 360)]) : `${spread}%`;
+    const repeats = (style, type) => style === 'flow' && type !== 'conic' ? 'repeating-' : '';
+    // Range is for the motions that go only so far, Reverse for those that go round
+    const hasRange = (style, type) => style === 'drift' || style === 'breathe' || (style === 'flow' && type === 'mesh') || (style === 'spin' && type === 'radial');
+    const hasReverse = (style) => style === 'flow' || style === 'spin';
 
     const byPosition = (stops) => [...stops].sort((a, b) => a.position - b.position);
 
+    const styleOf = (data) => FIELDS.gradientAnimationStyle.read(data.gradientAnimationStyle);
     // An animation goes with it, wherever the gradient is drawn
     const motion = (data) => data.gradientAnimation
-        ? [`animation: owui-gradient-shift ${FIELDS.gradientAnimationSpeed.read(data.gradientAnimationSpeed)}s ease-in-out infinite`] : [];
+        ? [`animation: owui-gradient-shift ${FIELDS.gradientAnimationSpeed.read(data.gradientAnimationSpeed) * 3}s linear infinite${data.gradientAnimationReverse === true && hasReverse(styleOf(data)) ? ' reverse' : ''}`] : [];
 
     // The gradient itself, as background-image takes it. What one works on in the
     // builder is `still`, and a strip draws a linear one at an `angle` that fits its shape.
     function gradientImage(data, isDark, { still = false, angle = setting(data, 'gradientAngle') } = {}) {
-        const moves = !still && !!data.gradientAnimation;
+        const style = !still && data.gradientAnimation ? styleOf(data) : '', range = FIELDS.gradientAnimationRange.read(data.gradientAnimationRange);
         const faded = (color) => fadedColor(data, color, isDark);
         if (data.gradientType === 'mesh') {
             return data.gradientMeshPoints.map(({ color, x, y, spread }, i) =>
-                `radial-gradient(at ${place(number(x, 50), number(y, 50), moves, i)}, ${faded(color)} 0%, transparent ${number(spread, 50)}%)`).join(', ');
+                `radial-gradient(at ${placeOf(style, true, range, number(x, 50), number(y, 50), i)}, ${faded(color)} 0%, transparent ${spreadOf(style, range, number(spread, 50), i)})`).join(', ');
         }
-        const stops = byPosition(data.gradientStops).map(({ color, position }) =>
-            `${faded(color)} ${number(position, 0)}%`).join(', ');
-        if (data.gradientType === 'radial') {
-            const center = place(setting(data, 'gradientRadialPosX'), setting(data, 'gradientRadialPosY'), moves);
-            return `radial-gradient(${word(data, 'gradientRadialShape')} ${word(data, 'gradientRadialSize')} at ${center}, ${stops})`;
+        const type = data.gradientType === 'radial' || data.gradientType === 'conic' ? data.gradientType : 'linear';
+        const stops = stopsOf(style, type, range, byPosition(data.gradientStops).map(({ color, position }) => ({ color: faded(color), position: number(position, 0) })));
+        if (type === 'radial') {
+            const center = placeOf(style, false, range, setting(data, 'gradientRadialPosX'), setting(data, 'gradientRadialPosY'));
+            return `${repeats(style, type)}radial-gradient(${word(data, 'gradientRadialShape')} ${word(data, 'gradientRadialSize')} at ${center}, ${stops})`;
         }
-        if (data.gradientType === 'conic') return `conic-gradient(from ${direction(setting(data, 'gradientAngle'), moves)}, ${stops})`;
-        return `linear-gradient(${direction(angle, moves)}, ${stops})`;
+        if (type === 'conic') return `conic-gradient(from ${angleOf(style, type, range, setting(data, 'gradientAngle'))}, ${stops})`;
+        return `${repeats(style, type)}linear-gradient(${angleOf(style, type, range, angle)}, ${stops})`;
     }
 
     // What <body> is told, as a list of declarations; empty without a gradient
@@ -13179,7 +13260,7 @@ const Css = (() => {
     return {
         sections, joined, whole: (modes) => joined(sections(modes)), minify, isDark,
         variables, baseScale, accents, accentUses, shipped, defaultStep, isDefault, stepName, declarations,
-        hasCanvas, hasGradient, gradient, gradientBody, gradientImage, MOTION, motion, fadedColor, meshBase,
+        hasCanvas, hasGradient, gradient, gradientBody, gradientImage, MOTION, motion, hasRange, hasReverse, fadedColor, meshBase,
         custom, withoutKeyframes, hidesGradient,
     };
 })();
@@ -16562,6 +16643,7 @@ const Gradient = (() => {
             name, type, stops: colorsIn(data, 'stops'),
             angle: read(data, 'gradientAngle'), intensity: read(data, 'gradientIntensity'),
             animation: !!data.gradientAnimation, speed: read(data, 'gradientAnimationSpeed'),
+            motion: read(data, 'gradientAnimationStyle'), range: read(data, 'gradientAnimationRange'), reverse: read(data, 'gradientAnimationReverse'),
             radialPosX: read(data, 'gradientRadialPosX'), radialPosY: read(data, 'gradientRadialPosY'),
             radialShape: read(data, 'gradientRadialShape'), radialSize: read(data, 'gradientRadialSize'),
             ...(type === 'mesh' ? { meshPoints: colorsIn(data, 'points'), meshBgColor: read(data, 'gradientMeshBgColor') } : {}),
@@ -16620,6 +16702,7 @@ const Gradient = (() => {
 
     function show(data, name) {
         const type = read(data, 'gradientType'), isMesh = type === 'mesh', isRadial = type === 'radial';
+        const style = read(data, 'gradientAnimationStyle');
         const turns = !isMesh && !isRadial;  // conic, which only a file can bring, has a direction as well
         $('toggle-gradient-bg').checked = data.gradientEnabled === true;
         Controls.dim('toggle-gradient-animation', data.gradientEnabled);
@@ -16627,15 +16710,21 @@ const Gradient = (() => {
             ['gradient-conflict-warning', data.gradientEnabled && Css.hidesGradient(data), 'block'],
             ['gradient-radial-controls', isRadial, 'block'], ['gradient-mesh-controls', isMesh, 'block'],
             ['gradient-preview-section', !isMesh, ''], ['gradient-stops-section', !isMesh, ''], ['mesh-stops-section', isMesh, ''],
-            ['gradient-angle-row', turns, 'flex'], ['gradient-speed-row', data.gradientAnimation, 'flex'],
+            ['gradient-angle-row', turns, 'flex'], ['gradient-motion', data.gradientAnimation, ''],
+            ['gradient-range-row', Css.hasRange(style, type), ''], ['gradient-reverse-label', Css.hasReverse(style), ''],
         ]) $(id).style.display = shows ? as : 'none';
         $('gradient-controls-grid').style.gridTemplateColumns = turns ? '1fr 1fr' : '1fr';
         markChosen('gradient-type-pills', 'gtype', type);
+        markChosen('gradient-motion-pills', 'motion', style);
+        $('toggle-gradient-reverse').checked = data.gradientAnimationReverse === true;
 
         const isDrawn = colorsIn(data, listOf(data)).length >= FEWEST;
         const image = isDrawn ? Css.gradientImage(data, Css.isDark(name), { still: true }) : '';
         const look = { backgroundImage: image, backgroundColor: isDrawn && isMesh ? Css.meshBase(data, Css.isDark(name)) : '' };
-        Object.assign($('gradient-preview-bar').style, look);
+        // The preview moves as the page does, the pads that one works on stand still
+        const moves = isDrawn && data.gradientAnimation === true;
+        Object.assign($('gradient-preview-bar').style, look, moves && !isMesh ? { backgroundImage: Css.gradientImage(data, Css.isDark(name)) } : {});
+        $('gradient-preview-bar').style.animation = moves ? Css.motion(data)[0].slice('animation: '.length) : '';
         $('gradient-preview-bar').classList.toggle('empty', !isDrawn);
         if (isRadial) showCenter(data, look);
         if (isMesh) showMesh(data, look);
@@ -16769,6 +16858,8 @@ const Gradient = (() => {
         });
         $('toggle-gradient-bg').addEventListener('change', ({ target }) => turn(target.checked));
         Controls.toggle('toggle-gradient-animation', 'gradientAnimation');
+        Controls.toggle('toggle-gradient-reverse', 'gradientAnimationReverse');
+        Controls.choice('gradient-motion-pills', 'gradientAnimationStyle', 'motion');
         Controls.choice('gradient-type-pills', 'gradientType', 'gtype', (data) => {
             if (data.gradientType === 'mesh' && data.gradientEnabled) fillMesh(data);
             selected = null;
@@ -19808,7 +19899,7 @@ const Diff = (() => {
     // The settings beside what a part's own view shows
     const BESIDES = {
         manualOverridesEnabled: 'Manual overrides', customCssEnabled: 'Custom CSS', autoScope: 'Auto-scope',
-        canvasEnabled: 'Canvas FX', gradientEnabled: 'Gradient', gradientAnimationSpeed: 'Animation speed',
+        canvasEnabled: 'Canvas FX', gradientEnabled: 'Gradient', gradientAnimationSpeed: 'Animation speed', gradientAnimationStyle: 'Motion', gradientAnimationRange: 'Range of the motion', gradientAnimationReverse: 'Reversed motion',
     };
     function besides(part, from, to) {
         const read = (value) => typeof value === 'boolean' ? onOff(value) : value;

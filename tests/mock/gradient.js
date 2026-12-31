@@ -23,7 +23,7 @@ const shown = (at, box) => at.evaluate((css) => {
   const isThere = (e) => !e.closest('[hidden]');
   return JSON.stringify({
     set: all('[data-set]').filter(isThere).map((e) => [e.dataset.set, e.type === 'checkbox' ? e.checked : e.value]),
-    chosen: all('[data-choice][aria-pressed="true"]').filter(isThere).map((e) => e.value),
+    chosen: all('[data-choice][aria-pressed="true"]').filter(isThere).map((e) => e.value).sort(),
     rows: all('.gb-row').filter(isThere).map((r) => [r.querySelector('[type="color"]').value, r.querySelector('[type="range"]').value]),
     dots: all('.gb-dot').filter(isThere).map((d) => [d.style.left, d.style.top]),
     base: all('[data-base]').filter(isThere).map((e) => e.value),
@@ -199,18 +199,20 @@ module.exports = {
   async 'an animated gradient goes on where it is while it is changed, and at another speed too'(t) {
     const frame = await begin(t);
     const moving = () => frame.evaluate(() => { const [a] = document.body.getAnimations(); return a ? { at: a.effect.getComputedTiming().progress, length: a.effect.getTiming().duration, isFirst: a === (window.__first ||= a) } : null; });
-    await t.until('the animation', async () => { const now = await moving(); return Boolean(now && now.at > 0.2 && now.at < 0.7) || now; }, 12000);
+    await t.until('the animation', async () => Boolean(await moving()));
+    // Somewhere in its round, which is a minute and more
+    await frame.evaluate(() => { const [a] = document.body.getAnimations(); a.currentTime = a.effect.getTiming().duration * 0.4; });
     const { length } = await moving();
     for (let v = 10; v < 60; v += 10) await put(t.page, `${SIDE} [data-set="gradientAngle"]`, v);
     await put(t.page, `${SIDE} [data-rows="stops"] .gb-row:nth-child(2) [type="color"]`, '#00ff00');
     await agree(t, frame);
     const after = await moving();
     t.is('it is the same animation', after.isFirst, true);
-    if (after.at < 0.2) throw new Error(`it started over, and is at ${after.at}`);
+    if (after.at < 0.4) throw new Error(`it started over, and is at ${after.at}`);
     await frame.evaluate(() => document.body.getAnimations()[0].pause());
     const { at } = await moving();
     await put(t.page, `${SIDE} [data-set="gradientAnimationSpeed"]`, 24);
-    await t.until('the other speed', async () => { const now = await moving(); return now.length !== length && now.length === 24000 || now; });
+    await t.until('the other speed', async () => { const now = await moving(); return now.length !== length && now.length === 72000 || now; });
     const then = (await moving()).at;
     if (Math.abs(then - at) > 0.02) throw new Error(`at another speed it jumps from ${at} to ${then}`);
   },

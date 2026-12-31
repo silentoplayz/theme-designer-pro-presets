@@ -149,6 +149,7 @@ const many = (count, one) => Array.from({ length: count }, (_, i) => one(i));
 const ODD = {
   gradientEnabled: [true, false, 1, 'true', null], gradientAnimation: [true, 0, 'yes', {}], gradientType: ['linear', 'radial', 'mesh', 'conic', 'constructor', 'Linear', 7, null],
   gradientAngle: [0, 360, 361, -20, 12.4, '90', 'x', null, NaN, Infinity], gradientIntensity: [0, 100, 140, -1, 33.3, '50', null], gradientAnimationSpeed: [1, 2, 30, 31, 7.5, '12', 'fast', null],
+  gradientAnimationStyle: ['drift', 'flow', 'spin', 'breathe', 'sway', '); }', null, 3], gradientAnimationRange: [10, 100, 5, 400, '70', 'far', null], gradientAnimationReverse: [true, false, 1, null],
   gradientRadialPosX: [0, 100, 101, -4, 20.6, '30', null], gradientRadialPosY: [0, 100, 250, 'top', null], gradientRadialShape: ['circle', 'ellipse', 'square', null, '); }'], gradientRadialSize: ['closest-side', 'farthest-side', 'closest-corner', 'big', null],
   gradientMeshBgColor: ['#fff', '#A0B0C0', 'red', 'rgb(1, 2, 3)', 'oklch(0.5 0.1 200)', 'red;} body { display: none', 'url(x)', '', null, 5],
   gradientStops: [[], null, 'x', {}, [{ color: '#fff' }], [{ color: '#fff', position: 150 }, { color: '#000', position: '40' }, { position: 3 }, null, 'x', { color: 'a}b', position: 5 }], many(50, (i) => ({ color: '#123456', position: i }))],
@@ -159,6 +160,21 @@ for (const [name, values] of Object.entries(ODD)) {
     const which = `${name} as ${JSON.stringify(value)?.slice(0, 60)}`, wanted = gradientOf(Format.cleanMode({ ...Format.freshMode(), [name]: value }));
     check(`${which}, cleaned`, Gradient.clean({ [name]: value }), wanted);
     check(`${which}, out of a link`, Gradient.long(Gradient.short({ [name]: value })), wanted);
+  }
+}
+
+// Every motion of every type, as the designer draws it
+for (const gradientType of ['linear', 'radial', 'conic', 'mesh']) {
+  for (const gradientAnimationStyle of ['drift', 'flow', 'spin', 'breathe']) {
+    for (const [gradientAnimationRange, gradientAnimationReverse] of [[50, false], [100, true]]) {
+      const settings = { ...Format.freshMode(), gradientEnabled: true, gradientAnimation: true, gradientType, gradientAnimationStyle, gradientAnimationRange, gradientAnimationReverse,
+        gradientStops: [{ color: '#112233', position: 10 }, { color: '#aabbcc', position: 50 }, { color: '#445566', position: 90 }],
+        gradientMeshPoints: [{ color: '#112233', x: 20, y: 30, spread: 40 }, { color: '#aabbcc', x: 70, y: 80, spread: 60 }] };
+      const which = `${gradientType}, ${gradientAnimationStyle} at ${gradientAnimationRange}`, mine = Gradient.layers(settings, false);
+      check(`${which}: the image`, mine.backgroundImage, Css.gradientImage(settings, true));
+      check(`${which}: the timing`, `animation: ${mine.timing}`.replace('tdp-preview-', 'owui-'), Css.motion(settings)[0]);
+      check(`${which}: out of a link`, Gradient.long(Gradient.short(settings)), gradientOf(settings));
+    }
   }
 }
 

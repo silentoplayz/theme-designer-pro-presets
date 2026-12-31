@@ -195,7 +195,25 @@
           "minimum": 2,
           "maximum": 30,
           "default": 8,
-          "description": "Seconds per animation cycle"
+          "description": "A third of the seconds that one round of the motion takes"
+        },
+        "gradientAnimationStyle": {
+          "type": "string",
+          "enum": ["drift", "flow", "spin", "breathe"],
+          "default": "drift",
+          "description": "How the gradient moves"
+        },
+        "gradientAnimationRange": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 100,
+          "default": 50,
+          "description": "How far it moves, in percent. Drift and breathe have it, flow of a mesh and spin of a radial gradient"
+        },
+        "gradientAnimationReverse": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether flow and spin go the other way"
         },
         "gradientRadialPosX": {
           "$ref": "#/$defs/percent",

@@ -197,7 +197,7 @@
     if (!layers) return 'background:linear-gradient(135deg,#27272a,#18181b)';
     let s = `background-image:${layers.backgroundImage};`;
     if (layers.background) s += `background-color:${layers.background};`;
-    if (layers.animated) s += `animation:tdp-preview-gradient-shift ${layers.speed}s ease-in-out infinite;`;
+    if (layers.animated) s += `animation:${layers.timing};`;
     return s;
   }
 

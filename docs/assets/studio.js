@@ -27,7 +27,7 @@
     gradientStops: [], gradientIntensity: 100, gradientAnimation: false,
     gradientRadialPosX: 50, gradientRadialPosY: 50, gradientRadialShape: 'ellipse', gradientRadialSize: 'farthest-corner',
     gradientMeshPoints: [], gradientMeshBgColor: '#0a0a12',
-    gradientAnimationSpeed: 8, gradientShowAuth: true, themeShowAuth: true,
+    gradientAnimationSpeed: 8, gradientAnimationStyle: 'drift', gradientAnimationRange: 50, gradientAnimationReverse: false, gradientShowAuth: true, themeShowAuth: true,
     customCssShowAuth: true, canvasShowAuth: true,
     themeAuthOnly: false, customCssAuthOnly: false, canvasAuthOnly: false, gradientAuthOnly: false,
     surfacesEnabled: false,
@@ -303,7 +303,7 @@
   // A mode can have both: the animation is drawn over the gradient
   const LAYERS = {
     gradient: ['gradientEnabled', 'gradientType', 'gradientAngle', 'gradientStops', 'gradientIntensity',
-      'gradientAnimation', 'gradientAnimationSpeed', 'gradientRadialPosX', 'gradientRadialPosY',
+      'gradientAnimation', 'gradientAnimationSpeed', 'gradientAnimationStyle', 'gradientAnimationRange', 'gradientAnimationReverse', 'gradientRadialPosX', 'gradientRadialPosY',
       'gradientRadialShape', 'gradientRadialSize', 'gradientMeshPoints', 'gradientMeshBgColor'],
     fx: ['canvasEnabled', 'canvasScript'],
   };
