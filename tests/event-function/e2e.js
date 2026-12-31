@@ -117,7 +117,7 @@ async function removePersonalTheme(token) {
 
 // ── Browser ──
 
-let browser;
+let browser, launch;
 
 async function openPage({ token } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -15268,6 +15268,217 @@ test('on a touch screen a card shows its buttons, and in a low window the whole 
   }
 });
 
+// ── The Themes widget ──
+
+const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';
+const widgetFor = (token) => api('GET', `/api/v1/artifacts/${WIDGET}`, undefined, token);
+const expectWidget = (token, there) => waitFor(`the widget ${there ? 'is there' : 'is gone'}`, async () => {
+  const { status, json } = await widgetFor(token);
+  return (status === 200 && json?.title === 'Themes') === there || status;
+});
+
+// Chrome gives a sealed frame a process of its own, where Playwright doesn't always see it or its requests
+async function withSealedFramesInReach(run) {
+  const usual = browser;
+  browser = await launch(['--disable-site-isolation-trials']);
+  try { await run(); } finally {
+    await browser.close();
+    browser = usual;
+  }
+}
+
+// Two themes and a picture, as this project's repository would send them
+async function withWidgetThemes(page) {
+  const palette = (h) => ({ h, c: 60, l: 20, card: `card-${h}.webp` });
+  const listed = (name, file, h) => ({ name, file, description: `About ${name}`, category: 'Tests', modes: { dark: palette(h), light: palette(h + 1) } });
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+  const asked = [];
+  await page.context().route('https://raw.githubusercontent.com/**', (route) => {
+    const path = new URL(route.request().url()).pathname.split('/main/')[1];
+    asked.push(path);
+    if (path === 'docs/catalog.json') return route.fulfill({ json: { themes: [listed('Widget Reef', 'widget_reef.json', 200), listed('Widget Ember', 'widget_ember.json', 20)] }, headers: cors });
+    const theme = { 'themes/widget_reef.json': ['Widget Reef', 200], 'themes/widget_ember.json': ['Widget Ember', 20] }[path];
+    if (!theme) return route.fulfill({ status: 404, headers: cors });
+    const [name, h] = theme, file = themeFile(name);
+    const colored = (mode, hue) => ({ ...file[mode], h: hue, c: 60, l: 20, paletteEnabled: true });
+    return route.fulfill({ json: { ...file, name, dark: colored('dark', h), light: colored('light', h + 1) }, headers: cors });
+  });
+  return asked;
+}
+const ownState = async (token) => (await api('GET', ROUTE + '/me/state.json', undefined, token)).json;
+const ownLibrary = (page) => page.evaluate(async (route) => {
+  const page = await (await fetch(route + '?scope=me')).text();
+  return [...page.matchAll(/Widget (?:Reef|Ember)/g)].length;
+}, ROUTE);
+
+test('the Themes widget puts a theme on for one person, marks it, and Undo brings back what was there', ({ admin, user }) => withSealedFramesInReach(async () => {
+  if (!await since('0.14.1')) {
+    await setValves(admin, { show_themes_widget: true });
+    const page = await openPage({ token: user });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    return setValves(admin, {});
+  }
+  await removePersonalTheme(user);
+  await saveTheme(admin, markerTheme('house'));
+  try {
+    await expectWidget(user, false);
+    await setValves(admin, { show_themes_widget: true });
+    await expectWidget(user, true);
+    if ((await widgetFor(user)).json.write_access) throw new Error('a user may change it');
+    await api('POST', '/api/v1/users/user/settings/update', { ui: { version, homeWidgets: [{ id: WIDGET, x: 0, h: 3 }] } }, user);
+    const page = await openPage({ token: user });
+    const asked = await withWidgetThemes(page);
+    await page.goto(BASE + '/');
+    const tile = page.frameLocator(`iframe[srcdoc*="artifacts/view"]`).frameLocator('iframe');
+    const card = (name) => tile.locator('.card', { hasText: name });
+    await card('Widget Reef').waitFor({ timeout: WAIT_MS });
+    if (!asked.includes('docs/cards/card-200.webp')) throw new Error('it asks for no picture: ' + asked);
+    if (await tile.locator('#undo').isVisible()) throw new Error('Undo is there before anything was put on');
+
+    // The page can wear a theme a moment before the hidden designer is done with the gallery
+    const isOn = (name) => waitFor(`${name} is marked`, async () => (await card(name).getAttribute('aria-pressed') === 'true' && !await page.locator('#owui-tdp-wearing').count()) || await tile.locator('#status').textContent());
+    const wears = (h) => waitFor(`hue ${h} is worn`, async () => { const state = await ownState(user); return state?.dark?.h === h || state?.dark?.h || 'none'; });
+    await card('Widget Reef').click();
+    await wears(200);
+    await isOn('Widget Reef');
+    const state = await ownState(user);
+    if (state.light.h !== 201) throw new Error('Light has not its own: ' + state.light.h);
+    await expectParts(page, { vars: '' }, 'the instance theme goes');
+    if ((await savedState(admin)).dark.h !== 250) throw new Error('the instance theme changed too');
+    if (await page.locator('#owui-tdp-wearing').count()) throw new Error('the hidden designer stays');
+
+    await card('Widget Ember').click();
+    await wears(20);
+    await isOn('Widget Ember');
+    if (await card('Widget Reef').getAttribute('aria-pressed') !== 'false') throw new Error('both are marked');
+    await tile.locator('#undo').click();
+    await wears(200);
+    await isOn('Widget Reef');
+    await tile.locator('#undo').waitFor({ state: 'hidden', timeout: WAIT_MS });
+
+    // Once more a theme that the gallery has, and a new one that Undo takes out again
+    const before = await ownLibrary(page);
+    await card('Widget Reef').click();
+    await waitFor('a click on the theme that is on says so', async () => /is on$/.test(await tile.locator('#status').textContent()));
+    if (await tile.locator('#undo').isVisible()) throw new Error('Undo comes with a theme that was on');
+    await card('Widget Ember').click();
+    await isOn('Widget Ember');
+    await tile.locator('#undo').click();
+    await isOn('Widget Reef');
+    await card('Widget Ember').click();
+    await isOn('Widget Ember');
+    await tile.locator('#undo').click();
+    await isOn('Widget Reef');
+    if (await ownLibrary(page) !== before) throw new Error('a theme of the gallery came twice');
+    await removePersonalTheme(user);
+    await expectParts(page, { vars: 'house' }, 'the instance theme is back');
+    await waitFor('the widget hears of it', async () => await card('Widget Reef').getAttribute('aria-pressed') === 'false');
+    await card('Widget Ember').click();
+    await wears(20);
+    await isOn('Widget Ember');
+    await tile.locator('#undo').click();
+    await expectParts(page, { vars: 'house' }, 'back on the instance theme after Undo');
+    await page.locator('#owui-tdp-wearing').waitFor({ state: 'detached', timeout: WAIT_MS });
+    if (await ownLibrary(page) !== before) throw new Error('Undo leaves the new theme in the gallery');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await setValves(admin, {});
+    await api('POST', '/api/v1/users/user/settings/update', { ui: { version, homeWidgets: [] } }, user);
+    await removePersonalTheme(user);
+    await leaveInstanceClean(admin);
+  }
+}));
+
+test('the Themes widget comes and goes with its settings and the function, and what an admin set for it stays', async ({ admin, user }) => {
+  if (!await since('0.14.1')) return;
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  try {
+    for (const missing of [{ allow_personal_themes: false }, { enable_community_themes: false }, { allowed_import_domains: 'example.com' }]) {
+      await setValves(admin, { show_themes_widget: true });
+      await expectWidget(user, true);
+      await setValves(admin, { show_themes_widget: true, ...missing });
+      await expectWidget(user, false);
+    }
+    await setValves(admin, { show_themes_widget: true, allowed_import_domains: 'githubusercontent.com' });
+    await expectWidget(user, true);
+    const { version_id: first } = (await widgetFor(admin)).json;
+    // For admins alone, and as an older version of the function left it
+    const closed = await api('POST', `/api/v1/artifacts/${WIDGET}/access/update`, { access_grants: [] }, admin);
+    if (closed.status !== 200) throw new Error('its access could not be changed: ' + closed.status);
+    await expectWidget(user, false);
+    await installFunction(admin);
+    await setValves(admin, { show_themes_widget: true });
+    await expectWidget(admin, true);
+    if ((await widgetFor(user)).status === 200) await setValves(admin, { show_themes_widget: true });
+    await toggle();
+    await expectWidget(admin, false);
+    await toggle();
+    await expectWidget(user, true);
+    if ((await widgetFor(admin)).json.version_id === first) throw new Error('it is still the first one');
+  } finally {
+    const { is_active: isOn } = (await api('GET', `/api/v1/functions/id/${FUNCTION_ID}`, undefined, admin)).json;
+    if (!isOn) await toggle();
+    await setValves(admin, {});
+  }
+  await expectWidget(admin, false);
+});
+
+test('only the Themes widget can ask for a theme, and only for one of the repository', ({ admin, user }) => withSealedFramesInReach(async () => {
+  if (!await since('0.14.1')) return;
+  await removePersonalTheme(user);
+  try {
+    await setValves(admin, { show_themes_widget: true });
+    await expectWidget(user, true);
+    const page = await openPage({ token: user });
+    const asked = await withWidgetThemes(page);
+    await page.goto(BASE + `/artifacts/${WIDGET}`);
+    const all = page.frameLocator('iframe[srcdoc*="artifacts/view"]').frameLocator('iframe');
+    await all.locator('.card').nth(1).waitFor({ timeout: WAIT_MS });
+    await all.locator('#search').fill('ember');
+    if (await all.locator('.card:visible').count() !== 1) throw new Error('the search finds something else');
+
+    // The widget's own page, with names that are no theme's
+    const widget = page.frames().find((frame) => /artifacts\/view/.test(frame.url()));
+    const ask = (frame, file) => frame.evaluate((name) => new Promise((resolve) => {
+      addEventListener('message', ({ data }) => { if (data?.tdpWidgetSays?.id === name) resolve(data.tdpWidgetSays.error || 'done'); });
+      parent.parent.postMessage({ tdpWidget: { id: name, action: 'wear', file: name } }, '*');
+      setTimeout(() => resolve('silence'), 15000);
+    }), file);
+    for (const file of ['../widget_reef.json', 'https://example.com/a.json', '']) {
+      const answer = await ask(widget, file);
+      if (!/no such theme/.test(answer)) throw new Error(`${file} is answered with ${answer}`);
+    }
+    // Another sealed page in the same place, and this page itself
+    await page.evaluate(() => {
+      const other = document.createElement('iframe');
+      other.id = 'other';
+      other.srcdoc = '<iframe sandbox="allow-scripts" srcdoc="<p>other</p>"></iframe>';
+      document.body.append(other);
+    });
+    await page.frameLocator('#other').frameLocator('iframe').locator('p').waitFor();
+    const other = (await Promise.all(page.frames().map(async (frame) => [frame, frame.url() === 'about:srcdoc' && await frame.evaluate(() => document.body.textContent).catch(() => '')]))).find(([, text]) => text && text.trim() === 'other')[0];
+    const answers = await Promise.all([ask(other, 'widget_reef.json'), ask(page.mainFrame(), 'widget_reef.json')]);
+    if (answers.some((answer) => answer !== 'silence')) throw new Error('others are answered: ' + answers);
+    // The hidden designer listens to a page of Open WebUI's alone
+    const hidden = await page.evaluate((src) => new Promise((resolve) => {
+      const sealed = document.createElement('iframe');
+      sealed.sandbox = 'allow-scripts';
+      sealed.srcdoc = `<iframe src="${src}"></iframe><script>addEventListener('message', ({ data }) => parent.postMessage({ heard: data }, '*'))<\/script>`;
+      addEventListener('message', ({ data }) => { if (data?.heard) resolve(data.heard); });
+      document.body.append(sealed);
+      setTimeout(() => resolve(null), 6000);
+    }), `${BASE}${ROUTE}?scope=me&widget=1`);
+    if (hidden) throw new Error('a sealed page can open the hidden designer: ' + JSON.stringify(hidden));
+    if (asked.some((path) => path.startsWith('themes/'))) throw new Error('a theme was asked for: ' + asked);
+    if ((await ownState(user))?.dark) throw new Error('a theme was saved');
+  } finally {
+    await setValves(admin, {});
+    await removePersonalTheme(user);
+  }
+}));
+
 // ── Run ──
 
 (async () => {
@@ -15278,7 +15489,8 @@ test('on a touch screen a card shows its buttons, and in a low window the whole 
   COOKIE_SESSIONS = await detectCookieSessions();
   const tokens = await setUpAccounts();
   await installFunction(tokens.admin);
-  browser = IN_FIREFOX ? await firefox.launch() : await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  launch = (args = []) => IN_FIREFOX ? firefox.launch() : chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...args] });
+  browser = await launch();
   // When a network interface comes or goes, as with any container that starts
   // or stops on this machine, Chrome cuts off whatever it is loading
   let networkChanged = false;

@@ -60,6 +60,7 @@ The [Tool variant](../tools/) runs inside a chat's iframe. This one is a page of
 - 🖼️ **Backgrounds Tab:** A card for each place that can have a picture, with a small view of the page that shows the picture, its **Opacity** and the **Dimming** as you change them. Fade Open WebUI's own background images into the theme: each person's **Chat Background Image** from Open WebUI's Settings (**Preferences**), every model with a background image, and in a personal theme every folder of yours with one, in the folder and in each chat inside it. **Dimming** sets how much of Open WebUI's dimming layer covers them, and a switch decides whether the Canvas FX animation draws over them. These pages can each have a picture of their own, also when one is open as a tab beside a chat: **Workspace**, **Library (Notes)**, **Calendar**, **Tasks**, **Teams**, **Channels**, **Settings**, **Automations** and **Playground**, plus the **Sign-in page** in the instance designer. A picture is an uploaded PNG, JPEG, GIF or WebP of up to 5 MB or an `https://` address, with its own **Opacity**. Any page but the sign-in page can also show each viewer's own Chat Background Image. The tab is one set for all modes. It isn't part of gallery themes, and Undo doesn't cover it.
 - 🤖 **AI Consultant:** The **AI** header button turns a few words, such as "warm copper", into a palette and, when it suits, a matching gradient, for every mode or only the one on screen. A model on your instance answers: the one in the **AI Consultant Model** valve, or the System Model.
 - 👤 **Personal Themes:** With **Allow Personal Themes** on (the default), every user, admins included, gets a **Themes** tab in the *Personal* section of Settings for a theme only they see. It's saved with their account, so it follows them to every browser, and their saves update only their own open pages.
+- 🏠 **Themes Widget for Home:** With **Show Themes Widget** on (off by default), people can put rows of the community themes on their Home and wear one with a click, with **Undo** beside it. Only their own theme changes.
 - 👩‍💻 **Custom CSS Editor:** Write raw CSS in the Style Overrides tab. The editor indents with `Tab` (2 spaces; press `Escape` first to leave the editor with `Tab`), keeps the indentation on a new line, closes brackets, quotes and parentheses, and numbers the lines. Save your favorite tweaks to your own CSS snippet gallery, which starts empty.
 - 🛡️ **Auto-Scoped CSS Injection:** The Auto-Scope toggle wraps your code in the mode's selector (for example `html.dark`) as a native CSS nesting block, so it applies in that mode only, and moves `@keyframes` out of the block, where they work. The `OWUI_*` marker comments that the function uses to take a theme apart for the sign-in page are made harmless in your CSS, so it can't pass for one of them.
 - 🎯 **Variable Overrides & Manual CSS Variables:** Override single color variables with a color picker. Each swatch has an `Aa` contrast preview. Click a step's name in that list to copy its CSS declaration (e.g., `--app-base-800: #1a1a2e;`). The Manual Variable Overrides editor takes CSS custom property declarations that come _after_ the generated palette, so they win over it. The variables that the palette itself sets are the exception while it is on: its twelve steps, which you set in **Core Palette**, and `--app-bg` and `--app-fg`, which follow from it. Its two ends, `--app-base-0` and `--app-base-1000`, can be set there, also by their old names `--color-white` and `--color-black`.
@@ -182,6 +183,23 @@ To apply a theme or open the designer in a chat, everyone who uses it needs **if
 
 ---
 
+## 🏠 The Themes Widget
+
+With the **Show Themes Widget** valve on, everyone can have the community themes on their Home. It's off by default and needs Open WebUI 0.14.1 or later.
+
+1. **Turn it on:** In **Settings > Functions**, open the valves of Theme Designer Pro and turn on **Show Themes Widget**. An artifact called **Themes** is now in everyone's Library.
+2. **Put it on Home:** Each person clicks the pencil on their Home, then **Add widget**, and picks **Themes**. The function can't do that for them.
+3. **Wear a theme:** A click on a card puts the theme on for that person alone, in Dark and Light, and saves it to their gallery. The theme they wear has a mark. **Undo** brings back what they had before, in the same browser tab.
+4. **See them all:** Opened from the Library, the artifact is a page with every theme and a search.
+
+People without the **Artifacts** permission don't see it. The list, the pictures and the themes come from this repository on GitHub, loaded by the browser of whoever uses the widget. If you set `IFRAME_CSP` for Open WebUI, it has to allow `https://raw.githubusercontent.com` in `connect-src` and `img-src`. Someone whose theme came from the widget can change it in their own **Themes** tab in Settings, like any other.
+
+The artifact belongs to the function: an update of the function replaces its files, and it is removed when you turn off the valve or the function. To show it to some people only, change its access in the Library. That choice stays until it is removed.
+
+The widget is made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol), under the MIT License.
+
+---
+
 ## 🎨 Custom CSS: Changing Fonts
 
 You can change the font of Open WebUI by pasting a CSS rule into the **Style Overrides** tab.
@@ -257,6 +275,7 @@ In Open WebUI, open **Settings > Functions** and click the ⚙️ (**Valves**) o
 | **Enable Auth Page Theming** | `bool` | `true` | Allow theming the login/signup pages. When disabled, every **Shows on** choice is hidden and forced to **App**, on the server too, and the sign-in page shows no picture, although its card stays in the **Backgrounds** tab. Opening the instance designer in Live mode while the valve is off saves those choices as **App**, so they stay there after you turn it back on, until you pick again. |
 | **Draft Mode Default** | `bool` | `false` | Open the instance designer in Draft mode on every load, reloads included, even after you publish. When disabled, it opens in Live mode, and a tab you put in Draft stays there over reloads until you publish. |
 | **Allow Personal Themes** | `bool` | `true` | Let every user design a personal theme from a **Themes** tab in their own Settings. A personal theme replaces the instance theme for that user only and follows them to every browser. The other valves, such as Enable Canvas FX and Enable URL Import, apply to it too. When disabled, everyone sees the instance theme, and personal themes are kept. |
+| **Show Themes Widget** | `bool` | `false` | Offer everyone a **Themes** widget for their Home, from which a click puts a community theme on as their own personal theme. See [The Themes Widget](#-the-themes-widget). It needs **Allow Personal Themes** and **Enable Community Themes**, `raw.githubusercontent.com` in **Allowed Import Domains** if you list any, and Open WebUI 0.14.1 or later. When disabled, the widget is removed. |
 | **Show In Admin Settings** | `bool` | `true` | Add a **Themes** tab to the Admin section of Open WebUI's Settings, after **Interface**, that opens the designer inside Settings. The designer stays available at its own URL either way. |
 | **Auto Sync** | `bool` | `true` | Skip two dialogs. **Sync** copies everything from the current mode to all other modes at once, without the Selective Sync dialog. A theme you click in the gallery applies without the Apply Library Theme dialog, and a **Themes on both modes** switch in the footer, on from the start, decides whether it goes to every mode or only to the current one. When disabled, both dialogs ask what to copy and where. |
 
@@ -720,7 +739,7 @@ It doesn't touch anyone's personal theme. The designer then opens again on its d
 
 **Step 2: Turn the Function Off (before deleting it)**
 
-Toggle it **OFF** under **Settings > Functions**. The theme leaves every page, and no open designer can save anything anymore. Deleted while still on, the function would go on serving its theme until a restart, because Open WebUI doesn't tell a function about its own deletion. With several workers and no Redis, only one of them hears of the switch; the restart in Step 3 takes care of the others.
+Toggle it **OFF** under **Settings > Functions**. The theme leaves every page, the **Themes** widget leaves the Library, and no open designer can save anything anymore. Deleted while still on, the function would go on serving its theme until a restart, because Open WebUI doesn't tell a function about its own deletion. With several workers and no Redis, only one of them hears of the switch; the restart in Step 3 takes care of the others.
 
 **Step 3: Delete the Function and Restart**
 

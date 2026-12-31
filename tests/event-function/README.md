@@ -75,6 +75,7 @@ They cover how a theme reaches each page:
 - **Follows Theme** only beside an animation that takes the theme's colors
 - `HEAD` for an uploaded picture answering what `GET` does, without the picture
 - the website: its full-screen preview running an animation without an origin and telling it of the pointer, the size and the chat, and its docs page drawing a diagram once it is near. The **Themes** tab in its preview works on the home page, in the Studio and in the gallery: a pick reaches the page's own controls, and the tab stays where it was. Its Controls menu stays at its button as its sections open. These four need no Open WebUI
+- the Themes widget: there for every user only while its valve, personal themes and community themes are on, removed and back with the function, a click changing the person's own theme alone, **Undo** bringing back what was there before and taking a new theme out of the gallery again, a theme in the gallery not coming twice, no answer to any other page that asks, and no widget, with everything else working, on Open WebUI 0.14.0
 - a theme file keeping every setting through the Studio and the designer: every gallery theme and the [theme format](../../schemas/theme-format.md)'s fixtures go through the Studio's Download button and the designer's import and export, and must come out as the other side wrote them
 - an animation picked in the Studio starting in the app only, also from a shared link or in a theme that began as a gallery theme, and one that came with a gallery theme or a file staying where that has it
 

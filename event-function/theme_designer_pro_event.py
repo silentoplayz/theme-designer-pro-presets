@@ -54,7 +54,8 @@ required_open_webui_version: 0.14.0
 #   os.makedirs             write_together, locked, make_folder
 #   shutil.rmtree           delete_folder
 #   signal.signal           watch_for_exit
-#   fetch(                  SHARED_JS send, NET_JS outside, Valves, DESIGNER_DOCS
+#   fetch(                  SHARED_JS send, NET_JS outside, WIDGET_THEMES_JS load, Valves,
+#                           DESIGNER_DOCS
 #   XMLHttpRequest          nowhere
 #   sendBeacon              nowhere
 #   new WebSocket           nowhere
@@ -66,8 +67,8 @@ required_open_webui_version: 0.14.0
 #   insertAdjacentHTML      nowhere
 #   createElement('script'  CANVAS_JS onThePage, SCREEN_JS startPageScript
 #   new Worker              CANVAS_JS, SEALED_JS boot, STILLS_JS drawInFrame
-#   srcdoc                  SEALED_JS frame
-#   https://                OUTSIDE, NET_JS, DESIGNER_MARKUP, DIALOG_JS, DESIGNER_DOCS,
+#   srcdoc                  SEALED_JS frame, WIDGET_JS isOurs
+#   https://                OUTSIDE, PICTURES, NET_JS, DESIGNER_MARKUP, DIALOG_JS, DESIGNER_DOCS,
 #                           BACKGROUNDS_JS, COMMUNITY_JS, RELEASE_JS
 #   subprocess              nowhere
 #   httpx                   nowhere
@@ -95,6 +96,7 @@ import threading
 import time
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import cache
 from html import escape
 from typing import Any, NamedTuple
 
@@ -127,6 +129,7 @@ ELEMENTS = {
     "canvas": "owui-theme-canvas-bg",      # <canvas> or <iframe>: the animation
     "runner": "owui-canvas-script-runner", # <script>: an animation that needs the page
     "renewal": "owui-tdp-renewal",         # <iframe>: for a moment, unseen, after an update (Renewal)
+    "wearing": "owui-tdp-wearing",         # <iframe>: for a moment, unseen, for a click in the Themes widget (Widget)
     # In Settings, for the Themes tabs. Their classes all start with tdp-, and
     # the designer sits there in an <iframe>
     "settings_style": "owui-tdp-settings-style",
@@ -157,7 +160,7 @@ EVENTS = (
 # It leaves these names on `window`, where the script of an older or newer
 # version of this file looks for them:
 ON_WINDOW = (
-    "_owuiBootloaderReady", "__owuiTdpSettingsTab",  # runs already
+    "_owuiBootloaderReady", "__owuiTdpSettingsTab", "__owuiTdpWidget",  # runs already
     "__owuiThemeSource", "__owuiThemeFunctionOff",  # whose theme is shown; is it off
     # animations: what a script wants done when it stops, the running script's
     # text, how messages reach it, and who counts tokens
@@ -318,7 +321,7 @@ BROWSER_KEYS = {
     "library_dropped": Key("owui_tdp_library_dropped", "owui_tdp_me_library_dropped", lasts="tab"),
     "open_tab": Key("owui_theme_tool_tab", lasts="tab"),
     "reloaded_at": Key("owui_tdp_auto_reload", lasts="tab"),
-    "before_chat": Key("owui_tdp_chat_before_", lasts="tab"),   # and the theme's hash, and its mode when it is for one
+    "before_chat": Key("owui_tdp_chat_before_", lasts="tab"),   # and the theme's hash, and its mode when it is for one, or "widget"
     "last_author": Key("owui_theme_last_metadata", "owui_tdp_me_last_metadata", wiped=True),
     "ignored_updates": Key("ignored_updates"),
     # from older versions: moved to the server or removed when they are met
@@ -364,12 +367,15 @@ OPEN_WEBUI_FONT = "/assets/fonts/Inter-Variable.ttf"  # the designer's text
 # Only the designer page asks anyone else, and only these. A theme's own update
 # address and an address typed into Load from URL come on top, within Allowed
 # Import Domains. A picture a theme names by address is loaded by every page.
+# With Show Themes Widget on, the widget on somebody's Home asks for the catalog
+# too, and for the pictures of the themes it shows.
 OUTSIDE = {
     # when they look at Community Themes, or for updates, this function's own included
     "updates": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
     "catalog": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/docs/catalog.json",
     "all_themes": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/bundles/themes-all.json",
 }
+PICTURES = "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/docs/cards/"  # for the widget
 
 
 # 1.6  Who can make it do what
@@ -401,6 +407,11 @@ OUTSIDE = {
 #   (read_apply_token), its CSS is checked for anything that loads
 #   (Gate.cssProblem), and its script runs in a frame without network or page
 #   (CanvasFx.inFrame).
+# The Themes widget: a sealed page that can name a theme of this project's
+#   repository, and nothing else. The page around it looks whose message it is
+#   (Widget.isOurs) and has this person's own theme changed, in a designer
+#   nobody sees (ChatThemes). The theme comes from the repository's branch
+#   `main`, as an install from Community Themes does, its script included.
 # Another page or site: nothing. See the gate same-origin, and DESIGNER_HEADERS,
 #   which keep the designer out of its frames.
 
@@ -415,11 +426,11 @@ LIFECYCLE = {
         # First what mustn't wait: while a step waits, new code can be loaded,
         # and its pieces and routes must not be replaced by this older load's
         "move_routes add_to_pages start_relay start_clock watch_for_exit "
-        "say_picture_changed say_valves_changed clean_old_index say_theme_changed"
+        "say_picture_changed say_valves_changed clean_old_index say_theme_changed keep_widget"
     ),
     "a page loads while it is on": "clean_old_index",
-    "switched off": "say_theme_is_off",
-    "switched on": "announce_again",
+    "switched off": "say_theme_is_off take_widget_away",
+    "switched on": "announce_again look_for_widget",
     "an account was deleted": "delete_account_files",
     "another worker's valves changed": "read_valves_again",
     "Redis is back after a gap": "read_valves_again say_what_is_saved",
@@ -432,6 +443,17 @@ LIFECYCLE = {
 # Deleted: switch it off first. Open WebUI tells a function nothing about its
 #   own deletion, so one deleted while on keeps serving its theme until the
 #   server restarts. Files and browser storage stay in both cases (1.3, 1.4).
+
+
+# 1.8  The Themes widget
+# -----------------------------------------------------------------------------
+# With Show Themes Widget on, keep_widget (Part 9) saves one artifact in Open
+# WebUI, "Themes", that every user can read. It is a page of Open WebUI's own
+# kind, which people can put on their Home. Nothing puts it there for them. A new
+# version of its files replaces the old one, and who may see it stays as an admin
+# set it. With the setting or this function off, the artifact is deleted. Homes
+# keep its place, so it is back there once both are on again.
+WIDGET_ID = "7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9"  # it has to be a UUID, and the same one every time
 
 
 # Shared by the lists above, the server and the browser code. The browser gets
@@ -535,6 +557,10 @@ class Valves(BaseModel):
     allow_personal_themes: bool = Field(
         default=True,
         description="Let every user design a personal theme from a Themes tab in their own Settings. A personal theme replaces the instance theme for that user only and follows them to every browser, within the limits the other valves set. Off: everyone sees the instance theme.",
+    )
+    show_themes_widget: bool = Field(
+        default=False,
+        description="Offer everyone a Themes widget for their Home: rows of the Community Themes with their pictures, where a click puts one on as their own personal theme. It is added to the Library as an artifact called Themes, and people place it themselves with the pencil on Home. It needs Allow Personal Themes and Enable Community Themes, and Open WebUI 0.14.1 or later. The browsers of people who use it load the list and the pictures from GitHub. Off: the artifact is removed.",
     )
     auto_sync: bool = Field(
         default=True,
@@ -1686,7 +1712,16 @@ def page_facts(active: bool, valves, state: str | None) -> dict:
         "calmChatColumn": valves.calm_chat_column,
         "canvasApiAccess": valves.enable_canvas_api_access,
         "state": state,
+        **({"widget": WIDGET_ID} if widget_is_on(valves) else {}),
     }
+
+
+def widget_is_on(valves) -> bool:
+    """The widget has nothing to show, or a click does nothing, without these."""
+    allowed = [d.strip().lower() for d in valves.allowed_import_domains.split(",") if d.strip()]
+    host = PICTURES.split("/")[2]
+    return (valves.show_themes_widget and valves.allow_personal_themes and valves.enable_community_themes
+            and (not allowed or any(host == d or host.endswith("." + d) for d in allowed)))
 
 
 def route_base(valves) -> str:
@@ -2797,6 +2832,9 @@ async def show_designer(ask: Ask):
     from starlette.responses import HTMLResponse
 
     apply = read_apply_token(ask.request.query_params.get("apply"), ask.scope, ask.user)
+    if "widget" in ask.request.query_params and ask.scope != INSTANCE and widget_is_on(ask.valves):
+        # Opening it changes nothing: it waits for a word from Open WebUI's page around it
+        apply = {"kind": "widget", "sha": "widget", "mode": "all"}
     try:
         page, status = await asyncio.to_thread(designer_page, ask.scope, ask.valves, apply, users_own(ask.user), await code_here()), 200
     except OSError as e:
@@ -3250,6 +3288,7 @@ class Last:
     turn = None          # the last change of the theme by the schedule that pages here know of
     canvas_fx = None     # Enable Canvas FX then
     index = None         # the index.html it looked through
+    widget = None        # whether it was to be there, and which one
     said_by_saves = None  # what saves told pages while say_what_is_saved reads, as (say, scope)
 
 
@@ -3648,6 +3687,93 @@ def models_the_theme_names() -> set:
         models = json.loads(state.body if state else "{}").get("_hiddenBackgrounds", {}).get("models")
     # {id: strength}, or a list of ids in older themes
     return {model for model in models if isinstance(model, str)} if isinstance(models, (dict, list)) else set()
+
+
+# ── The Themes widget (1.8) ──
+
+
+@step
+async def keep_widget(now: Now) -> None:
+    """Looks once for each load of this file and after a change of its settings."""
+    wanted = widget_files() if widget_is_on(valves_now()) else {}
+    if wanted != Last.widget:
+        Last.widget = wanted
+        await have_widget(wanted)
+
+
+@step
+async def take_widget_away(now: Now) -> None:
+    Last.widget = None
+    await have_widget({})
+
+
+@step
+def look_for_widget(now: Now) -> None:
+    """Another worker may have taken it away."""
+    Last.widget = None
+
+
+async def have_widget(wanted: dict) -> None:
+    """The artifact with these files, or none without any."""
+    try:
+        from open_webui.models.artifacts import Artifacts
+        from open_webui.utils.artifacts import delete_artifact
+    except ImportError:
+        if wanted:
+            warn_once("widget", "The Themes widget needs Open WebUI 0.14.1 or later, so there is none")
+        return
+    try:
+        there = await Artifacts.get_artifact_by_id(WIDGET_ID)
+        if wanted:
+            await save_widget(there, wanted)
+        elif there:
+            await delete_artifact(there)
+            log.info("[Theme Pro] Removed the Themes widget")
+    except Exception as e:
+        # With several workers, all of them start at once, and one is the first
+        if not (wanted and await is_widget_there(wanted)):
+            warn_once("widget", "The Themes widget could not be %s: %s", "saved" if wanted else "removed", e)
+
+
+async def save_widget(there, wanted: dict) -> None:
+    from types import SimpleNamespace
+
+    from open_webui.models.artifacts import Artifacts
+    from open_webui.models.functions import Functions
+    from open_webui.utils.artifacts import apply_operations, delete_contents, update_artifact
+
+    if has_widget_files(there, wanted):
+        return
+    operations = [{"op": "put", "path": path, "content": text} for path, text in wanted.items()]
+    owner = (await Functions.get_function_by_id(RELOAD_FUNCTION_ID)).user_id
+    user, why = SimpleNamespace(id=owner), f"Theme Designer Pro {VERSION}"
+    if there:
+        gone = [{"op": "delete", "path": f["path"]} for f in there.data["files"] if f["path"] not in wanted]
+        await update_artifact(None, user, there, operations=gone + operations, commit_message=why)
+        return log.info("[Theme Pro] Updated the Themes widget")
+    files, stored = await apply_operations(WIDGET_ID, [], operations, None, user, {})
+    try:
+        await Artifacts.insert_new_artifact(
+            WIDGET_ID, owner, "Themes", {"files": files, "tools": []}, commit_message=why,
+            access_grants=[{"principal_type": "user", "principal_id": "*", "permission": "read"}],
+        )
+    except BaseException:
+        await delete_contents(stored)
+        raise
+    log.info("[Theme Pro] Added the Themes widget")
+
+
+def has_widget_files(there, wanted: dict) -> bool:
+    has = {f["path"]: f["hash"] for f in there.data["files"]} if there else {}
+    return has == {path: hashlib.sha256(text.encode()).hexdigest() for path, text in wanted.items()}
+
+
+async def is_widget_there(wanted: dict) -> bool:
+    with harmless("then it isn't", Exception):
+        from open_webui.models.artifacts import Artifacts
+
+        return has_widget_files(await Artifacts.get_artifact_by_id(WIDGET_ID), wanted)
+    return False
 
 
 @step
@@ -4187,7 +4313,15 @@ def asset_register(
 #   SEALED_JS           the sealed frame for a script nobody has vouched for
 #   CANVAS_JS           runs the animation, in one of three ways
 #   SETTINGS_TAB_JS     the Themes tabs in Open WebUI's Settings
+#   WIDGET_JS           does what a click in the Themes widget asks for
 #   LOADER_JS           the function around all of these
+#
+# And the widget itself, whose files are an artifact and in no page of ours:
+#
+#   WIDGET_STYLE        its cards
+#   WIDGET_HOME_MARKUP  the tile on Home
+#   WIDGET_PAGE_MARKUP  the page with all themes and a search
+#   WIDGET_THEMES_JS    the script of both
 
 
 SHARED_JS = r"""
@@ -4699,6 +4833,7 @@ const Worn = (() => {
         }
         CanvasFx.start();
         Look.enforce();
+        if (typeof Widget !== 'undefined') Widget.changed();
     }
 
     // Whether the last read of this person's theme gave the versions the server
@@ -7083,6 +7218,118 @@ html.dark #settings-tabs-container[data-tdp-active] [data-tdp-was] { color: var(
 """
 
 
+WIDGET_JS = r"""
+// The Themes widget is an artifact: a sealed page without sign-in or network
+// to this server. It says which theme somebody clicked, and this puts it on.
+const Widget = (() => {
+    'use strict';
+    const { Stored, harmless, guard } = Shared;
+
+    const PATIENCE = 60000;  // a designer that opens, downloads a theme and saves it
+    const watching = new Set();  // the widgets that have asked, to hear of the next theme
+    let working = false;
+
+    // Any page in a frame can send a message here. The widget's sits in a frame
+    // that Open WebUI writes, with an address in it that names the artifact.
+    function isOurs(source) {
+        const around = [...document.querySelectorAll('iframe[srcdoc]')].find(({ contentWindow }) => contentWindow && source && source !== contentWindow && source.parent === contentWindow);
+        const token = around && /\/api\/v1\/artifacts\/view\/[\w-]+\.([\w-]+)\./.exec(around.srcdoc);
+        return Boolean(token) && harmless('an address nobody can read is not ours', () =>
+            JSON.parse(atob(token[1].replace(/-/g, '+').replace(/_/g, '/'))).artifact === PAGE.widget, false);
+    }
+
+    // ── What it asks for ──
+
+    // The palettes this page wears, for the widget to find its theme by, and the
+    // colors around it
+    function look() {
+        const settings = Worn.settings, style = getComputedStyle(document.documentElement);
+        const isDark = document.documentElement.classList.contains('dark'), base = (step) => style.getPropertyValue('--color-base-' + step).trim();
+        const palette = (mode) => settings[mode] ? [settings[mode].h, settings[mode].c, settings[mode].l].map(Number) : null;
+        return {
+            worn: Worn.isOff ? null : { dark: palette('dark'), light: palette('light') },
+            colors: { back: base(isDark ? 900 : 0), text: base(isDark ? 100 : 800), muted: base(isDark ? 400 : 500), line: base(isDark ? 800 : 100) },
+            canUndo: Stored.read('before_chat', 'widget') !== null,
+        };
+    }
+
+    async function change(action, file) {
+        if (Worn.isOff) throw new Error('Theme Designer Pro is switched off.');
+        if (!Account.user()) throw new Error('Sign in again, then try once more.');
+        if (working) throw new Error('Another theme is on its way.');
+        working = true;
+        try { return await inDesigner(action, file); } finally { working = false; }
+    }
+
+    // The person's own designer does it, out of sight: only that has the scripts
+    // that make a theme's CSS, and it keeps their gallery and what Undo needs
+    function inDesigner(action, file) {
+        const frame = document.createElement('iframe');
+        frame.id = ELEMENTS.wearing;
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        frame.title = '';
+        // Not display: none, where a browser measures and draws nothing
+        frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+        frame.src = `${PAGE.base}?scope=me&widget=1`;
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => end(reject, new Error('The designer did not answer. Try again.')), PATIENCE);
+            function end(how, what) {
+                clearTimeout(timer);
+                window.removeEventListener('message', onMessage);
+                frame.remove();
+                how(what);
+            }
+            function onMessage({ source, data }) {
+                if (source !== frame.contentWindow || data?.tdpChatTheme !== 'widget') return;
+                if (data.status === 'ready') return source.postMessage({ tdpChatTheme: 'widget', action, file }, location.origin);
+                if (data.status === 'error') return end(reject, new Error(data.message || 'The theme could not be put on.'));
+                end(resolve, { name: data.name });
+            }
+            window.addEventListener('message', onMessage);
+            // A page that says why there is no designer has none of its scripts
+            frame.addEventListener('load', () => {
+                const page = frame.contentDocument;
+                if (page && !page.getElementById('theme-designer-container')) end(reject, new Error('Theme Designer Pro could not open. Try again in a moment.'));
+            });
+            document.body.append(frame);
+        });
+    }
+
+    const ANSWERS = {
+        look: async () => look(),
+        wear: ({ file }) => change('apply', String(file)),
+        undo: () => change('undo'),
+    };
+
+    async function onAsked({ source, data }) {
+        const asked = data?.tdpWidget;
+        if (!asked || !Object.hasOwn(ANSWERS, asked.action) || !isOurs(source)) return;
+        // It has no origin to name. Nothing here is a secret: colors, and a theme's name
+        const say = (answer) => source.postMessage({ tdpWidgetSays: { id: asked.id, ...answer } }, '*');
+        watching.add(source);
+        try { say(await ANSWERS[asked.action](asked)); } catch (error) { say({ error: error.message }); }
+    }
+
+    // This page wears another theme. A widget that is gone has lost its window's parent
+    function changed() {
+        for (const source of watching) {
+            if (isOurs(source)) source.postMessage({ tdpWidgetSays: { look: true } }, '*');
+            else watching.delete(source);
+        }
+    }
+
+    function start() {
+        if (window.__owuiTdpWidget) return;
+        window.__owuiTdpWidget = true;
+        window.addEventListener('message', (event) => guard('the Themes widget', () => onAsked(event)));
+    }
+
+    return { start, changed };
+})();
+"""
+
+
 LOADER_JS = r"""
 // The function around the parts keeps their names out of other plugins' way.
 (() => {
@@ -7118,8 +7365,318 @@ LOADER_JS = r"""
     }
     // In the script only while a setting asks for them, with a flag of its own
     if (typeof SettingsTab !== 'undefined') guard('the Themes tabs in Settings', SettingsTab.start);
+    if (typeof Widget !== 'undefined') guard('the Themes widget', Widget.start);
 })();
 """
+
+
+# ── The Themes widget: the files of its artifact ──
+# After the widget of the Theme Gallery function by zmnatz, from
+# https://github.com/zmnatz/open-webui-plugin-protocol and under this license:
+#
+#   MIT License
+#
+#   Copyright (c) 2026 Zaven
+#
+#   Permission is hereby granted, free of charge, to any person obtaining a copy
+#   of this software and associated documentation files (the "Software"), to deal
+#   in the Software without restriction, including without limitation the rights
+#   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+#   copies of the Software, and to permit persons to whom the Software is
+#   furnished to do so, subject to the following conditions:
+#
+#   The above copyright notice and this permission notice shall be included in all
+#   copies or substantial portions of the Software.
+#
+#   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+#   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+#   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+#   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+#   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+#   SOFTWARE.
+#
+# Open WebUI shows widget.html in a tile on Home and index.html when somebody
+# opens it. Both run sealed, without an origin, a sign-in or this page's theme.
+
+WIDGET_STYLE = r"""
+:root { --back: var(--owui-background, transparent); --text: var(--owui-text); --muted: var(--owui-muted); --line: var(--owui-border); }
+body { color: var(--text); }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+#status { color: var(--muted); }
+.card { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: .75rem; color: inherit; background: none; text-align: start; }
+.pic { position: relative; display: block; overflow: hidden; border-radius: .75rem; background: var(--page); }
+.pic i { position: absolute; border-radius: 99px; background: var(--part); }
+.pic .side { inset: 0 auto 0 0; width: 20%; border-radius: 0; background: var(--side); }
+.pic .bubble { top: 14%; right: 8%; width: 30%; height: 12%; background: var(--accent); }
+.pic .text { top: 36%; left: 28%; width: 52%; height: 5%; }
+.pic .text + .text { top: 47%; width: 38%; }
+.pic .input { bottom: 12%; left: 28%; right: 8%; height: 15%; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .2s; }
+.card:hover img { scale: 1.03; }
+.pic::after { content: ''; position: absolute; inset: 0; border: 1px solid #8883; border-radius: inherit; }
+.card[aria-pressed=true] .pic::after { border: 2px solid var(--text); }
+.card[aria-pressed=true] .pic::before { content: ''; position: absolute; z-index: 1; top: .5rem; inset-inline-end: .5rem; width: 1rem; height: 1rem; border-radius: 99px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 8.5 2.3 2.3 4.7-5.3'/%3E%3C/svg%3E"); }
+.card[aria-busy=true] .pic { opacity: .45; }
+.card:focus-visible { outline: 0; }
+.card:focus-visible .pic { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .pic img { transition: none; } .card:hover img { scale: none; } }
+"""
+
+
+WIDGET_HOME_MARKUP = r"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Themes</title>
+<link rel="stylesheet" href="themes.css">
+<style>
+  body { display: flex; flex-direction: column; gap: .375rem; box-sizing: border-box; height: 100vh; margin: 0; padding: .625rem 1.25rem; overflow: hidden; }
+  header { display: flex; align-items: center; gap: .375rem; min-height: 1.5rem; color: var(--muted); font-size: .6875rem; }
+  #status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; }
+  header button { padding: .125rem .375rem; color: var(--text); background: none; }
+  .turn { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; padding: 0; color: var(--muted); }
+  .turn:disabled { opacity: .3; }
+  .turn svg { width: .75rem; height: .75rem; }
+  #strip { flex: 1; min-height: 0; margin-inline-end: -1.25rem; container-type: size; }
+  #themes {
+    /* A higher tile gets more rows, not larger cards */
+    --rows: 2; --high: min(5.5rem, (100cqh - (var(--rows) - 1) * .5rem) / var(--rows));
+    display: grid; grid-auto-flow: column; gap: .5rem; height: 100%; padding-inline-end: 1.25rem; box-sizing: border-box;
+    grid-template-rows: repeat(var(--rows), var(--high)); grid-auto-columns: calc(var(--high) * 1.6);
+    overflow: auto hidden; scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  @container (max-height: 8rem) { #themes { --rows: 1; } }
+  @container (min-height: 16rem) { #themes { --rows: 3; } }
+  @container (min-height: 21.5rem) { #themes { --rows: 4; } }
+  @container (min-height: 27rem) { #themes { --rows: 5; } }
+  @container (min-height: 32.5rem) { #themes { --rows: 6; } }
+  #themes::-webkit-scrollbar { display: none; }
+  .card { height: 100%; scroll-snap-align: start; }
+  .card .pic { height: 100%; }
+  .card:focus-visible .pic { outline-offset: -2px; }
+  .card .name { position: absolute; inset: auto 0 0; padding: 1.25rem .5rem .3125rem; border-radius: 0 0 .75rem .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6875rem; color: #fff; background: linear-gradient(transparent, #000c); }
+  .card .more { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <span>Themes</span><span id="status" role="status"></span>
+  <button id="undo" type="button" hidden>Undo</button>
+  <button id="back" class="turn" type="button" aria-label="Earlier themes" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+  <button id="on" class="turn" type="button" aria-label="More themes" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+</header>
+<div id="strip"><div id="themes"></div></div>
+<script src="themes.js"></script>
+</body>
+</html>
+"""
+
+
+WIDGET_PAGE_MARKUP = r"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes</title>
+<link rel="stylesheet" href="themes.css">
+<style>
+  html { background: var(--back); }
+  body { margin: 0 auto; max-width: 74rem; padding: 0 1.25rem 2rem; background: var(--back); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: 1rem 0 .75rem; background: var(--back); }
+  h1 { margin: 0; }
+  #search { flex: 1; min-width: 9rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .75rem; }
+  #search:focus-visible { outline: 2px solid var(--muted); }
+  #undo { color: var(--text); text-decoration: underline; }
+  #themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem 1rem; }
+  .card .pic { width: 100%; aspect-ratio: 16 / 10; margin-bottom: .4375rem; }
+  .card .name { color: var(--text); }
+  .card .kind { float: inline-end; margin-inline-start: .5rem; color: var(--muted); font-size: .6875rem; }
+  .card .about { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); font-size: .75rem; }
+  footer { margin-top: 2rem; color: var(--muted); font-size: .6875rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Themes</h1>
+  <input id="search" type="search" placeholder="Search" aria-label="Search themes">
+  <span id="status" role="status"></span>
+  <button id="undo" type="button" hidden>Undo</button>
+</header>
+<div id="themes"></div>
+<footer>A click puts a theme on for you alone. To change it or make your own, open Settings, then Themes in the Personal section. Made after Theme Gallery by zmnatz.</footer>
+<script src="themes.js"></script>
+</body>
+</html>
+"""
+
+
+WIDGET_THEMES_JS = r"""
+// Shared by the widget and its page: the cards, and asking Open WebUI's page to put a theme on.
+(() => {
+    'use strict';
+    const CATALOG = {{js:CATALOG}}, PICTURES = {{js:PICTURES}};
+    const $ = (id) => document.getElementById(id), app = parent.parent;
+    let cards = [], worn = null, busy = false, painted = null;
+
+    // ── Asking the page around ──
+    const waiting = new Map();
+    let last = 0;
+    addEventListener('message', ({ source, data }) => {
+        const says = source === app && data?.tdpWidgetSays, done = says && waiting.get(says.id);
+        if (says?.look) return void look();
+        if (!done) return;
+        waiting.delete(says.id);
+        done(says);
+    });
+    // Without an answer, that page has no script of Theme Designer Pro's, or one from before this widget
+    const ask = (action, file, patience = 70000) => new Promise((resolve, reject) => {
+        const id = ++last, timer = setTimeout(() => { waiting.delete(id); reject(new Error('Theme Designer Pro does not answer. Reload the page, then try again.')); }, patience);
+        waiting.set(id, (says) => { clearTimeout(timer); says.error ? reject(new Error(says.error)) : resolve(says); });
+        app.postMessage({ tdpWidget: { id, action, file } }, '*');
+    });
+    const say = (text) => { $('status').textContent = $('status').title = text; };
+
+    // ── The theme that is on ──
+    // Found by its palettes, so one that was put on in the designer has its mark too, and one that was changed since has none
+    const isDark = () => document.documentElement.dataset.theme === 'dark';
+    const isSame = (one, two) => Boolean(one && two) && one.every((value, i) => Math.abs(value - two[i]) < 0.01);
+    const paletteOf = ({ modes }, mode) => ['h', 'c', 'l'].map((part) => Number(modes[mode][part]));
+    function mark() {
+        for (const { theme, card } of cards) card.setAttribute('aria-pressed', String(Boolean(worn) && ['dark', 'light'].every((mode) => isSame(worn[mode], paletteOf(theme, mode)))));
+    }
+    async function look() {
+        try {
+            const { worn: now, colors, canUndo } = await ask('look', undefined, 5000);
+            for (const [name, value] of Object.entries(colors)) if (value) document.documentElement.style.setProperty(`--${name}`, value);
+            worn = now;
+            $('undo').hidden = !canUndo || busy;
+            mark();
+        } catch (error) {
+            console.debug(error);  // the cards are there all the same, and a click says it
+        }
+    }
+    async function run(action, theme, card) {
+        if (busy) return;
+        // Once more would leave Undo with the theme that is on, not the one before
+        if (card?.getAttribute('aria-pressed') === 'true') return say(`${theme.name} is on`);
+        busy = $('undo').disabled = true;
+        card?.setAttribute('aria-busy', 'true');
+        say(action === 'undo' ? 'Going back…' : `${theme.name}…`);
+        try {
+            await ask(action, theme?.file);
+            say(action === 'undo' ? 'Your theme from before is back' : theme.name);
+        } catch (error) {
+            say(error.message);
+        }
+        card?.removeAttribute('aria-busy');
+        busy = $('undo').disabled = false;
+        look();
+        const said = $('status').textContent;
+        setTimeout(() => { if (!busy && $('status').textContent === said) say(''); }, 8000);
+    }
+
+    // ── The cards ──
+    const make = (name, className, text = '') => Object.assign(document.createElement(name), { className, textContent: text });
+
+    // Until its picture is there, and without one, a card is drawn in the theme's colors
+    function paint({ theme, pic }) {
+        const mode = isDark() ? 'dark' : 'light', [h, c, l] = paletteOf(theme, mode);
+        const gray = (lightness) => `oklch(${Math.min(0.98, Math.max(0, lightness + (l - 20) / 100))} ${c / 1000} ${h})`;
+        const accent = `oklch(${isDark() ? 0.74 : 0.56} ${c ? Math.min(0.18, Math.max(0.06, c / 250)) : 0} ${h})`;
+        const colors = isDark() ? { page: gray(0.2), side: gray(0.16), part: gray(0.32), accent } : { page: gray(0.98), side: gray(0.94), part: gray(0.85), accent };
+        for (const [name, value] of Object.entries(colors)) pic.style.setProperty(`--${name}`, value);
+        pic.querySelector('img')?.remove();
+        const file = theme.modes[mode].card;
+        if (!/^[\w-]+(\.[\w-]+)*\.webp$/.test(file || '')) return;
+        const img = Object.assign(new Image(), { loading: 'lazy', decoding: 'async', alt: '', draggable: false });
+        img.addEventListener('error', () => img.remove());
+        img.src = PICTURES + file;
+        pic.append(img);
+    }
+
+    function paintAll() {
+        painted = isDark();
+        cards.forEach(paint);
+    }
+
+    function cardOf(theme) {
+        const card = make('button', 'card'), pic = make('span', 'pic'), more = make('span', 'more');
+        Object.assign(card, { type: 'button', title: theme.description });
+        pic.append(...['side', 'bubble', 'text', 'text', 'input'].map((part) => make('i', part)));
+        more.append(make('span', 'kind', theme.category));
+        const name = make('span', 'name', theme.name);
+        card.append(pic, more, name, make('span', 'about more', theme.description));
+        card.addEventListener('click', () => run('wear', theme, card));
+        return { theme, card, pic, words: `${theme.name} ${theme.description} ${theme.category} ${theme.modes.dark.hasFX || theme.modes.light.hasFX ? 'animated' : 'still'}`.toLowerCase() };
+    }
+
+    // It comes from outside, so nothing in it counts as more than text or a number
+    function cleaned(theme) {
+        const isOne = /^[\w-]+\.json$/.test(theme?.file) && ['dark', 'light'].every((mode) => theme.modes?.[mode] && paletteOf(theme, mode).every(Number.isFinite));
+        return isOne ? [{ file: theme.file, modes: theme.modes, name: String(theme.name || ''), description: String(theme.description || ''), category: String(theme.category || '') }] : [];
+    }
+
+    async function load() {
+        say('Loading themes…');
+        try {
+            const answer = await fetch(CATALOG);
+            if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+            const themes = (await answer.json()).themes.flatMap(cleaned).sort((a, b) => a.name.localeCompare(b.name));
+            cards = themes.map(cardOf);
+            paintAll();
+            $('themes').replaceChildren(...cards.map(({ card }) => card));
+            say('');
+            mark();
+            turned();
+        } catch (error) {
+            console.warn(error);
+            say('The themes could not be loaded from GitHub.');
+        }
+    }
+
+    // ── The widget's arrows, and the page's search ──
+    const strip = $('themes'), back = $('back'), on = $('on'), search = $('search');
+    function turned() {
+        if (!back) return;
+        back.disabled = strip.scrollLeft < 2;
+        on.disabled = strip.scrollLeft > strip.scrollWidth - strip.clientWidth - 2;
+    }
+    const turn = (way) => strip.scrollBy({ left: way * strip.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (back) {
+        back.addEventListener('click', () => turn(-1));
+        on.addEventListener('click', () => turn(1));
+        strip.addEventListener('scroll', turned, { passive: true });
+        addEventListener('resize', turned);
+    }
+    search?.addEventListener('input', () => {
+        const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let found = 0;
+        for (const one of cards) {
+            one.card.hidden = !words.every((word) => one.words.includes(word));
+            found += !one.card.hidden;
+        }
+        say(found || !cards.length ? '' : 'No themes match');
+    });
+
+    $('undo').addEventListener('click', () => run('undo'));
+    addEventListener('openwebui:contextchange', () => { if (painted !== isDark()) paintAll(); look(); });
+    addEventListener('focus', look);
+    look();
+    load();
+})();
+"""
+
+
+@cache
+def widget_files() -> dict:
+    script = WIDGET_THEMES.fill(CATALOG=OUTSIDE["catalog"], PICTURES=PICTURES)
+    files = {"index.html": WIDGET_PAGE_MARKUP, "widget.html": WIDGET_HOME_MARKUP, "themes.css": WIDGET_STYLE, "themes.js": script}
+    return {path: str(text).lstrip("\n") for path, text in files.items()}
+
+
+WIDGET_THEMES = Template("WIDGET_THEMES_JS", WIDGET_THEMES_JS)
 
 
 def shared_script(personal: bool) -> Source:
@@ -7140,10 +7697,11 @@ LOADER_PARTS = (
 
 
 def render_loader(facts: dict) -> Source:
-    """The script of every page, and of the designer's own. The Themes tabs
-    come along only while a setting asks for them."""
+    """The script of every page, and of the designer's own. The Themes tabs and
+    what the widget needs come along only while a setting asks for them."""
     has_tabs = facts["active"] and not facts.get("designer") and (facts["adminTab"] or facts["personalThemes"])
-    parts = Source("\n".join((*LOADER_PARTS, SETTINGS_TAB_JS) if has_tabs else LOADER_PARTS))
+    has_widget = facts["active"] and not facts.get("designer") and facts.get("widget")
+    parts = Source("\n".join((*LOADER_PARTS, *[SETTINGS_TAB_JS] * bool(has_tabs), *[WIDGET_JS] * bool(has_widget))))
     return LOADER.fill(PAGE=facts, ELEMENTS=ELEMENTS, WRAPS=WRAPS, PARTS=parts)
 
 
@@ -10086,6 +10644,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><b>Draft Mode Default</b></td><td>Off</td><td>On: the instance designer opens in Draft mode on every load, reloads included, even after you publish (see Section 9).</td></tr>
                             <tr><td><b>Show In Admin Settings</b></td><td>On</td><td>Adds a <b>Themes</b> tab to the Admin section of Settings (see Section 3).</td></tr>
                             <tr><td><b>Allow Personal Themes</b></td><td>On</td><td>On: every user gets a <b>Themes</b> tab in their own Settings for a personal theme (see Section 4). Off again: everyone is back on the instance theme, and personal themes are kept.</td></tr>
+                            <tr><td><b>Show Themes Widget</b></td><td>Off</td><td>On: an artifact called <b>Themes</b> is in everyone&rsquo;s Library, to put on their Home as a widget (see Section 4). Needs <b>Allow Personal Themes</b>, <b>Enable Community Themes</b> and Open WebUI 0.14.1 or later.</td></tr>
                             <tr><td><b>Auto Sync</b></td><td>On</td><td>On: <b>Sync</b> copies every part of the current mode to all the other modes without asking, and a gallery theme applies without the Apply Library Theme dialog. A <b>Themes on both modes</b> switch in the footer, on from the start, then decides whether a click on a gallery theme changes every mode or only the current one. Presets always go into the current mode.</td></tr>
                             <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script. Off is no lock: a script can still call the API as the viewer, because the browser sends their sign-in along, and before Open WebUI 0.14.2 it can also read their token. Only a script marked <code>/* tdp:isolated */</code> is cut off.</td></tr>
                             <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
@@ -10141,6 +10700,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Use Instance Theme:</b> This button removes the personal theme and the pictures uploaded for it, and keeps the user&rsquo;s saved themes and presets.</li>
                     <li><b>Admins With a Personal Theme</b> see that one on their own pages, whatever they change in the instance designer. A bar above its tabs says so until they click <b>Hide</b>, and comes back if they remove their personal theme and later make another.</li>
                     <li><b>Moving From the Legacy Tool:</b> The old Theme Designer Pro Tool kept a theme in each browser. The first time a page loads with this function, that theme is set aside, and when the user opens their personal <b>Themes</b> tab, the designer offers to start their personal theme from it. <b>Start from it</b> also saves it to their gallery as &ldquo;From the Theme Designer Pro Tool&rdquo;, so <b>Use instance theme</b> can&rsquo;t lose it. The offer shows only while the user has no personal theme, and after <b>Start from it</b> or <b>Not now</b> it doesn&rsquo;t come back in that browser.</li>
+                    <li><b>The Themes Widget:</b> With the <b>Show Themes Widget</b> valve on, people can pick a community theme on their Home, without opening the designer. They click the pencil on Home, then <b>Add widget</b>, and choose <b>Themes</b> from the Library. A click on a card puts that theme on for them alone and saves it to their gallery, <b>Undo</b> brings back what they had, and the widget opens as a page with all themes and a search. Their browsers load the list and the pictures from GitHub. The widget is after <a href="https://github.com/zmnatz/open-webui-plugin-protocol" target="_blank" rel="noopener noreferrer">Theme Gallery by zmnatz</a>.</li>
                     <li><b>Deleted Accounts:</b> When an account is deleted, from the Users page or by SCIM, its personal theme and library are removed, as long as the function is on.</li>
                     <li><b>Turning the Valve Off</b> puts everyone back on the instance theme and keeps their personal themes in case you turn it on again.</li>
                 </ul>
@@ -11654,7 +12214,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
                 <h4>Step 1: Factory Reset</h4>
                 <p>In the instance designer, the <b>Factory Reset</b> button at the top of the Docs wipes the instance theme, its library, its uploaded pictures and this browser&rsquo;s copies of them, and offers a backup first. It leaves personal themes alone. The designer then opens again on its default theme and, unless it opens in Draft, saves that one, so go on with the next steps.</p>
                 <h4>Step 2: Turn the Function Off</h4>
-                <p>Turn it off in <b>Settings &gt; Functions</b> before you delete it. The theme leaves every page, and no open designer can save anything any more. A function deleted while on keeps serving its whole theme, because Open WebUI tells a function nothing about its own deletion.</p>
+                <p>Turn it off in <b>Settings &gt; Functions</b> before you delete it. The theme leaves every page, the <b>Themes</b> widget leaves the Library, and no open designer can save anything any more. A function deleted while on keeps serving its whole theme, because Open WebUI tells a function nothing about its own deletion.</p>
                 <h4>Step 3: Delete the Function and Restart</h4>
                 <p>Delete it in the same list, then restart Open WebUI. Until the restart, its bootloader stays in <code>/static/loader.js</code>, inactive and in memory only, unless another installed plugin that shares the registry handles the deletion and removes it. If you installed the <b>Theme Designer Pro Launcher</b>, delete it from <b>Workspace &gt; Tools</b> too, and its skill from <b>Workspace &gt; Skills</b>. Whoever turned on <b>iframe Sandbox Allow Same Origin</b> only for the Launcher can turn it off again. The function keeps nothing in Open WebUI&rsquo;s database besides its own row in the function list, which deleting it removes.</p>
                 <h4>Step 4: Remove Server-Side Theme Files</h4>
@@ -14744,7 +15304,7 @@ const Saves = (() => {
     // The hidden page through which a chat applies a theme shares this tab's
     // storage with a designer that is open in it. It keeps nothing there and
     // takes nothing from there.
-    const hidden = CONFIG.apply?.kind === 'theme';
+    const hidden = Boolean(CONFIG.apply?.sha);
 
     // Everything that can keep a change from being sent. The first row that
     // holds decides, and says what happens to the change instead.
@@ -15342,7 +15902,7 @@ const Saves = (() => {
     }
 
     return {
-        take, publish, retry, setDraft, saveNow, quiet, flush, forget, close, stay, reopen, remember, audience,
+        take, publish, retry, setDraft, saveNow, takeBack, quiet, flush, forget, close, stay, reopen, remember, audience,
         opensOn, start, offerKept, forBackup, startUntouched, userActed, fallBehind, refuses,
         hasOpened: () => { opened = Theme.now; },
         serverIsOff, serverIsBack, showBadge,
@@ -15816,7 +16376,7 @@ const Library = (() => {
         theme: 'Your last change wasn’t made: the theme changed elsewhere, and the page reloaded to show it',
         download: 'Your download was cut off: the page reloaded to show a change made elsewhere. Start it again',
     };
-    const hidden = CONFIG.apply?.kind === 'theme';
+    const hidden = Boolean(CONFIG.apply?.sha);
     function noteDropped(what = 'gallery') {
         if (!hidden) Stored.write('library_dropped', what);
     }
@@ -21381,7 +21941,8 @@ const Diff = (() => {
 
 
 CHAT_THEMES_JS = r"""
-// A theme the user picked in a chat, from the Theme Designer Pro Launcher.
+// A theme the user picked in a chat, from the Theme Designer Pro Launcher, or in
+// the Themes widget on their Home.
 const ChatThemes = (() => {
     'use strict';
     const { MODES, Stored } = Shared;
@@ -21400,9 +21961,9 @@ const ChatThemes = (() => {
     // couldn't read it can't put back.
     // `linked` finds the gallery themes it came from: by then this theme, and
     // maybe others, stand before them.
-    function rememberBefore(spec, linked) {
+    function rememberBefore(spec, linked, more = {}) {
         const ownTheme = Saves.hasOwnTheme, { modes, refs } = Theme.now;
-        Stored.write('before_chat', JSON.stringify(ownTheme && Saves.isUnreadable ? { unreadable: true } : { ownTheme, modes, refs, linked }), cardOf(spec));
+        Stored.write('before_chat', JSON.stringify(ownTheme && Saves.isUnreadable ? { unreadable: true } : { ownTheme, modes, refs, linked, ...more }), cardOf(spec));
     }
 
     // Each card has an Undo of its own: a chat can make the same theme for Dark
@@ -21444,20 +22005,53 @@ const ChatThemes = (() => {
     async function apply(spec, text) {
         if (await sha256(text) !== spec.sha) throw new Error('This theme does not match the one the chat signed.');
         const theme = themeIn(text);
+        await putOn(spec, theme, await toFront(spec, theme));
+        return theme.name;
+    }
+
+    // A new entry in front of the gallery, and what Undo needs. Answers the
+    // place of the theme there, for the link to it, or none
+    async function toFront(spec, theme) {
         Theme.finishEdits();
         const linked = await linkedNow();
         const added = await toGallery(theme);
-        rememberBefore(spec, linked);
+        rememberBefore(spec, linked, added ? { added: await hashOf(Library.themes[0]) } : {});
         if (added) Theme.moveRefs('theme', Library.pushedBy(1));
+        return added ? 0 : null;
+    }
+
+    async function putOn(spec, theme, place) {
         const { modes, refs } = Theme.now, chosen = modesOf(spec);
         const forChosen = (value) => Object.fromEntries(chosen.map((one) => [one, value(one)]));
-        const refOf = (kind) => kind === 'theme' && added ? Library.refTo(0) : null;
+        const refOf = (kind) => kind === 'theme' && place !== null ? Library.refTo(place) : null;
         Theme.replace({
             modes: { ...modes, ...forChosen((one) => theme[one]) },
             refs: Object.fromEntries(Object.entries(refs).map(([kind, ofModes]) => [kind, { ...ofModes, ...forChosen(() => refOf(kind)) }])),
         });
         Gallery.showThemes();
         await save();
+    }
+
+    // ── From the widget ──
+    // It names a theme of the project's repository, which comes as an install from
+    // Community Themes does. One that is in the gallery already is that one, with
+    // whatever the user has changed in it there.
+    async function wear(spec, file) {
+        if (!/^[\w-]+\.json$/.test(file || '')) throw new Error('There is no such theme.');
+        const address = new URL('themes/' + file, CONFIG.outside.updates).href;
+        const placeOf = () => Library.themes.findIndex(({ updateUrl }) => updateUrl && Net.rawAddress(updateUrl) === address);
+        if (placeOf() < 0) {
+            const data = await Library.arriving(Updates.theme(address)), theme = Format.fromFile({ ...data, updateUrl: address });
+            if (!theme) throw new Error('This theme could not be read.');
+            await putOn(spec, theme, await toFront(spec, theme));
+            return theme.name;
+        }
+        Theme.finishEdits();
+        refuseIfPaused();
+        rememberBefore(spec, await linkedNow());
+        const place = placeOf(), theme = Library.themes[place];
+        if (!theme) throw new Error('The gallery was changed elsewhere just now. Try again.');
+        await putOn(spec, Format.allModes(theme), place);
         return theme.name;
     }
 
@@ -21484,6 +22078,9 @@ const ChatThemes = (() => {
         if (!before || (before.ownTheme && !before.modes)) throw new Error('This tab no longer has the theme from before. Pick it from your gallery in the designer instead.');
         if (before.unreadable) throw new Error('The theme from before could not be read, so Undo can’t put it back. Pick another theme in the designer instead.');
         Theme.finishEdits();
+        // Somebody who only looked at a few themes in the widget doesn't want all of them
+        // in the gallery. First, as what comes next says whether there is a theme at all
+        if (spec.kind === 'widget' && before.added) await takeOut(before.added);
         // The card's modes, and with them those that nobody changed since, for their
         // links. A mode that another card has changed keeps its theme.
         const back = before.modes ? MODES.filter((mode) => modesOf(spec).includes(mode) || Format.sameMode(before.modes[mode], Theme.now.modes[mode])) : MODES;
@@ -21501,6 +22098,13 @@ const ChatThemes = (() => {
         Stored.drop('before_chat', cardOf(spec));
     }
 
+    async function takeOut(hash) {
+        const place = (await Promise.all(Library.themes.map(hashOf))).indexOf(hash);
+        if (place < 0 || Library.isPaused) return;
+        Library.edit('themes', (list) => list.filter((theme, i) => i !== place), { moved: Library.without(place) });
+        await Library.flush();
+    }
+
     // Answered only once it is saved: the card closes this page then
     async function save() {
         check(await Saves.saveNow());
@@ -21516,17 +22120,22 @@ const ChatThemes = (() => {
         if (card === window) return;
         const say = (what) => card.postMessage({ tdpChatTheme: spec.sha, ...what }, '*');
         const does = {
-            apply: async ({ theme }) => ({ status: 'applied', name: await apply(spec, String(theme || '')) }),
+            apply: async ({ theme, file }) => ({ status: 'applied', name: spec.kind === 'widget' ? await wear(spec, file) : await apply(spec, String(theme || '')) }),
             undo: async () => { await undo(spec); return { status: 'undone' }; },
         };
         let busy = false;
-        window.addEventListener('message', async ({ source, data }) => {
+        window.addEventListener('message', async ({ source, origin, data }) => {
+            // A chat's card is sealed and has no origin. Its themes are signed, the widget's aren't
+            if (spec.kind === 'widget' && origin !== location.origin) return;
             if (source !== card || data?.tdpChatTheme !== spec.sha || busy || !Object.hasOwn(does, data.action)) return;
             busy = true;
+            // This page is closed with the answer. Without a last word, open pages
+            // would hold on to what it showed them ahead of its save for half a minute
+            const answer = (what) => { Saves.takeBack(); say(what); };
             try {
-                say(await does[data.action](data));
+                answer(await does[data.action](data));
             } catch (error) {
-                say({ status: 'error', message: error.message });
+                answer({ status: 'error', message: error.message });
             } finally {
                 busy = false;
             }
@@ -21581,7 +22190,7 @@ const ChatThemes = (() => {
     }
 
     function start() {
-        if (CONFIG.apply?.kind === 'theme') listen(CONFIG.apply);
+        if (CONFIG.apply?.sha) listen(CONFIG.apply);
         else if (CONFIG.apply) Dialog.toast('⚠️ This link is from an old version of the Theme Designer Pro Launcher, so nothing was changed. Update the Launcher and ask the chat again.', 10000);
     }
 
@@ -21882,7 +22491,7 @@ const Schedule = (() => {
     }
 
     function start() {
-        if (CONFIG.apply?.kind === 'theme') return;  // the hidden page of a chat
+        if (CONFIG.apply?.sha) return;  // the hidden page of a chat or the widget
         const button = Object.assign(document.createElement('button'), { className: 'header-json-btn', id: 'schedule-btn' });
         for (const [name, value] of [['data-tooltip', 'Put a theme on for a time, like a holiday'], ['aria-label', 'Schedule: put a theme on for a time'], ['aria-haspopup', 'dialog']]) button.setAttribute(name, value);
         fill(button, html`<span class="schedule-sign">📅</span><span class="btn-label">Schedule</span>`);
@@ -21984,7 +22593,7 @@ const Release = (() => {
     }
 
     function start() {
-        if (CONFIG.apply?.kind === 'theme') return;  // the hidden page of a chat
+        if (CONFIG.apply?.sha) return;  // the hidden page of a chat or the widget
         Updates.whenRead(heard);
         if (!CONFIG.communityThemes) Updates.manifest();  // which reads it otherwise
     }
@@ -22558,8 +23167,8 @@ def designer_page(scope: Scope, valves, apply: dict | None = None, own: Scope | 
     held["library"] = version_of(library) if library else None
     has_own = scope != INSTANCE and is_there(scope.file("css"))
     kept_as = None
-    # Nobody sees the hidden frame a chat applies a theme in: the notice stays
-    if not (apply and apply.get("kind") == "theme"):
+    # Nobody sees the hidden frame a chat or the widget applies a theme in: the notice stays
+    if not (apply and apply.get("kind") in ("theme", "widget")):
         with harmless("the notice waits for the next designer", OSError):
             kept_as = take_library_notice(scope)
     return render_designer(scope, valves, saved, has_own, library, held, apply, kept_as, resets_before(scope), code)
@@ -22707,6 +23316,7 @@ def rehearse() -> None:
     for sources, make in BODIES.values():
         make(*[nasty] * len(sources), settings, INSTANCE)
     NOTICE_PAGE.fill(TITLE=nasty, MESSAGE=nasty)
+    widget_files()
     if never := [t.name for t in Template.all if not t.filled]:
         raise ValueError(f"rehearse() fills no {never}")
     listed = {
