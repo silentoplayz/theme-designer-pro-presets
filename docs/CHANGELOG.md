@@ -11,6 +11,7 @@ New:
 - **Animations that react to the AI.** **Word Rain** and **Koi Pond** do. Their preview has a button that plays a reply, and they follow the preview's own chat too.
 - **Scheduled themes** have a line on Home, under Instance and personal themes.
 - **Tasks and a calendar on the preview's Home.** The pencil in its corner adds, moves and removes such widgets.
+- **The + for a new tab** in the preview has everything Open WebUI's has: files, a new file, a terminal, a browser, a desktop, voice notes and canvases. They work on the preview's own machines and leave yours alone.
 - **Code in the preview's notes has colors,** the same as in Open WebUI.
 - **A footer in the Studio,** and the same last line on every page.
 

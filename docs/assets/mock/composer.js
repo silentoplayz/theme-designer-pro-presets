@@ -173,6 +173,8 @@
       const connectors = () => linked('connectors').map(({ v }) => ({ name: v.Name, about: v.Description || '', connector: true }));
       const machineNames = () => (T.machines ? T.machines.all().map((it) => it.name) : []);
       const machineNow = () => machineNames().find((name) => name === st.machine) || '';
+      // For the tabs of a machine, which are on the one picked here
+      T.machineNow = { get: machineNow, set(name) { st.machine = name; st.on.code = false; boxes.forEach((box) => box.update()); T.save(); } };
       const made = (kind) => [...((T.store('workspace') || { items: {} }).items[kind] || []).filter((it) => it.on), ...(kind === 'tools' ? connectors() : kind === 'knowledge' ? T.externalKnowledge() : [])];
       const library = () => {
         const all = T.stored('library'), kept = (page, list, type) => (T.has(page) ? (list || []).map((it) => ({ name: it.title, type, at: it.at })) : []);
@@ -1017,14 +1019,16 @@
       // ── The + in the tab bar (layout/Tabs.svelte) ──
 
       const key = (name) => html`<span class="hidden md:inline-flex items-center self-center ms-auto"><span class="inline-flex min-h-[1.125rem] shrink-0 items-center justify-center rounded-full bg-base-100 px-[0.3125rem] py-0.5 text-[0.625rem] font-medium leading-none text-base-500 dark:bg-base-0/6 dark:text-base-500" data-hotkey="${name}"></span></span>`;
-      const tabRow = (go, ico, label, keys) => html`<button type="button" role="menuitem" data-act="do:${go}" class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/60 dark:hover:bg-base-800/60 rounded-xl text-start">${icon(ico, 'size-3.5')}<span class="flex-1 text-start">${label}</span>${key(keys)}</button>`;
+      const tabRow = (go, ico, label, keys) => html`<button type="button" role="menuitem" data-act="do:${go}" class="flex w-full gap-2 items-center h-[1.6875rem] px-2 text-[0.8125rem] font-normal select-none cursor-pointer hover:bg-base-50/60 dark:hover:bg-base-800/60 rounded-xl text-start">${T.icon(ico, 'size-3.5')}<span class="flex-1 text-start">${label}</span>${key(keys)}</button>`;
       menus.register('newtab', { align: 'start', gap: 4, pad: 16 }, (el) => {
         el.className = 'tdp-menu owui page-popup';
-        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${tabRow('new', 'new-chat', 'New Chat', 'New Chat Tab')}${T.has('Notes') && window.__tdpNewNote && tabRow('note', 'new-note', 'New Note', 'New Note')}${T.comments.saved() && tabRow('comments', 'annotation', 'Comments', 'Comments')}</div>`);
+        T.fill(el, html`<div role="menu" class="app-dropdown-menu rounded-xl p-0.5 border border-base-100 dark:border-base-800 bg-base-0 dark:bg-base-850 dark:text-base-0 shadow-lg min-w-56">${T.machineTabs && T.machineTabs.rows().map((row) => tabRow(...row))}${tabRow('new', 'box-bubble', 'New Chat', 'New Chat Tab')}${T.has('Notes') && window.__tdpNewNote && tabRow('note', 'box-new-note', 'New Note', 'New Note')}${T.has('Canvas') && tabRow('canvas', 'n-canvas', 'New Canvas', 'New Canvas')}${T.comments.saved() && tabRow('comments', 'box-annotation', 'Comments', 'Comments')}</div>`);
         arrows(el);
       });
       window.__tdpNewTab = (act) => {
         if (act === 'note') window.__tdpNewNote();
+        else if (act === 'canvas') T.library.newCanvas();
+        else if (T.machineTabs && T.machineTabs.rows().some(([what]) => what === act)) T.machineTabs.open(act);
         else if (act === 'comments') T.comments.beside();
         else if (document.querySelector('.split-nav [aria-expanded="true"]')) T.open('side-chat', {});
         else window.__tdpOpenChat('new');

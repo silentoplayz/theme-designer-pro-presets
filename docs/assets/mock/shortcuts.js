@@ -61,6 +61,8 @@ window.TDPMock.add({
       'Copy Last Code Block': last('.message-listitem [data-do="copy-code"]'),
       'New Chat Tab': () => window.__tdpNewTab('new'),
       'New Note'() { if (T.has('Notes')) window.__tdpNewTab('note'); },
+      'New Canvas'() { if (T.has('Canvas')) window.__tdpNewTab('canvas'); },
+      ...Object.fromEntries([['Files', 'files'], ['New File', 'file'], ['New Terminal', 'terminal'], ['New Browser', 'browser'], ['Desktop', 'desktop'], ['Voice Note', 'voice']].map(([name, what]) => [name, () => T.machineTabs.open(what)])),
       Comments: () => T.comments.beside(),
       'Close Tab'() { if (T.active()) T.close(); },
       'Next Tab': () => tab(1),

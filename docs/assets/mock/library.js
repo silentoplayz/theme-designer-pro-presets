@@ -240,6 +240,11 @@
       // A canvas has boxes and an artifact a page. Both have pages of their own, in boards.js
       const kindOf = (it) => (it.nodes ? 'canvas' : it.html ? 'artifact' : 'library');
       const shelfOf = (it) => ({ canvas: 'canvases', artifact: 'artifacts', library: 'notes' }[kindOf(it)]);
+      function newCanvas() {
+        const at = Date.now(), it = { id: 'canvas-' + state.next++, title: 'Untitled canvas', by: 'You', made: at, at, nodes: [], edges: [] };
+        state.canvases.unshift(it);
+        openItem(it);
+      }
       const openItem = (it) => (kindOf(it) === 'library' ? open(it.id) : T.open(kindOf(it), { id: it.id }, it.id));
       // ── Folders: places.js has them ──
 
@@ -574,9 +579,7 @@
           more(button) { T.menu(button, [{ label: 'Graph view', icon: 'n-graph', run: openGraph }, '-', { label: 'Import txt/md', icon: 'n-upload', run: () => root.querySelector('[type=file]').click() }], { cls: 'w-52' }); },
           new: startNote,
           canvas() {
-            const at = Date.now(), it = { id: 'canvas-' + state.next++, title: 'Untitled canvas', by: 'You', made: at, at, nodes: [], edges: [] };
-            state.canvases.unshift(it);
-            openItem(it);
+            newCanvas();
           },
           unsearch() { find(''); search.focus(); },
           unfilter() { unfilter(); update(); },
@@ -1830,7 +1833,7 @@
       // For the pages of canvases and artifacts, and for a folder's own library
       T.library = {
         COLORS, move, moveTo, download, filesOver,
-        find: itemOf, rename, menu: noteMenu, remove: askDelete, open: openItem, groupOf,
+        find: itemOf, newCanvas, rename, menu: noteMenu, remove: askDelete, open: openItem, groupOf,
         items: (folder) => [...state.notes, ...state.canvases, ...state.artifacts].filter((it) => it.folder === folder).sort((a, b) => b.at - a.at),
         row: (it) => row(it, true), tabs,
         // For the texts of tasks: the same editor, and the way from Markdown and back

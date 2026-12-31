@@ -319,7 +319,15 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
     const isOffice = (path) => /\.(docx|xlsx|pptx|pdf)$/i.test(path);
     const bytes = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
     const textOf = (file) => (file.text === undefined ? T.latest(file.source).then((text) => { committed[file.source] = text; return file.edit ? text.replace(file.edit[0], () => file.edit[1]) : text; }) : Promise.resolve(file.text)), committed = {};
-    const madeOf = (path, file) => (isOffice(path) && !file.blob ? { docx, xlsx, pptx, pdf }[endOf(path)](file) : file.text);
+    // So many seconds of nothing
+    function wav(seconds) {
+      const n = seconds * 8000, bytes1 = new Uint8Array(44 + n).fill(128), v = new DataView(bytes1.buffer), say = (at, text) => [...text].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+      say(0, 'RIFF'); v.setUint32(4, 36 + n, true); say(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      say(36, 'data'); v.setUint32(40, n, true);
+      return new Blob([bytes1], { type: 'audio/wav' });
+    }
+    const madeOf = (path, file) => (file.seconds ? wav(file.seconds) : isOffice(path) && !file.blob ? { docx, xlsx, pptx, pdf }[endOf(path)](file) : file.text);
     const sizeOf = (path, file) => { if (file.size !== undefined) return file.size; if (file.text === undefined) return null; const whole = madeOf(path, file); return whole instanceof Blob ? whole.size : new TextEncoder().encode(whole).length; };
     const sizes = new Map(), sizeNow = (path, file) => { const key = path + '\n' + file.text; if (!sizes.has(key)) sizes.set(key, sizeOf(path, file)); return sizes.get(key); };
 
@@ -352,14 +360,17 @@ ${it && html`<section class="mt-4 w-full"><div class="mb-0.5 flex items-center g
       return { out, missing };
     }
 
-    function files(name, open = '', was = {}) {
+    // In a window of its own, or in the place of a host: { place, moved(nav) }, as the Files tab is one
+    function files(name, open = '', was = {}, host = null) {
       const fixed = isRepo(name), all = disk(name), nav = { dir: open ? dirOf(open) : '', file: open || null, back: [], next: [], wide: new Set(), seek: null, naming: null, raw: false, sheet: 0, slide: 0, zoom: 1, picked: new Set(), ...was };
       const next = { keep: ['files', name, open] };
-      const box = show(next, html`<div class="${PANEL} machine-files" role="document" aria-label="Files on ${name}"><div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><h2 class="min-w-0 truncate text-sm font-medium">${name}</h2>${CLOSE}</div><div class="flex min-h-0 flex-col" style="height: 70dvh" role="region" aria-label="File browser"><div class="m-0 flex items-center gap-1 px-1 pb-0.5 shrink-0" data-bar></div><div data-seek hidden class="flex h-8 shrink-0 items-center gap-1.5 border-b border-base-200/40 px-3 dark:border-base-850/20">${icon('find', 'size-3 shrink-0 text-base-400')}<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="Search files and contents" aria-label="Search files and contents"></div><div class="flex-1 overflow-y-auto min-h-0 min-w-0" data-list></div><div class="relative z-20 h-0 shrink-0" data-bulk></div></div></div></div>`);
+      const browser = html`<div class="flex min-h-0 flex-col" style="height: ${host ? '100%' : '70dvh'}" role="region" aria-label="File browser"><div class="m-0 flex items-center gap-1 px-1 pb-0.5 shrink-0" data-bar></div><div data-seek hidden class="flex h-8 shrink-0 items-center gap-1.5 border-b border-base-200/40 px-3 dark:border-base-850/20">${icon('find', 'size-3 shrink-0 text-base-400')}<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-base-400 dark:placeholder:text-base-600" placeholder="Search files and contents" aria-label="Search files and contents"></div><div class="flex-1 overflow-y-auto min-h-0 min-w-0" data-list></div><div class="relative z-20 h-0 shrink-0" data-bulk></div></div>`;
+      let box;
+      if (host) { T.fill(host.place, html`<div class="machine-files in-tab">${browser}</div>`); box = host.place.firstElementChild; } else box = show(next, html`<div class="${PANEL} machine-files" role="document" aria-label="Files on ${name}"><div class="p-4"><div class="mb-3 flex items-center justify-between gap-2"><h2 class="min-w-0 truncate text-sm font-medium">${name}</h2>${CLOSE}</div>${browser}</div></div>`);
       const bar = box.querySelector('[data-bar]'), list = box.querySelector('[data-list]'), seek = box.querySelector('[data-seek]'), bulk = box.querySelector('[data-bulk]'), root = given(name) && (fixed || !given(name).of) ? given(name).system.host : 'home';
       let code = null, draft = null;
       // A question takes this window's place, so it comes back as it was
-      const again = () => files(name, nav.file || '', { dir: nav.dir, back: nav.back, next: nav.next, wide: nav.wide, many: nav.many, picked: new Set([...nav.picked].filter((p) => p in all)) });
+      const again = () => files(name, nav.file || '', { dir: nav.dir, back: nav.back, next: nav.next, wide: nav.wide, many: nav.many, picked: new Set([...nav.picked].filter((p) => p in all)) }, host);
       const LINE = 'shrink-0 flex h-5 w-5 items-center justify-center rounded transition-colors duration-100 text-base-500 dark:text-base-400 hover:text-base-800 dark:hover:text-base-200 disabled:opacity-30';
       const line = (sign, label, how, off, on) => html`<button type="button" class="${LINE} ${on ? 'text-base-800 dark:text-base-200' : ''}" aria-label="${label}" data-tip="${label}" data-how="${how}"${T.raw((off ? ' disabled' : '') + (on === undefined ? '' : ` aria-pressed="${on}"`))}>${icon(sign, sign === 'refresh' ? 'size-2.5' : 'size-3')}</button>`;
       const here = (dir) => {
@@ -409,11 +420,13 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         const field = list.querySelector('[data-naming]');
         if (field) { field.focus(); const dot = nav.naming.dir ? -1 : field.value.lastIndexOf('.'); field.setSelectionRange(0, dot > 0 ? dot : field.value.length); }
       }
-      function draw() { drawList(); drawBar(); seek.hidden = !!nav.file || nav.seek === null; next.keep = st.open = ['files', name, nav.file || '']; T.save(); }
+      function draw() { drawList(); drawBar(); seek.hidden = !!nav.file || nav.seek === null; if (host) host.moved(nav); else next.keep = st.open = ['files', name, nav.file || '']; T.save(); }
       function change(text) { const was = draft; draft = text; if ((was === null) !== (text === null)) drawBar(); }
       // What was typed and not saved is asked about before one goes elsewhere
       function leave(then) {
         if (draft === null) return then();
+        // A tab stays below the question
+        if (host) { T.confirm('Discard changes?', 'Your changes to this file will be lost.', () => { draft = null; then({ to }); }, null, 'Discard'); return; }
         const file = nav.file, kept = draft, stay = () => { files(name, file); view.typed(kept); };
         T.confirm('Discard changes?', 'Your changes to this file will be lost.', () => { files(name, file); view.after(then); }, stay, 'Discard');
       }
@@ -431,6 +444,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
         const path = nav.file, file = all[path];
         list.style.overflow = 'hidden';
         if (fixed && (isBinary(path) || file.size > HUGE)) return far(path, file);
+        if (file.seconds) return T.fill(list, html`<div class="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-xs text-base-500 dark:text-base-400"><audio controls src="${URL.createObjectURL(wav(file.seconds))}" aria-label="${nameOf(path)}"></audio><p>This preview uses no microphone, so the recording is silent.</p></div>`);
         if (isOffice(path)) return endOf(path) === 'xlsx' ? sheet(list, file, nav, change) : endOf(path) === 'pptx' ? slides(list, file, nav) : paper(list, file, endOf(path), nav);
         if (/\.(md|markdown)$/i.test(path) && !nav.raw) {
           T.fill(list, html`<div class="h-full overflow-y-auto px-6 py-4 input-prose text-sm" data-rich>${file.text === undefined && html`<div class="flex justify-center py-6">${T.icon('spinner', 'size-4')}</div>`}</div>`);
@@ -795,14 +809,18 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       if (nav.file && !was.back) nav.back.push({ dir: nav.dir, file: null });
       if (!all) {
         drawList();
-        if (fixed) readRepo().then(() => { if (view === next) files(name, open, was); }, () => {
-          if (view !== next) return;
+        const isHere = () => (host ? box.isConnected : view === next);
+        if (fixed) readRepo().then(() => { if (isHere()) files(name, open, was, host); }, () => {
+          if (!isHere()) return;
           T.fill(list, nothing(html`<p role="alert">GitHub didn’t answer, so the files aren’t here yet.</p><button type="button" class="mt-2 underline underline-offset-2" data-again>Try again</button>`));
-          list.querySelector('[data-again]').addEventListener('click', () => files(name, open, was));
+          list.querySelector('[data-again]').addEventListener('click', () => files(name, open, was, host));
         });
         return;
       }
       draw();
+      if (!host) return;
+      list.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.matches('[data-naming]')) { nav.naming = null; draw(); } });
+      box.addEventListener('files-shown', () => { if (draft !== null || nav.naming) return; if ((nav.file && !(nav.file in all)) || (nav.dir && !(nav.dir in all))) to(nav.file || nav.dir, true); else draw(); });
     }
 
     // ── Documents and what was said in them (CommentFilePreview.svelte) ──
@@ -1152,7 +1170,19 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
 
     // The message box was drawn before this part was here
     setTimeout(() => window.dispatchEvent(new Event('tdp:machines')));
-    T.machines = { all, more, running, files, settings, manage, canMake: () => links().some((it) => it.server) };
+    T.machines = {
+      all, more, running, files, settings, manage, canMake: () => links().some((it) => it.server),
+      // For its tabs (machine-tabs.js)
+      disk, isRepo, readRepo, textOf, sizeOf, wav,
+      host: (name) => (given(name) || { system: { host: plain(name).replace(/ /g, '-') } }).system.host,
+      // Its servers, from the commands that run on it: [port, process]
+      ports(name) {
+        const { id } = machine(name) || {}, ended = st.ended[id] || [];
+        if (!id || ended === 'all' || !running(name)) return [];
+        return ((given(name) || {}).sessions || []).filter((one) => !ended.includes(one.pid)).map((one) => /http\.server (\d+)/.exec(one.command)).filter(Boolean).map(([, port]) => [port, 'python3']);
+      },
+      wake: (name) => new Promise((done) => { const on = () => { if (running(name)) { window.removeEventListener('tdp:machines', on); done(); } }; window.addEventListener('tdp:machines', on); act(name, 'start'); }),
+    };
     // What was open before the mode changed
     if (st.open && machine(st.open[1])) { const [what, name, more1] = st.open; setTimeout(() => (what === 'files' ? files(name, more1 && ((isRepo(name) || disk(name)[more1]) ? more1 : '')) : settings(name, more1))); }
   },
