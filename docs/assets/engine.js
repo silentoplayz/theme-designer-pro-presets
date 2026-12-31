@@ -269,6 +269,24 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     return { strength: strength || 1, middle: !!middle, theme: buildCanvasTheme((name) => vars[name] || '', toRgb, 'dark', hue, 60) };
   }
 
+  // Whether a script is told what the AI is doing, as the engine in Open WebUI asks it
+  const reactsToAI = (source) => /['"`]activity['"`]/.test(source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1'));
+
+  // A made-up reply for one, like Play a Reply in the designer. `tell` gets each message
+  const REPLY = [['waiting', 900], ['thinking', 4000], ['working', 1500], ['writing', 5000]];
+  async function playReply(tell) {
+    let total = 0;
+    for (const [state, ms] of REPLY) {
+      const chars = state === 'writing' ? 12 : 0, step = chars ? 100 : ms;
+      for (let left = ms; left > 0; left -= step) {
+        total += chars;
+        tell({ state, chars, total, ended: null });
+        await new Promise((resolve) => setTimeout(resolve, step));
+      }
+    }
+    tell({ state: 'idle', chars: 0, total, ended: 'done' });
+  }
+
   // The frame hands its worker the pointer and what the page sends it, and says
   // what went wrong
   function engineSrcdoc(scriptText, scene) {
@@ -301,6 +319,12 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     var off = canvas.transferControlToOffscreen();
     post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
     if (theme) post({ type: 'context', messages: 24, chars: 240000, estimatedTokens: 60000 });
+    // On a card one reply follows the other: it writes, rests and thinks
+    if (theme && ${reactsToAI(scriptText)}) (function reply(at) {
+      var beat = at % 120, state = beat < 50 ? 'writing' : beat < 75 ? 'idle' : 'thinking';
+      if (beat < 50 || beat === 50 || beat === 75) post({ type: 'activity', state: state, chars: beat < 50 ? 12 : 0, total: 0, ended: beat === 50 ? 'done' : null });
+      setTimeout(reply, 100, at + 1);
+    })(0);
     waiting.splice(0).forEach(function (m) { post(m); });
   })();
 })();
@@ -372,6 +396,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
       if (!d || d.__tdpPreview !== true) return;
       switch (d.kind) {
         case 'mousemove': queueMove(d.x, d.y); break;
+        case 'activity': if (reactsToAI(scriptText)) post(Object.assign({ type: 'activity' }, d.detail)); break;
         case 'click': post({ type: 'click', x: d.x, y: d.y }); break;
         case 'mousedown': post({ type: 'mousedown', x: d.x, y: d.y }); break;
         case 'mouseup': post({ type: 'mouseup', x: d.x, y: d.y }); break;
@@ -403,6 +428,9 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
       sendContext(detail) {
         post(Object.assign({ type: 'context' }, detail));
       },
+      sendActivity(detail) {
+        post(Object.assign({ type: 'activity' }, detail));
+      },
       destroy() {
         window.removeEventListener('message', onBridge);
         window.removeEventListener('mousemove', onMove);
@@ -430,6 +458,8 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     accentUses,
     accentCss,
     followsTheme,
+    reactsToAI,
+    playReply,
     gradientLayers,
     gradientCss,
     applyGradientToEl,

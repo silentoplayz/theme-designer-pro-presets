@@ -1,30 +1,31 @@
 /**
  * Title: Koi Pond (WebGL)
- * Description: A clear pond seen from above, tinted by your theme, where koi glide along its edges under lily pads and caustic light, follow a nearby cursor, scatter from a tap's ripple and now and then kiss the surface.
+ * Description: A clear pond seen from above, tinted by your theme, where koi glide under lily pads, follow the cursor and scatter from a tap. While the AI thinks they circle, and its words ring on the water.
  */
 
 /* ────────── CONFIGURABLE VARIABLES ────────── */
-const FISH_COUNT       = 5;      // number of koi (1-9)
-const FISH_SIZE        = 46;     // koi half-length in px, tail not counted (24-90)
-const SPEED            = 1;      // pace of the koi and the water; 0 holds the pond still (0-2)
-const REDUCED_SPEED    = 0.3;    // share of the pace kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM      = 0.8;    // how much the water, light and koi quiet down behind the chat column (0-1)
-const BAND_WIDTH       = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
-const WATER_TINT       = 0.6;    // strength of the water wash over the theme background (0-1)
-const CAUSTICS         = 0.6;    // brightness of the dancing light webs (0-1)
-const REFRACTION       = 1;      // how much the surface wobbles everything below it (0-2)
-const CURIOSITY        = 1;      // how far koi notice and follow the cursor (0-2)
-const STARTLE          = 1;      // how hard a tap's ripple scatters nearby koi; 0 turns taps off (0-2)
-const KISS_EVERY       = 10;     // average seconds between surface kisses; 0 turns them off (0-60)
-const LILY_PADS        = 4;      // lily pads floating in the corners (0-6)
-const RENDER_SCALE     = 0.7;    // resolution of the pond; koi edges stay crisp from about 0.6 (0.4-1)
-const MAX_FPS          = 30;     // frame cap; koi move slowly (15-60)
-const FOLLOW_THEME     = true;   // tint the water from the theme's palette
-const KOI_FOLLOW_THEME = false;  // also color the koi patches from the theme's accents
-const WATER_DEEP       = '#0b3940';  // deep water when not following the theme
-const WATER_SHALLOW    = '#2b8a83';  // shallow water when not following the theme
-const KOI_CREAM        = '#f3ebdd';  // koi base color
-const KOI_ORANGE       = '#f26a1b';  // koi patch color
+const FISH_COUNT       = 5;       // number of koi (1-9)
+const FISH_SIZE        = 46;      // koi half-length in px, tail not counted (24-90)
+const SPEED            = 1;       // pace of the koi and the water; 0 holds them still (0-2)
+const REDUCED_SPEED    = 0.3;     // share of the pace kept with reduced motion (0-1)
+const CENTER_CALM      = 0.8;     // how much it all fades behind the chat column (0-1)
+const BAND_WIDTH       = 520;     // half-width of the calm band without a chat column, in px (300-900)
+const WATER_TINT       = 0.6;     // strength of the water wash (0-1)
+const CAUSTICS         = 0.6;     // brightness of the dancing light webs (0-1)
+const REFRACTION       = 1;       // how much the surface wobbles what is below (0-2)
+const CURIOSITY        = 1;       // how far koi notice and follow the cursor (0-2)
+const STARTLE          = 1;       // how hard a tap scatters nearby koi; 0 turns taps off (0-2)
+const KISS_EVERY       = 10;      // average seconds between surface kisses; 0 for none (0-60)
+const AI_STIR          = 1;       // how much the koi and water react to the AI; 0 turns it off (0-2)
+const LILY_PADS        = 4;       // lily pads floating in the corners (0-6)
+const RENDER_SCALE     = 0.7;     // resolution; koi stay crisp from about 0.6 (0.4-1)
+const MAX_FPS          = 30;      // frame cap; koi move slowly (15-60)
+const FOLLOW_THEME     = true;    // tint the water from the theme's palette
+const KOI_FOLLOW_THEME = false;   // also color the koi patches from the theme's accents
+const WATER_DEEP       = '#0b3940'; // deep water without FOLLOW_THEME
+const WATER_SHALLOW    = '#2b8a83'; // shallow water
+const KOI_CREAM        = '#f3ebdd'; // koi base color
+const KOI_ORANGE       = '#f26a1b'; // koi patch color
 /* ──────────────────────────────────────────── */
 
 
@@ -65,7 +66,7 @@ float caustic(vec2 uv, float t) {
 	}
 	return pow(abs(1.17 - pow(c / 5.0, 1.4)), 8.0);
 }
-// A koi in body units (nose +1, tail tips -1.9): returns the body, fins go to fin
+// A koi in body units (nose +1, tail -1.9): returns the body, fins go to fin
 float koi(vec2 p, vec4 a, vec4 b, float e, out vec2 l, out float sh, out float fin) {
 	l = rot(p - a.xy, a.z) / FL; sh = 0.0; fin = 0.0;
 	if (l.x > 1.2 || l.x < -2.1 || abs(l.y) > 1.0) return 0.0;
@@ -88,7 +89,7 @@ void main() {
 	vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / u_scale, res = u_res / u_scale;
 	float t = u_time, ep = 1.0 / u_scale, dk = u_dark;
 	float band = 1.0 - smoothstep(0.45, 1.2, abs(px.x - u_col.x) / u_col.y);
-	// Ripples: a travelling wave packet that bends the view and catches the light
+	// Ripples bend the view and catch the light
 	vec2 off = vec2(0.0); float rl = 0.0;
 	for (int i = 0; i < ${RN}; i++) {
 		vec4 r = u_rip[i];
@@ -128,7 +129,7 @@ void main() {
 	}
 	O = over(O, u_c[2], caustic(wq / 340.0 + bed * 0.3, t * 0.35) * ${n3(CAUSTICS)} * (1.0 - ${n3(CENTER_CALM * 0.75)} * band) * mix(0.7, 0.55, dk) * (0.6 + 0.6 * bed));
 	O = over(O, rl > 0.0 ? u_c[2] : u_c[3], abs(rl) * (rl > 0.0 ? mix(0.3, 0.45, dk) : mix(0.22, 0.15, dk)));
-	// Lily pads float on the surface, above the refraction; the first one carries a flower
+	// Lily pads float on top; the first carries a flower
 	for (int i = 0; i < ${P}; i++) {
 		vec4 pd = u_pad[i]; vec2 d = px + off * 0.4 - pd.xy; float r = length(d) / pd.z;
 		O = over(O, u_c[3], pad(d - vec2(7.0, 10.0), pd, 7.0) * mix(0.16, 0.26, dk));
@@ -146,6 +147,7 @@ void main() {
 let canvas, gl, program;
 const loc = {};
 let w = 0, h = 0, last = 0, time = 0, reduced = false, dark = 1, kissWait = KISS_EVERY * 0.6, column = null;
+let state = 'idle', stir = 0, letters = 0, rest = 0;
 const mouse = { x: -10000, y: -10000, amount: 0 };
 const arr = (n) => new Float32Array(n || N);
 const fx = arr(), fy = arr(), fang = arr(), fspd = arr(), fph = arr(), fdep = arr();
@@ -154,12 +156,12 @@ const FA = arr(N * 4), FB = arr(N * 4), RP = arr(RN * 4).fill(-1), PD = arr(Math
 const WHITE = [1, 1, 1], BLACK = [0, 0, 0];
 
 const hexToRgb = (hex) => [16, 8, 0].map((s) => ((parseInt(hex.slice(1), 16) >> s) & 255) / 255);
-// put mixes a and b into color slot k of COL; slot(k) reads one back
+// put mixes a and b into color slot k; slot(k) reads it
 function put(k, a, b, m) { for (let i = 0; i < 3; i++) COL[k * 3 + i] = a[i] + (b[i] - a[i]) * m; }
 const slot = (k) => COL.slice(k * 3, k * 3 + 3);
 function put4(a, i, x, y, z, v) { a[i * 4] = x; a[i * 4 + 1] = y; a[i * 4 + 2] = z; a[i * 4 + 3] = v; }
 
-// The theme tints the water; the koi keep their natural colors unless KOI_FOLLOW_THEME
+// The koi keep their colors unless KOI_FOLLOW_THEME
 function applyTheme(t) {
 	dark = t && t.dark === false ? 0 : 1;
 	const c = FOLLOW_THEME && t && t.rgb, k = KOI_FOLLOW_THEME && t && t.rgb, shal = hexToRgb(WATER_SHALLOW);
@@ -221,14 +223,14 @@ function colX() { return column ? column.x : w * 0.5; }
 function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 const inColumn = (x) => (1 - smooth(0.5, 0.85, Math.abs(x - colX()) / colHalf())) * CENTER_CALM;
 
-// A random x beside the chat column on one side (-1 left, 1 right), inside the chat area so the sidebar can't cover it
+// A random x beside the chat column (side -1 left, 1 right), clear of the sidebar
 function sideX(side) {
 	const lo = column ? column.left : 0, hi = column ? column.right : w;
 	const cx = colX(), room = side < 0 ? cx - lo : hi - cx, inner = Math.min(colHalf() * 0.85, room * 0.62);
 	return cx + side * (inner + Math.random() * Math.max(10, room - FISH_SIZE * 1.6 - inner));
 }
 
-// ── Koi: wander targets sit beside the chat column; a koi crossing it dives and fades ──
+// ── Koi: a koi that crosses the chat column dives and fades ──
 function pickTarget(i) {
 	const m = FISH_SIZE * 1.6;
 	ftx[i] = sideX((fx[i] < colX() ? -1 : 1) * (Math.random() < 0.08 ? -1 : 1));
@@ -253,6 +255,13 @@ function updateFish(dt) {
 	for (let i = 0; i < N; i++) {
 		let dx = ftx[i] - fx[i], dy = fty[i] - fy[i], dist = Math.hypot(dx, dy) || 1, slow = 1;
 		if (dist < m * 1.8 || (ftime[i] -= dt) <= 0) pickTarget(i);
+		// The AI thinks: round and round, on this side of the chat
+		if (stir > 0.05 && fdart[i] < 0.2) {
+			const cx = poolX(fx[i] < colX() ? -1 : 1), cy = h * (0.36 + 0.28 * (i % 2)), a = Math.atan2(fy[i] - cy, fx[i] - cx) + 0.8, r = m * (1.7 + i % 3 * 0.5), k = Math.min(1, stir * 1.4);
+			dx += (cx + Math.cos(a) * r - fx[i] - dx) * k;
+			dy += (cy + Math.sin(a) * r - fy[i] - dy) * k;
+			dist = Math.hypot(dx, dy) || 1;
+		}
 		if (lure && fdart[i] < 0.2) {
 			const mx = mouse.x - fx[i], my = mouse.y - fy[i], md = Math.hypot(mx, my) || 1;
 			if (md < reach) { dx = mx; dy = my; dist = md; slow = 0.15 + 0.85 * smooth(m * 1.2, m * 4, md); }
@@ -271,7 +280,7 @@ function updateFish(dt) {
 		fang[i] = (fang[i] + omega * dt) % 6.2832;
 		fbend[i] += (clamp(omega, -2, 2) - fbend[i]) * Math.min(1, dt * 3);
 		const col = inColumn(fx[i]);
-		const want = m * ((0.8 + 0.3 * Math.sin(time * 0.19 + i * 2.3)) * slow * (1 + col * 0.6) + fdart[i] * 3.5 * STARTLE);
+		const want = m * ((0.8 + 0.3 * Math.sin(time * 0.19 + i * 2.3)) * slow * (1 + col * 0.6 + stir * 0.9) + fdart[i] * 3.5 * STARTLE);
 		fspd[i] += (want - fspd[i]) * Math.min(1, dt * (fdart[i] > 0.1 ? 5 : 0.9));
 		fx[i] = clamp(fx[i] + Math.cos(fang[i]) * fspd[i] * dt, -m, w + m);
 		fy[i] = clamp(fy[i] + Math.sin(fang[i]) * fspd[i] * dt, -m, h + m);
@@ -283,13 +292,28 @@ function updateFish(dt) {
 	}
 }
 
+// The middle of the open water on one side of the chat
+function poolX(side) {
+	const edge = side < 0 ? column ? column.left : 0 : column ? column.right : w;
+	return edge - side * Math.max(FISH_SIZE * 3, (Math.abs(edge - colX()) - colHalf()) / 2);
+}
+
+const STIR = { waiting: 0.35, working: 0.7, thinking: 1, writing: 0.15 };
+function react(dt) {
+	stir += ((reduced ? 0 : STIR[state] || 0) * AI_STIR - stir) * Math.min(1, dt * 1.5);
+	if (letters < 24 || (rest -= dt) > 0) return;
+	letters = Math.min(letters - 24, 96);
+	rest = 0.45;
+	if (!reduced) addRipple(sideX(Math.random() < 0.5 ? -1 : 1), h * (0.1 + Math.random() * 0.8), 0.45 * AI_STIR);
+}
+
 function addRipple(x, y, strength) {
 	let k = 0;
 	for (let i = 1; i < RN; i++) if (RP[k * 4 + 2] >= 0 && (RP[i * 4 + 2] < 0 || RP[i * 4 + 2] > RP[k * 4 + 2])) k = i;
 	put4(RP, k, x, y, 0, strength);
 }
 
-// A tap scatters the koi within reach away from it; they dive a little as they dart
+// A tap scatters the koi within reach; they dive a little
 function startle(x, y) {
 	const m = FISH_SIZE;
 	for (let i = 0; i < N; i++) {
@@ -323,6 +347,7 @@ function frame(now) {
 	const sdt = dt * SPEED * (reduced ? REDUCED_SPEED : 1);
 	time = (time + sdt) % 2513.27; // 800 pi keeps the koi and pad sines seamless
 	mouse.amount = Math.max(0, mouse.amount - dt * 0.45);
+	react(dt);
 	updateFish(sdt);
 	updateWater(sdt);
 	gl.uniform2f(loc.u_res, canvas.width, canvas.height);
@@ -391,6 +416,11 @@ self.onmessage = (e) => {
 		case 'layout':
 			column = d.column || null;
 			for (let i = 0; i < N; i++) pickTarget(i);
+			break;
+		case 'activity':
+			if (d.ended === 'done' && AI_STIR > 0 && !reduced) for (const side of [-1, 1]) addRipple(poolX(side), h * 0.5, 0.9);
+			state = d.state;
+			if (AI_STIR > 0) letters += d.chars;
 			break;
 		case 'mousemove':
 			mouse.x = d.x;

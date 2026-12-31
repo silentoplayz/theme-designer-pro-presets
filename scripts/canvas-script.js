@@ -18,4 +18,7 @@ function followsTheme(source) {
     && /\.(?:colors|rgb|ramp|hue)\b|\{[^{}]*\b(?:colors|rgb|ramp|hue)\b[^{}]*\}\s*=/.test(code);
 }
 
-module.exports = { stripJsComments, followsTheme };
+// Whether it is told what the AI is doing. The engine and the designer's badge go by the same
+const reactsToAI = (source) => /['"`]activity['"`]/.test(stripJsComments(source));
+
+module.exports = { stripJsComments, followsTheme, reactsToAI };

@@ -22,7 +22,7 @@
     }).catch(() => {});
   }
 
-  const { STEPS, ACCENTS, themeVars, setBase, pickedLook, lookNow, accentUses, accentCss, gradientLayers, gradientCss, applyGradientToEl, buildCanvasTheme, startCanvasEngine } = window.TDPEngine;
+  const { STEPS, ACCENTS, themeVars, setBase, pickedLook, lookNow, accentUses, accentCss, gradientLayers, gradientCss, applyGradientToEl, buildCanvasTheme, startCanvasEngine, reactsToAI, playReply } = window.TDPEngine;
   const GRADIENT = window.TDPGradient;
 
   // ---- Mock Open WebUI chat (inert sandboxed iframe) ----
@@ -977,11 +977,18 @@ ${inStyle(parts.css['theme-customCss'])}
     if (toWorker) toWorker(m);
     if (!('exactTokens' in m)) waiting = m;
   });
+  // The same for what the AI is doing (see tellActivity). An animation beside this page hears of it too
+  var reacts = false;
+  window.addEventListener('tdp-activity', function (e) {
+    if (toWorker && reacts) toWorker(Object.assign({ type: 'activity' }, e.detail));
+    try { parent.postMessage({ __tdpPreview: true, kind: 'activity', detail: e.detail }, '*'); } catch (err) {}
+  });
   var stop = null;
   window.__tdpAnimation = function (src) {
   if (stop) stop();
   stop = null;
   if (!src) return;
+  reacts = /['"\`]activity['"\`]/.test(src.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|\\s)\\/\\/.*$/gm, '$1'));
   var canvas = document.createElement('canvas'), worker = null, ended = false, listening = new AbortController();
   canvas.id = 'owui-theme-canvas-bg';
   canvas.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none;';
@@ -1309,10 +1316,37 @@ ${DRAW.script()}
     }).join('');
   }
 
+  // What the AI is doing, for an animation that reacts to it: waiting, then writing with
+  // the number of new characters ten times a second, then idle and how the reply ended
+  var activity = { timer: 0, length: 0, total: 0, state: 'idle', stopped: false };
+  function tellActivity(list) {
+    var tell = function (state, chars, ended) {
+      activity.state = state;
+      window.dispatchEvent(new CustomEvent('tdp-activity', { detail: { state: state, chars: chars, total: activity.total, ended: ended || null } }));
+    };
+    var length = function () { var row = list.querySelector('.streaming'); return row ? row.textContent.length : 0; };
+    clearInterval(activity.timer);
+    if (!list.tdpReply) {
+      if (activity.state !== 'idle') tell('idle', 0, activity.stopped ? 'stopped' : 'done');
+      return;
+    }
+    activity.length = length();
+    activity.total = 0;
+    tell('waiting', 0);
+    activity.timer = setInterval(function () {
+      var now = length(), chars = now - activity.length;
+      if (chars <= 0) return;
+      activity.length = now;
+      activity.total += chars;
+      tell('writing', chars);
+    }, 100);
+  }
+
   // The reply that streams into a list is kept on the list. The message box
   // hears of it through tdp:reply
   function setReply(list, reply) {
     list.tdpReply = reply;
+    if (list === msgs) tellActivity(list);
     window.dispatchEvent(new CustomEvent('tdp:reply', { detail: list }));
   }
   // keep: Stop was pressed, so the reply stays as far as it got
@@ -1320,8 +1354,10 @@ ${DRAW.script()}
     var reply = (list || msgs).tdpReply;
     if (!reply) return;
     clearTimeout(reply.timer);
+    activity.stopped = true;
     if (keep) reply.keep();
     setReply(list || msgs, null);
+    activity.stopped = false;
   }
 
   // opts: { list, key, model, files, again }, where files is the markup of what is attached,
@@ -3311,6 +3347,25 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       hint.className = 'preview-hint';
       hint.textContent = 'Move, click, or touch to interact';
       const controls = [hint];
+
+      if (reactsToAI(src)) {
+        const play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'btn btn-ghost btn-sm preview-reply';
+        play.textContent = 'Play a reply';
+        play.title = 'Shows the animation a made-up reply: waiting, thinking, writing and done';
+        let isPlaying = false;
+        play.addEventListener('click', async () => {
+          if (isPlaying) return;
+          isPlaying = true;
+          await playReply((detail) => {
+            engine.sendActivity(detail);
+            play.textContent = detail.state === 'idle' ? 'Play a reply' : `${detail.state[0].toUpperCase()}${detail.state.slice(1)}…`;
+          });
+          isPlaying = false;
+        });
+        controls.push(play);
+      }
 
       if (/(case|===)\s*['"]context['"]/.test(src)) {
         const wrap = document.createElement('label');

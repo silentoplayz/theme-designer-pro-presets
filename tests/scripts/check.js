@@ -21,7 +21,7 @@ const path = require('path');
 const { ROOT, Shared } = require('../previews/designer.js');
 const { prepare } = require(path.join(ROOT, 'scripts/process-submission.js'));
 const { checkTheme } = require(path.join(ROOT, 'scripts/checks.js'));
-const { followsTheme } = require(path.join(ROOT, 'scripts/canvas-script.js'));
+const { followsTheme, reactsToAI } = require(path.join(ROOT, 'scripts/canvas-script.js'));
 const { cardsOf, fxCardOf, fxCardIn, fxHue } = require(path.join(ROOT, 'scripts/card-pictures.js'));
 const { LISTS, categoryOf, FX_LISTS, fxCategoryOf } = require(path.join(ROOT, 'scripts/theme-categories.js'));
 
@@ -158,6 +158,8 @@ test('the catalog and the designer agree on which animations take the theme\'s c
   const dir = path.join(ROOT, 'canvas-fx'), files = fs.readdirSync(dir).filter((file) => file.endsWith('.js'));
   const follows = (is) => files.filter((file) => is(fs.readFileSync(path.join(dir, file), 'utf8')));
   assert.deepEqual(follows(followsTheme), follows((source) => Shared.scriptTraits(source).theme));
+  assert.deepEqual(follows(reactsToAI), follows((source) => Shared.scriptTraits(source).activity));
+  assert.deepEqual(['word_rain.js', 'koi_pond_webgl.js', 'nebula_webgl.js'].map((file) => follows(reactsToAI).includes(file)), [true, true, false]);
   // The second asks only whether the theme is dark
   assert.deepEqual(['aurora_borealis.js', 'ascii_starry_night.js'].map((file) => follows(followsTheme).includes(file)), [true, false]);
 });

@@ -149,6 +149,7 @@ EVENTS = (
     "owui-tdp-route",             # the page's address has changed
     "owui-canvas-changed",        # the animation started or stopped
     "owui-canvas-context",        # how long the chat is, for animations that show it
+    "owui-canvas-activity",       # what the AI is doing, for animations that react to it
     "tdp-personal-saving",        # in the designer: a personal theme is on its way
     "owui-tdp-theme-ahead",       # a designer in a frame of this page shows another theme
     "owui-tdp-live-palette",      # BroadcastChannel: a designer's changes, ahead of their save
@@ -4030,8 +4031,8 @@ const Shared = (() => {
     }
 
     // What a Canvas FX script needs. A page decides by this how it runs a
-    // script, and the designer's badges say it. `page` and `context` don't count
-    // a word in a comment. A gallery asks again on every tick of a slider, and
+    // script, and the designer's badges say it. `page`, `context` and
+    // `activity` don't count a word in a comment. A gallery asks again on every tick of a slider, and
     // scripts are long, so answers are kept.
     const traits = new Map();
     function scriptTraits(script) {
@@ -4043,6 +4044,7 @@ const Shared = (() => {
             isolated: text.startsWith('/* tdp:isolated */'),
             page: /\bdocument\b/.test(code),
             context: /['"`]context['"`]/.test(code),
+            activity: /['"`]activity['"`]/.test(code),
             // Not one that hears of it and keeps its own colors, or only asks if it is dark
             theme: /(?:case|===)\s*['"]theme['"]/.test(code)
                 && /\.(?:colors|rgb|ramp|hue)\b|\{[^{}]*\b(?:colors|rgb|ramp|hue)\b[^{}]*\}\s*=/.test(code),
@@ -5510,8 +5512,9 @@ const Pictures = (() => {
 
 CANVAS_CONTEXT_JS = r"""
 // What a Canvas FX script is told besides the pointer and the window: the
-// theme's colors, and, if it asks, how much the chat in view holds. Reading the
-// chat costs something, so only a script that names 'context' gets it read.
+// theme's colors, and, if it asks, how much the chat in view holds and what the
+// AI is doing in it. Both cost something, so only a script that names 'context'
+// or 'activity' gets them. Neither ever holds a word of the chat.
 const CanvasContext = (() => {
     'use strict';
     const { harmless, ACCENT_TURNS, unsetAccent } = Shared;
@@ -5647,7 +5650,7 @@ const CanvasContext = (() => {
         };
     }
 
-    // ── Exact token counts ──
+    // ── What Open WebUI's socket says ──
 
     // Open WebUI shows its socket to nobody, and its socket library keeps the
     // WebSocket it found when it loaded, which can be before this script. So
@@ -5664,15 +5667,19 @@ const CanvasContext = (() => {
                 if (heard.has(this)) return;
                 heard.add(this);
                 this.addEventListener('message', readUsage);
+                this.addEventListener('message', readReply);
+                this.addEventListener('close', () => followers.forEach((follower) => follower.forget()));
             });
             return send.apply(this, args);
         });
     }
 
     // A frame of Socket.IO looks like 42["events",{...}]
+    const contentsOf = (data) => harmless('a socket message in a form of its own', () => JSON.parse(data.slice(data.indexOf('[')))[1]);
+
     function readUsage({ data }) {
         if (!window._owuiContextReaders || typeof data !== 'string' || !data.includes('"usage"')) return;
-        const payload = harmless('a socket message in a form of its own', () => JSON.parse(data.slice(data.indexOf('[')))[1]);
+        const payload = contentsOf(data);
         const usage = usageIn(payload);
         if (!usage || !isForThisPage(payload)) return;
         const promptTokens = usage.prompt_tokens || usage.input_tokens || 0;
@@ -5704,7 +5711,128 @@ const CanvasContext = (() => {
         return !!document.getElementById('message-' + message);
     }
 
-    // ── All of it, for as long as a script runs ──
+    // ── What the AI is doing ──
+
+    const followers = new Set();  // one for each animation that asked
+    const TELLS_OF_A_REPLY = /"(?:chat:(?:active|completion|message|message:delta|message:error|runs:cancel)|response:completion|status|message|replace)"/;
+    function readReply({ data }) {
+        if (!followers.size || typeof data !== 'string' || !TELLS_OF_A_REPLY.test(data)) return;
+        const payload = contentsOf(data);
+        if (!payload?.message_id || !isForThisPage(payload)) return;
+        const news = newsIn(payload.data?.type, payload.data?.data ?? {});
+        if (news) followers.forEach((follower) => follower.hear(payload, news));
+    }
+
+    // What one message says about its reply: a state, how many characters came
+    // with it, or how the reply ended. Null when it says nothing about that.
+    const OF_ITEM = { reasoning: 'thinking', message: 'writing', function_call_output: 'waiting' };
+    const stateOf = (item) => OF_ITEM[item?.type] || (/_call$/.test(item?.type) ? 'working' : null);
+    const lengthOf = (text) => typeof text === 'string' ? text.length : 0;
+    function newsIn(type, data) {
+        const as = (state, chars = 0) => state && { state, chars };
+        if (type === 'chat:active') return data.active ? { state: 'waiting', chars: 0, isNew: true } : { ended: 'done' };
+        if (type === 'chat:runs:cancel') return { ended: 'stopped' };
+        if (type === 'chat:message:error') return { ended: 'error' };
+        // A search or a tool says what it is at, and at the end that it is done
+        if (type === 'status') return data.hidden ? null : as(data.done === true ? 'waiting' : 'working');
+        if (type === 'message' || type === 'chat:message:delta') return as('writing', lengthOf(data.content));
+        if (type === 'replace' || type === 'chat:message') return as('writing');
+        if (type === 'response:completion') {
+            const kind = String(data.type);
+            if (/^response\.output_text\.delta/.test(kind)) return as('writing', lengthOf(data.delta));
+            if (/^response\.reasoning/.test(kind)) return as('thinking');
+            if (/^response\.function_call/.test(kind)) return as('working');
+            return kind === 'response.output_item.added' ? as(stateOf(data.item)) : null;
+        }
+        if (type !== 'chat:completion') return null;
+        if (data.error) return { ended: 'error' };
+        if (data.done) return { ended: 'done' };
+        const written = lengthOf(data.choices?.[0]?.delta?.content);
+        return written ? as('writing', written) : as(stateOf(data.output?.at?.(-1)));
+    }
+
+    const LIVELIEST_FIRST = ['writing', 'thinking', 'working', 'waiting'];
+    const TELL_WORDS_EVERY_MS = 100;
+    const GIVE_UP_AFTER_MS = 10 * 60 * 1000;  // a reply whose end was missed
+
+    function followReplies(send) {
+        const replies = new Map();  // message id -> { payload, state }: several models can answer at once
+        const over = new Set();     // what still comes about these, like a late status, is no new reply
+        let told = 'idle', chars = 0, total = 0, timer = 0, patience = 0;
+
+        function tellActivity(ended = null) {
+            clearTimeout(timer);
+            timer = 0;
+            const now = [...replies.values()].map(({ state }) => state);
+            const state = LIVELIEST_FIRST.find((one) => now.includes(one)) ?? 'idle';
+            if (state === told && !chars) return;
+            told = state;
+            send({ type: 'activity', state, chars, total, ended });
+            chars = 0;
+            if (state === 'idle') total = 0;
+        }
+
+        function forget() {
+            clearTimeout(patience);
+            replies.clear();
+            tellActivity();
+        }
+
+        function hear(payload, news) {
+            const { message_id: id } = payload;
+            if (news.isNew) over.delete(id);
+            if (over.has(id)) return;
+            clearTimeout(patience);
+            patience = setTimeout(forget, GIVE_UP_AFTER_MS);
+            if (news.ended) {
+                over.add(id);
+                if (replies.delete(id)) tellActivity(replies.size ? null : news.ended);
+                return;
+            }
+            const was = replies.get(id)?.state;
+            replies.set(id, { payload, state: news.state });
+            chars += news.chars;
+            total += news.chars;
+            // Words can come hundreds of times a second, and a new state counts at once
+            if (news.state !== was) tellActivity();
+            else if (chars) timer ||= setTimeout(() => tellActivity(), TELL_WORDS_EVERY_MS);
+        }
+
+        // Leaving a chat ends it here, though the reply goes on without us
+        // Open WebUI can put the last chat's address back for a moment, so this
+        // looks a little later
+        let leaving = 0;
+        const stopLooking = onEachPage(() => {
+            clearTimeout(leaving);
+            leaving = setTimeout(() => {
+                for (const [id, { payload }] of replies) if (!isForThisPage(payload)) replies.delete(id);
+                tellActivity();
+            }, 250);
+        });
+        const follower = { hear, forget };
+        followers.add(follower);
+        return () => {
+            followers.delete(follower);
+            stopLooking();
+            clearTimeout(leaving);
+            clearTimeout(timer);
+            clearTimeout(patience);
+        };
+    }
+
+    // The designer plays a reply this way, and other plugins can tell of theirs
+    function followActivity(send) {
+        const passOn = ({ detail }) => { if (detail) send({ type: 'activity', chars: 0, total: 0, ended: null, ...detail }); };
+        hearSockets();
+        window.addEventListener('owui-canvas-activity', passOn);
+        const stopFollowing = followReplies(send);
+        return () => {
+            stopFollowing();
+            window.removeEventListener('owui-canvas-activity', passOn);
+        };
+    }
+
+    // ── The chat's size, for as long as a script runs ──
 
     // Other plugins send `owui-canvas-context` too, with whatever they know
     function watch(send) {
@@ -5720,7 +5848,7 @@ const CanvasContext = (() => {
         };
     }
 
-    return { palette, onEachPage, watch };
+    return { palette, onEachPage, watch, followActivity };
 })();
 """
 
@@ -5853,6 +5981,7 @@ const CanvasFx = (() => {
         followMotion(send);
         followColumn(send);
         if (traits.context) whenStopped(CanvasContext.watch(send));
+        if (traits.activity) whenStopped(CanvasContext.followActivity(send));
         running = { script, send, theme: told };
     }
 
@@ -7350,7 +7479,8 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
     color: var(--text-muted); font-size: 0.75rem; font-weight: 500; line-height: 1.4;
 }
 .canvas-settings-body .fx-set-text .fx-set-hint { margin-top: 0; }
-.canvas-settings-reset { margin-left: auto; border: 1px solid var(--border); }
+.canvas-settings-buttons { display: flex; gap: 8px; margin-left: auto; }
+.canvas-settings-buttons .owui-code-btn { border: 1px solid var(--border); }
 .canvas-settings-reset:disabled, #surfaces-reset-btn:disabled { opacity: 0.4; cursor: default; }
 
 
@@ -7363,6 +7493,7 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
 body.light-mode .fx-badge { color: color-mix(in srgb, var(--tone) 35%, var(--text-main)); }
 #canvas-webgl-badge { --tone: #a78bfa; }
 #canvas-context-badge { --tone: #2dd4bf; }
+#canvas-activity-badge { --tone: #fbbf24; }
 #canvas-theme-badge { --tone: #f472b6; }
 
 
@@ -8922,7 +9053,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         <div id="tab-canvas" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-canvas" style="display:none; height: 100%;">
             <div class="code-container">
                 <div class="section-title section-title-bar">
-                    <div>Canvas FX <span id="canvas-worker-badge" class="fx-badge" style="display:none;"></span><span id="canvas-webgl-badge" class="fx-badge" style="display:none;">WebGL</span><span id="canvas-context-badge" class="fx-badge" style="display:none;">Context</span><span id="canvas-theme-badge" class="fx-badge" style="display:none;">Follows Theme</span></div>
+                    <div>Canvas FX <span id="canvas-worker-badge" class="fx-badge" style="display:none;"></span><span id="canvas-webgl-badge" class="fx-badge" style="display:none;">WebGL</span><span id="canvas-context-badge" class="fx-badge" style="display:none;">Context</span><span id="canvas-activity-badge" class="fx-badge" style="display:none;">Reacts to AI</span><span id="canvas-theme-badge" class="fx-badge" style="display:none;">Follows Theme</span></div>
                     <div class="flex-center">
                         <label class="toggle-label" data-tooltip="Run animation script in background for this mode"><input type="checkbox" id="toggle-canvas-fx" class="cb-input"> Enabled</label>
                         <div class="toggle-label auth-where" data-tooltip="Animations for this mode can show in the app, on the Login/Signup pages, or both" data-shows-on="canvas"></div>
@@ -8943,7 +9074,8 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                     <section class="code-side canvas-settings" id="canvas-settings" aria-labelledby="canvas-settings-title">
                         <div class="code-side-head"><span id="canvas-settings-title">Animation Settings</span> <span class="canvas-settings-count" id="canvas-settings-count"></span>
-                            <button type="button" class="owui-code-btn canvas-settings-reset" id="canvas-settings-reset" disabled data-tooltip="Back to the script&rsquo;s own values">Reset</button></div>
+                            <span class="canvas-settings-buttons"><button type="button" class="owui-code-btn" id="canvas-reply-btn" style="display:none;" data-tooltip="Shows the animation a short made-up reply: waiting, thinking, writing and done">Play a Reply</button>
+                            <button type="button" class="owui-code-btn canvas-settings-reset" id="canvas-settings-reset" disabled data-tooltip="Back to the script&rsquo;s own values">Reset</button></span></div>
                         <p class="code-side-note" id="canvas-settings-note"></p>
                         <div class="canvas-settings-body" id="canvas-settings-body"></div>
                     </section>
@@ -9843,10 +9975,10 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <p>Inject interactive JavaScript animations directly into the background of Open WebUI. The designer automatically applies a <i>Structural Layer</i> that makes native UI components transparent so the animation shines through.</p>
                 <ul>
                     <li><b>Runs in the Background:</b> By default a script runs in a Web Worker with an <code>OffscreenCanvas</code>, so it never holds up the page. Both <b>Canvas 2D</b> and <b>WebGL/WebGL2</b> work: call <code>canvas.getContext('2d')</code> for standard drawing or <code>canvas.getContext('webgl2')</code> for shaders on the GPU (see <i>WebGL Rendering</i> below).</li>
-                    <li><b>Event Handling:</b> Thirteen message types are sent to your script via <code>self.onmessage</code>: <code>init</code>, <code>resize</code>, <code>mousemove</code>, <code>click</code>, <code>mousedown</code>, <code>mouseup</code>, <code>touchstart</code>, <code>touchmove</code>, <code>touchend</code>, <code>context</code>, <code>theme</code>, <code>motion</code> and <code>layout</code>. Touch events also generate synthetic mouse equivalents for cross-device compatibility.</li>
+                    <li><b>Event Handling:</b> Fourteen message types are sent to your script via <code>self.onmessage</code>: <code>init</code>, <code>resize</code>, <code>mousemove</code>, <code>click</code>, <code>mousedown</code>, <code>mouseup</code>, <code>touchstart</code>, <code>touchmove</code>, <code>touchend</code>, <code>context</code>, <code>activity</code>, <code>theme</code>, <code>motion</code> and <code>layout</code>. Touch events also generate synthetic mouse equivalents for cross-device compatibility.</li>
                     <li><b>Shows on:</b> Choose whether canvas animations appear in the app, on Login/Signup screens too, or on those screens only. A new theme, and most themes you import, start with <b>App</b>: a hostile script on the sign-in page could read a password. The themes of this project&rsquo;s own repository and a gallery backup from disk keep what they say, and an update leaves your choice as it is. When the <b>Enable Auth Page Theming</b> valve is off, the choice is hidden and set to <b>App</b> in every mode, and a personal theme&rsquo;s designer hides it too.</li>
                     <li><b>Animation Settings:</b> Beside the editor, or under it in a narrow window, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. While the <b>Calm Chat Column</b> valve is off, Open WebUI pages run every script with <code>CENTER_CALM</code> at 0, whatever its slider says.</li>
-                    <li><b>Preset Gallery:</b> Each card shows its animation in the colors of the mode on screen, and plays it while you point at it. For that the script runs in a sealed frame without network or sign-in. One that needs the page itself has no picture. Save, rename, overwrite with the editor&rsquo;s script, delete, and export individual animations, and import native <code>.js</code> animation files by dragging them into the designer. The gallery has search, a sort, and a type filter (All, WebGL, Context, Follows Theme, DOM Access).</li>
+                    <li><b>Preset Gallery:</b> Each card shows its animation in the colors of the mode on screen, and plays it while you point at it. For that the script runs in a sealed frame without network or sign-in. One that needs the page itself has no picture. Save, rename, overwrite with the editor&rsquo;s script, delete, and export individual animations, and import native <code>.js</code> animation files by dragging them into the designer. The gallery has search, a sort, and a type filter (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access).</li>
                     <li><b>The Enable Canvas FX valve:</b> turning it off hides this tab, stops animations that are running, and serves every theme with its Canvas FX left out. The scripts stay saved, so turning the valve back on restores them.</li>
                     <li><b>Personal themes:</b> with <b>Allow Personal Themes</b> on, users can add Canvas FX to their own theme. It runs only in their own browser, and the <b>Enable Canvas FX</b> valve covers it too.</li>
                 </ul>
@@ -9863,6 +9995,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><span class="doc-badge" style="--tone: #f87171">Won&rsquo;t Run (No OffscreenCanvas)</span></td><td>An isolated script in a browser without <code>OffscreenCanvas</code></td><td>Doesn&rsquo;t run at all</td></tr>
                             <tr><td><b>WebGL</b></td><td>The script asks for a WebGL context</td><td>Draws on the GPU</td></tr>
                             <tr><td><b>Context</b></td><td>The script handles <code>context</code> messages</td><td>Reacts to the chat&rsquo;s length</td></tr>
+                            <tr><td><b>Reacts to AI</b></td><td>The script handles <code>activity</code> messages</td><td>Shows what the AI is doing: thinking, writing and so on</td></tr>
                             <tr><td><b>Follows Theme</b></td><td>The script reads the theme&rsquo;s colors</td><td>Recolors with the palette</td></tr>
                         </tbody>
                     </table>
@@ -9874,7 +10007,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                         <p>Your Canvas FX script runs inside a <b>Web Worker</b> with an <code>OffscreenCanvas</code>. The runtime communicates with your script using a structured message protocol via <code>self.onmessage</code>. Understanding this contract is essential for writing reliable animations.</p>
 
                         <p class="doc-subheading">Inbound Messages (Runtime &rarr; Your Script)</p>
-                        <p>Thirteen message types are dispatched to your script's <code>self.onmessage</code> handler:</p>
+                        <p>Fourteen message types are dispatched to your script's <code>self.onmessage</code> handler:</p>
                         <table class="doc-table-compact">
                             <thead>
                                 <tr style="border-bottom: 1px solid var(--border);">
@@ -9933,6 +10066,11 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                                     <td><code>context</code></td>
                                     <td><code>{ messages, chars, estimatedTokens }</code> or <code>{ exactTokens, promptTokens, completionTokens, source }</code></td>
                                     <td>The first shape is the engine&rsquo;s estimate from the page: sent right after <code>init</code> and when you switch chats, then at most every 2 seconds while the chat changes, during a streaming reply too, and only when a count changed. The second shape carries exact counts from the server after a reply (see <b>Context-Aware Animations</b>). <code>messages</code> counts the user and assistant messages in the chat, <code>chars</code> is the total character count of the user and assistant messages, and <code>estimatedTokens</code> is <code>chars / 4</code>, rounded up. Enables context-aware animations that grow or change as the conversation progresses. External scripts can also dispatch custom data via <code>window.dispatchEvent(new CustomEvent('owui-canvas-context', { detail: { ... } }))</code>.</td>
+                                </tr>
+                                <tr style="border-top: 1px solid var(--border);">
+                                    <td><code>activity</code></td>
+                                    <td><code>{ state, chars, total, ended }</code></td>
+                                    <td>What the AI is doing in the chat on screen: <code>waiting</code>, <code>thinking</code>, <code>working</code>, <code>writing</code> or <code>idle</code>. Sent when that changes and as words arrive. See <b>Animations That React to the AI</b>.</td>
                                 </tr>
                                 <tr style="border-top: 1px solid var(--border);">
                                     <td><code>theme</code></td>
@@ -10200,6 +10338,45 @@ window.dispatchEvent(new CustomEvent('owui-canvas-context', {
                             <button class="owui-code-btn" style="position: absolute; top: 6px; right: 6px; font-size: 0.6rem;" data-action="copy" data-item="doc-custom-event-api-code">Copy</button>
                         </div>
                         <p>The engine forwards the entire <code>detail</code> object to your Canvas FX script as a <code>context</code> message. Your script can read any custom fields you include. Don&rsquo;t put a <code>type</code> field in <code>detail</code>: it replaces <code>context</code>.</p>
+                    </div>
+                </details>
+
+                <details class="doc-sub-accordion">
+                    <summary>Animations That React to the AI <i data-icon="chevron"></i></summary>
+                    <div class="doc-sub-inner">
+                        <p>While the AI answers, a script can be told what it is doing: a pond stirs while it thinks, and rain falls with its words. <b>Word Rain</b> and <b>Koi Pond</b> in the preset repository do that. Only a script that names the string <code>'activity'</code> outside comments is told, as <code>case 'activity':</code> does. The <b>Reacts to AI</b> badge shows the same test.</p>
+
+                        <table class="doc-table">
+                            <thead><tr><th>State</th><th>The AI&hellip;</th></tr></thead>
+                            <tbody>
+                                <tr><td><code>waiting</code></td><td>has your message, and nothing has come back yet</td></tr>
+                                <tr><td><code>thinking</code></td><td>reasons before it answers. Only models that show their reasoning do</td></tr>
+                                <tr><td><code>working</code></td><td>searches the web or uses a tool</td></tr>
+                                <tr><td><code>writing</code></td><td>writes its answer. <code>chars</code> says how many characters came since the last message, <code>total</code> how many in all</td></tr>
+                                <tr><td><code>idle</code></td><td>rests. <code>ended</code> says why: <code>'done'</code>, <code>'stopped'</code> or <code>'error'</code>, or <code>null</code> when you left the chat</td></tr>
+                            </tbody>
+                        </table>
+                        <p>A message comes when the state changes, and about ten times a second while words arrive. When several models answer at once, the liveliest state counts, in the order <code>writing</code>, <code>thinking</code>, <code>working</code>, <code>waiting</code>. What is said in the chat is never part of a message, only the number of characters.</p>
+
+                        <div style="position: relative;">
+                            <pre class="doc-pre" id="doc-activity-code"><code>let state = 'idle', letters = 0, glow = 0;
+
+// In your self.onmessage switch:
+case 'activity':
+  state = e.data.state;
+  letters += e.data.chars;           // use them up in your render loop
+  if (e.data.ended === 'done') { /* a small finale */ }
+  break;
+
+// In your render loop: ease, so that nothing jumps
+glow += ((state === 'thinking' ? 1 : 0) - glow) * Math.min(1, dt * 1.5);</code></pre>
+                            <button class="owui-code-btn" style="position: absolute; top: 6px; right: 6px; font-size: 0.6rem;" data-action="copy" data-item="doc-activity-code">Copy</button>
+                        </div>
+                        <ul>
+                            <li><b>Try it without a chat:</b> <b>Play a Reply</b> above the Animation Settings sends a made-up reply to the running animation.</li>
+                            <li><b>Keep it calm.</b> People read while the AI writes. Let things happen beside the chat column, and ease from state to state.</li>
+                            <li><b>From another plugin:</b> dispatch <code>owui-canvas-activity</code> on <code>window</code>, with the fields of the message in <code>detail</code>.</li>
+                        </ul>
                     </div>
                 </details>
 
@@ -10547,7 +10724,7 @@ self.onmessage = (e) =&gt; {
                 </div>
                 <ul>
                     <li><b>Universal Importing:</b> You can click any Import icon, or simply <b>drag and drop</b> <code>.json</code>, <code>.css</code>, or <code>.js</code> files anywhere onto the application. Each file finds its gallery by itself, as the table shows. An entry that isn&rsquo;t valid, such as a theme without Dark and Light modes or a preset whose code isn&rsquo;t text, is skipped, the rest of the file still imports, and the summary says how many were skipped as invalid. A preset without a name is named by its place in the file, such as <b>Animation 2</b>, <b>Snippet 3</b> or <b>Gradient 4</b>.</li>
-                    <li><b>Search, Sort &amp; Filter:</b> The Canvas FX gallery filters by type (All, WebGL, Context, Follows Theme, DOM Access) and the Gradient gallery by type (Linear, Radial, Mesh), with the same search and sort as the Theme Gallery.</li>
+                    <li><b>Search, Sort &amp; Filter:</b> The Canvas FX gallery filters by type (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access) and the Gradient gallery by type (Linear, Radial, Mesh), with the same search and sort as the Theme Gallery.</li>
                     <li><b>Export & Wipe:</b> Each gallery has a download icon to export that collection as a single JSON backup file, and a trash icon to permanently wipe that gallery's contents.</li>
                     <li><b>Server-Side Sync:</b> All preset libraries (themes, CSS snippets, canvas scripts, gradient presets) are synced to the server half a second after you add, rename, delete, or import presets, as one file. This means your presets survive browser data clears, work across devices, and are included in server backups. The server copy replaces the browser&rsquo;s copy on every load. While the function is turned off, syncs wait and go through once it&rsquo;s back on. The server refuses a library larger than 20 MB.</li>
                     <li><b>Personal Libraries:</b> In a personal <b>Themes</b> tab, the galleries are the user&rsquo;s own, saved in <code>DATA_DIR/theme/users/&lt;user id&gt;/</code> and read from <code>{{html:BASE}}/me/library.json</code>. <b>Use instance theme</b> keeps them; deleting the account removes them.</li>
@@ -16403,6 +16580,8 @@ const CanvasTab = (() => {
         const showIf = (id, on) => { $(id).style.display = on ? 'inline-block' : 'none'; };
         showIf('canvas-webgl-badge', runs && traits.webgl);
         showIf('canvas-context-badge', runs && traits.context);
+        showIf('canvas-activity-badge', runs && traits.activity);
+        showIf('canvas-reply-btn', runs && traits.activity);
         showIf('canvas-theme-badge', runs && traits.theme);
         showIf('canvas-worker-badge', runs);
         if (!runs) return;
@@ -16417,6 +16596,39 @@ const CanvasTab = (() => {
         if (isolated) return inWorkers ? ['Isolated Frame', '#818cf8'] : ["Won't Run (No OffscreenCanvas)", '#f87171'];
         if (!inWorkers) return ['Main Thread (Fallback)', '#f59e0b'];
         return page ? ['Main Thread (DOM Access)', '#60a5fa'] : ['Background Worker', '#10b981'];
+    }
+
+    // ── A reply to try an animation with ──
+
+    // Each state and how long it lasts. The words come in as in a chat
+    const REPLY = [['waiting', 900], ['thinking', 4000], ['working', 1500], ['writing', 5000]];
+    const WORDS_EVERY_MS = 100, CHARS_AT_ONCE = 12;
+    let isPlaying = false;
+
+    async function playReply() {
+        if (isPlaying) return;
+        isPlaying = true;
+        const button = $('canvas-reply-btn'), text = button.textContent;
+        let total = 0;
+        for (const [state, ms] of REPLY) {
+            button.textContent = `${state[0].toUpperCase()}${state.slice(1)}…`;
+            const chars = state === 'writing' ? CHARS_AT_ONCE : 0;
+            for (let left = ms; left > 0; left -= chars ? WORDS_EVERY_MS : ms) {
+                total += chars;
+                tellAnimations({ state, chars, total });
+                await new Promise((resolve) => { setTimeout(resolve, chars ? WORDS_EVERY_MS : ms); });
+            }
+        }
+        tellAnimations({ state: 'idle', total, ended: 'done' });
+        button.textContent = text;
+        isPlaying = false;
+    }
+
+    // It runs in this page, or in the one around it when that shows through
+    function tellAnimations(detail) {
+        const showOn = (page) => page.dispatchEvent(new page.CustomEvent('owui-canvas-activity', { detail }));
+        showOn(window);
+        if (window.parent !== window) Shared.harmless('the page around the designer is another site\'s', () => showOn(window.parent));
     }
 
     // ── Animation Settings ──
@@ -16517,6 +16729,7 @@ const CanvasTab = (() => {
         $('canvas-settings-body').addEventListener('input', onMove);
         $('canvas-settings-body').addEventListener('change', onChange);
         $('canvas-settings-reset').addEventListener('click', reset);
+        $('canvas-reply-btn').addEventListener('click', playReply);
         Library.whenMoved('canvas', (moved) => {
             for (const first of Object.values(before)) first.ref = (first.ref ?? null) === null ? null : moved(first.ref);
         });
@@ -18177,7 +18390,7 @@ const Gallery = (() => {
         }),
         canvas: bar({
             ids: 'canvas', box: { id: 'canvas-preset-scroll', height: '600px', gap: '16px' }, search: ['Search scripts...', 'Search Scripts'], imports: 'Import JS or JSON',
-            filter: ['Filter by Type', { all: 'All Scripts', webgl: 'WebGL', context: 'Context', theme: 'Follows Theme', dom: 'DOM Access' }],
+            filter: ['Filter by Type', { all: 'All Scripts', webgl: 'WebGL', activity: 'Reacts to AI', context: 'Context', theme: 'Follows Theme', dom: 'DOM Access' }],
             deletes: 'Delete All Presets', nothing: 'No presets to delete', deleted: 'Canvas Presets Cleared!', show: () => showPresets('canvas'),
         }),
         gradients: bar({
@@ -18477,8 +18690,8 @@ const Gallery = (() => {
         return html`${words ? html`<div class="preset-says">${words}</div>` : ''}<div class="preset-tags">${tags.slice(0, 4).map((tag) => html`<span class="preset-tag">${tag}</span>`)}${more > 0 ? html`<span class="preset-tag">+${more}</span>` : ''}<span class="preset-size">${summary(source, PRESETS[kind].field)}</span></div>`;
     }
     function traitTags(source) {
-        const { webgl, isolated, page, theme, context } = Shared.scriptTraits(source);
-        return [theme && 'Follows theme', context && 'Reacts to chats', webgl && 'WebGL', isolated ? 'Isolated' : page && 'Main thread'].filter(Boolean);
+        const { webgl, isolated, page, theme, context, activity } = Shared.scriptTraits(source);
+        return [activity && 'Reacts to AI', theme && 'Follows theme', context && 'Reacts to chats', webgl && 'WebGL', isolated ? 'Isolated' : page && 'Main thread'].filter(Boolean);
     }
 
     function summary(text, field) {

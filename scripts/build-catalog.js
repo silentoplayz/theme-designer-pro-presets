@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const { followsTheme } = require('./canvas-script');
+const { followsTheme, reactsToAI } = require('./canvas-script');
 const { LISTS, categoryOf, FX_LISTS, fxCategoryOf } = require('./theme-categories');
 const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat } = require('./card-pictures');
 
@@ -166,6 +166,7 @@ function buildCanvasFx() {
     }
     if (fxCategoryOf(file)) entries[entries.length - 1].category = fxCategoryOf(file);
     if (followsTheme(source)) entries[entries.length - 1].followsTheme = true;
+    if (reactsToAI(source)) entries[entries.length - 1].reactsToAI = true;
     // Its picture, which render-cards.js took, and what it is drawn with there
     const picture = fs.existsSync(CARDS) && fxCardIn(fs.readdirSync(CARDS), fxCardOf(file, source));
     if (picture) Object.assign(entries[entries.length - 1], picture, { hue: fxHue(file) }, isAroundChat(file) && { middle: true });

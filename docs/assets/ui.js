@@ -215,6 +215,7 @@
     const tags = [];
     if (/webgpu/.test(f)) tags.push('WebGPU');
     else if (/webgl/.test(f) || /\(webgl\)/i.test(item.name || '')) tags.push('WebGL');
+    if (item.reactsToAI) tags.push('Reacts to the AI');
     if (/^context_/.test(f)) tags.push('Reacts to chat');
     if (item.followsTheme) tags.push('Follows theme');
     if (/^(tap_|touch_)|bubble_pop/.test(f)) tags.push('Interactive');

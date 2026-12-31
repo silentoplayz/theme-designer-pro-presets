@@ -29,6 +29,7 @@ The engine sends messages to `self.onmessage`. A script handles `init` and `resi
 | `click` | `{ x, y }` | On a click. Also fires after a `mousedown` and `mouseup` |
 | `touchstart`, `touchmove`, `touchend` | `{ touches: [{ x, y }, ...] }` | For multi-touch effects |
 | `context` | `{ messages, chars, estimatedTokens }` or `{ exactTokens, ... }` | At most every 2 s while the chat changes, and only to a script whose code has `'context'` in quotes |
+| `activity` | `{ state, chars, total, ended }` | What the AI is doing in the chat on screen, only to a script whose code has `'activity'` in quotes. See [Scripts that react to the AI](#scripts-that-react-to-the-ai) |
 
 `column` is `{ x, width, left, right }` in CSS pixels: the column's center and width, and the left and right edges of the chat area around it, which leave out the sidebar. It is `null` on a page without a chat. With the sidebar open, the column sits right of the screen's center and the sidebar covers the screen's left edge.
 
@@ -80,6 +81,18 @@ The **Calm Chat Column** valve is off by default. While it is off, the engine pu
 - Report shader errors with `console.error`. A canvas that holds a WebGL context can't fall back to 2D.
 
 [`nebula_webgl.js`](nebula_webgl.js) follows every point and is the reference to copy. The **Docs** button at the top of the designer opens the full protocol and a minimal template.
+
+## Scripts that react to the AI
+
+A script that handles `activity` is told what the AI is doing while it answers. `state` is `waiting` (nothing has come back yet), `thinking` (it reasons), `working` (a web search or a tool), `writing` or `idle`. `chars` is how many characters came since the last message, about ten messages a second while it writes, and `total` how many in all. With `idle`, `ended` is `'done'`, `'stopped'` or `'error'`, or `null` when the viewer left the chat. The text itself is never sent.
+
+- Ease from state to state in the render loop, and spread out what the characters cause. Words come in bursts.
+- Keep what happens beside the chat column. This is when people read.
+- With `reducedMotion`, leave out bursts and finales.
+- The animation must look finished while the AI rests, since it rests most of the time.
+- **Play a Reply** in the designer's Canvas FX tab tries it without a chat. So does the test harness, which adds four pictures of a reply.
+
+[`word_rain.js`](word_rain.js) and [`koi_pond_webgl.js`](koi_pond_webgl.js) show how.
 
 ## Context-aware scripts
 

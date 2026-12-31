@@ -37,7 +37,7 @@ const FX_CATEGORIES = {
   // Plants, animals, weather and water
   Nature: `butterfly_garden context_mushroom_farm deep_ocean ember_dream falling_leaves firefly_meadow koi_pond_webgl
     lantern_festival ocean_waves parallax_vista_webgl sandstorm snow_globe thunderhead_webgl thunderstorm
-    voxel_coaster_webgl`,
+    voxel_coaster_webgl word_rain`,
   // The sky, the planets and the stars
   Space: `aurora_borealis celestial_orrery constellation_map living_sky nebula_webgl retro_sun solar_tide_webgl
     terminator_webgl total_eclipse_webgl`,

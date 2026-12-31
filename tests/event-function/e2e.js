@@ -1131,6 +1131,113 @@ test('Canvas FX counts the first message of a temporary chat started long after 
   if (new URL(page.url()).pathname !== '/') throw new Error('the temporary chat got an address: ' + page.url());
 });
 
+const ACTIVITY_SCRIPT = RELAY_SCRIPT.replace('["context"]', '["activity"]');
+// What the animation was told, one text for each state: "writing 12/12"
+const activityOf = (page) => page.evaluate(() => window.tdpRelay.filter((m) => m.type === 'activity')
+  .map((m) => m.state + (m.chars || m.total ? ` ${m.chars}/${m.total}` : '') + (m.ended ? ` ${m.ended}` : '')));
+
+test('an animation is told what the AI does in the chat on screen, and never what it says', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: ACTIVITY_SCRIPT }));
+  try {
+    const first = await makeChat(admin, 'acts-a', 2), second = await makeChat(admin, 'acts-b', 2);
+    const page = await openPage({ token: admin });
+    await recordSocket(page);
+    await page.goto(BASE + '/c/' + first);
+    await loaderReady(page);
+    await listenToRelay(page);
+    // A chat opened while the page still loads can be taken back by Open WebUI
+    const shows = (chat) => page.waitForSelector(`#message-${chat}-1`, { timeout: WAIT_MS });
+    await shows('acts-a');
+    await pause(1000);
+    // Its socket sends as another chat opens, which is how it is found
+    const sends = await page.evaluate(() => window.tdpSocket.sends);
+    await page.waitForSelector(`a[href="/c/${second}"]`, { state: 'attached', timeout: WAIT_MS });
+    await page.evaluate((h) => document.querySelector(`a[href="${h}"]`).click(), '/c/' + second);
+    await waitFor('the socket to send', async () => (await page.evaluate(() => window.tdpSocket.sends)) > sends || 'no send');
+    await shows('acts-b');
+    const says = (message, type, data, chat = second) => receiveFrame(page, { chat_id: chat, message_id: message, data: { type, data } });
+    const event = (message, type, more) => says(message, 'response:completion', { type, ...more });
+    const told = async (what, wanted) => {
+      await waitFor(what, async () => JSON.stringify(await activityOf(page)) === JSON.stringify(wanted) || await activityOf(page));
+      await pause(300);
+      const all = await activityOf(page);
+      if (JSON.stringify(all) !== JSON.stringify(wanted)) throw new Error(`${what}: ${JSON.stringify(all)}`);
+      await page.evaluate(() => { window.tdpRelay.length = 0; });
+    };
+
+    await says('m1', 'chat:active', { active: true });
+    await says('m0', 'chat:active', { active: true }, first);  // not the chat on screen
+    await says('m1', 'status', { description: 'Searching', done: false });
+    await says('m1', 'status', { description: 'Searched', done: true });
+    await event('m1', 'response.output_item.added', { item: { type: 'reasoning' } });
+    await event('m1', 'response.reasoning_text.delta', { delta: 'a secret thought' });
+    await event('m1', 'response.output_text.delta', { delta: 'Hello ' });
+    await told('a reply that searches, thinks and writes', ['waiting', 'working', 'waiting', 'thinking', 'writing 6/6']);
+    await event('m1', 'response.output_text.delta', { delta: 'secret ' });
+    await event('m1', 'response.output_text.delta', { delta: 'words' });
+    await told('words that come at once, in one message', ['writing 12/18']);
+    // A second model still writes when the first is done
+    await event('m2', 'response.output_text.delta', { delta: 'Hi' });
+    await says('m1', 'chat:completion', { done: true });
+    await says('m1', 'status', { description: 'Late', done: false });
+    await told('one of two replies done', ['writing 2/20']);
+    await says('m2', 'chat:runs:cancel', {});
+    await told('a stopped reply', ['idle 0/20 stopped']);
+    await says('m3', 'chat:active', { active: true });
+    await says('m3', 'chat:message:error', { error: { content: 'No' } });
+    await told('a reply that fails', ['waiting', 'idle error']);
+    // Leaving the chat ends it here
+    await says('m4', 'chat:active', { active: true });
+    await page.evaluate((h) => document.querySelector(`a[href="${h}"]`).click(), '/c/' + first);
+    await told('a chat that was left', ['waiting', 'idle']);
+    const texts = await page.evaluate(() => JSON.stringify(window.tdpRelay));
+    if (/secret|Hello/.test(texts)) throw new Error('the animation got words of the chat: ' + texts);
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join('; '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('an animation follows a real reply from the question to its end', async ({ admin }) => {
+  await addPipeModel(admin);
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: ACTIVITY_SCRIPT }));
+  try {
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/?models=' + BG_MODEL);
+    await loaderReady(page);
+    await listenToRelay(page);
+    await page.locator('#chat-input').waitFor({ timeout: WAIT_MS });
+    await page.locator('#chat-input').focus();
+    await page.keyboard.type('hello');
+    await page.keyboard.press('Enter');
+    await waitFor('the reply\'s end', async () => (await activityOf(page)).some((one) => / done$/.test(one)) || await activityOf(page));
+    const all = await activityOf(page);
+    if (all[0] !== 'waiting' || !all.some((one) => /^writing/.test(one)) || !/^idle/.test(all[all.length - 1])) throw new Error(JSON.stringify(all));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('Play a Reply shows an animation every state, and is there only for one that reacts to the AI', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: ACTIVITY_SCRIPT }));
+  try {
+    const page = await openDesigner(admin);
+    await page.click('.tab[data-tab="canvas"]');
+    if (!await page.isVisible('#canvas-activity-badge')) throw new Error('no badge');
+    await listenToRelay(page);
+    await page.click('#canvas-reply-btn');
+    await page.click('#canvas-reply-btn');  // a second click while it plays starts no second one
+    const states = async () => (await activityOf(page)).map((one) => one.split(' ')[0]).filter((one, i, all) => one !== all[i - 1]).join(' ');
+    await waitFor('the whole reply', async () => await states() === 'waiting thinking working writing idle' || await states(), 20000);
+    await waitFor('the button as it was', async () => await page.textContent('#canvas-reply-btn') === 'Play a Reply' || await page.textContent('#canvas-reply-btn'));
+    await page.uncheck('#toggle-canvas-fx');
+    if (await page.isVisible('#canvas-reply-btn')) throw new Error('the button stays for an animation that is off');
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join('; '));
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
 test('a Canvas FX script that reads no context watches no chat and leaves the socket alone', async ({ admin }) => {
   // getContext and a commented 'context' don't count as reading it
   const script = '// handles no \'context\' messages\nself.onmessage = function (e) { if (e.data.canvas) e.data.canvas.getContext("2d"); };';

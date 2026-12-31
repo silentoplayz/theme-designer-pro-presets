@@ -62,6 +62,7 @@ const PRELUDE = `(function () {
 		'3-dark-shifted': { x: 1000, width: 700, left: 260, right: 1440 }, '4-light': { x: 850, width: 928, left: 260, right: 1440 },
 		'5-light-resized': { x: 630, width: 716, left: 260, right: 1000 }, '6-light-dpr2-reduced': { x: 850, width: 928, left: 260, right: 1440 },
 	};
+	for (const stage of ['7-dark-ai-thinking', '8-dark-ai-working', '9-dark-ai-writing', '10-dark-ai-done']) COLUMNS[stage] = COLUMNS['1-dark'];
 	await page.evaluate(({ src, prelude, theme, column }) => {
 		document.getElementById('bg').style.background = theme.colors.background;
 		// A frosted sidebar over the left edge, as Open WebUI has with it open
@@ -126,6 +127,31 @@ const PRELUDE = `(function () {
 	await wait(2500);
 	const s2 = await stats();
 	await shot('6-light-dpr2-reduced');
+
+	// A reply of the AI, for a script that reacts to one: it thinks, searches, writes and is done
+	if (/['"`]activity['"`]/.test(script)) {
+		const says = (state, chars = 0, ended = null) => send({ type: 'activity', state, chars, total: 0, ended });
+		await send({ type: 'motion', reducedMotion: false });
+		await send({ type: 'resize', width: 1440, height: 900, dpr: 1 });
+		await page.evaluate((t) => {
+			document.getElementById('bg').style.background = t.colors.background;
+			document.getElementById('sidebar').style.background = t.colors.surface + 'd9';
+			window.__w.postMessage(t);
+		}, THEMES.dark);
+		await says('waiting');
+		await wait(500);
+		await says('thinking');
+		await wait(4500);
+		await shot('7-dark-ai-thinking');
+		await says('working');
+		await wait(2000);
+		await shot('8-dark-ai-working');
+		for (let i = 0; i < 30; i++) { await says('writing', 12); await wait(100); }
+		await shot('9-dark-ai-writing');
+		await says('idle', 0, 'done');
+		await wait(700);
+		await shot('10-dark-ai-done');
+	}
 
 	const perFrame = (s) => (s && s.frames ? +(s.busy / s.frames).toFixed(2) : null);
 	const summary = {
