@@ -559,7 +559,7 @@ class Valves(BaseModel):
         description="Let every user design a personal theme from a Themes tab in their own Settings. A personal theme replaces the instance theme for that user only and follows them to every browser, within the limits the other valves set. Off: everyone sees the instance theme.",
     )
     show_themes_widget: bool = Field(
-        default=False,
+        default=True,
         description="Offer everyone a Themes widget for their Home: rows of the Community Themes with their pictures, where a click puts one on as their own personal theme. It is added to the Library as an artifact called Themes, and people place it themselves with the pencil on Home. It needs Allow Personal Themes and Enable Community Themes, and Open WebUI 0.14.1 or later. The browsers of people who use it load the list and the pictures from GitHub. Off: the artifact is removed.",
     )
     auto_sync: bool = Field(
@@ -10644,7 +10644,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><b>Draft Mode Default</b></td><td>Off</td><td>On: the instance designer opens in Draft mode on every load, reloads included, even after you publish (see Section 9).</td></tr>
                             <tr><td><b>Show In Admin Settings</b></td><td>On</td><td>Adds a <b>Themes</b> tab to the Admin section of Settings (see Section 3).</td></tr>
                             <tr><td><b>Allow Personal Themes</b></td><td>On</td><td>On: every user gets a <b>Themes</b> tab in their own Settings for a personal theme (see Section 4). Off again: everyone is back on the instance theme, and personal themes are kept.</td></tr>
-                            <tr><td><b>Show Themes Widget</b></td><td>Off</td><td>On: an artifact called <b>Themes</b> is in everyone&rsquo;s Library, to put on their Home as a widget (see Section 4). Needs <b>Allow Personal Themes</b>, <b>Enable Community Themes</b> and Open WebUI 0.14.1 or later.</td></tr>
+                            <tr><td><b>Show Themes Widget</b></td><td>On</td><td>On: an artifact called <b>Themes</b> is in everyone&rsquo;s Library, to put on their Home as a widget (see Section 4). Off: it is removed. Needs <b>Allow Personal Themes</b>, <b>Enable Community Themes</b> and Open WebUI 0.14.1 or later.</td></tr>
                             <tr><td><b>Auto Sync</b></td><td>On</td><td>On: <b>Sync</b> copies every part of the current mode to all the other modes without asking, and a gallery theme applies without the Apply Library Theme dialog. A <b>Themes on both modes</b> switch in the footer, on from the start, then decides whether a click on a gallery theme changes every mode or only the current one. Presets always go into the current mode.</td></tr>
                             <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script. Off is no lock: a script can still call the API as the viewer, because the browser sends their sign-in along, and before Open WebUI 0.14.2 it can also read their token. Only a script marked <code>/* tdp:isolated */</code> is cut off.</td></tr>
                             <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
@@ -18982,7 +18982,7 @@ const Backgrounds = (() => {
         document.querySelector('.tab[data-tab="backgrounds"]').addEventListener('click', showBehind);
         // Once the button's own listener has changed the mode
         for (const button of document.querySelectorAll('.mode-btn')) button.addEventListener('click', () => setTimeout(showBehind, 0));
-        lookForPictures();
+        if (!CONFIG.apply?.sha) lookForPictures();
     }
 
     return { start, show, reset, deleteUnpublished, get isOpen() { return $('tab-backgrounds').style.display !== 'none'; } };
@@ -20825,7 +20825,7 @@ const Community = (() => {
         $('community-refresh-btn').addEventListener('click', load);
         $('community-install-all-btn').addEventListener('click', askForAll);
         $('confirm-install-all-btn').addEventListener('click', installAll);
-        load();
+        if (!CONFIG.apply?.sha) load();
     }
 
     return { start, show };
@@ -22964,7 +22964,7 @@ const Tabs = (() => {
         }
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Theme.selected === 'system') Theme.show('system'); });
         window.addEventListener('storage', ({ key, newValue }) => { if (newValue && Stored.isKey('mode', key)) follow(newValue); });
-        suggestVersion();
+        if (!CONFIG.apply?.sha) suggestVersion();
 
         window.addEventListener('keydown', onKey);
         $('undo-btn').addEventListener('click', Theme.undo);
@@ -22989,6 +22989,8 @@ function startDesigner() {
     // What each part draws and listens to. None of them looks at the theme yet.
     // Three ask for something, each by itself: Backgrounds for the names of
     // models and folders, Community for the catalog, Tabs for Open WebUI's version.
+    // Not on the hidden page of a chat or the widget (CONFIG.apply), which is gone
+    // as soon as its theme is saved: what is cut off then fills the browser's console.
     Palette.start();
     Code.start();
     CanvasTab.start();

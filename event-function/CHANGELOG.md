@@ -8,7 +8,7 @@ To see what changed in the code, open [the file's history](https://github.com/si
 
 Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.31.0 or older,** read [1.32.0](#1320-2026-12-31) as well.
 
-- **A Themes widget for Home.** Turn on **Show Themes Widget** in the function's valves, and people can put the community themes on their Home: a picture of each, where a click puts a theme on for them alone, and **Undo** brings back what they had. It's off until you turn it on, and needs Open WebUI 0.14.1 or later. Made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol)
+- **A Themes widget for Home.** People can put the community themes on their Home: a picture of each, where a click puts a theme on for them alone, and **Undo** brings back what they had. It needs Open WebUI 0.14.1 or later, and is there from the start. To do without it, turn off **Show Themes Widget** in the function's valves. Made after [Theme Gallery by zmnatz](https://github.com/zmnatz/open-webui-plugin-protocol)
 - **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
 
 ## 1.32.0 (2026-12-31)

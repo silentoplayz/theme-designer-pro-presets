@@ -2584,10 +2584,21 @@ testInChrome('icon buttons and sliders have names, Tab skips a closed search box
   await page.setViewportSize({ width: 720, height: 800 });
   const cdp = await page.context().newCDPSession(page);
   const nameOf = async (selector) => {
-    const { root } = await cdp.send('DOM.getDocument');
-    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
-    const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
-    return nodes[0].name?.value || '';
+    let name;
+    // DevTools forgets its numbers for the elements when the page is drawn anew in between
+    await waitFor(`DevTools finds ${selector}`, async () => {
+      try {
+        const { root } = await cdp.send('DOM.getDocument');
+        const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const { nodes } = await cdp.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+        name = nodes[0].name?.value || '';
+        return true;
+      } catch (error) {
+        if (!/Could not find node/.test(error.message)) throw error;
+        return error.message;
+      }
+    });
+    return name;
   };
   const unnamed = [];
   for (const selector of ['#json-view-btn', '#docs-modal-btn', '#theme-search-toggle-btn', '#theme-sort-btn', '#import-json-btn',
@@ -15323,13 +15334,19 @@ test('the Themes widget puts a theme on for one person, marks it, and Undo bring
   await removePersonalTheme(user);
   await saveTheme(admin, markerTheme('house'));
   try {
+    await setValves(admin, { show_themes_widget: false });
     await expectWidget(user, false);
-    await setValves(admin, { show_themes_widget: true });
+    // On from the start
+    await setValves(admin, {});
     await expectWidget(user, true);
     if ((await widgetFor(user)).json.write_access) throw new Error('a user may change it');
     await api('POST', '/api/v1/users/user/settings/update', { ui: { version, homeWidgets: [{ id: WIDGET, x: 0, h: 3 }] } }, user);
     const page = await openPage({ token: user });
     const asked = await withWidgetThemes(page);
+    // The hidden designer is gone with its answer: whatever it still waits for then is an error in the console
+    const noise = [], needless = [];
+    page.on('console', (message) => { if (/^\[Theme Pro\]/.test(message.text())) noise.push(message.text().slice(0, 200)); });
+    page.on('request', (request) => { if (!request.isNavigationRequest() && /widget=1/.test(request.frame()?.url() ?? '') && !/theme-designer|\/auths\/|\/themes\/|\/assets\/|\/static\//.test(request.url())) needless.push(request.url()); });
     await page.goto(BASE + '/');
     const tile = page.frameLocator(`iframe[srcdoc*="artifacts/view"]`).frameLocator('iframe');
     const card = (name) => tile.locator('.card', { hasText: name });
@@ -15382,6 +15399,7 @@ test('the Themes widget puts a theme on for one person, marks it, and Undo bring
     await expectParts(page, { vars: 'house' }, 'back on the instance theme after Undo');
     await page.locator('#owui-tdp-wearing').waitFor({ state: 'detached', timeout: WAIT_MS });
     if (await ownLibrary(page) !== before) throw new Error('Undo leaves the new theme in the gallery');
+    if (noise.length || needless.length) throw new Error(`the console says ${JSON.stringify(noise)}, and the hidden designer asks for ${JSON.stringify([...new Set(needless)])}`);
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   } finally {
     await setValves(admin, {});
@@ -15395,7 +15413,7 @@ test('the Themes widget comes and goes with its settings and the function, and w
   if (!await since('0.14.1')) return;
   const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
   try {
-    for (const missing of [{ allow_personal_themes: false }, { enable_community_themes: false }, { allowed_import_domains: 'example.com' }]) {
+    for (const missing of [{ show_themes_widget: false }, { allow_personal_themes: false }, { enable_community_themes: false }, { allowed_import_domains: 'example.com' }]) {
       await setValves(admin, { show_themes_widget: true });
       await expectWidget(user, true);
       await setValves(admin, { show_themes_widget: true, ...missing });
@@ -15422,7 +15440,7 @@ test('the Themes widget comes and goes with its settings and the function, and w
     if (!isOn) await toggle();
     await setValves(admin, {});
   }
-  await expectWidget(admin, false);
+  await expectWidget(admin, true);
 });
 
 test('only the Themes widget can ask for a theme, and only for one of the repository', ({ admin, user }) => withSealedFramesInReach(async () => {

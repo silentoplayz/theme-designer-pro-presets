@@ -3859,7 +3859,7 @@ window.TDPMock.contents = {
      "key": "show_themes_widget",
      "title": "Show Themes Widget",
      "type": "bool",
-     "default": false,
+     "default": true,
      "about": "Offer everyone a Themes widget for their Home: rows of the Community Themes with their pictures, where a click puts one on as their own personal theme. It is added to the Library as an artifact called Themes, and people place it themselves with the pencil on Home. It needs Allow Personal Themes and Enable Community Themes, and Open WebUI 0.14.1 or later. The browsers of people who use it load the list and the pictures from GitHub. Off: the artifact is removed."
     },
     {
