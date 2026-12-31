@@ -12353,13 +12353,14 @@ test('an import names the files that are too large or that nobody can read, besi
     await expect('a broken one beside one with nothing in it', CSS_FILES, [broken, { name: 'other.json', text: '{"a": 1}' }], /No valid CSS snippets/, /broken\.json/);
     // Dropped together, each kind goes its own way, and one message has it all
     const drop = async (theme) => {
+      const isNew = !(await cardNames(page)).includes(theme.name);  // a quick import has it in there right after the drop
       await page.evaluate(([theme, large]) => {
         const data = new DataTransfer();
         for (const [text, name] of [[' '.repeat(large), 'big.js'], ['.c { color: red; }', 'c.css'], [theme, 'moss.json']]) data.items.add(new File([text], name));
         document.getElementById('action-toast').innerText = '';
         window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
       }, [JSON.stringify(theme), big.text.length]);
-      if (!(await cardNames(page)).includes(theme.name)) await answerNo(page);
+      if (isNew) await answerNo(page);
       await waitFor('a message about what was dropped', async () => (await actionToast(page)) !== '' || 'none');
       await settle(300);
       return actionToast(page);
