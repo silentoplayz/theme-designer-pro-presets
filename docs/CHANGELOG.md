@@ -9,6 +9,7 @@ New:
 - **This list.** In the preview, open **Settings**, then **About** and **See what's new**: the website has a tab beside the event function and the Launcher.
 - **Animated gradients** drift, flow, spin or breathe in the preview's **Settings**, under **Themes**, as in the designer.
 - **Animations that react to the AI.** **Word Rain** and **Koi Pond** do. Their preview has a button that plays a reply, and they follow the preview's own chat too.
+- **Scheduled themes** have a line on Home, under Instance and personal themes.
 - **A footer in the Studio,** and the same last line on every page.
 
 Fixed:
