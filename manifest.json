@@ -1,13 +1,14 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-31T03:27:59.224Z",
+  "generated": "2026-12-31T04:38:15.654Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.31.0",
     "date": "2026-12-30",
-    "code": "fc3151b15f822f69",
+    "code": "7701a30c98cf1e55",
     "earlier": [
-      "01f83fe319643d87"
+      "01f83fe319643d87",
+      "fc3151b15f822f69"
     ]
   },
   "themes": {
