@@ -1,31 +1,12 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-31T01:56:26.878Z",
+  "generated": "2026-12-31T02:58:35.513Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
-    "version": "1.30.0",
+    "version": "1.31.0",
     "date": "2026-12-30",
-    "code": "8c41e5362a1d1633",
-    "earlier": [
-      "06274812e8c83305",
-      "1d8a4df368446e16",
-      "242fe784a3e1275b",
-      "34be6c76c303027d",
-      "3821b3003b3d8101",
-      "488a6b040e05eda5",
-      "5330aa47dbeaebf9",
-      "573a00a8d5b761eb",
-      "66d83a0cce58e8b5",
-      "6e9d3a35f8c35b0d",
-      "7b202db04e5176e0",
-      "9310c8fc9235c68e",
-      "a82c8534a4fb51b1",
-      "acb156388333bf44",
-      "bde14996fa4be723",
-      "cb2d201bb553c569",
-      "cfc0ba7df72ffdee",
-      "fe4ceef1e00416ee"
-    ]
+    "code": "01f83fe319643d87",
+    "earlier": []
   },
   "themes": {
     "aether_nebula_flow": {
