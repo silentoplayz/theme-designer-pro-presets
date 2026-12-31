@@ -60,6 +60,13 @@ for (let i = 0; i < SPARKS; i++) {
 // The chat column's center and the calm band's half-width, and the chat area's edges
 function colX() { return column ? column.x : w * 0.5; }
 function colHalf() { return column ? column.width * 0.5 + 56 : Math.min(BAND_WIDTH, w * 0.36); }
+// Half the width of the text. In a narrow window the column is said to be narrower than it is, to leave the margins some life
+function textHalf() {
+	if (!column) return colHalf();
+	const area = column.right - column.left;
+	const room = Math.min(column.x - column.left, column.right - column.x), said = 2 * ((room - Math.max(56, area * 0.08)) / 1.2 - 56);
+	return Math.min(room, Math.abs(column.width - said) < 2 || column.width === 320 ? 464 : column.width / 2);
+}
 function areaLo() { return column ? column.left : 0; }
 function areaHi() { return column ? column.right : w; }
 const band = (x) => 1 - smooth(0.8, 1.15, Math.abs(x - colX()) / colHalf());
@@ -135,7 +142,7 @@ function build() {
 	g.fillRect(0, H * 0.45, W, H);
 
 	// Where the sign stands: on a tower in the wider margin
-	const right = rightRoom() * 1.1 >= leftRoom(), half = column ? column.width / 2 : colHalf();
+	const right = rightRoom() * 1.1 >= leftRoom(), half = textHalf();
 	const room = right ? areaHi() - colX() - half : colX() - half - areaLo();
 	sign.size = room >= 84 ? clamp(room / 10.5, 8, 30) : 0;
 	sign.x = Math.round(right ? areaHi() - room / 2 : areaLo() + room / 2);
@@ -227,7 +234,7 @@ function launch(x, y, scale, up, from, hue) {
 		bx[i] = x;
 		by[i] = y;
 		br[i] = clamp(Math.min(w, h) * 0.2, 80, 290) * BURST_SIZE * scale;
-		const clear = Math.abs(x - colX()) - (column ? column.width / 2 : 0);
+		const clear = Math.abs(x - colX()) - textHalf();
 		if (column && clear > 60) br[i] = Math.min(br[i], clear * 1.05);
 		bup[i] = up;
 		bage[i] = 0;

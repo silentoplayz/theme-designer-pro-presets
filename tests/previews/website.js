@@ -206,11 +206,12 @@ function told(settings, name) {
   for (const [, key, value] of html.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)) variables[key] ??= value;
   const computed = (key) => (variables[key] || '').replace(/^var\((--[\w-]+)(?:,\s*(.+))?\)$/, (_, other, fallback) => computed(other) || fallback || '');
   let first = null;
-  const element = (id) => ({ textContent: '"a script"', transferControlToOffscreen: () => ({ id }), style: {}, remove() {} });
+  const element = (id) => ({ textContent: '"a script"', transferControlToOffscreen: () => ({ id }), style: {}, remove() {}, getBoundingClientRect: () => ({ left: 0, right: 800, width: 700 }) });
   const frame = {
-    document: { getElementById: element, createElement: () => Object.assign(canvas(), element('new')), body: { prepend() {} }, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1] } },
+    document: { getElementById: element, querySelector: element, createElement: () => Object.assign(canvas(), element('new')), body: { prepend() {} }, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1] } },
     getComputedStyle: () => ({ getPropertyValue: computed }),
     Worker: class { postMessage(message) { first ??= message; } },
+    ResizeObserver: class { observe() {} disconnect() {} },
     Blob, AbortController, URL: { createObjectURL: () => '' }, navigator: { language: 'en' }, console,
     innerWidth: 800, innerHeight: 600, addEventListener() {}, removeEventListener() {}, requestAnimationFrame() {},
   };

@@ -114,6 +114,26 @@ module.exports = {
       });
     }
   },
+  async 'an animation is told where the chat is, again when the sidebar moves it, and that there is none on another page'(t) {
+    const frame = await t.mock();
+    const got = await frame.evaluate(async () => {
+      const said = [], post = Worker.prototype.postMessage, wait = () => new Promise((done) => setTimeout(done, 700));
+      Worker.prototype.postMessage = function (m, ...rest) { if (m && 'column' in m) said.push([m.type, m.column]); return post.call(this, m, ...rest); };
+      window.__tdpAnimation('self.onmessage = () => {}');
+      await wait();
+      const box = document.querySelector('#message-input-container').getBoundingClientRect(), area = document.querySelector('main').getBoundingClientRect();
+      const at = { middle: Math.round(box.left + box.width / 2), left: Math.round(area.left) };
+      document.querySelector('main').style.marginLeft = '-60px'; // as with the sidebar closing
+      await wait();
+      document.querySelector('#message-input-container').style.display = 'none';
+      await wait();
+      return { said, at };
+    });
+    t.is('at the start', [got.said[0][0], got.said[0][1].x, got.said[0][1].left], ['init', got.at.middle, got.at.left]);
+    const moved = got.said.filter(([type, column]) => type === 'layout' && column);
+    t.is('after a move', [moved.length > 0, moved.at(-1)[1].x < got.at.middle], [true, true]);
+    t.is('without a chat', got.said.at(-1), ['layout', null]);
+  },
   async 'a theme\'s own gradient is a tile of its own, selected, and comes back after another one'(t) {
     await start(t, 'sapphire.json');
     t.is('what is selected', await chosen(t), ['Gradient', 'Theme\'s own']);

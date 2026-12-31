@@ -985,6 +985,20 @@ ${inStyle(parts.css['theme-customCss'])}
     if (toWorker && reacts) toWorker(Object.assign({ type: 'activity' }, e.detail));
     try { parent.postMessage({ __tdpPreview: true, kind: 'activity', detail: e.detail }, '*'); } catch (err) {}
   });
+  // Where the chat column is, measured as the designer does (layout() in CANVAS_JS): null without a chat
+  var chatColumn = function () {
+    var input = document.getElementById('message-input-container'), main = document.querySelector('main');
+    input = input && input.getBoundingClientRect();
+    if (!input || input.width < 50) return null;
+    var area = main && main.getBoundingClientRect(), inArea = area && area.width > input.width;
+    var left = inArea ? Math.max(0, Math.round(area.left)) : 0;
+    var right = inArea ? Math.min(window.innerWidth, Math.round(area.right)) : window.innerWidth;
+    var x = Math.round(input.left + input.width / 2);
+    var usual = Math.min(input.width, 58 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
+    var strip = Math.max(56, (right - left) * 0.08);
+    var fits = 2 * ((Math.min(x - left, right - x) - strip) / 1.2 - 56);
+    return { x: x, width: Math.round(usual > fits ? Math.max(Math.min(usual, 320), fits) : usual), left: left, right: right };
+  };
   var stop = null;
   window.__tdpAnimation = function (src) {
   if (stop) stop();
@@ -1024,8 +1038,26 @@ ${inStyle(parts.css['theme-customCss'])}
         return t;
       } catch (e) { return null; }
     };
-    wpost({ type: 'init', canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, theme: theme() }, [off]);
+    wpost({ type: 'init', canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, column: chatColumn(), theme: theme() }, [off]);
     toWorker = wpost;
+    // Told again when the sidebar, the window or another page of the mock moves it
+    var told = JSON.stringify(chatColumn()), watched = [];
+    var look = function () {
+      var now = ['main', '#message-input-container'].map(function (at) { return document.querySelector(at); });
+      if (now.some(function (el, i) { return el !== watched[i]; })) {
+        watched = now;
+        moved.disconnect();
+        now.concat(document.body).forEach(function (el) { if (el) moved.observe(el); });
+      }
+      var column = chatColumn();
+      if (JSON.stringify(column) === told) return;
+      told = JSON.stringify(column);
+      wpost({ type: 'layout', column: column });
+    };
+    var moved = new ResizeObserver(look);
+    look();
+    hear('load', look);
+    listening.signal.addEventListener('abort', function () { moved.disconnect(); });
     if (waiting) wpost(waiting);
     hear('tdp-palette', function () {
       var before = lastTheme, t = theme();
