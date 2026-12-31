@@ -914,6 +914,32 @@ def _(tdp, app):
     return len(reads) == 2 and saved in report and report.count("event: ") == 2
 
 
+@promise("No designer is told of half a save, the css of one theme with the settings of another: it would take that for another designer's")
+def _(tdp, app):
+    import threading
+    user, valves, told = tdp.Scope("u1"), tdp.valves_now(), []
+    for scope in (tdp.INSTANCE, user):
+        tdp.store_theme(scope, "a{}", dict.fromkeys(tdp.SECTIONS, ""), '{"n": 1}')
+    asks = [lambda: tdp.held_themes(tdp.INSTANCE, valves, user), lambda: tdp.held_themes(user, valves), lambda: tdp.what_is_saved(user, valves)]
+    for ask in asks:
+        real, asking = os.replace, []
+
+        def replace(source, target):
+            real(source, target)
+            if target.endswith(os.path.basename(tdp.INSTANCE.file("css"))):
+                asking.append(threading.Thread(target=lambda: told.append(ask())))
+                asking[0].start()
+                asking[0].join(0.3)  # time enough to answer, if it doesn't wait
+        for scope in (tdp.INSTANCE, user):
+            asking.clear()
+            with mock.patch.object(tdp.os, "replace", replace):
+                tdp.store_theme(scope, f"b{len(told)}{{}}", dict.fromkeys(tdp.SECTIONS, ""), json.dumps({"n": 2 + len(told)}))
+            asking[0].join(5)
+            if len(told) == 0 or told[-1] != ask():
+                return False
+    return len(told) == 6
+
+
 @promise("After a gap in Redis no page hears of a theme or gallery older than a save announced meanwhile, or the designer that saved would reload; all else is told")
 def _(tdp, app):
     tdp.valves_now().allow_personal_themes = True

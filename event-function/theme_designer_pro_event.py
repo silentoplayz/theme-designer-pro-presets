@@ -1418,6 +1418,14 @@ def tags_of(scope: Scope, valves) -> dict:
     return {"cssTag": css and css.tag, "stateTag": state and state.tag}
 
 
+def tags_between_saves(scope: Scope, valves) -> dict:
+    """tags_of() for a designer to compare. A save replaces one file after the
+    other, and the css of the new theme with the settings of the old one is a
+    version nobody made: the designer would take it for another designer's."""
+    with saving():
+        return tags_of(scope, valves)
+
+
 _library_tags = {}  # scope -> (stamp, tag)
 
 
@@ -2628,12 +2636,12 @@ def held_themes(scope: Scope, valves, own: Scope | None = None) -> dict:
     there is one of its own, so it holds both. The instance's never reloads for
     the admin's own theme, but says when that covers the instance's for them:
     `own` is whoever opens it."""
-    held = {"theme": tags_of(INSTANCE, valves)}
+    held = {"theme": tags_between_saves(INSTANCE, valves)}
     if scope != INSTANCE:
-        return {**held, "personal": tags_of(scope, valves)}
+        return {**held, "personal": tags_between_saves(scope, valves)}
     if own:
         with harmless("the designer then doesn't say that the admin has a theme of their own", OSError):
-            held["personal"] = tags_of(own, valves)
+            held["personal"] = tags_between_saves(own, valves)
     return held
 
 
@@ -3228,7 +3236,9 @@ async def say_what_is_saved(now: Now) -> None:
         found = []
         for scope in (INSTANCE, *map(Scope, users)):
             with harmless("the others are told all the same", OSError):
-                found.append((say_theme_saved, scope, prepare(app) if scope == INSTANCE else tags_of(scope, valves)))
+                if scope == INSTANCE:
+                    prepare(app)
+                found.append((say_theme_saved, scope, tags_between_saves(scope, valves)))
             with harmless("so is the theme beside a library nobody can read", OSError):
                 found.append((say_library_saved, scope, library_tag(scope)))
         return found
