@@ -757,7 +757,7 @@ The current version is **1.31.0**. It needs Open WebUI 0.14.0 or later. On Open 
 - **Dialogs are much larger,** and an update of a theme shows just the lines that change.
 - **The Docs start with your first theme in five steps,** and can be searched.
 
-Version 1.30.0, three days before it, was a rewrite of the whole function: pages load about half the CSS, the designer no longer asks Google for its fonts, and the file starts with a guide to everything it does. **Coming from 1.20.6 or older,** restart Open WebUI once after the update.
+Version 1.30.0, two days before it, was a rewrite of the whole function: pages load about half the CSS, the designer no longer asks Google for its fonts, and the file starts with a guide to everything it does. **Coming from 1.20.6 or older,** restart Open WebUI once after the update.
 
 The [release notes](CHANGELOG.md) have every change in every version.
 

@@ -4,7 +4,7 @@ What changed in each version of the [event function](README.md), newest first. T
 
 To see what changed in the code, open [the file's history](https://github.com/silentoplayz/theme-designer-pro-presets/commits/main/event-function/theme_designer_pro_event.py) on GitHub and pick a version. Open WebUI's own comparison stops at 5,000 lines, and this file has more than 19,000.
 
-## 1.31.0 (2026-12-31)
+## 1.31.0 (2026-12-30)
 
 A theme you click goes on both modes, nothing you import goes live before you say so, and saved themes follow an update by themselves. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update.
 
@@ -39,6 +39,7 @@ Easier to use:
 Fixed:
 
 - **Today's date in the calendar and the count on the bell are readable on a light accent,** with **Use accents in Open WebUI** on. They are black or white, whichever is easier to read.
+- **A designer no longer reloads for nothing when it opens during a save.** This was rare: it could read the new CSS with the old settings, take that for somebody else's change, and drop a click made just before. This fix came a few hours after the first 1.31.0, so if you already have that one, paste the file once more.
 
 ## 1.30.0 (2026-12-28)
 
