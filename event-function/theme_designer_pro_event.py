@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.30.0
+version: 1.31.0
 license: MIT
 required_open_webui_version: 0.14.0
 """
@@ -100,7 +100,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.30.0"
+VERSION = "1.31.0"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)

@@ -4,6 +4,42 @@ What changed in each version of the [event function](README.md), newest first. T
 
 To see what changed in the code, open [the file's history](https://github.com/silentoplayz/theme-designer-pro-presets/commits/main/event-function/theme_designer_pro_event.py) on GitHub and pick a version. Open WebUI's own comparison stops at 5,000 lines, and this file has more than 19,000.
 
+## 1.31.0 (2026-12-31)
+
+A theme you click goes on both modes, nothing you import goes live before you say so, and saved themes follow an update by themselves. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update.
+
+Before you update:
+
+- **From 1.28.9 or older,** read what to do before you update under [1.30.0](#1300-2026-12-28) as well. It needs Open WebUI 0.14.0 or later.
+- **If your 1.30.0 is from December 27 or 28,** you also get what came under that number until the 29th: colored bars for the palette sliders, see-through canvases, accents that can color Open WebUI, and an end to themes that go away again.
+
+After you update, load any page of Open WebUI as an admin. Your theme's CSS is then made anew with this version, and open pages follow. A personal theme follows with the next page its owner loads.
+
+New:
+
+- **A theme you click goes on both modes, Dark and Light.** Until now it changed only the mode on screen, so half of your users kept the old one. The switch **Themes on both modes** in the footer (it was called **Sync All**) turns this off.
+- **Nothing you import goes live without a question.** A theme from a file or an address was applied to everyone at once, and so was the first theme of a backup. Now it goes into your gallery, and the designer asks whether to apply it.
+- **Themes follow an update by themselves.** A theme's CSS is saved with it, so until now a fix in it reached a theme only once somebody opened that theme's designer, and a personal theme only once its owner did. Now the next page of an admin, or of the owner, makes the CSS anew from the saved settings, which stay as they are. CSS that a script of yours saved through the API is left alone.
+- **The designer tells you when a newer version is out.** Admins see a bar in the instance designer, with links to the release notes and the file on GitHub. **Hide** puts it away until the next one, and the **Enable Theme Update Checks** valve turns it off.
+- **A draft can be discarded,** with a button beside **Publish**. Switching from Draft back to Live asks first if the draft differs from the live theme.
+- **Three new themes in the gallery:** Window Light, Sunroom 76 and Salt Flat. You find them under **Community Themes**, also without this update.
+
+Easier to use:
+
+- **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
+- **What a theme's update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
+- **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.
+- **Sync says where it copies to,** such as **Sync Dark → Light**. A gallery theme you haven't changed brings its own version for the other mode, so its text stays readable there.
+- **The Docs start with your first theme in five steps,** and can be searched.
+- **Saving a theme asks for a name and a description.** The rest is folded away.
+- **Easier to read.** Larger and darker text on the theme cards, and switches and sliders you can see when they are off.
+- **Better on phones and tablets.** Larger buttons on touch screens, where the buttons on the cards now show, and a designer that scrolls in a low window.
+- **Better with a keyboard and a screen reader.** The mode buttons work with the arrow keys, and screen readers hear the notices, the theme in use and a name for every editor.
+
+Fixed:
+
+- **Today's date in the calendar and the count on the bell are readable on a light accent,** with **Use accents in Open WebUI** on. They are black or white, whichever is easier to read.
+
 ## 1.30.0 (2026-12-28)
 
 The function has been rewritten from scratch, for **Open WebUI 0.14.0 or later**, and many old bugs are fixed on the way. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update.
@@ -13,10 +49,8 @@ Before you update:
 - **On Open WebUI 0.13,** stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py). It has the rewrite too, and gets no more updates.
 - **From 1.20.6 or older,** restart Open WebUI once after the update, so that pages which are open hear of changes.
 - **With a Launcher from before 2.0,** update it too. Its links to a few colors change nothing any more, and the designer says so.
-- **If you installed 1.30.0 on December 27, 28, 29 or 30,** paste the file once more. Under the same number, the 28th brought the colored bars of the palette sliders, see-through canvases, moving gradient cards, a palette that starts as Open WebUI's own colors, and an end to themes that go away again: because of the old Tool, a designer in another tab, or a CDN. The 29th brought a bar that tells admins when their own theme covers the instance theme on their pages, dialogs that stay open when you drag the mouse into or out of them, accents that say what uses them and can color Open WebUI itself, and a designer that no longer takes its own first save for someone else's. That was rare, but the page then reloaded for nothing, a new theme went to the end of the gallery, or a gallery change got lost. The last one, from after the 30th, has saved themes follow an update by themselves, tells you when there is a newer one, puts a theme you click on both modes, and asks before anything you import goes live.
-- **If yours says 1.29 to 1.32,** update as well, though the number goes down. Those were steps on the way here, on December 26 and 27, and this version has everything they had.
 
-After you update, load any page of Open WebUI as an admin. Your theme's CSS is then made anew with this version, and open pages follow. A personal theme follows with the next page its owner loads. Nobody has to open the designer for it. Two kinds of themes can look different then:
+Your theme's CSS is made anew with an update (by itself since 1.31.0). Two kinds of themes can look different then:
 
 - **Themes that set white or black under Manual Overrides.** Open WebUI 0.14 calls them `--app-base-0` and `--app-base-1000`. The old names, `--color-white` and `--color-black`, did next to nothing there, and the new ones lost to the palette. Now both work. They color the strongest text and backgrounds, and in Light, white is also the page's background.
 - **Themes with a gradient and a Strength below 100.** Strength now fades all of a gradient, and at 0 there is none. A mesh kept its base color at any Strength, and the sidebar and the list in Settings took the gradient's darkest color even at 0. At 100 nothing changes.
@@ -24,11 +58,9 @@ After you update, load any page of Open WebUI as an admin. Your theme's CSS is t
 New:
 
 - **You can see what it does before you install it.** The file starts with a guide: every address it answers and who may use it, every file it writes, everything it keeps in the browser, and every other site it asks. A test compares the guide with the code and fails when they don't agree.
-- **The designer tells you when a newer version is out.** Admins see a bar in the instance designer, with links to the release notes and the file on GitHub. It also notices fixes that came out under the same version number. **Hide** puts it away until the next one, and the **Enable Theme Update Checks** valve turns it off.
-- **Themes follow an update by themselves.** A theme's CSS is saved with it, so until now a fix in it reached a theme only once somebody opened that theme's designer, and a personal theme only once its owner did. Now the next page of an admin, or of the owner, makes the CSS anew from the saved settings, which stay as they are. CSS that a script of yours saved through the API is left alone.
 - **Pages load about half the CSS.** Before compression, a published theme has 45 KB on average instead of 87, and with every row of the Surfaces tab in use 164 KB instead of 454.
 - **The designer no longer asks Google for its fonts,** which told Google the IP address of whoever opened it. Its text uses the copy of Inter that comes with Open WebUI, and code shows in the device's own font.
-- **Accents can color Open WebUI itself.** Until now only a theme's animation and custom CSS could show them, so in many themes they changed nothing. Each accent now says what uses it. With **Use accents in Open WebUI** in the Core Palette tab, the first colors links, switches, checkboxes, the Send button and the focus outline, the second what is selected in the sidebar and in Settings, and the third marked text, quotes and lists. The number of today in the calendar, and the count on the bell, are black or white, whichever is easier to read on the first. It is off in every theme until you switch it on, for each mode.
+- **Accents can color Open WebUI itself.** Until now only a theme's animation and custom CSS could show them, so in many themes they changed nothing. Each accent now says what uses it. With **Use accents in Open WebUI** in the Core Palette tab, the first colors links, switches, checkboxes, the Send button and the focus outline, the second what is selected in the sidebar and in Settings, and the third marked text, quotes and lists. It is off in every theme until you switch it on, for each mode.
 - **AI Consultant Model is a list.** It offers the models of your instance by name, where you had to type an ID before. An ID you typed stays chosen. If there is no model with that ID, the list says "(not available)".
 - **OLED and Her are no longer sent to pages,** because Open WebUI 0.14 has neither mode. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. The designer has buttons for System, Dark and Light.
 - **The Show In Admin Panel setting is gone,** with the page it added. Open WebUI 0.14 has no such bar. The **Themes** tab in Settings is the way in.
@@ -52,16 +84,6 @@ Nothing gets lost:
 
 In the designer:
 
-- **A theme you click goes on both modes, Dark and Light.** Until now it changed only the mode on screen, so half of your users kept the old one. The switch **Themes on both modes** in the footer (it was called **Sync All**) turns this off.
-- **Nothing you import goes live without a question.** A theme from a file or an address was applied to everyone at once, and so was the first theme of a backup. Now it goes into your gallery, and the designer asks whether to apply it.
-- **A draft can be discarded,** with a button beside **Publish**. Switching from Draft back to Live asks first if the draft differs from the live theme.
-- **Sync says where it copies to,** such as **Sync Dark → Light**. A gallery theme you haven't changed brings its own version for the other mode, so its text stays readable there.
-- **The Docs start with your first theme in five steps,** and can be searched.
-- **Easier to read and to use.** Larger and darker text on the theme cards, switches and sliders you can see when they are off, larger buttons on touch screens, where the buttons on the cards now show, and a designer that scrolls in a low window. The mode buttons work with the arrow keys, and screen readers hear the notices, the theme in use and a name for every editor.
-- **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
-- **What an update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
-- **Saving a theme asks for a name and a description.** The rest is folded away.
-- **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it and an **Ignore** beside it that made no sense any more. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.
 - **Hue, Chroma and Lightness have colored bars,** as in the Studio on the website. Each shows what it changes, and Chroma and Lightness do so in the hue you picked.
 - **Animated gradients move on their cards** in the Gradient tab, so you see what they do before you pick one. They keep still if your device asks for less motion.
 - **Ctrl+Z and Ctrl+Y work right after you used a slider, a switch or a color field,** and one press takes back one change. Undo starts greyed out, where the first two presses used to do nothing. A double-click that resets Hue, Chroma or Lightness can be undone too.

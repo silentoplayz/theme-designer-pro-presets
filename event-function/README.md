@@ -2,7 +2,7 @@
 
 > Instance-wide theme designer for Open WebUI: an admin page in Settings or at its own URL, themes saved on the server, live push to every open page (SSE), draft mode, and personal themes for every user.
 
-![Version](https://img.shields.io/badge/version-1.30.0-blue)
+![Version](https://img.shields.io/badge/version-1.31.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Open WebUI](https://img.shields.io/badge/Open_WebUI-≥0.14.0-orange)
 ![Type](https://img.shields.io/badge/type-Event_Function-teal)
@@ -747,16 +747,17 @@ Object.keys(sessionStorage)
 
 ## 📝 What's New
 
-The current version is **1.30.0**, a rewrite of the whole function. It needs Open WebUI 0.14.0 or later. On Open WebUI 0.13, stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py).
+The current version is **1.31.0**. It needs Open WebUI 0.14.0 or later. On Open WebUI 0.13, stay on [version 1.29.4](https://github.com/silentoplayz/theme-designer-pro-presets/blob/4d0b494/event-function/theme_designer_pro_event.py).
 
-- **You choose the AI Consultant's model from a list.** The setting **AI Consultant Model** used to take a typed ID.
-- **The designer no longer asks Google for its fonts.** Its text uses the copy of Inter that comes with Open WebUI. Code shows in the device's own font.
-- **Pages load about half the CSS.** What only Open WebUI 0.13 needed is gone, and so is the CSS of OLED and Her, two modes that Open WebUI no longer has. A theme keeps its settings for both. Dark, Light and System look as they did.
-- **You can see what it does before you install it.** The file starts with a guide to every address it answers, every file it writes, everything it keeps in a browser and every other site it asks. A test fails when the guide and the code don't agree.
-- **An animation starts in the app only,** in a new theme and in most themes you import. **Shows on** in the Canvas FX tab puts it on the sign-in page too.
-- **A change made right before you leave is saved,** and a Factory Reset stays a reset: another open designer or a browser's copy can't bring the old theme back.
-- **Resets delete uploaded pictures too:** a Factory Reset those of its theme, **Use instance theme** your own.
-- **Coming from 1.20.6 or older,** restart Open WebUI once after the update.
+- **A theme you click goes on both modes,** Dark and Light. **Themes on both modes** in the footer turns this off.
+- **Nothing you import goes live without a question.** It goes into your gallery, and the designer asks whether to apply it.
+- **Themes follow an update by themselves.** Nobody has to open the designer for it.
+- **The designer tells you when a newer version is out,** with links to the release notes and the file.
+- **A draft can be discarded,** with a button beside **Publish**.
+- **Dialogs are much larger,** and an update of a theme shows just the lines that change.
+- **The Docs start with your first theme in five steps,** and can be searched.
+
+Version 1.30.0, three days before it, was a rewrite of the whole function: pages load about half the CSS, the designer no longer asks Google for its fonts, and the file starts with a guide to everything it does. **Coming from 1.20.6 or older,** restart Open WebUI once after the update.
 
 The [release notes](CHANGELOG.md) have every change in every version.
 
