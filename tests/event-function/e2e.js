@@ -15433,7 +15433,7 @@ test('the Themes widget puts a theme on for one person, marks it, and Undo bring
     const tile = page.frameLocator(`iframe[srcdoc*="artifacts/view"]`).frameLocator('iframe');
     const card = (name) => tile.locator('.card', { hasText: name });
     await card('Widget Reef').waitFor({ timeout: WAIT_MS });
-    if (!asked.includes('docs/cards/card-200.webp')) throw new Error('it asks for no picture: ' + asked);
+    await waitFor('a picture of a theme', () => asked.includes('docs/cards/card-200.webp') || 'asked for: ' + asked);
     if (await tile.locator('#undo').isVisible()) throw new Error('Undo is there before anything was put on');
 
     // The page can wear a theme a moment before the hidden designer is done with the gallery
