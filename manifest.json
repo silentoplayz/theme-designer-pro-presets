@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-31T22:29:12.081Z",
+  "generated": "2026-12-31T23:28:12.136Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
@@ -539,6 +539,14 @@
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json",
       "file": "themes/neo_tactical_archive_01.json"
+    },
+    "new_years_eve": {
+      "name": "New Year's Eve",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/new_years_eve.json",
+      "file": "themes/new_years_eve.json"
     },
     "night_train": {
       "name": "Night Train",

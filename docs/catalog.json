@@ -5243,6 +5243,68 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json"
     },
     {
+      "name": "New Year's Eve",
+      "file": "new_years_eve.json",
+      "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Scenic",
+      "dateAdded": "2026-12-31T18:24:51-05:00",
+      "modes": {
+        "dark": {
+          "h": 272,
+          "c": 38,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "new_years_eve-dark-39782331.webp",
+          "overrides": {
+            "--color-gray-50": "#f4f5fb",
+            "--color-gray-100": "#e8eaf6",
+            "--color-gray-200": "#dcdff0",
+            "--color-gray-300": "#c6cbe3",
+            "--color-gray-400": "#b6bcd9",
+            "--color-gray-500": "#a2a9ca",
+            "--color-gray-600": "#9098bc",
+            "--color-gray-700": "#47507a",
+            "--color-gray-800": "#2a3157",
+            "--color-gray-850": "#1c2242",
+            "--color-gray-900": "#0d1227",
+            "--color-gray-950": "#080b1b"
+          }
+        },
+        "light": {
+          "h": 60,
+          "c": 8,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "new_years_eve-light-d1ab4eb2.webp",
+          "overrides": {
+            "--color-gray-50": "#f3ebdf",
+            "--color-gray-100": "#eae0d3",
+            "--color-gray-200": "#ddd1c5",
+            "--color-gray-300": "#b5a8a8",
+            "--color-gray-400": "#665b6c",
+            "--color-gray-500": "#5a4f61",
+            "--color-gray-600": "#4d4356",
+            "--color-gray-700": "#41384b",
+            "--color-gray-800": "#2f273a",
+            "--color-gray-850": "#241d2e",
+            "--color-gray-900": "#17121f",
+            "--color-gray-950": "#0f0b16"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/new_years_eve.json"
+    },
+    {
       "name": "Night Train",
       "file": "night_train.json",
       "description": "The view from a train window at night: low hills, a few lit houses and telegraph poles drift by at the bottom of the page, and the text is lit like a page under a reading lamp. In Light it is the same line on a foggy morning.",
@@ -7205,6 +7267,19 @@
       "card": "fx-neural_network-8ad9d7ad-x4.webp",
       "strength": 4,
       "hue": 296
+    },
+    {
+      "name": "New Year's Eve",
+      "file": "new_years_eve.js",
+      "description": "A city at night over still water. On December 31 a sign on a roof counts down to midnight, and on January 1 fireworks go up all day; the rest of the year one goes up now and then. A rocket climbs while the AI answers and bursts when it is done. In Light it is the morning after, with confetti.",
+      "dateAdded": "2026-12-31T18:24:51-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/new_years_eve.js",
+      "category": "Abstract",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-new_years_eve-340f7257-x3.webp",
+      "strength": 3,
+      "hue": 157
     },
     {
       "name": "Ocean Waves",
