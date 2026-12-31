@@ -768,16 +768,31 @@ The [release notes](CHANGELOG.md) have every change in every version.
 
 ## ⚖️ Compliance & Legal Disclaimer
 
-**Theme Designer Pro is a tool provided for educational and customization purposes. By using this tool, you acknowledge and agree to the following:**
+**Open WebUI's license protects its branding, and a theme can violate that license.** Whoever runs the server is responsible for keeping to it, also for what others with access to the designer change.
 
-- **Compliance Responsibility:** Since Open WebUI v0.6.6, its license prohibits altering, removing, obscuring, or replacing any "Open WebUI" branding (including the name, logo, or other visual, textual or symbolic identifiers) in any deployment or distribution, with three exceptions: one with **50 or fewer end users** (people with direct access to the application) in any rolling 30-day period, specific prior written permission from the copyright holder, or an enterprise license that expressly permits the change.
-- **Administrative Burden:** The responsibility to ensure compliance rests **entirely** with the server administrator. The license itself doesn't mention color palettes, but [Open WebUI's guide to it](https://docs.openwebui.com/license) lists changing the color scheme to your own branding as not allowed without an enterprise license. The same goes for adding your organization's name or logo, for example in a picture for the sign-in page. If the branding clause applies to your deployment and you aren't sure about a theme, ask Open WebUI first. In any case, don't use the designer, its Style Overrides tab included, to hide, obscure or alter the Open WebUI logo and branding.
-- **Liability Waiver:** The author of Theme Designer Pro (@g30) shall not be held liable for any material breach of license, legal action, or service termination resulting from use or misuse of this tool.
-- **Safe Harbor:** If your deployment never has more than 50 end users in a rolling 30-day period, or you have the copyright holder's written permission or an enterprise license that permits the change, the branding clause doesn't restrict you. Every other deployment must keep the branding.
+Since version 0.6.6, [the license](https://github.com/open-webui/open-webui/blob/main/LICENSE) forbids altering, removing, obscuring or replacing any "Open WebUI" branding: the name, the logo and whatever else distinguishes it. That holds for every deployment and distribution, inside a company too, unless one of these is true:
 
-This tool is provided "as is" without warranty of any kind. By using Theme Designer Pro, you acknowledge that serving instance-wide CSS and JavaScript may have security implications. Use only on trusted instances.
+- **At most 50 people** have direct access to it within any 30 days in a row.
+- **Written permission:** the copyright holder, Open WebUI Inc., gave it to you beforehand and for this purpose.
+- **An enterprise license** that expressly permits your changes.
 
-_For more information, see the official [Open WebUI License Guide](https://github.com/open-webui/docs/blob/main/docs/license.mdx)._
+The license itself doesn't mention colors. The right column follows [Open WebUI's guide to it](https://docs.openwebui.com/license), as of December 2026. The guide can change, and the license is what counts.
+
+| Change | With one of the three | Without any of them |
+|---|---|---|
+| Keep every Open WebUI name and logo as it is | ✓ Allowed | ✓ Allowed |
+| Set chat backgrounds and model icons in Open WebUI's own settings | ✓ Allowed | ✓ Allowed |
+| Use colors that stand for no organization | ✓ Allowed | The guide doesn't say. Ask Open WebUI if you aren't sure |
+| Use your organization's color scheme | ✓ Allowed | ✗ Not allowed |
+| Add your organization's name or logo, or "Managed by …", however small | ✓ Allowed | ✗ Not allowed, even beside Open WebUI's own |
+| Hide, cover, shrink, move, recolor or replace Open WebUI's name or logo | ✓ Allowed | ✗ Not allowed |
+
+Permission or an enterprise license covers only the changes it names. The designer doesn't check a theme for branding, so take care with Style Overrides, Canvas FX scripts, pictures and themes by others. If you aren't sure, ask Open WebUI before you publish: hello@openwebui.com.
+
+- **Not an official product:** Theme Designer Pro is a community project and not an official product of Open WebUI Inc. It can't give you permission to change Open WebUI's branding.
+- **No warranty, no liability:** it is provided "as is" under the [MIT License](../LICENSE), without warranty of any kind. Its author (@G30) is not liable for any claim or damage from using it, a breach of Open WebUI's license, legal action or the end of a service included.
+- **Security:** a theme puts CSS and JavaScript on every page. Use only scripts that you trust.
+- **Not legal advice:** this section sums up the license to help you. For a binding answer, read the license or ask a lawyer.
 
 ---
 

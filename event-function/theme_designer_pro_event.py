@@ -11154,14 +11154,51 @@ location.reload();</code></pre>
         <details class="doc-accordion">
             <summary>27. Compliance & Legal Disclaimer <i data-icon="chevron"></i></summary>
             <div class="doc-inner">
-                <p><b>Theme Designer Pro is an event function provided for educational and customization purposes. By using this function, you acknowledge and agree to the following:</b></p>
+                <p><b>Open WebUI&rsquo;s license protects its branding, and a theme can violate that license.</b> Whoever runs the server is responsible for keeping to it, also for what others with access to the designer change.</p>
+                <h4>Does It Apply to You?</h4>
+                <p>Since version 0.6.6, <a href="https://github.com/open-webui/open-webui/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">the license</a> forbids altering, removing, obscuring or replacing any &ldquo;Open WebUI&rdquo; branding: the name, the logo and whatever else distinguishes it. That holds for every deployment and distribution, inside a company too, unless one of these is true:</p>
                 <ul>
-                    <li><b>Compliance Responsibility:</b> As of Open WebUI v0.6.6+, the software license strictly prohibits altering, removing, obscuring, or replacing any "Open WebUI" branding (including the name, logo, or distinguishing visual identifiers) in deployments where <b>more than 50 people have direct access</b> within any rolling 30-day period, unless you have the copyright holder&rsquo;s written permission or an enterprise license.</li>
-                    <li><b>Administrative Burden:</b> The responsibility to ensure compliance with the Open WebUI License rests <b>entirely</b> with the server administrator. The license itself doesn&rsquo;t mention color palettes, but <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a> lists changing the color scheme to your own branding as not allowed without an enterprise license. The same goes for adding your organization&rsquo;s name or logo, for example in a picture for the sign-in page. If the branding clause applies to your deployment and you aren&rsquo;t sure about a theme, ask Open WebUI first. In any case, don&rsquo;t use the designer, its Style Overrides tab included, to hide, obscure or alter the Open WebUI logo and branding.</li>
-                    <li><b>Liability Waiver:</b> The author of Theme Designer Pro (@G30) shall not be held liable for any material breach of license, legal action, or service termination resulting from the use or misuse of this function on a hosted or distributed Open WebUI instance.</li>
-                    <li><b>Exceptions:</b> The license allows branding changes in a deployment where 50 or fewer people have direct access in any rolling 30-day period, or with the copyright holder&rsquo;s written permission, or with an enterprise license.</li>
+                    <li><b>At most 50 people</b> have direct access to it within any 30 days in a row.</li>
+                    <li><b>Written permission:</b> The copyright holder, Open WebUI Inc., gave it to you beforehand and for this purpose.</li>
+                    <li><b>An enterprise license</b> that expressly permits your changes. Having one isn&rsquo;t enough if it doesn&rsquo;t name them.</li>
                 </ul>
-                <p style="font-size:0.75rem; margin-top:12px; opacity:0.8;">This function is provided "as is" without warranty of any kind. By using Theme Designer Pro, you acknowledge that serving instance-wide CSS and JavaScript may have security implications. Use only on trusted instances.</p>
+                <h4>What a Theme May Change</h4>
+                <p>The license itself doesn&rsquo;t mention colors. The right column follows <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a>, as of December 2026. The guide can change, and the license is what counts.</p>
+                <div class="doc-table-wrap doc-compare">
+                    <table class="doc-table">
+                        <thead><tr><th>Change</th><th>With one of the three</th><th>Without any of them</th></tr></thead>
+                        <tbody>
+                            <tr><td><b>Keep every Open WebUI name and logo as it is</b></td><td class="doc-good">✓ Allowed</td><td class="doc-good">✓ Allowed</td></tr>
+                            <tr><td><b>Set chat backgrounds and model icons in Open WebUI&rsquo;s own settings</b></td><td class="doc-good">✓ Allowed</td><td class="doc-good">✓ Allowed</td></tr>
+                            <tr><td><b>Use colors that stand for no organization</b></td><td class="doc-good">✓ Allowed</td><td>The guide doesn&rsquo;t say. Ask Open WebUI if you aren&rsquo;t sure</td></tr>
+                            <tr><td><b>Use your organization&rsquo;s color scheme</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed</td></tr>
+                            <tr><td><b>Add your organization&rsquo;s name or logo, or &ldquo;Managed by &hellip;&rdquo;, however small</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed, even beside Open WebUI&rsquo;s own</td></tr>
+                            <tr><td><b>Hide, cover, shrink, move, recolor or replace Open WebUI&rsquo;s name or logo</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Permission or an enterprise license covers only the changes it names.</p>
+                <h4>Where to Take Care in the Designer</h4>
+                <ul>
+                    <li><b>Nothing stops you:</b> The designer doesn&rsquo;t check a theme for branding. None of its own controls removes or replaces the Open WebUI name or logo, but what you write or upload can.</li>
+                    <li><b>Style Overrides:</b> CSS can hide, cover or replace anything on a page, and can add text of its own.</li>
+                    <li><b>Canvas FX:</b> A script can draw a logo or a name. One that isn&rsquo;t isolated can also change the page itself.</li>
+                    <li><b>Backgrounds:</b> A picture for the sign-in page or another page can hold a logo or a name.</li>
+                    <li><b>Core Palette:</b> The name in the sidebar takes the theme&rsquo;s text color, just as it does with Open WebUI&rsquo;s own <b>Theme Colors</b> setting. That is fine, but keep it easy to read.</li>
+                    <li><b>Themes by others:</b> Look at an imported theme before you publish it. The same rules apply to it as to one of your own.</li>
+                    <li><b>Personal themes:</b> Users can change all of this for themselves, except on the sign-in page. The <b>Allow Personal Themes</b> valve turns that off.</li>
+                </ul>
+                <h4>If You Aren&rsquo;t Sure</h4>
+                <p>Ask before you publish. Open WebUI answers questions about its branding at <a href="mailto:hello@openwebui.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">hello@openwebui.com</a> and sells <a href="https://docs.openwebui.com/enterprise" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">enterprise licenses</a>. For a research study of limited length, its guide explains how to ask for an exemption.</p>
+                <h4>About This Function</h4>
+                <ul>
+                    <li><b>Not an Official Product:</b> Theme Designer Pro is a community project and not an official product of Open WebUI Inc. Neither it nor this page can give you permission to change Open WebUI&rsquo;s branding.</li>
+                    <li><b>Its Own License:</b> It comes under the <a href="https://github.com/silentoplayz/theme-designer-pro-presets/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">MIT License</a>, apart from two blocks by Classic298, whose license stands above them in the code. That license covers this function, not Open WebUI.</li>
+                    <li><b>No Warranty, No Liability:</b> It is provided &ldquo;as is&rdquo;, without warranty of any kind. Its author (@G30) is not liable for any claim or damage from using it, a breach of Open WebUI&rsquo;s license, legal action or the end of a service included.</li>
+                    <li><b>Other People&rsquo;s Work:</b> Use only pictures, fonts, logos and scripts that you have the right to use. An uploaded sign-in picture can be seen by anyone who can reach your server.</li>
+                    <li><b>Security:</b> A theme puts CSS and JavaScript on every page. Use only scripts that you trust (see Section 1, Canvas FX Security).</li>
+                    <li><b>Not Legal Advice:</b> This page sums up the license to help you. For a binding answer, read the license or ask a lawyer.</li>
+                </ul>
             </div>
         </details>
     </div>

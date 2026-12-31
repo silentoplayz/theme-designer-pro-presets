@@ -21,6 +21,7 @@ The designer has a new layout that uses the whole window. Your themes, gallery a
 - **The Docs use the whole window.** All sections are listed on the left, below the search, and the one you pick is on the right. **Export All Backups** and **Factory Reset** are always in view at the top, each with a short explanation and a link to more, instead of at the very end.
 - **A table in section 26 of the Docs** shows what a backup holds and what it doesn't, for the export and for a copy of the server folder.
 - **More tables in the Docs, in place of long text:** what each reset clears, Live next to Draft, the instance theme next to a personal one, the Canvas FX badges, dropped files, theme updates, the addresses, proxy settings and Redis. The gradient presets and the palette's steps show their real colors.
+- **Section 27 of the Docs, about Open WebUI's license, is rewritten:** when its branding rules apply to you, a table of what a theme may change, and where to take care in the designer. It follows Open WebUI's guide as of December 2026, which now also rules out your organization's name or logo beside Open WebUI's own.
 - **The code in the Docs is colored** and larger, in Dark and Light.
 - **One Minify switch for CSS and JSON.** The three JSON windows had a Collapse button that did the same as Minify in the CSS window. Now all four have the switch.
 - **From and To line up in the sync and update dialogs,** also where a switch stands below other changes.
