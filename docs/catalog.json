@@ -7099,13 +7099,14 @@
     {
       "name": "Koi Pond (WebGL)",
       "file": "koi_pond_webgl.js",
-      "description": "A clear pond seen from above, tinted by your theme, where koi glide along its edges under lily pads and caustic light, follow a nearby cursor, scatter from a tap's ripple and now and then kiss the surface.",
+      "description": "A clear pond seen from above, tinted by your theme, where koi glide under lily pads, follow the cursor and scatter from a tap. While the AI thinks they circle, and its words ring on the water.",
       "dateAdded": "2026-10-16T08:51:32-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/koi_pond_webgl.js",
       "category": "Nature",
       "followsTheme": true,
-      "card": "fx-koi_pond_webgl-2663fb2a-x1.webp",
-      "strength": 1,
+      "reactsToAI": true,
+      "card": "fx-koi_pond_webgl-786e5362-x1.5.webp",
+      "strength": 1.5,
       "hue": 336
     },
     {
@@ -7421,6 +7422,19 @@
       "card": "fx-voxel_coaster_webgl-a9fe94ac-x1.webp",
       "strength": 1,
       "hue": 186
+    },
+    {
+      "name": "Word Rain",
+      "file": "word_rain.js",
+      "description": "A light drizzle over still water that rains with the AI: clouds glow while it thinks, the wind picks up while it searches, every few letters it writes fall as one bright drop, and the sky clears when it is done. Your cursor is an umbrella.",
+      "dateAdded": "2026-12-31T12:11:52-05:00",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/word_rain.js",
+      "category": "Nature",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-word_rain-ecb7e8eb-x1.5.webp",
+      "strength": 1.5,
+      "hue": 144
     }
   ],
   "gradients": [

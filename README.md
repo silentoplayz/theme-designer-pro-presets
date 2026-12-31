@@ -1,7 +1,7 @@
 # Theme Designer Pro
 
 [![Build Bundles](https://github.com/silentoplayz/theme-designer-pro-presets/actions/workflows/build-bundles.yml/badge.svg)](https://github.com/silentoplayz/theme-designer-pro-presets/actions/workflows/build-bundles.yml)
-![Canvas FX](https://img.shields.io/badge/Canvas_FX-88_animations-blue)
+![Canvas FX](https://img.shields.io/badge/Canvas_FX-89_animations-blue)
 ![Themes](https://img.shields.io/badge/Themes-85_themes-green)
 ![Gradients](https://img.shields.io/badge/Gradients-44_presets-orange)
 
