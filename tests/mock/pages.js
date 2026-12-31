@@ -55,6 +55,12 @@ module.exports = {
     await t.page.mouse.click(...at);
     await t.until('Workspace', () => frame.evaluate(() => { const title = document.querySelector('.page-tab:not(.off) .t'); return title?.textContent === 'Models' || String(title?.textContent); }));
   },
+  async 'a direct link to a theme shows it in the mock, not just its picture, however slowly the preview loads'(t) {
+    await t.context.route('**/assets/preview.js*', async (route) => { await new Promise((r) => setTimeout(r, 2500)); await route.continue(); });
+    await t.page.goto(new URL(PAGES.gallery + '#themes?p=sapphire.json', t.page.url()).href);
+    await t.until('the drawer', () => t.page.locator('.drawer .drawer-visual img').first().isVisible());
+    await t.until('the mock in it', () => t.page.locator('.drawer .drawer-live.drawn iframe').count().then((n) => n === 1 || n));
+  },
   async 'Open WebUI\'s splash screen stands in the Studio and on Home until the mock is there, in the mode it will have'(t) {
     await t.context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
       const msg = document.querySelector('.viewport-msg'), logo = msg && getComputedStyle(msg, '::after');

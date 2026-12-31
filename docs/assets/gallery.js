@@ -469,6 +469,7 @@
     let theme;
     try {
       theme = structuredClone(await UI.fetchCached(item.importUrl, true));
+      await loadPreview();  // a direct link opens the drawer before the mock's scripts are here
       // Not while the drawer still slides in
       await Promise.allSettled(drawer.getAnimations().map((a) => a.finished));
     } catch (e) { return; } // the picture stays
