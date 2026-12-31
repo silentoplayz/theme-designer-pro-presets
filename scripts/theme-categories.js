@@ -8,10 +8,11 @@
 
 const CATEGORIES = {
   // Little or nothing moves, and the colors come first
-  Calm: `amethyst chalk emerald frosted_glass gemstone_glow ledger obsidian rose_pine ruby sapphire stoneware`,
+  Calm: `amethyst chalk emerald frosted_glass gemstone_glow ledger obsidian rose_pine ruby sapphire stoneware
+    window_light`,
   // A place or a landscape to look at
   Scenic: `bioluminescence blue_lightning chongqing_fog_city four_seasons_desynced koi_pond lantern_festival
-    lighthouse lumina_aurora midsummer night_train parallax_vista terraces`,
+    lighthouse lumina_aurora midsummer night_train parallax_vista salt_flat terraces`,
   // Pictures drawn in characters
   ASCII: `ascii_big_fish ascii_cloud_drift ascii_dragon ascii_fireflies ascii_hallows_eve ascii_honu_lagoon
     ascii_jellyfish ascii_koi_pond ascii_moonlit ascii_murmuration ascii_paper_boats ascii_reef ascii_revelation
@@ -24,7 +25,7 @@ const CATEGORIES = {
     ascii_wallpapers_spiral_galaxy ascii_wallpapers_windy_meadow ascii_wonderland_syndrome`,
   // Old computers, consoles and neon
   Retro: `amber_command_1979 apollo_analogue_futurism entropy_data_storm matrix_rain neo_tactical_archive_01
-    synthwave_1984 the_cyanotype windows_hotdog_stand`,
+    sunroom_76 synthwave_1984 the_cyanotype windows_hotdog_stand`,
   // Shapes, light and color that move
   Abstract: `aether_nebula_flow astral_projection bio_digital_synthesis iridescent_liquid_glass
     kinetic_thermal_plasma_core molten_forge pink_hues project_singularity solar_flare sovereign
