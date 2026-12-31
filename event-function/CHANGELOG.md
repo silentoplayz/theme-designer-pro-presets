@@ -27,6 +27,9 @@ New:
 Easier to use:
 
 - **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
+- **The Core Palette tab has a new design.** The twelve steps are large color fields in one row, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
+- **The Gradient tab shows the gradient beside its settings,** in a large preview that turns with the direction. Before, it was a thin strip and you had to scroll.
+- **The CSS and Canvas FX editors are as high as your window allows,** and switches, labels and buttons on all tabs have larger text.
 - **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
 - **What a theme's update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
 - **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.

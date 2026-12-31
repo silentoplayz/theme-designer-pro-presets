@@ -12071,6 +12071,7 @@ test('Ctrl+Z on a slider, a switch or a color undoes one change, and in a text o
 
     // The slider of a color, held until its step is made. Undo draws its row anew
     const spread = () => page.$eval('#mesh-stops-list input[type="range"]', (s) => s.value), spreadBefore = await spread();
+    await page.locator('#mesh-stops-list input[type="range"]').first().scrollIntoViewIfNeeded();
     const track = await page.locator('#mesh-stops-list input[type="range"]').first().boundingBox(), middle = track.y + track.height / 2;
     await page.mouse.move(track.x + track.width * 0.5, middle);
     await page.mouse.down();

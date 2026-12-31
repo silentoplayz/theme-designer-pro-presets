@@ -155,7 +155,7 @@ To apply a theme or open the designer in a chat, everyone who uses it needs **if
    - Use the **Segmented Toggle** to choose the mode you design: **System**, **Dark** or **Light**. System edits whichever of Dark and Light your device is set to
    - Use the **Themes** tab to browse, install, and manage community themes and saved snapshots
    - Use the sliders on the **Core Palette** tab to adjust your foundation colors, override individual color variables, and lock specific shades
-   - Click a step of the **Tonal Ramp** to copy its HEX value
+   - Under **Palette Steps**, click a hex value to copy it, or a color to change it
    - Switch to the **Style Overrides** tab to write raw CSS tweaks
    - Switch to the **Canvas FX** tab to add interactive JavaScript background animations
    - Switch to the **Gradient** tab to design gradient backgrounds using the visual builder

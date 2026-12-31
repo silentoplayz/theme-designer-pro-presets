@@ -30,5 +30,5 @@ The outer ring is the hue as an accent. The inner one is what a dark page makes 
 ## How I use it
 
 1. Start from the **brand color**, if there is one: [Brand color to palette](/artifacts/brand-color)
-2. Otherwise from a picture. **Extract** under the palette sliders takes hue and chroma out of one
+2. Otherwise from a picture. **Extract** at the top of the Core Palette tab takes hue and chroma out of one
 3. Move ten steps to each side before you decide. The first number is never the best one

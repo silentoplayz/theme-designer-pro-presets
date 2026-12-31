@@ -10,7 +10,7 @@ Can I make a theme out of this?
 ![A harbor before sunrise](/pictures/harbor)
 
 ## Preview Model
-You can, and most of it is one click. In the designer, **Extract** under the palette sliders takes the strongest color of a picture as hue and chroma. Pasting the picture with `Ctrl+V` does the same.
+You can, and most of it is one click. In the designer, **Extract** at the top of the Core Palette tab takes the strongest color of a picture as hue and chroma. Pasting the picture with `Ctrl+V` does the same.
 
 What I'd take from yours:
 

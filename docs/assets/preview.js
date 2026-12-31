@@ -591,8 +591,8 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .td-pal { display: grid; grid-template-columns: auto 1fr 1fr; gap: 22px 20px; align-items: center; }
 .td-pal .wide { grid-column: 2 / 4; }
 .td-pal .half { grid-column: span 1; }
-.td-aa { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--td-line); background: ${bg}; font-size: 0.6875rem; font-weight: 700; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
-.td-slider { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--td-text); }
+.td-aa { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--td-line); background: ${bg}; font-size: 1rem; font-weight: 700; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
+.td-slider { display: block; font-size: 1.05rem; font-weight: 600; color: var(--td-text); }
 .td-slider span { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .td-slider output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
 .td-slider input { appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --bar: linear-gradient(90deg in oklch longer hue, oklch(0.7 0.16 0), oklch(0.7 0.16 359.9)); }
@@ -602,28 +602,50 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .td-slider input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--bar); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.25); }
 .td-slider input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -6px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
 .td-slider input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
-.td-row { display: flex; justify-content: flex-end; margin-top: 18px; }
-.td-btn { padding: 7px 14px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.6875rem; font-weight: 700; }
-.td-accents-head { display: flex; justify-content: space-between; margin: 24px 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--td-text); }
+.td-btn { padding: 8px 16px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.8rem; font-weight: 700; }
+.td-accents-head { display: flex; justify-content: space-between; margin: 30px 0 10px; font-size: 1.05rem; font-weight: 600; color: var(--td-text); }
 .td-accents-head span { cursor: pointer; }
 .td-accents-head output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
-.td-accents { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.td-in-app { width: fit-content; margin: 0 0 12px; }
-.td-accent small { order: 1; flex-basis: 100%; color: var(--td-muted, inherit); opacity: 0.8; font-size: 0.65rem; }
-.td-accent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid var(--td-line); border-radius: 16px; }
-.td-accent.on { border-color: var(--td-accent); }
-.td-accent code { flex: 1; font: 500 0.625rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-text); }
-.td-auto { padding: 4px; border: 0; background: none; border-radius: 6px; font-size: 0.875rem; line-height: 1; opacity: 0.4; }
-.td-auto:hover { opacity: 1; }
+.td-with { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.td-in-app { width: fit-content; margin: 0 0 14px; }
+.td-gap { height: 32px; }
+.td-body { position: relative; container-type: inline-size; }
+.td-accents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@container (max-width: 700px) { .td-accents { grid-template-columns: 1fr; } }
+.td-accent { display: flex; min-width: 0; min-height: 104px; overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; color: var(--td-text); }
+.td-accent.on { border-color: var(--td-accent); box-shadow: 0 0 0 1px var(--td-accent); }
+.td-about { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 12px 18px; font-size: 0.85rem; }
+.td-accent-name { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-size: 0.95rem; }
+.td-accent small { font-size: 0.8rem; color: var(--color-base-${isLight ? '600' : '400'}); }
+.td-auto { width: 30px; height: 30px; padding: 0; border: 0; background: none; border-radius: 8px; font-size: 1rem; line-height: 1; }
+.td-auto:hover { background: color-mix(in srgb, var(--td-text) 12%, transparent); }
 .td-accent:not(.on) .td-auto { visibility: hidden; }
-.td-swatch { position: relative; flex: none; width: 40px; height: 40px; }
-.td-swatch span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.5rem; font-weight: 800; color: rgb(${isLight ? '255 255 255 / 0.9' : '0 0 0 / 0.7'}); pointer-events: none; }
-.td-swatch input { appearance: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: none; cursor: pointer; }
+.td-swatch { position: relative; flex: none; width: 30%; min-width: 88px; max-width: 200px; cursor: pointer; }
+.td-swatch span { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-size: 1.25rem; font-weight: 800; color: rgb(${isLight ? '255 255 255 / 0.95' : '0 0 0 / 0.85'}); pointer-events: none; }
+.td-swatch input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.td-swatch input:focus-visible { outline: 3px solid var(--td-accent); outline-offset: -3px; }
 .td-swatch input::-webkit-color-swatch-wrapper { padding: 0; }
-.td-swatch input::-webkit-color-swatch { border: 2px solid rgb(128 128 128 / 0.3); border-radius: 10px; }
-.td-swatch input::-moz-color-swatch { border: 2px solid rgb(128 128 128 / 0.3); border-radius: 10px; }
-.td-steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; }
-.td-steps i { display: grid; place-items: center; height: 40px; border: 1px solid var(--td-line); border-radius: 8px; font: 700 0.6875rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.td-swatch input::-webkit-color-swatch { border: 0; border-radius: 0; }
+.td-swatch input::-moz-color-swatch { border: 0; border-radius: 0; }
+.td-steps { --columns: 3; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px; }
+@container (min-width: 480px) { .td-steps { --columns: 4; } }
+@container (min-width: 760px) { .td-steps { --columns: 6; } }
+@container (min-width: 1300px) { .td-steps { --columns: 12; } }
+.td-steps > div { overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; background: var(--td-deep); text-align: center; }
+.td-steps i { display: grid; place-items: center; height: 88px; border-bottom: 1px solid var(--td-line); font-size: 1.25rem; font-style: normal; font-weight: 800; }
+.td-steps code { display: block; padding: 10px 4px; font: 0.85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-text); }
+.td-pairs { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 14px; }
+@container (min-width: 520px) { .td-pairs { --columns: 2; } }
+@container (min-width: 1000px) { .td-pairs { --columns: 4; } }
+.td-pair-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; background: var(--td-deep); color: var(--td-text); }
+.td-pair-card > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 108px; padding: 16px 20px; border-bottom: 1px solid var(--td-line); font-size: 0.95rem; line-height: 1.45; }
+.td-pair-card b { font-size: 1.7rem; line-height: 1.1; }
+.td-pair-card section { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 14px 20px; font-size: 0.85rem; }
+.td-pair-card strong { font-size: 0.95rem; }
+.td-pair-card output { justify-self: end; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.td-pair-card em { justify-self: end; padding: 3px 10px; border-radius: 999px; background: rgb(34 197 94 / 0.15); font-size: 0.78rem; font-style: normal; font-weight: 800; color: ${isLight ? '#166534' : '#4ade80'}; }
+.td-pair-card em.warn { background: rgb(234 179 8 / 0.16); color: ${isLight ? '#854d0e' : '#facc15'}; }
+.td-pair-card em.bad { background: rgb(239 68 68 / 0.15); color: ${isLight ? '#b91c1c' : '#f87171'}; }
 .td-note { max-width: 46rem; font-size: 0.8125rem; line-height: 1.6; color: var(--td-text); }
 .td-note p { margin: 0 0 10px; }
 .td-note small { font-size: 0.75rem; color: var(--color-base-500); }
@@ -2346,6 +2368,42 @@ ${DRAW.script()}
   };
   function ownTab() { var tab = TABS[designer.part]; return tab && (designer.lists || tab.alone) ? tab : null; }
   var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
+  // The text the designer measures: what it is, its step, and the step behind it
+  var PAIRS = {
+    dark: [['Main text on background', '50', '900'], ['Muted text on background', '400', '900'], ['Main text on elevated surfaces', '50', '850'], ['Main text on sidebar', '50', '950']],
+    light: [['Main text on background', '950', '50'], ['Muted text on background', '600', '50'], ['Main text on elevated surfaces', '950', '100'], ['Main text on sidebar', '950', '50']]
+  };
+  // The steps' colors as a page shows them, for their hex values and the contrast
+  var brush = null;
+  function stepColors() {
+    brush = brush || Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    var style = getComputedStyle(document.documentElement), out = {};
+    STEPS.forEach(function (s) {
+      brush.fillStyle = '#000';
+      brush.fillStyle = style.getPropertyValue('--color-base-' + s).trim();
+      brush.fillRect(0, 0, 1, 1);
+      out[s] = Array.from(brush.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    });
+    return out;
+  }
+  function brightness(color) {
+    var c = color.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function showSteps(host) {
+    if (!host.querySelector('.td-steps')) return;
+    var colors = stepColors();
+    host.querySelectorAll('[data-step]').forEach(function (step) {
+      step.lastChild.textContent = '#' + colors[step.dataset.step].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+    });
+    host.querySelectorAll('[data-pair]').forEach(function (pair) {
+      var both = pair.dataset.pair.split(' ').map(function (s) { return brightness(colors[s]); }).sort(function (a, b) { return b - a; });
+      var ratio = (both[0] + 0.05) / (both[1] + 0.05), grade = pair.querySelector('em');
+      pair.querySelector('output').textContent = ratio.toFixed(2) + ':1';
+      grade.textContent = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large' : 'Fail';
+      grade.className = ratio >= 4.5 ? '' : ratio >= 3 ? 'warn' : 'bad';
+    });
+  }
   var ACCENTS = [['accent', 'Accent'], ['accent2', 'Accent 2'], ['accent3', 'Accent 3']];
   function title(name, count) { return '<div class="td-title">' + name + (count ? ' <span>| ' + count + '</span>' : '') + '</div>'; }
   function card(kind, file, inside, off) {
@@ -2359,12 +2417,14 @@ ${DRAW.script()}
     if (ownTab()) return '';
     if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
     if (designer.part === 'lch') {
-      return '<div class="td-title td-bar"><span class="td-name">Core Palette</span><label class="td-switch" data-tip="Enable or disable the generated color palette for this mode"><input type="checkbox" data-palette-on> Enabled</label></div><div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
+      return '<div class="td-title td-bar"><span class="td-name td-with">Core Palette <button type="button" class="td-btn" data-random>✦ Randomize</button></span><label class="td-switch" data-tip="Enable or disable the generated color palette for this mode"><input type="checkbox" data-palette-on> Enabled</label></div><div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
         '<div class="td-accents-head"><span data-accents-reset data-tip="Double-click to reset all three to automatic">Accent Colors</span><output data-accents></output></div><label class="td-switch td-in-app" data-tip="Color parts of Open WebUI itself with the accents: links, switches, the Send button and what is selected"><input type="checkbox" data-accents-in-app> Use accents in Open WebUI</label><div class="td-accents">' + ACCENTS.map(function (a) {
-          return '<div class="td-accent"><code>' + a[1] + '</code><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label><small></small></div>';
+          return '<div class="td-accent"><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label><div class="td-about"><div class="td-accent-name"><b>' + a[1] + '</b><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button></div><output></output><small></small></div></div>';
         }).join('') + '</div>' +
-        '<div class="td-row"><button type="button" class="td-btn" data-random>✦ Randomize</button></div></div>' +
-        '<div style="height:22px"></div>' + title('OKLCH Tonal Ramp') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i>'; }).join('') + '</div>';
+        '</div><div class="td-gap"></div>' + title('Palette Steps') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<div data-step="' + s + '"><i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i><code></code></div>'; }).join('') + '</div>' +
+        '<div class="td-gap"></div>' + title('Text Contrast') + '<div class="td-pairs">' + PAIRS[mode].map(function (p) {
+          return '<div class="td-pair-card" data-pair="' + p[1] + ' ' + p[2] + '"><div style="background:var(--color-base-' + p[2] + ');color:var(--color-base-' + p[1] + ')"><b>Aa</b>The quick brown fox jumps over the lazy dog</div><section><strong>' + p[0] + '</strong><output></output><span>' + p[1] + ' on ' + p[2] + '</span><em></em></section></div>';
+        }).join('') + '</div>';
     }
     if (!l) return '<div class="set-empty">Loading the gallery…</div>';
     if (designer.part === 'canvas') {
@@ -2407,11 +2467,13 @@ ${DRAW.script()}
         if (input.value !== color) input.value = color;
         row.classList.toggle('on', !!now[a[0]]);
         input.previousElementSibling.textContent = now[a[0]] ? '' : 'Auto';
+        row.querySelector('output').textContent = now[a[0]] ? color : color + ', automatic';
         row.querySelector('small').textContent = now.accentUses[i].join(' · ') || 'Not used by this theme';
       });
       var set = ACCENTS.filter(function (a) { return now[a[0]]; }).length;
       host.querySelector('[data-accents]').textContent = set ? set + ' set' : 'Auto';
     }
+    showSteps(host);
     if (ownTab()) ownTab().show(now);
   }
 

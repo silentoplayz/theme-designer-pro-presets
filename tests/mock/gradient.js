@@ -97,6 +97,16 @@ module.exports = {
   'each control of the sidebar changes the mock at once, and its Gradient tab follows': everyControl(false),
   'each control of the mock\'s Gradient tab changes the mock at once, and the sidebar follows': everyControl(true),
 
+  async 'however long a designer tab is, only the tab can scroll, not what is around it'(t) {
+    const frame = await begin(t), tabs = ['lch', 'bg', 'surfaces', 'backgrounds'];
+    const over = await frame.evaluate((all) => all.map((part) => {
+      document.querySelector(`[data-part="${part}"]`).click();
+      let px = 0;
+      for (let e = document.querySelector('.td-body').parentElement; e; e = e.parentElement) if (getComputedStyle(e).overflowY !== 'visible') px = Math.max(px, e.scrollHeight - e.clientHeight);
+      return px;
+    }), tabs);
+    t.is('px that what is around the tab could scroll', over, tabs.map(() => 0));
+  },
   async 'dragging on the pads and by the handles works in both places'(t) {
     const frame = await begin(t);
     for (const [at, box] of [[t.page, SIDE], [frame, TAB]]) {

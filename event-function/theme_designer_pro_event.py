@@ -6874,8 +6874,8 @@ body#tool-body.washed-out .btn-danger {
 
 /* Switches */
 .toggle-label, .toggle-label-gap5, .toggle-label-ml {
-    display: flex; align-items: center; gap: 7px; color: var(--text-main); font-size: 0.65rem;
-    cursor: pointer;
+    display: flex; align-items: center; gap: 8px; color: var(--text-main); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: normal; text-transform: none; cursor: pointer;
 }
 .toggle-label-gap5 { gap: 5px; }
 .toggle-label-ml { margin-left: 8px; }
@@ -6909,13 +6909,13 @@ body#tool-body.washed-out .btn-danger {
 .radial-size-pills { display: grid; grid-template-columns: 1fr 1fr; }
 .gradient-type-pill, .radial-shape-pill, .radial-size-pill, .where-pill {
     padding: 6px 8px; border: none; border-radius: 6px; background: transparent;
-    color: var(--text-muted); font-family: inherit; font-size: 0.62rem; font-weight: 700; text-align: center;
+    color: var(--text-muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; text-align: center;
     cursor: pointer; transition: 0.2s; transition-property: var(--looks);
 }
 .gradient-type-pill, .radial-shape-pill { flex: 1; }
-.gradient-type-pill { padding: 7px 10px; border-radius: 7px; font-size: 0.68rem; }
-.radial-size-pill { padding: 6px 6px; font-size: 0.58rem; white-space: nowrap; }
-.where-pill { flex: none; padding: 4px 8px; white-space: nowrap; }
+.gradient-type-pill { padding: 9px 10px; border-radius: 7px; font-size: 0.9rem; }
+.radial-size-pill { padding: 7px 6px; font-size: 0.8rem; }
+.where-pill { flex: none; padding: 5px 10px; white-space: nowrap; }
 .gradient-type-pill.active, .radial-shape-pill.active, .radial-size-pill.active, .where-pill.active {
     background: var(--bg-elevated); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
     color: var(--text-main);
@@ -7016,11 +7016,14 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
 }
 @media (max-width: 390px) { .section-title { font-size: 0.72rem; } }
 .sub-label, .sub-label-mb {
-    color: var(--text-muted); font-size: 0.65rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-main); font-size: 0.95rem; font-weight: 700;
 }
 .sub-label-mb { margin-bottom: 10px; }
 
-.flex-center { display: flex; align-items: center; gap: 12px; }
+.title-with-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.title-with-buttons .btn { letter-spacing: normal; text-transform: none; }
+.title-with-buttons .btn:first-of-type { margin-left: 10px; }
+.flex-center { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .flex-center-gap6 { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
 .flex-center-gap8 { display: flex; align-items: center; gap: 8px; }
 .flex-end { display: flex; justify-content: flex-end; gap: 12px; }
@@ -7055,7 +7058,9 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     outline: none; background: transparent;
     color: #e4e4e7; font-family: var(--font-code); font-size: 0.75rem; line-height: 1.6; white-space: pre-wrap;
 }
-.editor-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 0.72rem; }
+.editor-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 0.8rem; }
+/* As high as the window allows, with the start of the gallery still in sight */
+.owui-code-tall { flex: none; height: clamp(300px, calc(100dvh - 520px), 1100px); }
 .owui-line-numbers {
     flex-shrink: 0;
     min-width: 36px; padding: 16px 8px 16px 14px; overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.06);
@@ -7198,90 +7203,83 @@ body.light-mode .tab.active {
     box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.4);
 }
 
-.ramp-block {
-    display: flex; align-items: center; justify-content: center; flex: 1; position: relative;
-    height: 100%; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px;
-    font-family: var(--font-code); font-size: 0.78rem; font-weight: 800;
-    cursor: pointer; user-select: none; transition: 0.15s var(--smooth); transition-property: var(--looks);
+/* The palette's twelve steps, each a large color field with what can be done to it below */
+#tab-lch, #tab-bg { container-type: inline-size; }
+.tab-hint { margin: -10px 0 16px; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); }
+.step-grid { --columns: 2; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px; margin-bottom: 36px; }
+@container (min-width: 480px) { .step-grid { --columns: 4; } }
+@container (min-width: 760px) { .step-grid { --columns: 6; } }
+@container (min-width: 1500px) { .step-grid { --columns: 12; } }
+.var-item {
+    position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px;
+    transition: 0.2s; transition-property: var(--looks);
 }
-.ramp-block:hover {
-    z-index: 10; border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.5); transform: scale(1.1) translateY(-2px);
+.var-item.is-locked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+body.light-mode .var-item { border-color: var(--border); }
+body.light-mode .var-item.is-locked { border-color: var(--accent); }
+.var-picker-wrap { position: relative; flex-shrink: 0; }
+.step-grid .var-picker-wrap { height: 88px; }
+.var-picker {
+    appearance: none; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: none; border-radius: 0;
+    background: none; cursor: pointer;
 }
-body.light-mode .ramp-block { border-color: var(--lm-border-subtle); }
-body.light-mode .ramp-block:hover { border-color: var(--lm-bg-hover); box-shadow: 0 10px 20px -5px var(--lm-bg-hover); }
-@media (max-width: 768px) {
-    #ramp-gray { overflow-x: auto; scrollbar-width: none; }
-    #ramp-gray::-webkit-scrollbar { display: none; }
-    .ramp-block { min-width: 38px; font-size: 0.65rem; }
+.var-picker::-webkit-color-swatch-wrapper { padding: 0; }
+.var-picker::-webkit-color-swatch { border: none; border-radius: 0; }
+.var-picker::-moz-color-swatch { border: none; border-radius: 0; }
+.var-picker:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.ramp-block, .var-picker-aa {
+    display: flex; align-items: center; justify-content: center; position: absolute; inset: 0; z-index: 1;
+    font-size: 1.25rem; font-weight: 800; pointer-events: none; transition: transform 0.2s;
 }
-@media (max-width: 390px) { .ramp-block { min-width: 34px; font-size: 0.6rem; } }
+.var-picker-wrap:hover .ramp-block { transform: scale(1.15); }
+.var-foot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-top: 1px solid var(--border); }
+.var-hex { padding: 2px 6px; border-radius: 6px; color: var(--text-main); font-family: var(--font-code); font-size: 0.85rem; cursor: pointer; }
+.var-hex:hover, .var-controls button:hover { background: color-mix(in srgb, var(--text-main) 12%, transparent); }
+.var-controls { display: flex; align-items: center; gap: 4px; }
+.var-controls button {
+    display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 8px;
+    color: var(--text-muted); font-size: 16px; cursor: pointer; transition: 0.2s; transition-property: var(--looks);
+}
+.var-controls button:hover { color: var(--text-main); }
+.is-locked .var-lock { color: var(--accent-text); }
 
-.contrast-report { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; margin-bottom: 32px; }
-.contrast-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 2px; }
-.contrast-sub { font-size: 0.6rem; color: var(--text-muted); }
-.contrast-row { display: flex; align-items: center; gap: 10px; font-size: 0.7rem; }
+/* Text on its background, in the colors that people get */
+.contrast-report { margin-bottom: 36px; }
+.contrast-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: -10px 0 16px; }
+.contrast-sub { font-size: 0.85rem; color: var(--text-muted); }
+.contrast-rows { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 14px; }
+@container (min-width: 520px) { .contrast-rows { --columns: 2; } }
+@container (min-width: 1000px) { .contrast-rows { --columns: 4; } }
+.contrast-row { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-tint); }
 .contrast-swatch {
-    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
-    width: 32px; height: 22px; border: 1px solid var(--border); border-radius: 6px;
-    font-size: 0.62rem; font-weight: 800;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 108px; padding: 16px 20px;
+    border-bottom: 1px solid var(--border); font-size: 0.95rem; line-height: 1.45;
 }
-.contrast-label { flex: 1 1 auto; color: var(--text-main); }
-.contrast-steps { display: block; margin-top: 1px; font-family: var(--font-code); font-size: 0.56rem; color: var(--text-muted); }
-.contrast-ratio { flex: 0 0 auto; font-family: var(--font-code); font-size: 0.64rem; color: var(--text-muted); }
-.contrast-badge {
-    flex: 0 0 auto; padding: 2px 8px; border-radius: 999px;
-    font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
-}
+.contrast-swatch b { font-size: 1.7rem; line-height: 1.1; }
+.contrast-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 14px 20px; }
+.contrast-label { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+.contrast-steps { font-size: 0.85rem; color: var(--text-muted); }
+.contrast-ratio { justify-self: end; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-main); }
+.contrast-badge { justify-self: end; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
 .contrast-ok { background: rgba(34, 197, 94, 0.15); color: var(--good-text); }
 .contrast-warn { background: rgba(234, 179, 8, 0.16); color: var(--color-warn); }
 .contrast-bad { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
-.contrast-note { margin-top: 2px; font-size: 0.6rem; line-height: 1.45; color: var(--text-muted); }
+.contrast-note { margin-top: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); }
 
-/* The accents and the single variables */
-.var-scroll { max-height: none; overflow-y: auto; padding-right: 8px; }
-.var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.accent-grid { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 480px) { .var-grid.accent-grid { grid-template-columns: 1fr; } }
-.accents-in-app { width: fit-content; margin: 0 0 12px; }
-.accent-grid .var-item { flex-wrap: wrap; row-gap: 8px; }
-.accent-use { order: 1; flex-basis: 100%; color: var(--text-muted); font-size: 0.65rem; line-height: 1.4; }
-.accent-use.is-unused { font-style: italic; }
-.var-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 20px; border: 1px solid var(--border); border-radius: 16px; transition: 0.2s; transition-property: var(--looks);
-}
-.var-item.is-locked { border-color: var(--accent); }
-body.light-mode .var-item { border-color: var(--lm-border-subtle); }
-body.light-mode .var-item.is-locked { border-color: var(--accent); }
-body.light-mode .var-item.is-locked, body#tool-body.washed-out .var-item.is-locked { background: var(--lm-locked-bg) !important; }
-.var-name {
-    color: var(--text-muted); font-family: var(--font-code); font-weight: 500;
-    cursor: pointer; transition: color 0.2s ease;
-}
-.var-name:hover { color: var(--accent) !important; }
-.var-controls { display: flex; align-items: center; gap: 8px; }
-.var-lock, .var-reset { padding: 4px; border-radius: 6px; font-size: 14px; opacity: 0.3; cursor: pointer; transition: 0.2s; transition-property: var(--looks); }
-.var-lock:hover, .var-reset:hover { opacity: 1; background: rgba(255, 255, 255, 0.05); }
-.is-locked .var-lock { opacity: 1; color: var(--accent); }
-.var-reset { display: flex; align-items: center; justify-content: center; }
-.var-picker-wrap { position: relative; flex-shrink: 0; width: 40px; height: 40px; }
-.var-picker {
-    appearance: none; width: 40px; height: 40px; padding: 0; overflow: hidden; border: none; border-radius: 12px;
-    background: none; cursor: pointer;
-}
-.var-picker::-webkit-color-swatch { border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; }
-.var-picker::-moz-color-swatch { border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 10px; }
-.var-picker-aa {
-    display: flex; align-items: center; justify-content: center; position: absolute; inset: 0; z-index: 1;
-    font-family: var(--font-text); font-size: 8px; font-weight: 800; letter-spacing: 0.02em;
-    text-shadow: 0 0 3px rgba(0, 0, 0, 0.15); pointer-events: none;
-}
-@media (max-width: 768px) {
-    .var-grid { gap: 12px; }
-    .var-item { padding: 14px; }
-    .accent-grid .var-item { flex-wrap: wrap; gap: 8px; }
-}
+/* The accents */
+#tab-lch .accent-row { margin: 8px 0 0; }
+.accents-in-app { width: fit-content; margin: 0 0 14px; }
+.accent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@container (max-width: 700px) { .accent-grid { grid-template-columns: 1fr; } }
+.accent-grid .var-item { display: flex; align-items: stretch; }
+.accent-grid .var-picker-wrap { width: 30%; min-width: 88px; max-width: 200px; min-height: 104px; }
+.accent-grid .var-picker { position: absolute; inset: 0; }
+.accent-about { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 12px 18px; }
+.accent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.accent-grid .var-name { color: var(--text-main); font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+.accent-grid .var-name:hover { color: var(--accent-text); }
+.accent-hex { font-size: 0.85rem; color: var(--text-main); }
+.accent-use { color: var(--text-muted); font-size: 0.8rem; line-height: 1.4; }
 
 .var-action-btn {
     z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
@@ -7296,8 +7294,7 @@ body.light-mode .var-action-btn, body#tool-body.washed-out .var-action-btn {
 body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn:hover {
     border-color: var(--accent-fill); background: var(--accent-fill); color: white;
 }
-.var-action-static { position: static; padding: 4px 8px; white-space: nowrap; }
-@media (max-width: 768px) { .var-action-btn { font-size: 0.65rem; } }
+.var-action-static { position: static; padding: 7px 12px; white-space: nowrap; }
 
 
 /* ── Canvas FX: the script's own settings ── */
@@ -7336,14 +7333,27 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
 
 /* ── Gradient ── */
 
+/* What it looks like, and beside it what it is made of */
+.gradient-part:not([style*="none"]) ~ .gradient-part { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+.gradient-part .slider-row { margin-bottom: 0; }
+.gradient-count { font-size: 0.85rem; color: var(--text-muted); }
+.gradient-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@container (min-width: 1000px) {
+    .gradient-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+    .gradient-sides > div { display: flex; flex-direction: column; min-width: 0; }
+    #gradient-preview-section { flex: 1; display: flex; flex-direction: column; max-height: 460px; }
+    #gradient-preview-section .gradient-preview-bar { flex: 1; min-height: 220px; }
+    #mesh-editor-pad { height: 360px; }
+}
+@container (max-width: 999.9px) { .gradient-sides > div + div { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); } }
+
 .gradient-preview-bar {
     position: relative;
-    width: 100%; height: 48px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px;
-    background: var(--bg-deep); cursor: crosshair; transition: 0.3s; transition-property: var(--looks);
+    width: 100%; height: 220px; overflow: hidden; border: 1px solid var(--border); border-radius: 14px;
+    background: var(--bg-deep); transition: 0.3s; transition-property: var(--looks);
 }
 .gradient-preview-bar.empty {
     background: repeating-conic-gradient(var(--bg-elevated) 0% 25%, var(--bg-deep) 0% 50%) 50% / 16px 16px;
-    cursor: default;
 }
 
 /* The center of a radial gradient, and the points of a mesh */
@@ -7351,7 +7361,7 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
     position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 12px;
     background: var(--bg-deep); cursor: crosshair; touch-action: none;
 }
-.radial-xy-pad { width: 120px; height: 120px; }
+.radial-xy-pad { width: 150px; height: 150px; }
 .radial-xy-pad::before, .radial-xy-pad::after {
     content: ''; position: absolute; background: var(--border); opacity: 0.3; pointer-events: none;
 }
@@ -7367,9 +7377,9 @@ body.light-mode .var-action-btn:hover, body#tool-body.washed-out .var-action-btn
 body.light-mode .radial-xy-dot { border-color: rgba(0, 0, 0, 0.2); }
 .radial-xy-label {
     margin-top: 6px;
-    color: var(--accent); font-family: var(--font-code); font-size: 0.65rem; font-weight: 700; text-align: center;
+    color: var(--accent-text); font-family: var(--font-code); font-size: 0.85rem; font-weight: 700; text-align: center;
 }
-.mesh-editor-pad { width: 100%; height: 160px; }
+.mesh-editor-pad { width: 100%; height: 300px; }
 .mesh-dot {
     position: absolute; z-index: 1;
     width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%;
@@ -7384,7 +7394,7 @@ body.light-mode .radial-xy-dot { border-color: rgba(0, 0, 0, 0.2); }
 .mesh-dot:active { cursor: grabbing; }
 body.light-mode .mesh-dot { border-color: rgba(0, 0, 0, 0.3); }
 body.light-mode .mesh-dot.selected { border-color: var(--accent); }
-.mesh-hint { margin-top: 6px; font-size: 0.72rem; text-align: center; color: var(--text-muted); }
+.mesh-hint { margin-top: 8px; font-size: 0.85rem; text-align: center; color: var(--text-muted); }
 
 /* The lists of stops and of points */
 .gradient-stops-list, .mesh-stops-list { display: flex; flex-direction: column; gap: 8px; position: relative; }
@@ -7443,7 +7453,7 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
 .gradient-stop-slider { flex: 1; }
 .gradient-stop-pos {
     width: 52px; border: none; outline: none; background: transparent;
-    color: var(--accent); font-family: var(--font-code); font-size: 0.68rem; font-weight: 700; text-align: center;
+    color: var(--accent-text); font-family: var(--font-code); font-size: 0.85rem; font-weight: 700; text-align: center;
 }
 .gradient-stop-delete, .gradient-stop-dup {
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -7458,7 +7468,7 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
     display: flex; align-items: center; justify-content: center; gap: 6px;
     width: 100%; margin-top: 8px; padding: 10px; border: 2px dashed var(--border); border-radius: 12px;
     background: transparent;
-    color: var(--text-muted); font-family: inherit; font-size: 0.7rem; font-weight: 700;
+    color: var(--text-main); font-family: inherit; font-size: 0.85rem; font-weight: 700;
     cursor: pointer; transition: 0.2s; transition-property: var(--looks);
 }
 .gradient-add-stop:hover {
@@ -7469,7 +7479,7 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
 
 /* ── Surfaces ── */
 
-#surfaces-reset-btn { padding: 4px 12px; font-size: 0.72rem; }
+#surfaces-reset-btn { padding: 6px 14px; }
 .surface-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px; }
 @media (max-width: 700px) { .surface-looks { grid-template-columns: repeat(2, 1fr); } }
 .surface-look {
@@ -7482,7 +7492,7 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
 .surface-look.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 /* A little page to look through: sidebar, input and menu over a picture */
 .look-preview {
-    position: relative; height: 72px; overflow: hidden; border-radius: 8px;
+    position: relative; height: 128px; overflow: hidden; border-radius: 8px;
     background:
         radial-gradient(circle at 22% 30%, #f472b6 0 14%, transparent 15%),
         radial-gradient(circle at 70% 65%, #38bdf8 0 18%, transparent 19%),
@@ -7491,25 +7501,26 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
 }
 .look-pane { position: absolute; border-radius: 5px; }
 .look-pane.side { left: 6px; top: 6px; bottom: 6px; width: 30%; }
-.look-pane.input { left: calc(30% + 14px); right: 8px; bottom: 8px; height: 14px; border-radius: 7px; }
-.look-pane.menu { right: 10px; top: 8px; width: 34%; height: 30px; }
-.look-name { font-size: 0.85rem; font-weight: 700; }
-.look-desc { font-size: 0.68rem; line-height: 1.4; color: var(--text-muted); }
-.surface-look-custom { display: none; margin: 4px 0 0; font-size: 0.7rem; color: var(--text-muted); }
+.look-pane.input { left: calc(30% + 14px); right: 8px; bottom: 8px; height: 24px; border-radius: 12px; }
+.look-pane.menu { right: 10px; top: 8px; width: 34%; height: 54px; }
+.look-name { padding: 0 6px; font-size: 0.95rem; font-weight: 700; }
+.look-desc { padding: 0 6px 6px; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
+.surface-look-custom { display: none; margin: 4px 0 0; font-size: 0.85rem; color: var(--text-muted); }
 .surface-look-custom.show { display: block; }
 .surface-layers-title {
     margin-top: 18px;
-    color: var(--text-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-main); font-size: 0.95rem; font-weight: 700;
 }
 .surfaces-list { margin-top: 8px; transition: opacity 0.2s; }
 .surfaces-list.off, .surface-layers-title.off { display: none; }
 .surface-row { padding: 14px 0; border-top: 1px solid var(--border); }
 .surface-row-name { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
-.surface-row-hint { margin: 2px 0 10px; font-size: 0.7rem; color: var(--text-muted); }
+.surface-row-hint { margin: 2px 0 10px; font-size: 0.82rem; color: var(--text-muted); }
 .surface-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.surface-sliders .slider-row label { font-size: 0.8rem; }
+.surface-sliders .slider-row { gap: 12px; margin-bottom: 8px; }
+.surface-sliders .slider-row label { font-size: 0.88rem; }
 @media (max-width: 600px) { .surface-sliders { grid-template-columns: 1fr; gap: 10px; } }
-.hidden-bg-note { margin-bottom: 12px; font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); }
+.hidden-bg-note { margin-bottom: 14px; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
 
 
 /* ── Backgrounds ── */
@@ -7689,9 +7700,8 @@ body.light-mode .preset-btn { background: var(--bg-surface); border-color: var(-
 body.light-mode .preset-btn:hover, body#tool-body.washed-out .preset-btn:hover { box-shadow: 0 10px 20px -5px var(--lm-shadow); }
 @media (max-width: 768px) { .preset-btn { padding: 14px; gap: 8px; border-radius: 12px; } }
 .preset-summary {
-    width: 100%; height: 32px; padding: 0 8px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--bg-deep);
-    color: var(--text-muted); font-size: 0.7rem; font-weight: 600; line-height: 30px; text-align: center;
+    order: 1; width: 100%; overflow: hidden;
+    color: var(--text-muted); font-size: 0.82rem; font-weight: 500; text-align: center;
     text-overflow: ellipsis; white-space: nowrap;
 }
 .preset-dots {
@@ -7716,11 +7726,11 @@ body.light-mode .preset-btn:hover, body#tool-body.washed-out .preset-btn:hover {
 .gradient-preset-chip:has(:focus-visible) { overflow: visible; }
 body.light-mode .gradient-preset-chip { background: var(--bg-surface); border-color: var(--border); }
 body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--lm-shadow); }
-.gradient-preset-swatch { width: 100%; height: 40px; border-radius: 11px 11px 0 0; }
+.gradient-preset-swatch { width: 100%; height: 72px; border-radius: 11px 11px 0 0; }
 @media (prefers-reduced-motion: reduce) { .gradient-preset-swatch { animation: none !important; } }
 .gradient-preset-label {
     width: 100%; padding: 4px 8px 10px; overflow: hidden;
-    color: var(--text-muted); font-size: 0.72rem; font-weight: 700; text-align: center; text-overflow: ellipsis;
+    color: var(--text-main); font-size: 0.85rem; font-weight: 600; text-align: center; text-overflow: ellipsis;
     white-space: nowrap;
 }
 
@@ -7817,7 +7827,7 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
 .community-card .community-install-btn.installed:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--installed); }
 .community-card .community-status-badge {
     position: absolute; top: 8px; right: 8px; z-index: 6; padding: 2px 7px; border-radius: 6px;
-    font-size: 0.45rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+    font-size: 0.7rem; font-weight: 700;
 }
 .community-status-badge.s-update { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
 body.light-mode .community-status-badge.s-update { background: #fef3c7; color: #854d0e; }
@@ -8485,7 +8495,10 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         <!-- Core Palette -->
         <div id="tab-lch" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-lch" style="display:none;">
             <div class="section-title section-title-bar">
-                <div>Core Palette</div>
+                <div class="title-with-buttons">Core Palette
+                    <button class="btn" id="random-btn" data-tooltip="Generate random base colors">✦ Randomize</button>
+                    <button class="btn" id="extract-btn" data-tooltip="Paste or upload an image to extract palette">◎ Extract</button>
+                </div>
                 <div class="flex-center">
                     <label class="toggle-label" data-tooltip="Enable or disable the generated color palette for this mode"><input type="checkbox" id="toggle-palette-enabled" class="cb-input"> Enabled</label>
                     <div class="toggle-label auth-where" data-tooltip="Theme colors for this mode can show in the app, on the Login/Signup pages, or both" data-shows-on="theme"></div>
@@ -8507,32 +8520,23 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     <label class="toggle-label accents-in-app" data-tooltip="Color parts of Open WebUI itself with the accents: links, switches, the Send button and what is selected"><input type="checkbox" id="toggle-accents-in-app" class="cb-input"> Use accents in Open WebUI</label>
                     <div class="var-grid accent-grid" id="accent-grid"></div>
                 </div>
-                <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end;">
-                    <button class="btn" id="random-btn" data-tooltip="Generate random base colors" style="font-size: 0.62rem; padding: 8px 14px;">✦ Randomize</button>
-                    <button class="btn" id="extract-btn" data-tooltip="Paste or upload an image to extract palette" style="font-size: 0.62rem; padding: 8px 14px;">◎ Extract</button>
-                </div>
             </div>
 
-            <div class="section-title" style="margin-top: 32px;">OKLCH Tonal Ramp</div>
-            <div id="ramp-gray" style="display: flex; height: 52px; margin-top: 10px; gap: 6px; margin-bottom: 16px;"></div>
-
-            <div class="section-title" style="margin-top: 20px;">Accessibility Contrast</div>
-            <!-- Not aria-live: it is repainted on every frame of a drag, which
-                 would flood a screen reader. A named region is read on demand. -->
-            <div id="contrast-report" class="contrast-report" role="region" aria-label="Accessibility contrast report"></div>
-
-            <div class="section-title" style="align-items: center; margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;">
-                <div>Individual Variable Overrides</div>
-                <div style="display:flex; gap:8px; flex-wrap: wrap; margin-left:auto;">
+            <div class="section-title" style="margin-top: 32px;">
+                <div>Palette Steps</div>
+                <div class="flex-center-gap8">
                     <button class="var-action-btn var-action-static" id="lock-all-btn" data-tooltip="Lock All Variables" aria-label="Lock all variables"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-1px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Lock All</button>
                     <button class="var-action-btn var-action-static" id="unlock-all-btn" data-tooltip="Unlock All Variables" aria-label="Unlock all variables"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-1px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Unlock All</button>
                     <button class="var-action-btn var-action-static" id="reset-all-btn" data-tooltip="Reset Unlocked Overrides to Default" aria-label="Reset all unlocked overrides to default">⟲ Reset All</button>
                 </div>
             </div>
+            <p class="tab-hint">Click a color to change it. That locks the step, so it stays as it is when you move the sliders above.</p>
+            <div id="ramp-gray"><div class="step-grid" id="variable-grid"></div></div>
 
-            <div class="var-scroll">
-                <div class="var-grid" id="variable-grid"></div>
-            </div>
+            <div class="section-title">Text Contrast</div>
+            <!-- Not aria-live: it is repainted on every frame of a drag, which
+                 would flood a screen reader. A named region is read on demand. -->
+            <div id="contrast-report" class="contrast-report" role="region" aria-label="Accessibility contrast report"></div>
 
             <div class="section-title" style="margin-top: 28px; align-items: center; display: flex; justify-content: space-between;">
                 <div>Manual Variable Overrides</div>
@@ -8540,7 +8544,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     <label class="toggle-label" data-tooltip="Enable manual variable overrides for this mode"><input type="checkbox" id="toggle-manual-overrides" class="cb-input"> Enabled</label>
                 </div>
             </div>
-            <div class="owui-code-block" style="min-height: 180px; max-height: 340px;">
+            <div class="owui-code-block" style="height: 300px;">
                 <div class="owui-code-header">
                     <span class="owui-code-lang">css variables</span>
                     <div class="owui-code-actions">
@@ -8549,8 +8553,8 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                 </div>
                 <textarea id="manual-overrides-editor" aria-label="Manual Variable Overrides" spellcheck="false" style="min-height: 140px;" placeholder="/* Define raw CSS variable overrides here.&#10;   They come after the theme palette. The palette's own steps&#10;   are set in Core Palette.&#10;   Use standard --variable-name: value; syntax.&#10;   One variable per line. */&#10;&#10;--my-glow: #f59e0b;&#10;--my-radius: 12px;"></textarea>
-                <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
             </div>
+            <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
         </div>
 
         <!-- Style Overrides -->
@@ -8565,7 +8569,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                 </div>
 
-                <div class="owui-code-block" style="min-height: 300px; max-height: 300px;">
+                <div class="owui-code-block owui-code-tall">
                     <div class="owui-code-header">
                         <span class="owui-code-lang">css</span>
                         <div class="owui-code-actions">
@@ -8593,7 +8597,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                 </div>
 
-                <div class="owui-code-block" style="min-height: 300px; max-height: 300px;">
+                <div class="owui-code-block owui-code-tall">
                     <div class="owui-code-header">
                         <span class="owui-code-lang">javascript</span>
                         <div class="owui-code-actions">
@@ -8635,10 +8639,10 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             </div>
 
             <div class="control-group" id="gradient-controls-group">
-                <div style="margin-bottom: 16px;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                        <div class="sub-label">Gradient Type</div>
-                    </div>
+                <div class="gradient-sides">
+                <div>
+                <div class="gradient-part">
+                    <div class="sub-label-mb">Gradient Type</div>
                     <div class="gradient-type-pills" id="gradient-type-pills" role="group" aria-label="Gradient type">
                         <button class="gradient-type-pill active" data-gtype="linear" aria-pressed="true">Linear</button>
                         <button class="gradient-type-pill" data-gtype="radial" aria-pressed="false">Radial</button>
@@ -8646,8 +8650,21 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
 
                     </div>
                 </div>
-
-                <div id="gradient-radial-controls" style="display:none; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border);">
+                <div class="gradient-part" id="gradient-preview-section">
+                    <div class="sub-label-mb">Preview</div>
+                    <div class="gradient-preview-bar empty" id="gradient-preview-bar"></div>
+                </div>
+                <div class="gradient-part" id="gradient-mesh-controls" style="display:none;">
+                    <div class="sub-label-mb">Mesh Editor</div>
+                    <div class="mesh-editor-pad" id="mesh-editor-pad" role="application" aria-label="Mesh gradient editor. Click to add points, drag to move, double-click to remove." tabindex="0"></div>
+                    <div class="mesh-hint" id="mesh-hint">Click to add · Drag to move · Double-click to remove</div>
+                    <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+                        <div style="font-size:0.85rem; color:var(--text-main); font-weight:600;">Base Color</div>
+                        <div class="gradient-stop-swatch" id="mesh-bg-swatch" style="width:34px;height:34px;"><input type="color" id="mesh-bg-color" value="#0a0a12" aria-label="Mesh base color"></div>
+                        <div style="flex:1;"></div>
+                    </div>
+                </div>
+                <div class="gradient-part" id="gradient-radial-controls" style="display:none;">
                     <div class="sub-label-mb">Radial Settings</div>
                     <div style="display: flex; gap: 16px; align-items: flex-start;">
                         <div style="display: flex; flex-direction: column; align-items: center; flex-shrink: 0;">
@@ -8658,14 +8675,14 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         </div>
                         <div style="flex: 1; display: flex; flex-direction: column; gap: 10px;">
                             <div>
-                                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">Shape</div>
+                                <div style="font-size: 0.85rem; color: var(--text-main); font-weight: 600; margin-bottom: 6px;">Shape</div>
                                 <div class="radial-shape-pills" id="radial-shape-pills" role="group" aria-label="Radial shape">
                                     <button class="radial-shape-pill active" data-shape="ellipse" aria-pressed="true">Ellipse</button>
                                     <button class="radial-shape-pill" data-shape="circle" aria-pressed="false">Circle</button>
                                 </div>
                             </div>
                             <div>
-                                <div style="font-size: 0.6rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">Size</div>
+                                <div style="font-size: 0.85rem; color: var(--text-main); font-weight: 600; margin-bottom: 6px;">Size</div>
                                 <div class="radial-size-pills" id="radial-size-pills" role="group" aria-label="Radial size">
                                     <button class="radial-size-pill active" data-size="farthest-corner" data-tooltip="Extends to farthest corner" aria-pressed="true">Farthest Corner</button>
                                     <button class="radial-size-pill" data-size="closest-side" data-tooltip="Extends to closest side" aria-pressed="false">Closest Side</button>
@@ -8676,38 +8693,12 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         </div>
                     </div>
                 </div>
-
-                <div id="gradient-mesh-controls" style="display:none; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border);">
-                    <div class="sub-label-mb">Mesh Editor</div>
-                    <div class="mesh-editor-pad" id="mesh-editor-pad" role="application" aria-label="Mesh gradient editor. Click to add points, drag to move, double-click to remove." tabindex="0"></div>
-                    <div class="mesh-hint" id="mesh-hint">Click to add · Drag to move · Double-click to remove</div>
-                    <div id="mesh-stops-section" style="margin-top: 14px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <div class="sub-label">Color Stops</div>
-                            <div style="font-size: 0.6rem; color: var(--text-muted);" id="mesh-stop-count">0/16 points</div>
-                        </div>
-                        <div class="mesh-stops-list" id="mesh-stops-list"></div>
-                        <button class="gradient-add-stop" id="mesh-add-stop-btn" data-action="add-mesh-stop" style="margin-top:8px;">
-                            <i data-icon="plus"></i>
-                            Add Color Stop
-                        </button>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
-                        <div style="font-size:0.6rem; color:var(--text-muted); font-weight:700;">Base Color</div>
-                        <div class="gradient-stop-swatch" id="mesh-bg-swatch" style="width:24px;height:24px;"><input type="color" id="mesh-bg-color" value="#0a0a12" aria-label="Mesh base color"></div>
-                        <div style="flex:1;"></div>
-                    </div>
                 </div>
-
-                <div id="gradient-preview-section" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
-                    <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;">Preview</div>
-                    <div class="gradient-preview-bar empty" id="gradient-preview-bar"></div>
-                </div>
-
-                <div id="gradient-stops-section" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <div>
+                <div class="gradient-part" id="gradient-stops-section">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <div class="sub-label">Color Stops</div>
-                        <div style="font-size: 0.6rem; color: var(--text-muted);" id="gradient-stop-count">0/16 stops</div>
+                        <div class="gradient-count" id="gradient-stop-count">0/16 stops</div>
                     </div>
                     <div class="gradient-stops-list" id="gradient-stops-list" role="list" aria-label="Color stops"></div>
                     <button class="gradient-add-stop" id="gradient-add-stop-btn" data-action="add-gradient-stop">
@@ -8715,39 +8706,48 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         Add Color Stop
                     </button>
                 </div>
-
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
-                    <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px;">Controls</div>
+                    <div class="gradient-part" id="mesh-stops-section" style="display:none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <div class="sub-label">Color Stops</div>
+                            <div class="gradient-count" id="mesh-stop-count">0/16 points</div>
+                        </div>
+                        <div class="mesh-stops-list" id="mesh-stops-list"></div>
+                        <button class="gradient-add-stop" id="mesh-add-stop-btn" data-action="add-mesh-stop" style="margin-top:8px;">
+                            <i data-icon="plus"></i>
+                            Add Color Stop
+                        </button>
+                    </div>
+                <div class="gradient-part">
                     <div id="gradient-controls-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                         <div class="slider-row" id="gradient-angle-row" data-slider="gradient-angle"></div>
                         <div class="slider-row" data-slider="gradient-intensity"></div>
                     </div>
                     <div id="gradient-speed-row-wrapper">
-                        <div class="slider-row" id="gradient-speed-row" style="margin-top: 10px; display: none;" data-slider="gradient-speed"></div>
+                        <div class="slider-row" id="gradient-speed-row" style="margin-top: 24px; display: none;" data-slider="gradient-speed"></div>
                     </div>
                 </div>
-
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
-                    <div style="font-size: 0.65rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 14px;">Quick Actions</div>
-                    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;">
-                        <button class="btn btn-sm" data-action="reverse-gradient" data-tooltip="Reverse stop order (flip gradient)" id="gradient-reverse-btn" style="grid-column: span 2;">⇄ Reverse</button>
-                        <button class="btn btn-sm" data-action="distribute-gradient" data-tooltip="Space stops evenly across 0–100%" id="gradient-distribute-btn" style="grid-column: span 2;">⫶ Distribute</button>
-                        <button class="btn btn-sm" data-action="random-gradient" data-tooltip="Generate a random gradient" style="grid-column: span 2;">✦ Random</button>
-                        <button class="btn btn-sm" data-action="reset-gradient" data-tooltip="Clear all gradient stops" style="grid-column: span 3;">⟲ Reset</button>
-                        <button class="btn btn-sm" id="gradient-transfer-btn" data-tooltip="Copy current colors to other gradient types" data-action="toggle-transfer" style="grid-column: span 3;">⇌ Transfer Colors</button>
+                <div class="gradient-part">
+                    <div class="gradient-actions">
+                        <button class="btn" data-action="reverse-gradient" data-tooltip="Reverse stop order (flip gradient)" id="gradient-reverse-btn">⇄ Reverse</button>
+                        <button class="btn" data-action="distribute-gradient" data-tooltip="Space stops evenly across 0–100%" id="gradient-distribute-btn">⫶ Distribute</button>
+                        <button class="btn" data-action="random-gradient" data-tooltip="Generate a random gradient">✦ Random</button>
+                        <button class="btn" id="gradient-transfer-btn" data-tooltip="Copy current colors to other gradient types" data-action="toggle-transfer">⇌ Transfer Colors</button>
+                        <button class="btn" data-action="reset-gradient" data-tooltip="Clear all gradient stops">⟲ Reset</button>
                     </div>
                     <div id="gradient-transfer-panel" style="display:none; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-deep);">
-                        <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-main); margin-bottom: 10px;">Transfer colors from <span id="transfer-source-label" style="color: var(--accent); font-weight:800;"></span> to:</div>
+                        <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 10px;">Transfer colors from <span id="transfer-source-label" style="color: var(--accent); font-weight:800;"></span> to:</div>
                         <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom: 12px;" id="transfer-targets">
                             <label id="transfer-target-linear" class="toggle-label-gap5"><input type="checkbox" class="cb-input" value="linear"> Linear</label>
                             <label id="transfer-target-radial" class="toggle-label-gap5"><input type="checkbox" class="cb-input" value="radial"> Radial</label>
                             <label id="transfer-target-mesh" class="toggle-label-gap5"><input type="checkbox" class="cb-input" value="mesh"> Mesh</label>
                         </div>
                         <div style="display:flex; gap:8px; justify-content:flex-end;">
-                            <button class="btn" style="font-size:0.62rem; padding:6px 14px;" data-action="toggle-transfer">Cancel</button>
-                            <button class="btn" style="font-size:0.62rem; padding:6px 14px; background:var(--accent-fill) !important; color:white !important; border:none;" data-action="execute-transfer">Transfer</button>
+                            <button class="btn" style="padding:8px 16px;" data-action="toggle-transfer">Cancel</button>
+                            <button class="btn" style="padding:8px 16px; background:var(--accent-fill) !important; color:white !important; border:none;" data-action="execute-transfer">Transfer</button>
                         </div>
                     </div>
+                </div>
+                </div>
                 </div>
             </div>
 
@@ -9277,7 +9277,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Themes on both modes</b> on, changes them too, and OLED always takes lightness 0.</li>
                     <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default. The defaults are Open WebUI&rsquo;s own colors, so a palette you haven&rsquo;t changed looks the same switched on or off. Your first change to it switches it on.</li>
                     <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Under each accent it says what of this theme uses it. By themselves they color nothing in Open WebUI. <b>Use accents in Open WebUI</b> changes that for this mode: <b>Accent</b> colors links, switches, checkboxes, the Send button, the focus outline and what Open WebUI has in blue, such as unread dots; <b>Accent 2</b> what is selected in the sidebar and in Settings; <b>Accent 3</b> marked text, the bars of quotes and the marks of lists. It is off in every theme that doesn&rsquo;t switch it on. Sync copies all of it with the palette.</li>
-                    <li><b>Tonal Ramp:</b> Below the sliders, the OKLCH Tonal Ramp visualizes the generated 12-step color scale. Click any block in the ramp to copy its hex value to your clipboard.</li>
+                    <li><b>Palette Steps:</b> Below the sliders are the twelve colors they make, from 50 to 950. Click a hex value to copy it, or a color to change it.</li>
 
                     <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. When the source and target modes both came from the same gallery theme, each part still as the theme made it comes from the theme&rsquo;s own data for the target mode, and a part you left out or changed comes from the current mode. With the <b>Auto Sync</b> valve on (the default) there is no dialog: the button names its direction, such as <b>Sync Dark &rarr; Light</b>, and copies everything at once. If the mode on screen is a gallery theme you haven&rsquo;t changed, the other mode gets that theme&rsquo;s own version for it. Undo takes it back.</li>
                 </ul>
@@ -9325,16 +9325,15 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
         <details class="doc-accordion">
             <summary>10. Variable Overrides & Locks (🔒) <i data-icon="chevron"></i></summary>
             <div class="doc-inner">
-                <p>While the OKLCH engine dynamically calculates a 12-step ramp, you can manually override any individual step in the <b>Individual Variable Overrides</b> section below the tonal ramp.</p>
+                <p>The sliders make a palette of twelve steps. Under <b>Palette Steps</b> on the Core Palette tab you can give any of them a color of your own.</p>
                 <h4>Color Picker Overrides</h4>
                 <ul>
                     <li><b>Locking Variables:</b> Clicking the lock (🔒) icon pins a variable. Locked variables are protected and will NOT be overwritten if you change the OKLCH sliders, randomize the theme, or extract a palette from an image. Use the bulk <b>Lock All</b> / <b>Unlock All</b> buttons to quickly pin or release the entire variable set at once. Picking a color in a swatch sets that variable and locks it. Moving a palette slider clears every unlocked override.</li>
                     <li><b>Resetting:</b> Each variable&rsquo;s &#10226; unlocks it and puts back its palette color. <b>&#10226; Reset All</b> clears every unlocked override in the mode and puts Hue, Chroma and Lightness back to 250, 0 and 20; when every variable is locked, it asks first and offers <b>Unlock &amp; Reset</b>.</li>
-                    <li><b>Click-to-Copy:</b> Click any step label (e.g., <i>900</i>) to copy its CSS declaration (<code>--app-base-900: #hex;</code>) to your clipboard.</li>
-                    <li><b>Contrast Preview:</b> Each color swatch features an <b>Aa</b> contrast preview badge for at-a-glance legibility assessment. The badge text color automatically adjusts based on the swatch's lightness to remain readable.</li>
+                    <li><b>Click-to-Copy:</b> Click a step&rsquo;s hex value to copy it, or its copy button to copy its CSS declaration (<code>--app-base-900: #hex;</code>) to your clipboard.</li>
                 </ul>
-                <h4>Accessibility Contrast Report</h4>
-                <p>Directly under the tonal ramp, the <b>Accessibility Contrast</b> panel scores the four text-on-background pairs Open WebUI actually renders for the current mode: main and muted text on the page background, main text on panels, and main text on the sidebar. Each row shows a foreground-on-background swatch, the <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html" target="_blank" rel="noopener">WCAG 2.1</a> contrast ratio, the steps compared (for example, <i>50 on 900</i>), and a rating badge: <b>AAA</b> (&ge;7:1), <b>AA</b> (&ge;4.5:1), <b>AA large</b> (&ge;3:1, valid for large or bold text only), <b>Fail</b>, or <b>Unknown</b> for a color that only resolves in the live page, such as <code>var(--&hellip;)</code>. A summary reports how many of the measured pairs clear AA. It recomputes live as you move a slider, edit an override, or switch modes.</p>
+                <h4>Text Contrast</h4>
+                <p>Below the steps, <b>Text Contrast</b> scores the four text-on-background pairs Open WebUI actually renders for the current mode: main and muted text on the page background, main text on panels, and main text on the sidebar. Each card shows a sample of the text on its background, the <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html" target="_blank" rel="noopener">WCAG 2.1</a> contrast ratio, the steps compared (for example, <i>50 on 900</i>), and a rating badge: <b>AAA</b> (&ge;7:1), <b>AA</b> (&ge;4.5:1), <b>AA large</b> (&ge;3:1, valid for large or bold text only), <b>Fail</b>, or <b>Unknown</b> for a color that only resolves in the live page, such as <code>var(--&hellip;)</code>. A summary reports how many of the measured pairs clear AA. It recomputes live as you move a slider, edit an override, or switch modes.</p>
                 <ul>
                     <li><b>Measured on the solid background.</b> With a Canvas FX or gradient background active, the visible backdrop is an animation that has no single contrast value; the report scores against the solid palette color, which is the fallback every user still sees.</li>
                     <li><b>Washed-out palettes.</b> If a palette is bright enough that the built-in contrast protection engages, the panel notes it. That protection keeps the designer page itself legible; Open WebUI pages get the palette exactly as scored.</li>
@@ -10053,7 +10052,7 @@ self.onmessage = (e) =&gt; {
         <details class="doc-accordion">
             <summary>13. Advanced Tools & Image Extraction <i data-icon="chevron"></i></summary>
             <div class="doc-inner">
-                <p>These utilities sit across the designer: <b>Randomize</b> and <b>Extract</b> under the palette sliders, <b>{ } JSON</b> in the header, Undo, Redo and the resets in the footer, and <b>Factory Reset</b> in the Danger Zone.</p>
+                <p>These utilities sit across the designer: <b>Randomize</b> and <b>Extract</b> at the top of the Core Palette tab, <b>{ } JSON</b> in the header, Undo, Redo and the resets in the footer, and <b>Factory Reset</b> in the Danger Zone.</p>
                 <ul>
                     <li><b>Extract from Image:</b> Click the <b>Extract</b> button to upload an image, or <b>paste an image directly from your clipboard (Ctrl+V)</b>. The designer finds the image&rsquo;s <b>dominant color</b>, ignoring near-black, near-white and grey pixels, and applies its hue and chroma to the current mode. It also resets lightness to 20% and clears unlocked overrides; locked variables stay as they are. An image with no colored pixels at all shows an error instead.</li>
                     <li><b>Randomize:</b> Generates a cohesive random palette. Locked variables will remain unaffected.</li>
@@ -10187,7 +10186,7 @@ self.onmessage = (e) =&gt; {
                             <li><b>Color Stops:</b> Add, remove, and reorder color stops with interactive swatches and position sliders. Each stop has a color picker and a position value (0 to 100%).</li>
                             <li><b>Mesh Gradient:</b> An interactive visual editor lets you place, drag, and color up to 16 color points on a 2D pad. Each point has a configurable spread radius. The tool composites multiple overlapping radial-gradient layers against a customizable background color to simulate a mesh gradient effect. Click to add points, drag to reposition, and double-click to remove (a mesh keeps at least 2 points). With a point selected, the arrow keys move it, Delete or Backspace removes it, and Tab or Shift+Tab moves to the next or previous point; hold Shift with an arrow key to move 5 steps at a time.</li>
                             <li><b>Radial Options:</b> A center pad sets where a radial gradient starts (arrow keys nudge it, Shift for bigger steps, Home recenters it), with a shape (Ellipse or Circle) and four size options.</li>
-                            <li><b>Quick Actions:</b> <b>Reverse</b> flips the stop order, <b>Distribute</b> spaces the stops evenly, and <b>Transfer Colors</b> copies the current colors to the other gradient types. On a mesh, Reverse mirrors the points through the center and Distribute lays them out on an even grid. A linear or radial gradient takes up to 16 stops, and each stop has a duplicate button beside its remove button.</li>
+                            <li><b>Buttons below the sliders:</b> <b>Reverse</b> flips the stop order, <b>Distribute</b> spaces the stops evenly, and <b>Transfer Colors</b> copies the current colors to the other gradient types. On a mesh, Reverse mirrors the points through the center and Distribute lays them out on an even grid. A linear or radial gradient takes up to 16 stops, and each stop has a duplicate button beside its remove button.</li>
                             <li><b>Direction (Linear):</b> A slider controls the gradient angle (0° to 360°). Double-click the label to reset to the default 135°.</li>
                             <li><b>Strength:</b> A slider sets how strongly the gradient shows (0 to 100%). Below 100% each color, a mesh&rsquo;s base color too, fades toward the mode&rsquo;s background. At 100% the colors show exactly as picked, and at 0% it is as if there were no gradient. The sidebar, which lets the gradient through, fades back to its own color the same way. Double-click to reset to 100%.</li>
                             <li><b>Animate Gradient:</b> Enable a looping animation that sways the gradient around the layout you set, so every color stays on screen: a linear or conic gradient&rsquo;s direction swings 20&deg; each way, a radial gradient&rsquo;s center drifts, and each mesh point drifts near where you placed it, neighbors in opposite directions. An additional speed slider (2 to 30 seconds, 8 by default) sets how long one sway takes. Browsers without CSS <code>@property</code> show the gradient still.</li>
@@ -10777,6 +10776,7 @@ const Dom = (() => {
 
     // Some are Feather's: MIT License, Copyright (c) 2013-2023 Cole Bemis
     const ICONS = {
+        copy: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
         chevron: html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
         search: html`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
         searchLg: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
@@ -10792,7 +10792,7 @@ const Dom = (() => {
         file: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
         dragHandle: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>`,
         lockClosed: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`,
-        lockOpen: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="opacity:0.5; vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`,
+        lockOpen: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`,
     };
     function icon(name) {
         if (!ICONS[name]) throw new Error('no icon ' + name);
@@ -15194,7 +15194,6 @@ const Palette = (() => {
     function show(data, name) {
         const colors = Css.variables(data);
         showPreview(data);
-        showRamp(colors);
         // It only informs, so a fault in it must not stop the rest of the repaint
         Shared.guard('the contrast report', () => fill($('contrast-report'), report(data, name)));
         showSteps(data, colors);
@@ -15203,16 +15202,10 @@ const Palette = (() => {
 
     function showPreview({ h, c, l }) {
         $('prev-main').style.background = `oklch(${l / 100} ${c / 1000} ${h})`;
-        fill($('prev-main'), html`<span style="color:${l / 100 > 0.45 ? 'black' : 'white'}; font-size:10px; font-weight:bold; display:flex; justify-content:center; align-items:center; height:100%;">Aa</span>`);
+        fill($('prev-main'), html`<span style="color:${l / 100 > 0.45 ? 'black' : 'white'}; font-size:16px; font-weight:bold; display:flex; justify-content:center; align-items:center; height:100%;">Aa</span>`);
     }
 
-    // Each step copies its color
-    function showRamp(colors) {
-        fill($('ramp-gray'), html`${Object.entries(colors).map(([step, color]) => {
-            const hex = Color.toHex(color), text = lightnessOf(color) > 0.58 ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)';
-            return html`<button type="button" class="plain-button ramp-block" data-action="copy-text" data-item="${hex}" data-hex="${hex}" style="background: ${color}; color: ${text};" data-tooltip="Copy ${hex}" aria-label="${numberOf(step)}: copy ${hex}">${numberOf(step)}</button>`;
-        })}`);
-    }
+    const inkOn = (color) => lightnessOf(color) > 0.58 ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)';
     // One that only the page can tell, such as a var(), counts as black
     const lightnessOf = (color) => Color.lightness(color.startsWith('oklch(') ? color : Color.resolve(color) ?? '#000000');
     const numberOf = (step) => step.split('-').pop();
@@ -15232,8 +15225,8 @@ const Palette = (() => {
         const [look, summary] = summaryOf(rows);
         const notes = notesOn({ usingDefaults, overridden, washedOut: washed.dark,  // a light one is meant to be
             unknown: rows.filter(({ known }) => !known).length });
-        return html`<div class="contrast-head"><span class="contrast-badge contrast-${look}">${summary}</span> <span class="contrast-sub">WCAG contrast, solid background</span></div>
-            ${rows.map(reportRow)}
+        return html`<div class="contrast-head"><span class="contrast-badge contrast-${look}">${summary}</span> <span class="contrast-sub">WCAG contrast of this mode’s text, measured on the plain background</span></div>
+            <div class="contrast-rows">${rows.map(reportRow)}</div>
             ${notes.length ? html`<div class="contrast-note">${notes.map((note, i) => html`${i ? html`<br><br>` : ''}${note}`)}</div>` : ''}`;
     }
 
@@ -15242,10 +15235,11 @@ const Palette = (() => {
         const [look, level] = !known ? ['warn', 'Unknown'] : aaa ? ['ok', 'AAA'] : aa ? ['ok', 'AA'] : aaLarge ? ['warn', 'AA large'] : ['bad', 'Fail'];
         const swatch = known ? `background:${background};color:${text};` : 'background:transparent;color:var(--text-muted);';
         return html`<div class="contrast-row">
-                <span class="contrast-swatch" style="${swatch}">Aa</span>
-                <span class="contrast-label">${label}<span class="contrast-steps">${steps}</span></span>
-                <span class="contrast-ratio">${known ? ratio.toFixed(2) + ':1' : '—'}</span>
-                <span class="contrast-badge contrast-${look}">${level}</span>
+                <div class="contrast-swatch" style="${swatch}"><b>Aa</b>The quick brown fox jumps over the lazy dog</div>
+                <div class="contrast-foot">
+                    <span class="contrast-label">${label}</span><span class="contrast-ratio">${known ? ratio.toFixed(2) + ':1' : '—'}</span>
+                    <span class="contrast-steps">${steps}</span><span class="contrast-badge contrast-${look}">${level}</span>
+                </div>
             </div>`;
     }
 
@@ -15277,24 +15271,33 @@ const Palette = (() => {
         // A color field that is replaced closes its picker and never says
         // `change`, which is the step for Undo. The grid catches up with the
         // next repaint after that, or with an Undo, which brings another color.
-        if (picking && grid.contains(picking) && picking.value === Color.toHex(colors[picking.dataset.var])) return;
-        fill(grid, html`${Object.entries(colors).map(([step, color]) => stepMarkup(step, Color.toHex(color), data.locks[step] === true))}`);
+        if (picking && grid.contains(picking) && picking.value === Color.toHex(colors[picking.dataset.var])) {
+            const item = picking.closest('.var-item');
+            item.querySelector('.ramp-block').style.color = inkOn(picking.value);
+            picking.parentElement.style.background = picking.value;
+            item.querySelector('.var-hex').textContent = picking.value;
+            return;
+        }
+        fill(grid, html`${Object.entries(colors).map(([step, color]) => stepMarkup(step, color, data.locks[step] === true))}`);
         // After Undo the markup is what it was before a color was picked, and
         // stays: the field itself still has the picked one
         for (const field of grid.querySelectorAll('.var-picker')) field.value = field.defaultValue;
     }
 
-    function stepMarkup(step, hex, locked) {
-        const copy = `${Css.stepName(step)}: ${hex};`;
+    function stepMarkup(step, color, locked) {
+        const hex = Color.toHex(color), copy = `${Css.stepName(step)}: ${hex};`, number = numberOf(step);
         return html`
             <div class="var-item ${locked ? 'is-locked' : ''}" data-item="${step}">
-                <button type="button" class="plain-button var-name" data-control="copy" data-action="copy-text" data-item="${copy}" style="font-size: 0.6rem; cursor: pointer;" data-tooltip="Copy ${copy}" aria-label="Copy ${copy}">${numberOf(step)}</button>
-                <div class="var-controls">
-                    <button type="button" class="plain-button var-lock" data-control="lock" data-var="${step}" data-tooltip="${locked ? 'Unlock variable' : 'Lock current color'}" aria-label="Lock ${step}" aria-pressed="${locked}">${icon(locked ? 'lockClosed' : 'lockOpen')}</button>
-                    <button type="button" class="plain-button var-reset" data-control="reset" data-var="${step}" data-tooltip="Reset variable to default" aria-label="Reset ${step} to default">⟲</button>
-                    <div class="var-picker-wrap">
-                        <span class="var-picker-aa" style="color:${onField(hex)}">Aa</span>
-                        <input type="color" class="var-picker" data-control="color" data-var="${step}" value="${hex}" data-tooltip="${hex.toUpperCase()}" aria-label="${step} color">
+                <div class="var-picker-wrap" style="background: ${hex};">
+                    <span class="ramp-block" style="color: ${inkOn(color)};">${number}</span>
+                    <input type="color" class="var-picker" data-control="color" data-var="${step}" value="${hex}" data-tooltip="Change ${number}" aria-label="${step} color">
+                </div>
+                <div class="var-foot">
+                    <button type="button" class="plain-button var-hex" data-control="hex" data-action="copy-text" data-item="${hex}" data-tooltip="Copy ${hex}" aria-label="${number}: copy ${hex}">${hex}</button>
+                    <div class="var-controls">
+                        <button type="button" class="plain-button var-lock" data-control="lock" data-var="${step}" data-tooltip="${locked ? 'Unlock variable' : 'Lock current color'}" aria-label="Lock ${step}" aria-pressed="${locked}">${icon(locked ? 'lockClosed' : 'lockOpen')}</button>
+                        <button type="button" class="plain-button var-name" data-control="copy" data-action="copy-text" data-item="${copy}" data-tooltip="Copy ${copy}" aria-label="Copy ${copy}">${icon('copy')}</button>
+                        <button type="button" class="plain-button var-reset" data-control="reset" data-var="${step}" data-tooltip="Reset variable to default" aria-label="Reset ${step} to default">⟲</button>
                     </div>
                 </div>
             </div>`;
@@ -15369,14 +15372,17 @@ const Palette = (() => {
 
     const accentMarkup = ({ key, cssVar, label }) => html`
             <div class="var-item" data-accent-item="${key}">
-                <button type="button" class="plain-button var-name" data-copy-accent="${cssVar}" style="font-size: 0.6rem;" data-tooltip="Copy var(${cssVar})" aria-label="${label}: copy var(${cssVar})">${label}</button>
-                <small class="accent-use"></small>
-                <div class="var-controls">
-                    <button type="button" class="plain-button var-reset" data-accent="${key}" data-tooltip="Back to automatic" aria-label="Set ${label} back to automatic">⟲</button>
-                    <div class="var-picker-wrap">
-                        <span class="var-picker-aa"></span>
-                        <input type="color" class="var-picker" data-accent="${key}" aria-label="${label} color">
+                <div class="var-picker-wrap">
+                    <span class="var-picker-aa"></span>
+                    <input type="color" class="var-picker" data-accent="${key}" aria-label="${label} color">
+                </div>
+                <div class="accent-about">
+                    <div class="accent-head">
+                        <button type="button" class="plain-button var-name" data-copy-accent="${cssVar}" data-tooltip="Copy var(${cssVar})" aria-label="${label}: copy var(${cssVar})">${label}</button>
+                        <div class="var-controls"><button type="button" class="plain-button var-reset" data-accent="${key}" data-tooltip="Back to automatic" aria-label="Set ${label} back to automatic">⟲</button></div>
                     </div>
+                    <span class="accent-hex"></span>
+                    <small class="accent-use"></small>
                 </div>
             </div>`;
 
@@ -15391,11 +15397,12 @@ const Palette = (() => {
             const word = item.querySelector('.var-picker-aa');
             word.textContent = own ? '' : 'Auto';
             word.style.color = onField(hex);
+            word.parentElement.style.background = hex;
             const field = item.querySelector('.var-picker');
             if (field.value !== hex) field.value = hex;
             const uses = shownBy[key], hint = item.querySelector('.accent-use');
             hint.textContent = uses.length ? uses.join(' · ') : 'Not used by this theme';
-            hint.classList.toggle('is-unused', !uses.length);
+            item.querySelector('.accent-hex').textContent = own ? hex : `${hex}, automatic`;
             field.dataset.tooltip = own ? hex.toUpperCase() : `Automatic: ${hex.toUpperCase()}`;
         }
         const set = ACCENT_FIELDS.filter(({ key }) => Format.hex(data[key])).length;
@@ -16124,7 +16131,7 @@ const Gradient = (() => {
         });
     }
 
-    // ── Quick Actions ──
+    // ── The buttons below the sliders ──
 
     function reverse() {
         const list = listOf(current());
@@ -16476,15 +16483,14 @@ const Gradient = (() => {
         for (const [id, shows, as] of [
             ['gradient-conflict-warning', data.gradientEnabled && Css.hidesGradient(data), 'block'],
             ['gradient-radial-controls', isRadial, 'block'], ['gradient-mesh-controls', isMesh, 'block'],
-            ['gradient-preview-section', !isMesh, ''], ['gradient-stops-section', !isMesh, ''],
+            ['gradient-preview-section', !isMesh, ''], ['gradient-stops-section', !isMesh, ''], ['mesh-stops-section', isMesh, ''],
             ['gradient-angle-row', turns, 'flex'], ['gradient-speed-row', data.gradientAnimation, 'flex'],
         ]) $(id).style.display = shows ? as : 'none';
         $('gradient-controls-grid').style.gridTemplateColumns = turns ? '1fr 1fr' : '1fr';
         markChosen('gradient-type-pills', 'gtype', type);
 
-        // The preview bar is a wide strip, where a linear one at its own angle would show a corner of itself
         const isDrawn = colorsIn(data, listOf(data)).length >= FEWEST;
-        const image = isDrawn ? Css.gradientImage(data, Css.isDark(name), { still: true, angle: 90 }) : '';
+        const image = isDrawn ? Css.gradientImage(data, Css.isDark(name), { still: true }) : '';
         const look = { backgroundImage: image, backgroundColor: isDrawn && isMesh ? Css.meshBase(data, Css.isDark(name)) : '' };
         Object.assign($('gradient-preview-bar').style, look);
         $('gradient-preview-bar').classList.toggle('empty', !isDrawn);
@@ -17159,7 +17165,7 @@ const Gallery = (() => {
         }),
         gradients: bar({
             ids: 'gradient', count: 'gradient-quick-count', grid: 'gradient-preset-grid', neverEmpty: true,  // it has presets of its own
-            box: { id: 'gradient-preset-scroll', height: '210px', gap: '0' }, search: ['Search presets...', 'Search Presets'], imports: 'Import JSON',
+            box: { id: 'gradient-preset-scroll', height: 'none', gap: '0' }, search: ['Search presets...', 'Search Presets'], imports: 'Import JSON',
             filter: ['Filter by Type', { all: 'All Types', linear: 'Linear', radial: 'Radial', mesh: 'Mesh' }],
             save: ['save-gradient-preset-btn', 'Save Current Gradient', 'save-gradient'],  // which Gradient does
             deletes: 'Delete All Presets', nothing: 'No presets to delete', deleted: 'Gradient Presets Cleared!', show: () => Gradient.showPresets(),

@@ -26,8 +26,8 @@
 .gb-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin: 4px 0 24px; color: var(--gb-muted); font-size: 15.2px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; }
 .gb-title.gb-below { margin-top: 24px; }
 .gb-title small { font-size: inherit; opacity: 0.5; }
-.gb-tab .gb-switches { display: flex; gap: 12px; }
-.gb-tab .gb-switch { position: relative; display: flex; align-items: center; gap: 7px; font-size: 10.4px; color: var(--gb-text); cursor: pointer; }
+.gb-tab .gb-switches { display: flex; gap: 16px; }
+.gb-tab .gb-switch { position: relative; display: flex; align-items: center; gap: 8px; font-size: 13.6px; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--gb-text); cursor: pointer; }
 .gb-tab .gb-switch.off { opacity: 0.35; }
 .gb-tab .gb-switch input { position: absolute; width: 34px; height: 18px; margin: 0; opacity: 0; cursor: pointer; }
 .gb-tab .switch-ui { position: relative; width: 34px; height: 18px; border: 1px solid var(--gb-soft); border-radius: 9px; background: var(--gb-soft); transition: background-color 0.3s, border-color 0.3s; }
@@ -36,29 +36,34 @@
 .gb-tab input:checked + .switch-ui::after { transform: translateX(16px); }
 .gb-tab input:focus-visible + .switch-ui { outline: 2px solid var(--td-accent); outline-offset: 2px; }
 .gb-tab .gb { padding: 36px; border: 1px solid var(--gb-line); border-radius: 14px; background: var(--gb-panel); }
-.gb-tab .gb-part + .gb-part { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gb-line); }
-.gb-tab .gb-part.gb-more { margin-top: 24px; padding-top: 24px; }
-.gb-tab .gb-part.gb-pads { margin-top: 16px; padding-top: 14px; }
-.gb-tab .gb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: var(--gb-muted); font-size: 10.4px; font-weight: 800; letter-spacing: 2px; line-height: 13px; text-transform: uppercase; }
-.gb-tab :is(.gb-look, .gb-pads) > .gb-head:first-child { margin-bottom: 10px; }
-.gb-tab .gb-more > .gb-head { margin-bottom: 14px; }
-.gb-tab .gb-count { font-size: 9.6px; font-weight: 400; letter-spacing: normal; text-transform: none; }
+.gb-tab .gb-part:not([hidden]) ~ .gb-part { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--gb-line); }
+.gb-tab .gb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: var(--gb-text); font-size: 15.2px; font-weight: 700; line-height: 19px; }
+.gb-tab .gb-count { color: var(--gb-muted); font-size: 13.6px; font-weight: 400; }
+.gb-tab { container-type: inline-size; }
+.gb-tab .gb-pad.gb-mesh { height: 300px; }
+@container (min-width: 1000px) {
+  .gb-tab .gb-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .gb-tab .gb-sides > div { display: flex; flex-direction: column; min-width: 0; }
+  .gb-tab .gb-look { flex: 1; display: flex; flex-direction: column; max-height: 460px; }
+  .gb-tab .gb-look .gb-bar { flex: 1; min-height: 220px; }
+  .gb-tab .gb-pad.gb-mesh { height: 360px; }
+}
+@container (max-width: 999.9px) { .gb-tab .gb-sides > div + div { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--gb-line); } }
 .gb-tab .gb-choice { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--gb-line); border-radius: 8px; background: var(--gb-deep); }
-.gb-tab .gb-choice button { flex: 1; padding: 6px 8px; border-radius: 6px; font-size: 9.92px; font-weight: 700; color: var(--gb-muted); transition: background-color 0.2s, color 0.2s; }
+.gb-tab .gb-choice button { flex: 1; padding: 6px 8px; border-radius: 6px; font-size: 12.8px; font-weight: 700; color: var(--gb-muted); transition: background-color 0.2s, color 0.2s; }
 .gb-tab .gb-choice.gb-types { border-radius: 10px; }
-.gb-tab .gb-types button { padding: 7px 10px; border-radius: 7px; font-size: 10.88px; }
+.gb-tab .gb-types button { padding: 9px 10px; border-radius: 7px; font-size: 14.4px; }
 .gb-tab .gb-choice.gb-sizes { display: grid; grid-template-columns: 1fr 1fr; }
-.gb-tab .gb-sizes button { padding: 6px; font-size: 9.28px; }
+.gb-tab .gb-sizes button { padding: 7px 6px; }
 .gb-tab .gb-choice button[aria-pressed="true"] { background: var(--gb-raised); box-shadow: 0 3px 8px rgb(0 0 0 / 0.3); color: var(--gb-text); }
 .light .gb-tab .gb-choice button[aria-pressed="true"] { background: var(--gb-surface); box-shadow: 0 3px 8px rgb(0 0 0 / 0.1); }
-.gb-tab .gb-bar { height: 48px; border: 1px solid var(--gb-line); border-radius: 14px; }
+.gb-tab .gb-bar { height: 220px; border: 1px solid var(--gb-line); border-radius: 14px; }
 .gb-tab .gb-bar.empty { background: repeating-conic-gradient(var(--gb-raised) 0% 25%, var(--gb-deep) 0% 50%) 50% / 16px 16px; }
 .gb-tab .gb-center { display: flex; gap: 16px; align-items: flex-start; }
 .gb-tab .gb-center > :last-child { flex: 1; display: grid; gap: 10px; min-width: 0; }
-.gb-tab .gb-name { display: block; margin-bottom: 6px; color: var(--gb-muted); font-size: 9.6px; font-weight: 700; }
+.gb-tab .gb-name { display: block; margin-bottom: 6px; color: var(--gb-text); font-size: 13.6px; font-weight: 600; }
 .gb-tab .gb-pad { position: relative; overflow: hidden; border: 1px solid var(--gb-line); border-radius: 12px; background-color: var(--gb-deep); cursor: crosshair; touch-action: none; }
-.gb-tab .gb-pad.gb-mesh { height: 160px; }
-.gb-tab .gb-pad.gb-middle { width: 120px; height: 120px; }
+.gb-tab .gb-pad.gb-middle { width: 150px; height: 150px; }
 .gb-tab .gb-middle::before, .gb-tab .gb-middle::after { content: ''; position: absolute; background: var(--gb-line); opacity: 0.3; }
 .gb-tab .gb-middle::before { left: 50%; top: 0; width: 1px; height: 100%; }
 .gb-tab .gb-middle::after { left: 0; top: 50%; width: 100%; height: 1px; }
@@ -69,8 +74,8 @@
 .gb-tab .gb-dot.on { z-index: 2; border-color: #fff; box-shadow: 0 0 0 3px var(--td-accent), 0 2px 8px rgb(0 0 0 / 0.5); }
 .light .gb-tab .gb-dot { border-color: rgb(0 0 0 / 0.3); }
 .light .gb-tab .gb-dot.on { border-color: var(--td-accent); }
-.gb-tab .gb-at { margin-top: 6px; color: var(--td-accent); font: 700 10.4px var(--gb-mono); text-align: center; }
-.gb-tab .gb-hint { margin: 6px 0 14px; color: var(--gb-muted); font-size: 9.28px; text-align: center; opacity: 0.6; }
+.gb-tab .gb-at { margin-top: 6px; color: var(--td-accent); font: 700 13.6px var(--gb-mono); text-align: center; }
+.gb-tab .gb-hint { margin: 8px 0 0; color: var(--gb-muted); font-size: 13.6px; text-align: center; }
 .gb-tab .gb-rows { display: grid; gap: 8px; }
 .gb-tab .gb-row { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--gb-line); border-radius: 12px; background: var(--gb-row); user-select: none; }
 .gb-tab [data-rows="points"] .gb-row { padding: 8px 12px; cursor: pointer; }
@@ -86,21 +91,21 @@
 .gb-tab .gb-swatch { position: relative; flex-shrink: 0; width: 38px; height: 38px; overflow: hidden; border: 2px solid var(--gb-soft); border-radius: 10px; }
 .gb-tab .gb-swatch:focus-within { outline: 2px solid var(--td-accent); outline-offset: 2px; }
 .gb-tab .gb-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-.gb-tab .gb-value { width: 52px; color: var(--td-accent); font: 700 10.88px var(--gb-mono); text-align: center; }
+.gb-tab .gb-value { width: 52px; color: var(--td-accent); font: 700 13.6px var(--gb-mono); text-align: center; }
 .gb-tab .gb-row-button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border: 1px solid rgb(255 255 255 / 0.1); border-radius: 50%; color: var(--gb-muted); font: 14px Arial, sans-serif; }
 .gb-tab [data-do="copy"] { font-size: 11px; }
 .gb-tab [data-do="copy"]:hover:enabled { background: #2563eb; color: #fff; }
 .gb-tab [data-do="remove"]:hover:enabled { background: #ef4444; color: #fff; }
 .gb-tab .gb-row-button:disabled { opacity: 0.3; cursor: not-allowed; }
-.gb-tab .gb-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 41px; margin-top: 8px; padding: 0 10px; border: 2px dashed var(--gb-line); border-radius: 12px; color: var(--gb-muted); font-size: 11.2px; font-weight: 700; }
+.gb-tab .gb-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 41px; margin-top: 8px; padding: 0 10px; border: 2px dashed var(--gb-line); border-radius: 12px; color: var(--gb-text); font-size: 13.6px; font-weight: 700; }
 .gb-tab .gb-add:hover { border-color: var(--td-accent); background: color-mix(in srgb, var(--td-accent) 5%, transparent); color: var(--gb-text); }
 .gb-tab .gb-add svg { width: 14px; height: 14px; }
 .gb-tab .gb-base { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .gb-tab .gb-base .gb-name { margin: 0; }
-.gb-tab .gb-base .gb-swatch { width: 24px; height: 24px; }
+.gb-tab .gb-base .gb-swatch { width: 34px; height: 34px; }
 .gb-tab .gb-sliders { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.gb-tab .gb-slider { flex: 1 1 calc(50% - 12px); min-width: 0; margin-bottom: 25px; }
-.gb-tab .gb-slider[data-for="gradientAnimationSpeed"] { flex-basis: 100%; margin: 10px 0 1px; }
+.gb-tab .gb-slider { flex: 1 1 calc(50% - 12px); min-width: 0; }
+.gb-tab .gb-slider[data-for="gradientAnimationSpeed"] { flex-basis: 100%; margin-top: 24px; }
 .gb-tab .gb-slider .field-label { display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--gb-muted); font-size: 16.8px; font-weight: 600; line-height: 20px; user-select: none; }
 .gb-tab .gb-slider output { color: var(--td-accent); font-family: var(--gb-mono); font-weight: 700; }
 .gb-tab input[type="range"] { appearance: none; flex: 1; display: block; width: 100%; min-width: 0; height: 16px; margin: 0; background: transparent; cursor: pointer; }
@@ -108,21 +113,20 @@
 .gb-tab input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--gb-track); }
 .gb-tab input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 16px; height: 16px; margin-top: -5px; border: 3px solid var(--td-accent); border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgb(59 130 246 / 0.3); }
 .gb-tab input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--td-accent); border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgb(59 130 246 / 0.3); }
-.gb-tab .gb-actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.gb-tab .gb-actions button { grid-column: span 2; padding: 10px 8px; border: 1px solid var(--gb-line); border-radius: 16px; background: var(--gb-card); font-family: revert; font-size: 10.88px; font-weight: 700; line-height: normal; transition: border-color 0.2s, transform 0.2s; }
-.gb-tab .gb-actions button:nth-child(n + 4) { grid-column: span 3; }
+.gb-tab .gb-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.gb-tab .gb-actions button { padding: 9px 16px; border: 1px solid var(--gb-line); border-radius: 16px; background: var(--gb-card); font-family: revert; font-size: 12.8px; font-weight: 700; line-height: normal; transition: border-color 0.2s, transform 0.2s; }
 .gb-tab .gb-actions button:hover { border-color: var(--gb-muted); transform: translateY(-2px); }
-.gb-tab .gb-transfer { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--gb-line); border-radius: 14px; background: var(--gb-deep); font-size: 10.4px; font-weight: 700; }
+.gb-tab .gb-transfer { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--gb-line); border-radius: 14px; background: var(--gb-deep); font-size: 13.6px; font-weight: 600; }
 .gb-tab .gb-transfer b { color: var(--td-accent); }
 .gb-tab .gb-targets { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 12px; font-weight: 400; }
 .gb-tab .gb-targets label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .gb-tab .gb-targets input { accent-color: var(--td-accent); }
 .gb-tab .gb-send { display: flex; justify-content: flex-end; gap: 8px; }
-.gb-tab .gb-send button { padding: 6px 14px; border: 1px solid var(--gb-line); border-radius: 16px; font-size: 9.92px; font-weight: 700; }
+.gb-tab .gb-send button { padding: 8px 16px; border: 1px solid var(--gb-line); border-radius: 18px; font-size: 12.8px; font-weight: 700; }
 .gb-tab .gb-send [data-do="send"] { border-color: #2563eb; background: #2563eb; color: #fff; }
 .gb-tab .gb-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Its gallery */
-.gb-tab .gb-tools { position: relative; display: flex; align-items: center; gap: 6px; font-size: 10.4px; font-weight: 400; letter-spacing: normal; text-transform: none; }
+.gb-tab .gb-tools { position: relative; display: flex; align-items: center; gap: 6px; font-size: 12.8px; font-weight: 400; letter-spacing: normal; text-transform: none; }
 .gb-tab .gb-tool { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--gb-line); border-radius: 50%; background: var(--gb-card); color: var(--gb-text); }
 .gb-tab .gb-tool:hover { border-color: var(--gb-muted); }
 .gb-tab .gb-tool.on { color: var(--td-accent); }
@@ -134,20 +138,18 @@
 .gb-tab .gb-kinds button:hover { background: var(--gb-raised); color: var(--gb-text); }
 .gb-tab .gb-kinds button[aria-pressed="true"] { background: rgb(99 102 241 / 0.1); color: var(--gb-text); }
 .gb-tab .gb-kinds i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--gb-muted)); }
-.gb-gallery { max-height: 210px; overflow: hidden auto; margin: -12px -8px 0; padding: 12px 8px; }
 .gb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.gb-tab .gb-chip { gap: 0; min-width: 0; min-height: 76px; padding: 0; border: 1px solid var(--gb-line); border-radius: 12px; background: var(--gb-card); transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s; }
+.gb-tab .gb-chip { gap: 0; min-width: 0; min-height: 108px; padding: 0; border: 1px solid var(--gb-line); border-radius: 12px; background: var(--gb-card); transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s; }
 .gb-tab .gb-chip:hover { border-color: var(--td-accent); box-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.5); transform: translateY(-3px); }
 .light .gb-tab .gb-chip:hover { box-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.1); }
 .gb-tab .gb-chip[aria-pressed="true"] { border-color: var(--td-accent); box-shadow: 0 0 0 2px var(--td-accent), 0 8px 24px -8px rgb(59 130 246 / 0.4); }
-.gb-tab .gb-chip span { height: 40px; border-radius: 11px 11px 0 0; }
-.gb-tab .gb-chip b { padding: 10px 8px; color: var(--gb-muted); font-size: 11.52px; font-weight: 700; line-height: 14px; }
-.gb-tab .gb-none { padding: 20px 0; color: var(--gb-muted); font-size: 11.2px; text-align: center; }
+.gb-tab .gb-chip span { height: 72px; border-radius: 11px 11px 0 0; }
+.gb-tab .gb-chip b { padding: 10px 8px; color: var(--gb-text); font-size: 13.6px; font-weight: 600; line-height: 16px; }
+.gb-tab .gb-none { padding: 20px 0; color: var(--gb-muted); font-size: 13.6px; text-align: center; }
 @media (min-width: 1645px) { .gb-grid { grid-template-columns: repeat(5, 1fr); } }
 @media (max-width: 767px) {
   .gb-tab .gb-title { margin-bottom: 16px; font-size: 12.8px; letter-spacing: 1.5px; }
   .gb-tab .gb { padding: 20px 16px; border-radius: 12px; }
-  .gb-tab .gb-slider { margin-bottom: 18px; }
   .gb-tab .gb-slider .field-label { margin-bottom: 12px; }
   .gb-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -400,7 +402,7 @@
         const head = (name, counts) => `<span>${name}</span>${counts ? `<span class="fx-settings-count gb-count" data-count="${counts}"></span>` : ''}`;
         const section = (name, cls, body, { open = true, counts = '' } = {}) => (folds
           ? `<details class="fx-settings gb-part ${cls}"${open ? ' open' : ''}><summary>${head(name, counts)}</summary><div class="fx-settings-body">${body}</div></details>`
-          : `<section class="gb-part ${cls}"><div class="gb-head">${head(name, counts)}</div>${body}</section>`);
+          : `<section class="gb-part ${cls}">${name ? `<div class="gb-head">${head(name.replace(/ [a-z]/g, (letter) => letter.toUpperCase()), counts)}</div>` : ''}${body}</section>`);
         const colorList = (name) => `<div class="gb-rows" data-rows="${name}" role="list"></div><button type="button" class="chip gb-add" data-do="add">${PLUS}Add Color Stop</button>`;
         const named = (name, body) => `<div><span class="field-label gb-name" aria-hidden="true">${name}</span>${body}</div>`;
 
@@ -409,17 +411,21 @@
           radial: section('Radial settings', 'gb-radial gb-pads', `<div class="gb-center"><div><div class="gb-pad gb-middle" role="application" tabindex="0"><i class="gb-dot"></i></div><div class="gb-at"></div></div><div>
             ${named('Shape', choiceOf('gradientRadialShape', 'Radial shape', 'seg-wide', [['ellipse', 'Ellipse'], ['circle', 'Circle']]))}${named('Size', choiceOf('gradientRadialSize', 'Radial size', 'gb-sizes', SIZES))}</div></div>`),
           mesh: section('Mesh editor', 'gb-net gb-pads', `<div><div class="gb-pad gb-mesh" role="application" tabindex="0"></div><div class="gb-hint"></div>${folds ? `<div class="gb-place" hidden>${[['x', 'Across'], ['y', 'Down']].map(([axis, name]) => `<label class="field"><span class="field-label"><span>${name}</span> <output></output></span><input class="range" type="range" min="0" max="100" data-axis="${axis}" aria-label="${name}, the selected point"></label>`).join('')}</div>` : ''}</div>
-            ${folds ? '' : `<div class="gb-head">${head('Color stops', 'points')}</div>`}<div>${colorList('points')}</div>
+            ${folds ? `<div>${colorList('points')}</div>` : ''}
             <label class="gb-base"><span class="field-label gb-name">Base Color</span><span class="gb-swatch"><input type="color" data-base aria-label="Mesh base color"></span></label>`, { counts: folds && 'points' }),
           look: folds ? '<div class="gb-look"><div class="gb-bar"></div></div>' : section('Preview', 'gb-look', '<div class="gb-bar"></div>'),
+          points: folds ? '' : section('Color stops', 'gb-points', colorList('points'), { counts: 'points' }),
           stops: section('Color stops', 'gb-colors', `<div>${colorList('stops')}</div>`, { counts: 'stops' }),
-          controls: (folds ? (_, body) => body : (name, body) => section(name, 'gb-more', body))('Controls', `<div class="gb-sliders">${slider('gradientAngle', 'Gradient Direction')}${slider('gradientIntensity', 'Strength')}${slider('gradientAnimationSpeed', 'Animation Speed')}</div>`),
-          actions: section('Quick actions', 'gb-more', `<div class="gb-actions">${[['reverse', '⇄ Reverse', 'Turn the colors around'], ['distribute', '⫶ Distribute', 'Space the colors evenly'], ['random', '✦ Random', 'Make a random gradient'], ['reset', '⟲ Reset', 'Turn the gradient off and clear it'], ['transfer', '⇌ Transfer Colors', 'Copy these colors to the other types']].map(([does, label, tip]) => `<button type="button" class="chip" data-do="${does}" title="${tip}">${label}</button>`).join('')}</div>
+          controls: (folds ? (_, body) => body : (_, body) => section('', 'gb-more', body))('Controls', `<div class="gb-sliders">${slider('gradientAngle', 'Gradient Direction')}${slider('gradientIntensity', 'Strength')}${slider('gradientAnimationSpeed', 'Animation Speed')}</div>`),
+          actions: section(folds ? 'Quick actions' : '', 'gb-more', `<div class="gb-actions">${[['reverse', '⇄ Reverse', 'Turn the colors around'], ['distribute', '⫶ Distribute', 'Space the colors evenly'], ['random', '✦ Random', 'Make a random gradient'], ['reset', '⟲ Reset', 'Turn the gradient off and clear it'], ['transfer', '⇌ Transfer Colors', 'Copy these colors to the other types']].map(([does, label, tip]) => `<button type="button" class="chip" data-do="${does}" title="${tip}">${label}</button>`).join('')}</div>
             <div class="gb-transfer" hidden><div>Transfer colors from <b></b> to:</div><div class="gb-targets">${TYPES.map(([value, label]) => `<label><input type="checkbox" value="${value}"> ${label}</label>`).join('')}</div><div class="gb-send"><button type="button" class="chip" data-do="transfer">Cancel</button><button type="button" class="chip" data-do="send">Transfer</button></div></div>`, { open: false }),
         };
         // In the sidebar what is used most comes first
-        const ORDER = folds ? ['look', 'type', 'controls', 'radial', 'mesh', 'stops', 'actions'] : ['type', 'radial', 'mesh', 'look', 'stops', 'controls', 'actions'];
-        box.innerHTML = `${folds ? '' : `<div class="gb-title"><span>Gradient Background</span>${switches}</div>`}<div class="gb">${folds ? switches : ''}${ORDER.map((name) => PARTS[name]).join('')}</div><div class="gb-said sr-only" role="status"></div>`;
+        const ORDER = ['look', 'type', 'controls', 'radial', 'mesh', 'stops', 'actions'];
+        const SIDES = [['type', 'look', 'mesh', 'radial'], ['stops', 'points', 'controls', 'actions']];
+        const markup = folds ? switches + ORDER.map((name) => PARTS[name]).join('')
+          : `<div class="gb-sides">${SIDES.map((side) => `<div>${side.map((name) => PARTS[name]).join('')}</div>`).join('')}</div>`;
+        box.innerHTML = `${folds ? '' : `<div class="gb-title"><span>Gradient Background</span>${switches}</div>`}<div class="gb">${markup}</div><div class="gb-said sr-only" role="status"></div>`;
         const middle = find('.gb-middle'), mesh = find('.gb-mesh'), panel = find('.gb-transfer');
 
         // ── Showing it. Nothing is drawn anew, so that whatever is held stays under the pointer ──
@@ -443,8 +449,8 @@
           }
           find('[data-set="gradientAnimation"]').parentNode.classList.toggle('off', !on);
           for (const button of all('[data-choice]')) put(button, 'aria-pressed', button.value === data[button.dataset.choice]);
-          for (const [css, shows] of [['.gb-radial', isRadial], ['.gb-net', isMesh], ['.gb-look', !isMesh], ['.gb-colors', !isMesh], ['[data-for="gradientAngle"]', !isMesh && !isRadial], ['[data-for="gradientAnimationSpeed"]', moves]]) find(css).hidden = !shows;
-          const look = drawn(inStrip({ ...data, gradientAnimation: false }), light);
+          for (const [css, shows] of [['.gb-radial', isRadial], ['.gb-net', isMesh], ...(folds ? [] : [['.gb-points', isMesh]]), ['.gb-look', !isMesh], ['.gb-colors', !isMesh], ['[data-for="gradientAngle"]', !isMesh && !isRadial], ['[data-for="gradientAnimationSpeed"]', moves]]) find(css).hidden = !shows;
+          const look = drawn(folds ? inStrip({ ...data, gradientAnimation: false }) : { ...data, gradientAnimation: false }, light);
           paint(find('.gb-bar'), isMesh ? null : look);
           find('.gb-bar').classList.toggle('empty', !look);
           for (const name of ['stops', 'points']) drawRows(name);
