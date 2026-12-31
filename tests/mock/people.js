@@ -9,6 +9,14 @@ const row = (name) => `[data-user="${name}"]`;
 const number = (words) => Number(words.replace(/\D/g, ''));
 
 module.exports = {
+  async 'the search bars of Users, Groups, Leaderboard and Feedback let an animation show through, and are solid without one'(t) {
+    const fill = (frame) => frame.evaluate(() => getComputedStyle(document.querySelector('.set-panel .sticky.bg-base-0')).backgroundColor), clear = 'rgba(0, 0, 0, 0)';
+    for (const page of ['Users', 'Groups']) if (await fill(await settings(t, page)) === clear) throw new Error(`rows show through the bar of ${page}`);
+    await t.page.selectOption('#preset', 'ascii_cloud_drift.json');
+    for (const page of ['Users', 'Groups']) await t.until(page, async () => { const now = await fill(await settings(t, page)); return now === clear || now; });
+    const frame = await settings(t, 'Analytics');
+    for (const view of ['leaderboard', 'feedback']) { await choose(frame, '[data-view]', view); t.is(view, await fill(frame), clear); }
+  },
   async 'a user is edited, archived, added and deleted, and a new mode keeps the open dialog'(t) {
     let frame = await settings(t, 'Users');
     await frame.click('[data-role="Priya Nair"]');
@@ -168,6 +176,22 @@ module.exports = {
     if (!await frame.locator('[data-ups]').count()) throw new Error('no ratings in the chart');
     await frame.click('[data-tab-of="Chats"]');
     if (!(await text(frame, '[data-more] > div')).length) throw new Error('no chats with it');
+  },
+  async 'every chat in Feedback, in the sessions and in the list of a person can be opened, and says what its title says'(t) {
+    const frame = await settings(t, 'Analytics');
+    const bad = await frame.evaluate(() => { const T = window.__tdpPages, all = T.stored('feedback').list; return all.filter((f) => { const it = T.theirs(f.chat), text = it && window.__tdpChats[f.chat].html; return !text || it.by !== f.user || !text.includes('>' + f.model + '<') || (f.siblings || []).some((name) => !text.includes('>' + name + '<')); }).map((f) => f.chat); });
+    t.is('ratings without their chat', bad, []);
+    const counted = await frame.evaluate(() => { const T = window.__tdpPages, ids = T.countedChats(); return [ids.length > 1000, ids.filter((id) => !T.theirs(id)).length]; });
+    t.is('the counted ones that are only a title', counted, [true, 0]);
+    await choose(frame, '[data-view]', 'feedback');
+    await frame.locator('[data-do^="feedback:"]').nth(2).click();
+    const asked = await frame.evaluate(() => window.__tdpPages.stored('feedback').list.map((f) => f.chat));
+    const chat = frame.locator('[data-people-dialog] [data-act^="chat:"]'), id = await chat.innerText();
+    t.is('its id', asked.includes(id), true);
+    await chat.click();
+    t.is('the page that opens', await frame.locator('.shared-chat h1').innerText(), await frame.evaluate((x) => window.__tdpPages.theirs(x).title, id));
+    await frame.click('.shared-chat [data-clone]');
+    await t.until('its copy', () => frame.evaluate(() => /^Clone of /.test(window.__tdpChat.title(window.__tdpChat.key()))));
   },
   async 'a rating in a chat is in Feedback and moves the Leaderboard'(t) {
     const frame = await t.mock(), last = '.message-listitem:last-child ', part = `${last}.side-card:nth-child(2) .branch:not([hidden]) `;

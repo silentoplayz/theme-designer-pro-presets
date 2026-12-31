@@ -123,6 +123,30 @@ module.exports = {
     await frame.click('[aria-label="Close Terminal"]');
     t.is('closed', await box.count(), 0);
   },
+  async 'the buttons of the file browser end where its rows do'(t) {
+    const frame = await t.mock();
+    await plus(frame, 'Files');
+    await pick(frame, 'Old laptop');
+    const right = (selector) => frame.locator(`.machine-files ${selector}`).first().evaluate((e) => Math.round(e.getBoundingClientRect().right));
+    await t.until('in one line', async () => { const by = await right('[data-bar] [aria-label="Actions"]') - await right('[data-row-more]'); return Math.abs(by) <= 1 || by; });
+  },
+  async 'what was said in a file on the desktop closes with a click elsewhere, and with its tab'(t) {
+    const frame = await t.mock(), card = frame.locator('.doc-card');
+    await plus(frame, 'Desktop');
+    await pick(frame, 'Workshop');
+    await frame.click('[data-window="files"]');
+    await frame.click('.desk-window [data-file="reviews/"] [data-open]');
+    await frame.click('.desk-window [data-file="reviews/contrast.xlsx"] [data-open]');
+    const { quote } = t.contents.machines.flatMap((m) => m.files).find((f) => f.path === 'reviews/contrast.xlsx').comments[0], [sheet, cell] = quote.split('!');
+    await frame.locator('[data-sheet]').filter({ hasText: sheet }).click();
+    const ways = { 'the title of the window': () => frame.click('[data-window-of="files"]', { position: { x: 60, y: 10 } }), 'the sidebar': () => frame.click('#sidebar .side-head, #sidebar', { position: { x: 4, y: 4 } }), 'another tab': () => frame.evaluate(() => { window.__tdpPages.open('library'); }) };
+    for (const [name, go] of Object.entries(ways)) {
+      await frame.locator(`[data-cell="${cell}"]`).click();
+      await t.until('it is open, and stays', async () => { await t.page.waitForTimeout(400); return await card.count() === 1; });
+      await go();
+      await t.until(`closed by ${name}`, async () => await card.count() === 0);
+    }
+  },
   async 'a voice note floats, is written down and saved on the machine'(t) {
     const frame = await t.mock();
     await plus(frame, 'Voice Note');

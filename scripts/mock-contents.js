@@ -100,9 +100,24 @@ const each = (dir, make) => list(dir, '.md').map((name) => { const where = `${di
 const models = each('models', (item, head, body) => ({
   ...item, base: head.base || 'Preview Model', system: body,
   ...(head.temperature && { params: { temperature: Number(head.temperature) } }),
+  ...(head.hidden === 'yes' && { hidden: true }),
   knowledge: split(head.knowledge), tools: split(head.tools), skills: split(head.skills),
   prompts: (head.start || '').split('|').map((text) => text.trim()).filter(Boolean).map((text) => ({ title: '', subtitle: '', text })),
 }));
+// What a router model of Settings > Models answers: `## Model | words` that call for this answer, `Asked:` the one question
+// it is for, and `Next:` the follow-ups under it, each of which has an answer in the same file
+const routers = list('routers', '.md').map((name) => {
+  const where = `routers/${name}`, [head, body] = parse(read('routers', name), where);
+  const answers = body.split(/^## /m).filter((text) => text.trim()).map((text) => {
+    const [, title, rest] = /^(.*)\n([\s\S]*)$/.exec(text), [model, ...words] = title.split(' | '), take = (label) => (new RegExp(`^${label}: (.+)$`, 'm').exec(rest) || [])[1];
+    return { model: model.trim(), ...(words.length && { words: words.join(' | ') }), ...(take('Asked') && { asked: take('Asked') }), next: (take('Next') || '').split(' | ').filter(Boolean), text: rest.replace(/^(Asked|Next): .+$/gm, '').trim() };
+  });
+  for (const it of answers) {
+    if (![...models.map((one) => one.name), 'Preview Model', 'Reasoning Model', 'Local Model'].includes(it.model)) problems.push(`${where}: no model "${it.model}"`);
+    for (const q of it.next) if (!answers.some((one) => one.asked === q)) problems.push(`${where}: "${q}" has no answer`);
+  }
+  return { name: head.name, answers };
+});
 const prompts = each('prompts', (item, head, body) => ({ ...item, text: body }));
 const skills = each('skills', (item, head, body) => ({ ...item, text: body + '\n' }));
 const knowledge = fs.readdirSync(path.join(DIR, 'knowledge')).sort().map((slug) => {
@@ -207,6 +222,27 @@ const shared = list('shared', '.md').map((name) => {
   return { key: 'shared-' + base(name), title: head.title, by: head.by, days: Number(head.days), access, ...chatIn(body, where, head.by) };
 });
 
+// Chats of the others that they rated, for Settings > Analytics > Feedback. Several models that answer one question stand
+// beside each other, and the first one of them was rated: `grade` of 10, `reason` in the words of Open WebUI, `tag`, `comment`
+const rated = list('rated', '.md').map((name) => {
+  const where = `rated/${name}`, [head, body] = parse(read('rated', name), where);
+  need(head, ['title', 'by', 'days', 'grade', 'reason', 'tag'], where);
+  const turns = [], names = ['Preview Model', 'Reasoning Model', ...models.map((it) => it.name)];
+  for (const part of body.split(/^## /m).filter((text) => text.trim())) {
+    const [, who, text] = /^(.*)\n+([\s\S]*)$/.exec(part);
+    if (who === head.by) turns.push({ q: text.trim(), answers: [] }); else if (!names.includes(who) || !turns.length) problems.push(`${where}: "${who}" can't stand there`); else turns.at(-1).answers.push({ model: who, text: text.trim() });
+  }
+  if (!turns[0] || !turns[0].answers.length) problems.push(`${where}: no answer to rate`);
+  return { key: 'rated-' + base(name), title: head.title, by: person(head.by, where), days: Number(head.days), grade: Number(head.grade), reason: head.reason, tag: head.tag, comment: head.comment || '', turns };
+});
+// What is in the many chats that Analytics and the list of a person's chats count, by the model and the title
+const askedOf = read('asked.md').split(/^## /m).filter(Boolean).map((part) => {
+  const [head, ...rest] = part.split(/^### /m), [, model, title] = /^(.+?): (.+)$/m.exec(head) || [], turns = [];
+  if (!title) problems.push(`asked.md: can't read "${head.slice(0, 40)}"`);
+  for (const one of rest) { const text = one.slice(one.indexOf('\n')).trim(); if (/^Asked/.test(one)) turns.push({ q: text, answers: [] }); else turns.at(-1).answers.push({ model, text }); }
+  return { model, title, turns };
+});
+
 // ── Tasks and teams ──
 
 // '## Mia Chen, 1d' starts a comment, '### You, 3h' an answer to it. What stands before them is a task's own text
@@ -285,6 +321,19 @@ for (const line of read('memories.md').split('\n').filter(Boolean)) {
   else memories.push({ type, path: path1, days: Number(age), text });
 }
 
+// ── The prompts under Settings > System Model ──
+
+// Each has to work in Open WebUI: with what it fills in, and the answer it reads
+const NEEDS = {
+  'Title Generation Prompt': ['{{MESSAGES', '"title"'], 'Follow Up Generation Prompt': ['{{MESSAGES', '"follow_ups"'], 'Tags Generation Prompt': ['{{MESSAGES', '"tags"'], 'Query Generation Prompt': ['{{MESSAGES', '"queries"'],
+  'Autocomplete Generation Prompt': ['{{TYPE}}', '{{PROMPT}}', '"text"'], 'Image Prompt Generation Prompt': ['{{MESSAGES', '"prompt"'], 'Prompt Template': [], 'Tools Function Calling Prompt': ['{{TOOLS}}', '"tool_calls"', '"parameters"'],
+};
+const systemPrompts = Object.fromEntries(read('system-model.md').split(/^## /m).filter(Boolean).map((text) => [text.slice(0, text.indexOf('\n')), text.slice(text.indexOf('\n')).trim()]));
+for (const name of new Set([...Object.keys(NEEDS), ...Object.keys(systemPrompts)])) {
+  if (!NEEDS[name] || !systemPrompts[name]) problems.push(`system-model.md: "${name}" is ${NEEDS[name] ? 'missing' : 'no prompt of that page'}`);
+  else for (const word of NEEDS[name]) if (!systemPrompts[name].includes(word)) problems.push(`system-model.md: "${name}" has no ${word}`);
+}
+
 // ── What is on the machines ──
 
 // machines/<name>/ is what its file browser shows. A document, such as plan.docx.md, is written in Markdown: a .xlsx as a
@@ -327,7 +376,7 @@ const pictures = Object.fromEntries(list('pictures', '.svg').map((name) => {
   if (svg.length > 12000) problems.push(`pictures/${name}: ${svg.length} characters, and every page of the mock carries it`);
   return [base(name), 'data:image/svg+xml,' + encodeURIComponent(svg)];
 }));
-const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, shared, tasks, teams, comments, memories, machines, themes: {} };
+const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, shared, tasks, teams, comments, memories, systemPrompts, routers, rated, asked: askedOf, machines, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
@@ -340,7 +389,7 @@ function follow(where, href) {
   else if (kind === 'palette') { const n = id.split('-').map(Number); if (n.length !== 3 || !(n[0] <= 360 && n[1] <= 150 && n[2] <= 100)) problems.push(`${where}: "${href}" is no hue-chroma-lightness`); }
   else if (!known[kind] || !known[kind].includes(id)) problems.push(`${where}: "${href}" leads nowhere`);
 }
-const texts = [...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...[...chats, ...shared].map((it) => [`${it.by ? 'shared' : 'chats'}/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
+const texts = [...[...rated, ...askedOf].map((it) => [`the chat "${it.title}"`, it.turns.flatMap((turn) => [turn.q, ...turn.answers.map((one) => one.text)]).join('\n')]), ...routers.map((it) => [`routers/${it.name}`, it.answers.map((one) => one.text).join('\n')]), ...notes.map((it) => [`notes/${it.id}`, it.md]), ...artifacts.map((it) => [`artifacts/${it.id}`, it.html]), ...[...chats, ...shared].map((it) => [`${it.by ? 'shared' : 'chats'}/${it.key}`, it.rows.map((row) => row.text).join('\n')]),
   ...channels.map((it) => [`channels/${it.name}`, it.messages.flatMap((m) => [m, ...m.thread]).map((m) => m.text).join('\n')]), ...tasks.map((it) => [`tasks/${it.id}`, [it, ...it.comments.flatMap((c) => [c, ...c.replies])].map((m) => m.md || m.text).join('\n')]), ...comments.map((it) => [`comments on ${it.id}`, it.list.flatMap((c) => [c, ...c.replies]).map((c) => c.text).join('\n')]), ...canvases.map((it) => [`canvases/${it.id}`, it.nodes.map((node) => (node.href ? `](${node.href})` : '')).join('\n')])];
 for (const [where, text] of texts) {
   for (const m of text.matchAll(/\]\((\/[^)\s]*)\)|data-go="(\/[^"$]*)"|theme: '(\w+)'/g)) follow(where, m[1] || m[2] || `/themes/${m[3]}`);
@@ -366,7 +415,7 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, shared, tasks, teams, comments, memories, machines].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, shared, tasks, teams, comments, memories, machines, rated].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);

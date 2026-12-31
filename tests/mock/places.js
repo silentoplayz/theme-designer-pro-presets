@@ -121,6 +121,17 @@ module.exports = {
     await frame.press('#folder-name', 'Enter');
     await t.until('no picture', async () => (await pictures()) === 0 || 'still there');
   },
+  async 'Users in the bar of each channel lists who is in it'(t) {
+    const frame = await t.mock(), names = await frame.evaluate(() => Object.keys(window.__tdpPages.channels.all()));
+    for (const name of names) {
+      await frame.evaluate((n) => window.__tdpPages.open('channel', { name: n }, n), name);
+      const button = frame.locator('.page-view:not([hidden]) [data-act="members"]'), said = Number(await button.locator('.tabular-nums').textContent());
+      await button.click();
+      const rows = frame.locator('.page-modal [data-list] > div');
+      await t.until(`the members of ${name}`, async () => await rows.count() === said || `${await rows.count()} of ${said}`);
+      await frame.click('.page-modal [data-close]');
+    }
+  },
   async 'a channel is made, written in with a thread, kept in a new mode, and deleted with its tab'(t) {
     let frame = await openSidebar(t);
     await frame.click('[data-add="channels"]');

@@ -138,7 +138,7 @@ module.exports = {
     await t.open('workspace', { kind: 'models' });
     t.is('off in the workspace too', await frame.locator('[aria-label*="Theme Maker"][role="switch"], [data-id="theme-maker"] [role="switch"]').first().getAttribute('aria-checked'), 'false');
     await t.open('playground');
-    t.is('the playground, which has the base models only', sorted(await frame.locator('[data-model] option').allInnerTexts()), sorted(known));
+    t.is('the playground, which has the base models only', sorted(await frame.locator('[data-model] option').allInnerTexts()), sorted(known.filter((name) => name !== 'Embedding Model')));
   },
 
   'Usage counts every number from the days it draws, and they look like a person\'s': async (t) => {
@@ -340,6 +340,50 @@ module.exports = {
     await frame.locator(DIALOG).getByRole('button', { name: 'Save' }).click();
     await frame.click('[data-do="edit:connections:0"]');
     t.is('what is left', [await frame.locator(DIALOG).getByRole('button', { name: 'Remove small' }).count(), await frame.locator(DIALOG).getByRole('button', { name: 'Remove large' }).count()], [0, 1]);
+  },
+
+  'every filter of the models finds some, hidden ones are only in Settings, and a router is picked like a model': async (t) => {
+    const frame = await t.mock(), picks = () => frame.evaluate(() => window.__tdpPages.models().map((it) => it.name));
+    const found = (filters) => frame.evaluate((f) => { window.__tdpPages.store('search').filters = f; window.__tdpDialogs.settings('a:Models'); return [...document.querySelectorAll('.set-main [aria-label^="Enabled: "], .set-main [aria-label^="Disabled: "]')].map((it) => it.getAttribute('aria-label').replace(/^\w+: /, '')); }, filters);
+    for (const [name, values] of Object.entries({ Source: ['Base Models', 'Workspace Models', 'Router Models'], Status: ['Enabled', 'Disabled'], Visibility: ['Visible', 'Hidden'], Access: ['Public', 'Private'], Default: ['Selected', 'Pinned'] })) {
+      for (const value of values) if (!(await found({ [name]: value })).length) throw new Error(`${name}: ${value} finds nothing`);
+    }
+    const hidden = await found({ Visibility: 'Hidden' }), before = await picks();
+    t.is('hidden', hidden.sort(), ['Embedding Model', 'Handbook Writer']);
+    t.is('hidden ones that can be picked', before.filter((name) => hidden.includes(name)), []);
+    t.is('the routers', before.filter((name) => ['Auto', 'Blind Test'].includes(name)), ['Auto', 'Blind Test']);
+    await frame.locator('[data-do="fold:models:Routers"]').click();
+    t.is('routers in the list', await found({ Source: 'Router Models' }), ['Auto', 'Blind Test']);
+    await frame.locator('[data-do="modelOn:blind-test"]').click();
+    t.is('one that is off', (await picks()).includes('Blind Test'), false);
+    await frame.locator('[data-do="openModel:auto"]').first().click();
+    await frame.locator('[data-do="fold:router:Patterns"]').click();
+    t.is('the models its patterns send to', await frame.locator('[data-item^="patterns:"][data-item$=":model"]').evaluateAll((all) => all.map((it) => it.value)), ['Color Coach', 'Theme Support']);
+    await frame.getByRole('button', { name: 'Access', exact: true }).click();
+    t.is('who may use it', /Public/.test(await frame.locator(DIALOG).last().innerText()), true);
+  },
+
+  'the System Model has the prompts of the team, and one that is emptied stays empty': async (t) => {
+    const frame = await t.mock(), go = () => frame.evaluate(() => window.__tdpDialogs.settings('a:System Model')), areas = () => frame.locator('.set-main textarea');
+    await go();
+    t.is('each one', (await areas().evaluateAll((all) => all.map((it) => it.value))).sort(), Object.values(t.contents.systemPrompts).sort());
+    t.is('nothing to save yet', await frame.locator('.set-foot').innerText(), 'Save');
+    await areas().first().fill('');
+    await frame.locator('.set-foot').getByRole('button', { name: 'Save', exact: true }).click();
+    await go();
+    t.is('the first one', await areas().first().inputValue(), '');
+  },
+
+  'connections are found by what they are and whether they are on': async (t) => {
+    const frame = await t.mock(), found = () => frame.locator('[data-do^="edit:connections:"]').count();
+    await frame.evaluate(() => window.__tdpDialogs.settings('a:Connections'));
+    const all = await found(), of = {};
+    for (const [name, value] of [['Status', 'Enabled'], ['Status', 'Disabled'], ['Type', 'Ollama'], ['Type', 'OpenAI-Compatible']]) {
+      await frame.evaluate(([n, v]) => { window.__tdpPages.store('search').wires = { [n]: v }; window.__tdpDialogs.settings('a:Connections'); }, [name, value]);
+      of[value] = await found();
+    }
+    t.is('all are one or the other', [of.Enabled + of.Disabled, of.Ollama + of['OpenAI-Compatible']], [all, all]);
+    t.is('some of each', Object.values(of).every((n) => n > 0), true);
   },
 
   'what an admin allows comes to the pages of a person: webhooks and an API key': async (t) => {

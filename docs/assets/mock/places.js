@@ -1688,13 +1688,17 @@ window.TDPMock.add({
       return list.length ? list.map((m) => message(c, m, null, 'pinned')) : html`<div class="text-center text-xs text-base-500 dark:text-base-400 py-6">No pinned messages</div>`;
     }
     DIALOGS.pins = ({ name }) => dialog('Pinned Messages', 'w-[30rem]', inside(html`<div class="max-h-[60vh] overflow-y-auto pb-2"><div class="flex flex-col gap-2 pt-7" data-channel="${name}" data-pins>${pins(name)}</div></div>`));
+    // common/Badge.svelte
+    const BADGES = { admin: 'bg-blue-500/20 text-blue-700 dark:text-blue-200', user: 'bg-green-500/20 text-green-700 dark:text-green-200' };
+    const badge = (text) => html`<div class="font-normal ${BADGES[text] || 'bg-base-500/20 text-base-700 dark:text-base-200'} w-fit px-[0.3125rem] me-0.5 rounded-lg text-xs uppercase line-clamp-1">${text}</div>`;
     DIALOGS.members = (draft) => {
+      const roleOf = (who) => ((T.stored('places:users').list || []).find((u) => u.name === who) || { role: 'user' }).role;
       const c = channels.list[draft.name], joined = () => (T.apps ? T.apps.of(draft.name).filter((app) => app.name.toLowerCase().includes((draft.q || '').toLowerCase())) : []);
       const appRows = () => joined().map((app) => html`<div class="text-xs flex items-center justify-between"><div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0"><div class="flex items-center gap-2">${T.apps.sign(app.name, 'size-6')}<span class="truncate">${app.name}</span></div></div><div class="px-2 py-1 flex items-center gap-1 translate-y-0.5">${badge('App')}<button type="button" aria-label="Remove ${app.name}" class="rounded-lg py-1 transition hover:text-base-900 dark:hover:text-base-100 text-base-500 dark:text-base-400 px-0" data-app-out="${app.id}">${icon('p-close', 'size-4')}</button></div></div>`);
-      const list = () => c.people.filter((who) => who.toLowerCase().includes((draft.q || '').toLowerCase())).map((who) => html`<div class="text-xs flex items-center justify-between"><div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0 flex items-center gap-2">${face(who, 'size-6')}<span class="font-normal truncate">${who}</span>${users.list.find((u) => u.name === who).seen < 5 && html`<span class="relative flex size-1.5"><span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-green-500"></span></span>`}</div><div class="px-2 py-1">${badge(users.list.find((u) => u.name === who).role)}</div></div>`);
+      const list = () => c.people.filter((who) => who.toLowerCase().includes((draft.q || '').toLowerCase())).map((who) => html`<div class="text-xs flex items-center justify-between"><div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0 flex items-center gap-2">${face(who, 'size-6')}<span class="font-normal truncate">${who}</span>${isHere(who) && html`<span class="relative flex size-1.5"><span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-green-500"></span></span>`}</div><div class="px-2 py-1">${badge(roleOf(who))}</div></div>`);
       const box = dialog(c.dm ? 'Direct Message' : draft.name, 'w-[30rem]', html`<div class="flex flex-col w-full px-3 pb-4 dark:text-base-200">
-        <div class="flex items-center justify-between px-2 mb-1"><div class="flex gap-1 items-center"><span class="text-sm">Members</span><span class="text-sm text-base-500" data-count>${c.people.length + joined().length}</span></div>${T.apps && T.apps.free(draft.name).length > 0 && html`<button type="button" class="inline-flex h-6 items-center gap-1 rounded-lg px-1.5 text-xs font-normal text-base-500 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800 dark:hover:text-base-100" data-add-app>${icon('p-plus', 'size-3')}<span>Add Member</span></button>`}</div>
-        <div class="flex items-center px-1 mb-1"><span class="ms-1 me-3">${icon('search', 'size-4')}</span><input class="w-full text-sm pe-4 py-1 outline-hidden bg-transparent" placeholder="Search" aria-label="Search" autocomplete="off" value="${draft.q}" data-k="q"></div>
+        <div class="flex items-center justify-between px-2 mb-1"><div class="flex gap-1 items-center"><span class="text-sm">Members</span><span class="text-sm text-base-500" data-count>${c.people.length + joined().length}</span></div>${!c.dm && T.apps && T.apps.free(draft.name).length > 0 && html`<button type="button" class="inline-flex h-6 items-center gap-1 rounded-lg px-1.5 text-xs font-normal text-base-500 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800 dark:hover:text-base-100" data-add-app>${icon('p-plus', 'size-3')}<span>Add Member</span></button>`}</div>
+        ${!c.dm && html`<div class="flex items-center px-1 mb-1"><span class="ms-1 me-3">${icon('search', 'size-4')}</span><input class="w-full text-sm pe-4 py-1 outline-hidden bg-transparent" placeholder="Search" aria-label="Search" autocomplete="off" value="${draft.q}" data-k="q"></div>`}
         <div data-list>${appRows()}${list()}</div></div>`);
       const redraw = () => { fill(box.querySelector('[data-list]'), html`${appRows()}${list()}`); box.querySelector('[data-count]').textContent = c.people.length + (T.apps ? T.apps.of(draft.name).length : 0); };
       on(box, 'input', '[data-k]', redraw);
@@ -2601,15 +2605,18 @@ features.automations ~ Automations ~ Allow users to create automations that run 
       const out = [], now = Date.now(), midnight = new Date().setHours(0, 0, 0, 0), own = T.contents.chats || [];
       let before = { messages: 0, chats: 0, tokens: 0 };
       const pickModel = (seed, ago) => { const list = Object.keys(USED).filter((m) => ago < USED[m][1]), all = list.reduce((n, m) => n + USED[m][0], 0); let at = luck(seed, 11) * all; return list.find((m) => (at -= USED[m][0]) < 0) || list[0]; };
+      // Those that are written: they are among the chats of their day
+      const dayOf = (days) => Math.round((midnight - new Date(now - days * DAY).setHours(0, 0, 0, 0)) / DAY);
+      const knownOf = (user, ago) => (user === T.me ? own.filter((c) => c.days === ago) : [...T.contents.shared, ...T.contents.rated].filter((c) => c.by === user && (c.turns ? dayOf(c.days) : c.days) === ago));
       function day(user, u, ago, n, chats, tokens) {
         const start = new Date(midnight);
         start.setDate(start.getDate() - ago);
         // Today isn't over yet
         const [from, to] = ago ? [8.5 * 36e5, 18 * 36e5] : [Math.min(8 * 36e5, (now - midnight) * 0.7), Math.min(18 * 36e5, now - midnight - 6e4)];
-        const known = user === T.me ? own.filter((c) => c.days === ago) : T.contents.shared.filter((c) => c.by === user && c.days === ago);
+        const known = knownOf(user, ago);
         let left = tokens;
         for (let s = 0, i = 0; s < chats; s++) {
-          const seed = u * 1e5 + ago * 64 + s, model = pickModel(seed, ago), size = Math.floor((s + 1) * n / chats) - i, ideas = USED[model][2];
+          const seed = u * 1e5 + ago * 64 + s, model = known[s] && known[s].turns ? known[s].turns[0].answers[0].model : pickModel(seed, ago), size = Math.floor((s + 1) * n / chats) - i, ideas = (USED[model] || USED['Preview Model'])[2];
           const chat = known[s] ? { id: known[s].key, user, title: known[s].title, folder: folderNames[known[s].folder] || '' }
             : { id: `${user === T.me ? 'mine' : 'user'}-${u}-${ago}-${s}`, user, title: ideas[Math.floor(luck(seed, 12) * ideas.length)].replace('*', themes[Math.floor(luck(seed, 13) * themes.length)]), folder: '', helper: user !== T.me && luck(seed, 14) > 0.95 };
           const begin = from + (to - from) * (s + luck(seed, 15) * 0.6) / chats, gap = Math.min(7 * 6e4, (to - from) / chats * 0.35 / Math.max(1, size));
@@ -2631,7 +2638,8 @@ features.automations ~ Automations ~ Allow users to create automations that run 
           const u = person(name);
           if (!u || ago > u.made) return;
           const seed = (i + 1) * 1e4 + ago, busy = Math.round(RATE[name] * T.workload(date) * (luck(seed, 21) < 0.1 ? 0 : 0.35 + 1.3 * luck(seed, 22)) * Math.min(1, 0.4 + (u.made - ago) / 150));
-          if (busy) day(name, i + 1, ago, busy, Math.ceil(busy / 3));
+          const n = Math.max(busy, knownOf(name, ago).length);
+          if (n) day(name, i + 1, ago, n, Math.max(Math.ceil(n / 3), knownOf(name, ago).length));
         });
       }
       madeAt = now;
@@ -2647,9 +2655,29 @@ features.automations ~ Automations ~ Allow users to create automations that run 
     }
     function openChat(id) {
       if (mine().some((c) => c.id === id)) leave(() => T.chat(id));
-      else if (T.contents.shared.some((c) => c.key === id)) leave(() => T.follow('/s/' + id));
-      else T.toast('This preview only has the title of this chat', 'error');
+      else if (!isGone(id) && T.theirs(id)) leave(() => T.follow('/s/' + id));
+      else T.toast('This chat has been deleted', 'error');
     }
+    // One of the many that are only counted: its title says what was asked (contents/asked.md)
+    let byId = null, byIdOf = null;
+    function byChat() {
+      const all = events();
+      if (byIdOf !== all) { byId = new Map(); byIdOf = all; all.forEach((e) => { if (!byId.has(e.chat.id)) byId.set(e.chat.id, []); byId.get(e.chat.id).push(e); }); }
+      return byId;
+    }
+    // Of the others, for the export of everybody's chats
+    T.countedChats = () => [...byChat()].filter(([id, list]) => /^user-/.test(id) && !list[0].chat.helper && !isGone(id)).map(([id]) => id);
+    T.isChatGone = isGone;
+    T.countedChat = (id) => {
+      const list = isGone(id) ? null : byChat().get(id);
+      if (!list) return null;
+      const { user, title } = list[0].chat;
+      for (const one of T.contents.asked) {
+        const theme = one.model === list[0].model && themes.find((name) => one.title.replace('{theme}', name) === title);
+        if (theme) return { key: id, title, by: user, days: (Date.now() - list.at(-1).at) / DAY, turns: JSON.parse(JSON.stringify(one.turns.slice(0, list.length)).replaceAll('{theme}', JSON.stringify(theme).slice(1, -1))) };
+      }
+      return null;
+    };
     function dropChat(id) { st.gone = [...(st.gone || []), id]; T.save(); }
 
     function activityOf(name) {
@@ -2801,32 +2829,9 @@ features.automations ~ Automations ~ Allow users to create automations that run 
     if (!feedback.list) feedback.list = [];
     if (!feedback.seeded) {
       feedback.seeded = true;
-      // user | model | beside which others | 1 to 10 | days ago | reason | tags | prompt | answer | comment
-      feedback.list.push(...`Jonas Weber|Color Coach|Preview Model|9|1.2|accurate_information|color|Which gray goes with hue 190?|A gray with a chroma of 4 to 6 at the same hue. It looks neutral beside teal, and a pure gray would look red.|The number was right on the first try
-Mia Chen|Theme Maker|Preview Model, Color Coach|9|3.1|followed_instructions_perfectly|design|A quiet theme for the evening|Hue 60, chroma 6, lightness 14. No animation, and an accent of the same hue.|
-Leah Novak|Log Reader|Reasoning Model|9|2.3|accurate_information|server|What is wrong in this log?|The first real error is "no space left on device". Check it with df -h, which only reads.|It skipped forty warnings and found the one line
-Kenji Mori|Theme Support||9|5.1|followed_instructions_perfectly|help|The snow is gone, only on my laptop|Is battery saver on, or does your system ask for less motion? Most animations hold still then.|
-Amara Okafor|Color Coach|Preview Model|4|7.4|not_factually_correct|color|Is #a3a3a3 on white enough for dates?|Yes, for small text that is fine.|It has 2.5 and needs 4.5
-Priya Nair|Theme Support||8|4.4|thorough_explanation|help|Why don't I see the new theme?|Your own theme comes first. Open Settings, then Themes, and pick the one for everybody.|
-Omar Haddad|Preview Model|Reasoning Model|3|6.2|too_verbose|design|Name three hues for spring|There are many ways to think about spring. Let us begin with what a hue is.|I only wanted three numbers
-Sofia Rossi|Color Coach|Preview Model|8|8.3|accurate_information|color|Is #6b7280 fine on white for small text?|Yes. It has a contrast of 4.8 on white, and small text needs 4.5.|
-Leah Novak|Reasoning Model|Preview Model|9|11.5|attention_to_detail|help|Order of steps before an update|Back up the volume, read the release notes, update a copy first, then the real one.|
-Kenji Mori|Preview Model|Theme Maker|4|13.2|not_helpful|design|Make the corners rounder|You can change the corners in many places.|
-Jonas Weber|Theme Maker|Color Coach|8|17.4|showcased_creativity|design|A theme from a photo of the sea|Hue 215 for the grays, and the orange of the buoy as the accent.|
-Mia Chen|Color Coach|Reasoning Model|9|21.3|accurate_information|color|Two hues that work with our teal|A coral at hue 30 for buttons, and a sand at hue 80 for notes.|
-Amara Okafor|Theme Support||9|24.6|thorough_explanation|help|Can I turn the animation off for me alone?|Yes. Pick a theme without one in Settings, under Themes. The others keep theirs.|
-Priya Nair|Release Writer|Preview Model|8|30.1|positive_attitude|writing|Two lines about the winter theme|From Monday the sidebar is a little bluer. Nothing moves, and your own theme stays.|
-Omar Haddad|Reasoning Model|Color Coach|4|37.5|too_verbose|color|Is teal on black readable?|To answer that we need to look at how contrast is defined.|
-Leah Novak|Preview Model|Reasoning Model|8|44.2|positive_attitude|help|Say this in a friendlier way|Thanks for telling us. We put it back, and it should be fine after a reload.|
-Sofia Rossi|Theme Maker|Preview Model|3|52.8|didnt_fully_follow_instructions|design|Light mode only, please|Here is a theme for dark mode.|It gave me dark mode anyway
-Jonas Weber|Color Coach|Preview Model, Reasoning Model|10|66.4|accurate_information|color|Nearest hue 280 that passes on black|Lightness 62 is the first one that reaches 4.5.|
-Kenji Mori|Theme Support||3|79.9|not_factually_correct|help|Where is the hue slider?|It is in the admin settings.|It is in the designer
-Mia Chen|Preview Model|Theme Maker|7|96.5|followed_instructions_perfectly|writing|Shorten this to one sentence|The new theme is on, and yours stays if you picked one.|
-Amara Okafor|Reasoning Model|Preview Model|7|88.1|thorough_explanation|color|Why does my gray look pink?|The gray beside it is slightly green, so yours looks red next to it.|
-Jonas Weber|Reasoning Model|Preview Model|8|131.7|attention_to_detail|design|Compare these two sidebars|The second one has more contrast for the names, and the first is calmer.|
-Omar Haddad|Theme Maker||8|140.3|showcased_creativity|design|Something for a rainy week|Hue 240, chroma 10, and a slow gradient that costs nothing.|`.split('\n').map((text, i) => {
-        const [user, model, beside, grade, days, reason, tag, prompt, response, comment] = text.split('|');
-        return { id: 'f' + i, user, model, siblings: beside ? beside.split(', ') : null, rating: grade > 5 ? 1 : -1, grade: Number(grade), reason, comment, tags: [tag], at: Date.now() - days * DAY, chat: 'user-f' + i, prompt, response };
+      feedback.list.push(...T.contents.rated.map((it) => {
+        const [{ q, answers: [first, ...others] }] = it.turns;
+        return { id: 'f-' + it.key, user: it.by, model: first.model, siblings: others.length ? others.map((one) => one.model) : null, rating: it.grade > 5 ? 1 : -1, grade: it.grade, reason: it.reason, comment: it.comment, tags: [it.tag], at: Date.now() - it.days * DAY, chat: it.key, prompt: q, response: first.text };
       }));
       T.save();
     }
@@ -2840,7 +2845,7 @@ Omar Haddad|Theme Maker||8|140.3|showcased_creativity|design|Something for a rai
         score[other] = of(other) - change;
         [[f.model, win], [other, !win]].forEach(([m, up]) => { (up ? won : lost)[m] = ((up ? won : lost)[m] || 0) + 1; });
       }));
-      return T.models().map(({ name }) => ({ name, rating: name in score ? Math.round(score[name]) : null, won: won[name] || 0, lost: lost[name] || 0 }));
+      return T.models().filter((m) => !m.router).map(({ name }) => ({ name, rating: name in score ? Math.round(score[name]) : null, won: won[name] || 0, lost: lost[name] || 0 }));
     }
     const TH = 'flex w-full cursor-pointer gap-1 items-center px-1.5 py-0.5', LIFT = "cursor-pointer [&>td]:transition-colors hover:[&>td]:bg-base-1000/[0.035] dark:hover:[&>td]:bg-base-0/[0.045] [&>td:first-child]:rounded-s-lg [&>td:last-child]:rounded-e-lg", NONE = 'flex min-h-20 items-center justify-center px-4 text-center text-xs text-base-500 dark:text-base-400';
     const order = (view, by, down) => { const all = st.page.order = st.page.order || {}; return all[view] = all[view] || { by, down }; };

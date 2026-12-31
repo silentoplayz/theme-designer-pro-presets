@@ -274,7 +274,7 @@
       css: {
         'theme-vars': `:root {\n${varLines}\n}`,
         'theme-through': opts.transparent || opts.canvasScript
-          ? `${opts.transparent ? 'body { background: transparent !important; }\n' : ''}.app, main, main nav { background: transparent !important; }\n.set-panel { background: transparent; }` : '',
+          ? `${opts.transparent ? 'body { background: transparent !important; }\n' : ''}.app, main, main nav, :is(main, .set-panel) .sticky.bg-base-0 { background: transparent !important; }\n.set-panel { background: transparent; }` : '',
         'theme-surfaces': opts.surfaces || '',
         'theme-gradient': gradientCss(opts.gradient),
         'theme-customCss': String(opts.customCSS || ''),
@@ -1373,15 +1373,18 @@ ${DRAW.script()}
     REPLIES.forEach(function (r, i) { if (r.q === q) at = i; });
     // The last topic fits everything
     var body = at >= 0 ? REPLIES[at].body : TOPICS.filter(function (t) { return new RegExp('\\\\b(' + t.words + ')', 'i').test(q.replace(/^> .*$/gm, '')); })[0].body;
+    // A router model sends the question on, and has answers of its own (mock/search.js, contents/routers/)
+    var pages = window.__tdpPages, routed = pages && pages.route && !files ? pages.route(model || 'Preview Model', q, at >= 0) : null;
+    if (routed && routed.text) body = draw.markdown(routed.text);
     // Tools, skills and the like that are on (mock/tool-use.js): plan.before(n) is n of its calls done and one that runs
     var use = !files && window.__tdpPages && window.__tdpPages.toolUse, plan = use ? use.plan(q, opts || {}) : null;
     if (plan) body = plan.body + (plan.whole && at < 0 ? '' : body);
-    if (model) body = body.replace(/>Preview Model</, '>' + escText(model) + '<');
+    if (model && !routed) body = body.replace(/>Preview Model</, '>' + escText(model) + '<');
     if (files) body = '<p>I can\\'t look into attachments: this is a mock, and yours never left your browser. In Open WebUI the model would read them now.</p>' + body;
     if (!opts || !opts.again) list.insertAdjacentHTML('beforeend', user(said(q), asked > 0));
     if (files) list.lastElementChild.querySelector('.bubble-row').insertAdjacentHTML('beforebegin', files);
     if (!q) list.lastElementChild.querySelector('.bubble-row').remove();
-    var fups = pref('Follow-Up Auto-Generation', true) ? nextFollowUps(at < 0 ? asked * 3 : at, list) : [];
+    var fups = pref('Follow-Up Auto-Generation', true) ? (routed && routed.next ? routed.next.filter(function (next) { return !askedHere(list)[next]; }) : nextFollowUps(at < 0 ? asked * 3 : at, list)) : [];
     var promptTokens = Math.ceil(contextNow(list).chars / 4);
     var tokens = Math.ceil(textLength(body) / 4);
     var speed = 92 + Math.random() * 24;
@@ -1389,7 +1392,8 @@ ${DRAW.script()}
       's | Eval Count: ' + tokens + ' | Session: ' + (promptTokens + tokens) + ' tokens';
     function reply(stats, body, fups, done) {
       var html = plan ? aiMulti([{ stats: stats, body: body, fups: fups, before: plan.before(done === undefined ? plan.steps + 1 : done), after: body ? plan.after : '' }]) : ai(stats, body, fups);
-      return model ? html.replace(/(class="ai-model[^>]*>)[^<]*/, function (all, tag) { return tag + escText(model); }) : html;
+      if (model) html = html.replace(/(class="ai-model[^>]*>)[^<]*/, function (all, tag) { return tag + escText(model); });
+      return routed ? draw.routed(html, routed) : html;
     }
     function store(html) {
       chat.html = html;
@@ -2762,7 +2766,21 @@ ${DRAW.script()}
 <script>
 ${PAGES.script()}
 </script>
+${opts.ownWheel ? `<style>html { overscroll-behavior: contain; }</style>
 <script>
+// Beside the Studio's controls the wheel belongs to the mock: at the end of a list,
+// or over what doesn't scroll, the page around it stays where it is
+window.addEventListener('wheel', function (e) {
+  if (e.defaultPrevented || e.ctrlKey) return;
+  for (var el = e.target; el && el.nodeType === 1; el = el.parentElement) {
+    var style = getComputedStyle(el), can = function (way, by, at, most) { return by && /auto|scroll/.test(way) && most > 1 && (by < 0 ? at > 0.5 : at < most - 1); };
+    var x = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, y = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+    if (can(style.overflowY, y, el.scrollTop, el.scrollHeight - el.clientHeight) || can(style.overflowX, x, Math.abs(el.scrollLeft), el.scrollWidth - el.clientWidth)) return;
+  }
+  e.preventDefault();
+}, { passive: false });
+</script>
+` : ''}<script>
 try { parent.postMessage({ __tdpPreview: true, kind: 'ready' }, '*'); } catch (e) {}
 // The frame before this one goes away once this one is drawn
 requestAnimationFrame(function () { requestAnimationFrame(function () { try { parent.postMessage({ __tdpPreview: true, kind: 'drawn' }, '*'); } catch (e) {} }); });

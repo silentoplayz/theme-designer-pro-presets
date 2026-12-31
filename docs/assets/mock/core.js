@@ -583,11 +583,14 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     var BASE_MODELS = [
       { name: 'Preview Model', about: 'Shows your theme on a chat before you install it.' }, { name: 'Preview Model Mini', about: 'The same in fewer words.' },
       { name: 'Reasoning Model' }, { name: 'Vision Model' }, { name: 'Local Model', size: '8B' },
+      { name: 'Embedding Model', about: 'Turns documents into numbers for the search. Nobody chats with it.', hidden: true },
     ].map(function (it) { return Object.assign(it, { id: it.name.toLowerCase().replace(/ /g, '-') }); });
     function models() {
       var said = stores.search || {}, set = (said.values || {}).models || {}, own = ((stores.workspace || {}).items || {}).models || [], order = said.order || [];
+      // Those that send a request on to another model, from Settings > Models
+      var routers = ((said.lists || {}).routers || []).map(function (it) { var v = it.v; return { id: v['Model ID'] || v['Model Name'], name: v['Model Name'], about: v.Description, on: it.on, hidden: it.hidden, router: true }; });
       var place = function (it) { return (order.indexOf(it.id) + 1) || 1e3; };
-      return BASE_MODELS.map(function (it) { return Object.assign({ on: true }, it, set[it.id]); }).concat(own).filter(function (it) { return it.on && !it.hidden; })
+      return BASE_MODELS.map(function (it) { return Object.assign({ on: true }, it, set[it.id]); }).concat(own, routers).filter(function (it) { return it.on && !it.hidden; })
         .sort(function (a, b) { return place(a) - place(b); })
         .map(function (it) { return it.prompts || !(said.suggestions || []).length ? it : Object.assign({}, it, { prompts: said.suggestions.filter(function (p) { return p.text.trim(); }) }); });
     }

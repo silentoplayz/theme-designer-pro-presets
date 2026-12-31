@@ -72,7 +72,16 @@ window.TDPMock.add({
         webhooks: [
           { on: true, v: { Name: 'Help desk', URL: 'https://chat.example.com/hooks/help-desk', 'All events': false, Patterns: ['chat.response_failed', 'config.*'] } },
           { on: true, v: { Name: 'New people', URL: 'https://chat.example.com/hooks/welcome', 'All events': false, Patterns: ['auth.signed_up', 'user.created'] } },
-        ], routers: [],
+        ],
+        // Both use models everybody has access to, since a router alone doesn't give it
+        routers: [
+          { on: true, v: { 'Model Name': 'Auto', 'Model ID': 'auto', Description: 'Picks the model that fits the question.',
+            patterns: [{ text: '\\bcontrast\\b|4\\.5:1', model: 'Color Coach' }, { text: 'theme (is |looks )?(gone|wrong|missing)', model: 'Theme Support' }],
+            conditions: [{ text: 'the person needs help with Theme Designer Pro or with a theme of their own', model: 'Theme Support' }, { text: 'the request needs a plan or several steps of careful thought', model: 'Reasoning Model' }],
+            defaults: [{ text: '', model: 'Preview Model' }], Engine: 'Structured Outputs', 'Scoring model': 'Preview Model Mini', Threshold: 0.6, access: { open: true, people: {} } } },
+          { on: true, v: { 'Model Name': 'Blind Test', 'Model ID': 'blind-test', Description: 'One of three models at random. Rate the answer, and it says which one it was.',
+            patterns: [], conditions: [], defaults: ['Preview Model', 'Reasoning Model', 'Local Model'].map((model) => ({ text: '', model })), Strategy: 'Random', access: { open: false, people: { 'team:design': 'read' } } } },
+        ],
         // None of these is out there, and nothing here connects anywhere. They show up where a real one would:
         // in the tools of the message box, beside it, and in the workspace's knowledge
         connectors: [
@@ -95,6 +104,10 @@ window.TDPMock.add({
         connections: [
           { on: true, v: { URL: 'https://models.example.com/v1', 'API Type': 'Chat Completions' } },
           { on: true, v: { URL: 'http://host.docker.internal:11434', type: 'Ollama' } },
+          // Switched off: a trial that has ended, a server that only runs for tests, and the old one
+          { on: false, v: { URL: 'https://trial.example.com/v1', 'API Type': 'Responses', 'Prefix ID': 'trial', Tags: ['trial'] } },
+          { on: false, v: { URL: 'https://test.example.com/v1', 'API Type': 'Chat Completions', Provider: 'LiteLLM', 'Prefix ID': 'test' } },
+          { on: false, v: { URL: 'http://old-laptop.example.com:11434', type: 'Ollama', Auth: 'None' } },
         ],
         memories: T.contents.memories.map((it) => ({ days: it.days, v: { Memory: it.text, Type: it.type === 'user' ? 'User' : 'Context', Path: it.path } })),
         files: [
@@ -650,7 +663,7 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
       password: (row, value, data) => html`<input type="password" autocomplete="off" class="h-7 w-full ${FIELD}" placeholder="${row.hint}" value="${value}" ${data}>`,
       date: (row, value, data) => html`<input type="date" class="h-7 w-full ${FIELD}" value="${value}" ${data}>`,
       wide: (row, value, data) => selectBox(optionsOf(row), value, data, '', 'w-full'),
-      area: (row, value, data) => html`<textarea rows="${value.includes('\n') ? 6 : row.hint === PROMPT ? 1 : 2}" class="w-full py-1.5 ${FIELD}" placeholder="${row.hint}" ${data}>${value}</textarea>`,
+      area: (row, value, data) => html`<textarea rows="${row.hint === PROMPT ? Math.min(18, value.split('\n').length) : value.includes('\n') ? 6 : 2}" class="w-full py-1.5 ${FIELD}" placeholder="${row.hint}" ${data}>${value}</textarea>`,
     };
     function rowHtml(row, values) {
       if (row.block) return BLOCKS[row.block]();
@@ -870,7 +883,7 @@ Advanced ~ fold
       const list = LISTS[d.list], scope = list?.scope?.(d.draft) || 'form:' + d.list;
       return frame('w-[30rem] rounded-3xl', list ? d.at === null ? list.add : list.edit : 'Manage', html`<div class="flex flex-col w-full px-4 pb-4 pt-0.5 dark:text-base-200"><div class="flex flex-col gap-2" data-scope="${scope}">${list?.body ? list.body(d.draft) : visible(ROWS[scope], d.draft).map((row) => formRow(row, d.draft))}</div><div class="flex justify-between items-center pt-4"><div>${list && d.at !== null && button('remove', 'Delete')}</div>${button('keep', d.list === 'variables' ? 'Done' : 'Save', MAIN, missing(d) && 'disabled')}</div></div>`, list?.access && T.accessButton());
     };
-    function openForm(list, at, draft) { open({ type: 'form', list, at, on: at === null || S.lists[list][at].on, draft: draft || (at === null ? {} : copyOf(S.lists[list][at].v)) }); }
+    function openForm(list, at, draft) { open({ type: 'form', list, at, on: at === null || S.lists[list][at].on, draft: draft || (at === null ? {} : copyOf({ access: S.lists[list][at].access, ...S.lists[list][at].v })) }); }
     function itemRow(name, it, i) {
       const list = LISTS[name], told = list.told?.(it.v).join(' - ');
       return html`<div class="group/setting-row flex w-full gap-2 items-center text-xs">${name === 'connections' && html`<img src="${window.__tdpChat.logo}" alt="" class="size-5 shrink-0 rounded-md object-cover">`}<div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5 ${it.on ? '' : 'opacity-50'}"><button type="button" class="min-w-0 max-w-full truncate text-start text-base-800 dark:text-base-200" data-do="edit:${name}:${i}">${list.name(it.v)}</button>${list.pills?.(it.v).map((text) => html`<span class="${PILL}">${text}</span>`)}${told && html`<span class="min-w-0 truncate text-base-500">- ${told}</span>`}</div>${iconButton(`edit:${name}:${i}`, 'Configure', 'settings')}${T.toggle(it.on, it.on ? 'Enabled' : 'Disabled', html`data-do="onOff:${name}:${i}"`)}</div>`;
@@ -887,8 +900,25 @@ Advanced ~ fold
       const isOpen = S.folds.includes(name);
       return html`<div><button type="button" class="flex w-full items-center justify-between gap-3 rounded-md py-1.5 text-start text-xs font-normal text-base-600 dark:text-base-400" data-do="fold:${name}" aria-expanded="${String(isOpen)}"><span class="underline decoration-dotted decoration-base-400/70 underline-offset-4 dark:decoration-base-500" data-tip="${about}">${label}</span><span class="flex min-w-0 items-center gap-2"><span class="truncate text-base-900 dark:text-base-100">${says}</span>${chevron}</span></button>${isOpen && html`<div class="pb-2 ps-3 pt-1">${body()}</div>`}</div>`;
     };
+    // T.route('Auto', question, isKnown, not): who a router model sends a question to, as utils/router_models.py does it:
+    // patterns, then conditions, then the defaults. What it says is in contents/routers/. No model scores the conditions
+    // here, so one fits if an answer of its model is made for the question. `not` is who shouldn't answer again.
+    // Patterns look at the question alone, or a chat that said "contrast" once would never leave the Color Coach
+    T.route = (name, q, isKnown, not) => {
+      const it = S.lists.routers.find((one) => one.on && one.v['Model Name'] === name);
+      if (!it) return null;
+      const { patterns = [], conditions = [], defaults = [], Strategy } = it.v, own = (T.contents.routers.find((one) => one.name === name) || { answers: [] }).answers;
+      const fits = (one) => one.asked === q || Boolean(one.words) && new RegExp(`\\b(${one.words})(?!\\w)`, 'i').test(q);
+      const matches = ({ text }) => { try { return Boolean(text) && new RegExp(text, 'i').test(q); } catch (e) { return false; } };  // one that is no pattern yet
+      const rule = patterns.find(matches) || conditions.find((one) => own.some((said) => said.model === one.model && fits(said)) || isKnown && /Theme Designer Pro/.test(one.text));
+      const random = !rule && Strategy === 'Random' && defaults.length > 1, pool = random && defaults.some((one) => one.model !== not) ? defaults.filter((one) => one.model !== not) : defaults;
+      const model = (rule || pool[random ? Math.floor(Math.random() * pool.length) : 0] || {}).model;
+      if (!model) return null;
+      const mine = own.filter((one) => one.model === model), said = mine.find((one) => one.asked === q) || !isKnown && (mine.find(fits) || mine.find((one) => !one.asked && !one.words));
+      return { model, random, ...(said && { text: said.text, next: said.next }) };
+    };
     function routerForm(v) {
-      const names = T.models().map((it) => it.name), field = (key, hint, more = '') => html`<input type="text" class="${BARE} ${more}" placeholder="${hint}" aria-label="${hint}" data-key="${key}" value="${v[key] || ''}">`;
+      const names = T.models().filter((it) => !it.router).map((it) => it.name), field = (key, hint, more = '') => html`<input type="text" class="${BARE} ${more}" placeholder="${hint}" aria-label="${hint}" data-key="${key}" value="${v[key] || ''}">`;
       const small = (act, label, name, off) => html`<button type="button" class="shrink-0 rounded p-0.5 text-base-400 transition hover:text-base-700 disabled:opacity-30 dark:hover:text-base-200" aria-label="${label}" data-do="${act}" ${off && 'disabled'}>${icon(name, 'size-3')}</button>`;
       const routes = (name, hint, add, moves) => html`<div class="flex flex-col gap-1.5">${listOf(name).map((it, i, all) => html`<div class="flex items-center gap-1.5">${plainSelect(['Select a model', ...names], it.model || 'Select a model', html`aria-label="Select a model" data-item="${name}:${i}:model"`, `text-xs ${hint ? 'w-32 shrink-0' : 'min-w-0 flex-1'}`)}${hint && html`<input type="text" class="min-w-0 flex-1 bg-transparent text-xs outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="${hint}" aria-label="${hint}" data-item="${name}:${i}:text" value="${it.text}">`}${moves && small(`moveItem:${name}:${i}:-1`, 'Move up', 'up', !i)}${moves && small(`moveItem:${name}:${i}:1`, 'Move down', 'down', i === all.length - 1)}${small(`dropItem:${name}:${i}`, 'Remove', 'minus')}</div>`)}<button type="button" class="flex w-fit items-center gap-1 text-xs text-base-500 transition hover:text-base-700 dark:hover:text-base-200" data-do="addItem:${name}">${icon('plus', 'size-3')}${add}</button></div>`;
       const count = (name) => (listOf(name).length ? String(listOf(name).length) : 'None'), defaults = listOf('defaults');
@@ -928,14 +958,15 @@ ${listOf('conditions').length > 0 && inner('router:Scoring', 'Condition Scoring'
     const GROW = 'block min-h-5 max-h-40 min-w-0 w-full resize-none bg-transparent text-[0.8125rem] leading-5 outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700 [field-sizing:content]';
     const entry = (name, i, key, hint) => html`<textarea rows="1" class="${GROW} text-base-700 dark:text-base-200" placeholder="${hint}" aria-label="${hint}" data-entry="${name}:${i}:${key}">${S.lists[name][i][key]}</textarea>`;
     const deleteEntry = (name, i) => html`<button type="button" class="flex size-6 shrink-0 items-center justify-center text-base-400 hover:text-base-700 dark:text-base-600 dark:hover:text-base-300" aria-label="Delete" data-do="dropEntry:${name}:${i}">${icon('xmark', 'size-3.5')}</button>`;
-    const allModels = () => [...T.baseModels.map(({ id, name, about }) => ({ id, name, about, connected: true, on: true, open: true, ...valuesOf('models')[id] })), ...workspace.models];
+    const allModels = () => [...T.baseModels.map(({ id, name, about, hidden }) => ({ id, name, about, connected: true, on: true, open: true, hidden, ...valuesOf('models')[id] })), ...workspace.models,
+      ...S.lists.routers.map((it) => ({ id: it.v['Model ID'] || it.v['Model Name'], name: it.v['Model Name'], about: it.v.Description, on: it.on, hidden: it.hidden, access: it.v.access ||= { open: false, people: {} }, router: it }))];
     const isPublic = (it) => (it.connected ? it.open : it.access.open) === true;
     let chosenOnes = [], lastPick = '';
     const orderNow = () => S.sorting || S.order;
     const placed = (list, order) => list.map((it, i) => [order.includes(it.id) ? order.indexOf(it.id) : order.length + i, it]).sort((a, b) => a[0] - b[0]).map(([, it]) => it);
     // Every filter is a line of `label: choices`, each choice with what it lets through
     const MODEL_FILTERS = {
-      Source: { 'Base Models': (it) => it.connected, 'Workspace Models': (it) => !it.connected },
+      Source: { 'Base Models': (it) => it.connected, 'Workspace Models': (it) => !it.connected && !it.router, 'Router Models': (it) => !!it.router },
       Status: { Enabled: (it) => it.on, Disabled: (it) => !it.on },
       Visibility: { Visible: (it) => !it.hidden, Hidden: (it) => !!it.hidden },
       Access: { Public: isPublic, Private: (it) => !isPublic(it) },
@@ -1099,7 +1130,7 @@ ${inner('me:Features', 'Features', 'Choose which features are available for this
       translations: () => html`<div class="space-y-1.5"><div class="flex min-h-7 items-center justify-between gap-2"><div class="${NAME}">UI Translations</div>${iconButton('addEntry:translations', 'Add translation', 'plus', PLAIN_PLUS)}</div><div class="${NOTE}">Replace interface text for everyone, per language. Use the original English text as the key.</div><div class="flex flex-col gap-1.5">${S.lists.translations.map((_, i) => html`<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.5rem] items-center gap-2 rounded-lg border border-base-100/40 px-2 py-1 transition focus-within:border-blue-400 dark:border-base-850/50 dark:focus-within:border-blue-500">${entry('translations', i, 'key', 'Key')}${entry('translations', i, 'text', 'Value')}${deleteEntry('translations', i)}</div>`)}</div></div>`,
       connections: () => html`<div class="flex flex-col gap-2">${searchRow('Search', html`${filterButton('wireFilter', S.wires)}${iconButton('add:connections', 'Add Connection', 'plus', ROUND)}`)}${wiresNow().map(([it, i]) => itemRow('connections', it, i))}${!wiresNow().length && none('No connections found')}</div>`,
       ...Object.fromEntries(['webhooks', 'connectors', 'machines', 'sources', 'images', 'videos', 'variables', 'targets'].map((name) => [name, () => listBlock(name)])),
-      routers: () => html`<div class="flex items-center gap-1"><div class="min-w-0 flex-1">${inner('models:Routers', 'Router Models', LISTS.routers.about, '', () => (S.lists.routers.length ? S.lists.routers.map((it, i) => itemRow('routers', it, i)) : html`<div class="py-1 ${NOTE}">${LISTS.routers.none}</div>`))}</div>${iconButton('add:routers', 'Add Router Model', 'plus', PLUS)}</div>`,
+      routers: () => html`<div class="flex items-start gap-1"><div class="min-w-0 flex-1">${inner('models:Routers', 'Router Models', LISTS.routers.about, '', () => (S.lists.routers.length ? S.lists.routers.map((it, i) => html`<button type="button" class="flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start text-xs font-normal transition hover:bg-base-1000/5 dark:hover:bg-base-0/5" data-do="edit:routers:${i}"><img src="${window.__tdpChat.logo}" alt="" class="size-4 shrink-0 rounded object-cover"><span class="truncate text-base-900 dark:text-base-100">${it.v['Model Name']}</span><span class="ms-auto shrink-0 truncate text-base-500 dark:text-base-400">${it.v['Model ID'] || ''}</span></button>`) : html`<div class="py-1 ${NOTE}">${LISTS.routers.none}</div>`))}</div><div class="mt-0.5">${iconButton('add:routers', 'Add Router Model', 'plus', PLUS)}</div></div>`,
       apps: () => (T.apps ? T.apps.block() : ''),
       taskParams: () => html`<div data-params-of="tasks">${T.params(S.params.tasks ||= {}, 'grid')}</div>`,
       myParams: () => html`<div data-params-of="me">${T.params(S.params.me, 'grid')}</div>`,
@@ -1188,7 +1219,8 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     const SURE = 'This action cannot be undone. Do you wish to continue?';
     const model = (id) => allModels().find((it) => it.id === id);
     function changeModel(it, change) {
-      if (it.connected) valuesOf('models')[it.id] = { ...valuesOf('models')[it.id], ...change }; else Object.assign(it, change);
+      if (it.router) Object.assign(it.router, change);
+      else if (it.connected) valuesOf('models')[it.id] = { ...valuesOf('models')[it.id], ...change }; else Object.assign(it, change);
       window.dispatchEvent(new Event('tdp:models'));
     }
     // A copy in the workspace, open in its editor
@@ -1285,6 +1317,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
         if (missing(S.dialog)) return;
         const on = S.dialog.on !== false;
         if (i === null) S.lists[list].push({ on, v: draft }); else Object.assign(S.lists[list][i], { v: draft, on }, list === 'memories' && { days: 0 });
+        if (list === 'routers') window.dispatchEvent(new Event('tdp:models'));
         T.closeModal();
         repaint();
         const says = (i === null && f.made) || (draft.type === 'Ollama' ? 'Ollama API settings updated' : f.saved);
@@ -1292,7 +1325,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       },
       remove() {
         const { list, at: i } = S.dialog;
-        ask('Confirm your action', LISTS[list].sure || SURE, () => { S.lists[list].splice(i, 1); repaint(); if (LISTS[list].deleted) T.toast(LISTS[list].deleted); }, 'Delete');
+        ask('Confirm your action', LISTS[list].sure || SURE, () => { S.lists[list].splice(i, 1); if (list === 'routers') window.dispatchEvent(new Event('tdp:models')); repaint(); if (LISTS[list].deleted) T.toast(LISTS[list].deleted); }, 'Delete');
       },
       addEntry(name) {
         if (name === 'banners' && S.lists.banners.length && !S.lists.banners.at(-1).text.trim()) return;
@@ -1365,6 +1398,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       openModel(id, hit, e) {
         if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.shiftKey || chosenOnes.length)) return DO.pickModel(id, hit, e);
         lastPick = id;
+        if (model(id).router) return openForm('routers', S.lists.routers.indexOf(model(id).router));
         S.editing = { id, draft: copyOf(model(id)) };
         S.editing.draft.access ||= { open: S.editing.draft.open, people: {} };
         repaint();
@@ -1402,23 +1436,24 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
         { label: 'Enable All', icon: 'check-circle', run: () => changeModels({ on: true }) }, { label: 'Disable All', icon: 'minus', run: () => changeModels({ on: false }) }, '-',
         { label: 'Show All', icon: 'eye', run: () => changeModels({ hidden: false }, 'All models are now visible') }, { label: 'Hide All', icon: 'eye-off', run: () => changeModels({ hidden: true }, 'All models are now hidden') }]),
       modelMenu(id, hit) {
-        const it = model(id), isOpen = isPublic(it), chosen = S.selected.includes(id), pinned = S.pinned.includes(id);
+        const it = model(id), given = it.connected || it.router, isOpen = isPublic(it), chosen = S.selected.includes(id), pinned = S.pinned.includes(id);
         const swap = (key) => () => { const had = S[key].includes(id); S[key] = had ? S[key].filter((other) => other !== id) : [...S[key], id]; repaint(); T.toast(`Model ${had ? 'removed from' : 'added to'} ${key} models`); };
-        const remove = () => T.confirm(it.connected ? 'Reset' : 'Delete', it.connected ? 'This will reset the saved settings for this base model to their defaults. The model will remain available.' : `Are you sure you want to delete ${it.name}?`, () => {
-          if (it.connected) delete valuesOf('models')[id]; else workspace.models.splice(workspace.models.indexOf(it), 1);
+        const remove = () => T.confirm(given ? 'Reset' : 'Delete', given ? 'This will reset the saved settings for this base model to their defaults. The model will remain available.' : `Are you sure you want to delete ${it.name}?`, () => {
+          if (it.router) { Object.assign(it.router, { on: true, hidden: false }); it.access.open = false; it.access.people = {}; }
+          else if (it.connected) delete valuesOf('models')[id]; else workspace.models.splice(workspace.models.indexOf(it), 1);
           window.dispatchEvent(new Event('tdp:models'));
           repaint();
-          T.toast(it.connected ? 'Model reset successfully' : `Deleted ${id}`);
-        }, null, it.connected ? 'Reset' : 'Delete');
+          T.toast(given ? 'Model reset successfully' : `Deleted ${id}`);
+        }, null, given ? 'Reset' : 'Delete');
         T.menu(hit, [
-          { label: it.connected ? 'Reset' : 'Delete', icon: 'trash', run: remove },
+          { label: given ? 'Reset' : 'Delete', icon: 'trash', run: remove },
           { label: it.hidden ? 'Show Model' : 'Hide Model', icon: it.hidden ? 'eye' : 'eye-off', run() { changeModel(it, { hidden: !it.hidden }); repaint(); T.toast(`Model ${id} is now ${it.hidden ? 'visible' : 'hidden'}`); } },
           { label: chosen ? 'Remove Selected Model' : 'Set as Selected Model', icon: 'check', run: swap('selected') },
           { label: pinned ? 'Remove Pinned Model' : 'Set as Pinned Model', icon: pinned ? 'p-unpin' : 'pin', run: swap('pinned') },
           { label: isOpen ? 'Make Private' : 'Make Public', icon: isOpen ? 'lock' : 'globe', run() { setOpen(it, !isOpen); repaint(); T.toast(`Model is now ${isOpen ? 'private' : 'public'}`); } },
-          ...(it.connected ? [] : [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: it.pinned ? 'p-unpin' : 'pin', run() { changeModel(it, { pinned: !it.pinned }); repaint(); } }]),
+          ...(given ? [] : [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: it.pinned ? 'p-unpin' : 'pin', run() { changeModel(it, { pinned: !it.pinned }); repaint(); } }]),
           { label: 'Copy Link', icon: 'link', run: () => T.copy('/?model=' + id, 'Copied link to clipboard') },
-          ...(it.on ? [{ label: 'Clone', icon: 'copy', run: () => cloneModel(it) }] : []), { label: 'Export', icon: 'download', run: () => T.exportModels([it], it.id) }]);
+          ...(it.on && !it.router ? [{ label: 'Clone', icon: 'copy', run: () => cloneModel(it) }] : []), { label: 'Export', icon: 'download', run: () => T.exportModels([it], it.id) }]);
       },
 
       save(name) {
@@ -2284,6 +2319,8 @@ Toggle Mute ~ !M ~ Mute or unmute your microphone. Only active during Voice Mode
 {groups}
 `;
     TABLE.trim().split(/^== /m).filter(Boolean).forEach((text) => { const name = text.slice(0, text.indexOf('\n')); ROWS[name] = parse(name, text.slice(name.length)); });
+    // The team has written prompts of its own for the System Model
+    ROWS['a:System Model'].forEach((row) => { if (row.hint === PROMPT) row.value = T.contents.systemPrompts[row.label] || ''; });
     // The defaults an admin sets for everyone are the same rows again, from Display on
     ROWS.defaults = ROWS['p:Preferences'].filter((row) => row.section !== 'Theme & Language' && row.type !== 'scale').map((row) => ({ ...row, page: 'defaults', more: '' }));
     // Whether a page has a setting of that name, for the search above the list of pages

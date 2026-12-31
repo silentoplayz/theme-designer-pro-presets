@@ -246,6 +246,13 @@
       `<div class="buttons flex items-center justify-start overflow-x-auto whitespace-nowrap text-base-600/80 dark:text-base-500/70 mt-0.5 [&>*]:shrink-0">${pager(0, 1)}${messageButton('edit', 'Edit')}${messageButton('copy', 'Copy')}${messageButton('speak', 'Read Aloud', 'aria-pressed="false"')}${messageButton('info', 'Info', '', usage(v.stats))}${messageButton('fork', 'Fork chat')}${messageButton('good', 'Good Response', 'aria-pressed="false"')}${messageButton('bad', 'Bad Response', 'aria-pressed="false"')}${messageButton('resume', 'Continue Response')}${messageButton('regenerate', 'Regenerate', 'aria-haspopup="menu"')}${messageButton('remove', 'Delete')}${time()}</div>` +
       followUps(v.fups);
   }
+  // A reply that a router model sent on: who gave it stands beside its name (ResponseMessage.svelte). One picked at random
+  // keeps it to itself until it is rated
+  function routed(html, to) {
+    const name = esc(to.model);
+    html = html.replace('<div class="branch"', () => `<div class="branch" data-routed="${name}"${to.random ? ' data-random' : ''}`);
+    return to.random ? html : html.replace(/(class="ai-model[^>]*>[^<]*<\/span>)/, (tag) => `${tag}<span class="truncate text-base-500" data-sent-to>${name}</span>`);
+  }
   function aiRowMulti(versions) {
     const n = versions.length;
     return row(false, `<div class="flex w-full" id="${messageId()}"><div class="shrink-0 ltr:mr-2 rtl:ml-2 hidden @lg:flex mt-0.5"><img aria-hidden="true" src="${LOGO}" class="size-6 assistant-message-profile-image rounded-lg! object-cover rounded-2xl" alt="profile" draggable="false"></div><div class="flex-auto w-0 ps-1 relative"><h3 class="self-center text-[0.90625rem] font-normal line-clamp-1 flex gap-1 items-center"><span id="response-message-model-name" class="ai-model line-clamp-1 text-base-1000 dark:text-base-0">Preview Model</span></h3><div class="branches">` +
@@ -255,7 +262,7 @@
   function aiRow(stats, body, fups, t) { return aiRowMulti([{ stats, body, fups, thought: t }]); }
   // MultiResponseMessages.svelte: the replies of several models to one question, [{ model, ...what aiVersion takes }]
   function aiSideBySide(replies) {
-    const card = (it, i) => `<div role="group" tabindex="0" aria-label="${esc(it.model)}" class="side-card group snap-center w-full max-w-full transition-all m-1 border p-5 rounded-2xl min-w-80"${i ? '' : ' aria-current="true"'}>${aiRowMulti([it]).replace(/^<div[^>]*>|<\/div>$/g, '').replace(/(class="ai-model[^>]*>)[^<]*/, (all, tag) => tag + esc(it.model))}</div>`;
+    const card = (it, i) => `<div role="group" tabindex="0" aria-label="${esc(it.model)}" class="side-card group snap-center w-full max-w-full transition-all m-1 border p-5 rounded-2xl min-w-80"${i ? '' : ' aria-current="true"'}>${((made) => (it.routed ? routed(made, it.routed) : made))(aiRowMulti([it]).replace(/^<div[^>]*>|<\/div>$/g, '').replace(/(class="ai-model[^>]*>)[^<]*/, (all, tag) => tag + esc(it.model)))}</div>`;
     return row(false, `<div class="side-tabs w-full"><div class="flex w-full mb-4.5 border-b border-base-200 dark:border-base-850"><div class="flex gap-2 scrollbar-none overflow-x-auto w-fit text-center font-normal bg-transparent pt-1 text-sm">${replies.map((it, i) => `<button type="button" data-do="side" aria-pressed="${!i}" class="min-w-fit pb-1.5 px-2.5 transition border-b-2"><div class="flex items-center gap-1.5"><div class="-translate-y-[1px]">${esc(it.model)}</div></div></button>`).join('')}</div></div></div>` +
       `<div class="side-cards flex snap-x snap-mandatory overflow-x-auto scrollbar-hidden">${replies.map(card).join('')}</div>` +
       `<div class="flex justify-end"><div class="w-full" data-merged></div><div class="merge shrink-0 text-base-600 dark:text-base-500 mt-1"><button type="button" id="merge-response-button" data-do="merge" data-tip="Merge Responses" data-tip-placement="bottom" aria-label="Merge Responses" class="visible p-1 hover:bg-base-1000/5 dark:hover:bg-base-0/5 rounded-lg dark:hover:text-base-0 hover:text-base-1000 transition">${svg('merge', 'size-5')}</button></div></div>`);
@@ -283,7 +290,7 @@
     }]);
   }
 
-  const drawing = [esc, svg, prose, picture, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, aiRowMulti, aiRow, aiSideBySide, research];
+  const drawing = [esc, svg, prose, picture, marks, markdown, highlight, lineNumbers, codeButton, code, table, chevron, thought, toolCall, toolGroup, subagent, favicon, searched, cite, sourceList, shortTime, dayAndTime, from, time, messageButton, pager, usage, followUps, row, messageId, userVersion, userRow, aiVersion, routed, aiRowMulti, aiRow, aiSideBySide, research];
   let LOGO = '', PICTURES = {};
   window.TDPMock.draw = (logo) => {
     LOGO = logo;
@@ -512,11 +519,16 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         const blocks = [...mainText(shown(row)).children].filter((block) => !block.matches('[data-lead], [data-more]')).map((block) => block.outerHTML);
         const lead = (words) => `<p data-lead>${words}</p>`;
         let body = blocks.join('');
-        if (how === 'again') body = lead(AGAIN[(versions(row).length - 1) % AGAIN.length]) + body;
+        // Written again, a router picks again, and at random it is somebody else
+        const old = shown(row).dataset, before = messageOf(row).previousElementSibling, q = before && before.querySelector('.msg-text') ? before.querySelector('.msg-text').textContent.trim() : '';
+        const to = how === 'again' && 'random' in old && T.route(row.querySelector('.ai-model').textContent, q, false, old.routed);
+        if (to && to.text) body = draw.markdown(to.text);
+        else if (how === 'again') body = lead(AGAIN[(versions(row).length - 1) % AGAIN.length]) + body;
         if (how === 'details') body += DETAILS;
         if (how === 'concise') body = blocks.slice(0, /:\s*<\/p>$/.test(blocks[0]) ? 2 : 1).join('');
         if (how === 'wish') body = lead(`With “${T.esc(wish)}” in mind:`) + body;
-        const text = mainText(addLike(row, body));
+        const made = addLike(row, body), text = mainText(made);
+        if (old.routed) { made.dataset.routed = to ? to.model : old.routed; if ('random' in old) made.dataset.random = ''; }
         text.innerHTML = '';
         write(text, body);
       }
@@ -531,15 +543,18 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       function sideBySide(run, q, opts) {
         const models = asked(opts);
         if (models.length < 2) { run(q, opts); return; }
-        run(q, { ...opts, model: models[0], plain: true });
+        // A router says what its own answer to that question is
+        const sent = models.map((name) => T.route(name, q)), plain = models.find((name, i) => !sent[i]) || models[0];
+        run(q, { ...opts, model: plain, plain: true });
         const list = opts.list || chat.list, whole = document.createElement('div');
         whole.innerHTML = chat.html(keyOf(list));
         const version = shown(whole.lastElementChild), first = mainText(version).innerHTML, blocks = [...mainText(version).children].map((block) => block.outerHTML), prompt = tokensOf(version, 'prompt'), fups = [...version.querySelectorAll('.followup')].map((x) => x.dataset.tip);
         const lead = (words) => `<p data-lead>${words}</p>`, begin = blocks.slice(0, /:\s*<\/p>$/.test(blocks[0]) ? 2 : 1).join('');
-        const bodies = models.map((name, i) => [first, begin + DETAILS, lead('The short version first.') + begin + MORE[0], lead(AGAIN[i % AGAIN.length]) + first][Math.min(i, 3)].split(`>${T.esc(models[0])}<`).join(`>${T.esc(name)}<`));
+        const bodies = models.map((name, i) => [first, begin + DETAILS, lead('The short version first.') + begin + MORE[0], lead(AGAIN[i % AGAIN.length]) + first][Math.min(i, 3)].split(`>${T.esc(plain)}<`).join(`>${T.esc(name)}<`));
+        sent.forEach((to, i) => { if (to && to.text) bodies[i] = draw.markdown(to.text); });
         chat.stop(list);
         list.lastElementChild.remove();
-        list.append(T.el(raw(draw.aiSideBySide(models.map((model, i) => { const n = Math.ceil(bodyOf(bodies[i]).textContent.length / 4); return { model, stats: `Eval Count: ${n} | Session: ${prompt + n} tokens`, body: '', fups }; })))));
+        list.append(T.el(raw(draw.aiSideBySide(models.map((model, i) => { const n = Math.ceil(bodyOf(bodies[i]).textContent.length / 4); return { model, stats: `Eval Count: ${n} | Session: ${prompt + n} tokens`, body: '', fups: sent[i] && sent[i].next || fups, routed: sent[i] }; })))));
         list.scrollTop = list.scrollHeight;
         writeAll([...list.lastElementChild.querySelectorAll('.side-card')].map((card, i) => [card.querySelector('.msg-text'), bodies[i]]));
       }
@@ -699,7 +714,7 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         press(button, true);
         press(other, false);
         // Settings > Analytics > Feedback has it from now on (places.js), and Save adds what is in the form
-        const store = T.stored('feedback'), card = button.closest('.side-card'), named = (el) => el.querySelector('.ai-model').textContent;
+        const store = T.stored('feedback'), card = button.closest('.side-card'), named = (el) => shown(el).dataset.routed || el.querySelector('.ai-model').textContent;
         let entry = (store.list || []).find((it) => it.id === version.dataset.feedback);
         if (!entry && store.list) {
           entry = { id: 'own-' + Date.now().toString(36), user: T.me, model: named(rowOf(button)), siblings: card && [...card.parentElement.children].filter((it) => it !== card).map(named), tags: [], comment: '', reason: '', chat: keyOf(listOf(button)) };
@@ -719,6 +734,11 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
             <div class="mt-2"><textarea rows="3" class="w-full text-sm px-1 py-2 bg-transparent outline-hidden resize-none rounded-xl" placeholder="Feel free to add specific details" aria-label="Feel free to add specific details"></textarea></div>
             <div class="mt-2 gap-1.5 flex justify-between"><div class="flex flex-wrap items-center gap-1" data-tags><button type="button" data-do="tag" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-100 px-2.5 text-xs font-normal text-base-800 transition hover:bg-base-100/70 dark:bg-base-850 dark:text-base-0 dark:hover:bg-base-850/60"><span>+</span><span>Add Tag</span></button></div><button type="button" data-do="rated" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0">Save</button></div></div>`);
           version.querySelector('.chat-assistant ~ .buttons').after(form);
+          if ('random' in version.dataset) {
+            const says = `This response was generated by "${version.dataset.routed}"`;
+            form.prepend(T.el(html`<div class="text-xs font-normal pb-1.5" data-was>${says}</div>`));
+            T.toast(says);
+          }
         }
         form.hidden = false;
         form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

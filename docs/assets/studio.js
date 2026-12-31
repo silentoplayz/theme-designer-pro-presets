@@ -89,7 +89,7 @@
   const viewport = $('studio-viewport');
   // The Themes tab in the preview's Settings changes the same design
   const stage = UI.mockStage(viewport, $('studio-msg'), 'Open WebUI with your theme', {
-    wide: true, fill: true,
+    wide: true, fill: true, ownWheel: true,
     designer: {
       catalog: () => catalog,
       now: () => {

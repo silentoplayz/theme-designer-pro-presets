@@ -511,6 +511,7 @@
         if (old) old.classList.add('is-leaving');
         held = held.filter((data) => data.kind !== 'css');  // it is in this one already
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
+        built.ownWheel = !!o.ownWheel;
         if (o.designer) built.designer = { now: o.designer.now(), lists: mock && mock.settings && mock.settings.tab ? lists() : null };
         const fresh = window.TDPEngine.mountMockFrame(viewport, window.TDPEngine.buildMockSrcdoc(built));
         fresh.setAttribute('title', title || 'Open WebUI preview');

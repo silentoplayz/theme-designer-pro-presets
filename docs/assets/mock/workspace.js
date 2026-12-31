@@ -443,7 +443,7 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       tools: async (it) => ({ id: it.id, name: it.name, content: await codeOf(it), meta: { description: it.about, manifest: header(await codeOf(it)) } }),
     };
     // The models of Settings > Models. One that a connection offers has no base model, only what was changed about it
-    T.exportModels = (list, name = 'models-export') => saveFile(`${name}-${Date.now()}.json`, list.map((it) => (it.connected ? { id: it.id, base_model_id: null, name: it.name, params: {}, meta: { description: it.about || '', profile_image_url: '/static/favicon.png', hidden: Boolean(it.hidden) }, is_active: it.on } : OUT.models(it))));
+    T.exportModels = (list, name = 'models-export') => saveFile(`${name}-${Date.now()}.json`, list.map((it) => (it.connected || it.router ? { id: it.id, base_model_id: null, name: it.name, params: {}, meta: { description: it.about || '', profile_image_url: '/static/favicon.png', hidden: Boolean(it.hidden) }, is_active: it.on } : OUT.models(it))));
     const unheard = () => bad('GitHub didn’t answer, so there is no code to export yet.');
     async function exportItem(kind, it, label) {
       const now = Date.now();

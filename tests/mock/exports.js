@@ -92,7 +92,7 @@ module.exports = {
     const mine = await press('p:Data Controls', 'Export Chats'), rows = await frame.evaluate(() => [...new Set([...document.querySelectorAll('.side-scroll .side-item[data-chat]')].map((x) => x.dataset.chat))].filter((k) => k !== 'new' && !/:/.test(k)).length);
     t.is('all of yours', [/^chat-export-\d+\.json$/.test(mine.name), mine.json.length], [true, rows]);
     const all = await press('a:Database', 'All Chats');
-    t.is('and those of the others', [/^all-chats-export-/.test(all.name), all.json.length], [true, rows + t.contents.shared.length]);
+    t.is('and those of the others', [/^all-chats-export-/.test(all.name), all.json.length], [true, rows + t.contents.shared.length + t.contents.rated.length + await frame.evaluate(() => window.__tdpPages.countedChats().length)]);
     t.is('of several people', new Set(all.json.map((c) => c.user_id)).size > 3, true);
     for (const one of all.json) checkTree(t, one.chat.history, one.title);
     t.is('ids of their own', new Set(all.json.flatMap((c) => [c.id, ...Object.keys(c.chat.history.messages)])).size, all.json.reduce((n, c) => n + 1 + Object.keys(c.chat.history.messages).length, 0));

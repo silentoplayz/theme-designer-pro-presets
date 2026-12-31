@@ -840,7 +840,11 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
     const isNumber = (text) => /^-?\d+(\.\d+)?$/.test(text);
 
     let card = null, cardTimer = 0;
-    const hush = () => { clearTimeout(cardTimer); if (card) card.remove(); card = null; };
+    // Its passage scrolled away, or stands on a tab that isn't shown any more
+    const inSight = new IntersectionObserver((seen) => { if (card && seen.some((one) => one.target === card.over && !one.isIntersecting)) hush(); });
+    const hush = () => { clearTimeout(cardTimer); inSight.disconnect(); if (card) card.remove(); card = null; };
+    document.addEventListener('pointerdown', (e) => { if (card && !card.contains(e.target) && !card.over.contains(e.target)) hush(); }, true);
+    window.addEventListener('blur', () => hush());
     const later = () => { clearTimeout(cardTimer); cardTimer = setTimeout(() => { if (card && !card.held) hush(); }, 200); };
     const day = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     function reveal(over, thread, held) {
@@ -850,6 +854,7 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       card = T.el(html`<div class="owui"><div role="dialog" aria-label="Comment" style="z-index: 10001" class="doc-card fixed w-72 max-w-[calc(100vw-1rem)] max-h-[50vh] overflow-y-auto rounded-2xl bg-base-0 px-3 py-2 text-[0.8125rem] font-normal leading-5 text-base-900 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.55)] ring-1 ring-base-1000/5 dark:bg-base-850 dark:text-base-100 dark:ring-base-0/10"><button type="button" class="absolute end-2 top-2 flex h-5 w-5 items-center justify-center rounded text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300" aria-label="Close comment">${icon('x', 'size-3')}</button>${[thread, ...thread.replies].map((c) => html`<div class="part"><div class="pe-6 text-xs font-medium">${T.who(c.who)}</div><div class="text-[11px] leading-4 text-base-500 dark:text-base-400">${day(c.at)}</div><p class="mt-1.5 whitespace-pre-wrap break-words text-[0.8125rem] leading-5">${c.text}</p></div>`)}</div></div>`);
       Object.assign(card, { over, held });
       document.body.append(card);
+      inSight.observe(over);
       const shape = card.firstElementChild, at = over.getBoundingClientRect(), size = shape.getBoundingClientRect();
       shape.style.left = Math.max(8, Math.min(at.left, innerWidth - size.width - 8)) + 'px';
       shape.style.top = (at.bottom + 6 + size.height < innerHeight ? at.bottom + 6 : Math.max(8, at.top - size.height - 6)) + 'px';
@@ -864,7 +869,6 @@ ${file && size !== null && html`<span class="shrink-0 me-1 text-[0.6875rem] text
       T.on(root, 'mouseout', selector, later);
       T.on(root, 'focusin', selector, over(false));
       T.on(root, 'click', selector, over(true));
-      root.addEventListener('pointerdown', (e) => { if (!e.target.closest(selector)) hush(); });
       root.addEventListener('scroll', hush, true);
     }
     // Escape closes one thing at a time: a card, a name or a cell that is being written, then the window

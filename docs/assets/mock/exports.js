@@ -88,7 +88,7 @@ window.TDPMock.add({
     // The chats in the sidebar, in its order. A folder and a channel can stand in Pinned too
     const mine = () => [...new Set([...document.querySelectorAll('.side-scroll .side-item[data-chat]')].map((row) => row.dataset.chat).filter((key) => key !== 'new' && !key.includes(':') && window.__tdpChats[key]))];
     function modelId(name) {
-      const it = [...T.baseModels, ...((T.stored('workspace').items || {}).models || [])].find((one) => one.name === name);
+      const it = [...T.baseModels, ...((T.stored('workspace').items || {}).models || []), ...T.models()].find((one) => one.name === name);
       return it ? it.id : slug(name);
     }
     // "Dec 31, 9:41 AM" beside a message says no year, and is never in the future
@@ -173,7 +173,7 @@ window.TDPMock.add({
               const name = (card.querySelector('.ai-model') || { textContent: 'Preview Model' }).textContent.trim(), info = version.querySelector('[data-do="info"]');
               const usage = info && Object.fromEntries([...(info.dataset.tip || '').matchAll(/(\w+_tokens): ([\d,]+)/g)].map(([, what, count]) => [what, Number(count.replace(/,/g, ''))]));
               const next = [...version.querySelectorAll('.followup')].map((it) => it.dataset.tip);
-              all[id] = { ...base, ...answerOf(version, id, at), model: modelId(name), modelName: name, modelIdx, done: true, ...(usage && usage.total_tokens ? { usage } : {}), ...(next.length ? { followUps: next } : {}), ...ratingOf(version) };
+              all[id] = { ...base, ...answerOf(version, id, at), model: modelId(name), modelName: name, modelIdx, done: true, ...(usage && usage.total_tokens ? { usage } : {}), ...(next.length ? { followUps: next } : {}), ...ratingOf(version), ...(version.dataset.routed ? { selectedModelId: modelId(version.dataset.routed), strategy: 'random' in version.dataset ? 'random' : null } : {}) };
             }
             if (parentId) all[parentId].childrenIds.push(id);
             made.push({ id, at, on, version });
@@ -203,9 +203,9 @@ window.TDPMock.add({
     }
     // What GET /api/v1/chats/{id} answers. by is whose it is, in the file with everybody's chats
     function chatFile(key, by = 'You') {
-      const row = rowOf(key), history = messages(key, chat().html(key)), path = pathOf(history), id = idOf('chat/' + key), given = [...T.contents.chats, ...T.contents.shared].find((it) => it.key === key);
+      const row = rowOf(key), history = messages(key, chat().html(key)), path = pathOf(history), id = idOf('chat/' + key), given = T.contents.chats.find((it) => it.key === key) || !row && T.theirs(key);
       const title = row ? row.querySelector('.label, input.rename').textContent || chat().title(key) : chat().title(key);
-      const first = path.length ? path[0].timestamp * 1000 : Date.now(), days = row ? Number(row.dataset.days) || 0 : given ? given.days : 0, made = row ? Number(row.dataset.made) || 0 : given ? given.made : 0;
+      const first = path.length ? path[0].timestamp * 1000 : Date.now(), days = row ? Number(row.dataset.days) || 0 : given ? given.days : 0, made = row ? Number(row.dataset.made) || 0 : given ? given.made || given.days : 0;
       const created_at = minutes(first - Math.max(0, made - days) * DAY), updated_at = path.length ? path[path.length - 1].timestamp : created_at;
       const tags = window.__tdpDialogs.tags[key] || [], last = [...path].reverse().find((it) => it.models);
       return {
@@ -392,6 +392,7 @@ window.TDPMock.add({
       }).map(([label, name]) => ['a:Features', label, name]),
       ['a:Features', 'Model Response Mode', 'channels.model_response_mode', lower], ['a:Features', 'Response Watermark', 'ui.watermark', String], ['a:Features', 'Tool Output Limit', 'tools.output_max_chars', number], ['a:Features', 'Automation Code Timeout', 'automations.code_timeout', number],
       ...Object.entries({ 'Title Generation': 'title', 'Follow Up Generation': 'follow_up', 'Tags Generation': 'tags', 'Autocomplete Generation': 'autocomplete' }).map(([label, name]) => ['a:System Model', label, `system_model.${name}.enable`]),
+      ...Object.entries({ 'Title Generation Prompt': 'title', 'Follow Up Generation Prompt': 'follow_up', 'Tags Generation Prompt': 'tags', 'Query Generation Prompt': 'query', 'Autocomplete Generation Prompt': 'autocomplete', 'Image Prompt Generation Prompt': 'image', 'Prompt Template': 'voice', 'Tools Function Calling Prompt': 'tools' }).map(([label, name]) => ['a:System Model', label, `system_model.${name}.prompt_template`, String]),
       ['a:Subagents', 'Enable subagents', 'subagents.enable'],
     ];
     function configFile() {
@@ -432,7 +433,7 @@ window.TDPMock.add({
       all: () => chats('chat-export', mine()),
       archived: () => chats('archived-chat-export', mine().filter((key) => rowOf(key).hasAttribute('data-archived'))),
       folder: (f) => chats(`folder-${f.name}-export`, mine().filter((key) => { const box = rowOf(key).closest('.side-folder'); return box && box.dataset.id === f.id; })),
-      everybody: () => save('all-chats-export', [...mine().map((key) => chatFile(key)), ...T.contents.shared.filter((it) => window.__tdpChats[it.key]).map((it) => chatFile(it.key, it.by))]),
+      everybody: () => save('all-chats-export', [...mine().map((key) => chatFile(key)), ...[...[...T.contents.shared, ...T.contents.rated].map((it) => it.key).filter((key) => !T.isChatGone(key)), ...T.countedChats()].map((key) => [key, T.theirs(key)]).filter(([, it]) => it).map(([key, it]) => chatFile(key, it.by))]),
       users: () => T.saveFile('users.csv', ['id,name,email,role', ...T.stored('places:users').list.map((u) => [idOf('user/' + u.name), u.name, u.email, u.role].map(cell).join(','))].join('\n'), 'text/csv;charset=utf-8;'),
       config: () => save('config', configFile()),
       calendar: (c, events) => T.saveFile(`${c.name}.ics`, calendarFile(c.name, events), 'text/calendar;charset=utf-8'),

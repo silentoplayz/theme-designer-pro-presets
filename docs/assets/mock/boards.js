@@ -39,7 +39,7 @@ window.TDPMock.add({
     minus: '<path d="M6 12H18"></path>',
   }).map(([name, inner]) => ['b-' + name, `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`])),
   css: `
-[data-bar] { max-width: calc(100% - 8.5rem); }
+.canvas-toolbar[data-bar] { max-width: calc(100% - 8.5rem); }
 .board { --dot: color-mix(in oklab, var(--color-base-500) 35%, transparent); --edge: #6b7280; --pick: #3b82f6; --knob: #fff; background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); touch-action: none; user-select: none; -webkit-user-select: none; }
 .board:focus-visible { outline: none !important; }
 .dark .board { --edge: #9ca3af; --knob: #0b0b0b; }

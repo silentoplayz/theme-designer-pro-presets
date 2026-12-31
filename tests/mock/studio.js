@@ -35,6 +35,20 @@ module.exports = {
     t.is('it opens at', seen, ['Sapphire', true]);
     await p.keyboard.press('Escape');
   },
+  async 'the wheel scrolls the mock to its end and never the page around it, which it scrolls over the controls'(t) {
+    const frame = await t.mock(), at = () => t.page.evaluate(() => Math.round(window.scrollY));
+    const box = await t.page.locator('#studio-viewport').boundingBox(), wheel = async (x, y, by) => { await t.page.mouse.move(x, y); for (let i = 0; i < 12; i++) { await t.page.mouse.wheel(0, by); await t.page.waitForTimeout(40); } await t.page.waitForTimeout(400); };
+    const start = await at();
+    await wheel(box.x + box.width / 2, box.y + box.height / 2, 400);
+    t.is('the page', await at(), start);
+    const list = frame.locator('.side-scroll').first(), before = await list.evaluate((e) => e.scrollTop);
+    await wheel(box.x + 60, box.y + box.height / 2, 400);
+    const after = await list.evaluate((e) => [e.scrollTop, e.scrollHeight - e.clientHeight]);
+    if (!(after[0] > before) || after[1] - after[0] > 2) throw new Error('the sidebar is at ' + after);
+    t.is('the page after the sidebar', await at(), start);
+    await wheel(box.x + box.width + 200, box.y + box.height / 2, 300);
+    if (await at() <= start) throw new Error('the page does not scroll over the controls');
+  },
   async 'a link to a gradient opens in the mode it is made for, and those for the mode shown come first in the list'(t) {
     const { gradients } = await t.page.evaluate(() => window.TDPUI.loadCatalog());
     const firsts = () => t.page.locator('#grad-pick [data-file]').evaluateAll((all) => all.map((b) => b.dataset.file));
