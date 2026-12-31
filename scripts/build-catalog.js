@@ -114,6 +114,7 @@ function buildThemes() {
         h: m.h,
         c: m.c,
         l: m.l,
+        hasPalette: m.paletteEnabled !== false,
         hasCSS: !!(m.customCSS && m.customCssEnabled),
         hasFX: !!(m.canvasScript && m.canvasEnabled),
         hasGradient: !!(m.gradientEnabled && m.gradientStops && m.gradientStops.length > 0),

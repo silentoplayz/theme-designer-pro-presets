@@ -12,6 +12,22 @@ The designer has a new layout that uses the whole window. Your themes, gallery a
 - **The Core Palette tab has a new design.** The twelve steps are large color fields, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
 - **The Gradient tab shows the gradient beside its settings,** in a large preview that turns with the direction. Before, it was a thin strip and you had to scroll. A long list of colors scrolls in itself, so the sliders and buttons stay in view.
 - **Animated gradients really move.** Until now a gradient swayed a little to one side and back. Now there are four motions that loop without turning back: **Drift** lets the colors wander, **Flow** streams them across the page, **Spin** turns them round, and **Breathe** lets them swell and shrink. With them come Duration, Range and Reverse, and the preview moves too. Themes and presets that were animated before drift now, a third as fast as they swayed. For people whose system asks for less motion, the gradient stands still.
+- **Canvas FX has new gallery cards.** Each shows its animation in the colors of the mode on screen, and plays it while you point at it, with what the script says about itself below. For that the script runs in a sealed frame, without network or sign-in. A script that needs the page itself has no picture.
+- **Style Overrides has new gallery cards.** Each shows its first rules, the colors in it, and the parts of Open WebUI it changes.
+- **A panel beside each editor.** In Canvas FX it holds the Animation Settings, which are now always open. In Style Overrides it lists the parts of Open WebUI: a click adds a rule for one, or goes to the rule you have. The editors are narrower for it, and in a small window the panel is below.
+- **A palette step shows its lock at once.** It was locked as soon as you changed its color, but showed so only after the next change, like a moved slider.
+- **The hex code of an accent copies on click,** like those of the palette's steps.
+- **Hue, Chroma, Lightness, Randomize and Extract are off while every palette step is locked,** since they would change no step. They say why when you point at them, and so does the line above the steps. Unlock a step to use them again.
+- **The Docs use the whole window.** All sections are listed on the left, below the search, and the one you pick is on the right. **Export All Backups** and **Factory Reset** are always in view at the top, each with a short explanation and a link to more, instead of at the very end.
+- **A table in section 26 of the Docs** shows what a backup holds and what it doesn't, for the export and for a copy of the server folder.
+- **More tables in the Docs, in place of long text:** what each reset clears, Live next to Draft, the instance theme next to a personal one, the Canvas FX badges, dropped files, theme updates, the addresses, proxy settings and Redis. The gradient presets and the palette's steps show their real colors.
+- **The code in the Docs is colored** and larger, in Dark and Light.
+- **One Minify switch for CSS and JSON.** The three JSON windows had a Collapse button that did the same as Minify in the CSS window. Now all four have the switch.
+- **From and To line up in the sync and update dialogs,** also where a switch stands below other changes.
+- **Reset All asks as soon as a palette step is locked.** You choose whether locked steps keep their colors or go back to the defaults too. With every step locked you can also take off only the locks. Until now it left locked steps alone without saying so.
+- **Text Contrast says what it measures against:** WCAG 2.2, text contrast, with the ratios that AA and AAA need.
+- **Remove on installed community themes.** It takes a theme out of your gallery again, after a question. If you're using the theme, it stays on.
+- **A Palette filter in the Theme Gallery.** It finds the themes that have their color palette on. Community Themes says so on its cards too.
 - **Surfaces shows its layers in two columns.**
 - **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
 - **The CSS and Canvas FX editors grow with your code**, up to about half of the tab, or more where the presets leave room.

@@ -283,18 +283,18 @@ braces in a string and a comment, a theme saved without sections:
 none
 
 #=# [I-088] the card of a Canvas FX script that mentions document
-"const t = document.title;" -> "2D · Main thread"
-"// no document here" -> "2D · Worker"
-"const a = 1; // no document here" -> "2D · Worker"
-"const a = 1;// no document here" -> "2D · Main thread"
-"/* no document here */" -> "2D · Worker"
-"/* no\n   document\n   here */" -> "2D · Worker"
-"const s = 'document';" -> "2D · Main thread"
-"const u = 'https://x.test/document';" -> "2D · Main thread"
-"const has = typeof document !== 'undefined';" -> "2D · Main thread"
-"const documents = 1;" -> "2D · Worker"
-"const mydocument = 1;" -> "2D · Worker"
-"// first\nconst t = document.title;" -> "2D · Main thread"
+"const t = document.title;" -> "Main thread"
+"// no document here" -> ""
+"const a = 1; // no document here" -> ""
+"const a = 1;// no document here" -> "Main thread"
+"/* no document here */" -> ""
+"/* no\n   document\n   here */" -> ""
+"const s = 'document';" -> "Main thread"
+"const u = 'https://x.test/document';" -> "Main thread"
+"const has = typeof document !== 'undefined';" -> "Main thread"
+"const documents = 1;" -> ""
+"const mydocument = 1;" -> ""
+"// first\nconst t = document.title;" -> "Main thread"
 
 #=# [I-088] where a Canvas FX script that mentions document runs
 "const t = document.title;" -> "on the page"
@@ -319,10 +319,10 @@ none
 "a script that uses document" -> "one without" -> "Main Thread (Fallback)"
 
 #=# [I-089] the card of an isolated Canvas FX script
-"/* tdp:isolated */\nonmessage = () => {};" -> "2D · Isolated · 2 lines"
-"/* tdp:isolated */\ndocument.title;" -> "2D · Isolated · 2 lines"
-" /* tdp:isolated */\nonmessage = () => {};" -> "2D · Worker · 2 lines"
-"// tdp:isolated\nonmessage = () => {};" -> "2D · Worker · 2 lines"
+"/* tdp:isolated */\nonmessage = () => {};" -> "Isolated · 2 lines"
+"/* tdp:isolated */\ndocument.title;" -> "Isolated · 2 lines"
+" /* tdp:isolated */\nonmessage = () => {};" -> "2 lines"
+"// tdp:isolated\nonmessage = () => {};" -> "2 lines"
 
 #=# [I-098] the chat column a script calms
 "1920 px, sidebar open" -> {"x": 1090, "width": 800, "left": 260, "right": 1920} -> "bright at the edges: 283 and 283 px"

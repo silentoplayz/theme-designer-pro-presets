@@ -129,7 +129,8 @@ async function openPage({ token } = {}) {
   }, (!COOKIE_SESSIONS && token) || null);
   const page = await context.newPage();
   page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(e.message));
+  // Not the init script above, which can't read localStorage in a sandboxed frame
+  page.on('pageerror', (e) => { if (!/The document is sandboxed/.test(e.message)) page.errors.push(e.message); });
   const click = page.click.bind(page);
   page.click = (selector, options) => / \.[\w-]*-snapshot$/.test(selector) ? cardButton(page.locator(selector)) : click(selector, options);
   return page;
@@ -4207,7 +4208,6 @@ test('an Animation Settings control changed right after typing in the Canvas FX 
   }, text);
   await type(script);
   await page.waitForSelector('#canvas-settings-body input[data-key="speed"]', { state: 'attached', timeout: WAIT_MS });
-  await page.evaluate(() => { document.getElementById('canvas-settings').open = true; });
   // The editor still holds this text back when the slider moves
   await type(script + '// typed\n');
   await page.evaluate(() => {
@@ -8397,6 +8397,41 @@ test('Escape closes each of the four import dialogs', async ({ admin }) => {
   });
 });
 
+test('Minify in the JSON windows puts the same theme on one line, and leaves text alone that is no JSON', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [{ ...themeFile('Reef'), version: '1.0.0' }] } }, async (page) => {
+    const text = (id) => page.$eval(`#${id}`, (el) => el.value);
+    const there = async (dialog) => {
+      const minify = page.locator(`#${dialog}-modal`).getByRole('checkbox', { name: 'Minify' });
+      if (await minify.isChecked()) throw new Error(dialog + ' opens with Minify on');
+      const full = await text(`${dialog}-textarea`);
+      await minify.check();
+      const small = await text(`${dialog}-textarea`);
+      if (small.includes('\n') || small.length >= full.length || JSON.stringify(JSON.parse(full)) !== small) throw new Error(`${dialog} shows ${small.length} of ${full.length} characters: ${small.slice(0, 80)}`);
+      if (process.env.PICTURE && dialog === 'json-view') { await new Promise((r) => setTimeout(r, 700)); await page.screenshot({ path: process.env.PICTURE }); }
+      await minify.uncheck();
+      if (await text(`${dialog}-textarea`) !== full) throw new Error(dialog + ' shows something else with Minify off again');
+      return minify;
+    };
+    await page.click('#json-view-btn');
+    await page.waitForSelector('#json-view-modal', { state: 'visible', timeout: WAIT_MS });
+    const minify = await there('json-view');
+    await minify.check();
+    await page.click('#json-close-btn');
+    await page.click('#json-view-btn');
+    await there('json-view');
+    await page.click('#json-close-btn');
+
+    await page.click('#tab-btn-themes');
+    await page.click('#save-snapshot-btn');
+    await page.click('#save-json-edit-btn');
+    await page.waitForSelector('#save-json-edit-modal', { state: 'visible', timeout: WAIT_MS });
+    const own = await there('save-json-edit');
+    await page.fill('#save-json-edit-textarea', '{ "name": ');
+    await own.click();
+    if (await own.isChecked() || await text('save-json-edit-textarea') !== '{ "name": ') throw new Error('half-typed JSON was touched');
+  });
+});
+
 test('Minify in the CSS view shows the same CSS on one line, and back', async ({ admin }) => {
   await inDesigner(admin, {}, async (page) => {
     const shown = () => page.$eval('#raw-css', (t) => t.value);
@@ -9639,7 +9674,7 @@ async function resetGallery(admin) {
 // is answered from `files` (address → JSON, an HTTP status, or a function that
 // gives one of them when it is ready) from the first
 // one on, so nothing reaches the internet, and listed in page.asked.
-async function openGallery(admin, files = {}, { community = true } = {}) {
+async function openGallery(admin, files = {}, { community = true, path = ROUTE } = {}) {
   const page = await openPage({ token: admin });
   page.asked = [];
   await page.context().route((url) => /^https?:$/.test(url.protocol) && url.origin !== new URL(BASE).origin, async (route) => {
@@ -9650,7 +9685,7 @@ async function openGallery(admin, files = {}, { community = true } = {}) {
       : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
   });
   await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
-  await page.goto(BASE + ROUTE);
+  await page.goto(BASE + path);
   await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
   if (community) await waitFor('Community Themes', async () => {
     const text = await page.$eval('#community-themes-grid', (g) => g.innerText);
@@ -9839,6 +9874,54 @@ test('Install All shows while something can be installed, counts exactly that, a
   } finally {
     if (page) await page.context().close();
     await resetGallery(admin);
+  }
+});
+
+test('an installed community theme can be removed again, in the instance designer and in a personal one', async ({ admin }) => {
+  const listed = (name, extra) => ({ name, version: '1.2.0', author: 'Someone', importUrl: themeUrl(name), ...extra });
+  // On, not said, as in an older catalog, and on only in a mode that no page shows
+  const PALETTES = [{ dark: { hasPalette: true, hasCSS: true } }, { dark: {} }, { dark: { hasPalette: false }, oled: { hasPalette: true } }];
+  const files = { [CATALOG]: { themes: [listed('Newer', { version: '2.0.0' }), listed('Kept'), listed('Absent')].map((theme, i) => ({ ...theme, modes: PALETTES[i] })) },
+    [MANIFEST]: { manifestVersion: '1', themes: {} }, [themeUrl('Newer')]: { ...shelfTheme('Newer', { version: '2.0.0' }), updateUrl: themeUrl('Newer') } };
+  const gallery = { snapshots: ['Mine', 'Newer', 'Kept'].map((name) => shelfTheme(name, name === 'Mine' ? {} : { version: '1.2.0', updateUrl: themeUrl(name) })) };
+  for (const path of [ROUTE, ROUTE + '/me']) {
+    let page;
+    try {
+      await api('POST', path, markerTheme('instance'), admin);
+      await api('POST', path, { css: '', state: '', library: JSON.stringify(gallery) }, admin);
+      page = await openGallery(admin, files, { path: path === ROUTE ? ROUTE : ROUTE + '?scope=me' });
+      const cards = () => page.$$eval('.community-card', (all) => all.map((c) => [c.querySelector('.community-name').innerText, ...[...c.querySelectorAll('.community-foot button')].map((b) => b.innerText)].join(' ')).join(' | '));
+      const before = 'Newer ⟳ Update Remove | Kept ✓ Installed Remove | Absent ↓ Install';
+      if (await cards() !== before) throw new Error(`${path} shows ${await cards()}`);
+      const labels = await page.$$eval('.community-card', (all) => all.map((c) => [...c.querySelectorAll('.community-badge-feat')].map((b) => b.innerText).join('+')).join(' | '));
+      if (labels !== 'Palette+CSS | Palette | ') throw new Error(`the labels are ${labels}`);
+      const remove = (name) => page.click(`.community-card:has-text("${name}") .community-remove-btn`);
+      await remove('Newer');
+      await page.waitForSelector('#delete-modal', { state: 'visible', timeout: WAIT_MS });
+      if (!/Newer/.test(await page.$eval('#delete-theme-name', (e) => e.innerText))) throw new Error('the question is about another theme');
+      await page.click('#delete-modal button:has-text("Cancel")');
+      if (await cards() !== before) throw new Error('Cancel removed it');
+      await remove('Newer');
+      await page.click('#confirm-delete-btn');
+      await expectToast(page, /Removed "Newer" from your gallery/);
+      const after = 'Newer ↓ Install | Kept ✓ Installed Remove | Absent ↓ Install';
+      if (await cards() !== after) throw new Error(`after Remove ${path} shows ${await cards()}`);
+      if (await cardNames(page) !== 'Mine,Kept') throw new Error('the gallery holds ' + await cardNames(page));
+      const focus = await page.evaluate(() => document.activeElement.closest('.community-card')?.querySelector('.community-name').innerText);
+      if (focus !== 'Newer') throw new Error('the focus went to ' + focus);
+      const deleteHere = page.locator('#snapshot-list .preset-btn[data-index="1"] .delete-snapshot');
+      await cardButton(deleteHere);
+      await page.click('#confirm-delete-btn');
+      await waitFor('the other way to delete', async () => { const got = await cardNames(page); return got === 'Mine' || got; });
+      if (/Removed "Kept"/.test(await page.$eval('#action-toast', (t) => t.innerText))) throw new Error('the gallery\'s own button speaks for Community Themes');
+      await page.click('.community-card:has-text("Newer") .community-install-btn');
+      await expectToast(page, /Installed "Newer"/);
+      expectNoErrors(page);
+    } finally {
+      if (page) await page.context().close();
+      await api('POST', ROUTE + '/me', { css: '', reset: true, wipe_library: true }, admin);
+      await resetGallery(admin);
+    }
   }
 });
 
@@ -11476,6 +11559,9 @@ test('with Canvas FX off, a save that changes nothing leaves the browser\'s copy
   theme.css = PARTS.map((p) => theme.sections[p]).join('');
   try {
     await setValves(admin, { enable_canvas_fx: false });
+    // Open WebUI answers before the function has the new setting. Asked with another theme, so that the first save below is one
+    const asking = { ...theme, css: theme.css + '/* asking */\n' };
+    await waitFor('the setting', async () => Boolean((await api('POST', ROUTE, asking, admin)).json?.css));
     const answers = [];
     for (let i = 0; i < 2; i++) answers.push((await api('POST', ROUTE, theme, admin)).json);
     for (const [i, { css }] of answers.entries()) {
@@ -12272,7 +12358,6 @@ test('Reset in Animation Settings marks the gallery\'s first animation again, an
     await page.click('#tab-btn-canvas');
     await page.click(galleryCard('#canvas-preset-gallery', 'First') + ' .card-apply');
     const slider = '#canvas-settings-body input[type="range"]';
-    await page.click('#canvas-settings summary');
     await page.waitForSelector(slider, { state: 'visible', timeout: WAIT_MS });
     await page.$eval(slider, (e) => { e.value = 3; e.dispatchEvent(new Event('change', { bubbles: true })); });
     if (await markedCards(page, '#canvas-preset-gallery') !== 'none') throw new Error('a changed setting left the mark');
@@ -12555,6 +12640,161 @@ test('an update for a gallery theme that no mode came from leaves nothing to und
   }
 });
 
+test('the palette sliders, Randomize and Extract are off while every step is locked, say why, and are back with the first one unlocked', async ({ admin }) => {
+  await inDesigner(admin, { flags: { paletteEnabled: true, h: 200, c: 40, l: 25 } }, async (page) => {
+    await page.click('#tab-btn-lch');
+    const off = () => page.evaluate(() => ['h', 'c', 'l'].map((id) => document.getElementById('sl-' + id).disabled).join());
+    const base = () => page.evaluate(() => { const { h, c, l } = Theme.now.modes[Theme.shown]; return [h, c, l].join(); });
+    const hint = () => page.$eval('#steps-hint', (el) => el.textContent);
+    const expect = async (when, wanted) => waitFor(when, async () => { const got = await off(); return got === wanted || got; });
+    await expect('the start', 'false,false,false');
+    await page.click('#lock-all-btn');
+    await expect('Lock All', 'true,true,true');
+    if (await page.$eval('#random-btn', (el) => el.getAttribute('aria-disabled')) !== 'true') throw new Error('Randomize looks usable');
+    for (const target of ['#random-btn', '#extract-btn', '#sl-h', '#sl-c', '#sl-l', 'label[data-reset="l"] span']) {
+      await page.locator(target).first().scrollIntoViewIfNeeded();
+      const box = await page.locator(target).first().boundingBox();
+      await page.mouse.move(2, 2);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await waitFor('the reason at ' + target, async () => { const tip = await page.evaluate(() => document.querySelector('.owui-tooltip.visible')?.textContent ?? ''); return /every step is locked/.test(tip) || 'it says: ' + tip; });
+    }
+    let asked = false;
+    page.on('filechooser', () => { asked = true; });
+    for (const id of ['#random-btn', '#extract-btn']) {
+      await page.locator(id).click({ force: true });
+      await expectToast(page, /Every step is locked/);
+    }
+    if (asked) throw new Error('Extract asked for a picture');
+    if (!/sliders, Randomize and Extract are off/.test(await hint())) throw new Error('the line says: ' + await hint());
+    // Neither the wheel nor a double-click on the label gets past it
+    await page.$eval('#sl-h', (el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
+    await page.$eval('label[data-reset="h"]', (el) => el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+    if (await base() !== '200,40,25') throw new Error('it moved to ' + await base());
+    await page.click('.var-lock[data-var="--color-gray-500"]');
+    await expect('one step unlocked', 'false,false,false');
+    if (!/^Click a color/.test(await hint())) throw new Error('the line says: ' + await hint());
+    await page.click('#undo-btn');
+    await expect('Undo', 'true,true,true');
+    await page.click('#unlock-all-btn');
+    await expect('Unlock All', 'false,false,false');
+    await page.$eval('#sl-h', (el) => { el.value = 120; for (const type of ['input', 'change']) el.dispatchEvent(new Event(type, { bubbles: true })); });
+    await waitFor('the slider works again', async () => await base() === '120,40,25' || await base());
+    if (await page.$eval('#sl-h', (el) => el.closest('.slider-row').hasAttribute('data-tooltip'))) throw new Error('the slider still says it is off');
+    await page.click('#random-btn');
+    await waitFor('Randomize works again', async () => await base() !== '120,40,25');
+  });
+});
+
+test('Reset All asks as soon as a step is locked, and does what each of its buttons says', async ({ admin }) => {
+  await inDesigner(admin, { flags: { paletteEnabled: true, h: 200, c: 40, l: 25 } }, async (page) => {
+    await page.click('#tab-btn-lch');
+    const state = () => page.evaluate(() => { const { overrides, locks, h } = Theme.now.modes[Theme.shown]; return JSON.stringify([overrides['--color-gray-500'] ?? null, Object.keys(overrides).length, Object.values(locks).filter(Boolean).length, h]); });
+    const closed = () => page.waitForSelector('#reset-all-confirm-modal', { state: 'hidden', timeout: WAIT_MS });
+    await page.click('#lock-all-btn');
+    const locked = await state();
+    if (JSON.parse(locked)[2] !== 12) throw new Error('after Lock All: ' + locked);
+    await page.click('#reset-all-btn');
+    await page.click('#reset-all-confirm-modal button:has-text("Cancel")');
+    await closed();
+    if (await state() !== locked) throw new Error('Cancel left ' + await state());
+    await page.click('#reset-all-btn');
+    await page.click('#confirm-unlock-all-btn');
+    await closed();
+    const [color, count, , hue] = JSON.parse(locked);
+    if (await state() !== JSON.stringify([color, count, 0, hue])) throw new Error(`Unlock All made ${await state()} of ${locked}`);
+    await page.click('#undo-btn');
+    await waitFor('Undo brings the locks back', async () => await state() === locked || await state());
+    await page.click('#reset-all-btn');
+    await page.click('#confirm-reset-all-confirm-btn');
+    await closed();
+    const [, left, locks, start] = JSON.parse(await state());
+    if (left || locks || start === 200) throw new Error('Unlock & Reset left ' + await state());
+
+    // Two locked, one set and not locked, and sliders moved
+    await page.evaluate(() => Theme.change((data) => {
+      data.h = 200;
+      Object.assign(data.overrides, { '--color-gray-500': '#ff8800', '--color-gray-600': '#aa5500', '--color-gray-100': '#ffffff' });
+      Object.assign(data.locks, { '--color-gray-500': true, '--color-gray-600': true });
+    }));
+    const some = await state();
+    await page.click('#reset-all-btn');
+    await page.waitForSelector('#reset-all-confirm-modal', { state: 'visible', timeout: WAIT_MS });
+    const says = await page.$eval('#reset-all-confirm-modal', (d) => d.innerText.replace(/\s+/g, ' '));
+    if (!/2 of 12 steps are locked/.test(says) || !/Cancel Reset Unlocked Unlock & Reset$/.test(says.trim())) throw new Error('it asks: ' + says);
+    await page.click('#confirm-unlock-all-btn');
+    await closed();
+    if (await state() !== JSON.stringify(['#ff8800', 2, 2, start])) throw new Error('Reset Unlocked left ' + await state());
+    await expectToast(page, /Palette reset, 2 locked steps kept/);
+    await page.click('#undo-btn');
+    await waitFor('Undo of Reset Unlocked', async () => await state() === some || await state());
+    await page.click('#unlock-all-btn');
+    await page.click('#reset-all-btn');
+    if (await page.isVisible('#reset-all-confirm-modal')) throw new Error('it asks with nothing locked');
+    if (await state() !== JSON.stringify([null, 0, 0, start])) throw new Error('with nothing locked it left ' + await state());
+  });
+});
+
+test('the hex code of each accent copies on click, set or automatic', async ({ admin }) => {
+  await inDesigner(admin, { flags: { accent: '#aa3366', accent2: '', accent3: '' } }, async (page) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+    await page.click('#tab-btn-lch');
+    const about = (key) => page.$eval(`[data-accent-item="${key}"]`, (item) => [item.querySelector('.var-picker').value, item.querySelector('.accent-hex').innerText.replace(/\s+/g, ' ')]);
+    for (const key of ['accent', 'accent2', 'accent3']) {
+      const [hex, says] = await about(key);
+      if (says.trim() !== (key === 'accent' ? '#aa3366' : `${hex} automatic`)) throw new Error(`${key} says ${says}`);
+      await page.click(`[data-accent-item="${key}"] .accent-hex button`);
+      await waitFor('the copy of ' + key, async () => { const got = await page.evaluate(() => navigator.clipboard.readText()); return got === hex || got; });
+    }
+    await page.evaluate(() => Theme.change((data) => { data.accent = '#00aa88'; }));
+    await page.click('[data-accent-item="accent"] .accent-hex button');
+    await waitFor('the copy of the new color', async () => { const got = await page.evaluate(() => navigator.clipboard.readText()); return got === '#00aa88' || got; });
+  });
+});
+
+test('a step shows its lock with the first color picked for it, and an Undo takes the lock off again', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await page.click('#tab-btn-lch');
+    const step = '#variable-grid .var-item[data-item="--color-gray-500"]';
+    const seen = () => page.$eval(step, (item) => {
+      const [open, closed] = ['lockOpen', 'lockClosed'].map((name) => { const box = document.createElement('i'); Dom.fill(box, Dom.icon(name)); return box.innerHTML; });
+      const lock = item.querySelector('.var-lock'), icon = lock.innerHTML === closed ? 'closed' : lock.innerHTML === open ? 'open' : 'no lock';
+      return [item.classList.contains('is-locked'), lock.getAttribute('aria-pressed'), icon, item.querySelector('.var-hex').textContent, item.querySelector('.var-hex').dataset.item, item.querySelector('.var-picker').value].join(' ');
+    });
+    const fire = (type, value) => page.$eval(step + ' .var-picker', (field, [type, value]) => { field.focus(); if (value) field.value = value; field.dispatchEvent(new Event(type, { bubbles: true })); }, [type, value]);
+    const expect = async (when, wanted) => waitFor(when, async () => { const got = await seen(); return got === wanted || got; });
+    const start = await seen(), old = start.split(' ')[3];
+    if (!start.startsWith('false false open ')) throw new Error('it starts as ' + start);
+    await page.$eval(step + ' .var-picker', (field) => { field.isTheSame = true; });
+    await fire('input', '#ff8800');
+    await expect('the lock while the picker is open', `true true closed #ff8800 ${old} #ff8800`);
+    if (!await page.$eval(step + ' .var-picker', (field) => field.isTheSame === true)) throw new Error('the field was replaced, which closes its picker');
+    await fire('change');
+    await expect('the buttons once it is closed', 'true true closed #ff8800 #ff8800 #ff8800');
+    if (await page.evaluate(() => document.activeElement.dataset.var) !== '--color-gray-500') throw new Error('the focus left the field');
+    await page.click('#undo-btn');
+    await expect('Undo', start);
+    // An Undo's markup is what was drawn first, which must not count as drawn
+    await fire('input', '#00aa88');
+    await expect('the lock the second time', `true true closed #00aa88 ${old} #00aa88`);
+    await fire('change');
+    await page.click(step + ' .var-lock');
+    await expect('the lock taken off', 'false false open #00aa88 #00aa88 #00aa88');
+  });
+});
+
+test('the Palette filter finds every theme that has its palette on, whatever else it brings', async ({ admin }) => {
+  const themes = { Plain: { paletteEnabled: true }, 'With CSS': { paletteEnabled: true, customCssEnabled: true, customCSS: 'a {}' }, 'Palette off': { paletteEnabled: false } };
+  const snapshots = Object.entries(themes).map(([name, flags]) => themeFile(name, flags)), light = themeFile('In Light alone', { paletteEnabled: false });
+  light.light.paletteEnabled = true;
+  snapshots[2].oled.paletteEnabled = snapshots[2].her.paletteEnabled = true;  // two modes that no page shows
+  await inDesigner(admin, { library: { snapshots: [...snapshots, light] } }, async (page) => {
+    await page.click('#tag-filter-toggle-btn');
+    await page.click('#tag-filter-dropdown [data-filter="palette"]');
+    const found = await cardNames(page);
+    if (found !== 'Plain,With CSS,In Light alone') throw new Error('it finds ' + found);
+  });
+});
+
 test('a click on a card closes the filter menu, and Community Themes keeps its list when a reload fails', async ({ admin }) => {
   const files = { [CATALOG]: { themes: [{ id: 'reef', name: 'Reef of the community', version: '1.0.0', url: themeUrl('Reef') }] }, [MANIFEST]: 500 };
   let page;
@@ -12620,6 +12860,40 @@ test('one line put into a CSS shows as that one line, and every dialog is large 
     await page.context().close();
   } finally {
     await resetGallery(admin);
+  }
+});
+
+test('From and To stand in line in every part of the Sync dialog, whatever is in them', async ({ admin }) => {
+  const here = { overrides: { '--color-gray-100': '#ffffff' }, customCSS: '.a {}', customCssEnabled: true, autoScope: true, gradientEnabled: false, gradientStops: [], surfacesEnabled: false };
+  const there = { overrides: { '--color-gray-100': '#eeeeee' }, manualOverridesEnabled: true, customCSS: '.b {}', customCssEnabled: false, autoScope: false, gradientEnabled: true, gradientType: 'radial', gradientAnimationStyle: 'spin',
+    gradientStops: [['#1a0a2e', 0], ['#3d1e6d', 50], ['#6b3fa0', 100]].map(([color, position]) => ({ color, position })), surfacesEnabled: true };
+  try {
+    await saveTheme(admin, markerTheme('instance', here));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Other', {}, there)] });
+    const page = await openWatchedDesigner(admin);
+    await page.click(galleryCard('#snapshot-list', 'Other') + ' .card-apply');
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.setViewportSize({ width: 1600, height: 1400 });
+    const tables = [];
+    for (const part of ['overrides', 'css', 'gradient', 'surfaces']) {  // one is open at a time
+      await page.$eval(`.sync-diff-chevron[data-setting="${part}"]`, (button) => button.click());
+      tables.push(...await page.$$eval(`#sync-diff-${part} .sync-diff-prop-table`, (all) => all.map((one) => [one.closest('.sync-diff-panel').id, [...document.querySelectorAll('.sync-diff-mode-row')].indexOf(one.closest('.sync-diff-mode-row')),
+        [...new Set([...one.rows].map((row) => [...row.cells].map((cell) => Math.round(cell.getBoundingClientRect().left)).join(' ')))].join(' | ')])));
+      if (part === 'overrides') {
+        const lines = await page.$$eval('#sync-diff-overrides .prop-key', (all) => all.map((one) => { const range = document.createRange(); range.selectNodeContents(one); return range.getClientRects().length; }));
+        if (lines.some((n) => n !== 1)) throw new Error('names in several lines: ' + lines);
+      }
+      if ((process.env.PICTURE_OF ?? 'gradient') === part && process.env.PICTURE) { await new Promise((r) => setTimeout(r, 400)); await (await page.$('#sync-modal .modal-panel, #sync-modal > *')).screenshot({ path: process.env.PICTURE }); }
+    }
+    const parts = tables.map(([id]) => id.replace('sync-diff-', ''));
+    if (new Set(parts).size !== 4 || ['gradient', 'overrides'].some((two) => parts.filter((one) => one === two).length < 2)) throw new Error('it shows the tables ' + parts);
+    // Dark's and Light's steps stand side by side, all else one below the other
+    for (const [id, mode, columns] of tables) if (tables.some(([other, its, theirs]) => other === id && its === mode && theirs !== columns) || columns.includes('|')) throw new Error('the columns: ' + JSON.stringify(tables));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+    await page.context().close();
+  } finally {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, {});
   }
 });
 
@@ -13932,6 +14206,96 @@ test('HEAD answers for a picture as GET does, without the picture, and changes n
   }
 });
 
+test('a saved animation shows itself on its card, in the theme\'s colors, and moves under the pointer', async ({ admin }) => {
+  // Paints everything in the accent it is told, and a white bar that walks along
+  const paints = `let c, x, accent; self.onmessage = ({ data }) => {
+    if (data.type === 'init') { c = data.canvas; c.width = data.width; c.height = data.height; x = c.getContext('2d'); }
+    if (data.type === 'theme' || data.theme) accent = (data.theme || data).colors.accent;
+    if (data.type === 'init') requestAnimationFrame(draw); };
+    function draw(t) { x.fillStyle = accent; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.fillRect((t / 4) % c.width, 0, 40, c.height); requestAnimationFrame(draw); }`;
+  const flat = (color) => `self.onmessage = ({ data }) => { if (data.type !== 'init') return; const x = data.canvas.getContext('2d'); x.fillStyle = '${color}'; x.fillRect(0, 0, 9999, 9999); };`;
+  const webgl = `self.onmessage = ({ data }) => { if (data.type !== 'init') return; const gl = data.canvas.getContext('webgl'); const draw = () => { gl.clearColor(0, 0, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); requestAnimationFrame(draw); }; draw(); };`;
+  const presets = { Paints: paints, Green: flat('#00ff00'), Shader: webgl, Broken: 'throw new Error("no")', Page: 'document.title = "taken"; ' + flat('#ff0000') };
+  const corner = (page, name) => page.$eval(`#canvas-preset-gallery .preset-btn[aria-label="${name}"]`, (card) => {
+    const look = card.querySelector('.fx-look'), [r, g, b, a] = look.querySelector('canvas').getContext('2d').getImageData(1, 1, 1, 1).data;
+    return `${look.dataset.shows} ${r},${g},${b},${a}`;
+  });
+  const library = { canvas_presets: Object.entries(presets).map(([name, script]) => ({ name, script })) };
+  await inDesigner(admin, { library, flags: { accent: '#aa3366' } }, async (page) => {
+    await page.click('.tab[data-tab="canvas"]');
+    const shows = async (name, wanted) => waitFor(`${name} on its card`, async () => { const got = await corner(page, name); return got === wanted || got; });
+    await shows('Paints', 'picture 170,51,102,255');
+    await shows('Green', 'picture 0,255,0,255');
+    const hasWebgl = await page.evaluate(() => Boolean(new OffscreenCanvas(1, 1).getContext('webgl')));
+    await shows('Shader', hasWebgl ? 'picture 0,0,255,255' : 'nothing 0,0,0,0');
+    await shows('Broken', 'nothing 0,0,0,0');
+    await shows('Page', 'nothing 0,0,0,0');
+    if (await page.title() === 'taken') throw new Error('a script that needs the page was run for its card');
+    if (await page.$('iframe[sandbox]')) throw new Error('the frame that draws the cards stayed');
+    await page.evaluate(() => Theme.change((data) => { data.accent = '#3366aa'; }));
+    await shows('Paints', 'picture 51,102,170,255');
+
+    await page.hover('#canvas-preset-gallery .preset-btn[aria-label="Paints"] .card-apply');
+    await page.waitForSelector('.preset-btn[aria-label="Paints"] .is-live > .fx-live', { state: 'attached', timeout: WAIT_MS });
+    if (await page.$eval('.fx-live', (e) => e.getAttribute('sandbox')) !== 'allow-scripts') throw new Error('it plays outside the sandbox');
+    await page.hover('.tab[data-tab="canvas"]');
+    await waitFor('the end of the moving one', async () => (await page.$$('.fx-live')).length === 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.hover('#canvas-preset-gallery .preset-btn[aria-label="Paints"] .card-apply');
+    await new Promise((r) => setTimeout(r, 600));
+    if (await page.$('.fx-live')) throw new Error('it plays for someone who asked for less motion');
+  });
+});
+
+test('a script on a card reaches neither the server nor the page, and one that never ends holds up nothing', async ({ admin }) => {
+  const ORIGIN = JSON.stringify(BASE);
+  // Green once every way out has failed
+  const curious = `self.onmessage = async ({ data }) => { if (data.type !== 'init') return;
+    const out = [() => fetch(${ORIGIN} + '/api/config?from-a-card', { credentials: 'include' }), () => importScripts(${ORIGIN} + '/static/loader.js?from-a-card'),
+      () => new Promise((yes, no) => { const s = new WebSocket(${ORIGIN}.replace('http', 'ws') + '/ws?from-a-card'); s.onopen = yes; s.onerror = no; }), () => new Promise((yes, no) => { const r = indexedDB.open('x'); r.onsuccess = yes; r.onerror = no; })];
+    let color = data.env.authToken || data.env.baseUrl ? '#ff0000' : '#00ff00';
+    for (const way of out) { try { await way(); color = '#ff0000'; } catch {} }
+    const x = data.canvas.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 9999, 9999); };`;
+  const library = { canvas_presets: [{ name: 'Endless', script: 'self.onmessage = () => { while (true); };' }, { name: 'Curious', script: curious }] };
+  await inDesigner(admin, { library }, async (page) => {
+    const asked = [];
+    page.on('request', (r) => { if (r.url().includes('from-a-card')) asked.push(r.url()); });
+    await page.click('.tab[data-tab="canvas"]');
+    const look = (name) => page.$eval(`#canvas-preset-gallery .preset-btn[aria-label="${name}"] .fx-look`, (e) => `${e.dataset.shows} ${[...e.querySelector('canvas').getContext('2d').getImageData(1, 1, 1, 1).data]}`);
+    await waitFor('the curious one', async () => { const got = await look('Curious'); return got === 'picture 0,255,0,255' || got; });
+    const began = Date.now();
+    await page.click('.tab[data-tab="lch"]');
+    if (Date.now() - began > 2000) throw new Error('the endless script holds up the designer');
+    await page.click('.tab[data-tab="canvas"]');
+    await waitFor('the endless one given up', async () => { const got = await look('Endless'); return got === 'nothing 0,0,0,0' || got; }, 12000);
+    if (await page.$('iframe[sandbox]')) throw new Error('its frame stayed');
+    if (asked.length) throw new Error('it asked for ' + asked.join());
+  });
+});
+
+test('the parts beside the CSS editor add a rule or go to the one there is, and a card says which it changes', async ({ admin }) => {
+  const library = { css_presets: [{ name: 'Mixed', code: ':root { --own: 1; }\n/* #auth-page */\n#sidebar { color: #ff8800; }\n.chat-user { color: rgb(1, 2, 3); }' }, { name: 'Odd', code: '<b>{' }] };
+  await inDesigner(admin, { library, flags: { customCSS: '/* .cm-editor {} */\nbody {\n  margin: 0;\n}', customCssEnabled: true } }, async (page) => {
+    await page.click('.tab[data-tab="custom"]');
+    const styled = () => page.$$eval('.css-part.has-rule .css-part-name', (all) => all.map((e) => e.textContent).join());
+    if (await styled() !== 'Whole page') throw new Error('with a rule at first: ' + await styled());
+    const click = (name) => page.click(`.css-part:has-text("${name}")`), caret = () => page.$eval('#custom-css-editor', (e) => [document.activeElement === e, e.value.slice(0, e.selectionStart)]);
+    await click('Whole page');
+    let [has, before] = await caret();
+    if (!has || !before.endsWith('body {')) throw new Error('the caret after Go to rule: ' + JSON.stringify([has, before]));
+    await click('Message box');
+    [has, before] = await caret();
+    if (!has || !before.endsWith('/* Message box */\n#message-input-container {\n  ')) throw new Error('the caret after Add rule: ' + JSON.stringify([has, before]));
+    await page.keyboard.type('color: red;');
+    await waitFor('both marked', async () => { const got = await styled(); return got === 'Whole page,Message box' || got; });
+    await waitFor('the rule saved', async () => { const { dark } = await savedState(admin); return /#message-input-container \{\n  color: red;\n\}/.test(dark.customCSS) || dark.customCSS; });
+    const card = (name) => page.$eval(`#css-preset-gallery .preset-btn[aria-label="${name}"]`, (c) => [c.querySelector('pre').textContent.trim().split('\n')[0], [...c.querySelectorAll('.preset-tag')].map((e) => e.textContent).join(), [...c.querySelectorAll('.css-colors i')].map((e) => getComputedStyle(e).backgroundColor).join('; '), c.querySelector('.preset-size').textContent].join(' | '));
+    const wanted = '#sidebar { color: #ff8800; } | Sidebar,Your messages | rgb(255, 136, 0); rgb(1, 2, 3) | 3 rules · 4 lines';
+    if (await card('Mixed') !== wanted) throw new Error(`the card says ${await card('Mixed')}`);
+    if (!(await card('Odd')).startsWith('<b>{ |')) throw new Error('markup in a snippet: ' + await card('Odd'));
+  });
+});
+
 test('Follows Theme stands beside an animation that takes the theme\'s colors, not one that only hears of the theme', async ({ admin }) => {
   const script = (reads) => `self.onmessage = function (e) { switch (e.data.type) { case 'theme': ${reads}; } };`;
   const badges = (page) => page.evaluate(() => ({
@@ -14557,10 +14921,106 @@ test('after a theme is deleted the focus is on the one that took its place, the 
   });
 });
 
+test('the Docs show one section beside the list of all, with Backup and Factory Reset always in view', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.click('#docs-modal-btn');
+    const inView = (when) => page.$$eval('#export-all-backups-btn, #factory-reset-btn, #docs-search, #docs-modal-close', (all) => all.every((one) => {
+      const { left, top, width, height } = one.getBoundingClientRect(), there = document.elementFromPoint(left + width / 2, top + height / 2);
+      return one === there || one.contains(there);
+    })).then((all) => { if (!all) throw new Error('a button at the top is out of view ' + when); });
+    const read = () => page.$$eval('.docs-container > :is(.doc-accordion, #docs-first-steps)', (all) => all.filter((one) => one.offsetParent).map((one) => one.querySelector('h4, summary').textContent.trim()).join(' + '));
+    const count = await page.locator('.docs-entry').count();
+    if (count !== 28) throw new Error(`the list has ${count} entries`);
+    await inView('at first');
+    if (!await page.isVisible('.docs-search-wrap svg')) throw new Error('the search has no magnifying glass');
+    const [search, list] = [await page.locator('.docs-search-wrap').boundingBox(), await page.locator('#docs-contents').boundingBox()];
+    if (search.x !== list.x || search.y + search.height > list.y) throw new Error('the search does not stand above the list');
+    if (await read() !== 'Your first theme in five steps') throw new Error('it starts with ' + await read());
+    for (const i of [1, 12, count - 1]) {
+      const entry = page.locator('.docs-entry').nth(i), name = await entry.textContent();
+      await entry.click();
+      if (await read() !== name || await entry.getAttribute('aria-current') !== 'true') throw new Error(`${name} shows ${await read()}`);
+      await page.$eval('#docs-container', (el) => { el.scrollTop = el.scrollHeight; });
+      await inView('in ' + name);
+      await page.locator('.docs-container > .doc-accordion.is-current > summary').press('Enter');
+      if (!await page.$eval('.docs-container > .is-current', (one) => one.open)) throw new Error('its heading folds it away');
+    }
+    const presets = await page.$$eval('#docs-gradients tr', (rows) => rows.map((row) => row.querySelector('.doc-gradient').style.backgroundImage.includes('gradient') && row.querySelectorAll('.doc-color').length));
+    if (presets.length !== 12 || !presets.every((colors) => colors >= 3)) throw new Error('the gradient presets in the Docs: ' + presets);
+    const sunset = await page.$eval('#docs-gradients tr:nth-child(6)', (row) => [row.cells[1].textContent, row.querySelector('.doc-gradient').style.backgroundImage]);
+    if (sunset[0] !== 'Linear 180°' || /90deg/.test(sunset[1])) throw new Error('Sunset in the Docs: ' + sunset);
+    const uneven = await page.$$eval('.doc-table', (all) => all.filter((table) => new Set([...table.rows].map((row) => row.cells.length)).size > 1).map((table) => table.rows[0].textContent.trim()));
+    if (uneven.length) throw new Error('tables of the Docs with missing cells: ' + uneven);
+    const matrix = await page.$$eval('.doc-matrix tbody tr', (rows) => rows.map((row) => [...row.cells].slice(1).map((cell) => cell.className.slice(4)).join(' ')).join());
+    if (matrix !== 'yes yes,yes no,yes yes,yes yes,no yes,no yes,no yes,no no') throw new Error('what a backup holds: ' + matrix);
+    if (await page.$eval('#docs-container', (el) => el.scrollWidth > el.clientWidth + 1)) throw new Error('it scrolls sideways');
+    await page.fill('#docs-search', 'nginx proxy_buffering');
+    const hits = await page.locator('.docs-entry:visible').allTextContents();
+    if (!hits.length || !hits.includes(await read())) throw new Error(`the search lists ${hits} and shows ${await read()}`);
+    for (const [says, section] of [['More about backups', /^26\. Portability & Backups$/], ['See all the steps', /^25\. Uninstallation & Complete Removal$/]]) {
+      await page.fill('#docs-search', 'nginx proxy_buffering');
+      await page.click(`.docs-tools button:has-text("${says}")`);
+      if (!section.test(await read()) || await page.locator('.docs-entry:visible').count() !== count) throw new Error(`${says} shows ${await read()}`);
+      await inView('with ' + says);
+    }
+
+    // A narrow window has no list: the sections fold, below the two buttons
+    await page.setViewportSize({ width: 700, height: 700 });
+    if (await page.isVisible('#docs-contents')) throw new Error('the list is there in a narrow window');
+    await page.$eval('#docs-container', (el) => { el.scrollTop = el.scrollHeight; });
+    await inView('in a narrow window');
+    const last = page.locator('.docs-container > .doc-accordion').last();
+    await last.locator('summary').first().click();
+    if (!await last.evaluate((one) => one.open)) throw new Error('a section does not open in a narrow window');
+    await page.click('#factory-reset-btn');
+    await page.waitForSelector('#factory-reset-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.click('#factory-reset-modal button:has-text("Cancel")');
+    await page.waitForSelector('#factory-reset-modal', { state: 'hidden', timeout: WAIT_MS });
+  });
+});
+
+test('the code in the Docs is colored, readable in Dark and Light, and is copied as it was', async ({ admin }) => {
+  const source = fs.readFileSync(FUNCTION_FILE, 'utf8');
+  await inDesigner(admin, {}, async (page) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+    await page.click('#docs-modal-btn');
+    const blocks = await page.$$eval('#tab-docs pre', (all) => all.map((one) => ({ id: one.id, text: one.textContent, words: Object.fromEntries([...one.querySelectorAll('[class^="code-"]')].map((word) => [word.textContent, word.className.slice(5)])), kinds: new Set([...one.querySelectorAll('[class^="code-"]')].map((word) => word.className)).size })));
+    if (blocks.length < 17) throw new Error(`only ${blocks.length} blocks`);
+    for (const { id, text, kinds } of blocks) {
+      if (!kinds) throw new Error(id + ' has no colors');
+      const written = source.match(new RegExp(`id="${id}"[^>]*><code>([\\s\\S]*?)</code>`))[1];
+      if (written.includes('{{')) continue;  // the server fills this one in
+      const plain = await page.evaluate((markup) => { const box = document.createElement('template'); box.innerHTML = markup; return box.content.textContent; }, written);
+      if (text !== plain) throw new Error(id + ' says something else than before');
+    }
+    const wordsOf = (id) => blocks.find((one) => one.id === id).words;
+    for (const [id, word, kind] of [['doc-growth-animation-code', 'const', 'word'], ['doc-growth-animation-code', '128000', 'number'], ['doc-growth-animation-code', 'min', 'call'],
+      ['doc-dom-observer-payload', "'context'", 'text'], ['doc-dom-observer-payload', 'messages', 'name'], ['so-radius-blunt', '!important', 'word'], ['so-radius-blunt', 'border-radius', 'call'], ['so-radius-robust', '#FFFF00', 'number'],
+      ['doc-nginx-config', 'proxy_pass', 'word'], ['doc-webgl-template-code', 'uniform', 'word'], ['doc-webgl-template-code', 'vec3', 'word'], ['doc-webgl-template-code', 'smoothstep', 'call'], ['doc-minimal-template-code', 'const', 'word']]) {
+      if (wordsOf(id)[word] !== kind) throw new Error(`${word} in ${id} is ${wordsOf(id)[word]}, not ${kind}`);
+    }
+    for (const light of [false, true]) {
+      const poor = await page.evaluate((light) => {
+        const was = document.body.classList.contains('light-mode');
+        document.body.classList.toggle('light-mode', light);
+        const found = [...document.querySelectorAll('#tab-docs pre, #tab-docs pre [class^="code-"]')].map((one) => [one.className, Color.contrast(Color.resolve(getComputedStyle(one).color), Color.resolve(getComputedStyle(one.closest('pre')).backgroundColor))]).filter(([, ratio]) => !(ratio >= 4.5));
+        document.body.classList.toggle('light-mode', was);
+        return [...new Set(found.map(String))];
+      }, light);
+      if (poor.length) throw new Error(`hard to read in ${light ? 'Light' : 'Dark'}: ${poor}`);
+    }
+    await page.evaluate(() => { document.getElementById('docs-search').value = ''; });
+    await page.locator('.docs-entry').nth(21).click();
+    await page.click('[data-item="doc-nginx-config"]');
+    await waitFor('the copy', async () => { const got = await page.evaluate(() => navigator.clipboard.readText()); return got === blocks.find((one) => one.id === 'doc-nginx-config').text || got; });
+  });
+});
+
 test('the search in the Docs leaves the sections with every word, opened, and an empty field brings all back', async ({ admin }) => {
   await inDesigner(admin, {}, async (page) => {
     await page.click('#docs-modal-btn');
-    const sections = () => page.$$eval('.docs-container > .doc-accordion', (all) => { const shown = all.filter((s) => s.offsetParent); return { shown: shown.length, open: shown.filter((s) => s.open).length, all: all.length }; });
+    const sections = () => page.$$eval('.docs-container > .doc-accordion', (all) => { const shown = all.filter((s) => s.style.display !== 'none'); return { shown: shown.length, open: shown.filter((s) => s.open).length, all: all.length }; });
     if (!/five steps/.test(await page.innerText('#docs-first-steps'))) throw new Error('no first steps');
     await page.fill('#docs-search', 'nginx proxy_buffering');
     const found = await sections();
@@ -14569,7 +15029,7 @@ test('the search in the Docs leaves the sections with every word, opened, and an
     if ((await sections()).shown || !await page.isVisible('#docs-search-none')) throw new Error('it finds qqqq');
     await page.fill('#docs-search', '');
     const back = await sections();
-    if (back.shown !== back.all || back.open) throw new Error('back: ' + JSON.stringify(back));
+    if (back.shown !== back.all || back.open !== 1) throw new Error('back: ' + JSON.stringify(back));
   });
 });
 

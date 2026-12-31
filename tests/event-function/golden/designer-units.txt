@@ -1172,7 +1172,7 @@ null -> []
 "h" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Palette"], "rows": []}
 "paletteEnabled" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Palette"], "rows": []}
 "accent" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Palette"], "rows": []}
-"overrides" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Overrides (1)"], "rows": []}
+"overrides" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Overrides (1)"], "rows": ["--color-gray-50: — → #ffffff"]}
 "locks" -> {"isModeMatch": true, "isThemeDuplicate": true, "updateDiff": [], "rows": []}
 "manualOverrides" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Overrides"], "rows": ["Manual overrides: ✗ OFF → ✓ ON"]}
 "manualOverridesEnabled" -> {"isModeMatch": false, "isThemeDuplicate": false, "updateDiff": ["Overrides"], "rows": ["Manual overrides: ✗ OFF → ✓ ON"]}

@@ -382,9 +382,9 @@ async function designerRules(scripts) {
   const text = (html) => { const el = document.createElement('div'); el.innerHTML = html; return el.textContent.replace(/\s+/g, ' ').trim(); };
   const out = {};
 
-  out['[I-088] the card of a Canvas FX script that mentions document'] = scripts.map((s) => [s, Gallery.summary(s, 'script').replace(/ · \d+ lines?$/, '')]);
+  out['[I-088] the card of a Canvas FX script that mentions document'] = scripts.map((s) => [s, Gallery.traitTags(s).join(' · ')]);
   out['[I-089] the card of an isolated Canvas FX script'] = ['/* tdp:isolated */\nonmessage = () => {};', '/* tdp:isolated */\ndocument.title;', ' /* tdp:isolated */\nonmessage = () => {};',
-    '// tdp:isolated\nonmessage = () => {};'].map((s) => [s, Gallery.summary(s, 'script')]);
+    '// tdp:isolated\nonmessage = () => {};'].map((s) => [s, [...Gallery.traitTags(s), Gallery.summary(s, 'script')].join(' · ')]);
 
   const GRADIENTS = ['body { background: linear-gradient(red, blue); }', 'BODY { BACKGROUND-IMAGE: Radial-Gradient(red, blue); }', 'body { background: repeating-conic-gradient(red, blue); }',
     'body { background: red; }', '.a { mask-image: linear-gradient(red, blue); }', '', null, undefined];
