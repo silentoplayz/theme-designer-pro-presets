@@ -15171,7 +15171,7 @@ test('the Docs show one section beside the list of all, with Backup and Factory 
     const uneven = await page.$$eval('.doc-table', (all) => all.filter((table) => new Set([...table.rows].map((row) => row.cells.length)).size > 1).map((table) => table.rows[0].textContent.trim()));
     if (uneven.length) throw new Error('tables of the Docs with missing cells: ' + uneven);
     const matrix = await page.$$eval('.doc-matrix tbody tr', (rows) => rows.map((row) => [...row.cells].slice(1).map((cell) => cell.className.slice(4)).join(' ')).join());
-    if (matrix !== 'yes yes,yes no,yes yes,yes yes,no yes,no yes,no yes,no no') throw new Error('what a backup holds: ' + matrix);
+    if (matrix !== 'yes yes,yes no,yes yes,yes yes,no yes,no yes,no yes,no yes,no no') throw new Error('what a backup holds: ' + matrix);
     if (await page.$eval('#docs-container', (el) => el.scrollWidth > el.clientWidth + 1)) throw new Error('it scrolls sideways');
     await page.fill('#docs-search', 'nginx proxy_buffering');
     const hits = await page.locator('.docs-entry:visible').allTextContents();
