@@ -26,6 +26,7 @@ New:
 
 Easier to use:
 
+- **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
 - **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
 - **What a theme's update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
 - **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.

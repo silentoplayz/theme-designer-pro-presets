@@ -8,9 +8,9 @@ const picture = (size = 0) => ({ name: 'hills.png', mimeType: 'image/png', buffe
 const tab = async (t, theme = 'a') => { const frame = await t.mock(); await frame.evaluate((id) => { window.__tdpDialogs.settings(id); document.querySelector('[data-part="backgrounds"]').click(); }, `${theme}:Themes`); return frame; };
 const row = (place) => `[data-bg="${place}"]`;
 const press = (frame, place, does) => frame.click(`${row(place)} [data-bg-do="${does}"]`);
-const use = async (frame, place, url = ADDRESS) => { await frame.fill(`${row(place)} input[type="text"]`, url); await press(frame, place, 'use'); };
+const use = async (frame, place, url = ADDRESS) => { if (!await frame.isVisible(`${row(place)} input[type="text"]`)) await press(frame, place, 'address'); await frame.fill(`${row(place)} input[type="text"]`, url); await press(frame, place, 'use'); };
 const slide = (frame, css, value) => frame.evaluate(([c, v]) => { const e = document.querySelector(c); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, [css, value]);
-const says = (frame, place, part = '.bg-kind') => frame.locator(`${row(place)} ${part}`).innerText();
+const says = (frame, place, part = '.bg-says') => frame.locator(`${row(place)} ${part}`).innerText();
 const close = (frame) => frame.evaluate(() => window.__tdpDialogs.closeModal(true));
 const page = (frame, name, ...more) => frame.evaluate((a) => { window.__tdpPages.open(...a); }, [name, ...more]);
 // What is drawn on an element, or before it: which picture, how much of it, on which level, and whether it is in sight
@@ -40,7 +40,7 @@ module.exports = {
     await use(frame, 'workspace', 'https://a.example/x");}*{display:none');
     t.is('what it says to a bracket', await says(frame, 'workspace', '.bg-status'), 'Use an https:// address with no spaces, quotes or brackets.');
     await use(frame, 'workspace');
-    t.is('the row', [await says(frame, 'workspace'), await says(frame, 'calendar')], ['Page', 'Page, none set']);
+    t.is('the row', [await says(frame, 'workspace'), await says(frame, 'calendar')], ['From pictures.example', 'No picture']);
     await close(frame);
     t.is('behind the chat', await behind(frame), 'none');
     await page(frame, 'workspace');
@@ -56,7 +56,7 @@ module.exports = {
     frame = await tab(t);
     await slide(frame, `${row('workspace')} input[type="range"]`, 40);
     await press(frame, 'workspace', 'remove');
-    t.is('the row without it', [await says(frame, 'workspace'), await frame.locator(`${row('workspace')} [data-bg-do="remove"]`).count()], ['Page, none set', 0]);
+    t.is('the row without it', [await says(frame, 'workspace'), await frame.locator(`${row('workspace')} [data-bg-do="remove"]`).count()], ['No picture', 0]);
     await close(frame);
     t.is('behind it afterwards', await behind(frame), 'none');
   },
@@ -67,7 +67,7 @@ module.exports = {
     await frame.setInputFiles(`${row('notes')} input[type="file"]`, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
     if (!/not a PNG/.test(await says(frame, 'notes', '.bg-status'))) throw new Error('it takes a text file');
     await frame.setInputFiles(`${row('notes')} input[type="file"]`, picture());
-    await t.until('the upload', async () => (await says(frame, 'notes')) === 'Page' || says(frame, 'notes'));
+    await t.until('the upload', async () => (await says(frame, 'notes')) === 'Uploaded picture' || says(frame, 'notes'));
     t.is('its address field', await frame.inputValue(`${row('notes')} input[type="text"]`), '');
     await slide(frame, `${row('notes')} input[type="range"]`, 60);
     await slide(frame, '[data-bg-dimming]', 0);
@@ -120,15 +120,15 @@ module.exports = {
   },
   async 'the Chat Background Image fades with its dimming, stays with the chat, and other pages can show it'(t) {
     let frame = await tab(t, 'p');
-    t.is('the row without one', await says(frame, 'chat'), 'None set in Preferences');
+    t.is('the row without one', await says(frame, 'chat'), 'Yours, set in Preferences. You have none yet');
     await press(frame, 'calendar', 'chat');
-    t.is('the calendar\'s row', await says(frame, 'calendar'), 'Page, showing your Chat Background Image');
+    t.is('the calendar\'s row', await says(frame, 'calendar'), 'Your chat image');
     await close(frame);
     await page(frame, 'calendar');
     t.is('behind the calendar while there is none', await behind(frame), 'none');
     frame = await chatPicture(t);
     frame = await tab(t, 'p');
-    t.is('the row with one', await says(frame, 'chat'), 'Set in Preferences');
+    t.is('the row with one', await says(frame, 'chat'), 'Yours, set in Preferences');
     await slide(frame, `${row('chat')} input[type="range"]`, 50);
     await slide(frame, '[data-bg-dimming]', 40);
     await close(frame);
@@ -152,7 +152,7 @@ module.exports = {
   },
   async 'an animation runs over the pictures or under them, and the switch says when there is none'(t) {
     let frame = await tab(t);
-    t.is('the switch without an animation', [await frame.locator('[data-bg-behind]').isDisabled(), await frame.locator('[data-bg-why]').innerText()], [true, 'This mode has no Canvas FX animation, so the images stay in front of the theme here.']);
+    t.is('the switch without an animation', [await frame.locator('[data-bg-behind]').isDisabled(), await frame.locator('[data-bg-why]').innerText()], [true, 'This mode has no Canvas FX animation, so there is nothing to put on top.']);
     await use(frame, 'workspace');
     await use(frame, 'settings');
     await t.page.goto(t.page.url().split(/[?#]/)[0] + '?fx#fx=firefly_meadow.js');
@@ -173,7 +173,7 @@ module.exports = {
   async 'they stay out of the theme that is downloaded or linked to, and the gallery says what its preview can\'t show'(t) {
     const frame = await tab(t);
     await frame.setInputFiles(`${row('workspace')} input[type="file"]`, picture());
-    await t.until('the upload', async () => (await says(frame, 'workspace')) === 'Page' || says(frame, 'workspace'));
+    await t.until('the upload', async () => (await says(frame, 'workspace')) === 'Uploaded picture' || says(frame, 'workspace'));
     const [download] = await Promise.all([t.page.waitForEvent('download'), t.page.click('#download')]);
     const file = fs.readFileSync(await download.path(), 'utf8');
     if (/_hiddenBackgrounds|data:image/.test(file)) throw new Error('the theme has the picture');
@@ -186,7 +186,26 @@ module.exports = {
       const preview = await tab(t);
       return [await preview.locator('[data-bg-behind]').isDisabled(), await preview.locator('[data-bg-why]').innerText()];
     };
-    t.is('the switch over an animation', await why('canvasFx', 'firefly_meadow.js'), [true, 'This preview plays the animation behind the whole mock, so the images stay in front of it here.']);
-    t.is('the switch over a gradient', await why('gradients', 'neon_drift.json'), [true, 'This mode has no Canvas FX animation, so the images stay in front of the theme here.']);
+    t.is('the switch over an animation', await why('canvasFx', 'firefly_meadow.js'), [true, 'This preview plays the animation behind the whole mock, so the pictures stay in front of it here.']);
+    t.is('the switch over a gradient', await why('gradients', 'neon_drift.json'), [true, 'This mode has no Canvas FX animation, so there is nothing to put on top.']);
+  },
+  async 'a picture dropped on a card lands there, and its view follows both sliders'(t) {
+    const frame = await tab(t), view = () => frame.evaluate(() => { const s = getComputedStyle(document.querySelector('[data-bg="calendar"] .bg-picture')); return [s.opacity, s.backgroundImage]; });
+    const marked = await frame.evaluate((pixel) => {
+      const data = new DataTransfer(), card = document.querySelector('[data-bg="calendar"] .bg-view'), more = { dataTransfer: data, bubbles: true, cancelable: true };
+      data.items.add(new File([Uint8Array.from(atob(pixel), (c) => c.charCodeAt(0))], 'a.png', { type: 'image/png' }));
+      card.dispatchEvent(new DragEvent('dragenter', more));
+      const marks = document.querySelectorAll('.bg-card.is-over').length;
+      card.dispatchEvent(new DragEvent('drop', more));
+      return marks;
+    }, PIXEL.toString('base64'));
+    t.is('cards marked', marked, 1);
+    await t.until('the picture', async () => (await says(frame, 'calendar')) === 'Uploaded picture' || says(frame, 'calendar'));
+    const [, before] = await view();
+    await slide(frame, `${row('calendar')} input[type="range"]`, 40);
+    await slide(frame, '[data-bg-dimming]', 0);
+    const [opacity, after] = await view();
+    t.is('its opacity', opacity, '0.4');
+    if (before === after || !after.includes('data:image/png')) throw new Error('the view doesn\'t follow Dimming');
   },
 };

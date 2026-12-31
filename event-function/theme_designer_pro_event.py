@@ -6994,7 +6994,7 @@ input[type="range"]:focus-visible, .modal-input:focus-visible, .surface-look:foc
 body.light-mode .control-group { background: var(--bg-control-light); border-color: var(--border); }
 /* The page shows through these panels as it does under Canvas FX, whether an
    animation runs or not */
-#tab-lch .control-group, #tab-bg .control-group, #tab-backgrounds .control-group, #tab-surfaces .control-group,
+#tab-lch .control-group, #tab-bg .control-group, #tab-surfaces .control-group,
 #tab-lch .var-item {
     background: var(--panel-tint);
 }
@@ -7509,50 +7509,85 @@ body.light-mode .gradient-stop-swatch { border-color: var(--lm-shadow); }
 .surface-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .surface-sliders .slider-row label { font-size: 0.8rem; }
 @media (max-width: 600px) { .surface-sliders { grid-template-columns: 1fr; gap: 10px; } }
+.hidden-bg-note { margin-bottom: 12px; font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); }
 
 
 /* ── Backgrounds ── */
 
-.hidden-bg-note { margin-bottom: 12px; font-size: 0.7rem; line-height: 1.5; color: var(--text-muted); }
-.hidden-bg-behind-all {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
-    color: var(--text-main); font-size: 0.75rem; cursor: pointer;
+/* A card for each place a picture can be, with a small view of it. As many
+   beside each other as fit well: the ten pages end in two full rows of five. */
+#tab-backgrounds { container-type: inline-size; }
+.bg-grid { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 16px; }
+.bg-grid + .section-title, #hidden-bg-list .section-title { margin: 32px 0 16px; }
+@container (min-width: 600px) { .bg-grid { --columns: 2; } }
+@container (min-width: 960px) { .bg-grid { --columns: 3; } }
+@container (min-width: 1280px) { .bg-grid { --columns: 4; } }
+@container (min-width: 1560px) { .bg-grid { --columns: 5; } }
+
+.bg-card, .bg-all {
+    display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 16px; background: var(--panel-tint);
 }
-.hidden-bg-behind-all.is-off { opacity: 0.5; cursor: default; }
-.hidden-bg-dimming { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-.hidden-bg-list { display: flex; flex-direction: column; gap: 8px; }
-.hidden-bg-row { display: flex; align-items: center; gap: 10px; font-size: 0.75rem; color: var(--text-main); }
-.hidden-bg-head { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
-.hidden-bg-thumb {
-    flex-shrink: 0; width: 44px; height: 26px; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--bg-deep) center / cover no-repeat;
+.bg-card.is-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.bg-foot { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.bg-head { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.bg-text { flex: 1; min-width: 0; }
+.bg-name { font-size: 0.95rem; font-weight: 700; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg-says { margin-top: 2px; font-size: 0.78rem; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; }
+.bg-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.bg-ways .btn { flex: 1 1 auto; min-height: 36px; padding: 8px 6px; border-radius: 10px; }
+.bg-ways .btn[aria-pressed="true"], .bg-ways .btn[aria-expanded="true"] { border-color: var(--accent); }
+.bg-address { display: flex; gap: 8px; }
+.bg-address[hidden] { display: none; }
+.bg-address .modal-input { flex: 1; min-width: 0; width: auto; margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; }
+.bg-address .btn { border-radius: 10px; }
+.bg-status { font-size: 0.78rem; line-height: 1.4; color: var(--text-main); }
+.bg-status:empty { display: none; }
+.bg-slide { display: flex; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--text-main); }
+.bg-slide input { flex: 1; min-width: 0; }
+.bg-slide output { width: 2.8rem; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* The view: the theme's color, the picture under Open WebUI's dimming as pages
+   draw it (PICTURES_JS), and a sketch of the page on top */
+.bg-view {
+    --shade: var(--color-base-900, var(--color-gray-900, #171717)); --low: 0.9%; --high: 0.65%;
+    flex: none; position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+    background: var(--shade); color: var(--text-main);
 }
-.hidden-bg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hidden-bg-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hidden-bg-kind { font-size: 0.62rem; color: var(--text-muted); white-space: nowrap; }
-.hidden-bg-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.hidden-bg-label { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
-.hidden-bg-dimming .hidden-bg-label { font-size: 0.75rem; color: var(--text-main); }
-#hidden-bg-list input.hidden-bg-slider, .hidden-bg-dimming input.hidden-bg-slider { flex-shrink: 0; width: 160px; }
-.hidden-bg-val {
-    flex-shrink: 0; width: 2.6rem;
-    color: var(--text-muted); font-size: 0.7rem; font-variant-numeric: tabular-nums; text-align: right;
+body.light-mode .bg-view { --shade: var(--color-base-0, #ffffff); --low: 0.95%; --high: 0.8%; }
+.bg-picture {
+    position: absolute; inset: 0; opacity: calc(var(--share) / 100);
+    background: linear-gradient(to top, color-mix(in oklab, var(--shade) calc(var(--low) * var(--dimming)), transparent),
+        color-mix(in oklab, var(--shade) calc(var(--high) * var(--dimming)), transparent)), var(--picture) center / cover no-repeat;
 }
-/* A row with a picture of its own: the sign-in page's and each page's */
-.hidden-bg-row.is-auth { flex-wrap: wrap; row-gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
-.hidden-bg-auth-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; padding-left: 54px; }
-.hidden-bg-auth-actions .btn { font-size: 0.66rem; padding: 6px 12px; }
-.hidden-bg-auth-actions .hidden-bg-auth-url {
-    flex: 1 1 200px; width: auto; margin: 0; padding: 6px 10px; border-radius: 8px;
-    font-size: 0.72rem;
+.bg-sketch { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; opacity: 0.24; pointer-events: none; }
+.bg-sketch .is-sidebar { fill-opacity: 0.4; }
+.bg-add {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%;
+    border: 0; background: transparent; color: var(--text-main); font: inherit; cursor: pointer;
 }
-.hidden-bg-auth-status { flex-basis: 100%; font-size: 0.68rem; color: var(--text-muted); }
-.hidden-bg-auth-status:empty { display: none; }
-@media (max-width: 480px) {
-    .hidden-bg-row { flex-wrap: wrap; row-gap: 6px; }
-    .hidden-bg-head, .hidden-bg-controls { flex-basis: 100%; }
-    #hidden-bg-list input.hidden-bg-slider { flex: 1 1 auto; width: auto; min-width: 0; }
+.bg-add span {
+    display: flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg-surface); font-size: 0.85rem; font-weight: 700; transition: 0.2s; transition-property: var(--looks);
 }
+.bg-add:hover span { border-color: var(--accent); }
+.bg-add:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 16px; }
+
+/* What goes for all of them, beside the first card */
+.bg-all { justify-content: center; gap: 28px; padding: 28px 32px; }
+@container (min-width: 600px) { .bg-all { grid-column: 2 / -1; } }
+@container (min-width: 960px) { .bg-all-two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } }
+@container (max-width: 599.9px) { .bg-all { padding: 20px 16px; } }
+.bg-all-two > div + div { margin-top: 24px; }
+@container (min-width: 960px) { .bg-all-two > div + div { margin-top: 0; } }
+.bg-all p { margin: 0; font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); }
+.bg-all p.bg-lead { font-size: 0.95rem; color: var(--text-main); }
+.bg-all h3 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+.bg-all .bg-slide { margin-bottom: 8px; }
+.bg-all-two > div > h3 { display: flex; align-items: center; min-height: 30px; margin-bottom: 8px; }
+.bg-behind { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-bottom: 8px; cursor: pointer; }
+.bg-behind.is-off { cursor: default; }
+.bg-behind.is-off .cb-input { opacity: 0.5; }
 
 
 /* ── Galleries: the row of tools above each ── */
@@ -8742,24 +8777,33 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         <!-- Backgrounds -->
         <div id="tab-backgrounds" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-backgrounds" style="display:none;">
             <div class="section-title section-title-bar">
-                <div>Open WebUI Backgrounds</div>
+                <div>Pictures in Chats</div>
             </div>
-            <div class="control-group">
-                <div class="hidden-bg-note" id="hidden-bg-note"></div>
-                <label class="hidden-bg-behind-all">
-                    <input type="checkbox" class="cb-input" id="hidden-bg-behind">
-                    <span>Draw the Canvas FX animation over these images</span>
-                </label>
-                <div class="hidden-bg-note" id="hidden-bg-behind-hint">Off: these images cover the animation, more of it the higher their opacity. On: the animation stays on top of them at any opacity.</div>
-                <div class="hidden-bg-note" id="hidden-bg-behind-why" style="display:none;">This mode has no Canvas FX animation, so the images stay in front of the theme here.</div>
-                <div class="hidden-bg-dimming">
-                    <span class="hidden-bg-label">Dimming</span>
-                    <input type="range" id="hidden-bg-dimming" class="hidden-bg-slider" min="0" max="100" step="5" value="100" aria-label="Dimming over these images">
-                    <span class="hidden-bg-val" id="hidden-bg-dimming-val">100%</span>
+            <div class="bg-grid" id="hidden-bg-top">
+                <div id="hidden-bg-chat" style="display: contents;"></div>
+                <div class="bg-all">
+                    <p class="bg-lead" id="hidden-bg-note"></p>
+                    <div class="bg-all-two">
+                        <div>
+                            <h3 id="hidden-bg-dimming-name">Dimming</h3>
+                            <div class="bg-slide">
+                                <input type="range" id="hidden-bg-dimming" min="0" max="100" step="5" value="100" aria-labelledby="hidden-bg-dimming-name">
+                                <output id="hidden-bg-dimming-val" for="hidden-bg-dimming">100%</output>
+                            </div>
+                            <p>Open WebUI lays a dimming layer over every picture, so that text stays readable. Lower brightens them all. At 0% they show clear.</p>
+                        </div>
+                        <div>
+                            <label class="bg-behind">
+                                <input type="checkbox" class="cb-input" id="hidden-bg-behind">
+                                <h3>Animation on top</h3>
+                            </label>
+                            <p id="hidden-bg-behind-hint">On: the Canvas FX animation runs over the pictures. Off: the pictures cover it, more of it the higher their opacity.</p>
+                            <p id="hidden-bg-behind-why" style="display:none;">This mode has no Canvas FX animation, so there is nothing to put on top.</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="hidden-bg-note">Open WebUI lays a dimming layer over these images, and the sign-in page picture gets the same one. At 100% it stays as Open WebUI draws it. Lower thins it to brighten them, until at 0% they show clear.</div>
-                <div class="hidden-bg-list" id="hidden-bg-list" role="group" aria-label="Opacity of each background image"></div>
             </div>
+            <div id="hidden-bg-list"></div>
         </div>
 
         <!-- Themes, the panel the page opens with -->
@@ -10204,17 +10248,17 @@ self.onmessage = (e) =&gt; {
                     <div class="doc-sub-inner">
                         <p>In Open WebUI, each person can set a <b>Chat Background Image</b> in <b>Settings &rarr; Preferences</b>, and a model or a folder can have a background image of its own, set in the model&rsquo;s editor or the folder&rsquo;s <b>Edit Folder</b> dialog. Open WebUI lays the image over the chat with a dimming layer, so it covers this theme&rsquo;s gradient or Canvas FX. The dimming layer stays while Canvas FX or a gradient runs, so at 100% the image looks as Open WebUI shows it.</p>
 
-                        <p>The <b>Backgrounds</b> tab lists the Chat Background Image, every model with a background image, and in a personal theme every folder of yours with one, whose picture fades in the folder and in each chat inside it. Each row&rsquo;s <b>Opacity</b> slider sets the opacity of that image and its dimming layer while the theme is in use: at 100% it shows as Open WebUI shows it, at 0% it&rsquo;s hidden, so the theme&rsquo;s own background shows in its chats. In between, the theme shows through the image. A folder&rsquo;s image shows only on that folder&rsquo;s page, where a new chat in the folder starts, so that is where it fades.</p>
+                        <p>The <b>Backgrounds</b> tab has a card for the Chat Background Image, every model with a background image, and in a personal theme every folder of yours with one, whose picture fades in the folder and in each chat inside it. The view on a card shows roughly how the page looks with the picture, its opacity and the dimming, as you change them. Each card&rsquo;s <b>Opacity</b> slider sets the opacity of that image and its dimming layer while the theme is in use: at 100% it shows as Open WebUI shows it, at 0% it&rsquo;s hidden, so the theme&rsquo;s own background shows in its chats. In between, the theme shows through the image. A folder&rsquo;s image shows only on that folder&rsquo;s page, where a new chat in the folder starts, so that is where it fades.</p>
 
-                        <p><b>Draw the Canvas FX animation over these images</b>, above the list, decides which is on top. It&rsquo;s on by default, so picking a Canvas FX script shows the animation over the pictures straight away. Off, the images sit over the theme&rsquo;s animation and cover more of it the higher their opacity. On, every one of them and its dimming layer moves behind the animation, so the animation stays on top at any opacity. It takes effect only while an animation runs, so it&rsquo;s grayed out in a mode with no Canvas FX. A gradient can&rsquo;t have an image behind it: the gradient is the page&rsquo;s own background, which always sits under everything, so the image stays in front of it either way.</p>
+                        <p><b>Animation on top</b>, beside the first card, decides which is on top. It&rsquo;s on by default, so picking a Canvas FX script shows the animation over the pictures straight away. Off, the images sit over the theme&rsquo;s animation and cover more of it the higher their opacity. On, every one of them and its dimming layer moves behind the animation, so the animation stays on top at any opacity. It takes effect only while an animation runs, so it&rsquo;s grayed out in a mode with no Canvas FX. A gradient can&rsquo;t have an image behind it: the gradient is the page&rsquo;s own background, which always sits under everything, so the image stays in front of it either way.</p>
 
-                        <p><b>Dimming</b>, under it, sets how much of Open WebUI&rsquo;s dimming layer covers every one of these images: at 100% it stays as Open WebUI draws it, lower thins it to brighten the pictures, and at 0% they show clear. It combines with each image&rsquo;s Opacity, so at 50% Opacity and 40% Dimming the image shows at half opacity and its dimming layer at a fifth.</p>
+                        <p><b>Dimming</b>, next to it, sets how much of Open WebUI&rsquo;s dimming layer covers every one of these images: at 100% it stays as Open WebUI draws it, lower thins it to brighten the pictures, and at 0% they show clear. It combines with each image&rsquo;s Opacity, so at 50% Opacity and 40% Dimming the image shows at half opacity and its dimming layer at a fifth.</p>
 
-                        <p><b>Sign-in page</b>, the last row in the instance designer, gives the sign-in page a picture of its own, which Open WebUI doesn&rsquo;t offer. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, which serves it at <code>{{html:BASE}}/auth-background</code> to anyone, since nobody is signed in on that page; only an admin can upload or remove it. <b>Use URL</b> takes an <code>https://</code> address instead. The picture sits under the same dimming layer as Open WebUI&rsquo;s own background images, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it too, and its own <b>Opacity</b> slider fades it into the theme. Only the instance theme can set it, and <b>Enable Auth Page Theming</b> off hides it with the rest of the sign-in theming. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded picture, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
+                        <p><b>Sign-in page</b>, the last card in the instance designer, gives the sign-in page a picture of its own, which Open WebUI doesn&rsquo;t offer. <b>Add a picture</b>, or a picture dropped on the card, stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, which serves it at <code>{{html:BASE}}/auth-background</code> to anyone, since nobody is signed in on that page; only an admin can upload or remove it. <b>Web address</b> takes an <code>https://</code> address instead. The picture sits under the same dimming layer as Open WebUI&rsquo;s own background images, so <b>Dimming</b> and <b>Animation on top</b> apply to it too, and its own <b>Opacity</b> slider fades it into the theme. Only the instance theme can set it, and <b>Enable Auth Page Theming</b> off hides it with the rest of the sign-in theming. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded picture, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
-                        <p>{{raw:PICTURE_PAGES}} each get a row of their own, for a picture behind that page, where Open WebUI draws no background. A page opened as a tab beside a chat shows its picture while it&rsquo;s in front. A team&rsquo;s page shows the chat&rsquo;s own background until <b>Teams</b> has a picture. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. In each row, <b>Use my Chat Background Image</b> (in the instance designer, <b>Use each person&rsquo;s Chat Background Image</b>) shows the picture each viewer set in Settings &gt; Interface. <b>Upload picture</b> stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Use URL</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{{html:BASE}}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{{html:BASE}}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Draw the Canvas FX animation over these images</b> apply to it, and its row&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their rows. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
+                        <p>{{raw:PICTURE_PAGES}} each get a card of their own, for a picture behind that page, where Open WebUI draws no background. A page opened as a tab beside a chat shows its picture while it&rsquo;s in front. A team&rsquo;s page shows the chat&rsquo;s own background until <b>Teams</b> has a picture. <b>Settings</b> covers every settings page, the admin ones included, and its tab list keeps its own fill like the sidebar. On each card, <b>Chat image</b> shows the picture each viewer set in Settings &gt; Interface. <b>Add a picture</b>, or a picture dropped on the card, stores a PNG, JPEG, GIF or WebP of up to 5 MB with the function, one file per page, and <b>Web address</b> takes an <code>https://</code> address. The instance theme&rsquo;s uploads are served at <code>{{html:BASE}}/page-background?page=&lt;page&gt;</code> to anyone signed in, and only an admin can change them; a personal theme&rsquo;s are kept in that user&rsquo;s own folder and served to them alone at <code>{{html:BASE}}/me/page-background?page=&lt;page&gt;</code>. Each picture sits under the same dimming layer, so <b>Dimming</b> and <b>Animation on top</b> apply to it, and its card&rsquo;s <b>Opacity</b> slider fades it into the theme. Those pages&rsquo; solid panels clear so the picture shows, as they do under Canvas FX; rounded panels and controls keep their fill. A theme saved with one Other pages picture shows it on each of these pages until you change their cards. <b>Remove</b>, <b>Reset Mode</b> and <b>Global Reset</b> delete an uploaded one, in Draft mode once you <b>Publish</b>. Uploading needs Live mode, because the upload replaces the published picture at once.</p>
 
-                        <p>The list belongs to the live theme, not to a gallery theme: applying another theme leaves it as it is, and exported theme files don&rsquo;t carry it. <b>Reset Mode</b> and <b>Global Reset</b> put every setting in the tab back to its default, in every mode, since the tab has one set of settings for all of them. The instance theme sets models&rsquo; images, and each person&rsquo;s own Chat Background Image, for everyone using it. Folders belong to each person, so only a personal theme sets theirs. A Chat Background Image changed in Settings, or a model&rsquo;s changed in its editor, fades at once, with no page load. A tab still showing the old image keeps it faded until it reloads.</p>
+                        <p>The tab belongs to the live theme, not to a gallery theme: applying another theme leaves it as it is, and exported theme files don&rsquo;t carry it. <b>Reset Mode</b> and <b>Global Reset</b> put every setting in the tab back to its default, in every mode, since the tab has one set of settings for all of them. The instance theme sets models&rsquo; images, and each person&rsquo;s own Chat Background Image, for everyone using it. Folders belong to each person, so only a personal theme sets theirs. A Chat Background Image changed in Settings, or a model&rsquo;s changed in its editor, fades at once, with no page load. A tab still showing the old image keeps it faded until it reloads.</p>
                     </div>
                 </details>
 
@@ -10243,7 +10287,7 @@ self.onmessage = (e) =&gt; {
                                 <tbody>
                                     <tr><td><b>1. Body Background</b></td><td>none</td><td>The <code>body</code> element's <code>background-color</code> (your OKLCH palette's base gray) and, if gradient is active, the <code>background-image</code> gradient.</td></tr>
                                     <tr><td><b>2. Background Color Div</b></td><td>-2</td><td>A full-viewport <code>&lt;div id="owui-theme-bg-color"&gt;</code> inserted behind everything. It&rsquo;s created only while Canvas FX runs, and the structural layer makes it transparent so the canvas shows through.</td></tr>
-                                    <tr><td><b>3. Pictures</b></td><td>-1</td><td>The Backgrounds tab&rsquo;s page pictures, on a fixed layer behind the app, and Open WebUI&rsquo;s own background images with their dimming layer, which move under the canvas while <b>Draw the Canvas FX animation over these images</b> is on.</td></tr>
+                                    <tr><td><b>3. Pictures</b></td><td>-1</td><td>The Backgrounds tab&rsquo;s page pictures, on a fixed layer behind the app, and Open WebUI&rsquo;s own background images with their dimming layer, which move under the canvas while <b>Animation on top</b> is on.</td></tr>
                                     <tr><td><b>4. Canvas Element</b></td><td>0</td><td>A full-viewport <code>&lt;canvas id="owui-theme-canvas-bg"&gt;</code> where your Canvas FX animation renders. Has <code>pointer-events: none</code> so it never intercepts clicks.</td></tr>
                                     <tr><td><b>5. Structural Transparency</b></td><td>none</td><td>CSS rules that set <code>background-color: transparent</code> on <code>.app</code>, <code>.app&nbsp;&gt;&nbsp;div</code>, <code>main</code>, <code>nav</code>, sticky bars, the designer&rsquo;s and the sign-in page&rsquo;s containers, wrappers painted with a gradient class (apart from the sidebar fades, the top fade and the chat background&rsquo;s dimming layer), and layout wrappers whose classes begin with <code>bg-base-</code> or <code>dark:bg-base-</code> (not hover or other variants). Interactive elements (<code>button</code>, <code>a</code>, <code>input</code>, <code>select</code>, <code>label</code>, <code>span</code>), your own message bubble, rounded controls such as the message input and pill buttons, everything inside the message input, and the login card are excluded, so they keep Open WebUI&rsquo;s own look. The rules use <code>!important</code> and are scoped to the mode&rsquo;s selector plus <code>.app</code>, so overriding one takes <code>!important</code> and at least that specificity. See <i>Overlay UI Protection</i> below for how portaled overlay UI stays opaque.</td></tr>
                                     <tr><td><b>6. Glass Panels</b></td><td>none</td><td>With a gradient active, the <b>sidebar</b> takes the darkest gradient stop (or the mesh background color for Mesh gradients) at 75% opacity with a 12px <code>backdrop-filter: blur()</code>, keeping navigation readable while letting the background show through, and Open WebUI&rsquo;s fades at the top and bottom of the sidebar take the same color. Otherwise the sidebar keeps its solid background. In a mode with its Surfaces switch on, the <b>Sidebar</b> row sets how see-through it is instead.</td></tr>
@@ -16687,7 +16731,7 @@ BACKGROUNDS_JS = r"""
 // for all modes, which is no part of a gallery theme and of no step for Undo.
 const Backgrounds = (() => {
     'use strict';
-    const { $, html, redraw } = Dom;
+    const { $, html, redraw, icon } = Dom;
     const { PAGES, send, note, frozen } = Shared;
     const { personal, base, saveTo } = CONFIG;
 
@@ -16746,7 +16790,7 @@ const Backgrounds = (() => {
     const at = (place, url) => place === 'auth' ? { url } : { source: 'url', url };
 
     const NOT_IN_DRAFT = 'Uploads replace the published picture at once. Publish first, then upload.';
-    const say = (row, text) => { row.querySelector('.hidden-bg-auth-status').textContent = text; };
+    const say = (row, text) => { row.querySelector('.bg-status').textContent = text; };
 
     function upload(place, picked, row) {
         if (Saves.isDraft) return say(row, NOT_IN_DRAFT);
@@ -16830,93 +16874,128 @@ const Backgrounds = (() => {
         drawRows();
     }
 
-    // ── The rows ──
-    // { kind, id, name, says, image, share }, and `place` for one whose picture
-    // is chosen here: { shown, word, hint, label }, `shown` being the picture
+    // ── The cards ──
+    // { kind, id, name, says, image, share, isShown }, and `place` for one whose
+    // picture is chosen here: { shown, word, hint, label }, `shown` being the picture
 
-    function rows() {
+    function cards() {
         const { chat, pages, auth, ...shares } = Theme.now.backgrounds;
         const items = [...found].sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
         // One that is set here stays listed without its picture, so that it can be set back
         for (const kind of ['models', 'folders']) for (const id of Object.keys(shares[kind])) {
             if (!items.some((item) => item.kind === kind && item.id === id)) items.push({ kind, id, name: id, image: null });
         }
-        const chatSays = !personal ? 'Each person\'s own' : chatImage ? 'Set in Preferences' : 'None set in Preferences';
-        return [
-            { kind: 'chat', id: 'chat', name: 'Chat Background Image', says: chatSays, image: chatImage, share: chat },
-            ...PAGES.map(([key, label]) => pageRow(key, label, pages[key])),
-            ...items.map((item) => ({
-                ...item, says: (item.kind === 'models' ? 'Model' : 'Folder') + (item.image ? '' : ', no image now'),
+        return {
+            chat: {
+                kind: 'chat', id: 'chat', name: 'Chat Background Image', image: chatImage, share: chat, isShown: true,
+                says: `${personal ? 'Yours' : 'Each person’s own'}, set in Preferences${personal && !chatImage ? '. You have none yet' : ''}`,
+            },
+            items: items.map((item) => ({
+                ...item, says: (item.kind === 'models' ? 'Model' : 'Folder') + (item.image ? '' : ', no image now'), isShown: true,
                 share: Object.hasOwn(shares[item.kind], item.id) ? shares[item.kind][item.id] : 100,
             })),
-            ...(personal ? [] : [{
-                kind: 'auth', id: 'auth', name: 'Sign-in page', says: auth ? 'Before sign-in' : 'Before sign-in, none set', image: auth?.url, share: auth?.share ?? 100,
-                place: { shown: auth, word: 'auth', hint: 'https://example.com/sign-in.jpg', label: 'Sign-in picture address' },
-            }]),
-        ];
-    }
-
-    function pageRow(key, name, shown) {
-        const page = key === 'settings' ? 'Page, with the admin settings' : 'Page', isChat = shown?.source === 'chat';
-        return {
-            kind: 'pages', id: key, name, image: isChat ? chatImage : shown?.url, share: shown?.share ?? 100,
-            says: !shown ? `${page}, none set` : isChat ? `${page}, showing ${personal ? 'your' : 'each person\'s own'} Chat Background Image` : page,
-            place: { shown, word: 'pages', hint: 'https://example.com/background.jpg', label: `${name} picture address` },
+            pages: [
+                ...PAGES.map(([key, label]) => placeCard('pages', key, label, pages[key], { hint: 'https://example.com/background.jpg', label: `${label} picture address` })),
+                ...(personal ? [] : [placeCard('auth', 'auth', 'Sign-in page', auth, { hint: 'https://example.com/sign-in.jpg', label: 'Sign-in picture address' })]),
+            ],
         };
     }
 
-    const rowMarkup = ({ kind, id, name, says, share, place }) => html`
-        <div class="hidden-bg-row${place ? ' is-auth' : ''}">
-            <div class="hidden-bg-head">
-                <span class="hidden-bg-thumb"></span>
-                <span class="hidden-bg-text"><span class="hidden-bg-name">${name}</span><span class="hidden-bg-kind">${says}</span></span>
-            </div>
-            <div class="hidden-bg-controls">
-                <span class="hidden-bg-label">Opacity</span>
-                <input type="range" min="0" max="100" step="5" class="hidden-bg-slider" data-bg-kind="${kind}" data-bg-id="${id}" aria-label="Opacity of ${name}"${place && !place.shown ? html` disabled` : ''}>
-                <span class="hidden-bg-val">${share}%</span>
-            </div>
-            ${place ? placeMarkup(id, place) : ''}
-        </div>`;
-
-    function placeMarkup(id, { shown, word, hint, label }) {
-        const button = (does, says, look = 'btn') => html`<button type="button" class="${look}" data-${word}="${does}">${says}</button>`;
-        const isPage = word === 'pages';
-        return html`<div class="hidden-bg-auth-actions"${isPage ? html` data-page-key="${id}"` : ''}>
-            ${isPage ? button('chat', personal ? 'Use my Chat Background Image' : 'Use each person\'s Chat Background Image') : ''}
-            ${button('upload', 'Upload picture')}
-            <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-${word}="file" hidden>
-            <input type="text" class="modal-input hidden-bg-auth-url" data-${word}="url" placeholder="${hint}" aria-label="${label}">
-            ${button('use', 'Use URL')}
-            ${shown ? button('remove', 'Remove', 'btn btn-danger') : ''}
-            <span class="hidden-bg-auth-status" data-${word}="status" role="status"></span>
-        </div>`;
+    function placeCard(word, id, name, shown, words) {
+        const isChat = shown?.source === 'chat';
+        return {
+            kind: word, id, name, image: isChat ? chatImage : shown?.url, share: shown?.share ?? 100, isShown: Boolean(shown),
+            says: !shown ? 'No picture' : isChat ? (personal ? 'Your chat image' : 'Each person’s chat image')
+                : fileIn(Theme.now.backgrounds, id) ? 'Uploaded picture' : shown.url.startsWith('https://') ? `From ${new URL(shown.url).host}` : 'The instance theme’s picture',
+            place: { shown, word, ...words },
+        };
     }
 
-    // Anew each time: a choice ends whatever was typed or said in any row. An
+    // What stands where on each page, roughly, as [x, y, width, height] in 160 by 90
+    const row = (y, ...parts) => parts.map(([x, width, height = 4]) => [x, y, width, height]);
+    const times = (count, make) => Array.from({ length: count }, (_, i) => make(i)).flat();
+    const BOX = [[52, 72, 86, 11]], TALK = [[104, 12, 42, 10], ...row(32, [52, 80]), ...row(40, [52, 88]), ...row(48, [52, 54]), ...BOX];
+    const PEOPLE = [...times(3, (i) => [...row(12 + i * 19, [44, 8, 8], [57, 24]), ...row(19 + i * 19, [57, 76 - i * 14])]), ...BOX];
+    const SKETCHES = {
+        chat: TALK, models: TALK, folders: TALK, teams: PEOPLE, channels: PEOPLE,
+        workspace: [...row(9, [42, 16], [62, 16], [82, 16]), ...times(6, (i) => [[42 + (i % 3) * 38, 20 + Math.floor(i / 3) * 32, 34, 27]])],
+        notes: [...row(9, [42, 30, 6]), ...times(6, (i) => row(23 + i * 11, [42, 5, 5], [51, 62 - (i % 3) * 14, 5], [132, 18, 5]))],
+        calendar: times(20, (i) => [[42 + (i % 5) * 22.8, 10 + Math.floor(i / 5) * 18.5, 21, 16.5]]),
+        tasks: times(3, (i) => [...row(9, [42 + i * 38, 18]), ...times(3 - (i % 2), (n) => [[42 + i * 38, 18 + n * 22, 34, 18]])]),
+        settings: [...times(7, (i) => row(10 + i * 11, [40, 22 - (i % 3) * 4])), ...times(5, (i) => row(11 + i * 15, [76, 38 - (i % 2) * 8], [140, 10, 6]))],
+        automations: times(4, (i) => row(10 + i * 19, [42, 112, 15])),
+        playground: [[42, 10, 74, 58], [120, 10, 34, 73], [42, 72, 74, 11]],
+        auth: [[62, 18, 36, 6], [54, 32, 52, 10], [54, 46, 52, 10], [54, 62, 52, 10]],
+    };
+    const SIDEBAR = times(5, (i) => row(10 + i * 10, [6, 20 - (i % 3) * 3]));
+    const sketch = (kind, id) => html`<svg class="bg-sketch" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">${kind === 'auth' ? '' : html`<rect class="is-sidebar" width="32" height="90"/>`}${[...(kind === 'auth' ? [] : SIDEBAR), ...(SKETCHES[id] || SKETCHES[kind])]
+        .map(([x, y, width, height]) => html`<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="2"/>`)}</svg>`;
+
+    const cardMarkup = ({ kind, id, name, says, share, isShown, place }) => html`
+        <div class="bg-card" role="group" aria-label="${name}" data-item="${kind} ${id}">
+            <div class="bg-view"><div class="bg-picture"></div>${sketch(kind, id)}
+                ${place && !isShown ? html`<button type="button" class="bg-add" data-control="upload" data-${place.word}="upload" aria-label="Add a picture for ${name}"><span>${icon('plus')} Add a picture</span></button>` : ''}
+            </div>
+            <div class="bg-foot"${place ? html` data-place` : ''}${kind === 'pages' ? html` data-page-key="${id}"` : ''}>
+                <div class="bg-head">
+                    <div class="bg-text"><div class="bg-name" title="${name}">${name}</div><div class="bg-says">${says}</div></div>
+                    ${place && isShown ? html`<button type="button" class="btn btn-icon btn-danger" data-control="remove" data-${place.word}="remove" data-tooltip="Remove the picture" aria-label="Remove the picture of ${name}">${icon('trash')}</button>` : ''}
+                </div>
+                ${isShown ? html`<label class="bg-slide">Opacity <input type="range" min="0" max="100" step="5" class="hidden-bg-slider" data-control="opacity" data-bg-kind="${kind}" data-bg-id="${id}" aria-label="Opacity of ${name}"><output>${share}%</output></label>` : ''}
+                ${place ? placeMarkup(id, isShown, place) : ''}
+            </div>
+        </div>`;
+
+    function placeMarkup(id, isShown, { shown, word, hint, label }) {
+        const isChat = shown?.source === 'chat', isUpload = isShown && Boolean(fileIn(Theme.now.backgrounds, id));
+        const chatSays = personal ? 'Chat image: use my Chat Background Image' : 'Chat image: use each person’s Chat Background Image';
+        return html`<div class="bg-ways">
+                ${isShown ? html`<button type="button" class="btn" data-control="upload" data-${word}="upload" aria-pressed="${isUpload}">Upload</button>` : ''}
+                <button type="button" class="btn" data-control="address" data-${word}="address" aria-expanded="false">Web address</button>
+                ${word === 'pages' ? html`<button type="button" class="btn" data-control="chat" data-pages="chat" aria-pressed="${isChat}" data-tooltip="${chatSays}" aria-label="${chatSays}">Chat image</button>` : ''}
+            </div>
+            <div class="bg-address" hidden>
+                <input type="text" class="modal-input" data-${word}="url" placeholder="${hint}" aria-label="${label}" spellcheck="false" autocomplete="off">
+                <button type="button" class="btn btn-primary" data-${word}="use">Use</button>
+            </div>
+            <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-${word}="file" hidden>
+            <div class="bg-status" data-${word}="status" role="status"></div>`;
+    }
+
+    // Anew each time: a choice ends whatever was typed or said in any card. An
     // address goes in as a value, never as text of a style or of the markup.
     function drawRows() {
-        const list = $('hidden-bg-list');
-        if (!found) return redraw(list, html`<div class="hidden-bg-note">Looking for background images…</div>`);
-        const all = rows();
-        redraw(list, html`${all.map(rowMarkup)}`);
-        all.forEach(({ id, image, share, place }, i) => {
-            const part = (name) => list.children[i].querySelector(name);
-            part('.hidden-bg-slider').value = share;
-            if (image) part('.hidden-bg-thumb').style.backgroundImage = `url("${String(image).replace(/["\\]/g, '\\$&')}")`;
-            if (place?.shown?.url && !fileIn(Theme.now.backgrounds, id)) part('.hidden-bg-auth-url').value = place.shown.url;
+        if (!found) return redraw($('hidden-bg-list'), html`<div class="section-title">Looking for pictures…</div>`);
+        const { chat, items, pages } = cards();
+        const grid = (title, all) => all.length ? html`<div class="section-title">${title}</div><div class="bg-grid">${all.map(cardMarkup)}</div>` : '';
+        redraw($('hidden-bg-chat'), cardMarkup(chat));
+        redraw($('hidden-bg-list'), html`${grid(personal ? 'Models and Folders' : 'Models', items)}${grid('Pictures on Pages', pages)}`);
+        const drawn = document.querySelectorAll('#tab-backgrounds .bg-card');
+        [chat, ...items, ...pages].forEach(({ id, image, share, isShown, place }, i) => {
+            const part = (name) => drawn[i].querySelector(name), url = place?.shown?.url;
+            if (isShown) part('.hidden-bg-slider').value = share;
+            drawn[i].style.setProperty('--share', share);
+            if (image) drawn[i].style.setProperty('--picture', `url("${String(image).replace(/["\\]/g, '\\$&')}")`);
+            else part('.bg-picture').remove();
+            if (url && !fileIn(Theme.now.backgrounds, id)) part('.bg-address input').value = url;
         });
     }
 
-    // What the four buttons of a place do
+    // What the buttons of a place do
     const BUTTONS = {
         chat: (place) => choose(place, { source: 'chat' }),
         upload: (place, row) => Saves.isDraft ? say(row, NOT_IN_DRAFT) : row.querySelector('input[type="file"]').click(),
+        address(place, row) {
+            const field = row.querySelector('.bg-address');
+            field.hidden = !field.hidden;
+            row.querySelector('[aria-expanded]').setAttribute('aria-expanded', String(!field.hidden));
+            if (!field.hidden) field.querySelector('input').focus();
+        },
         use(place, row) {
-            const url = row.querySelector('.hidden-bg-auth-url').value.trim();
+            const field = row.querySelector('.bg-address input'), url = field.value.trim();
             if (!url.startsWith('https://') || !Format.pictureUrlOk(url)) {
                 say(row, url ? 'Use an https:// address with no spaces, quotes or brackets.' : 'Enter the https:// address of a picture first.');
-                return row.querySelector('.hidden-bg-auth-url').focus();
+                return field.focus();
             }
             choose(place, at(place, url));
         },
@@ -16924,20 +17003,47 @@ const Backgrounds = (() => {
     };
     const placeOf = (row) => row.dataset.pageKey ?? 'auth';
 
+    const rowOf = (part) => part.closest('.bg-card')?.querySelector('[data-place]');
+
     function startRows() {
-        const list = $('hidden-bg-list');
-        list.addEventListener('click', ({ target }) => {
-            const button = target.closest('button'), row = button?.closest('.hidden-bg-auth-actions');
+        const tab = $('tab-backgrounds');
+        tab.addEventListener('click', ({ target }) => {
+            const button = target.closest('button'), row = button && rowOf(button);
             if (row) BUTTONS[button.dataset.pages ?? button.dataset.auth](placeOf(row), row);
         });
-        list.addEventListener('input', ({ target }) => {
-            if (target.type === 'range') target.nextElementSibling.textContent = `${target.value}%`;
+        tab.addEventListener('keydown', (event) => {
+            const row = event.key === 'Enter' && event.target.closest('.bg-address input') && rowOf(event.target);
+            if (row) BUTTONS.use(placeOf(row), row);
         });
-        list.addEventListener('change', ({ target }) => {
-            if (target.type === 'range') setShare(target.dataset.bgKind, target.dataset.bgId, Number(target.value));
+        tab.addEventListener('input', ({ target }) => {
+            if (!target.matches('.hidden-bg-slider')) return;
+            target.nextElementSibling.textContent = `${target.value}%`;
+            target.closest('.bg-card').style.setProperty('--share', target.value);
+        });
+        tab.addEventListener('change', ({ target }) => {
+            if (target.matches('.hidden-bg-slider')) setShare(target.dataset.bgKind, target.dataset.bgId, Number(target.value));
             if (target.type !== 'file' || !target.files[0]) return;
-            const [picked] = target.files, row = target.closest('.hidden-bg-auth-actions');
+            const [picked] = target.files, row = rowOf(target);
             target.value = '';  // so that the same file can be picked again
+            upload(placeOf(row), picked, row);
+        });
+        startDrops(tab);
+    }
+
+    // A picture dropped on a card is for that place. Any other file goes on to
+    // the window, which imports themes and the like.
+    function startDrops(tab) {
+        const mark = (card) => { for (const each of tab.querySelectorAll('.bg-card')) each.classList.toggle('is-over', each === card); };
+        const cardAt = ({ target }) => { const card = target.closest('.bg-card'); return card && rowOf(card) ? card : null; };
+        tab.addEventListener('dragover', (event) => mark(cardAt(event)));
+        tab.addEventListener('dragleave', (event) => { if (!tab.contains(event.relatedTarget)) mark(null); });
+        tab.addEventListener('drop', (event) => {
+            const card = cardAt(event), picked = [...event.dataTransfer.files].find(({ type }) => /^image\/(png|jpeg|gif|webp)$/.test(type));
+            mark(null);
+            if (!card || !picked) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const row = rowOf(card);
             upload(placeOf(row), picked, row);
         });
     }
@@ -16967,7 +17073,12 @@ const Backgrounds = (() => {
     function showDimming() {
         const { dimming } = Theme.now.backgrounds;
         $('hidden-bg-dimming').value = dimming;
+        sayDimming(dimming);
+    }
+
+    function sayDimming(dimming) {
         $('hidden-bg-dimming-val').textContent = `${dimming}%`;
+        $('tab-backgrounds').style.setProperty('--dimming', dimming);
     }
 
     // ── The theme's settings and this tab ──
@@ -16990,8 +17101,8 @@ const Backgrounds = (() => {
     }
 
     const NOTES = {
-        mine: "Your Chat Background Image, and models and folders with a background image of their own, cover this theme in their chats. Each slider sets that image's opacity while you use this theme: at 100% it shows as Open WebUI shows it, at 0% it's hidden. It applies in every mode.",
-        all: "Each person's Chat Background Image, and models with a background image of their own, cover this theme in their chats. Each slider sets that image's opacity for everyone using the instance theme: at 100% it shows as Open WebUI shows it, at 0% it's hidden. It applies in every mode. Folders belong to each person, so each sets theirs in their own theme.",
+        mine: 'Pictures lie over your theme in chats, and on the pages you give one. Opacity lets the theme show through: at 0% a picture is hidden. All of this goes for every mode.',
+        all: 'Pictures lie over the theme in chats, and on the pages you give one. Opacity lets the theme show through: at 0% a picture is hidden. All of this goes for every mode, and for everyone who uses this theme.',
     };
 
     function start() {
@@ -16999,7 +17110,7 @@ const Backgrounds = (() => {
         startRows();
         const behind = $('hidden-bg-behind'), dimming = $('hidden-bg-dimming');
         behind.addEventListener('change', () => set({ behind: behind.checked }));
-        dimming.addEventListener('input', () => { $('hidden-bg-dimming-val').textContent = `${dimming.value}%`; });
+        dimming.addEventListener('input', () => sayDimming(dimming.value));
         dimming.addEventListener('change', () => set({ dimming: Number(dimming.value) }));
         document.querySelector('.tab[data-tab="backgrounds"]').addEventListener('click', showBehind);
         // Once the button's own listener has changed the mode
@@ -17007,7 +17118,7 @@ const Backgrounds = (() => {
         lookForPictures();
     }
 
-    return { start, show, reset, deleteUnpublished };
+    return { start, show, reset, deleteUnpublished, get isOpen() { return $('tab-backgrounds').style.display !== 'none'; } };
 })();
 """
 
@@ -19035,6 +19146,7 @@ const Transfer = (() => {
         const overlay = $('drop-overlay');
         window.addEventListener('dragover', (event) => {
             event.preventDefault();
+            if (Backgrounds.isOpen) return;  // its cards take pictures, and it would cover them
             overlay.style.display = 'flex';
         });
         window.addEventListener('dragleave', (event) => {

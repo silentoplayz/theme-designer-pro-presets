@@ -6087,7 +6087,7 @@ function go(page, where) {
     history.pushState(history.state, '', w);
   }, where);
 }
-// A control in one page's row of the Backgrounds tab
+// A control on one page's card of the Backgrounds tab
 const pageRow = (key, control) => `[data-page-key="${key}"] [data-pages="${control}"]`;
 
 test('an uploaded page picture shows with or without Open WebUI\'s token cookie, fetched once a picture', async ({ admin }) => {
@@ -9500,6 +9500,61 @@ test('saving to the gallery, Reset Mode and Factory Reset right after typing act
     if (at < 0) throw new Error('Factory Reset asked the server for no reset');
     if (page.posts.slice(at).some((p) => (p.state || '').includes('typed, then wiped')) || (await liveCss()) !== '') problems.push('the text typed before the Factory Reset came back after it');
     if (problems.length) throw new Error(problems.join('; '));
+    if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('a card of the Backgrounds tab shows what a picture will look like, takes one dropped on it or an address, and any other file still goes to the import', async ({ admin }) => {
+  const saved = async () => (await savedState(admin))._hiddenBackgrounds?.pages || {};
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    const page = await openPage({ token: admin, viewport: { width: 1700, height: 1000 } });
+    await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
+    await page.goto(BASE + ROUTE);
+    await page.click('.tab[data-tab="backgrounds"]');
+    await page.waitForSelector(pageRow('workspace', 'file'), { state: 'attached', timeout: WAIT_MS });
+    const card = (key) => `.bg-card:has([data-page-key="${key}"])`;
+    const drop = (on, name, type, text) => page.evaluate(([on, name, type, text]) => {
+      const data = new DataTransfer(), more = { dataTransfer: data, bubbles: true, cancelable: true };
+      data.items.add(new File([Uint8Array.from(atob(text), (c) => c.charCodeAt(0))], name, { type }));
+      const target = document.querySelector(on);
+      target.dispatchEvent(new DragEvent('dragover', more));
+      const seen = [document.querySelectorAll('.bg-card.is-over').length, document.getElementById('drop-overlay').style.display === 'flex'].join();
+      target.dispatchEvent(new DragEvent('drop', more));
+      return seen;
+    }, [on, name, type, text]);
+
+    const over = await drop(card('calendar') + ' .bg-view', 'a.png', 'image/png', PNG_1PX);
+    if (over !== '1,false') throw new Error('cards marked, and the import\'s own sign over them: ' + over);
+    await waitFor('the dropped picture saved for its page alone', async () => {
+      const pages = await saved();
+      return (Object.keys(pages).join() === 'calendar' && /page-background\?page=calendar/.test(pages.calendar.url)) || JSON.stringify(pages);
+    });
+
+    await page.click(pageRow('tasks', 'address'));
+    await page.keyboard.type('nothing');
+    await page.keyboard.press('Enter');
+    const said = await page.textContent(pageRow('tasks', 'status'));
+    if (!/https:/.test(said)) throw new Error('an address that is none said: ' + JSON.stringify(said));
+    await page.fill(pageRow('tasks', 'url'), 'https://example.com/tasks.jpg');
+    await page.keyboard.press('Enter');
+    await waitFor('the address saved', async () => (await saved()).tasks?.url === 'https://example.com/tasks.jpg' || JSON.stringify(await saved()));
+
+    // The view follows both sliders while they move
+    const look = () => page.$eval(card('calendar') + ' .bg-picture', (e) => { const { opacity, backgroundImage } = getComputedStyle(e); return { opacity, backgroundImage }; });
+    const move = (slider, value) => page.$eval(slider, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, value);
+    const before = await look();
+    await move('[data-bg-kind="pages"][data-bg-id="calendar"]', 40);
+    await move('#hidden-bg-dimming', 0);
+    const after = await look();
+    if (before.opacity !== '1' || after.opacity !== '0.4') throw new Error(`the view's opacity went from ${before.opacity} to ${after.opacity}`);
+    if (!/page=calendar/.test(after.backgroundImage) || after.backgroundImage === before.backgroundImage) throw new Error('the view doesn\'t follow Dimming: ' + after.backgroundImage);
+
+    await drop(card('notes') + ' .bg-view', 'ember.json', 'application/json', Buffer.from(JSON.stringify(themeFile('Ember'))).toString('base64'));
+    await waitFor('a theme dropped on a card in the gallery', async () => (await cardNames(page)).includes('Ember') || (await cardNames(page)).join());
+    if ((await saved()).notes) throw new Error('a theme file became a picture');
     if (page.errors.length) throw new Error('page errors: ' + page.errors.join(' | '));
   } finally {
     await leaveInstanceClean(admin);
