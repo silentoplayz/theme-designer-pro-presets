@@ -155,7 +155,7 @@ async function photograph(jobs) {
           // The list under the message box would cover the scene
           await page.frameLocator('iframe').locator('head').evaluate((head) => {
             const style = document.createElement('style');
-            style.textContent = '.text-left:has(> * > #activity-heading) { visibility: hidden; }';
+            style.textContent = '[data-widgets] > :not([data-id="greeting"], [data-id="composer"]) { visibility: hidden; }';
             head.append(style);
           });
         }

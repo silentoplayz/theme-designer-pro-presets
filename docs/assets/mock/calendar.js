@@ -6,6 +6,9 @@
  */
 window.TDPMock.add({
   name: 'calendar',
+  icons: {
+    'cal-link': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952"/><path d="M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999"/></svg>',
+  },
   css: `
 .cal-views { min-width: 7rem; }
 @layer components {
@@ -85,9 +88,12 @@ window.TDPMock.add({
         const month = new Date(now.getFullYear(), now.getMonth() + m, 1), n = month.getFullYear() * 12 + month.getMonth();
         const work = (title, week, weekday, from, to, more) => { let day = nth(month, week, weekday); while (off(day)) day = plus(day, -7); put('team', title, day, from, to, more); };
         const first = nth(month, 1, 1);
-        put('team', LIVE[month.getMonth()] || 'Theme of the month goes live', off(first) ? plus(first, 1) : first, 9, 9.5, { text: 'Save the one before it to the gallery first.', known: 120 });
+        const live = off(first) ? plus(first, 1) : first;
+        put('team', 'Export All Backups', live, 8.5, 9, { text: 'Before the theme of the month goes live.', known: 120 });
+        put('team', LIVE[month.getMonth()] || 'Theme of the month goes live', live, 9, 9.5, { text: 'Save the one before it to the gallery first.', known: 120 });
         work('Readability check', 2, 3, 15.5, 16.5, { text: `${m > -3 ? 'With Priya and Amara' : m > -11 ? 'With Priya' : 'With Mia'}: what can't be read in the new theme?`, known: 45 });
         work('Call with Jonas', 3, 4, 11, 11.5, { text: CALLS[n % 3], known: 30 });
+        if (m === 1) work('Dry run of the move to the new server', 2, 6, 10, 13, { text: 'With Leah, on the test instance. It is our first restore as well.' });
         work('Gallery update', -1, 2, 14, 16, { known: 90 });
         const [title, ...when] = TEAM[n % 7], [week, weekday, place] = LUNCHES[n % 3], [what, k, on, ...rest] = OWN[n % 6];
         work(title, ...when);
@@ -96,7 +102,8 @@ window.TDPMock.add({
         put('personal', what, nth(month, k, on), ...rest);
         if (month.getMonth() === 7) allDay('personal', 'Vacation', nth(month, 2, 1), 5);
         if (month.getMonth() === 11) allDay('team', 'Office closed', new Date(month.getFullYear(), 11, 24), 2);
-        if (!month.getMonth()) allDay('team', 'New Year\'s Day', month, 1);
+        if (!month.getMonth()) allDay('holidays', 'New Year\'s Day', month, 1);
+        [[3, 22, 'Earth Day'], [4, 1, 'Labour Day'], [9, 31, 'Halloween'], [11, 25, 'Christmas Day']].forEach(([at, day, title]) => { if (month.getMonth() === at) allDay('holidays', title, plus(month, day - 1), 1); });
       }
       // Every other Monday
       for (let day = weekOf(plus(now, -390), 1); day < plus(now, 90); day = plus(day, 7)) {
@@ -110,12 +117,15 @@ window.TDPMock.add({
     }
     const st = T.store('calendar', {
       view: 'month', date: Date.now(), hidden: [], scroll: null, form: null, next: 1,
-      calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e', access: { open: false, write: false, people: { 'team:design': 'write', 'team:support': 'read' } } }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
+      // A third one comes from a link, as a server would fetch it every hour
+      calendars: [{ id: 'personal', name: 'Personal', color: '#3b82f6' }, { id: 'team', name: 'Team', color: '#22c55e', access: { open: false, write: false, people: { 'team:design': 'write', 'team:support': 'read' } } }, { id: 'holidays', name: 'Public holidays', color: '#f59e0b', source: { type: 'ical', url: 'https://calendar.example.com/public-holidays.ics' } }, { id: 'tasks', name: 'Scheduled Tasks', color: '#8b5cf6', system: true }],
       events: samples()
     });
     const calendarOf = (id) => st.calendars.find((c) => c.id === id) || st.calendars[0];
     T.sharing.calendars = { find: calendarOf, back: (form) => openForm(form) };
     const own = () => st.calendars.filter((c) => !c.system);
+    // What comes from a link can only be read
+    const isRead = (c) => !!c && !!c.source && c.source.type !== 'caldav', writable = () => own().filter((c) => !isRead(c));
 
     // Every event that shows from one day to another, repeated ones on each of their days
     function eventsIn(from, to) {
@@ -394,7 +404,7 @@ window.TDPMock.add({
       const dot = (c) => html`<span class="cal-dot" style="background-color: ${c.color};"></span>`;
       return [{ title: 'Calendars' }].concat(
         st.calendars.map((c) => ({
-          label: c.name, icon: dot(c), on: !st.hidden.includes(c.id),
+          label: c.name, icon: dot(c), on: !st.hidden.includes(c.id), ...(c.source && { value: T.icon('cal-link', 'size-3') }),
           run() {
             st.hidden = st.hidden.includes(c.id) ? st.hidden.filter((id) => id !== c.id) : st.hidden.concat(c.id);
             show();
@@ -404,9 +414,8 @@ window.TDPMock.add({
         '-',
         { label: 'Edit', sub: own().map((c) => ({ label: c.name, icon: dot(c), run: () => openForm({ kind: 'calendar', id: c.id, name: c.name, color: c.color }) })) },
         { label: 'New calendar', icon: 'plus', run: () => openForm({ kind: 'calendar', id: null, name: '', color: COLORS[0] }) },
-        // Both of them need a server that fetches the events
-        { label: 'Subscribe to calendar…', icon: 'plus', off: true },
-        { label: 'Add CalDAV account…', icon: 'plus', off: true }
+        ...(T.has('Calendar Subscriptions') ? [{ label: 'Subscribe to calendar…', icon: 'cal-link', run: () => openForm({ kind: 'calendar', id: null, link: true, url: '', name: '', color: COLORS[4] || COLORS[0] }) }] : []),
+        ...(T.has('CalDAV Calendars') ? [{ label: 'Add CalDAV account…', icon: 'cal-link', run: () => openForm({ kind: 'caldav' }) }] : [])
       );
     }
 
@@ -461,7 +470,7 @@ window.TDPMock.add({
     const eventForm = (f) => html`<div class="m-auto max-w-full w-[42rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
       <div class="dark:text-base-100 px-4 pt-3 pb-1"><input type="text" data-field="title" value="${f.title}" required class="w-full text-base bg-transparent outline-hidden placeholder:text-base-300 dark:placeholder:text-base-700" placeholder="Event title" aria-label="Event title"></div>
       <div class="px-4 pb-2 flex flex-col gap-2.5">
-        ${labelled('calendar', 'Calendar', select('calendar', 'calendar', own().map((c) => [c.id, c.name]), f.calendar))}
+        ${labelled('calendar', 'Calendar', select('calendar', 'calendar', (isRead(calendarOf(f.calendar)) ? [calendarOf(f.calendar)] : writable()).map((c) => [c.id, c.name]), f.calendar))}
         <div><div class="mb-1 text-xs text-base-500">When</div><div data-when class="flex items-center gap-2 text-sm flex-wrap">${when(f)}</div></div>
         ${labelled('location', 'Location', html`<input type="text" data-field="place" value="${f.place}" aria-labelledby="event-location-label" class="${FIELD}" placeholder="Add location">`)}
         ${labelled('reminder', 'Reminder', select('reminder', 'alert', REMINDERS, f.alert))}
@@ -481,25 +490,47 @@ window.TDPMock.add({
     const SMALL = 'shrink-0 text-xs text-base-500 transition hover:text-base-700 disabled:opacity-60 dark:text-base-400 dark:hover:text-base-200';
     const linkOf = (c) => `/api/v1/calendars/${c.id}/publish/${c.publish}.ics`;
     const publishing = (f, c = calendarOf(f.id)) => html`<div class="flex items-center gap-2"><div class="min-w-0 flex-1"><div class="text-xs text-base-500">Publish calendar</div><div class="text-xs text-base-400 dark:text-base-500">Anyone with the link can see this calendar’s events.</div></div>${T.toggle(!!c.publish, 'Publish calendar', T.raw('data-do="publish"'))}</div>
-      ${c.publish ? html`<input type="text" readonly value="${linkOf(c)}" aria-label="iCal link" class="mt-1.5 w-full text-xs text-base-600 dark:text-base-400 bg-transparent outline-hidden truncate"><div class="flex items-center gap-3 mt-1"><button type="button" data-do="copy" class="${SMALL}">Copy</button><button type="button" data-do="reset" class="${SMALL}">Reset link</button></div>` : ''}`;
+      ${c.publish ? html`<input type="text" readonly value="${linkOf(c)}" aria-label="iCal link" class="mt-1.5 w-full text-xs text-base-600 dark:text-base-400 bg-transparent outline-hidden truncate"><div class="flex items-center gap-3 mt-1"><button type="button" data-do="copy" class="${SMALL}">Copy</button><button type="button" data-do="reset" class="${SMALL}">Reset link</button><button type="button" data-do="ics" class="${SMALL}">Download .ics</button></div>` : ''}`;
     const calendarForm = (f) => html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
-      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : 'New Calendar'}</h3>${f.id && T.accessButton('ms-auto')}<button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
+      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">${f.id ? 'Edit' : f.link ? 'Subscribe to calendar' : 'New Calendar'}</h3>${f.id && T.accessButton('ms-auto')}<button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
       <div class="px-4 pb-2 flex flex-col gap-3">
-        <div><label for="calendar-name" class="block mb-1 text-xs text-base-500">Name</label><input id="calendar-name" type="text" data-field="name" value="${f.name}" class="${FIELD}" placeholder="Calendar name"></div>
+        ${f.link && html`<div><label for="calendar-url" class="block mb-1 text-xs text-base-500">iCal link</label><input id="calendar-url" type="url" data-field="url" value="${f.url}" class="${FIELD}" placeholder="https://… .ics"></div>`}
+        <div><label for="calendar-name" class="block mb-1 text-xs text-base-500">Name</label><input id="calendar-name" type="text" data-field="name" value="${f.name}" class="${FIELD}" placeholder="${f.link ? 'Name from the calendar' : 'Calendar name'}"></div>
         <div><div class="mb-1 text-xs text-base-500">Color</div><div data-colors class="flex items-center gap-2 flex-wrap">${swatches(f)}</div></div>
-        ${f.id ? html`<div class="flex items-center gap-2"><div class="min-w-0 flex-1 text-xs text-base-500">Copy the events of an .ics file into this calendar.</div><button type="button" data-do="import" class="${SMALL}">Import .ics</button></div>
-        <div data-publish>${publishing(f)}</div>` : ''}
+        ${f.id && calendarOf(f.id).source ? html`<div data-source>${sourced(calendarOf(f.id))}</div>` : f.id ? html`<div class="flex items-center gap-2"><div class="min-w-0 flex-1 text-xs text-base-500">Copy the events of an .ics file into this calendar.</div><button type="button" data-do="import" class="${SMALL}">Import .ics</button></div>
+        ${(T.has('Calendar Publishing') || calendarOf(f.id).publish) && html`<div data-publish>${publishing(f)}</div>`}` : ''}
       </div>
       <div class="flex items-center px-4 pb-3.5 pt-2 gap-2">
         ${f.id && f.id !== 'personal' ? html`<button type="button" data-do="delete" class="${QUIET_BUTTON}">Delete</button>` : ''}
-        <button type="button" data-do="cancel" class="ms-auto ${QUIET_BUTTON}">Cancel</button><button type="button" data-do="save" class="${MAIN_BUTTON}">${f.id ? 'Save' : 'Create'}</button>
+        <button type="button" data-do="cancel" class="ms-auto ${QUIET_BUTTON}">Cancel</button><button type="button" data-do="save" class="${MAIN_BUTTON}">${f.id ? 'Save' : f.link ? 'Subscribe' : 'Create'}</button>
       </div>
     </div>`;
+    // Where a calendar comes from. This preview reaches no server, so the ones that are here stay as they are
+    const sourced = (c) => { const isDav = c.source.type === 'caldav', at = c.source.at || new Date().setMinutes(0, 0, 0); return html`<div class="mb-1 text-xs text-base-500">${isDav ? 'CalDAV calendar' : 'Subscribed from'}</div><div class="text-sm truncate" title="${c.source.url}">${c.source.url}</div>${c.source.user && html`<div class="text-xs text-base-500 truncate">${c.source.user}</div>`}
+      <div class="flex items-center gap-2 mt-2"><div class="min-w-0 flex-1 text-xs ${c.source.error ? 'text-red-500' : 'text-base-500'}">${c.source.error || `Updated ${new Date(at).toLocaleString('en-US')}`}</div>${T.has(isDav ? 'CalDAV Calendars' : 'Calendar Subscriptions') && html`<button type="button" data-do="refresh" class="${SMALL}">Refresh now</button>`}</div>`; };
+
+    // ConnectCalDAVModal.svelte, with an account that is made up as everything in here
+    const DAV = [['Family', '#ec4899'], ['Garden club', '#14b8a6']];
+    const davForm = (f) => html`<div class="m-auto max-w-full w-[30rem] mx-2 shadow-3xl min-h-fit scrollbar-hidden bg-base-0 dark:bg-base-900 rounded-3xl border border-base-0 dark:border-base-850">
+      <div class="flex justify-between items-center dark:text-base-100 px-4 pt-3 pb-1"><h3 class="text-sm font-medium">Add CalDAV account</h3><button type="button" data-do="cancel" class="self-center shrink-0 ms-2" aria-label="Close">${icon('x', 'size-4')}</button></div>
+      <div class="px-4 pb-2 flex flex-col gap-3">${f.found ? html`<div class="flex flex-col gap-2">${DAV.map(([name, color]) => { const has = st.calendars.some((c) => c.source && c.source.type === 'caldav' && c.name === name); return html`<label class="flex items-center gap-2 text-sm"><input type="checkbox" data-dav="${name}" class="accent-blue-500" ${(has || f.found.includes(name)) && T.raw('checked')} ${has && T.raw('disabled')}><span class="size-2.5 shrink-0 rounded-full" style="background-color: ${color};"></span><span class="min-w-0 flex-1 truncate">${name}</span>${has && html`<span class="shrink-0 text-xs text-base-400">Added</span>`}</label>`; })}</div>`
+        : html`${[['url', 'Server', 'caldav.example.com'], ['username', 'Username', 'you@example.com'], ['password', 'Password', '••••••••••']].map(([id, label, value]) => html`<div><label for="caldav-${id}" class="block mb-1 text-xs text-base-500">${label}</label><input id="caldav-${id}" type="text" readonly value="${value}" class="${FIELD}"></div>`)}<div class="-mt-2 text-xs text-base-400 dark:text-base-500">An account of this preview. In your Open WebUI, iCloud and Fastmail need an app password, made in your account settings.</div>`}</div>
+      <div class="flex items-center px-4 pb-3.5 pt-2 gap-2"><button type="button" data-do="cancel" class="ms-auto ${QUIET_BUTTON}">Cancel</button><button type="button" data-do="dav" class="${MAIN_BUTTON}">${f.found ? 'Add' : 'Continue'}</button></div>
+    </div>`;
+    function addDav(f) {
+      f.found.filter((name) => !st.calendars.some((c) => c.name === name && c.source)).forEach((name) => {
+        const id = 'calendar-' + st.next++, color = DAV.find((one) => one[0] === name)[1], day = midnight(new Date());
+        st.calendars.splice(-1, 0, { id, name, color, source: { type: 'caldav', url: 'https://caldav.example.com/you/' + name.toLowerCase().replace(/ /g, '-'), user: 'you@example.com' } });
+        (name === 'Family' ? [['Call the grandparents', 3, 18, 19], ['Cinema with the kids', 9, 15, 17.5]] : [['Seeds and soil', 5, 10, 11.5], ['Work on the beds', 12, 9, 12]]).forEach(([title, days, from, to]) => st.events.push({ id: 'event-' + st.next++, calendar: id, title, start: plus(day, days).setMinutes(from * 60), end: plus(day, days).setMinutes(to * 60), allDay: false, place: '', text: '', alert: 10, repeat: '' }));
+      });
+    }
 
     function openForm(f) {
-      const isEvent = f.kind === 'event';
-      const m = T.modal(isEvent ? eventForm(f) : calendarForm(f), '', () => { st.form = null; T.save(); });
-      m.setAttribute('aria-label', isEvent ? f.title || 'Event' : f.id ? 'Edit' : 'New Calendar');
+      const isEvent = f.kind === 'event', isDav = f.kind === 'caldav';
+      const m = T.modal(isEvent ? eventForm(f) : isDav ? davForm(f) : calendarForm(f), '', () => { st.form = null; T.save(); });
+      m.setAttribute('aria-label', isEvent ? f.title || 'Event' : isDav ? 'Add CalDAV account' : f.id ? 'Edit' : f.link ? 'Subscribe to calendar' : 'New Calendar');
+      if (isEvent && isRead(calendarOf(f.calendar))) { m.querySelectorAll('[data-field], [data-do="date"]').forEach((el) => { el.disabled = true; }); m.querySelectorAll('[data-do="save"], [data-do="delete"]').forEach((el) => el.remove()); }
+      T.on(m, 'change', '[data-dav]', (field) => { f.found = field.checked ? [...f.found, field.dataset.dav] : f.found.filter((name) => name !== field.dataset.dav); T.save(); });
       st.form = f;
       T.save();
       const publish = (on) => {
@@ -523,8 +554,12 @@ window.TDPMock.add({
         save: () => save(m, f),
         delete: () => remove(f),
         import: () => importIcs(f.id),
+        dav() { if (f.found) { addDav(f); T.closeModal(); if (f.found.length) T.toast('Calendar created'); show(); } else openForm({ kind: 'caldav', found: DAV.map(([name]) => name) }); },
+        refresh() { const c = calendarOf(f.id); if (!c.source.error) c.source.at = Date.now(); T.fill(m.querySelector('[data-source]'), sourced(c)); T.save(); },
         publish: () => publish(!calendarOf(f.id).publish),
         reset: () => publish(true),
+        // What the link leads to in Open WebUI
+        ics: () => T.exports.calendar(calendarOf(f.id), st.events.filter((e) => e.calendar === f.id)),
         copy: () => T.copy(linkOf(calendarOf(f.id)), 'Copied'),
         date: () => T.pickDate(b, f.day, (day) => { f.day = day; T.fill(m.querySelector('[data-when]'), when(f)); T.save(); })
       })[b.dataset.do]());
@@ -540,6 +575,15 @@ window.TDPMock.add({
     function save(m, f) {
       const title = m.querySelector('[data-field="title"]');
       if (f.kind === 'calendar') {
+        if (f.link) {
+          let url;
+          try { url = new URL(f.url.trim().replace(/^webcal:/, 'https:')); } catch { return T.toast('Enter a valid URL', 'error'); }
+          st.calendars.splice(-1, 0, { id: 'calendar-' + st.next++, name: f.name.trim() || url.host, color: f.color, source: { type: 'ical', url: url.href, error: 'This preview loads nothing from other servers, so this calendar stays empty.' } });
+          T.toast('Calendar created');
+          T.closeModal();
+          show();
+          return;
+        }
         if (!f.name.trim()) return T.toast('Name is required', 'error');
         if (f.id) Object.assign(calendarOf(f.id), { name: f.name.trim(), color: f.color });
         else st.calendars.splice(-1, 0, { id: 'calendar-' + st.next++, name: f.name.trim(), color: f.color });
@@ -571,7 +615,7 @@ window.TDPMock.add({
           focusSlot(event.start);
         }, back);
       } else {
-        T.confirm('Delete Calendar', `This will permanently delete the calendar "${f.name}" and all its events. This action cannot be undone.`, () => {
+        T.confirm('Delete Calendar', (calendarOf(f.id).source || {}).type === 'caldav' ? `This removes "${f.name}" from Open WebUI. The calendar and its events stay on the server.` : `This will permanently delete the calendar "${f.name}" and all its events. This action cannot be undone.`, () => {
           st.calendars = st.calendars.filter((c) => c.id !== f.id);
           st.events = st.events.filter((e) => e.calendar !== f.id);
           st.hidden = st.hidden.filter((id) => id !== f.id);

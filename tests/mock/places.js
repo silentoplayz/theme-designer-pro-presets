@@ -48,6 +48,9 @@ module.exports = {
     await frame.press('#password', 'Enter');
     await frame.waitForSelector('.app');
     t.is('what is left of the page', await frame.locator('#auth-page').count(), 0);
+    // What's New comes up after signing in
+    await frame.click('.news-box [data-close]');
+    await frame.waitForSelector('.news-box', { state: 'detached' });
     // "Shows on" is part of the theme, and reaches the frame as a variable
     const vars = await t.page.evaluate(() => window.TDPEngine.themeVars({ customCssEnabled: true, customCSS: 'a{}', customCssShowAuth: false }, 'dark'));
     if (!JSON.stringify(vars).includes('--tdp-not-on-auth')) throw new Error('the frame does not hear of "Shows on"');
@@ -143,7 +146,7 @@ module.exports = {
     await frame.click('[data-delete]');
     await frame.click('.confirm-panel [data-do="yes"]');
     t.is('the tabs left', await frame.locator('.page-tab').count(), 0);
-    t.is('the channels left', await text(frame, '.side-channel .truncate'), [...new Set(['general', 'design', 'theme-lab', ...t.contents.channels.map((c) => c.name)])]);
+    t.is('the channels left', await text(frame, '.side-channel:not([data-dm]) .truncate'), [...new Set(['general', 'design', 'theme-lab', ...t.contents.channels.map((c) => c.name)])]);
   },
   async 'Users sorts, searches and changes a role, Analytics shows one model alone, and a new mode keeps it'(t) {
     let frame = await openSidebar(t);

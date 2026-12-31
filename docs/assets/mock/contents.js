@@ -7,6 +7,27 @@ window.TDPMock.contents = {
  },
  "notes": [
   {
+   "id": "200-percent",
+   "title": "How I try a theme at 200%",
+   "by": "Amara Okafor",
+   "age": 10080,
+   "made": 116640,
+   "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:accessibility": "write"
+    }
+   },
+   "tags": [
+    "writing",
+    "color"
+   ],
+   "readOnly": false,
+   "md": "Ten minutes, in this order. I start where it usually breaks.\n\n1. Browser at **200%**, mode on **Light**, window as wide as yours always is\n2. Open the sidebar. Can I still read the dates and the small counters?\n3. Open [the reading test](/chats/reading-test). Table, code, link inside a sentence\n4. Go through the page with `Tab` only. I have to see where I am, at every stop\n5. Open Settings and look at a switch that's off. Off and gone aren't the same\n6. Write a message of five lines. Does the box grow, or does it hide what I wrote?\n7. Turn on **Accessibility Mode** in **Settings > Preferences** and look at 2 and 5 again\n\n## What I write down\n\nOnly what I can point at: which text, which color on which color, and the number from [Contrast checker](/artifacts/contrast-checker). \"Hard to read\" helps nobody. \"`#a3a3a3` on white, 2.5, the dates in the Library\" does.\n\n## What I leave alone\n\nOpen WebUI's own faint text has been faint before our theme. I measure it once and don't blame the theme for it each month.\n\nHow large is large enough? Try it on yourself: [Text size and line length](/artifacts/text-size)"
+  },
+  {
    "id": "backgrounds",
    "title": "Gradient, animation or picture?",
    "by": "You",
@@ -129,6 +150,48 @@ window.TDPMock.contents = {
    "md": "What we had on, and why we took it off again. Newest first.\n\n## Autumn\n\nBack to **Teal**, with a chroma of 20 instead of 30. The stronger one looked great in screenshots and tired everyone out by Thursday.\n\n## Late summer\n\nTwo weeks of [Ember Dunes](/themes/ascii_wallpapers_ember_dunes). Lovely at dusk, too warm for a whole workday. It's in the seasonal folder now.\n\n## Early summer\n\nFirst theme with glass panels. Two laptops got warm with it, so we turned the blur down.\n\n## Spring\n\nOur first teal. Also the first time we designed Light on its own instead of copying Dark. Should have done that from the start.\n\n## Winter\n\n[ASCII Snow Village](/themes/ascii_snow_village) until the end of December. The only theme anyone ever asked us to bring back.\n\n## The first month\n\nBlack page, neon green text, three animations tried in one day. Jonas asked very politely whether he could have his own. That's how we found out about personal themes.\n\n## If we started again\n\n1. Start from a gallery theme\n2. One change a week, not five a day\n3. Ask the person who complains least. They've usually just switched it off"
   },
   {
+   "id": "first-animation",
+   "title": "What my first animation taught me",
+   "by": "Omar Haddad",
+   "age": 15840,
+   "made": 286560,
+   "folder": "canvas-fx",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:motion": "write",
+     "You": "read"
+    }
+   },
+   "tags": [
+    "writing"
+   ],
+   "readOnly": false,
+   "md": "Rain on a window. Seven versions. The first six are in a drawer.\n\n**1.** 900 drops. Gorgeous. The laptop's fan sounded like the rain\n\n**2.** 200 drops, moved by a fixed step per frame. On Mia's 144 Hz screen it was a storm\n\n**3.** Moved by time instead. Same speed everywhere. Then I came back from lunch, and all drops jumped at once, because the time between two frames was an hour. Never let a step be longer than 0.1 seconds\n\n**4.** Light mode. White rain on a white page. Nobody told me, I had to find out myself\n\n**5.** It took the theme's accent, but only when it started. The theme is sent again when somebody changes it, and I didn't listen\n\n**6.** Everything right, and people still said it was busy. It rained right through the text\n\n**7.** Quiet behind the chat, rain at the sides. That's the one\n\nWhat I'd tell myself: start with version 7. The skill **Canvas FX script** in the [workspace](/workspace/skills) has all of it from the first line on, and Jonas never once said \"I told you so\". You could see it, though."
+  },
+  {
+   "id": "first-monday",
+   "title": "The first Monday",
+   "by": "You",
+   "age": 7200,
+   "made": 325440,
+   "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read",
+     "team:support": "read"
+    }
+   },
+   "tags": [
+    "release"
+   ],
+   "readOnly": false,
+   "md": "What I do on the first Monday of the month, before the coffee is cold. As a picture: [First Monday](/canvases/monday-plan)\n\n- [x] **Export All Backups** in the designer's Docs, into this month's folder\n- [x] Look for people who wait to be let in: **Settings > Users**, role **pending**\n- [ ] The theme of the month: on for everyone, once two of us have worn it\n- [ ] A line in [announcements](/channels/announcements)\n- [ ] **Settings > Functions**: is there a new version of anything?\n- [ ] Read what came up twice in [help](/channels/help), and put it into the handbook\n\n## In January and in July as well\n\n- Go through **Settings > Groups**. Who has changed teams?\n- Try a restore. Yes, really, this time\n- Delete test themes from the gallery, after saving it\n\n> If I'm away, Leah does the first two. The rest can wait a week, and an old theme hurts nobody."
+  },
+  {
    "id": "font-stacks",
    "title": "Fonts without loading anything",
    "by": "Mia Chen",
@@ -168,6 +231,26 @@ window.TDPMock.contents = {
    ],
    "readOnly": false,
    "md": "All from the gallery. A click puts it on in the Studio, where you can change it before you take it home.\n\n## To work in\n\n- [Rosé Pine](/themes/rose_pine): soft, balanced, good in both modes\n- [Obsidian](/themes/obsidian): neutral grays, with a trace of navy in Dark\n- [Sovereign](/themes/sovereign): navy, fine lines, a very slow pattern at the edges\n- [Sapphire](/themes/sapphire): blue glass, no animation\n\n## To look at\n\n- [Koi Pond](/themes/koi_pond): fish along the edges\n- [Lantern Festival](/themes/lantern_festival): one more lantern for every tap\n- [Astral Projection](/themes/astral_projection): star charts\n- [ASCII Snow Village](/themes/ascii_snow_village): wait for the fox\n\n## To make somebody laugh\n\n- [Windows Hot Dog Stand](/themes/windows_hotdog_stand). You'll know if you were there\n\nOne for each month is in [A year of themes](/artifacts/seasons)."
+  },
+  {
+   "id": "help-desk-log",
+   "title": "Help desk, what came in",
+   "by": "Kenji Mori",
+   "age": 2880,
+   "made": 169920,
+   "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "write"
+    }
+   },
+   "tags": [
+    "writing"
+   ],
+   "readOnly": false,
+   "md": "One line per question that took longer than five minutes. Newest first. When something is here three times, it goes into [Questions new people ask](/notes/questions).\n\n| When | Question | What it was |\n|---|---|---|\n| this week | \"The snow is gone on my laptop only\" | Battery saver, and the system asks for less motion |\n| last week | \"Everything is too big\" | Zoom at 125%. `Ctrl` and `0` |\n| last week | \"My colors don't change with the theme\" | Own colors picked in Open WebUI's settings |\n| in December | \"I can't upload my picture\" | A HEIC file from a phone. Saved as JPEG, fine |\n| in December | \"The theme is different on my phone\" | It was in Light there, and in Dark at the desk |\n| in autumn | \"It says 404\" | The function was off, see the thread in [help](/channels/help) |\n\n## What I ask first now\n\n1. Only you, or others too?\n2. Dark or Light?\n3. Does it help to reload?\n\nThree questions, and half of the table above never gets longer than a minute."
   },
   {
    "id": "light-mode",
@@ -270,6 +353,26 @@ window.TDPMock.contents = {
    ],
    "readOnly": false,
    "md": "Hue is a number from 0 to 360, and nobody knows by heart that teal is 192. So I drew it:\n\n![A color wheel with the hues from 0 to 360, as accent, as border and as dark page](/pictures/hue-wheel)\n\nThe outer ring is the hue as an accent. The inner one is what a dark page makes of it. If two neighbors look the same in there, take the one whose outer color you like more.\n\n| Hue | Number | What it feels like | Put it on |\n|---|---|---|---|\n| Rose | 350 | A lamp with a red shade | [Try it](/palette/350-20-17) |\n| Red | 25 | Loud. Keep chroma low | [Try it](/palette/25-24-15) |\n| Copper | 40 | Wood, leather, autumn | [Try it](/palette/40-30-15) |\n| Sand | 70 | Warm without being a color | [Try it](/palette/70-14-22) |\n| Paper | 85 | For Light first | [Try it](/palette/85-10-20) |\n| Green | 150 | A forest at night | [Try it](/palette/150-20-14) |\n| Teal | 192 | Ours | [Try it](/palette/192-20-15) |\n| Blue | 240 | The quiet one | [Try it](/palette/240-12-20) |\n| Night blue | 262 | Nearly black | [Try it](/palette/262-20-10) |\n| Violet | 300 | Synthesizers | [Try it](/palette/300-24-14) |\n| Plum | 310 | Violet with some warmth | [Try it](/palette/310-26-14) |\n\n## How I use it\n\n1. Start from the **brand color**, if there is one: [Brand color to palette](/artifacts/brand-color)\n2. Otherwise from a picture. **Extract** at the top of the Core Palette tab takes hue and chroma out of one\n3. Move ten steps to each side before you decide. The first number is never the best one"
+  },
+  {
+   "id": "pictures",
+   "title": "Pictures behind a page",
+   "by": "Sofia Rossi",
+   "age": 18720,
+   "made": 174240,
+   "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {
+     "team:design": "write"
+    }
+   },
+   "tags": [
+    "design"
+   ],
+   "readOnly": false,
+   "md": "What I've learned since my first one, which had a lighthouse exactly where the sidebar is.\n\n## Size\n\n- 2560 by 1440 pixels is enough for nearly every screen\n- Save it as **WebP**, quality 80. Mine end up between 200 and 500 KB. The designer takes PNG, JPEG, GIF and WebP up to 5 MB, but everyone loads what you upload\n- No text in the picture. It gets cut off on somebody's screen, always\n\nWith ImageMagick, in one line:\n\n```bash\nmagick hill.png -resize 2560x1440^ -gravity center -extent 2560x1440 -quality 80 hill.webp\n```\n\n## What goes where\n\n- Left: quiet, the sidebar lies on it\n- Middle: quieter still, that's where the text is\n- Right and bottom: here you may show off\n\n## Settings I start with\n\n| Page | Opacity | Dimming |\n|---|---|---|\n| Workspace, Library | 35% | 20% |\n| Calendar | 25% | 20% |\n\n**Dimming** counts for all pages at once, so I change the **Opacity** of each picture afterwards.\n\n## Before I say that it's done\n\n1. Look at it in Light. Every time\n2. Make the window narrow, half of it disappears\n3. Send it to Amara, and wait for what she says"
   },
   {
    "id": "questions",
@@ -1397,6 +1500,142 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "id": "monday-plan",
+   "title": "First Monday",
+   "by": "You",
+   "age": 7200,
+   "made": 136800,
+   "folder": "help-desk",
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "write",
+     "team:support": "read"
+    }
+   },
+   "nodes": [
+    {
+     "id": "save",
+     "kind": "",
+     "color": 4,
+     "x": 0,
+     "y": 60,
+     "w": 240,
+     "h": 84,
+     "text": "Save\nExport All Backups, into this month's folder"
+    },
+    {
+     "id": "worn",
+     "kind": "",
+     "color": 0,
+     "x": 320,
+     "y": 60,
+     "w": 240,
+     "h": 84,
+     "text": "Have two of us worn the new theme for a day?"
+    },
+    {
+     "id": "wait",
+     "kind": "",
+     "color": 1,
+     "x": 320,
+     "y": 230,
+     "w": 240,
+     "h": 84,
+     "text": "Not yet\nLeave ours on. Next Monday is fine too"
+    },
+    {
+     "id": "live",
+     "kind": "",
+     "color": 2,
+     "x": 640,
+     "y": 60,
+     "w": 240,
+     "h": 84,
+     "text": "Publish\nOpen pages change at once"
+    },
+    {
+     "id": "plan",
+     "kind": "",
+     "color": 2,
+     "x": 640,
+     "y": 230,
+     "w": 240,
+     "h": 84,
+     "text": "Or Schedule\nIt goes on and off again by itself"
+    },
+    {
+     "id": "tell",
+     "kind": "",
+     "color": 6,
+     "x": 960,
+     "y": 60,
+     "w": 240,
+     "h": 84,
+     "text": "Tell everyone\nThree lines in announcements"
+    },
+    {
+     "id": "look",
+     "kind": "",
+     "color": 0,
+     "x": 960,
+     "y": 230,
+     "w": 240,
+     "h": 84,
+     "text": "Look again in the afternoon\nWhat came in under help?"
+    },
+    {
+     "id": "s1",
+     "kind": "sticky",
+     "color": 3,
+     "x": 0,
+     "y": -90,
+     "w": 240,
+     "h": 90,
+     "text": "Before anything changes, not after"
+    },
+    {
+     "id": "s2",
+     "kind": "sticky",
+     "color": 3,
+     "x": 640,
+     "y": -90,
+     "w": 240,
+     "h": 90,
+     "text": "Not in the week of a release"
+    }
+   ],
+   "edges": [
+    {
+     "from": "save",
+     "to": "worn"
+    },
+    {
+     "from": "worn",
+     "to": "live",
+     "label": "yes"
+    },
+    {
+     "from": "worn",
+     "to": "wait",
+     "label": "no"
+    },
+    {
+     "from": "live",
+     "to": "tell"
+    },
+    {
+     "from": "plan",
+     "to": "tell"
+    },
+    {
+     "from": "tell",
+     "to": "look"
+    }
+   ]
+  },
+  {
    "id": "off-and-on",
    "title": "Off, on and a new version",
    "by": "Leah Novak",
@@ -2443,6 +2682,20 @@ window.TDPMock.contents = {
    "html": "<main>\n<h1>A year of themes</h1>\n<p>One theme of the gallery for each month, for teams that like a change. Click a month to put it on.</p>\n<div id=\"year\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px\"></div>\n<h2>How we do it</h2>\n<p>Save your everyday theme to the gallery first. On the first Monday of the month, put the new one on in Draft, look at Dark and Light, then publish. Skip a month when everyone is busy. Nobody has ever minded.</p>\n</main>\n<script>\nconst YEAR = [\n  { theme: 'ascii_wallpapers_snowfall', name: 'Snowfall (ASCII Wallpapers)', why: 'Pines and a cabin with a warm window' },\n  { theme: 'pink_hues', name: 'Pink Hues', why: 'Soft pink for February' },\n  { theme: 'ascii_wallpapers_windy_meadow', name: 'Windy Meadow (ASCII Wallpapers)', why: 'Gusts over the first green' },\n  { theme: 'ascii_wallpapers_sakura', name: 'Sakura (ASCII Wallpapers)', why: 'Cherry blossom from both sides' },\n  { theme: 'koi_pond', name: 'Koi Pond', why: 'Clear water, no hurry' },\n  { theme: 'midsummer', name: 'Midsummer', why: 'Made for exactly this' },\n  { theme: 'ascii_honu_lagoon', name: 'ASCII Honu Lagoon', why: 'Holiday, even at your desk' },\n  { theme: 'solar_flare', name: 'Solar Flare', why: 'Warm gold for the late sun' },\n  { theme: 'ascii_wallpapers_bamboo_grove', name: 'Bamboo Grove (ASCII Wallpapers)', why: 'Calm, for getting back to work' },\n  { theme: 'ascii_hallows_eve', name: 'ASCII Hallow\\'s Eve', why: 'Watch the graves' },\n  { theme: 'ascii_wallpapers_autumn_leaves', name: 'Autumn Leaves (ASCII Wallpapers)', why: 'The last leaves come down' },\n  { theme: 'ascii_snow_village', name: 'ASCII Snow Village', why: 'Everybody’s favorite' },\n];\nconst now = new Date().getMonth();\ndocument.getElementById('year').innerHTML = YEAR.map((t, i) => `<button class=\"card\" data-go=\"/themes/${t.theme}\" style=\"text-align:start;padding:12px\"${i === now ? ' aria-pressed=\"true\"' : ''}><small>${new Date(2024, i, 1).toLocaleDateString('en-US', { month: 'long' })}${i === now ? ', now' : ''}</small><br><b>${t.name.replace(' (ASCII Wallpapers)', '')}</b><br><small>${t.why}</small></button>`).join('');\n</script>"
   },
   {
+   "id": "text-size",
+   "title": "Text size and line length",
+   "by": "Amara Okafor",
+   "age": 10080,
+   "made": 86400,
+   "folder": "theme-work",
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
+   "html": "<main>\n<h1>Text size and line length</h1>\n<p>Move the sliders until you can read without leaning in. Then look at the numbers, not the other way round.</p>\n<div class=\"row\" style=\"gap:18px\">\n  <label style=\"flex:1 1 180px\">Size <b id=\"size-says\"></b><input type=\"range\" id=\"size\" min=\"11\" max=\"30\" value=\"15\"></label>\n  <label style=\"flex:1 1 180px\">Line height <b id=\"line-says\"></b><input type=\"range\" id=\"line\" min=\"11\" max=\"22\" value=\"15\"></label>\n  <label style=\"flex:1 1 180px\">Width <b id=\"width-says\"></b><input type=\"range\" id=\"width\" min=\"240\" max=\"760\" step=\"10\" value=\"560\"></label>\n</div>\n<div class=\"card\" id=\"text\" style=\"margin-top:16px;color:var(--text)\">Most of what people read in here comes in long paragraphs, late in the day, on whatever screen they have. Good text is as wide as the eye can follow back to the next line, and no smaller than what you can read when you're tired.</div>\n<h2>What that means</h2>\n<p id=\"says\" role=\"status\"></p>\n<div class=\"row\"><button id=\"css\">Copy as CSS</button><small id=\"copied\" role=\"status\"></small></div>\n</main>\n<script>\nconst get = (id) => document.getElementById(id), text = get('text');\nlet css = '';\nfunction draw() {\n  const size = +get('size').value, line = +get('line').value / 10, width = +get('width').value;\n  Object.assign(text.style, { fontSize: size + 'px', lineHeight: line, maxWidth: width + 'px' });\n  get('size-says').textContent = size + ' px';\n  get('line-says').textContent = line.toFixed(1);\n  get('width-says').textContent = width + ' px';\n  // How wide an average letter is, measured in the font that is on\n  const pen = document.createElement('canvas').getContext('2d'), sample = text.textContent;\n  pen.font = size + 'px ' + getComputedStyle(text).fontFamily;\n  const letters = Math.round((width - 30) / (pen.measureText(sample).width / sample.length));\n  const says = [];\n  says.push(`About ${letters} letters in a line. ` + (letters > 80 ? 'More than 80 is hard to follow, so make it narrower.' : letters < 40 ? 'That is short, and the eye jumps a lot.' : 'Between 40 and 80 is comfortable.'));\n  says.push(line < 1.5 ? 'WCAG asks that nothing breaks at a line height of 1.5 (1.4.12, Text Spacing). Try it there as well.' : 'The line height has room enough.');\n  says.push(size >= 24 ? 'From 24 px it counts as large text, which needs a contrast of 3.' : 'At this size it is normal text and needs a contrast of 4.5.');\n  get('says').textContent = says.join(' ');\n  css = `.markdown-prose {\\n  font-size: ${size / 16}rem;\\n  line-height: ${line};\\n}`;\n}\nfor (const id of ['size', 'line', 'width']) get(id).addEventListener('input', draw);\nget('css').addEventListener('click', () => {\n  const done = () => { get('copied').textContent = 'Copied. It goes into Style Overrides.'; };\n  navigator.clipboard ? navigator.clipboard.writeText(css).then(done, () => show()) : show();\n  function show() { get('copied').textContent = css; }\n});\ndraw();\n</script>"
+  },
+  {
    "id": "theme-finder",
    "title": "Which theme fits?",
    "by": "Priya Nair",
@@ -2614,6 +2867,48 @@ window.TDPMock.contents = {
       "title": "",
       "subtitle": "",
       "text": "Shorten this without changing how it looks"
+     }
+    ]
+   },
+   {
+    "name": "Log Reader",
+    "owner": "Leah Novak",
+    "minutes": 37440,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:support": "read",
+      "You": "read"
+     }
+    },
+    "about": "Finds the one line in a log that matters.",
+    "tags": [
+     "server"
+    ],
+    "base": "Reasoning Model",
+    "system": "You read logs of servers and containers for people who aren't administrators.\n\n- Find the first real error, not the loudest one. Quote it word for word\n- Say in one sentence what it means, then how to check it with a command that only reads\n- Give commands that can be pasted. Put a warning in front of any that stops, deletes or overwrites something\n- Passwords, tokens and addresses of people in a log: say that they are in there and shouldn't be passed on, and don't repeat them\n- If the log doesn't show the reason, say which lines would, and how to get them. Don't guess",
+    "params": {
+     "temperature": 0.1
+    },
+    "knowledge": [],
+    "tools": [],
+    "skills": [],
+    "prompts": [
+     {
+      "title": "",
+      "subtitle": "",
+      "text": "What is wrong in this log?"
+     },
+     {
+      "title": "",
+      "subtitle": "",
+      "text": "Is this warning dangerous?"
+     },
+     {
+      "title": "",
+      "subtitle": "",
+      "text": "How do I see the log of the last ten minutes?"
      }
     ]
    },
@@ -2839,6 +3134,34 @@ window.TDPMock.contents = {
     ]
    },
    {
+    "name": "Server notes",
+    "owner": "Leah Novak",
+    "minutes": 5760,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:support": "read",
+      "You": "write"
+     }
+    },
+    "about": "For the day Leah is on vacation",
+    "files": [
+     {
+      "name": "look-first.md",
+      "text": "# Look first\n\nAll of these only read. Nothing can break.\n\n- Does it run, and since when: `docker ps`\n- The log of the last ten minutes: `docker logs --since 10m open-webui`\n- How full the disk is: `df -h`\n- What Docker takes of it: `docker system df`\n- Does Open WebUI answer: `curl -s http://localhost:3000/health`. It says `{\"status\":true}` when all is well\n"
+     },
+     {
+      "name": "restart.md",
+      "text": "# Restart\n\n    docker restart open-webui\n\nTakes about half a minute. Answers that are being written stop, chats stay. Write a line in the help channel before you do it, not after.\n\nIf it doesn't come back, look at the log first and don't restart a second time. The reason is at the top of the last start, not at its end.\n"
+     },
+     {
+      "name": "update.md",
+      "text": "# Update of Open WebUI\n\n1. A copy of the volume. No copy, no update\n2. Read the release notes for the word \"breaking\"\n3. Note the version that runs now, for the way back\n4. Pull the new image and make the container anew with the same settings and the same volume\n5. Sign in, send a message, open the designer\n\nThe way back needs the copy. A newer version changes the database, and an older one may not be able to read it.\n"
+     }
+    ]
+   },
+   {
     "name": "Team handbook",
     "owner": "Mia Chen",
     "minutes": 28800,
@@ -2963,6 +3286,20 @@ window.TDPMock.contents = {
     "text": "Write a Canvas FX script for Theme Designer Pro: {{idea}}\n\nIt's one JavaScript file that runs in a Web Worker behind a chat:\n- self.onmessage gets { type: 'init', canvas, width, height, dpr, reducedMotion, column, theme } once, then 'resize' { width, height, dpr }, 'theme' with a new palette, 'motion' { reducedMotion }, 'layout' { column } and 'mousemove' { x, y }\n- theme.colors has background, surface, text, muted, accent, accent2 and accent3 as #rrggbb. theme can be null\n- no document, no window, no network\n- settings as constants at the top, each with a comment and a range such as (0-1). Include FOLLOW_THEME, CENTER_CALM and SPEED\n- clear the canvas each frame, paint no background\n- move by elapsed time, at most 0.1 seconds per step, and make nothing new inside the loop\n- keep the middle calm, where people read. Put the interesting part at the sides or at the bottom\n\nThe whole file in one code block."
    },
    {
+    "name": "Describe a picture",
+    "owner": "Amara Okafor",
+    "minutes": 7200,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {}
+    },
+    "tags": [
+     "writing"
+    ],
+    "text": "Describe the picture I attached for somebody who can't see it. It stands on a page about {{topic}}.\n\nOne sentence, under 125 characters. What it shows and why it's there, not how it's made. Don't begin with \"Image of\". If there's text in it that matters, say it word for word. If it's only decoration, say so, then it needs no description."
+   },
+   {
     "name": "Explain this CSS",
     "owner": "Kenji Mori",
     "minutes": 74880,
@@ -2993,6 +3330,23 @@ window.TDPMock.contents = {
      "design"
     ],
     "text": "Write the description for my theme in the preset gallery. It looks like this: {{look}}\n\nOne or two sentences. Say what's in Dark, what's in Light and what moves, if anything does. Describe it, don't praise it: no \"stunning\", no \"beautiful\", no \"experience\"."
+   },
+   {
+    "name": "Answer in the help channel",
+    "owner": "Kenji Mori",
+    "minutes": 11520,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:support": "write",
+      "Priya Nair": "read"
+     }
+    },
+    "tags": [
+     "writing"
+    ],
+    "text": "Somebody wrote this in our help channel: {{message}}\n\nWhat I know about it: {{what I know}}\n\nWrite my answer. Under 60 words, friendly, no \"unfortunately\". The fix first, as steps if there's more than one, the reason in one sentence after it. If my notes don't answer the question, ask the one thing that would settle it instead."
    },
    {
     "name": "Light twin",
@@ -3044,6 +3398,22 @@ window.TDPMock.contents = {
      "color"
     ],
     "text": "Suggest a palette for Theme Designer Pro for this mood: {{mood}}.\n\nGive me:\n1. hue (0 to 360), chroma (0 to 40) and lightness (10 to 20) for Dark\n2. The same hue for Light with less chroma, at lightness 20\n3. One accent as #rrggbb for each mode\n4. One sentence on where I'd have seen these colors before\n\nKeep it calm enough to read in for hours."
+   },
+   {
+    "name": "Read this log",
+    "owner": "Leah Novak",
+    "minutes": 37440,
+    "access": {
+     "open": false,
+     "write": false,
+     "people": {
+      "team:support": "read"
+     }
+    },
+    "tags": [
+     "server"
+    ],
+    "text": "These are the last lines of a server's log:\n\n{{log}}\n\nTell me, in this order:\n\n1. The first line that shows a real problem, word for word. Later ones are often only its echo\n2. What it means, in one sentence\n3. How to check that it's really that, with one command that changes nothing\n4. How to fix it\n\nLeave out warnings that are there on every start. If nothing is wrong, say so and stop."
    },
    {
     "name": "Review my CSS",
@@ -3107,6 +3477,20 @@ window.TDPMock.contents = {
     },
     "about": "How to write an animated background that people can read over",
     "text": "# Canvas FX script\n\nOne JavaScript file, run in a Web Worker behind the chat.\n\n## The frame of every script\n\n```javascript\n/**\n * Title: Slow Dots\n * Description: A few dots drift upward at the sides of the chat.\n */\nconst DOTS = 60;            // dots on screen (10-300)\nconst SPEED = 12;           // pixels per second (2-80)\nconst CENTER_CALM = 0.8;    // how much they fade behind the chat (0-1)\nconst FOLLOW_THEME = true;  // take the color from the theme\nconst COLOR = '#8daae8';    // color when not following the theme\n\nlet ctx, canvas, w = 1, h = 1, dpr = 1, column = null, still = false, color = COLOR, last = 0;\nconst x = new Float32Array(DOTS), y = new Float32Array(DOTS);\n\nfunction size(m) {\n  w = m.width; h = m.height; dpr = Math.min(2, m.dpr || 1);\n  canvas.width = w * dpr; canvas.height = h * dpr;\n  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);\n}\nfunction dress(theme) { if (FOLLOW_THEME && theme) color = theme.colors.accent; }\n// 1 at the sides, less behind the chat\nfunction calm(at) {\n  const half = column ? column.width / 2 + 56 : 520, far = Math.abs(at - (column ? column.x : w / 2)) / half;\n  return 1 - CENTER_CALM * Math.min(1, Math.max(0, 1.4 - far));\n}\nfunction frame(now) {\n  requestAnimationFrame(frame);\n  const dt = Math.min((now - last) / 1000, 0.1);\n  last = now;\n  ctx.clearRect(0, 0, w, h);\n  ctx.fillStyle = color;\n  for (let i = 0; i < DOTS; i++) {\n    y[i] -= (still ? SPEED * 0.15 : SPEED) * dt;\n    if (y[i] < -4) { y[i] = h + 4; x[i] = Math.random() * w; }\n    ctx.globalAlpha = 0.6 * calm(x[i]);\n    ctx.beginPath();\n    ctx.arc(x[i], y[i], 2, 0, 7);\n    ctx.fill();\n  }\n}\nself.onmessage = ({ data: m }) => {\n  if (m.type === 'init') {\n    canvas = m.canvas; ctx = canvas.getContext('2d');\n    still = m.reducedMotion; column = m.column;\n    size(m); dress(m.theme);\n    for (let i = 0; i < DOTS; i++) { x[i] = Math.random() * w; y[i] = Math.random() * h; }\n    requestAnimationFrame((now) => { last = now; frame(now); });\n  } else if (m.type === 'resize') size(m);\n  else if (m.type === 'theme') dress(m);\n  else if (m.type === 'motion') still = m.reducedMotion;\n  else if (m.type === 'layout') column = m.column;\n};\n```\n\nPaste it into the **Canvas FX** tab and switch it on. Its constants show up as sliders.\n\n## What makes a good one\n\n- People read over it for hours. If you notice it after a minute, it's too much\n- It takes the theme's colors, and changes them without starting over\n- It clears its canvas, so the theme's background shows through\n- It makes nothing new inside the loop: no arrays, no gradients, no strings\n- It works without a pointer, and gets calmer for people who asked for less motion\n- On Light it's drawn with lower strength\n"
+   },
+   {
+    "name": "Post for a channel",
+    "owner": "Priya Nair",
+    "minutes": 20160,
+    "access": {
+     "open": true,
+     "write": false,
+     "people": {
+      "team:support": "write"
+     }
+    },
+    "about": "How we write to everyone, so that people read it",
+    "text": "# Post for a channel\n\nUse this when somebody wants to tell the whole team something.\n\n## The shape\n\n1. A **bold** first line that says it all. Whoever stops reading there knows enough\n2. What changes for the reader, and from when\n3. What they have to do. If it's nothing, say \"You don't have to do anything\"\n4. Where to ask, or how to go back\n\n## Rules\n\n- Under 60 words. A longer story goes into a note, with a link\n- A day and a time, not \"soon\"\n- No thanks in advance, no \"we're excited\"\n- One emoji at most, and none in bad news\n\n## An example\n\n> **Update this evening, from 6 PM**\n>\n> Open WebUI is away for a few minutes. Your chats and themes stay. If your page looks odd afterwards, reload it once.\n\n## Bad news\n\nFirst what happened, then what's lost, even when it's nothing, then what happens next and when the next message comes. No excuse, no detail nobody asked for.\n"
    },
    {
     "name": "Contrast check",
@@ -3475,6 +3859,77 @@ window.TDPMock.contents = {
    "type": "event",
    "funding": "https://buymeacoffee.com/iamg30",
    "source": "event-function/theme_designer_pro_event.py"
+  },
+  {
+   "id": "theme_gallery",
+   "name": "Theme Gallery",
+   "owner": "You",
+   "minutes": 38880,
+   "about": "A Home widget with the themes of Theme Designer Pro, read from its repository. A click sets your own personal theme. Needs the Theme Designer Pro function.",
+   "version": "0.1.0",
+   "valves": [
+    {
+     "key": "SOURCE_URL",
+     "title": "Source Url",
+     "type": "str",
+     "default": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets",
+     "about": "Where the themes' repository serves its raw files, without the ref."
+    },
+    {
+     "key": "SOURCE_REF",
+     "title": "Source Ref",
+     "type": "str",
+     "default": "22f33974fb7da613f5607f6f122d134c831e3909",
+     "about": "Commit, tag or branch to read the themes from. A theme can hold a script that runs in the page, so a commit you reviewed is the safe choice; main follows the repository."
+    },
+    {
+     "key": "SOURCE_DIR",
+     "title": "Source Dir",
+     "type": "str",
+     "default": "",
+     "about": "A folder on the server to read the themes from, in place of the repository. It has the repository's layout: docs/catalog.json and themes/. Empty: read the repository."
+    },
+    {
+     "key": "DESIGNER_URL",
+     "title": "Designer Url",
+     "type": "str",
+     "default": "/api/v1/theme-designer",
+     "about": "Theme Designer Pro's Designer Url valve, the same value."
+    },
+    {
+     "key": "INSTALL_ARTIFACTS",
+     "title": "Install Artifacts",
+     "type": "bool",
+     "default": true,
+     "about": "Install this plugin's artifacts. Off removes them, leaving the rest."
+    },
+    {
+     "key": "ACCESS_GROUPS",
+     "title": "Access Groups",
+     "type": "str",
+     "default": "",
+     "about": "Group names that get read access to each item, on top of its access: a comma-separated list, or JSON {\"<item id or *>\": [\"group\"]}."
+    },
+    {
+     "key": "SHARE_WITH_ADMINS",
+     "title": "Share With Admins",
+     "type": "bool",
+     "default": false,
+     "about": "Give each admin user read access to every item that is not public (Open-WebUI has no admin group). Checked at each sync."
+    },
+    {
+     "key": "SYNC_INTERVAL_MINUTES",
+     "title": "Sync Interval Minutes",
+     "type": "int",
+     "default": 360,
+     "about": "Also re-sync this often, on one worker, so changes are picked up without a restart. 0 syncs only at startup, on enable and when valves change."
+    }
+   ],
+   "type": "event",
+   "author": "zmnatz",
+   "license": "MIT",
+   "home": "https://github.com/zmnatz/open-webui-plugin-protocol",
+   "source": "https://zmnatz.github.io/open-webui-plugin-protocol/examples/downloads/theme_gallery.py"
   }
  ],
  "channels": [
@@ -3780,6 +4235,30 @@ window.TDPMock.contents = {
       }
      ],
      "thread": []
+    },
+    {
+     "who": "Omar Haddad",
+     "days": 2,
+     "hm": "19:12",
+     "t": "7:12 PM",
+     "text": "Everything I did wrong with the rain, in order: [What my first animation taught me](/notes/first-animation). Version 7 has it right.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 2,
+       "hm": "19:25",
+       "t": "7:25 PM",
+       "text": "I'll send this to the next person who asks me why theirs jumps after lunch.",
+       "reacts": [
+        {
+         "e": "🌧️",
+         "n": 3,
+         "mine": true
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -3982,6 +4461,38 @@ window.TDPMock.contents = {
      "thread": []
     },
     {
+     "who": "Amara Okafor",
+     "days": 24,
+     "hm": "13:05",
+     "t": "1:05 PM",
+     "text": "When I go through our theme with the keyboard, I can't see where I am. Can the ring be stronger?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 24,
+       "hm": "13:12",
+       "t": "1:12 PM",
+       "text": "Two lines, in the accent. I'll put it in for both modes.",
+       "reacts": []
+      },
+      {
+       "who": "Amara Okafor",
+       "days": 17,
+       "hm": "09:30",
+       "t": "9:30 AM",
+       "text": "It's there, and I've been through all of Settings with it. That was the best change of the month, and nobody will ever see it.",
+       "reacts": [
+        {
+         "e": "💙",
+         "n": 4,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
      "who": "You",
      "days": 18,
      "hm": "16:40",
@@ -4000,6 +4511,59 @@ window.TDPMock.contents = {
       {
        "e": "👍",
        "n": 2
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Sofia Rossi",
+     "days": 7,
+     "hm": "15:40",
+     "t": "3:40 PM",
+     "text": "Before you ask me for a picture: what I need to know is in [Pictures behind a page](/notes/pictures) now. Mostly it says \"quiet on the left\".",
+     "reacts": [
+      {
+       "e": "🖼️",
+       "n": 3,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Mia Chen",
+     "days": 3,
+     "hm": "10:15",
+     "t": "10:15 AM",
+     "text": "For Light I'd like two steps of one hue and nothing else. Every time I add a second color, it looks like a birthday.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Priya Nair",
+       "days": 3,
+       "hm": "10:22",
+       "t": "10:22 AM",
+       "text": "From the person who looks at it all day: yes, please.",
+       "reacts": [
+        {
+         "e": "👍",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 1,
+     "hm": "11:05",
+     "t": "11:05 AM",
+     "text": "How large does text have to be? I made a page where you can try it on yourself: [Text size and line length](/artifacts/text-size). I ended up at 17 px, and I thought I was a 15.",
+     "reacts": [
+      {
+       "e": "👓",
+       "n": 3
       }
      ],
      "thread": []
@@ -4645,6 +5209,64 @@ window.TDPMock.contents = {
      ]
     },
     {
+     "who": "Amara Okafor",
+     "days": 31,
+     "hm": "09:14",
+     "t": "9:14 AM",
+     "text": "Can I stop the animation without a theme of my own? It's only today, I have a headache.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Priya Nair",
+       "days": 31,
+       "hm": "09:17",
+       "t": "9:17 AM",
+       "text": "Tell your system to reduce motion. Most animations of the gallery hold still or slow down then, and tomorrow you switch it back.",
+       "reacts": []
+      },
+      {
+       "who": "Amara Okafor",
+       "days": 31,
+       "hm": "09:21",
+       "t": "9:21 AM",
+       "text": "It stands still. Thank you!",
+       "reacts": []
+      }
+     ]
+    },
+    {
+     "who": "Sofia Rossi",
+     "days": 12,
+     "hm": "13:48",
+     "t": "1:48 PM",
+     "text": "My picture has the wrong colors after the upload. Greener.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Mia Chen",
+       "days": 12,
+       "hm": "13:55",
+       "t": "1:55 PM",
+       "text": "Is it saved in sRGB? A photo from a phone often has a wider profile, and some programs drop it when they save.",
+       "reacts": []
+      },
+      {
+       "who": "Sofia Rossi",
+       "days": 12,
+       "hm": "14:10",
+       "t": "2:10 PM",
+       "text": "That was it. Exported as sRGB, and the hill is a hill again.",
+       "reacts": [
+        {
+         "e": "👍",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
      "who": "Priya Nair",
      "days": 10,
      "hm": "15:12",
@@ -4698,6 +5320,306 @@ window.TDPMock.contents = {
       {
        "e": "👍",
        "n": 1
+      }
+     ],
+     "thread": []
+    }
+   ]
+  },
+  {
+   "name": "lunch",
+   "people": [
+    "You",
+    "Mia Chen",
+    "Jonas Weber",
+    "Priya Nair",
+    "Leah Novak",
+    "Omar Haddad",
+    "Sofia Rossi",
+    "Kenji Mori",
+    "Amara Okafor"
+   ],
+   "unread": 0,
+   "private": false,
+   "messages": [
+    {
+     "who": "Omar Haddad",
+     "days": 131,
+     "hm": "11:40",
+     "t": "11:40 AM",
+     "text": "The noodle place has a new menu. The old one was better, except for number 14.",
+     "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 131,
+     "hm": "11:52",
+     "t": "11:52 AM",
+     "text": "What's 14?",
+     "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Omar Haddad",
+     "days": 131,
+     "hm": "11:53",
+     "t": "11:53 AM",
+     "text": "You'll see. Come hungry.",
+     "reacts": [
+      {
+       "e": "🍜",
+       "n": 4,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Sofia Rossi",
+     "days": 77,
+     "hm": "12:20",
+     "t": "12:20 PM",
+     "text": "The café on the corner put my drawing on the wall. I pay for my coffee with foxes now.",
+     "reacts": [
+      {
+       "e": "🦊",
+       "n": 6,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Kenji Mori",
+     "days": 34,
+     "hm": "11:15",
+     "t": "11:15 AM",
+     "text": "Whose lunch box is the green one in the fridge? It has been here longer than I have.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Jonas Weber",
+       "days": 34,
+       "hm": "11:31",
+       "t": "11:31 AM",
+       "text": "Don't open it.",
+       "reacts": [
+        {
+         "e": "😂",
+         "n": 5,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Priya Nair",
+     "days": 13,
+     "hm": "10:58",
+     "t": "10:58 AM",
+     "text": "Cookies in the kitchen. The ones with a leaf on them have no nuts.",
+     "reacts": [
+      {
+       "e": "🍪",
+       "n": 7,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Amara Okafor",
+     "days": 13,
+     "hm": "11:20",
+     "t": "11:20 AM",
+     "text": "There were cookies in the kitchen.",
+     "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Mia Chen",
+     "days": 5,
+     "hm": "11:35",
+     "t": "11:35 AM",
+     "text": "Somebody is baking for the first Monday, right? The snow goes, we need comfort.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Leah Novak",
+       "days": 5,
+       "hm": "11:41",
+       "t": "11:41 AM",
+       "text": "Cinnamon rolls. Don't tell Omar, he'll come at eight.",
+       "reacts": []
+      },
+      {
+       "who": "Omar Haddad",
+       "days": 5,
+       "hm": "11:42",
+       "t": "11:42 AM",
+       "text": "Half past seven.",
+       "reacts": [
+        {
+         "e": "😄",
+         "n": 5,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "server",
+   "people": [
+    "You",
+    "Leah Novak",
+    "Kenji Mori"
+   ],
+   "unread": 0,
+   "private": true,
+   "messages": [
+    {
+     "who": "Leah Novak",
+     "days": 160,
+     "hm": "08:40",
+     "t": "8:40 AM",
+     "text": "What I do here, so that somebody else could: updates, copies, and looking at the disk once a week. Everything with a reason is in [How we've set the valves](/notes/our-valves) and [Backups](/notes/backup).",
+     "reacts": [
+      {
+       "e": "👍",
+       "n": 2,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 103,
+     "hm": "07:55",
+     "t": "7:55 AM",
+     "text": "The disk was 91% full this morning. Old images, not our data. How I looked, and what I cleared:\n\n```bash\ndocker system df\ndocker image prune -a\n```\n\nThe second one removes every image that no container uses. It asks first, and it leaves volumes alone.",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "You",
+       "days": 103,
+       "hm": "08:20",
+       "t": "8:20 AM",
+       "text": "How much was it?",
+       "reacts": []
+      },
+      {
+       "who": "Leah Novak",
+       "days": 103,
+       "hm": "08:24",
+       "t": "8:24 AM",
+       "text": "38 GB. We've updated a lot.",
+       "reacts": [
+        {
+         "e": "😮",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Kenji Mori",
+     "days": 64,
+     "hm": "15:05",
+     "t": "3:05 PM",
+     "text": "Can I look at the log without breaking anything?",
+     "reacts": [],
+     "thread": [
+      {
+       "who": "Leah Novak",
+       "days": 64,
+       "hm": "15:09",
+       "t": "3:09 PM",
+       "text": "You can, it only reads: `docker logs --since 10m -f open-webui`. `Ctrl` and `C` ends the looking, not the server.",
+       "reacts": []
+      },
+      {
+       "who": "Kenji Mori",
+       "days": 64,
+       "hm": "15:16",
+       "t": "3:16 PM",
+       "text": "Good, because I just pressed it.",
+       "reacts": [
+        {
+         "e": "😅",
+         "n": 2,
+         "mine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "who": "Leah Novak",
+     "days": 26,
+     "hm": "18:02",
+     "t": "6:02 PM",
+     "text": "Starting. Copy is done, the version from before is noted down.",
+     "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 26,
+     "hm": "18:21",
+     "t": "6:21 PM",
+     "text": "Back. Seven minutes, four of them were the download. I've signed in, sent a message and opened the designer.",
+     "reacts": [
+      {
+       "e": "🎉",
+       "n": 2,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "You",
+     "days": 4,
+     "hm": "17:30",
+     "t": "5:30 PM",
+     "text": "For the new server: do we need more memory?",
+     "reacts": [],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 4,
+     "hm": "17:44",
+     "t": "5:44 PM",
+     "text": "Not for Open WebUI. What we'll need is a faster disk, that's where it waits. I've put the plan into a task: [Plan the move](/tasks/spring-server)",
+     "reacts": [
+      {
+       "e": "👍",
+       "n": 1,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 1,
+     "hm": "08:12",
+     "t": "8:12 AM",
+     "text": "Disk at 44%, last copy opened and looked at, no surprises. That is how I like it.",
+     "reacts": [
+      {
+       "e": "🙏",
+       "n": 2,
+       "mine": true
       }
      ],
      "thread": []
@@ -4869,6 +5791,21 @@ window.TDPMock.contents = {
       {
        "e": "📐",
        "n": 2,
+       "mine": true
+      }
+     ],
+     "thread": []
+    },
+    {
+     "who": "Leah Novak",
+     "days": 27,
+     "hm": "17:20",
+     "t": "5:20 PM",
+     "text": "I never change mine. The instance theme, always, so that I see what everyone sees. Somebody has to notice when it breaks.",
+     "reacts": [
+      {
+       "e": "🫡",
+       "n": 4,
        "mine": true
       }
      ],
@@ -5213,6 +6150,39 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "first-monday-cron",
+   "title": "A backup on the first Monday, by itself",
+   "folder": "help-desk",
+   "days": 6,
+   "made": 6,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "Leah Novak": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "I want to copy the theme folder at 6 in the morning on the first Monday of each month, without thinking of it. Is that `0 6 1-7 * 1`?"
+    },
+    {
+     "you": false,
+     "text": "Nearly, and it would surprise you. When cron has both a day of the month and a day of the week, it runs when **either** fits: on the 1st to the 7th, and on every Monday.\n\nGive cron the first seven days, and let the command look for the Monday:\n\n```bash\n0 6 1-7 * * [ \"$(date +\\%u)\" = 1 ] && docker cp open-webui:/app/backend/data/theme \"/srv/backups/theme-$(date +\\%F)\"\n```\n\n- `date +%u` prints 1 on a Monday. In a crontab every `%` needs the backslash\n- Each copy gets a folder of its own with the date, so none is overwritten\n- `/srv/backups` has to be there already, and the job belongs to a user who may use `docker`"
+    },
+    {
+     "you": true,
+     "text": "How do I know that it worked?"
+    },
+    {
+     "you": false,
+     "text": "Run the part after `&&` by hand once, without the backslashes, and look into the folder. After the first Monday, look again. A backup nobody has looked at is a hope."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "first-script",
    "title": "Slow dots, my first script",
    "folder": "canvas-fx",
@@ -5393,6 +6363,39 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "key": "monday-agenda",
+   "title": "Agenda for the design review",
+   "folder": "theme-work",
+   "days": 4,
+   "made": 32,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:design": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "Make me an agenda for Monday's design review. One hour. The snow comes off, Light needs a background, and Amara has a list."
+    },
+    {
+     "you": false,
+     "text": "| Time | What | Who |\n|---|---|---|\n| 10:00 | What people said about the snow | Mia |\n| 10:10 | Light: two pale steps of our teal, or no gradient at all | You |\n| 10:25 | Amara's list, the three worst first | Amara |\n| 10:45 | One change for the week, and who wears it for a day | all |\n| 10:55 | Anything else | |\n\nDecide one thing per point. What stays open gets a name and a day."
+    },
+    {
+     "you": true,
+     "text": "\"One change for the week\" is good. Keep it for next time."
+    },
+    {
+     "you": false,
+     "text": "I'll put it in every agenda for this meeting."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "neon-green",
    "title": "Neon green on black",
    "folder": "",
@@ -5420,6 +6423,39 @@ window.TDPMock.contents = {
    "next": []
   },
   {
+   "key": "new-server",
+   "title": "Moving to a new server",
+   "folder": "help-desk",
+   "days": 33,
+   "made": 35,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "team:support": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "In spring we get a new server. How do I take everything along, chats and accounts too?"
+    },
+    {
+     "you": false,
+     "text": "All of it is in the volume, `/app/backend/data` in the container. Stop Open WebUI first, so that the database isn't written to while you copy it:\n\n```bash\ndocker stop open-webui\ndocker run --rm -v open-webui:/data:ro -v \"$PWD\":/backup alpine tar czf /backup/open-webui.tar.gz -C /data .\n```\n\nThe first `open-webui` is the container, the second one the volume. `docker volume ls` shows what yours is called.\n\nOn the new server, before the first start:\n\n```bash\ndocker volume create open-webui\ndocker run --rm -v open-webui:/data -v \"$PWD\":/backup alpine tar xzf /backup/open-webui.tar.gz -C /data\n```\n\nThen start the **same version** there. Update once you've seen that everything arrived."
+    },
+    {
+     "you": true,
+     "text": "Is there anything that isn't in the volume?"
+    },
+    {
+     "you": false,
+     "text": "Two things to write down:\n\n1. The settings you gave the container itself, such as `REDIS_URL`. `docker inspect open-webui` lists them\n2. `WEBUI_SECRET_KEY`. If you never set one, Open WebUI made one up: `docker exec open-webui cat /app/backend/.webui_secret_key`. Set the same one on the new server, or everybody has to sign in again and stored secrets can't be read\n\nIf you use an outside database, it has a backup of its own."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "our-blue",
    "title": "Which hue is our old blue?",
    "folder": "",
@@ -5442,6 +6478,32 @@ window.TDPMock.contents = {
     {
      "you": false,
      "text": "Set it as the **Accent**. The palette stays quiet, and links get the real one."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "pending-person",
+   "title": "Somebody new is waiting to get in",
+   "folder": "",
+   "days": 1,
+   "made": 1,
+   "rows": [
+    {
+     "you": true,
+     "text": "Lucas signed up this morning and only sees a page that says his account is waiting. Where do I let him in?"
+    },
+    {
+     "you": false,
+     "text": "In **Settings > Users**. He has the role **pending**. Open his row and give him **user**. He clicks **Check Again** on his page, and he's in.\n\nBefore you do: is it really him? Anybody who finds the address can sign up while **New Sign Ups** is on, under **Settings > Authentication**. A new account starts as pending for that reason."
+    },
+    {
+     "you": true,
+     "text": "It's him. He starts on Monday."
+    },
+    {
+     "you": false,
+     "text": "Then send him [Questions new people ask](/notes/questions) along with the welcome. Most of the first week is in there."
     }
    ],
    "next": []
@@ -5497,7 +6559,7 @@ window.TDPMock.contents = {
     },
     {
      "you": false,
-     "text": "[ASCII Hallows Eve](/themes/ascii_hallows_eve) from the gallery. It's drawn with letters, so it's quieter than it sounds.\n\nBefore you publish it:\n\n- Wear it yourself for a day, in Dark and in Light\n- Turn on **Calm Chat Column**, so that the animation fades behind the text\n- Decide now when it goes off again. The designer has no timer"
+     "text": "[ASCII Hallows Eve](/themes/ascii_hallows_eve) from the gallery. It's drawn with letters, so it's quieter than it sounds.\n\nBefore you publish it:\n\n- Wear it yourself for a day, in Dark and in Light\n- Turn on **Calm Chat Column**, so that the animation fades behind the text\n- Decide now when it goes off again. **Schedule**, at the top of the designer, does it by itself"
     },
     {
      "you": true,
@@ -5681,6 +6743,32 @@ window.TDPMock.contents = {
    "next": []
   },
   {
+   "key": "what-you-remember",
+   "title": "What do you remember about me?",
+   "folder": "",
+   "days": 2,
+   "made": 2,
+   "rows": [
+    {
+     "you": true,
+     "text": "What do you remember about me? Only the things that change how you answer."
+    },
+    {
+     "you": false,
+     "text": "From your saved memories, these are the ones I use most:\n\n- **Short answers**, the fix first and the reason after it\n- **Colors in OKLCH**. Hex goes along when the text is for a customer\n- **Commands you can paste**, with a warning before one that deletes something\n- **Your teal**: hue 192, chroma 20, lightness 15 in Dark. I measure other colors against that page, not against black\n\nThere are more about the instance and the team, such as when you update and who tests in Light. All of them are in **Settings > Personalization**, where you can change or delete each one."
+    },
+    {
+     "you": true,
+     "text": "Forget nothing, but stop reminding me of the restore I haven't tried."
+    },
+    {
+     "you": false,
+     "text": "I'll leave it out of my answers. It's still on your list: [Try a restore on the test instance](/tasks/try-a-restore)."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "winter-names",
    "title": "Names for the winter theme",
    "folder": "",
@@ -5728,7 +6816,7 @@ window.TDPMock.contents = {
     },
     {
      "you": false,
-     "text": "No, there's no timer for themes. Save your usual one to the gallery now, and put an entry in the calendar for the first Monday of January. Switching back is one click then."
+     "text": "Yes. Leave your usual one on, and give the snow a start and an end with **Schedule**, at the top of the designer. When its time is over, the theme from before comes back by itself, and no designer has to be open.\n\nIt keeps the theme as it was when you added it. So take out the blur first, and add it to the schedule after that."
     }
    ],
    "next": [
@@ -5802,6 +6890,43 @@ window.TDPMock.contents = {
    "next": []
   },
   {
+   "key": "shared-dead-selectors",
+   "title": "Which of my selectors still hit something",
+   "by": "Jonas Weber",
+   "days": 25,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "group:editors": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "After an update I want to know which of my custom CSS rules are dead. By hand that takes an hour."
+    },
+    {
+     "you": false,
+     "text": "Let the page count. Open a chat, press `F12`, go to the **Console** and paste your selectors into this:\n\n```javascript\nconst selectors = [\n  '#sidebar',\n  '#message-input-container',\n  '.markdown-prose a',\n  '#sidebar-chat-item.selected',\n];\nconsole.table(selectors.map((selector) => ({ selector, found: document.querySelectorAll(selector).length })));\n```\n\nA 0 is a suspect, not a verdict. Menus and dialogs are only in the page while they're open, and `.markdown-prose a` needs a chat with a link in it."
+    },
+    {
+     "you": true,
+     "text": "Three of forty. One was a dialog, so two are really dead."
+    },
+    {
+     "you": false,
+     "text": "Good result for one update. What did the two have in common?"
+    },
+    {
+     "you": true,
+     "text": "Both were `rounded-something`. I know, I know."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "shared-explain-oklch",
    "title": "Explaining OKLCH to a client",
    "by": "Mia Chen",
@@ -5830,6 +6955,39 @@ window.TDPMock.contents = {
     {
      "you": false,
      "text": "Take yellow and blue. In the older HSL, pure yellow and pure blue both have a lightness of 50%, although yellow looks far brighter. In OKLCH the numbers say what you see:\n\n| Color | HSL lightness | OKLCH lightness |\n|---|---|---|\n| Yellow `#ffff00` | 50% | 97% |\n| Blue `#0000ff` | 50% | 45% |\n\nThat's why text stays readable when we only turn the hue."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-kind-no",
+   "title": "A kind way to say no",
+   "by": "Kenji Mori",
+   "days": 8,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "team:support": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "Somebody wants their animation on the sign-in page. We don't do that. How do I say no without sounding like a rule book?"
+    },
+    {
+     "you": false,
+     "text": "> Nice one, I'd like to see it there too! On the sign-in page we only show our colors, because a script there could read what people type, passwords included. In the app it's yours to use: put it on as your own theme, and you'll see it on every page after you sign in.\n\nThe no has a reason, and after it comes something they can do."
+    },
+    {
+     "you": true,
+     "text": "That's better than what I had. I had \"not possible\"."
+    },
+    {
+     "you": false,
+     "text": "Keep the order for the next one: something true and friendly, the no with its reason, then the way that works."
     }
    ],
    "next": []
@@ -5868,6 +7026,39 @@ window.TDPMock.contents = {
    "next": []
   },
   {
+   "key": "shared-rain-stutter",
+   "title": "My rain stutters every few seconds",
+   "by": "Omar Haddad",
+   "days": 12,
+   "access": {
+    "open": false,
+    "write": false,
+    "people": {
+     "You": "read",
+     "team:motion": "read"
+    }
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "My rain runs fine, and every few seconds it hangs for a moment. What is that?"
+    },
+    {
+     "you": false,
+     "text": "Probably the garbage collector. It cleans up what your loop makes and throws away, and the animation waits for it. Look for `[`, `{`, `new` and `createLinearGradient` inside `frame()`.\n\nBefore:\n\n```javascript\nconst drops = Array.from({ length: 200 }, () => ({ x: Math.random(), y: Math.random() }));\nfunction move(dt) {\n  return drops.map((d) => ({ x: d.x, y: (d.y + 0.4 * dt) % 1 })); // 200 new objects per frame\n}\n```\n\nAfter, with nothing new in the loop:\n\n```javascript\nconst COUNT = 200;\nconst xs = new Float32Array(COUNT).map(Math.random);\nconst ys = new Float32Array(COUNT).map(Math.random);\nfunction fall(dt) {\n  for (let i = 0; i < COUNT; i++) ys[i] = (ys[i] + 0.4 * dt) % 1;\n}\n```"
+    },
+    {
+     "you": true,
+     "text": "It's gone! Does the same go for colors? I build an `rgba()` for every drop."
+    },
+    {
+     "you": false,
+     "text": "Yes, each of those is a new text. Set one `fillStyle` for all drops and change `globalAlpha`, which is only a number."
+    }
+   ],
+   "next": []
+  },
+  {
    "key": "shared-which-version",
    "title": "Which version for which server",
    "by": "Leah Novak",
@@ -5887,7 +7078,7 @@ window.TDPMock.contents = {
     },
     {
      "you": false,
-     "text": "Not the same version:\n\n| Open WebUI | Theme Designer Pro |\n|---|---|\n| 0.14.0 or later | 1.30.0 |\n| 0.13 | 1.29.4, which gets no more updates |\n\nA theme file works on both, so you can export it from one and import it on the other."
+     "text": "Not the same version:\n\n| Open WebUI | Theme Designer Pro |\n|---|---|\n| 0.14.0 or later | the newest, 1.30.0 or later |\n| 0.13 | 1.29.4, which gets no more updates |\n\nA theme file works on both, so you can export it from one and import it on the other."
     },
     {
      "you": true,
@@ -5895,7 +7086,37 @@ window.TDPMock.contents = {
     },
     {
      "you": false,
-     "text": "Update Open WebUI first, then paste 1.30.0 over the old version and save. Themes, gallery and settings stay. After that, open the instance designer once, so that it saves your theme again for the new version."
+     "text": "Update Open WebUI first, then paste the newest version over the old one and save. Themes, gallery and settings stay, and the theme gets what's new in its CSS with the next page an admin loads."
+    }
+   ],
+   "next": []
+  },
+  {
+   "key": "shared-zoom-and-width",
+   "title": "Why a page at 200% is a narrow page",
+   "by": "Amara Okafor",
+   "days": 16,
+   "access": {
+    "open": true,
+    "write": false,
+    "people": {}
+   },
+   "rows": [
+    {
+     "you": true,
+     "text": "I keep telling people to test at 200%, and they ask why, since \"it's only bigger\". Give me a short explanation I can send."
+    },
+    {
+     "you": false,
+     "text": "> When you zoom to 200%, the page has half the room. A window 1280 pixels wide gives it 640 to work with. Things move, wrap and disappear behind menus, as on a phone. So it isn't the same page, only bigger. It's another layout, and somebody works in it all day."
+    },
+    {
+     "you": true,
+     "text": "And what do the rules ask for?"
+    },
+    {
+     "you": false,
+     "text": "WCAG 2.2, level AA, has two that matter here:\n\n- **1.4.4 Resize Text**: text can grow to 200% without losing content or function\n- **1.4.10 Reflow**: at a width of 320 CSS pixels nobody has to scroll in two directions. That's a window of 1280 pixels at 400%. Tables and code may still scroll sideways\n\n`Ctrl` and `+` zooms, `Ctrl` and `0` goes back."
     }
    ],
    "next": []
@@ -5973,6 +7194,38 @@ window.TDPMock.contents = {
    "comments": []
   },
   {
+   "id": "hill-in-fog",
+   "title": "Three calm pictures for the plain pages",
+   "folder": "theme-work",
+   "number": 36,
+   "status": "in_progress",
+   "priority": "medium",
+   "by": "Mia Chen",
+   "for": "Sofia Rossi",
+   "due": 9,
+   "tags": [
+    "backgrounds"
+   ],
+   "age": 1440,
+   "made": 5760,
+   "since": 4320,
+   "md": "Workspace, Library and Calendar. One family, so that it doesn't feel like three websites. 2560 by 1440, WebP, quiet on the left.\n\n- [x] A hill in fog\n- [ ] The same hill in the evening\n- [ ] Only fog",
+   "comments": [
+    {
+     "who": "Sofia Rossi",
+     "age": 1440,
+     "text": "\"Only fog\" started as a joke and is now my favorite.",
+     "replies": [
+      {
+       "who": "Mia Chen",
+       "age": 1440,
+       "text": "Put it behind the Calendar. Mine looks like that anyway."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "speed-slider",
    "title": "A slider for the speed of our dots",
    "folder": "canvas-fx",
@@ -6014,6 +7267,38 @@ window.TDPMock.contents = {
      "age": 5760,
      "text": "I have a hill in fog that has nothing on it. Sounds dull, and that's what this page needs.",
      "replies": []
+    }
+   ]
+  },
+  {
+   "id": "alt-text",
+   "title": "Describe the pictures in our guides",
+   "folder": "help-desk",
+   "number": 25,
+   "status": "in_progress",
+   "priority": "medium",
+   "by": "Amara Okafor",
+   "for": "Kenji Mori",
+   "due": 7,
+   "tags": [
+    "writing"
+   ],
+   "age": 360,
+   "made": 7200,
+   "since": 1440,
+   "md": "Somebody who can't see a picture hears its description, and three of ours are called \"image\". One sentence each: what it shows, and why it's there.\n\n- [x] The two sidebars in the design channel\n- [x] The wheel in [Pick a hue](/notes/pick-a-hue)\n- [ ] The harbor\n- [ ] Sofia's new one, for the page about a theme of your own\n\nIn a note it stands in the square brackets: `![A harbor before sunrise](address)`.",
+   "comments": [
+    {
+     "who": "Kenji Mori",
+     "age": 360,
+     "text": "Two done. How long may a sentence be?",
+     "replies": [
+      {
+       "who": "Amara Okafor",
+       "age": 360,
+       "text": "So long that you'd say it on the phone without taking a breath."
+      }
+     ]
     }
    ]
   },
@@ -6181,6 +7466,33 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "id": "february-pink",
+   "title": "Try Pink Hues without anybody being surprised",
+   "folder": "seasonal",
+   "number": 15,
+   "status": "backlog",
+   "priority": "low",
+   "by": "Mia Chen",
+   "for": "",
+   "due": null,
+   "tags": [
+    "gallery",
+    "idea"
+   ],
+   "age": 12960,
+   "made": 12960,
+   "since": 12960,
+   "md": "[A year of themes](/artifacts/seasons) says [Pink Hues](/themes/pink_hues) for February. Half of us would love it, and the other half works with customers looking over their shoulder.\n\nIdea: only for the week around the 14th, with a start and an end in **Schedule**, and announced early.",
+   "comments": [
+    {
+     "who": "Priya Nair",
+     "age": 11520,
+     "text": "I'd wear my own that week and say nothing.",
+     "replies": []
+    }
+   ]
+  },
+  {
    "id": "grows-with-the-chat",
    "title": "A plant that grows with the length of the chat",
    "folder": "canvas-fx",
@@ -6216,7 +7528,7 @@ window.TDPMock.contents = {
    "age": 17280,
    "made": 17280,
    "since": 17280,
-   "md": "The designer has no timer, so one of us has to do it.\n\n1. Open the designer, tab **Themes**\n2. Click our teal in the gallery. That puts it on\n3. **Publish**, if the designer is on Draft\n\nThe seasonal one stays in the gallery for next year.",
+   "md": "The snow was put on by hand, so it has no end by itself. For the next one we use **Schedule**, at the top of the designer: it goes off again at the time you give it.\n\n1. Open the designer, tab **Themes**\n2. Click our teal in the gallery. That puts it on\n3. **Publish**, if the designer is on Draft\n\nThe seasonal one stays in the gallery for next year.",
    "comments": []
   },
   {
@@ -6237,6 +7549,64 @@ window.TDPMock.contents = {
    "since": 4320,
    "md": "On the list so far:\n\n- [Sakura](/themes/ascii_wallpapers_sakura), cherry blossom from both sides\n- [Rosé Pine](/themes/rose_pine), again\n- [The Cyanotype](/themes/the_cyanotype), for people who read in Light\n\nWhat we had before, month by month: [A year of themes](/artifacts/seasons)",
    "comments": []
+  },
+  {
+   "id": "rain-behind-chat",
+   "title": "Rain on a window, for wet weeks",
+   "folder": "canvas-fx",
+   "number": 11,
+   "status": "in_progress",
+   "priority": "low",
+   "by": "Omar Haddad",
+   "for": "Omar Haddad",
+   "due": null,
+   "tags": [
+    "scripts"
+   ],
+   "age": 1440,
+   "made": 17280,
+   "since": 12960,
+   "md": "Version 7 is quiet behind the chat and rains at the sides. Before it may go into the gallery:\n\n- [x] Runs on the old laptop, on battery\n- [x] Holds still when the system asks for less motion\n- [ ] Light mode, where it's hard to see\n- [ ] Its settings have names a person understands\n\nWhat went wrong in the six before: [What my first animation taught me](/notes/first-animation)",
+   "comments": [
+    {
+     "who": "Jonas Weber",
+     "age": 2880,
+     "text": "In Light, darken the glass a little instead of whitening the drops.",
+     "replies": [
+      {
+       "who": "Omar Haddad",
+       "age": 1440,
+       "text": "Works. It looks like a window now and not like dust."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "help-answers",
+   "title": "Put the three questions first in the help channel",
+   "folder": "help-desk",
+   "number": 27,
+   "status": "done",
+   "priority": "low",
+   "by": "Kenji Mori",
+   "for": "Priya Nair",
+   "due": null,
+   "tags": [
+    "writing"
+   ],
+   "age": 11520,
+   "made": 21600,
+   "since": 11520,
+   "md": "Only you or others too? Dark or Light? Does it help to reload?\n\nIf people answer those before they ask, we save a round.",
+   "comments": [
+    {
+     "who": "Priya Nair",
+     "age": 11520,
+     "text": "Theme Support asks the first one by itself now, and only when it matters. Three at once looked like a form.",
+     "replies": []
+    }
+   ]
   },
   {
    "id": "blur-off",
@@ -6265,6 +7635,39 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "id": "keyboard-focus",
+   "title": "See where you are when you use the keyboard",
+   "folder": "theme-work",
+   "number": 29,
+   "status": "done",
+   "priority": "high",
+   "by": "Amara Okafor",
+   "for": "Jonas Weber",
+   "due": null,
+   "tags": [
+    "contrast",
+    "css"
+   ],
+   "age": 24480,
+   "made": 34560,
+   "since": 24480,
+   "md": "With `Tab` I lose my place on our dark theme. The ring is there, only too faint.\n\nIn **Style Overrides**, for both modes:\n\n```css\n:focus-visible {\n  outline: 2px solid var(--tdp-accent);\n  outline-offset: 2px;\n}\n```\n\nIt shows for the keyboard and not for a click on a button, so nobody else gets rings everywhere.",
+   "comments": [
+    {
+     "who": "Jonas Weber",
+     "age": 24480,
+     "text": "In. I've been through Settings with it, and I didn't get lost once.",
+     "replies": [
+      {
+       "who": "Amara Okafor",
+       "age": 24480,
+       "text": "Now I can. Thank you!"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "same-speed-everywhere",
    "title": "Same speed on a 60 Hz and a 144 Hz screen",
    "folder": "canvas-fx",
@@ -6282,6 +7685,38 @@ window.TDPMock.contents = {
    "since": 25920,
    "md": "Move by the time that went by, not by a fixed step per frame, and never by more than a tenth of a second:\n\n```javascript\nlet last = 0;\nfunction frame(now) {\n  const seconds = Math.min((now - last) / 1000, 0.1);\n  last = now;\n  requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);\n```\n\nWithout the limit, everything jumps when you come back to the tab.",
    "comments": []
+  },
+  {
+   "id": "spring-server",
+   "title": "Plan the move to the new server",
+   "folder": "help-desk",
+   "number": 26,
+   "status": "todo",
+   "priority": "medium",
+   "by": "Leah Novak",
+   "for": "Leah Novak",
+   "due": 45,
+   "tags": [
+    "server"
+   ],
+   "age": 5760,
+   "made": 48960,
+   "since": 48960,
+   "md": "The old one is six years old and has done enough. On a Saturday, when nobody needs it.\n\n1. A dry run on the test instance, with last month's copy\n2. The volume, the settings of the container and the secret key: [Moving to a new server](/chats/new-server)\n3. Same version first, update a week later\n4. The old one stays switched off for a month, then it goes",
+   "comments": [
+    {
+     "who": "You",
+     "age": 5760,
+     "text": "Take the dry run as our first restore as well. Then two things are done.",
+     "replies": [
+      {
+       "who": "Leah Novak",
+       "age": 5760,
+       "text": "I was hoping you'd say that."
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "theme-by-the-hour",
@@ -6639,6 +8074,19 @@ window.TDPMock.contents = {
    ]
   },
   {
+   "kind": "chat",
+   "id": "new-server",
+   "list": [
+    {
+     "who": "Leah Novak",
+     "age": 46080,
+     "text": "People skip this. One change at a time, or you don't know which one broke it.",
+     "replies": [],
+     "quote": "Update once you've seen that everything arrived"
+    }
+   ]
+  },
+  {
    "kind": "knowledge",
    "id": "Theme Designer Pro handbook",
    "list": [
@@ -6688,6 +8136,26 @@ window.TDPMock.contents = {
   },
   {
    "kind": "note",
+   "id": "200-percent",
+   "list": [
+    {
+     "who": "Mia Chen",
+     "age": 8640,
+     "text": "I had never tried that. It grows, thank you.",
+     "replies": [],
+     "quote": "Does the box grow, or does it hide what I wrote?"
+    },
+    {
+     "who": "Kenji Mori",
+     "age": 4320,
+     "text": "I'm stealing this for the help desk.",
+     "replies": [],
+     "quote": "\"Hard to read\" helps nobody"
+    }
+   ]
+  },
+  {
+   "kind": "note",
    "id": "before-publish",
    "list": [
     {
@@ -6696,6 +8164,38 @@ window.TDPMock.contents = {
      "text": "Once at 200% zoom too, please.",
      "replies": [],
      "quote": "Read a long chat, one with a table and one with code"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "first-monday",
+   "list": [
+    {
+     "who": "Leah Novak",
+     "age": 5760,
+     "text": "I'm taking a picture of this line.",
+     "replies": [
+      {
+       "who": "You",
+       "age": 5760,
+       "text": "With the new server we have to. No way around it."
+      }
+     ],
+     "quote": "Try a restore. Yes, really, this time"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "help-desk-log",
+   "list": [
+    {
+     "who": "Priya Nair",
+     "age": 2880,
+     "text": "That's the third time. Into the questions with it, I'll do it tomorrow.",
+     "replies": [],
+     "quote": "Own colors picked in Open WebUI's settings"
     }
    ]
   },
@@ -6741,6 +8241,32 @@ window.TDPMock.contents = {
       }
      ],
      "quote": "Allowed Import Domains"
+    }
+   ]
+  },
+  {
+   "kind": "note",
+   "id": "pictures",
+   "list": [
+    {
+     "who": "Amara Okafor",
+     "age": 17280,
+     "text": "I'd frame this one.",
+     "replies": [],
+     "quote": "Look at it in Light. Every time"
+    },
+    {
+     "who": "Leah Novak",
+     "age": 14400,
+     "text": "And thank you for this one. The first lighthouse had 4.8 MB.",
+     "replies": [
+      {
+       "who": "Sofia Rossi",
+       "age": 14400,
+       "text": "It was a very good lighthouse."
+      }
+     ],
+     "quote": "everyone loads what you upload"
     }
    ]
   },
@@ -6807,6 +8333,24 @@ window.TDPMock.contents = {
   },
   {
    "kind": "skills",
+   "id": "Post for a channel",
+   "list": [
+    {
+     "who": "Mia Chen",
+     "age": 17280,
+     "text": "\"No thanks in advance\" hurts a little. I've done that for years.",
+     "replies": [
+      {
+       "who": "Priya Nair",
+       "age": 17280,
+       "text": "I know. I've read them all."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "skills",
    "id": "Theme help",
    "list": [
     {
@@ -6834,6 +8378,182 @@ window.TDPMock.contents = {
      ]
     }
    ]
+  }
+ ],
+ "memories": [
+  {
+   "type": "user",
+   "path": "Answers",
+   "days": 3,
+   "text": "Likes short answers: the fix first, the reason after it"
+  },
+  {
+   "type": "user",
+   "path": "Answers",
+   "days": 9,
+   "text": "Writes colors in OKLCH, not in hex. For customers both, since they ask for hex"
+  },
+  {
+   "type": "user",
+   "path": "Answers",
+   "days": 26,
+   "text": "Wants commands that can be pasted as they are, and a word of warning before one that deletes something"
+  },
+  {
+   "type": "user",
+   "path": "Answers",
+   "days": 74,
+   "text": "Says \"sign in\", not \"log in\", in everything other people read"
+  },
+  {
+   "type": "user",
+   "path": "Answers",
+   "days": 143,
+   "text": "No promises in messages to the team that nobody can keep, such as \"somebody is always there\""
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 2,
+   "text": "Next update of Theme Designer Pro is planned for next week. Export All Backups first, then paste the new version"
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 12,
+   "text": "Export All Backups on the first Monday of the month. A copy of the whole theme folder before every update, because the export leaves out uploaded pictures"
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 20,
+   "text": "Three valves aren't on their defaults: Calm Chat Column on, Draft Mode Default on, and two Allowed Import Domains"
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 26,
+   "text": "Updates of Open WebUI happen in the evening from 6 PM, with a line in announcements in the morning and one when it's done"
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 47,
+   "text": "Nobody has tried a restore yet. It's meant to happen on the test instance"
+  },
+  {
+   "type": "context",
+   "path": "Instance",
+   "days": 151,
+   "text": "nginx stands in front of Open WebUI and takes uploads up to 64 MB. The designer's own limit for a picture is 5 MB"
+  },
+  {
+   "type": "user",
+   "path": "Instance",
+   "days": 268,
+   "text": "Is the super admin of this instance. Leah Novak is an admin too and looks after the server"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 5,
+   "text": "Kenji Mori runs the help desk with Priya Nair and is writing the page about a theme of your own"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 6,
+   "text": "Amara Okafor reads in Light at 200% and measures contrast before a theme goes live"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 22,
+   "text": "Omar Haddad has taken over the snow animation from Jonas"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 61,
+   "text": "Kenji's laptop is slow with blur. Without it, animations run fine there"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 96,
+   "text": "Priya Nair works in Light all day, so she looks at Light first"
+  },
+  {
+   "type": "context",
+   "path": "People",
+   "days": 389,
+   "text": "Jonas Weber wears a theme of his own, Obsidian, and doesn't see changes to the instance theme"
+  },
+  {
+   "type": "context",
+   "path": "Themes",
+   "days": 3,
+   "text": "Works on the quiet teal with Mia and Jonas: hue 192, chroma 20, lightness 15 in Dark, chroma 12 and lightness 20 in Light"
+  },
+  {
+   "type": "context",
+   "path": "Themes",
+   "days": 6,
+   "text": "The snow comes off on the first Monday of January, and our teal goes back on"
+  },
+  {
+   "type": "context",
+   "path": "Themes",
+   "days": 9,
+   "text": "Koi Pond won theme week with 4.6 of 5 points. A good choice when people ask for something that moves"
+  },
+  {
+   "type": "user",
+   "path": "Themes",
+   "days": 13,
+   "text": "Leaves the sidebar at 70% opacity without blur, because of two old laptops"
+  },
+  {
+   "type": "context",
+   "path": "Themes",
+   "days": 27,
+   "text": "Seasonal themes change around the first Monday of the month, never in the week of a release"
+  },
+  {
+   "type": "user",
+   "path": "Themes",
+   "days": 105,
+   "text": "One change a week is plenty. Never publishes on a Friday afternoon"
+  },
+  {
+   "type": "context",
+   "path": "Themes",
+   "days": 187,
+   "text": "Two people wear a new theme for a day, in Dark and Light, before everyone gets it"
+  },
+  {
+   "type": "context",
+   "path": "Work",
+   "days": 1,
+   "text": "Design review is every other Monday at 10, and I say what goes live"
+  },
+  {
+   "type": "user",
+   "path": "Work",
+   "days": 15,
+   "text": "Runs contrast checks and scripts on the Workshop machine. The old laptop is only for testing animations on battery"
+  },
+  {
+   "type": "user",
+   "path": "Work",
+   "days": 40,
+   "text": "Keeps the reading test chat for every new theme and reads all of it in both modes"
+  },
+  {
+   "type": "user",
+   "path": "Work",
+   "days": 58,
+   "text": "Has lunch with Mia once a month, and nothing gets planned over it"
   }
  ],
  "machines": [
@@ -7221,7 +8941,7 @@ window.TDPMock.contents = {
     {
      "path": "handover/update.pdf",
      "age": 8640,
-     "text": "# Updating Theme Designer Pro\n\nFor whoever does it while Leah is away. It takes ten minutes, and nobody has to sign out.\n\n## Before\n\n1. Open Settings, Themes, and the designer's Docs\n2. Press Export All Backups. It saves the theme in use and every gallery, a file for each\n3. The uploaded pictures and other people's themes aren't in there. For those, copy the folder /app/backend/data/theme\n\n## The update\n\n1. Copy the new version from GitHub\n2. Open Settings, Functions, and Theme Designer Pro\n3. Paste the new version over the old one and save\n\n## After\n\n- Reload a page and look at the theme\n- Open the designer once, so that fixes in the CSS reach the saved theme\n- Pages that are open follow with their next load\n\nIf something looks wrong, paste the old version back and save. No theme is lost either way.\n",
+     "text": "# Updating Theme Designer Pro\n\nFor whoever does it while Leah is away. It takes ten minutes, and nobody has to sign out.\n\n## Before\n\n1. Open Settings, Themes, and the designer's Docs\n2. Press Export All Backups. It saves the theme in use and every gallery, a file for each\n3. The uploaded pictures and other people's themes aren't in there. For those, copy the folder /app/backend/data/theme\n\n## The update\n\n1. Copy the new version from GitHub\n2. Open Settings, Functions, and Theme Designer Pro\n3. Paste the new version over the old one and save\n\n## After\n\n- Reload a page and look at the theme\n- Pages that are open follow with their next load\n\nIf something looks wrong, paste the old version back and save. No theme is lost either way.\n",
      "comments": [
       {
        "who": "Leah Novak",

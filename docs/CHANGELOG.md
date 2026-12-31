@@ -12,6 +12,12 @@ New:
 - **Scheduled themes** have a line on Home, under Instance and personal themes.
 - **Tasks and a calendar on the preview's Home.** The pencil in its corner adds, moves and removes such widgets.
 - **The + for a new tab** in the preview has everything Open WebUI's has: files, a new file, a terminal, a browser, a desktop, voice notes and canvases. They work on the preview's own machines and leave yours alone.
+- **Themes on the preview's Home.** A row of all themes with their pictures: a click puts one on, and **Undo** takes it off again. It is made after the function [Theme Gallery](https://zmnatz.github.io/open-webui-plugin-protocol/examples/theme_gallery/) by zmnatz, which brings the same to your own Open WebUI.
+- **Take things home from the preview.** Chats, notes, canvases, artifacts, prompts, tools, skills, models and more export as files that your own Open WebUI imports. Nothing can be imported into the preview's chats, notes and canvases.
+- **Tools in the preview do something.** Switch one on in the + of its message box and ask about it: Contrast Meter measures your colors, Palette Export writes the grays you see. **Tool Permissions** says which of them ask you first.
+- **More of the preview's Settings work:** messages that wait their turn, completions while you type, a bar to format text, a look at a chat under the mouse, copying with its looks, and more.
+- **Encrypted chats and apps** in the preview's channels: Quick Polls, Standup Notes and Contrast Check answer to an `@`. The switches under Features and Authentication change the preview as they do in Open WebUI, its sign-in page included.
+- **The preview feels used:** what it remembers about its admin, and more chats, notes, tasks and channels of its ten people.
 - **Code in the preview's notes has colors,** the same as in Open WebUI.
 - **A footer in the Studio,** and the same last line on every page.
 

@@ -63,7 +63,7 @@ module.exports = {
         if (days.some((d) => d.more)) say(`${name}: a day with more than three`);
         if (busy.length > days.length / 2) say(`${name}: ${busy.length} days with something`);
         if (count < (name === 'far' ? 4 : 8) || count > 20) say(`${name}: ${count} events`);
-        const weekend = days.filter((d) => d.weekday % 6 === 0).flatMap((d) => d.events).filter((e) => e.calendar.includes('Team') && !/New Year|Office closed/.test(e.title));
+        const weekend = days.filter((d) => d.weekday % 6 === 0).flatMap((d) => d.events).filter((e) => e.calendar.includes('Team') && !/New Year|Office closed|Dry run of the move/.test(e.title));
         if (weekend.length) say(`${name}: ${weekend[0].title} on a weekend`);
         // Something in each stretch of ten days, and no more than half of it in one
         const thirds = [0, 1, 2].map((k) => days.filter((d) => Math.min(2, Math.floor((d.date - 1) / 10.4)) === k).reduce((n, d) => n + d.events.length, 0));
@@ -137,7 +137,7 @@ module.exports = {
     await frame.click('.tdp-toast .x');
     await frame.waitForSelector('.tdp-toast', { state: 'detached' });
     await frame.click('[aria-label="Calendars"]');
-    t.is('the calendars', await text(frame, '.page-menu .mi[aria-checked]'), ['Personal', 'Team', 'Releases', 'Scheduled Tasks']);
+    t.is('the calendars', await text(frame, '.page-menu .mi[aria-checked]'), ['Personal', 'Team', 'Public holidays', 'Releases', 'Scheduled Tasks']);
   },
   async 'a new mode keeps the week and a dialog with what is typed in, and Escape closes one thing at a time'(t) {
     let frame = await t.open('calendar');

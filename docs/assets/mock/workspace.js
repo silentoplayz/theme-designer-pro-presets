@@ -191,7 +191,7 @@ window.TDPMock.add({
     const logo = document.querySelector('.rail-logo img')?.src || '';
     const picture = (cls) => html`<img src="${logo}" alt="" class="${cls}">`;
     // For what would need a server or another website
-    const noFiles = T.noFiles = window.__tdpDialogs.noFiles = () => T.toast('This preview can’t open or save files', 'error');
+    const noFiles = T.noFiles = window.__tdpDialogs.noFiles = () => T.toast('This preview can’t take in files', 'error');
     const toClipboard = T.copy = (text, message = 'Copied to clipboard') => {
       const back = document.activeElement, field = T.el(html`<textarea style="position: fixed; opacity: 0">${text}</textarea>`);
       document.body.append(field);
@@ -439,9 +439,11 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
     const OUT = {
       models: (it) => ({ ...JSON.parse(json({ draft: it })), is_active: it.on }),
       prompts: (it) => ({ command: it.command, name: it.name, content: it.text, tags: it.tags }),
-      skills: (it) => ({ id: it.id, name: it.name, description: it.about, content: it.text, files: skillFiles(it).slice(1).map(({ path, text }) => ({ path, content: text })) }),
+      skills: (it) => ({ id: it.id, name: it.name, description: it.about, content: it.text, files: skillFiles(it).map(({ path, text }) => ({ path, content: text })) }),
       tools: async (it) => ({ id: it.id, name: it.name, content: await codeOf(it), meta: { description: it.about, manifest: header(await codeOf(it)) } }),
     };
+    // The models of Settings > Models. One that a connection offers has no base model, only what was changed about it
+    T.exportModels = (list, name = 'models-export') => saveFile(`${name}-${Date.now()}.json`, list.map((it) => (it.connected ? { id: it.id, base_model_id: null, name: it.name, params: {}, meta: { description: it.about || '', profile_image_url: '/static/favicon.png', hidden: Boolean(it.hidden) }, is_active: it.on } : OUT.models(it))));
     const unheard = () => bad('GitHub didn’t answer, so there is no code to export yet.');
     async function exportItem(kind, it, label) {
       const now = Date.now();
@@ -503,7 +505,7 @@ ${k.discover ? html`<div class="mt-6 px-2 pb-8" data-community><div class="mb-0.
       for (const file of list) {
         try {
           if (/\.(zip|skill)$/i.test(file.name)) loose.push(...await unzip(file));
-          else if (/\.json$/i.test(file.name) && !file.webkitRelativePath) [].concat(JSON.parse(await file.text())).forEach((o) => found.push({ id: o.id, name: o.name, about: o.description || '', text: o.content, files: (o.files || []).map((f) => ({ path: f.path, text: f.content })) }));
+          else if (/\.json$/i.test(file.name) && !file.webkitRelativePath) [].concat(JSON.parse(await file.text())).forEach((o) => found.push({ id: o.id, name: o.name, about: o.description || '', text: o.content, files: (o.files || []).filter((f) => f.path !== 'SKILL.md').map((f) => ({ path: f.path, text: f.content })) }));
           else { const text = await readText(file); if (text) loose.push({ path: file.webkitRelativePath || file.name, text }); }
         } catch { bad(`${file.name} can’t be read`); }
       }

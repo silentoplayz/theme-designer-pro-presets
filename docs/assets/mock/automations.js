@@ -386,7 +386,7 @@ window.TDPMock.add({
         kind(b) {
           const rule = at(b);
           // One webhook is enough
-          T.menu(b, Object.entries(KINDS).filter(([kind]) => kind !== 'WEBHOOK' || !isTimed(rule) || d.rules.every(isTimed)).map(([kind, [name, image]]) => ({ label: name, icon: image, on: kind === rule.kind, run() {
+          T.menu(b, Object.entries(KINDS).filter(([kind]) => kind !== 'WEBHOOK' || !isTimed(rule) || (T.has('Automation Webhooks') && d.rules.every(isTimed))).map(([kind, [name, image]]) => ({ label: name, icon: image, on: kind === rule.kind, run() {
             if (kind === rule.kind) return;
             if (kind === 'WEBHOOK') { d.rules.splice(d.rules.indexOf(rule), 1); d.rules.push(newRule({ kind })); redraw(); return; }
             if (kind === 'CUSTOM') rule.text = toText(rule);
@@ -447,7 +447,7 @@ window.TDPMock.add({
 
     // DestinationDropdown.svelte. The folders and channels are those places.js keeps
     function targetMenu(box, to, changed) {
-      const names = { folder: T.store('places:folders').list.map((f) => f.name), channel: Object.keys(T.store('places:channels').list) };
+      const names = { folder: T.store('places:folders').list.map((f) => f.name), channel: Object.entries(T.store('places:channels').list).filter(([, c]) => !c.dm).map(([name]) => name) };
       const item = (on, act, left, right) => html`<button type="button" ${act} class="flex h-[1.6875rem] w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-transparent px-2 text-[0.8125rem] hover:bg-base-50/40 hover:text-base-900 dark:hover:bg-base-800/40 dark:hover:text-base-100 ${on ? 'text-base-900 dark:text-base-100' : 'text-base-700 dark:text-base-300'}"><div class="flex min-w-0 items-center gap-1.5">${left}</div><div class="flex shrink-0 items-center gap-1 text-base-500">${on ? icon('check', 'size-3.5 shrink-0') : ''}${right}</div></button>`;
       const named = (image, text) => html`${icon(image, 'size-3.5 shrink-0')}<span class="min-w-0 truncate">${text}</span>`;
       const option = (key, label, hidden) => html`<div class="flex h-[1.6875rem] w-full items-center justify-between gap-2 px-2 text-[0.8125rem] text-base-700 dark:text-base-300"${hidden ? T.raw(' hidden') : ''}><span class="min-w-0 truncate">${label}</span>${T.toggle(to[key], label, html`data-flip="${key}"`)}</div>`;

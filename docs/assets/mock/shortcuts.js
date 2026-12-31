@@ -59,6 +59,8 @@ window.TDPMock.add({
       'Focus Chat Input': () => [...document.querySelectorAll('[data-composer-id] [contenteditable="true"]')].find((it) => it.offsetParent)?.focus(),
       'Copy Last Response': last('.message-listitem [data-do="copy"]'),
       'Copy Last Code Block': last('.message-listitem [data-do="copy-code"]'),
+      'Allow Tool Call': last('[data-do="allow"]'),
+      'Deny Tool Call': last('[data-do="deny"]'),
       'New Chat Tab': () => window.__tdpNewTab('new'),
       'New Note'() { if (T.has('Notes')) window.__tdpNewTab('note'); },
       'New Canvas'() { if (T.has('Canvas')) window.__tdpNewTab('canvas'); },

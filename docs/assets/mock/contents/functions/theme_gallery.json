@@ -1,0 +1,67 @@
+{
+  "title": "Theme Gallery",
+  "author": "zmnatz",
+  "license": "MIT",
+  "version": "0.1.0",
+  "description": "A Home widget with the themes of Theme Designer Pro, read from its repository. A click sets your own personal theme. Needs the Theme Designer Pro function.",
+  "home": "https://github.com/zmnatz/open-webui-plugin-protocol",
+  "source": "https://zmnatz.github.io/open-webui-plugin-protocol/examples/downloads/theme_gallery.py",
+  "valves": [
+    {
+      "key": "SOURCE_URL",
+      "title": "Source Url",
+      "type": "str",
+      "default": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets",
+      "about": "Where the themes' repository serves its raw files, without the ref."
+    },
+    {
+      "key": "SOURCE_REF",
+      "title": "Source Ref",
+      "type": "str",
+      "default": "22f33974fb7da613f5607f6f122d134c831e3909",
+      "about": "Commit, tag or branch to read the themes from. A theme can hold a script that runs in the page, so a commit you reviewed is the safe choice; main follows the repository."
+    },
+    {
+      "key": "SOURCE_DIR",
+      "title": "Source Dir",
+      "type": "str",
+      "default": "",
+      "about": "A folder on the server to read the themes from, in place of the repository. It has the repository's layout: docs/catalog.json and themes/. Empty: read the repository."
+    },
+    {
+      "key": "DESIGNER_URL",
+      "title": "Designer Url",
+      "type": "str",
+      "default": "/api/v1/theme-designer",
+      "about": "Theme Designer Pro's Designer Url valve, the same value."
+    },
+    {
+      "key": "INSTALL_ARTIFACTS",
+      "title": "Install Artifacts",
+      "type": "bool",
+      "default": true,
+      "about": "Install this plugin's artifacts. Off removes them, leaving the rest."
+    },
+    {
+      "key": "ACCESS_GROUPS",
+      "title": "Access Groups",
+      "type": "str",
+      "default": "",
+      "about": "Group names that get read access to each item, on top of its access: a comma-separated list, or JSON {\"<item id or *>\": [\"group\"]}."
+    },
+    {
+      "key": "SHARE_WITH_ADMINS",
+      "title": "Share With Admins",
+      "type": "bool",
+      "default": false,
+      "about": "Give each admin user read access to every item that is not public (Open-WebUI has no admin group). Checked at each sync."
+    },
+    {
+      "key": "SYNC_INTERVAL_MINUTES",
+      "title": "Sync Interval Minutes",
+      "type": "int",
+      "default": 360,
+      "about": "Also re-sync this often, on one worker, so changes are picked up without a restart. 0 syncs only at startup, on enable and when valves change."
+    }
+  ]
+}

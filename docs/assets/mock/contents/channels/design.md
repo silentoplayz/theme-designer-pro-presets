@@ -55,9 +55,31 @@ People keep asking what the opacity sliders in **Surfaces** do. This is all of i
 At 35% you read two things at once. At 70% you don't, with blur or without.
 + 👏 2 mine
 
+## Amara Okafor, 24d 13:05
+When I go through our theme with the keyboard, I can't see where I am. Can the ring be stronger?
+### Jonas Weber, 24d 13:12
+Two lines, in the accent. I'll put it in for both modes.
+### Amara Okafor, 17d 09:30
+It's there, and I've been through all of Settings with it. That was the best change of the month, and nobody will ever see it.
++ 💙 4 mine
+
 ## You, 18d 16:40
 Stay with our quiet teal next year, or something new?
 
 ## Mia Chen, 18d 16:52
 Stay. Nobody has got tired of it since autumn. [Have a look](/palette/192-20-15)
 + 👍 2
+
+## Sofia Rossi, 7d 15:40
+Before you ask me for a picture: what I need to know is in [Pictures behind a page](/notes/pictures) now. Mostly it says "quiet on the left".
++ 🖼️ 3 mine
+
+## Mia Chen, 3d 10:15
+For Light I'd like two steps of one hue and nothing else. Every time I add a second color, it looks like a birthday.
+### Priya Nair, 3d 10:22
+From the person who looks at it all day: yes, please.
++ 👍 2 mine
+
+## Amara Okafor, 1d 11:05
+How large does text have to be? I made a page where you can try it on yourself: [Text size and line length](/artifacts/text-size). I ended up at 17 px, and I thought I was a 15.
++ 👓 3

@@ -45,6 +45,10 @@ I wasn't, and I want it gone.
 [The Cyanotype](/themes/the_cyanotype) in Light. It's a drawing on white paper, and then you switch to Dark and it's the blueprint.
 + 📐 2 mine
 
+## Leah Novak, 27d 17:20
+I never change mine. The instance theme, always, so that I see what everyone sees. Somebody has to notice when it breaks.
++ 🫡 4 mine
+
 ## Priya Nair, 6d 17:03
 I gave in. [ASCII Koi Pond](/themes/ascii_koi_pond), in Light. They swim around the text.
 + 🎏 3 mine

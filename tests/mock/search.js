@@ -177,16 +177,6 @@ module.exports = {
     await frame.locator(DIALOG).getByRole('button', { name: 'Save' }).click();
     t.is('the new webhook', await frame.locator('.set-main').getByRole('button', { name: 'example.com', exact: true }).count(), 1);
   },
-  async 'a chat\'s Download says that nothing can be saved, in the sidebar and in its tab'(t) {
-    const frame = await t.mock();
-    for (const opens of ['.side-item[data-chat="oklch"] .chat-menu-btn', '.nav-chat-menu']) {
-      await frame.evaluate((s) => { const button = document.querySelector(s); button.scrollIntoView({ block: 'center' }); button.click(); }, opens);
-      await frame.hover('.chat-menu [data-sub="download"]');
-      await frame.click('text=Plain text (.txt)');
-      await t.until('the notice', async () => { const got = await frame.evaluate(() => [...document.querySelectorAll('.tdp-toast')].map((x) => x.textContent).join()); return /can’t open or save files/.test(got) || got; });
-      await frame.evaluate(() => document.querySelectorAll('.tdp-toast').forEach((x) => x.remove()));
-    }
-  },
   async 'a note\'s checklist looks in the preview of Search as it does in Open WebUI'(t) {
     const frame = await t.mock();
     await frame.evaluate(() => window.__tdpDialogs.search());

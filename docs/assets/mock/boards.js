@@ -39,6 +39,7 @@ window.TDPMock.add({
     minus: '<path d="M6 12H18"></path>',
   }).map(([name, inner]) => ['b-' + name, `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`])),
   css: `
+[data-bar] { max-width: calc(100% - 8.5rem); }
 .board { --dot: color-mix(in oklab, var(--color-base-500) 35%, transparent); --edge: #6b7280; --pick: #3b82f6; --knob: #fff; background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px); touch-action: none; user-select: none; -webkit-user-select: none; }
 .board:focus-visible { outline: none !important; }
 .dark .board { --edge: #9ca3af; --knob: #0b0b0b; }
@@ -202,7 +203,7 @@ window.TDPMock.add({
     function drawBoard(view, it, tab) {
       const root = T.el(html`<div class="flex h-full w-full flex-col"><div class="relative min-h-0 flex-1"><div class="board absolute inset-0 overflow-hidden outline-hidden" tabindex="0" role="application" aria-label="${it.title}" data-tool="select"><div class="board-world"></div><svg class="board-draft text-base-800 dark:text-base-200"></svg><div data-hint></div></div>
         <div data-pins class="canvas-comments pointer-events-none absolute inset-0 overflow-clip"></div>
-        <div data-bar class="canvas-toolbar absolute bottom-3 left-1/2 z-20 flex max-w-[calc(100%-8.5rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto scrollbar-none rounded-xl border border-base-100 bg-base-0/90 p-1 backdrop-blur-sm dark:border-base-850 dark:bg-base-950/90"></div>
+        <div data-bar class="canvas-toolbar absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 overflow-x-auto scrollbar-none rounded-xl border border-base-100 bg-base-0/90 p-1 backdrop-blur-sm dark:border-base-850 dark:bg-base-950/90"></div>
         <div class="absolute bottom-3 right-3 z-20 flex flex-col overflow-hidden rounded-lg border border-base-100 bg-base-0 dark:border-base-850 dark:bg-base-950">${[['plus', 'Zoom In', 'in'], ['b-minus', 'Zoom Out', 'out'], ['b-fit', 'Fit View', 'fit']].map(([glyph, label, act]) => html`<button type="button" class="flex size-6.5 items-center justify-center text-base-500 transition hover:bg-base-100 dark:text-base-400 dark:hover:bg-base-800" aria-label="${label}" data-zoom="${act}">${icon(glyph, 'size-3.5')}</button>`)}</div></div></div>`);
       const board = root.querySelector('.board'), world = root.querySelector('.board-world'), draft = root.querySelector('.board-draft'), hint = root.querySelector('[data-hint]'), pins = root.querySelector('[data-pins]'), bar = root.querySelector('[data-bar]');
       let tool = 'select', shape = 'rectangle', pen = 'pen', color = null, dashed = false, scale = 1;
@@ -778,29 +779,14 @@ window.TDPMock.add({
       });
       pins.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePin(); } });
 
-      // ── To a file and from one ──
+      // ── To a file ──
 
       function toJson() {
         const kept = it.nodes.filter(isBox), known = new Set(kept.map((n) => n.id));
         return JSON.stringify({
-          nodes: kept.map((n) => ({ id: n.id, x: n.x, y: n.y, width: n.w, height: n.h, ...(n.color ? { color: String(n.color) } : {}), ...(n.kind === 'group' ? { type: 'group', label: n.text } : n.kind === 'file' ? { type: 'file', file: n.src } : { type: 'text', text: [n.text, n.link].filter(Boolean).join('\n') }) })),
+          nodes: kept.map((n) => ({ id: n.id, x: n.x, y: n.y, width: n.w, height: n.h, ...(n.color ? { color: String(n.color) } : {}), ...(n.kind === 'group' ? { type: 'group', label: n.text } : n.kind === 'file' ? { type: 'file', file: n.src } : { type: 'text', text: T.exports.links([n.text, n.link].filter(Boolean).join('\n')) }) })),
           edges: it.edges.filter((e) => known.has(e.from) && known.has(e.to)).map((e) => ({ id: e.id, fromNode: e.from, toNode: e.to, ...(e.fromSide ? { fromSide: e.fromSide } : {}), ...(e.toSide ? { toSide: e.toSide } : {}), ...(e.toEnd ? { toEnd: e.toEnd } : {}), ...(e.color ? { color: String(e.color) } : {}), ...(e.label ? { label: e.label } : {}) })),
         }, null, '\t');
-      }
-      async function fromJson([one]) {
-        if (!one) return;
-        let data;
-        try { data = JSON.parse(await one.text()); } catch (e) { T.toast('Invalid JSON format', 'error'); return; }
-        const ids = new Map(), known = (c) => (typeof c === 'string' && paintOf(c) ? c : 0), list = (v) => (Array.isArray(v) ? v : []), side = (v) => (SIDES.includes(v) ? v : undefined);
-        change(() => {
-          list(data && data.nodes).forEach((n) => {
-            if (!n || typeof n.x !== 'number' || typeof n.y !== 'number') return;
-            const kind = n.type === 'group' ? 'group' : n.type === 'file' && /^data:image\//.test(n.file) ? 'file' : '';
-            ids.set(n.id, add({ kind, x: n.x, y: n.y, w: n.width || 160, h: n.height || 64, color: known(n.color), text: String((kind === 'group' ? n.label : kind ? '' : n.text || n.url || n.file) || ''), ...(kind === 'file' ? { src: n.file } : {}) }));
-          });
-          list(data && data.edges).forEach((e) => { if (e && ids.has(e.fromNode) && ids.has(e.toNode)) it.edges.push(JSON.parse(JSON.stringify({ id: fresh('e'), from: ids.get(e.fromNode), to: ids.get(e.toNode), fromSide: side(e.fromSide), toSide: side(e.toSide), toEnd: e.toEnd === 'none' ? 'none' : undefined, color: known(e.color) || undefined, label: typeof e.label === 'string' ? e.label : undefined }))); });
-        });
-        fit();
       }
       // Drawn anew at full size, wherever the view is
       async function toPng() {
@@ -865,7 +851,7 @@ window.TDPMock.add({
       root.prepend(head(it, tab, () => [
         { label: 'Export PNG', icon: 'n-download', run: toPng },
         { label: 'Export JSON Canvas', icon: 'n-download', run: () => T.library.download(it.title + '.canvas', toJson(), 'application/json') },
-        { label: 'Import JSON Canvas', icon: 'n-upload', run: () => file('.canvas,.json,application/json', false, fromJson) },
+        { label: 'Import JSON Canvas', icon: 'n-upload', run: () => T.exports.noImport() },
       ]));
       T.on(root, 'click', '[data-zoom]', (b) => (b.dataset.zoom === 'fit' ? fit() : zoom(b.dataset.zoom === 'in' ? 1.2 : 1 / 1.2)));
       view.append(root);
@@ -930,11 +916,18 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
         if (!it) { gone(view); return 'Artifact'; }
         const root = T.el(html`<div class="flex h-full w-full flex-col"><div class="min-h-0 flex-1"></div></div>`);
         root.firstChild.append(T.artifactFrame(it));
-        root.prepend(head(it, tab));
+        root.prepend(head(it, tab, () => [{ label: 'Download', icon: 'n-download', sub: T.exports.artifact(it) }]));
         view.append(root);
         return it.title;
       },
     });
+    // The page as one that stands alone, for a file, in the colors it has now. A theme or a palette in it opens on
+    // the website, and what leads to somewhere in the mock does nothing
+    T.artifactPage = (it) => {
+      const tag = 'script', site = T.exports.site;
+      const opens = `addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(!t)return;e.stopImmediatePropagation();const [,kind,id='']=t.dataset.go.split('/'),n=id.split('-'),to=kind==='themes'?'theme='+id+'.json':kind==='palette'?'h='+n[0]+'&c='+n[1]+'&l='+n[2]:'';if(to)open('${site}studio/#'+to,'_blank','noopener')},true);`;
+      return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${T.esc(it.title)}</title>\n<meta name="viewport" content="width=device-width">\n<style>\n${FRAME}\n</style>\n<${tag}>${opens}${TALK}dress(${JSON.stringify(colors())})</${tag}>\n</head>\n<body>\n${it.html.trim()}\n</body>\n</html>`;
+    };
     // On its page, and as a widget on Home (composer.js)
     T.artifactFrame = (it) => {
       const frame = T.el(html`<iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>`), tag = 'script';  // this file travels in a script of its own

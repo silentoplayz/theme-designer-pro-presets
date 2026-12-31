@@ -286,6 +286,9 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 1e4);
       }
 
+      // A note's text as it looks in the editor, whose classes style it
+      const pdf = (name, md, body) => T.exports.note(name, T.exports.links(md), `<div class="input-prose-sm" style="max-width: none"><div class="tiptap" style="max-width: none"><h1>${T.esc(name)}</h1>${body}</div></div>`, document.querySelector('.owui'));
+
       T.sharing.library = { find: (id) => itemOf(id) };
       const itemOf = (id) => [...state.notes, ...state.canvases, ...state.artifacts].find((it) => it.id === id);
       function startNote() {
@@ -340,10 +343,11 @@
           ...(more.extra ? [...more.extra(), '-'] : []),
           ...(more.switches ? [...more.switches(), '-'] : []),
           ...(kindOf(note) === 'library' ? [{ label: 'Download', icon: 'n-download', sub: [
-            { label: 'Plain text (.txt)', run: () => download(note.title + '.txt', wholeMd(note)) },
-            { label: 'Plain text (.md)', run: () => download(note.title + '.md', wholeMd(note), 'text/markdown') },
-            { label: 'PDF document (.pdf)', run: T.noFiles },
+            { label: 'Plain text (.txt)', run: () => download(note.title + '.txt', T.exports.links(wholeMd(note))) },
+            { label: 'Plain text (.md)', run: () => download(note.title + '.md', T.exports.links(wholeMd(note)), 'text/markdown') },
+            { label: 'PDF document (.pdf)', run: () => pdf(note.title, wholeMd(note), treeOf(note).map(({ page, path }) => (note.pages && note.pages.length ? `<h2>${T.esc(path)}</h2>` : '') + page.body).join('')) },
           ] }] : []),
+          ...(kindOf(note) === 'artifact' ? [{ label: 'Download', icon: 'n-download', sub: T.exports.artifact(note) }] : []),
           { label: 'Delete', icon: 'n-delete', run: more.remove },
         ];
       }
@@ -510,7 +514,6 @@
         const root = T.el(html`<div class="flex flex-1 min-w-0 w-full h-full max-h-full max-w-full"><div class="flex h-full min-w-0 flex-1 flex-col">
           <nav class="px-1.5 pb-0.5 md:px-2.5 select-none"><div class="flex items-center gap-0.5 md:gap-1"><div data-part="sections" class="flex min-w-0 me-1.5 items-center gap-0.5 md:gap-1 scrollbar-none overflow-x-auto w-fit text-center text-sm font-normal bg-transparent py-1"></div></div></nav>
           <div class="pb-1 px-3 flex-1 min-w-0 max-h-full overflow-y-auto overflow-x-hidden"><div id="${notes ? 'notes-container' : state.section + '-container'}" class="w-full min-h-full h-full">
-            <input type="file" accept=".txt,.md,text/plain,text/markdown" multiple hidden>
             <div class="space-y-0">
               <div class="flex h-8 w-full items-center gap-2 pb-1">
                 <label class="flex h-full min-w-0 flex-1 items-center gap-2 px-1 text-base-400 dark:text-base-500">
@@ -576,7 +579,7 @@
               ] }] : []),
             ], { cls: 'w-48' });
           },
-          more(button) { T.menu(button, [{ label: 'Graph view', icon: 'n-graph', run: openGraph }, '-', { label: 'Import txt/md', icon: 'n-upload', run: () => root.querySelector('[type=file]').click() }], { cls: 'w-52' }); },
+          more(button) { T.menu(button, [{ label: 'Graph view', icon: 'n-graph', run: openGraph }, '-', { label: 'Import txt/md', icon: 'n-upload', run: () => T.exports.noImport() }], { cls: 'w-52' }); },
           new: startNote,
           canvas() {
             newCanvas();
@@ -638,14 +641,7 @@
           e.stopPropagation();
           if (search.value) find(''); else search.blur();
         });
-        async function take(files) {
-          const known = files.filter((file) => /\.(md|txt)$/i.test(file.name));
-          for (const file of known) newNote(file.name.replace(/\.(md|txt)$/i, ''), toHtml(await file.text()));
-          update();
-          if (known.length) T.toast('Imported notes successfully');
-          else if (files.length) T.toast('Only txt and md files can be imported', 'error');
-        }
-        root.querySelector('[type=file]').addEventListener('change', (e) => { const files = [...e.target.files]; e.target.value = ''; take(files); });
+        const take = () => T.exports.noImport();
         if (notes) filesOver(root.querySelector('#notes-container').parentElement.parentElement, take);
         // While Shift is held each row has Delete in place of its menu, which doesn't ask
         const shift = (e) => {
@@ -1491,7 +1487,7 @@
             ...(can && id !== 'main' ? ['-', { label: 'Move up', off: i === 0, run: () => { movePage(note, id, siblings[i - 1].id, 'before'); done(); } }, { label: 'Move down', off: i === siblings.length - 1, run: () => { movePage(note, id, siblings[i + 1].id, 'after'); done(); } }, { label: 'Move page…', run: () => moveUnder(id) }] : []),
             ...(can ? ['-'] : []),
             { label: 'Copy page link', run: () => T.copy(`/notes/${note.id}?page=${id}`, 'Copied link to clipboard') }, '-',
-            { label: 'Download page (.md)', run: () => download(name + '.md', md(), 'text/markdown') }, { label: 'Download page (.txt)', run: () => download(name + '.txt', md()) }, { label: 'Download page (.pdf)', run: T.noFiles },
+            { label: 'Download page (.md)', run: () => download(name + '.md', T.exports.links(md()), 'text/markdown') }, { label: 'Download page (.txt)', run: () => download(name + '.txt', T.exports.links(md())) }, { label: 'Download page (.pdf)', run: () => pdf(name, md(), page.body) },
             ...(can && id !== 'main' ? ['-', { label: 'Delete page', run: () => T.confirm('Delete page?', `Delete "${page.title}"? This cannot be undone.${note.pages.some((p) => p.parent === id) ? ' Its subpages will be kept and moved up one level.' : ''}`, () => {
               note.pages.forEach((p) => { if (p.parent === id) p.parent = page.parent; });
               note.pages = note.pages.filter((p) => p.id !== id);

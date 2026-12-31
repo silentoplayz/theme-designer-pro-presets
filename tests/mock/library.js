@@ -210,7 +210,7 @@ module.exports = {
     const light = await t.mode('light');
     t.is('the property in a new mode', [await light.locator(V + '[data-prop-menu]').getAttribute('title'), await light.inputValue(V + '[data-prop] input')], ['List', 'Checked']);
   },
-  async 'the list: a note is carried away, moved to a folder, downloaded, and a file becomes one'(t) {
+  async 'the list: a note is carried away, moved to a folder, downloaded, and a file stays out'(t) {
     const frame = await t.open('library'), item = V + '[data-library-item]';
     const data = await frame.locator(item + '[data-id="start"]').evaluate((e) => {
       const it = new DataTransfer();
@@ -234,8 +234,9 @@ module.exports = {
       it.items.add(new File(['# Hello\n\nFrom a file'], 'From a file.md', { type: 'text/markdown' }));
       for (const type of ['dragenter', 'dragover', 'drop']) e.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: it }));
     });
-    await frame.locator(item, { hasText: 'From a file' }).waitFor();
-    t.is('one more', await frame.locator(item).count(), before + 1);
+    await frame.locator('.tdp-toast', { hasText: 'Nothing can be imported here' }).waitFor();
+    t.is('no new note', await frame.locator(item, { hasText: 'From a file' }).count(), 0);
+    t.is('as many as before', await frame.locator(item).count(), before);
   },
   async 'a comment is pinned to a box of a canvas and goes along with it'(t) {
     const frame = await t.mock();

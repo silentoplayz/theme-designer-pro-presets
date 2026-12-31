@@ -1,0 +1,49 @@
+<!--
+title: Text size and line length
+by: Amara Okafor
+access: public
+age: 7d
+made: 60d
+folder: theme-work
+-->
+<main>
+<h1>Text size and line length</h1>
+<p>Move the sliders until you can read without leaning in. Then look at the numbers, not the other way round.</p>
+<div class="row" style="gap:18px">
+  <label style="flex:1 1 180px">Size <b id="size-says"></b><input type="range" id="size" min="11" max="30" value="15"></label>
+  <label style="flex:1 1 180px">Line height <b id="line-says"></b><input type="range" id="line" min="11" max="22" value="15"></label>
+  <label style="flex:1 1 180px">Width <b id="width-says"></b><input type="range" id="width" min="240" max="760" step="10" value="560"></label>
+</div>
+<div class="card" id="text" style="margin-top:16px;color:var(--text)">Most of what people read in here comes in long paragraphs, late in the day, on whatever screen they have. Good text is as wide as the eye can follow back to the next line, and no smaller than what you can read when you're tired.</div>
+<h2>What that means</h2>
+<p id="says" role="status"></p>
+<div class="row"><button id="css">Copy as CSS</button><small id="copied" role="status"></small></div>
+</main>
+<script>
+const get = (id) => document.getElementById(id), text = get('text');
+let css = '';
+function draw() {
+  const size = +get('size').value, line = +get('line').value / 10, width = +get('width').value;
+  Object.assign(text.style, { fontSize: size + 'px', lineHeight: line, maxWidth: width + 'px' });
+  get('size-says').textContent = size + ' px';
+  get('line-says').textContent = line.toFixed(1);
+  get('width-says').textContent = width + ' px';
+  // How wide an average letter is, measured in the font that is on
+  const pen = document.createElement('canvas').getContext('2d'), sample = text.textContent;
+  pen.font = size + 'px ' + getComputedStyle(text).fontFamily;
+  const letters = Math.round((width - 30) / (pen.measureText(sample).width / sample.length));
+  const says = [];
+  says.push(`About ${letters} letters in a line. ` + (letters > 80 ? 'More than 80 is hard to follow, so make it narrower.' : letters < 40 ? 'That is short, and the eye jumps a lot.' : 'Between 40 and 80 is comfortable.'));
+  says.push(line < 1.5 ? 'WCAG asks that nothing breaks at a line height of 1.5 (1.4.12, Text Spacing). Try it there as well.' : 'The line height has room enough.');
+  says.push(size >= 24 ? 'From 24 px it counts as large text, which needs a contrast of 3.' : 'At this size it is normal text and needs a contrast of 4.5.');
+  get('says').textContent = says.join(' ');
+  css = `.markdown-prose {\n  font-size: ${size / 16}rem;\n  line-height: ${line};\n}`;
+}
+for (const id of ['size', 'line', 'width']) get(id).addEventListener('input', draw);
+get('css').addEventListener('click', () => {
+  const done = () => { get('copied').textContent = 'Copied. It goes into Style Overrides.'; };
+  navigator.clipboard ? navigator.clipboard.writeText(css).then(done, () => show()) : show();
+  function show() { get('copied').textContent = css; }
+});
+draw();
+</script>

@@ -1,0 +1,27 @@
+{
+ "title": "First Monday",
+ "by": "You",
+ "access": "team Design write, team Support",
+ "age": "5d",
+ "made": "95d",
+ "folder": "help-desk",
+ "nodes": [
+  { "id": "save", "kind": "", "color": 4, "x": 0, "y": 60, "w": 240, "h": 84, "text": "Save\nExport All Backups, into this month's folder" },
+  { "id": "worn", "kind": "", "color": 0, "x": 320, "y": 60, "w": 240, "h": 84, "text": "Have two of us worn the new theme for a day?" },
+  { "id": "wait", "kind": "", "color": 1, "x": 320, "y": 230, "w": 240, "h": 84, "text": "Not yet\nLeave ours on. Next Monday is fine too" },
+  { "id": "live", "kind": "", "color": 2, "x": 640, "y": 60, "w": 240, "h": 84, "text": "Publish\nOpen pages change at once" },
+  { "id": "plan", "kind": "", "color": 2, "x": 640, "y": 230, "w": 240, "h": 84, "text": "Or Schedule\nIt goes on and off again by itself" },
+  { "id": "tell", "kind": "", "color": 6, "x": 960, "y": 60, "w": 240, "h": 84, "text": "Tell everyone\nThree lines in announcements" },
+  { "id": "look", "kind": "", "color": 0, "x": 960, "y": 230, "w": 240, "h": 84, "text": "Look again in the afternoon\nWhat came in under help?" },
+  { "id": "s1", "kind": "sticky", "color": 3, "x": 0, "y": -90, "w": 240, "h": 90, "text": "Before anything changes, not after" },
+  { "id": "s2", "kind": "sticky", "color": 3, "x": 640, "y": -90, "w": 240, "h": 90, "text": "Not in the week of a release" }
+ ],
+ "edges": [
+  { "from": "save", "to": "worn" },
+  { "from": "worn", "to": "live", "label": "yes" },
+  { "from": "worn", "to": "wait", "label": "no" },
+  { "from": "live", "to": "tell" },
+  { "from": "plan", "to": "tell" },
+  { "from": "tell", "to": "look" }
+ ]
+}

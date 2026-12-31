@@ -17,7 +17,6 @@ For whoever does it while Leah is away. It takes ten minutes, and nobody has to 
 ## After
 
 - Reload a page and look at the theme
-- Open the designer once, so that fixes in the CSS reach the saved theme
 - Pages that are open follow with their next load
 
 If something looks wrong, paste the old version back and save. No theme is lost either way.

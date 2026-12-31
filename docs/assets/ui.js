@@ -363,13 +363,14 @@
   function designerLists(catalog) {
     if (!catalog) return null;
     if (!listsOf.has(catalog)) {
+      const pic = (t, key) => { const mode = (t.modes || {})[key] || {}; return mode.card ? new URL(ROOT + 'cards/' + mode.card, location.href).href : ''; };
       const byName = (a, b) => a.name.localeCompare(b.name);
       const ramp = (t, key) => {
         const vars = window.TDPEngine.themeVars((t.modes || {})[key] || (t.modes || {}).dark || null, key);
         return STEPS.map((s) => vars['--color-gray-' + s]);
       };
       listsOf.set(catalog, {
-        themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
+        themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', about: t.description || '', kind: t.category || '', moves: !!((t.modes || {}).dark || {}).hasFX, pics: { dark: pic(t, 'dark'), light: pic(t, 'light') }, dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
         fx: (catalog.canvasFx || []).map((x) => ({ file: x.file, name: displayName(x), tags: fxTags(x).join(' · '), off: fxBlocked(x) })).sort(byName),
         gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), type: g.type || 'linear', mode: g.mode, card: window.TDPGradient.card(g) })).sort(byName),
       });

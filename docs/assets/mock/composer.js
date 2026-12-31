@@ -40,6 +40,9 @@
     'fork-chat': line('<path d="M4 12H9"></path><path d="M9 12C12.5 12 12.5 7 16 7H20"></path><path d="M17 4L20 7L17 10"></path><path d="M9 12C12.5 12 12.5 17 16 17H20"></path><path d="M17 14L20 17L17 20"></path>', 1.8),
     gauge: line('<path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path>', 1.75),
     dotted: line('<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.8214 2.48697 15.5291 3.33782 17L2.5 21.5L7 20.6622C8.47087 21.513 10.1786 22 12 22Z" stroke-dasharray="2.5 3.5"></path>', 1.6),
+    shield: line('<path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z"></path>'),
+    forward: line('<path d="M13.25 19.25L16.75 15.75L13.25 12.25"></path><path d="M16.75 15.75H10.75C8.54086 15.75 6.75 13.9591 6.75 11.75V7.5"></path>'),
+    up: line('<path d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"></path>'),
     'new-chat': line('<path d="M14.3632 5.65156L15.8431 4.17157C16.6242 3.39052 17.8905 3.39052 18.6716 4.17157L20.0858 5.58579C20.8668 6.36683 20.8668 7.63316 20.0858 8.41421L18.6058 9.8942M14.3632 5.65156L4.74749 15.2672C4.41542 15.5993 4.21079 16.0376 4.16947 16.5054L3.92738 19.2459C3.87261 19.8659 4.39148 20.3848 5.0115 20.33L7.75191 20.0879C8.21972 20.0466 8.65806 19.8419 8.99013 19.5099L18.6058 9.8942M14.3632 5.65156L18.6058 9.8942"></path>'),
     'new-note': line('<path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143"></path><path d="M6 17L20 17"></path><path d="M6 21L20 21"></path><path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17"></path><path d="M9 7L15 7"></path>'),
     page: line('<path d="M13.5 2.75H6.75A2.25 2.25 0 0 0 4.5 5v14a2.25 2.25 0 0 0 2.25 2.25h10.5A2.25 2.25 0 0 0 19.5 19V8.75Z"></path><path d="M8.5 13H15.5"></path><path d="M8.5 17H12"></path><path d="M13.5 2.75V7a1.75 1.75 0 0 0 1.75 1.75h4.25"></path>'),
@@ -83,6 +86,7 @@
   <div data-box="recording" class="hidden"></div>
   <form data-box="form" class="w-full flex flex-col gap-1.5">
     <div data-box="status" class="hidden"></div>
+    <div data-box="queue" class="hidden mx-2 py-0.5 px-1.5 rounded-2xl bg-base-0 dark:bg-base-900/60 border border-base-100 dark:border-base-800/50 overflow-x-hidden overflow-y-auto max-h-[25vh]"></div>
     <div data-box="card" id="message-input-container" data-composer-id="chat-input" class="flex-1 flex flex-col relative w-full shadow-[0_6px_24px_-4px_rgba(0,0,0,0.1)] rounded-3xl border border-base-200/60 dark:border-base-800/40 transition px-0.5 bg-base-0/80 dark:bg-[color-mix(in_oklab,var(--color-base-850)_55%,var(--color-base-900))]/90 backdrop-blur-md dark:text-base-100">
       <div data-box="head" class="contents"></div>
       <div class="px-2 relative">
@@ -186,7 +190,7 @@
         .split(' ').reduce((all, word, i, words) => (i % 2 ? all : [...all, [word, words[i + 1]]]), []);
       const SENTENCES = ['Can you make the sidebar a little darker than the page?', 'Which accent color goes well with a warm gray?', 'Please check the contrast of the small text in Light.'];
 
-      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false, home: [{ id: 'tasks', w: 4 }, { id: 'calendar', w: 4 }] });
+      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false, home: [{ id: 'themes' }, { id: 'tasks', w: 4 }, { id: 'calendar', w: 4 }], queue: {}, approve: '' });
 
       // Who answers beside the model of the chat (Compare in the model menu). messages.js draws them side by side
       const compare = () => T.store('compare', { on: false, more: [] });
@@ -205,7 +209,15 @@
 
       const caret = (node, offset) => getSelection().collapse(node, offset);
       const toEnd = (edit) => { getSelection().selectAllChildren(edit); getSelection().collapseToEnd(); };
-      const textOf = (edit) => [...edit.children].map((p) => p.textContent).join('\n').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+      // The text as Markdown, with what the formatting toolbar made of it (tool-use.js)
+      const MARKS = { B: '**', STRONG: '**', I: '*', EM: '*', S: '~~', STRIKE: '~~', DEL: '~~', CODE: '`' };
+      const marked = (node) => [...node.childNodes].map((n) => {
+        if (n.nodeType !== 1) return n.data || '';
+        const mark = MARKS[n.tagName], [, before, inside, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(n.tagName === 'CODE' ? n.textContent : marked(n));
+        return mark && inside ? before + mark + inside + mark + after : before + inside + after;
+      }).join('');
+      const lineOf = (el) => (/^[UO]L$/.test(el.tagName) ? [...el.children].map((li, i) => (el.tagName === 'OL' ? `${i + 1}. ` : '- ') + marked(li)).join('\n') : el.querySelector(':scope > ul, :scope > ol') ? [...el.children].map(lineOf).join('\n') : (/^H[1-3]$/.test(el.tagName) ? '#'.repeat(el.tagName[1]) + ' ' : '') + marked(el));
+      const textOf = (edit) => [...edit.children].map(lineOf).join('\n').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
 
       // ── Attachments ──
 
@@ -296,7 +308,7 @@
       function composer(root, place) {
         const part = (name) => root.querySelector(`[data-box="${name}"]`);
         const edit = root.querySelector('[contenteditable]'), end = part('end'), head = part('head');
-        const box = { root, place, edit, load, look, focus, insert, setText, attach, take, land, record, model, toggleStatus, say, near };
+        const box = { root, place, edit, load, look, focus, insert, setText, attach, take, land, record, model, toggleStatus, say, near, sendWaiting };
         let files = [], at = '', beside = null, below = '';
 
         // Its width and direction, as Settings > Preferences has them
@@ -397,7 +409,7 @@
 
         // Show Input Selections: what the + menu has on, beside it
         function drawPicks() {
-          const on = pref('Input/Show Input Selections', false);
+          const on = pref('Input/Show Input Selections', true);
           const number = (kind, ico) => { const n = made(kind).filter((it) => st.on[it.name]).length; return n > 0 && html`<button type="button" data-picks="${kind}" class="translate-y-[0.5px] px-1 flex gap-1 items-center text-base-600 dark:text-base-300 hover:text-base-700 dark:hover:text-base-200 rounded-lg self-center transition" aria-label="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}" data-tip="${n} Available ${kind === 'tools' ? 'Tools' : 'Skills'}">${icon(ico, 'size-4')}<span data-input-label class="text-sm">${n}</span></button>`; };
           const pill = (key, ico, label, size = 'size-4') => st.on[key] && html`<button type="button" data-unpick="${key}" aria-pressed="true" aria-label="${key === 'code' ? 'Disable ' : ''}${label}" data-tip="${label}" class="group p-[0.375rem] flex gap-1.5 items-center text-sm rounded-full transition-colors duration-300 focus:outline-hidden max-w-full overflow-hidden text-sky-500 dark:text-sky-300 bg-sky-50 hover:bg-sky-100 dark:bg-sky-400/10 dark:hover:bg-sky-600/10 border border-sky-200/40 dark:border-sky-500/20">${icon(ico, size)}</button>`;
           const machine = machineNow();
@@ -417,6 +429,7 @@
           tidy();
           drawStatus();
           drawFoot();
+          drawQueue();
         }
         function focus() { edit.focus(); toEnd(edit); }
         function changed() { tidy(); keep(); suggest(box); }
@@ -450,7 +463,19 @@
         function send() {
           const text = textOf(edit).trim();
           if (!text && !files.length) return;
+          // Enable Message Queue: it waits for the reply that is being written, instead of cutting it off
+          if (chat.busy(place.list) && pref('Chat/Enable Message Queue', true)) {
+            (st.queue[place.draft()] ||= []).push({ text, files, at, id: Date.now().toString(36) });
+            clear();
+            drawQueue();
+            return;
+          }
           const all = beside ? [...files, beside] : files, picked = at;
+          clear();
+          say(text, all, picked);
+          if (phone()) edit.blur(); else edit.focus();
+        }
+        function clear() {
           edit.innerHTML = '';
           files = [];
           at = '';
@@ -458,9 +483,32 @@
           tidy();
           keep();
           suggest(null);
-          say(text, all, picked);
-          if (phone()) edit.blur(); else edit.focus();
         }
+
+        // ── What waits for its turn (MessageInput/QueuedMessageItem.svelte) ──
+
+        const waiting = () => st.queue[place.draft()] || [];
+        function drawQueue() {
+          const all = waiting(), at1 = part('queue'), button = (what, label, ico, off) => html`<button type="button" data-queue="${what}" class="p-1 text-base-400 hover:text-base-700 dark:text-base-500 dark:hover:text-base-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed" aria-label="${label}" data-tip="${label}"${T.raw(off ? ' disabled' : '')}>${ico}</button>`;
+          at1.classList.toggle('hidden', !all.length);
+          T.fill(at1, html`${all.map((it) => html`<div class="flex items-center gap-2 px-2 py-1.5" data-waits="${it.id}"><div class="shrink-0 text-base-500">${icon('forward', 'size-3.5')}</div><div class="flex-1 min-w-0 flex items-center gap-2">${it.files.length > 0 && html`<div class="flex items-center gap-1 shrink-0">${it.files.map((file) => html`<div class="flex h-6 max-w-[9rem] items-center gap-1 rounded-lg border border-base-100/60 bg-base-0/60 px-1.5 text-[0.6875rem] leading-none text-base-500 dark:border-base-0/[0.06] dark:bg-base-0/[0.025] dark:text-base-400"><span class="max-w-[5rem] truncate">${file.name}</span></div>`)}</div>`}${it.text && html`<p class="text-sm text-base-600 dark:text-base-300 truncate">${it.text}</p>`}</div><div class="flex items-center gap-1 shrink-0">${button('now', 'Send now', icon('up', 'size-3.5'))}${button('edit', 'Edit', T.icon('mc-pencil', 'size-3.5'))}${button('drop', 'Delete', T.icon('mc-trash', 'size-3.5'))}</div></div>`)}`);
+          T.save();
+        }
+        function sendWaiting(only) {
+          const all = waiting(), some = only ? all.filter((it) => it.id === only) : all;
+          if (!some.length) return;
+          st.queue[place.draft()] = all.filter((it) => !some.includes(it));
+          drawQueue();
+          say(some.map((it) => it.text).filter(Boolean).join('\n\n'), some.flatMap((it) => it.files), some.at(-1).at);
+        }
+        T.on(root, 'click', '[data-queue]', (hit) => {
+          const { waits: id } = hit.closest('[data-waits]').dataset, it = waiting().find((one) => one.id === id);
+          if (hit.dataset.queue === 'now') { chat.stop(place.list); sendWaiting(id); return; }
+          if (hit.dataset.queue === 'edit' && (!blankText() || files.length)) { T.toast('Send or clear what is in the box first', 'error'); return; }
+          st.queue[place.draft()] = waiting().filter((one) => one !== it);
+          drawQueue();
+          if (hit.dataset.queue === 'edit') { attach(it.files); at = it.at; drawHead(); setText(it.text); }
+        });
         // What is sent without being typed comes this way too: a suggestion, and what is said in a call
         function say(text, all = [], picked = '') {
           const folder = isNew() ? st.into[place.draft()] : '';
@@ -476,6 +524,7 @@
           if (popup && popup.box === box && popup.key(e)) return;
           const busy = chat.busy(place.list), empty = blankText();
           const sends = pref('Input/Enter Key Behavior', 'Enter to Send') === 'Enter to Send' ? !phone() : e.ctrlKey || e.metaKey;
+          if (e.altKey && (e.ctrlKey || e.metaKey)) return; // shortcuts, such as Allow Tool Call
           if (e.key === 'Enter' && !e.shiftKey && sends) { e.preventDefault(); send(); }
           else if (e.key === 'Enter') { e.preventDefault(); document.execCommand('insertParagraph'); changed(); }
           else if (e.key === 'Escape' && (busy || at)) { e.preventDefault(); e.stopPropagation(); if (busy) chat.stop(place.list); else model(''); }
@@ -588,7 +637,7 @@
             T.fill(bar.firstElementChild, html`<div class="flex h-[1.875rem] w-full items-center justify-center gap-2 text-[0.8125rem] text-base-500 dark:text-base-400" role="status"><span class="size-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span>Processing...</div>`);
             timer = setTimeout(() => {
               finish();
-              if (kind === 'dictate') { focus(); insert((blankText() ? '' : ' ') + SENTENCES[st.said++ % SENTENCES.length]); return; }
+              if (kind === 'dictate') { focus(); insert((blankText() ? '' : ' ') + SENTENCES[st.said++ % SENTENCES.length]); if (T.setting('p:Audio', 'Instant Auto-Send After Voice Transcription')) send(); return; }
               const stamp = new Date(recording.since - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '-');
               attach([{ name: `Recording-${stamp}.wav`, size: Math.max(1, Math.round((Date.now() - recording.since) / 1000)) * 32000, type: 'File' }]);
               focus();
@@ -768,7 +817,9 @@
           let shown = [], open = '';
           const field = (label) => html`<div class="box-find my-0.5 flex ms-2 me-0.5 h-[1.6875rem] shrink-0 items-center gap-2">${T.icon('search', 'size-3.5 shrink-0')}<input class="w-full bg-transparent text-[0.8125rem] font-normal outline-hidden placeholder:text-base-400 dark:placeholder:text-base-500" autocomplete="off" placeholder="${label}" aria-label="${label}"></div><div role="menu" aria-label="${label.replace('Search ', '')}" class="mt-0.5 min-h-0 flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin"><div data-list class="flex flex-col gap-0.5"></div></div>`;
           const PAGES = {
-            root: () => html`${row('upload', 'clip', 'Upload Files')}${row('capture', 'capture', 'Capture', next)}${row('attachments', 'attachments', 'Attachments', next)}<div class="h-px mx-1 my-1 bg-base-100 dark:bg-base-800"></div>${groupRow('tools', 'wrench', 'Tools')}${groupRow('skills', 'cube', 'Skills', 'size-3.5')}${switchRow('image', 'image', 'Image', 'Generate an image')}${switchRow('web', 'globe', 'Web Search', 'Search the internet')}${switchRow('code', 'terminal', 'Code Interpreter', 'Execute code for analysis')}`,
+            root: () => html`${T.toolUse?.isOn() && html`${row('permissions', 'shield', 'Tool Permissions', html`<div class="flex shrink-0 items-center gap-2 text-base-500"><span class="text-xs">${T.toolUse.MODES[T.toolUse.mode()][0]}</span>${T.icon('right', 'w-4 h-4')}</div>`, 'size-3.5')}<div class="h-px mx-1 my-1 bg-base-100 dark:bg-base-800"></div>`}${row('upload', 'clip', 'Upload Files')}${row('capture', 'capture', 'Capture', next)}${row('attachments', 'attachments', 'Attachments', next)}<div class="h-px mx-1 my-1 bg-base-100 dark:bg-base-800"></div>${groupRow('tools', 'wrench', 'Tools')}${groupRow('skills', 'cube', 'Skills', 'size-3.5')}${switchRow('image', 'image', 'Image', 'Generate an image')}${switchRow('web', 'globe', 'Web Search', 'Search the internet')}${switchRow('code', 'terminal', 'Code Interpreter', 'Execute code for analysis')}`,
+            // chat/MessageInput/InputMenu.svelte, from "tool_permissions" on
+            permissions: () => html`${back('root', 'Tool Permissions')}<div class="mt-1 space-y-1">${Object.entries(T.toolUse.MODES).filter(([key]) => key !== 'auto' || T.toolUse.auto()).map(([key, [label, about]]) => html`<button type="button" role="menuitemradio" aria-checked="${String(T.toolUse.mode() === key)}" data-approve="${key}" class="${ROW}"${tip(about)}><div class="flex items-center w-full justify-between min-w-0"><div class="line-clamp-1">${label}</div>${T.toolUse.mode() === key && icon('tick', 'size-3 shrink-0 text-base-500')}</div></button>`)}</div>`,
             capture: () => html`${back('root', 'Capture')}${row('record', 'mic', 'Record')}${row('audio', 'capture-audio', 'Capture Audio')}${row('screenshot', 'camera', 'Screenshot')}`,
             attachments: () => html`${back('root', 'Attachments')}${row('webpage', 'globe', 'Attach Webpage')}${T.has('Library') && html`<button type="button" role="menuitem" data-go="library" class="${ROW}">${T.icon('notes', 'size-3.5')}<div class="flex items-center w-full justify-between"><div class="line-clamp-1">Attach from Library</div>${next}</div></button>`}${row('files', 'page-up', 'Attach Files', next)}${row('knowledge', 'database', 'Attach Knowledge', next)}${row('chats', 'history', 'Reference Chats', next)}`,
             tools: () => html`<div class="mb-0.5 flex shrink-0 items-center rounded-xl hover:bg-base-50/40 dark:hover:bg-base-800/40">${back('root', html`Tools${count(made('tools').length)}`, 'min-w-0')}<button type="button" data-go="gear" class="me-1.5 p-0.5 rounded-md text-base-400 hover:text-base-600 dark:text-base-500 dark:hover:text-base-300 transition" aria-label="Settings">${icon('gear', 'size-3.5')}</button></div>${field('Search tools')}`,
@@ -812,11 +863,12 @@
           }
           T.on(menu, 'click', '[data-go]', ({ dataset: { go } }) => {
             const title = menu.querySelector('[data-go]').dataset.go;
-            if (go === title && !DO[go]) { up(); return; }
+            if (go === title && !DO[go] && up()) return;
             if (!DO[go]) { show(go, 'box-fly'); return; }
             T.closeMenu();
             DO[go]();
           });
+          T.on(menu, 'click', '[data-approve]', (hit) => { T.toolUse.set(hit.dataset.approve); show('root', 'box-fly back', 'permissions'); });
           const take = (file) => { T.closeMenu(); box.attach([file]); box.focus(); };
           T.on(menu, 'click', '[data-pick]', (hit) => { const { files, ...file } = shown[hit.dataset.pick]; take(file); });
           T.on(menu, 'click', '[data-file]', (hit) => { const [i, j] = hit.dataset.file.split('.'); take({ name: shown[i].files[j].name, type: 'File' }); });
@@ -1141,11 +1193,11 @@
       // Tiles go below what is above them in their columns, so an order and a column say where each of them is
 
       const STEPS = 8, GAP = 10, HIGH = 69, HOME = ['greeting', 'composer', 'activity'];
-      const WIDGETS = { greeting: 'Greeting', activity: 'Activity', tasks: 'Tasks', calendar: 'Calendar', waiting: 'Waiting for you', automation: 'Automation', note: 'Note', clock: 'Clock', usage: 'Usage' };
+      const WIDGETS = { greeting: 'Greeting', activity: 'Activity', tasks: 'Tasks', calendar: 'Calendar', waiting: 'Waiting for you', automation: 'Automation', note: 'Note', clock: 'Clock', usage: 'Usage', themes: 'Themes' };
       const kindOf = (id) => id.split(':')[0], about = (id) => id.slice(kindOf(id).length + 1);
-      const canHave = (id) => ({ tasks: T.has('Tasks'), calendar: T.has('Calendar'), automation: T.has('Automations'), note: T.has('Notes'), usage: !!T.usage, artifact: !!T.artifactFrame && T.has('Artifacts') })[kindOf(id)] ?? true;
+      const canHave = (id) => ({ tasks: T.has('Tasks'), calendar: T.has('Calendar'), automation: T.has('Automations'), note: T.has('Notes'), usage: !!T.usage, themes: !!T.themes && T.themes.on(), artifact: !!T.artifactFrame && T.has('Artifacts') })[kindOf(id)] ?? true;
       const homeNow = () => { const lacks = (...ids) => ids.filter((id) => !st.home.some((it) => it.id === id)).map((id) => ({ id })); return [...lacks('greeting', 'composer'), ...st.home, ...lacks('activity')]; };
-      const sized = (it) => ({ ...it, w: it.w ?? (HOME.includes(it.id) ? STEPS : { clock: 2, calendar: 6 }[kindOf(it.id)] ?? 4), h: it.h ?? (it.id === 'activity' ? 3 : 2) });
+      const sized = (it) => ({ ...it, w: it.w ?? (HOME.includes(it.id) || it.id === 'themes' ? STEPS : { clock: 2, calendar: 6 }[kindOf(it.id)] ?? 4), h: it.h ?? (['activity', 'themes'].includes(it.id) ? 3 : 2) });
       const fitsText = (id) => id === 'greeting' || id === 'composer';
       const heightOf = (h) => h * (HIGH + GAP) - GAP;
       const rowsIn = (it) => Math.max(1, Math.round((heightOf(it.h) / parseFloat(getComputedStyle(document.documentElement).fontSize) - 2.75) / 1.6875));
@@ -1287,6 +1339,7 @@
         if (kind === 'activity') { if (resizing !== it.id && tile.dataset.rows !== String(rowsIn(it))) { tile.dataset.rows = rowsIn(it); drawActivity(); } return; }
         // Drawing a page again would load it again
         if (kind === 'artifact') { if (!inner.firstChild) { const page = T.library.find(about(it.id)); if (page) inner.append(T.artifactFrame(page)); else T.fill(inner, html`<div class="flex h-full items-center justify-center p-3 text-center text-xs text-base-400">Unavailable</div>`); } return; }
+        if (kind === 'themes') { if (!inner.firstChild) inner.append(T.themes.widget()); return; }
         T.fill(inner, DRAW[kind](it, tile));
       }
 
@@ -1430,7 +1483,7 @@
       function doneEditing() { editing = false; layWidgets(); drawPencil(); }
       T.on(chat.list, 'click', '[data-edit-home]', (button) => { if (editing) doneEditing(); else homeMenu(button); });
       window.addEventListener('keydown', (e) => { if (editing && grid() && e.key === 'Escape' && !document.querySelector('.tdp-menu:not([hidden]), .modal, .confirm-panel')) { e.preventDefault(); e.stopImmediatePropagation(); doneEditing(); } }, true);
-      ['tdp:tasks', 'tdp:features'].forEach((type) => window.addEventListener(type, () => layWidgets()));
+      ['tdp:tasks', 'tdp:features', 'tdp:functions'].forEach((type) => window.addEventListener(type, () => layWidgets()));
 
       // ── Dropping (FilesOverlay.svelte): files anywhere on a chat, what comes from the sidebar only on its box ──
 
@@ -1570,6 +1623,7 @@
             T.save();
           }
           box.update();
+          if (!chat.busy(list)) setTimeout(() => { if (!chat.busy(list) && !list.querySelector('.message-listitem:last-child [data-do="allow"]')) box.sendWaiting(); });
         });
       });
       // Ask and Explain over a selection (messages.js) fill the box of the chat it is in

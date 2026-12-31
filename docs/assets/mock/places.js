@@ -13,6 +13,7 @@ window.TDPMock.add({
     'p-folder': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>',
     'p-move': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M8 12H16M16 12L12.5 8.5M16 12L12.5 15.5M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     'p-panel': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21L5 21C3.89543 21 3 20.1046 3 19L3 5C3 3.89543 3.89543 3 5 3L19 3C20.1046 3 21 3.89543 21 5L21 19C21 20.1046 20.1046 21 19 21Z"></path><path d="M9.5 21V3"></path><path d="M5.5 10L7.25 12L5.5 14"></path></svg>',
+    'p-key': '<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z"/></svg>',
     'p-hide': '<svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>',
     'p-pin': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M9.5 14.5L3 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.00007 9.48528L14.1925 18.6777L15.8895 16.9806L15.4974 13.1944L21.0065 8.5211L15.1568 2.67141L10.4834 8.18034L6.69713 7.78823L5.00007 9.48528Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     'p-unpin': '<svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.5" fill="none"><path d="M9.5 14.5L3 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.67602 7.8896L6.69713 7.78823L5.00007 9.48528L14.1925 18.6777L15.8895 16.9806L15.7879 16M11.4847 7L15.1568 2.67141L21.0065 8.5211L16.6991 12.175" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -183,39 +184,84 @@ window.TDPMock.add({
       T.closeMenu();
       T.closeModal();
       effects(true);
-      // No form, no password field and nothing that a browser would offer to save
+      // What Settings > Authentication says of this page: whether there is a form, a way to sign up, LDAP and a provider
+      const says = (key, start) => T.pref(key, start, 'a:Authentication'), hasForm = says('User Access/Login Form', true), hasLdap = says('LDAP/LDAP', false);
+      const provider = says('OAuth / OIDC/OAuth / OIDC', true) && says('OAuth / OIDC/Client ID', 'open-webui').trim() && (says('OAuth / OIDC/Provider Name', 'SSO').trim() || 'SSO');
+      if (auth.mode === 'ldap' ? !hasLdap : auth.mode === 'signup' && !(hasForm && says('User Access/New Sign Ups', true))) auth.mode = '';
+      const mode = auth.mode || (hasForm || !hasLdap ? '' : 'ldap'), fields = hasForm || hasLdap;
+      const INPUT = 'h-7 w-full rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500';
+      const field = (id, label, hint, value, more) => html`<div><label for="${id}" class="mb-1 block text-xs text-base-800 dark:text-base-200">${label}</label><input type="text" ${T.raw(more || '')} autocapitalize="off" autocorrect="off" spellcheck="false" id="${id}" autocomplete="off" class="${INPUT}" placeholder="${hint}" value="${value}"></div>`;
+      const LINK = 'underline underline-offset-2 transition hover:text-base-900 dark:hover:text-base-100';
+      // No form, no password field and nothing that a browser would offer to save. The password is a made up one that can't be changed
       const page = el(html`<div class="owui"><div class="w-full h-dvh text-white relative" id="auth-page">
         <div class="w-full h-full absolute top-0 start-0 bg-base-0 dark:bg-base-1000"></div>
         <div class="fixed inset-0 h-dvh overflow-y-auto bg-transparent w-full z-50 text-base-900 dark:text-base-100" id="auth-container"><div class="w-full p-6 min-h-full flex flex-col"><div class="my-auto flex flex-col justify-center items-center"><div id="auth-login-card" class="my-auto w-full sm:max-w-xs">
           <div class="flex flex-col">
-            <div><h1 class="text-base font-medium tracking-tight">Sign in to <span data-brand-name>Open WebUI</span></h1></div>
-            <div class="mt-5 flex flex-col gap-2.5">
-              <div><label for="email" class="mb-1 block text-xs text-base-800 dark:text-base-200">Email</label><input type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" id="email" autocomplete="off" class="h-7 w-full rounded-lg border border-base-100/50 bg-base-50/40 px-2 text-xs text-base-700 outline-hidden transition-colors placeholder:text-base-300 focus:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:text-base-300 dark:placeholder:text-base-700 dark:focus:border-blue-500" placeholder="Enter Your Email" value="${auth.email}"></div>
-              <div><label for="password" class="mb-1 block text-xs text-base-800 dark:text-base-200">Password</label><div class="relative flex flex-1 h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-blue-500"><input id="password" class="auth-dots min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700" placeholder="Enter Your Password" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><button type="button" class="min-w-6 ps-2 bg-transparent text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-pressed="false" aria-label="Make password visible in the user interface">${icon('p-eye', 'size-4')}</button></div></div>
+            <div><h1 class="text-base font-medium tracking-tight">${mode === 'signup' ? 'Sign up' : 'Sign in'} to <span data-brand-name>Open WebUI</span>${mode === 'ldap' && ' with LDAP'}</h1></div>
+            ${fields && html`<div class="mt-5 flex flex-col gap-2.5">
+              ${mode === 'signup' && field('name', 'Name', 'Enter Your Full Name', auth.name || '')}
+              ${mode === 'ldap' ? field('username', 'Username', 'Enter Your Username', 'you') : field('email', 'Email', 'Enter Your Email', auth.email, 'inputmode="email"')}
+              <div><label for="password" class="mb-1 block text-xs text-base-800 dark:text-base-200">Password</label><div class="relative flex flex-1 h-7 items-center rounded-lg border border-base-100/50 bg-base-50/40 px-2 transition-colors focus-within:border-blue-400 dark:border-base-0/[0.04] dark:bg-base-0/[0.03] dark:focus-within:border-blue-500"><input id="password" class="auth-dots min-w-0 flex-1 bg-transparent text-xs text-base-700 outline-hidden placeholder:text-base-300 dark:text-base-300 dark:placeholder:text-base-700" placeholder="Enter Your Password" value="only-a-preview" readonly type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><button type="button" class="min-w-6 ps-2 bg-transparent text-base-400 transition hover:text-base-700 dark:text-base-500 dark:hover:text-base-300" aria-pressed="false" aria-label="Make password visible in the user interface">${icon('p-eye', 'size-4')}</button></div></div>
             </div>
-            <button type="button" class="mt-5 flex h-7 w-full items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0" data-sign-in>Sign in</button>
-            <div class="mt-4"></div>
+            <button type="button" class="mt-5 flex h-7 w-full items-center justify-center gap-1.5 rounded-lg bg-base-900 px-2.5 text-xs font-normal text-base-0 transition hover:bg-base-1000 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-0" data-sign-in>${{ ldap: 'Authenticate', signup: 'Create Account' }[mode] || 'Sign in'}</button>`}
+            ${provider && html`${fields ? html`<div class="my-4 flex items-center gap-3 text-[0.6875rem] text-base-600 dark:text-base-500"><hr class="flex-1 h-px border-0 bg-base-100/50 dark:bg-base-0/[0.04]">or<hr class="flex-1 h-px border-0 bg-base-100/50 dark:bg-base-0/[0.04]"></div>` : html`<div class="mt-5"></div>`}
+            <button type="button" class="flex h-7 w-full items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal transition bg-base-100 hover:bg-base-200 text-base-800 dark:bg-base-850 dark:text-base-0 dark:hover:bg-base-800" data-sign-in>${icon('p-key', 'size-3.5 shrink-0')}<span>Continue with ${provider}</span></button>`}
+            ${!fields && !provider && html`<div class="mt-5 text-xs leading-5 text-base-600 dark:text-base-400">Nobody can sign in here: the login form is off, and so are LDAP and OAuth. <button type="button" class="${LINK}" data-sign-in>Back to the preview</button></div>`}
+            <div class="mt-4 flex flex-col items-center gap-1.5 text-[0.6875rem] text-base-600 dark:text-base-400">
+              ${hasForm && mode !== 'ldap' && says('User Access/New Sign Ups', true) && html`<div>${mode ? 'Already have an account?' : 'Don\'t have an account?'} <button type="button" class="${LINK} font-medium" data-auth-mode="${mode ? '' : 'signup'}">${mode ? 'Sign in' : 'Sign up'}</button></div>`}
+              ${hasLdap && hasForm && html`<button type="button" class="${LINK}" data-auth-mode="${mode === 'ldap' ? '' : 'ldap'}">Continue with ${mode === 'ldap' ? 'Email' : 'LDAP'}</button>`}
+            </div>
           </div></div><div class="max-w-3xl mx-auto text-center"><div class="mt-2 text-[0.6875rem] text-base-600 dark:text-base-400 marked" data-footer="login" style="display: none"></div></div></div></div></div>
         <div class="fixed top-0 m-10 z-50 start-0"><img id="logo" class="w-6 rounded-full" alt="" src="${LOGO}"></div>
       </div></div>`);
-      const [email, password] = page.querySelectorAll('input'), eye = page.querySelector('[aria-pressed]');
+      const email = page.querySelector('#email'), called = page.querySelector('#name'), password = page.querySelector('#password'), eye = page.querySelector('[aria-pressed]');
+      const again = (mode) => { auth.mode = mode; page.remove(); signOut(); };
       const signIn = () => {
+        if (mode === 'signup') {
+          const name = auth.name && auth.name.trim();
+          if (!name) { called.focus(); return; }
+          auth.mode = auth.name = '';
+          const role = says('User Access/Default User Role', 'pending'), list = T.stored('places:users').list || [];
+          if (!list.some((u) => u.name === name)) list.push({ name, role, email: email.value.trim() || 'new@example.com', seen: 0, made: 0 });
+          T.greet?.(name);
+          if (role === 'pending') { page.remove(); waiting(); return; }
+        }
         auth.out = false;
+        auth.mode = '';
         page.remove();
         effects(false);
         T.save();
         T.toast('You\'re now logged in.');
+        if (T.pref('Display/Show "What\'s New" Modal on Login', true)) T.news();
       };
-      email.addEventListener('input', () => { auth.email = email.value; T.save(); });
-      eye.addEventListener('click', () => {
+      if (email) email.addEventListener('input', () => { auth.email = email.value; T.save(); });
+      if (called) called.addEventListener('input', () => { auth.name = called.value; T.save(); });
+      if (eye) eye.addEventListener('click', () => {
         const shown = !password.classList.toggle('auth-dots');
         eye.setAttribute('aria-pressed', shown);
         fill(eye, icon(shown ? 'p-eye-off' : 'p-eye', 'size-4'));
       });
-      page.querySelector('[data-sign-in]').addEventListener('click', signIn);
+      page.querySelectorAll('[data-sign-in]').forEach((b) => b.addEventListener('click', signIn));
+      page.querySelectorAll('[data-auth-mode]').forEach((b) => b.addEventListener('click', () => again(b.dataset.authMode)));
       page.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) signIn(); });
       document.body.append(page);
       T.drawBrand();
+      T.save();
+    }
+    // layout/Overlay/AccountPending.svelte: what somebody sees who has signed up and waits for an admin
+    function waiting() {
+      const says = (label, start) => String(T.pref('Pending Accounts/' + label, start, 'a:Authentication')).trim(), content = says('Pending User Overlay Content', '');
+      const email = says('Admin Contact Email', '') || 'you@example.com';
+      auth.waits = true;
+      const page = el(html`<div class="owui"><div class="fixed inset-0 z-999 overflow-y-auto bg-base-0 text-base-1000 dark:bg-base-1000 dark:text-base-0" id="pending-page"><main class="min-h-dvh w-full p-6 flex flex-col items-center justify-center text-center"><div class="my-auto w-full sm:max-w-xl py-20 sm:pb-10 sm:pt-0 dark:text-base-100">
+        <h1 class="text-xl font-normal whitespace-pre-wrap">${says('Pending User Overlay Title', '') || 'Account Activation Pending'}</h1>
+        <div class="mt-3 text-xs leading-5 text-balance text-base-500 dark:text-base-400 [&_a]:underline">${content ? T.raw(window.__tdpDraw.markdown(content)) : 'Your account status is currently pending activation. To access the WebUI, please reach out to the administrator. Admins can manage user statuses from the Admin Panel.'}</div>
+        ${T.pref('Pending Accounts/Admin Details', true, 'a:Authentication') && html`<p class="mt-1 text-xs leading-5 text-base-500 dark:text-base-400">Admin: ${T.who(T.me)} · <span class="underline">${email}</span></p>`}
+        <div class="mt-6 flex justify-center gap-1"><button type="button" class="${BUTTON}" data-check>Check Again</button><button type="button" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-0" data-out>Sign Out</button></div>
+      </div></main><div class="fixed top-0 start-0 m-10 z-50"><img class="w-6 rounded-full" alt="" src="${LOGO}"></div></div></div>`);
+      page.querySelector('[data-check]').addEventListener('click', () => { page.remove(); waiting(); document.querySelector('[data-check]').focus(); });
+      page.querySelector('[data-out]').addEventListener('click', () => { auth.waits = false; page.remove(); signOut(); });
+      document.body.append(page);
       T.save();
     }
     // The app's shortcuts have nothing to open there
@@ -327,8 +373,18 @@ window.TDPMock.add({
     }
 
     // ── Channels and folders in it ──
+    const others = (c) => c.people.filter((who) => who !== T.me);
+    // The people of a conversation, one or two of them, and whether the only one is here
+    const facesOf = (c, line) => html`<div class="flex shrink-0 relative">${others(c).slice(0, 2).map((who, i) => html`<div class="${i && '-ms-2.5'}">${T.avatar(who, 'size-5.5 border-2 border-base-0 dark:border-base-900')}</div>`)}${others(c).length === 1 && html`<div class="absolute bottom-0 end-0 pointer-events-none"><span class="relative inline-flex size-2 rounded-full ${isHere(others(c)[0]) ? 'bg-green-500' : 'bg-base-300 dark:bg-base-700'} border-[1.5px] border-base-0 dark:border-base-900"></span></div>`}</div>`;
+    const isHere = (who) => ((T.stored('places:users').list || []).find((u) => u.name === who) || { seen: 99 }).seen < 9;
     const channelRow = (name) => {
       const c = channels.list[name];
+      if (c.dm) return html`<div id="sidebar-channel-item" class="side-channel w-full rounded-xl flex relative group hover:bg-base-100 dark:hover:bg-base-900 px-1 py-[0.1875rem] ${c.unread && !c.muted ? 'font-normal dark:text-base-0 text-base-1000' : 'dark:text-base-400 text-base-600'} ${c.muted && 'opacity-60'} cursor-pointer select-none" data-page="channel" data-own="${name}" data-params="${JSON.stringify({ name })}" data-dm>
+        <div class="flex min-w-0 flex-1 items-center gap-1" role="button" tabindex="0"><div class="self-center me-0.5">${facesOf(c)}</div>
+          <div class="text-start self-center min-w-0 flex-1 pe-1 flex items-center gap-1.5"><span class="min-w-0 truncate">${name}</span>${c.status && T.has('User Status') && html`<span class="min-w-0 flex gap-1.5"><span class="self-center shrink-0">${c.status[0]}</span><span class="min-w-0 truncate italic">${c.status[1]}</span></span>`}${c.unread && !c.muted ? html`<div class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-md bg-sky-500/10 px-1 text-[0.625rem] font-semibold leading-4 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300" title="Unread">${c.unread}</div>` : ''}</div>
+        </div>
+        <div class="ms-0.5 me-1 self-center shrink-0"><button type="button" class="add hover-reveal flex size-4.5 items-center justify-center rounded-lg text-base-500 transition hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200" aria-label="Conversation options" data-channel-menu="${name}">${icon('p-dots', 'size-3.5')}</button></div>
+      </div>`;
       return html`<div id="sidebar-channel-item" class="side-channel w-full rounded-xl flex relative group hover:bg-base-100 dark:hover:bg-base-900 p-1 ${c.unread && !c.muted ? 'font-normal dark:text-base-0 text-base-1000' : 'dark:text-base-400 text-base-600'} ${c.muted && 'opacity-60'} cursor-pointer select-none" data-page="channel" data-own="${name}" data-params="${JSON.stringify({ name })}" title="${c.muted && 'Muted. Direct @mentions can still notify you.'}">
         <div class="flex min-w-0 flex-1 items-center gap-1" role="button" tabindex="0">
           <div class="size-4 shrink-0 justify-center flex items-center ms-1">${c.private ? icon('p-lock', 'size-3.5') : icon('p-hash', 'size-3')}</div>
@@ -339,7 +395,8 @@ window.TDPMock.add({
     };
     function drawChannels() {
       const front = T.active() && T.active().own;
-      fill(rows('channels'), Object.keys(channels.list).map(channelRow));
+      const names = Object.keys(channels.list).filter((name) => !channels.list[name].hidden), isDm = (name) => !!channels.list[name].dm;
+      fill(rows('channels'), [...names.filter((name) => !isDm(name)), ...names.filter(isDm)].map(channelRow));
       rows('channels').querySelectorAll('.side-channel').forEach((row) => row.classList.toggle('active', row.dataset.own === front));
       grabs();
     }
@@ -404,6 +461,7 @@ window.TDPMock.add({
         { label: 'Edit', icon: 'p-edit', run: () => show('folder', { id: f.id, name: f.name, icon: f.icon, description: f.description, system: f.system, picture: f.picture }) },
         ...(f.parent || into.length ? [{ label: 'Move', icon: 'p-move', sub: [...(f.parent ? [{ label: 'No folder', run: () => placeFolder(f, '') }] : []), ...into.map((other) => ({ label: other.name, icon: 'p-folder', run: () => placeFolder(f, other.id) }))] }] : []),
         { label: 'Share', icon: 'share', run: () => T.openAccess('folders', f.id) },
+        { label: 'Export', icon: 'download', run: () => T.exports.folder(f) },
         '-',
         { label: 'Mark all as read', icon: 'check', run: () => readAll(box) },
         '-',
@@ -830,7 +888,7 @@ window.TDPMock.add({
     };
 
     // layout/Sidebar/ChannelModal.svelte
-    const KINDS = { group: 'Collaboration channel where people join as members', '': 'Discussion channel where access is based on groups and permissions' };
+    const KINDS = { dm: 'Private conversation between selected users', group: 'Collaboration channel where people join as members', '': 'Discussion channel where access is based on groups and permissions' };
     const access = (isPrivate) => (isPrivate ? ['Private', 'Only invited users can access'] : ['Public', 'Accessible to all users']);
     function visibility(draft) {
       const [label, text] = access(draft.private);
@@ -847,15 +905,26 @@ window.TDPMock.add({
     // A group channel has members, the other kind an access list. An open channel's list counts at once, as there
     const nobody = () => ({ open: false, write: false, people: {} });
     const listOf = (draft) => (draft.of ? channels.list[draft.of] : draft).access ||= nobody();
-    const who = (draft) => (draft.type ? visibility(draft) : html`<div class="mb-1 mt-2.5">${T.accessControl(listOf(draft))}</div>`);
+    const partners = (draft) => html`<div class="mt-2.5 mb-1 max-h-60 overflow-y-auto" role="group" aria-label="Users">${(T.stored('places:users').list || []).filter((u) => u.name !== T.me && !u.archived && u.role !== 'pending').map((u) => html`<label class="flex h-7 cursor-pointer items-center gap-2 rounded-lg px-1 text-xs hover:bg-base-50/60 dark:hover:bg-base-800/40"><input type="checkbox" data-partner="${u.name}" ${(draft.with || []).includes(u.name) && T.raw('checked')}>${T.avatar(u.name, 'size-5')}<span class="truncate">${T.who(u.name)}</span></label>`)}</div>`;
+    const who = (draft) => (draft.type === 'dm' ? partners(draft) : draft.type ? visibility(draft) : html`<div class="mb-1 mt-2.5">${T.accessControl(listOf(draft))}</div>`);
     T.sharing.channels = { find: (id) => channels.list[id] || open.draft, back: (draft) => show('channel', draft) };
     DIALOGS.channel = (draft) => {
       const old = draft.of, name = html`<div class="flex flex-col w-full mt-2"><label for="channel-name" class="${LABEL}">Channel Name</label><input id="channel-name" class="${FIELD}" type="text" autocomplete="off" maxlength="100" placeholder="new-channel" value="${draft.name}" data-k="name"></div>`;
       const box = dialog(old ? 'Edit Channel' : 'Create Channel', 'w-[42rem]', inside(html`
-        ${!old && html`<div class="flex flex-col w-full mt-2 mb-1"><label for="channel-type" class="${LABEL}">Channel Type</label><select id="channel-type" class="${FIELD}" data-k="type"><option value="group">Group Channel</option><option value="" ${!draft.type && 'selected'}>Channel</option></select></div>`}
+        ${!old && html`<div class="flex flex-col w-full mt-2 mb-1"><label for="channel-type" class="${LABEL}">Channel Type</label><select id="channel-type" class="${FIELD}" data-k="type"><option value="group">Group Channel</option><option value="dm" ${draft.type === 'dm' && 'selected'}>Direct Message</option><option value="" ${!draft.type && 'selected'}>Channel</option></select></div>`}
         <div class="text-base-300 dark:text-base-700 text-xs" data-kind>${KINDS[draft.type || '']}</div>
         ${name}<div data-who>${who(draft)}</div>
         ${foot(old ? 'Update' : 'Create', old && html`<button type="button" class="${PLAIN}" data-delete>Delete</button>`)}`), () => {
+        if (!old && draft.type === 'dm') {
+          const people = draft.with || [], key = people.join(', ');
+          if (!people.length) { T.toast('Please select at least one user for Direct Message channel.', 'error'); return; }
+          T.closeModal();
+          if (channels.list[key]) channels.list[key].hidden = false; else channels.list[key] = { dm: true, private: true, people: [...people, T.me], made: 'today', messages: [] };
+          fold(section('channels'), true);
+          drawChannels();
+          T.open('channel', { name: key }, key);
+          return;
+        }
         const name = (draft.name || '').trim().toLowerCase().replace(/["\\]/g, '').replace(/\s+/g, '-');
         if (!name) { T.toast('Channel name cannot be empty.', 'error'); return; }
         if (name !== old && channels.list[name]) { T.toast('A channel of this name is already there', 'error'); return; }
@@ -873,6 +942,7 @@ window.TDPMock.add({
       acts.addAccess = () => { const back = { ...draft, access: listOf(draft) }; open.draft = back; T.openAccess('channels', old || '', { direct: true, adding: { q: '', picked: [] }, back }); };
       on(box, 'click', '[data-who] [data-do]', (hit) => { const [name, key] = hit.dataset.do.split(/:(.*)/s); acts[name](key, hit); });
       on(box, 'input', '#channel-type', (field) => { draft.type = field.value; fill(box.querySelector('[data-kind]'), KINDS[field.value]); drawWho(); });
+      on(box, 'change', '[data-partner]', (field) => { const list = draft.with ||= []; if (field.checked) list.push(field.dataset.partner); else list.splice(list.indexOf(field.dataset.partner), 1); T.save(); });
       on(box, 'click', '[data-delete]', () => T.confirm('Confirm your action', 'Are you sure you want to delete this channel?', () => deleteChannel(old), () => show('channel', draft)));
     };
 
@@ -1141,7 +1211,14 @@ window.TDPMock.add({
     }, true);
 
     const files = el(html`<input type="file" multiple hidden>`);
-    files.addEventListener('change', () => { const f = openFolder(); if (f) { f.knowledge = [...(f.knowledge || []), ...[...files.files].map((file) => file.name)]; drawFolder(f); } files.value = ''; });
+    // Settings > Features > Folder Max File Count
+    function store(f, names) {
+      const max = Number(T.pref('Chats/Folder Max File Count', '', 'a:Features')) || 0, all = [...(f.knowledge || []), ...names.filter((name) => !(f.knowledge || []).includes(name))];
+      if (max && all.length > max) T.toast(`Maximum number of files per folder is ${max}.`, 'error');
+      f.knowledge = max ? all.slice(0, Math.max(max, (f.knowledge || []).length)) : all;
+      drawFolder(f);
+    }
+    files.addEventListener('change', () => { const f = openFolder(); if (f) store(f, [...files.files].map((file) => file.name)); files.value = ''; });
     const again = (f, change) => () => { change(); drawFolder(f); return false; };
     const ACTS = {
       icon: (f, button) => pickEmoji(button, (emoji) => { f.icon = emoji; redrawFolder(f); }),
@@ -1237,7 +1314,7 @@ window.TDPMock.add({
     // Files dropped on Knowledge are the folder's, not the message box's (FolderKnowledge.svelte)
     const shelf = (e) => (e.dataTransfer && e.dataTransfer.types.includes('Files') && e.target.closest && e.target.closest('.folder-view [data-file-drop-target]'));
     msgs.addEventListener('dragover', (e) => { const at = shelf(e); if (at) { e.preventDefault(); e.stopPropagation(); T.cover(at.getBoundingClientRect(), 'box-upload-tray', 'Drop to upload'); } });
-    msgs.addEventListener('drop', (e) => { const f = shelf(e) && openFolder(); if (f) { e.preventDefault(); T.cover(); f.knowledge = [...(f.knowledge || []), ...[...e.dataTransfer.files].map((file) => file.name)]; drawFolder(f); } });
+    msgs.addEventListener('drop', (e) => { const f = shelf(e) && openFolder(); if (f) { e.preventDefault(); T.cover(); store(f, [...e.dataTransfer.files].map((file) => file.name)); } });
     msgs.addEventListener('click', (e) => {
       const row = e.target.closest('.folder-view [data-library-item]');
       if (!row) return;
@@ -1291,6 +1368,22 @@ window.TDPMock.add({
           said('You', ...ago(240), 'Private sandbox for experiments before they hit the gallery.'),
           said('Mia Chen', ...ago(232), 'Testing a context-aware sunflower that grows with the chat 🌻'),
         ] },
+        'Mia Chen': { dm: true, private: true, people: ['Mia Chen', 'You'], status: ['☕', 'Back at 2'], messages: [
+          said('Mia Chen', ...ago(172), 'Do you have five minutes for the teal theme today?'),
+          said('You', ...ago(168), 'After three, yes.'),
+          said('Mia Chen', ...ago(166), 'Perfect. I put two versions into theme-lab. One is warmer in Light.', { reacts: [{ e: '👍', n: 1, mine: true }] }),
+          said('Mia Chen', ...ago(165), 'Tell me which one you would wear for a whole day.'),
+        ] },
+        'Jonas Weber': { dm: true, private: true, unread: 1, secret: ['Jonas Weber'], people: ['Jonas Weber', 'You'], messages: [
+          said('Jonas Weber', ...ago(141), 'The old laptop keeps up with Word Rain. It can stay in the gallery.'),
+          said('You', ...ago(139), 'Great, thanks for testing it.'),
+          said('Jonas Weber', ...ago(21), 'I started an encrypted chat for the new test server. Its address shouldn’t stay in any history.'),
+        ] },
+        'Priya Nair, Amara Okafor': { dm: true, private: true, people: ['Priya Nair', 'Amara Okafor', 'You'], messages: [
+          said('Priya Nair', ...ago(266), 'Readability check: dates in Light are still too pale for me.'),
+          said('Amara Okafor', ...ago(261), 'For me too. The rest is fine, even in the sun.'),
+          said('You', ...ago(255), 'I’ll make them darker today and send you both a picture.'),
+        ] },
       },
     });
     // From contents.js: older messages come before those of today, in channels that were here and in new ones
@@ -1325,11 +1418,14 @@ window.TDPMock.add({
       const at = new Date(m.at || Date.now()), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / (24 * HOURS));
       return days < 1 ? '' : days < 2 ? 'Yesterday' : at.toLocaleDateString('en-US', days < 300 ? { month: 'long', day: 'numeric' } : { month: 'long', day: 'numeric', year: 'numeric' });
     }
-    const face = (who, size) => (who === MODEL ? html`<img class="${size} rounded-full object-cover" alt="" src="${LOGO}">`
-      : html`<span class="ch-face ${size} rounded-full" style="background:linear-gradient(135deg, ${T.faces[who]})">${who[0]}</span>`);
+    const isModel = (who) => who === MODEL || T.models().some((m) => m.name === who);
+    const face = (who, size) => (T.apps && T.apps.is(who) ? T.apps.sign(who, size) : isModel(who) ? html`<img class="${size} rounded-full object-cover" alt="" src="${LOGO}">`
+      : html`<span class="ch-face ${size} rounded-full" style="background:linear-gradient(135deg, ${T.faces[who] || '#64748b, #94a3b8'})">${who[0]}</span>`);
     const everyone = (c) => c.messages.flatMap((m) => [m, ...m.thread]);
     const byId = (c, id) => everyone(c).find((m) => m.id === Number(id));
-    const typed = (text) => T.esc(text.trim()).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    // Everybody and everything that can be called with an @, the longest names first
+    const mentions = () => new RegExp(`(^|[\\s>(])(@(?:${[...T.people, ...T.models().map((m) => m.name), ...(T.apps ? T.apps.names() : [])].sort((a, b) => b.length - a.length).map((name) => T.esc(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')}))(?![\\w])`, 'g');
+    const typed = (text) => T.esc(text.trim()).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>').replace(mentions(), '$1<span class="ch-mention">$2</span>');
     const plainText = (text) => el(html`<div>${T.raw(text.replace(/<br>/g, '\n'))}</div>`).textContent;
 
     function tools(m, place) {
@@ -1349,7 +1445,7 @@ window.TDPMock.add({
         <div class="flex w-full">
           <div class="w-6 shrink-0">${first ? html`<div class="mt-0.5">${face(m.who, 'size-6')}</div>` : html`<div class="-mx-1 mt-1 translate-y-px flex items-center justify-center text-[0.6875rem] leading-4 tabular-nums hover-reveal text-base-500 dark:text-base-400">${m.hm}</div>`}</div>
           <div class="flex-auto w-0 ps-3">
-            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${T.who(m.who)}</div><div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${place !== 'main' && sentOn(m) ? `${sentOn(m)} at ` : ''}${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
+            ${first ? html`<h3 class="flex min-w-0 items-baseline gap-1.5 leading-5"><div class="min-w-0 truncate text-[0.8125rem] font-medium text-base-900 dark:text-base-100">${T.who(m.who)}</div>${m.app && html`<span class="text-[0.65rem] text-base-500">App</span>`}<div class="shrink-0 translate-y-px text-[0.6875rem] leading-4 text-base-500 dark:text-base-400 font-normal">${place !== 'main' && sentOn(m) ? `${sentOn(m)} at ` : ''}${m.t}</div></h3>` : html`<h3 class="sr-only">${m.who}</h3>`}
             ${(m.files || []).map((name) => html`<div class="my-1 flex w-fit max-w-full items-center gap-2 rounded-2xl border border-base-50/30 bg-base-0 p-2 text-xs dark:border-base-800/30 dark:bg-base-850">${icon('p-clip', 'size-4')}<span class="truncate">${name}</span></div>`)}
             ${c.edit === m.id && place !== 'pinned' ? html`<div class="py-2"><textarea class="grow-text bg-transparent outline-hidden w-full resize-none text-sm leading-[1.375rem]" rows="1" aria-label="Message" data-edit>${c.editing}</textarea><div class="mt-2 mb-1 flex justify-end text-sm font-normal"><div class="flex space-x-1.5"><button type="button" class="flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-normal text-base-600 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-850 dark:hover:text-base-100" data-act="cancel">Cancel</button><button type="button" class="${BUTTON}" data-act="save">Save</button></div></div></div>`
               : html`<div class="min-w-full"><div class="markdown-prose ch-prose">${/^<(p|ul|ol|div|blockquote|h\d)\b/.test(m.text) ? T.raw(m.text) : html`<p dir="auto">${T.raw(m.text)}</p>`}${m.edited && html`<span class="text-base-500 text-[0.625rem] ps-1 self-center">(edited)</span>`}</div></div>`}
@@ -1381,15 +1477,15 @@ window.TDPMock.add({
     }
     const NAV = 'flex size-6 items-center justify-center cursor-pointer rounded-lg text-base-500 transition hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200';
     function channelPage(name, c) {
-      const mark = c.private ? icon('p-lock', 'size-3.5') : icon('p-hash', 'size-3.5'), of = c.thread ? byId(c, c.thread) : null;
+      const mark = c.dm ? facesOf(c) : c.private ? icon('p-lock', 'size-3.5') : icon('p-hash', 'size-3.5'), secret = T.has('Encrypted channels') && c.secret, of = c.thread ? byId(c, c.thread) : null;
       return html`<div id="channel-container" class="channel-page @container h-full max-h-full w-full max-w-full min-w-0 flex flex-col" data-channel="${name}">
         <nav class="sticky top-0 z-30 w-full shrink-0 px-1.5 md:px-3 pt-0.5 pb-1 flex items-center drag-region">
-          <div class="min-w-0 flex-1 flex items-center gap-1.5"><div class="size-4 shrink-0 justify-center flex items-center">${mark}</div><div class="min-w-0 truncate text-start text-[0.9375rem] font-normal text-base-700 dark:text-base-300">${name}</div></div>
+          <div class="min-w-0 flex-1 flex items-center gap-1.5"><div class="${!c.dm && 'size-4'} shrink-0 justify-center flex items-center">${mark}</div><div class="min-w-0 truncate text-start text-[0.9375rem] font-normal text-base-700 dark:text-base-300">${name}</div>${secret && html`<div class="ms-1.5 flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] font-normal text-base-500 dark:text-base-400"><span>Encrypted chat in progress</span><span aria-hidden="true">·</span><button type="button" aria-label="Join encrypted chat" class="text-[0.6875rem] font-normal text-base-700 underline-offset-2 hover:underline dark:text-base-200" data-act="join">Join</button></div>`}</div>
           <div class="flex flex-none items-center text-base-600 dark:text-base-400 gap-1 shrink-0">
             <button type="button" class="${NAV}" aria-label="Pinned Messages" data-tip="Pinned Messages" data-act="pins">${icon('p-pin', 'size-3.5')}</button>
-            <button type="button" class="flex h-6 items-center cursor-pointer shrink-0 px-1.5 rounded-lg text-base-500 transition hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200" data-tip="Users" data-act="members"><span class="flex items-center gap-1">${icon('users', 'size-4')}<span class="sr-only">User Count</span><span class="text-xs tabular-nums shrink-0">${c.people.length}</span></span></button>
+            <button type="button" class="flex h-6 items-center cursor-pointer shrink-0 px-1.5 rounded-lg text-base-500 transition hover:bg-base-50/40 hover:text-base-700 dark:text-base-400 dark:hover:bg-base-800/40 dark:hover:text-base-200" data-tip="Users" data-act="members"><span class="flex items-center gap-1">${icon('users', 'size-4')}<span class="sr-only">User Count</span><span class="text-xs tabular-nums shrink-0">${c.people.length + (T.apps ? T.apps.of(name).length : 0)}</span></span></button>
             <button type="button" class="${NAV}" aria-label="Search" data-tip="Search" data-act="search">${icon('search', 'size-3.5')}</button>
-            <button type="button" class="${NAV}" aria-label="Channel options" data-act="options">${icon('p-dots', 'size-3.5')}</button>
+            <button type="button" class="${NAV}" aria-label="${c.dm ? 'Conversation options' : 'Channel options'}" data-act="options">${icon('p-dots', 'size-3.5')}</button>
           </div>
         </nav>
         <div class="relative w-full flex-1 min-h-0 flex">
@@ -1447,6 +1543,14 @@ window.TDPMock.add({
         return name;
       },
     });
+    // What somebody says next: into the channel, or into the thread of a message
+    function arrive(name, who, text, more) {
+      const c = channels.list[name], at = new Date(), next = Object.assign(said(who, at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), text), { id: channels.next++, soon: true }, more);
+      if (c.typing) { (c.coming ||= []).push(next); return; }
+      c.typing = next;
+      T.save();
+      someoneTypes(name, c);
+    }
     // Someone else in the channel, once: the line that they type, then their message
     function someoneTypes(name, c) {
       const next = c.typing, line = () => pageOf(name) && pageOf(name).querySelector('.ch-typing');
@@ -1454,10 +1558,13 @@ window.TDPMock.add({
       setTimeout(() => {
         if (!line() || !c.typing) return;
         fill(line(), '');
-        c.messages.push(next);
-        c.typing = null;
+        const of = next.to && byId(c, next.to);
+        if (of) { of.thread.push(next); of.last = ''; } else c.messages.push(next);
+        c.typing = (c.coming || []).shift() || null;
         drawLog(name);
-      }, 4200);
+        if (T.arrived) T.arrived(name, next);
+        if (c.typing) someoneTypes(name, c);
+      }, next.soon ? 2600 : 4200);
     }
     function sendMessage(name, place) {
       const c = channels.list[name], text = c['draft-' + place] || '', attached = c['files-' + place] || [];
@@ -1471,6 +1578,7 @@ window.TDPMock.add({
       drawBox(name, place);
       const box = pageOf(name).querySelector(place === 'main' ? '[data-scroll]' : '[data-log="thread"]');
       box.scrollTop = place === 'main' ? 0 : box.scrollHeight;
+      if (T.answers) T.answers(name, place, m, text);
     }
     function react(m, e) {
       const at = m.reacts.findIndex((r) => r.e === e), r = m.reacts[at];
@@ -1525,6 +1633,7 @@ window.TDPMock.add({
       members: (x) => show('members', { name: x.name }),
       search: () => window.__tdpDialogs.search(),
       options: (x) => channelMenu(x.button, x.name),
+      join: (x) => T.encrypted(x.name),
     };
     function acting(button) {
       const name = (button.closest('[data-channel]') || {}).dataset.channel, c = channels.list[name], row = button.closest('[data-id]'), part = button.closest('[data-box], [data-log]');
@@ -1548,8 +1657,10 @@ window.TDPMock.add({
     function channelMenu(button, name) {
       const c = channels.list[name], mute = (muted) => () => { c.muted = muted; drawChannels(); T.save(); };
       T.menu(button, [
+        ...(T.has('Encrypted channels') && (c.dm || (c.private && !c.access)) ? [{ label: 'Encrypted Chat', icon: 'p-lock', run: () => T.encrypted(name) }, '-'] : []),
         { title: 'Notifications' }, { label: 'All messages', icon: 'p-all', on: !c.muted, run: mute(false) }, { label: 'Mentions only', icon: 'p-mentions', on: !!c.muted, run: mute(true) },
-        '-', { label: 'Edit channel', icon: 'settings', run: () => show('channel', { of: name, name, private: !!c.private, type: c.access ? '' : 'group' }) },
+        '-', c.dm ? { label: 'Hide conversation', icon: 'p-hide', run() { c.hidden = true; if (tabOf(name)) tabOf(name).querySelector('.tab-x').click(); drawChannels(); T.save(); } }
+          : { label: 'Edit channel', icon: 'settings', run: () => show('channel', { of: name, name, private: !!c.private, type: c.access ? '' : 'group' }) },
       ], { align: button.closest('.side-scroll') ? 'start' : 'end' });
     }
     const tabOf = (name) => document.querySelector(`.page-tab[data-panel-tab="page:channel:${name}"]`);
@@ -1578,14 +1689,38 @@ window.TDPMock.add({
     }
     DIALOGS.pins = ({ name }) => dialog('Pinned Messages', 'w-[30rem]', inside(html`<div class="max-h-[60vh] overflow-y-auto pb-2"><div class="flex flex-col gap-2 pt-7" data-channel="${name}" data-pins>${pins(name)}</div></div>`));
     DIALOGS.members = (draft) => {
-      const c = channels.list[draft.name];
+      const c = channels.list[draft.name], joined = () => (T.apps ? T.apps.of(draft.name).filter((app) => app.name.toLowerCase().includes((draft.q || '').toLowerCase())) : []);
+      const appRows = () => joined().map((app) => html`<div class="text-xs flex items-center justify-between"><div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0"><div class="flex items-center gap-2">${T.apps.sign(app.name, 'size-6')}<span class="truncate">${app.name}</span></div></div><div class="px-2 py-1 flex items-center gap-1 translate-y-0.5">${badge('App')}<button type="button" aria-label="Remove ${app.name}" class="rounded-lg py-1 transition hover:text-base-900 dark:hover:text-base-100 text-base-500 dark:text-base-400 px-0" data-app-out="${app.id}">${icon('p-close', 'size-4')}</button></div></div>`);
       const list = () => c.people.filter((who) => who.toLowerCase().includes((draft.q || '').toLowerCase())).map((who) => html`<div class="text-xs flex items-center justify-between"><div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1 min-w-0 flex items-center gap-2">${face(who, 'size-6')}<span class="font-normal truncate">${who}</span>${users.list.find((u) => u.name === who).seen < 5 && html`<span class="relative flex size-1.5"><span class="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex size-1.5 rounded-full bg-green-500"></span></span>`}</div><div class="px-2 py-1">${badge(users.list.find((u) => u.name === who).role)}</div></div>`);
-      const box = dialog(draft.name, 'w-[30rem]', html`<div class="flex flex-col w-full px-3 pb-4 dark:text-base-200">
-        <div class="flex gap-1 items-center px-2 mb-1"><span class="text-sm">Members</span><span class="text-sm text-base-500">${c.people.length}</span></div>
+      const box = dialog(c.dm ? 'Direct Message' : draft.name, 'w-[30rem]', html`<div class="flex flex-col w-full px-3 pb-4 dark:text-base-200">
+        <div class="flex items-center justify-between px-2 mb-1"><div class="flex gap-1 items-center"><span class="text-sm">Members</span><span class="text-sm text-base-500" data-count>${c.people.length + joined().length}</span></div>${T.apps && T.apps.free(draft.name).length > 0 && html`<button type="button" class="inline-flex h-6 items-center gap-1 rounded-lg px-1.5 text-xs font-normal text-base-500 transition hover:bg-base-100 hover:text-base-900 dark:text-base-400 dark:hover:bg-base-800 dark:hover:text-base-100" data-add-app>${icon('p-plus', 'size-3')}<span>Add Member</span></button>`}</div>
         <div class="flex items-center px-1 mb-1"><span class="ms-1 me-3">${icon('search', 'size-4')}</span><input class="w-full text-sm pe-4 py-1 outline-hidden bg-transparent" placeholder="Search" aria-label="Search" autocomplete="off" value="${draft.q}" data-k="q"></div>
-        <div data-list>${list()}</div></div>`);
-      on(box, 'input', '[data-k]', () => fill(box.querySelector('[data-list]'), list()));
+        <div data-list>${appRows()}${list()}</div></div>`);
+      const redraw = () => { fill(box.querySelector('[data-list]'), html`${appRows()}${list()}`); box.querySelector('[data-count]').textContent = c.people.length + (T.apps ? T.apps.of(draft.name).length : 0); };
+      on(box, 'input', '[data-k]', redraw);
+      const put = (id, isIn) => { T.apps.put(id, draft.name, isIn); drawChannel(draft.name); };
+      on(box, 'click', '[data-app-out]', (b) => { put(b.dataset.appOut, false); redraw(); });
+      on(box, 'click', '[data-add-app]', (b) => T.menu(b, [{ title: 'Apps' }, ...T.apps.free(draft.name).map((app) => ({ label: app.name, icon: 'app:grid', run() { put(app.id, true); redraw(); } }))], { align: 'end' }));
     };
+
+    // For the apps and the encrypted chats (apps.js, encrypted.js)
+    T.channels = {
+      all: () => channels.list, BUTTON, arrive, face, facesOf, others, plainText, everyone, typed, log: drawLog, sidebar: drawChannels,
+      redraw(name) { drawChannels(); drawChannel(name); },
+      // A message of today, so many minutes ago, before all others of today
+      earlier(name, minutes, who, text, more) {
+        const list = (channels.list[name] || {}).messages, at = list ? list.findIndex((m) => !m.at && !m.early) : -1;
+        if (list) list.splice(at < 0 ? list.length : at, 0, said(who, ...ago(minutes), text, { id: channels.next++, early: true, ...more }));
+      },
+    };
+    let could = '';
+    window.addEventListener('tdp:features', () => {
+      const now = ['Encrypted channels', 'Apps', 'User Status'].map((name) => T.has(name)).join();
+      if (now === could) return;
+      could = now;
+      drawChannels();
+      document.querySelectorAll('.channel-page').forEach((page) => drawChannel(page.dataset.channel));
+    });
 
     // ── Notifications (layout/InboxPanel.svelte): what others wrote to the visitor, asked of them, or what starts soon ──
     const inbox = T.store('places:inbox', { seen: 0, read: [] });
@@ -1715,7 +1850,7 @@ window.TDPMock.add({
     side.querySelectorAll('.quick').forEach((x) => x.remove());
     side.querySelectorAll('.shifted, .carried').forEach((row) => row.classList.remove('shifted', 'carried', 'sorting'));
     drawPicks();
-    if (auth.out) signOut();
+    if (auth.waits) { effects(true); waiting(); } else if (auth.out) signOut();
     else if (open.kind) show(open.kind, open.draft);
   },
 });
@@ -1808,11 +1943,13 @@ window.TDPMock.add({
       ],
     });
     const person = (name) => users.list.find((u) => u.name === name);
+    T.channels.sidebar();
     const hueOf = (text) => [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
     function meet(name) {
       T.faces[name] = T.faces[name] || `hsl(${hueOf(name)} 60% 45%), hsl(${(hueOf(name) + 50) % 360} 60% 45%)`;
       if (!T.people.includes(name)) T.people.push(name);
     }
+    T.greet = (name) => { if (!st.added.includes(name)) st.added.push(name); meet(name); T.save(); };
     st.added.forEach(meet);
     T.people.slice().forEach((name) => { if (!person(name)) T.people.splice(T.people.indexOf(name), 1); });
     const plainWho = T.who;
@@ -2104,7 +2241,7 @@ features.teams ~ Create Teams ~ Allow users to create teams. ~ @Teams
 *features.subagents ~ Subagents ~ Allow users to have models hand work to subagents.
 features.automations ~ Automations ~ Allow users to create automations that run prompts on a schedule. ~ @Automations
 *features.calendar ~ Calendar ~ Allow users to use the calendar. ~ @Calendar
-*features.tether ~ Tether ~ Allow users to connect their computers with the Tether desktop app.
+*features.tether ~ Tether ~ Allow users to connect their computers with the Tether desktop app. ~ @Tether
 # Settings Permissions
 *settings.interface ~ Interface Settings Access ~ Allow users to change their interface settings.`.split('\n').map((text) => {
       if (text[0] === '#') return { title: text.slice(2) };
@@ -2667,6 +2804,9 @@ features.automations ~ Automations ~ Allow users to create automations that run 
       // user | model | beside which others | 1 to 10 | days ago | reason | tags | prompt | answer | comment
       feedback.list.push(...`Jonas Weber|Color Coach|Preview Model|9|1.2|accurate_information|color|Which gray goes with hue 190?|A gray with a chroma of 4 to 6 at the same hue. It looks neutral beside teal, and a pure gray would look red.|The number was right on the first try
 Mia Chen|Theme Maker|Preview Model, Color Coach|9|3.1|followed_instructions_perfectly|design|A quiet theme for the evening|Hue 60, chroma 6, lightness 14. No animation, and an accent of the same hue.|
+Leah Novak|Log Reader|Reasoning Model|9|2.3|accurate_information|server|What is wrong in this log?|The first real error is "no space left on device". Check it with df -h, which only reads.|It skipped forty warnings and found the one line
+Kenji Mori|Theme Support||9|5.1|followed_instructions_perfectly|help|The snow is gone, only on my laptop|Is battery saver on, or does your system ask for less motion? Most animations hold still then.|
+Amara Okafor|Color Coach|Preview Model|4|7.4|not_factually_correct|color|Is #a3a3a3 on white enough for dates?|Yes, for small text that is fine.|It has 2.5 and needs 4.5
 Priya Nair|Theme Support||8|4.4|thorough_explanation|help|Why don't I see the new theme?|Your own theme comes first. Open Settings, then Themes, and pick the one for everybody.|
 Omar Haddad|Preview Model|Reasoning Model|3|6.2|too_verbose|design|Name three hues for spring|There are many ways to think about spring. Let us begin with what a hue is.|I only wanted three numbers
 Sofia Rossi|Color Coach|Preview Model|8|8.3|accurate_information|color|Is #6b7280 fine on white for small text?|Yes. It has a contrast of 4.8 on white, and small text needs 4.5.|

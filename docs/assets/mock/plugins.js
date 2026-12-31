@@ -115,7 +115,7 @@ window.TDPMock.add({
     function row(it) {
       const button = (act, name, label) => html`<button class="${ROW_BUTTON}" type="button" data-tip="${label}" aria-label="${label}" data-do="${act}:${it.id}">${icon(name, 'size-4')}</button>`;
       return html`<div class="group flex min-h-8 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-xl px-2 py-1 text-start" role="presentation" data-row="${it.id}">
-<div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"><div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 items-center gap-2 overflow-hidden"><div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"><div class="shrink-0 rounded-sm bg-base-500/20 px-1 text-[0.625rem] uppercase leading-4 text-base-700 dark:text-base-200">${it.type}</div><div class="min-w-0" data-tip="${it.id}"><button type="button" class="focus-ring block max-w-full truncate rounded text-start text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200" data-do="edit:${it.id}">${it.name}</button></div>${it.version && html`<div class="min-w-0 max-w-[40%] shrink-0 truncate text-[0.6875rem] leading-5 text-base-500">v${it.version}</div>`}<div class="@max-[36rem]:hidden flex shrink-0" data-tip="${T.fullDate(it.at)}"><div class="shrink-0 truncate text-[0.6875rem] leading-5 text-base-400 dark:text-base-600">${T.fromNow(it.at)}</div></div></div></div>
+<div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden"><div class="flex min-w-0 flex-1 flex-col overflow-hidden"><div class="flex min-w-0 items-center gap-2 overflow-hidden"><div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden"><div class="shrink-0 rounded-sm bg-base-500/20 px-1 text-[0.625rem] uppercase leading-4 text-base-700 dark:text-base-200">${it.type}</div><div class="min-w-0" data-tip="${it.id}"><button type="button" class="focus-ring block max-w-full truncate rounded text-start text-[0.8125rem] leading-5 text-base-800 group-hover:underline focus-visible:underline dark:text-base-200" data-do="edit:${it.id}">${it.name}</button></div>${it.version && html`<div class="min-w-0 max-w-[40%] shrink-0 truncate text-[0.6875rem] leading-5 text-base-500">v${it.version}</div>`}${it.author && html`<div class="@max-[36rem]:hidden shrink-0 text-[0.6875rem] leading-5 text-base-500" data-tip="${it.home}">by ${it.author}</div>`}<div class="@max-[36rem]:hidden flex shrink-0" data-tip="${T.fullDate(it.at)}"><div class="shrink-0 truncate text-[0.6875rem] leading-5 text-base-400 dark:text-base-600">${T.fromNow(it.at)}</div></div></div></div>
 ${it.about && html`<div class="min-w-0" data-tip="${it.about}"><div class="mt-0.5 truncate text-[0.6875rem] leading-4 text-base-400 dark:text-base-600">${it.about}</div></div>`}</div></div>
 <div class="hidden max-w-44 shrink-0 self-center truncate text-end text-[0.6875rem] leading-5 text-base-500 dark:text-base-500 md:block"><span class="flex max-w-44 items-center gap-1.75">${T.avatar(it.owner, 'size-4 shrink-0')}<span class="min-w-0 max-w-24 truncate">${T.who(it.owner)}</span></span></div>
 <div class="ms-2 flex shrink-0 flex-row items-center gap-1.5 self-center">${shift ? button('remove', 'trash', 'Delete') : html`${it.funding && button('support', 'heart', 'Support')}${button('valves', 'valves', 'Valves')}${button('menu', 'more', 'More')}`}<div class="flex h-6 items-center" data-tip="${it.on ? 'Enabled' : 'Disabled'}">${T.toggle(it.on, 'Enabled: ' + it.name, html`data-do="switch:${it.id}"`)}</div></div></div>`;
@@ -397,11 +397,11 @@ ${!facts.length && !changed.length && html`<p class="px-3 py-4 text-base-500">No
     const prose = (text) => window.__tdpDraw.markdown(text).replace(/<\/(?:p|h\d)>|<hr>/g, '$&\n').replace(/<(\/?)b>/g, '<$1strong>');
     const DIALOGS = {
       valves({ kind, id, draft }) {
-        const valves = ofKind(kind).find((it) => it.id === id).valves || [];
+        const { valves = [], ...it } = ofKind(kind).find((one) => one.id === id);
         return html`<div class="fn-valves w-[30rem] rounded-3xl ${PANEL}"><div>${head('Valves')}<div class="flex flex-col md:flex-row w-full px-4 pb-3 md:space-x-4 dark:text-base-200"><div class="flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6"><div class="flex flex-col w-full"><div>${valves.length ? valves.map((valve) => {
           const isOwn = draft[valve.key] !== undefined;
           return html`<div class="py-0.5 w-full justify-between"><div class="flex w-full justify-between"><div class="self-center text-xs font-normal">${valve.title}</div><button class="px-2 py-1 text-xs flex rounded-lg transition hover:bg-base-50/70 dark:hover:bg-base-850/50" type="button" data-do="own:${valve.key}"><span class="ms-2 self-center">${isOwn ? 'Custom' : 'Default'}</span></button></div>${isOwn && html`<div class="flex mt-0.5 mb-0.5 space-x-2"><div class="flex-1 min-w-0">${control(valve, draft[valve.key])}</div></div>`}<div class="markdown-prose-xs max-w-full text-base-500 dark:text-base-400">${T.raw(prose(valve.about))}</div></div>`;
-        }) : html`<div class="text-xs">No valves</div>`}</div><div class="flex justify-end pt-2.5 text-sm font-normal"><button type="button" class="${MAIN}" data-do="keepValves">Save</button></div></div></div></div></div></div>`;
+        }) : html`<div class="text-xs">No valves</div>`}${it.author && html`<div class="pt-2 text-xs text-base-500 dark:text-base-400">${it.name} by ${it.author}, ${it.license} License<br><span class="break-all">${it.home}</span></div>`}</div><div class="flex justify-end pt-2.5 text-sm font-normal"><button type="button" class="${MAIN}" data-do="keepValves">Save</button></div></div></div></div></div></div>`;
       },
       support: () => html`<div class="fn-valves w-[30rem] rounded-3xl ${PANEL}"><div>${head('Show your support!', 'dark:text-base-300')}<div class="flex flex-col md:flex-row w-full px-4 pb-4 md:space-x-4 dark:text-base-200"><div class="flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6"><div class="flex flex-col w-full"><div class="px-1 text-sm"><div class="my-2">The developers behind this plugin are passionate volunteers from the community. If you find this plugin helpful, please consider contributing to its development.</div><div class="my-2">Your entire contribution will go directly to the plugin developer; Open WebUI does not take any percentage. However, the chosen funding platform might have its own fees.</div><hr class="dark:border-base-800 my-3"><div class="my-2">Support this plugin: ${T.contents.functions[0].funding}</div></div><div class="flex justify-end pt-3 text-sm font-normal"><button type="button" class="${MAIN}" data-do="close">Done</button></div></div></div></div></div></div>`,
     };
@@ -448,6 +448,8 @@ ${!facts.length && !changed.length && html`<p class="px-3 py-4 text-base-500">No
       if (focus) page().querySelector(focus).focus();
       T.save();
     };
+    // themes-widget.js is there for as long as its function is on
+    const changed = () => window.dispatchEvent(new Event('tdp:functions'));
     const DO = {
       sort(key) { S.down = S.sort === key ? !S.down : key === 'updated_at'; S.sort = key; again(`[data-do="sort:${key}"]`); },
       clear() { S.q = ''; again('[data-search]'); },
@@ -470,8 +472,8 @@ ${!facts.length && !changed.length && html`<p class="px-3 py-4 text-base-500">No
           { label: 'Clone', icon: 'copy', run: () => openEditor(it, true) }, { label: 'Export', icon: 'download', run: () => give([it], `function-${it.id}-export-${Date.now()}.json`) }, '-',
           { label: 'Delete', icon: 'trash', run: () => DO.remove(id) }], { cls: 'fn-more' });
       },
-      remove(id) { const it = find(id); T.confirm('Delete function?', `This will delete ${it.name}.`, () => { S.items = S.items.filter((other) => other !== it); again(); T.toast('Function deleted successfully'); }); },
-      switch(id, hit) { const it = find(id); it.on = T.flip(hit); hit.parentNode.dataset.tip = it.on ? 'Enabled' : 'Disabled'; T.save(); },
+      remove(id) { const it = find(id); T.confirm('Delete function?', `This will delete ${it.name}.`, () => { S.items = S.items.filter((other) => other !== it); again(); changed(); T.toast('Function deleted successfully'); }); },
+      switch(id, hit) { const it = find(id); it.on = T.flip(hit); hit.parentNode.dataset.tip = it.on ? 'Enabled' : 'Disabled'; changed(); T.save(); },
       back() {
         const leave = () => { S.edit = null; show(); };
         if (dirty()) T.confirm('Confirm your action', 'Discard unsaved changes?', leave); else leave();
@@ -503,6 +505,7 @@ ${!facts.length && !changed.length && html`<p class="px-3 py-4 text-base-500">No
       keepValves() {
         const { kind, id, draft } = S.dialog;
         ofKind(kind).find((it) => it.id === id).values = { ...draft };
+        changed();
         T.save();
         T.toast('Valves updated successfully');
       },

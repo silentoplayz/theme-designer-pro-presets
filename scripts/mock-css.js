@@ -5,8 +5,10 @@
  *
  *   node scripts/mock-css.js http://127.0.0.1:3000 [Playwright's browser channel]
  *
- * The address is any running Open WebUI of the version the mock shows. Nobody
- * has to be signed in there. Run it again after using a class for the first time.
+ * The address is a running Open WebUI of its `:dev` image, since the message box,
+ * calls and others follow it. A release lacks some of its rules. Nobody has to be
+ * signed in there. Run it again after using a class for the first time, and read
+ * what it says it finds no rule for any more: those need one in the page's own css.
  *
  * Those pages have Open WebUI's markup with its class names, so its rules make
  * them look like the original, and a theme's CSS reaches them as it does there:

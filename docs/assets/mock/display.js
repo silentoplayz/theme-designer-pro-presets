@@ -324,7 +324,7 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
       T.shown = (name) => !!T.pref(name, true, 'visible');
       let without = 'true';
       function features() {
-        const off = ['Library', 'Notes', 'Canvas', 'Artifacts', 'Channels', 'Calendar', 'Automations', 'Tasks', 'Teams', 'Comments', 'User Status', 'Notifications', 'Folders', 'Memories', 'Message Rating', 'Community Sharing'].filter((name) => !T.has(name)), now = off.join() + T.shown('Settings/Usage');
+        const off = ['Library', 'Notes', 'Canvas', 'Artifacts', 'Channels', 'Encrypted channels', 'Apps', 'Calendar Subscriptions', 'Calendar Publishing', 'CalDAV Calendars', 'Automation Webhooks', 'Tether', 'Calendar', 'Automations', 'Tasks', 'Teams', 'Comments', 'User Status', 'Notifications', 'Folders', 'Memories', 'Message Rating', 'Community Sharing'].filter((name) => !T.has(name)), now = off.join() + T.shown('Settings/Usage');
         if (now === without) return;
         without = now;
         [...root.classList].filter((name) => name.startsWith('no-')).forEach((name) => root.classList.remove(name));

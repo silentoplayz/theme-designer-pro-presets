@@ -20,7 +20,9 @@ If you'd like it calmer, [Snowfall](/themes/ascii_wallpapers_snowfall) has only 
 Can it switch by itself in January?
 
 ## Preview Model
-No, there's no timer for themes. Save your usual one to the gallery now, and put an entry in the calendar for the first Monday of January. Switching back is one click then.
+Yes. Leave your usual one on, and give the snow a start and an end with **Schedule**, at the top of the designer. When its time is over, the theme from before comes back by itself, and no designer has to be open.
+
+It keeps the theme as it was when you added it. So take out the blur first, and add it to the schedule after that.
 
 ## Next
 - How expensive are these effects on a laptop GPU?

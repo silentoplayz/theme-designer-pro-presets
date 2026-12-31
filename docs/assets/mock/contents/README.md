@@ -13,18 +13,19 @@ People copy from these files, so everything in them has to be true and has to wo
 | `models/*.md` | a model, its text is the system prompt | `name`, `by`, `access`, `age`, `about`, `base`, `tags`, `temperature`, `knowledge`, `tools`, `skills`, `start` with `\|` between the suggestions |
 | `prompts/*.md`, `skills/*.md` | a prompt, a skill | `name`, `by`, `access`, `age`, `about`, `tags`, `on: no` |
 | `tools/*.py` | a tool | its own lines at the top. Who made it, when, and behind a `\|` its access, is in `_about.md` |
-| `functions/` | only `_about.md`, for Theme Designer Pro in Settings > Functions | |
+| `functions/` | `_about.md`, for Settings > Functions, and `theme_gallery.json`, the facts about zmnatz's Theme Gallery | |
 | `knowledge/<name>/` | a knowledge base with its files | `_about.md` |
 | `channels/*.md` | what was said in a channel before today | `people`, `unread`, `private: yes`. With `access` it is a channel by permissions, not by members |
 | `folders/*.md` | a folder, its text is the description | `name`, `icon`, `summary`, `access`, `knowledge`, `statuses` of its tasks, if they aren't Open WebUI's own |
 | `chats/*.md` | a chat | `title`, `folder`, `days`, `made`, `access` if it is shared, and `archived: yes` if it is under Settings > Archived Chats |
 | `shared/*.md` | a chat that somebody else shares, in Search under "Shared with you" | `title`, `by`, `days`, `access`. The questions stand under the name in `by` |
+| `memories.md` | what Open WebUI remembers about the visitor, under Settings > Personalization | nothing. `## People` is a path, shown as a folder there, and `- context, 12d: text` one memory in it. The other type is `user` |
 | `tasks/*.md` | a task, its text is the description | `title`, `folder`, `number`, `status`, `priority`, `by`, `for`, `due` in days from today, `tags`, `age`, `made`, `since` for how long it has had its status |
 | `comments/*.md` | what people said about a note, a chat, a canvas or something in the workspace | `on: note start`, `chat first-theme`, `canvas tabs`, `prompts Review my CSS` |
 | `machines/<name>/` | a machine: the files its file browser shows | `_machine.json`: what its Settings say, who may use it, `ages` of its files, and `fromRepo` for files that come from this repository. `clones` are folders that Git keeps, with the files of `fromRepo` in them as the last commit, and `edits` is what was changed in one since, `[before, after]`. With `repo: true` the machine is this repository: its files are the ones on `main` at the moment, to read only |
 | `teams/*.md` | a team, its text is the description | `name`, `code`, `icon`, `parent`, `private: yes`, `by`, `made`, `owners`, `members`, and `pinned: folder Theme work` from what it has access to |
 
-Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock.
+Theme Designer Pro and its Launcher have no copy here. Their name, version, description and valves are packed from `event-function/` and `launcher/`, so run the script after a change there too. Their code comes from GitHub, from `main`, when somebody opens it in the mock. The code of Theme Gallery comes from its author's website; after a new version there, change `functions/theme_gallery.json`.
 
 `access` says who may see a thing and who may change it: `private`, or a list such as `public, team Design write, group Reviewers, Mia Chen`. Without `write` they can only read. `public` is everyone who is signed in. The script stops where it is missing. A team's page shows what the team has access to, and the groups are the ones in the mock's Settings: Theme editors and Reviewers.
 

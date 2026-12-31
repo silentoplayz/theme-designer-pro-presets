@@ -1267,7 +1267,8 @@ ${DRAW.script()}
   function escText(t) { return String(t).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'); }
   // What you typed: your line breaks, and Markdown's marks for code, bold and quotes
   function said(t) {
-    return escText(t).replace(/\`([^\`\\n]+)\`/g, '<code>$1</code>').replace(/\\*\\*([^*\\n]+)\\*\\*/g, '<b>$1</b>')
+    if (/^(#{1,3} |[-*] |\\d+\\. )/m.test(t)) return draw.markdown(t);
+    return escText(t).replace(/\`([^\`\\n]+)\`/g, '<code>$1</code>').replace(/\\*\\*([^*\\n]+)\\*\\*/g, '<b>$1</b>').replace(/(^|[\\s(])\\*([^*\\s][^*\\n]*)\\*(?=[\\s).,!?]|$)/g, '$1<em>$2</em>').replace(/~~([^~\\n]+)~~/g, '<s>$1</s>')
       .replace(/^&gt; .*(\\n&gt; .*)*\\n*/gm, function (lines) { return '<blockquote>' + lines.trim().replace(/^&gt; /gm, '') + '</blockquote>'; }).replace(/\\n/g, '<br>');
   }
   function textLength(html) { var d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').length; }
@@ -1372,6 +1373,9 @@ ${DRAW.script()}
     REPLIES.forEach(function (r, i) { if (r.q === q) at = i; });
     // The last topic fits everything
     var body = at >= 0 ? REPLIES[at].body : TOPICS.filter(function (t) { return new RegExp('\\\\b(' + t.words + ')', 'i').test(q.replace(/^> .*$/gm, '')); })[0].body;
+    // Tools, skills and the like that are on (mock/tool-use.js): plan.before(n) is n of its calls done and one that runs
+    var use = !files && window.__tdpPages && window.__tdpPages.toolUse, plan = use ? use.plan(q, opts || {}) : null;
+    if (plan) body = plan.body + (plan.whole && at < 0 ? '' : body);
     if (model) body = body.replace(/>Preview Model</, '>' + escText(model) + '<');
     if (files) body = '<p>I can\\'t look into attachments: this is a mock, and yours never left your browser. In Open WebUI the model would read them now.</p>' + body;
     if (!opts || !opts.again) list.insertAdjacentHTML('beforeend', user(said(q), asked > 0));
@@ -1383,8 +1387,8 @@ ${DRAW.script()}
     var speed = 92 + Math.random() * 24;
     var stats = 'Response Speed: ' + speed.toFixed(1) + ' t/s | Total Duration: ' + (tokens / speed + 0.4).toFixed(2) +
       's | Eval Count: ' + tokens + ' | Session: ' + (promptTokens + tokens) + ' tokens';
-    function reply(stats, body, fups) {
-      var html = ai(stats, body, fups);
+    function reply(stats, body, fups, done) {
+      var html = plan ? aiMulti([{ stats: stats, body: body, fups: fups, before: plan.before(done === undefined ? plan.steps + 1 : done), after: body ? plan.after : '' }]) : ai(stats, body, fups);
       return model ? html.replace(/(class="ai-model[^>]*>)[^<]*/, function (all, tag) { return tag + escText(model); }) : html;
     }
     function store(html) {
@@ -1392,17 +1396,19 @@ ${DRAW.script()}
       grown[opts && opts.key || currentKey] = true;
       if (window.__tdpState) window.__tdpState.save();
     }
-    var done = reply(stats, body, fups.length ? fups : null);
+    if (plan) plan.run();
+    // One that waits for a yes ends there, and goes on once somebody decides (decide() in mock/messages.js)
+    var waits = plan && plan.waits, done = reply(stats, waits ? '' : body, waits || !fups.length ? null : fups);
     // The finished exchange is the chat's from now on, so switching chats or
     // modes mid-reply keeps it whole
     store(list.innerHTML + done);
 
-    list.insertAdjacentHTML('beforeend', reply('', '', null));
+    list.insertAdjacentHTML('beforeend', reply('', '', null, 0));
     var row = list.lastElementChild;
     row.classList.add('streaming');
-    var prose = row.querySelector('.markdown-prose');
+    var prose = row.querySelector('.markdown-prose.msg-text');
     list.scrollTop = list.scrollHeight;
-    var parts = pieces(body), shown = 0, born = [];
+    var parts = waits ? [] : pieces(body), shown = 0, born = [], step = 0;
     function finish() {
       var stick = follows(list);
       row.outerHTML = done;
@@ -1422,9 +1428,21 @@ ${DRAW.script()}
       if (shown < parts.length) list.tdpReply.timer = setTimeout(tick, 32);
       else finish();
     }
+    // One call after another, then the text
+    function work() {
+      if (!plan || step >= plan.steps) { if (waits) finish(); else tick(); return; }
+      var stick = follows(list);
+      step++;
+      row.outerHTML = reply('', '', null, step);
+      row = list.lastElementChild;
+      row.classList.add('streaming');
+      prose = row.querySelector('.markdown-prose.msg-text');
+      if (stick) list.scrollTop = list.scrollHeight;
+      list.tdpReply.timer = setTimeout(work, step < plan.steps ? 900 : 250);
+    }
     setReply(list, {
-      timer: setTimeout(tick, 550),
-      keep: function () { row.outerHTML = reply(stats, whole(parts.slice(0, shown).join('')), null); store(list.innerHTML); }
+      timer: setTimeout(work, plan && plan.steps ? 900 : 550),
+      keep: function () { waits = false; row.outerHTML = reply(stats, whole(parts.slice(0, shown).join('')), null, Math.min(step, plan ? plan.steps : 0)); store(list.innerHTML); }
     });
   }
 
@@ -1851,7 +1869,7 @@ ${DRAW.script()}
   };
   window.__tdpMenus = {
     show: show, close: close, place: place, item: mi,
-    downloads: function () { return ['Export chat (.json)', 'Plain text (.txt)', 'PDF document (.pdf)'].map(function (name) { return mi('no-file', '', name); }).join(''); },
+    downloads: function () { return ['Export chat (.json)', 'Plain text (.txt)', 'PDF document (.pdf)'].map(function (name) { return mi('download-' + name.slice(-5, -1).replace('.', ''), '', name); }).join(''); },
     // spec places it (align, gap, pad), render fills it, as the menus above
     register: function (kind, spec, render) { SPECS[kind] = spec; RENDER[kind] = render; }
   };
@@ -1928,6 +1946,7 @@ ${DRAW.script()}
 
   window.__tdpChatDo = chatAct;
   function chatAct(row, act, el, many) {
+    if (act.indexOf('download-') === 0) { window.__tdpPages.exports.chat(row.dataset.chat, act.slice(9)); return; }
     var chats = side.querySelector('[data-section-id="chats"] .side-section-body');
     // The list is sorted when the name is there: Chrome takes the focus from a field that moves
     if (act === 'rename') { rename(row); return; }
@@ -2260,6 +2279,7 @@ ${DRAW.script()}
   };
   function onAct(act) {
     if (act === 'copy') window.__tdpPages.copy(window.__tdpChatText());
+    if (act.indexOf('download-') === 0) window.__tdpPages.exports.chat(window.__tdpChat.key(), act.slice(9));
     if (act === 'share') window.__tdpDialogs.share();
     if (act === 'rename') renameTab();
     if ((act === 'archive' || act === 'delete') && window.__tdpChatAct) window.__tdpChatAct(act);
@@ -2786,7 +2806,8 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       return;
     }
     if (d.kind !== 'code' || !(SOURCES.includes(d.source) || inRepo.has(d.source))) return;
-    code[d.source] = code[d.source] || fetch(window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
+    // From this repository, or Theme Gallery's own place: the frame runs themes' scripts, so it can't name just any address
+    code[d.source] = code[d.source] || fetch(/^https:\/\/zmnatz\.github\.io\/open-webui-plugin-protocol\/[\w/.-]+$/.test(d.source) ? d.source : window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
     const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'code', source: d.source }, data), '*'); } catch (err) {} };
     code[d.source].then((text) => answer({ text }), () => { delete code[d.source]; answer({ failed: true }); });
   });

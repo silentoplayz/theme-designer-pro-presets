@@ -54,3 +54,9 @@ I've cleaned up our guide. Messages, settings and speed are a page each: **Canva
 ## Omar Haddad, 4d 18:35
 I've taken over the snow from Jonas. First I'll draw each flake once and stamp it, as you showed us.
 + ❄️ 3 mine
+
+## Omar Haddad, 2d 19:12
+Everything I did wrong with the rain, in order: [What my first animation taught me](/notes/first-animation). Version 7 has it right.
+### Jonas Weber, 2d 19:25
+I'll send this to the next person who asks me why theirs jumps after lunch.
++ 🌧️ 3 mine

@@ -111,7 +111,7 @@ module.exports = {
     const rows = () => frame.evaluate(() => [...document.querySelectorAll('#suggestions-container [data-row] .truncate:first-child')].map((row) => row.textContent).join(', '));
     await frame.click('#chat-input');
     await t.page.keyboard.type('/s');
-    t.is('commands, prompts and skills', await rows(), 'Side chat, Status, Settings, review-my-css, weekly-summary, canvas-fx-script, explain-this-css, gallery-description, theme-file-from-a-description, Contrast check, Theme changelog, Canvas FX script, CSS for Open WebUI, Theme file, Theme help');
+    t.is('commands, prompts and skills', await rows(), 'Side chat, Status, Settings, review-my-css, weekly-summary, canvas-fx-script, describe-a-picture, explain-this-css, gallery-description, answer-in-the-help-channel, read-this-log, theme-file-from-a-description, Contrast check, Theme changelog, Canvas FX script, Post for a channel, CSS for Open WebUI, Theme file, Theme help');
     await t.page.keyboard.press('Escape');
     t.is('Escape closes the list', await rows(), '');
     t.is('and keeps the text', await text(frame), '/s');
@@ -249,7 +249,7 @@ module.exports = {
     const frame = await t.mock();
     const rows = () => frame.locator('.tdp-menu [role^="menuitem"]').evaluateAll((all) => all.map((el) => el.innerText.trim().replace(/\s+/g, ' ')));
     const focused = () => frame.evaluate(() => document.activeElement.innerText.trim().replace(/\s+/g, ' '));
-    const root = ['Upload Files', 'Capture', 'Attachments', 'Tools 7', 'Skills 6', 'Image', 'Web Search', 'Code Interpreter'];
+    const root = ['Tool Permissions Auto', 'Upload Files', 'Capture', 'Attachments', 'Tools 7', 'Skills 7', 'Image', 'Web Search', 'Code Interpreter'];
     await frame.click('#input-menu-button');
     t.is('the menu', await rows(), root);
     await frame.click('.tdp-menu [data-go="tools"]');
@@ -379,7 +379,7 @@ module.exports = {
     const ids = () => frame.evaluate(() => [...document.querySelectorAll('[data-widgets] > [data-id]')].filter((el) => !el.hidden).map((el) => el.dataset.id));
     const place = (id) => frame.evaluate((one) => { const el = document.querySelector(`[data-widgets] > [data-id="${one}"]`); return [el.style.gridColumn, el.style.gridRow].join(' '); }, id);
     const item = (label) => frame.locator('.tdp-menu .mi:visible', { hasText: label }).last();
-    t.is('at the start', await ids(), ['greeting', 'composer', 'activity', 'tasks', 'calendar']);
+    t.is('at the start', await ids(), ['greeting', 'composer', 'activity', 'themes', 'tasks', 'calendar']);
     await frame.click('[data-edit-home]');
     await item('Add widget').hover();
     await item('Usage').click();

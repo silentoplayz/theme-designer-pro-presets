@@ -367,7 +367,8 @@ module.exports = {
     const picks = () => frame.locator('.input-wrap [data-box="picks"] button:not([data-machines])').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') + ' ' + el.innerText.trim()));
     const flip = async (...names) => { await frame.click('#input-menu-button'); for (const name of names) await frame.click(name); await frame.click('#chat-input'); };
     await flip('[data-switch="web"]', '[data-switch="image"]', '[data-go="tools"]', '[data-list] [data-switch] >> nth=0');
-    t.is('at the start', await picks(), []);
+    await prefer(frame, { 'Input/Show Input Selections': false });
+    t.is('switched off', await picks(), []);
     await prefer(frame, { 'Input/Show Input Selections': true });
     t.is('shown', await picks(), ['1 Available Tools 1', 'Web Search ', 'Image ']);
     frame = await t.mode('light');

@@ -149,10 +149,11 @@
     return `<div class="w-full space-y-2"><button type="button" data-do="fold" data-detail aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition block text-start"><div class="w-full flex items-center justify-between gap-2"><div>Thought for ${t.seconds} seconds</div>${chevron(2.75)}</div></button><div hidden><div class="mb-1.5"><div class="markdown-prose"><blockquote><p>${prose(t.body)}</p></blockquote></div></div></div></div>`;
   }
   // ToolCallDisplay.svelte. state: pending, running, denied, or done when there is none
-  function toolCall(name, args, output, state) {
-    const title = state === 'pending' ? `Allow ${name}?` : state === 'denied' ? `Denied ${name}` : state === 'running' ? `Executing ${name}...` : `View Result from ${name}`;
+  // labels are what it says while it runs and after, and next is what a pending one does once somebody decides
+  function toolCall(name, args, output, state, labels, next) {
+    const title = labels && !state ? esc(labels[1]) : labels && state === 'running' ? esc(labels[0]) : state === 'pending' ? `Allow ${name}?` : state === 'denied' ? `Denied ${name}` : state === 'running' ? `Executing ${name}...` : `View Result from ${name}`;
     const label = (text) => `<div class="text-[0.625rem] uppercase tracking-wider font-normal text-base-400 dark:text-base-500 mb-1.5 px-1">${text}</div>`;
-    return `<div class="w-full" data-tool="${name}" data-args="${esc(JSON.stringify(args))}"><div role="button" tabindex="0" data-do="fold" data-detail aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition w-full min-w-0 cursor-pointer"><div class="w-full min-w-0 max-w-full font-normal flex items-center gap-1.5 ${state === 'running' ? 'shimmer' : ''}">${state === 'pending' ? svg('wrench', 'size-3.5 shrink-0') : ''}<div class="flex-1 min-w-0 flex items-baseline gap-1.5"><div class="min-w-0 line-clamp-1"><span class="@md:hidden">${name}</span><span class="hidden @md:inline font-normal">${title}</span></div>${state === 'denied' ? `<div class="shrink-0 self-center">${svg('x', 'size-4')}</div>` : ''}</div>` +
+    return `<div class="w-full" data-tool="${name}" data-args="${esc(JSON.stringify(args))}"${next ? ` data-next="${esc(JSON.stringify(next))}"` : ''}><div role="button" tabindex="0" data-do="fold" data-detail aria-expanded="false" class="py-0.5 text-[0.90625rem] text-base-400 dark:text-base-500 hover:text-base-500 dark:hover:text-base-400 transition w-full min-w-0 cursor-pointer"><div class="w-full min-w-0 max-w-full font-normal flex items-center gap-1.5 ${state === 'running' ? 'shimmer' : ''}">${state === 'pending' ? svg('wrench', 'size-3.5 shrink-0') : ''}<div class="flex-1 min-w-0 flex items-baseline gap-1.5"><div class="min-w-0 line-clamp-1"><span class="@md:hidden">${name}</span><span class="hidden @md:inline font-normal">${title}</span></div>${state === 'denied' ? `<div class="shrink-0 self-center">${svg('x', 'size-4')}</div>` : ''}</div>` +
       (state === 'pending' ? '<span class="flex gap-1 shrink-0"><button type="button" data-do="allow" class="tool-call-allow-button text-[0.6875rem] px-2.5 py-0.5 rounded-md text-base-600 dark:text-base-300 bg-base-100 dark:bg-base-0/8 hover:bg-base-200 dark:hover:bg-base-0/12 transition-colors duration-100">Allow</button><button type="button" data-do="deny" class="tool-call-deny-button text-[0.6875rem] px-2 py-0.5 rounded-md text-base-400 dark:text-base-500 hover:text-base-600 dark:hover:text-base-300 transition-colors duration-100">Deny</button></span>' : chevron(3.5)) +
       `</div></div><div hidden><div class="border border-base-50 dark:border-base-850/30 rounded-2xl my-1.5 p-2.5 space-y-2"><div>${label('Input')}<div class="px-1 space-y-0.5">` +
       Object.entries(args).map(([key, value]) => `<div class="flex gap-2 text-xs py-0.5"><span class="font-normal text-base-600 dark:text-base-400 shrink-0">${key}</span><span class="text-base-800 dark:text-base-200 break-all">${esc(value)}</span></div>`).join('') + '</div></div>' +
@@ -374,12 +375,16 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       const save = (list) => { if (!chat.busy(list)) chat.save(keyOf(list), list.innerHTML); };
 
       // The frame may not write to the clipboard, but what is selected in it can be copied
-      function copy(text) {
+      // With Copy Formatted Text its looks go along, so that a document takes them over
+      function copy(text, formatted) {
+        const both = (e) => { e.preventDefault(); e.clipboardData.setData('text/plain', text); e.clipboardData.setData('text/html', formatted); };
+        if (formatted && T.pref('Display/Copy Formatted Text', false)) document.addEventListener('copy', both, { once: true, capture: true });
         const focused = document.activeElement, field = T.el(html`<textarea style="position:fixed;opacity:0"></textarea>`);
         field.value = text;
         document.body.append(field);
         field.select();
         document.execCommand('copy');
+        document.removeEventListener('copy', both, true);
         field.remove();
         if (focused) focused.focus({ preventScroll: true });
       }
@@ -430,9 +435,11 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         return version;
       }
       function step(button, by) {
-        const row = rowOf(button), all = versions(row);
+        const row = rowOf(button), all = versions(row), list = listOf(row), low = list.scrollHeight - list.scrollTop - list.clientHeight < 50;
         show(row, all[all.indexOf(shown(row)) + by]);
         save(listOf(row));
+        // At the end of the chat one stays there, however long the other version is
+        if (low && pref('Scroll On Branch Change', true)) list.scrollTop = list.scrollHeight;
       }
       // A double click on "1/2" asks for a number
       function askNumber(counter) {
@@ -524,7 +531,7 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       function sideBySide(run, q, opts) {
         const models = asked(opts);
         if (models.length < 2) { run(q, opts); return; }
-        run(q, { ...opts, model: models[0] });
+        run(q, { ...opts, model: models[0], plain: true });
         const list = opts.list || chat.list, whole = document.createElement('div');
         whole.innerHTML = chat.html(keyOf(list));
         const version = shown(whole.lastElementChild), first = mainText(version).innerHTML, blocks = [...mainText(version).children].map((block) => block.outerHTML), prompt = tokensOf(version, 'prompt'), fups = [...version.querySelectorAll('.followup')].map((x) => x.dataset.tip);
@@ -575,12 +582,28 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       function decide(button, allowed) {
         let call = button.closest('[data-tool]');
         const name = call.dataset.tool, args = JSON.parse(call.dataset.args), text = [...shown(rowOf(call)).querySelectorAll('.msg-text')].pop();
-        const set = (state, output) => { const next = T.el(raw(draw.toolCall(name, args, output, state))); call.replaceWith(next); call = next; };
+        const given = call.dataset.next && JSON.parse(call.dataset.next);
+        const set = (state, output) => { const next = T.el(raw(given && !state ? T.toolUse.html(given) : draw.toolCall(name, args, output, state, state === 'running' && given && (given.builtin || given.labels)))); call.replaceWith(next); call = next; };
+        if (given) { go(given); return; }
         const denied = () => set('denied', 'Denied by the user'), saved = () => set('', 'Saved as Teal, accessible');
         (allowed ? saved : denied)();
         if (allowed) write(text, '<p>Done. <strong>Teal, accessible</strong> is a note in your library now. Want me to share it with Mia and Jonas?</p>', saved);
         else write(text, '<p>All right, I leave it as it is. Tell me when you want it saved.</p>');
         if (allowed) set('running');
+        // A call of the visitor's own question: it runs, then those after it, up to one that has to wait as well
+        function go({ rest, yes, no, effect }) {
+          if (!allowed) { set('denied', 'Denied by the user'); write(text, no); return; }
+          const at = rest.findIndex((one) => one.ask), free = at < 0 ? rest : rest.slice(0, at);
+          const done = () => {
+            set('');
+            call.insertAdjacentHTML('afterend', free.map((one) => T.toolUse.html(one)).join('') + (at < 0 ? '' : T.toolUse.html(rest[at], 'pending', { ...rest[at], rest: rest.slice(at + 1), yes, no })));
+          };
+          [{ effect }, ...free].forEach((one) => one.effect && T.toolUse.effect(one.effect));
+          done();
+          if (at >= 0) { save(listOf(call)); return; }
+          write(text, yes, () => set(''));
+          set('running');
+        }
       }
 
       // ── Editing. The text is edited as Markdown ──
@@ -883,7 +906,11 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
         previous: (button) => step(button, -1),
         next: (button) => step(button, 1),
         edit: (button, row) => edit(row),
-        copy(button, row) { copy(texts(shown(row)).map(markdown).join('\n\n')); T.toast('Copying to clipboard was successful!'); },
+        copy(button, row) {
+          const all = texts(shown(row)), mark = shown(row).querySelector('.chat-assistant') ? T.setting('a:Features', 'Response Watermark').trim() : '';
+          copy([...all.map(markdown), mark].filter(Boolean).join('\n\n'), all.map((text) => { const as = text.cloneNode(true); as.querySelectorAll('button, .cm-gutters, [class*="sticky"]').forEach((el) => el.remove()); [as, ...as.querySelectorAll('*')].forEach((el) => [...el.attributes].forEach(({ name }) => { if (name !== 'href') el.removeAttribute(name); })); return as.innerHTML; }).join('') + (mark && `<p>${T.esc(mark)}</p>`));
+          T.toast('Copying to clipboard was successful!');
+        },
         // The browser's own voice, as with Audio's default engine
         speak(button, row) {
           const on = button.getAttribute('aria-pressed') !== 'true', set = (to, is) => { to.setAttribute('aria-pressed', String(is)); T.fill(to, icon(is ? 'speaking' : 'speak', 'size-4')); };
@@ -893,6 +920,8 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
           if (!on || !window.speechSynthesis) return;
           const said = new SpeechSynthesisUtterance(texts(shown(row)).map((text) => text.innerText).join('\n'));
           said.onend = said.onerror = (e) => { if (!/cancel|interrupt/.test(e.error || '')) set(button, false); };
+          said.rate = Math.min(4, Math.max(0.25, Number(T.setting('p:Audio', 'Speech Playback Speed')) || 1));
+          said.voice = speechSynthesis.getVoices().find((it) => it.name === T.setting('p:Audio', 'Set Voice')) || null;
           speechSynthesis.speak(said);
         },
         fork(button, row) {
@@ -996,6 +1025,13 @@ body:not(.replies-in-tabs) .side-tabs, .replies-in-tabs .side-card:not([aria-cur
       });
       T.on(document, 'keydown', '.edit-form textarea', (field, e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) endEdit(field, shown(rowOf(field)).querySelector('.chat-user') ? 'send' : 'save');
+      });
+
+      // Auto-Playback Response: what has just been written is read aloud
+      window.addEventListener('tdp-context', (e) => {
+        if (e.detail?.source !== 'socket' || !T.setting('p:Audio', 'Auto-Playback Response') || T.stored('composer').call) return;
+        const button = [...document.querySelectorAll('.message-listitem [data-do="speak"]')].filter((it) => it.offsetParent).at(-1);
+        if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
       });
 
       // ── StatusDetails.svelte ──

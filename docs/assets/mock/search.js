@@ -68,7 +68,11 @@ window.TDPMock.add({
       values: {}, saved: {},
       lists: {
         images: [], videos: [], variables: [], targets: [],
-        webhooks: [], routers: [],
+        // Neither address is out there, and nothing here sends anything
+        webhooks: [
+          { on: true, v: { Name: 'Help desk', URL: 'https://chat.example.com/hooks/help-desk', 'All events': false, Patterns: ['chat.response_failed', 'config.*'] } },
+          { on: true, v: { Name: 'New people', URL: 'https://chat.example.com/hooks/welcome', 'All events': false, Patterns: ['auth.signed_up', 'user.created'] } },
+        ], routers: [],
         // None of these is out there, and nothing here connects anywhere. They show up where a real one would:
         // in the tools of the message box, beside it, and in the workspace's knowledge
         connectors: [
@@ -92,10 +96,14 @@ window.TDPMock.add({
           { on: true, v: { URL: 'https://models.example.com/v1', 'API Type': 'Chat Completions' } },
           { on: true, v: { URL: 'http://host.docker.internal:11434', type: 'Ollama' } },
         ],
-        memories: [{ v: { Memory: 'Writes colors in OKLCH, not in hex' } }, { v: { Memory: 'Works on the teal theme with Mia and Jonas', Type: 'Context' } }],
+        memories: T.contents.memories.map((it) => ({ days: it.days, v: { Memory: it.text, Type: it.type === 'user' ? 'User' : 'Context', Path: it.path } })),
         files: [
           { name: 'palette-notes.md', size: '2.1 KB', days: 1 }, { name: 'koi-pond.png', size: '412.6 KB', days: 2 },
           { name: 'accents.csv', size: '640.0 B', days: 6 }, { name: 'contrast-report.pdf', size: '88.3 KB', days: 11 },
+          { name: 'design-review-agenda.docx', size: '18.7 KB', days: 4 }, { name: 'harbor-before-sunrise.webp', size: '236.4 KB', days: 9 },
+          { name: 'our-teal.json', size: '4.6 KB', days: 15 }, { name: 'theme-week-votes.csv', size: '1.2 KB', days: 9 },
+          { name: 'sidebar-in-light.png', size: '148.9 KB', days: 27 }, { name: 'snow-village-lighter.json', size: '31.5 KB', days: 23 },
+          { name: 'container-settings.txt', size: '2.8 KB', days: 33 }, { name: 'violet-demo.json', size: '1.1 KB', days: 171 },
         ],
       },
       size: { Width: '', Height: '' },
@@ -207,7 +215,7 @@ window.TDPMock.add({
       const theirs = T.contents.shared.map((it, i) => ({ kind: 'chat', id: 'shared:' + it.key, key: it.key, title: it.title, text: wordsOf(it.key), at: now - it.days * 864e5 - i * 6e4, folder: '', context: 'Shared snapshot', mine: false, theirs: true }));
       const notes = library.notes.map((note) => ({ kind: 'note', id: 'note:' + note.id, key: note.id, title: note.title, text: plain(note.body), body: note.body, at: note.at, mine: note.by === T.me,
         context: note.by === T.me ? 'Personal note' : 'Shared note', pinned: !!document.querySelector(`.side-scroll [data-own="${CSS.escape(note.id)}"]`) }));
-      const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: m.at || sentAt(m.hm), mine: m.who === T.me, context: '#' + name });
+      const said = (name, m, thread) => ({ kind: 'message', id: `message:${name}:${m.id}`, key: m.id, channel: name, thread, title: m.who, text: plain(m.text), body: m.text, at: m.at || sentAt(m.hm), mine: m.who === T.me, context: (channels[name].dm ? '' : '#') + name });
       const messages = Object.entries(channels).flatMap(([name, c]) => c.messages.flatMap((m) => [said(name, m), ...m.thread.map((reply) => said(name, reply, m.id))]));
       return [...chats, ...theirs, ...(T.has('Notes') ? notes : []), ...(T.has('Channels') ? messages : [])];
     }
@@ -337,13 +345,14 @@ ${list && html`<div data-sub-list class="${MENU} w-52 max-h-64 overflow-y-auto s
 ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-base-500 dark:text-base-400"><p>${d.q ? 'No matches found' : 'Nothing here yet'}</p><p class="mt-1 text-[0.6875rem]">Try another word or broaden your filters.</p>${(d.kind !== 'all' || d.sharing !== 'all' || d.scope) && html`<button type="button" class="mt-2 underline underline-offset-2" data-do="resetSearch">Clear filters</button>`}</div>`}`);
       drawPick();
     }
-    // The chat as it looks for someone who can only read it
-    function chatPreview(hit) {
-      const box = T.el(T.raw(`<div>${window.__tdpChats[hit.key]?.html || ''}</div>`));
+    // The chat as it looks for someone who can only read it. T.chatPreview(key) is the part without its title
+    function chatPreview(hit) { return html`<div class="truncate px-3 pb-1 text-[0.8125rem] font-normal">${hit.title}</div>${T.chatPreview(hit.key)}`; }
+    T.chatPreview = (key) => {
+      const box = T.el(T.raw(`<div>${window.__tdpChats[key]?.html || ''}</div>`));
       box.querySelectorAll('.branch[hidden], .followups-wrap, .hover-reveal:not(time)').forEach((e) => e.remove());
       box.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
-      return html`<div class="truncate px-3 pb-1 text-[0.8125rem] font-normal">${hit.title}</div><div class="chat-preview min-h-0 flex-1 overflow-y-auto scrollbar-hover @container" data-end tabindex="0" role="group" aria-label="Chat preview"><div inert class="flex flex-col w-full pt-2 pb-0 [&_.message-listitem]:!mb-1 [&_.message-listitem]:!max-w-none [&_.message-listitem]:!px-3 [&_.markdown-prose]:!text-xs [&_.markdown-prose]:!leading-snug [&_.text-sm]:!text-xs [&_.rounded-3xl]:!rounded-2xl [&_.chat-user_.rounded-3xl]:!bg-base-50 dark:[&_.chat-user_.rounded-3xl]:!bg-base-800 [&_.px-4]:!px-3 [&_.font-medium]:!font-normal">${T.raw(box.innerHTML)}</div></div>`;
-    }
+      return html`<div class="chat-preview min-h-0 flex-1 overflow-y-auto scrollbar-hover @container" data-end tabindex="0" role="group" aria-label="Chat preview"><div inert class="flex flex-col w-full pt-2 pb-0 [&_.message-listitem]:!mb-1 [&_.message-listitem]:!max-w-none [&_.message-listitem]:!px-3 [&_.markdown-prose]:!text-xs [&_.markdown-prose]:!leading-snug [&_.text-sm]:!text-xs [&_.rounded-3xl]:!rounded-2xl [&_.chat-user_.rounded-3xl]:!bg-base-50 dark:[&_.chat-user_.rounded-3xl]:!bg-base-800 [&_.px-4]:!px-3 [&_.font-medium]:!font-normal">${T.raw(box.innerHTML)}</div></div>`;
+    };
     // A note's checklist as chat/Messages/Markdown/MarkdownTokens.svelte draws one
     function asMarkdown(body) {
       const box = T.el(T.raw(`<div>${body}</div>`));
@@ -572,11 +581,16 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
     const PROMPT = 'Leave empty to use the default prompt, or enter a custom prompt';
     const ROWS = {};
     const isSwitch = (row) => ['switch', 'cycle', 'fold', 'picks'].includes(row.type);
+    // T.settingNow('a:Features', 'Notes'): what a setting is now, or undefined where there is none of that name
+    T.settingNow = (page, label) => { const row = ROWS[page].find((it) => (it.label || '').replace(/ Experimental$/, '') === label); return row && valueOf(row, valuesOf(page)); };
     const valueOf = (row, values) => (row.key in values ? values[row.key] : row.value);
     const foldName = (row) => row.page + '/' + row.key;
     const isOn = (row, values) => (row.type === 'fold' ? S.folds.includes(foldName(row)) : row.type === 'cycle' ? valueOf(row, values) !== row.value : row.type === 'picks' ? valueOf(row, values).length > 0 : valueOf(row, values));
     // What another setting has to say about a row
     const said = (page, label) => valueOf(ROWS[page].find((row) => row.label === label), valuesOf(page));
+    // The same for other parts, with the label as TABLE has it: T.setting('a:Features', 'Tool Call Labels')
+    T.setting = said;
+    T.settingKey = (page, label) => ROWS[page].find((row) => row.label === label).key;
     const FEATURE = (label) => said('a:System Model', label);
     const NEEDS = {
       'p:Preferences/Title Auto-Generation': () => FEATURE('Title Generation'),
@@ -1060,7 +1074,18 @@ ${inner('me:Features', 'Features', 'Choose which features are available for this
     const goes = (where, text) => html`<button type="button" class="focus-ring inline cursor-pointer rounded text-base-800 underline underline-offset-2 dark:text-base-200" data-do="${where}">${text}</button>`;
     const BLOCKS = {
       profile: () => html`<div><div class="w-full h-20 rounded-xl bg-base-100 dark:bg-base-850 [mask-image:linear-gradient(to_bottom,black_15%,rgba(0,0,0,0.65)_40%,transparent_85%)]"></div><div class="relative flex min-w-0 flex-wrap items-center justify-between gap-x-3 px-3 -mt-9"><div class="mb-2 flex items-center gap-4"><span class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full text-base ring-1 ring-inset ring-base-200 dark:ring-base-0/10">${T.avatar(T.me, 'size-10')}${S.face && html`<span class="absolute text-white">${T.initials()}</span>`}</span><div class="flex flex-col gap-1"><span class="${NAME}" data-me>${T.me}</span><div class="flex flex-wrap items-center gap-2 text-[0.6875rem]">${button('noFiles', 'Upload Photo', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:', 'Remove', PHOTO)}<span class="text-base-300 dark:text-base-700">·</span>${button('face:initials', 'Initials', PHOTO)}</div></div></div><button type="button" class="flex items-center gap-1.5 rounded-md px-1 py-1 text-xs font-normal text-base-500 transition hover:text-base-700 dark:text-base-400 dark:hover:text-base-300" data-do="noFiles">${icon('plus', 'size-3')}Add banner</button></div></div>`,
-      memories: () => html`<div><div class="mb-1 flex items-center justify-between"><div class="${NAME}">Saved Memories <span class="ms-1 text-base-500 dark:text-base-400">${S.lists.memories.length}</span></div>${iconButton('memoryMenu', 'Actions', 'more', ROUND)}</div>${S.lists.memories.length ? html`<ul class="flex min-w-0 flex-col">${S.lists.memories.map((it, i) => html`<li class="group flex min-w-0 items-center rounded-lg hover:bg-base-50/60 dark:hover:bg-base-0/[0.03]"><button type="button" class="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-start" title="${it.v.Memory}" data-do="edit:memories:${i}">${icon('document', 'size-3.5 shrink-0 text-base-400')}<span class="flex-1 truncate ${NAME}">${it.v.Memory}</span>${it.v.Type && html`<span class="${NOTE}">${it.v.Type}</span>`}</button>${iconButton('edit:memories:' + i, 'Edit', 'edit')}${iconButton('dropMemory:' + i, 'Delete', 'trash')}</li>`)}</ul>` : html`<div class="min-h-16 ${NOTE}">Memories accessible by LLMs will be shown here.</div>`}</div>`,
+      // Personalization.svelte and MemoryList.svelte: the latest first, in folders by their path
+      memories() {
+        const all = S.lists.memories, found = all.map((it, i) => ({ it, i })).filter(({ it }) => typed([it.v.Memory, it.v.Path, it.v.Type].join(' '))).sort((a, b) => (a.it.days ?? -1) - (b.it.days ?? -1)), tree = { groups: {}, rows: [], n: 0 };
+        found.forEach((one) => { let at = tree; for (const name of (one.it.v.Path || '').split('/').map((part) => part.trim()).filter(Boolean)) { at = at.groups[name] ||= { groups: {}, rows: [], n: 0 }; at.n++; } at.rows.push(one); });
+        const inset = (depth) => `margin-inline-start: ${4 + depth * 16}px`, line = 'flex w-full items-center rounded-xl text-start transition-colors duration-75 hover:bg-base-50 dark:hover:bg-base-0/5';
+        const show = (at, depth, path) => html`${Object.keys(at.groups).sort((a, b) => a.localeCompare(b)).map((name) => {
+          const key = path + '/' + name, isOpen = !!S.q || !S.folds.includes('memories:' + key);
+          return html`<li class="min-w-0"><button type="button" class="${line}" aria-expanded="${String(isOpen)}" data-do="fold:memories:${key}"><span class="me-1.5 flex w-3 shrink-0 justify-center text-base-400 dark:text-base-600" style="${inset(depth)}">${chevron}</span><span class="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pe-2">${T.icon('mc-folder', 'size-3.5 shrink-0 text-base-500 dark:text-base-400')}<span class="flex-1 truncate ${NAME}">${name}</span><span class="shrink-0 text-xs text-base-400">${at.groups[name].n}</span></span></button>${isOpen && html`<ul class="flex flex-col">${show(at.groups[name], depth + 1, key)}</ul>`}</li>`;
+        })}${at.rows.map(({ it, i }) => html`<li class="group min-w-0"><div class="${line}"><span class="me-1.5 w-3 shrink-0" style="${inset(depth)}"></span><button type="button" class="flex min-w-0 flex-1 items-center gap-1.5 py-1.5 pe-2 text-start" title="${it.v.Memory}" data-do="edit:memories:${i}">${icon('document', 'size-3.5 shrink-0 text-base-400 dark:text-base-500')}<span class="flex-1 truncate ${NAME}">${it.v.Memory.split('\n')[0]}</span></button><div class="me-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 max-md:opacity-100">${iconButton('edit:memories:' + i, 'Edit', 'edit')}${iconButton('dropMemory:' + i, 'Delete', 'trash')}</div></div></li>`)}`;
+        const menu = iconButton('memoryMenu', 'Actions', 'more', ROUND);
+        return html`<div><div class="mb-1 flex items-center"><div class="${NAME}">Saved Memories <span class="ms-1 text-base-500 dark:text-base-400">${all.length}</span></div></div>${all.length ? searchRow('Search Memories', menu) : html`<div class="flex justify-end">${menu}</div>`}${found.length ? html`<ul class="flex min-w-0 flex-col">${show(tree, 0, '')}</ul>` : html`<div class="min-h-16 ${NOTE}">${all.length ? 'No results found' : 'Memories accessible by LLMs will be shown here.'}</div>`}</div>`;
+      },
       version: () => html`<div class="${NAME}">Version<div class="mt-1">v0.14.3</div></div><div class="${NAME}">Help<div class="mt-1 ${NOTE}">Discover how to use Open WebUI and seek support from the community.</div></div><div class="${NAME}">License<div class="mt-1 ${NOTE}">Upgrade to a licensed plan for enhanced capabilities, including custom theming and branding, and dedicated support.</div></div>`,
       locked: () => html`<div class="rounded-lg bg-yellow-500/10 px-2 py-1.5 text-[0.6875rem] text-yellow-700 dark:text-yellow-200">These settings are read from environment variables and cannot be edited here while ENABLE_OAUTH_PERSISTENT_CONFIG is disabled.</div>`,
       system: () => html`<div class="${NAME}">System Model<div class="mt-1 ${NOTE}">Choose fallback models for system background tasks. Current Model follows the active chat model.</div></div>`,
@@ -1075,7 +1100,7 @@ ${inner('me:Features', 'Features', 'Choose which features are available for this
       connections: () => html`<div class="flex flex-col gap-2">${searchRow('Search', html`${filterButton('wireFilter', S.wires)}${iconButton('add:connections', 'Add Connection', 'plus', ROUND)}`)}${wiresNow().map(([it, i]) => itemRow('connections', it, i))}${!wiresNow().length && none('No connections found')}</div>`,
       ...Object.fromEntries(['webhooks', 'connectors', 'machines', 'sources', 'images', 'videos', 'variables', 'targets'].map((name) => [name, () => listBlock(name)])),
       routers: () => html`<div class="flex items-center gap-1"><div class="min-w-0 flex-1">${inner('models:Routers', 'Router Models', LISTS.routers.about, '', () => (S.lists.routers.length ? S.lists.routers.map((it, i) => itemRow('routers', it, i)) : html`<div class="py-1 ${NOTE}">${LISTS.routers.none}</div>`))}</div>${iconButton('add:routers', 'Add Router Model', 'plus', PLUS)}</div>`,
-      apps: () => html`<div><div class="mb-1 flex items-center justify-between"><div class="${NAME}" data-tip="Connect external apps to Open WebUI.">Connected apps ${badge}</div>${iconButton('noServer', 'Add app', 'plus', PLUS)}</div><p class="${NOTE}">No apps connected.</p></div>`,
+      apps: () => (T.apps ? T.apps.block() : ''),
       taskParams: () => html`<div data-params-of="tasks">${T.params(S.params.tasks ||= {}, 'grid')}</div>`,
       myParams: () => html`<div data-params-of="me">${T.params(S.params.me, 'grid')}</div>`,
       password: () => html`<div class="flex flex-col gap-2">${['Current', 'New', 'Confirm'].map((name) => html`<div><div class="${NAME}">${name} Password</div><input type="password" autocomplete="off" class="mt-1 h-7 w-full ${FIELD}" data-password="${name}" aria-label="${name} Password" placeholder="${name === 'Confirm' ? 'Confirm' : 'Enter'} your ${name === 'Current' ? 'current' : 'new'} password"></div>`)}<div class="flex justify-end">${button('updatePassword', 'Update password', SECOND)}</div></div>`,
@@ -1205,6 +1230,12 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
     }
     // The buttons in the rows of TABLE, by the row's name. The others would open or save a file
     const BUTTONS = {
+      'Export Chats': () => T.exports.all(),
+      'All Chats': () => T.exports.everybody(),
+      Users: () => T.exports.users(),
+      'Export Config': () => T.exports.config(),
+      'Import Chats': () => T.exports.noImport(),
+      'Import Config': () => T.exports.noImport(),
       'Shared Chats': () => open({ type: 'shared', q: '' }),
       'Manage Files': () => open({ type: 'files', q: '', picked: [] }),
       'Vector Database': () => open({ type: 'vectors', q: '' }),
@@ -1253,7 +1284,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
         if (list === 'size') { S.size = draft; T.closeModal(); return; }
         if (missing(S.dialog)) return;
         const on = S.dialog.on !== false;
-        if (i === null) S.lists[list].push({ on, v: draft }); else Object.assign(S.lists[list][i], { v: draft, on });
+        if (i === null) S.lists[list].push({ on, v: draft }); else Object.assign(S.lists[list][i], { v: draft, on }, list === 'memories' && { days: 0 });
         T.closeModal();
         repaint();
         const says = (i === null && f.made) || (draft.type === 'Ollama' ? 'Ollama API settings updated' : f.saved);
@@ -1277,7 +1308,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       dropMemory: (i) => T.confirm('Delete Memory?', SURE, () => { S.lists.memories.splice(i, 1); repaint(); T.toast(LISTS.memories.deleted); }, null, 'Delete'),
 
       openChat: (key) => leave(() => T.chat(key)),
-      archiveMenu: (_, hit) => T.menu(hit, [{ label: 'Unarchive All Archived Chats', icon: 'undo', run: () => T.confirm('Confirm your action', 'Are you sure you want to unarchive all archived chats?', () => { chatRows().forEach((row) => row.removeAttribute('data-archived')); sideChanged(); repaint(); T.toast('All chats have been unarchived.'); }) }, { label: 'Export All Archived Chats', icon: 'download', run: T.noFiles }]),
+      archiveMenu: (_, hit) => T.menu(hit, [{ label: 'Unarchive All Archived Chats', icon: 'undo', run: () => T.confirm('Confirm your action', 'Are you sure you want to unarchive all archived chats?', () => { chatRows().forEach((row) => row.removeAttribute('data-archived')); sideChanged(); repaint(); T.toast('All chats have been unarchived.'); }) }, { label: 'Export All Archived Chats', icon: 'download', run: () => T.exports.archived() }]),
       unarchive(key) { chatOf(key).removeAttribute('data-archived'); sideChanged(); repaint(); T.toast('Chat unarchived.'); },
       deleteChat: (key) => T.confirm('Confirm your action', SURE, () => { chatOf(key).remove(); delete S.shared[key]; sideChanged(); repaint(); }),
       unshare: (key) => ask('Confirm your action', SURE, () => { delete S.shared[key]; BUTTONS['Shared Chats'](); T.toast('Chat unshared successfully.'); }, 'Unshare Chat'),
@@ -1291,7 +1322,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
           BUTTONS['Manage Files']();
           T.toast(`${names.length} deleted, 0 failed, 0 not processed.`);
         }, 'Delete');
-        T.menu(hit, [{ label: 'Download', icon: 'download', run: T.noFiles }, { label: 'Delete', icon: 'trash', run: remove }]);
+        T.menu(hit, [{ label: 'Download', icon: 'download', run: () => T.toast('In this preview a file is only a name and a size', 'error') }, { label: 'Delete', icon: 'trash', run: remove }]);
       },
       collection(id) { Object.assign(S.dialog, { id, q: '', chunk: '' }); repaint(); },
       chunk(name) { S.dialog.chunk = name; repaint(); },
@@ -1346,7 +1377,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       },
       withPicked(label) {
         const [, change] = WITH_PICKED[label];
-        if (label === 'Export') return T.noFiles();
+        if (label === 'Export') return T.exportModels(modelsNow().filter((it) => chosenOnes.includes(it.id)));
         if (change) chosenOnes.map(model).filter(Boolean).forEach((it) => ('open' in change ? setOpen(it, change.open) : changeModel(it, change)));
         if (!change) chosenOnes = [];
         repaint();
@@ -1366,7 +1397,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
       },
       modelOn(id, hit) { changeModel(model(id), { on: T.flip(hit) }); repaint(); },
       modelsMenu: (_, hit) => T.menu(hit, [
-        { label: 'Import', icon: 'file-in', run: T.noFiles }, { label: 'Export', icon: 'download', run: T.noFiles }, { label: 'Manage', icon: 'wrench', run: () => DO.noServer() },
+        { label: 'Import', icon: 'file-in', run: () => T.exports.noImport() }, { label: 'Export', icon: 'download', run: () => T.exportModels(modelsNow()) }, { label: 'Manage', icon: 'wrench', run: () => DO.noServer() },
         { label: 'Reset', icon: 'trash', run: () => T.confirm('Reset All Models', 'This will delete all models including custom models and cannot be undone.', () => { S.values.models = {}; workspace.models.length = 0; S.order = []; S.sorting = null; window.dispatchEvent(new Event('tdp:models')); repaint(); T.toast('All models deleted successfully'); }) }, '-',
         { label: 'Enable All', icon: 'check-circle', run: () => changeModels({ on: true }) }, { label: 'Disable All', icon: 'minus', run: () => changeModels({ on: false }) }, '-',
         { label: 'Show All', icon: 'eye', run: () => changeModels({ hidden: false }, 'All models are now visible') }, { label: 'Hide All', icon: 'eye-off', run: () => changeModels({ hidden: true }, 'All models are now hidden') }]),
@@ -1387,7 +1418,7 @@ ${it ? chunks.map((file, i) => html`<button type="button" aria-pressed="${String
           { label: isOpen ? 'Make Private' : 'Make Public', icon: isOpen ? 'lock' : 'globe', run() { setOpen(it, !isOpen); repaint(); T.toast(`Model is now ${isOpen ? 'private' : 'public'}`); } },
           ...(it.connected ? [] : [{ label: it.pinned ? 'Hide from Sidebar' : 'Keep in Sidebar', icon: it.pinned ? 'p-unpin' : 'pin', run() { changeModel(it, { pinned: !it.pinned }); repaint(); } }]),
           { label: 'Copy Link', icon: 'link', run: () => T.copy('/?model=' + id, 'Copied link to clipboard') },
-          ...(it.on ? [{ label: 'Clone', icon: 'copy', run: () => cloneModel(it) }] : []), { label: 'Export', icon: 'download', run: T.noFiles }]);
+          ...(it.on ? [{ label: 'Clone', icon: 'copy', run: () => cloneModel(it) }] : []), { label: 'Export', icon: 'download', run: () => T.exportModels([it], it.id) }]);
       },
 
       save(name) {
@@ -1614,9 +1645,9 @@ Stylized PDF Export ~ + ~ Use styled formatting when exporting chats to PDF.
 Floating Quick Actions ~ + (Manage) ~ Show the floating quick-action toolbar in chat.
 # Input
 Enter Key Behavior ~ (Enter to Send / Ctrl+Enter to Send) ~ Choose whether Enter sends immediately or uses Ctrl+Enter.
-Show Input Selections ~ - ~ Show selected tools, skills, filters, and capabilities beside the + menu. Hiding them preserves your selections.
+Show Input Selections ~ + ~ Show selected tools, skills, filters, and capabilities beside the + menu. Hiding them preserves your selections.
 Rich Text Input for Chat ~ + ~ Use the rich composer instead of a plain textarea.
->Show Formatting Toolbar ~ - ~ Show formatting controls in the rich text composer.
+>Show Formatting Toolbar ~ + ~ Show formatting controls in the rich text composer.
 >Insert Prompt as Rich Text ~ - ~ Paste inserted prompts as rich text when possible.
 Paste Large Text as File ~ - ~ Convert long pasted text into a file attachment.
 # Previews
@@ -1733,8 +1764,8 @@ LDAP ~ - ~ Allow users to authenticate with an LDAP directory.
 {locked}
 OAuth / OIDC ~ + ~ Allow users to authenticate with an OAuth / OIDC provider.
 Provider Name ~ "SSO ? SSO ~ Display name shown for the OAuth provider.
-Provider URL ~ " ? https://accounts.google.com/.well-known/openid-configuration ~ OpenID discovery URL for this provider.
-Client ID ~ " ? Enter Client ID ~ OAuth client identifier from the provider.
+Provider URL ~ "https://login.example.com/.well-known/openid-configuration ? https://accounts.google.com/.well-known/openid-configuration ~ OpenID discovery URL for this provider.
+Client ID ~ "open-webui ? Enter Client ID ~ OAuth client identifier from the provider.
 Client Secret ~ ' ? Enter Client Secret ~ OAuth client secret from the provider.
 Redirect URI ~ " ? Enter Redirect URI ~ Callback URI registered with the provider.
 Scopes ~ "openid email profile ? openid email profile ~ OAuth scopes requested during sign-in.
@@ -1761,7 +1792,7 @@ Update Picture ~ - ~ Refresh the profile picture from OAuth on sign-in.
 # Features
 Notes ~ + ~ Allow users to create and manage notes.
 Channels ~ + ~ Allow users to use channels for shared conversations.
->Encrypted channels ~ - ~ Allow temporary end-to-end encrypted chats in direct messages and private groups. Messages are not saved.
+>Encrypted channels ~ + ~ Allow temporary end-to-end encrypted chats in direct messages and private groups. Messages are not saved.
 >Model Response Mode ~ [Thread | Channel] ~ Choose where model responses to root-level channel mentions are posted.
 Teams ~ + ~ Allow users to form teams and share items with them.
 Tasks ~ + ~ Allow users to track work as tasks in folders and hand it to models and agents.
@@ -1775,7 +1806,7 @@ Calendar ~ + ~ Allow users to access calendar features.
 Automations ~ + ~ Allow users to create and run automations.
 >Automation Webhooks ~ + ~ Allow automations to be started by a webhook URL. Anyone with the URL can start the automation and send it text.
 >Automation Code Timeout ~ #30 ~ Seconds a code automation may run each time, not counting time spent waiting on tools. A scheduled run also stops before its next run is due.
-Apps ~ - ~ Allow admins to connect external apps to Open WebUI.
+Apps ~ + ~ Allow admins to connect external apps to Open WebUI.
 Tether ~ + ~ Allow users to connect their computers with the Tether desktop app.
 # Chats
 Folders ~ + ~ Allow users to organize chats into folders.
@@ -1800,12 +1831,12 @@ User Webhooks ~ - ~ Allow users to configure webhooks from their account.
 Tool Output Limit ~ #100000 ? No limit ~ Maximum characters of a tool result sent to the model. Longer results are cut off. With a machine connected, results from tools outside it are saved there in full. Leave empty for no limit.
 Tool Sandbox ~ - ~ Run workspace tools in a sandbox instead of the server process. Sandboxed tools can import only standard modules and reach the network through http_request, so tools that import other packages stop working.
 >Sandbox Engine ~ [Monty] ~ Where sandboxed tools run. Monty runs each call in a separate worker process with no file or network access of its own.
-Tool Call Labels ~ - ~ Ask the model to include short labels for running and completed tool calls.
+Tool Call Labels ~ + ~ Ask the model to include short labels for running and completed tool calls.
 Programmatic Tool Calling Experimental ~ - ~ Let the model write a short program that calls its tools, so only the program's output returns to the chat. Saves tokens and model calls when a task needs many tool calls.
 >Program Timeout (seconds) ~ #30 ~ Seconds a program may run, not counting time spent waiting on tools.
 Visualization Prompt ~ = ? $prompt ~ Tool description sent to the model for the Visualizations built-in tool. Controls when and how it draws. Leave empty to use the default.
-Tool Permissions Experimental ~ - ~ Show tool permission choices in the chat input menu.
->Auto permissions ~ - ~ Enable Auto and use it by default when no permission mode is selected. Existing explicit choices are preserved.
+Tool Permissions Experimental ~ + ~ Show tool permission choices in the chat input menu.
+>Auto permissions ~ + ~ Enable Auto and use it by default when no permission mode is selected. Existing explicit choices are preserved.
 >>Engine ~ [Default | Decisions API]
 >>|Decisions API|API Base URL ~ "https://api.openai.com/v1 ? https://api.openai.com/v1
 >>|Decisions API|API Key ~ ' ? API Key
@@ -1826,7 +1857,7 @@ Tool Search Experimental ~ - ~ Leave large tool definitions out of the request a
 >Deferral Threshold (characters) ~ #400 ~ Tools whose definition is longer than this many characters are deferred.
 >Always Loaded Tools ~ " ? e.g. jira_create_issue, github_* ~ Comma-separated tool names or glob patterns that are never deferred.
 # Skills
-Load selected skills on demand ~ - ~ Load selected and model-attached skills when needed instead of including instructions upfront. Explicit skill mentions still load immediately. Requires built-in skill tools; otherwise instructions load upfront.
+Load selected skills on demand ~ + ~ Load selected and model-attached skills when needed instead of including instructions upfront. Explicit skill mentions still load immediately. Requires built-in skill tools; otherwise instructions load upfront.
 Skill Read Limit ~ # ? Default ~ Maximum characters per skill read. Longer instructions open as a preview. Leave empty to use the default.
 Skill Preview Length ~ # ? Default ~ Characters shown when instructions exceed the read limit. Cannot exceed that limit. Leave empty to use the default.
 == a:System Model
@@ -1852,7 +1883,7 @@ Web Search Query Generation ~ + ~ Rewrite user requests into web-search queries.
 Query Generation Model ~ [Default | $models] ~ $system
 Query Generation Prompt ~ = ? $prompt ~ Shared prompt for retrieval and web-search query rewriting.
 # Input
-Autocomplete Generation ~ - ~ Suggest completions while users type chat messages.
+Autocomplete Generation ~ + ~ Suggest completions while users type chat messages.
 >Autocomplete Generation Model ~ [Default | $models] ~ $system
 >Autocomplete Generation Input Max Length ~ #-1 ? -1 for no limit, or a positive integer for a specific limit ~ Limit how much draft text is sent for suggestion generation.
 >Autocomplete Generation Prompt ~ = ? $prompt ~ Guides inline completions while users type a message.

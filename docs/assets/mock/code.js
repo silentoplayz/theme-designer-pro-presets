@@ -378,7 +378,7 @@ window.TDPMock.add({
           o.onLoad?.(made.field.value);
         }, () => {
           if (!wait.isConnected) return;
-          T.fill(host, html`<div class="p-4 text-xs"><p role="alert">GitHub didn’t answer, so the code isn’t here yet.</p><button type="button" class="mt-2">Try again</button></div>`);
+          T.fill(host, html`<div class="p-4 text-xs"><p role="alert">GitHub didn’t answer, so the code isn’t here yet.</p>${/^https:/.test(o.source) && html`<p class="mt-1 break-all">It is at ${o.source}</p>`}<button type="button" class="mt-2">Try again</button></div>`);
           host.querySelector('button').addEventListener('click', load);
         });
       }

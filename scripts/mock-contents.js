@@ -130,18 +130,27 @@ for path in sys.argv[1:]:
     out[path] = found
 print(json.dumps(out))
 `;
+// One by somebody else is a file <id>.json: what it says about itself, who made it, and the address of its code,
+// which stays there too
+const byOthers = (dir, id) => { const file = path.join(DIR, dir, id + '.json'); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null; };
 function plugins(dir) {
   const [made] = parse(read(dir, '_about.md') + '\n', `${dir}/_about.md`);
-  const files = Object.keys(made).map((id) => [id, FROM_REPO[id] || path.relative(ROOT, path.join(DIR, dir, id + '.py'))]);
+  const files = Object.keys(made).filter((id) => !byOthers(dir, id)).map((id) => [id, FROM_REPO[id] || path.relative(ROOT, path.join(DIR, dir, id + '.py'))]);
   for (const name of list(dir, '.py')) if (!made[base(name)]) problems.push(`${dir}/${name}: isn't in _about.md`);
   const valves = JSON.parse(execFileSync('python3', ['-c', VALVES, ...files.map(([, file]) => file)], { cwd: ROOT, encoding: 'utf8' }));
-  return files.map(([id, file]) => {
+  const own = files.map(([id, file]) => {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, ''), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
     need(head, ['title', 'version', 'description'], file);
     const [about, access] = made[id].split(' | '), [by, age, type] = split(about);
     return { id, name: head.title, owner: person(by, file), minutes: minutes(age, file), about: head.description, version: head.version, valves: valves[file],
       ...(dir === 'tools' && { access: accessOf(access, file, by) }), ...(type && { type }), ...(head.funding_url && { funding: head.funding_url }), ...(FROM_REPO[id] ? { source: file } : { text }) };
   });
+  const others = Object.keys(made).map((id) => [id, byOthers(dir, id)]).filter(([, it]) => it).map(([id, it]) => {
+    const where = `${dir}/${id}.json`, [by, age, type] = split(made[id]);
+    need(it, ['title', 'author', 'license', 'version', 'description', 'home', 'source'], where);
+    return { id, name: it.title, owner: person(by, where), minutes: minutes(age, where), about: it.description, version: it.version, valves: it.valves, type, author: it.author, license: it.license, home: it.home, source: it.source };
+  });
+  return [...own, ...others];
 }
 const tools = plugins('tools'), functions = plugins('functions');
 
@@ -264,6 +273,18 @@ const comments = list('comments', '.md').map((name) => {
   return { kind, id, list: said };
 }).filter(Boolean);
 
+// ── What Open WebUI remembers about the visitor ──
+
+// '## People' is a path, as the page shows them in folders, and '- context, 12d: text' one memory in it
+const memories = [];
+let path1 = '';
+for (const line of read('memories.md').split('\n').filter(Boolean)) {
+  const [, folder] = /^## (.+)$/.exec(line) || [], [, type, age, text] = /^- (user|context), (\d+)d: (.+)$/.exec(line) || [];
+  if (folder) path1 = folder;
+  else if (!text) problems.push(`memories.md: can't read "${line}"`);
+  else memories.push({ type, path: path1, days: Number(age), text });
+}
+
 // ── What is on the machines ──
 
 // machines/<name>/ is what its file browser shows. A document, such as plan.docx.md, is written in Markdown: a .xlsx as a
@@ -306,7 +327,7 @@ const pictures = Object.fromEntries(list('pictures', '.svg').map((name) => {
   if (svg.length > 12000) problems.push(`pictures/${name}: ${svg.length} characters, and every page of the mock carries it`);
   return [base(name), 'data:image/svg+xml,' + encodeURIComponent(svg)];
 }));
-const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, shared, tasks, teams, comments, machines, themes: {} };
+const contents = { pictures, notes, canvases, artifacts, workspace: { models, knowledge, prompts, skills, tools }, functions, channels, folders, chats, shared, tasks, teams, comments, memories, machines, themes: {} };
 const known = {
   notes: [...BUILT_IN.notes, ...notes.map((it) => it.id)], canvases: canvases.map((it) => it.id), artifacts: artifacts.map((it) => it.id),
   channels: [...BUILT_IN.channels, ...channels.map((it) => it.name)], chats: [...BUILT_IN.chats, ...chats.map((it) => it.key)], tasks: tasks.map((it) => it.id), teams: teams.map((it) => it.id),
@@ -345,7 +366,7 @@ if (problems.length) {
   process.exit(1);
 }
 const text = `// Written by scripts/mock-contents.js out of the files in contents/. Change those, then run it again\nwindow.TDPMock.contents = ${JSON.stringify(contents, null, 1)};\n`;
-const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, shared, tasks, teams, comments, machines].reduce((sum, it) => sum + it.length, 0);
+const count = [notes, canvases, artifacts, models, knowledge, prompts, skills, tools, functions, channels, folders, chats, shared, tasks, teams, comments, memories, machines].reduce((sum, it) => sum + it.length, 0);
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text) { console.error('❌ docs/assets/mock/contents.js is older than the files in contents/, the event function or the Launcher. Run: node scripts/mock-contents.js'); process.exit(1); }
   console.log(`✅ The mock's contents: ${count} items, and every link in them arrives`);

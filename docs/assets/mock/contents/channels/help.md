@@ -89,6 +89,21 @@ Before tomorrow's update: is there a backup of the themes?
 **Export All Backups** is saved, and a copy of the whole folder too, because the export leaves out uploaded pictures. The steps are in [Backups](/notes/backup).
 + 🙏 2
 
+## Amara Okafor, 31d 09:14
+Can I stop the animation without a theme of my own? It's only today, I have a headache.
+### Priya Nair, 31d 09:17
+Tell your system to reduce motion. Most animations of the gallery hold still or slow down then, and tomorrow you switch it back.
+### Amara Okafor, 31d 09:21
+It stands still. Thank you!
+
+## Sofia Rossi, 12d 13:48
+My picture has the wrong colors after the upload. Greener.
+### Mia Chen, 12d 13:55
+Is it saved in sRGB? A photo from a phone often has a wider profile, and some programs drop it when they save.
+### Sofia Rossi, 12d 14:10
+That was it. Exported as sRGB, and the hill is a hill again.
++ 👍 2 mine
+
 ## Priya Nair, 10d 15:12
 New here: ask **Theme Support** in the model list first. It has our handbook.
 
