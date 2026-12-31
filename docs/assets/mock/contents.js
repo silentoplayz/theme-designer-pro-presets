@@ -3430,7 +3430,7 @@ window.TDPMock.contents = {
      "title": "Auto Sync",
      "type": "bool",
      "default": true,
-     "about": "Skip the dialogs that ask what to copy. The designer's Sync button then copies everything to the other modes at once, and a click on a theme in the gallery applies it at once: to every mode while the 'Sync All' switch in the footer is on, else only to the mode on screen.\n\n---\n\n#### 🔒 Security"
+     "about": "Skip the dialogs that ask what to copy. The designer's Sync button then copies everything to the other modes at once, and a click on a theme in the gallery applies it at once: to every mode while the 'Themes on both modes' switch in the footer is on, as it is at first, else only to the mode on screen.\n\n---\n\n#### 🔒 Security"
     },
     {
      "key": "enable_canvas_api_access",

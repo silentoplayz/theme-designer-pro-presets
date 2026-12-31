@@ -102,6 +102,8 @@ BASE_URL=http://127.0.0.1:3000 node tests/event-function/e2e.js
 docker stop tdp-tests
 ```
 
+The whole suite takes about 45 minutes. `PART=2/6` runs every sixth test from the second on, so six containers with a part each are done in a sixth of the time.
+
 They need Google Chrome installed. `ONLY=<pattern>` runs the tests whose names match, and `FUNCTION_FILE=<path>` tests another copy of the function. `TEST_BROWSER=firefox` runs them in Firefox instead, all but the six that need Chrome's DevTools or its clipboard permission. That needs the Firefox that belongs to your Playwright (`npx playwright-core install firefox`; before Playwright 1.65 its Firefox asks nothing when a page is reloaded, and one test fails for that). `PLAYWRIGHT_MODULE=<path>` picks another `playwright-core`. `WEBUI_SECRET_KEY` is the container's, `tests` when unset: the tests of chat themes sign them with it.
 
 ## Audit

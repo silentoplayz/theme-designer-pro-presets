@@ -532,7 +532,7 @@ class Valves(BaseModel):
     )
     auto_sync: bool = Field(
         default=True,
-        description="Skip the dialogs that ask what to copy. The designer's Sync button then copies everything to the other modes at once, and a click on a theme in the gallery applies it at once: to every mode while the 'Sync All' switch in the footer is on, else only to the mode on screen.\n\n---\n\n#### 🔒 Security",
+        description="Skip the dialogs that ask what to copy. The designer's Sync button then copies everything to the other modes at once, and a click on a theme in the gallery applies it at once: to every mode while the 'Themes on both modes' switch in the footer is on, as it is at first, else only to the mode on screen.\n\n---\n\n#### 🔒 Security",
     )
     # ── Security ──
     enable_canvas_api_access: bool = Field(
@@ -2775,7 +2775,8 @@ async def ask_consultant(ask: Ask):
     models = await models_for(ask)
     model, params = await model_to_ask(models, ask.valves)
     if not model:
-        return refuse(409, "No model to ask: set AI Consultant Model in this function's valves, or a System Model under Settings > System Model")
+        return refuse(409, "No model to ask: set AI Consultant Model in this function's valves, or a System Model under Settings > System Model"
+                      if user.role == "admin" else "The AI Consultant has no model to ask yet. An admin of this Open WebUI can choose one.")
     question = {
         "model": model,
         "messages": [{"role": "system", "content": CONSULTANT_PROMPT}, {"role": "user", "content": description}],
@@ -6750,6 +6751,9 @@ DESIGNER_STYLE = r"""/* What the designer page looks like. Each part has one pla
     --brings-gradient: #f9a8d4;
     --brings-overrides: #c4b5fd;
     --brings-link: #67e8f9;
+    --good-text: #22c55e;
+    --installed: #34d399;
+    --warning-text: #f87171;  /* on a panel, where --color-danger is too dark to read */
 
     --radius-md: 14px;
     --font-text: 'Inter', sans-serif;
@@ -6769,6 +6773,14 @@ body.light-mode {
     --border: #d4d4d8;
     --text-main: #18181b;
     --text-muted: #52525b;
+    --brings-css: #065f46;
+    --brings-canvas: #9a3412;
+    --brings-gradient: #9d174d;
+    --brings-overrides: #5b21b6;
+    --brings-link: #155e75;
+    --good-text: #166534;
+    --installed: #047857;
+    --warning-text: #b91c1c;
 }
 /* A washed-out Dark palette draws dark text on light panels, like Light */
 body.light-mode, body#tool-body.washed-out {
@@ -6797,13 +6809,27 @@ body {
     width: 100%; max-width: 1920px; min-height: 0; margin: 0 auto; padding: 20px 12px; overflow-x: hidden;
     overflow-y: auto;
 }
+/* Label and value stay in sight of each other. The galleries take all the room there is */
+.tab-content:not(#tab-themes) { width: 100%; max-width: 1400px; margin-inline: auto; }
 @media (max-width: 768px) { .content-area { padding: 12px; gap: 16px; } }
+/* In a low window, as on a phone held sideways or at 200%, the header, the tabs and
+   the footer would leave no room between them. There all of it scrolls */
+@media (max-height: 500px) {
+    .container { height: auto; min-height: 100vh; overflow: visible; }
+    .content-area { flex: none; overflow: visible; }
+}
 @media (max-width: 390px) { .content-area { padding: 8px; gap: 12px; } }
 
 
 /* ── Buttons, switches, sliders and fields ── */
 
 button, input, select, textarea { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+@media (pointer: coarse) {
+    .btn, #tool-body :is(.mode-btn, .header-json-btn, .tag-filter-option) { min-height: 34px; }
+    .btn-icon { width: 34px; height: 34px; min-width: 34px; }
+    input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
+    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
+}
 /* A button that looks like what is around it. It weighs nothing, so the
    control's own rules win wherever they set the same property */
 :where(.plain-button) {
@@ -6848,10 +6874,11 @@ body#tool-body.washed-out .btn-danger {
     cursor: pointer; transition: background 0.3s, border-color 0.3s;
 }
 #tool-body .cb-input {
-    border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 9px !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important; border-radius: 9px !important;
     background: rgba(255, 255, 255, 0.1) !important; box-shadow: none !important; backdrop-filter: none !important;
 }
-#tool-body.light-mode .cb-input { background: var(--lm-border-subtle) !important; border-color: var(--lm-shadow) !important; }
+#tool-body.light-mode .cb-input { background: var(--lm-border-subtle) !important; border-color: rgba(0, 0, 0, 0.5) !important; }
+#tool-body.light-mode .cb-input:not(:checked)::after, body.light-mode .draft-switch:not(.on)::after { background: #71717a; }
 #tool-body .cb-input:checked, #tool-body.light-mode .cb-input:checked {
     border-color: var(--accent) !important; background: var(--accent) !important;
 }
@@ -6903,10 +6930,10 @@ body.light-mode .gradient-type-pill.active { box-shadow: 0 4px 12px var(--lm-sha
 input[type="range"] { appearance: none; width: 100%; height: 6px; outline: none; }
 #tool-body input[type="range"] {
     border: none !important; border-radius: 3px !important;
-    background: #000 !important; box-shadow: none !important; backdrop-filter: none !important;
+    background: #7c7c85 !important; box-shadow: none !important; backdrop-filter: none !important;
 }
-#tool-body.light-mode input[type="range"] { background: var(--border) !important; }
-#tool-body.washed-out input[type="range"] { background: var(--lm-bg-hover) !important; }
+#tool-body.light-mode input[type="range"] { background: #85858f !important; }
+#tool-body.washed-out input[type="range"] { background: #85858f !important; }
 input[type="range"]::-webkit-slider-thumb {
     appearance: none; width: 16px; height: 16px; border: 3px solid var(--accent); border-radius: 50%;
     background: #fff; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
@@ -6969,6 +6996,7 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     margin-bottom: 24px;
     color: var(--text-muted); font-size: 0.95rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase;
 }
+.tab-content .section-title { color: color-mix(in srgb, var(--text-main) 80%, transparent); }  /* on the theme's own background */
 .section-title-bar { min-height: 28px; }
 @media (max-width: 768px) {
     .section-title { font-size: 0.8rem; letter-spacing: 1.5px; margin-bottom: 16px; }
@@ -6989,7 +7017,7 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
 
 /* Code blocks, styled like Open WebUI's */
 .code-container { display: flex; flex-direction: column; gap: 20px; height: 100%; }
-.code-container > .section-title { margin-bottom: 4px; }  /* the column's gap already spaces it */
+.code-container > .section-title { flex-shrink: 0; margin-bottom: 4px; }  /* the column's gap already spaces it */
 .owui-code-block {
     display: flex; flex-direction: column; flex: 1;
     overflow: hidden; border: none; border-radius: 12px;
@@ -7017,10 +7045,11 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     outline: none; background: transparent;
     color: #e4e4e7; font-family: var(--font-code); font-size: 0.75rem; line-height: 1.6; white-space: pre-wrap;
 }
+.editor-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 0.72rem; }
 .owui-line-numbers {
     flex-shrink: 0;
     min-width: 36px; padding: 16px 8px 16px 14px; overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.06);
-    color: rgba(255, 255, 255, 0.18); font-family: var(--font-code); font-size: 0.75rem; line-height: 1.6;
+    color: rgba(255, 255, 255, 0.55); font-family: var(--font-code); font-size: 0.75rem; line-height: 1.6;
     text-align: right; white-space: pre; pointer-events: none; user-select: none;
 }
 body.light-mode .owui-code-block {
@@ -7029,7 +7058,7 @@ body.light-mode .owui-code-block {
 body.light-mode .owui-code-header { background: var(--lm-bg-tint); border-bottom-color: var(--lm-border-subtle); }
 body.light-mode .owui-code-btn:hover { background: var(--lm-border-subtle); }
 body.light-mode .owui-code-block textarea { color: var(--text-main); }
-body.light-mode .owui-line-numbers { color: rgba(0, 0, 0, 0.18); border-right-color: var(--lm-border-subtle); }
+body.light-mode .owui-line-numbers { color: rgba(0, 0, 0, 0.6); border-right-color: var(--lm-border-subtle); }
 
 
 /* ── Header ── */
@@ -7048,12 +7077,12 @@ body.light-mode .owui-line-numbers { color: rgba(0, 0, 0, 0.18); border-right-co
 .inactive-badge {
     display: flex; align-items: center; gap: 6px;
     padding: 5px 12px; border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px;
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--color-danger); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    background: color-mix(in srgb, #ef4444 12%, var(--bg-surface));
+    color: var(--warning-text); font-size: 0.7rem; font-weight: 700;
     white-space: nowrap; transition: background 0.4s, border-color 0.4s, color 0.4s;
 }
-.inactive-badge.active { background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.25); color: var(--color-good); }
-.inactive-badge.draft { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: var(--color-draft); }
+.inactive-badge.active { background: color-mix(in srgb, #22c55e 12%, var(--bg-surface)); border-color: rgba(34, 197, 94, 0.25); color: var(--good-text); }
+.inactive-badge.draft { background: color-mix(in srgb, #f59e0b 12%, var(--bg-surface)); border-color: rgba(245, 158, 11, 0.25); color: var(--color-draft); }
 .inactive-badge .inactive-dot {
     flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--color-danger);
     transition: background 0.4s; animation: draft-pulse 1.5s ease-in-out infinite;
@@ -7194,7 +7223,7 @@ body.light-mode .ramp-block:hover { border-color: var(--lm-bg-hover); box-shadow
     flex: 0 0 auto; padding: 2px 8px; border-radius: 999px;
     font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
 }
-.contrast-ok { background: rgba(34, 197, 94, 0.15); color: var(--color-good); }
+.contrast-ok { background: rgba(34, 197, 94, 0.15); color: var(--good-text); }
 .contrast-warn { background: rgba(234, 179, 8, 0.16); color: var(--color-warn); }
 .contrast-bad { background: rgba(239, 68, 68, 0.15); color: var(--color-danger); }
 .contrast-note { margin-top: 2px; font-size: 0.6rem; line-height: 1.45; color: var(--text-muted); }
@@ -7203,6 +7232,7 @@ body.light-mode .ramp-block:hover { border-color: var(--lm-bg-hover); box-shadow
 .var-scroll { max-height: none; overflow-y: auto; padding-right: 8px; }
 .var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .accent-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 480px) { .var-grid.accent-grid { grid-template-columns: 1fr; } }
 .accents-in-app { width: fit-content; margin: 0 0 12px; }
 .accent-grid .var-item { flex-wrap: wrap; row-gap: 8px; }
 .accent-use { order: 1; flex-basis: 100%; color: var(--text-muted); font-size: 0.65rem; line-height: 1.4; }
@@ -7344,7 +7374,7 @@ body.light-mode .radial-xy-dot { border-color: rgba(0, 0, 0, 0.2); }
 .mesh-dot:active { cursor: grabbing; }
 body.light-mode .mesh-dot { border-color: rgba(0, 0, 0, 0.3); }
 body.light-mode .mesh-dot.selected { border-color: var(--accent); }
-.mesh-hint { margin-top: 6px; font-size: 0.58rem; text-align: center; color: var(--text-muted); opacity: 0.6; }
+.mesh-hint { margin-top: 6px; font-size: 0.72rem; text-align: center; color: var(--text-muted); }
 
 /* The lists of stops and of points */
 .gradient-stops-list, .mesh-stops-list { display: flex; flex-direction: column; gap: 8px; position: relative; }
@@ -7576,7 +7606,7 @@ body.light-mode .tag-filter-option:hover { background: rgba(0, 0, 0, 0.04); }
 .tag-filter-dot-context { background: #2dd4bf; }
 
 .empty-state, .empty-state-lg {
-    padding: 20px; border: 1px dashed var(--border); border-radius: 12px; opacity: 0.6;
+    padding: 20px; border: 1px dashed var(--border); border-radius: 12px;
     color: var(--text-muted); font-size: 0.75rem; text-align: center;
 }
 .empty-state { width: 100%; }
@@ -7614,10 +7644,9 @@ body.light-mode .preset-btn { background: var(--bg-surface); border-color: var(-
 body.light-mode .preset-btn:hover, body#tool-body.washed-out .preset-btn:hover { box-shadow: 0 10px 20px -5px var(--lm-shadow); }
 @media (max-width: 768px) { .preset-btn { padding: 14px; gap: 8px; border-radius: 12px; } }
 .preset-summary {
-    display: flex; align-items: center; justify-content: center;
     width: 100%; height: 32px; padding: 0 8px; overflow: hidden; border: 1px solid var(--border); border-radius: 10px;
     background: var(--bg-deep);
-    color: var(--text-muted); font-size: 9px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-muted); font-size: 0.7rem; font-weight: 600; line-height: 30px; text-align: center;
     text-overflow: ellipsis; white-space: nowrap;
 }
 .preset-dots {
@@ -7664,7 +7693,7 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
 .snapshot-action {
     display: flex; align-items: center; justify-content: center; position: absolute; z-index: 10;
     width: 22px; height: 22px; border: 3px solid var(--bg-surface); border-radius: 50%;
-    opacity: 0; transform: scale(0.5); color: white; font-size: 11px;
+    opacity: 0; pointer-events: none; transform: scale(0.5); color: white; font-size: 11px;
     cursor: pointer; transition: 0.2s var(--springy); transition-property: var(--looks);
 }
 .delete-snapshot { top: -6px; right: -6px; background: var(--color-danger); font-size: 14px; font-weight: 800; }
@@ -7676,8 +7705,13 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
 .check-update-snapshot { top: 50%; right: -8px; transform: translateY(-50%) scale(0.5); background: #10b981; font-size: 12px; }
 /* They show under the pointer and for the keyboard. Not :focus-within: a
    clicked button keeps the focus, which would leave them showing */
-:is(.preset-btn, .gradient-preset-chip):is(:hover, :has(:focus-visible)) .snapshot-action { opacity: 1; transform: scale(1); }
+:is(.preset-btn, .gradient-preset-chip):is(:hover, :has(:focus-visible)) .snapshot-action { opacity: 1; pointer-events: auto; transform: scale(1); }
 .preset-btn:is(:hover, :has(:focus-visible)) .check-update-snapshot { transform: translateY(-50%) scale(1); }
+/* A finger can't hover. Hidden, they would still have done what they do */
+@media (hover: none) {
+    .snapshot-action { opacity: 1; pointer-events: auto; transform: scale(1); }
+    .check-update-snapshot { transform: translateY(-50%) scale(1); }
+}
 .snapshot-action:hover { transform: scale(1.2) !important; }
 .check-update-snapshot:hover { transform: translateY(-50%) scale(1.2) !important; background: #059669; }
 .delete-snapshot:hover { background: var(--color-danger-dark); }
@@ -7703,39 +7737,39 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
 }
 .community-card .community-name {
     flex: 1; min-width: 0; overflow: hidden;
-    color: var(--text-main); font-size: 0.72rem; font-weight: 800; line-height: 1.3; text-overflow: ellipsis;
+    color: var(--text-main); font-size: 0.85rem; font-weight: 800; line-height: 1.3; text-overflow: ellipsis;
     white-space: nowrap;
 }
 .community-card .community-version {
     flex-shrink: 0; padding: 2px 6px; border-radius: 6px;
-    background: rgba(255, 255, 255, 0.06); opacity: 0.6;
-    color: var(--text-muted); font-size: 0.5rem; font-weight: 600; white-space: nowrap;
+    background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+    color: var(--text-muted); font-size: 0.7rem; font-weight: 600; white-space: nowrap;
 }
 .community-card .community-desc {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    width: 100%; overflow: hidden; opacity: 0.7;
-    color: var(--text-muted); font-size: 0.6rem; line-height: 1.5;
+    width: 100%; overflow: hidden;
+    color: var(--text-muted); font-size: 0.75rem; line-height: 1.5;
 }
-.community-card .community-author { display: flex; align-items: center; gap: 5px; width: 100%; font-size: 0.55rem; opacity: 0.5; }
+.community-card .community-author { display: flex; align-items: center; gap: 5px; width: 100%; color: var(--text-muted); font-size: 0.7rem; }
 .community-card .community-author-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; }
 .community-card .community-badges { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 .community-badge-feat {
     padding: 2px 6px; border-radius: 6px;
-    font-size: 0.45rem; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase;
+    font-size: 0.7rem; font-weight: 700;
 }
-.community-card .community-preview-link { font-size: 0.6rem; font-weight: 700; text-decoration: none; color: var(--accent); }
+.community-card .community-preview-link { font-size: 0.75rem; font-weight: 700; text-decoration: none; color: var(--accent); }
 .community-card .community-preview-link:hover, .community-card .community-preview-link:focus-visible {
     text-decoration: underline;
 }
 .community-card .community-install-btn {
     display: flex; align-items: center; justify-content: center; gap: 6px;
     width: 100%; margin-top: auto; padding: 7px 12px; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--bg-elevated); color: var(--text-main); font-size: 0.62rem; font-weight: 700;
+    background: var(--bg-elevated); color: var(--text-main); font-size: 0.75rem; font-weight: 700;
     cursor: pointer; transition: 0.2s; transition-property: var(--looks);
 }
 .community-card .community-install-btn:hover { background: var(--accent-fill); border-color: var(--accent-fill); color: white; }
-.community-card .community-install-btn.installed { border-color: rgba(16, 185, 129, 0.3); color: #34d399; }
-.community-card .community-install-btn.installed:hover { background: rgba(16, 185, 129, 0.15); border-color: #34d399; }
+.community-card .community-install-btn.installed { border-color: rgba(16, 185, 129, 0.3); color: var(--installed); }
+.community-card .community-install-btn.installed:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--installed); }
 .community-card .community-status-badge {
     position: absolute; top: 8px; right: 8px; z-index: 6; padding: 2px 7px; border-radius: 6px;
     font-size: 0.45rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
@@ -7801,7 +7835,10 @@ body.light-mode .doc-sub-accordion[open] summary { background: rgba(0, 0, 0, 0.0
 .doc-inner h4 { margin: 32px 0 16px; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
 .doc-inner p { margin-bottom: 16px; }
 .doc-inner ul { padding-left: 18px; margin-bottom: 20px; }
+.doc-inner ol { padding-left: 22px; margin-bottom: 20px; }
 .doc-inner li { margin-bottom: 8px; list-style-type: disc; }
+.doc-inner ol > li { list-style-type: decimal; }
+#docs-search { max-width: 480px; margin: 0; }
 .doc-inner li b { color: var(--text-main); }
 .doc-subheading { margin: 16px 0 8px; font-size: 0.72rem; font-weight: 700; color: var(--text-main); }
 .doc-code-inline {
@@ -7845,6 +7882,8 @@ body.light-mode .doc-table td { border-bottom-color: var(--lm-bg-tint); }
 body.light-mode .footer { border-color: transparent; }  /* a line that a theme draws there stays out of Light */
 .footer-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .footer-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.undo-pair { display: flex; gap: 4px; margin-left: 8px; padding-left: 12px; border-left: 1px solid var(--border); }
+@media (max-width: 768px) { .undo-pair { margin-left: 0; padding-left: 0; border-left: 0; } }
 /* The same tint as the panels and the tab bar */
 .footer .btn:not(.btn-primary), .footer .sync-all-toggle, body.light-mode .footer .btn:not(.btn-primary) {
     background: var(--panel-tint);
@@ -7862,7 +7901,7 @@ body.light-mode .footer .sync-all-toggle { background: var(--panel-tint); }
 
 .draft-toggle { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: 0.78rem; font-weight: 600; }
 .draft-toggle-label { color: var(--text-muted); white-space: nowrap; user-select: none; transition: color 0.2s; }
-.draft-toggle-label.active { color: var(--accent); }
+.draft-toggle-label.active { color: var(--text-main); }
 .draft-switch {
     flex-shrink: 0; position: relative;
     width: 40px; height: 22px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px;
@@ -7871,7 +7910,7 @@ body.light-mode .footer .sync-all-toggle { background: var(--panel-tint); }
 .draft-switch::after { width: 16px; height: 16px; }  /* its knob is a .cb-input's, larger */
 .draft-switch.on { background: var(--accent); border-color: var(--accent); }
 .draft-switch.on::after { transform: translateX(18px); background: var(--accent-knob); }
-body.light-mode .draft-switch { background: var(--lm-border-subtle); border-color: var(--lm-shadow); }
+body.light-mode .draft-switch { background: var(--lm-border-subtle); border-color: rgba(0, 0, 0, 0.5); }
 body.light-mode .draft-switch.on { background: var(--accent); border-color: var(--accent); }
 .draft-dot {
     flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-draft);
@@ -7887,6 +7926,7 @@ body.light-mode .draft-switch.on { background: var(--accent); border-color: var(
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4); filter: brightness(1.15); transform: translateY(-1px);
 }
 .draft-publish-btn.visible { display: flex; align-items: center; gap: 6px; }
+.footer .draft-discard-btn:not(.visible) { display: none; }
 
 @media (max-width: 768px) {
     .footer { padding: 10px 8px; gap: 8px; justify-content: center; }
@@ -7917,6 +7957,8 @@ body.light-mode .draft-switch.on { background: var(--accent); border-color: var(
     display: none; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; z-index: 1100;
     width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px);
 }
+/* A theme that clears the boxes of Open WebUI's pages reaches this page's as well */
+#tool-body #theme-designer-container > .modal-overlay { background: rgba(0, 0, 0, 0.85) !important; }
 .modal-overlay.z-low { z-index: 1000; backdrop-filter: blur(8px); }
 .modal-overlay.z-high { z-index: 1200; }
 .modal-overlay.z-top { z-index: 10001; }
@@ -7953,6 +7995,9 @@ body.light-mode .modal-overlay > div { background: var(--bg-surface); }
 /* Save and Edit: a theme's name, author and addresses */
 .metadata-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
 @media (max-width: 768px) { .metadata-grid { grid-template-columns: 1fr; } }
+.metadata-more { margin-bottom: 22px; }
+.metadata-more summary { margin-bottom: 14px; color: var(--text-muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.metadata-more .metadata-grid { margin-bottom: 0; }
 .metadata-field label {
     display: block; margin-bottom: 5px;
     color: var(--text-muted); font-size: 0.6rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
@@ -7998,7 +8043,7 @@ body.light-mode .modal-overlay > div { background: var(--bg-surface); }
 }
 .sync-delta-badge.in-sync {
     border: 1px solid rgba(34, 197, 94, 0.25); background: rgba(34, 197, 94, 0.12);
-    color: var(--color-good);
+    color: var(--good-text);
 }
 .sync-delta-badge.diff-detected {
     border: 1px solid rgba(234, 179, 8, 0.25); background: rgba(234, 179, 8, 0.12);
@@ -8048,7 +8093,7 @@ body.light-mode .sync-delta-badge.diff-detected {
 .update-diff-header.expanded .chevron { transform: rotate(180deg); opacity: 0.8; }
 .update-diff-badge { margin-left: auto; padding: 1px 6px; border-radius: 10px; font-size: 0.5rem; font-weight: 600; }
 .update-diff-badge.changed { background: rgba(234, 179, 8, 0.12); color: var(--color-warn); }
-.update-diff-badge.same { background: rgba(34, 197, 94, 0.12); color: var(--color-good); }
+.update-diff-badge.same { background: rgba(34, 197, 94, 0.12); color: var(--good-text); }
 .update-diff-body {
     display: none;
     padding: 8px 0 4px 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
@@ -8069,7 +8114,7 @@ body.light-mode .sync-delta-badge.diff-detected {
 .update-diff-header .mode-dot { width: 8px; height: 8px; }
 .sync-diff-mode-header .mode-dot.dark { background: #6366f1; }
 .sync-diff-mode-header .mode-dot.light { background: #fbbf24; }
-.sync-diff-match-tag { font-size: 0.5rem; font-weight: 600; color: var(--color-good); opacity: 0.8; }
+.sync-diff-match-tag { font-size: 0.5rem; font-weight: 600; color: var(--good-text); opacity: 0.8; }
 body.light-mode .sync-diff-match-tag { color: var(--color-good-dark); }
 
 .sync-diff-ramp-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
@@ -8135,7 +8180,7 @@ body.light-mode .sync-diff-code-expanded .diff-line.added { background: rgba(34,
     font-size: 0.55rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
 }
 .sync-diff-prop-table .prop-key { font-weight: 500; text-align: left; opacity: 0.6; }
-.sync-diff-prop-table .prop-match { color: var(--color-good); }
+.sync-diff-prop-table .prop-match { color: var(--good-text); }
 .sync-diff-prop-table .prop-diff { font-weight: 600; color: var(--color-warn); }
 body.light-mode .sync-diff-prop-table .prop-match { color: var(--color-good-dark); }
 body.light-mode .sync-diff-prop-table .prop-diff { color: var(--color-warn-dark); }
@@ -8247,12 +8292,12 @@ html.owui-skin:not(.owui-parent-dark, .owui-parent-other, .owui-unsaved) body#to
 /* ── A personal designer ── */
 
 /* No Draft and no Global Reset: its saves change nothing but its owner's theme */
-html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-publish-btn, #nuclear-btn) { display: none !important; }
+html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-discard-btn, #draft-publish-btn, #nuclear-btn) { display: none !important; }
 .tdp-personal-badge {
     display: flex; align-items: center; gap: 6px;
     padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 8px;
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--accent); font-size: 0.7rem; font-weight: 700; white-space: nowrap;
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+    color: color-mix(in srgb, var(--accent) 80%, var(--text-main)); font-size: 0.7rem; font-weight: 700; white-space: nowrap;
 }
 /* A bar above the tabs that asks or says something: about a theme from the Tool
    this function replaced, a change the server didn't take, an admin's own theme, or a newer version */
@@ -8334,7 +8379,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             </svg>
             Theme Designer Pro | v{{html:VERSION}}
         </h1>
-        <span class="inactive-badge" id="inactive-badge" data-tooltip="The function is disabled — turn it on in Settings → Functions to push themes to users"><span class="inactive-dot"></span> <span id="inactive-badge-text">Theme Inactive</span></span>
+        <span class="inactive-badge active" id="inactive-badge"><span class="inactive-dot"></span> <span id="inactive-badge-text">Everyone’s theme</span></span>
         <div class="mode-toggle" id="global-mode-toggle" role="radiogroup" aria-label="Theme mode">
             <button class="mode-btn" data-mode="system" role="radio" aria-checked="false">🖥️ System</button>
             <button class="mode-btn active" data-mode="dark" role="radio" aria-checked="true">🌑 Dark</button>
@@ -8443,7 +8488,8 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn copy-css-btn" data-target="manual-overrides-editor" data-tooltip="Copy Overrides to Clipboard">Copy</button>
                     </div>
                 </div>
-                <textarea id="manual-overrides-editor" spellcheck="false" style="min-height: 140px;" placeholder="/* Define raw CSS variable overrides here.&#10;   They come after the theme palette. The palette's own steps&#10;   are set in Core Palette.&#10;   Use standard --variable-name: value; syntax.&#10;   One variable per line. */&#10;&#10;--my-glow: #f59e0b;&#10;--my-radius: 12px;"></textarea>
+                <textarea id="manual-overrides-editor" aria-label="Manual Variable Overrides" spellcheck="false" style="min-height: 140px;" placeholder="/* Define raw CSS variable overrides here.&#10;   They come after the theme palette. The palette's own steps&#10;   are set in Core Palette.&#10;   Use standard --variable-name: value; syntax.&#10;   One variable per line. */&#10;&#10;--my-glow: #f59e0b;&#10;--my-radius: 12px;"></textarea>
+                <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
             </div>
         </div>
 
@@ -8468,8 +8514,9 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                             <button class="owui-code-btn copy-css-btn" data-target="custom-css-editor" data-tooltip="Copy CSS to Clipboard">Copy</button>
                         </div>
                     </div>
-                    <textarea id="custom-css-editor" spellcheck="false" placeholder="/* Enter raw CSS here.&#10;   Leave 'Auto-Scope' OFF if you are writing global CSS&#10;   or using manual mode prefixes.&#10;   Turn 'Auto-Scope' ON to safely auto-wrap your CSS&#10;   for this specific mode! */&#10;&#10;#sidebar {&#10;  border-right: 2px solid var(--accent);&#10;}"></textarea>
+                    <textarea id="custom-css-editor" aria-label="Custom CSS" spellcheck="false" placeholder="/* Enter raw CSS here.&#10;   Leave 'Auto-Scope' OFF if you are writing global CSS&#10;   or using manual mode prefixes.&#10;   Turn 'Auto-Scope' ON to safely auto-wrap your CSS&#10;   for this specific mode! */&#10;&#10;#sidebar {&#10;  border-right: 2px solid var(--accent);&#10;}"></textarea>
                 </div>
+                <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
 
                 <div id="gallery-toolbar-css"></div>
             </div>
@@ -8495,8 +8542,9 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                             <button class="owui-code-btn copy-css-btn" data-target="canvas-fx-editor" data-tooltip="Copy JS to Clipboard">Copy</button>
                         </div>
                     </div>
-                    <textarea id="canvas-fx-editor" spellcheck="false" placeholder="/* Enter Canvas animation script here.&#10;   When enabled, your script runs safely&#10;   in the background (if supported).&#10;   Open WebUI's structural wrappers will&#10;   turn transparent so the animation is&#10;   fully visible underneath! */"></textarea>
+                    <textarea id="canvas-fx-editor" aria-label="Canvas FX script" spellcheck="false" placeholder="/* Enter Canvas animation script here.&#10;   When enabled, your script runs safely&#10;   in the background (if supported).&#10;   Open WebUI's structural wrappers will&#10;   turn transparent so the animation is&#10;   fully visible underneath! */"></textarea>
                 </div>
+                <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
 
                 <details class="doc-sub-accordion canvas-settings" id="canvas-settings" style="display:none;">
                     <summary><span>Animation Settings <span class="canvas-settings-count" id="canvas-settings-count"></span></span> <i data-icon="chevron"></i></summary>
@@ -8601,7 +8649,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <div class="sub-label">Color Stops</div>
                         <div style="font-size: 0.6rem; color: var(--text-muted);" id="gradient-stop-count">0/16 stops</div>
                     </div>
-                    <div class="gradient-stops-list" id="gradient-stops-list"></div>
+                    <div class="gradient-stops-list" id="gradient-stops-list" role="list" aria-label="Color stops"></div>
                     <button class="gradient-add-stop" id="gradient-add-stop-btn" data-action="add-gradient-stop">
                         <i data-icon="plus"></i>
                         Add Color Stop
@@ -8694,7 +8742,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <div id="gallery-toolbar-theme"></div>
 
             <div class="section-title" style="margin-top: 28px;">
-                <div>Community Themes <span style="opacity: 0.5;" id="community-count-wrap">| <span id="community-count">0</span></span></div>
+                <div>Community Themes <span style="font-weight: 600;" id="community-count-wrap">| <span id="community-count">0</span></span></div>
                 <div class="flex-center-gap6">
                     <div class="search-wrap"><i class="search-icon-overlay"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></i><input type="text" id="community-search-input" placeholder="Search community themes..." class="search-input-expand" tabindex="-1" /><button type="button" class="search-clear-btn" id="community-search-input-clear" aria-label="Clear search">&times;</button></div>
                     <button class="btn btn-icon" id="community-search-toggle-btn" data-tooltip="Search Community Themes" aria-label="Search Community Themes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
@@ -8717,15 +8765,15 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
     <!-- Footer: resets, sync, undo; notices; draft and publish -->
     <div class="footer">
         <div class="footer-left">
-            <button class="btn btn-danger" id="nuclear-btn" data-tooltip="Reset all modes to default">Global Reset</button>
-            <button class="btn btn-danger" id="reset-mode-btn" data-tooltip="Reset only the current mode to default" style="opacity: 0.85;">Reset Mode</button>
+            <button class="btn btn-danger" id="nuclear-btn" data-tooltip="Back to Open WebUI’s own look in every mode. Your gallery stays">Global Reset</button>
+            <button class="btn btn-danger" id="reset-mode-btn" data-tooltip="Reset only the current mode to default">Reset Mode</button>
             <button class="btn" id="sync-mode-btn" data-tooltip="Copy settings from one mode to another (e.g., Dark → Light) and choose what to sync">Sync</button>
-            <label id="sync-all-toggle-wrap" class="sync-all-toggle" style="display:none;" data-tooltip="When enabled, Sync, and a click on a theme in the gallery, change every mode at once">
-                <input type="checkbox" id="sync-all-modes-toggle" class="cb-input">
-                <span style="font-size:0.6rem; font-weight:600; opacity:0.85; white-space:nowrap;">Sync All</span>
+            <label id="sync-all-toggle-wrap" class="sync-all-toggle" style="display:none;" data-tooltip="A click on a theme in the gallery puts it on Dark and Light. Off: only on the mode on screen">
+                <input type="checkbox" id="sync-all-modes-toggle" class="cb-input" checked>
+                <span style="font-size:0.72rem; font-weight:600; white-space:nowrap;">Themes on both modes</span>
             </label>
 
-            <div style="display: flex; gap: 4px; margin-left: 8px; border-left: 1px solid var(--border); padding-left: 12px;">
+            <div class="undo-pair">
                 <button class="btn btn-icon" id="undo-btn" data-tooltip="Undo (Ctrl+Z)" aria-label="Undo" disabled style="width: 32px; height: 32px; opacity: 0.5;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
                 </button>
@@ -8735,12 +8783,14 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             </div>
         </div>
         <div id="action-toast" class="action-toast"></div>
+        <div id="said" role="status" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);"></div>  <!-- each notice once more, in a place that never moves: that is what a screen reader reads out -->
         <div class="footer-right">
             <div class="draft-toggle" id="draft-toggle-wrap">
                 <span class="draft-toggle-label active" id="draft-label-live">Live</span>
                 <button type="button" class="plain-button draft-switch" id="draft-switch" role="switch" aria-checked="false" aria-label="Draft mode" data-tooltip="Click to enter Draft mode — changes will stay local until you Publish"></button>
                 <span class="draft-toggle-label" id="draft-label-draft"><span class="draft-dot" style="display:none;" id="draft-dot"></span> Draft</span>
             </div>
+            <button class="btn draft-discard-btn" id="draft-discard-btn" data-tooltip="Throw the draft away and go back to the live theme">Discard</button>
             <button class="draft-publish-btn" id="draft-publish-btn" data-tooltip="Push all changes live">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
                 Publish
@@ -8760,12 +8810,17 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <div class="metadata-grid">
                 <div class="metadata-field"><label for="theme-name-input">Name</label><input type="text" id="theme-name-input" placeholder="My Custom Theme"></div>
                 <div class="metadata-field"><label for="theme-desc-input">Description</label><input type="text" id="theme-desc-input" placeholder="A short description"></div>
-                <div class="metadata-field"><label for="theme-author-input">Author</label><input type="text" id="theme-author-input" placeholder="Your name"></div>
-                <div class="metadata-field"><label for="theme-version-input">Theme Version</label><input type="text" id="theme-version-input" placeholder="1.0.0"></div>
-                <div class="metadata-field"><label for="theme-target-input">Target Open WebUI Version</label><input type="text" id="theme-target-input" placeholder="0.14.3"></div>
-                <div class="metadata-field"><label for="theme-repo-input">Repository URL</label><input type="text" id="theme-repo-input" placeholder="https://github.com/..."></div>
-                <div class="metadata-field" style="grid-column: 1 / -1;"><label for="theme-update-input">Theme Update URL</label><input type="text" id="theme-update-input" placeholder="https://..."></div>
             </div>
+            <details class="metadata-more">
+                <summary>Author, version and links</summary>
+                <div class="metadata-grid">
+                    <div class="metadata-field"><label for="theme-author-input">Author</label><input type="text" id="theme-author-input" placeholder="Your name"></div>
+                    <div class="metadata-field"><label for="theme-version-input">Theme Version</label><input type="text" id="theme-version-input" placeholder="1.0.0"></div>
+                    <div class="metadata-field"><label for="theme-target-input">Target Open WebUI Version</label><input type="text" id="theme-target-input" placeholder="0.14.3"></div>
+                    <div class="metadata-field"><label for="theme-repo-input">Repository URL</label><input type="text" id="theme-repo-input" placeholder="https://github.com/..."></div>
+                    <div class="metadata-field" style="grid-column: 1 / -1;"><label for="theme-update-input">Theme Update URL</label><input type="text" id="theme-update-input" placeholder="https://..."></div>
+                </div>
+            </details>
             <div class="flex-end">
                 <button class="btn" data-dismiss="save-modal">Cancel</button>
                 <button class="btn btn-primary" id="confirm-save-btn">Save Theme</button>
@@ -8785,12 +8840,17 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <div class="metadata-grid">
                 <div class="metadata-field"><label for="rename-input">Name</label><input type="text" id="rename-input" placeholder="Theme Name"></div>
                 <div class="metadata-field"><label for="rename-desc-input">Description</label><input type="text" id="rename-desc-input" placeholder="A short description"></div>
-                <div class="metadata-field"><label for="rename-author-input">Author</label><input type="text" id="rename-author-input" placeholder="Your name"></div>
-                <div class="metadata-field"><label for="rename-version-input">Theme Version</label><input type="text" id="rename-version-input" placeholder="1.0.0"></div>
-                <div class="metadata-field"><label for="rename-target-input">Target Open WebUI Version</label><input type="text" id="rename-target-input" placeholder="0.14.3"></div>
-                <div class="metadata-field"><label for="rename-repo-input">Repository URL</label><input type="text" id="rename-repo-input" placeholder="https://github.com/..."></div>
-                <div class="metadata-field" style="grid-column: 1 / -1;"><label for="rename-update-input">Theme Update URL</label><input type="text" id="rename-update-input" placeholder="https://..."></div>
             </div>
+            <details class="metadata-more">
+                <summary>Author, version and links</summary>
+                <div class="metadata-grid">
+                    <div class="metadata-field"><label for="rename-author-input">Author</label><input type="text" id="rename-author-input" placeholder="Your name"></div>
+                    <div class="metadata-field"><label for="rename-version-input">Theme Version</label><input type="text" id="rename-version-input" placeholder="1.0.0"></div>
+                    <div class="metadata-field"><label for="rename-target-input">Target Open WebUI Version</label><input type="text" id="rename-target-input" placeholder="0.14.3"></div>
+                    <div class="metadata-field"><label for="rename-repo-input">Repository URL</label><input type="text" id="rename-repo-input" placeholder="https://github.com/..."></div>
+                    <div class="metadata-field" style="grid-column: 1 / -1;"><label for="rename-update-input">Theme Update URL</label><input type="text" id="rename-update-input" placeholder="https://..."></div>
+                </div>
+            </details>
             <div class="flex-end">
                 <button class="btn" data-dismiss="rename-modal">Cancel</button>
                 <button class="btn btn-primary" id="confirm-rename-btn">Save Changes</button>
@@ -8812,7 +8872,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <div class="flex-end" style="flex-shrink: 0;">
                 <button class="btn" id="update-skip-btn">Cancel</button>
                 <button class="btn" id="update-ignore-btn" style="color: var(--text-muted);">Ignore This Update</button>
-                <button class="btn btn-primary" id="update-confirm-btn" style="background: #10b981;">Update Theme</button>
+                <button class="btn btn-primary" id="update-confirm-btn" style="background: #047857;">Update Theme</button>
             </div>
         </div>
     </div>
@@ -8823,7 +8883,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <div class="section-title" id="update-results-modal-title" style="justify-content:center; margin-bottom: 8px;">Update Check Results</div>
             <div id="update-results-list" style="margin-bottom: 20px;"></div>
             <div style="display:flex; gap:12px; justify-content:flex-end; align-items:center;">
-                <button class="btn btn-primary" id="update-all-btn" style="background:#10b981; display:none;" data-action="apply-all-updates">Update All</button>
+                <button class="btn btn-primary" id="update-all-btn" style="background:#047857; display:none;" data-action="apply-all-updates">Update All</button>
                 <button class="btn" data-dismiss="update-results-modal">Close</button>
             </div>
         </div>
@@ -8836,15 +8896,15 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             <p id="sync-source-description" style="font-size: 0.75rem; color:var(--text-muted); margin-bottom:24px; line-height:1.6;">Choose what to copy from <b><span id="sync-source-mode"></span></b>.</p>
 
             <div style="flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin;">
-                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); opacity: 0.8; letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
+                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
                     <span>1. Target Modes</span>
-                    <button type="button" class="plain-button" id="sync-toggle-targets" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px; opacity: 0.7; transition: opacity 0.2s;">Deselect All</button>
+                    <button type="button" class="plain-button" id="sync-toggle-targets" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
                 </div>
                 <div id="sync-target-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 24px;"></div>
 
-                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); opacity: 0.8; letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
+                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
                     <span>2. Sync Settings</span>
-                    <button type="button" class="plain-button" id="sync-toggle-options" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px; opacity: 0.7; transition: opacity 0.2s;">Deselect All</button>
+                    <button type="button" class="plain-button" id="sync-toggle-options" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
                 </div>
                 <div style="margin-bottom: 24px;">
                     <!-- The labels have no for=: a click anywhere on the row presses its
@@ -8913,7 +8973,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="css-close-btn" style="color: var(--text-muted);" data-tooltip="Close CSS">Close</button>
                     </div>
                 </div>
-                <textarea id="raw-css" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="raw-css" aria-label="The theme as CSS" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
             </div>
         </div>
     </div>
@@ -8929,10 +8989,10 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="json-close-btn" style="color: var(--text-muted);" data-tooltip="Close JSON Viewer">Close</button>
                     </div>
                 </div>
-                <textarea id="json-view-textarea" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="json-view-textarea" aria-label="The theme as JSON" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end; padding: 10px 0 0; gap: 8px;">
-                <span id="json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: #22c55e; opacity: 0.7;">Valid JSON</span>
+                <span id="json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
             </div>
         </div>
     </div>
@@ -8948,10 +9008,10 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="snapshot-json-cancel-btn" style="color: var(--text-muted);" data-tooltip="Close without saving">Close</button>
                     </div>
                 </div>
-                <textarea id="snapshot-json-edit-textarea" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="snapshot-json-edit-textarea" aria-label="This theme as JSON" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
             </div>
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0 0; gap: 8px;">
-                <span id="snapshot-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: #22c55e; opacity: 0.7;">Valid JSON</span>
+                <span id="snapshot-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
                 <div style="display: flex; gap: 8px;">
                     <button class="btn" id="snapshot-json-discard-btn">Cancel</button>
                     <button class="btn btn-primary" id="snapshot-json-save-btn">Save Changes</button>
@@ -8971,10 +9031,10 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="save-json-cancel-btn" style="color: var(--text-muted);" data-tooltip="Close without saving">Close</button>
                     </div>
                 </div>
-                <textarea id="save-json-edit-textarea" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="save-json-edit-textarea" aria-label="The new theme as JSON" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
             </div>
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0 0; gap: 8px;">
-                <span id="save-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: #22c55e; opacity: 0.7;">Valid JSON</span>
+                <span id="save-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
                 <div style="display: flex; gap: 8px;">
                     <button class="btn" id="save-json-discard-btn">Cancel</button>
                     <button class="btn btn-primary" id="save-json-save-btn">Save as New Theme</button>
@@ -8997,6 +9057,19 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
     <!-- The sections are numbered by hand. Other sections and event-function/README.md
          refer to them by number, so moving one means changing those too. -->
     <div class="docs-container">
+        <input type="search" id="docs-search" class="modal-input" placeholder="Search the documentation" aria-label="Search the documentation">
+        <p id="docs-search-none" role="status" style="display:none;">Nothing found. Try another word.</p>
+
+        <section id="docs-first-steps" class="doc-inner">
+            <h4 role="heading" aria-level="2">Your first theme in five steps</h4>
+            <ol>
+                <li><b>Switch to Draft</b> in the footer, if you don&rsquo;t want others to see what you try. A personal designer has no Draft: only you see its theme.</li>
+                <li><b>Pick a theme.</b> In the <b>Themes</b> tab, install one from <b>Community Themes</b>, then click it in your gallery. It goes on both modes, Dark and Light.</li>
+                <li><b>Change what you like.</b> <b>Core Palette</b> has the colors, <b>Gradient</b> and <b>Canvas FX</b> the background. <b>Undo</b> in the footer takes back any step.</li>
+                <li><b>Save it</b> with <b>Save as Theme</b>, so that you can come back to it.</li>
+                <li><b>Publish</b> it from the footer. Every open page changes at once.</li>
+            </ol>
+        </section>
 
         <details class="doc-accordion">
             <summary>1. Getting Started & Architecture <i data-icon="chevron"></i></summary>
@@ -9051,7 +9124,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                             <tr><td><b>Draft Mode Default</b></td><td>Off</td><td>On: the instance designer opens in Draft mode on every load, reloads included, even after you publish (see Section 9).</td></tr>
                             <tr><td><b>Show In Admin Settings</b></td><td>On</td><td>Adds a <b>Themes</b> tab to the Admin section of Settings (see Section 3).</td></tr>
                             <tr><td><b>Allow Personal Themes</b></td><td>On</td><td>On: every user gets a <b>Themes</b> tab in their own Settings for a personal theme (see Section 4). Off again: everyone is back on the instance theme, and personal themes are kept.</td></tr>
-                            <tr><td><b>Auto Sync</b></td><td>On</td><td>On: <b>Sync</b> copies every part of the current mode to all the other modes without asking, and a gallery theme applies without the Apply Library Theme dialog. A <b>Sync All</b> switch in the footer then decides whether a click on a gallery theme changes every mode or only the current one. Presets always go into the current mode.</td></tr>
+                            <tr><td><b>Auto Sync</b></td><td>On</td><td>On: <b>Sync</b> copies every part of the current mode to all the other modes without asking, and a gallery theme applies without the Apply Library Theme dialog. A <b>Themes on both modes</b> switch in the footer, on from the start, then decides whether a click on a gallery theme changes every mode or only the current one. Presets always go into the current mode.</td></tr>
                             <tr><td><b>Enable Canvas Api Access</b></td><td>Off</td><td>On: gives every Canvas FX script the viewing user&rsquo;s Open WebUI token, so it can call the API as them. Leave it off unless you wrote or fully reviewed every script. Off is no lock: a script can still call the API as the viewer, because the browser sends their sign-in along, and before Open WebUI 0.14.2 it can also read their token. Only a script marked <code>/* tdp:isolated */</code> is cut off.</td></tr>
                             <tr><td><b>Enable Url Import</b></td><td>On</td><td>Shows the URL field and <b>Load URL</b> button in the import dialogs. A convenience switch in the browser, not a security boundary.</td></tr>
                             <tr><td><b>Allowed Import Domains</b></td><td>Empty</td><td>Comma-separated domains that URL imports, update checks and Community Themes may fetch from, each one with its subdomains. Empty allows any. Enforced in the browser as a guardrail, not a security boundary.</td></tr>
@@ -9134,12 +9207,12 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <p>Unlike standard hex-based themes, this designer uses the <b>OKLCH</b> color space to generate perceptually uniform palettes. This means the visual "weight" of colors remains identical as you shift hues.</p>
                 <ul>
                     <li><b>Global Modes:</b> Switch between <b>Dark</b>, <b>Light</b> and <b>System</b> with the buttons in the header. Settings, variables, and CSS are managed entirely separately for each mode. System mode proxies to your OS preference (see Section 8). In Live mode, picking a mode also switches Open WebUI itself, in your other tabs and in Settings around the embedded designer; in Draft mode it switches only the designer.</li>
-                    <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Sync All</b> on, changes them too, and OLED always takes lightness 0.</li>
+                    <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Themes on both modes</b> on, changes them too, and OLED always takes lightness 0.</li>
                     <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default. The defaults are Open WebUI&rsquo;s own colors, so a palette you haven&rsquo;t changed looks the same switched on or off. Your first change to it switches it on.</li>
                     <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Under each accent it says what of this theme uses it. By themselves they color nothing in Open WebUI. <b>Use accents in Open WebUI</b> changes that for this mode: <b>Accent</b> colors links, switches, checkboxes, the Send button, the focus outline and what Open WebUI has in blue, such as unread dots; <b>Accent 2</b> what is selected in the sidebar and in Settings; <b>Accent 3</b> marked text, the bars of quotes and the marks of lists. It is off in every theme that doesn&rsquo;t switch it on. Sync copies all of it with the palette.</li>
                     <li><b>Tonal Ramp:</b> Below the sliders, the OKLCH Tonal Ramp visualizes the generated 12-step color scale. Click any block in the ramp to copy its hex value to your clipboard.</li>
 
-                    <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. When the source and target modes both came from the same gallery theme, each part still as the theme made it comes from the theme&rsquo;s own data for the target mode, and a part you left out or changed comes from the current mode. The <b>Auto Sync</b> valve skips this dialog and adds a <b>Sync All</b> switch to the footer instead.</li>
+                    <li><b>Sync:</b> Click the <b>Sync</b> button in the footer to selectively copy palette, overrides, CSS, Canvas FX, Gradient Background, Surfaces, or auth settings from the current mode to one or more target modes. Colored badges appear next to each option indicating whether the source and target are already <span style="color:#10b981;">in sync</span> or have <span style="color:#f59e0b;">differences</span>, and each option&rsquo;s &#9662; opens what differs. When the source and target modes both came from the same gallery theme, each part still as the theme made it comes from the theme&rsquo;s own data for the target mode, and a part you left out or changed comes from the current mode. With the <b>Auto Sync</b> valve on (the default) there is no dialog: the button names its direction, such as <b>Sync Dark &rarr; Light</b>, and copies everything at once. If the mode on screen is a gallery theme you haven&rsquo;t changed, the other mode gets that theme&rsquo;s own version for it. Undo takes it back.</li>
                 </ul>
             </div>
         </details>
@@ -9162,7 +9235,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <p>Draft Mode lets you preview and iterate on theme changes without pushing them live to users. It's designed for safe experimentation.</p>
                 <h4>How It Works</h4>
                 <ul>
-                    <li><b>Toggle:</b> Click the <b>Live / Draft</b> switch in the footer to enter Draft mode. A pulsing amber dot appears next to Draft, and the header badge changes from <b>Theme Active</b> to <b>Draft Active</b> (it reads <b>Theme Inactive</b> while the function is off; hover it to see who changes reach).</li>
+                    <li><b>Toggle:</b> Click the <b>Live / Draft</b> switch in the footer to enter Draft mode. A pulsing amber dot appears next to Draft, and the header badge changes from <b>Everyone&rsquo;s theme</b> to <b>Draft Active</b> (it reads <b>Theme Inactive</b> while the function is off; hover it to see who changes reach).</li>
                     <li><b>Starting in Draft:</b> The <b>Draft Mode Default</b> valve opens the instance designer in Draft mode on every load, reloads included, even after you publish. Without the valve, a tab that is in Draft stays in Draft after a reload. The personal designer has no Draft mode, because only its owner sees the result.</li>
                     <li><b>A Theme It Can&rsquo;t Read:</b> If the saved theme can&rsquo;t be read (a hand-edited or damaged <code>open_theme_designer.json</code>), the instance designer says so and opens in Draft mode, on this tab&rsquo;s Draft or the defaults. It does so on every load until the theme is replaced, and <b>Publish</b> asks before replacing it. The personal designer, which has no Draft mode, saves nothing until you change something. The server never stores a state that isn&rsquo;t a JSON object: a theme save with one is refused. <b>Undo</b> on a chat card that applied a theme over it can&rsquo;t put it back, and says so. While a file itself can&rsquo;t be read, as with a network drive that is away for a moment, the designer doesn&rsquo;t open and says so, and nothing is saved over it.</li>
                     <li><b>Local-Only:</b> In Draft mode, theme CSS and state are <b>not</b> synced to the server or pushed to other users via SSE. Library changes (snapshots and presets) still save to the server at once, without the draft&rsquo;s CSS or state. An uploaded picture that the draft removes or resets stays on the server until you <b>Publish</b>, and uploading a picture waits for Live mode, since it would replace the published one at once. The designer page <i>is</i> your preview surface.</li>
@@ -9171,8 +9244,8 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <h4>Publishing</h4>
                 <ul>
                     <li><b>Publish Button:</b> Click the <b>Publish</b> button that appears in Draft mode to push all pending changes to the server and broadcast them via SSE to everyone the theme reaches: all users, or with <b>Allow Personal Themes</b> on, everyone who isn&rsquo;t using a theme of their own. The toast says who it reached. While the function is off, publishing fails with the server&rsquo;s error message; turn the function back on first.</li>
-                    <li><b>Toggle Back:</b> Switching the toggle from Draft back to Live is equivalent to clicking Publish: it triggers the same sync and broadcast.</li>
-                    <li><b>Discard:</b> If you close the tab without publishing, your draft changes are lost, because they are stored in <code>sessionStorage</code>, which is tab-scoped and destroyed when the tab closes. Within the same tab session, draft changes survive page refreshes. The last-published server-side theme remains active for everyone else.</li>
+                    <li><b>Toggle Back:</b> Switching from Draft back to Live publishes the draft too. If the draft differs from the live theme, it asks first.</li>
+                    <li><b>Discard:</b> The <b>Discard</b> button beside <b>Publish</b> drops the draft and goes back to the live theme. If you close the tab without publishing, your draft changes are lost as well, because they are stored in <code>sessionStorage</code>, which is tab-scoped and destroyed when the tab closes. Within the same tab session, draft changes survive page refreshes. The last-published server-side theme remains active for everyone else.</li>
                 </ul>
                 <h4>What Draft Mode Does NOT Do</h4>
                 <ul>
@@ -9920,7 +9993,7 @@ self.onmessage = (e) =&gt; {
                     <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps of everything in the four modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
                     <li><b>Reset Mode:</b> Puts the current mode back to its defaults, with every switch off, the palette&rsquo;s too: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background, Surfaces and the auth page checkboxes. It also resets the Backgrounds tab, which every mode shares, and deletes its uploaded pictures. A confirmation dialog gives you the option to create a backup snapshot first.</li>
                     <li><b>Global Reset:</b> Resets every mode to factory defaults, with every switch off: OKLCH sliders, accent colors, variable overrides, locks, Custom CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces, plus the Backgrounds tab and its uploaded pictures. Saved snapshots and preset libraries are kept. A confirmation dialog gives you the option to create a backup snapshot first.</li>
-                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>: a file for each gallery, and the one with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on again. Uploaded pictures and the settings of the Backgrounds tab aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
+                    <li><b>Factory Reset:</b> Permanently removes <b>all</b> data: active theme state, saved snapshot library, CSS presets, Canvas presets, Gradient presets, uploaded pictures, and saved metadata. Its confirmation downloads a backup first unless you untick <b>Export a backup before wiping</b>: a file for each gallery, and the one with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Import that file and answer <b>Apply</b> to put its first theme on again. Uploaded pictures and the settings of the Backgrounds tab aren&rsquo;t in it. The built-in Tactical Liquid Grid Canvas FX preset comes back on the next load. In a personal <b>Themes</b> tab, it removes your personal theme, your library and the pictures you uploaded there.</li>
                     <li><b>JSON View:</b> Click the <b>{ } JSON</b> button in the header to view the current theme as formatted JSON in a modal. Includes a <b>Collapse/Expand</b> toggle for minified output and a <b>Copy to Clipboard</b> button. If a snapshot is active, the output includes its metadata (name, version, author, description, etc.).</li>
                     <li><b>Clipboard Import (JSON):</b> Pressing <b>Ctrl+V</b> with theme JSON on your clipboard, while you aren&rsquo;t typing in a field, opens an import dialog. The tool auto-detects the theme structure, checks for duplicates, and warns about embedded Canvas FX scripts for security review before importing. <b>Import Without Applying</b> adds the theme to your gallery without switching to it. Canvas FX, CSS and gradient preset backups can be pasted the same way.</li>
                     <li><b>Modal Shortcuts:</b> <b>Escape</b> closes the designer&rsquo;s dialogs and <b>Enter</b> confirms the primary action. <b>Backspace</b> also cancels most confirmation dialogs when you aren&rsquo;t typing in a field. An open dialog, and the Documentation panel, holds the keyboard focus: <b>Tab</b> moves only between its own controls, and closing it puts the focus back on the button that opened it, or, after a delete, on the same button of the theme now in its place. <b>Escape</b> or a click outside a JSON editor you typed in asks before it drops your edits.</li>
@@ -9941,9 +10014,9 @@ self.onmessage = (e) =&gt; {
                     <li><b>Tag Filter:</b> Click the filter icon to narrow the gallery by feature: show only themes that contain Custom CSS, Canvas FX, Gradient, Overrides, or those that are Linked to an update URL.</li>
                     <li><b>Sort:</b> Click the sort icon to cycle through <b>Default</b> (newest first), <b>A&rarr;Z</b>, or <b>Z&rarr;A</b> alphabetical sorting.</li>
                     <li><b>Card Actions:</b> Hovering a theme card shows ✎ edit details, 💾 overwrite with your current settings, × delete, ↓ export, and ⟳ check for an update when the theme has an Update URL and update checks are on.</li>
-                    <li><b>Applying a Theme:</b> Clicking a theme card opens <b>Apply Library Theme</b>, where you pick the modes to change (all ticked at first) and the parts to apply: OKLCH Palette, Variable Overrides, Custom CSS Snippet, Canvas FX Script, Gradient Background, Surfaces and Auth Page Visibility. A mode the theme doesn&rsquo;t have is filled from the other one. A setting the theme leaves out is applied as its default, and Auth Page Visibility covers only each part&rsquo;s <b>Shows on</b> choice, not whether the palette is on. With the <b>Auto Sync</b> valve on, the dialog is skipped and the footer&rsquo;s <b>Sync All</b> switch decides between every mode and the current one.</li>
+                    <li><b>Applying a Theme:</b> Clicking a theme card opens <b>Apply Library Theme</b>, where you pick the modes to change (all ticked at first) and the parts to apply: OKLCH Palette, Variable Overrides, Custom CSS Snippet, Canvas FX Script, Gradient Background, Surfaces and Auth Page Visibility. A mode the theme doesn&rsquo;t have is filled from the other one. A setting the theme leaves out is applied as its default, and Auth Page Visibility covers only each part&rsquo;s <b>Shows on</b> choice, not whether the palette is on. With the <b>Auto Sync</b> valve on, the dialog is skipped and the footer&rsquo;s <b>Themes on both modes</b> switch decides between every mode and the current one. It is on from the start.</li>
                     <li><b>Manual Editor:</b> The save and edit dialogs have a <b>{ } Manual Editor</b> that edits the theme as JSON, with live validation.</li>
-                    <li><b>Import from URL:</b> Click the Import button to open a modal where you can paste a direct URL to a theme JSON file (e.g., a GitHub raw link). The tool fetches it, adds it to your library, and applies it right away, which outside Draft mode means live for every user. If the theme runs a Canvas FX script, it asks first, and the theme stays in your gallery if you say no. You can also import local <code>.json</code> files from the same modal, or drop them onto the designer, with the same check.</li>
+                    <li><b>Import from URL:</b> Click the Import button to open a modal where you can paste a direct URL to a theme JSON file (e.g., a GitHub raw link). The designer fetches it, adds it to your gallery and asks whether to apply it. Nothing goes live before you answer <b>Apply</b>, and the question says so if the theme brings a Canvas FX script. Files you pick in the same dialog or drop onto the designer are asked about in the same way.</li>
                     <li><b>Duplicate Detection:</b> When importing themes from a file, a URL or the clipboard, the tool checks for duplicates and skips a theme your gallery already has under the same name with the same settings in every mode. A theme that differs in any part Apply Library Theme can apply, including Surfaces, Auth Page Visibility or the palette&rsquo;s on/off switch, is imported as a new entry. One that differs only in where its animation runs isn&rsquo;t, but for a gallery backup from disk, which brings back every theme it holds.</li>
                 </ul>
                 <h4>Preset Galleries</h4>
@@ -10053,7 +10126,7 @@ self.onmessage = (e) =&gt; {
                             <li><b>Animate Gradient:</b> Enable a looping animation that sways the gradient around the layout you set, so every color stays on screen: a linear or conic gradient&rsquo;s direction swings 20&deg; each way, a radial gradient&rsquo;s center drifts, and each mesh point drifts near where you placed it, neighbors in opposite directions. An additional speed slider (2 to 30 seconds, 8 by default) sets how long one sway takes. Browsers without CSS <code>@property</code> show the gradient still.</li>
                             <li><b>Enabled Toggle:</b> Turn the gradient on/off without losing your stop configuration.</li>
                             <li><b>Shows on:</b> Controls whether the gradient appears in the app, on Login/Signup screens too (the default), or on those screens only. The <b>Enable Auth Page Theming</b> valve hides it and sets it to <b>App</b>.</li>
-                            <li><b>Reset / Random:</b> <b>Reset</b> turns the gradient off and returns every gradient setting to its default. <b>Random</b> turns it on with a random type, direction and colors.</li>
+                            <li><b>Reset / Random:</b> <b>Reset</b> turns the gradient off and returns every gradient setting to its default. <b>Random</b> gives it random colors and a random direction. A gradient that is on keeps its type; otherwise the type is random too.</li>
                             <li><b>Saving Your Own:</b> The <b>+</b> button above the preset gallery saves the current gradient as a preset of your own.</li>
                         </ul>
 
@@ -10506,7 +10579,7 @@ location.reload();</code></pre>
         <details class="doc-accordion" open>
             <summary>26. Portability & Backups <i data-icon="chevron"></i></summary>
             <div class="doc-inner" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
-                <p style="margin:0; text-align:center;">Export the theme in use, your theme gallery snapshots, custom CSS presets, canvas animation scripts, and gradient presets to separate portable backup files at once, and restore them anytime with the import features in their tabs. The file with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. Importing that file puts its first theme on. Uploaded pictures, the settings of the Backgrounds tab and valves aren&rsquo;t included. In a personal <b>Themes</b> tab, this exports your own theme and library. For a full server backup, copy the <code>DATA_DIR/theme/</code> folder, including <code>users/</code>. Each backup file wraps its items in one key: <code>themes</code>, <code>css_presets</code>, <code>canvas_presets</code> or <code>gradient_presets</code>, and the theme format is described in the presets repository&rsquo;s <code>schemas/theme-format.md</code>. An imported file or bundle can be up to 16 MB, and a save to the server up to 64 MB, with the theme&rsquo;s CSS, its state and its sections up to 5 MB each.</p>
+                <p style="margin:0; text-align:center;">Export the theme in use, your theme gallery snapshots, custom CSS presets, canvas animation scripts, and gradient presets to separate portable backup files at once, and restore them anytime with the import features in their tabs. The file with your themes starts with the theme in use, and with your draft or an unsaved theme if there is one. When you import that file, the designer asks whether to put its first theme on. Uploaded pictures, the settings of the Backgrounds tab and valves aren&rsquo;t included. In a personal <b>Themes</b> tab, this exports your own theme and library. For a full server backup, copy the <code>DATA_DIR/theme/</code> folder, including <code>users/</code>. Each backup file wraps its items in one key: <code>themes</code>, <code>css_presets</code>, <code>canvas_presets</code> or <code>gradient_presets</code>, and the theme format is described in the presets repository&rsquo;s <code>schemas/theme-format.md</code>. An imported file or bundle can be up to 16 MB, and a save to the server up to 64 MB, with the theme&rsquo;s CSS, its state and its sections up to 5 MB each.</p>
 
                 <button class="btn" id="export-all-backups-btn" style="border:1px solid var(--border); padding:10px 24px; font-weight:600; border-radius:var(--radius-md); display:flex; align-items:center; gap:8px; cursor:pointer; margin-top: 8px; background:rgba(255, 255, 255, 0.03);">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -10686,15 +10759,15 @@ const Dialog = (() => {
     // Consultant's in CONSULTANT_JS.
 
     const DANGER = {
-        panel: 'modal-panel-danger', title: '#ef4444', icon: 'modal-icon-danger',
-        button: 'btn btn-danger', style: 'flex:1; background:#ef4444 !important; border:none; color:white !important;',
+        panel: 'modal-panel-danger', title: 'var(--warning-text)', icon: 'modal-icon-danger',
+        button: 'btn btn-danger', style: 'flex:1; background:var(--color-danger-dark) !important; border:none; color:white !important;',
     };
     const INFO = {
         panel: 'modal-panel-info', title: 'var(--accent)', icon: 'modal-icon-info',
         button: 'btn btn-primary', style: 'flex:1; background:var(--accent-fill) !important; border:none; color:white !important;',
     };
     // Whoever asks fills in the name
-    const named = (id) => html`"<span id="${id}" style="color:var(--text-main); font-weight:bold; display:inline-block; vertical-align:bottom; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>"`;
+    const named = (id) => html`<span style="white-space:nowrap;">"<span id="${id}" style="color:var(--text-main); font-weight:bold; display:inline-block; vertical-align:bottom; max-width:200px; overflow:hidden; text-overflow:ellipsis;"></span>"</span>`;
 
     // `button` is the id of the one that says yes, `label` what it says.
     // `box` is a choice above the buttons: [id, label, is it on at first]
@@ -10714,7 +10787,7 @@ const Dialog = (() => {
 
         { id: 'install-all-confirm-modal', sign: '⬇️', title: 'Install All Community Themes?', text: html`<span id="install-all-msg"></span>`, button: 'confirm-install-all-btn', label: 'Install All' },
 
-        { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: 'This will wipe all active overrides across ALL modes.', gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
+        { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: 'Dark and Light go back to Open WebUI’s own look, with everything in the tabs switched off. Your gallery stays, and Undo takes it back.', gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
         { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, uploaded pictures, and settings. The backup holds the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
         { id: 'reset-modal', sign: '♻️', title: 'Reset Mode?', text: html`Are you sure you want to reset the <b><span id="reset-target-mode"></span></b> mode? All color overrides, locks, custom CSS, and Canvas FX for this mode will be wiped, and the Backgrounds tab goes back to its defaults in every mode.`, gap: '20px', button: 'confirm-reset-btn', label: 'Reset Mode', box: ['reset-backup-cb', 'Create a backup snapshot'] },
 
@@ -10739,7 +10812,7 @@ const Dialog = (() => {
 
     // From an address or a file. The ids of its controls begin with `ids`.
     const IMPORTS = [
-        { id: 'import-theme-modal', ids: 'import', title: 'Import Community Theme', text: 'Load a custom theme by providing a URL to a valid theme.json file.', hint: 'https://example.com/theme.json' },
+        { id: 'import-theme-modal', ids: 'import', title: 'Import a Theme or Backup', text: 'Pick a file from this device, or enter the address of a theme file. It goes into your gallery, and you are asked before it is applied.', hint: 'https://example.com/theme.json' },
         { id: 'import-css-modal', ids: 'import-css', title: 'Import CSS Snippet', text: 'Load a CSS snippet by providing a URL to a valid .css or .json file, or import from your device.', hint: 'https://example.com/snippet.css' },
         { id: 'import-canvas-modal', ids: 'import-canvas', title: 'Import Canvas Script', text: 'Load a canvas animation by providing a URL to a valid .js or .json file, or import from your device.', hint: 'https://example.com/animation.js' },
         { id: 'import-gradient-modal', ids: 'import-gradient', title: 'Import Gradient Presets', text: 'Load gradient presets by providing a URL to a valid .json file, or import from your device.', hint: 'https://example.com/gradients.json' },
@@ -10925,8 +10998,8 @@ const Dialog = (() => {
     // Asks before a theme from elsewhere brings a script, which runs in the
     // browser of everyone who sees it, or CSS for everyone's page. True at once
     // when it brings neither. `after` is the theme as it would be, `before` as
-    // it is now; no `before` means that it is to be put on right after an import,
-    // and `others` are the themes that came with it.
+    // it is now. Without `before` it has just been imported, `others` with it, and
+    // this always asks: nothing that comes in goes live by itself.
     // Not async, which would take a moment longer than the answer: another update's
     // question would come before the next one about this.
     function aboutScript(name, { before, after, others = [] }) {
@@ -10934,7 +11007,12 @@ const Dialog = (() => {
             const runs = Shared.MODES.some((mode) => after[mode]?.canvasEnabled && after[mode].canvasScript);
             const signIn = runsAtSignIn(after) ? ` It ${AT_SIGN_IN}`
                 : others.some(runsAtSignIn) ? ' Another theme of this import runs its script on the sign-in page too once you apply it, where a hostile script could read passwords.' : '';
-            return !runs || confirm('Apply this theme?', `"${name || 'This theme'}" runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme.${signIn} Apply it now? It stays in your gallery either way.`, 'Apply');
+            const which = `"${name || 'This theme'}"`, where = Saves.isDraft ? 'It goes into your draft' : `It goes live at once for ${Saves.audience()}`;
+            return confirm('Apply this theme?', [
+                others.length ? `All ${others.length + 1} themes are in your gallery now. ${which} is the first of them.` : `${which} is in your gallery now.`,
+                runs && `It runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme.${signIn}`,
+                `Apply it now? ${where}.`,
+            ].filter(Boolean).join('\n\n'), 'Apply', 'Not now');
         }
         const brings = [];
         if (Updates.scriptRisk(before, after) === 'adds') brings.push('adds or changes a Canvas FX script (JavaScript), which will run in the browser of every user on this instance');
@@ -10949,6 +11027,7 @@ const Dialog = (() => {
     function toast(text, ms = 2500) {
         const notice = $('action-toast');
         notice.innerText = text;
+        $('said').textContent = text;
         placeToast(notice);
         notice.classList.add('show');
         clearTimeout(hiding);
@@ -10979,14 +11058,15 @@ const Dialog = (() => {
 
     // The line in a dialog that says how a request is going
     const COLORS = {
-        error: ['rgba(239, 68, 68, 0.1)', '#ef4444', 'rgba(239, 68, 68, 0.3)'],
+        error: ['rgba(239, 68, 68, 0.1)', 'var(--warning-text)', 'rgba(239, 68, 68, 0.3)'],
         loading: ['rgba(59, 130, 246, 0.1)', 'var(--accent)', 'rgba(59, 130, 246, 0.3)'],
-        success: ['rgba(34, 197, 94, 0.1)', '#22c55e', 'rgba(34, 197, 94, 0.3)'],
+        success: ['rgba(34, 197, 94, 0.1)', 'var(--good-text)', 'rgba(34, 197, 94, 0.3)'],
     };
     function status(id, text, kind = 'error') {
         const [background, color, line] = COLORS[kind];
         Object.assign($(id).style, { display: 'block', background, color, border: `1px solid ${line}` });
         $(id).textContent = text;
+        $('said').textContent = text;
     }
 
     function start() {
@@ -11390,7 +11470,7 @@ const Controls = (() => {
 
     // It stays clickable, so it can be set before the other is turned on
     function dim(id, on) {
-        $(id).closest('label, .auth-where').style.opacity = on ? '1' : '0.35';
+        $(id).closest('label, .auth-where').style.opacity = on ? '1' : '0.7';
     }
 
     // A group of buttons of which one is chosen: `name` is the data- attribute
@@ -13816,6 +13896,7 @@ const Saves = (() => {
         $('draft-label-draft').classList.toggle('active', draft);
         $('draft-dot').style.display = draft ? 'inline-block' : 'none';
         send.classList.toggle('visible', draft);
+        $('draft-discard-btn').classList.toggle('visible', draft);
         send.setAttribute('data-tooltip', `Push all changes live to ${audience()}`);
         showBadge();
         sayUnsaved();
@@ -13828,7 +13909,7 @@ const Saves = (() => {
     function showBadge() {
         const [look, text, tip] = functionOff ? ['', 'Theme Inactive', 'Function is disabled — turn it on in Settings → Functions']
             : draft ? ['draft', 'Draft Active', 'Draft mode — changes stay local until you publish']
-                : ['active', 'Theme Active', `Theme is active — changes reach ${audience()} in real time`];
+                : ['active', 'Everyone’s theme', `Changes here reach ${audience()} at once`];
         const badge = $('inactive-badge');
         badge.classList.remove('active', 'draft');
         if (look) badge.classList.add(look);
@@ -13886,6 +13967,20 @@ const Saves = (() => {
         if (found?.scope === 'personal' && !isTheirs && typeof found.state === 'string' && found.state !== SAVED) return found;
         Stored.drop('unsaved');
         return null;
+    }
+
+    // Back to the live theme, which the reload brings. The gallery isn't part of a draft
+    async function discard() {
+        if (!await Dialog.confirm('Discard the draft?', `The live theme comes back into the designer, and your draft is gone for good. Nothing changes for ${audience()}.`, 'Discard')) return;
+        DRAFTED.forEach((name) => Stored.drop(name));
+        Stored.onlyInThisTab(DRAFTED, false);
+        Stored.write('draft', '0');
+        reopen();
+    }
+
+    // The switch from Draft to Live. Its name doesn't say that it publishes
+    async function goLive() {
+        if (Theme.stateText() === known?.state || await Dialog.confirm('Publish the draft?', `Going back to Live publishes your draft to ${audience()}. To go back without it, choose Discard beside Publish.`, 'Publish')) await publish();
     }
 
     // The draft this tab was in before a reload, or null
@@ -13949,7 +14044,8 @@ const Saves = (() => {
         // Settings that are closed take their frame away without a word. The click
         // that closes them leaves the frame first.
         window.addEventListener('blur', flush);
-        $('draft-switch').addEventListener('click', () => { if (draft) publish(); else setDraft(true); });
+        $('draft-switch').addEventListener('click', () => { if (draft) goLive(); else setDraft(true); });
+        $('draft-discard-btn').addEventListener('click', discard);
         $('draft-publish-btn').addEventListener('click', publish);
         if (kept?.confirmed) userActed();
         if (unreadable && (CONFIG.personal || hidden)) startUntouched(Theme.stateText());
@@ -14915,6 +15011,7 @@ ${rule('body#tool-body', declared(colors.dark))}${rule('body#tool-body.light-mod
         system.dataset.tooltip = follows ? `System follows your device, which is set to ${label}, so you're editing ${label}` : 'Follows your device: Dark or Light';
         if (follows) system.setAttribute('aria-label', `System, editing ${label}`);
         else system.removeAttribute('aria-label');
+        Sync.sayDirection();
     }
 
     // The gallery theme this mode came from, by its place in the gallery and
@@ -14922,9 +15019,18 @@ ${rule('body#tool-body', declared(colors.dark))}${rule('body#tool-body.light-mod
     function markTheme() {
         const ref = Theme.now.refs.theme[Theme.shown];
         for (const card of document.querySelectorAll('#snapshot-list .preset-btn')) {
-            card.classList.toggle('active-theme', ref?.type === 'snapshot' && ref.id === Number(card.dataset.index));
+            const isOn = ref?.type === 'snapshot' && ref.id === Number(card.dataset.index);
+            card.classList.toggle('active-theme', isOn);
+            sayCurrent(card, isOn);
         }
     }
+
+    // The mark of the card in use, for a screen reader
+    const sayCurrent = (card, isOn) => {
+        const button = card.querySelector('.card-apply');
+        if (isOn) button?.setAttribute('aria-current', 'true');
+        else button?.removeAttribute('aria-current');
+    };
 
     return { show, nativeMode, markTheme };
 })();
@@ -15036,8 +15142,8 @@ const Palette = (() => {
     // Each step copies its color
     function showRamp(colors) {
         fill($('ramp-gray'), html`${Object.entries(colors).map(([step, color]) => {
-            const hex = Color.toHex(color), text = lightnessOf(color) > 0.6 ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.6)';
-            return html`<button type="button" class="plain-button ramp-block" data-action="copy-text" data-item="${hex}" data-hex="${hex}" style="background: ${color}; color: ${text};" data-tooltip="Copy ${hex}" aria-label="Copy ${hex}">${numberOf(step)}</button>`;
+            const hex = Color.toHex(color), text = lightnessOf(color) > 0.58 ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)';
+            return html`<button type="button" class="plain-button ramp-block" data-action="copy-text" data-item="${hex}" data-hex="${hex}" style="background: ${color}; color: ${text};" data-tooltip="Copy ${hex}" aria-label="${numberOf(step)}: copy ${hex}">${numberOf(step)}</button>`;
         })}`);
     }
     // One that only the page can tell, such as a var(), counts as black
@@ -15057,7 +15163,8 @@ const Palette = (() => {
             return { label, steps: `${numberOf(fg)} on ${numberOf(bg)}`, text, background, known, ...Color.verdict(known ? Color.contrast(text, background) : NaN) };
         });
         const [look, summary] = summaryOf(rows);
-        const notes = notesOn({ usingDefaults, overridden, washedOut: washed.dark || washed.light, unknown: rows.filter(({ known }) => !known).length });
+        const notes = notesOn({ usingDefaults, overridden, washedOut: washed.dark,  // a light one is meant to be
+            unknown: rows.filter(({ known }) => !known).length });
         return html`<div class="contrast-head"><span class="contrast-badge contrast-${look}">${summary}</span> <span class="contrast-sub">WCAG contrast, solid background</span></div>
             ${rows.map(reportRow)}
             ${notes.length ? html`<div class="contrast-note">${notes.map((note, i) => html`${i ? html`<br><br>` : ''}${note}`)}</div>` : ''}`;
@@ -15096,7 +15203,7 @@ const Palette = (() => {
     // ── The twelve steps ──
 
     // "Aa" on a color field, dark on a light one
-    const onField = (hex) => Color.lightness(hex) > 0.45 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.8)';
+    const onField = (hex) => Color.lightness(hex) > 0.45 ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.95)';
 
     function showSteps(data, colors) {
         const grid = $('variable-grid');
@@ -15195,7 +15302,7 @@ const Palette = (() => {
 
     const accentMarkup = ({ key, cssVar, label }) => html`
             <div class="var-item" data-accent-item="${key}">
-                <button type="button" class="plain-button var-name" data-copy-accent="${cssVar}" style="font-size: 0.6rem;" data-tooltip="Copy var(${cssVar})" aria-label="Copy var(${cssVar})">${label}</button>
+                <button type="button" class="plain-button var-name" data-copy-accent="${cssVar}" style="font-size: 0.6rem;" data-tooltip="Copy var(${cssVar})" aria-label="${label}: copy var(${cssVar})">${label}</button>
                 <small class="accent-use"></small>
                 <div class="var-controls">
                     <button type="button" class="plain-button var-reset" data-accent="${key}" data-tooltip="Back to automatic" aria-label="Set ${label} back to automatic">⟲</button>
@@ -15975,13 +16082,15 @@ const Gradient = (() => {
 
     const hsl = (hue, saturation, lightness) => Color.toHex(`hsl(${(hue + 360) % 360}, ${saturation}%, ${lightness}%)`);
 
-    // Dark stops of related hues, always. A mesh has points of its own as well
+    // Dark stops of related hues, always. A mesh has points of its own as well. With
+    // a gradient on, the type stays: it was chosen
     function randomize() {
+        const now = Theme.now.modes[Theme.shown];
         const count = 3 + random(3), hue = random(360);
         const made = {
             gradientStops: Array.from({ length: count }, (_, i) => ({ color: hsl(hue + random(120) - 60, 50 + random(50), 10 + random(40)), position: evenly(i, count) })),
             gradientEnabled: true,
-            gradientType: pick(['linear', 'radial', 'mesh']),
+            gradientType: now.gradientEnabled ? now.gradientType : pick(['linear', 'radial', 'mesh']),
             gradientAngle: random(360),
         };
         if (made.gradientType === 'radial') Object.assign(made, {
@@ -16782,7 +16891,10 @@ const Backgrounds = (() => {
         upload: (place, row) => Saves.isDraft ? say(row, NOT_IN_DRAFT) : row.querySelector('input[type="file"]').click(),
         use(place, row) {
             const url = row.querySelector('.hidden-bg-auth-url').value.trim();
-            if (!url.startsWith('https://') || !Format.pictureUrlOk(url)) return say(row, 'Use an https:// address with no spaces, quotes or brackets.');
+            if (!url.startsWith('https://') || !Format.pictureUrlOk(url)) {
+                say(row, url ? 'Use an https:// address with no spaces, quotes or brackets.' : 'Enter the https:// address of a picture first.');
+                return row.querySelector('.hidden-bg-auth-url').focus();
+            }
             choose(place, at(place, url));
         },
         remove: (place) => choose(place, null),
@@ -16897,7 +17009,7 @@ const Gallery = (() => {
     const BARS = {
         themes: bar({
             ids: 'theme', title: 'Theme Gallery', count: 'library-count', list: 'snapshot-list', importId: 'import-json-btn', exportId: 'export-all-btn', all: 'themes',
-            box: { id: 'snapshot-scroll', height: '35vh', gap: '12px' }, search: ['Search themes...', 'Search Themes'], imports: 'Import JSON',
+            box: { id: 'snapshot-scroll', height: '60vh', gap: '12px' }, search: ['Search themes...', 'Search Themes'], imports: 'Import a theme or backup',
             filterIds: 'tag-filter', filter: ['Filter by Tag', { all: 'All Themes', css: 'Custom CSS', canvas: 'Canvas FX', gradient: 'Gradient', overrides: 'Overrides', linked: 'Linked' }],
             save: ['save-snapshot-btn', 'Save as New Theme', 'save-theme'],
             deletes: 'Delete All Themes', nothing: 'No themes to delete', deleted: 'Theme Gallery Cleared!', show: () => showThemes(),
@@ -16932,7 +17044,7 @@ const Gallery = (() => {
         const { ids, title, count, neverEmpty, search: [hint, tip], filter, imports, importId, exportId, save, deletes, all, box, list, grid } = row;
         const hidden = neverEmpty ? '' : ' display: none;';  // until it is shown for the first time
         return html`<div class="section-title" style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
-            <div style="flex:1;">${title} <span id="${count}-wrap" style="${hidden && 'display:none; '}opacity: 0.5;">| <span id="${count}">0</span></span></div>
+            <div style="flex:1;">${title} <span id="${count}-wrap" style="${hidden && 'display:none; '}font-weight: 600;">| <span id="${count}">0</span></span></div>
             <div class="flex-center-gap6">
                 <div class="search-wrap"><i class="search-icon-overlay">${icon('search')}</i><input type="text" id="${ids}-search-input" placeholder="${hint}" class="search-input-expand" tabindex="-1" /><button type="button" class="search-clear-btn" id="${ids}-search-input-clear" aria-label="Clear search">&times;</button></div>
                 ${tool(`${ids}-search-toggle-btn`, tip, icon('searchLg'))}
@@ -17042,7 +17154,7 @@ const Gallery = (() => {
 
     // `look` is the picture or line above the name, `note` what stands behind it
     const cardInside = ({ apply, buttons, look, name, note = '' }) => html`${apply}${buttons}${look}
-        <span style="font-size: 10px; width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; white-space: nowrap; display: block;">${name}${note}</span>
+        <span style="font-size: 0.75rem; width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: center; white-space: nowrap; display: block;">${name}${note}</span>
         <div class="selected-check">✓</div>`;
 
     // Draws a gallery: its cards, or a line that says why there are none
@@ -17120,7 +17232,7 @@ const Gallery = (() => {
                 updateUrl && Net.updatesAllowed ? button('check', 'check-theme', 'Check for update') : '',
             ],
             look: html`<div class="preset-dots">${Object.values(colors).map((color) => html`<div style="flex:1; height:100%; background:${color};"></div>`)}</div>`,
-            name, note: version ? html` <span style="opacity:0.5;">v${version}</span>` : '',
+            name, note: version ? html` <span style="font-weight:500; opacity:0.85;">v${version}</span>` : '',
         })}</div>`;
     }
 
@@ -17261,6 +17373,12 @@ const Gallery = (() => {
 
     const sayGone = (kind = 'themes') => Dialog.toast(`Nothing was changed: this ${kind === 'themes' ? 'theme' : 'preset'} is no longer in your gallery`);
 
+    // Its card is gone, and the focus with it: on to the one that took its place
+    function focusNext(kind, place) {
+        const cards = $(BARS[kind].list).querySelectorAll('.card-apply');
+        (cards[Math.min(place, cards.length - 1)] ?? $(BARS[kind].importId)).focus({ preventScroll: true });
+    }
+
     const remove = (kind, place) => Library.edit(kind, (list) => list.filter((_, i) => i !== place), { moved: Library.without(place) });
 
     function presetDialogs(kind) {
@@ -17278,6 +17396,7 @@ const Gallery = (() => {
             remove(kind, place);
             Dialog.hide(`delete-${kind}-modal`);
             showPresets(kind);
+            focusNext(kind, place);
         });
         $(`confirm-save-${kind}-btn`).addEventListener('click', () => savePreset(kind));
         Controls.actions({
@@ -17310,9 +17429,18 @@ const Gallery = (() => {
     }
 
     // Save as Theme starts with the details of the last theme that was saved
+    // "My theme", or with the first number that is free
+    function freeName() {
+        const taken = new Set(Library.themes.map(({ name }) => name));
+        for (let n = 1; ; n++) {
+            const name = n === 1 ? 'My theme' : `My theme ${n}`;
+            if (!taken.has(name)) return name;
+        }
+    }
+
     function askThemeName() {
         const last = Shared.harmless('details nobody can read are none', () => JSON.parse(Shared.Stored.read('last_author'))) || {};
-        showDetails('theme', { ...last, version: last.version || '1.0.0', name: `Theme ${new Date().toLocaleTimeString()}` });
+        showDetails('theme', { ...last, version: last.version || '1.0.0', name: freeName() });
         Dialog.show('save-modal');
         inputOf('theme', 'name').focus();
         inputOf('theme', 'name').select();
@@ -17353,6 +17481,7 @@ const Gallery = (() => {
             remove('themes', place);
             Dialog.hide('delete-modal');
             showThemes();
+            focusNext('themes', place);
         });
         const overwriting = aboutChange('themes', 'overwrite-modal', 'confirm-overwrite-btn', (place) => {
             const { modes } = Theme.finishEdits();
@@ -17460,7 +17589,7 @@ const JsonEditors = (() => {
             const theme = Shared.harmless('the text in the editor is no JSON yet', () => JSON.parse(textarea.value));
             const isJson = theme !== undefined;
             $(`${ids}-valid-badge`).textContent = isJson ? 'Valid JSON' : '✗ Invalid JSON';
-            $(`${ids}-valid-badge`).style.color = isJson ? '#22c55e' : '#ef4444';
+            $(`${ids}-valid-badge`).style.color = isJson ? 'var(--good-text)' : 'var(--warning-text)';
             saves.disabled = !isJson;
             saves.style.opacity = isJson ? '1' : '0.4';
             return theme;
@@ -18213,11 +18342,11 @@ const Community = (() => {
 
     function show() {
         if (!themes) return;
-        const here = installed(), { list } = Gallery.sift('community', themes.map((theme, place) => ({ theme, place })), {
+        const here = installed(), { list, search } = Gallery.sift('community', themes.map((theme, place) => ({ theme, place })), {
             words: ({ theme }) => [theme.name, theme.description, theme.author],
             name: ({ theme }) => String(theme.name || ''),
         });
-        fill($('community-themes-grid'), html`${list.map(({ theme, place }) => card(theme, place, here))}`);
+        fill($('community-themes-grid'), list.length || !search ? html`${list.map(({ theme, place }) => card(theme, place, here))}` : html`<div class="empty-state-lg" style="grid-column:1/-1;">No community themes match “${search}”</div>`);
         $('community-install-all-btn').style.display = canInstall().length ? '' : 'none';
     }
 
@@ -18233,8 +18362,8 @@ const Community = (() => {
             <div class="community-desc">${description}</div>
             <div class="community-author"><span class="community-author-dot" style="background:${dot}"></span>${author || 'Unknown'}</div>
             ${badges.length ? html`<div class="community-badges">${badges.map(({ label, look }) => html`<span class="community-badge-feat ${look}">${label}</span>`)}</div>` : ''}
-            ${file ? html`<a class="community-preview-link" data-control="preview" href="${GALLERY_SITE}#themes?p=${encodeURIComponent(file)}" target="_blank" rel="noopener noreferrer" aria-label="Preview ${name} on the gallery site (opens in a new tab)">Preview on the gallery site ↗</a>` : ''}
-            <button class="community-install-btn${isHere ? ' installed' : ''}" data-control="install" data-action="install-community">${isNewer ? '⟳ Update' : isHere ? '✓ Installed' : '↓ Install'}</button></div>`;
+            ${file ? html`<a class="community-preview-link" data-control="preview" href="${GALLERY_SITE}#themes?p=${encodeURIComponent(file)}" target="_blank" rel="noopener noreferrer" aria-label="Preview on the gallery site ↗: ${name}, opens in a new tab">Preview on the gallery site ↗</a>` : ''}
+            <button class="community-install-btn${isHere ? ' installed' : ''}" data-control="install" data-action="install-community" aria-label="${isNewer ? '⟳ Update' : isHere ? '✓ Installed' : '↓ Install'} ${name}">${isNewer ? '⟳ Update' : isHere ? '✓ Installed' : '↓ Install'}</button></div>`;
     }
 
     // ── Installing ──
@@ -18257,7 +18386,7 @@ const Community = (() => {
             if (!known) {
                 const stays = Updates.comesAsItIs(file);
                 Library.addTheme(stays ? theme : Format.inAppOnly(theme));
-                Dialog.announce(`✓ Installed "${theme.name}"`, !stays && Dialog.runsAtSignIn(theme));
+                Dialog.announce(`✓ Installed "${theme.name}". Click it in your gallery to apply it`, !stays && Dialog.runsAtSignIn(theme));
             } else {
                 const done = await Updates.install(known, file);
                 if (done) Dialog.announce(`✓ Updated "${theme.name}" to v${theme.version}`, done.isMoved);
@@ -18274,7 +18403,7 @@ const Community = (() => {
         if (!count) return Dialog.toast('All community themes are already installed!');
         const anyScript = list.some(({ modes }) => Shared.MODES.some((mode) => modes?.[mode]?.hasFX));
         fill($('install-all-msg'), html`This will download and add <b>${count}</b> community theme${count > 1 ? 's' : ''} to your library.${
-            anyScript ? html`<br><br><span style="color:#fbbf24;">⚠️ Some themes include Canvas FX animation scripts (JavaScript).</span> These scripts run in your browser and are authored by community contributors. Only install if you trust the source.` : ''}`);
+            anyScript ? html`<br><br><span style="color:#fbbf24;">⚠️ Some of them have a Canvas FX script (JavaScript).</span> In the gallery none of them runs. Once you apply such a theme, its script runs in the browser of everyone who sees it.` : ''}`);
         Dialog.show('install-all-confirm-modal');
     }
 
@@ -18331,7 +18460,7 @@ const Community = (() => {
 TRANSFER_JS = r"""
 // Every way for a theme or a preset into the galleries and out of them. What
 // comes in is checked by Format, and what is there already is skipped. A theme
-// is put on right after its import, but one with a script only after a yes.
+// goes into the gallery, and is put on only after a yes.
 const Transfer = (() => {
     'use strict';
     const { $, html, fill } = Dom;
@@ -18387,7 +18516,8 @@ const Transfer = (() => {
     }
 
     const fileName = (name) => String(name).replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    const today = () => new Date().toISOString().split('T')[0];
+    // Where the person is, not in Greenwich
+    const today = () => { const now = new Date(); return new Date(now - now.getTimezoneOffset() * 60000).toISOString().split('T')[0]; };
 
     // One theme of the gallery. tests/theme-format/check.js reads here which
     // fields a file has, so each has its own line.
@@ -18656,6 +18786,7 @@ const Transfer = (() => {
     async function addThemes(fresh, apply, warned) {
         Library.edit('themes', (list) => [...fresh, ...list], { moved: Library.pushedBy(fresh.length) });
         const [first] = Library.themes;
+        Gallery.showThemes();
         const said = apply && (warned || await Dialog.aboutScript(first.name, { after: first, others: fresh.slice(1) }));
         const applied = !said || use(first);
         Gallery.showThemes();
@@ -19123,17 +19254,31 @@ const Sync = (() => {
         else Dialog.show('sync-modal');
     }
 
+    // Auto Sync copies at once, so its button says which way
+    const otherMode = () => Shared.PAGE_MODES.find((mode) => mode !== Theme.shown);
+    function sayDirection() {
+        if (CONFIG.autoSync) $('sync-mode-btn').textContent = `Sync ${MODE_LABELS[Theme.shown]} → ${MODE_LABELS[otherMode()]}`;
+    }
+
     // Auto Sync. Unlike the dialog it copies the mode on screen to every mode as
-    // it is, also where both came from one theme, and to modes that Open WebUI
-    // doesn't have any more.
+    // it is, unless that is a gallery theme as it was made, and to modes that Open
+    // WebUI doesn't have any more.
     function applyAll() {
         if (place === null) {
-            Dialog.toast('Theme synced to all modes!');
+            // A gallery theme nobody has changed here has a version of its own for the
+            // other mode. A copy of this one would put a dark background under dark text.
+            const ref = Theme.now.refs.theme[Theme.shown], theme = ref?.type === 'snapshot' ? Library.themes[ref.id] : null;
+            if (theme && !unlike(theme, Theme.shown).length) {
+                place = ref.id;
+                Dialog.toast(`"${theme.name || 'Unnamed'}" is on ${MODE_LABELS[otherMode()]} too, as it was made for it. Undo takes it back.`, 5000);
+                return apply(MODES.filter((mode) => mode !== Theme.shown), PARTS);
+            }
+            Dialog.toast(`${MODE_LABELS[Theme.shown]} copied to ${MODE_LABELS[otherMode()]}. Undo takes it back.`, 5000);
             return apply(MODES.filter((mode) => mode !== Theme.shown), PARTS, { linked: false });
         }
         const theme = Library.themes[place], toAll = $('sync-all-modes-toggle').checked;
         if (!theme) return;
-        Dialog.toast(`Theme "${theme.name || 'Unnamed'}" applied${toAll ? ' to all modes' : ''}!`);
+        Dialog.toast(`Theme "${theme.name || 'Unnamed'}" applied to ${toAll ? Shared.PAGE_MODES.map((mode) => MODE_LABELS[mode]).join(' and ') : `${MODE_LABELS[Theme.shown]} only`}!`);
         apply(toAll ? MODES : [Theme.shown], PARTS);
     }
 
@@ -19163,7 +19308,8 @@ const Sync = (() => {
     function start() {
         if (CONFIG.autoSync) {
             $('sync-all-toggle-wrap').style.display = '';
-            $('sync-mode-btn').dataset.tooltip = 'Instantly sync all settings from the current mode to every other mode';
+            $('sync-mode-btn').dataset.tooltip = 'Copies everything of the mode on screen to the other one, at once';
+            sayDirection();
         }
         // The sign-in pages show the instance's theme. Still copied, for the day
         // when this one becomes that.
@@ -19184,7 +19330,7 @@ const Sync = (() => {
         $('confirm-sync-btn').addEventListener('click', applyTicked);
     }
 
-    return { start, show, sourceFor, copy, unlike };
+    return { start, show, sayDirection, sourceFor, copy, unlike };
 })();
 """
 
@@ -19669,7 +19815,7 @@ const Personal = (() => {
             tooltip: 'Only you see this theme. Everyone else keeps the instance theme.',
         }));
         const button = element('button', {
-            id: 'tdp-use-instance-btn', className: 'btn btn-danger', text: 'Use instance theme',
+            id: 'tdp-use-instance-btn', className: 'btn', text: 'Use instance theme',
             tooltip: 'Remove your personal theme and go back to the theme everyone else sees',
         });
         const showButton = (on) => { button.style.display = on ? '' : 'none'; };
@@ -19938,8 +20084,19 @@ const Tabs = (() => {
             const pressed = button === currentTarget;
             button.classList.toggle('active', pressed);
             button.setAttribute('aria-checked', String(pressed));
+            button.tabIndex = pressed ? 0 : -1;
         }
         Theme.show(currentTarget.dataset.mode);
+    }
+    // One stop for Tab, and the arrows go on, as in any group of choices
+    function onModeKey(event) {
+        const buttons = [...document.querySelectorAll('.mode-btn')], step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        const at = buttons.indexOf(document.activeElement);
+        if (at < 0 || !step) return;
+        event.preventDefault();
+        const next = buttons[(at + step + buttons.length) % buttons.length];
+        next.focus();
+        next.click();
     }
     const press = (mode) => modeButton(mode).click();  // a click, since the Backgrounds tab listens for it
 
@@ -19952,6 +20109,24 @@ const Tabs = (() => {
     // Open WebUI's mode was changed in another tab of this browser
     function follow(mode) {
         if (modeButton(mode) && Theme.selected !== mode) press(mode);
+    }
+
+    // ── The Docs ──
+
+    // Sections that hold every word, those inside them opened too. An empty field
+    // brings all of them back, closed
+    function searchDocs(typed) {
+        const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
+        const holds = (section) => words.every((word) => section.textContent.toLowerCase().includes(word));
+        let found = 0;
+        for (const section of document.querySelectorAll('.docs-container > .doc-accordion, #docs-first-steps')) {
+            const shows = holds(section);
+            section.style.display = shows ? '' : 'none';
+            found += shows;
+            if (section.tagName === 'DETAILS') section.open = shows && words.length > 0;
+            for (const inner of section.querySelectorAll('.doc-sub-accordion')) inner.open = words.length > 0 && holds(inner);
+        }
+        $('docs-search-none').style.display = found ? 'none' : '';
     }
 
     // The version a theme is made for, in the dialogs that save one
@@ -19999,6 +20174,13 @@ const Tabs = (() => {
         }, { passive: false });
 
         for (const button of document.querySelectorAll('.mode-btn')) button.addEventListener('click', onMode);
+        $('global-mode-toggle').addEventListener('keydown', onModeKey);
+        // The sections of the tabs, for whoever goes from heading to heading
+        for (const title of document.querySelectorAll('.tab-content .section-title')) {
+            const words = title.querySelector(':scope > div:first-child:not([class])') ?? title;
+            words.setAttribute('role', 'heading');
+            words.setAttribute('aria-level', '2');
+        }
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (Theme.selected === 'system') Theme.show('system'); });
         window.addEventListener('storage', ({ key, newValue }) => { if (newValue && Stored.isKey('mode', key)) follow(newValue); });
         suggestVersion();
@@ -20008,6 +20190,7 @@ const Tabs = (() => {
         $('redo-btn').addEventListener('click', Theme.redo);
         $('docs-modal-btn').addEventListener('click', () => Dialog.show('tab-docs'));
         $('docs-modal-close').addEventListener('click', () => Dialog.hide('tab-docs'));
+        $('docs-search').addEventListener('input', ({ target }) => searchDocs(target.value));
     }
 
     return { start, reopen, openMode };
