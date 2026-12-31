@@ -6,6 +6,7 @@
 
 New:
 
+- **A place to support the project.** It's at the end of Home, with a coffee and three ways to help for free, and every page has a link to it in its footer.
 - **This list.** In the preview, open **Settings**, then **About** and **See what's new**: the website has a tab beside the event function and the Launcher.
 - **Animated gradients** drift, flow, spin or breathe in the preview's **Settings**, under **Themes**, as in the designer.
 - **Animations that react to the AI.** **Word Rain** and **Koi Pond** do. Their preview has a button that plays a reply, and they follow the preview's own chat too.
@@ -23,6 +24,7 @@ New:
 
 Fixed:
 
+- **A link to a section of Home,** such as **Get it**, stopped too early in Chrome when it came from another page.
 - **Your name and picture** at the bottom of the preview's sidebar could vanish in Firefox while the pointer was on them.
 - **The button that sends a comment** in the preview has an arrow.
 - **A direct link to a theme** shows it live in the preview, not only its picture.

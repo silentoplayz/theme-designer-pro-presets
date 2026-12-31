@@ -2,6 +2,25 @@
 const { themes, canvasFx, gradients } = require('../../docs/catalog.json');
 
 module.exports = {
+  async 'a link from another page to a section of Home ends there, and nobody who scrolls is pulled back'(t) {
+    const base = new URL(t.page.url()).origin;
+    for (const [width, height] of [[2200, 1200], [390, 844]]) {
+      const page = await t.context.newPage();
+      await page.setViewportSize({ width, height });
+      const place = () => page.evaluate(() => { const { top, bottom } = document.querySelector('#support').getBoundingClientRect(); return { top, bottom, end: scrollY + innerHeight >= document.documentElement.scrollHeight - 2 }; });
+      await page.goto(base + '/gallery/');
+      await page.locator('.site-footer a', { hasText: 'Support' }).click();
+      await page.waitForURL(/#support$/);
+      await page.waitForTimeout(3000);
+      const { top, bottom, end } = await place();
+      if (top < 0 || bottom > height || !(end || top < 120)) throw new Error(`at ${width}, it is from ${top} to ${bottom}`);
+      await page.mouse.move(width / 2, height / 2);
+      await page.mouse.wheel(0, -1500);
+      await page.waitForTimeout(1500);
+      if ((await place()).top < 600) throw new Error('the page went back to it');
+      await page.close();
+    }
+  },
   async 'the counts are right as the page is served, and stay as they are while it loads'(t) {
     await t.context.addInitScript(() => {
       window.__read = () => [...document.querySelectorAll('[data-count]')].map((el) => [el.dataset.count, el.textContent]);

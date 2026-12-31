@@ -537,4 +537,16 @@
       catalog = {};
       mount();
     });
+
+  // A link from another page to a section of this one, like #support. The page
+  // still grows while Chrome scrolls there, and it stops too early. So: there at
+  // once, and again with every change of the height, until somebody scrolls
+  const goal = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (goal && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const go = () => goal.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const watch = new ResizeObserver(go), stop = () => { watch.disconnect(); clearTimeout(end); };
+    const end = setTimeout(stop, 4000);
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, stop, { once: true, passive: true });
+    watch.observe(document.body);
+  }
 })();

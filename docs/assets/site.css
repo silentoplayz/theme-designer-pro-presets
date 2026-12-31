@@ -1153,6 +1153,27 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 .is-still :is(.grad, .thumb-grad) { animation: none !important; }
 .is-still .finale::before { animation: none; }
 
+/* ---------- Support ---------- */
+
+.support {
+  margin-top: clamp(56px, 8vw, 96px);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 36px clamp(36px, 6vw, 88px);
+  align-items: center;
+}
+.support-ask { display: grid; gap: 18px; justify-items: start; }
+.support-ask p { color: var(--muted); max-width: 52ch; }
+.support-free { display: grid; gap: 14px; }
+.support-free ul { list-style: none; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; }
+.support-free li + li { border-top: 1px solid var(--line); }
+.support-free a { display: grid; gap: 2px; padding: 16px 20px; }
+.support-free a:hover { background: var(--surface); }
+.support-free a:focus-visible { outline-offset: -2px; border-radius: var(--r-lg); }
+.support-free b { color: var(--text); font-weight: 600; }
+.support-free span { color: var(--muted); font-size: 0.93rem; }
+@media (max-width: 760px) { .support { grid-template-columns: 1fr; } }
+
 /* ---------- Footer ---------- */
 
 .site-footer {
