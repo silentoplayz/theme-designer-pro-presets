@@ -58,6 +58,8 @@ In the designer:
 - **Sync says where it copies to,** such as **Sync Dark → Light**. A gallery theme you haven't changed brings its own version for the other mode, so its text stays readable there.
 - **The Docs start with your first theme in five steps,** and can be searched.
 - **Easier to read and to use.** Larger and darker text on the theme cards, switches and sliders you can see when they are off, larger buttons on touch screens, where the buttons on the cards now show, and a designer that scrolls in a low window. The mode buttons work with the arrow keys, and screen readers hear the notices, the theme in use and a name for every editor.
+- **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
+- **What an update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
 - **Saving a theme asks for a name and a description.** The rest is folded away.
 - **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it and an **Ignore** beside it that made no sense any more. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.
 - **Hue, Chroma and Lightness have colored bars,** as in the Studio on the website. Each shows what it changes, and Chroma and Lightness do so in the hue you picked.

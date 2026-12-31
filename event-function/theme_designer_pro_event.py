@@ -6753,6 +6753,7 @@ DESIGNER_STYLE = r"""/* What the designer page looks like. Each part has one pla
     --brings-link: #67e8f9;
     --good-text: #22c55e;
     --installed: #34d399;
+    --accent-text: color-mix(in srgb, var(--accent) 70%, var(--text-main));
     --warning-text: #f87171;  /* on a panel, where --color-danger is too dark to read */
 
     --radius-md: 14px;
@@ -6780,6 +6781,7 @@ body.light-mode {
     --brings-link: #155e75;
     --good-text: #166534;
     --installed: #047857;
+    --accent-text: var(--accent);
     --warning-text: #b91c1c;
 }
 /* A washed-out Dark palette draws dark text on light panels, like Light */
@@ -7775,6 +7777,7 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
     font-size: 0.45rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
 }
 .community-status-badge.s-update { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+body.light-mode .community-status-badge.s-update { background: #fef3c7; color: #854d0e; }
 
 
 /* ── Documentation ── */
@@ -7969,23 +7972,35 @@ body.light-mode .modal-overlay > div { background: var(--bg-surface); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* The panel is a .control-group too. Its border stays, unless a kind below has another */
-.modal-panel, .modal-panel-save {
-    max-width: 95vw; max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: var(--radius-md);
-    background: var(--bg-surface);
+/* A dialog is drawn larger than the page around it, more so where there is room.
+   Lengths of the window grow with it, and are divided by as much again. */
+.modal-overlay { --larger: 1.1; }
+@media (min-width: 769px) { .modal-overlay { --larger: 1.25; } }
+@media (min-width: 1500px) and (min-height: 800px) { .modal-overlay { --larger: 1.45; } }
+.modal-overlay > div {
+    zoom: var(--larger);
+    max-width: calc(94vw / var(--larger)); max-height: calc((100dvh - 32px) / var(--larger));
 }
-.modal-panel { width: 420px; padding: 36px; text-align: center; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8); }
+
+/* The panel is a .control-group too. Its border stays, unless a kind below has another */
+.modal-panel, .modal-panel-save { overflow-y: auto; border-radius: var(--radius-md); background: var(--bg-surface); }
+.modal-panel { width: 480px; padding: 36px; text-align: center; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8); }
 .modal-panel-danger { border: 1px solid rgba(239, 68, 68, 0.5); }
 .modal-panel-info { border: 1px solid var(--accent); }
-.modal-panel-save { width: 620px; padding: 32px; border: 1px solid var(--accent); box-shadow: 0 20px 50px rgba(0, 0, 0, 1); }
-/* Over the width that some dialogs' markup gives them */
+.modal-panel-save { width: 680px; padding: 32px; border: 1px solid var(--accent); box-shadow: 0 20px 50px rgba(0, 0, 0, 1); }
+/* Three parts below each other: only the one in the middle scrolls */
+.modal-panel-tall { display: flex; flex-direction: column; overflow: hidden; }
+.modal-panel-tall > .modal-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.modal-code { display: flex; flex-direction: column; width: 1100px; animation: containerShow 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-code .owui-code-block { min-height: 0; }
+.modal-code textarea { min-height: calc(64dvh / var(--larger)); cursor: text; user-select: text; }
 @media (max-width: 768px) {
-    .modal-panel-save { width: 95vw !important; max-width: 95vw !important; padding: 20px !important; }
+    .modal-panel-save { padding: 20px; }
+    .modal-panel { padding: 24px 20px; }
 }
-@media (max-width: 500px) { .modal-panel { width: 95vw; } }
 .modal-icon {
     display: flex; align-items: center; justify-content: center;
-    width: 48px; height: 48px; margin: 0 auto 20px; border-radius: 50%; font-size: 20px;
+    flex-shrink: 0; width: 48px; height: 48px; margin: 0 auto 20px; border-radius: 50%; font-size: 20px;
 }
 .modal-icon-danger { background: rgba(239, 68, 68, 0.1); color: var(--color-danger); }
 .modal-icon-info { background: rgba(59, 130, 246, 0.1); color: var(--accent); }
@@ -8014,8 +8029,8 @@ body.light-mode .modal-overlay > div { background: var(--bg-surface); }
 /* Selective Sync: the modes, then the parts */
 .sync-mode-pill {
     display: flex; align-items: center; justify-content: center; gap: 8px; position: relative;
-    padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-deep);
-    color: var(--text-muted); font-size: 1rem; font-weight: 700;
+    padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-deep);
+    color: var(--text-muted); font-size: 0.85rem; font-weight: 700;
     cursor: pointer; user-select: none; transition: 0.2s var(--smooth); transition-property: var(--looks);
 }
 .sync-mode-pill:hover:not(.disabled) { border-color: var(--accent); color: var(--text-main); transform: translateY(-2px); }
@@ -8027,14 +8042,14 @@ body.light-mode .modal-overlay > div { background: var(--bg-surface); }
 .sync-mode-pill.disabled { opacity: 0.25; cursor: not-allowed; border-color: transparent; }
 .sync-option {
     display: flex; align-items: center; gap: 18px;
-    margin-bottom: 12px; padding: 22px; border: 1px solid var(--border); border-radius: 16px;
+    margin-bottom: 8px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px;
     background: var(--bg-deep); text-align: left;
     cursor: pointer; user-select: none; transition: 0.2s var(--smooth); transition-property: var(--looks);
 }
 .sync-option:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent); }
-.sync-option input { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
-.sync-option label { flex: 1; font-size: 1.05rem; font-weight: 700; color: var(--text-main); cursor: pointer; }
-.sync-option span { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 400; color: var(--text-muted); }
+.sync-option input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.sync-option label { flex: 1; font-size: 0.85rem; font-weight: 700; color: var(--text-main); cursor: pointer; }
+.sync-option span { display: block; margin-top: 3px; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
 /* Whether a part differs. Its size comes from the rule above */
 .sync-delta-badge {
     align-items: center; gap: 4px; margin-left: 6px; padding: 2px 8px; border-radius: 20px;
@@ -8066,124 +8081,126 @@ body.light-mode .sync-delta-badge.diff-detected {
 .sync-diff-chevron:hover { opacity: 1; }
 .sync-diff-chevron.expanded { transform: rotate(180deg); }
 .sync-diff-panel {
-    max-height: 240px; margin: -2px 0 10px 4px; padding: 8px 0 4px 10px; overflow-y: auto; scrollbar-width: thin;
+    max-height: calc(50dvh / var(--larger, 1)); margin: -2px 0 10px 4px; padding: 8px 0 4px 10px; overflow-y: auto; scrollbar-width: thin;
     scrollbar-color: var(--accent) transparent;
     border-left: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .sync-diff-panel[data-animating] { animation: diffSlideIn 0.25s ease forwards; }
-@keyframes diffSlideIn { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 240px; } }
+@keyframes diffSlideIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* An update: one section for each mode that changes */
-.update-diff-container {
-    max-height: 320px; margin: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+/* The updates: of one theme, and of all in the gallery */
+.update-panel { width: 960px; padding: 24px 28px; text-align: left; }
+.update-panel > .section-title { justify-content: flex-start; gap: 12px; margin-bottom: 16px; }
+.update-panel .modal-icon { width: 32px; height: 32px; margin: 0; font-size: 16px; letter-spacing: 0; }
+.update-panel p { margin: 0; line-height: 1.6; }
+.update-buttons {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
 }
-.sync-diff-panel::-webkit-scrollbar, .update-diff-container::-webkit-scrollbar { width: 4px; }
-.sync-diff-panel::-webkit-scrollbar-thumb, .update-diff-container::-webkit-scrollbar-thumb {
-    border-radius: 4px; background: var(--accent);
+#update-modal-info { margin-bottom: 14px; font-size: 0.9rem; }
+#update-modal-details {
+    display: grid; gap: 6px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-deep); color: var(--text-muted); font-size: 0.8rem; line-height: 1.6;
 }
-.update-diff-section { margin-bottom: 8px; }
+#update-modal-details b:not(.update-new) { color: var(--text-main); }
+#update-diff-toggle-wrap { margin-bottom: 12px; }
+.update-warning {
+    margin-bottom: 12px; padding: 12px 16px; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;
+    background: rgba(239, 68, 68, 0.1); color: var(--text-main); font-size: 0.75rem; line-height: 1.6;
+}
+.update-warning > b:first-child { color: var(--warning-text); }
+.update-headline { margin: 0 0 12px; color: var(--text-main); font-size: 0.9rem; font-weight: 700; }
+.update-headline.bad { margin-top: 16px; color: var(--warning-text); }
+.update-note { margin: 12px 0 0; color: var(--text-muted); font-size: 0.78rem; }
+.update-new { color: var(--good-text); }
+.update-failed {
+    margin-bottom: 8px; padding: 10px 16px; border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px;
+    background: rgba(239, 68, 68, 0.05); color: var(--warning-text); font-size: 0.78rem;
+}
+.update-failed b { color: var(--text-main); }
+.update-result-row { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-deep); }
+.update-result-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px 10px 16px; }
+.update-result-name { color: var(--text-main); font-size: 0.9rem; font-weight: 700; }
+.update-result-version { color: var(--text-muted); font-size: 0.78rem; }
+.update-result-buttons { display: flex; gap: 8px; }
+.update-result-diff { padding: 12px 16px; border-top: 1px solid var(--border); }
+
+/* What an update changes: one section for each mode */
+.update-diff-section { margin-bottom: 10px; }
 .update-diff-header {
-    display: flex; align-items: center; gap: 8px;
-    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
-    background: var(--bg-deep); color: var(--text-main); font-size: 0.65rem; font-weight: 700;
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-surface); color: var(--text-main); font-size: 0.8rem; font-weight: 700;
     cursor: pointer; user-select: none; transition: 0.2s; transition-property: var(--looks);
 }
 .update-diff-header:hover { border-color: var(--accent); }
-.update-diff-header .chevron { margin-left: auto; font-size: 8px; opacity: 0.4; transition: transform 0.25s; }
-.update-diff-header.expanded .chevron { transform: rotate(180deg); opacity: 0.8; }
-.update-diff-badge { margin-left: auto; padding: 1px 6px; border-radius: 10px; font-size: 0.5rem; font-weight: 600; }
+.update-diff-header .chevron { font-size: 10px; transition: transform 0.25s; }
+.update-diff-header.expanded .chevron { transform: rotate(180deg); }
+.update-diff-badge { margin-left: auto; padding: 2px 10px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; }
 .update-diff-badge.changed { background: rgba(234, 179, 8, 0.12); color: var(--color-warn); }
+body.light-mode .update-diff-badge.changed { color: #854d0e; }
 .update-diff-badge.same { background: rgba(34, 197, 94, 0.12); color: var(--good-text); }
-.update-diff-body {
-    display: none;
-    padding: 8px 0 4px 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
-}
-.update-diff-body.visible { display: block; animation: diffSlideIn 0.25s ease; }
-.update-diff-sub {
-    margin: 8px 0 4px; opacity: 0.6;
-    color: var(--text-muted); font-size: 0.55rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
-}
+.update-diff-body { display: none; padding: 4px 0 4px 14px; }
+.update-diff-body.visible { display: block; }
+.update-diff-sub { margin: 12px 0 6px; color: var(--text-main); font-size: 0.78rem; font-weight: 600; }
 
 /* What differs, in both dialogs: by mode, then palettes, code, gradients, values */
-.sync-diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.sync-diff-mode-row { padding: 6px 0; font-size: 0.6rem; color: var(--text-muted); }
+.sync-diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.sync-diff-mode-row { padding: 8px 0; color: var(--text-muted); font-size: 0.75rem; text-align: left; }
 .sync-diff-mode-row + .sync-diff-mode-row { border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
 .sync-diff-grid .sync-diff-mode-row { border-top: none; }
-.sync-diff-mode-header { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 0.6rem; font-weight: 700; }
-.sync-diff-mode-header .mode-dot, .update-diff-header .mode-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; }
-.update-diff-header .mode-dot { width: 8px; height: 8px; }
+.sync-diff-mode-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--text-main); font-weight: 700; }
+.sync-diff-mode-header .mode-dot, .update-diff-header .mode-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; }
 .sync-diff-mode-header .mode-dot.dark { background: #6366f1; }
 .sync-diff-mode-header .mode-dot.light { background: #fbbf24; }
-.sync-diff-match-tag { font-size: 0.5rem; font-weight: 600; color: var(--good-text); opacity: 0.8; }
+.sync-diff-match-tag { color: var(--good-text); font-size: 0.7rem; font-weight: 600; }
 body.light-mode .sync-diff-match-tag { color: var(--color-good-dark); }
 
-.sync-diff-ramp-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
-.sync-diff-ramp-label {
-    flex-shrink: 0; width: 30px; opacity: 0.6;
-    font-size: 0.5rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
-}
-.sync-diff-ramp { display: flex; flex: 1; gap: 1px; height: 14px; overflow: hidden; border-radius: 4px; }
+.sync-diff-ramp-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.sync-diff-ramp-label { flex-shrink: 0; width: 40px; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; }
+.sync-diff-ramp { display: flex; flex: 1; gap: 1px; height: 22px; overflow: hidden; border-radius: 6px; }
 .sync-diff-ramp .swatch { flex: 1; min-width: 0; }
-.sync-diff-values { display: flex; gap: 10px; margin-left: 0; font-family: var(--font-code); font-size: 0.5rem; opacity: 0.7; }
+.sync-diff-values { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; color: var(--text-muted); font-family: var(--font-code); font-size: 0.7rem; }
 .sync-diff-values .delta { font-weight: 600; color: var(--color-warn); }
 body.light-mode .sync-diff-values .delta { color: var(--color-warn-dark); }
 
 .sync-diff-code-summary {
-    display: flex; align-items: center; justify-content: space-between;
-    width: 100%; margin: 4px 0 2px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
-    background: rgba(0, 0, 0, 0.2); color: var(--text-muted); font-size: 0.5rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+    width: 100%; margin: 4px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2); color: var(--text-muted); font-size: 0.72rem;
     cursor: pointer; user-select: none; transition: 0.2s; transition-property: var(--looks);
 }
 .sync-diff-code-summary:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.sync-diff-code-summary .summary-label { font-family: var(--font-code); opacity: 0.7; }
-.sync-diff-code-summary .summary-action { font-size: 0.45rem; white-space: nowrap; color: var(--accent); opacity: 0.7; }
+.sync-diff-code-summary .summary-action { color: var(--text-main); white-space: nowrap; }
 body.light-mode .sync-diff-code-summary { background: rgba(0, 0, 0, 0.03); }
 .sync-diff-code-expanded {
-    margin: 4px 0 2px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px;
-    animation: diffSlideIn 0.2s ease;
+    max-height: calc(48dvh / var(--larger, 1)); margin: 4px 0; padding: 6px 0; overflow-y: auto; scrollbar-width: thin;
+    border: 1px solid var(--border); border-radius: 8px; background: rgba(0, 0, 0, 0.2);
+    font-family: var(--font-code); font-size: 0.7rem; line-height: 1.6; text-align: left;
 }
-.sync-diff-code-expanded .diff-header {
-    display: flex; opacity: 0.5;
-    font-size: 0.45rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
-}
-.sync-diff-code-expanded .diff-header span { flex: 1; padding: 4px 8px; }
-.sync-diff-code-expanded .diff-header span + span, .sync-diff-code-expanded .diff-col + .diff-col {
-    border-left: 1px solid var(--border);
-}
-.sync-diff-code-expanded .diff-body { display: flex; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
-.sync-diff-code-expanded .diff-col {
-    flex: 1; min-width: 0;
-    font-family: var(--font-code); font-size: 0.44rem; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
-}
-.sync-diff-code-expanded .diff-line { padding: 0 6px; }
-.sync-diff-code-expanded .diff-line.removed { background: rgba(239, 68, 68, 0.1); color: #f87171; }
-.sync-diff-code-expanded .diff-line.added { background: rgba(34, 197, 94, 0.1); color: #4ade80; }
-.sync-diff-code-expanded .diff-line.unchanged { opacity: 0.35; }
-.sync-diff-code-expanded .diff-line.empty-placeholder { opacity: 0.15; font-style: italic; }
-body.light-mode .sync-diff-code-expanded .diff-line.removed {
-    background: rgba(239, 68, 68, 0.06); color: var(--color-danger-dark);
-}
-body.light-mode .sync-diff-code-expanded .diff-line.added { background: rgba(34, 197, 94, 0.06); color: var(--color-good-dark); }
+body.light-mode .sync-diff-code-expanded { background: rgba(0, 0, 0, 0.02); }
+.diff-line { display: flex; gap: 10px; padding: 0 12px; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-line .sign { flex-shrink: 0; width: 1ch; }
+.diff-line.removed { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+.diff-line.added { background: rgba(34, 197, 94, 0.14); color: #86efac; }
+.diff-line.skipped { padding-block: 4px; font-family: var(--font-text); font-style: italic; }
+body.light-mode .diff-line.removed { background: rgba(239, 68, 68, 0.1); color: #991b1b; }
+body.light-mode .diff-line.added { background: rgba(34, 197, 94, 0.12); color: #14532d; }
 
-.sync-diff-gradient-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px 0; }
-.sync-diff-gradient-bar { flex: 1; min-width: 0; height: 28px; border: 1px solid var(--border); border-radius: 6px; }
-.sync-diff-gradient-row .gradient-label {
-    opacity: 0.5;
-    font-size: 0.6rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap;
-}
-.sync-diff-gradient-row .gradient-arrow { flex-shrink: 0; font-size: 0.75rem; opacity: 0.35; }
+.sync-diff-gradient-row { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px 0; }
+.sync-diff-gradient-bar { flex: 1; min-width: 0; height: 40px; border: 1px solid var(--border); border-radius: 8px; }
+.sync-diff-gradient-row .gradient-label { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+.sync-diff-gradient-row .gradient-arrow { flex-shrink: 0; color: var(--text-muted); font-size: 0.85rem; }
 
-.sync-diff-prop-table { width: 100%; margin: 0 auto; border-collapse: collapse; font-size: 0.65rem; }
-.sync-diff-prop-table td { padding: 5px 10px; text-align: center; }
-.sync-diff-prop-table thead td {
-    padding-bottom: 4px; opacity: 0.4;
-    font-size: 0.55rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
-}
-.sync-diff-prop-table .prop-key { font-weight: 500; text-align: left; opacity: 0.6; }
+.sync-diff-prop-table { width: 100%; border-collapse: collapse; color: var(--text-main); font-size: 0.75rem; }
+.sync-diff-prop-table td { padding: 5px 10px; text-align: left; overflow-wrap: anywhere; }
+.sync-diff-prop-table thead td { color: var(--text-muted); font-size: 0.7rem; font-weight: 600; }
+.sync-diff-prop-table .prop-key { color: var(--text-muted); font-weight: 500; }
 .sync-diff-prop-table .prop-match { color: var(--good-text); }
 .sync-diff-prop-table .prop-diff { font-weight: 600; color: var(--color-warn); }
 body.light-mode .sync-diff-prop-table .prop-match { color: var(--color-good-dark); }
 body.light-mode .sync-diff-prop-table .prop-diff { color: var(--color-warn-dark); }
+.sync-diff-more { margin-top: 4px; color: var(--text-muted); font-size: 0.7rem; }
 
 
 /* ── Over the page: tooltips, and the place to drop a file ── */
@@ -8859,52 +8876,50 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
     </div>
 
     <div id="update-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
-        <div class="control-group modal-panel modal-panel-neutral" style="width: 480px; max-width: 90vw; max-height: 85vh; display: flex; flex-direction: column;">
-            <div class="modal-icon modal-icon-update">⟳</div>
-            <div class="section-title" id="update-modal-title" style="justify-content:center; margin-bottom: 8px;">Update Available</div>
-            <p id="update-modal-info" style="font-size: 0.78rem; color:var(--text-muted); margin-bottom:20px; line-height:1.6; text-align:center;"></p>
-            <div id="update-modal-details" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; font-size: 0.72rem; line-height: 1.7; color: var(--text-muted);"></div>
-            <div id="update-canvas-warning" style="display:none; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.3); border-radius:12px; padding:12px; margin-bottom:12px; text-align:left;"></div>
-            <div id="update-diff-toggle-wrap" style="text-align: center; margin-bottom: 12px; display: none;">
-                <button class="btn" id="update-diff-toggle-btn" style="font-size: 0.65rem; opacity: 0.7; padding: 5px 14px;">▸ View Changes</button>
+        <div class="control-group modal-panel modal-panel-neutral modal-panel-tall update-panel">
+            <div class="section-title" id="update-modal-title"><span class="modal-icon modal-icon-update">⟳</span>Update Available</div>
+            <div class="modal-scroll">
+                <p id="update-modal-info"></p>
+                <div id="update-modal-details"></div>
+                <div id="update-canvas-warning" class="update-warning" style="display:none;"></div>
+                <div id="update-diff-toggle-wrap" style="display:none;"><button class="btn" id="update-diff-toggle-btn">▾ Hide Changes</button></div>
+                <div id="update-diff-panel" style="display:none;"></div>
             </div>
-            <div id="update-diff-panel" style="display: none; flex: 1; min-height: 0; overflow: hidden; margin-bottom: 12px;"></div>
-            <div class="flex-end" style="flex-shrink: 0;">
+            <div class="update-buttons">
                 <button class="btn" id="update-skip-btn">Cancel</button>
-                <button class="btn" id="update-ignore-btn" style="color: var(--text-muted);">Ignore This Update</button>
+                <button class="btn" id="update-ignore-btn">Ignore This Update</button>
                 <button class="btn btn-primary" id="update-confirm-btn" style="background: #047857;">Update Theme</button>
             </div>
         </div>
     </div>
 
     <div id="update-results-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-labelledby="update-results-modal-title">
-        <div class="control-group modal-panel modal-panel-neutral" style="width: 420px; max-width: 90vw; max-height: 70vh; overflow-y: auto;">
-            <div class="modal-icon modal-icon-update">⟳</div>
-            <div class="section-title" id="update-results-modal-title" style="justify-content:center; margin-bottom: 8px;">Update Check Results</div>
-            <div id="update-results-list" style="margin-bottom: 20px;"></div>
-            <div style="display:flex; gap:12px; justify-content:flex-end; align-items:center;">
-                <button class="btn btn-primary" id="update-all-btn" style="background:#047857; display:none;" data-action="apply-all-updates">Update All</button>
+        <div class="control-group modal-panel modal-panel-neutral modal-panel-tall update-panel">
+            <div class="section-title" id="update-results-modal-title"><span class="modal-icon modal-icon-update">⟳</span>Theme Updates</div>
+            <div class="modal-scroll" id="update-results-list"></div>
+            <div class="update-buttons">
                 <button class="btn" data-dismiss="update-results-modal">Close</button>
+                <button class="btn btn-primary" id="update-all-btn" style="background:#047857; display:none;" data-action="apply-all-updates">Update All</button>
             </div>
         </div>
     </div>
 
     <div id="sync-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
-        <div class="control-group modal-panel modal-panel-info" style="width: 820px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column;">
+        <div class="control-group modal-panel modal-panel-info modal-panel-tall" style="width: 860px;">
             <div class="modal-icon modal-icon-info">🔄</div>
-            <div class="section-title" id="sync-modal-title" style="color:var(--accent); justify-content:center; margin-bottom: 8px;">Selective Sync</div>
+            <div class="section-title" id="sync-modal-title" style="color:var(--accent-text); justify-content:center; margin-bottom: 8px;">Selective Sync</div>
             <p id="sync-source-description" style="font-size: 0.75rem; color:var(--text-muted); margin-bottom:24px; line-height:1.6;">Choose what to copy from <b><span id="sync-source-mode"></span></b>.</p>
 
-            <div style="flex: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin;">
-                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
+            <div class="modal-scroll">
+                <div class="section-title" style="margin: 0 0 12px; font-size: 0.72rem; color: var(--accent-text); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
                     <span>1. Target Modes</span>
-                    <button type="button" class="plain-button" id="sync-toggle-targets" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
+                    <button type="button" class="plain-button" id="sync-toggle-targets" style="text-transform: none; font-size: 0.72rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
                 </div>
                 <div id="sync-target-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 24px;"></div>
 
-                <div class="section-title" style="margin: 0 0 12px; font-size: 0.55rem; color: var(--accent); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
+                <div class="section-title" style="margin: 0 0 12px; font-size: 0.72rem; color: var(--accent-text); letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;">
                     <span>2. Sync Settings</span>
-                    <button type="button" class="plain-button" id="sync-toggle-options" style="text-transform: none; font-size: 0.55rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
+                    <button type="button" class="plain-button" id="sync-toggle-options" style="text-transform: none; font-size: 0.72rem; cursor: pointer; letter-spacing: 0.5px;">Deselect All</button>
                 </div>
                 <div style="margin-bottom: 24px;">
                     <!-- The labels have no for=: a click anywhere on the row presses its
@@ -8962,9 +8977,9 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
     </div>
 
     <!-- Code dialogs: the theme as CSS and as JSON, and two gallery entries as JSON to edit -->
-    <div id="css-view-modal" class="modal-overlay z-high" style="padding: 24px;" role="dialog" aria-modal="true" aria-label="Theme CSS">
-        <div style="width: 100%; max-width: 600px; max-height: 90%; display: flex; flex-direction: column; gap: 0; animation: containerShow 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
-            <div class="owui-code-block" style="flex: 1; display: flex; flex-direction: column; min-height: 0; max-height: 100%;">
+    <div id="css-view-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-label="Theme CSS">
+        <div class="modal-code">
+            <div class="owui-code-block">
                 <div class="owui-code-header">
                     <span class="owui-code-lang">css <label class="toggle-label-ml" data-tooltip="Compress output for production"><input type="checkbox" id="toggle-minify-css" class="cb-input"> Minify</label></span>
                     <div class="owui-code-actions">
@@ -8973,14 +8988,14 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="css-close-btn" style="color: var(--text-muted);" data-tooltip="Close CSS">Close</button>
                     </div>
                 </div>
-                <textarea id="raw-css" aria-label="The theme as CSS" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="raw-css" aria-label="The theme as CSS" readonly spellcheck="false"></textarea>
             </div>
         </div>
     </div>
 
-    <div id="json-view-modal" class="modal-overlay z-high" style="padding: 24px;" role="dialog" aria-modal="true" aria-labelledby="json-view-modal-title">
-        <div style="width: 100%; max-width: 600px; max-height: 90%; display: flex; flex-direction: column; gap: 0; animation: containerShow 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
-            <div class="owui-code-block" style="flex: 1; display: flex; flex-direction: column; min-height: 0; max-height: 100%;">
+    <div id="json-view-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-labelledby="json-view-modal-title">
+        <div class="modal-code">
+            <div class="owui-code-block">
                 <div class="owui-code-header">
                     <span class="owui-code-lang" id="json-view-modal-title">json</span>
                     <div class="owui-code-actions">
@@ -8989,7 +9004,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="json-close-btn" style="color: var(--text-muted);" data-tooltip="Close JSON Viewer">Close</button>
                     </div>
                 </div>
-                <textarea id="json-view-textarea" aria-label="The theme as JSON" readonly spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="json-view-textarea" aria-label="The theme as JSON" readonly spellcheck="false"></textarea>
             </div>
             <div style="display: flex; justify-content: flex-end; padding: 10px 0 0; gap: 8px;">
                 <span id="json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
@@ -8997,9 +9012,9 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         </div>
     </div>
 
-    <div id="snapshot-json-edit-modal" class="modal-overlay z-high" style="padding: 24px;" role="dialog" aria-modal="true" aria-labelledby="snapshot-json-edit-modal-title">
-        <div style="width: 100%; max-width: 600px; max-height: 90%; display: flex; flex-direction: column; gap: 0; animation: containerShow 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
-            <div class="owui-code-block" style="flex: 1; display: flex; flex-direction: column; min-height: 0; max-height: 100%;">
+    <div id="snapshot-json-edit-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-labelledby="snapshot-json-edit-modal-title">
+        <div class="modal-code">
+            <div class="owui-code-block">
                 <div class="owui-code-header">
                     <span class="owui-code-lang" id="snapshot-json-edit-modal-title">json — Manual Snapshot Editor</span>
                     <div class="owui-code-actions">
@@ -9008,7 +9023,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="snapshot-json-cancel-btn" style="color: var(--text-muted);" data-tooltip="Close without saving">Close</button>
                     </div>
                 </div>
-                <textarea id="snapshot-json-edit-textarea" aria-label="This theme as JSON" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="snapshot-json-edit-textarea" aria-label="This theme as JSON" spellcheck="false"></textarea>
             </div>
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0 0; gap: 8px;">
                 <span id="snapshot-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
@@ -9020,9 +9035,9 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         </div>
     </div>
 
-    <div id="save-json-edit-modal" class="modal-overlay z-high" style="padding: 24px;" role="dialog" aria-modal="true" aria-labelledby="save-json-edit-modal-title">
-        <div style="width: 100%; max-width: 600px; max-height: 90%; display: flex; flex-direction: column; gap: 0; animation: containerShow 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
-            <div class="owui-code-block" style="flex: 1; display: flex; flex-direction: column; min-height: 0; max-height: 100%;">
+    <div id="save-json-edit-modal" class="modal-overlay z-high" role="dialog" aria-modal="true" aria-labelledby="save-json-edit-modal-title">
+        <div class="modal-code">
+            <div class="owui-code-block">
                 <div class="owui-code-header">
                     <span class="owui-code-lang" id="save-json-edit-modal-title">json — New Theme Editor</span>
                     <div class="owui-code-actions">
@@ -9031,7 +9046,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                         <button class="owui-code-btn" id="save-json-cancel-btn" style="color: var(--text-muted);" data-tooltip="Close without saving">Close</button>
                     </div>
                 </div>
-                <textarea id="save-json-edit-textarea" aria-label="The new theme as JSON" spellcheck="false" style="flex: 1; min-height: min(400px, 40dvh); cursor: text; user-select: text;"></textarea>
+                <textarea id="save-json-edit-textarea" aria-label="The new theme as JSON" spellcheck="false"></textarea>
             </div>
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0 0; gap: 8px;">
                 <span id="save-json-valid-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--good-text);">Valid JSON</span>
@@ -10054,7 +10069,7 @@ self.onmessage = (e) =&gt; {
                 <h4>Per-Theme Updates</h4>
                 <ul>
                     <li><b>Update Icon (⟳):</b> Snapshots that have a Theme Update URL display a green ⟳ button on hover (right edge of the card). Clicking it fetches the remote JSON and compares versions.</li>
-                    <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. <b>▸ View Changes</b> shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and a warning appears when the update adds or changes a Canvas FX script or custom CSS. The warning says when that script runs on the sign-in page too. Where the animation runs, its <b>Shows on</b> choice, stays as you have it, and a theme&rsquo;s first animation comes in as from an import (see <b>Auth Pages</b> in Section 1). Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
+                    <li><b>Update Modal:</b> When an update is detected, a confirmation modal shows the current version, available version, author, and description from the remote source. Below them it shows, for each mode, every part that changes (the same parts Apply Library Theme lists), and in code the lines that are added and removed. <b>▾ Hide Changes</b> folds that away, and a warning appears when the update adds or changes a Canvas FX script or custom CSS. The warning says when that script runs on the sign-in page too. Where the animation runs, its <b>Shows on</b> choice, stays as you have it, and a theme&rsquo;s first animation comes in as from an import (see <b>Auth Pages</b> in Section 1). Click <b>Update Theme</b> to apply it, <b>Ignore This Update</b> to hide this version, or <b>Cancel</b>.</li>
                     <li><b>What Gets Updated:</b> The update replaces all mode data and syncs the version, description, author and target version from the remote. Your local theme name and URLs are preserved. If the theme is in use in any mode, the update goes live right away. An update that changes a Canvas FX script or custom CSS asks you to confirm first.</li>
                     <li><b>Parts You Left Out:</b> When you applied the theme without some of its parts, or changed them since, the accents included, an update asks whether to switch those to the theme&rsquo;s version. <b>Keep as they are</b> leaves them alone and updates everything else. The palette always comes with the update.</li>
                     <li><b>Ignored Updates:</b> Ignoring remembers that exact version step for that Update URL, in this browser only. A newer remote version, or a change to your local version, shows the update again. <b>Update All</b> leaves an ignored update out.</li>
@@ -10763,7 +10778,7 @@ const Dialog = (() => {
         button: 'btn btn-danger', style: 'flex:1; background:var(--color-danger-dark) !important; border:none; color:white !important;',
     };
     const INFO = {
-        panel: 'modal-panel-info', title: 'var(--accent)', icon: 'modal-icon-info',
+        panel: 'modal-panel-info', title: 'var(--accent-text)', icon: 'modal-icon-info',
         button: 'btn btn-primary', style: 'flex:1; background:var(--accent-fill) !important; border:none; color:white !important;',
     };
     // Whoever asks fills in the name
@@ -10834,7 +10849,7 @@ const Dialog = (() => {
 
     const nameMarkup = ({ id, layer, sign, signLook = 'modal-icon-save', title, text, input, hint, button, label }) => overlay(id, layer, html`<div class="control-group modal-panel${sign && ' modal-panel-neutral'}">
         ${sign && html`<div class="modal-icon ${signLook}">${sign}</div>`}
-        <div class="section-title" id="${id}-title" style="color:var(--accent); justify-content:center; margin-bottom: ${sign ? '8px' : '16px'};">${title}</div>
+        <div class="section-title" id="${id}-title" style="color:var(--accent-text); justify-content:center; margin-bottom: ${sign ? '8px' : '16px'};">${title}</div>
         ${text && html`<p style="font-size: 0.75rem; color:var(--text-muted); margin-bottom:20px; text-align:center;">${text}</p>`}
         <input type="text" id="${input}" class="modal-input" placeholder="${hint}">
         <div style="display:flex; gap:12px;${sign && ' justify-content:center;'}">
@@ -10842,7 +10857,7 @@ const Dialog = (() => {
             <button class="btn btn-primary" id="${button}" style="flex:1;">${label}</button>
         </div></div>`);
 
-    const importMarkup = ({ id, ids, title, text, hint }) => overlay(id, 'z-low', html`<div class="control-group modal-panel-save" style="width: 480px;">
+    const importMarkup = ({ id, ids, title, text, hint }) => overlay(id, 'z-low', html`<div class="control-group modal-panel-save" style="width: 600px;">
         <div class="modal-icon modal-icon-save">📥</div>
         <div class="section-title" id="${id}-title" style="margin-bottom: 16px;">${title}</div>
         <p style="font-size: 0.75rem; color:var(--text-muted); margin-bottom:20px; line-height:1.6;">${text}</p>
@@ -17852,8 +17867,7 @@ const Updates = (() => {
             script && html`This update adds or changes a <b>Canvas FX animation script</b> (JavaScript). It will run in the browser of <b>every user</b> on this instance. ${reachesSignIn(before, after) ? `It ${Dialog.AT_SIGN_IN} ` : ''}`,
             css && html`This update changes <b>custom CSS</b>, which is applied instance-wide and can restyle or overlay any part of the interface. `,
         ].filter(Boolean);
-        return html`<div style="color:#ef4444; font-size:0.7rem; font-weight:bold; margin-bottom:4px; display:flex; align-items:center; gap:6px;"><span>⚠️</span> Security Warning</div>${
-            html`<p style="font-size:0.65rem; color:var(--text-muted); margin:0;">${says}Review the diff below and only update if you trust the source.</p>`}`;
+        return html`<b>⚠️ Security Warning</b><p>${says}Review the changes below and only update if you trust the source.</p>`;
     }
 
     // ── What an update changes ──
@@ -17866,22 +17880,23 @@ const Updates = (() => {
         const ids = `ud${diffs++}`, then = afterUpdate(before, after);
         let blocks = 0;
         const idFor = (mode) => (type) => type === 'manual' ? `cdiff-manual-${ids}-${mode}-${blocks++}` : `cdiff-${ids}-${type}-${mode}-${blocks++}`;
-        return html`<div class="update-diff-container">${MODES.filter((mode) => before[mode] && after[mode]).map((mode) =>
+        return html`<div>${MODES.filter((mode) => before[mode] && after[mode]).map((mode) =>
             modeDiff(mode, Format.fullMode(before[mode]), then[mode], `${ids}-${mode}`, idFor(mode)))}</div>`;
     }
 
     function modeDiff(mode, from, to, id, idFor) {
         const [name, color] = MODE_LOOKS[mode], parts = Format.differences(from, to), count = parts.length;
+        const isOpen = count > 0 && Shared.PAGE_MODES.includes(mode);  // the two that Open WebUI has
         const badge = count ? html`<span class="update-diff-badge changed">${count} change${count === 1 ? '' : 's'}</span>` : html`<span class="update-diff-badge same">✓ in sync</span>`;
         const partName = (part) => {
             const steps = part === 'overrides' && Diff.changedOverrides(from, to).length;
             return PART_NAMES[part] + (steps ? ` (${steps})` : '');
         };
         return html`<div class="update-diff-section">
-            <button type="button" class="plain-button update-diff-header" aria-expanded="false" data-action="toggle-update-mode"><span class="mode-dot" style="background:${color}"></span>${name} Mode ${badge}<span class="chevron">▼</span></button>
-            <div class="update-diff-body" id="${id}">${count
+            <button type="button" class="plain-button update-diff-header${isOpen && ' expanded'}" aria-expanded="${String(isOpen)}" data-action="toggle-update-mode"><span class="mode-dot" style="background:${color}"></span>${name} Mode ${badge}<span class="chevron">▼</span></button>
+            <div class="update-diff-body${isOpen && ' visible'}" id="${id}">${count
                 ? parts.map((part) => html`<div class="update-diff-sub">${partName(part)}</div>${Diff.part(part, from, to, { idFor })}`)
-                : html`<div style="font-size:0.55rem; color:var(--text-muted); opacity:0.6; padding:4px 0;">No changes in this mode.</div>`}</div></div>`;
+                : html`<p class="update-note">No changes in this mode.</p>`}</div></div>`;
     }
 
     function toggleMode(item, header) {
@@ -18017,16 +18032,13 @@ const Updates = (() => {
         if ('error' in update) return Dialog.toast(`Error: ${update.error}`);
         const { local, remote, from, to } = update, warning = scriptWarning(local, remote);
         fill($('update-modal-info'), html`<b>${local.name}</b> has an update available.`);
-        fill($('update-modal-details'), html`
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Current version</span><span style="color:var(--text-main); font-weight:700;">v${from}</span></div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span>Available version</span><span style="color:#10b981; font-weight:700;">v${to}</span></div>
-            ${remote.author ? html`<div style="display:flex; justify-content:space-between;"><span>Author</span><span style="color:var(--text-main);">${remote.author}</span></div>` : ''}
-            ${remote.description ? html`<div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-style:italic;">${remote.description}</div>` : ''}`);
+        fill($('update-modal-details'), html`<div>Version <b>${from}</b> → <b class="update-new">${to}</b></div>${
+            remote.author && html`<div>By <b>${remote.author}</b></div>`}${remote.description && html`<div>${remote.description}</div>`}`);
         fill($('update-canvas-warning'), warning || html``);
         $('update-canvas-warning').style.display = warning ? 'block' : 'none';
         fill($('update-diff-panel'), diff(local, remote));
         $('update-diff-toggle-wrap').style.display = '';
-        showChanges(false);
+        showChanges(true);
         asking.open(update);
     }
 
@@ -18101,33 +18113,30 @@ const Updates = (() => {
     }
 
     const resultsMarkup = (updates, upToDate, errors) => html`${[
-        updates.length && html`<div id="updates-left">${leftText(updates)}</div>${updates.map(updateRow)}<div id="updates-warning">${batchWarning(updates)}</div>`,
-        upToDate && html`<div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 12px; text-align:center;">✓ ${upToDate} theme(s) up to date</div>`,
-        errors.length && html`${headline('#ef4444', 'margin: 12px 0 10px;', `Errors (${errors.length})`)}${errors.map(errorRow)}`,
+        updates.length && html`<div id="updates-left">${leftText(updates)}</div><div id="updates-warning">${batchWarning(updates)}</div>${updates.map(updateRow)}`,
+        upToDate && html`<p class="update-note">✓ ${upToDate} theme(s) up to date</p>`,
+        errors.length && html`<div class="update-headline bad">Errors (${errors.length})</div>${errors.map(errorRow)}`,
     ].filter(Boolean)}`;
 
     // Over the rows: how many are left, and once none is, what became of them
     function leftText(updates) {
         const left = updates.filter(isLeft).length, installed = updates.filter((update) => update.installed).length;
-        return headline('#10b981', 'margin-bottom: 10px;', left ? `Updates Available (${left})` : installed ? `✓ ${installed} theme(s) updated` : 'No updates left');
+        return html`<div class="update-headline">${left ? `Updates Available (${left})` : installed ? `✓ ${installed} theme(s) updated` : 'No updates left'}</div>`;
     }
 
-    const headline = (color, margin, text) => html`<div style="font-size: 0.7rem; font-weight: 700; color: ${color}; text-transform: uppercase; letter-spacing: 1px; ${margin}">${text}</div>`;
-
-    const errorRow = ({ local, error }) => html`<div style="padding: 8px 12px; background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 10px; margin-bottom: 6px; font-size: 0.72rem;"><span style="color:var(--text-main); font-weight:600;">${local.name}</span> <span style="color:#ef4444;">${error}</span></div>`;
+    const errorRow = ({ local, error }) => html`<div class="update-failed"><b>${local.name}</b> ${error}</div>`;
 
     // Nothing of the remote theme is in an attribute: a button knows its row, by
     // its place in `offered`
-    const updateRow = ({ local, from, to }, i) => html`<div class="update-result-row" id="batch-upd-row-${i}" data-update-index="${Library.themes.indexOf(local)}" data-item="${i}"
-            style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden;">
-        <div style="display:flex; align-items:center; justify-content:space-between; padding: 10px 12px;">
-            <div><div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main);">${local.name}</div><div style="font-size: 0.65rem; color: var(--text-muted);">v${from} → <span style="color:#10b981;">v${to}</span></div></div>
-            <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn" style="padding:4px 10px; font-size:0.6rem; opacity:0.7;" data-action="show-update">▸ Diff</button>
-                <button class="btn" style="padding:4px 10px; font-size:0.6rem; color:var(--text-muted);" data-action="ignore-update">Ignore</button>
-                <button class="btn btn-primary" style="background:#10b981; padding: 6px 14px; font-size: 0.68rem;" data-action="install-update">Update</button>
+    const updateRow = ({ local, from, to }, i) => html`<div class="update-result-row" id="batch-upd-row-${i}" data-update-index="${Library.themes.indexOf(local)}" data-item="${i}">
+        <div class="update-result-top">
+            <div><div class="update-result-name">${local.name}</div><div class="update-result-version">v${from} → <span class="update-new">v${to}</span></div></div>
+            <div class="update-result-buttons">
+                <button class="btn" data-action="show-update">▸ Diff</button>
+                <button class="btn" data-action="ignore-update">Ignore</button>
+                <button class="btn btn-primary" style="background:#047857;" data-action="install-update">Update</button>
             </div></div>
-        <div id="batch-upd-diff-${i}" style="display:none; padding: 0 12px 12px; border-top: 1px solid var(--border);"></div></div>`;
+        <div id="batch-upd-diff-${i}" class="update-result-diff" style="display:none;"></div></div>`;
 
     // Update All shows no dialog for each theme, so what theirs would say is here
     function batchWarning(updates) {
@@ -18139,8 +18148,8 @@ const Updates = (() => {
             unknown && html`${unknown} ${unknown > 1 ? 'updates have' : 'update has'} not been downloaded yet, so ${unknown > 1 ? 'they' : 'it'} may also add a Canvas FX script${updates.some(({ local, remote }) => !remote && reachesSignIn(local)) ? ', on the sign-in page too, where a hostile one could read passwords' : ''}.`,
         ].filter(Boolean);
         if (!says.length) return '';
-        return html`<div style="background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.3); border-radius:10px; padding:10px 12px; margin-top:12px; font-size:0.68rem; color:var(--text-muted); text-align:left;"><b style="color:#ef4444;">⚠️ Security Warning</b><br>${
-            says.map((text, i) => html`${i ? html`<br><br>` : ''}${text}`)}${updates.length > 1 ? ' Update All asks you to confirm once for the whole batch.' : ''} Review each diff before updating.</div>`;
+        return html`<div class="update-warning"><b>⚠️ Security Warning</b><br>${
+            says.map((text, i) => html`${i ? html`<br>` : ''}${text}`)}${updates.length > 1 ? ' Update All asks you to confirm once for the whole batch.' : ''} Review each diff before updating.</div>`;
     }
 
     // ▸ Diff downloads the theme where the list only had its version. What went
@@ -18159,7 +18168,7 @@ const Updates = (() => {
             fill(panel, diff(local, remote || await theme(address)));
             panel.dataset.loaded = '1';
         } catch (error) {
-            fill(panel, html`<div style="font-size:0.65rem; color:#ef4444; padding:8px 0;">Failed to load diff: ${error.message}</div>`);
+            fill(panel, html`<div class="update-failed">Failed to load diff: ${error.message}</div>`);
         }
         button.disabled = false;
         open(true);
@@ -19346,7 +19355,7 @@ const Diff = (() => {
     // ── Tables ──
 
     const ARROW = html`<td style="opacity:0.3">→</td>`;
-    const HEAD = html`<thead><tr><td></td><td>Source</td><td></td><td>Target</td><td></td></tr></thead>`;
+    const HEAD = html`<thead><tr><td></td><td>From</td><td></td><td>To</td><td></td></tr></thead>`;
     const onOff = (on) => on ? '✓ ON' : '✗ OFF';
     const row = (name, from, to, same = false) => html`<tr><td class="prop-key">${name}</td><td>${from}</td>${ARROW}<td>${to}</td>${same ? html`<td class="prop-match">✓</td>` : html`<td class="prop-diff">⚠</td>`}</tr>`;
     const table = (head, rows) => html`<table class="sync-diff-prop-table">${head}${rows}</table>`;
@@ -19380,42 +19389,83 @@ const Diff = (() => {
     const allOverrides = (from, to) => [...new Set([...Object.keys(from.overrides), ...Object.keys(to.overrides)])].sort();
     const changedOverrides = (from, to) => allOverrides(from, to).filter((name) => from.overrides[name] !== to.overrides[name]);
 
-    const STEPS_HEAD = html`<tr style="opacity:0.5;font-size:0.45rem;"><td>Variable</td><td>Source</td><td>Target</td></tr>`;
+    const STEPS_HEAD = html`<thead><tr><td>Variable</td><td>From</td><td>To</td></tr></thead>`;
     function overrides(from, to) {
         const changed = changedOverrides(from, to), more = changed.length - SHOWN_AT_MOST;
-        const value = (mode, name) => mode.overrides[name] || html`<span style="opacity:0.3;">—</span>`;
+        const value = (mode, name) => mode.overrides[name] || '—';
         const rows = changed.slice(0, SHOWN_AT_MOST).map((name) => html`<tr><td class="prop-key">${name}</td><td>${value(from, name)}</td><td>${value(to, name)}</td></tr>`);
         return html`${table(STEPS_HEAD, rows)}
-            ${more > 0 ? html`<div style="font-size:0.45rem; opacity:0.4; margin-left:0;">...+${more} more</div>` : ''}
-            <div style="font-size:0.45rem; opacity:0.5; margin-left:0; margin-top:2px;">${changed.length} of ${allOverrides(from, to).length} variables differ</div>`;
+            ${more > 0 ? html`<div class="sync-diff-more">...+${more} more</div>` : ''}
+            <div class="sync-diff-more">${changed.length} of ${allOverrides(from, to).length} variables differ</div>`;
     }
 
     // ── Code ──
 
-    // One line of a text beside the same line of the other. Line by line: one
-    // that was put in moves all behind it.
-    function codeLine(mine, other, changed) {
-        if (mine === undefined) return html`<div class="diff-line empty-placeholder">&nbsp;</div>`;
-        return html`<div class="diff-line ${mine === other ? 'unchanged' : changed}">${mine || html`&nbsp;`}</div>`;
+    // Beyond this many pairs of lines the changed part is shown as taken out and put
+    // in whole, instead of the page standing still
+    const PAIRS_AT_MOST = 4e6;
+
+    // Both texts as one list of [what became of it, line]
+    function compareLines(a, b) {
+        let head = 0, tail = 0;
+        while (head < Math.min(a.length, b.length) && a[head] === b[head]) head++;
+        while (tail < Math.min(a.length, b.length) - head && a.at(-1 - tail) === b.at(-1 - tail)) tail++;
+        const as = (kind, lines) => lines.map((line) => [kind, line]);
+        const from = a.slice(head, a.length - tail), to = b.slice(head, b.length - tail);
+        return [...as('unchanged', a.slice(0, head)), ...(from.length * to.length > PAIRS_AT_MOST
+            ? [...as('removed', from), ...as('added', to)]
+            : compareMiddle(from, to)), ...as('unchanged', a.slice(a.length - tail))];
     }
 
-    // A button, and below it, closed at first, both texts side by side
+    // The most lines that stay in their order. common[i][j]: how many of them are
+    // left from line i of one text and line j of the other
+    function compareMiddle(from, to) {
+        const common = Array.from({ length: from.length + 1 }, () => new Uint16Array(to.length + 1));
+        for (let i = from.length - 1; i >= 0; i--) {
+            for (let j = to.length - 1; j >= 0; j--) common[i][j] = from[i] === to[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
+        }
+        const lines = [];
+        let i = 0, j = 0;
+        while (i < from.length || j < to.length) {
+            if (i < from.length && j < to.length && from[i] === to[j]) { lines.push(['unchanged', from[i]]); i++; j++; }
+            else if (j === to.length || (i < from.length && common[i + 1][j] >= common[i][j + 1])) lines.push(['removed', from[i++]]);
+            else lines.push(['added', to[j++]]);
+        }
+        return lines;
+    }
+
+    const SIGNS = { removed: '−', added: '+', unchanged: '' };
+    const LINES_AROUND = 3;
+
+    // Of the lines that stay, only the ones around a change
+    function codeLines(lines) {
+        const near = new Set(lines.flatMap(([kind], at) => kind === 'unchanged' ? [] : Array.from({ length: 2 * LINES_AROUND + 1 }, (_, i) => at + i - LINES_AROUND)));
+        const shown = [];
+        for (let at = 0; at < lines.length; at++) {
+            const [kind, line] = lines[at];
+            let next = at;
+            while (next < lines.length && !near.has(next)) next++;
+            if (next - at > 1) {
+                shown.push(html`<div class="diff-line skipped">${next - at} lines stay the same</div>`);
+                at = next - 1;
+            } else shown.push(html`<div class="diff-line ${kind}"><span class="sign">${SIGNS[kind]}</span><span>${line || html`&nbsp;`}</span></div>`);
+        }
+        return shown;
+    }
+
+    // A button, and below it what changed. It folds that away.
     function code(from, to, id, nameOf = () => '') {
-        const [a, b] = [from, to].map((text) => text ? text.split('\n') : []), count = Math.max(a.length, b.length);
-        const says = (text, lines) => text ? `${lines.length} lines${nameOf(text)}` : '(empty)';
-        const column = (mine, other, changed) => html`<div class="diff-col">${count
-            ? Array.from({ length: count }, (_, i) => codeLine(mine[i], other[i], changed))
-            : html`<div class="diff-line empty-placeholder">(empty)</div>`}</div>`;
-        return html`<button type="button" class="plain-button sync-diff-code-summary" data-action="toggle-code-diff" data-item="${id}">
-                <span class="summary-label">${says(from, a)} → ${says(to, b)}</span><span class="summary-action" id="${id}-action">▸ View Diff</span></button>
-            <div class="sync-diff-code-expanded" id="${id}" style="display:none;">
-                <div class="diff-header"><span>Current (${a.length})</span><span>Incoming (${b.length})</span></div>
-                <div class="diff-body">${column(a, b, 'removed')}${column(b, a, 'added')}</div></div>`;
+        const [a, b] = [from, to].map((text) => text ? text.split('\n') : []), lines = compareLines(a, b);
+        const says = (text, all) => text ? `${all.length} lines${nameOf(text)}` : '(empty)', count = (kind) => lines.filter(([one]) => one === kind).length;
+        return html`<button type="button" class="plain-button sync-diff-code-summary" aria-expanded="true" data-action="toggle-code-diff" data-item="${id}">
+                <span class="summary-label">${says(from, a)} → ${says(to, b)} (${count('added')} added, ${count('removed')} removed)</span><span class="summary-action" id="${id}-action">▾ Hide Diff</span></button>
+            <div class="sync-diff-code-expanded" id="${id}">${lines.length ? codeLines(lines) : html`<div class="diff-line skipped">(empty)</div>`}</div>`;
     }
 
     function toggleCode(id, button) {
         const block = $(id), opens = block.style.display === 'none';
-        block.style.display = opens ? 'block' : 'none';
+        block.style.display = opens ? '' : 'none';
+        button.setAttribute('aria-expanded', String(opens));
         button.querySelector('.summary-action').textContent = opens ? '▾ Hide Diff' : '▸ View Diff';
     }
 
@@ -19451,7 +19501,7 @@ const Diff = (() => {
         const rows = GRADIENT.filter(([, fields]) => fields.some((name) => stableText(from[name]) !== stableText(to[name])))
             .map(([name, , read]) => row(name, read(from), read(to)));
         const side = (label, mode) => html`<span class="gradient-label">${label}</span><div class="sync-diff-gradient-bar" style="background:${bar(mode)};"></div>`;
-        return html`<div class="sync-diff-gradient-row">${side('Source', from)}<span class="gradient-arrow">→</span>${side('Target', to)}</div>
+        return html`<div class="sync-diff-gradient-row">${side('From', from)}<span class="gradient-arrow">→</span>${side('To', to)}</div>
             ${rows.length ? table(HEAD, rows) : ''}`;
     }
 

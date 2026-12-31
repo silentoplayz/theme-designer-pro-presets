@@ -12517,6 +12517,41 @@ test('a click on a card closes the filter menu, and Community Themes keeps its l
   }
 });
 
+test('one line put into a CSS shows as that one line, and every dialog is large and fits its window', async ({ admin }) => {
+  const lines = Array.from({ length: 30 }, (_, i) => `.line-${i} {}`), more = [...lines.slice(0, 12), '.new {}', ...lines.slice(12)];
+  try {
+    await saveTheme(admin, markerTheme('instance', { customCssEnabled: true, customCSS: lines.join('\n') }));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Other', {}, { customCssEnabled: true, customCSS: more.join('\n') })] });
+    const page = await openWatchedDesigner(admin), problems = [];
+    await page.click(galleryCard('#snapshot-list', 'Other') + ' .card-apply');
+    await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
+    await page.$eval('.sync-diff-chevron[data-setting="css"]', (button) => button.click());
+    const shown = await page.$eval('#sync-diff-css .sync-diff-code-expanded', (code) => [...code.children].map((line) => line.className.replace('diff-line ', '')).join());
+    if (shown !== 'skipped,unchanged,unchanged,unchanged,added,unchanged,unchanged,unchanged,skipped') problems.push('the lines: ' + shown);
+    const says = await page.$eval('#sync-diff-css .summary-label', (label) => label.textContent);
+    if (!/30 lines → 31 lines \(1 added, 0 removed\)/.test(says)) problems.push('it says: ' + says);
+    await page.evaluate(() => Dialog.hide('sync-modal'));
+
+    for (const [width, height, least] of [[2300, 1200, 690], [1200, 800, 590], [390, 760, 340], [900, 420, 590]]) {
+      await page.setViewportSize({ width, height });
+      problems.push(...await page.evaluate((least) => [...document.querySelectorAll('.modal-overlay')].flatMap(({ id }) => {
+        Dialog.show(id);
+        const panel = document.getElementById(id).firstElementChild;
+        panel.style.animation = 'none';
+        const { left, top, right, bottom, width } = panel.getBoundingClientRect();
+        Dialog.hide(id);
+        const isOut = left < 0 || top < 0 || right > innerWidth || bottom > innerHeight;
+        return isOut || width < least ? [`${id} at ${innerWidth}x${innerHeight}: ${Math.round(width)} wide${isOut ? ', cut off' : ''}`] : [];
+      }), least));
+    }
+    if (problems.length) throw new Error(problems.join(' | '));
+    expectNoErrors(page);
+    await page.context().close();
+  } finally {
+    await resetGallery(admin);
+  }
+});
+
 test('what the Sync dialog says differs is what differs', async ({ admin }) => {
   const mode = { h: 120, c: 30, customCssEnabled: true, gradientEnabled: true, gradientType: 'linear', gradientAngle: 90 };
   const here = { ...mode, l: 30, customCSS: '.a {}\n\n.b {}', gradientStops: [{ color: '#ff0000', position: 80 }, { color: '#0000ff', position: 20 }] };
@@ -12530,7 +12565,7 @@ test('what the Sync dialog says differs is what differs', async ({ admin }) => {
     await page.waitForSelector('#sync-modal', { state: 'visible', timeout: WAIT_MS });
     for (const part of ['palette', 'css', 'gradient']) await page.$eval(`.sync-diff-chevron[data-setting="${part}"]`, (button) => button.click());
     expect('a step of 0.02 down', /Δ/.test(await page.$eval('#sync-diff-palette', (p) => p.innerText)), false);
-    expect('an empty line in both', await page.$eval('#sync-diff-css .diff-col', (column) => [...column.children].map((line) => line.className.replace('diff-line ', '')).join()), 'unchanged,unchanged,removed');
+    expect('an empty line in both', await page.$eval('#sync-diff-css .sync-diff-code-expanded', (lines) => [...lines.children].map((line) => line.className.replace('diff-line ', '')).join()), 'unchanged,unchanged,removed,added');
     const bar = await page.$eval('#sync-diff-gradient .sync-diff-gradient-bar', (one) => getComputedStyle(one).backgroundImage);
     expect('the colors of stops in another order', bar.match(/rgb[^)]+\) [\d.]+%/g)?.join(), 'rgb(0, 0, 255) 20%,rgb(255, 0, 0) 80%');
     const pills = () => page.$$eval('#sync-target-container .sync-mode-pill:not(.disabled)', (all) => [...new Set(all.map((one) => `${one.getAttribute('aria-checked')} ${one.classList.contains('active')}`))].join());
