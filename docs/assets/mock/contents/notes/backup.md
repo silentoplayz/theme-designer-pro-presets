@@ -15,7 +15,7 @@ What lies where: [Where a theme is kept](/canvases/where-kept)
 - **All of it**: **Export All Backups** in the designer's **📖 Docs**. You get a file for each gallery that has something in it, and the theme in use goes along
 - **Really all of it**: the folder on the server, which also has the uploaded pictures and everyone's personal themes
 
-```
+```bash
 docker cp open-webui:/app/backend/data/theme ./theme-backup
 ```
 

@@ -184,7 +184,7 @@
         .split(' ').reduce((all, word, i, words) => (i % 2 ? all : [...all, [word, words[i + 1]]]), []);
       const SENTENCES = ['Can you make the sidebar a little darker than the page?', 'Which accent color goes well with a warm gray?', 'Please check the contrast of the small text in Light.'];
 
-      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false, home: [] });
+      const st = T.store('composer', { drafts: {}, model: BASE[0].name, on: {}, show: '', from: '', sort: '', replied: [], status: null, recording: null, said: 0, call: null, into: {}, alone: false, home: [{ id: 'tasks', w: 4 }, { id: 'calendar', w: 4 }] });
 
       // Who answers beside the model of the chat (Compare in the model menu). messages.js draws them side by side
       const compare = () => T.store('compare', { on: false, more: [] });

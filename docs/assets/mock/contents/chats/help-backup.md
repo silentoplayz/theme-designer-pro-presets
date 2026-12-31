@@ -14,7 +14,7 @@ In this order:
 2. **Export All Backups**, in the designer's **Docs**. It saves a file for each gallery, and the theme in use with them
 3. **Copy the folder**, if you've uploaded pictures or people have themes of their own. The export doesn't have those:
 
-```
+```bash
 docker cp open-webui:/app/backend/data/theme ./theme-backup
 ```
 

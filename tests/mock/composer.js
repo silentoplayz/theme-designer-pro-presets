@@ -379,23 +379,23 @@ module.exports = {
     const ids = () => frame.evaluate(() => [...document.querySelectorAll('[data-widgets] > [data-id]')].filter((el) => !el.hidden).map((el) => el.dataset.id));
     const place = (id) => frame.evaluate((one) => { const el = document.querySelector(`[data-widgets] > [data-id="${one}"]`); return [el.style.gridColumn, el.style.gridRow].join(' '); }, id);
     const item = (label) => frame.locator('.tdp-menu .mi:visible', { hasText: label }).last();
-    const first = await ids();
+    t.is('at the start', await ids(), ['greeting', 'composer', 'activity', 'tasks', 'calendar']);
     await frame.click('[data-edit-home]');
     await item('Add widget').hover();
-    await item('Calendar').click();
-    t.is('added', (await ids()).includes('calendar'), true);
+    await item('Usage').click();
+    t.is('added', (await ids()).includes('usage'), true);
     if (!await frame.locator('[aria-label="Done"]').count()) { await frame.click('[data-edit-home]'); await item('Edit layout').click(); }
-    const before = await place('calendar');
-    await frame.focus('[data-id="calendar"] [data-resize]');
+    const before = await place('usage');
+    await frame.focus('[data-id="usage"] [data-resize]');
     await t.page.keyboard.press('ArrowDown');
-    const after = await place('calendar');
+    const after = await place('usage');
     t.is('taller', after !== before, true);
     await t.page.keyboard.press('Escape');
     frame = await t.mode('light');
-    t.is('after a new mode', await place('calendar'), after);
+    t.is('after a new mode', await place('usage'), after);
     await frame.click('[data-edit-home]');
     await item('Reset').click();
     await frame.locator('.confirm-panel button', { hasText: 'Reset' }).click();
-    await t.until('as at the start', async () => (await ids()).join() === first.join() || ids());
+    await t.until('only what Open WebUI begins with', async () => (await ids()).join() === 'greeting,composer,activity' || ids());
   },
 };

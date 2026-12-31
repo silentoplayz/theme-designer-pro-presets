@@ -13,7 +13,7 @@ They use `var(--tdp-accent)`, the theme's own accent, so they still fit after yo
 
 ## The message box lights up while you type
 
-```
+```css
 #message-input-container:focus-within {
   border-color: var(--tdp-accent);
   box-shadow: 0 0 0 1px var(--tdp-accent);
@@ -22,14 +22,14 @@ They use `var(--tdp-accent)`, the theme's own accent, so they still fit after yo
 
 ## Links and quotes in the accent
 
-```
+```css
 .markdown-prose a { color: var(--tdp-accent); }
 .markdown-prose blockquote { border-inline-start-color: var(--tdp-accent); }
 ```
 
 ## An edge around your own messages
 
-```
+```css
 .chat-user div:has(> .markdown-prose) {
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tdp-accent) 35%, transparent);
 }
@@ -37,7 +37,7 @@ They use `var(--tdp-accent)`, the theme's own accent, so they still fit after yo
 
 ## The open chat stands out in the sidebar
 
-```
+```css
 #sidebar-chat-item.selected {
   box-shadow: inset 2px 0 0 var(--tdp-accent);
 }
@@ -45,7 +45,7 @@ They use `var(--tdp-accent)`, the theme's own accent, so they still fit after yo
 
 ## Selected text and scrollbar
 
-```
+```css
 ::selection { background: color-mix(in oklab, var(--tdp-accent) 40%, transparent); }
 html { scrollbar-color: color-mix(in oklab, var(--tdp-accent) 40%, transparent) transparent; }
 ```
@@ -54,7 +54,7 @@ html { scrollbar-color: color-mix(in oklab, var(--tdp-accent) 40%, transparent) 
 
 Only for Light, and with **Auto-Scope** on. Open WebUI's gray text has a contrast between 2.0 and 2.7 there, and this lifts it to about 5.6:
 
-```
+```css
 body {
   --app-base-400: var(--app-base-600);
   --app-base-500: var(--app-base-600);

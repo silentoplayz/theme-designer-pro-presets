@@ -11,7 +11,7 @@ A theme can use every font that's on the reader's device already. The browser ta
 
 ## The device's own
 
-```
+```css
 html, body, input, textarea, button, select {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -21,7 +21,7 @@ html, body, input, textarea, button, select {
 
 Nice for long answers. The interface keeps its own font:
 
-```
+```css
 .chat-assistant .markdown-prose {
   font-family: Charter, 'Iowan Old Style', Georgia, serif;
 }
@@ -30,7 +30,7 @@ Nice for long answers. The interface keeps its own font:
 
 ## A terminal
 
-```
+```css
 html, body, input, textarea, button, select {
   font-family: ui-monospace, 'JetBrains Mono', Consolas, monospace;
 }

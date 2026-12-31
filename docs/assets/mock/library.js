@@ -149,7 +149,8 @@
           if (!line.trim()) i++;
           else if (FENCE.test(line)) {
             i++;
-            out += `<pre class="hljs"><code>${T.esc(take((l) => !FENCE.test(l)).join('\n'))}</code></pre>`;
+            const language = line.slice(3).trim().toLowerCase();
+            out += `<pre class="hljs"><code${/^[\w+#-]+$/.test(language) ? ` class="language-${language}"` : ''}>${T.esc(take((l) => !FENCE.test(l)).join('\n'))}</code></pre>`;
             i++;
           } else if (head) {
             const tag = 'h' + Math.min(3, head[1].length);
@@ -190,7 +191,7 @@
         return [...root.children].map((el) => {
           const name = el.localName;
           if (/^h\d$/.test(name)) return '#'.repeat(+name[1]) + ' ' + lineOf(el);
-          if (name === 'pre') return '```\n' + el.textContent.replace(/\n$/, '') + '\n```';
+          if (name === 'pre') return '```' + ((el.innerHTML.match(/^<code class="language-([^" ]+)/) || [])[1] || '') + '\n' + el.textContent.replace(/\n$/, '') + '\n```';
           if (name === 'hr') return '---';
           if (name === 'img') return `![${el.alt}](/pictures/${el.dataset.shown})`;
           if (name === 'div' && el.querySelector('table')) {
@@ -1148,6 +1149,11 @@
         }
         tidy();
         last.html = ed.innerHTML;
+        // Whatever changes the text, typing or Undo, the colors of its code follow
+        let coloring = 0;
+        const color = () => { cancelAnimationFrame(coloring); coloring = requestAnimationFrame(T.colors); };
+        new MutationObserver(color).observe(ed, { childList: true, characterData: true, subtree: true });
+        color();
 
         return {
           insert, range,
@@ -1681,8 +1687,9 @@
         const draw = () => T.fill(box, html`<div class="flex items-center justify-between px-3 pt-2 pb-3"><div class="min-w-0"><div class="text-sm">Version history</div><div class="truncate text-xs text-base-500">${page.title}</div></div>${can && list.length ? html`<button type="button" data-restore class="rounded-full bg-base-900 px-3 py-1 text-xs text-base-0 transition hover:bg-base-800 disabled:opacity-50 dark:bg-base-100 dark:text-base-900 dark:hover:bg-base-200">Restore</button>` : ''}</div>
           ${list.length ? html`<div class="flex min-h-0 flex-1 gap-3"><ul class="w-48 shrink-0 overflow-y-auto" aria-label="Versions">${list.map((v, i) => html`<li><button type="button" data-version="${i}" class="w-full rounded-lg px-3 py-1.5 text-start text-xs transition ${i === chosen ? 'bg-base-1000/[0.05] text-base-900 dark:bg-base-0/[0.06] dark:text-base-100' : 'text-base-600 hover:text-base-900 dark:text-base-400 dark:hover:text-base-100'}">${say(v.at)}</button></li>`)}</ul><div class="min-w-0 flex-1 overflow-y-auto pe-3 text-sm"><div class="relative w-full min-w-full input-prose-sm min-h-[12rem]"><div class="tiptap ProseMirror">${raw(list[chosen].body)}</div></div></div></div>`
             : html`<p class="px-3 text-xs text-base-500">Versions are kept when everyone stops editing a page and before it is replaced.</p>`}`);
-        draw();
-        T.on(box, 'click', '[data-version]', (b) => { chosen = Number(b.dataset.version); draw(); });
+        const show = () => { draw(); T.colors(); };
+        show();
+        T.on(box, 'click', '[data-version]', (b) => { chosen = Number(b.dataset.version); show(); });
         T.on(box, 'click', '[data-restore]', () => {
           const { body } = list[chosen];
           keepVersion(note, page, Date.now());

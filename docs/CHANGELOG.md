@@ -10,6 +10,8 @@ New:
 - **Animated gradients** drift, flow, spin or breathe in the preview's **Settings**, under **Themes**, as in the designer.
 - **Animations that react to the AI.** **Word Rain** and **Koi Pond** do. Their preview has a button that plays a reply, and they follow the preview's own chat too.
 - **Scheduled themes** have a line on Home, under Instance and personal themes.
+- **Tasks and a calendar on the preview's Home.** The pencil in its corner adds, moves and removes such widgets.
+- **Code in the preview's notes has colors,** the same as in Open WebUI.
 - **A footer in the Studio,** and the same last line on every page.
 
 Fixed:

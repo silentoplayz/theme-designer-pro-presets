@@ -23,7 +23,7 @@ Open WebUI has one scale of grays, `base-0` to `base-1000`, and builds everythin
 
 ## In your own CSS
 
-```
+```css
 #sidebar {
   border-right: 1px solid var(--color-base-800);
 }

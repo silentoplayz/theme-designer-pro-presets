@@ -15,7 +15,7 @@ Uploading a background fails with "413 Request Entity Too Large".
 
 nginx stops at 1 MB unless it's told otherwise:
 
-```
+```nginx
 client_max_body_size 64M;
 ```
 

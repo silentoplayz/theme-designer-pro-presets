@@ -296,4 +296,27 @@ module.exports = {
     await frame.locator('.page-view:visible [data-do="link"]').click();
     t.is('the link of an automation', await copied('an automation'), '/automations/notes');
   },
+
+  async 'code in a note has the colors of its language, also while somebody types, and Undo takes them along'(t) {
+    const frame = await t.mock();
+    const colored = (name) => frame.evaluate((n) => [...(CSS.highlights.get('code-' + n) || [])].map(String), name);
+    const all = () => frame.evaluate(() => ['red', 'purple', 'blue', 'string', 'orange', 'green', 'gray'].map((n) => [...(CSS.highlights.get('code-' + n) || [])].map(String)));
+    const note = t.contents.notes.find((n) => n.id === 'css');
+    await frame.evaluate((id) => window.__tdpPages.follow('/notes/' + id), note.id);
+    await t.until('the colors', async () => (await colored('blue')).includes('#message-input-container') || 'none');
+    // The same as highlight.js gives this block in a real note
+    t.is('green', (await colored('green')).includes(':focus-within'), true);
+    const blue = await colored('blue');
+    t.is('blue', ['border-color', 'box-shadow', '1px'].filter((x) => blue.includes(x)), ['border-color', 'box-shadow', '1px']);
+    t.is('orange', (await colored('orange')).includes('var'), true);
+    t.is('nothing was put into the text', await frame.evaluate(() => document.querySelectorAll('.tiptap pre.hljs span').length), 0);
+    const before = await all();
+    await frame.locator('.page-view:not([hidden]) .tiptap pre.hljs code').first().click();
+    await t.page.keyboard.press('Control+Home');
+    await frame.evaluate(() => { const code = document.querySelector('.page-view:not([hidden]) .tiptap pre.hljs code'); getSelection().setBaseAndExtent(code.firstChild, 0, code.firstChild, 0); });
+    await t.page.keyboard.type('/* mine */');
+    await t.until('a comment that is gray', async () => (await colored('gray')).includes('/* mine */') || (await colored('gray')).join('|'));
+    await t.page.keyboard.press('Control+z');
+    await t.until('as before', async () => JSON.stringify(await all()) === JSON.stringify(before) || (await colored('gray')).join('|'));
+  },
 };
