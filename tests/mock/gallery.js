@@ -2,7 +2,7 @@ const fs = require('fs'), path = require('path');
 // The gallery's full-screen preview, whose box lies over the mock (docs/assets/preview.js)
 const show = async (t, kind, file) => {
   await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
-  await t.until('the preview', async () => await t.page.locator('#preview-overlay.waiting, .coming').count() === 0 || 'still waiting');
+  await t.until('the preview', async () => (await t.page.locator('#preview-overlay.open').count() === 1 && await t.page.locator('#preview-overlay.waiting, .coming').count() === 0) || 'still waiting');
   return t.mock();
 };
 
@@ -472,7 +472,8 @@ module.exports = {
     let go;
     const held = new Promise((done) => go = done);
     await p.route('**/mock/places.js*', async (route) => { await held; route.continue(); });
-    await p.goto(url);
+    // The page's own load event waits for the part that is held back
+    await p.goto(url, { waitUntil: 'commit' });
     await p.waitForSelector('#grid .card');
     await p.evaluate(() => { window.openPreview(window.TDPUI && { file: 'ledger.json' }, 'themes'); });
     await t.until('it says that it is loading', async () => /Loading the preview/.test(await p.textContent('#toast')) || await p.textContent('#toast'));
