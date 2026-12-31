@@ -87,7 +87,7 @@ module.exports = {
           const e = document.activeElement;
           if (e.matches('iframe, body') || e.closest('.site-header, .g-bar')) return '';
           // The page may still be on its way there
-          for (let last = NaN; last !== (last = e.getBoundingClientRect().top);) await new Promise((next) => { setTimeout(next, 60); });
+          for (let last = NaN; last !== (last = e.getBoundingClientRect().top);) await new Promise((next) => { setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(next)), 60); });
           const { left, top, width, height } = (e.matches('.switch input') ? e.nextElementSibling : e.closest('.card') && e.matches('.card-open') ? e.closest('.card') : e).getBoundingClientRect();
           const isCovered = [0.1, 0.5, 0.9].every((part) => { const hit = document.elementFromPoint(left + width / 2, top + height * part); return !hit || hit.closest('.site-header, .g-bar, .studio-stage'); });
           return isCovered ? `${e.tagName} ${e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30)} at ${Math.round(top)}` : '';
@@ -116,6 +116,7 @@ module.exports = {
     await go(t, 'gallery/#gradients');
     await p.focus(opener);
     await p.keyboard.press('Enter');
+    await p.waitForSelector('#preview-overlay.open');  // its scripts come after the cards
     await t.until('the preview', async () => await p.locator('#preview-overlay.waiting, .coming').count() === 0 || 'still waiting');
     t.is('it is a dialog', await p.$eval('#preview-overlay', (e) => [e.getAttribute('role'), e.getAttribute('aria-modal'), e.getAttribute('aria-hidden'), e.contains(document.activeElement)]), ['dialog', 'true', 'false', true]);
     t.is('what is behind it', await p.$$eval('.skip-link, .site-header, main, .site-footer', (all) => all.map((e) => e.inert)), [true, true, true, true]);
@@ -211,7 +212,7 @@ module.exports = {
   async 'the documentation takes the keyboard along to a section, and what scrolls sideways can be scrolled with it'(t) {
     const p = t.page;
     await p.setViewportSize({ width: 390, height: 800 });
-    await go(t, 'docs/');
+    await go(t, 'docs/#function');
     await t.until('what is wider than the page', () => p.evaluate(() => { const all = [...document.querySelectorAll('.table-wrap, pre')].filter((e) => e.scrollWidth > e.clientWidth && e.checkVisibility()); return (all.length > 0 && all.every((e) => e.tabIndex === 0 && e.getAttribute('aria-label'))) || all.length; }));
     await p.click('.docs-side-toggle');
     const link = p.locator('.toc-link.h2').nth(2), id = await link.getAttribute('data-id');

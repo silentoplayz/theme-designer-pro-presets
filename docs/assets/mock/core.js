@@ -22,6 +22,16 @@
  */
 window.TDPMock = (() => {
   const parts = [];
+  // The gallery loads these two before the others, for its cards. Their CSS and pages still go here
+  const PLACE = { gradient: 'code', surfaces: 'backgrounds' };
+  const inOrder = () => {
+    const early = parts.filter((part) => PLACE[part.name]), all = parts.filter((part) => !PLACE[part.name]);
+    early.forEach((part) => {
+      const at = all.findIndex((other) => other.name === PLACE[part.name]);
+      all.splice(at < 0 ? all.length : at, 0, part);
+    });
+    return all;
+  };
 
   // Open WebUI's own icons that several pages use. T.icon(name, classes) draws one
   const icons = {
@@ -808,13 +818,12 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
   return {
     css,
     add(part) {
-      if (part.css) css.push(part.css);
       Object.assign(icons, part.icons);
       parts.push(part);
     },
     // From contents.js: what people find in the library, the workspace, the channels and the folders
     contents: { pictures: {}, notes: [], canvases: [], artifacts: [], workspace: {}, functions: [], channels: [], folders: [], tasks: [], teams: [], chats: [], comments: [], machines: [], shared: [], themes: {} },
-    style: () => css.join('\n').replace(/<\//g, '<\\/'),
-    script() { return `(${start})(${JSON.stringify(icons)}, [${parts.map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
+    style: () => [...css, ...inOrder().map((part) => part.css).filter(Boolean)].join('\n').replace(/<\//g, '<\\/'),
+    script() { return `(${start})(${JSON.stringify(icons)}, [${inOrder().map((part) => `{ name: ${JSON.stringify(part.name)}, ${part.run} }`).join(',\n')}], ${JSON.stringify(this.contents).replace(/</g, '\\u003c')});`.replace(/<\/(script)/gi, '<\\/$1'); },
   };
 })();

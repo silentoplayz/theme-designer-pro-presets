@@ -12,10 +12,9 @@
 </head><body>
 <canvas id="c" width="1200" height="630"></canvas>
 <script src="/assets/mock/core.js"></script>
-<script src="/assets/mock/messages.js"></script>
 <script src="/assets/mock/gradient.js"></script>
 <script src="/assets/mock/surfaces.js"></script>
-<script src="/assets/preview.js"></script>
+<script src="/assets/engine.js"></script>
 <script>
 (async function () {
   const catalog = await (await fetch('/catalog.json', { cache: 'no-store' })).json();

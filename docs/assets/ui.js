@@ -1,5 +1,5 @@
 /* Theme Designer Pro site: pieces shared by the home page and the gallery.
-   Needs preview.js loaded first (window.TDPEngine). */
+   Needs engine.js loaded first (window.TDPEngine). */
 (function () {
   'use strict';
 

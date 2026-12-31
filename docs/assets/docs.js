@@ -263,6 +263,7 @@
   // A page's sections, from each heading to the next, as plain text
   function sectionsOf([key, file, title]) {
     const holder = Object.assign(document.createElement('template'), { innerHTML: DOMPurify.sanitize(marked.parse(cache[file], { gfm: true })) }).content;
+    holder.querySelectorAll('code.language-mermaid').forEach((diagram) => diagram.parentElement.remove());
     const slug = slugger(), sections = [];
     [...holder.children].forEach((el) => {
       if (/^H[1-4]$/.test(el.tagName)) sections.push({ key, page: title, id: slug(el.textContent), head: plain(el.textContent), text: '' });

@@ -326,8 +326,21 @@
   function openPreview(item) {
     if (drawer.open) drawer.close();
     UI.live.stop();
-    if (window.openPreview) window.openPreview(item, state.category, visible);
+    window.openPreview(item, state.category, visible);
   }
+
+  // The preview is most of this page's scripts, and no card needs it. So it is loaded after the
+  // cards, or as soon as somebody asks for it. preview.js then puts its own function here
+  let preview = null;
+  const loadPreview = () => preview = preview || Promise.all([...document.querySelectorAll('script[type="text/later"]')].map((later) => new Promise((done, fail) => {
+    const script = Object.assign(document.createElement('script'), { src: later.src, async: false, onload: done, onerror: fail });
+    document.body.append(script);
+  })));
+  window.openPreview = (...asked) => {
+    const slow = setTimeout(() => UI.showToast('Loading the preview…'), 400), mine = window.openPreview;
+    return loadPreview().then(() => { if (window.openPreview !== mine) return window.openPreview(...asked); }, () => UI.showToast('The preview didn\'t load. Check your connection and reload the page.'))
+      .finally(() => clearTimeout(slow));
+  };
 
   // ---- Drawer ----
 
@@ -660,7 +673,10 @@
       drawKinds();
       render();
       openFromHash();
-      fetchPictures();
+      // First the pictures in view, then the preview, then all other pictures
+      const inView = [...grid.querySelectorAll('img')].filter((img) => img.getBoundingClientRect().top < innerHeight && !img.complete);
+      Promise.all(inView.map((img) => new Promise((done) => { img.addEventListener('load', done); img.addEventListener('error', done); setTimeout(done, 5000); })))
+        .then(loadPreview).catch(() => {}).then(fetchPictures);
     })
     .catch(() => {
       $('loading').innerHTML = '<p>The preset list didn\'t load. Check your connection and reload the page.</p>';

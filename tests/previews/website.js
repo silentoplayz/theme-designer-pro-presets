@@ -22,7 +22,7 @@ const { ROOT, DESIGNER, read, canvas, report, scale, scriptColors, Shared, Forma
 const MODES = ['dark', 'light'];
 
 // The mock's parts and preview.js, in the order in which the Studio loads them
-const SCRIPTS = [...read('docs/studio/index.html').matchAll(/<script src="\.\.\/(assets\/(?:mock\/[\w-]+|preview)\.js)"/g)].map(([, file]) => read(`docs/${file}`));
+const SCRIPTS = [...read('docs/studio/index.html').matchAll(/<script src="\.\.\/(assets\/(?:mock\/[\w-]+|engine|preview)\.js)"/g)].map(([, file]) => read(`docs/${file}`));
 const page = {
   document: { currentScript: null, getElementById: () => null }, location: { href: 'https://example.test/' },
   URL, console, CustomEvent: class {}, addEventListener() {},

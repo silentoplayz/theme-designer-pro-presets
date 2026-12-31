@@ -464,4 +464,24 @@ module.exports = {
     const asked = await p.evaluate(async () => { const was = window.fetch; let how; window.fetch = (u, o) => { how = o; return was(u, o); }; await window.TDPUI.loadCatalog(); window.fetch = was; return how && how.cache; });
     t.is('how it asks', asked, 'no-cache');
   },
+  async 'the preview is loaded after the cards, waits when it is asked for before, and is the same mock as in the Studio'(t) {
+    const p = t.page, base = p.url(), url = new URL('../gallery/', base).href;
+    const mock = () => p.evaluate(() => [window.TDPMock.style(), window.TDPMock.script()]);
+    await p.goto(new URL('../studio/', base).href);
+    const studio = await mock();
+    let go;
+    const held = new Promise((done) => go = done);
+    await p.route('**/mock/places.js*', async (route) => { await held; route.continue(); });
+    await p.goto(url);
+    await p.waitForSelector('#grid .card');
+    await p.evaluate(() => { window.openPreview(window.TDPUI && { file: 'ledger.json' }, 'themes'); });
+    await t.until('it says that it is loading', async () => /Loading the preview/.test(await p.textContent('#toast')) || await p.textContent('#toast'));
+    t.is('and nothing is open yet', await p.locator('#preview-overlay.open').count(), 0);
+    go();
+    await t.until('the preview opens', async () => await p.locator('#preview-overlay.open').count() === 1 || 'not open');
+    const gallery = await mock();
+    t.is('the same style', gallery[0] === studio[0], true);
+    t.is('the same script', gallery[1] === studio[1], true);
+    t.is('each part once', await p.evaluate(() => document.querySelectorAll('script[src*="mock/places.js"]:not([type])').length), 1);
+  },
 };
