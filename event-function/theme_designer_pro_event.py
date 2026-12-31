@@ -6811,8 +6811,6 @@ body {
     width: 100%; max-width: 1920px; min-height: 0; margin: 0 auto; padding: 20px 12px; overflow-x: hidden;
     overflow-y: auto;
 }
-/* Label and value stay in sight of each other. The galleries take all the room there is */
-.tab-content:not(#tab-themes) { width: 100%; max-width: 1400px; margin-inline: auto; }
 @media (max-width: 768px) { .content-area { padding: 12px; gap: 16px; } }
 /* In a low window, as on a phone held sideways or at 200%, the header, the tabs and
    the footer would leave no room between them. There all of it scrolls */

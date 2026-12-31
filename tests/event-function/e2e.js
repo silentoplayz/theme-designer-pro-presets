@@ -12544,6 +12544,13 @@ test('one line put into a CSS shows as that one line, and every dialog is large 
         return isOut || width < least ? [`${id} at ${innerWidth}x${innerHeight}: ${Math.round(width)} wide${isOut ? ', cut off' : ''}`] : [];
       }), least));
     }
+    await page.setViewportSize({ width: 1900, height: 1000 });
+    const widths = [];
+    for (const tab of ['themes', 'lch', 'custom', 'canvas', 'bg', 'surfaces', 'backgrounds']) {
+      await page.click('#tab-btn-' + tab);
+      widths.push(await page.$eval('#tab-' + tab, (one) => Math.round(one.getBoundingClientRect().width)));
+    }
+    if (new Set(widths).size > 1 || widths[0] < 1800) problems.push('the tabs are not all as wide as the window: ' + widths);
     if (problems.length) throw new Error(problems.join(' | '));
     expectNoErrors(page);
     await page.context().close();
