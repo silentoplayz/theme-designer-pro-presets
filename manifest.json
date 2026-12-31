@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2026-12-31T23:28:12.136Z",
+  "generated": "2026-12-31T23:47:12.226Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
@@ -542,7 +542,7 @@
     },
     "new_years_eve": {
       "name": "New Year's Eve",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/new_years_eve.json",

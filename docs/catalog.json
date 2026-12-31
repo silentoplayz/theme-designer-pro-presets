@@ -5247,7 +5247,7 @@
       "file": "new_years_eve.json",
       "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-12-31T18:24:51-05:00",
       "modes": {
@@ -5260,7 +5260,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "new_years_eve-dark-39782331.webp",
+          "card": "new_years_eve-dark-119cd60d.webp",
           "overrides": {
             "--color-gray-50": "#f4f5fb",
             "--color-gray-100": "#e8eaf6",
@@ -5285,7 +5285,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "new_years_eve-light-d1ab4eb2.webp",
+          "card": "new_years_eve-light-70c6035d.webp",
           "overrides": {
             "--color-gray-50": "#f3ebdf",
             "--color-gray-100": "#eae0d3",
@@ -7277,7 +7277,7 @@
       "category": "Abstract",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-new_years_eve-340f7257-x3.webp",
+      "card": "fx-new_years_eve-a36a8e75-x3.webp",
       "strength": 3,
       "hue": 157
     },
