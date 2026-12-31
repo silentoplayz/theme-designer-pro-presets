@@ -1,0 +1,80 @@
+# What's new on the website
+
+[silentoplayz.github.io/theme-designer-pro-presets](https://silentoplayz.github.io/theme-designer-pro-presets/) has no version numbers, so its news go by date, the newest first. The event function and the Launcher have release notes of their own.
+
+## 2026-12-31
+
+New:
+
+- **This list.** In the preview, open **Settings**, then **About** and **See what's new**: the website has a tab beside the event function and the Launcher.
+- **Animated gradients** drift, flow, spin or breathe in the preview's **Settings**, under **Themes**, as in the designer.
+
+Fixed:
+
+- **A direct link to a theme** shows it live in the preview, not only its picture.
+
+## 2026-12-30
+
+New:
+
+- **Real pictures on the gallery's cards.** Animations and bundles show what they are, too.
+- **Categories for themes,** and filters that say how many themes they have. None leads to an empty page.
+- **Gradients are sorted by mode,** Dark and Light, and Home shows other presets on every reload.
+- **Back and Forward in the preview,** and the box can be dragged where you want it.
+- **The Docs have a start page and a search.**
+- **A Lightness slider** in Home's demo.
+
+Easier to use:
+
+- **Accessibility:** the website was checked against WCAG 2.2, levels A and AA, and what was found is fixed.
+- **Wide windows are used:** Home, Gallery and Docs take about 85% of the width, with larger text where there is room.
+- **The gallery's top is tidier,** with tabs, categories in words and one dropdown for features. Its cards show before the preview loads.
+
+Fixed:
+
+- Pages no longer jump while their fonts load.
+- The Studio keeps its sliders' colors after a reload, and the shades that a theme locks.
+- The menus of the mock Open WebUI keep still while you use them.
+
+## 2026-12-29
+
+New:
+
+- **More to try in the mock Open WebUI:** machines with files, comments, shared chats, notifications, a splash screen, tables, pictures and charts.
+- **Six more people** with teams, tasks and things of their own. Everything says who has access.
+- **Six canvases** explain how Theme Designer Pro works.
+- **Accents** color links, switches and the Send button in the mock, as in Open WebUI.
+
+Fixed:
+
+- Pages no longer flash in Firefox when you go from one to the next.
+
+## 2026-12-28
+
+New:
+
+- **The Studio has the gradient builder and Surfaces,** and the sliders have colored bars.
+- **The Backgrounds tab of the designer** works in the mock's Settings.
+- **Tasks and Teams** in the mock Open WebUI, and a message box and voice call as in its newest version.
+
+Easier to use:
+
+- **Home, Docs, Gallery and Studio are 20% larger** where the window has room for it.
+
+Fixed:
+
+- A change made in the Studio right before you leave the page is saved.
+- Nothing loads from Google Fonts any more: the website has its own files.
+
+## 2026-12-27
+
+New:
+
+- **You can use the mock Open WebUI,** not just look at it: write messages, open the workspace, and read, try and copy what is in there.
+
+## 2026-11-25
+
+New:
+
+- **The Docs are part of the website,** read from the repository, so they are always the newest.
+- **The preview looks like Open WebUI 0.14:** its new colors, tab bar, code blocks and new chat page. You can rename, archive, share and tag its chats.

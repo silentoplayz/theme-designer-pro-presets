@@ -1,7 +1,7 @@
 // Contains code of Open WebUI, Copyright (c) 2023- Open WebUI Inc. [Created by Timothy Jaeryang Baek]. License: docs/LICENSES.txt
 /**
- * What's new in Theme Designer Pro and its Launcher, after ChangelogModal.svelte of Open WebUI
- * 0.14.3, with a tab for each. Both notes are the ones on GitHub: T.latest gets them once
+ * What's new in Theme Designer Pro, its Launcher and this website, after ChangelogModal.svelte of
+ * Open WebUI 0.14.3, with a tab for each. The notes are the ones on GitHub: T.latest gets them once
  * somebody opens this. T.news() does, and T.news('launcher') starts there.
  */
 window.TDPMock.add({
@@ -16,6 +16,8 @@ window.TDPMock.add({
     const NOTES = {
       function: { label: 'Event function', name: 'Theme Designer Pro', source: 'event-function/CHANGELOG.md', head: /^## v?(\d[\d.]*)(?: \((\d{4}-\d\d-\d\d)\))?.*$/m },
       launcher: { label: 'Launcher', name: 'Theme Designer Pro Launcher', source: 'launcher/README.md', head: /^## .*What's New in (\d[\d.]*)()\s*$/m },
+      // No version numbers here, so its news go by date
+      website: { label: 'Website', name: 'the Website', on: true, source: 'docs/CHANGELOG.md', head: /^## (\d{4}-\d\d-\d\d)()\s*$/m, byDate: true },
     };
     const COLORS = [[/^new/i, 'text-blue-600 dark:text-blue-300'], [/fix/i, 'text-green-600 dark:text-green-300'], [/^before|^after/i, 'text-yellow-700 dark:text-yellow-300']];
     const read = {};
@@ -51,9 +53,9 @@ window.TDPMock.add({
 <div class="flex shrink-0 justify-end px-4 pb-3.5 pt-1.5 text-xs"><button type="button" data-close class="font-normal text-base-600 transition hover:text-base-950 dark:text-base-400 dark:hover:text-base-0">Okay, Let's Go!</button></div></div></div>`);
       const notes = box.querySelector('[data-notes]'), say = (text, more) => T.fill(notes, html`<div class="flex flex-col items-center justify-center gap-3 py-16 text-center text-sm text-base-400 dark:text-base-500"><p>${text}</p>${more}</div>`);
       function draw() {
-        const it = NOTES[tab], made = tab === 'function' ? T.contents.functions : T.contents.workspace.tools, now = (made.find((one) => one.source && one.source.startsWith(it.source.split('/')[0])) || {}).version;
-        box.querySelector('[data-title]').textContent = `What's New in ${it.name}`;
-        box.querySelector('[data-now]').textContent = 'v' + now;
+        const it = NOTES[tab], made = { function: T.contents.functions, launcher: T.contents.workspace.tools }[tab] || [], now = (made.find((one) => one.source && one.source.startsWith(it.source.split('/')[0])) || {}).version;
+        box.querySelector('[data-title]').textContent = `What's New ${it.on ? 'on' : 'in'} ${it.name}`;
+        box.querySelector('[data-now]').textContent = now ? 'v' + now : 'The newest first';
         T.fill(box.querySelector('[data-tabs]'), Object.entries(NOTES).map(([key, { label }]) => html`<button type="button" role="tab" data-tab="${key}" aria-selected="${String(key === tab)}" tabindex="${key === tab ? 0 : -1}" class="py-1 transition ${key === tab ? 'text-base-900 dark:text-base-100' : 'text-base-400 dark:text-base-600 hover:text-base-700 dark:hover:text-base-300'}">${label}</button>`));
         if (read[tab]) return list(read[tab]);
         const asked = tab;
@@ -62,13 +64,13 @@ window.TDPMock.add({
       }
       function list(versions) {
         notes.scrollTop = 0;
-        T.fill(notes, html`<div class="space-y-4">${versions.map((it) => html`<section class="pe-1" data-version="${it.version}"><div class="mb-2"><h3 class="m-0 text-sm font-normal text-base-950 dark:text-base-0">v${it.version}</h3>${it.date && html`<div class="mt-0.5 text-[0.6875rem] text-base-400 dark:text-base-500">${day(it.date)}</div>`}</div>
+        T.fill(notes, html`<div class="space-y-4">${versions.map((it) => html`<section class="pe-1" data-version="${it.version}"><div class="mb-2"><h3 class="m-0 text-sm font-normal text-base-950 dark:text-base-0">${NOTES[tab].byDate ? day(it.version) : 'v' + it.version}</h3>${it.date && html`<div class="mt-0.5 text-[0.6875rem] text-base-400 dark:text-base-500">${day(it.date)}</div>`}</div>
 ${it.sections.map(({ name, items }) => html`<div class="mb-3 w-full">${name && html`<div class="mb-2 text-[0.6875rem] font-normal uppercase tracking-wide ${(COLORS.find(([is]) => is.test(name)) || ['', 'text-base-500 dark:text-base-400'])[1]}">${name}</div>`}<div class="space-y-2 text-[0.8125rem] leading-relaxed">${items.map(({ point, lines }) => html`<div class="flex gap-2.5">${point && html`<span class="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-base-300 dark:bg-base-700" aria-hidden="true"></span>`}<div class="news-text min-w-0 text-base-600 dark:text-base-300">${words(lines.join('\n'))}</div></div>`)}</div></div>`)}</section>`)}</div>`);
       }
       T.on(box, 'click', '[data-close]', () => T.closeModal());
       T.on(box, 'click', '[data-retry]', draw);
       T.on(box, 'click', '[data-tab]', (hit) => { tab = hit.dataset.tab; draw(); });
-      T.on(box, 'keydown', '[data-tab]', (hit, e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); tab = tab === 'function' ? 'launcher' : 'function'; draw(); box.querySelector('[data-tab][tabindex="0"]').focus(); } });
+      T.on(box, 'keydown', '[data-tab]', (hit, e) => { if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); const all = Object.keys(NOTES); tab = all.at((all.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1)) % all.length); draw(); box.querySelector('[data-tab][tabindex="0"]').focus(); } });
       draw();
     };
   },

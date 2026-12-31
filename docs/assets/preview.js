@@ -2727,7 +2727,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
 
   // The code of Theme Designer Pro and its Launcher, for the editor in the mock. It comes from GitHub, so
   // it is the latest there. This page keeps it, as the frame is built anew all the time
-  const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || []), ...PAGES.contents.machines.flatMap((it) => it.files), { source: 'event-function/CHANGELOG.md' }, { source: 'launcher/README.md' }].map((it) => it.source).filter(Boolean);
+  const SOURCES = [...PAGES.contents.functions, ...(PAGES.contents.workspace.tools || []), ...PAGES.contents.machines.flatMap((it) => it.files), { source: 'event-function/CHANGELOG.md' }, { source: 'launcher/README.md' }, { source: 'docs/CHANGELOG.md' }].map((it) => it.source).filter(Boolean);
   const code = {};
   // One of the mock's machines is this repository: GitHub says which files it has now, and those can be asked for too
   let listed = null;
