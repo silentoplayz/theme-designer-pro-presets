@@ -76,7 +76,8 @@
 .light .gb-tab .gb-dot.on { border-color: var(--td-accent); }
 .gb-tab .gb-at { margin-top: 6px; color: var(--td-accent); font: 700 13.6px var(--gb-mono); text-align: center; }
 .gb-tab .gb-hint { margin: 8px 0 0; color: var(--gb-muted); font-size: 13.6px; text-align: center; }
-.gb-tab .gb-rows { display: grid; gap: 8px; }
+/* No anchor: Firefox would keep the dragged row where it is by scrolling back */
+.gb-tab .gb-rows { position: relative; overflow-anchor: none; display: grid; gap: 8px; max-height: 400px; margin: -5px 0; padding: 5px 0; overflow-y: auto; scrollbar-width: thin; }
 .gb-tab .gb-row { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--gb-line); border-radius: 12px; background: var(--gb-row); user-select: none; }
 .gb-tab [data-rows="points"] .gb-row { padding: 8px 12px; cursor: pointer; }
 .gb-tab .gb-row:hover { border-color: var(--td-accent); }
@@ -138,6 +139,8 @@
 .gb-tab .gb-kinds button:hover { background: var(--gb-raised); color: var(--gb-text); }
 .gb-tab .gb-kinds button[aria-pressed="true"] { background: rgb(99 102 241 / 0.1); color: var(--gb-text); }
 .gb-tab .gb-kinds i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--gb-muted)); }
+/* Scrolls in itself, as in the designer. The margin takes back the padding, which is for the cards' outline */
+.gb-gallery { position: relative; max-height: 60vh; margin: -12px -8px; padding: 12px 8px; overflow: hidden auto; }
 .gb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .gb-tab .gb-chip { gap: 0; min-width: 0; min-height: 108px; padding: 0; border: 1px solid var(--gb-line); border-radius: 12px; background: var(--gb-card); transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s; }
 .gb-tab .gb-chip:hover { border-color: var(--td-accent); box-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.5); transform: translateY(-3px); }
@@ -389,6 +392,7 @@
 
       function build(box, { change, say = () => {}, folds = false }) {
         let data = clean({}), light = false;
+        let revealed = null;  // the point whose row was scrolled to
         let selected = null;  // the mesh point that the keyboard moves
         const find = (css) => box.querySelector(css), all = (css) => [...box.querySelectorAll(css)];
         const kind = () => (data.gradientType === 'mesh' ? 'points' : 'stops');
@@ -500,6 +504,8 @@
         function drawSelected() {
           const points = data.gradientMeshPoints, point = points[selected];
           if (!point) selected = null;
+          if (selected !== null && selected !== revealed) reveal('points', selected);
+          revealed = selected;
           [...mesh.children].forEach((dot, i) => dot.classList.toggle('on', i === selected));
           [...find('[data-rows="points"]').children].forEach((row, i) => { row.classList.toggle('on', i === selected); put(row.querySelector('.gb-select'), 'aria-pressed', i === selected); });
           // Where the selected point is, for whoever can't drag it
@@ -541,6 +547,15 @@
           if (colors.length >= MOST) return;
           if (name === 'points') selected = colors.length;
           setColors(name, [...colors, color], turnsOn && colors.length + 1 >= FEWEST ? { gradientEnabled: true } : {});
+          reveal(name, colors.length);
+        }
+        // Scrolls a list as far as it takes to see one of its rows. In the sidebar the list has no end of its own
+        function reveal(name, i) {
+          const list = find(`[data-rows="${name}"]`), row = list.children[i];
+          if (!row || folds) return;
+          const top = row.offsetTop - 5, bottom = row.offsetTop + row.offsetHeight + 5 - list.clientHeight;
+          if (list.scrollTop > top) list.scrollTop = top;
+          else if (list.scrollTop < bottom) list.scrollTop = bottom;
         }
         function remove(name, i) {
           const colors = colorsOf(name);
@@ -714,21 +729,41 @@
         box.addEventListener('pointerdown', (event) => {
           const handle = event.target.closest('.gb-handle');
           if (!handle || event.button) return;
-          const { row, name, i: from } = rowOf(handle), rows = [...row.parentNode.children], boxes = rows.map((one) => one.getBoundingClientRect());
-          const zoom = boxes[from].height / row.offsetHeight || 1;  // the Studio's page is larger on a wide screen
-          let before = from;  // the row it would go in front of
+          const { row, name, i: from } = rowOf(handle), rows = [...row.parentNode.children];
+          const zoom = row.getBoundingClientRect().height / row.offsetHeight || 1;  // the Studio's page is larger on a wide screen
+          const list = row.parentNode, start = list.scrollTop;
+          let before = from, pointer = event.clientY;  // the row it would go in front of
           wasDragged = false;
           const unmark = () => rows.forEach((one) => one.classList.remove('before', 'after'));
           row.classList.add('moving');
-          follow(handle, event, ({ clientY }) => {
-            if (Math.abs(clientY - event.clientY) > 3) wasDragged = true;
-            row.style.translate = `0 ${(clientY - event.clientY) / zoom}px`;
-            before = boxes.findIndex(({ top, height }) => clientY < top + height / 2);
+          const place = () => {
+            row.style.translate = '';  // where it is without the drag
+            before = rows.map((one) => one.getBoundingClientRect()).findIndex(({ top, height }) => pointer < top + height / 2);
+            row.style.translate = `0 ${(pointer - event.clientY) / zoom + list.scrollTop - start}px`;
             if (before < 0) before = rows.length;
             unmark();
             if (before === from || before === from + 1) return;
             (rows[before] || rows.at(-1)).classList.add(rows[before] ? 'before' : 'after');
+          };
+          // Held at an end of the list, it scrolls on
+          let last = performance.now();
+          const scroll = (now) => {
+            frame = requestAnimationFrame(scroll);
+            const step = Math.min(120, Math.max(1, (now - last) * 0.4));  // as fast on every screen
+            last = now;
+            const { top, bottom } = list.getBoundingClientRect(), way = pointer - event.clientY, was = list.scrollTop;
+            if (way < -10 && pointer < top + 30) list.scrollTop -= step;
+            else if (way > 10 && pointer > bottom - 30) list.scrollTop = Math.min(room, list.scrollTop + step);
+            if (list.scrollTop !== was) place();
+          };
+          const room = list.scrollHeight - list.clientHeight;  // the moving row would make more
+          let frame = requestAnimationFrame(scroll);
+          follow(handle, event, ({ clientY }) => {
+            if (Math.abs(clientY - event.clientY) > 3) wasDragged = true;
+            pointer = clientY;
+            place();
           }, () => {
+            cancelAnimationFrame(frame);
             unmark();
             row.classList.remove('moving');
             row.style.translate = '';

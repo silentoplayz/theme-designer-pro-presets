@@ -4,6 +4,20 @@ What changed in each version of the [event function](README.md), newest first. T
 
 To see what changed in the code, open [the file's history](https://github.com/silentoplayz/theme-designer-pro-presets/commits/main/event-function/theme_designer_pro_event.py) on GitHub and pick a version. Open WebUI's own comparison stops at 5,000 lines, and this file has more than 19,000.
 
+## 1.32.0 (2026-12-31)
+
+The designer has a new layout that uses the whole window. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.30.0 or older,** read [1.31.0](#1310-2026-12-30) as well.
+
+- **In a large enough window, the page no longer scrolls.** What a tab starts with stays in view, and galleries and long lists scroll in themselves. Community Themes shares the Themes tab with your gallery half and half, and Core Palette shows its four parts beside each other. This starts at a designer 1000 pixels wide and 940 high. In a smaller one the page scrolls as before.
+- **The Core Palette tab has a new design.** The twelve steps are large color fields, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
+- **The Gradient tab shows the gradient beside its settings,** in a large preview that turns with the direction. Before, it was a thin strip and you had to scroll. A long list of colors scrolls in itself, so the sliders and buttons stay in view.
+- **Surfaces shows its layers in two columns.**
+- **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
+- **The CSS and Canvas FX editors grow with your code**, up to about half of the tab, or more where the presets leave room.
+- **Switches, labels and buttons on all tabs have larger text.**
+
+If you updated to 1.31.0 on December 31, you may have some of these new designs already.
+
 ## 1.31.0 (2026-12-30)
 
 A theme you click goes on both modes, nothing you import goes live before you say so, and saved themes follow an update by themselves. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update.
@@ -26,10 +40,6 @@ New:
 
 Easier to use:
 
-- **The Backgrounds tab has a new design.** Every place that can have a picture has a card with a small view of it, which shows the picture, its opacity and the dimming as you change them. Drop a picture on a card, or use its buttons. Before, it was a long list of small rows.
-- **The Core Palette tab has a new design.** The twelve steps are large color fields in one row, with the hex value, lock, copy and reset below each, where there used to be a ramp and a second list of the same colors. The accents show their color large, and the contrast check shows real text on its background.
-- **The Gradient tab shows the gradient beside its settings,** in a large preview that turns with the direction. Before, it was a thin strip and you had to scroll.
-- **The CSS and Canvas FX editors are as high as your window allows,** and switches, labels and buttons on all tabs have larger text.
 - **Dialogs are much larger,** more so on a large screen, and their text with them. The updates of your themes have a wide window where the buttons stay in view.
 - **What a theme's update changes is easy to see.** One click on **▸ Diff** shows it, with only the lines that are added or removed. One new line used to color everything below it.
 - **An updated theme leaves the list of updates.** In the results of **Check for Updates** it stayed there with **Updated!** on it. Now the list holds only what is left to update, counts down, and says at the end how many themes were updated. An ignored update leaves the list too.

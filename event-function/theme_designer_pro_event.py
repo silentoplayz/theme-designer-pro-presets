@@ -4,7 +4,7 @@ description: Instance-wide theme designer for Open WebUI. Replaces the built-in 
 author: @G30
 author_url: https://openwebui.com/u/g30
 funding_url: https://buymeacoffee.com/iamg30
-version: 1.31.0
+version: 1.32.0
 license: MIT
 required_open_webui_version: 0.14.0
 """
@@ -100,7 +100,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, Field
 
-VERSION = "1.31.0"
+VERSION = "1.32.0"
 ROUTE_PATH = "/api/v1/theme-designer"
 
 log = logging.getLogger(__name__)
@@ -7036,6 +7036,7 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     overflow: hidden; border: none; border-radius: 12px;
     background: #000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
+.code-container > .owui-code-block { flex: none; height: 300px; }
 .owui-code-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 6px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -7059,8 +7060,6 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     color: #e4e4e7; font-family: var(--font-code); font-size: 0.75rem; line-height: 1.6; white-space: pre-wrap;
 }
 .editor-hint { margin: 8px 0 0; color: var(--text-muted); font-size: 0.8rem; }
-/* As high as the window allows, with the start of the gallery still in sight */
-.owui-code-tall { flex: none; height: clamp(300px, calc(100dvh - 520px), 1100px); }
 .owui-line-numbers {
     flex-shrink: 0;
     min-width: 36px; padding: 16px 8px 16px 14px; overflow: hidden; border-right: 1px solid rgba(255, 255, 255, 0.06);
@@ -7206,7 +7205,9 @@ body.light-mode .tab.active {
 /* The palette's twelve steps, each a large color field with what can be done to it below */
 #tab-lch, #tab-bg { container-type: inline-size; }
 .tab-hint { margin: -10px 0 16px; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); }
-.step-grid { --columns: 2; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px; margin-bottom: 36px; }
+.palette-part + .palette-part { margin-top: 36px; }
+.palette-part > .owui-code-block { height: 300px; }
+.step-grid { --columns: 2; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px; }
 @container (min-width: 480px) { .step-grid { --columns: 4; } }
 @container (min-width: 760px) { .step-grid { --columns: 6; } }
 @container (min-width: 1500px) { .step-grid { --columns: 12; } }
@@ -7244,7 +7245,6 @@ body.light-mode .var-item.is-locked { border-color: var(--accent); }
 .is-locked .var-lock { color: var(--accent-text); }
 
 /* Text on its background, in the colors that people get */
-.contrast-report { margin-bottom: 36px; }
 .contrast-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: -10px 0 16px; }
 .contrast-sub { font-size: 0.85rem; color: var(--text-muted); }
 .contrast-rows { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 14px; }
@@ -7397,7 +7397,14 @@ body.light-mode .mesh-dot.selected { border-color: var(--accent); }
 .mesh-hint { margin-top: 8px; font-size: 0.85rem; text-align: center; color: var(--text-muted); }
 
 /* The lists of stops and of points */
-.gradient-stops-list, .mesh-stops-list { display: flex; flex-direction: column; gap: 8px; position: relative; }
+/* They scroll in themselves, so that what is below stays in reach. The cut-off
+   row says that there are more. The margin takes back the padding, which is
+   for the line that shows where a dragged row would go */
+.gradient-stops-list, .mesh-stops-list {
+    display: flex; flex-direction: column; gap: 8px; position: relative;
+    max-height: 400px; margin: -5px 0; padding: 5px 0; overflow-y: auto; scrollbar-width: thin;
+}
+.gradient-stop-row, .mesh-stop-row { flex-shrink: 0; }
 .gradient-stop-row, .mesh-stop-row {
     display: flex; align-items: center; gap: 10px;
     border: 1px solid var(--border); border-radius: 12px; background: var(--bg-deep);
@@ -7591,6 +7598,109 @@ body.light-mode .bg-view { --shade: var(--color-base-0, #ffffff); --low: 0.95%; 
 @container (max-width: 599.9px) { .bg-all { padding: 20px 16px; } }
 .bg-all-two > div + div { margin-top: 24px; }
 @container (min-width: 960px) { .bg-all-two > div + div { margin-top: 0; } }
+
+
+/* ── A tab as high as the window ── */
+
+/* The cards of a gallery, which scroll in themselves. The margin takes back the
+   padding, which is for their outline and shadow */
+.gallery-scroll {
+    width: calc(100% + 16px); max-height: var(--high, 60vh); margin: -12px -8px 12px; padding: 12px 8px;
+    overflow: hidden auto; scrollbar-width: thin;
+}
+#gallery-toolbar-gradient { margin-top: 24px; }
+#community-title { margin-top: 28px; }
+
+/* Where there is room, the page itself doesn't scroll: what a tab starts with stays
+   in sight, and the list at its end takes the rest and scrolls in itself. What can't
+   get smaller still makes the page scroll, so nothing is ever out of reach */
+@media (min-width: 1000px) and (min-height: 940px) {
+    .tab-content { display: flex; flex-direction: column; flex: 1 0 0; min-height: 0; }
+    .tab-content > * { flex-shrink: 0; }
+    .gallery-scroll { max-height: none; margin-bottom: 0 !important; }
+    [id^="gallery-toolbar-"] { display: flex; flex-direction: column; }
+    [id^="gallery-toolbar-"] > .section-title { flex-shrink: 0; }
+    [id^="gallery-toolbar-"] > .gallery-scroll { flex: 0 1 auto; min-height: 0; }
+
+    /* Both halves the same, and Community Themes gets what a short gallery leaves */
+    #tab-themes { display: grid; grid-template-rows: auto fit-content(calc(50% - 76px)) auto minmax(200px, 1fr); }
+    #tab-themes.no-community { grid-template-rows: auto minmax(0, 1fr); }
+    #gallery-toolbar-theme { display: contents; }
+    #snapshot-scroll { grid-row: 2; }
+    #community-title { grid-row: 3; }
+    #community-scroll { grid-row: 4; }
+
+    /* The editor is as high as its code, up to about half. More of it only where the
+       presets leave room */
+    .code-container { flex: 1; min-height: 0; height: auto; }
+    .code-container > * { flex-shrink: 0; }
+    .code-container > .owui-code-block {
+        --code: calc(var(--lines, 1) * 1.2rem + 76px);
+        flex: 1 0 clamp(300px, var(--code), 42%); height: auto; max-height: max(300px, var(--code));
+    }
+    .code-container > [id^="gallery-toolbar-"] { flex: 0 1 auto; min-height: 220px; }
+    .canvas-settings .doc-sub-inner { max-height: 27vh; overflow-y: auto; scrollbar-width: thin; }
+    .code-container:has(> .canvas-settings[open]:not([style*="none"])) > .owui-code-block { flex-basis: 300px; }
+
+    /* Four quarters */
+    #tab-lch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(min-content, 1fr)); gap: 24px; }
+    .palette-part { display: flex; flex-direction: column; min-width: 0; }
+    .palette-part + .palette-part { margin-top: 0; }
+    .palette-part > :is(.control-group, .contrast-report, #ramp-gray, .owui-code-block) { flex: 1; }
+    .palette-part > .control-group { display: flex; flex-direction: column; justify-content: space-between; }
+    .palette-part > .owui-code-block { height: auto; min-height: 200px; }
+    .contrast-report { display: flex; flex-direction: column; }
+    .contrast-report > .contrast-rows { --columns: 2; flex: 1; }
+    .contrast-swatch { flex: 1; min-height: 76px; }
+    #ramp-gray { display: grid; }
+    .step-grid { --columns: 6; }
+    .step-grid .var-item { display: flex; flex-direction: column; }
+    .step-grid .var-picker-wrap { flex: 1; height: auto; min-height: 56px; }
+
+    /* The builder, and the presets below it */
+    #tab-bg > #gallery-toolbar-gradient { flex: 1 1 0; min-height: 200px; }
+    .gradient-stops-list { max-height: clamp(130px, 40vh - 215px, 400px); }
+    .mesh-stops-list { max-height: clamp(150px, 45vh - 215px, 400px); }
+    #mesh-editor-pad { height: clamp(160px, 45vh - 230px, 360px); }
+
+    #tab-surfaces > .control-group { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 320px; }
+    #tab-surfaces > .control-group > * { flex-shrink: 0; }
+    #tab-surfaces .surfaces-list:not(.off) { flex: 0 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+
+    .bg-view { aspect-ratio: 2.35 / 1; }
+    #hidden-bg-list { flex: 1 1 0; display: flex; flex-direction: column; min-height: 320px; }
+    #hidden-bg-list > .bg-grid { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+    #hidden-bg-list > .bg-grid { grid-auto-rows: max-content; }
+}
+/* A lower window: the same, with less air */
+@media (min-width: 1000px) and (min-height: 940px) and (max-height: 1100px) {
+    .content-area { padding-block: 14px; }
+    .tab-content .section-title { margin-bottom: 14px; }
+    .control-group { padding: 20px 24px; }
+    #tab-lch { gap: 16px; }
+    #tab-lch .section-title { gap: 4px; letter-spacing: 1px; }
+    #tab-lch .title-with-buttons .btn { padding: 6px 10px; }
+    #tab-lch .section-title .flex-center { gap: 8px 10px; }
+    #tab-lch .slider-row { gap: 12px; margin-bottom: 14px; }
+    #tab-lch .color-row { margin-bottom: 8px; }
+    #tab-lch .accent-row { margin: 0; }
+    .accent-grid .var-picker-wrap { min-height: 84px; }
+    .palette-part > .owui-code-block { min-height: 150px; }
+    .accents-in-app { margin-bottom: 8px; }
+    .tab-hint, .contrast-head { margin: -4px 0 10px; }
+    .contrast-swatch { min-height: 60px; padding: 8px 16px; }
+    .contrast-foot { padding: 8px 16px; }
+    .step-grid .var-picker-wrap { min-height: 40px; }
+    .step-grid .var-foot { gap: 2px; padding: 5px; }
+    .gradient-part:not([style*="none"]) ~ .gradient-part { margin-top: 14px; padding-top: 14px; }
+    #gradient-preview-section .gradient-preview-bar { min-height: 64px; }
+    #tab-bg .sub-label-mb { margin-bottom: 6px; }
+    .code-container { gap: 14px; }
+    .code-container:has(> .canvas-settings[open]:not([style*="none"])) > .owui-code-block { flex-basis: 190px; }
+    .code-container > [id^="gallery-toolbar-"] { min-height: 150px; }
+    .canvas-settings .doc-sub-inner { max-height: 22vh; }
+    #gallery-toolbar-gradient, #community-title { margin-top: 14px; }
+}
 .bg-all p { margin: 0; font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); }
 .bg-all p.bg-lead { font-size: 0.95rem; color: var(--text-main); }
 .bg-all h3 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
@@ -8494,6 +8604,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
 
         <!-- Core Palette -->
         <div id="tab-lch" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-lch" style="display:none;">
+            <div class="palette-part">
             <div class="section-title section-title-bar">
                 <div class="title-with-buttons">Core Palette
                     <button class="btn" id="random-btn" data-tooltip="Generate random base colors">✦ Randomize</button>
@@ -8521,8 +8632,15 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     <div class="var-grid accent-grid" id="accent-grid"></div>
                 </div>
             </div>
-
-            <div class="section-title" style="margin-top: 32px;">
+            </div>
+            <div class="palette-part">
+            <div class="section-title section-title-bar">Text Contrast</div>
+            <!-- Not aria-live: it is repainted on every frame of a drag, which
+                 would flood a screen reader. A named region is read on demand. -->
+            <div id="contrast-report" class="contrast-report" role="region" aria-label="Accessibility contrast report"></div>
+            </div>
+            <div class="palette-part">
+            <div class="section-title section-title-bar">
                 <div>Palette Steps</div>
                 <div class="flex-center-gap8">
                     <button class="var-action-btn var-action-static" id="lock-all-btn" data-tooltip="Lock All Variables" aria-label="Lock all variables"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-1px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>Lock All</button>
@@ -8532,19 +8650,15 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
             </div>
             <p class="tab-hint">Click a color to change it. That locks the step, so it stays as it is when you move the sliders above.</p>
             <div id="ramp-gray"><div class="step-grid" id="variable-grid"></div></div>
-
-            <div class="section-title">Text Contrast</div>
-            <!-- Not aria-live: it is repainted on every frame of a drag, which
-                 would flood a screen reader. A named region is read on demand. -->
-            <div id="contrast-report" class="contrast-report" role="region" aria-label="Accessibility contrast report"></div>
-
-            <div class="section-title" style="margin-top: 28px; align-items: center; display: flex; justify-content: space-between;">
+            </div>
+            <div class="palette-part">
+            <div class="section-title section-title-bar">
                 <div>Manual Variable Overrides</div>
                 <div class="flex-center">
                     <label class="toggle-label" data-tooltip="Enable manual variable overrides for this mode"><input type="checkbox" id="toggle-manual-overrides" class="cb-input"> Enabled</label>
                 </div>
             </div>
-            <div class="owui-code-block" style="height: 300px;">
+            <div class="owui-code-block">
                 <div class="owui-code-header">
                     <span class="owui-code-lang">css variables</span>
                     <div class="owui-code-actions">
@@ -8555,6 +8669,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 <textarea id="manual-overrides-editor" aria-label="Manual Variable Overrides" spellcheck="false" style="min-height: 140px;" placeholder="/* Define raw CSS variable overrides here.&#10;   They come after the theme palette. The palette's own steps&#10;   are set in Core Palette.&#10;   Use standard --variable-name: value; syntax.&#10;   One variable per line. */&#10;&#10;--my-glow: #f59e0b;&#10;--my-radius: 12px;"></textarea>
             </div>
             <p class="editor-hint">Tab types two spaces. Press Escape first to leave the editor with Tab.</p>
+            </div>
         </div>
 
         <!-- Style Overrides -->
@@ -8569,7 +8684,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                 </div>
 
-                <div class="owui-code-block owui-code-tall">
+                <div class="owui-code-block">
                     <div class="owui-code-header">
                         <span class="owui-code-lang">css</span>
                         <div class="owui-code-actions">
@@ -8597,7 +8712,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     </div>
                 </div>
 
-                <div class="owui-code-block owui-code-tall">
+                <div class="owui-code-block">
                     <div class="owui-code-header">
                         <span class="owui-code-lang">javascript</span>
                         <div class="owui-code-actions">
@@ -8751,9 +8866,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 </div>
             </div>
 
-            <div style="margin-top: 24px;">
-                <div id="gallery-toolbar-gradient"></div>
-            </div>
+            <div id="gallery-toolbar-gradient"></div>
         </div>
 
         <!-- Surfaces -->
@@ -8810,7 +8923,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         <div id="tab-themes" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-themes">
             <div id="gallery-toolbar-theme"></div>
 
-            <div class="section-title" style="margin-top: 28px;">
+            <div class="section-title" id="community-title">
                 <div>Community Themes <span style="font-weight: 600;" id="community-count-wrap">| <span id="community-count">0</span></span></div>
                 <div class="flex-center-gap6">
                     <div class="search-wrap"><i class="search-icon-overlay"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></i><input type="text" id="community-search-input" placeholder="Search community themes..." class="search-input-expand" tabindex="-1" /><button type="button" class="search-clear-btn" id="community-search-input-clear" aria-label="Clear search">&times;</button></div>
@@ -8820,8 +8933,8 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                     <button class="btn btn-icon" id="community-refresh-btn" data-tooltip="Refresh community themes" aria-label="Refresh community themes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></button>
                 </div>
             </div>
-            <div style="overflow-x: hidden; padding: 12px 8px; margin: -12px -8px 16px -8px; width: calc(100% + 16px);">
-                <div id="community-themes-grid" class="preset-grid" style="margin-bottom: 28px;">
+            <div id="community-scroll" class="gallery-scroll">
+                <div id="community-themes-grid" class="preset-grid">
                     <div class="empty-state-lg" style="grid-column: 1 / -1;">Loading community themes...</div>
                 </div>
             </div>
@@ -11614,17 +11727,34 @@ const Controls = (() => {
             document.body.style.cursor = 'grabbing';
             handle.setPointerCapture(event.pointerId);
 
-            let before = from;  // the row it would go in front of
-            const move = ({ clientY }) => {
-                copy.style.top = box.top + clientY - event.clientY + 'px';
+            let before = from, pointer = event.clientY;  // the row it would go in front of
+            const place = () => {
                 const boxes = all.map((one) => one.getBoundingClientRect());
-                before = boxes.findIndex((one) => clientY < one.top + one.height / 2);
+                before = boxes.findIndex((one) => pointer < one.top + one.height / 2);
                 if (before < 0) before = boxes.length;
-                marker.style.top = markerTop(boxes, before) - list.getBoundingClientRect().top + 'px';
+                marker.style.top = markerTop(boxes, before) - list.getBoundingClientRect().top + list.scrollTop + 'px';
             };
+            const move = ({ clientY }) => {
+                pointer = clientY;
+                copy.style.top = box.top + pointer - event.clientY + 'px';
+                place();
+            };
+            // Held at an end of the list, it scrolls on
+            let last = performance.now();
+            const scroll = (now) => {
+                frame = requestAnimationFrame(scroll);
+                const { top, bottom } = list.getBoundingClientRect(), way = pointer - event.clientY, was = list.scrollTop;
+                const step = Math.min(120, Math.max(1, (now - last) * 0.4));  // as fast on every screen
+                last = now;
+                if (way < -10 && pointer < top + 30) list.scrollTop -= step;
+                else if (way > 10 && pointer > bottom - 30) list.scrollTop += step;
+                if (list.scrollTop !== was) place();
+            };
+            let frame = requestAnimationFrame(scroll);
             const done = new AbortController();
             const drop = () => {
                 done.abort();
+                cancelAnimationFrame(frame);
                 copy.remove();
                 marker.remove();
                 row.classList.remove('dragging-src');
@@ -15492,6 +15622,7 @@ const Code = (() => {
         if (known.count !== count) {
             known.count = count;
             known.gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+            textarea.closest('.owui-code-block').style.setProperty('--lines', count);
         }
         known.gutter.scrollTop = textarea.scrollTop;
     }
@@ -16045,6 +16176,7 @@ const Gradient = (() => {
     const FEWEST = 2;   // without two nothing is drawn, and none can be removed
 
     let selected = null;  // the place of the mesh point the keyboard moves, whatever the mode
+    let revealed = null;  // the one whose row was scrolled to
     let sliding = null;   // the slider of a color that is under the pointer: { list, slider, place }
     let dragged = null;   // the mesh point under the pointer: { place, moved }
     const touched = new Set();  // lists with a slider or a color that moved since they were drawn
@@ -16084,6 +16216,16 @@ const Gradient = (() => {
             data[LISTS[list].field] = [...colors, added];
             if (turnsOn && colors.length + 1 >= FEWEST) data.gradientEnabled = true;
         });
+        reveal(list, colors.length);
+    }
+
+    // Scrolls a list as far as it takes to see one of its rows, and nothing else on the page
+    function reveal(list, place) {
+        const box = $(LISTS[list].rows), row = box.querySelector(`[data-index="${place}"]`);
+        if (!row) return;
+        const top = row.offsetTop - 5, bottom = row.offsetTop + row.offsetHeight + 5 - box.clientHeight;
+        if (box.scrollTop > top) box.scrollTop = top;
+        else if (box.scrollTop < bottom) box.scrollTop = bottom;
     }
 
     function removeColor(list, place) {
@@ -16099,6 +16241,7 @@ const Gradient = (() => {
             const { color, position } = stops[place];
             return stops.toSpliced(place + 1, 0, { color, position: Math.min(100, position + 5) });
         });
+        reveal('stops', place + 1);
     }
 
     const moved = (all, from, to) => all.toSpliced(from, 1).toSpliced(to, 0, all[from]);
@@ -16537,6 +16680,8 @@ const Gradient = (() => {
             row.classList.toggle('selected', i === selected);
             row.querySelector('.mesh-stop-select').setAttribute('aria-pressed', String(i === selected));
         });
+        if (selected !== null && selected !== revealed) reveal('points', selected);
+        revealed = selected;
     }
 
     // The list isn't drawn anew under a slider that is being moved, unless an Undo
@@ -17165,7 +17310,7 @@ const Gallery = (() => {
         }),
         gradients: bar({
             ids: 'gradient', count: 'gradient-quick-count', grid: 'gradient-preset-grid', neverEmpty: true,  // it has presets of its own
-            box: { id: 'gradient-preset-scroll', height: 'none', gap: '0' }, search: ['Search presets...', 'Search Presets'], imports: 'Import JSON',
+            box: { id: 'gradient-preset-scroll', height: '60vh', gap: '0' }, search: ['Search presets...', 'Search Presets'], imports: 'Import JSON',
             filter: ['Filter by Type', { all: 'All Types', linear: 'Linear', radial: 'Radial', mesh: 'Mesh' }],
             save: ['save-gradient-preset-btn', 'Save Current Gradient', 'save-gradient'],  // which Gradient does
             deletes: 'Delete All Presets', nothing: 'No presets to delete', deleted: 'Gradient Presets Cleared!', show: () => Gradient.showPresets(),
@@ -17195,7 +17340,7 @@ const Gallery = (() => {
                 ${save ? tool(save[0], save[1], icon('plusAccent'), { action: save[2] }) : ''}
                 ${tool(`delete-all-${all}-btn`, deletes, icon('trash'), { more: ' btn-danger' })}
             </div></div>
-            <div id="${box.id}" style="max-height: ${box.height}; overflow-y: auto; overflow-x: hidden; padding: 12px 8px; margin: -12px -8px ${box.gap} -8px; width: calc(100% + 16px);${hidden}"><div id="${list}" class="${grid}"></div></div>`;
+            <div id="${box.id}" class="gallery-scroll" style="--high: ${box.height}; margin-bottom: ${box.gap};${hidden}"><div id="${list}" class="${grid}"></div></div>`;
     }
 
     // ── What the toolbars do ──
@@ -17273,14 +17418,22 @@ const Gallery = (() => {
     //   name(entry)        the text it is sorted by
     //   is(entry, choice)  whether it is what the filter asks for
     function sift(kind, entries, { words, name, is }) {
-        const { ids, count, neverEmpty } = BARS[kind] || COMMUNITY, { order, only } = chosen[kind];
+        const { ids, count, neverEmpty, box } = BARS[kind] || COMMUNITY, { order, only } = chosen[kind];
         const search = $(`${ids}-search-input`).value.trim().toLowerCase();
+        if (box) keepHeight($(box.id), Boolean(search || only !== 'all'));
         const list = entries.filter((entry) => (only === 'all' || is(entry, only))
             && (!search || words(entry).some((text) => String(text || '').toLowerCase().includes(search))));
         if (order !== 'default') list.sort((a, b) => order === 'asc' ? name(a).localeCompare(name(b)) : name(b).localeCompare(name(a)));
         $(count).innerText = kind !== 'community' && (search || only !== 'all') ? `${list.length}/${entries.length}` : list.length;
         if (!neverEmpty) $(`${count}-wrap`).style.display = entries.length ? 'inline' : 'none';
         return { list, search, only };
+    }
+
+    // A search leaves fewer cards. What is above or below would move into their
+    // place, and take the search field away from whoever types in it.
+    function keepHeight(box, isSifted) {
+        if (!isSifted) box.style.height = '';
+        else if (!box.style.height) box.style.height = box.getBoundingClientRect().height + 'px';
     }
 
     // ── Cards ──
@@ -18574,7 +18727,7 @@ const Community = (() => {
     function hide() {
         const box = $('community-themes-grid').parentElement;
         box.style.display = box.previousElementSibling.style.display = 'none';
-        $('snapshot-scroll').style.maxHeight = 'none';
+        $('tab-themes').classList.add('no-community');
     }
 
     function start() {
@@ -20229,7 +20382,7 @@ const Tabs = (() => {
             tab.classList.toggle('active', open);
             tab.setAttribute('aria-selected', String(open));
             tab.tabIndex = open ? 0 : -1;
-            $('tab-' + tab.dataset.tab).style.display = open ? 'block' : 'none';
+            $('tab-' + tab.dataset.tab).style.display = open ? '' : 'none';
         }
         Stored.write('open_tab', name);
     }

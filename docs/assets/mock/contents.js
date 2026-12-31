@@ -3346,7 +3346,7 @@ window.TDPMock.contents = {
    "owner": "You",
    "minutes": 37440,
    "about": "Instance-wide theme designer for Open WebUI. Replaces the built-in dark and light modes with fully custom themes for all users, and optionally lets each user design a personal theme of their own. Registers an interactive UI at /api/v1/theme-designer, also opened from a Themes tab in Open WebUI's Admin Settings, and persists themes server-side, publishing them through the Shared Assets Protocol so every user sees the admin's theme from the first paint.",
-   "version": "1.31.0",
+   "version": "1.32.0",
    "valves": [
     {
      "key": "enable_canvas_fx",

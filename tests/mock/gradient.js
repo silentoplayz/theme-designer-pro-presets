@@ -150,6 +150,22 @@ module.exports = {
     }
     t.is('the frame was never built anew', await frame.evaluate(() => window.__same), true);
   },
+  async 'a long list of colors in the tab scrolls in itself, shows what is added, and takes a row dragged past its end'(t) {
+    const frame = await begin(t), STOPS = `${TAB} [data-rows="stops"]`;
+    for (let n = (await rows(frame, TAB)).length; n < 16; n++) await press(frame, `${TAB} [data-do="add"]`);
+    const list = () => frame.evaluate((css) => { const e = document.querySelector(css), box = e.getBoundingClientRect(); return [e.offsetHeight, e.scrollHeight > e.clientHeight, e.lastChild.getBoundingClientRect().bottom <= box.bottom + 1]; }, STOPS);
+    t.is('its height, whether it scrolls, and whether the last is in sight', await list(), [400, true, true]);
+    await frame.evaluate((css) => { const e = document.querySelector(css); e.scrollIntoView({ block: 'nearest' }); e.scrollTop = 0; }, STOPS);
+    const colors = async () => (await rows(frame, TAB)).map(([color]) => color), before = await colors();
+    const handle = await frame.locator(`${STOPS} .gb-handle`).first().boundingBox(), box = await frame.locator(STOPS).boundingBox();
+    await t.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await t.page.mouse.down();
+    await t.page.mouse.move(handle.x + handle.width / 2, box.y + box.height - 4, { steps: 5 });
+    await t.until('the list at its end', async () => { const left = await frame.evaluate((css) => { const e = document.querySelector(css), last = e.lastChild.getBoundingClientRect(); return last.bottom - e.getBoundingClientRect().bottom; }, STOPS); return left < 2 || left; });
+    await t.page.mouse.up();
+    t.is('the colors after the drag', await colors(), [...before.slice(1), before[0]]);
+    await agree(t, frame);
+  },
   async 'the keyboard moves the center, goes through the points, removes one and changes the order'(t) {
     const frame = await begin(t), { keyboard } = t.page, read = async () => JSON.parse(await shown(t.page, SIDE));
     await pickType(t.page, SIDE, 'radial');
@@ -343,12 +359,17 @@ module.exports = {
   },
   async 'in the gallery\'s full-screen preview the builder changes a theme, a gradient and an animation'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
-    const show = (kind, file) => t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
+    let frame = null;
+    const show = async (kind, file) => {
+      const old = frame;
+      await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
+      if (old) await t.until('the frame before gone', async () => old.isDetached() || 'still there');  // on a slow computer it took a while
+    };
     const title = (want) => t.until('the title', async () => { const got = await t.page.textContent('#preview-title'); return got === want || got; });
     const outside = () => t.page.evaluate(() => { const e = document.querySelector('.preview-gradient-bg'); return e ? e.style.backgroundImage : ''; });
 
     await show('themes', 'sapphire.json');
-    let frame = await openTab(t);
+    frame = await openTab(t);
     const was = await behind(frame);
     await put(frame, `${TAB} [data-rows="stops"] .gb-row:nth-child(1) [type="color"]`, '#ff0000');
     await t.until('the theme\'s page', async () => { const got = await behind(frame); return (got !== was && got.includes('rgb(255, 0, 0)')) || got; });
