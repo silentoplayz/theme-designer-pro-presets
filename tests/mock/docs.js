@@ -25,7 +25,7 @@ module.exports = {
   async 'the search finds sections in every page, and a hit opens at its place'(t) {
     const p = t.page, hits = p.locator('.docs-hit');
     await open(t);
-    await p.keyboard.press('/');
+    await p.keyboard.press('Control+k');
     await p.keyboard.type('worker offscreencanvas');
     await t.until('hits', async () => (await hits.count()) > 0);
     if (new Set(await p.locator('.docs-hit .s').allTextContents()).size < 2) throw new Error('only one page is searched');

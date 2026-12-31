@@ -408,7 +408,7 @@
           type: folds ? choiceOf('gradientType', 'Gradient type', 'seg-wide gb-types', TYPES) : section('Gradient type', '', choiceOf('gradientType', 'Gradient type', 'gb-types', TYPES)),
           radial: section('Radial settings', 'gb-radial gb-pads', `<div class="gb-center"><div><div class="gb-pad gb-middle" role="application" tabindex="0"><i class="gb-dot"></i></div><div class="gb-at"></div></div><div>
             ${named('Shape', choiceOf('gradientRadialShape', 'Radial shape', 'seg-wide', [['ellipse', 'Ellipse'], ['circle', 'Circle']]))}${named('Size', choiceOf('gradientRadialSize', 'Radial size', 'gb-sizes', SIZES))}</div></div>`),
-          mesh: section('Mesh editor', 'gb-net gb-pads', `<div><div class="gb-pad gb-mesh" role="application" tabindex="0"></div><div class="gb-hint"></div></div>
+          mesh: section('Mesh editor', 'gb-net gb-pads', `<div><div class="gb-pad gb-mesh" role="application" tabindex="0"></div><div class="gb-hint"></div>${folds ? `<div class="gb-place" hidden>${[['x', 'Across'], ['y', 'Down']].map(([axis, name]) => `<label class="field"><span class="field-label"><span>${name}</span> <output></output></span><input class="range" type="range" min="0" max="100" data-axis="${axis}" aria-label="${name}, the selected point"></label>`).join('')}</div>` : ''}</div>
             ${folds ? '' : `<div class="gb-head">${head('Color stops', 'points')}</div>`}<div>${colorList('points')}</div>
             <label class="gb-base"><span class="field-label gb-name">Base Color</span><span class="gb-swatch"><input type="color" data-base aria-label="Mesh base color"></span></label>`, { counts: folds && 'points' }),
           look: folds ? '<div class="gb-look"><div class="gb-bar"></div></div>' : section('Preview', 'gb-look', '<div class="gb-bar"></div>'),
@@ -472,7 +472,7 @@
           const { field, noun, amount, lo, hi } = LISTS[name], colors = data[field], host = find(`[data-rows="${name}"]`);
           while (host.children.length > colors.length) host.lastChild.remove();
           while (host.children.length < colors.length) host.insertAdjacentHTML('beforeend', `<div class="gb-row" role="listitem">${name === 'points' ? '<button type="button" class="gb-select" data-do="select"></button>' : ''}
-            <button type="button" class="gb-handle" title="Drag to reorder">${GRIP}</button><span class="gb-swatch"><input type="color"></span><input class="range" type="range" min="${lo}" max="${hi}"><span class="gb-value"></span>
+            <button type="button" class="gb-handle" title="Drag to reorder, or press to move it up">${GRIP}</button><span class="gb-swatch"><input type="color"></span><input class="range" type="range" min="${lo}" max="${hi}"><span class="gb-value"></span>
             ${name === 'stops' ? '<button type="button" class="gb-row-button" data-do="copy" title="Duplicate stop">⧉</button>' : ''}<button type="button" class="gb-row-button" data-do="remove" title="Remove stop">×</button></div>`);
           colors.forEach((one, i) => {
             const row = host.children[i], own = (css) => row.querySelector(css), called = `${noun} ${i + 1}`, range = own('.range');
@@ -481,7 +481,7 @@
             text(own('.gb-value'), one[amount] + '%');
             put(own('[type="color"]'), 'aria-label', `${called}: color`);
             put(range, 'aria-label', `${called}: ${amount}`);
-            put(own('.gb-handle'), 'aria-label', `${called}: move with the arrow keys up and down`);
+            put(own('.gb-handle'), 'aria-label', `${called}: move up, or with the arrow keys up and down`);
             put(own('[data-do="remove"]'), 'aria-label', `Remove ${called.toLowerCase()}`);
             own('[data-do="remove"]').disabled = colors.length <= FEWEST;
             if (name === 'points') { put(own('.gb-select'), 'aria-label', `Select mesh point ${i + 1}, at ${one.x}%, ${one.y}%`); return; }
@@ -496,6 +496,15 @@
           if (!point) selected = null;
           [...mesh.children].forEach((dot, i) => dot.classList.toggle('on', i === selected));
           [...find('[data-rows="points"]').children].forEach((row, i) => { row.classList.toggle('on', i === selected); put(row.querySelector('.gb-select'), 'aria-pressed', i === selected); });
+          // Where the selected point is, for whoever can't drag it
+          const place = find('.gb-place');
+          if (place) {
+            place.hidden = !point;
+            if (point) for (const input of place.querySelectorAll('input')) {
+              if (Number(input.value) !== point[input.dataset.axis]) input.value = point[input.dataset.axis];
+              text(input.parentNode.querySelector('output'), point[input.dataset.axis] + '%');
+            }
+          }
           put(mesh, 'aria-label', `Mesh editor with ${points.length} points. Tab goes through them, arrow keys move one, Delete removes it${point ? `. Point ${selected + 1} is at ${point.x}%, ${point.y}%` : ''}`);
         }
 
@@ -616,7 +625,8 @@
         const rowOf = (element) => { const row = element.closest('.gb-row'), host = row && row.parentNode; return row && { row, name: host.dataset.rows, i: [...host.children].indexOf(row) }; };
 
         box.addEventListener('input', ({ target }) => {
-          const row = rowOf(target), { set: field } = target.dataset;
+          const row = rowOf(target), { set: field, axis } = target.dataset;
+          if (axis) { setColor('points', selected, { [axis]: Number(target.value) }); return; }
           if (row) setColor(row.name, row.i, target.type === 'color' ? { color: target.value } : { [LISTS[row.name].amount]: Number(target.value) });
           else if (target.dataset.base !== undefined) set({ gradientMeshBgColor: target.value });
           else if (field === 'gradientEnabled') set({ gradientEnabled: target.checked, ...(target.checked && filled(data.gradientType)) });
@@ -693,16 +703,19 @@
           }
         });
 
-        // Rows change places by their handle
+        // Rows change places by their handle. A press alone moves one up, and the first to the end
+        let wasDragged = false;
         box.addEventListener('pointerdown', (event) => {
           const handle = event.target.closest('.gb-handle');
           if (!handle || event.button) return;
           const { row, name, i: from } = rowOf(handle), rows = [...row.parentNode.children], boxes = rows.map((one) => one.getBoundingClientRect());
           const zoom = boxes[from].height / row.offsetHeight || 1;  // the Studio's page is larger on a wide screen
           let before = from;  // the row it would go in front of
+          wasDragged = false;
           const unmark = () => rows.forEach((one) => one.classList.remove('before', 'after'));
           row.classList.add('moving');
           follow(handle, event, ({ clientY }) => {
+            if (Math.abs(clientY - event.clientY) > 3) wasDragged = true;
             row.style.translate = `0 ${(clientY - event.clientY) / zoom}px`;
             before = boxes.findIndex(({ top, height }) => clientY < top + height / 2);
             if (before < 0) before = rows.length;
@@ -716,15 +729,22 @@
             reorder(name, from, before > from ? before - 1 : before);
           });
         });
+        function moveRow(handle, placeFrom) {
+          const { row, name, i } = rowOf(handle), to = placeFrom(i, row.parentNode.children.length), next = row.parentNode.children[to];
+          if (!next || to === i) return;
+          reorder(name, i, to);
+          next.querySelector('.gb-handle').focus();
+          text(find('.gb-said'), `Moved to place ${to + 1}`);
+        }
         box.addEventListener('keydown', (event) => {
           const handle = event.target.closest('.gb-handle'), step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
           if (!handle || !step) return;
           event.preventDefault();
-          const { row, name, i } = rowOf(handle), next = row.parentNode.children[i + step];
-          if (!next) return;
-          reorder(name, i, i + step);
-          next.querySelector('.gb-handle').focus();
-          text(find('.gb-said'), `Moved to place ${i + step + 1}`);
+          moveRow(handle, (i) => i + step);
+        });
+        box.addEventListener('click', (event) => {
+          const handle = event.target.closest('.gb-handle');
+          if (handle && !(event.detail && wasDragged)) moveRow(handle, (i, count) => (i || count) - 1);
         });
 
         draw();

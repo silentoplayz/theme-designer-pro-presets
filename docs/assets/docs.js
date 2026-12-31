@@ -163,6 +163,7 @@
       const drawing = box.querySelector('svg');
       drawing.style.minWidth = Math.min(640, parseFloat(drawing.style.maxWidth) || 0) + 'px';
       block.replaceWith(box);
+      widths.observe(box);
     } catch (e) {
       console.warn('A diagram stays as text:', e);
     }
@@ -172,6 +173,15 @@
     nearDiagrams.unobserve(e.target);
     drawDiagram(e.target);
   }), { rootMargin: '800px' });
+
+  // A box that is wider than the page scrolls, and the arrow keys need it to take the focus for that
+  const widths = new ResizeObserver((entries) => entries.forEach(({ target: box }) => {
+    if (box.scrollWidth > box.clientWidth) {
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', box.matches('pre') ? 'Code' : box.matches('.doc-diagram') ? 'Diagram' : 'Table');
+    } else ['tabindex', 'role', 'aria-label'].forEach((name) => box.removeAttribute(name));
+  }));
 
   function render(md, file) {
     const html = DOMPurify.sanitize(marked.parse(md, { gfm: true }), { ADD_ATTR: ['target'] });
@@ -183,10 +193,16 @@
     nearDiagrams.disconnect();
     content.querySelectorAll('pre > code.language-mermaid').forEach((code) => nearDiagrams.observe(code.parentElement));
     const slug = slugger();
+    let level = 1;
     content.querySelectorAll('h1, h2, h3, h4').forEach((h) => {
       h.id = slug(h.textContent);
       // The files' headings open with an emoji, which GitHub's pages are used to and this one isn't
       if (h.firstChild && h.firstChild.nodeType === 3) h.firstChild.data = h.firstChild.data.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '');
+      h.tabIndex = -1;  // a link of the contents takes the keyboard along
+      // A file can skip a level
+      const own = Number(h.tagName[1]);
+      if (own > level + 1) h.setAttribute('aria-level', level + 1);
+      level = Math.min(own, level + 1);
       const a = document.createElement('a');
       a.className = 'heading-link';
       a.href = '#' + current + '/' + h.id;
@@ -194,12 +210,16 @@
       a.textContent = '#';
       h.append(a);
     });
+    content.querySelectorAll('li > input[type="checkbox"], li > p > input[type="checkbox"]').forEach((box) => box.setAttribute('aria-label', box.checked ? 'Done' : 'To do'));
+    content.querySelectorAll('th').forEach((th) => { if (!th.textContent.trim()) th.replaceWith(document.createElement('td')); });
     content.querySelectorAll('table').forEach((t) => {
       const wrap = document.createElement('div');
       wrap.className = 'table-wrap';
       t.before(wrap);
       wrap.append(t);
     });
+    widths.disconnect();
+    content.querySelectorAll('.table-wrap, pre').forEach((box) => widths.observe(box));
   }
 
   function buildToc() {
@@ -316,9 +336,11 @@
   }
 
   function buildPages() {
+    const hadFocus = pagesNav.contains(document.activeElement);
     pagesNav.innerHTML = PAGES.map(([key, , title, summary]) =>
       '<a class="docs-page' + (key === current ? ' is-current' : '') + '" href="#' + key + '"' + (key === current ? ' aria-current="page"' : '') + '>' +
       '<span class="t">' + title + '</span><span class="s">' + summary + '</span></a>').join('');
+    if (hadFocus) pagesNav.querySelector('[aria-current]').focus({ preventScroll: true });
   }
 
   function route() {
@@ -337,6 +359,7 @@
     if (!el) return;
     // A long way is no view worth gliding past
     el.scrollIntoView({ behavior: Math.abs(el.getBoundingClientRect().top) > 2 * innerHeight ? 'instant' : 'auto' });
+    el.focus({ preventScroll: true });
     mark(el.id);
   }
 
@@ -371,10 +394,17 @@
     }
   }
 
+  const isMac = /Mac|iP/.test(navigator.platform);
+  // Not a key alone, as in the gallery (WCAG 2.1.4)
+  search.setAttribute('aria-keyshortcuts', isMac ? 'Meta+K' : 'Control+K');
+  if (isMac) document.getElementById('search-key').textContent = '⌘ K';
   search.addEventListener('input', find);
   search.addEventListener('focus', () => indexAll(), { once: true });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); search.focus(); }
+    if (e.key.toLowerCase() !== 'k' || !(isMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    if (matchMedia('(max-width: 900px)').matches && !side.classList.contains('is-open')) document.querySelector('.docs-side-toggle').click();
+    search.focus();
   });
   window.addEventListener('hashchange', route);
 

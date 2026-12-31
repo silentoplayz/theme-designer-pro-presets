@@ -157,6 +157,7 @@
     $('h-out').textContent = Math.round(m.h) + '°';
     $('c-out').textContent = (m.c / 1000).toFixed(3);
     $('l-out').textContent = Math.round(m.l) + '%';
+    [[h, 'h'], [c, 'c'], [l, 'l']].forEach(([slider, name]) => slider.setAttribute('aria-valuetext', $(name + '-out').textContent));
     const vars = E.themeVars(m);
     $('ramp').innerHTML = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950']
       .map((s) => `<i style="background:${vars['--color-gray-' + s]}" title="--color-gray-${s}"></i>`).join('');
@@ -173,7 +174,7 @@
   if (accents) {
     accents.innerHTML = ACCENTS.map(([key, name]) => `<div class="accent-item"><label><input type="color" data-accent="${key}"><span>${name}</span><small></small></label><button type="button" data-auto="${key}" aria-label="Set ${name} back to automatic" title="Back to automatic">⟲</button><p></p></div>`).join('');
     accents.addEventListener('input', (e) => setPalette(e.target.dataset.accent, e.target.value));
-    accents.addEventListener('click', (e) => { const b = e.target.closest('[data-auto]'); if (b) setPalette(b.dataset.auto, ''); });
+    accents.addEventListener('click', (e) => { const b = e.target.closest('[data-auto]'); if (!b) return; setPalette(b.dataset.auto, ''); accents.querySelector(`[data-accent="${b.dataset.auto}"]`).focus(); });
     paletteOn.addEventListener('change', () => setPalette('paletteEnabled', paletteOn.checked));
     if (inApp) inApp.addEventListener('change', () => setPalette('accentsInApp', inApp.checked));
   }
@@ -387,12 +388,14 @@
       script = await UI.fetchCached(item.importUrl, false);
     } catch (e) {
       note.textContent = 'That script didn\'t load. Check your connection and try again.';
+      UI.say(note.textContent);
       stage.loadFailed();
       partial = true;
       return;
     }
     targets().forEach((k) => putFx(k, item, script));
     syncBackground();
+    UI.say(`${UI.displayName(item)} is on`);
     render();
     queueSave();
   }
@@ -496,21 +499,25 @@
     const own = ownBackground('fx');
     const title = own && ((own.canvasScript.match(/^[\s/*]*Title:\s*(.+?)\s*$/m) || [])[1] || 'Its animation');
     const ownRow = own && (!q || (title + ' theme\'s own').toLowerCase().includes(q)) ?
-      `<button type="button" role="option" data-own="1" aria-selected="${isOwn('fx')}">
+      `<button type="button" data-own="1" aria-pressed="${isOwn('fx')}">
         <span class="fx-dot" style="--h1:${UI.hashNum(title, 1) % 360}"></span>
         <span class="fx-row-name">${UI.esc(title)}</span>
         <span class="fx-row-tag">Theme's own</span>
       </button>` : '';
-    const offRow = q ? '' : `<button type="button" role="option" data-off="1" aria-selected="${!isOn(cur(), 'fx')}"><span class="fx-dot"></span><span class="fx-row-name">None</span></button>`;
-    $('fx-pick').innerHTML = offRow + ownRow + (list.length ? list.map((x) => {
+    const offRow = q ? '' : `<button type="button" data-off="1" aria-pressed="${!isOn(cur(), 'fx')}"><span class="fx-dot"></span><span class="fx-row-name">None</span></button>`;
+    // They are drawn anew, and the one with the focus has to keep it
+    const box = $('fx-pick'), held = box.contains(document.activeElement) ? document.activeElement.dataset : null;
+    box.innerHTML = offRow + ownRow + (list.length ? list.map((x) => {
       const blocked = UI.fxBlocked(x);
       const tags = UI.fxTags(x).filter((t) => t !== 'Interactive');
-      return `<button type="button" role="option" data-file="${UI.esc(x.file)}" aria-selected="${x.file === picked}" ${blocked ? 'disabled' : ''}>
+      return `<button type="button" data-file="${UI.esc(x.file)}" aria-pressed="${x.file === picked}" ${blocked ? 'disabled' : ''}>
         <span class="fx-dot" style="--h1:${UI.hashNum(x.name || x.file, 1) % 360}"></span>
         <span class="fx-row-name">${UI.esc(UI.displayName(x))}</span>
         <span class="fx-row-tag">${UI.esc(blocked || tags.join(' · '))}</span>
       </button>`;
     }).join('') : ownRow ? '' : '<p class="studio-hint" style="padding:12px">No animation matches that search.</p>');
+    const again = held && [...box.children].find((b) => b.dataset && (held.file ? b.dataset.file === held.file : held.own ? b.dataset.own : b.dataset.off));
+    if (again) again.focus({ preventScroll: true });
   }
 
   function syncBackground() {
@@ -726,7 +733,7 @@
         return head + `<label class="fx-set fx-set-color"><input type="color" data-key="${key}" value="${UI.esc(v)}"><span class="fx-set-text">${UI.esc(e.label)}${hint}</span></label>`;
       }
       return head + `<label class="field fx-set"><span class="field-label">${UI.esc(e.label)} <output>${fmtNum(v, e.step)}</output></span>${hint}` +
-        `<input class="range" type="range" data-key="${key}" min="${e.min}" max="${e.max}" step="${e.step}" value="${v}"></label>`;
+        `<input class="range" type="range" data-key="${key}" aria-label="${UI.esc(e.label)}" min="${e.min}" max="${e.max}" step="${e.step}" value="${v}"></label>`;
     }).join('');
   }
 
@@ -855,6 +862,7 @@
       theme = await UI.fetchCached(item.importUrl, true);
     } catch (e) {
       note.textContent = 'That theme didn\'t load. Check your connection and try again.';
+      UI.say(note.textContent);
       stage.loadFailed();
       partial = true;
       return;
@@ -892,6 +900,7 @@
         : `Previewing ${theme.name || 'this theme'}, which isn't in the gallery yet.`;
     const kept = [css && 'custom CSS', manual && 'color overrides'].filter(Boolean).join(' and ');
     note.textContent = kept ? `${lead} Its ${kept} stay${kept === 'custom CSS' ? 's' : ''} as ${kept === 'custom CSS' ? 'it is' : 'they are'}. Colors set there don't follow the sliders, and can be changed in the designer.` : lead;
+    UI.say(note.textContent);
     bgTab = null;
     syncAll();
     render();

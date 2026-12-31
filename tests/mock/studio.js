@@ -8,7 +8,7 @@ const slide = (t, css, value) => t.page.locator(css).evaluate((e, v) => { e.valu
 const ramp = (t) => t.page.evaluate(() => [...document.querySelectorAll('#ramp i')].map((i) => getComputedStyle(i).backgroundColor));
 const inMock = async (t) => (await t.mock()).evaluate(() => ['50', '300', '700', '950'].map((s) => getComputedStyle(document.documentElement).getPropertyValue('--color-base-' + s).trim()));
 const changed = (a, b) => a.filter((x, i) => x !== b[i]).length;
-const chosen = (t) => t.page.evaluate(() => [...document.querySelectorAll('#bg-seg [aria-pressed="true"], #bg-gradient:not(.hidden) #grad-pick [aria-pressed="true"], #bg-fx:not(.hidden) [aria-selected="true"]')].map((b) => (b.querySelector('.grad-name, .fx-row-tag') || b).textContent.trim()));
+const chosen = (t) => t.page.evaluate(() => [...document.querySelectorAll('#bg-seg [aria-pressed="true"], #bg-gradient:not(.hidden) #grad-pick [aria-pressed="true"], #bg-fx:not(.hidden) [aria-pressed="true"]')].map((b) => (b.querySelector('.grad-name, .fx-row-tag') || b).textContent.trim()));
 const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('palette-note'); return n.classList.contains('hidden') ? '' : n.textContent; });
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
@@ -170,7 +170,7 @@ module.exports = {
     await start(t, 'ascii_wallpapers_ember_dunes.json');
     await t.page.click('#bg-seg [data-bg="gradient"]');
     await t.page.click('#grad-pick [data-file="neon_drift.json"]');
-    const state = () => t.page.evaluate(() => [[...document.querySelectorAll('#bg-seg .is-on')].map((b) => b.dataset.bg), document.querySelector('#fx-pick [data-own]').getAttribute('aria-selected'), document.querySelector('#grad-pick [aria-pressed="true"]').dataset.file]);
+    const state = () => t.page.evaluate(() => [[...document.querySelectorAll('#bg-seg .is-on')].map((b) => b.dataset.bg), document.querySelector('#fx-pick [data-own]').getAttribute('aria-pressed'), document.querySelector('#grad-pick [aria-pressed="true"]').dataset.file]);
     const want = [['gradient', 'fx'], 'true', 'neon_drift.json'];
     t.is('what is on', await state(), want);
     await t.until('the save', async () => await t.page.evaluate(() => /neon_drift/.test(localStorage.getItem('tdp-studio'))));
@@ -183,7 +183,7 @@ module.exports = {
     await start(t, 'sapphire.json');
     await t.page.click('#bg-seg [data-bg="fx"]');
     await t.page.click('#fx-pick [data-file="firefly_meadow.js"]');
-    const picked = () => t.page.evaluate(() => { const row = document.querySelector('#bg-fx:not(.hidden) [aria-selected="true"]'); return row?.dataset.file === 'firefly_meadow.js' || String(row?.dataset.file); });
+    const picked = () => t.page.evaluate(() => { const row = document.querySelector('#bg-fx:not(.hidden) [aria-pressed="true"]'); return row?.dataset.file === 'firefly_meadow.js' || String(row?.dataset.file); });
     await t.until('the animation', picked);
     await t.page.reload();
     await t.until('the animation after a reload', picked);

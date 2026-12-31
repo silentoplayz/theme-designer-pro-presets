@@ -171,6 +171,19 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     if (!nav || !window.__tdpState || !window.__tdpMenus) return;
     var strip = nav.querySelector('.panel-tab-strip'), chatTab = strip.querySelector('.panel-tab');
     var M = window.__tdpMenus, D = window.__tdpDialogs;
+    // Drawn as spans, they are buttons and tabs for the keyboard too
+    var PRESSED = '.nav-btn, .tab-new, .nav-chat-menu, .tab-main';
+    nav.querySelectorAll(PRESSED).forEach(function (one) {
+      one.tabIndex = 0;
+      if (!one.hasAttribute('role')) one.setAttribute('role', 'button');
+      if (!one.hasAttribute('aria-label') && one.dataset.tip) one.setAttribute('aria-label', one.dataset.tip);
+    });
+    nav.setAttribute('aria-label', 'Tabs');
+    main.addEventListener('keydown', function (e) {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.defaultPrevented || !e.target.matches('nav[data-panel-tab-bar] :is(' + PRESSED + ')') || e.target.closest('.page-tab')) return;
+      e.preventDefault();
+      e.target.click();
+    });
     var was = window.__tdpState.saved.pages || {}, stores = was.stores || {};
     var pages = {}, tabs = [], active = null;
     // Split screen: the pages get a tab bar of their own, right of the chat
@@ -178,6 +191,7 @@ main.split > .page-view { grid-area: 2 / 2 / 4 / 3; }
     var side = document.createElement('nav');
     side.className = 'split-nav';
     side.setAttribute('data-panel-tab-bar', '');
+    side.setAttribute('aria-label', 'Tabs of the pages');
     side.innerHTML = '<div class="panel-tab-strip" role="tablist" aria-label="Tabs"></div>';
     var sideStrip = side.firstChild, plus = strip.querySelector('.tab-new'), sidePlus = plus.cloneNode(true);
     sideStrip.appendChild(sidePlus);

@@ -9,20 +9,25 @@
   // The modes Open WebUI has. A theme file holds OLED and Her too, for versions
   // before 0.14.0, and the site offers neither.
   const MODE_ORDER = ['dark', 'light'];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Less motion: the visitor's system asks for it, or they pressed Pause animations on the page
+  const STILL_KEY = 'tdp-still';
+  const systemStill = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let isStill = false;
+  try { isStill = localStorage.getItem(STILL_KEY) === '1'; } catch (e) {}
+  const reducedMotion = { get matches() { return systemStill.matches || isStill; } };
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   const ICONS = {
-    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-    install: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
-    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    play: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    pause: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+    copy: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    check: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    expand: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+    close: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    install: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+    link: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    github: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>',
+    arrow: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   };
 
   function esc(str) {
@@ -75,12 +80,24 @@
 
   function showToast(msg) {
     if (!toast) return;
-    toast.innerHTML = ICONS.check + '<span></span>';
-    toast.querySelector('span').textContent = msg;
-    toast.classList.add('show');
+    // Behind an open dialog nobody would see or hear it
+    const dialogs = document.querySelectorAll('dialog[open]'), home = dialogs[dialogs.length - 1] || document.body;
+    toast.textContent = '';
+    if (toast.parentNode !== home) home.appendChild(toast);
     clearTimeout(toastTimer);
+    // A screen reader says what changes in it, so it has to be there first
+    setTimeout(() => {
+      toast.innerHTML = ICONS.check + '<span></span>';
+      toast.querySelector('span').textContent = msg;
+      toast.classList.add('show');
+    }, 60);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
   }
+
+  // For a screen reader only. Said out of an element that was there before
+  const said = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'sr-only' }));
+  said.setAttribute('role', 'status');
+  function say(words) { said.textContent = words; }
 
   async function copyText(text, btn, msg) {
     try {
@@ -259,9 +276,9 @@
   function setPlayLabel(thumb, playing) {
     const b = thumb.querySelector('.thumb-play');
     if (!b) return;
-    const label = canHover.matches ? (playing ? 'Playing' : 'Hover to play') : (playing ? 'Stop' : 'Play');
+    const label = playing ? 'Stop' : 'Play';
     b.innerHTML = (playing ? ICONS.pause : ICONS.play) + `<span>${label}</span>`;
-    b.setAttribute('aria-label', playing ? 'Stop the animation' : 'Play the animation');
+    b.setAttribute('aria-label', `${label} ${b.dataset.name}`);
   }
 
   const hasWebGL = (() => {
@@ -287,7 +304,7 @@
     }
     const scene = pic ? ` data-hue="${Number(item.hue)}" data-strength="${Number(item.strength)}" data-middle="${!!item.middle}"` : '';
     return `<div class="thumb thumb-fx ${pic && 'has-pic'} ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}" data-fx="${esc(item.importUrl)}"${scene}>${pic}
-      ${supportsFx ? `<button type="button" class="thumb-play">${ICONS.play}<span>${canHover.matches ? 'Hover to play' : 'Play'}</span></button>` : ''}
+      ${supportsFx ? `<button type="button" class="thumb-play" data-name="${esc(displayName(item))}" aria-label="Play ${esc(displayName(item))}">${ICONS.play}<span>Play</span></button>` : ''}
     </div>`;
   }
 
@@ -572,16 +589,55 @@
       window.addEventListener('scroll', onScroll, { passive: true });
       const menu = header.querySelector('.menu-btn');
       if (menu) {
-        menu.addEventListener('click', () => {
-          const open = header.classList.toggle('menu-open');
-          menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const setMenu = (open) => {
+          header.classList.toggle('menu-open', open);
+          menu.setAttribute('aria-expanded', String(open));
+        };
+        // With the keyboard it goes on in the menu, which comes before its button
+        menu.addEventListener('click', (e) => {
+          setMenu(!header.classList.contains('menu-open'));
+          if (!e.detail && header.classList.contains('menu-open')) header.querySelector('.nav a').focus();
         });
-        header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => {
-          header.classList.remove('menu-open');
-          menu.setAttribute('aria-expanded', 'false');
-        }));
+        header.querySelectorAll('.nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+        header.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape' || !header.classList.contains('menu-open')) return;
+          setMenu(false);
+          menu.focus();
+        });
+        // Open, it would lie over whatever has the focus next
+        header.addEventListener('focusout', (e) => { if (e.relatedTarget && !header.contains(e.relatedTarget)) setMenu(false); });
       }
     }
+
+    // What sticks below the header, so that nothing gets the focus underneath it (scroll-padding in site.css)
+    const stuck = document.querySelector('.g-bar, .studio-stage');
+    if (stuck) {
+      const measure = () => {
+        const { position, top } = getComputedStyle(stuck), panel = document.querySelector('.studio-panel');
+        const isAbove = position === 'sticky' && parseFloat(top) >= 0 && !(panel && panel.getBoundingClientRect().left >= stuck.getBoundingClientRect().right);
+        document.documentElement.style.setProperty('--stuck', isAbove ? `${Math.round(stuck.getBoundingClientRect().height)}px` : '0px');
+      };
+      new ResizeObserver(measure).observe(stuck);
+      window.addEventListener('resize', measure);
+    }
+
+    const pauses = document.querySelectorAll('[data-motion]');
+    const showStill = () => {
+      document.documentElement.classList.toggle('is-still', isStill);
+      pauses.forEach((b) => {
+        b.hidden = systemStill.matches;  // nothing moves by itself then
+        b.textContent = isStill ? 'Play animations' : 'Pause animations';
+      });
+    };
+    pauses.forEach((b) => b.addEventListener('click', () => {
+      isStill = !isStill;
+      try { localStorage.setItem(STILL_KEY, isStill ? '1' : ''); } catch (e) {}
+      if (isStill) live.stop();
+      showStill();
+      document.dispatchEvent(new CustomEvent('tdp-still', { detail: isStill }));
+    }));
+    systemStill.addEventListener('change', showStill);
+    showStill();
 
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
@@ -652,7 +708,7 @@
           <p class="muted">Install opens the designer on your Open WebUI. Nothing is imported until you confirm it there. You enter the address once.</p>
           <label class="field">
             <span class="field-label">Open WebUI address</span>
-            <input class="input" name="base" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="chat.example.com" required>
+            <input class="input" name="base" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="chat.example.com" aria-describedby="install-error" required>
           </label>
           <fieldset class="install-scope">
             <legend class="field-label">Designer to open</legend>
@@ -660,7 +716,7 @@
             <label class="radio"><input type="radio" name="scope" value="instance"><span><b>Instance</b><small>For the theme users get unless they've made their own. Admins only.</small></span></label>
           </fieldset>
           <p class="studio-hint">Sign in to your Open WebUI in this browser first. Type http:// before the address if it has no https. If an admin changed the Designer URL valve, paste the designer's full address. The address is saved in this browser only. Needs Theme Designer Pro v1.11.0 or later.</p>
-          <p class="install-error hidden" role="alert"></p>
+          <p class="install-error hidden" id="install-error" role="alert"></p>
           <div class="cta-row">
             <button class="btn btn-primary" value="save">Save</button>
             <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
@@ -683,6 +739,8 @@
           e.preventDefault();
           err.textContent = 'That doesn\'t look like a web address. Try something like chat.example.com.';
           err.classList.remove('hidden');
+          form.base.setAttribute('aria-invalid', 'true');
+          form.base.focus();
           return;
         }
         const t = { base, scope: form.scope.value === 'instance' ? 'instance' : 'me' };
@@ -699,6 +757,7 @@
     form.base.value = t ? t.base.replace(/^https:\/\//, '') : '';
     form.scope.value = t ? t.scope : 'me';
     setupDialog.querySelector('.install-error').classList.add('hidden');
+    form.base.removeAttribute('aria-invalid');
     setupDialog._onSave = onSave || null;
     if (!setupDialog.open) setupDialog.showModal();
     form.base.focus();
@@ -816,7 +875,7 @@
       list = document.createElement('div');
       list.className = 'select-list';
       list.id = `${select.id}-list`;
-      list.tabIndex = -1;
+      list.tabIndex = 0;
       list.setAttribute('role', 'listbox');
       list.setAttribute('aria-label', select.labels && select.labels[0] ? (select.labels[0].querySelector('.sr-only') || select.labels[0]).textContent.trim() : '');
       list.innerHTML = [...select.options].map((o, i) => (o.hidden ? '' :
@@ -881,7 +940,7 @@
 
   window.TDPUI = {
     ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
-    esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast,
+    esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast, say,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     lookStage, designerLists, designerPick, LOAD_FAILED,
     gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, fetchPreset, mockStage, wireFxThumbs, live, hashNum,

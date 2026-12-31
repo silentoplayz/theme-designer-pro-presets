@@ -191,7 +191,7 @@
     const modes = UI.presentModes(item.modes);
     if (modes.length < 2) return '';
     return `<span class="mode-dots" role="group" aria-label="Mode to preview">${modes.map((m) =>
-      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === current}" title="${m[0].toUpperCase() + m.slice(1)}" aria-label="${m}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
+      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === current}" title="${m[0].toUpperCase() + m.slice(1)}" aria-label="${m[0].toUpperCase() + m.slice(1)}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
     ).join('')}</span>`;
   }
 
@@ -240,7 +240,12 @@
   // ---- Render ----
 
   function syncControls() {
-    document.querySelectorAll('.cat').forEach((b) => b.setAttribute('aria-selected', b.dataset.category === state.category ? 'true' : 'false'));
+    document.querySelectorAll('.cat').forEach((b) => {
+      const isOpen = b.dataset.category === state.category;
+      b.setAttribute('aria-selected', String(isOpen));
+      b.tabIndex = isOpen ? 0 : -1;  // the arrow keys go to the others
+    });
+    if ($('presets')) $('presets').setAttribute('aria-labelledby', 'tab-' + state.category);
     search.value = state.q;
     sort.value = state.sort;
     kinds.classList.toggle('hidden', !kinds.innerHTML);
@@ -498,7 +503,7 @@
         <p class="install-note" id="drawer-install-note"></p>
         <div class="drawer-section">
           <span class="drawer-label">Import link</span>
-          <div class="url-field"><code>${UI.esc(item.importUrl)}</code><button type="button" class="icon-btn" data-act="copy" aria-label="Copy the import link">${ICONS.copy}</button></div>
+          <div class="url-field"><code tabindex="0" role="group" aria-label="Import link">${UI.esc(item.importUrl)}</code><button type="button" class="icon-btn" data-act="copy" aria-label="Copy the import link">${ICONS.copy}</button></div>
         </div>
         ${cat === 'themes' ? `<div class="drawer-section"><span class="drawer-label">Modes</span>${modeTable(item)}</div>` : ''}
         <div class="drawer-section">
@@ -544,6 +549,9 @@
     if (fx && !UI.reducedMotion.matches) UI.live.play(fx, fx.getAttribute('data-fx'));
   }
 
+  // Paused on the page behind it, or anywhere else, a theme that moves goes back to its picture
+  document.addEventListener('tdp-still', (e) => { if (e.detail && live && live.item.modes[live.mode].hasFX) stopLive(); });
+
   function renderInstallNote() {
     const note = $('drawer-install-note');
     if (!note) return;
@@ -564,10 +572,12 @@
 
   // Arrow keys move between the type tabs
   $('cats').addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const tabs = [...document.querySelectorAll('.cat')];
     const i = tabs.findIndex((t) => t.dataset.category === state.category);
-    const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    const next = tabs[to % tabs.length];
     next.focus();
     setCategory(next.dataset.category);
   });
@@ -608,11 +618,15 @@
     search.focus();
   });
 
+  // Not a key alone: somebody who speaks to their computer would press it by accident (WCAG 2.1.4)
+  const isMac = /Mac|iP/.test(navigator.platform);
+  search.setAttribute('aria-keyshortcuts', isMac ? 'Meta+K' : 'Control+K');
+  if ($('search-key')) $('search-key').textContent = isMac ? '⌘ K' : 'Ctrl K';
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !drawer.open && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
-      e.preventDefault();
-      search.focus();
-    }
+    if (e.key.toLowerCase() !== 'k' || !(isMac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey || document.querySelector('dialog[open], .preview-overlay.open')) return;
+    e.preventDefault();
+    search.focus();
+    search.select();
   });
 
   window.addEventListener('hashchange', () => {

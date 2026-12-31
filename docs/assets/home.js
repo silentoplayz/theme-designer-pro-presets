@@ -193,8 +193,11 @@
     chroma.value = state.c;
     hueOut.textContent = Math.round(state.h) + '°';
     chromaOut.textContent = (state.c / 1000).toFixed(3);
+    hue.setAttribute('aria-valuetext', hueOut.textContent);
+    chroma.setAttribute('aria-valuetext', chromaOut.textContent);
     lightness.value = state.l;
     $('lightness-out').textContent = Math.round(state.l) + '%';
+    lightness.setAttribute('aria-valuetext', $('lightness-out').textContent);
   }
 
   // The Studio picks up where the demo leaves off
@@ -241,6 +244,9 @@
     window.TDPSite.set({ h: state.h, c: state.c }, persist);
     pushVars();
   }
+
+  // "Pause animations" in the footer
+  document.addEventListener('tdp-still', (e) => { if (e.detail && state.bg.fx) setBackground(BACKGROUNDS[0]); });
 
   hue.addEventListener('input', () => slide({ h: Number(hue.value) }));
   chroma.addEventListener('input', () => slide({ c: Number(chroma.value) }));

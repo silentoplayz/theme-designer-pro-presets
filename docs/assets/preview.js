@@ -286,7 +286,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
   // what went wrong
   function engineSrcdoc(scriptText, scene) {
     const lift = scene && scene.strength > 1 ? `<svg width="0" height="0" style="position:absolute"><filter id="lift" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="${Number(scene.strength)}"/></feComponentTransfer></filter></svg><style>canvas{filter:url(#lift)}</style>` : '';
-    return `<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>${lift}<canvas id="c"></canvas>
+    return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Canvas FX</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>${lift}<canvas id="c"></canvas>
 <script type="application/json" id="scene">${JSON.stringify(scene || null)}<\/script>
 <script type="application/json" id="src">${JSON.stringify(scriptText).replace(/</g, '\\u003c')}<\/script>
 <script>
@@ -732,8 +732,8 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     const ageText = isLight ? 'var(--color-base-400)' : 'var(--color-base-500)';
 
     return `<!DOCTYPE html>
-<html dir="ltr" class="${htmlClass}" data-theme="${htmlClass}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en" dir="ltr" class="${htmlClass}" data-theme="${htmlClass}">
+<head><meta charset="utf-8"><title>Open WebUI</title><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>${logoRule}</style>
 <style id="theme-vars">
 ${inStyle(parts.css['theme-vars'])}
@@ -1221,7 +1221,7 @@ ${inStyle(parts.css['theme-customCss'])}
     <span class="rail-btn lg rail-action" id="rail-user" role="button" aria-label="User menu"><span><span class="avatar-wrap"><span class="rail-avatar"></span><span class="status-dot"></span></span></span></span>
   </div>
   <div id="backdrop"></div>
-  <div class="sidebar-panel owui bg-base-50 dark:bg-base-950" id="sidebar" data-state="true">
+  <div class="sidebar-panel owui bg-base-50 dark:bg-base-950" id="sidebar" data-state="true" role="navigation" aria-label="Sidebar">
     <div class="brand"><div class="brand-dot"><img src="${LOGO}" alt=""></div><span class="brand-name" data-brand-name>Open WebUI</span><span class="brand-bell" role="button" aria-label="Notifications" data-tip="Notifications">${SVG.bell}</span><span class="panel-icon" data-tip="Close Sidebar">${SVG.panel}</span></div>
     <!-- mock/places.js adds the pinned pages, the sections' heads, the channels
          and the folders, and makes them work -->
@@ -1260,7 +1260,7 @@ ${inStyle(parts.css['theme-customCss'])}
       </div>
     </div>
     <div class="side-inbox" id="side-inbox" hidden></div>
-    <div class="side-foot"><div class="side-user" id="side-user" role="button" aria-label="User menu"><span class="avatar-wrap"><span class="avatar"></span><span class="status-dot"></span></span> <span data-me>You</span></div></div>
+    <div class="side-foot"><div class="side-user" id="side-user" role="button" aria-label="You, User menu"><span class="avatar-wrap"><span class="avatar"></span><span class="status-dot"></span></span> <span data-me>You</span></div></div>
   </div>
   <main>
     <nav data-panel-tab-bar><span class="nav-btn nav-toggle" data-tip="Open Sidebar">${SVG.panel}</span><div class="panel-tab-strip" role="tablist" aria-label="Tabs"><div class="panel-tab"><span class="tab-main" role="tab" aria-selected="true">${SVG.tabChat}<span id="nav-title">Theme preview chat</span></span><span class="nav-chat-menu" id="chat-context-menu-button" role="button" aria-label="Chat actions">${SVG.dots}</span></div><span class="tab-new" role="button" aria-label="New tab" data-tip="New tab">${SVG.tabPlus}</span></div><span class="right" id="nav-right"><span class="nav-btn nav-newchat" data-tip="New Chat">${SVG.chatPlus}</span><span class="nav-btn temp-chat" id="temporary-chat-button" role="button" aria-label="Temporary Chat" aria-pressed="false" data-tip="Temporary Chat"><span class="off">${SVG.chatBubbleDotted}</span><span class="on">${SVG.chatBubbleDottedChecked}</span></span><span class="nav-btn nav-status" role="button" aria-label="Status" data-tip="Status">${SVG.status}</span><span class="nav-btn nav-split" role="button" aria-label="Split screen" data-tip="Split screen">${SVG.split}</span></span></nav>
@@ -1962,6 +1962,7 @@ ${DRAW.script()}
 (function () {
   var tip = document.createElement('div');
   tip.id = 'tdp-tooltip';
+  tip.setAttribute('aria-hidden', 'true');  // what it says is the button's name as well
   tip.innerHTML = '<div class="tippy-box" data-theme="dark" role="tooltip"><div class="tippy-content"></div></div>';
   document.body.appendChild(tip);
   var words = tip.querySelector('.tippy-content');
@@ -2008,7 +2009,9 @@ ${DRAW.script()}
   function close() {
     if (!open) return;
     closeSub();
+    var hadFocus = open.el.contains(document.activeElement);
     open.el.remove();
+    if (hadFocus) open.trigger.focus({ preventScroll: true });
     open.trigger.setAttribute('aria-expanded', 'false');
     if (open.ctx && open.ctx.onClose) open.ctx.onClose();
     open = null;
@@ -2078,7 +2081,8 @@ ${DRAW.script()}
     closeSub();
     var sub = document.createElement('div');
     sub.className = 'tdp-menu submenu app-dropdown-menu in';
-    sub.setAttribute('role', 'menu');
+    sub.setAttribute('role', 'group');
+    sub.setAttribute('aria-label', row.textContent.trim());
     sub.innerHTML = html;
     document.body.appendChild(sub);
     var mr = open.el.getBoundingClientRect(), rr = row.getBoundingClientRect();
@@ -2121,6 +2125,21 @@ ${DRAW.script()}
     rows[at < 0 ? (down ? 0 : rows.length - 1) : (at + (down ? 1 : -1) + rows.length) % rows.length].focus();
     e.preventDefault();
   });
+  // Right goes into a row's submenu, and Left comes back
+  window.addEventListener('keydown', function (e) {
+    if (!open || e.defaultPrevented || !/^Arrow(Left|Right)$/.test(e.key) || e.target.matches('input, textarea, [contenteditable]')) return;
+    var row = e.target.closest('.mi[data-sub]');
+    if (e.key === 'ArrowRight' && row && open.ctx.subs) {
+      openSub(row, open.ctx.subs[row.dataset.sub]());
+      var first = open.sub.el.querySelector('.mi');
+      if (first) first.focus();
+    } else if (e.key === 'ArrowLeft' && open.sub && open.sub.el.contains(e.target)) {
+      var back = open.sub.row;
+      closeSub();
+      back.focus();
+    } else return;
+    e.preventDefault();
+  });
   window.addEventListener('resize', place);
 
   // ---- Sidebar menus, the Chats header's More and the reaction picker ----
@@ -2153,7 +2172,8 @@ ${DRAW.script()}
     // Sidebar/UserMenu.svelte, an admin with user status on
     user: function (el, ctx) {
       el.className = 'tdp-menu user-menu app-dropdown-menu font-sans text-xs rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-850 dark:text-white shadow-lg';
-      el.setAttribute('role', 'menu');
+      el.setAttribute('role', 'group');  // of plain buttons
+      el.setAttribute('aria-label', 'User menu');
       el.style.width = ctx.width + 'px';
       var st = ctx.status();
       el.innerHTML =
@@ -2645,6 +2665,14 @@ ${DRAW.script()}
   // ---- Modals: modal fixed inset-0 bg-base-1000/45 dark:bg-base-1000/60 ----
   // One at a time, but Settings stays open under the dialogs it opens
   var openModal = null, below = null;
+  // What lies under a dialog is out of the keyboard's reach
+  function reach() {
+    var all = [].slice.call(document.querySelectorAll('body > .modal')), top = all.pop(), app = document.querySelector('.app');
+    all.forEach(function (one) { one.inert = true; });
+    if (top) top.inert = false;
+    if (app) app.inert = !!top;
+  }
+  new MutationObserver(reach).observe(document.body, { childList: true });
   function modal(cls, html) {
     if (cls === 'set-panel') closeModal(true);
     else if (openModal && openModal.classList.contains('page')) below = openModal;
@@ -2655,15 +2683,33 @@ ${DRAW.script()}
     m.setAttribute('role', 'dialog');
     m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="' + cls + '">' + html + '</div>';
+    var before = document.activeElement;
     document.body.appendChild(m);
     m.addEventListener('mousedown', function (e) { if (e.target === m) closeModal(); });
+    m.before = before;
+    // Whoever opens it can name it and put the focus into it first
+    setTimeout(function () {
+      if (!m.isConnected) return;
+      if (!m.hasAttribute('aria-label') && !m.hasAttribute('aria-labelledby')) {
+        var words = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), said = '';
+        while (!said && words.nextNode()) said = words.currentNode.data.trim();
+        m.setAttribute('aria-label', said || 'Dialog');
+      }
+      if (!document.hasFocus() || (document.activeElement !== document.body && !document.activeElement.closest('[inert]')) || m !== openModal) return;
+      m.tabIndex = -1;
+      m.style.outline = 'none';
+      m.focus({ preventScroll: true });
+    });
     openModal = m;
     M.close();
     return m;
   }
   function closeModal(all) {
     if (!openModal) return;
+    var before = openModal.before;
     openModal.remove();
+    reach();
+    if (before && before.isConnected && document.hasFocus() && document.activeElement === document.body) before.focus({ preventScroll: true });
     openModal = below;
     below = null;
     if (openModal && all === true) closeModal();
@@ -2713,7 +2759,7 @@ ${DRAW.script()}
     return '<button type="button" class="td-card" data-pick="' + kind + '" data-file="' + esc(file) + '" aria-pressed="false"' + (off ? ' disabled title="' + esc(off) + '"' : '') + '>' + inside + '</button>';
   }
   function slider(key, name, max) {
-    return '<label class="td-slider' + (key === 'h' ? ' wide' : ' half') + '"><span>' + name + '<output data-out="' + key + '"></output></span><input type="range" min="0" max="' + max + '" step="1" data-slide="' + key + '"></label>';
+    return '<label class="td-slider' + (key === 'h' ? ' wide' : ' half') + '"><span>' + name + '<output data-out="' + key + '"></output></span><input type="range" min="0" max="' + max + '" step="1" data-slide="' + key + '" aria-label="' + name + '"></label>';
   }
   function partHtml() {
     var l = designer.lists, mode = isLightNow() ? 'light' : 'dark', told = TOLD[designer.part];
@@ -2742,7 +2788,7 @@ ${DRAW.script()}
     return '<div class="td"><div class="td-head">' + (scope === 'p' ? '<span class="td-badge" data-tip="Only you see this theme">My theme</span>' : '') +
       '<div class="td-modes" role="radiogroup" aria-label="Theme mode">' + [['dark', '🌑 Dark'], ['light', '☀️ Light']].map(function (m) { return '<button type="button" role="radio" data-mode="' + m[0] + '" aria-checked="' + (m[0] === mode) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="td-tabs" role="tablist" aria-label="Designer sections">' + PARTS.map(function (p) { return '<button type="button" role="tab" data-part="' + p[0] + '" aria-selected="' + (p[0] === designer.part) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="td-body" role="tabpanel">' + partHtml() + '</div></div>';
+      '<div class="td-body" role="tabpanel" aria-label="' + PARTS.filter(function (p) { return p[0] === designer.part; })[0][1] + '">' + partHtml() + '</div></div>';
   }
   // Marks what is in use, without drawing anything again
   function showNow(host) {
@@ -3088,6 +3134,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   const closeBtn = document.getElementById('preview-close-btn');
   const box = overlay.querySelector('.preview-box');
   const foldBtn = document.getElementById('preview-fold-btn');
+  const moveBtn = document.getElementById('preview-move-btn'); // missing when the browser still has the page from before
 
   // A preview is built out of sight and shown once its mock is drawn, all of it at once. Until then
   // the one before it stays, or the gallery's page.
@@ -3220,6 +3267,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     controlsEl.replaceChildren(of.controls);
     titleEl.textContent = of.title;
     showPlace();
+    // The buttons that go through the list keep the focus, so nothing else would say where they went
+    const said = document.getElementById('preview-said');
+    if (said) said.textContent = old ? [of.title, series && `${series.at + 1} of ${series.items.length}`].filter(Boolean).join(', ') : '';
     if (old) scrap(old);
     endWait();
   }
@@ -3269,6 +3319,15 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     overlay.classList.remove('open');
     overlay.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    around(false);
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
+  }
+
+  // The page behind it is out of reach while it is open, and what opened it gets the focus back
+  let opener = null;
+  function around(isOff) {
+    for (const el of document.body.children) if (el !== overlay && el.id !== 'toast' && !/^(SCRIPT|DIALOG)$/.test(el.tagName)) el.inert = isOff;
   }
 
   // `kept`: picked in the mock's own Themes tab, or STEP for back and forward, so the mock
@@ -3290,10 +3349,12 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       clearTimeout(slowTimer);
       slowTimer = setTimeout(() => overlay.classList.add('slow'), SLOW);
     }
+    if (!overlay.classList.contains('open')) opener = document.activeElement;
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     if (!kept) closeBtn.focus();
+    around(true);
   }
 
   // Opens the overlay and loads what it shows. One picked in the mock's Themes
@@ -3372,6 +3433,14 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   box.addEventListener('dblclick', (e) => {
     if (e.target.closest('button, input, .preview-pills')) return;
     Object.assign(moved, { x: 0, y: 0 });
+    putBox();
+  });
+  // The same without dragging: from corner to corner
+  let corner = 0;
+  if (moveBtn) moveBtn.addEventListener('click', () => {
+    corner = moved.x || moved.y ? (corner + 1) % 4 : 1;
+    const far = 1e5; // putBox() keeps it inside the window
+    Object.assign(moved, [{ x: 0, y: 0 }, { x: 0, y: -far }, { x: -far, y: -far }, { x: -far, y: 0 }][corner]);
     putBox();
   });
   // Its size changes when it folds up, and with what the next preset has in it
@@ -3462,13 +3531,19 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   function pillGroup(labels, activeLabel, onPick) {
     const wrap = document.createElement('div');
     wrap.className = 'preview-pills';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Mode to preview');
     labels.forEach((label) => {
       const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(label === activeLabel));
       b.className = 'preview-pill' + (label === activeLabel ? ' active' : '');
       b.textContent = label.charAt(0).toUpperCase() + label.slice(1);
       b.addEventListener('click', () => {
-        wrap.querySelectorAll('.preview-pill').forEach((p) => p.classList.remove('active'));
-        b.classList.add('active');
+        wrap.querySelectorAll('.preview-pill').forEach((p) => {
+          p.classList.toggle('active', p === b);
+          p.setAttribute('aria-pressed', String(p === b));
+        });
         onPick(label);
       });
       wrap.appendChild(b);

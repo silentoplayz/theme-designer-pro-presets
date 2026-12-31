@@ -963,7 +963,7 @@ window.TDPMock.add({
           <textarea placeholder="Add a short summary…" aria-label="Summary" class="${AREA} grow-text mt-1.5" rows="1" data-field="summary">${f.summary}</textarea>
           <div class="mt-5 flex flex-col gap-4">
             ${part('description', 'Description', html`<textarea placeholder="Add description" aria-label="Description" class="${AREA} grow-text py-1.5" rows="1" data-field="description">${f.description}</textarea>`)}
-            ${tasks.length > 0 && part('tasks', 'Tasks', html`<ul class="py-0.5">${tasks}</ul>`)}
+            ${tasks.length > 0 && part('tasks', 'Tasks', html`<ul role="none" class="py-0.5">${tasks}</ul>`)}
             ${chats.length > 0 && part('chats', 'Chats', html`<ul class="py-0.5">${chats.map((c) => html`<li class="group flex min-h-8 cursor-pointer items-center gap-2 py-[0.375rem] text-start text-[0.8125rem] leading-5 text-base-800 transition-colors hover:text-base-1000 dark:text-base-200 dark:hover:text-base-0" data-chat="${c.key}"><span class="flex size-4 shrink-0 items-center justify-center text-base-400 dark:text-base-500">${icon('p-round', 'shrink-0 size-3.5')}</span><button type="button" class="min-w-0 truncate">${c.title}</button></li>`)}</ul>`)}
           </div>
         </div>
@@ -1705,7 +1705,7 @@ window.TDPMock.add({
     window.__tdpDialogs.fades = bare(html`<div class="hidden sidebar-bg-gradient-to-b bg-linear-to-b from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 top-0 h-6"></div><div class="hidden sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent pointer-events-none absolute inset-x-0 bottom-0 h-6"></div>`).text;
     document.querySelector('.side-foot').prepend(el(html`<div class="sidebar-bg-gradient-to-t bg-linear-to-t from-base-50 dark:from-base-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"></div>`));
     // preview.js draws these for the mouse only
-    document.querySelectorAll('.side-item, .side-user, .rail-btn, .brand [data-tip]').forEach((row) => { row.tabIndex = 0; row.setAttribute('role', 'button'); });
+    document.querySelectorAll('.side-item, .side-user, .rail-btn, .brand [data-tip]').forEach((row) => { row.tabIndex = 0; row.setAttribute('role', 'button'); if (row.matches('.panel-icon')) row.setAttribute('aria-label', row.dataset.tip); });
     drawPins();
     drawChannels();
     arrange();

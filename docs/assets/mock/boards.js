@@ -940,7 +940,7 @@ addEventListener('click',(e)=>{const t=e.target.closest('[data-go]');if(t)parent
       const frame = T.el(html`<iframe title="${it.title}" class="block border-0 h-full w-full" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer"></iframe>`), tag = 'script';  // this file travels in a script of its own
       // Open WebUI's font, which this frame has as data (inter.js)
       const font = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSFontFaceRule && /Inter/.test(rule.cssText)).map((rule) => rule.cssText).join('');
-      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${font}${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}${T.stay}</body></html>`;
+      frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${T.esc(it.title)}</title><meta name="viewport" content="width=device-width"><style>${font}${FRAME}</style><${tag}>${TALK}dress(${JSON.stringify(colors())})</${tag}></head><body>${it.html}${T.stay}</body></html>`;
       frames.add(frame);
       return frame;
     };

@@ -335,7 +335,11 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
       // ── The name in Settings > Profile, wherever an element has data-me ──
 
       const name = () => T.pref('Profile/Name', 'You', 'p:Profile').trim() || 'You';
-      const call = (el) => { if (el.textContent !== name()) el.textContent = name(); };
+      const call = (el) => {
+        if (el.textContent !== name()) el.textContent = name();
+        const row = el.closest('.side-user');
+        if (row) row.setAttribute('aria-label', `${name()}, User menu`);
+      };
       // generateInitialsImage: the first and the last word, and only the first in Chinese, Japanese and Korean
       T.initials = () => {
         const all = name().split(/\s+/).map((word) => [...word][0]), cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(all[0]);
