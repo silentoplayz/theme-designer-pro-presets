@@ -1238,6 +1238,117 @@ test('Play a Reply shows an animation every state, and is there only for one tha
   }
 });
 
+// ── Scheduled themes ──
+
+const PLAN = ROUTE + '/schedule';
+const seconds = (from) => Math.round(Date.now() / 1000) + from;
+const entry = (name, h, times) => ({ do: 'add', name, ...markerTheme(name, { h }), ...times });
+const hueSaved = async (admin) => (await api('GET', ROUTE + '/state.json', undefined, admin)).json.dark?.h;
+async function changePlan(admin, change, wants = 200) {
+  const said = await api('POST', PLAN, change, admin);
+  if (said.status !== wants) throw new Error(`${change.do}: HTTP ${said.status} ${JSON.stringify(said.json)}, not ${wants}`);
+  return said.json;
+}
+async function clearPlan(admin) {
+  for (const { id } of (await api('GET', PLAN, undefined, admin)).json.entries) await changePlan(admin, { do: 'remove', id });
+  await changePlan(admin, { do: 'keep' });
+}
+
+test('a theme scheduled in the designer goes on for open pages, and the one from before comes back by itself', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { h: 140, c: 50 }));
+  const before = await savedLibrary(admin);
+  try {
+    await saveLibrary(admin, { snapshots: [{ name: 'Winter Lights', ...JSON.parse(markerTheme('winter', { h: 210, c: 60 }).state) }] });
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    const colorOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--app-base-900').trim() || getComputedStyle(document.body).backgroundColor);
+    const designer = await openDesigner(admin);
+    // Which makes the css of the theme it opens on
+    await pause(2500);
+    const first = await colorOf();
+    await designer.click('#schedule-btn');
+    // It has begun, and ends in a few seconds: further than a field of minutes can tell, so the end moves after
+    await designer.evaluate(() => {
+      const field = (ms) => { const d = new Date(Date.now() + ms); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+      document.getElementById('schedule-start').value = field(-120000);
+      document.getElementById('schedule-end').value = field(3600000);
+    });
+    await designer.click('#schedule-add');
+    await waitFor('the winter theme on an open page', async () => await colorOf() !== first || first);
+    if (await hueSaved(admin) !== 210) throw new Error('another theme is on: ' + await hueSaved(admin));
+    await waitFor('the bar in the designer', async () => /Winter Lights is on by schedule/.test(await designer.textContent('#tdp-schedule').catch(() => '')) || 'no bar', 20000);
+    if (await designer.evaluate(() => document.getElementById('schedule-modal')?.checkVisibility())) throw new Error('the dialog is still open');
+    const [one] = (await api('GET', PLAN, undefined, admin)).json.entries;
+    await changePlan(admin, { do: 'move', id: one.id, start: one.start, end: seconds(6), yearly: false });
+    if (await colorOf() === first) throw new Error('it ended at once');
+    await waitFor('the theme from before', async () => await colorOf() === first || await colorOf(), 30000);
+    if (await hueSaved(admin) !== 140) throw new Error('saved is another theme');
+    const plan = (await api('GET', PLAN, undefined, admin)).json;
+    if (plan.entries.length || plan.on || plan.kept) throw new Error('something is left in the schedule: ' + JSON.stringify(plan));
+    if (designer.errors.length || page.errors.length) throw new Error('page errors: ' + [...designer.errors, ...page.errors].join('; '));
+  } finally {
+    await clearPlan(admin);
+    await saveLibrary(admin, before);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('a theme changed by hand while another is scheduled stays, and the one from before can be brought back', async ({ admin }) => {
+  await saveTheme(admin, markerTheme('instance', { h: 140 }));
+  try {
+    let plan = await changePlan(admin, entry('Winter', 210, { start: seconds(-60), end: seconds(3600) }));
+    if (await hueSaved(admin) !== 210 || plan.on?.changed !== false) throw new Error('not on: ' + JSON.stringify(plan));
+    // What a designer saves as it opens is no change of anybody's
+    await saveTheme(admin, { ...markerTheme('instance', { h: 210, c: 0 }), settle: true });
+    if ((await api('GET', PLAN, undefined, admin)).json.on.changed) throw new Error('opening the designer counts as a change');
+    await saveTheme(admin, markerTheme('instance', { h: 30 }));
+    plan = (await api('GET', PLAN, undefined, admin)).json;
+    if (!plan.on.changed) throw new Error('the change isn\'t noticed');
+    plan = await changePlan(admin, { do: 'end', id: plan.on.id });
+    if (await hueSaved(admin) !== 30 || plan.kept?.name !== 'Winter') throw new Error('the change was lost: ' + JSON.stringify(plan));
+    const designer = await openDesigner(admin);
+    await waitFor('the offer', async () => await designer.isVisible('[data-action="schedule-back"]') || 'not there');
+    await designer.click('[data-action="schedule-back"]');
+    await waitFor('the theme from before', async () => await hueSaved(admin) === 140 || await hueSaved(admin));
+    if ((await api('GET', PLAN, undefined, admin)).json.kept) throw new Error('it is offered again');
+  } finally {
+    await clearPlan(admin);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
+test('the schedule refuses what can\'t be, moves a yearly theme on, and goes with a Factory Reset', async ({ admin, user }) => {
+  await saveTheme(admin, markerTheme('instance', { h: 140 }));
+  const day = 24 * 3600;
+  try {
+    for (const [method, body] of [['GET'], ['POST', { do: 'keep' }]]) {
+      const { status } = await api(method, PLAN, body, user);
+      if (status !== 403) throw new Error(`${method} for someone who is no admin: ${status}`);
+    }
+    await changePlan(admin, entry('Backwards', 1, { start: seconds(200), end: seconds(100) }), 400);
+    await changePlan(admin, entry('Over', 1, { start: seconds(-200), end: seconds(-100) }), 400);
+    await changePlan(admin, { do: 'add', name: 'Nothing', start: seconds(100), end: seconds(200) }, 400);
+    await changePlan(admin, { do: 'dance' }, 400);
+    let plan = await changePlan(admin, entry('Birthday', 300, { start: seconds(-60), end: seconds(day), yearly: true }));
+    await changePlan(admin, entry('Clash', 1, { start: seconds(3600), end: seconds(2 * day) }), 400);
+    // Next year too, whether or not a leap day lies between
+    await changePlan(admin, entry('Clash next year', 1, { start: seconds(364 * day), end: seconds(367 * day) }), 400);
+    const [{ id, start }] = plan.entries;
+    if (await hueSaved(admin) !== 300) throw new Error('the birthday isn\'t on');
+    plan = await changePlan(admin, { do: 'end', id });
+    const later = (plan.entries[0].start - start) / day;
+    if (![365, 366].includes(later) || plan.on || await hueSaved(admin) !== 140) throw new Error(`a year later: ${later} days, ${JSON.stringify(plan)}`);
+    await changePlan(admin, entry('Soon', 200, { start: seconds(-60), end: seconds(3600) }));
+    await api('POST', ROUTE, { reset: true, wipe_library: true }, admin);
+    plan = (await api('GET', PLAN, undefined, admin)).json;
+    if (plan.entries.length || plan.on || plan.kept) throw new Error('left after a Factory Reset: ' + JSON.stringify(plan));
+  } finally {
+    await clearPlan(admin);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+});
+
 test('a Canvas FX script that reads no context watches no chat and leaves the socket alone', async ({ admin }) => {
   // getContext and a commented 'context' don't count as reading it
   const script = '// handles no \'context\' messages\nself.onmessage = function (e) { if (e.data.canvas) e.data.canvas.getContext("2d"); };';

@@ -235,6 +235,9 @@ ROUTES = (
     Row("GET HEAD", "/library.json", "on admin", 0, "serve_library"),
     Row("GET HEAD", "/me/library.json", "on personal user", 0, "serve_library", EMPTY),
     Row("POST", "/consult", "on same-origin json 64mb consultant user admin-or-personal", 64 * KB, "ask_consultant"),
+    # themes that go on and off by themselves
+    Row("GET HEAD", "/schedule", "on admin", 0, "show_schedule"),
+    Row("POST", "/schedule", "on same-origin json 64mb admin", 64 * MB, "change_schedule"),
     # uploaded pictures
     Row("GET HEAD", "/auth-background", "on", 0, "serve_picture", old="GET HEAD"),
     Row("POST DELETE", "/auth-background", "on same-origin admin", 5 * MB, "change_picture"),
@@ -264,6 +267,8 @@ FILES = {
     "library": "open_theme_designer_library.json",       # saved themes and presets
     "library_notice": "open_theme_designer_library.json.kept",  # names of damaged libraries set aside
     "reset": "open_theme_designer_reset.json",           # that a reset deleted the theme, and which one
+    "schedule": "open_theme_designer_schedule.json",     # which themes go on when
+    "scheduled": "open_theme_designer_scheduled",        # one of them, _<its id>, and _before, the theme it replaced
     "sign_in_picture": "auth_background",
     "page_picture": "page_background",                   # and page_background_<page>
 }
@@ -405,11 +410,11 @@ OUTSIDE = {
 # When this happens (left), these functions of Part 9 run, in this order.
 LIFECYCLE = {
     "this file was loaded: at once": "add_to_pages",
-    "this file was loaded: then": "start_relay watch_for_exit read_valves_again",
+    "this file was loaded: then": "start_relay start_clock watch_for_exit read_valves_again",
     "any event while it is on": (
         # First what mustn't wait: while a step waits, new code can be loaded,
         # and its pieces and routes must not be replaced by this older load's
-        "move_routes add_to_pages start_relay watch_for_exit "
+        "move_routes add_to_pages start_relay start_clock watch_for_exit "
         "say_picture_changed say_valves_changed clean_old_index say_theme_changed"
     ),
     "a page loads while it is on": "clean_old_index",
@@ -1055,6 +1060,9 @@ def reset(scope: Scope, wipe_library: bool) -> None:
     files = {scope.file("css"): "theme CSS", scope.file("state"): "theme state", scope.file("sections"): "CSS sections",
              scope.file("made_by"): "note on the CSS"}
     files |= dict.fromkeys(picture_files(scope), "uploaded picture")
+    if scope == INSTANCE:
+        files |= dict.fromkeys(scheduled_files(), "scheduled theme")
+        files[scope.file("schedule")] = "schedule"
     if with_library:
         files[scope.file("library")] = "theme gallery"  # last: when another can't be deleted, it is still there
     with saving():
@@ -1080,6 +1088,196 @@ def last_reset(scope: Scope) -> dict:
 
 def last_reset_id(scope: Scope) -> str:
     return str(last_reset(scope).get("id") or "")
+
+
+# ── Scheduled themes ──
+# A theme of the gallery can be given a time. When it comes, the theme is saved as
+# if an admin had just applied it, and the one from before is kept beside it, to
+# come back at the end. So everything that holds for a save holds here. What an
+# admin changes by hand meanwhile stays, and the one from before can be fetched.
+#
+# The schedule: {"entries": [{id, name, start, end, yearly}], "on": {id, name,
+# modes} or None, "kept": {name} or None, "turn": how often the theme changed}.
+# Times are seconds since 1970, so the server's time zone plays no part.
+
+SCHEDULED_AT_MOST = 20
+A_YEAR = 366 * 24 * 3600
+_plans = {}  # "schedule" -> (stamp, text)
+
+
+def read_plan() -> dict:
+    """The schedule, a new copy each time. One nobody can read is empty."""
+    path = INSTANCE.file("schedule")
+    version = stamp(path)
+    last = _plans.get("schedule")
+    if not last or last[0] != version:
+        last = _plans["schedule"] = (version, read_file(path) or "{}")
+    plan = json.loads(last[1]) if is_json_object(last[1]) else {}
+    return {"entries": [], "on": None, "kept": None, "turn": 0, **plan}
+
+
+def scheduled_files() -> list:
+    names = ["before"]
+    with harmless("then only the schedule itself goes", OSError):
+        names += [entry["id"] for entry in read_plan()["entries"]]
+    return [INSTANCE.file("scheduled", name) for name in names]
+
+
+def version_of_modes(state: str | None) -> str | None:
+    """Of the four modes alone: a picture somebody uploads or an entry of the
+    gallery that moves is no other theme."""
+    with harmless("a state nobody can read is no scheduled one", ValueError, RecursionError):
+        data = json.loads(state or "null")
+        return version_of(json.dumps([data.get(mode) for mode in MODES], sort_keys=True)) if isinstance(data, dict) else None
+    return None
+
+
+def is_as_scheduled(plan: dict | None = None) -> bool:
+    """Whether the scheduled theme is on, and nobody has changed it since."""
+    on = (plan or read_plan())["on"]
+    return bool(on) and version_of_modes(read_file(INSTANCE.file("state"))) == on["modes"]
+
+
+def still_as_scheduled() -> None:
+    with saving():
+        plan = read_plan()
+        if plan["on"]:
+            plan["on"]["modes"] = version_of_modes(read_file(INSTANCE.file("state")))
+            write_together([(INSTANCE.file("schedule"), compact(plan))])
+
+
+THEME_FILES = ("css", "sections", "state", "made_by")
+
+
+def replace_theme(texts: dict, more: list) -> None:
+    """These texts as the instance's theme, and `more` files with them. No css
+    means that there was no theme: then a browser's copy mustn't bring one back."""
+    if not texts.get("css"):
+        mark = {"id": os.urandom(8).hex(), "library": last_reset(INSTANCE).get("library") is True}
+        more = [*more, (INSTANCE.file("reset"), json.dumps(mark))]
+    for name in THEME_FILES:
+        if not texts.get(name):
+            delete_file(INSTANCE.file(name))
+    write_together([*((INSTANCE.file(name), texts[name]) for name in THEME_FILES if texts.get(name)), *more])
+
+
+def with_backgrounds_of(state: str | None, other: str | None) -> str | None:
+    """A state with the Backgrounds tab of another one. Its pictures are the
+    instance's and no part of a theme, so they stay when themes change."""
+    if not (state and other and is_json_object(state) and is_json_object(other)):
+        return state
+    data, name = json.loads(state), "_hiddenBackgrounds"
+    now = json.loads(other).get(name)
+    if data.get(name) == now:
+        return state
+    data.pop(name, None)
+    return compact({**data, name: now} if now else data)
+
+
+def bring_back(plan: dict) -> None:
+    """The theme from before a scheduled one, in place of what is there now."""
+    path = INSTANCE.file("scheduled", "before")
+    text = read_file(path)
+    if not is_json_object(text):
+        return
+    before = json.loads(text)
+    before["state"] = with_backgrounds_of(before.get("state"), read_file(INSTANCE.file("state")))
+    replace_theme(before, [])
+    delete_file(path)
+    plan["turn"] += 1
+
+
+def put_on(plan: dict, entry: dict) -> None:
+    text = read_file(INSTANCE.file("scheduled", entry["id"]))
+    if not is_json_object(text):
+        log.warning("[Theme Pro] The scheduled theme %s can't be read and is left out", entry["name"])
+        plan["entries"].remove(entry)
+        return
+    theme, before = json.loads(text), {name: read_file(INSTANCE.file(name)) for name in THEME_FILES}
+    state = with_backgrounds_of(theme["state"], before["state"])
+    replace_theme({"css": theme["css"], "sections": json.dumps(theme["sections"]), "state": state},
+                  [(INSTANCE.file("scheduled", "before"), compact(before))])
+    sign(INSTANCE, theme["css"], theme.get("maker"))
+    plan["on"] = {"id": entry["id"], "name": entry["name"], "modes": version_of_modes(state)}
+    plan["kept"] = None
+    plan["turn"] += 1
+    log.info("[Theme Pro] The scheduled theme %s is on", entry["name"])
+
+
+def years_later(at: float, years: int) -> float:
+    from datetime import datetime, timezone
+
+    then = datetime.fromtimestamp(at, timezone.utc)
+    leap_day = (then.month, then.day) == (2, 29)
+    return then.replace(year=then.year + years, day=28 if leap_day else then.day).timestamp()
+
+
+def follow_plan(change=lambda plan: None) -> dict:
+    """Changes the schedule, and then puts on or takes off what is due. Every
+    worker does this all the time, and the first one that finds something to do
+    does it, under the lock."""
+    before = compact(read_plan())
+    with saving():
+        plan = read_plan()
+        change(plan)
+        now = time.time()
+        due = next((entry for entry in plan["entries"] if entry["start"] <= now < entry["end"]), None)
+        on = plan["on"]
+        if on and (not due or due["id"] != on["id"]):
+            if is_as_scheduled(plan):
+                bring_back(plan)
+            else:
+                plan["kept"] = {"name": on["name"]}
+            plan["on"] = None
+            log.info("[Theme Pro] The scheduled theme %s is over", on["name"])
+        for entry in [entry for entry in plan["entries"] if entry["end"] <= now]:
+            if entry["yearly"]:
+                while entry["end"] <= now:
+                    entry["start"], entry["end"] = years_later(entry["start"], 1), years_later(entry["end"], 1)
+            else:
+                plan["entries"].remove(entry)
+        if due and not plan["on"] and due in plan["entries"]:
+            put_on(plan, due)
+        gone = {entry["id"] for entry in json.loads(before)["entries"]} - {entry["id"] for entry in plan["entries"]}
+        if compact(plan) != before:
+            write_together([(INSTANCE.file("schedule"), compact(plan))])
+        for name in gone:
+            delete_file(INSTANCE.file("scheduled", name))
+    return plan
+
+
+def is_something_due(plan: dict) -> bool:
+    """Without the lock, for the clock: hardly ever."""
+    now, on = time.time(), plan["on"]
+    due = next((entry["id"] for entry in plan["entries"] if entry["start"] <= now < entry["end"]), None)
+    return due != (on["id"] if on else None) or any(entry["end"] <= now for entry in plan["entries"])
+
+
+def times_of(entry: dict) -> list:
+    """When it is on, for the next years."""
+    return [(years_later(entry["start"], years), years_later(entry["end"], years)) for years in range(5 if entry["yearly"] else 1)]
+
+
+class NotPossible(Exception):
+    """A change of the schedule that is refused, with what to tell the admin."""
+
+
+def cleaned_entry(data: dict, others: list) -> dict:
+    """Name and times of an entry as the schedule keeps them."""
+    start, end = (data.get(name) for name in ("start", "end"))
+    if not all(isinstance(at, (int, float)) and not isinstance(at, bool) and 0 < at < 4e9 for at in (start, end)):
+        raise NotPossible("Choose when it starts and when it ends.")
+    if end <= start:
+        raise NotPossible("It has to end after it starts.")
+    if end <= time.time():
+        raise NotPossible("That time is over already.")
+    if end - start > A_YEAR:
+        raise NotPossible("A scheduled theme can be on for a year at most.")
+    entry = {"name": str(data.get("name") or "Theme")[:200], "start": int(start), "end": int(end), "yearly": data.get("yearly") is True}
+    for other in others:
+        if any(a < d and c < b for a, b in times_of(entry) for c, d in times_of(other)):
+            raise NotPossible(f"{other['name']} is scheduled for some of that time.")
+    return entry
 
 
 def make_folder() -> None:
@@ -1546,6 +1744,8 @@ class Worker:
         "heartbeat":      ("_theme_sse_heartbeat",   None),   # task: a comment to every stream every 15 seconds
         "relay":          ("_theme_redis_task",      None),   # task: hears the other workers
         "relay_exec":     ("_theme_redis_exec",      None),   # the load of this file that started it
+        "clock":          ("_theme_clock_task",      None),   # task: puts scheduled themes on and takes them off
+        "clock_exec":     ("_theme_clock_exec",      None),   # the load of this file that started it
         "id":             ("_theme_worker_id",       lambda: os.urandom(16).hex()),  # this process, in the messages it sends
         "exit_hook":      ("_theme_exit_hook",       None),   # what a stop signal calls first
         "streams_ending": ("_theme_streams_ending",  False),  # a stop signal arrived
@@ -1615,6 +1815,19 @@ def say_theme_saved(app, scope: Scope, tags: dict, relay: bool = True,
     tell(app, text, user=scope.user_id, relay=relay)
 
 
+async def say_plan_followed(app, plan: dict) -> None:
+    """Tells this worker's pages once the schedule has changed the theme, by
+    whichever worker. So it takes no Redis. Designers reload for it (origin)."""
+    if plan["turn"] == Last.turn:
+        return
+    Last.turn = plan["turn"]
+    tags = await asyncio.to_thread(prepare, app)
+    if tags["cssTag"]:
+        say_theme_saved(app, INSTANCE, tags, relay=False, origin="schedule")
+    elif reload_active(app):
+        say_theme_is_reset(app, relay=False)
+
+
 def say_library_saved(app, scope: Scope, tag: str | None, relay: bool = True,
                       origin: str | None = None, settle: bool = False, resync: bool = False, over=None) -> None:
     """Only designers listen for this one: another that is open would save its
@@ -1633,11 +1846,11 @@ def said_by_a_save(say, scope: Scope) -> None:
         Last.said_by_saves.add((say, scope))
 
 
-def say_theme_is_reset(app) -> None:
+def say_theme_is_reset(app, relay: bool = True) -> None:
     """Pages drop the theme as they do when the function is switched off, but
     designers go on saving: no theme-update would come to tell them to."""
     said_by_a_save(say_theme_saved, INSTANCE)
-    tell(app, message("theme-disable", {"reason": "reset", "spread": refetch_over(app)}))
+    tell(app, message("theme-disable", {"reason": "reset", "spread": refetch_over(app)}), relay=relay)
 
 
 def claim(app, stream_id: str, user_id: str) -> bool:
@@ -2384,17 +2597,120 @@ async def save_whole_theme(ask: Ask, body: dict, who: dict):
     # Only designers name themselves (origin). One from before the update, still
     # open, names no maker, and what it saves is made anew
     maker = body.get("maker") if who["origin"] else ""
+    # What a designer saves as it opens changes nothing anyone chose
+    as_scheduled = scope == INSTANCE and who["settle"] and await asyncio.to_thread(is_as_scheduled)
     if not await asyncio.to_thread(store_theme, scope, css, body.get("sections"), state, body.get("library") or None, check, maker):
         answer = {"status": "ok", "noop": True, "bytes": len(css)}
     else:
         tags = await (asyncio.to_thread(prepare, app) if scope == INSTANCE else asyncio.to_thread(tags_of, scope, ask.valves))
         say_theme_saved(app, scope, tags, **who)
         answer = {"status": "ok", "bytes": len(css), **tags}
+    if as_scheduled:
+        await asyncio.to_thread(still_as_scheduled)
     # What everyone else gets, when the settings change it, for the designer's
     # own copy. Not the state: that copy is what it goes on editing, and a
     # script taken out there would be lost.
     sent = await asyncio.to_thread(css_as_sent, css, ask.valves, scope)
     return json_answer(answer if sent == css else {**answer, "css": sent})
+
+
+# ── The schedule ──
+
+
+def plan_as_told(plan: dict) -> dict:
+    """For the designer: without the themes, and whether one that is on was
+    changed by hand, which then stays."""
+    on = plan["on"]
+    return {"entries": sorted(plan["entries"], key=lambda entry: entry["start"]), "kept": plan["kept"],
+            "on": on and {"id": on["id"], "changed": not is_as_scheduled(plan)}}
+
+
+@handler
+async def show_schedule(ask: Ask):
+    told = await asyncio.to_thread(lambda: plan_as_told(read_plan()))
+    return json_answer(told, {"Cache-Control": "no-store"})
+
+
+@handler
+async def change_schedule(ask: Ask):
+    """One change: a theme to add, new times for one, an end before its time, or
+    what becomes of the theme from before one that was changed by hand."""
+    try:
+        body = await read_json(ask)
+    except TooLarge:
+        return refuse(413, "Request body exceeds 64MB limit")
+    what = PLAN_CHANGES.get(body.get("do")) if isinstance(body, dict) else None
+    if not what:
+        return refuse(400, "Expected a change of the schedule")
+    if too_large := part_too_large(body):
+        return refuse(413, too_large)
+    if Last.turn is None:  # before the clock's first look
+        Last.turn = (await asyncio.to_thread(read_plan))["turn"]
+    try:
+        plan = await asyncio.to_thread(follow_plan, lambda plan: what(plan, body))
+    except NotPossible as e:
+        return refuse(400, str(e))
+    except Exception:
+        log.exception("[Theme Pro] Error changing the schedule")
+        return refuse(500, "Failed to save the schedule")
+    await say_plan_followed(ask.request.app, plan)
+    return json_answer({"status": "ok", **await asyncio.to_thread(plan_as_told, plan)})
+
+
+def add_to_plan(plan: dict, body: dict) -> None:
+    css, state, sections = body.get("css"), body.get("state"), valid_sections(body.get("sections"))
+    if not (css and isinstance(css, str) and sections and is_json_object(state)):
+        raise NotPossible("This theme can't be scheduled.")
+    if len(plan["entries"]) >= SCHEDULED_AT_MOST:
+        raise NotPossible(f"The schedule holds {SCHEDULED_AT_MOST} themes at most.")
+    entry = {"id": os.urandom(8).hex(), **cleaned_entry(body, plan["entries"])}
+    theme = {"css": css, "sections": sections, "state": without_sections(state), "maker": body.get("maker")}
+    write_together([(INSTANCE.file("scheduled", entry["id"]), compact(theme))])
+    plan["entries"].append(entry)
+
+
+def entry_named(plan: dict, body: dict) -> dict:
+    entry = next((entry for entry in plan["entries"] if entry["id"] == body.get("id")), None)
+    if not entry:
+        raise NotPossible("It isn't in the schedule any more.")
+    return entry
+
+
+def move_in_plan(plan: dict, body: dict) -> None:
+    entry = entry_named(plan, body)
+    others = [other for other in plan["entries"] if other is not entry]
+    entry.update(cleaned_entry({**body, "name": entry["name"]}, others))
+
+
+def end_in_plan(plan: dict, body: dict) -> None:
+    """One that comes every year is on again next year."""
+    entry = entry_named(plan, body)
+    if entry["yearly"]:
+        entry["start"], entry["end"] = years_later(entry["start"], 1), years_later(entry["end"], 1)
+    else:
+        plan["entries"].remove(entry)
+
+
+def go_back_in_plan(plan: dict, body: dict) -> None:
+    if plan["kept"]:
+        bring_back(plan)
+    plan["kept"] = None
+
+
+def forget_in_plan(plan: dict, body: dict) -> None:
+    if plan["kept"]:
+        delete_file(INSTANCE.file("scheduled", "before"))
+    plan["kept"] = None
+
+
+PLAN_CHANGES = {
+    "add": add_to_plan,
+    "move": move_in_plan,
+    "end": end_in_plan,
+    "remove": lambda plan, body: plan["entries"].remove(entry_named(plan, body)),
+    "back": go_back_in_plan,
+    "keep": forget_in_plan,
+}
 
 
 # ── CSS made anew after an update ──
@@ -2931,6 +3247,7 @@ class Last:
     base = None          # where the routes are
     told = False         # open pages know of the theme, and of the address it is at
     valves = None        # the settings acted on
+    turn = None          # the last change of the theme by the schedule that pages here know of
     canvas_fx = None     # Enable Canvas FX then
     index = None         # the index.html it looked through
     said_by_saves = None  # what saves told pages while say_what_is_saved reads, as (say, scope)
@@ -3042,6 +3359,36 @@ def start_relay(now: Now) -> None:
         worker.relay_exec = RELOAD_EXEC_ID
 
 
+CLOCK_S = 10
+
+
+@step
+def start_clock(now: Now) -> None:
+    """The task that follows the schedule. As with the relay, one of an earlier
+    load is replaced. A restart in between makes no difference: what is due then
+    is done with the first look."""
+    worker = Worker(now.app)
+    running = worker.clock is not None and not worker.clock.done()
+    if worker.stopped or (running and worker.clock_exec == RELOAD_EXEC_ID):
+        return
+    if running:
+        worker.clock.cancel()
+    worker.clock = asyncio.get_running_loop().create_task(follow_clock(now.app))
+    worker.clock_exec = RELOAD_EXEC_ID
+
+
+async def follow_clock(app) -> None:
+    while True:  # until stop_tasks
+        with harmless("it looks again in a moment", OSError):
+            if reload_active(app):
+                plan = await asyncio.to_thread(read_plan)
+                Last.turn = plan["turn"] if Last.turn is None else Last.turn
+                if is_something_due(plan):
+                    plan = await asyncio.to_thread(follow_plan)
+                await say_plan_followed(app, plan)
+        await asyncio.sleep(CLOCK_S)
+
+
 @step
 async def clean_old_index(now: Now) -> None:
     """Takes out what the Theme Designer Pro Tool, which this function replaced,
@@ -3142,7 +3489,7 @@ def end_streams(now: Now) -> None:
 async def stop_tasks(now: Now) -> None:
     worker = Worker(now.app)
     worker.stopped = True  # nothing starts them again
-    for name in ("relay", "heartbeat"):
+    for name in ("relay", "clock", "heartbeat"):
         task = getattr(worker, name)
         if task is not None:
             task.cancel()
@@ -6857,6 +7204,7 @@ def render_loader(facts: dict) -> Source:
 #   DIFF_JS             what differs between two modes
 #   CHAT_THEMES_JS      a theme from a chat
 #   PERSONAL_JS         what only a personal designer has
+#   SCHEDULE_JS         themes that go on and off by themselves, in the instance designer alone
 #   OWN_THEME_JS        what only the instance designer has: a word to an admin with a theme of their own
 #   RELEASE_JS          the same: a word when a newer version of this file is out
 #   RESET_JS            Reset Mode, Global Reset, Factory Reset
@@ -8823,6 +9171,32 @@ html[data-tdp-scope="me"] :is(#inactive-badge, #draft-toggle-wrap, #draft-discar
 }
 /* A bar above the tabs that asks or says something: about a theme from the Tool
    this function replaced, a change the server didn't take, an admin's own theme, or a newer version */
+/* Scheduled themes */
+.schedule-sign { font-size: 13px; line-height: 1; }
+.schedule-panel { width: 640px; text-align: left; }
+.schedule-panel .section-title { margin-bottom: 8px; }
+.schedule-panel .modal-scroll { margin: 0 -4px; padding: 0 4px; }  /* room for the ring around a field in use */
+.schedule-note { margin: 0 0 16px; color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; }
+.schedule-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin-bottom: 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 0.85rem;
+}
+.schedule-row.is-on { border-color: var(--accent); }
+.schedule-when { margin-top: 4px; color: var(--text-muted); font-size: 0.75rem; }
+.schedule-tag { margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 18%, transparent); font-size: 0.7rem; font-weight: 700; }
+.schedule-actions { display: flex; gap: 6px; }
+.schedule-actions .owui-code-btn { border: 1px solid var(--border); }
+.schedule-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; }
+.schedule-form label:not(.toggle-label) { display: grid; gap: 6px; min-width: 0; }
+.schedule-form .modal-input { margin: 0; color-scheme: dark; }  /* for the calendar's icon */
+body.light-mode .schedule-form .modal-input { color-scheme: light; }
+.schedule-buttons .btn:disabled { opacity: 0.45; cursor: default; }
+.schedule-theme, .schedule-yearly { grid-column: 1 / -1; }
+#schedule-status { min-height: 1.4em; margin-top: 12px; color: var(--text-muted); font-size: 0.8rem; }
+#schedule-status.is-problem { color: var(--warning-text); }
+.schedule-buttons { display: flex; gap: 12px; margin-top: 12px; }
+.schedule-buttons .btn { flex: 1; }
+
 .tdp-tool-offer {
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
     width: calc(100% - 24px); max-width: 1920px; margin: 12px auto 0; padding: 10px 14px;
@@ -10677,6 +11051,7 @@ self.onmessage = (e) =&gt; {
                             <tr><td><b>Settings of the Backgrounds tab</b></td><td>Reset</td><td>Reset</td><td class="doc-bad">Deleted</td></tr>
                             <tr><td><b>Uploaded pictures</b></td><td class="doc-bad">Deleted</td><td class="doc-bad">Deleted</td><td class="doc-bad">Deleted</td></tr>
                             <tr><td><b>Your saved themes and presets</b></td><td class="doc-good">Kept</td><td class="doc-good">Kept</td><td class="doc-bad">Deleted</td></tr>
+                            <tr><td><b>Scheduled themes</b></td><td class="doc-good">Kept</td><td class="doc-good">Kept</td><td class="doc-bad">Deleted</td></tr>
                             <tr><td><b>Other people&rsquo;s personal themes</b></td><td class="doc-good">Kept</td><td class="doc-good">Kept</td><td class="doc-good">Kept</td></tr>
                             <tr><td><b>Undo</b></td><td class="doc-good">✓ Yes, but not for the Backgrounds tab</td><td class="doc-good">✓ Yes, but not for the Backgrounds tab</td><td class="doc-bad">✗ No</td></tr>
                             <tr><td><b>Backup it offers</b></td><td>In your gallery, if ticked</td><td>In your gallery, if ticked</td><td>As files, unless unticked</td></tr>
@@ -10708,6 +11083,16 @@ self.onmessage = (e) =&gt; {
                     <li><b>Manual Editor:</b> The save and edit dialogs have a <b>{ } Manual Editor</b> that edits the theme as JSON, with live validation.</li>
                     <li><b>Import from URL:</b> Click the Import button to open a modal where you can paste a direct URL to a theme JSON file (e.g., a GitHub raw link). The designer fetches it, adds it to your gallery and asks whether to apply it. Nothing goes live before you answer <b>Apply</b>, and the question says so if the theme brings a Canvas FX script. Files you pick in the same dialog or drop onto the designer are asked about in the same way.</li>
                     <li><b>Duplicate Detection:</b> When importing themes from a file, a URL or the clipboard, the tool checks for duplicates and skips a theme your gallery already has under the same name with the same settings in every mode. A theme that differs in any part Apply Library Theme can apply, including Surfaces, Auth Page Visibility or the palette&rsquo;s on/off switch, is imported as a new entry. One that differs only in where its animation runs isn&rsquo;t, but for a gallery backup from disk, which brings back every theme it holds.</li>
+                </ul>
+                <h4>Scheduled Themes</h4>
+                <p>With <b>Schedule</b> in the header, a theme from the gallery goes on for everyone at a time you choose, such as a holiday, and off again. Then the theme from before comes back by itself. No designer has to be open. Only the instance designer has it.</p>
+                <ul>
+                    <li><b>Times</b> are in your browser&rsquo;s time zone and hold for everyone at the same moment. A change takes up to 10 seconds. If the server is down at that time, it catches up when it starts.</li>
+                    <li><b>Every Year</b> repeats it on the same dates. <b>End Now</b> then ends it for this year only.</li>
+                    <li><b>If you change the theme meanwhile,</b> your change stays when the time is over. The designer offers to bring back the theme from before, for as long as you don&rsquo;t choose <b>Keep Mine</b> and no other scheduled theme goes on.</li>
+                    <li><b>The schedule keeps the theme as it was when you added it.</b> If you change it in the gallery later, or delete it there, the schedule doesn&rsquo;t follow. Remove it and add it again.</li>
+                    <li><b>The Backgrounds tab stays as it is,</b> as when you apply a theme.</li>
+                    <li><b>Limits:</b> one theme at a time, a year at most, and 20 in the schedule.</li>
                 </ul>
                 <h4>Preset Galleries</h4>
                 <div class="doc-table-wrap doc-compare">
@@ -11209,6 +11594,7 @@ ProxyPassReverse / http://127.0.0.1:8080/</code></pre>
                         <tbody>
                             <tr><td><b>The theme when a page loads</b></td><td class="doc-good">✓ Always</td><td class="doc-good">✓ Always</td></tr>
                             <tr><td><b>A theme change, on open pages</b></td><td class="doc-bad">Only on the worker that saved it. Others with the next load</td><td class="doc-good">✓ On every worker, live</td></tr>
+                            <tr><td><b>A scheduled theme, on open pages</b></td><td class="doc-good">✓ On every worker, within 10 seconds</td><td class="doc-good">✓ On every worker, within 10 seconds</td></tr>
                             <tr><td><b>A personal theme change, on its owner&rsquo;s pages</b></td><td class="doc-bad">Can miss a page until its next load</td><td class="doc-good">✓ On every worker, live</td></tr>
                             <tr><td><b>Function on or off, new code, valves</b></td><td class="doc-bad">Other workers when they next handle an event</td><td class="doc-good">✓ On every worker, within a few seconds</td></tr>
                         </tbody>
@@ -11311,6 +11697,7 @@ location.reload();</code></pre>
                             <tr><td><b>Your draft, or a theme that isn&rsquo;t saved yet</b></td><td class="doc-yes">✓ Included</td><td class="doc-no">✗ Not included</td></tr>
                             <tr><td><b>The themes in your gallery</b></td><td class="doc-yes">✓ Included</td><td class="doc-yes">✓ Included</td></tr>
                             <tr><td><b>CSS snippets, Canvas FX scripts and gradient presets</b></td><td class="doc-yes">✓ Included</td><td class="doc-yes">✓ Included</td></tr>
+                            <tr><td><b>Scheduled themes</b></td><td class="doc-no">✗ Not included</td><td class="doc-yes">✓ Included</td></tr>
                             <tr><td><b>Uploaded pictures</b></td><td class="doc-no">✗ Not included</td><td class="doc-yes">✓ Included</td></tr>
                             <tr><td><b>The settings of the Backgrounds tab</b></td><td class="doc-no">✗ Not included</td><td class="doc-yes">✓ Included</td></tr>
                             <tr><td><b>Other people&rsquo;s personal themes and libraries</b></td><td class="doc-no">✗ Not included</td><td class="doc-yes">✓ Included</td></tr>
@@ -20548,6 +20935,13 @@ const Sync = (() => {
         return !Format.differences({ ...Format.modeIn(theme, mode), ...accents }, data).includes('palette');
     }
 
+    // The four modes as they would be with all of a gallery theme on them
+    const wholeTheme = (at) => Object.fromEntries(MODES.map((mode) => {
+        const data = Shared.loose(Theme.now.modes[mode]);
+        copy(data, Format.modeIn(Library.themes[at], mode), PARTS);
+        return [mode, data];
+    }));
+
     // The gallery entry each copied part of a mode comes from now: for code the
     // one with the same text, else what the mode on screen has. The parts in `own`
     // are a theme's, and come from no other entry.
@@ -20760,7 +21154,7 @@ const Sync = (() => {
         $('confirm-sync-btn').addEventListener('click', applyTicked);
     }
 
-    return { start, show, sayDirection, sourceFor, copy, unlike };
+    return { start, show, sayDirection, sourceFor, copy, unlike, wholeTheme };
 })();
 """
 
@@ -21308,6 +21702,209 @@ const Personal = (() => {
 """
 
 
+SCHEDULE_JS = r"""
+// Scheduled themes: a theme of the gallery goes on at a time and off again, and
+// the server does both (Part 4). Its CSS is made here, as if it were applied now.
+const Schedule = (() => {
+    'use strict';
+    const { $, html, fill } = Dom;
+
+    const ADDRESS = CONFIG.base + '/schedule';
+    let plan = { entries: [], on: null, kept: null };
+    let moving = null;  // the id of the entry whose times are being changed
+
+    // ── What the server says ──
+
+    async function ask(change) {
+        let answer;
+        try {
+            answer = await Shared.send(ADDRESS, change ? { method: 'POST', byCookie: true, json: change } : { byCookie: true, cache: 'no-store' });
+        } catch {
+            return 'The server could not be reached.';
+        }
+        const said = await answer.json().catch(() => null);  // a proxy's page is no JSON
+        if (!answer.ok || !Array.isArray(said?.entries)) return said?.error || `The server answered with HTTP ${answer.status}.`;
+        plan = said;
+        draw();
+        return null;
+    }
+
+    async function send(change, done) {
+        say('Saving…');
+        const wasOn = plan.on?.id, problem = await ask(change);
+        say(problem || '', !!problem);
+        if (problem) {
+            if (Dialog.top()?.id !== 'schedule-modal') Dialog.toast(problem);
+            return;
+        }
+        moving = null;
+        if (Dialog.top()?.id === 'schedule-modal') {
+            // The theme just changed, and the designer reloads once no dialog is open
+            if (plan.on?.id !== wasOn) Dialog.hide('schedule-modal');
+            else drawForm();
+        }
+        Dialog.toast(plan.kept && change.do !== 'add' ? 'Its Time Is Over. Your Changes Stay' : done);
+    }
+
+    function say(text, isProblem = false) {
+        if (!$('schedule-status')) return;
+        $('schedule-status').textContent = text;
+        $('schedule-status').classList.toggle('is-problem', isProblem);
+    }
+
+    // ── Times ──
+    // The server keeps seconds since 1970. Here they are in this browser's time zone
+
+    const written = (at) => new Date(at * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    const inField = (date) => new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const fromField = (id) => Math.round(new Date($(id).value).getTime() / 1000);  // NaN when nothing is chosen
+
+    // ── The dialog ──
+
+    const DIALOG = html`<div class="control-group modal-panel modal-panel-info modal-panel-tall schedule-panel">
+        <div class="section-title" id="schedule-title">Scheduled Themes</div>
+        <p class="schedule-note">A theme from your gallery goes on for everyone at the time you choose. When its time is over, the theme from before comes back by itself.</p>
+        <div class="modal-scroll">
+            <div id="schedule-list"></div>
+            <div class="schedule-form">
+                <label class="schedule-theme"><span id="schedule-theme-label">Theme</span><select id="schedule-theme" class="modal-input"></select></label>
+                <label>Starts<input type="datetime-local" id="schedule-start" class="modal-input"></label>
+                <label>Ends<input type="datetime-local" id="schedule-end" class="modal-input"></label>
+                <label class="toggle-label schedule-yearly"><input type="checkbox" class="cb-input" id="schedule-yearly"> Every year</label>
+            </div>
+            <div id="schedule-status" role="status"></div>
+        </div>
+        <div class="schedule-buttons"><button type="button" class="btn" id="schedule-close">Close</button><button type="button" class="btn btn-primary" id="schedule-add">Add to Schedule</button></div>
+    </div>`;
+
+    function build() {
+        const dialog = document.createElement('div');
+        dialog.className = 'modal-overlay';
+        dialog.id = 'schedule-modal';
+        for (const [name, value] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-labelledby', 'schedule-title']]) dialog.setAttribute(name, value);
+        fill(dialog, DIALOG);
+        document.body.append(dialog);
+        $('schedule-close').addEventListener('click', () => {
+            if (!moving) return Dialog.hide(dialog.id);
+            moving = null;
+            drawForm();
+        });
+        $('schedule-add').addEventListener('click', add);
+    }
+
+    async function open() {
+        if (!$('schedule-modal')) build();
+        moving = null;
+        say('');
+        draw();
+        drawForm();
+        Dialog.show('schedule-modal');
+        const problem = await ask();
+        if (problem) say(problem, true);
+    }
+
+    function draw() {
+        showBar();
+        if (!$('schedule-modal')) return;
+        const row = (one) => {
+            const isOn = plan.on?.id === one.id, button = (action, text) => html`<button type="button" class="owui-code-btn" data-action="${action}" data-item="${one.id}" aria-label="${text}: ${one.name}">${text}</button>`;
+            return html`<div class="schedule-row${isOn ? ' is-on' : ''}"><div><b>${one.name}</b>${isOn ? html`<span class="schedule-tag">On now</span>` : ''}${one.yearly ? html`<span class="schedule-tag">Every year</span>` : ''}
+                <div class="schedule-when">${written(one.start)} to ${written(one.end)}</div></div>
+                <div class="schedule-actions">${isOn ? button('schedule-end', 'End Now') : ''}${button('schedule-move', 'Change Times')}${button('schedule-remove', 'Remove')}</div></div>`;
+        };
+        fill($('schedule-list'), plan.entries.length ? html`${plan.entries.map(row)}` : html`<div class="empty-state">Nothing is scheduled.</div>`);
+    }
+
+    function drawForm() {
+        const one = plan.entries.find(({ id }) => id === moving), themes = Library.themes;
+        const start = one ? new Date(one.start * 1000) : new Date(Math.ceil(Date.now() / 3600000) * 3600000);
+        const end = one ? new Date(one.end * 1000) : new Date(start.getTime() + 7 * 24 * 3600000);
+        fill($('schedule-theme'), one ? html`<option>${one.name}</option>` : html`${themes.map(({ name }, place) => html`<option value="${place}">${name || `Theme ${place + 1}`}</option>`)}`);
+        $('schedule-theme').disabled = Boolean(one) || !themes.length;
+        $('schedule-start').value = inField(start);
+        $('schedule-end').value = inField(end);
+        $('schedule-yearly').checked = one?.yearly ?? false;
+        $('schedule-add').textContent = one ? 'Save Times' : 'Add to Schedule';
+        $('schedule-add').disabled = !one && !themes.length;
+        $('schedule-close').textContent = one ? 'Cancel' : 'Close';
+        if (!one && !themes.length) say('Save or install a theme first. Your gallery is empty.');
+    }
+
+    // ── Changes ──
+
+    function add() {
+        const times = { start: fromField('schedule-start'), end: fromField('schedule-end'), yearly: $('schedule-yearly').checked };
+        if (!(times.start < times.end)) return say('Choose when it starts, and a later time for its end.', true);
+        if (moving) return send({ do: 'move', id: moving, ...times }, 'Times Changed');
+        const place = Number($('schedule-theme').value), theme = Library.themes[place];
+        if (!theme) return say('Choose a theme.', true);
+        Theme.finishEdits();
+        const modes = Sync.wholeTheme(place), sections = Css.sections(modes), none = Theme.NO_REFS.theme;
+        const state = JSON.stringify({ ...modes, _activeThemeRef: none, _activeCanvasRef: none, _activeCssRef: none, _activeGradientRef: none });
+        const name = theme.name || `Theme ${place + 1}`;
+        send({ do: 'add', name, ...times, css: Css.joined(sections), sections, state, maker: CONFIG.maker }, `${name} Scheduled`);
+    }
+
+    async function remove(id) {
+        const one = plan.entries.find((entry) => entry.id === id);
+        if (!one) return;
+        const ends = plan.on?.id === id ? ' It is on now, so the theme from before comes back.' : '';
+        if (await Dialog.confirm('Remove from the Schedule?', `${one.name} stays in your gallery.${ends}`, 'Remove')) send({ do: 'remove', id }, 'Removed from the Schedule');
+    }
+
+    function move(id) {
+        moving = id;
+        say('');
+        drawForm();
+        $('schedule-start').focus();
+    }
+
+    // ── The bar above the tabs ──
+
+    function showBar() {
+        $('tdp-schedule')?.remove();
+        const one = plan.entries.find(({ id }) => id === plan.on?.id);
+        const [text, buttons] = one ? [
+            plan.on.changed
+                ? html`<b>${one.name}</b> is on by schedule until ${written(one.end)}. You changed the theme since, so yours stays after that.`
+                : html`<b>${one.name}</b> is on by schedule until ${written(one.end)}. Then the theme from before comes back.`,
+            html`<button type="button" class="btn" data-action="schedule-open">Schedule</button><button type="button" class="btn" data-action="schedule-end" data-item="${one.id}">End Now</button>`,
+        ] : plan.kept ? [
+            html`You changed the theme while <b>${plan.kept.name}</b> was on by schedule, so yours stayed. The theme from before is still here.`,
+            html`<button type="button" class="btn" data-action="schedule-back">Bring It Back</button><button type="button" class="btn" data-action="schedule-keep">Keep Mine</button>`,
+        ] : [];
+        if (!text) return;
+        const bar = Object.assign(document.createElement('div'), { id: 'tdp-schedule', className: 'tdp-tool-offer' });
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Scheduled theme');
+        fill(bar, html`<span>${text}</span><div>${buttons}</div>`);
+        document.querySelector('.tabs').before(bar);
+    }
+
+    function start() {
+        if (CONFIG.apply?.kind === 'theme') return;  // the hidden page of a chat
+        const button = Object.assign(document.createElement('button'), { className: 'header-json-btn', id: 'schedule-btn' });
+        for (const [name, value] of [['data-tooltip', 'Put a theme on for a time, like a holiday'], ['aria-label', 'Schedule: put a theme on for a time'], ['aria-haspopup', 'dialog']]) button.setAttribute(name, value);
+        fill(button, html`<span class="schedule-sign">📅</span><span class="btn-label">Schedule</span>`);
+        button.addEventListener('click', open);
+        $('ai-consult-btn')?.before(button);
+        if (!button.isConnected) $('json-view-btn').before(button);
+        Controls.actions({
+            'schedule-open': open,
+            'schedule-end': (id) => send({ do: 'end', id }, 'The Theme from Before Is Back'),
+            'schedule-move': move,
+            'schedule-remove': remove,
+            'schedule-back': () => send({ do: 'back' }, 'The Theme from Before Is Back'),
+            'schedule-keep': () => send({ do: 'keep' }, 'Your Theme Stays'),
+        });
+        ask();
+    }
+
+    return { start };
+})();
+"""
+
+
 OWN_THEME_JS = r"""
 // An admin with a theme of their own sees that one on every page, so what they
 // change in the instance designer seems to do nothing. A bar says why, for as
@@ -21815,6 +22412,7 @@ function startDesigner() {
     if (!CONFIG.personal) {
         OwnTheme.show();  // which asks Others
         Release.start();
+        Schedule.start();
     }
     Library.sayKeptAs();
     setTimeout(Transfer.openLink);  // once, when all of this is done
@@ -21907,7 +22505,7 @@ DESIGNER_PARTS = (
     SCREEN_JS, PALETTE_JS, CODE_JS, SCRIPT_SETTINGS_JS, CANVAS_TAB_JS, CONSULTANT_JS,
     GRADIENT_JS, SURFACES_JS, BACKGROUNDS_JS,
     CANVAS_CONTEXT_JS, SEALED_JS, STILLS_JS, PARTS_JS, GALLERY_JS, JSON_EDITORS_JS, UPDATES_JS, COMMUNITY_JS,
-    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, OWN_THEME_JS, RELEASE_JS,
+    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, SCHEDULE_JS, OWN_THEME_JS, RELEASE_JS,
     RESET_JS, CODE_COLORS_JS, TABS_JS, START_JS,
 )
 
@@ -21915,7 +22513,7 @@ DESIGNER_PARTS = (
 def scripts_for(personal: bool) -> Source:
     """What a user can do with their own theme alone, like going back to the
     instance's, isn't even in the instance designer."""
-    left_out = (OWN_THEME_JS, RELEASE_JS) if personal else (PERSONAL_JS,)
+    left_out = (SCHEDULE_JS, OWN_THEME_JS, RELEASE_JS) if personal else (PERSONAL_JS,)
     parts = [part for part in DESIGNER_PARTS if part not in left_out]
     return Source("".join(SCRIPT_TAG.fill(CODE=Source(part)) for part in (shared_script(personal), *parts)))
 

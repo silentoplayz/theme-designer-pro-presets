@@ -52,6 +52,7 @@ The [Tool variant](../tools/) runs inside a chat's iframe. This one is a page of
 - 🔑 **Auth Page Theming:** Choose which parts of your theme (Foundation Colors, Custom CSS, Canvas FX and Gradient Background) show on Open WebUI's login and signup screens. Each part has its own **Shows on** choice: **App**, **App + sign-in** or **Sign-in only**, which keeps that part off the rest of Open WebUI. A new theme starts with its colors, custom CSS and gradient on both, and with its animation in the app only, because a hostile script on the sign-in page could read a password. For the same reason a theme from a file, the clipboard or an address comes in with its animation in the app only, and the notice says so. Themes published in this repository come in as they are, from Community Themes, an install link or their address on the `main` branch, and so does a gallery backup from disk. The **Backgrounds** tab can also give the sign-in page a picture of its own.
 - 🎇 **Canvas FX Animations (Web Worker Powered):** Put interactive JavaScript animations in the background of Open WebUI. They run in a Web Worker via `OffscreenCanvas`, so they don't block the page. A script that uses `document`, one that fails in the worker, or any script in a browser without `OffscreenCanvas` runs on the main thread instead. A script whose first characters are `/* tdp:isolated */` always runs in a sandboxed frame with no cookies, storage, page or network access, and doesn't run at all without `OffscreenCanvas`. Open WebUI's panels become see-through so the animation shows behind them. Drop `.js` files anywhere on the designer to import animations.
 - 🎨 **Theme-Aware Animations:** Canvas FX scripts can draw in the theme's own colors. The engine sends the active mode's palette (background, surface, text, muted and the theme's three accents, as hex and as 0 to 1 floats for WebGL) with `init` and again whenever it changes, so a script that uses it recolors live as you edit the palette or switch modes. It's opt-in: scripts that ignore it keep their own colors.
+- 📅 **Scheduled Themes:** Give a theme from your gallery a time, such as a holiday. It goes on for everyone by itself, once or every year, and afterwards the theme from before comes back. No designer has to be open.
 - 🌧️ **Animations That React to the AI:** Canvas FX scripts can show what the AI is doing. Rain falls with the words it writes, and koi circle while it thinks. Scripts are told the state and the number of characters, never the text.
 - 🔊 **Context-Aware Animations:** Canvas FX scripts can react to the conversation. The engine estimates the tokens of the messages on the page (at most every 2 seconds, during streaming too) and reads exact counts from the model's answers as they come over Open WebUI's socket. Both arrive as `context` messages. Other scripts can send context data of their own with the `owui-canvas-context` CustomEvent. Only scripts that read `context` get any of it.
 - 🎭 **Community Themes Browser:** Browse, search, sort, preview and install curated community themes in the Themes tab, one at a time or all at once. Installed themes go to your gallery and aren't applied until you pick one. **Remove** on an installed theme takes it out of the gallery again. The grid reads the [presets repository](https://github.com/silentoplayz/theme-designer-pro-presets)'s `docs/catalog.json`. With **Enable Theme Update Checks** on, it also reads `manifest.json` to offer updates. The **Enable Community Themes** valve hides the grid and skips its catalog fetch.
@@ -296,9 +297,9 @@ The designer includes **27 documentation sections**, opened with the **📖 Docs
 9. Draft Mode & Publishing
 10. Variable Overrides & Locks (incl. the contrast report)
 11. Custom CSS & Auto-Scoping (incl. changing fonts)
-12. Canvas FX Animations (incl. the Worker Protocol, context-aware and theme-aware scripts, WebGL)
+12. Canvas FX Animations (incl. the Worker Protocol, scripts that react to the AI, context-aware and theme-aware scripts, WebGL)
 13. Advanced Tools & Image Extraction
-14. Libraries & Data Management
+14. Libraries & Data Management (incl. scheduled themes)
 15. Theme Updates
 16. Reference: Available Variables
 17. Gradient Backgrounds (incl. preset table and Open WebUI Backgrounds)
@@ -386,6 +387,8 @@ To check what the function does, read Part 1 of `theme_designer_pro_event.py` fi
    | `open_theme_designer_library.json.corrupt-<date>-<time>` | A damaged gallery that was set aside (see below) |
    | `open_theme_designer_library.json.kept` | The names of those, until a designer has told you |
    | `open_theme_designer_reset.json` | A mark that a Factory Reset or **Use instance theme** leaves. A browser's copy from before it is deleted, and never brings the theme back |
+   | `open_theme_designer_schedule.json` | Which themes are scheduled, and which one is on |
+   | `open_theme_designer_scheduled_<id>` | One scheduled theme. `open_theme_designer_scheduled_before` is the theme that comes back after it |
    | `auth_background` | The picture uploaded for the sign-in page |
    | `page_background_<page>` | The pictures uploaded for other pages, such as `page_background_calendar`. A plain `page_background` is from before 1.27.0, when all pages shared one |
    | `.save.lock` | Held during a save, so that two workers never write at once |
@@ -516,6 +519,8 @@ All routes are registered under the configurable `designer_url` base (default: `
 | POST | `{designer_url}` | Admin | Saves the instance theme, its library or both, and tells open pages over SSE. `{"reset": true}` deletes the theme, its uploaded pictures and the library |
 | POST | `{designer_url}/me` | Signed in | Saves the user's personal theme, library or both. `{"reset": true}` removes the theme and its uploaded pictures and keeps the library, unless `"wipe_library": true` comes with it (403 while personal themes are off) |
 | POST | `{designer_url}/consult` | Admin, or signed in with personal themes on | The AI Consultant: `{"description": "..."}` in, of which the first 500 characters count, `{"hue", "chroma", "lightness", "gradient", "name", "model"}` out. One request every 3 seconds per user, or 429; 403 while **Enable AI Consultant** is off |
+| GET | `{designer_url}/schedule` | Admin | The scheduled themes, by name and time |
+| POST | `{designer_url}/schedule` | Admin | One change of the schedule: `{"do": "add"}` with a name, times and the theme, or `move`, `end`, `remove`, `back` or `keep`. 400 with the reason when it can't be |
 | GET | `{designer_url}/theme.css` | Public | The instance theme's CSS (empty when there is none) |
 | GET | `{designer_url}/state.json` | Public | The instance theme's state (`{}` when there is none). The header `X-Theme-Last-Reset` names the theme's last reset, or says `none` |
 | GET | `{designer_url}/me/theme.css` | Signed in | The user's personal theme CSS (empty when they have none, or personal themes are off; otherwise 401 without a valid sign-in) |
@@ -558,7 +563,7 @@ Open WebUI 0.14.2 and later also check every write that carries the sign-in cook
 
 Personal themes are stored per account in `DATA_DIR/theme/users/<user id>/`, with the same file names as the instance theme. When an account is deleted while the function is on, its folder is removed.
 
-> **While the function is off:** the designer page, the saves (including `/me`), `/consult`, `library.json`, `auth-background`, `page-background` and `me/page-background` answer 503 "Theme Designer Pro is currently disabled". `theme.css` answers an empty 200, `state.json` answers `{}`, and `me/theme.css`, `me/state.json` and `me/library.json` answer empty in the same way. `/events` and `/events/bind` keep working, so open pages hear the theme come back. If Open WebUI is restarted while the function is off, none of these routes exist until it is switched on.
+> **While the function is off:** the designer page, the saves (including `/me`), `/consult`, `/schedule`, `library.json`, `auth-background`, `page-background` and `me/page-background` answer 503 "Theme Designer Pro is currently disabled". `theme.css` answers an empty 200, `state.json` answers `{}`, and `me/theme.css`, `me/state.json` and `me/library.json` answer empty in the same way. `/events` and `/events/bind` keep working, so open pages hear the theme come back. If Open WebUI is restarted while the function is off, none of these routes exist until it is switched on.
 
 > **After a Designer URL change:** the old base keeps answering for `theme.css`, `state.json`, `events`, `events/bind`, `me/theme.css`, `me/state.json` and reading `auth-background` until Open WebUI restarts, so pages opened before the change keep working. That goes for up to 16 earlier bases. Uploaded pictures are always served at the current base: the state each page and the designer receive points them there, whatever base they were uploaded under.
 
