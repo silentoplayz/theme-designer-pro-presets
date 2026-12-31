@@ -1,0 +1,547 @@
+# themes/new_years_eve.txt - written by golden.py --update, do not edit
+
+#=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
+sha256 985f7923f181
+dark: added from DEFAULT_MODE_DATA: autoScope gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse gradientShowAuth themeShowAuth customCssShowAuth themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfaceSidebarBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+light: added from DEFAULT_MODE_DATA: autoScope gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse gradientShowAuth themeShowAuth customCssShowAuth themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfaceSidebarBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropBlur surfaceFadeOpacity
+dark.locks: added {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}
+light.locks: added {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}
+oled: added {"h": 272, "c": 38, "l": 0, "overrides": {"--color-gray-50": "#f4f5fb", "--color-gray-100": "#e8eaf6", "--color-gray-200": "#dcdff0", "--color-gray-300": "#c6cbe3", "--color-gray-400": "#b6bcd9", "--color-gray-500": "#a2a9ca", "--color-gray-600": "#9098bc", "--color-gray-700": "#47507a", "--color-gray-800": "#2a3157", "--color-gray-850": "#1c2242", "--color-gray-900": "#0d1227", "--color-gray-950": "#080b1b"}, "locks": {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}, "paletteEnabled": true, "accent": "#f5cf7c", "accent2": "#ee6f9f", "accent3": "#6cc3f2", "accentsInApp": true, "customCSS": "<4088 chars, sha256 4ad93e09e5fa>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<23864 chars, sha256 340f72577040>", "manualOverrides": "--app-base-0: #fafaff;\n--app-base-1000: #04060f;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": true, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 90, "surfaceComposerBlur": 10, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 60, "c": 8, "l": 20, "overrides": {"--color-gray-50": "#f3ebdf", "--color-gray-100": "#eae0d3", "--color-gray-200": "#ddd1c5", "--color-gray-300": "#b5a8a8", "--color-gray-400": "#665b6c", "--color-gray-500": "#5a4f61", "--color-gray-600": "#4d4356", "--color-gray-700": "#41384b", "--color-gray-800": "#2f273a", "--color-gray-850": "#241d2e", "--color-gray-900": "#17121f", "--color-gray-950": "#0f0b16"}, "locks": {"--color-gray-50": true, "--color-gray-100": true, "--color-gray-200": true, "--color-gray-300": true, "--color-gray-400": true, "--color-gray-500": true, "--color-gray-600": true, "--color-gray-700": true, "--color-gray-800": true, "--color-gray-850": true, "--color-gray-900": true, "--color-gray-950": true}, "paletteEnabled": true, "accent": "#8a5a0a", "accent2": "#b23a68", "accent3": "#2b6f9e", "accentsInApp": true, "customCSS": "<3569 chars, sha256 86ea5b1feb6d>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<23864 chars, sha256 340f72577040>", "manualOverrides": "--app-base-0: #fbf6ee;\n--app-base-1000: #0a0710;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": true, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 90, "surfaceComposerBlur": 10, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 22, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+
+#=# designer: normalizeSnapshot
+same as imported
+
+#=# designer: isThemeDuplicate of itself
+true
+
+#=# designer: generateThemeSections vars
+/*[OWUI_VARS_START]*/
+/*[OWUI_PAL_LIGHT_START]*/
+/* --- LIGHT MODE VARIABLES --- */
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]):not([style*="--app-bg"]) {
+  --app-base-0: #fbf6ee !important;
+  --app-base-50: #f3ebdf !important;
+  --app-base-100: #eae0d3 !important;
+  --app-base-200: #ddd1c5 !important;
+  --app-base-300: #b5a8a8 !important;
+  --app-base-400: #665b6c !important;
+  --app-base-500: #5a4f61 !important;
+  --app-base-600: #4d4356 !important;
+  --app-base-700: #41384b !important;
+  --app-base-800: #2f273a !important;
+  --app-base-850: #241d2e !important;
+  --app-base-900: #17121f !important;
+  --app-base-950: #0f0b16 !important;
+  --app-base-1000: #0a0710 !important;
+  --app-bg: #fbf6ee !important;
+  --app-fg: #0a0710 !important;
+  --color-gray-50: var(--app-base-50) !important;
+  --color-gray-100: var(--app-base-100) !important;
+  --color-gray-200: var(--app-base-200) !important;
+  --color-gray-300: var(--app-base-300) !important;
+  --color-gray-400: var(--app-base-400) !important;
+  --color-gray-500: var(--app-base-500) !important;
+  --color-gray-600: var(--app-base-600) !important;
+  --color-gray-700: var(--app-base-700) !important;
+  --color-gray-800: var(--app-base-800) !important;
+  --color-gray-850: var(--app-base-850) !important;
+  --color-gray-900: var(--app-base-900) !important;
+  --color-gray-950: var(--app-base-950) !important;
+}
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --tdp-accent: #8a5a0a !important;
+  --tdp-accent-2: #b23a68 !important;
+  --tdp-accent-3: #2b6f9e !important;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
+    --app-base-0: #fbf6ee !important;
+    --app-base-50: #f3ebdf !important;
+    --app-base-100: #eae0d3 !important;
+    --app-base-200: #ddd1c5 !important;
+    --app-base-300: #b5a8a8 !important;
+    --app-base-400: #665b6c !important;
+    --app-base-500: #5a4f61 !important;
+    --app-base-600: #4d4356 !important;
+    --app-base-700: #41384b !important;
+    --app-base-800: #2f273a !important;
+    --app-base-850: #241d2e !important;
+    --app-base-900: #17121f !important;
+    --app-base-950: #0f0b16 !important;
+    --app-base-1000: #0a0710 !important;
+    --app-bg: #fbf6ee !important;
+    --app-fg: #0a0710 !important;
+    --color-gray-50: var(--app-base-50) !important;
+    --color-gray-100: var(--app-base-100) !important;
+    --color-gray-200: var(--app-base-200) !important;
+    --color-gray-300: var(--app-base-300) !important;
+    --color-gray-400: var(--app-base-400) !important;
+    --color-gray-500: var(--app-base-500) !important;
+    --color-gray-600: var(--app-base-600) !important;
+    --color-gray-700: var(--app-base-700) !important;
+    --color-gray-800: var(--app-base-800) !important;
+    --color-gray-850: var(--app-base-850) !important;
+    --color-gray-900: var(--app-base-900) !important;
+    --color-gray-950: var(--app-base-950) !important;
+  }
+  html[data-theme="system"], :root[data-theme="system"] {
+    --tdp-accent: #8a5a0a !important;
+    --tdp-accent-2: #b23a68 !important;
+    --tdp-accent-3: #2b6f9e !important;
+  }
+}
+/* --- LIGHT MODE ACCENTS --- */
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #fff !important;
+}
+@supports (color: oklch(from red l c h)) {
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+:root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
+@media (prefers-color-scheme: light) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #fff !important;
+}
+@supports (color: oklch(from red l c h)) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], html[data-theme="system"] :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), html[data-theme="system"] :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
+
+}
+
+/*[OWUI_PAL_LIGHT_END]*/
+/*[OWUI_PAL_DARK_START]*/
+/* --- DARK MODE VARIABLES --- */
+html.dark:not([data-theme="oled-dark"]):not([style*="--app-bg"]), html[data-theme="dark"]:not([style*="--app-bg"]) {
+  --app-base-0: #fafaff !important;
+  --app-base-50: #f4f5fb !important;
+  --app-base-100: #e8eaf6 !important;
+  --app-base-200: #dcdff0 !important;
+  --app-base-300: #c6cbe3 !important;
+  --app-base-400: #b6bcd9 !important;
+  --app-base-500: #a2a9ca !important;
+  --app-base-600: #9098bc !important;
+  --app-base-700: #47507a !important;
+  --app-base-800: #2a3157 !important;
+  --app-base-850: #1c2242 !important;
+  --app-base-900: #0d1227 !important;
+  --app-base-950: #080b1b !important;
+  --app-base-1000: #04060f !important;
+  --app-bg: #0d1227 !important;
+  --app-fg: #fafaff !important;
+  --color-gray-50: var(--app-base-50) !important;
+  --color-gray-100: var(--app-base-100) !important;
+  --color-gray-200: var(--app-base-200) !important;
+  --color-gray-300: var(--app-base-300) !important;
+  --color-gray-400: var(--app-base-400) !important;
+  --color-gray-500: var(--app-base-500) !important;
+  --color-gray-600: var(--app-base-600) !important;
+  --color-gray-700: var(--app-base-700) !important;
+  --color-gray-800: var(--app-base-800) !important;
+  --color-gray-850: var(--app-base-850) !important;
+  --color-gray-900: var(--app-base-900) !important;
+  --color-gray-950: var(--app-base-950) !important;
+}
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --tdp-accent: #f5cf7c !important;
+  --tdp-accent-2: #ee6f9f !important;
+  --tdp-accent-3: #6cc3f2 !important;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"]:not([style*="--app-bg"]), :root[data-theme="system"]:not([style*="--app-bg"]) {
+    --app-base-0: #fafaff !important;
+    --app-base-50: #f4f5fb !important;
+    --app-base-100: #e8eaf6 !important;
+    --app-base-200: #dcdff0 !important;
+    --app-base-300: #c6cbe3 !important;
+    --app-base-400: #b6bcd9 !important;
+    --app-base-500: #a2a9ca !important;
+    --app-base-600: #9098bc !important;
+    --app-base-700: #47507a !important;
+    --app-base-800: #2a3157 !important;
+    --app-base-850: #1c2242 !important;
+    --app-base-900: #0d1227 !important;
+    --app-base-950: #080b1b !important;
+    --app-base-1000: #04060f !important;
+    --app-bg: #0d1227 !important;
+    --app-fg: #fafaff !important;
+    --color-gray-50: var(--app-base-50) !important;
+    --color-gray-100: var(--app-base-100) !important;
+    --color-gray-200: var(--app-base-200) !important;
+    --color-gray-300: var(--app-base-300) !important;
+    --color-gray-400: var(--app-base-400) !important;
+    --color-gray-500: var(--app-base-500) !important;
+    --color-gray-600: var(--app-base-600) !important;
+    --color-gray-700: var(--app-base-700) !important;
+    --color-gray-800: var(--app-base-800) !important;
+    --color-gray-850: var(--app-base-850) !important;
+    --color-gray-900: var(--app-base-900) !important;
+    --color-gray-950: var(--app-base-950) !important;
+  }
+  html[data-theme="system"], :root[data-theme="system"] {
+    --tdp-accent: #f5cf7c !important;
+    --tdp-accent-2: #ee6f9f !important;
+    --tdp-accent-3: #6cc3f2 !important;
+  }
+}
+/* --- DARK MODE ACCENTS --- */
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #000 !important;
+}
+@supports (color: oklch(from red l c h)) {
+html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+:is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
+@media (prefers-color-scheme: dark) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --color-blue-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-blue-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-blue-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-blue-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-blue-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-blue-500: var(--tdp-accent) !important;
+  --color-blue-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-blue-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-blue-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-blue-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-blue-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --color-sky-50: color-mix(in oklab, var(--tdp-accent), white 92%) !important;
+  --color-sky-100: color-mix(in oklab, var(--tdp-accent), white 84%) !important;
+  --color-sky-200: color-mix(in oklab, var(--tdp-accent), white 66%) !important;
+  --color-sky-300: color-mix(in oklab, var(--tdp-accent), white 40%) !important;
+  --color-sky-400: color-mix(in oklab, var(--tdp-accent), white 18%) !important;
+  --color-sky-500: var(--tdp-accent) !important;
+  --color-sky-600: color-mix(in oklab, var(--tdp-accent), black 12%) !important;
+  --color-sky-700: color-mix(in oklab, var(--tdp-accent), black 28%) !important;
+  --color-sky-800: color-mix(in oklab, var(--tdp-accent), black 42%) !important;
+  --color-sky-900: color-mix(in oklab, var(--tdp-accent), black 54%) !important;
+  --color-sky-950: color-mix(in oklab, var(--tdp-accent), black 68%) !important;
+  --tdp-on-accent: #000 !important;
+}
+@supports (color: oklch(from red l c h)) {
+html[data-theme="system"], :root[data-theme="system"] {
+  --tdp-on-accent: oklch(from var(--tdp-accent) clamp(0, (0.66 - l) * 1000, 1) 0 0) !important;
+}
+}
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) a:not([class*="bg-"]) { color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"], html[data-theme="system"] :where(body:not(#tool-body)) :is(#send-message-button, [id$="-send-message-button"]):enabled { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="switch"][aria-checked="true"] > * { background-color: var(--tdp-on-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) [role="checkbox"][aria-checked="true"] { background-color: var(--tdp-accent) !important; color: var(--tdp-on-accent) !important; border-color: var(--tdp-accent) !important; outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) input { accent-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :focus-visible { outline-color: var(--tdp-accent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) #sidebar :is(.selected, [class^="bg-base-1000/[0.035]"], [class*=" bg-base-1000/[0.035]"]), html[data-theme="system"] :where(body:not(#tool-body)) #settings-tabs-container [aria-selected="true"] { background-color: color-mix(in oklab, var(--tdp-accent-2) 20%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) ::selection { background-color: color-mix(in oklab, var(--tdp-accent-3) 45%, transparent) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) blockquote { border-color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) :is(.markdown-prose, .input-prose, .input-prose-sm, .document-markdown, .prose, .ProseMirror) li::marker { color: var(--tdp-accent-3) !important; }
+html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .bg-sky-500) { color: var(--tdp-on-accent) !important; }
+
+}
+
+/*[OWUI_PAL_DARK_END]*/
+/*[OWUI_VARS_END]*/
+
+
+
+#=# designer: generateThemeSections structural
+@shared eedb801a0561
+
+#=# designer: generateThemeSections gradient
+/*[OWUI_LIVE_GRADIENT_START]*/
+/*[OWUI_LIVE_GRADIENT_END]*/
+
+
+#=# designer: generateThemeSections custom
+@shared 75a06ba472fb
+
+#=# designer: generateCoreCSS
+= vars + structural + gradient + custom
+
+#=# designer: dark mode
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#f5cf7c", "--tdp-accent-2": "#ee6f9f", "--tdp-accent-3": "#6cc3f2"}
+contrast Main text on background: #f4f5fb on #0d1227 = 17.04 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b6bcd9 on #0d1227 = 9.87 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #f4f5fb on #1c2242 = 14.22 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #f4f5fb on #080b1b = 17.97 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: line 6 at 22 len 4 COUNTDOWN bool true label "Countdown" section "" hint "the sign beside a chat: it counts down on December 31 and shows the year on January 1"
+parseSettings: line 7 at 22 len 5 PARTY bool false label "Party" section "" hint "midnight's fireworks now, whatever the date"
+parseSettings: line 8 at 22 len 2 ROCKET_EVERY number 40 0..300 step 1 label "Rocket every" section "" hint "average seconds between rockets on other days; 0 for none (0-300)"
+parseSettings: line 9 at 22 len 3 PARTY_EVERY number 1.1 0.4..10 step 0.01 label "Party every" section "" hint "average seconds between rockets in the first ten minutes of the year (0.4-10)"
+parseSettings: line 10 at 22 len 4 ANSWER_ROCKET bool true label "Answer rocket" section "" hint "a rocket that climbs while the AI answers, and bursts when it is done"
+parseSettings: line 11 at 22 len 1 BURST_SIZE number 1 0.4..2 step 0.01 label "Burst size" section "" hint "size of the bursts (0.4-2)"
+parseSettings: line 12 at 22 len 3 BRIGHTNESS number 0.9 0..1 step 0.01 label "Brightness" section "" hint "brightness of the bursts (0-1)"
+parseSettings: line 13 at 22 len 1 SKYLINE number 1 0.4..2 step 0.01 label "Skyline" section "" hint "height of the city (0.4-2)"
+parseSettings: line 14 at 22 len 3 WINDOWS number 0.8 0..1 step 0.01 label "Windows" section "" hint "brightness of the lit windows (0-1)"
+parseSettings: line 15 at 22 len 4 WATERLINE number 0.88 0.7..0.95 step 0.001 label "Waterline" section "" hint "where the water starts, as a share of the height (0.7-0.95)"
+parseSettings: line 16 at 22 len 3 REFLECTIONS number 0.7 0..1 step 0.01 label "Reflections" section "" hint "strength of the reflections on the water (0-1)"
+parseSettings: line 17 at 22 len 2 STARS number 80 0..160 step 1 label "Stars" section "" hint "faint stars, at night only (0-160)"
+parseSettings: line 18 at 22 len 3 CENTER_CALM number 0.8 0..1 step 0.01 label "Center calm" section "" hint "how much everything fades behind the chat column (0-1)"
+parseSettings: line 19 at 22 len 3 BAND_WIDTH number 480 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
+parseSettings: line 20 at 22 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
+parseSettings: line 21 at 22 len 9 COLOR_GOLD color "#f5cf7c" quote ' label "Color gold" section "" hint "the windows, the sign and the first color of the fireworks"
+parseSettings: line 22 at 22 len 9 COLOR_ROSE color "#ee6f9f" quote ' label "Color rose" section "" hint "the second color"
+parseSettings: line 23 at 22 len 9 COLOR_BLUE color "#6cc3f2" quote ' label "Color blue" section "" hint "the third color"
+
+#=# designer: light mode
+@shared 1dc39af3e5c3
+
+#=# designer: oled mode
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#f5cf7c", "--tdp-accent-2": "#ee6f9f", "--tdp-accent-3": "#6cc3f2"}
+contrast Main text on background: #f4f5fb on #0d1227 = 17.04 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #b6bcd9 on #0d1227 = 9.87 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #f4f5fb on #1c2242 = 14.22 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #f4f5fb on #080b1b = 17.97 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# designer: her mode
+@shared 1dc39af3e5c3
+
+#=# python: _css_balanced
+css True, custom section True
+
+#=# python: _postprocess_sections default valves: vars
+= designer vars
+
+#=# python: _postprocess_sections default valves: structural
+= designer structural
+
+#=# python: _postprocess_sections default valves: gradient
+= designer gradient
+
+#=# python: _postprocess_sections default valves: custom
+= designer custom
+
+#=# python: _postprocess_css default valves
+= its _postprocess_sections, joined
+
+#=# python: /theme.css default valves
+= _postprocess_css
+
+#=# python: _safe_subset_css default valves
+vars + custom, changed:
++ @supports (--tdp-instance: 1) {
++ /* structural rules deferred to bootloader */
++ /* gradient rules deferred to bootloader */
++ }
++ 
+
+#=# python: _custom_css_fragment default valves
+_safe_subset_css, changed:
++ /* owui-theme-designer-pro:start */
++ /* owui-theme-designer-pro:end */
+
+#=# python: _postprocess_sections canvas_fx=off default valves: structural
+@shared d8d5fd5cbf1b
+
+#=# python: /theme.css canvas_fx=off default valves
+= its _postprocess_sections, joined
+
+#=# python: /state.json changes to the saved state, canvas_fx=on auth_theming=on
+state otherwise unchanged
+
+#=# python: /state.json canvas_fx=on auth_theming=on default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections default valves
+rest = changes to the saved state, canvas_fx=on auth_theming=on
+
+#=# python: /state.json changes to the saved state, canvas_fx=on auth_theming=off
+@shared 63ce8f0e56f6
+
+#=# python: /state.json canvas_fx=on auth_theming=off default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections default valves
+rest = changes to the saved state, canvas_fx=on auth_theming=off
+
+#=# python: /state.json changes to the saved state, canvas_fx=off auth_theming=on
+@shared 1dc6abdaf939
+
+#=# python: /state.json canvas_fx=off auth_theming=on default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections canvas_fx=off default valves
+rest = changes to the saved state, canvas_fx=off auth_theming=on
+
+#=# python: /state.json changes to the saved state, canvas_fx=off auth_theming=off
+@shared 6f010f913f2d
+
+#=# python: /state.json canvas_fx=off auth_theming=off default valves
+compact JSON, keys dark light oled her _activeThemeRef _activeCanvasRef _activeCssRef _activeGradientRef _hiddenBackgrounds _cssSections
+_cssSections = _postprocess_sections canvas_fx=off default valves
+rest = changes to the saved state, canvas_fx=off auth_theming=off
+
+#=# python: _strip_canvas_scripts
+dark.canvasScript: removed
+light.canvasScript: removed
+oled: removed
+her: removed
+
+#=# python: no sections file: _safe_subset_css default valves
+= _safe_subset_css default valves
+
+#=# python: no sections file: /state.json
+= saved state
+
+#=# bootloader: enforceTheme default valves, /auth, dark, sections
+data-theme 'dark', class 'dark'
+= /theme.css
+
+#=# bootloader: enforceTheme default valves, /auth, dark, flat css only
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /auth, light, sections
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /auth, light, flat css only
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, sections
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, flat css only
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, dark, personal theme
+data-theme 'dark', class 'dark'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, sections
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, flat css only
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme default valves, /, light, personal theme
+data-theme 'light', class 'light'
+= the page of: default valves, /auth, dark, sections
+
+#=# bootloader: enforceTheme every valve flipped, /auth, dark, sections
+data-theme 'dark', class 'dark'
+/theme.css, changed:
+- lines 1-159 (159): '/*[OWUI_VARS_START]*/' .. 'html[data-theme="system"] :where(body:not(#tool-body)) .text-white:is(.bg-blue-500, .bg-blue-600, .b'
+- lines 161-576 (416): '}' .. ''
+
+#=# bootloader: enforceTheme every valve flipped, /auth, light, sections
+data-theme 'light', class 'light'
+= the page of: every valve flipped, /auth, dark, sections
+
+#=# bootloader: enforceTheme every valve flipped, /, dark, sections
+data-theme 'dark', class 'dark'
+= /theme.css
+
+#=# bootloader: enforceTheme every valve flipped, /, light, sections
+data-theme 'light', class 'light'
+= the page of: every valve flipped, /, dark, sections

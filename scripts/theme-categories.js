@@ -12,7 +12,7 @@ const CATEGORIES = {
     window_light`,
   // A place or a landscape to look at
   Scenic: `bioluminescence blue_lightning chongqing_fog_city four_seasons_desynced koi_pond lantern_festival
-    lighthouse lumina_aurora midsummer night_train parallax_vista salt_flat terraces`,
+    lighthouse lumina_aurora midsummer new_years_eve night_train parallax_vista salt_flat terraces`,
   // Pictures drawn in characters
   ASCII: `ascii_big_fish ascii_cloud_drift ascii_dragon ascii_fireflies ascii_hallows_eve ascii_honu_lagoon
     ascii_jellyfish ascii_koi_pond ascii_moonlit ascii_murmuration ascii_paper_boats ascii_reef ascii_revelation
@@ -47,7 +47,7 @@ const FX_CATEGORIES = {
     neural_network tactical_liquid_grid the_genesis_lattice topographic_map`,
   // Shapes, light and color
   Abstract: `aetheric_flow bubble_pop cell_division fluid_ribbons ink_bloom iridescent_liquid_glass_webgl lava_lamp
-    liquid_chrome_webgl molten_forge_webgl plasma_flow_webgpu rose_window_webgl tap_fireworks voronoi_prism_webgl`,
+    liquid_chrome_webgl molten_forge_webgl new_years_eve plasma_flow_webgpu rose_window_webgl tap_fireworks voronoi_prism_webgl`,
 };
 
 const LISTS = Object.entries(CATEGORIES).map(([name, files]) => [name, files.split(/\s+/)]);
