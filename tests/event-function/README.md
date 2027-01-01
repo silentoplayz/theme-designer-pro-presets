@@ -78,6 +78,8 @@ They cover how a theme reaches each page:
 - the Themes widget: there for every user only while its valve, personal themes and community themes are on, removed and back with the function, a click changing the person's own theme alone, **Undo** bringing back what was there before and taking a new theme out of the gallery again, a theme in the gallery not coming twice, no answer to any other page that asks, and no widget, with everything else working, on Open WebUI 0.14.0
 - a theme file keeping every setting through the Studio and the designer: every gallery theme and the [theme format](../../schemas/theme-format.md)'s fixtures go through the Studio's Download button and the designer's import and export, and must come out as the other side wrote them
 - an animation picked in the Studio starting in the app only, also from a shared link or in a theme that began as a gallery theme, and one that came with a gallery theme or a file staying where that has it
+- on a phone: a dialog inside the screen at 360 and 390 wide, no tips for a finger, buttons large enough to hit, and the field typed in staying in sight when the keyboard comes and goes
+- the designer by keyboard and for screen readers: the focus after a search, a filter, the last Undo and a check for updates, the looks of Surfaces by the arrows, and what the pads, a search and a delete say
 
 The themes they save are markers, not palettes: each CSS section sets one custom property on `<html>` (`--tdp-vars`, `--tdp-structural`, `--tdp-gradient`, `--tdp-custom`) to the theme's name, so a test reads exactly which parts of which theme reached a page.
 
