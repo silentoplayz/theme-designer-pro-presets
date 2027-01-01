@@ -21,13 +21,13 @@ const COLOR_RED    = '#f0604a';  // lanterns
 const COLOR_CYAN   = '#62d5dc';  // the cool light
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 let canvas, ctx, w = 0, h = 0, dpr = 1, reduced = false, theme = null, dark = true;

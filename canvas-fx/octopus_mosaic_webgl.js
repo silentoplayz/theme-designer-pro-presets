@@ -23,13 +23,13 @@ const COLOR_CORAL  = '#f4775f';  // the octopus
 const COLOR_SEA    = '#45cdc6';  // the dolphins and the waves
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
 const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 let{floor:$U,round:$u,max,min,abs,sin,cos,hypot:$E,atan2,pow,exp,random:$P,PI}=Math,_v=130000,$8=Float32Array,$Q=64,_V=128,_4=192,$V=32,$t=16,$g,gl,w=0,h=0,dpr=1,U=1,X=0,Y=0,_b=0,_c=0,$w=false,theme=null,dark=true,state='idle',$G=0,$W=0,_w=0,$z=-1,_i=0,_j=0,$D=0,$M=20,$X=-.2,$Y=.1,_k=-.2,_l=.1,$A=3,$a,$Z=1,$B=0,$j=0,$s=0,$0=-1,$R=new $8(_v*8),$n=new Uint8Array(_v*8),
 $o=(v,a,b)=>max(a,min(b,v)),$H=(a,b,x)=>{let k=$o((x-a)/(b-a),0,1);return k*k*(3-2*k)},_m=s=>{let n=parseInt(String(s).slice(1,7),16)||0;return[n>>16&255,n>>8&255,n&255]},_P=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],$d=s=>s.split(' ').map(_m),$f=()=>($Z=$Z*16807%2147483647)/2147483647,$c=(l,t)=>l[$o($U(t*l.length+($f()-.5)*.9),0,l.length-1)],$m=l=>$c(l,$f()),$k=(l,t)=>{let f=$o(t,0,1)*(l.length-1),i=min(l.length-2,$U(f));return l[i]+(l[i+1]-l[i])*$H(0,1,f-i)},

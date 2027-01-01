@@ -133,9 +133,9 @@ function checkCanvasScript(content, report) {
       warn("doesn't follow the chat column (no layout case)");
     }
     // In Widescreen Mode a calm middle is a band down the page, so it waits behind a switch
-    const calm = /^\s*const\s+CALM_CHAT\s*=\s*(\w+)/m.exec(code);
-    if (calm && calm[1] !== 'false') fail('CALM_CHAT has to start as false: whoever wants the scene to fade behind the chat turns it on');
-    if (!calm && /^\s*const\s+(?:CENTER|TEXT)_CALM\s*=/m.test(code)) warn('its calm behind the chat never shows: that takes a switch named CALM_CHAT');
+    // and so does everything else that helps with reading
+    for (const [, name] of code.matchAll(/^\s*const\s+(CALM_CHAT|TEXT_EDGE|ANSWER_BAND|DIM_PAGES|DIM_SETTINGS|HOME_PANELS|MENU_FADE|SOLID_FIELDS)\s*=\s*true\b/gm)) fail(`${name} has to start as false: whoever wants it turns it on`);
+    if (!/^\s*const\s+CALM_CHAT\s*=/m.test(code) && /^\s*const\s+(?:CENTER|TEXT)_CALM\s*=/m.test(code)) warn('its calm behind the chat never shows: that takes a switch named CALM_CHAT');
     if (code.includes("'lighter'") && !/\.dark\b/.test(code)) {
       warn("draws with 'lighter' without checking for a light theme");
     }

@@ -20,13 +20,13 @@ const TEXT_CALM = 1;  // how quiet it is behind the text, with Calm Chat on (0-1
 const FOLLOW_THEME = true;  // take the aurora's colors from the theme
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
 const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const{floor:e,round:t,max:o,min:l,abs:n,sin:c,cos:f,ceil:a,hypot:r,pow:s,atan2:i,sqrt:d,PI:M}=Math,h=2*M;let m,u,Z,v,q,w,y=0,g=0,$=1,b=1,p=1,L=0,R=0,E=0,Q=!1,T=!0,k='idle',C=0,A=0,S=0,I=-1,O=20,P=-1,D=-1,V=0,x=-9,H=52,F=1;const G=(e,t,n)=>o(t,l(n,e)),B=(e,t,o)=>{const l=G((o-e)/(t-e),0,1);return l*l*(3-2*l)},U=e=>{if(e.map)return e;const t=parseInt(e.slice(1,7),16)||0;return[t>>16&255,t>>8&255,255&t]},W=(e,t,o)=>e.map((e,l)=>e+(t[l]-e)*o),_=(e,o)=>`rgba(${e.map(t).join()},${o})`,N=()=>(F=16807*F%2147483647)/2147483647,J=(e,t)=>{let o=Math.imul(e,374761393)^Math.imul(t,668265263);return o=Math.imul(o^o>>>13,1274126177),((o^o>>>16)>>>0)/4294967296},Y=(t,o)=>{const l=e(t),n=t-l,c=n*n*(3-2*n);return J(l,o)*(1-c)+J(l+1,o)*c},K=(t,o,l)=>{const n=e(o),c=o-n,f=c*c*(3-2*c);return Y(t,l+31*n)*(1-f)+Y(t,l+31*n+31)*f},j=(e,t)=>{const l=new OffscreenCanvas(o(1,a(e)),o(1,a(t)))

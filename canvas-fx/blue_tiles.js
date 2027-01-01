@@ -23,13 +23,13 @@ const COLOR_PURPLE = '#7b4a8f';  // the purple paint
 const COLOR_YELLOW = '#c98a1a';  // the yellow paint
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const $0="globalCompositeOperation",$1="globalAlpha",$2="drawImage",$3="fillStyle",$4="strokeStyle",$5="lineWidth",$6="fillRect",$7="setTransform",$8="getContext",$9="length",$10="width",$11="height",$12="beginPath",$13="clearRect",$14="createRadialGradient",$15="translate",$16="restore",$17="moveTo",$18="createLinearGradient";const{floor:o,round:O,max:t,min:n,abs:c,sin:s,cos:S,ceil:e,sqrt:P,PI:r}=Math;let U,f,K,i,Y,I,_,Q,l,W,N,G,a,M,E,u,R,F=0,T=0,A=1,C=0,V=0,L=7,d=null,m=null,H=!0,J=!1,k=100,y=0,g=0,X=0,D=0,w=1,Z=[],b=0,q=0,B=!0,h=null,$=null,v=[],p=[],x=[],z=-1,j=0,oo=null,Oo=!1,to=null,no=0,co="idle",so=0,So=0,eo=-1,Po=0,ro=14,Uo=0,fo=[],Ko=[],io=[],Yo=[0,0,0],Io=0,_o=1e9

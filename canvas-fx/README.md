@@ -28,7 +28,9 @@ A theme's CSS can go by the script's switches. While a script with `const ANSWER
 | `SOLID_FIELDS` | solid plates behind fields, tags and boxes |
 | `CALM_CHAT` | the scene fades behind the chat, as strongly as the script's `CENTER_CALM` or `TEXT_CALM` says |
 
-The script does the last one itself, without the theme. It starts off in every script: in Widescreen Mode, where messages fill the page, a calm middle is a band through the picture.
+The script does the last one itself, without the theme.
+
+All eight start as `false` in every script, and `scripts/checks.js` keeps it that way: people see the picture as it is, and turn on what helps them read. In Widescreen Mode, where messages fill the page, a calm middle is a band through it.
 
 
 ## What a script receives

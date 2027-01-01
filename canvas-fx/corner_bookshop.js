@@ -22,13 +22,13 @@ const COLOR_B      = '#f0785a';  // the book that slides out, and the rug
 const COLOR_C      = '#7fbdf5';  // light of the window
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const{floor:t,round:f,max:o,min:c,abs:e,sin:n,cos:r,ceil:s,hypot:a,pow:l,exp:i,PI:u}=Math,d=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let b,w,h,p,E,M,m,x,y,R,O,k,A,F,L=0,I=0,_=1,S=4,X=0,g=0,C=4,Y=0,v=0,T=0,U=0,W=null,P=1,V="idle",H=0,N={},q={},B=[],D=[],G=.7,K=0,z=0,j=1,J=0,Q=0,Z=0,$=5,tt=-1,ft=0,ot=0,ct=-1,et=-1,nt=-1,rt=14,st=-1,at=22,lt=0;const it=(t,f,e)=>o(f,c(e,t)),ut=(t,f,o)=>{

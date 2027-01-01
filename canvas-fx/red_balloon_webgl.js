@@ -19,13 +19,13 @@ const MAX_FPS = 30; // pictures a second (10-60)
 const RENDER_SCALE = 1; // sharpness (0.5-1)
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────── */
 
 let $0="length",$1="fillStyle",$2="addColorStop",$3="fillRect",$4="left",$5="useProgram",$6="texParameteri",$7="bindFramebuffer",$8="framebufferTexture2D",$9="deleteTexture",$10="width",$11="height",$12="uniform4f",$13="uniform4i",$14="drawArraysInstanced",$15="isContextLost",$16="clearBufferfv",$17="drawArrays",$18="reducedMotion",$19="addEventListener";let n=n=>{for(let o of'øn2*wd*ж,c\nöln,wd,th,\nõin(\nôc.a\nóns(p/1\nòin ~q;εA,B\nñfloat(\nð0,1)\nï=v4(\nî,1.\ní.x-\nì.w)\në.x,\nêv3 \néC,px/X.x/σ)\nèα0)ρcα1)ρh;\nç*=1.-\næed(sp\nå5,.\nä.x*\nãv4 \nâZ[0]\náhc(i\nà*ν-.\nя=J-t.y,t.x);\nю=fract(\nэ.a,.01)\nы,0))\nщint \nш.xy\nчweave(px\nцc=Wc,\nфclamp(\nу)*.\nт*1.\nп));\nнv3(.\nмS_(.\nлminν,\nкt*ln*.4\nйp.x*.00\nи0.)\nзuχi)*7919u\nж.5)\nд(~p){v4 c#C,p/σ);@ \nг.y*\nвt=Jcos(an),sin(an));\nб;flat \nаU_ v4 \nωmax(\nψJr(),r())\nχint(\nφ.xyz\nτ,clamp(i,μ0),μX.xy)-1),0)\nσR.zw\nρout v4 \nπ0.,\nξgl_VertexID\nν(1.\nμivec2(\nλdot(c,v3(.\nκ*2.-1.\nθ*S_(\nη;if(\nζgl_InstanceID\nεU_ sampler2D \nδ(r()-.5)*\nγdistance(C4(sp\nβvoid main(){\nα;layout(location=\n!;gl_Position=v4(\n~v2 \n#=texture(\n@return\n"F_ \nWmix(\nJv2('.split("\n"))n=n.split(o[0]).join(o.slice(1));return"#version 300 es\nprecision highp float;precision highp int;\n#define S_ smoothstep\n#define X_ texelFetch\n#define U_ uniform\n#define v2 vec2\n#define v3 vec3\n#define v4 vec4\n#define F_ float\n"+n},{floor:o,round:t,ceil:s,max:c,min:e,abs:r,sin:i,cos:l,hypot:a,atan2:f,sqrt:u,exp:p,PI:d}=Math,y=2*d;let x=1300;let w=(n,o,t)=>e(t,c(o,n)),h=(n,o,t)=>{let s=w((t-n)/(o-n),0,1);return s*s*(3-2*s)},v=(n,o,t)=>n+(o-n)*t,m=n=>[0,2,4].map(o=>parseInt(n.substr(o,2),16)),g=(n,o=1)=>`rgba(${n.map(t)},${o})`,k={},b=(n,t)=>{let s=k[n]||(k[n]=n.match(/.{4}/g).map(n=>[...atob(n)].map(n=>n.charCodeAt()))),r=w(t,0,1)*(s[$0]-1),i=e(c(0,s[$0]-2),o(r));return s[i].map((n,o)=>v(n,(s[i+1]||s[i])[o],r-i))},J=(n,o=0,t=1)=>g(b(n,o),t);let z=1;let q=()=>(z=16807*z%2147483647)/2147483647,A=n=>2*(q()-.5)*n,W=(n,t)=>{let s=43758.5453*i(127.1*n+311.7*t);return s-o(s)},Y=(n,t=0)=>{let s=o(n),c=o(t),e=h(0,1,n-s),r=h(0,1,t-c);return v(v(W(s,c),W(s+1,c),e),v(W(s,c+1),W(s+1,c+1),e),r)},_=(n,o,t=1)=>g([127*l(2*n)+128,127*i(2*n)+128,255*o],t);function E(n,o,t){n.beginPath();for(let t of o.map?o:o.split(" ").map(n=>n.split(",")))n.lineTo(...t);n[$1]=t,n.fill()}

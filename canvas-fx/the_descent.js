@@ -21,13 +21,13 @@ const SUB_COLOR     = '#ffcb2e';  // the submarine
 const FIN_COLOR     = '#f0553a';  // its fins and propeller
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text haze says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────── */
 
 const{abs:f,ceil:t,cos:c,floor:o,hypot:n,max:e,min:a,PI:r,round:s,sin:L,sqrt:M}=Math,l=(f,t,c)=>e(t,a(c,f)),d=(f,t,c)=>{const o=l((c-f)/(t-f),0,1);return o*o*(3-2*o)},b=f=>{const t=parseInt(f.slice(1,7),16);return[t>>16&255,t>>8&255,255&t]

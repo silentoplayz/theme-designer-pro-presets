@@ -36,7 +36,7 @@ const SHOW_GRID    = true;   // the original's faint character grid
 const FILL_SIDEBAR = true;   // paint the strip under the sidebar in the original's sidebar colour
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
 const DIM_SETTINGS = false; // dim the scene while Settings are open

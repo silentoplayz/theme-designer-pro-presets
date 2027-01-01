@@ -21,13 +21,13 @@ const COLOR_A      = '#ffa04a';  // stripes and warm light
 const COLOR_B      = '#5fdfe4';  // cool eyes
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
 const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const $0="globalCompositeOperation",$1="globalAlpha",$2="drawImage",$3="fillStyle",$4="strokeStyle",$5="lineWidth",$6="fillRect",$7="addColorStop",$8="setTransform",$9="createLinearGradient",$10="beginPath",$11="translate",$12="restore",$13="canvas";const{max:n,min:e,sin:c,cos:t,round:o,ceil:f,PI:r,hypot:a,floor:E,exp:A,random:s}=Math,i=2*r,Q=()=>performance.now();let U,R,K,P,l=0,u=0,D=0,L=!1,I=null,M=!0,B=null,N=0,d=0,k=1,b=1,S=1,J=1,y=0,w=0,m=null,$=!1,V=!0,g={};const W=()=>[N,d,k,b,S,K,J,y,w,m,P,$,V,g],Z=n=>{[N,d,k,b,S,K,J,y,w,m,P,$,V,g]=n};let C=null,p=null,q=!1,Y=null,G=0,_=!1,F="idle",T=0,O=0,x=0,h=0,H=0,X=9,v=3,z=9,j=8,nn=-1e4,en=0,cn=9,tn=0,on=0,fn=4,rn=-1,an=0,En=0;const An=(c,t,o)=>n(t,e(o,c)),sn=(n,e,c)=>{const t=An((c-n)/(e-n),0,1);return t*t*(3-2*t)},Qn=n=>{const e=parseInt((n+"").slice(1,7),16)||0;return[e>>16&255,e>>8&255,255&e]},Un=(n,e,c)=>n.map((n,t)=>n+(e[t]-n)*c),Rn=(n,e=1)=>`rgba(${n.map(o)},${e})`,Kn=n=>()=>(n=16807*n%2147483647)/2147483647,Pn=[255,255,255];function ln(c,t,o){const f=n(...c),r=e(...c),a=f-r||1;return c.map(n=>255*An(o+((n-r)/a-.5)*t,0,1))}const un=(e,c)=>new OffscreenCanvas(n(1,f(e)),n(1,f(c))).getContext("2d"),Dn=n=>n instanceof Path2D?n:new Path2D(n),Ln=(n,e,c,t,o)=>{const f=new Path2D;return f.roundRect(n,e,c,t,o),{p:f,x:n,y:e,w:c,h:t}},In=(n,e,c,t=c)=>{const o=new Path2D;return o.ellipse(n,e,c,t,0,0,i),{p:o,x:n-c,y:e-t,w:2*c,h:2*t}},Mn=c=>{const t=c.match(/-?[\d.]+/g).map(Number),o=t.filter((n,e)=>e%2<1),f=t.filter((n,e)=>e%2),r=e(...o),a=e(...f);return{p:Dn(c),x:r,y:a,w:n(...o)-r,h:n(...f)-a}},Bn=(n,e,c)=>{K[$3]=Rn(e,c),K.fill(n.p||n)};function Nn(n,e,c,t,o,f=0,r=e,a=c){const E=n.createRadialGradient(r,a,f,e,c,t);return o.forEach(n=>E[$7](n[0],Rn(n[1],n[2]))),n[$3]=E,E}function dn(n,e,c,t=0,o=0,f){K.save(),f&&K.clip(n.p),K.shadowColor=e,K.shadowBlur=c*S,K.shadowOffsetX=9e3+t*S,K.shadowOffsetY=o*S;const r=K.getTransform();r.e-=9e3,K[$8](r);const a=new Path2D(n.p);f&&a.rect(n.x-99,n.y-99,n.w+198,n.h+198),K[$3]="#000",K.fill(a,"evenodd"),K[$12]()}function kn(o,f,r="f",a={}){const A=e(o.w,o.h),s=Un(f,P.v,.45),Q=Un(f,P.x,.55),U=Un(f,P.x,.8),R=void 0===a.cast?16:a.cast;let l

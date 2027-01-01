@@ -20,13 +20,13 @@ const MAX_FPS      = 30;    // most pictures a second (10-60)
 const RENDER_SCALE = 1;     // sharpness; lower costs less (0.5-1)
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const $0="getProgramParameter",$1="bindVertexArray",$2="texParameteri",$3="createTexture",$4="bindTexture",$5="bindFramebuffer",$6="useProgram",$7="uniform4f",$8="uniform3f",$9="isContextLost",$10="uniform3fv",$11="addEventListener";const c="#version 300 es\nprecision highp float;\n#define S smoothstep\n#define U uniform\n",{floor:e,round:t,max:o,min:n,abs:f,sin:r,cos:s,hypot:a,atan2:l,sqrt:i,exp:d,PI:u}=Math,y=800,x=2*u;let v,b,m,w,p,g=0,S=0,z=1,B=1,A=1,D=1,E=null,k=!0,h=!1,I=1,q=!1,C=0,_=0,L=0,R=5,T=5,W=5,U=0,P=0,V=0,F=-1e4,X=0,K="idle",M=0,N=20,Y=-1,G=0,O=0,j={},Z={},H=-1e4,J=-1e4,Q=0,$=null,cc=0;const ec=[],tc=[],oc={x:0,y:0,to:0,e:0};let nc=[];const fc=(c,e,t)=>o(e,n(t,c)),rc=(c,e,t)=>{const o=fc((t-c)/(e-c),0,1);return o*o*(3-2*o)},sc=c=>{const e=parseInt(c,16);return[e>>16&255,e>>8&255,255&e]},ac=c=>c.match(/.{6}/g).map(sc),lc=(c,e,t)=>[c[0]+(e[0]-c[0])*t,c[1]+(e[1]-c[1])*t,c[2]+(e[2]-c[2])*t],ic=(c,t)=>{const o=fc(t,0,1)*(c.length-1),f=n(c.length-2,e(o));return lc(c[f],c[f+1],o-f)},dc=()=>(I=16807*I%2147483647)/2147483647,uc=c=>2*(dc()-.5)*c,yc=(c,e)=>(fc(t(c[0]),0,255)|fc(t(c[1]),0,255)<<8|fc(t(c[2]),0,255)<<16|fc(t(255*e),0,255)<<24)>>>0,xc=(c,t)=>{const o=43758.5453*r(127.1*c+311.7*t);return o-e(o)},vc=(c,t)=>{const o=e(c),n=e(t),f=rc(0,1,c-o),r=rc(0,1,t-n),s=xc(o,n),a=xc(o,n+1);return(s+(xc(o+1,n)-s)*f)*(1-r)+(a+(xc(o+1,n+1)-a)*f)*r

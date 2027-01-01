@@ -23,13 +23,13 @@ const COLOR_B      = '#f2b13c';  // the second color
 const COLOR_C      = '#2fa5b8';  // the third color
 // ── Easier reading, with the theme of the same name ──
 const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
-const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
-const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
-const DIM_SETTINGS = true;  // dim the scene while Settings are open
-const HOME_PANELS  = true;  // panels behind what is on the start page
-const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
-const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const f=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],{floor:t,round:e,max:o,min:c,abs:a,sin:n,cos:l,ceil:r,hypot:s,pow:i,exp:d,sqrt:h,PI:u}=Math;let b,g,E,p,I,L,m=0,P=0,w=1,X=0,S=0,A=1,y=0,M=0,R=0,_=!1,k=null,O=!0,W=[],D=[],C=[],T=[],z=[],F=[],H=[],V=0,q=!1,v="idle",x=0,U=0,Y=0,B=-1,G=!1,N=0,K=45,Z=-1,j=-1,J=20,Q=0,$=0,ff=0,tf=0,ef=0

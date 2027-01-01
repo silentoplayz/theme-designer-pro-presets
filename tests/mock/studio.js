@@ -13,13 +13,16 @@ const hint = (t) => t.page.evaluate(() => { const n = document.getElementById('p
 const has = (what, text, part) => { if (!text.includes(part)) throw new Error(`${what} says "${text}", without "${part}"`); };
 
 module.exports = {
-  async 'a scene is dimmed on the Library until the switch for it is off, and its letters get an edge then'(t) {
+  async 'a scene is bright on the Library until the switch that dims it is on, and its letters have an edge only while the scene is bright and the switch for that is on'(t) {
     await start(t, 'savanna.json');
     const look = async () => { const frame = await t.mock(); await frame.evaluate(() => { if (!document.querySelector('#workspace-layout, .h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty))') || document.querySelector('#messages-container')) window.__tdpPages.open('library'); }); return frame.evaluate(() => { const all = [...document.querySelectorAll('.h-full.min-h-0.min-w-0.overflow-auto, #workspace-layout')].map((e) => getComputedStyle(e)); return [all.some((s) => s.backgroundColor !== 'rgba(0, 0, 0, 0)'), all.some((s) => s.textShadow !== 'none')]; }); };
     const until = (what, want) => t.until(what, async () => { const got = JSON.stringify(await look()); return got === JSON.stringify(want) || got; });
+    const press = (key) => t.page.locator(`#fx-settings-body [data-key="${key}"]`).evaluate((e) => e.click());
+    await until('bright', [false, false]);
+    await press('TEXT_EDGE');
+    await until('an edge', [false, true]);
+    await press('DIM_PAGES');
     await until('dimmed', [true, false]);
-    await t.page.locator('#fx-settings-body [data-key="DIM_PAGES"]').evaluate((e) => e.click());
-    await until('bright', [false, true]);
   },
   async 'every theme with an animation has the seven switches for easier reading under one heading, and above them, off, the one that fades the scene behind the chat'(t) {
     const KEYS = ['TEXT_EDGE', 'ANSWER_BAND', 'DIM_PAGES', 'DIM_SETTINGS', 'HOME_PANELS', 'MENU_FADE', 'SOLID_FIELDS'];
@@ -27,6 +30,7 @@ module.exports = {
       await start(t, file);
       t.is(file, await t.page.evaluate((keys) => keys.filter((k) => document.querySelector(`#fx-settings-body [data-key="${k}"]`)), KEYS), KEYS);
       t.is(`the heading in ${file}`, (await t.page.textContent('#fx-settings-body')).includes('Easier reading'), true);
+      t.is(`on in ${file}`, await t.page.evaluate((keys) => keys.filter((k) => document.querySelector(`#fx-settings-body [data-key="${k}"]`).checked), KEYS), []);
       // Terraces has nothing that fades
       t.is(`Calm Chat in ${file}`, await t.page.evaluate(() => [...document.querySelectorAll('#fx-settings-body [data-key="CALM_CHAT"]')].map((e) => e.type === 'checkbox' ? e.checked : e.getAttribute('aria-checked') || e.outerHTML.slice(0, 200))), file === 'terraces.json' ? [] : [false]);
     }
@@ -35,12 +39,26 @@ module.exports = {
     await start(t, 'savanna.json');
     const look = async () => (await t.mock()).evaluate(() => { const e = document.querySelector('.message-listitem.max-w-full:not(:has(.user-message))'), { backgroundColor, textShadow } = getComputedStyle(e); return [backgroundColor !== 'rgba(0, 0, 0, 0)', textShadow !== 'none']; });
     const until = (what, want) => t.until(what, async () => { const got = JSON.stringify(await look()); return got === JSON.stringify(want) || got; });
-    await until('no band, and letters with an edge', [false, true]);
+    await until('no band and no edge', [false, false]);
+    await t.page.locator('#fx-settings-body [data-key="TEXT_EDGE"]').evaluate((e) => e.click());
+    await until('letters with an edge', [false, true]);
     const band = t.page.locator('#fx-settings-body [data-key="ANSWER_BAND"]');
     await band.evaluate((e) => e.click());
     await until('a band', [true, false]);
     await band.evaluate((e) => e.click());
     await until('no band again', [false, true]);
+  },
+  async 'the start page has no panels and no edges around letters until their switches are on, and never both'(t) {
+    await start(t, 'savanna.json');
+    await (await t.mock()).evaluate(() => window.__tdpOpenChat('new'));
+    const look = async () => (await t.mock()).evaluate(() => { const e = document.querySelector('[role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])'); return e ? [getComputedStyle(e, '::before').content !== 'none', getComputedStyle(e).textShadow !== 'none'] : 'no start page'; });
+    const until = (what, want) => t.until(what, async () => { const got = JSON.stringify(await look()); return got === JSON.stringify(want) || got; });
+    const press = (key) => t.page.locator(`#fx-settings-body [data-key="${key}"]`).evaluate((e) => e.click());
+    await until('neither', [false, false]);
+    await press('TEXT_EDGE');
+    await until('edges', [false, true]);
+    await press('HOME_PANELS');
+    await until('panels', [true, false]);
   },
   async 'the list of themes opens where the chosen one is, finds a name by its letters, and stays in the window'(t) {
     const p = t.page, list = p.locator('.select-list');
