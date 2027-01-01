@@ -70,6 +70,7 @@ They cover how a theme reaches each page:
 - a change the server refuses kept like one that failed to get there: as a draft, or behind **Retry** in a personal designer, also through a reload. A designer whose own first save is refused only says so
 - a gallery change the server didn't take going out again with **Discard** and **Use instance theme**, staying through a Global Reset, and named on the next page when it is lost, and the browser asking before one that was refused is left
 - a draft with room for the theme alone coming back after a reload, and one too large for the browser saying so and asking before it is left
+- the live theme linked to no other gallery theme after the gallery changed under a draft that is discarded or published
 - an update asking before it replaces accents changed since, and leaving a mode alone that got its palette from another mode
 - themes from several cards in one chat undone one by one, also the same theme for Dark and then for Light
 - a designer that missed a save while another worker couldn't tell it, reloading for the next one that opens, and only then

@@ -21817,7 +21817,8 @@ const Sync = (() => {
     function hasPaletteOf(ref, mode, data) {
         const theme = ref?.type === 'snapshot' && Library.themes[ref.id];
         if (!theme) return false;
-        const accents = Object.fromEntries([...Format.ACCENT_FIELDS.map(({ key }) => key), 'accentsInApp'].map((key) => [key, data[key]]));
+        const full = Format.fullMode(data);  // a saved one can lack its accents
+        const accents = Object.fromEntries([...Format.ACCENT_FIELDS.map(({ key }) => key), 'accentsInApp'].map((key) => [key, full[key]]));
         return !Format.differences({ ...Format.modeIn(theme, mode), ...accents }, data).includes('palette');
     }
 
@@ -22040,7 +22041,7 @@ const Sync = (() => {
         $('confirm-sync-btn').addEventListener('click', applyTicked);
     }
 
-    return { start, show, sayDirection, sourceFor, copy, unlike, wholeTheme };
+    return { start, show, sayDirection, sourceFor, copy, unlike, wholeTheme, hasPaletteOf };
 })();
 """
 
@@ -23733,9 +23734,12 @@ function opened(saved) {
     const { _activeThemeRef, _activeCanvasRef, _activeCssRef, _activeGradientRef, _hiddenBackgrounds, ...theme } = saved || {};
     const none = Theme.NO_REFS.theme;
     const modes = saved ? Format.savedModes(theme) : Reset.freshModes();
+    // A link is a place in the gallery, and that can change without the theme that
+    // is saved, as while a draft is open. One to another theme would bring in its updates
+    const links = Object.entries(_activeThemeRef || none).map(([mode, ref]) => [mode, modes[mode] && Sync.hasPaletteOf(ref, mode, modes[mode]) ? ref : null]);
     return {
         modes: CONFIG.authPageTheming ? modes : withoutSignIn(modes),
-        refs: { theme: _activeThemeRef || none, canvas: _activeCanvasRef || none, css: _activeCssRef || none, gradient: _activeGradientRef || none },
+        refs: { theme: Object.fromEntries(links), canvas: _activeCanvasRef || none, css: _activeCssRef || none, gradient: _activeGradientRef || none },
         backgrounds: Format.backgrounds(_hiddenBackgrounds, { personal: CONFIG.personal, base: CONFIG.base }),
     };
 }
