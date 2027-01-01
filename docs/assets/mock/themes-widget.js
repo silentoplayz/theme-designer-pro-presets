@@ -126,8 +126,9 @@ window.TDPMock.add({
     // What is on is marked, and said beside the title
     function say() {
       views.forEach((view) => {
-        if (!view.isConnected) { if (view.wasHere) views.delete(view); return; }
-        view.wasHere = true;
+        // One that was just filled is marked too, before it is on the page
+        if (view.isConnected) view.wasHere = true;
+        else if (view.wasHere) { views.delete(view); return; }
         view.querySelectorAll('.tg-card').forEach((card) => {
           card.setAttribute('aria-pressed', String(card.dataset.theme === now.theme));
           card.toggleAttribute('aria-busy', false);

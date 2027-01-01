@@ -120,8 +120,8 @@ module.exports = {
     await t.page.goto(new URL('../', base).href);
     await t.page.waitForSelector('#rail-list .wear[aria-pressed="true"]');
     let frame = await home(t);
-    // The preview stands before the page's first theme is there
-    await t.until('the first theme', async () => !!(await worn(frame = await t.mock())) || 'none yet');
+    // The preview stands before the page's first theme is there, and opens its chat again with it
+    await t.until('the first theme', async () => !!(await worn(frame = await home(t))) || 'none yet');
     const before = await worn(frame), other = before === 'amethyst.json' ? 'amber_command_1979.json' : 'amethyst.json';
     // The page scales the frame down, where a real click misses
     const press = (at) => frame.evaluate((one) => document.querySelector(one).click(), at);

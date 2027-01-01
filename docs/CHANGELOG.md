@@ -32,6 +32,7 @@ Fixed:
 
 - **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.
 - **The whole preview on Home fits on the screen,** sliders included.
+- **The Themes widget in the preview** marks the theme that is on as soon as you open the start page.
 - **A link to a section of Home,** such as **Get it**, stopped too early in Chrome when it came from another page.
 - **Home is lighter on slow computers.** Animations out of sight hold still, and a computer that still can't keep up gets fewer pictures of them, then a still one.
 - **Your name and picture** at the bottom of the preview's sidebar could vanish in Firefox while the pointer was on them.
