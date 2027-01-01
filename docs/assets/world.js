@@ -31,11 +31,43 @@
     return sum / (data.length / 4) / 255;
   }
 
+  // ---- How much this computer can take ----
+
+  // 0: everything. 1: fewer pictures of the animations, the preview doesn't lean back
+  // and the wall keeps still. 2: what is behind the page keeps still too, and the preview has no blur. It goes up when pictures have come late for
+  // a while, and never back down, so that nothing changes to and fro
+  const LATE = 40, MUCH = 1200;  // milliseconds: one that is late, and how many of them are too many
+  let level = 0, late = 0, before = 0, measuring = false, from = Infinity, until = 0;
+  let moving = () => false;
+  function measure(t) {
+    const took = t - before;
+    before = t;
+    // A longer gap is a tab that was away, and right after a change everybody is late
+    if (t > from && took < 1000) late = took > LATE ? late + Math.min(took, 250) : Math.max(0, late - 2 * took);
+    if (late > MUCH) {
+      level++;
+      late = 0;
+      wait(1000);
+      document.documentElement.dataset.slow = level;
+      document.dispatchEvent(new CustomEvent('tdp-slow', { detail: level }));
+    }
+    measuring = level < 2 && !document.hidden && (t < until || moving());
+    if (measuring) requestAnimationFrame(measure);
+  }
+  function watch() {
+    if (measuring || level > 1) return;
+    measuring = true;
+    before = performance.now();
+    requestAnimationFrame(measure);
+  }
+  function wait(ms) { from = performance.now() + ms; late = 0; }
+
   // `root` holds the layers, and `places` are the sections it is seen behind, each with its strength in data-world
   function create(root, places) {
     let now = null;      // { look, layer, frame }, what is on
     let token = 0;
-    let presence = 0, rest = null;
+    let presence = 0;
+    wait(5000);
 
     function themeOf(look) {
       const m = look.mode;
@@ -50,14 +82,26 @@
 
     function start(it) {
       const { look, layer } = it;
-      if (it.frame || !look.script || !E.supportsFx) return Promise.resolve();
+      if (it.frame) { pace(it); return Promise.resolve(); }
+      if (!look.script || !E.supportsFx) return Promise.resolve();
       it.frame = E.mountEngineFrame(layer, look.script, { strength: 1, theme: themeOf(look), column: column() });
       it.frame.setAttribute('title', 'The animation behind this page');
       it.frame.setAttribute('aria-hidden', 'true');
+      it.frame.addEventListener('load', () => pace(it), { once: true });
       // Time for its first pictures, so that no empty page spreads
       return new Promise((go) => { it.frame.addEventListener('load', () => setTimeout(go, 260), { once: true }); setTimeout(go, 1500); });
     }
+    // Out of sight it holds its picture, and on a slow computer it draws less often
+    const pace = (it) => {
+      if (!it || !it.frame || !it.frame.contentWindow) return;
+      const gap = presence > 0 ? [0, 50, -1][level] : -1;
+      it.layer.toggleAttribute('data-still', gap < 0);
+      it.frame.contentWindow.postMessage({ __tdpEngine: true, message: { type: 'pace', gap } }, '*');
+    };
     function stop(it) { if (it && it.frame) { it.frame.remove(); it.frame = null; } }
+
+    moving = () => !!(now && now.frame && presence > 0);
+    document.addEventListener('tdp-slow', () => pace(now));
 
     const canShow = () => !UI.reducedMotion.matches && !document.hidden;
 
@@ -80,6 +124,8 @@
       if (mine !== token) { layer.remove(); return; }
       now = it;
       begin();
+      wait(2500);
+      watch();
       layer.style.visibility = '';
       root.classList.toggle('is-on', !!(look.script || look.gradient));
       const end = () => { if (old) { stop(old); old.layer.remove(); } };
@@ -112,7 +158,7 @@
 
     // Strong behind the top of the page, the wall and the end, and gone in between, where there is much to read
     function look() {
-      const high = innerHeight;
+      const was = presence, high = innerHeight;
       let most = 0;
       for (const place of places) {
         const { top, bottom } = place.getBoundingClientRect(), seen = Math.min(bottom, high) - Math.max(top, 0);
@@ -120,12 +166,9 @@
       }
       if (Math.abs(most - presence) < 0.004 && most !== 0 && presence !== 0) return;
       presence = most;
-      root.style.opacity = most.toFixed(3);
-      if (most > 0) {
-        clearTimeout(rest);
-        rest = null;
-        if (now && canShow()) start(now);
-      } else if (!rest) rest = setTimeout(() => { rest = null; stop(now); }, 800);
+      root.style.setProperty('--seen', most.toFixed(3));
+      root.classList.toggle('is-away', !most);
+      if (!most !== !was && now && canShow()) start(now);
     }
 
     // The pointer plays with the scene, as in Open WebUI
@@ -138,10 +181,12 @@
     }, { passive: true });
     for (const [type, as] of [['pointerdown', 'mousedown'], ['pointerup', 'mouseup'], ['click', 'click']]) window.addEventListener(type, (e) => tell({ type: as, x: e.clientX, y: e.clientY }), { passive: true });
 
+    document.addEventListener('visibilitychange', () => { if (now && presence > 0 && canShow()) start(now); watch(); });
+
     let asked = false;
     const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; look(); }); } };
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask);
+    window.addEventListener('scroll', () => { until = performance.now() + 300; watch(); ask(); }, { passive: true });
+    window.addEventListener('resize', () => { wait(1000); ask(); });
     document.addEventListener('tdp-still', (e) => {
       if (e.detail) stop(now);
       else if (now && presence > 0) start(now);
@@ -152,5 +197,5 @@
     return { show, hide, recolor };
   }
 
-  window.TDPWorld = { create, hueOf };
+  window.TDPWorld = { create, hueOf, slow: () => level };
 })();

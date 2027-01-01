@@ -501,7 +501,7 @@ module.exports = {
   },
   async 'a theme is featured at the top, another on each visit and by its button, its animation runs there, rests behind the preview and stops when paused'(t) {
     const p = t.page, seen = [];
-    const at = () => p.evaluate(() => ({ name: document.getElementById('feature-name').textContent, runs: document.querySelectorAll('.world-layer iframe').length, layers: document.querySelectorAll('.world-layer').length, high: document.getElementById('stage').offsetHeight }));
+    const at = () => p.evaluate(() => ({ name: document.getElementById('feature-name').textContent, runs: document.querySelectorAll('.world-layer:not([data-still]) iframe').length, layers: document.querySelectorAll('.world-layer').length, high: document.getElementById('stage').offsetHeight }));
     const here = async (what) => { await t.until(what, async () => { const now = await at(); return now.name && now.name !== seen.at(-1) && now.runs === 1 && now.layers === 1 || JSON.stringify(now); }, 15000); seen.push((await at()).name); };
     await p.goto(new URL('../gallery/#gradients', p.url()).href);
     await here('the first');

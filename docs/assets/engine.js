@@ -222,6 +222,29 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
   // fallback here: on browsers without OffscreenCanvas the preview shows a
   // notice instead of executing gallery code in page scope.
 
+  // Put before a script, it sets how often the script draws. A message { type: 'pace', gap } has the
+  // milliseconds from one picture to the next: 0 draws every one, and -1 keeps the last. Then new colors
+  // or another size still draw for a moment. On one line, so that an error keeps its line number
+  const paced = (source) => `(${function () {
+    var frame = self.requestAnimationFrame.bind(self), runs = new Map(), id = 0, asked = false, gap = 0, last = 0, until = 0;
+    var ask = function () { if (!asked && runs.size && (gap >= 0 || performance.now() < until)) { asked = true; frame(tick); } };
+    var tick = function (t) {
+      asked = false;
+      if (gap > 0 && t - last < gap - 4 && performance.now() > until) { ask(); return; }
+      last = t;
+      var now = Array.from(runs.values());
+      runs.clear();
+      try { now.forEach(function (run) { run(t); }); } finally { ask(); }
+    };
+    self.requestAnimationFrame = function (run) { runs.set(++id, run); ask(); return id; };
+    self.cancelAnimationFrame = function (which) { runs.delete(which); };
+    self.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'pace') { gap = d.gap; e.stopImmediatePropagation(); } else if (/^(init|theme|resize|layout)$/.test(d.type)) until = performance.now() + (d.type === 'init' ? 1500 : 400);
+      ask();
+    });
+  }.toString().replace(/\s*\n\s*/g, ' ')})();${source}`;
+
   const supportsFx = typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.transferControlToOffscreen;
 
   // The same colors as CanvasContext.palette (theme_designer_pro_event.py). The mock's frame gets
@@ -293,7 +316,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     const lift = scene && scene.strength > 1 ? `<svg width="0" height="0" style="position:absolute"><filter id="lift" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="${Number(scene.strength)}"/></feComponentTransfer></filter></svg><style>canvas{filter:url(#lift)}</style>` : '';
     return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Canvas FX</title><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>${lift}<canvas id="c"></canvas>
 <script type="application/json" id="scene">${JSON.stringify(scene || null)}<\/script>
-<script type="application/json" id="src">${JSON.stringify(scriptText).replace(/</g, '\\u003c')}<\/script>
+<script type="application/json" id="src">${JSON.stringify(paced(scriptText)).replace(/</g, '\\u003c')}<\/script>
 <script>
 (function () {
   var canvas = document.getElementById('c'), worker = null, waiting = [], scene = JSON.parse(document.getElementById('scene').textContent), theme = scene && scene.theme;
@@ -464,6 +487,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     gradientCss,
     applyGradientToEl,
     supportsFx,
+    paced,
     buildCanvasTheme,
     startCanvasEngine,
     mountEngineFrame,

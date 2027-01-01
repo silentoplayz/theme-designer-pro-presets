@@ -204,4 +204,35 @@ module.exports = {
     await p.evaluate(() => document.querySelector('[data-motion]').click());
     await t.until('its animation again', async () => (await at()).runs || 'not yet');
   },
+  async 'on a computer that can\'t keep up, Home steps down in two steps and stays there, and themes still go on'(t) {
+    const p = t.page;
+    // How often the animation behind the page draws
+    await t.context.addInitScript(() => {
+      const Real = window.Worker;
+      window.Worker = function (...args) { const w = new Real(...args), post = w.postMessage.bind(w); w.postMessage = (m, ...rest) => { if (m && m.type === 'pace') window.__gap = m.gap; post(m, ...rest); }; return w; };
+    });
+    await p.goto(new URL('../', p.url()).href);
+    await p.waitForSelector('.world-layer iframe');
+    const gap = async () => (await (await p.$('.world-layer:last-child iframe')).contentFrame()).evaluate(() => window.__gap);
+    const slow = () => p.evaluate(() => document.documentElement.dataset.slow || '0');
+    await t.until('every picture', async () => (await gap()) === 0 || String(await gap()));
+    await p.evaluate(() => {
+      window.__steps = [];
+      document.addEventListener('tdp-slow', (e) => window.__steps.push(e.detail));
+      window.__busy = true;
+      (function work() { const end = performance.now() + 70; while (performance.now() < end); if (window.__busy) requestAnimationFrame(work); })();
+    });
+    await t.until('the second step', async () => (await slow()) === '2' || slow());
+    t.is('what is behind the page', await gap(), -1);
+    await p.evaluate(() => { window.__busy = false; });
+    await p.evaluate(() => document.querySelector('#wall-rows').scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await p.waitForTimeout(800);
+    const row = () => p.evaluate(() => document.querySelector('.wall-row').style.transform), before = await row();
+    await p.waitForTimeout(1200);
+    t.is('the wall stands still', await row(), before);
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
+    await t.until('Aurora', () => p.evaluate(() => document.getElementById('rail-now').textContent === 'Now on: Aurora' && document.querySelectorAll('.world-layer').length === 1 && !!document.querySelector('.world-layer iframe') || 'not yet'));
+    t.is('the steps', await p.evaluate(() => window.__steps), [1, 2]);
+  },
 };

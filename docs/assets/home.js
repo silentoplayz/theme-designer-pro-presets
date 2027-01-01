@@ -63,7 +63,6 @@
 
   let catalog = null;
   let mountToken = 0;
-  let onScreen = true;
   const viewport = $('demo-viewport');
   const world = World.create($('world'), document.querySelectorAll('[data-world]'));
   let from = null;  // where the last click was, for the next theme to spread from
@@ -209,24 +208,20 @@
     return m ? World.hueOf(m.accent) : null;
   }
 
-  function unmount() {
-    stage.clear();
-  }
-
   function pushVars() {
     stage.pushVars(E.themeVars(mode(), state.mode));
     world.recolor(worldColors());
   }
 
-  // Stop the animation while the demo is far off screen. It is ready again a screen before it's seen
+  let inView = true;
+  // Hold the animation while the demo is off screen
   new IntersectionObserver((entries) => {
-    const visible = entries[0].isIntersecting;
-    if (visible === onScreen) return;
-    onScreen = visible;
-    if (!state.bg.fx && !((state.bg === OWN || state.bg.own) && ownFx())) return;
-    if (visible) mount();
-    else { mountToken++; unmount(); }
-  }, { rootMargin: '100% 0px' }).observe(viewport);
+    inView = entries.at(-1).isIntersecting;
+    pace();
+  }).observe(viewport);
+  // Without its blur on a slow computer, unless somebody is choosing one in its Surfaces
+  const pace = () => stage.pace(inView ? [0, 50, 50][World.slow()] : -1, World.slow() > 1 && !state.surfaces);
+  document.addEventListener('tdp-slow', pace);
 
   // ---- Controls ----
 
@@ -365,13 +360,17 @@
     try {
       modes = await UI.fetchCached(item.importUrl, true);
     } catch (e) {
-      if (token === themeToken) stage.loadFailed();
+      if (token !== themeToken) return;
+      // The one it starts with: the preview is there without it
+      if (!state.theme) await mount();
+      stage.loadFailed();
       return;
     }
     if (token !== themeToken) return;
     state.theme = { file: item.file, modes };
     state.tuned = false;
     state.surfaces = state.look = null;
+    pace();
     state.bg = OWN;
     takeThemePalette(() => { waiting = { persist }; syncControls(); updateStudioLink(); });
     syncChips();
@@ -390,6 +389,7 @@
 
   function setSurfaces(change) {
     state.surfaces = Object.assign(Surfaces.read(mode()), change);
+    pace();
     updateStudioLink();
     stage.pushCss('theme-surfaces', Surfaces.css(mode(), state.mode));
   }
@@ -625,12 +625,10 @@
     const measure = () => rows.forEach((r) => { const half = (r.row.scrollWidth + 16) / 2; r.at *= half / r.half; r.half = half; place(r); });
     new ResizeObserver(measure).observe(wall);
 
-    let over = false, seen = false, last = 0, going = false, slow = 0;
-    const wanted = () => (seen && !over && slow < 40 && !wall.contains(document.activeElement) && !UI.reducedMotion.matches ? 1 : 0);
+    let over = false, seen = false, last = 0, going = false;
+    const wanted = () => (seen && !over && !World.slow() && !wall.contains(document.activeElement) && !UI.reducedMotion.matches ? 1 : 0);
     // It slows down under the pointer rather than stopping dead
     function glide(t) {
-      // On a computer that can't keep up, the wall stands still
-      slow = Math.max(0, slow + (t - last > 45 ? 1 : -0.5));
       const aim = wanted(), dt = Math.min(50, t - last || 16);
       last = t;
       let busy = false;
@@ -686,10 +684,11 @@
   let tilting = false;
   function tilt() {
     tilting = false;
-    const t = UI.reducedMotion.matches || innerWidth < 760 ? 0 : Math.max(0, Math.min(1, (shell.parentElement.getBoundingClientRect().top - innerHeight * 0.18) / (innerHeight * 0.7)));
+    const t = UI.reducedMotion.matches || World.slow() || innerWidth < 760 ? 0 : Math.max(0, Math.min(1, (shell.parentElement.getBoundingClientRect().top - innerHeight * 0.18) / (innerHeight * 0.7)));
     shell.style.transform = t > 0.001 ? `perspective(1800px) rotateX(${(t * 24).toFixed(2)}deg) scale(${(1 - t * 0.07).toFixed(4)})` : '';
   }
   window.addEventListener('scroll', () => { if (!tilting) { tilting = true; requestAnimationFrame(tilt); } }, { passive: true });
+  document.addEventListener('tdp-slow', tilt);
   tilt();
 
   UI.loadCatalog()

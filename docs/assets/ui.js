@@ -470,6 +470,8 @@
     let shown = '';  // the mode of the frame
     let ready = false, held = [], styles = {};  // what a frame is told before it listens waits for it
     const lists = () => designerLists(o.designer.catalog());
+    let gap = 0, plain = false;  // of its animation, see paced() in engine.js, and whether it goes without blur
+    const sendPace = () => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'pace', gap, plain }, '*'); } catch (e) {} };
     const tell = (data) => {
       if (!frame || !frame.contentWindow) return;
       try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer' }, data), '*'); } catch (e) {}
@@ -480,6 +482,7 @@
       if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.__tdpPreview) return;
       if (e.data.kind === 'ready') {
         ready = true;
+        if (gap || plain) sendPace();
         if (o.designer) tell({ lists: lists(), now: o.designer.now() });
         if (brand.src || brand.footers || brand.name) sendBrand();
         held.splice(0).forEach(tell);
@@ -532,6 +535,13 @@
         };
         window.addEventListener('message', onReady);
         timer = setTimeout(done, 5000);
+      },
+      // The milliseconds from one picture of its animation to the next, and -1 to hold it
+      pace(ms, noBlur = false) {
+        if (ms === gap && noBlur === plain) return;
+        gap = ms;
+        plain = noBlur;
+        if (ready) sendPace();
       },
       clear() {
         if (frame) frame.remove();

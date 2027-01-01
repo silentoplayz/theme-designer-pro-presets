@@ -485,16 +485,17 @@ p { text-wrap: pretty; }
   position: fixed;
   inset: 0;
   z-index: -1;
-  opacity: 0;
   pointer-events: none;
   overflow: hidden;
 }
+.world.is-away { visibility: hidden; }
 .world.is-still { display: none; }
 .world-layer, .world-paint { position: absolute; inset: 0; }
 .world-layer { background: var(--bg); overflow: hidden; }
 .world-layer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* A bright scene is turned down as far as white text needs it */
-.world-layer::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--dim, 0); }
+/* A bright scene is turned down as far as white text needs it, and each one further where there is more to read.
+   The page's own color over it costs less than opacity on all of it */
+.world-layer::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: calc(1 - (1 - var(--dim, 0)) * var(--seen, 0)); }
 
 /* What is at the end stays as readable as on the other pages */
 .world ~ .site-footer { background: var(--bg); }
@@ -520,7 +521,9 @@ p { text-wrap: pretty; }
   pointer-events: none;
 }
 .world.is-on ~ main .hero-first :is(.lede, .fine, .rail-now) { color: var(--text); }
-.world.is-on ~ .site-header:not(.is-scrolled, .menu-open) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Blurring what moves behind it costs a slow computer a quarter of its pictures */
+.world ~ .site-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.world.is-on ~ .site-header:not(.is-scrolled, .menu-open) { background: transparent; }
 .world.is-on ~ .site-header:not(.is-scrolled) .nav a { color: var(--text); text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
 .rail { display: grid; gap: 12px; min-width: 0; }
@@ -578,6 +581,8 @@ p { text-wrap: pretty; }
 .wall-tilt { display: grid; gap: 16px; rotate: -2.2deg; scale: 1.04; }
 .wall-row { display: flex; gap: 16px; width: max-content; will-change: transform; }
 .wall .wear { flex: none; width: clamp(190px, 21vw, 290px); border-radius: 16px; }
+/* No soft shadow: on tilted tiles Firefox draws each one anew in every picture */
+.wall .wear:not([aria-pressed='true']) { box-shadow: 0 0 0 1px oklch(1 0 0 / 0.22); }
 .wall .wear span { font-size: 0.86rem; padding: 26px 13px 10px; }
 .wall .wear:hover { scale: 1.06; translate: none; z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .wear { transition: none; } .wear.is-busy img { animation: none; } }
@@ -595,15 +600,27 @@ p { text-wrap: pretty; }
   .demo .field { gap: 4px; }
 }
 @media (min-width: 1001px) and (max-width: 1240px) { .demo .viewport { height: clamp(320px, calc(100dvh / var(--zoom) - var(--header-h) - 250px), 860px); } }
-/* It stands up as it comes into view (home.js) */
-.demo .window { transform-origin: 50% 0; }
+/* It stands up as it comes into view (home.js). What is soft around it is made of gradients, as a
+   blur would be worked out anew for every step of that */
+.demo .window { transform-origin: 50% 0; box-shadow: 0 0 0 1px oklch(0 0 0 / 0.4), 0 1px 0 oklch(1 0 0 / 0.08) inset; }
+/* Nothing in it reaches the rounded corners but these two, and clipping the mock costs a third of the pictures */
+.demo .window, .demo .viewport { overflow: visible; clip-path: none; }
+.demo .window-bar { border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
+.demo .dock { border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px); }
+[data-slow] .demo .window { transition: transform 0.6s var(--ease); }
+.demo::before {
+  content: '';
+  position: absolute;
+  inset: 30% -3% -11%;
+  z-index: -1;
+  background: radial-gradient(closest-side, oklch(0 0 0 / 0.75) 62%, oklch(0 0 0 / 0.5) 76%, oklch(0 0 0 / 0.18) 90%, transparent);
+}
 
 .demo-glow {
   position: absolute;
   inset: 8% 6% -4% 6%;
   z-index: -1;
   background: radial-gradient(closest-side, var(--glow), transparent);
-  filter: blur(40px);
   opacity: 0.9;
 }
 

@@ -22,7 +22,7 @@
     }).catch(() => {});
   }
 
-  const { STEPS, ACCENTS, themeVars, setBase, pickedLook, lookNow, accentUses, accentCss, gradientLayers, gradientCss, applyGradientToEl, buildCanvasTheme, startCanvasEngine, reactsToAI, playReply } = window.TDPEngine;
+  const { STEPS, ACCENTS, themeVars, setBase, pickedLook, lookNow, accentUses, accentCss, gradientLayers, gradientCss, applyGradientToEl, buildCanvasTheme, paced, startCanvasEngine, reactsToAI, playReply } = window.TDPEngine;
   const GRADIENT = window.TDPGradient;
 
   // ---- Mock Open WebUI chat (inert sandboxed iframe) ----
@@ -825,6 +825,7 @@ ${inStyle(parts.css['theme-gradient'])}
 <style id="theme-customCss">
 ${inStyle(parts.css['theme-customCss'])}
 </style>
+<style>[data-plain] *:not(#a#b) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }</style>
 </head>
 <body data-initial-chat="${esc(opts.initialChat || 'default')}" data-sidebar-collapsed="${opts.initialCollapsed ? '1' : '0'}" data-effects="${parts.effects}">
 <div class="app">
@@ -971,13 +972,21 @@ ${inStyle(parts.css['theme-customCss'])}
     return [d[0], d[1], d[2]];
   };
   ${buildCanvasTheme}
+  var paced = ${paced};
   // What the mock chat says about itself (see sendContext), kept for the next
   // worker too
-  var toWorker = null, waiting = null;
+  var toWorker = null, waiting = null, gap = 0;
   window.addEventListener('tdp-context', function (e) {
     var m = Object.assign({ type: 'context' }, e.detail);
     if (toWorker) toWorker(m);
     if (!('exactTokens' in m)) waiting = m;
+  });
+  // How often the page around it wants a picture of the animation (see paced() in engine.js)
+  window.addEventListener('message', function (e) {
+    if (e.source !== parent || !e.data || e.data.__tdpPreview !== true || e.data.kind !== 'pace') return;
+    gap = Number(e.data.gap);
+    document.documentElement.toggleAttribute('data-plain', !!e.data.plain);
+    if (toWorker) toWorker({ type: 'pace', gap: gap });
   });
   // The same for what the AI is doing (see tellActivity). An animation beside this page hears of it too
   var reacts = false;
@@ -1019,7 +1028,7 @@ ${inStyle(parts.css['theme-customCss'])}
     if (started || !window.innerWidth || !window.innerHeight) return;
     started = true;
     canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    var url = URL.createObjectURL(new Blob([src], { type: 'application/javascript' }));
+    var url = URL.createObjectURL(new Blob([paced(src)], { type: 'application/javascript' }));
     try { worker = new Worker(url); } catch (e) { report('Could not start the animation worker: ' + e.message); return; }
     worker.onerror = function (e) { report('Script error: ' + (e.message || 'the animation failed to run.')); };
     var off = canvas.transferControlToOffscreen();
@@ -1040,6 +1049,7 @@ ${inStyle(parts.css['theme-customCss'])}
     };
     wpost({ type: 'init', canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, column: chatColumn(), theme: theme() }, [off]);
     toWorker = wpost;
+    if (gap) wpost({ type: 'pace', gap: gap });
     // Told again when the sidebar, the window or another page of the mock moves it
     var told = JSON.stringify(chatColumn()), watched = [];
     var look = function () {
