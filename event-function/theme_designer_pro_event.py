@@ -9757,19 +9757,19 @@ body.light-mode .sync-diff-prop-table .prop-diff { color: var(--color-warn-dark)
 /* ── Over the page: tooltips, and the place to drop a file ── */
 
 .owui-tooltip {
-    position: absolute; z-index: 100000;
+    position: absolute; z-index: 100000; width: max-content; max-width: calc(100vw - 16px);
     padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 6px;
     background: #18181b; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); opacity: 0; transform: translateY(4px);
-    color: #f4f4f5; font-family: var(--font-text); font-size: 0.7rem; font-weight: 500; white-space: nowrap;
+    color: #f4f4f5; font-family: var(--font-text); font-size: 0.7rem; font-weight: 500;
     pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
 }
 .owui-tooltip.visible { opacity: 1; transform: translateY(0); }
 .owui-tooltip.multiline {
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-    max-width: 320px; overflow: hidden; line-height: 1.4; white-space: normal;
+    max-width: 320px; overflow: hidden; line-height: 1.4;
 }
 /* A theme's card: name, version, author, description, what it brings */
-.owui-tooltip.rich { display: flex; flex-direction: column; gap: 5px; max-width: 280px; padding: 10px 14px; white-space: normal; }
+.owui-tooltip.rich { display: flex; flex-direction: column; gap: 5px; max-width: 280px; padding: 10px 14px; }
 .owui-tooltip .tt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .owui-tooltip .tt-name { font-size: 0.78rem; font-weight: 700; color: #ffffff; }
 .owui-tooltip .tt-version {
@@ -13081,8 +13081,9 @@ const Tips = (() => {
     function hide() {
         tip.classList.remove('visible');
         clearTimeout(fading);
-        // It keeps its look until it has faded out
-        fading = setTimeout(() => { tip.classList.remove('rich'); paint(null); }, 160);
+        // It keeps its look until it has faded out. Then it is empty, since without
+        // that look it is wider, and a phone makes the page as wide as its widest part
+        fading = setTimeout(() => { tip.classList.remove('rich'); fill(tip, html``); paint(null); }, 160);
     }
 
     function leave(event) {

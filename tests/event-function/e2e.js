@@ -15563,6 +15563,39 @@ test('on a touch screen a card shows its buttons, and in a low window the whole 
   }
 });
 
+// The designer on a phone
+async function onPhone(admin, { flags = {}, library = {}, width = 390, height = 844 }, run) {
+  await saveTheme(admin, markerTheme('instance', flags));
+  await saveLibrary(admin, { snapshots: [], ...library });
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: !IN_FIREFOX || undefined });
+  try {
+    if (COOKIE_SESSIONS) await signInBrowser(context, ACCOUNTS.get(admin));
+    await context.addCookies([{ name: 'token', value: admin, url: BASE }]);
+    const page = await context.newPage();
+    await page.goto(BASE + ROUTE);
+    await page.waitForSelector('#theme-designer-container', { timeout: WAIT_MS });
+    await settle(2500);  // it saves the theme it opened with
+    await run(page);
+  } finally {
+    await context.close();
+    await leaveInstanceClean(admin);
+  }
+}
+const described = (name) => ({ ...themeFile(name), author: 'Somebody', description: 'A long description, which a finger on the card brings up for a moment. '.repeat(3) });
+
+test('on a phone the dialog a card opens is on the screen, at 360 and at 390', async ({ admin }) => {
+  for (const width of [360, 390]) await onPhone(admin, { width, library: { snapshots: [described('One'), described('Two')] } }, async (page) => {
+    for (const name of ['One', 'Two']) {
+      await page.tap(galleryCard('#snapshot-list', name) + ' .card-apply');
+      await showsDialog(page, '#sync-modal');
+      await settle(600);  // the tip fades out
+      const at = await page.$eval('#sync-modal > div', (panel) => { const { left, right } = panel.getBoundingClientRect(); return { window: innerWidth, left, right }; });
+      if (at.window !== width || at.left < 0 || at.right > width) throw new Error(`${name} at ${width}: ${JSON.stringify(at)}`);
+      await page.tap('#sync-cancel-btn');
+    }
+  });
+});
+
 // ── The Themes widget ──
 
 const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';
