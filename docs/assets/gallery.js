@@ -1,7 +1,8 @@
 /* Theme Designer Pro site: preset gallery.
    URL state lives in the hash, in the same format as v1 so old links work:
-   #category?q=search&kind=value&filter=value&sort=value&p=file
-   There, category is the tab, and kind a category of themes, such as Calm */
+   #category?q=search&kind=value&filter=value&sort=value&view=value&p=file
+   There, category is the tab, kind a category of themes, such as Calm, and view the mode
+   that the themes' pictures show: light or both, and Dark without it */
 (function () {
   'use strict';
 
@@ -32,7 +33,7 @@
     overrides: 'hasOverrides',
   };
 
-  const state = { category: 'themes', q: '', kind: '', filter: 'all', sort: 'name-asc', p: null };
+  const state = { category: 'themes', q: '', kind: '', filter: 'all', sort: 'name-asc', view: 'dark', p: null };
   let catalog = null;
   let visible = [];
 
@@ -41,6 +42,7 @@
   const sort = $('sort');
   const filter = $('filter');
   const kinds = $('kinds');
+  const view = $('view');
   const drawer = $('drawer');
   const drawerContent = $('drawer-content');
 
@@ -55,6 +57,7 @@
     state.kind = params.get('kind') || '';
     state.filter = FILTERS[params.get('filter')] ? params.get('filter') : 'all';
     state.sort = ['name-asc', 'name-desc', 'newest', 'oldest'].includes(params.get('sort')) ? params.get('sort') : 'name-asc';
+    state.view = ['light', 'both'].includes(params.get('view')) ? params.get('view') : 'dark';
     state.p = params.get('p');
   }
 
@@ -64,6 +67,7 @@
     if (state.kind) params.set('kind', state.kind);
     if (state.filter !== 'all') params.set('filter', state.filter);
     if (state.sort !== 'name-asc') params.set('sort', state.sort);
+    if (state.view !== 'dark') params.set('view', state.view);
     if (p) params.set('p', p);
     const qs = params.toString();
     return '#' + state.category + (qs ? '?' + qs : '');
@@ -166,14 +170,9 @@
     const o = opts || {};
     switch (category) {
       case 'themes': {
-        const modes = UI.presentModes(item.modes);
-        const first = o.mode || modes[0] || 'dark';
-        const feats = [];
-        if (modes.some((m) => item.modes[m].hasFX)) feats.push('Canvas FX');
-        if (modes.some((m) => item.modes[m].hasGradient)) feats.push('Gradient');
-        return `<div class="thumb" data-theme-thumb>${item.modes[first] ? UI.miniHTML(item.modes[first], first) : ''}
-          ${feats.length ? `<div class="mini-flags">${feats.map((f) => `<span class="badge">${f}</span>`).join('')}</div>` : ''}
-        </div>`;
+        const view = o.view || 'dark', both = view === 'both' && item.modes.dark && item.modes.light;
+        const first = both ? 'dark' : item.modes[view] ? view : UI.presentModes(item.modes)[0] || 'dark';
+        return `<div class="thumb${both ? ' is-both' : ''}" data-theme-thumb>${item.modes[first] ? UI.miniHTML(item.modes[first], first) : ''}${both ? UI.miniHTML(item.modes.light, 'light') : ''}</div>`;
       }
       case 'canvasFx':
         return UI.fxThumbHTML(item);
@@ -187,34 +186,30 @@
     return '';
   }
 
-  function modeDots(item, current) {
+  const MODES = { dark: 'Dark', light: 'Light' };
+  const MODE_ICONS = {
+    dark: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>',
+    light: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  };
+  function modeDots(item) {
     const modes = UI.presentModes(item.modes);
     if (modes.length < 2) return '';
     return `<span class="mode-dots" role="group" aria-label="Mode to preview">${modes.map((m) =>
-      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === current}" title="${m[0].toUpperCase() + m.slice(1)}" aria-label="${m[0].toUpperCase() + m.slice(1)}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
+      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === state.view}" title="${MODES[m]}" aria-label="${MODES[m]}">${MODE_ICONS[m]}</button>`
     ).join('')}</span>`;
   }
 
+  // A card says little: the details have the rest
   function cardMeta(item, category) {
-    const b = [];
-    if (category === 'themes') {
-      if (item.category) b.push(`<span class="badge">${UI.esc(item.category)}</span>`);
-      UI.themeFeatures(item.modes).filter((f) => f === 'Custom CSS' || f === 'Overrides').forEach((f) => b.push(`<span class="badge">${f}</span>`));
-      if (item.version) b.push(`<span class="badge">v${UI.esc(item.version)}</span>`);
-      return b.join('') + modeDots(item, UI.presentModes(item.modes)[0]);
-    }
-    if (category === 'canvasFx') return (item.category ? [item.category] : []).concat(UI.fxTags(item)).map((t) => `<span class="badge">${t}</span>`).join('');
+    const badges = (list) => list.map((t) => `<span class="badge">${UI.esc(t)}</span>`).join('');
+    if (category === 'themes') return badges([item.category, ...UI.themeFeatures(item.modes).filter((f) => f === 'Canvas FX' || f === 'Gradient')].filter(Boolean));
+    if (category === 'canvasFx') return badges((item.category ? [item.category] : []).concat(UI.fxTags(item)));
     if (category === 'gradients') {
-      b.push(`<span class="badge">${UI.esc((item.type || 'linear')[0].toUpperCase() + (item.type || 'linear').slice(1))}</span>`);
-      if (item.mode) b.push(`<span class="badge">${MODE_NAMES[item.mode]}</span>`);
-      if (item.animated) b.push('<span class="badge badge-accent">Animated</span>');
-      return b.join('');
+      const type = item.type || 'linear';
+      return badges([type[0].toUpperCase() + type.slice(1), MODE_NAMES[item.mode], item.animated && 'Animated'].filter(Boolean));
     }
-    if (category === 'bundles') {
-      const parts = bundleParts(item);
-      return parts ? `<span class="badge">${countOf(parts)} presets</span>` : '';
-    }
-    return '';
+    const parts = category === 'bundles' && bundleParts(item);
+    return parts ? badges([`${countOf(parts)} presets`]) : '';
   }
 
   const says = (item, category) => item.description || (category === 'bundles' && (bundleParts(item) || {}).says) || '';
@@ -223,7 +218,8 @@
     const name = UI.displayName(item);
     return `<article class="card" data-i="${i}">
       <button type="button" class="card-open" aria-label="Details for ${UI.esc(name)}"></button>
-      ${visual(item, category)}
+      ${visual(item, category, { view: state.view })}
+      ${category === 'themes' ? modeDots(item) : ''}
       <div class="card-actions">
         <button type="button" class="icon-btn" data-act="install" aria-label="Install ${UI.esc(name)} on your Open WebUI" title="Install on my Open WebUI">${ICONS.install}</button>
         <button type="button" class="icon-btn" data-act="copy" aria-label="Copy the import link for ${UI.esc(name)}" title="Copy import link">${ICONS.copy}</button>
@@ -251,20 +247,24 @@
     kinds.classList.toggle('hidden', !kinds.innerHTML);
     kinds.querySelectorAll('.kind').forEach((c) => c.setAttribute('aria-pressed', c.dataset.kind === state.kind ? 'true' : 'false'));
     $('filter-label').classList.toggle('hidden', state.category !== 'themes');
+    view.classList.toggle('hidden', state.category !== 'themes');
+    view.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     if (catalog && state.category === 'themes') countFilters();
     search.placeholder = 'Search ' + NOUNS[state.category][1];
   }
 
-  // The pictures come beforehand, so that another category has its own at once
-  const pictures = [];
-  function fetchPictures() {
-    const waiting = [...catalog.themes.map((t) => (t.modes[UI.presentModes(t.modes)[0]] || {}).card), ...catalog.canvasFx.map((x) => x.card)].filter(Boolean);
+  // The pictures come beforehand, so that another category has its own at once. Those in Light
+  // only for somebody who looks at them
+  const pictures = new Map();
+  function fetchPictures(mode) {
+    const cards = mode === 'light' ? catalog.themes.map((t) => (t.modes.light || {}).card) : [...catalog.themes.map((t) => (t.modes[UI.presentModes(t.modes)[0]] || {}).card), ...catalog.canvasFx.map((x) => x.card)];
+    const waiting = cards.filter((file) => file && !pictures.has(file));
     const next = () => {
       if (!waiting.length) return;
-      const pic = new Image();
-      pictures.push(pic);
+      const file = waiting.shift(), pic = new Image();
+      pictures.set(file, pic);
       pic.onload = pic.onerror = next;
-      pic.src = '../cards/' + waiting.shift();
+      pic.src = '../cards/' + file;
     };
     for (let i = 0; i < 6; i++) next();
   }
@@ -272,6 +272,7 @@
   function render() {
     if (!catalog) return;
     UI.live.stop();
+    sleep();
     visible = items();
     $('loading').classList.add('hidden');
     $('empty').classList.toggle('hidden', visible.length > 0);
@@ -307,15 +308,14 @@
 
     const dot = e.target.closest('.mode-dot');
     if (dot) {
-      const thumb = cardEl.querySelector('[data-theme-thumb]');
-      UI.setMiniMode(thumb, item.modes[dot.dataset.mode], dot.dataset.mode);
-      cardEl.querySelectorAll('.mode-dot').forEach((d) => d.setAttribute('aria-pressed', d === dot ? 'true' : 'false'));
+      sleep();
+      wear(cardEl, item, dot.dataset.mode).then(() => { if (cardEl.matches(':hover')) wake(cardEl); });
       return;
     }
     const act = e.target.closest('[data-act]');
     if (act) {
       if (act.dataset.act === 'copy') UI.copyText(item.importUrl, act, 'Import link copied. Paste it in the designer\'s Import dialog.');
-      if (act.dataset.act === 'preview') openPreview(item);
+      if (act.dataset.act === 'preview') openPreview(item, modeOn(cardEl));
       if (act.dataset.act === 'install') UI.installPreset(item, state.category);
       return;
     }
@@ -323,11 +323,100 @@
     openDrawer(item);
   });
 
-  function openPreview(item) {
+  function openPreview(item, mode, category = state.category, list = visible) {
     if (drawer.open) drawer.close();
     UI.live.stop();
-    window.openPreview(item, state.category, visible);
+    sleep();
+    window.openPreview(item, category, list, mode);
   }
+
+  // ---- Dark and Light on the cards ----
+
+  const modeOn = (cardEl) => { const mini = cardEl.querySelector('.thumb > .mini'); return mini ? mini.dataset.mode : 'dark'; };
+
+  // The picture that is there stays until the new one can take its place
+  function wear(cardEl, item, view) {
+    const thumb = cardEl.querySelector('[data-theme-thumb]'), turn = thumb.turn = (thumb.turn || 0) + 1;
+    const made = Object.assign(document.createElement('div'), { innerHTML: visual(item, 'themes', { view }) }).firstElementChild;
+    const pics = [...made.querySelectorAll('.mini-pic')];
+    cardEl.querySelectorAll('.mode-dot').forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.mode === view)));
+    return Promise.all(pics.map((pic) => pic.decode().catch(() => { if (!pic.naturalWidth) { pic.parentElement.classList.remove('has-pic'); pic.remove(); } }))).then(() => {
+      if (turn !== thumb.turn) return;
+      thumb.querySelectorAll(':scope > .mini').forEach((mini) => mini.remove());
+      thumb.prepend(...made.children);
+      thumb.classList.toggle('is-both', made.classList.contains('is-both'));
+    });
+  }
+
+  // Those in view change together, and the others after them
+  async function setView(next) {
+    if (next === state.view) return;
+    state.view = next;
+    sleep();
+    syncControls();
+    writeHash();
+    const all = [...grid.querySelectorAll('.card')], isSeen = (c) => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const seen = all.filter(isSeen), first = [];
+    if (next !== 'dark') for (const c of seen) { const { card } = visible[c.dataset.i].modes.light || {}; if (card) { const pic = new Image(); pic.src = '../cards/' + card; first.push(pic.decode().catch(() => {})); } }
+    await Promise.race([Promise.all(first), new Promise((go) => setTimeout(go, 3000))]);
+    if (state.view !== next || !all[0] || !all[0].isConnected) return;
+    for (const c of all) wear(c, visible[c.dataset.i], next);
+    if (next !== 'dark') fetchPictures('light');
+  }
+  view.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+
+  // With both on a card, the line between them follows the pointer
+  grid.addEventListener('pointermove', (e) => {
+    const thumb = e.target.closest('.card')?.querySelector('.thumb.is-both');
+    if (!thumb) return;
+    const { left, width } = thumb.getBoundingClientRect();
+    thumb.style.setProperty('--at', `${Math.max(0, Math.min(100, (e.clientX - left) / width * 100)).toFixed(1)}%`);
+  }, { passive: true });
+  grid.addEventListener('pointerout', (e) => {
+    const c = e.target.closest('.card');
+    if (c && !c.contains(e.relatedTarget)) { const thumb = c.querySelector('.thumb.is-both'); if (thumb) thumb.style.removeProperty('--at'); }
+  });
+
+  // ---- A theme's card comes alive ----
+
+  // Under the pointer or the focus, a theme with an animation goes on from its picture in the
+  // real mock, one at a time
+  // A start page's widgets are not in its picture either (scripts/render-cards.js)
+  const PICTURED = '\n[data-widgets] > :not([data-id="greeting"], [data-id="composer"]) { visibility: hidden; }';
+  let cardHost = null, cardStage = null, cardTurn = 0, cardTimer = null, awake = null;
+  function sleep() {
+    cardTurn++;
+    clearTimeout(cardTimer);
+    awake = null;
+    if (cardStage) cardStage.clear();
+  }
+  function wake(cardEl) {
+    if (awake === cardEl) return;
+    sleep();
+    const item = visible[cardEl.dataset.i], mode = modeOn(cardEl), thumb = cardEl.querySelector('[data-theme-thumb]');
+    if (state.category !== 'themes' || !item || !thumb || thumb.classList.contains('is-both') || !item.modes[mode].hasFX || !UI.supportsFx || UI.reducedMotion.matches) return;
+    awake = cardEl;
+    const turn = cardTurn;
+    cardTimer = setTimeout(async () => {
+      let theme;
+      try { [theme] = await Promise.all([UI.fetchCached(item.importUrl, true), loadPreview()]); } catch (e) { return; }  // the picture stays
+      if (turn !== cardTurn || !theme[mode] || !thumb.isConnected) return;
+      if (!cardHost) {
+        cardHost = Object.assign(document.createElement('div'), { className: 'viewport card-live', inert: true });
+        cardHost.setAttribute('aria-hidden', 'true');
+      }
+      thumb.append(cardHost);
+      cardStage = cardStage || UI.mockStage(cardHost, { set hidden(on) { cardHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', { size: [1200, 750] });
+      cardStage.start({ chat: 'new', collapsed: true });
+      const mock = mockOf(theme[mode], mode);
+      cardStage.show({ ...mock, customCSS: mock.customCSS + PICTURED });
+    }, 220);
+  }
+  grid.addEventListener('pointerover', (e) => { const c = e.target.closest('.card'); if (c && e.pointerType === 'mouse') wake(c); });
+  grid.addEventListener('pointerleave', sleep);
+  grid.addEventListener('focusin', (e) => { const c = e.target.closest('.card'); if (c && e.target.matches(':focus-visible')) wake(c); });
+  grid.addEventListener('focusout', (e) => { if (!grid.contains(e.relatedTarget) && awake && !awake.matches(':hover')) sleep(); });
+  document.addEventListener('tdp-still', (e) => { if (e.detail) sleep(); });
 
   // The preview is most of this page's scripts, and no card needs it. So it is loaded after the
   // cards, or as soon as somebody asks for it. preview.js then puts its own function here
@@ -398,22 +487,18 @@
   let liveStage = null, liveHost = null, live = null; // live: { item, theme, mode }
   let liveTurn = 0;
 
-  function liveLayers() {
-    const m = live.theme[live.mode];
-    return m.gradientEnabled ? E.gradientLayers(m, live.mode === 'light') : null;
-  }
-  function drawLive() {
-    const m = live.theme[live.mode];
-    liveStage.show({
-      modeKey: live.mode,
-      vars: E.themeVars(m, live.mode),
-      customCSS: m.customCssEnabled !== false ? m.customCSS || '' : '',
-      canvasScript: m.canvasEnabled && m.canvasScript && m.canvasScript.trim() ? m.canvasScript : null,
-      gradient: liveLayers(),
-      surfaces: Surfaces.css(m, live.mode),
-      transparent: false,
-    });
-  }
+  const layersOf = (m, mode) => (m.gradientEnabled ? E.gradientLayers(m, mode === 'light') : null);
+  // What a mock is told to show a theme's mode
+  const mockOf = (m, mode) => ({
+    modeKey: mode,
+    vars: E.themeVars(m, mode),
+    customCSS: m.customCssEnabled !== false ? m.customCSS || '' : '',
+    canvasScript: m.canvasEnabled && m.canvasScript && m.canvasScript.trim() ? m.canvasScript : null,
+    gradient: layersOf(m, mode),
+    surfaces: Surfaces.css(m, mode),
+    transparent: false,
+  });
+  const drawLive = () => liveStage.show(mockOf(live.theme[live.mode], live.mode));
   function stopLive() {
     liveTurn++;
     live = null;
@@ -428,7 +513,7 @@
     else if (what.theme) openDrawer(what.theme);
     else if (what.palette) { E.setBase(m, what.palette); liveStage.pushVars(E.themeVars(m, live.mode)); }
     else if (what.surfaces) { Object.assign(m, what.surfaces); liveStage.pushCss('theme-surfaces', Surfaces.css(m, live.mode)); }
-    else if (what.gradientSettings) { Object.assign(m, what.gradientSettings); liveStage.pushCss('theme-gradient', G.css(liveLayers())); }
+    else if (what.gradientSettings) { Object.assign(m, what.gradientSettings); liveStage.pushCss('theme-gradient', G.css(layersOf(m, live.mode))); }
     else {
       try {
         const script = what.fx ? await UI.fetchCached(what.fx.importUrl, false) : '';
@@ -487,6 +572,7 @@
   function openDrawer(item) {
     const cat = state.category;
     stopLive();
+    sleep();
     const name = UI.displayName(item);
     drawerItem = item;
     $('drawer-kind').textContent = KIND[cat];
@@ -498,16 +584,17 @@
       ? UI.themeFeatures(item.modes).map((f) => `<span class="badge">${f}</span>`).join('')
       : cardMeta(item, cat);
     const modes = cat === 'themes' ? UI.presentModes(item.modes) : [];
+    const start = modes.includes(state.view) ? state.view : modes[0];
 
     drawerContent.innerHTML = `
-      <div class="drawer-visual">${visual(item, cat)}</div>
+      <div class="drawer-visual">${visual(item, cat, { view: start })}</div>
       <div class="drawer-body">
         <div>
           <h2 class="drawer-title" id="drawer-title">${UI.esc(name)}</h2>
           <div class="drawer-meta">${meta.join('')}${extra}</div>
         </div>
-        ${modes.length > 1 ? `<div class="seg" id="drawer-modes" role="group" aria-label="Mode to preview">${modes.map((m, i) =>
-          `<button type="button" data-mode="${m}" aria-pressed="${i === 0}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
+        ${modes.length > 1 ? `<div class="seg" id="drawer-modes" role="group" aria-label="Mode to preview">${modes.map((m) =>
+          `<button type="button" data-mode="${m}" aria-pressed="${m === start}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
         ${says(item, cat) ? `<p class="drawer-desc">${UI.esc(says(item, cat))}</p>` : ''}
         <div class="drawer-actions">
           <button type="button" class="btn btn-primary" data-act="install">${ICONS.install}Install on my Open WebUI</button>
@@ -537,7 +624,7 @@
     drawerContent.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.act === 'copy') UI.copyText(item.importUrl, b, 'Import link copied. Paste it in the designer\'s Import dialog.');
       else if (b.dataset.act === 'install') UI.installPreset(item, cat);
-      else openPreview(item);
+      else openPreview(item, drawerContent.querySelector('#drawer-modes [aria-pressed="true"]')?.dataset.mode);
     }));
     renderInstallNote();
 
@@ -558,7 +645,7 @@
     state.p = item.file;
     writeHash();
 
-    if (cat === 'themes' && modes.length) showLive(item, modes[0]);
+    if (cat === 'themes' && modes.length) showLive(item, start);
     UI.wireFxThumbs(drawerContent);
     const fx = drawerContent.querySelector('.thumb-fx[data-fx]');
     if (fx && !UI.reducedMotion.matches) UI.live.play(fx, fx.getAttribute('data-fx'));
@@ -661,6 +748,95 @@
     if (item) openDrawer(item);
   }
 
+  // ---- The featured theme ----
+
+  // Another one on each visit. Its animation runs behind the top of the page, as large as that
+  const stage = $('stage'), feature = $('feature'), root = $('world'), World = window.TDPWorld;
+  const world = World.create(root, [stage]);
+  const FEATURED = 'tdp-gallery-featured';
+  let featured = null, featureTurn = 0;
+  new ResizeObserver(() => { root.style.height = `${Math.ceil(stage.getBoundingClientRect().bottom + scrollY)}px`; }).observe(stage);
+
+  // world.js looks at how strong the scene is here whenever the window changes
+  const setWorld = (strength) => { stage.dataset.world = strength; window.dispatchEvent(new Event('resize')); };
+  // Behind the preview or the details nobody sees it, so it rests
+  const overlay = $('preview-overlay');
+  const restWorld = () => setWorld(drawer.open || overlay.classList.contains('open') ? '0' : '4');
+  new MutationObserver(restWorld).observe(overlay, { attributeFilter: ['class'] });
+  new MutationObserver(restWorld).observe(drawer, { attributeFilter: ['open'] });
+  // A page that was opened in a tab behind this one has not begun yet
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && stage.dataset.world !== '0') setWorld(stage.dataset.world === '4' ? '3.9' : '4'); });
+
+  // How colorful a picture is. A bright one counts half, for world.js turns it down behind white words
+  const brush = Object.assign(document.createElement('canvas'), { width: 16, height: 10 }).getContext('2d', { willReadFrequently: true });
+  async function colorOf(theme) {
+    const pic = new Image();
+    pic.src = '../cards/' + theme.modes.dark.card;
+    try { await pic.decode(); } catch (e) { return 0; }
+    brush.drawImage(pic, 0, 0, 16, 10);
+    const { data } = brush.getImageData(0, 0, 16, 10);
+    let sum = 0, light = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const most = Math.max(data[i], data[i + 1], data[i + 2]), least = Math.min(data[i], data[i + 1], data[i + 2]);
+      sum += most - least;
+      light += most + least;
+    }
+    return light / data.length * 4 > 270 ? sum / 2 : sum;
+  }
+
+  // The most colorful of three by chance, and none of the last ones
+  async function pickFeatured() {
+    let last = [];
+    try { last = JSON.parse(localStorage.getItem(FEATURED)) || []; } catch (e) {}
+    const list = catalog.themes.filter((t) => t.modes.dark && t.modes.dark.hasFX && t.modes.dark.card && !last.includes(t.file) && t !== featured);
+    const some = [];
+    while (some.length < 3 && list.length) some.push(...list.splice(Math.floor(Math.random() * list.length), 1));
+    const colors = await Promise.all(some.map(colorOf)), best = some[colors.indexOf(Math.max(...colors))];
+    if (best) try { localStorage.setItem(FEATURED, JSON.stringify([best.file, ...last].slice(0, 12))); } catch (e) {}
+    return best;
+  }
+
+  async function showFeatured(from) {
+    const turn = ++featureTurn;
+    feature.setAttribute('aria-busy', 'true');
+    let item, scene = null;
+    // One that this browser can't draw makes room for another
+    for (let i = 0; i < 4 && !scene; i++) {
+      item = await pickFeatured() || item;
+      if (!item) break;
+      const m = (await UI.fetchCached(item.importUrl, true).catch(() => ({}))).dark;
+      if (!m) break;  // without a connection its words and pictures are here all the same
+      const script = m.canvasEnabled && (m.canvasScript || '').trim() ? m.canvasScript : null;
+      if (script && ((/webgpu/i.test(script) && !navigator.gpu) || (/webgl/i.test(script) && !UI.hasWebGL))) continue;
+      scene = { mode: m, vars: E.themeVars(m, 'dark'), script, gradient: layersOf(m, 'dark'), key: item.file, picture: '../cards/' + item.modes.dark.card };
+    }
+    if (turn !== featureTurn || !item) return;
+    if (scene) {
+      root.style.setProperty('--still', `url('${document.body.dataset.root}cards/${item.modes.dark.card}')`);
+      await world.show(scene, from);
+    }
+    if (turn !== featureTurn) return;
+    featured = item;
+    const hue = scene && World.hueOf(scene.mode.accent);
+    stage.style.setProperty('--ah', String(hue ?? item.modes.dark.h ?? 265));
+    $('feature-name').textContent = UI.displayName(item).replace(/^ASCII | \(.*\)$/g, '');
+    $('feature-says').textContent = (item.description || '').split(/(?<=[.!?]) |; /)[0].replace(/[^.!?]$/, '$&.');
+    $('feature-modes').innerHTML = UI.presentModes(item.modes).map((m) => `<button type="button" data-mode="${m}" aria-label="Preview ${UI.esc(UI.displayName(item))} in ${MODES[m]}"><img src="../cards/${UI.esc(item.modes[m].card || '')}" alt="" width="720" height="450"><span>${MODES[m]}</span></button>`).join('');
+    feature.classList.add('is-in');
+    feature.setAttribute('aria-busy', 'false');
+    if (from) UI.say(`Featured theme: ${UI.displayName(item)}`);
+  }
+
+  $('feature-preview').innerHTML = ICONS.expand + 'Preview';
+  $('feature-install').innerHTML = ICONS.install + 'Install';
+  $('feature-preview').addEventListener('click', () => openPreview(featured, 'dark', 'themes', catalog.themes));
+  $('feature-modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openPreview(featured, b.dataset.mode, 'themes', catalog.themes); });
+  $('feature-install').addEventListener('click', () => UI.installPreset(featured, 'themes'));
+  $('feature-next').addEventListener('click', (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    showFeatured({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  });
+
   // ---- Start ----
 
   readHash();
@@ -675,10 +851,11 @@
       drawKinds();
       render();
       openFromHash();
+      showFeatured();
       // First the pictures in view, then the preview, then all other pictures
       const inView = [...grid.querySelectorAll('img')].filter((img) => img.getBoundingClientRect().top < innerHeight && !img.complete);
       Promise.all(inView.map((img) => new Promise((done) => { img.addEventListener('load', done); img.addEventListener('error', done); setTimeout(done, 5000); })))
-        .then(loadPreview).catch(() => {}).then(fetchPictures);
+        .then(loadPreview).catch(() => {}).then(() => { fetchPictures(); if (state.view !== 'dark') fetchPictures('light'); });
     })
     .catch(() => {
       $('loading').innerHTML = '<p>The preset list didn\'t load. Check your connection and reload the page.</p>';

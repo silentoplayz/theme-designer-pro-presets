@@ -3475,7 +3475,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       const present = ['dark', 'light'].filter((m) => theme[m] && typeof theme[m] === 'object');
       if (present.length === 0) throw new Error('no mode data found');
 
-      const first = present.includes(modeNow(kept)) ? modeNow(kept) : present[0];
+      const want = kept ? modeNow(kept) : startMode, first = present.includes(want) ? want : present[0];
       let frame = null, shown = first, pills = null;
       designer = {
         now: () => ({ ...lookNow(theme[shown], shown), h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
@@ -3534,8 +3534,10 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     }
   }
 
-  // `items`: the list it is from, for the buttons that go back and forward
-  window.openPreview = function (item, category, items = []) {
+  // `items`: the list it is from, for the buttons that go back and forward. `mode`: the one a theme begins in
+  let startMode = 'dark';
+  window.openPreview = function (item, category, items = [], mode = 'dark') {
+    startMode = mode;
     const at = items.findIndex((x) => x.file === item.file);
     series = at >= 0 && items.length > 1 ? { items, category, at } : null;
     showPlace();

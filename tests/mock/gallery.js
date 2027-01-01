@@ -359,7 +359,8 @@ module.exports = {
   async 'gradients show without a connection to GitHub, and a theme whose connection breaks is asked for again'(t) {
     const p = t.page, title = (name) => t.until(name, async () => (await p.textContent('#preview-title')) === name && await p.locator('.waiting, .coming').count() === 0 || p.textContent('#preview-title'));
     let asked = 0, broken = Infinity;
-    await p.route('https://raw.githubusercontent.com/**', (route) => (++asked <= broken ? route.fulfill({ status: 503, body: '', headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fallback()));
+    // The featured theme asks for its own file
+    await p.route(/^https:\/\/raw\.githubusercontent\.com\/.*\/(gradients\/|themes\/(amethyst|ruby)\.json)/, (route) => (++asked <= broken ? route.fulfill({ status: 503, body: '', headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fallback()));
     const open = async (hash) => {
       await p.goto(new URL('../gallery/' + hash, p.url()).href);
       await p.reload();
@@ -462,7 +463,7 @@ module.exports = {
     t.is('an older list', await seen(), [5, false]);
     now = catalog;
     t.is('the new one at once', await seen(), [catalog.themes.length, true]);
-    const asked = await p.evaluate(async () => { const was = window.fetch; let how; window.fetch = (u, o) => { how = o; return was(u, o); }; await window.TDPUI.loadCatalog(); window.fetch = was; return how && how.cache; });
+    const asked = await p.evaluate(async () => { const was = window.fetch; let how; window.fetch = (u, o) => { if (String(u).includes('catalog.json')) how = o; return was(u, o); }; await window.TDPUI.loadCatalog(); window.fetch = was; return how && how.cache; });
     t.is('how it asks', asked, 'no-cache');
   },
   async 'the preview is loaded after the cards, waits when it is asked for before, and is the same mock as in the Studio'(t) {
@@ -495,5 +496,104 @@ module.exports = {
     });
     await t.until('an early request opens it too', async () => await p.locator('#preview-overlay.open').count() === 1 || 'not open');
     t.is('each part once', await p.evaluate(() => document.querySelectorAll('script[src*="mock/places.js"]:not([type])').length), 1);
+  },
+  async 'a theme is featured at the top, another on each visit and by its button, its animation runs there, rests behind the preview and stops when paused'(t) {
+    const p = t.page, seen = [];
+    const at = () => p.evaluate(() => ({ name: document.getElementById('feature-name').textContent, runs: document.querySelectorAll('.world-layer iframe').length, layers: document.querySelectorAll('.world-layer').length, high: document.getElementById('stage').offsetHeight }));
+    const here = async (what) => { await t.until(what, async () => { const now = await at(); return now.name && now.name !== seen.at(-1) && now.runs === 1 && now.layers === 1 || JSON.stringify(now); }, 15000); seen.push((await at()).name); };
+    await p.goto(new URL('../gallery/#gradients', p.url()).href);
+    await here('the first');
+    const { high } = await at();
+    await p.reload();
+    await here('another on the next visit');
+    await p.click('#feature-next');
+    await here('another by the button');
+    t.is('three of them, in the same space', [new Set(seen).size, (await at()).high], [3, high]);
+    const box = await p.evaluate(() => ['#world', '#stage'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom)));
+    if (Math.abs(box[0] - box[1]) > 1) throw new Error('the scene ends at ' + box[0] + ', the top of the page at ' + box[1]);
+    // Its words, its pictures and its preview belong together, whatever tab is open
+    const [file, modes] = await p.evaluate(async () => { const name = document.getElementById('feature-name').textContent, all = (await window.TDPUI.loadCatalog()).themes, dark = document.querySelector('#feature-modes img').src.split('/').pop(); const item = all.find((x) => x.modes.dark.card === dark); return [item.name.includes(name) && item.name, [...document.querySelectorAll('#feature-modes button')].map((b) => b.dataset.mode)]; });
+    t.is('its pictures', [!!file, modes], [true, ['dark', 'light']]);
+    await p.click('#feature-modes [data-mode="light"]');
+    await t.until('its preview', async () => (await p.textContent('#preview-title')) === file && await p.locator('#preview-overlay.waiting, .coming').count() === 0 || p.textContent('#preview-title'), 15000);
+    t.is('in Light', await p.locator('.preview-pill[aria-pressed="true"]').textContent(), 'Light');
+    await t.until('the scene rests', async () => (await at()).runs === 0 || 'runs');
+    await p.click('#preview-close-btn');
+    await t.until('and goes on', async () => (await at()).runs === 1 || 'rests');
+    await p.evaluate(() => document.querySelector('[data-motion]').click());
+    await t.until('paused', async () => (await at()).runs === 0 || 'runs');
+    await p.reload();
+    await t.until('one without its animation', async () => { const now = await at(); return now.name && now.layers === 1 && now.runs === 0 || JSON.stringify(now); });
+    t.is('its colors are there', await p.locator('.world-paint').evaluate((e) => [getComputedStyle(e).backgroundImage.includes('cards/'), e.checkVisibility()]), [true, true]);
+    // Without a connection to GitHub its words and its buttons are there
+    await p.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ status: 404, body: '' }));
+    await p.reload();
+    await t.until('without its file', async () => !!(await at()).name && await p.isVisible('#feature-preview') || 'nothing');
+  },
+  async 'the cards show Dark, Light or both, all at once and by a link, and the preview and the details begin in that mode'(t) {
+    const p = t.page, url = new URL('../gallery/#themes?kind=Calm', p.url()).href;
+    await p.goto(url);
+    await p.reload();
+    await p.waitForSelector('#grid .card');
+    const shown = () => p.evaluate(() => [...document.querySelectorAll('#grid .thumb')].map((e) => [...e.querySelectorAll(':scope > .mini')].map((m) => m.dataset.mode).join('+'))), all = async (want) => t.until(want, async () => { const got = [...new Set(await shown())]; return got.join() === want || got; });
+    await all('dark');
+    await p.click('#view [data-view="light"]');
+    await all('light');
+    t.is('the address and the button', await p.evaluate(() => [location.hash, document.querySelector('#view [aria-pressed="true"]').textContent]), ['#themes?kind=Calm&view=light', 'Light']);
+    await p.evaluate(() => document.querySelector('#grid [data-act="preview"]').click());
+    await t.until('the preview', async () => await p.locator('#preview-overlay.open:not(.waiting)').count() === 1 && await p.locator('.coming').count() === 0 || 'not yet', 15000);
+    t.is('its mode', await p.locator('.preview-pill[aria-pressed="true"]').textContent(), 'Light');
+    await p.click('#preview-close-btn');
+    await p.locator('#grid .card-open').first().focus();
+    await p.keyboard.press('Enter');
+    t.is('the details', await p.locator('#drawer-modes [aria-pressed="true"]').textContent(), 'Light');
+    await p.keyboard.press('Escape');
+    // Both: the line between them goes where the pointer is, and back to the middle
+    await p.click('#view [data-view="both"]');
+    await all('dark+light');
+    const thumb = p.locator('#grid .thumb').first(), line = () => thumb.evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue('--at')));
+    t.is('the middle', await line(), 50);
+    await thumb.scrollIntoViewIfNeeded();
+    const r = await thumb.boundingBox();
+    await p.mouse.move(r.x + r.width * 0.2, r.y + r.height / 2);
+    await t.until('under the pointer', async () => { const at = await line(); return Math.abs(at - 20) < 2 || at; });
+    await p.mouse.move(3, 3);
+    await t.until('the middle again', async () => { const at = await line(); return at === 50 || at; });
+    // A link has it, and so do the cards after a search
+    await p.goto('about:blank');
+    await p.goto(url + '&view=both');
+    await p.waitForSelector('#grid .card');
+    await all('dark+light');
+    await p.fill('#search', 'ledger');
+    await p.waitForFunction(() => document.querySelectorAll('#grid .card').length === 1);
+    await all('dark+light');
+    await p.click('.cat[data-category="gradients"]');
+    t.is('only themes have it', await p.isVisible('#view'), false);
+  },
+  async 'a theme\'s card comes alive under the pointer and the focus, one at a time, in the place of its picture, and not when paused'(t) {
+    const p = t.page, name = () => p.evaluate(() => document.querySelector('.card-live.drawn iframe')?.closest('.card').querySelector('.card-title').textContent || '');
+    await p.goto(new URL('../gallery/#themes?q=ascii%20ko', p.url()).href);
+    await p.reload();
+    await p.fill('#search', 'pond');
+    await p.waitForFunction(() => document.querySelectorAll('#grid .card').length < 8);
+    const thumb = (title) => p.locator('.card', { has: p.getByRole('heading', { name: title, exact: true }) }).locator('.thumb');
+    await thumb('ASCII Koi Pond').hover();
+    await t.until('alive', async () => (await name()) === 'ASCII Koi Pond' || name(), 15000);
+    const boxes = await thumb('ASCII Koi Pond').evaluate((e) => [e, e.querySelector('iframe')].map((x) => x.getBoundingClientRect()).map((r) => [r.left, r.top, r.width, r.height].map(Math.round)));
+    if (boxes[0].some((v, i) => Math.abs(v - boxes[1][i]) > 2)) throw new Error('beside its picture: ' + JSON.stringify(boxes));
+    await thumb('Koi Pond (ASCII Wallpapers)').hover();
+    await t.until('the next', async () => (await name()) === 'Koi Pond (ASCII Wallpapers)' || name(), 15000);
+    t.is('one at a time', await p.locator('#grid iframe').count(), 1);
+    await p.mouse.move(3, 3);
+    await t.until('asleep', async () => await p.locator('#grid iframe').count() === 0 || 'still there');
+    await p.focus('#sort');
+    await p.keyboard.press('Tab');
+    await t.until('by the keyboard', async () => (await name()) === 'ASCII Koi Pond' || name(), 15000);
+    t.is('the focus stays', await p.evaluate(() => document.activeElement.className), 'card-open');
+    await p.evaluate(() => document.querySelector('[data-motion]').click());
+    t.is('paused', await p.locator('#grid iframe').count(), 0);
+    await thumb('ASCII Koi Pond').hover();
+    await p.waitForTimeout(900);
+    t.is('and it stays so', await p.locator('#grid iframe').count(), 0);
   },
 };

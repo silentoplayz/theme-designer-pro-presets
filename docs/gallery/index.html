@@ -24,6 +24,7 @@
   <a class="skip-link" href="#grid">Skip to presets</a>
 
   <div class="page-bg" aria-hidden="true"></div>
+  <div class="world g-world" id="world" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container header-inner">
       <a href="../" class="brand" aria-label="Theme Designer Pro home">
@@ -55,18 +56,31 @@
   </header>
 
   <main>
-    <div class="container g-head">
-      <div style="display:grid;gap:14px">
-        <span class="eyebrow">Preset gallery</span>
-        <h1 class="display">Themes, animations and <span class="ital">gradients</span></h1>
-        <p>Each one has a full-screen preview on a mock Open WebUI. The bundles import a whole set at once.</p>
+    <!-- One theme, another on each visit, whose animation runs behind it (gallery.js and world.js) -->
+    <section class="g-stage" id="stage" data-world="4" aria-label="Featured theme">
+      <div class="container g-stage-inner">
+        <div class="g-intro">
+          <h1>Themes, animations and <span class="ital">gradients</span></h1>
+          <ol class="how" role="list" aria-label="How to install">
+            <li><b aria-hidden="true">1</b>Pick a preset</li>
+            <li><b aria-hidden="true">2</b>Choose Install</li>
+            <li><b aria-hidden="true">3</b>Choose Load URL in your designer</li>
+          </ol>
+        </div>
+        <div class="g-feature" id="feature">
+          <div class="g-feature-text">
+            <h2 class="g-feature-name" id="feature-name"></h2>
+            <p class="g-feature-says" id="feature-says"></p>
+            <div class="cta-row">
+              <button type="button" class="btn btn-primary" id="feature-preview"></button>
+              <button type="button" class="btn btn-ghost" id="feature-install"></button>
+              <button type="button" class="btn btn-ghost" id="feature-next"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h3.5a5 5 0 0 0 4-2l5-8a5 5 0 0 1 4-2H22M18 2l4 4-4 4M2 6h3.5a5 5 0 0 1 4 2M14.5 16a5 5 0 0 0 4 2H22M18 14l4 4-4 4"/></svg><span>Another one</span></button>
+            </div>
+          </div>
+          <div class="g-pair" id="feature-modes" role="group" aria-label="Preview in one of its modes"></div>
+        </div>
       </div>
-      <ol class="how" role="list" aria-label="How to install">
-        <li><b aria-hidden="true">1</b>Pick a preset</li>
-        <li><b aria-hidden="true">2</b>Choose Install</li>
-        <li><b aria-hidden="true">3</b>Choose Load URL in your designer</li>
-      </ol>
-    </div>
+    </section>
 
     <div class="g-bar">
       <div class="container g-bar-inner">
@@ -90,6 +104,11 @@
         <div class="kinds hidden" id="kinds" role="group" aria-label="Category"></div>
         <div class="g-tools">
           <div class="result-count" id="result-count" aria-live="polite"></div>
+          <div class="seg g-view hidden" id="view" role="group" aria-label="Pictures in">
+            <button type="button" data-view="dark">Dark</button>
+            <button type="button" data-view="light">Light</button>
+            <button type="button" data-view="both">Both</button>
+          </div>
           <label id="filter-label">
             <span class="sr-only">Themes with</span>
             <select class="select" id="filter">
@@ -191,6 +210,7 @@
   <script src="../assets/mock/surfaces.js"></script>
   <script src="../assets/engine.js"></script>
   <script src="../assets/ui.js"></script>
+  <script src="../assets/world.js"></script>
   <script src="../assets/gallery.js"></script>
   <!-- What only the full-screen preview needs. gallery.js loads these, in this order, once the cards are there -->
   <script type="text/later" src="../assets/mock/display.js"></script>

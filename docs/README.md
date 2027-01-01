@@ -68,7 +68,7 @@ npm run build:badges  # the counts on the Home page
 | `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails, a picture that plays on hover, the install dialog, copying, the header |
 | `assets/home.js` | The home page's demo, palette ramp and preset strips |
 | `assets/studio.js` | The Studio's state, controls, animation settings, share links and export. Its theme file has the same shape as the designer's own export, so it imports like any other |
-| `assets/gallery.js` | The gallery's filtering, cards, drawer and shareable links. It loads the preview's scripts itself, after the cards: they are listed in its page as `text/later` |
+| `assets/gallery.js` | The gallery's featured theme (its animation runs by `world.js`), filtering, cards, drawer and shareable links. It loads the preview's scripts itself, after the cards: they are listed in its page as `text/later` |
 | `assets/docs.js` | The list of Markdown files the documentation shows, how it draws them and their links, and the search |
 | `catalog.json` | Generated list of every preset (see above) |
 | `cards/` | The pictures on the cards of themes and animations, taken by [`scripts/render-cards.js`](../scripts/render-cards.js). The bundle build takes those of what is new or changed |
@@ -117,6 +117,7 @@ The gallery keeps its state in the address, so any view can be shared:
 gallery/#canvasFx?q=aurora&sort=newest
 gallery/#themes?kind=Calm                    ← one category of themes
 gallery/#themes?filter=canvas-fx
+gallery/#themes?view=both                     ← pictures in Dark and Light, or view=light
 gallery/#gradients?p=electric_aurora.json     ← opens that preset's details
 ```
 
