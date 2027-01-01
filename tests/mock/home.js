@@ -134,6 +134,37 @@ module.exports = {
       await t.until(`at ${width}x${height}`, async () => { const b = await box(); return b.top >= b.header && b.bottom <= height || JSON.stringify(b); });
     }
   },
+  async 'a theme goes on in one movement: the colors wait for its scene, and a button never runs ahead of the headline'(t) {
+    const p = t.page;
+    await p.goto(new URL('../', p.url()).href);
+    await p.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    await t.until('the first scene', async () => await p.evaluate(() => document.querySelectorAll('.world-layer iframe').length === 1 && !document.documentElement.classList.contains('is-dressing') && !document.getAnimations().some((a) => a.effect.target === document.documentElement)) || 'not yet');
+    for (const file of ['ascii_wallpapers_retro_sunset.json', 'ascii_wallpapers_aurora.json']) {
+      const scene = await (await p.$('.world-layer iframe')).contentFrame();
+      await scene.evaluate(() => addEventListener('message', (e) => { if (e.data.message?.type === 'theme') console.log('the old scene gets other colors'); }));
+      const told = [], hear = (m) => { if (m.text() === 'the old scene gets other colors') told.push(1); };
+      p.on('console', hear);
+      const film = await p.evaluate((file) => new Promise((done) => {
+        const old = document.querySelector('.world-layer'), frames = [], start = performance.now();
+        const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+        const rgb = (c) => { brush.fillStyle = c; brush.fillRect(0, 0, 1, 1); return [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)]; };
+        document.querySelector(`#rail-list [data-theme="${file}"]`).click();
+        (function look() {
+          // `new`: the next scene can be seen
+          frames.push({ word: rgb(getComputedStyle(document.querySelector('h1 .ital')).color), button: rgb(getComputedStyle(document.querySelector('.hero .btn-primary')).backgroundColor), shown: [...document.querySelectorAll('.world-layer')].some((l) => l !== old && l.style.visibility !== 'hidden') });
+          if (performance.now() - start < 4500) requestAnimationFrame(look); else done({ frames });
+        })();
+      }), file);
+      const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), first = film.frames[0], end = film.frames.at(-1);
+      if (far(first.word, end.word) < 20) throw new Error('the headline has not changed for ' + file);
+      const early = film.frames.find((f) => !f.shown && (far(f.word, first.word) > 3 || far(f.button, first.button) > 3));
+      if (early) throw new Error(`${file}: colors changed before its scene: ${JSON.stringify([first, early])}`);
+      const ahead = film.frames.find((f) => far(f.word, f.button) > far(end.word, end.button) + far(first.word, first.button) + 6);
+      if (ahead) throw new Error(`${file}: headline and button apart: ${JSON.stringify(ahead)}`);
+      t.is('the scene before it was not recolored', told.length, 0);
+      p.off('console', hear);
+    }
+  },
   async 'the page puts a theme on: its colors, its accent, the preview and what is behind it, and the other pages and the next visit have it too'(t) {
     const p = t.page, home = new URL('../', p.url()).href;
     const at = () => p.evaluate(() => ({ h: window.TDPSite.get().h, ah: Math.round(Number(document.documentElement.style.getPropertyValue('--ah'))), now: document.getElementById('rail-now').textContent, on: [...new Set([...document.querySelectorAll('.wear[aria-pressed="true"]')].map((b) => b.dataset.theme))], layers: document.querySelectorAll('.world-layer').length, runs: !!document.querySelector('.world-layer iframe') }));
@@ -157,7 +188,7 @@ module.exports = {
     const [file, seen, stops] = await p.evaluate(() => { const b = document.activeElement, { left, right, top, bottom } = b.getBoundingClientRect(); return [b.dataset.theme, left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight, document.querySelectorAll('#wall-rows .wear[tabindex="0"]').length]; });
     t.is('the theme with the focus can be seen, and is the only stop', [seen, stops], [true, 1]);
     await p.keyboard.press('Enter');
-    await t.until('the one from the wall', async () => (await at()).on.join() === file || JSON.stringify(await at()));
+    await t.until('the one from the wall', async () => (await at()).on.join() === file && !(await p.locator('.wear.is-busy').count()) || JSON.stringify(await at()));
     const put = await at();
     await p.goto(home + 'gallery/');
     t.is('the Gallery\'s hue and accent', await p.evaluate(() => ['--h', '--ah'].map((v) => Math.round(Number(document.documentElement.style.getPropertyValue(v))))), [Math.round(put.h), put.ah]);

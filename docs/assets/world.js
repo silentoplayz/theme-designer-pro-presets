@@ -61,10 +61,11 @@
 
     const canShow = () => !UI.reducedMotion.matches && !document.hidden;
 
-    // `from`: the point of the window it spreads from. Without one it fades in
-    async function show(look, from) {
+    // `from`: the point of the window it spreads from. Without one it fades in.
+    // `begin` is called as it starts to show, so that the page's own colors change with it
+    async function show(look, from, begin = () => {}) {
       const mine = ++token;
-      if (now && now.look.key === look.key) { now.look = look; recolor(look); return; }
+      if (now && now.look.key === look.key) { now.look = look; recolor(look); begin(); return; }
       const old = now, layer = document.createElement('div');
       layer.className = 'world-layer';
       const paint = layer.appendChild(document.createElement('div'));
@@ -78,6 +79,7 @@
       layer.style.setProperty('--dim', clamp((await light - 0.1) * 1.25, 0, 0.62).toFixed(2));
       if (mine !== token) { layer.remove(); return; }
       now = it;
+      begin();
       layer.style.visibility = '';
       root.classList.toggle('is-on', !!(look.script || look.gradient));
       const end = () => { if (old) { stop(old); old.layer.remove(); } };

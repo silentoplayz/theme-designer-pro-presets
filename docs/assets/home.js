@@ -165,21 +165,39 @@
       transparent: false,
     });
     if (failed) stage.loadFailed();
-    wear(canvasScript, gradient);
+    await wear(canvasScript, gradient);
   }
 
   // The page itself wears what the preview does. It is always dark, so in Light it takes the theme's Dark
-  function wear(script, gradient) {
+  async function wear(script, gradient) {
     const dark = state.theme && state.theme.modes.dark, isOwn = state.bg === OWN || state.bg.own;
     if (state.mode === 'light' && isOwn && dark) {
       script = dark.canvasEnabled && (dark.canvasScript || '').trim() ? dark.canvasScript : null;
       gradient = dark.gradientEnabled ? E.gradientLayers(dark, false) : null;
     }
     const item = state.theme && findItem('themes', state.theme.file), fx = state.bg.fx && findItem('canvasFx', state.bg.fx);
-    if (!script && !gradient) world.hide();
-    else world.show({ ...worldColors(), script, gradient, key: JSON.stringify([script, gradient]), picture: fx ? fx.card && 'cards/' + fx.card : isOwn && item && item.modes.dark && item.modes.dark.card ? 'cards/' + item.modes.dark.card : '' }, from);
+    const at = from;
     from = null;
     showWorn();
+    if (!script && !gradient) { world.hide(); dress(); }
+    else await world.show({ ...worldColors(), script, gradient, key: JSON.stringify([script, gradient]), picture: fx ? fx.card && 'cards/' + fx.card : isOwn && item && item.modes.dark && item.modes.dark.card ? 'cards/' + item.modes.dark.card : '' }, at, dress);
+  }
+
+  // A new theme's colors wait for its scene, and then the whole page changes in one go
+  let waiting = null, dressed = 0;
+  function dress() {
+    if (!waiting) return;
+    const { persist } = waiting, root = document.documentElement;
+    waiting = null;
+    root.classList.add('is-dressing');
+    window.TDPSite.set({ h: state.h, c: state.c, a: accentHue() }, persist);
+    // Until the colors have arrived, however long that takes on a busy computer
+    const mine = ++dressed;
+    requestAnimationFrame(async () => {
+      await Promise.allSettled(root.getAnimations().map((a) => a.finished));
+      // And one picture with them, or the buttons would still take the last step on their own
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (mine === dressed) root.classList.remove('is-dressing'); }));
+    });
   }
   function worldColors() {
     const colors = { ...mode(), h: state.h, c: state.c, l: state.mode === 'light' ? 20 : state.l };
@@ -260,6 +278,7 @@
   function wearPalette(colors) {
     const bg = state.bg;
     themeToken++;
+    waiting = null;
     Object.assign(state, colors, { theme: null, look: null });
     if (bg.settings && bg.settings.gradientEnabled) bg.own = false;
     else if (bg === OWN || bg.own) state.bg = BACKGROUNDS[0];
@@ -298,6 +317,8 @@
 
   $('reset-hue').addEventListener('click', () => {
     keepWorn('');
+    themeToken++;
+    waiting = null;
     const had = state.theme || state.surfaces;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
@@ -327,14 +348,14 @@
   // ---- Picked in the preview's Themes tab ----
 
   // A theme has a palette for each mode, until one of its sliders is moved
-  function takeThemePalette(persist = false) {
+  function takeThemePalette(show = () => showPalette(false)) {
     const m = ownMode();
     if (!m || state.tuned) return;
     for (const [key, max, or] of [['h', 360, 250], ['c', 150, 0], ['l', 100, 20]]) {
       const v = Number(m[key]);
       state[key] = m[key] != null && isFinite(v) ? Math.max(0, Math.min(max, v)) : or;
     }
-    showPalette(persist);
+    show();
   }
 
   let themeToken = 0;
@@ -352,9 +373,11 @@
     state.tuned = false;
     state.surfaces = state.look = null;
     state.bg = OWN;
-    takeThemePalette(persist);
+    takeThemePalette(() => { waiting = { persist }; syncControls(); updateStudioLink(); });
     syncChips();
     await mount();
+    // Without a scene to wait for
+    if (token === themeToken) dress();
   }
 
   function setBackground(bg) {

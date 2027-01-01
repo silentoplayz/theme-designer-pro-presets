@@ -14787,6 +14787,9 @@ test('the Themes tab in the website\'s preview works: its picks reach the page\'
     const page = await openSite(presetsFromHere);
     await page.goto(home);
     await mock(page);
+    // The page starts with a theme on
+    await page.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    await page.click('#reset-hue');
     await page.click('#show-themes');
     await shows(page, { part: 'themes', mode: 'dark', picked: '' });
     await inMock(page, 'the list scrolled to 300', () => { const list = document.querySelector('.td-body'); if (list) list.scrollTop = 300; return list?.scrollTop === 300 || String(list?.scrollHeight); });

@@ -28,6 +28,8 @@ module.exports = {
     });
     await card('Ledger').scrollIntoViewIfNeeded();
     await t.until('the picture', async () => { const got = await shown('Ledger'); return JSON.stringify(got) === JSON.stringify([dark, 720, 0]) || got; });
+    // Each card says what it is and has its dots, without the pointer on it
+    t.is('the card', await card('Ledger').evaluate((e) => [[...e.querySelectorAll('.mode-dot')].map((d) => d.title + (d.checkVisibility({ opacityProperty: true }) ? '' : ' hidden')).join(), /v\d+\.\d+\.\d+/.test(e.querySelector('.card-meta').textContent), e.querySelector('.card-meta').textContent.includes('Custom CSS')]), ['Dark,Light', true, true]);
     await card('Ledger').locator('.mode-dot[data-mode="light"]').click();
     await t.until('the one in Light', async () => { const got = await shown('Ledger'); return JSON.stringify(got) === JSON.stringify([light, 720, 0]) || got; });
     t.is('without a picture', await shown('Amethyst'), ['', 0, 0]);

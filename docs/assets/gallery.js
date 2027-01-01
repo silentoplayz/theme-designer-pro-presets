@@ -187,22 +187,17 @@
   }
 
   const MODES = { dark: 'Dark', light: 'Light' };
-  const MODE_ICONS = {
-    dark: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>',
-    light: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
-  };
   function modeDots(item) {
     const modes = UI.presentModes(item.modes);
     if (modes.length < 2) return '';
     return `<span class="mode-dots" role="group" aria-label="Mode to preview">${modes.map((m) =>
-      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === state.view}" title="${MODES[m]}" aria-label="${MODES[m]}">${MODE_ICONS[m]}</button>`
+      `<button type="button" class="mode-dot" data-mode="${m}" aria-pressed="${m === state.view}" title="${MODES[m]}" aria-label="${MODES[m]}"><i style="background:${UI.modeSwatch(item.modes[m], m)}"></i></button>`
     ).join('')}</span>`;
   }
 
-  // A card says little: the details have the rest
   function cardMeta(item, category) {
     const badges = (list) => list.map((t) => `<span class="badge">${UI.esc(t)}</span>`).join('');
-    if (category === 'themes') return badges([item.category, ...UI.themeFeatures(item.modes).filter((f) => f === 'Canvas FX' || f === 'Gradient')].filter(Boolean));
+    if (category === 'themes') return badges([item.category, ...UI.themeFeatures(item.modes), item.version && 'v' + item.version].filter(Boolean));
     if (category === 'canvasFx') return badges((item.category ? [item.category] : []).concat(UI.fxTags(item)));
     if (category === 'gradients') {
       const type = item.type || 'linear';
@@ -219,7 +214,6 @@
     return `<article class="card" data-i="${i}">
       <button type="button" class="card-open" aria-label="Details for ${UI.esc(name)}"></button>
       ${visual(item, category, { view: state.view })}
-      ${category === 'themes' ? modeDots(item) : ''}
       <div class="card-actions">
         <button type="button" class="icon-btn" data-act="install" aria-label="Install ${UI.esc(name)} on your Open WebUI" title="Install on my Open WebUI">${ICONS.install}</button>
         <button type="button" class="icon-btn" data-act="copy" aria-label="Copy the import link for ${UI.esc(name)}" title="Copy import link">${ICONS.copy}</button>
@@ -227,6 +221,7 @@
       </div>
       <div class="card-body">
         <h2 class="card-title">${UI.esc(name)}</h2>
+        ${category === 'themes' ? modeDots(item) : ''}
         ${says(item, category) ? `<p class="card-desc">${UI.esc(says(item, category))}</p>` : ''}
         <div class="card-meta">${cardMeta(item, category)}</div>
       </div>
