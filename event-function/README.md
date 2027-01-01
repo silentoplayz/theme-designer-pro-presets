@@ -808,7 +808,7 @@ Since version 0.6.6, [the license](https://github.com/open-webui/open-webui/blob
 - **Written permission:** the copyright holder, Open WebUI Inc., gave it to you beforehand and for this purpose.
 - **An enterprise license** that expressly permits your changes.
 
-The license itself doesn't mention colors. The right column follows [Open WebUI's guide to it](https://docs.openwebui.com/license), as of December 2026. It doesn't mention themes that stand for no organization: that they are allowed is what Open WebUI's team said when asked. The guide can change, and the license is what counts.
+The license itself doesn't mention colors, and [Open WebUI's guide to it](https://docs.openwebui.com/license) only rules out changing them to your own branding. The right column follows both, as of December 2026. The guide can change, and the license is what counts.
 
 | Change | With one of the three | Without any of them |
 |---|---|---|
