@@ -11,6 +11,8 @@ Theme Designer Pro themes your whole [Open WebUI](https://github.com/open-webui/
 
 [![Theme Designer Pro: a theme designer inside Open WebUI](docs/og-preview.png)](https://silentoplayz.github.io/theme-designer-pro-presets/)
 
+I make Theme Designer Pro in my spare time, and it's free for everyone. If it makes your Open WebUI nicer to look at, you can [buy me a coffee](https://buymeacoffee.com/iamg30). ☕
+
 ---
 
 ## ✨ Start here
