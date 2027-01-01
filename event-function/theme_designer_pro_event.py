@@ -1390,7 +1390,14 @@ def cleaned_entry(data: dict, before: dict | None = None) -> dict:
     if (ends - begins).total_seconds() > longest * 24 * 3600:
         raise NotPossible("A scheduled theme can be on for a year at most." if longest > 31 else
                           f"Repeated like this, it can be on for {longest} day{'s' if longest > 1 else ''} at a time at most.")
-    if before and all(entry[name] == before.get(name) for name in ("start", "end", "repeat", "days", "zone")):
+    counted = data.get("counted_from")
+    if repeat in ("monthly", "yearly") and type(counted) is int and 0 < counted < start:
+        # The 31st, whose next time is the last day of a shorter month
+        zone, first, _ = on_the_clock(entry, counted, counted)
+        entry["first"] = [counted, int((first + (ends - begins)).replace(tzinfo=zone).timestamp())]
+        entry["start"] = int(start) - 1
+        move_on(entry, time.time())
+    elif before and all(entry[name] == before.get(name) for name in ("start", "end", "repeat", "days", "zone")):
         entry["first"] = before["first"]
     elif repeat:
         entry["start"] = 0
@@ -2758,7 +2765,9 @@ def plan_as_told(plan: dict, month: tuple | None) -> dict:
     """For the designer: without the themes, with the times of the month it
     shows, and whether one that is on was changed by hand, which then stays."""
     on = plan["on"]
-    entries = [{**entry, "repeat": repeat_of(entry)} for entry in plan["entries"]]
+    # The weekday it begins on there, as it can be another one in the admin's time zone
+    entries = [{**entry, "repeat": repeat_of(entry), "weekday": on_the_clock(entry, entry["start"], entry["end"])[1].weekday()}
+               for entry in plan["entries"]]
     since, until = month if month else (0, 0)
     return {"entries": sorted(entries, key=lambda entry: entry["start"]), "kept": plan["kept"],
             "times": times_between(plan, since, until),
@@ -22547,7 +22556,7 @@ const Schedule = (() => {
         const said = await answer.json().catch(() => null);  // a proxy's page is no JSON
         if (!answer.ok || !Array.isArray(said?.entries)) return said?.error || `The server answered with HTTP ${answer.status}.`;
         if (turn !== asked) return null;  // a later month is on its way
-        plan = said;
+        plan = { ...said, entries: said.entries.map((one) => ({ ...one, days: daysHere(one), daysThere: one.days })) };
         if (draft?.id && !entryOf(draft.id)) draft = null;
         draw();
         if ($('schedule-modal')) drawForm();
@@ -22589,6 +22598,12 @@ const Schedule = (() => {
     const weekday = (of) => (of.getDay() + 6) % 7;  // as the server counts: Monday is 0
     const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+    // Friday evening in Berlin is Saturday in Tokyo
+    const daysHere = ({ start, days, weekday: there }) => (days || []).map((one) => (one + weekday(date(start)) - there + 7) % 7).sort();
+    // The next time of one for every 31st can be the last day of a shorter month.
+    // Its first is on the day it is for
+    const isEarlier = ({ start, repeat, first }) => ['monthly', 'yearly'].includes(repeat) && Boolean(first)
+        && day(date(start), 1).getDate() === 1 && date(first[0]).getDate() > date(start).getDate();
     const inWords = (options) => { const format = new Intl.DateTimeFormat([], options); return (of) => format.format(of); };
     const minutes = inWords({ timeStyle: 'short' }), hours = inWords({ hour: 'numeric' });
     const clock = (of) => of.getMinutes() ? minutes(of) : hours(of);  // 6 PM
@@ -22600,17 +22615,21 @@ const Schedule = (() => {
     const listed = (words) => new Intl.ListFormat('en').format(words);
 
     // "Every year, Oct 25 to Oct 31". One that repeats has no year
-    function whenIsIt({ start: from, end: to, repeat, days }) {
+    const everyOne = (days) => `Every ${listed(days.map((one) => dayName(one, days.length > 2 ? 'short' : 'long')))}`;
+
+    function whenIsIt(one) {
+        const { repeat, days } = one, [from, to] = isEarlier(one) ? one.first : [one.start, one.end];
         const start = date(from), end = date(to), whole = isWholeDays(start, end), last = whole ? day(end, -1) : end;
         const isShort = number(start) === number(last) || to - from < DAY, nameOf = repeat ? shortDay : datedDay;
-        const times = whole ? '' : `${clock(start)} to ${clock(end)}`;
+        const times = whole ? '' : `${clock(start)} to ${clock(end)}`, more = number(last) - number(start), on = days?.length ? days : [weekday(start)];
         if (repeat === 'daily' || (repeat === 'weekly' && isShort)) {
-            const every = repeat === 'daily' || days.length === 7 ? 'Every day' : `Every ${listed((days.length ? days : [weekday(start)]).map((one) => dayName(one, days.length > 2 ? 'short' : 'long')))}`;
+            const every = repeat === 'daily' || on.length === 7 ? 'Every day' : everyOne(on);
             return times ? `${every}, ${times}` : every;
         }
         const whens = {
+        if (repeat === 'weekly' && on.length > 1) return `${everyOne(on)}, ${whole ? `for ${more + 1} days` : `${times} ${more > 1 ? `${more} days later` : 'the next day'}`}`;
             '': isShort ? [nameOf(start), times] : [whole ? `${nameOf(start)} to ${nameOf(last)}` : `${written(from)} to ${written(to)}`],
-            weekly: [`Every week, ${dayName(weekday(start), 'long')} to ${dayName(weekday(last), 'long')}`, times],
+            weekly: [`Every week, ${dayName(on[0], 'long')} to ${dayName((on[0] + more) % 7, 'long')}`, times],
             monthly: [`Every month, day ${start.getDate()}${isShort ? '' : ` to ${last.getDate()}`}`, times],
             yearly: [`Every year, ${nameOf(start)}${isShort ? '' : ` to ${nameOf(last)}`}`, times],
         };
@@ -22816,16 +22835,22 @@ const Schedule = (() => {
     }
 
     // The days under the drag: from one to the other, or where a theme would be
+    // The time that is dragged, of a theme that is on more than once
+    function grabbed() {
+        const at = number(fromField(grab.from));
+        return shownTimes().find(({ id, from, to }) => id && id === grab.entry && from <= at && to >= at);
+    }
+
     function picked() {
         const from = fromField(grab.from), to = fromField(grab.to), one = entryOf(grab.entry);
         if (!one) return from < to ? [from, to] : [to, from];
-        const seen = shownTimes().find(({ id, from: a, to: b }) => id === one.id && a <= number(from) && b >= number(from)), by = number(to) - number(from);
+        const seen = grabbed(), by = number(to) - number(from);
         return seen ? [day(date(seen.start), by), day(date(seen.start), by + seen.to - seen.from)] : [to, to];
     }
 
     function letGo(event) {
         for (const [name, run] of [['pointermove', drag], ['pointerup', letGo], ['pointercancel', letGo]]) window.removeEventListener(name, run);
-        const { from, to, entry, moved } = grab, one = entryOf(entry), [a, b] = picked();
+        const { from, to, entry, moved } = grab, one = entryOf(entry), [a, b] = picked(), seen = grabbed();
         // The click that follows a drag begins nothing
         setTimeout(() => { grab = null; });
         for (const cell of $('schedule-grid').querySelectorAll('.is-picked')) cell.classList.remove('is-picked');
@@ -22835,7 +22860,9 @@ const Schedule = (() => {
         if (from === to) return;
         if (!one) return begin(a, b);
         const by = number(fromField(to)) - number(fromField(from));
-        edit(one.id, ['daily', 'weekly'].includes(one.repeat) ? 0 : by);
+        // One that is on earlier in a short month is for the day it is dropped on
+        if (seen && isEarlier(seen)) edit(one.id, by, { ...seen, first: null });
+        else edit(one.id, ['daily', 'weekly'].includes(one.repeat) ? 0 : by);
     }
 
     // ── What comes next ──
@@ -22863,7 +22890,10 @@ const Schedule = (() => {
         const { whole, startDay, startTime, endDay, endTime, repeat, days } = draft;
         const start = fromField(startDay, whole ? '00:00' : startTime), end = whole ? day(fromField(endDay), 1) : fromField(endDay, endTime);
         if (!(start < end)) return null;
-        return { id: draft.id, start: Math.round(start / 1000), end: Math.round(end / 1000), repeat, days: repeat === 'weekly' ? days : [] };
+        const now = { id: draft.id, start: Math.round(start / 1000), end: Math.round(end / 1000), repeat, days: repeat === 'weekly' ? days : [] };
+        if (!draft.first) return now;
+        const back = number(fromField(draft.first)) - number(start), first = [start, end].map((of) => { const to = new Date(of); to.setDate(to.getDate() + back); return Math.round(to / 1000); });
+        return { ...now, first };
     }
 
     function begin(from, to = from) {
@@ -22872,13 +22902,19 @@ const Schedule = (() => {
         openForm(from);
     }
 
-    function edit(id, by = 0) {
-        const one = entryOf(id);
+    function edit(id, by = 0, one = entryOf(id)) {
         if (!one) return;
         const start = date(one.start), end = date(one.end), whole = isWholeDays(start, end);
         const moved = (of) => { const to = new Date(of); to.setDate(to.getDate() + by); return to; };
+        let first = null;
+        if (isEarlier(one)) {  // the day it is for moves, and its next time with it
+            const was = date(one.first[0]), months = (start.getFullYear() - was.getFullYear()) * 12 + start.getMonth() - was.getMonth();
+            first = day(was, by);
+            const last = new Date(first.getFullYear(), first.getMonth() + months + 1, 0);
+            by = number(last) - Math.max(0, last.getDate() - first.getDate()) - number(start);
+        }
         const [startDay, startTime] = inField(moved(start)), [endDay, endTime] = inField(moved(whole ? day(end, -1) : end));
-        draft = { id, theme: null, whole, startDay, startTime: whole ? '18:00' : startTime, endDay, endTime: whole ? '18:00' : endTime, repeat: one.repeat, days: one.days?.length ? [...one.days] : [weekday(start)] };
+        draft = { id, theme: null, whole, startDay, startTime: whole ? '18:00' : startTime, endDay, endTime: whole ? '18:00' : endTime, repeat: one.repeat, days: one.days?.length ? [...one.days] : [weekday(start)], first: first && inField(first)[0] };
         openForm(moved(start));
     }
 
@@ -22922,14 +22958,19 @@ const Schedule = (() => {
         fill($('schedule-says'), sayDraft());
     }
 
-    // The rarer one first, then the shorter, as the server decides (due_now)
+    // The rarer one first, then the shorter, then the one that began later, then
+    // the older entry, as the server decides (due_now)
+    const placeOf = ({ id }) => id ? plan.entries.findIndex((one) => one.id === id) : plan.entries.length;
     const rarity = ({ repeat }) => ['', 'yearly', 'monthly', 'weekly', 'daily'].indexOf(repeat);
     function sayDraft() {
         const now = drafted();
         if (!now) return html`It has to end after it starts.`;
-        const other = shownTimes().find((one) => !one.isDraft && !one.off && one.start < now.end && one.end > now.start);
-        const wins = other && (rarity(now) - rarity(other) || (now.end - now.start) - (other.end - other.start)) <= 0;
-        return html`${whenIsIt(now)}.${other ? html`<small>${wins ? html`It goes on instead of <b>${other.name}</b> where the two overlap.` : html`<b>${other.name}</b> goes on instead where the two overlap.`}</small>` : ''}${now.start * 1000 <= Date.now() && now.end * 1000 > Date.now() ? html`<small>It goes on for everyone when you save.</small>` : ''}`;
+        const times = draftTimes(now), meets = (one) => times.find(([start, end]) => one.start < end && one.end > start);
+        const other = shownTimes().find((one) => !one.isDraft && !one.off && meets(one));
+        const wins = other && (rarity(now) - rarity(other) || (now.end - now.start) - (other.end - other.start) || other.start - meets(other)[0] || placeOf(now) - placeOf(other)) < 0;
+        const isNow = (start, end) => start * 1000 <= Date.now() && end * 1000 > Date.now();
+        const goesOn = times.some(([start, end]) => isNow(start, end)) && (!other || wins || !isNow(other.start, other.end));
+        return html`${whenIsIt(now)}.${other ? html`<small>${wins ? html`It goes on instead of <b>${other.name}</b> where the two overlap.` : html`<b>${other.name}</b> goes on instead where the two overlap.`}</small>` : ''}${goesOn ? html`<small>It goes on for everyone when you save.</small>` : ''}`;
     }
 
     function edited(event) {
@@ -22942,6 +22983,7 @@ const Schedule = (() => {
         });
         if (!draft.days.length) draft.days = before.days;  // the last one stays
         if (id === 'schedule-start-day' && draft.startDay && before.startDay) {  // the end and the weekday go with it
+        if (draft.startDay !== before.startDay || draft.repeat !== before.repeat) draft.first = null;
             const from = fromField(before.startDay), to = fromField(draft.startDay);
             if (draft.endDay) draft.endDay = inField(day(fromField(draft.endDay), number(to) - number(from)))[0];
             if (before.days.length === 1 && before.days[0] === weekday(from)) draft.days = [weekday(to)];
@@ -22949,10 +22991,13 @@ const Schedule = (() => {
         // All of every day would be always, so that begins as every night
         if (draft.repeat === 'daily' && before.repeat !== 'daily') {
             if (draft.whole) Object.assign(draft, { whole: false, startTime: '18:00', endTime: '06:00' });
-            draft.endDay = draft.startDay;
         }
-        // 6 PM to 6 AM ends on the next day
-        if (!draft.whole && draft.endDay === draft.startDay && draft.startDay && draft.endTime <= draft.startTime) draft.endDay = inField(day(fromField(draft.startDay), 1))[0];
+        // 6 PM to 6 AM ends on the next day, and 8 AM to 5 PM after that on the same one again
+        if (draft.startDay) {
+            if (draft.repeat === 'daily' || (draft.endsNextDay && id !== 'schedule-end-day')) draft.endDay = draft.startDay;
+            draft.endsNextDay = !draft.whole && draft.endDay === draft.startDay && draft.endTime <= draft.startTime;
+            if (draft.endsNextDay) draft.endDay = inField(day(fromField(draft.startDay), 1))[0];
+        }
         say('');
         if (id === 'schedule-start-day' && draft.startDay) goTo(fromField(draft.startDay));
         else drawMonth();
@@ -22965,10 +23010,10 @@ const Schedule = (() => {
         const now = drafted();
         if (!now) return say('Choose when it starts, and a later time for its end.', true);
         if (!draft.id && draft.theme === null) return say(Library.themes.length ? 'Choose a theme.' : 'Save or install a theme first. Your gallery is empty.', true);
-        const { start, end, repeat, days } = now, one = entryOf(draft.id), color = draft.theme === null ? undefined : themeColor(draft.theme);
+        const { start, end, repeat, days, first } = now, one = entryOf(draft.id), color = draft.theme === null ? undefined : themeColor(draft.theme);
         // The same times in another browser stay on the clock they were made for
-        const isSame = one && one.start === start && one.end === end && one.repeat === repeat && String(one.days || []) === String(days);
-        const change = { do: draft.id ? 'move' : 'add', ...(draft.id && { id: draft.id }), start, end, repeat, days, zone: isSame && one.zone ? one.zone : ZONE, ...(color && { color }) };
+        const isSame = one && one.start === start && one.end === end && one.repeat === repeat && String(one.days) === String(days) && (!first || first[0] === one.first[0]);
+        const change = { do: draft.id ? 'move' : 'add', ...(draft.id && { id: draft.id }), start, end, repeat, days: isSame ? one.daysThere : days, zone: isSame && one.zone ? one.zone : ZONE, ...(first && !isSame && { counted_from: first[0] }), ...(color && { color }) };
         const name = draftName();
         if (draft.theme !== null) {
             Theme.finishEdits();

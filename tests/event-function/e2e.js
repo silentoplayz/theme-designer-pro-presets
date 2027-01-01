@@ -1431,6 +1431,156 @@ test('the month of the schedule: days picked by dragging, a theme dragged to oth
   }
 });
 
+// The instance's theme, a gallery with these themes, and a designer on a clock without summer time
+const withSchedule = (names, run, timezoneId = 'UTC') => async ({ admin }) => {
+  await clearPlan(admin);
+  await saveTheme(admin, markerTheme('instance', { h: 140 }));
+  const before = await savedLibrary(admin);
+  try {
+    await saveLibrary(admin, { snapshots: names.map((name, i) => ({ name, ...JSON.parse(markerTheme(name, { h: 100 + 40 * i, c: 50 }).state) })) });
+    const designer = await openDesigner(admin, timezoneId);
+    const plan = async (query = '') => (await api('GET', PLAN + query, undefined, admin)).json;
+    const says = () => designer.textContent('#schedule-says');
+    await run({ admin, designer, plan, says });
+    if (designer.errors.length) throw new Error('page errors: ' + designer.errors.join('; '));
+  } finally {
+    await clearPlan(admin);
+    await saveLibrary(admin, before);
+    await saveTheme(admin, markerTheme('instance'));
+  }
+};
+const DAY = 24 * 3600;
+const dayOf = (at) => new Date(at * 1000).toISOString().slice(0, 10);
+const midnight = (more) => Math.floor(Date.now() / 1000 / DAY + more) * DAY;
+
+test('a schedule from 8 AM to 5 PM ends on the same day, and one from 6 PM to 6 AM on the next', withSchedule(['Bright Day'], async ({ designer, plan, says }) => {
+  await designer.click('#schedule-btn');
+  await designer.click('#schedule-new');
+  const lasts = () => designer.evaluate(() => (new Date(document.getElementById('schedule-end-day').value) - new Date(document.getElementById('schedule-start-day').value)) / 864e5);
+  const expectDays = async (wanted, what) => { if (await lasts() !== wanted) throw new Error(`${what} ends ${await lasts()} days later`); };
+  // A weekly one of several days first, where a day too many is refused as well
+  await fillSchedule(designer, { theme: 'Bright Day', repeat: 'weekly', whole: false });
+  await expectDays(1, '6 PM to 6 PM');
+  await fillSchedule(designer, { 'start-time': '08:00', 'end-time': '17:00' });
+  await expectDays(0, 'every week, 8 AM to 5 PM');
+  const nextDay = await designer.evaluate(() => { const to = new Date(document.getElementById('schedule-start-day').value); to.setDate(to.getDate() + 1); return to.toISOString().slice(0, 10); });
+  await fillSchedule(designer, { 'end-day': nextDay, 'end-time': '18:00' });
+  await expectDays(1, 'an end that somebody chose');
+  await fillSchedule(designer, { repeat: 'daily', 'start-time': '18:00', 'end-time': '06:00' });
+  await expectDays(1, 'every day, 6 PM to 6 AM');
+  await fillSchedule(designer, { 'start-time': '08:00' });
+  await fillSchedule(designer, { 'end-time': '17:00' });
+  await expectDays(0, 'every day, 8 AM to 5 PM');
+  if (!/^Every day, 8 AM to 5 PM/.test((await says()).replace(/\s/g, ' '))) throw new Error('it says ' + await says());
+  await designer.click('#schedule-save');
+  await waitFor('the theme in the schedule', async () => (await plan()).entries.length === 1 || await designer.textContent('#schedule-status'));
+  const [{ start, end }] = (await plan()).entries;
+  if (end - start !== 9 * 3600) throw new Error(`it is on for ${(end - start) / 3600} hours`);
+}));
+
+test('a weekly theme made in another time zone is on the same days after an admin elsewhere changed it', withSchedule(['Friday Night'], async ({ admin, designer, plan }) => {
+  // The next Friday, 6 PM in Berlin in winter, which is Saturday in Tokyo
+  let start = midnight(1) + 17 * 3600;
+  while (new Date(start * 1000).getUTCDay() !== 5) start += DAY;
+  await changePlan(admin, entry('Friday Night', 200, { start, end: start + 5 * 3600, repeat: 'weekly', days: [4], zone: 'Europe/Berlin' }));
+  const open = async () => {
+    await designer.click('#schedule-btn');
+    await designer.locator('.schedule-row').waitFor({ timeout: WAIT_MS });
+    const row = await designer.textContent('.schedule-row');
+    if (!/Every Saturday/.test(row)) throw new Error('in Tokyo it says ' + row);
+    await designer.click('.schedule-row button');
+  };
+  const save = async () => { await designer.click('#schedule-save'); await designer.locator('#schedule-list').waitFor({ timeout: WAIT_MS }); };
+  await open();
+  await save();
+  let [one] = (await plan()).entries;
+  if (one.zone !== 'Europe/Berlin' || String(one.days) !== '4' || one.start !== start) throw new Error('saved unchanged it is ' + JSON.stringify(one));
+  await designer.click('.schedule-row button');
+  const [hour, minute] = (await designer.inputValue('#schedule-end-time')).split(':');
+  await fillSchedule(designer, { 'end-time': `${String(Number(hour) + 1).padStart(2, '0')}:${minute}` });
+  await save();
+  const { times, entries } = await plan(`?since=${start - DAY}&until=${start + 15 * DAY}`);
+  [one] = entries;
+  if (one.end - one.start !== 6 * 3600) throw new Error('its end stayed: ' + JSON.stringify(one));
+  if (String(times[one.id].map(([at]) => (at - start) / DAY)) !== '0,7,14') throw new Error(`it is on ${times[one.id].map(([at]) => (at - start) / DAY)} days after its first Friday`);
+}, 'Asia/Tokyo'));
+
+test('a theme for every 31st keeps its day when it is changed or dragged while a shorter month is next', withSchedule(['Payday'], async ({ admin, designer, plan, says }) => {
+  const start = Date.UTC(new Date().getUTCFullYear() - 1, 11, 31) / 1000;
+  let { entries: [one] } = await changePlan(admin, entry('Payday', 200, { start, end: start + DAY, repeat: 'monthly', zone: 'UTC' }));
+  while (dayOf(one.start).slice(8) === '31') ({ entries: [one] } = await changePlan(admin, { do: 'end', id: one.id }));
+  const next = one.start, lastOf = (at) => { const of = new Date(at * 1000); return new Date(Date.UTC(of.getUTCFullYear(), of.getUTCMonth() + 1, 0)).getUTCDate(); };
+  const expectDay = async (wanted) => {
+    for (let month = 0; month < 6; month++) {
+      const { times } = await plan(`?since=${next + month * 30 * DAY - DAY}&until=${next + month * 30 * DAY + 32 * DAY}`);
+      const wrong = Object.values(times).flat().filter(([at]) => Number(dayOf(at).slice(8)) !== Math.min(wanted, lastOf(at)));
+      if (wrong.length || !Object.values(times).flat().length) throw new Error(`for the ${wanted}th it is on ${JSON.stringify(wrong.map(([at]) => dayOf(at)))}`);
+    }
+    const [{ start: now }] = (await plan()).entries;
+    if (dayOf(now).slice(0, 7) !== dayOf(next).slice(0, 7)) throw new Error('its next time is ' + dayOf(now));
+  };
+  const save = async () => { await designer.click('#schedule-save'); await designer.locator('#schedule-list').waitFor({ timeout: WAIT_MS }); };
+  await designer.click('#schedule-btn');
+  await designer.locator('.schedule-row').waitFor({ timeout: WAIT_MS });
+  if (!/Every month, day 31/.test(await designer.textContent('.schedule-row'))) throw new Error('the list says ' + await designer.textContent('.schedule-row'));
+  await designer.click('.schedule-row button');
+  if (!/Every month, day 31/.test(await says())) throw new Error('the form says ' + await says());
+  await fillSchedule(designer, { whole: false, 'start-time': '09:00', 'end-time': '17:00' });
+  await save();
+  await expectDay(31);
+
+  // Its bar on the next 31st, dragged to the 30th
+  let bar = new Date(next * 1000);
+  do bar = new Date(Date.UTC(bar.getUTCFullYear(), bar.getUTCMonth() + 1, 1)); while (lastOf(bar / 1000) !== 31);
+  const month = bar.toISOString().slice(0, 7);
+  for (let turns = 0; turns < 3 && !(await designer.locator(`.schedule-cell:not(.is-other)[data-item="${month}-15"]`).count()); turns++) await designer.click('[data-action="schedule-turn"][data-item="1"]');
+  // It is drawn anew with the answer for that month
+  const center = async (day) => { const box = await designer.locator(`.schedule-cell[data-item="${month}-${day}"]`).boundingBox(); return [box.x + 20, box.y + 36]; };
+  const drag = async (from, to) => {
+    await waitFor('the theme on its day', async () => await designer.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-entry]')), await center(from)) || 'not there');
+    await designer.mouse.move(...await center(from));
+    await designer.mouse.down();
+    await designer.mouse.move(...await center(to), { steps: 6 });
+    await designer.mouse.up();
+  };
+  await drag('31', '30');
+  if (!/Every month, day 30/.test(await says())) throw new Error('dragged to the 30th it says ' + await says());
+  await save();
+  await expectDay(30);
+}));
+
+test('what the form of the schedule says about days of the week, and about two that overlap, is what happens', withSchedule(['First', 'Second'], async ({ admin, designer, plan, says }) => {
+  const today = (new Date().getUTCDay() + 6) % 7, later = (today + 3) % 7;
+  const tick = (day) => designer.click(`#schedule-on-days input[value="${day}"]`);
+  await designer.click('#schedule-btn');
+  await designer.click('#schedule-new');
+  await fillSchedule(designer, { theme: 'First', repeat: 'weekly', 'start-day': dayOf(midnight(0)), 'end-day': dayOf(midnight(0)) });
+  if (!/goes on for everyone when you save/.test(await says())) throw new Error('on today, it says ' + await says());
+  await tick(later);
+  await tick(today);
+  if (/goes on for everyone when you save/.test(await says())) throw new Error('not on today, it says ' + await says());
+  // Two days at a time
+  await tick(today);
+  await fillSchedule(designer, { 'end-day': dayOf(midnight(1)) });
+  if (!/^Every \w+day and \w+day, for 2 days\./.test(await says())) throw new Error('two days at a time it says ' + await says());
+  // The form, then the dialog: an open one would hold off the reload for the other theme
+  await designer.keyboard.press('Escape');
+  await designer.keyboard.press('Escape');
+
+  // Three days each with today in both: the one that begins later goes on
+  await changePlan(admin, entry('Second', 20, { start: midnight(0), end: midnight(3), zone: 'UTC' }));
+  await waitFor('the designer with the other theme', async () => /Second is on by schedule/.test(await designer.textContent('#tdp-schedule').catch(() => '')) || 'no bar', 20000);
+  await pause(2500);
+  await designer.click('#schedule-btn');
+  await designer.click('#schedule-new');
+  await fillSchedule(designer, { theme: 'First', 'start-day': dayOf(midnight(-2)), 'end-day': dayOf(midnight(0)) });
+  if (!/Second goes on instead/.test(await says()) || /goes on for everyone when you save/.test(await says())) throw new Error('of two alike it says ' + await says());
+  await designer.click('#schedule-save');
+  await waitFor('both', async () => (await plan()).entries.length === 2 || 'one');
+  const { on, entries } = await plan();
+  if (entries.find(({ id }) => id === on.id).name !== 'Second') throw new Error('the other one is on');
+}));
+
 test('a page that was hidden when the function came back on wears the theme again once it is shown', async ({ admin, user }) => {
   const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
   await saveTheme(admin, markerTheme('instance'));

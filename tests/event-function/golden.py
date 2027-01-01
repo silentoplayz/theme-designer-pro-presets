@@ -893,6 +893,16 @@ def _(tdp, app):
     return refused == 5 and tdp.cleaned_entry({**entry, "first": None}, entry)["first"] == first
 
 
+@promise("A theme for the 31st that is changed while a shorter month is next keeps its day, and isn't on sooner than it was")
+def _(tdp, app):
+    from zoneinfo import ZoneInfo
+    first = int(datetime(2090, 1, 31, tzinfo=ZoneInfo("America/New_York")).timestamp())
+    entry = planned(tdp, "2090-02-28T00:00", "2090-02-28T17:00", repeat="monthly", counted_from=first)
+    start = datetime.fromtimestamp(entry["start"], ZoneInfo("America/New_York"))
+    return [at[:10] for at in begins(tdp, entry, 3)] == ["2090-01-31", "2090-02-28", "2090-03-31"] and f"{start:%m-%d}" == "02-28" \
+        and entry["end"] - entry["start"] == 17 * 3600
+
+
 def scheduled_over(tdp, state, meanwhile):
     """The saved state after a scheduled theme was on over this one, and
     `meanwhile` ran while it was."""
