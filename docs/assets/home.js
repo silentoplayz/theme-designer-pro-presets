@@ -68,6 +68,7 @@
   const world = World.create($('world'), document.querySelectorAll('[data-world]'));
   let from = null;  // where the last click was, for the next theme to spread from
   const stage = UI.mockStage(viewport, $('demo-msg'), 'A mock Open WebUI in the colors and background chosen below', {
+    fill: true,
     designer: {
       catalog: () => catalog,
       now: () => ({
@@ -199,7 +200,7 @@
     world.recolor(worldColors());
   }
 
-  // Stop the animation while the demo is off screen
+  // Stop the animation while the demo is far off screen. It is ready again a screen before it's seen
   new IntersectionObserver((entries) => {
     const visible = entries[0].isIntersecting;
     if (visible === onScreen) return;
@@ -207,7 +208,7 @@
     if (!state.bg.fx && !((state.bg === OWN || state.bg.own) && ownFx())) return;
     if (visible) mount();
     else { mountToken++; unmount(); }
-  }, { threshold: 0 }).observe(viewport);
+  }, { rootMargin: '100% 0px' }).observe(viewport);
 
   // ---- Controls ----
 
@@ -372,7 +373,7 @@
 
   const showThemes = $('show-themes');  // missing when the browser still has the page from before this link
   if (showThemes) showThemes.addEventListener('click', () => {
-    viewport.scrollIntoView({ behavior: UI.reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    viewport.closest('.demo').scrollIntoView({ behavior: UI.reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
     stage.openThemes();
   });
 
@@ -632,7 +633,13 @@
       r.at = tile.offsetLeft + tile.offsetWidth / 2 - wall.clientWidth / 2;
       place(r);
       wall.scrollLeft = 0;
-      wall.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      // Once more a moment later: a smooth scroll that was on its way may still have moved the page
+      const show = () => {
+        const { top, bottom, height } = tile.getBoundingClientRect();
+        if (top < document.querySelector('.site-header').offsetHeight * 2 || bottom > innerHeight - 12) window.scrollTo({ top: scrollY + top - (innerHeight - height) / 2, behavior: 'instant' });
+      };
+      show();
+      setTimeout(() => { if (document.activeElement === tile) show(); }, 250);
     }
     wall.addEventListener('keydown', (e) => {
       const at = tiles.indexOf(e.target), to = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + each, ArrowUp: at - each, Home: 0, End: tiles.length - 1 }[e.key];

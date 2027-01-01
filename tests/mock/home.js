@@ -121,6 +121,19 @@ module.exports = {
     }
     if (words.size < 3) throw new Error('only ' + [...words]);
   },
+  async 'the whole preview fits on a wide screen, sliders included'(t) {
+    await t.page.goto(new URL('../', t.page.url()).href);
+    await t.mock();
+    for (const [width, height] of [[2560, 1300], [2000, 1013], [1366, 650], [1024, 700]]) {
+      await t.page.setViewportSize({ width, height });
+      const box = () => t.page.evaluate(() => {
+        document.querySelector('.demo').scrollIntoView({ behavior: 'instant', block: 'start' });
+        const { top, bottom } = document.querySelector('.demo .window').getBoundingClientRect();
+        return { top: Math.round(top), bottom: Math.round(bottom), header: Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom) };
+      });
+      await t.until(`at ${width}x${height}`, async () => { const b = await box(); return b.top >= b.header && b.bottom <= height || JSON.stringify(b); });
+    }
+  },
   async 'the page puts a theme on: its colors, its accent, the preview and what is behind it, and the other pages and the next visit have it too'(t) {
     const p = t.page, home = new URL('../', p.url()).href;
     const at = () => p.evaluate(() => ({ h: window.TDPSite.get().h, ah: Math.round(Number(document.documentElement.style.getPropertyValue('--ah'))), now: document.getElementById('rail-now').textContent, on: [...new Set([...document.querySelectorAll('.wear[aria-pressed="true"]')].map((b) => b.dataset.theme))], layers: document.querySelectorAll('.world-layer').length, runs: !!document.querySelector('.world-layer iframe') }));
@@ -140,7 +153,7 @@ module.exports = {
     // One on the wall, with the keyboard
     await p.locator('#wall-rows .wear[tabindex="0"]').focus();
     await p.keyboard.press('ArrowRight');
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(700);
     const [file, seen, stops] = await p.evaluate(() => { const b = document.activeElement, { left, right, top, bottom } = b.getBoundingClientRect(); return [b.dataset.theme, left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight, document.querySelectorAll('#wall-rows .wear[tabindex="0"]').length]; });
     t.is('the theme with the focus can be seen, and is the only stop', [seen, stops], [true, 1]);
     await p.keyboard.press('Enter');

@@ -582,6 +582,13 @@ p { text-wrap: pretty; }
   margin-top: 28px;
   position: relative;
 }
+/* On a wide page the whole window fits on the screen, sliders included, at its full width. The mock then has the shape of a wide window */
+@media (min-width: 1001px) {
+  .demo .viewport { aspect-ratio: auto; height: clamp(320px, calc(100dvh / var(--zoom) - var(--header-h) - 214px), 860px); }
+  .demo .dock { gap: 10px 28px; padding: 11px 20px 13px; }
+  .demo .field { gap: 4px; }
+}
+@media (min-width: 1001px) and (max-width: 1240px) { .demo .viewport { height: clamp(320px, calc(100dvh / var(--zoom) - var(--header-h) - 250px), 860px); } }
 /* It stands up as it comes into view (home.js) */
 .demo .window { transform-origin: 50% 0; }
 
