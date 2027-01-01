@@ -8033,6 +8033,7 @@ button, input, select, textarea { transition: background-color 0.3s, border-colo
 @media (pointer: coarse) {
     .btn, #tool-body :is(.mode-btn, .header-json-btn, .tag-filter-option) { min-height: 34px; }
     .btn-icon { width: 34px; height: 34px; min-width: 34px; }
+    #tool-body :is(.owui-code-btn, .var-hex, .accent-grid .var-name) { min-height: 30px; }
     input[type="range"]::-webkit-slider-thumb { width: 24px; height: 24px; }
     input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; }
 }
@@ -8213,6 +8214,7 @@ body.light-mode .control-group { background: var(--bg-control-light); border-col
     /* A section's switches wrap under its title, and Shows on takes its own row */
     .section-title-bar .flex-center { flex-wrap: wrap; gap: 8px 12px; }
     .section-title-bar .auth-where { flex-basis: 100%; }
+    .section-title > .flex-center-gap6 { flex-wrap: wrap; max-width: 100%; }  /* a gallery's tools, with the search open */
 }
 @media (max-width: 390px) { .section-title { font-size: 0.72rem; } }
 .sub-label, .sub-label-mb {
@@ -9169,6 +9171,14 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
 @media (hover: none) {
     .snapshot-action { opacity: 1; pointer-events: auto; transform: scale(1); }
     .check-update-snapshot { transform: translateY(-50%) scale(1); }
+    .gradient-preset-chip { overflow: visible; }
+    /* They take a finger from further in, so that those of two cards stay apart */
+    .snapshot-action::after { content: ''; position: absolute; }
+    .delete-snapshot::after { inset: -3px -3px -15px -15px; }
+    .update-snapshot::after { inset: -15px -3px -3px -15px; }
+    .edit-snapshot::after { inset: -3px -15px -15px -3px; }
+    .export-snapshot::after { inset: -15px -15px -3px -3px; }
+    .check-update-snapshot::after { inset: -6px -3px -6px -15px; }
 }
 .snapshot-action:hover { transform: scale(1.2) !important; }
 .check-update-snapshot:hover { transform: translateY(-50%) scale(1.2) !important; background: #059669; }
@@ -9227,6 +9237,7 @@ body.light-mode .gradient-preset-chip:hover { box-shadow: 0 8px 16px -4px var(--
     background: var(--bg-elevated); color: var(--text-main); font-size: 0.75rem; font-weight: 700;
     cursor: pointer; transition: 0.2s; transition-property: var(--looks);
 }
+@media (max-width: 390px) { .community-card .community-foot button { padding: 7px 6px; white-space: nowrap; } }
 .community-card .community-install-btn:hover { background: var(--accent-fill); border-color: var(--accent-fill); color: white; }
 .community-card .community-install-btn.installed { border-color: rgba(16, 185, 129, 0.3); color: var(--installed); }
 .community-card .community-install-btn.installed:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--installed); }

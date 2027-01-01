@@ -15611,6 +15611,36 @@ test('a finger brings up no tip, and Tab and the mouse still do', async ({ admin
   });
 });
 
+testInChrome('on a phone a card\'s buttons are large enough and apart, and the tools of a gallery fit with its search open', async ({ admin }) => {
+  const linked = (name) => ({ ...themeFile(name), updateUrl: 'https://example.test/a.json' });
+  for (const width of [360, 390]) await onPhone(admin, { width, library: { snapshots: ['One', 'Two', 'Three', 'Four'].map(linked) } }, async (page) => {
+    const wrong = await page.evaluate(() => {
+      // The size of what answers to a finger around each button's middle
+      const reach = (button, dx, dy) => {
+        const { left, top, width, height } = button.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
+        let steps = 0;
+        while (document.elementFromPoint(x + dx * (steps + 1), y + dy * (steps + 1))?.closest('.snapshot-action') === button) steps++;
+        return steps;
+      };
+      return [...document.querySelectorAll('#snapshot-list .snapshot-action')].map((button) => {
+        const wide = reach(button, 1, 0) + reach(button, -1, 0) + 1, high = reach(button, 0, 1) + reach(button, 0, -1) + 1;
+        return [button.closest('.preset-btn').getAttribute('aria-label'), button.getAttribute('aria-label'), wide, high];
+      }).filter(([, , wide, high]) => wide < 30 || high < 27);
+    });
+    if (wrong.length) throw new Error('too small: ' + JSON.stringify(wrong));
+    for (const gallery of ['theme', 'community']) {
+      await page.tap(`#${gallery}-search-toggle-btn`);
+      await settle(500);
+      const out = await page.$eval(`#${gallery}-search-input`, (input) => [...input.closest('.section-title').querySelectorAll('button, input')]
+        .filter((one) => one.checkVisibility()).filter((one) => { const { left, right } = one.getBoundingClientRect(); return left < 0 || right > innerWidth; }).map(({ id }) => id));
+      if (out.length) throw new Error(`off the screen at ${width}: ${out}`);
+    }
+    await page.tap('#tab-btn-lch');
+    const small = await page.$$eval('.var-hex, #tab-lch .var-name, .owui-code-btn', (all) => all.filter((one) => one.checkVisibility() && one.getBoundingClientRect().height < 30).map((one) => one.className));
+    if (small.length) throw new Error('small: ' + small);
+  });
+});
+
 // ── The Themes widget ──
 
 const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';
