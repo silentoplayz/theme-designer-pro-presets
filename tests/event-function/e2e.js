@@ -15600,6 +15600,18 @@ test('files with their ending in capitals are imported, dropped or chosen', asyn
   });
 });
 
+test('custom CSS that ends in half an emoji is saved and reaches the pages', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await page.evaluate(() => Theme.change((data) => { data.customCssEnabled = true; data.customCSS = `html { --tdp-half: 1; } /* ${'😀'.slice(0, 1)} */`; }));
+    await waitFor('the save', async () => (await savedState(admin)).dark.customCssEnabled || actionToast(page));
+    const css = await fetch(BASE + ROUTE + '/theme.css').then((r) => r.text());
+    if (!css.includes('--tdp-half') || !css.includes('\ufffd')) throw new Error('theme.css lacks it');
+    const app = await openPage({ token: admin });
+    await app.goto(BASE + '/');
+    await waitFor('the page', () => app.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tdp-half').trim() === '1'));
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);

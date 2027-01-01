@@ -2511,7 +2511,15 @@ async def read_json(ask: Ask):
     from starlette.requests import ClientDisconnect
 
     with harmless("not JSON, refused by the handler", ValueError, RecursionError, ClientDisconnect):
-        return json.loads(await read_body(ask))
+        return whole_text(json.loads(await read_body(ask)))
+
+
+def whole_text(value):
+    """Half an emoji, as a text that was cut in two can end with, fits in no file.
+    It becomes the sign that browsers show for it."""
+    if isinstance(value, dict):
+        return {key: whole_text(one) for key, one in value.items()}
+    return re.sub(r"[\ud800-\udfff]", "\ufffd", value) if isinstance(value, str) else value
 
 
 # ── What pages read ──
