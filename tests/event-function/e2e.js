@@ -15495,6 +15495,27 @@ test('the browser asks before a gallery change is lost that the server refused',
   });
 });
 
+test('a draft with room for the theme alone comes back after a reload, and one without any says so and asks before it is left', async ({ admin }) => {
+  await inDesigner(admin, { flags: { h: 77 } }, async (page) => {
+    const write = (size) => page.evaluate((n) => {
+      for (const mode of ['dark', 'light']) Theme.change((data) => { data.customCssEnabled = true; data.customCSS = `body { background-image: url(data:image/png;base64,${'A'.repeat(n)}); }`; }, { mode });
+    }, size);
+    await page.click('#draft-switch');
+    await write(1.4e6);
+    await slideHue(page, 10);
+    await settle(500);
+    if (await asksToStay(page)) throw new Error('it asks about a draft that is kept');
+    await untilOpenAnew(page, () => page.reload());
+    const kept = await page.evaluate(() => `${Theme.now.modes.dark.h} ${Theme.now.modes.light.customCSS?.length}`);
+    if (kept !== '10 1400055') throw new Error('after a reload the draft has ' + kept);
+    await write(3.5e6);
+    await expectToast(page, /can.t keep a theme this large, so only this page has your last changes/);
+    if (!await asksToStay(page)) throw new Error('nothing asks before such a draft is lost');
+    await write(10);
+    if (await asksToStay(page)) throw new Error('it still asks once the draft fits');
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);

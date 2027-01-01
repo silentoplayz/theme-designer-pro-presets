@@ -15613,7 +15613,7 @@ const Saves = (() => {
         Theme.finishEdits();
         const isLate = (waiting && !waiting.settle) || Library.isWaiting || Server.isBusy;
         flush();
-        if (failed || asking || Library.isPending || isLate) event.preventDefault();
+        if (failed || asking || unkept || Library.isPending || isLate) event.preventDefault();
     }
 
     // This page opens anew by itself, and nobody is asked. From close() on no
@@ -15639,7 +15639,7 @@ const Saves = (() => {
     const sayFull = () => Dialog.toast('⚠️ This browser\'s storage is full, so its copy of the theme is out of date. Your changes still save to the server.');
 
     function remember(name, text) {
-        if (name === 'theme' && !draft) markCopy();
+        if (name === 'theme') markCopy();
         if (!Stored.write(name, text)) sayFull();
     }
 
@@ -15819,11 +15819,11 @@ const Saves = (() => {
         if (hidden || !newest) return;
         if (Server.mine) return keepForRetry(refused);
         if (draft) return;
-        setDraft(true, newest.state);
-        Dialog.toast(functionOff
+        setDraft(true, newest);
+        Dialog.toast((functionOff
             ? '⏸️ Function is disabled. Your change stays here as a draft, and Publish sends it once the function is back on.'
             : refused ? `⚠️ The server refused your change: ${refused}. It stays here as a draft, and Publish sends it once the cause is fixed.`
-                : '⚠️ The server didn’t take your change. It stays here as a draft, and Publish sends it.', 10000);
+                : '⚠️ The server didn’t take your change. It stays here as a draft, and Publish sends it.') + (unkept ? ` ${ONLY_HERE}` : ''), 10000);
     }
 
     // ── A personal save that failed ──
@@ -15891,8 +15891,8 @@ const Saves = (() => {
         });
     }
 
-    // `state` is for a draft made of a save that failed
-    function setDraft(on, state = null) {
+    // `theme` is for a draft made of a save that failed
+    function setDraft(on, theme = null) {
         if (on && hidden) return;  // the draft of this tab isn't its own
         behind = null;  // Publish replaces whatever is live
         if (on !== draft) moveCopies(on);
@@ -15901,16 +15901,27 @@ const Saves = (() => {
             takeBack();
             round++;
         }
-        if (state) Stored.write('theme', state);
+        if (theme) keepDraft(theme);
+        if (!on) unkept = false;
         draft = on;
         if (!on) Screen.nativeMode(Theme.selected);  // a draft shows its mode in this tab only
         Stored.write('draft', on ? '1' : '0');
         showDraft();
     }
 
+    let unkept = false;  // the draft doesn't fit into this tab's storage, so only this page has it
+    const ONLY_HERE = 'Your browser can’t keep a theme this large, so only this page has your last changes. Publish them before you leave it.';
+
+    // Without room for both it is the theme that stays: a reload makes its css again
     function keepDraft({ css, state }) {
-        remember('theme_css', css);
-        remember('theme', state);
+        let fits = Stored.write('theme', state);
+        if (!fits) {
+            Stored.drop('theme_css');
+            fits = Stored.write('theme', state);
+        }
+        if (!fits || !Stored.write('theme_css', css)) Stored.drop('theme_css');
+        if (!fits && !unkept) Dialog.toast(`⚠️ ${ONLY_HERE}`, 10000);
+        unkept = !fits;
     }
 
     // Who a save reaches
