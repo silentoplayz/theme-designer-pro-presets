@@ -72,6 +72,7 @@ They cover how a theme reaches each page:
 - a draft with room for the theme alone coming back after a reload, and one too large for the browser saying so and asking before it is left
 - the live theme linked to no other gallery theme after the gallery changed under a draft that is discarded or published
 - Edit Theme staying open without a name and handing what was typed to its JSON, a Factory Reset the server doesn't take saying so, files with their ending in capitals imported, and custom CSS with half an emoji saved
+- a theme saved to the gallery ticked in the other mode too, but not where that came from another theme
 - an update asking before it replaces accents changed since, and leaving a mode alone that got its palette from another mode
 - themes from several cards in one chat undone one by one, also the same theme for Dark and then for Light
 - a designer that missed a save while another worker couldn't tell it, reloading for the next one that opens, and only then

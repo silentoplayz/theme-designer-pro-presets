@@ -15612,6 +15612,19 @@ test('custom CSS that ends in half an emoji is saved and reaches the pages', asy
   });
 });
 
+test('a theme saved to the gallery is ticked in the other mode too, unless that one came from another theme or looks different', async ({ admin }) => {
+  await inDesigner(admin, { flags: { h: 77 } }, async (page) => {
+    await saveAsTheme(page, 'Both');
+    if (await linkIn(page) !== 'Both' || await linkIn(page, 'light') !== 'Both') throw new Error(`Dark is ${await linkIn(page)}, Light ${await linkIn(page, 'light')}`);
+    await clickMode(page, 'light');
+    await waitFor('the tick in Light', async () => await markedCards(page, '#snapshot-list') === 'Both' || markedCards(page, '#snapshot-list'));
+    await clickMode(page, 'dark');
+    await slideHue(page, 10);
+    await saveAsTheme(page, 'Darker');
+    if (await linkIn(page) !== 'Darker' || await linkIn(page, 'light') !== 'Both') throw new Error(`then Dark is ${await linkIn(page)}, Light ${await linkIn(page, 'light')}`);
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);

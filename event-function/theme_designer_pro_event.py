@@ -20149,11 +20149,17 @@ const Gallery = (() => {
         Dialog.toast('Theme Saved!');
     }
 
-    // The mode on screen counts as the new theme
+    // The mode on screen counts as this theme now, and so does another with its
+    // palette that came from none
+    function linkTo(ref) {
+        const { modes, refs } = Theme.now;
+        Theme.setRef({ theme: ref }, Shared.MODES.filter((mode) => mode === Theme.shown || (!refs.theme[mode] && Sync.hasPaletteOf(ref, mode, modes[mode]))));
+    }
+
     function addTheme(theme) {
         const { name, ...details } = Format.details(theme);
         Saves.remember('last_author', JSON.stringify(details));
-        Theme.setRef({ theme: Library.addTheme(theme) });
+        linkTo(Library.addTheme(theme));
         showThemes();
     }
 
@@ -20191,7 +20197,7 @@ const Gallery = (() => {
         const overwriting = aboutChange('themes', 'overwrite-modal', 'confirm-overwrite-btn', (place) => {
             const { modes } = Theme.finishEdits();
             Library.edit('themes', (list) => replaced(list, place, modes), { moved: Library.STAYS });
-            Theme.setRef({ theme: Library.refTo(place) });
+            linkTo(Library.refTo(place));
             showThemes();
             Dialog.toast('Theme Updated!');
             Dialog.hide('overwrite-modal');
