@@ -3067,7 +3067,7 @@ async def open_stream(ask: Ask):
             if worker.streams_ending:  # since the check above, which this stream missed
                 return
             yield "retry: 3000\n\n: " + "x" * 4096 + "\n\n: stream-ready\n\n"  # the x's fill a proxy's buffer
-            yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, **({"uid": listener} if listener else {}), **({"stale": True} if stale else {})})
+            yield message("hello", {"spread": RECONNECT_OVER_MS, "cid": stream._tdp_cid, "active": reload_active(ask.request.app), **({"uid": listener} if listener else {}), **({"stale": True} if stale else {})})
             if edits is not None:
                 # Read only now: a save after this moment reaches the stream
                 yield await first_report(stream, edits, ask.valves, users_own(ask.user))
@@ -5471,7 +5471,13 @@ const Live = (() => {
             claimed = null;
             notBefore = 0;
             claim();
-            if (tries < 2) return;
+            // Switched on again while there was no stream
+            const isBack = data.active && Worn.isOff;
+            if (isBack) {
+                Worn.comeBack();
+                say(false);
+            }
+            if (tries < 2 && !isBack) return;
             // Nothing repeats what was said while there was no stream
             Worn.refreshWithin(spreadOf(data));
             Pictures.lookUpAgain('models', { spread: spreadOf(data) });

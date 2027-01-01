@@ -119,8 +119,8 @@ async function removePersonalTheme(token) {
 
 let browser, launch;
 
-async function openPage({ token } = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+async function openPage({ token, timezoneId } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId });
   if (token && COOKIE_SESSIONS) await signInBrowser(context, ACCOUNTS.get(token));
   await context.addInitScript((t) => {
     // Every page starts in Dark mode, and signed in when a token is given
@@ -1431,6 +1431,34 @@ test('the month of the schedule: days picked by dragging, a theme dragged to oth
   }
 });
 
+test('a page that was hidden when the function came back on wears the theme again once it is shown', async ({ admin, user }) => {
+  const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
+  await saveTheme(admin, markerTheme('instance'));
+  const page = await openPage({ token: user });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  await expectParts(page, { vars: 'instance' }, 'before');
+  const show = (state) => page.evaluate((s) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => s === 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+  let isOff = false;
+  try {
+    isOff = !(await toggle()).json.is_active;
+    await expectParts(page, { vars: '' }, 'switched off');
+    await show('hidden');
+    await pause(12000);  // its stream ends after 10 seconds
+    isOff = !(await toggle()).json.is_active;
+    await pause(2000);
+    await show('visible');
+    await expectParts(page, { vars: 'instance' }, 'shown again');
+    if (await page.evaluate(() => window.__owuiThemeFunctionOff)) throw new Error('the Themes tabs in Settings still take it for off');
+  } finally {
+    if (isOff) await toggle();
+  }
+});
+
 test('a Canvas FX script that reads no context watches no chat and leaves the socket alone', async ({ admin }) => {
   // getContext and a commented 'context' don't count as reading it
   const script = '// handles no \'context\' messages\nself.onmessage = function (e) { if (e.data.canvas) e.data.canvas.getContext("2d"); };';
@@ -1933,8 +1961,8 @@ test('an app page does no theme work while nothing changes', async ({ admin }) =
 });
 
 // The instance designer, opened the way the admin's browser opens it
-async function openDesigner(admin) {
-  const page = await openPage({ token: admin });
+async function openDesigner(admin, timezoneId) {
+  const page = await openPage({ token: admin, timezoneId });
   // The designer page itself takes the sign-in cookie Open WebUI sets
   await page.context().addCookies([{ name: 'token', value: admin, url: BASE }]);
   await page.goto(BASE + ROUTE);
