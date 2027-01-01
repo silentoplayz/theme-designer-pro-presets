@@ -10,7 +10,7 @@ const SPEED         = 1;     // how fast the blobs rise and sink; 0 holds them s
 const REDUCED_SPEED = 0.15;  // share of the speed kept when the viewer asks to reduce motion (0-1)
 const INTENSITY     = 1;     // strength of the blobs (0.2-2)
 const LIGHT_ALPHA   = 0.4;   // blob strength on light themes, so dark text stays readable (0.1-1)
-const CENTER_CALM   = 0.7;   // how much the blobs fade behind the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much the blobs fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_PULL   = 1;     // how strongly blobs drift toward the cursor (0-3)
 const CURSOR_RADIUS = 260;   // reach of the cursor, in px (100-500)
@@ -20,6 +20,8 @@ const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_A       = '#b41e14';  // first blob color when not following the theme
 const COLOR_B       = '#d8500e';  // second blob color
 const COLOR_C       = '#a01450';  // third blob color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX = 30;
@@ -55,7 +57,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function calm(x) {
 	const d = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 // A blob's home in px: 0.3-0.7 maps across the chat column; the rest beside it, shared between

@@ -1,19 +1,19 @@
 /**
  * Title: Liquid Chrome (WebGL)
- * Description: A domain-warped pool of liquid chrome tinted by your theme that gathers at the screen's edges and corners, leaves the chat clear and leans toward the cursor.
+ * Description: A domain-warped pool of liquid chrome tinted by your theme that spreads over the page, or gathers at its edges with Calm Chat on, and leans toward the cursor.
  */
 
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const INTENSITY     = 0.8;   // how strongly the chrome shows (0-1)
 const MOTION        = 1;     // flow speed; 0 freezes the surface (0-3)
 const REDUCED_SPEED = 0.15;  // share of the flow kept when the viewer asks to reduce motion (0-1)
-const POOL_SIZE     = 0.38;  // how far the chrome reaches in from the edges (0.1-0.8)
+const POOL_SIZE     = 0.38;  // how much of the page the chrome covers (0.1-0.8)
 const SCALE         = 1.6;   // size of the ripples; lower is larger (0.6-4)
 const WARP          = 1.4;   // how swirled the liquid is (0-3)
 const BUMP          = 0.9;   // depth of the surface relief (0.2-2)
 const REFLECTIVITY  = 0.8;   // strength of the reflected highlights (0-1)
 const IRIDESCENCE   = 0.7;   // how much the accents shimmer through the metal (0-1)
-const CENTER_CALM   = 0.9;   // how much the chrome fades behind the chat column (0-1)
+const CENTER_CALM   = 0.9;   // how much the chrome fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const MOUSE_PULL    = 1;     // how far the liquid leans toward the cursor (0-2)
 const RENDER_SCALE  = 0.5;   // resolution of the surface; it is soft, so half is plenty (0.25-1)
@@ -23,6 +23,8 @@ const CHROME_COLOR  = '#9aa3b5';  // base metal color when not following the the
 const COLOR_A       = '#7fa8ff';  // first shimmer color
 const COLOR_B       = '#c58cf0';  // second shimmer color
 const COLOR_C       = '#f2f4ff';  // highlight color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -83,12 +85,13 @@ const FRAG = [
 	// and bulges into the corners; the surface ripples its shoreline
 	'	float side = px.x < u_col.x ? (u_col.x - px.x) / max(u_col.x - u_edge.x, 1.0) : (px.x - u_col.x) / max(u_edge.y - u_col.x, 1.0);',
 	'	vec2 r = vec2(side, abs(px.y - res.y * 0.5) / (res.y * 0.5));',
-	'	float edge = r.x + 0.3 * r.y * r.y * r.y;',
+	// With Calm Chat off the pools lie all over the page instead
+	'	float edge = ' + (CALM_CHAT ? 'r.x + 0.3 * r.y * r.y * r.y' : '0.62') + ';',
 	'	float shore = 1.0 - ' + POOL_SIZE.toFixed(3) + ' + (f - 0.5) * 0.5 - near * 0.2 * ' + MOUSE_PULL.toFixed(3) + ';',
 	'	float pool = smoothstep(shore, shore + 0.05, edge);',
 	'	float rim = smoothstep(shore - 0.01, shore + 0.02, edge) * (1.0 - smoothstep(shore + 0.02, shore + 0.06, edge));',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	float k = calm * ' + INTENSITY.toFixed(3) + ';',
 	'	vec3 col;',
 	'	float a;',

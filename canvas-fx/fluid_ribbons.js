@@ -14,12 +14,14 @@ const WANDER         = 1;     // how often each ribbon picks a new place to head
 const ATTRACT        = 1;     // how strongly ribbons lean toward a moving cursor (0-3)
 const ATTRACT_RADIUS = 280;   // reach of the cursor's pull, in px (100-500)
 const GLOW           = 0.6;   // brightness of the glow where ribbons cross (0-1)
-const CENTER_CALM    = 0.8;   // how much the ribbons fade over the chat column (0-1)
+const CENTER_CALM    = 0.8;   // how much the ribbons fade over the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME   = true;  // take the colors from the theme's palette
 const COLOR_A        = '#7aa2ff'; // first ribbon color when not following the theme
 const COLOR_B        = '#e07ad0'; // second ribbon color
 const COLOR_C        = '#5fe0c8'; // third ribbon color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAXR = 16, N = Math.min(160, Math.max(20, LENGTH)), BANDS = 8, MAXGLOW = 14, TAU = Math.PI * 2;
@@ -82,7 +84,7 @@ function size() {
 // The calm mask and the wander targets, rebuilt on resize and layout
 function buildMask() {
 	mask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + (CENTER_CALM * band((w * i) / 24)).toFixed(3) + ')');
+	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((w * i) / 24)).toFixed(3) + ')');
 	for (let r = 0; r < COUNT; r++) pick(r);
 }
 
@@ -224,7 +226,7 @@ function frame(now) {
 	ctx.clearRect(0, 0, w, h);
 	for (let r = 0; r < COUNT; r++) drawRibbon(r);
 	drawGlows();
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = mask;

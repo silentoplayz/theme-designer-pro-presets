@@ -7,7 +7,7 @@
 const INTENSITY     = 0.85;  // how strongly the gas shows (0-1)
 const MOTION        = 1;     // drift speed; 0 holds the nebula still and stops blooms (0-2)
 const REDUCED_SPEED = 0.15;  // share of the drift kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.75;  // how much the gas thins behind the chat column (0-1)
+const CENTER_CALM   = 0.75;  // how much the gas thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const GAS_SCALE     = 1.6;   // size of the cloud structures; lower is larger (0.6-4)
 const WARP          = 3;     // how swirled the gas is (0-6)
@@ -21,6 +21,7 @@ const COLOR_A       = '#6f8cff';  // gas color when not following the theme
 const COLOR_B       = '#a46cf0';  // second gas color
 const COLOR_C       = '#4fd2e6';  // highlight and bloom color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -75,7 +76,7 @@ const FRAG = [
 	'	vec3 col = mix(u_c1, u_c2, clamp(q.x * 1.4 - 0.2, 0.0, 1.0));',
 	'	col = mix(col, u_c3, clamp(r.y * r.y * 1.4, 0.0, 1.0));',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	float edge = 0.7 + 0.3 * smoothstep(0.1, 0.75, length(px / res - 0.5));',
 	'	float a = dens * calm * edge * ' + INTENSITY.toFixed(3) + ' * mix(0.65, 0.9, u_dark);',
 	'	vec2 cell = floor(px / 90.0);',

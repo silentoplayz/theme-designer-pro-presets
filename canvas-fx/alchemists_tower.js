@@ -15,13 +15,14 @@ const SHIFT_TIME   = 30;    // seconds for its liquid to take on all colors (6-1
 const RARE_EVERY   = 45;    // seconds between a shooting star and a smoke ring; 0 for none (0-300)
 const DUST         = 26;    // specks of dust in the light of the window (0-60)
 const GLOW         = 1;     // strength of the colored light on the walls (0.4-1.5)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the liquids from the theme's accents
 const COLOR_A      = '#ffb44a';  // the liquid in the retort
 const COLOR_B      = '#ff5f7e';  // the second liquid
 const COLOR_C      = '#35d69a';  // the third liquid
 const COLOR_D      = '#a86bff';  // the fourth liquid
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -260,7 +261,7 @@ function rightSide(c){
 // Behind the text it gets darker in Dark, lighter in Light
 function calmDown(){
 	let d=pl.img.data,cap=dark?62:222;for(let i=0;i<d.length;i+=4){
-		let x=i/4%W,y=i/4/W|0,k=nap(TEXT_CALM*(1-side(x)),x,y,8),l=(max(d[i],d[i+1],d[i+2])+min(d[i],d[i+1],d[i+2]))/2;
+		let x=i/4%W,y=i/4/W|0,k=nap((CALM_CHAT ? TEXT_CALM : 0)*(1-side(x)),x,y,8),l=(max(d[i],d[i+1],d[i+2])+min(d[i],d[i+1],d[i+2]))/2;
 		if(k>0)put(x,y,duo('102ffe'),k*(dark?max(0,1-cap/l):max(0,(cap-l)/(246-l))));
 	}
 }

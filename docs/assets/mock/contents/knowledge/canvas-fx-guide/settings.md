@@ -8,4 +8,4 @@ The designer reads the constants at the top of a script:
 
 A number with a range becomes a slider, true and false a switch, a hex color a color picker. Its name becomes the label, and the comment the hint.
 
-CENTER_CALM is special. While the valve Calm Chat Column is off, it counts as 0, so write it as a plain number on a line of its own.
+CALM_CHAT is the switch for fading behind the chat, and CENTER_CALM says how strongly. It starts off. In a script without that switch, CENTER_CALM counts as 0.

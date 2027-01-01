@@ -17,13 +17,15 @@ const WATER         = 0.5;    // strength of the water's sheen at the bottom (0-
 const WATERLINE     = 0.84;   // where the water starts, as a share of the height (0.6-0.95)
 const UMBRELLA      = 60;     // size of the dry spot under the cursor, in px; 0 for none (0-160)
 const INTENSITY     = 1;      // overall strength (0-1)
-const CENTER_CALM   = 0.85;   // how much the rain keeps out of the chat column (0-1)
+const CENTER_CALM   = 0.85;   // how much the rain keeps out of the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const REDUCED_SPEED = 0.35;   // share of the speed kept when the viewer asks to reduce motion (0-1)
 const FOLLOW_THEME  = true;   // take the colors from the theme's palette
 const COLOR_RAIN    = '#7f93b8';  // drizzle, when not following the theme
 const COLOR_WORDS   = '#8fd3ff';  // the drops that are words
 const COLOR_GLOW    = '#b8a4ff';  // the glow of the clouds
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const DROPS = 420, SPLASHES = 90, PUFFS = 11, GLOW = 128;
@@ -48,7 +50,7 @@ const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
 // The chat column's center, the calm band's half-width, and how calm it is at x
 function colX() { return column ? column.x : w * 0.5; }
 function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
-const calm = (x) => (1 - smooth(0.62, 1.15, Math.abs(x - colX()) / colHalf())) * CENTER_CALM;
+const calm = (x) => (1 - smooth(0.62, 1.15, Math.abs(x - colX()) / colHalf())) * (CALM_CHAT ? CENTER_CALM : 0);
 
 function soft(color, alpha, size) {
 	const made = new OffscreenCanvas(size, size), c = made.getContext('2d');

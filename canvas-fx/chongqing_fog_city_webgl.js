@@ -13,7 +13,7 @@ const WINDOW_DENSITY  = 0.45;  // share of windows that are lit (0-1)
 const CITY_HEIGHT     = 1;     // how tall the towers climb (0.5-1.5)
 const WATERLINE       = 0.22;  // height of the river's edge, as a share of the screen (0.1-0.4)
 const LOOK_AROUND     = 1;     // how far the layers shift as the cursor moves (0-2)
-const CENTER_CALM     = 0.8;   // how much the city dips and dims behind the chat column (0-1)
+const CENTER_CALM     = 0.8;   // how much the city dips and dims behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH      = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE    = 0.75;  // resolution of the scene; windows stay crisp at 0.75 (0.35-1)
 const MAX_FPS         = 30;    // frame cap; the city moves slowly (15-60)
@@ -23,6 +23,7 @@ const COLOR_CYAN      = '#40e6ff';  // second window color
 const COLOR_MAGENTA   = '#ff3d80';  // sign and lantern color
 const COLOR_HAZE      = '#8a4a6a';  // fog color, where the neon bleeds into the mist
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -76,7 +77,7 @@ const FRAG = [
 	'		float ci = floor(wx), f = fract(wx);',
 	'		float rnd = h11(ci + fi * 57.0), rw = h11(ci * 1.73 + fi * 23.0);',
 	'		float bandB = abs((ci + 0.5 - off) / scale - colH.x) / colH.y;',
-	'		float dip = 1.0 - 0.5 * ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.4, 1.2, bandB));',
+	'		float dip = 1.0 - 0.5 * ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.4, 1.2, bandB));',
 	'		float topH = (mix(0.20, 0.30, depth) + rnd * mix(0.12, 0.34, depth)) * ' + CITY_HEIGHT.toFixed(3) + ' * dip;',
 	'		float wB = 0.70 + rw * 0.22, edge = (1.0 - wB) * 0.5;',
 	'		float aa = scale / (u_res.y / u_scale);',
@@ -116,7 +117,7 @@ const FRAG = [
 	'	float fog = ' + FOG_DENSITY.toFixed(3) + ';',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
 	'	float near = 1.0 - smoothstep(0.5, 1.3, band);',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * near;',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * near;',
 	'	vec4 col;',
 	'	if (p.y >= H) {',
 	'		col = city(p, calm, fog);',

@@ -84,7 +84,7 @@ Write 1 to 3 search queries that find what is needed to answer the last message.
 - Team handbook: who does what, and how a review goes
 
 ### Guidelines:
-- Use the words that stand in those: "Calm Chat Column", "Draft Mode", "Manual Overrides", "Surfaces". If somebody describes a setting without its name, search for the name.
+- Use the words that stand in those: "Calm Chat", "Draft Mode", "Manual Overrides", "Surfaces". If somebody describes a setting without its name, search for the name.
 - For anything about Open WebUI itself, put "Open WebUI" into the query, and the version if the chat has one.
 - An error message goes in word for word, without names and addresses from our network.
 - Today is {{CURRENT_DATE}}. Add the year only for what changes, such as releases.

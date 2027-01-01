@@ -14,7 +14,7 @@ const ANNOTATIONS   = true;  // coordinate ticks and labels along the edges
 const DIMENSIONS    = 4;     // drafting dimension lines fading in and out at the sides (0-8)
 const SECTORS       = 4;     // faint bracketed sector blocks at the sides (0-6)
 const MOTION        = 1;     // speed of scan lines and fades (0.2-2)
-const CENTER_CALM   = 0.7;   // how much the grid fades behind the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much the grid fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_GLOW   = 0.6;   // how brightly intersections near the cursor glow (0-1)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
@@ -23,6 +23,7 @@ const GLITCH_COLOR  = '#00dcb4';  // glitched cell color
 const GLITCH_COLOR2 = '#00c8dc';  // second glitch color
 const SCAN_COLOR    = '#c80064';  // scan line fringe color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -70,7 +71,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function band(x) {
 	const b = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (b - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function resize(width, height, ratio) {

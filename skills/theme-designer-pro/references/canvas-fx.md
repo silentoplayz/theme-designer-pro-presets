@@ -43,7 +43,8 @@ An animation you write runs **isolated**: in a Web Worker, inside a sandboxed fr
 
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const SPEED        = 1;          // overall speed (0-3)
-const CENTER_CALM  = 0.85;       // how much it fades behind the chat column (0-1)
+const CENTER_CALM  = 0.85;       // how much it fades behind the chat column, with Calm Chat on (0-1)
+const CALM_CHAT    = false;      // the scene fades behind the chat, as strongly as Center calm says
 const FOLLOW_THEME = true;       // take the colors from the theme
 const COLOR_A      = '#7aa2ff';  // first color when not following the theme
 // ... at least ten settings, each `const NAME = value; // comment (min-max)`
@@ -65,7 +66,7 @@ const COLOR_A      = '#7aa2ff';  // first color when not following the theme
 ## Composition
 
 - **Keep the canvas transparent.** `clearRect` every frame, or fade trails with `globalCompositeOperation = 'destination-out'`. Never paint a backdrop: the theme's own background has to show through, and the glass panels sit on it.
-- **Keep the chat column calm.** Scale alpha and density by `1 - CENTER_CALM * band(x)`, where `band` is 1 over the column and falls off smoothly beyond it. Center it on `column.x` with a half-width of `column.width / 2 + 56`; without a column, use the screen's center and about 520 px. Rebuild anything cached from it on `layout`.
+- **Be able to keep the chat column calm.** With `CALM_CHAT` on, which it isn't at first, scale alpha and density by `1 - CENTER_CALM * band(x)`, so write `(CALM_CHAT ? CENTER_CALM : 0)`. In a script without that switch `CENTER_CALM` counts as 0. In `1 - CENTER_CALM * band(x)`, where `band` is 1 over the column and falls off smoothly beyond it. Center it on `column.x` with a half-width of `column.width / 2 + 56`; without a column, use the screen's center and about 520 px. Rebuild anything cached from it on `layout`.
 - **Focal points go in the margins.** A sun, a core or a bloom sits between `column.left` and the column, or the column and `column.right`, so an open sidebar can't cover it, or in the bottom fifth.
 - **The cursor starts off screen** (`-10000`) and its effect fades once it stops moving. Influence, don't control.
 - **Taps through `mousedown` only**, gently. No full-screen flashes or strobes, and nothing busy over the column.
@@ -91,7 +92,7 @@ Use WebGL for fields, fluids, nebulae and glass; 2D for particles and shapes.
 ## Checklist before calling `create_theme`
 
 1. Header with `Title:` and a one-line `Description:`.
-2. The settings banner with at least ten constants, `FOLLOW_THEME` and `CENTER_CALM` among them.
+2. The settings banner with at least ten constants, `FOLLOW_THEME`, `CALM_CHAT` and `CENTER_CALM` among them.
 3. `switch` cases for `init`, `resize` and `theme`; `layout` if it uses the column.
 4. No `document`, `window`, storage, `alert` or requests anywhere outside comments.
 5. A transparent canvas, a calm column, colors from the theme, a light-mode path.

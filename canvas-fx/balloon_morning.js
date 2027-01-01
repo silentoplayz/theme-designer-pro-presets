@@ -16,13 +16,14 @@ const HORIZON      = 0.76;  // where the valley floor starts, as a share of the 
 const ROCKS        = 1;     // height of the rock towers (0.5-1.5)
 const MIST         = 0.6;   // strength of the mist between the towers (0-1)
 const STARS        = 110;   // stars, in Dark only (0-200)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const LOOKERS      = true;  // people with a lantern who watch from the rim
 const FOLLOW_THEME = true;  // take the stripes of the balloons from the theme's accents
 const COLOR_A      = '#ffa23e';  // stripes of the big balloon
 const COLOR_B      = '#ee5470';  // the second color
 const COLOR_C      = '#3fbdb8';  // the third color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -103,7 +104,7 @@ function calmDown(p) {
 			const i = (y * p.W + x) * 4;
 			if (!d[i + 3]) continue;
 			// An uneven edge, in long flat shapes like mist on the ground
-			const k = floor(TEXT_CALM * (1 - side(x * P + (field(x / 30, y / 3, 55) - 0.5) * 200)) * 10 + grain(x, y)) / 10;
+			const k = floor((CALM_CHAT ? TEXT_CALM : 0) * (1 - side(x * P + (field(x / 30, y / 3, 55) - 0.5) * 200)) * 10 + grain(x, y)) / 10;
 			const l = (max(d[i], d[i + 1], d[i + 2]) + min(d[i], d[i + 1], d[i + 2])) / 2;
 			const t = (dark ? (l > cap ? 1 - cap / l : 0) : l < cap ? (cap - l) / (250 - l) : 0) * k;
 			const to = dark ? [26, 2, 46] : pal.calm;

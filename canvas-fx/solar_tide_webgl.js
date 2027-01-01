@@ -13,11 +13,13 @@ const SUN_SIZE      = 1;     // size of the sun and moon (0.5-2)
 const GLITTER       = 1;     // brightness of the light path on the water (0-2)
 const SEA_TINT      = 1;     // how strongly the sea is tinted (0-2)
 const STARS         = 0.6;   // stars at night, dark themes only (0-1)
-const CENTER_CALM   = 0.8;   // how much the sea and glow fade behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the sea and glow fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 0.6;   // resolution of the scene; it is soft, so 0.6 is plenty (0.3-1)
 const MAX_FPS       = 30;    // frame cap; the tide moves slowly (15-60)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -54,7 +56,7 @@ const FRAG = [
 	'	vec2 res = u_res / u_scale;',
 	'	float t = u_time, day = u_sky.x, twi = u_sky.y, hy = u_sky.z, wd = ' + WAVE_DETAIL.toFixed(3) + ';',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	float side = exp(-abs(px.x - u_src.x) / (res.y * 0.45));',
 	'	float lift = mix(0.6, 1.0, u_dark);',
 	'	vec4 o = vec4(0.0);',

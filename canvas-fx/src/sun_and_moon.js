@@ -16,10 +16,11 @@ const RINGS        = 0.85;  // strength of the rings (0-1)
 const STARS        = 1;     // how many stars (0-2)
 const CLOUDS       = 1;     // height of the clouds (0.5-1.6)
 const ANIMALS      = 0.8;   // strength of the animals (0-1)
-const TEXT_CALM    = 0.94;  // calm behind the text (0-1)
+const TEXT_CALM    = 0.94;  // calm behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the gold from the theme
 const COLOR_GOLD   = '#f2c566';  // gold, without the theme
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -537,7 +538,7 @@ function calm(s) {
 	const room = (col ? col.right : w) - x0 - half, tight = 1 - smooth(240, 420, room), b = half + (tight ? max(90, room + 50) : min(290, room * 0.4)), a = b - (tight ? 430 : 360);
 	for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 		const X = (x + 0.5) / W * w, Y = (y + 0.5) / H, v = abs(X - x0) + (noise(x * 0.06 + 5, y * 0.07) - 0.5) * (tight ? 90 : 130) + 30 * sin(Y * 5), side = X < x0 || w < 700 ? tight * 0.88 : 0;
-		img.data[(y * W + x) * 4 + 3] = 255 * max(TEXT_CALM * max(side, 1 - smooth(a, b, v)) * (1 - 0.3 * smooth(0.86, 0.94, Y)), 0.55 * (1 - smooth(20, 74, X - areaLo())), 0.6 * (1 - smooth(14, 60, Y * h)), 0.92 * smooth(h - 84, h - 28, Y * h));
+		img.data[(y * W + x) * 4 + 3] = 255 * max((CALM_CHAT ? TEXT_CALM : 0) * max(side, 1 - smooth(a, b, v)) * (1 - 0.3 * smooth(0.86, 0.94, Y)), 0.55 * (1 - smooth(20, 74, X - areaLo())), 0.6 * (1 - smooth(14, 60, Y * h)), 0.92 * smooth(h - 84, h - 28, Y * h));
 	}
 	pen(m).putImageData(img, 0, 0);
 	s.calm = s.calm || sheet(w * s.q, h * s.q);

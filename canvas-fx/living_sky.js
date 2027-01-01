@@ -16,9 +16,11 @@ const SHOOTING_EVERY = 45;    // average seconds between shooting stars; 0 off (
 const TERRAIN_HEIGHT = 0.17;  // mountain height, share of the screen (0.05-0.2)
 const PARALLAX       = 10;    // mountain shift with the cursor, in px (0-40)
 const GLOW           = 1;     // horizon and zenith glow (0-2)
-const CENTER_CALM    = 0.8;   // how much the sky quiets behind the chat (0-1)
+const CENTER_CALM    = 0.8;   // how much the sky quiets behind the chat, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME   = true;  // lean the palette toward the theme
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_STARS = 260, MAX_CLOUDS = 12, PUFFS = 6, TAU = Math.PI * 2;
@@ -55,7 +57,7 @@ function arcX() {
 	const off = Math.abs(ARC_X - 0.5) / 0.34 * colHalf() * 0.94, s = ARC_X < 0.5 ? -1 : 1, a = colX() + s * off, b = colX() - s * off;
 	return a >= lo + 60 && a <= hi - 60 ? a : b >= lo + 60 && b <= hi - 60 ? b : Math.min(hi - 60, Math.max(lo + 60, a));
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 function ridge(v) { const r = 1 - Math.abs(Math.sin(v)); return r * r; }
 
 function sprite(size, col, a0, a1, disc) {
@@ -129,7 +131,7 @@ function refresh() {
 	grad = glowG.createLinearGradient(0, 0, gw, 0);
 	const s = gw / Math.max(1, w), mid = colX() * s;
 	const inner = colHalf() * 0.55 * s, outer = colHalf() * 1.25 * s;
-	const cut = rgba([0, 0, 0], CENTER_CALM * 0.75), none = 'rgba(0,0,0,0)';
+	const cut = rgba([0, 0, 0], (CALM_CHAT ? CENTER_CALM : 0) * 0.75), none = 'rgba(0,0,0,0)';
 	grad.addColorStop(Math.max(0, (mid - outer) / gw), none);
 	grad.addColorStop(Math.max(0, (mid - inner) / gw), cut);
 	grad.addColorStop(Math.min(1, (mid + inner) / gw), cut);
@@ -151,7 +153,7 @@ function refresh() {
 			const u = x / (230 - l * 50) + l * 7.3;
 			const n = ridge(u) * 0.6 + ridge(u * 2.2 + 1.7) * 0.3 + ridge(u * 4.7 + 3) * 0.1;
 			const env = 0.55 + 0.45 * Math.sin(x / 410 + l * 2.1);
-			const sag = 1 - 0.7 * CENTER_CALM * band(x - PARALLAX * 2);
+			const sag = 1 - 0.7 * (CALM_CHAT ? CENTER_CALM : 0) * band(x - PARALLAX * 2);
 			g.lineTo(x, h - top * (0.4 + 1.1 * n * env) * sag);
 		}
 		g.lineTo(lw, h);

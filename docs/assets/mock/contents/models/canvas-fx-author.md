@@ -19,7 +19,7 @@ What every script does:
 - answers self.onmessage for init, resize, theme, motion and layout. init brings the canvas once, sizes are in CSS pixels, and dpr is the screen's pixel ratio
 - never uses document, window, localStorage or the network
 - starts with a comment holding Title: and a one-line Description:
-- keeps its settings as constants at the top, one per line with a comment and a range such as (0-1), so that the designer shows them as sliders. Among them FOLLOW_THEME, CENTER_CALM and a speed
+- keeps its settings as constants at the top, one per line with a comment and a range such as (0-1), so that the designer shows them as sliders. Among them FOLLOW_THEME, CALM_CHAT (off at first) with CENTER_CALM, and a speed
 - takes its colors from theme.colors when FOLLOW_THEME is true, and recolors without starting over when a theme message comes
 - moves by elapsed time, with a step of at most 0.1 seconds
 - clears its canvas every frame and paints no background of its own

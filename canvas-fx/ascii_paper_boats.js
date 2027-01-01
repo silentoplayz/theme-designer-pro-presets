@@ -12,7 +12,7 @@ const RAIN          = 0.6;    // how hard the rain falls (0-3)
 const SHIMMER       = 1.5;    // how often the characters inside the tiles change, per second (0-6)
 const CRANE_EVERY   = 75;     // average seconds between paper cranes; 0 turns them off (0-400)
 const CURSOR_PUSH   = 1;      // how far boats drift away from the cursor (0-2)
-const CENTER_CALM   = 0.88;   // how much everything fades behind the chat column (0-1)
+const CENTER_CALM   = 0.88;   // how much everything fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const REDUCED_SPEED = 0.25;   // share of the speed kept when the viewer asks to reduce motion (0-1)
 const FOLLOW_THEME  = true;   // take the colors from the theme's palette
@@ -22,6 +22,7 @@ const COLOR_TWO     = '#e86a5a';  // second colored paper, and the crane
 const COLOR_THREE   = '#5fc0a8';  // third colored paper
 const COLOR_WATER   = '#86b4d0';  // waves and rain
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -78,7 +79,7 @@ function band(x) {
 	const s = Math.min(1, Math.max(0, (d - 0.8) / 0.4));
 	return 1 - s * s * (3 - 2 * s);
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 // Filled tiles show through text more than lines do, so boats fade further behind the column
 function swimCalm(x) { const c = calm(x); return c * (0.6 + 0.4 * c); }
 function snap(v) { return Math.round(v * dpr) / dpr; }

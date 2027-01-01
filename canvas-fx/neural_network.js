@@ -15,7 +15,7 @@ const DRIFT         = 18;    // how far nodes wander from their place, in px (0-
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.3;   // share of the speed kept when the viewer asks to reduce motion (0-1)
 const CURSOR_REACH  = 200;   // how near the cursor must come to wake a node, in px (60-400)
-const CENTER_CALM   = 0.8;   // how much the network fades behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the network fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const LINK_COLOR    = '#64a0ff';  // connection color when not following the theme
@@ -23,6 +23,7 @@ const NODE_COLOR    = '#78b4ff';  // node and pulse color
 const GLOW_COLOR    = '#64b4ff';  // halo around energized nodes
 const CORE_COLOR    = '#c8e6ff';  // bright center of energized nodes
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -91,7 +92,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function band(x) {
 	const b = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (b - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function build() {

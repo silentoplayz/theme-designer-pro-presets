@@ -15,7 +15,7 @@ const PULSE_EVERY   = 45;    // average seconds between distant sonar rings; 0 t
 const WATER_TINT    = 1;     // strength of the light glow from the surface (0-2)
 const CAUSTICS      = 1;     // strength of the caustic light on the sand (0-2)
 const FLOOR_HEIGHT  = 0.15;  // height of the sandy floor, as a share of the screen (0.05-0.3)
-const CENTER_CALM   = 0.75;  // how much the scene fades behind the chat column (0-1)
+const CENTER_CALM   = 0.75;  // how much the scene fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const WATER_COLOR   = '#3c96c8';  // surface glow and light shafts when not following the theme
@@ -24,6 +24,7 @@ const JELLY_B       = '#b27cf0';  // second jellyfish color
 const KELP_COLOR    = '#3a6e28';  // kelp
 const SAND_COLOR    = '#2a2e1e';  // sandy floor
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -114,7 +115,7 @@ function buildField() {
 // The calm band's mask, rebuilt on resize, theme and layout
 function buildMask() {
 	calmMask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let s = 0; s <= 40; s++) calmMask.addColorStop(s / 40, 'rgba(0,0,0,' + (CENTER_CALM * band((s / 40) * w)).toFixed(3) + ')');
+	for (let s = 0; s <= 40; s++) calmMask.addColorStop(s / 40, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((s / 40) * w)).toFixed(3) + ')');
 }
 
 // Light shafts and kelp stand beside the chat column, placed again when it moves
@@ -365,7 +366,7 @@ function frame(now) {
 	for (let i = 0; i < NK; i++) drawKelp(i, t, cur);
 
 	// One pass thins everything behind the chat column
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.fillStyle = calmMask;
 		ctx.fillRect(0, 0, w, h);

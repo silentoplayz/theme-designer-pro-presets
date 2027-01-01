@@ -18,7 +18,7 @@ Every script follows the house standard in [`canvas-fx/README.md`](canvas-fx/REA
 - [ ] **Handles** `init`, `resize` (with `dpr`), `theme`, `motion`, `layout`, and the pointer or `context` messages it uses
 - [ ] **No heartbeat:** the engine ignores anything a script posts back
 - [ ] **Follows the theme:** its own colors as defaults, the theme's when `FOLLOW_THEME` is on, recolored in place, no `'lighter'` on light themes
-- [ ] **Fits behind a chat:** a transparent canvas, a calm band (`CENTER_CALM`) centered on the chat column the engine reports in `column`, focal points in the margins between the column and the chat area's edges or in the bottom fifth, no flashes
+- [ ] **Fits behind a chat:** a transparent canvas, a calm band (`CENTER_CALM`, behind the switch `CALM_CHAT`, which starts off) centered on the chat column the engine reports in `column`, focal points in the margins between the column and the chat area's edges or in the bottom fifth, no flashes
 - [ ] **Answers taps through `mousedown` only,** gently, since every click on the page reaches it
 - [ ] **Cheap:** elapsed-time motion with `dt` clamped to 0.1 s, nothing allocated per frame, sprites instead of per-particle gradients
 - [ ] **Respects reduced motion** and the screen's pixel ratio
@@ -190,7 +190,8 @@ The designer shows each top-level constant in the banner as a slider, switch or 
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const INTENSITY    = 0.8;        // how strongly it shows (0-1)
 const SPEED        = 1;          // overall speed (0-3)
-const CENTER_CALM  = 0.7;        // how much it fades behind the chat column (0-1)
+const CENTER_CALM  = 0.7;        // how much it fades behind the chat column, with Calm Chat on (0-1)
+const CALM_CHAT    = false;      // the scene fades behind the chat, as strongly as Center calm says
 const FOLLOW_THEME = true;       // take the colors from the theme's palette
 const COLOR_A      = '#7aa2ff';  // main color when not following the theme
 /* ──────────────────────────────────────────── */

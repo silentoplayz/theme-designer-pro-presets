@@ -15,13 +15,14 @@ const FIREFLIES    = 30;    // fireflies, in Dark only (0-60)
 const BUTTERFLIES  = 16;    // butterflies that rise when an answer is done (0-24)
 const FLIGHT_EVERY = 50;    // average seconds between two macaws flying past; 0 for none (0-300)
 const WATER_SPEED  = 1;     // how fast the waterfall falls (0.2-3)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const JAGUAR       = true;  // the jaguar on the fallen column
 const FOLLOW_THEME = true;  // take the glow, the door and the orchids from the theme's accents
 const COLOR_A      = '#4fe8d4';  // the carved lines and the crystals
 const COLOR_B      = '#ffb64a';  // the light in the doorway
 const COLOR_C      = '#f0609c';  // the orchids
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -108,7 +109,7 @@ const pick = (q, t, x, y) => q[clamp(floor(t + 0.2 + grain(x, y) * 0.6), 0, q.le
 function calmDown(p, far) {
 	const d = p.img.data, cap = dark ? 62 : 222;
 	for (let x = 0; x < p.W; x++) {
-		const k = TEXT_CALM * (1 - side(x) * (far ? open(x) : 1));
+		const k = (CALM_CHAT ? TEXT_CALM : 0) * (1 - side(x) * (far ? open(x) : 1));
 		if (k <= 0) continue;
 		for (let y = 0; y < p.H; y++) {
 			const i = (y * p.W + x) * 4;

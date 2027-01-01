@@ -13,12 +13,14 @@ const DRIFT        = 1;      // how much the cells wander (0-3)
 const CURSOR_PUSH  = 1;      // how strongly cells shy from a moving cursor (0-3)
 const MEMBRANE     = 1.6;    // membrane line width, in px (0.5-4)
 const GLOW         = 1;      // strength of the cytoplasm glow (0-2)
-const CENTER_CALM  = 0.8;    // how strongly cells avoid and fade over the chat column (0-1)
+const CENTER_CALM  = 0.8;    // how strongly cells avoid and fade over the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH   = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME = true;   // take the colors from the theme's palette
 const COLOR_A      = '#64c8b4'; // first lineage color when not following the theme
 const COLOR_B      = '#5aa0dc'; // second lineage color
 const COLOR_C      = '#a08cf0'; // third lineage color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX = 60, TAU = Math.PI * 2;
@@ -136,7 +138,7 @@ function update(dt) {
 		vx[i] += (Math.random() - 0.5) * DRIFT * 40 * dt;
 		vy[i] += (Math.random() - 0.5) * DRIFT * 40 * dt;
 		const b = band(x[i]);
-		if (b > 0) vx[i] += (x[i] < colX() ? -1 : 1) * b * CENTER_CALM * 30 * dt;
+		if (b > 0) vx[i] += (x[i] < colX() ? -1 : 1) * b * (CALM_CHAT ? CENTER_CALM : 0) * 30 * dt;
 		const dx = x[i] - mouse.x, dy = y[i] - mouse.y, d2 = dx * dx + dy * dy;
 		if (push > 0 && d2 < 32400 && d2 > 1) {
 			const d = Math.sqrt(d2), f = (1 - d / 180) * push * 160 * dt;
@@ -188,7 +190,7 @@ function finish(i) {
 }
 
 function cell(i) {
-	const c = hue[i], fade = 1 - die[i], calm = 1 - CENTER_CALM * band(x[i]);
+	const c = hue[i], fade = 1 - die[i], calm = 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x[i]);
 	const a = calm * fade * (dark ? 1 : 0.8), wob = Math.sin(clock * 0.9 + ph[i]) * 1.2;
 	const p = div[i], q = p > 0.35 ? (p - 0.35) / 0.65 : 0, e = q * q * (3 - 2 * q);
 	const r0 = radius(i) * (1 - die[i] * 0.3), rd = r0 + (CELL_SIZE * 0.7 - r0) * e;

@@ -6,7 +6,7 @@
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const SPEED        = 1;  // how fast everything moves (0-3)
 const SCENE_SIZE   = 1;  // size of houses and animals (0.6-1.4)
-const TEXT_CALM    = 1;  // how much the picture softens behind the text (0-1)
+const TEXT_CALM    = 1;  // how much the picture softens behind the text, with Calm Chat on (0-1)
 const PIGMENT      = 1;  // how strongly color runs (0-2)
 const WINDOW_LIGHT = 1;  // brightness of windows and lamps (0-1)
 const TRAVELERS    = 30;  // glowworms or seeds on the path while the AI writes (0-60)
@@ -16,6 +16,7 @@ const FOLLOW_THEME = true;  // take the colors from the theme's accents
 const COLOR_CAP    = '#d23f2c';  // the big mushroom
 const COLOR_LAMP   = '#ffc862';  // the lamplight, in Dark
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -717,7 +718,7 @@ function* paint() {
 		if (w > 2000) k *= 1 - 0.8 * smooth(0.79, 0.88, Y / h + n * 0.1);
 		k = max(k, smooth(74, 20, Y + n * 50) * 0.68, smooth(120, 20, X + n * 130) * 0.6, smooth(h - 70, h - 10, Y + n * 50) * 0.5);
 		d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
-		d[i + 3] = k * 255 * TEXT_CALM;
+		d[i + 3] = k * 255 * (CALM_CHAT ? TEXT_CALM : 0);
 	}
 	m.putImageData(img, 0, 0);
 	fresh.mask = m.canvas;

@@ -16,12 +16,13 @@ const UNEVEN       = 1;     // how uneven the tiles sit (0-2)
 const REFLECTION   = 0.8;   // strength of the mirrored window (0-1)
 const CANDLE       = 0.9;   // strength of the candle (0-1)
 const NEW_PICTURES = 30;    // seconds the new pictures stay (2-120)
-const TEXT_CALM    = 0.8;   // how much fades behind the text (0-1)
+const TEXT_CALM    = 0.8;   // how much fades behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the paints from the theme
 const COLOR_COBALT = '#2149a8';  // the blue paint
 const COLOR_PURPLE = '#7b4a8f';  // the purple paint
 const COLOR_YELLOW = '#c98a1a';  // the yellow paint
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -486,7 +487,7 @@ function textHalf() {
 // How much of the large pictures shows: all of it beside the text, little behind it
 function shows(x) {
 	const narrow = calmHalf > 480 || w < 700, d = abs(x - calmX) - calmHalf - (narrow && x < calmX ? T * 0.9 : 0);
-	return 1 - TEXT_CALM * (1 - smooth(-2.4 * T, 0.3 * T, d) * (w < 700 ? 0.3 : 1));
+	return 1 - (CALM_CHAT ? TEXT_CALM : 0) * (1 - smooth(-2.4 * T, 0.3 * T, d) * (w < 700 ? 0.3 : 1));
 }
 // Where the text is, the large pictures fade, the small ones go, and the joints get fainter. Nothing is painted again for it
 function calm(now) {

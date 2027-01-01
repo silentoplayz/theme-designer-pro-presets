@@ -15,11 +15,12 @@ const WEAVE        = 0.5;   // how visible the weave is (0-1)
 const BUTTERFLIES  = 5;     // number of butterflies (0-5)
 const NEEDLE       = true;  // a needle stitches while the AI writes
 const NEW_STITCHES = 20;    // seconds the new stitches stay after the answer (2-120)
-const TEXT_CALM    = 0.8;   // how much it fades behind the text (0-1)
+const TEXT_CALM    = 0.8;   // how much it fades behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the gold and the large peony from the theme
 const COLOR_GOLD   = '#f0bd55';  // the gold thread
 const COLOR_PEONY  = '#f2637e';  // the large peony
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -68,7 +69,7 @@ const to=rt("596,806,-24,1.05,0 716,598,28,0.72,1 300,812,30,0.8,2 2030,812,-30,
 }),_t(Ht(4+s(c*d)*f*.36,60+e(c*d)*f*.36,c*d,.24*f,0),Wt(Mt,.34*n),{c:o,g:.7,h:.1,l:8});for(let t=-2;t<3;t++){const o=(c+15*t-(c<0?7:-8))*d;Nt(4+s(o)*f*.89,60+e(o)*f*.89,1.9,g.A)}};return p=c[$10]("2d"),p[$8](N*I,0,0,N*I,0,0),f(40,54,23),f(-42,74,26),c}function co(){const t=ao(60*N*I,130*N*I);return p=t[$10]("2d"),p[$8](N*I,0,0,N*I,0,0),It([29,44,24,28,14,16],.8),
 It([31,44,36,28,46,16],.8),Nt(14,16,1.8,g.k),Nt(46,16,1.8,g.k),_t(rt("30,40 30,58 30,92"),[4,5.4,4.6,1.5],{c:g.ink,m:1,g:.9,t:[.5,1],h:.6}),t}const fo=[rt("640,1020 764,962 744,870 800,806 872,786 868,700"),rt("2392,800 2352,742 2402,690 2476,716 2532,668 2494,604 2536,546")],no=()=>F>1900?[0,1]:[1];function eo(t,o){p=T,K=[],Q=1,p[$8](N*I,0,0,N*I,t.right?(F-2560*N)*I:0,_*N*I),x=t.seed
 ;const c=o?{part:o}:{};if(t.kind){const o=t.a*d;Pt(t.x+19*s(o),t.y+19*e(o),21,t.e>0?g.S:g.O,t.a,c)}else xt(t.x,t.y,t.a,52,12,t.e>0?g.p:g.F,.35*t.e,{part:o})}function so(){T[$8](1,0,0,1,0,0),T.clearRect(0,0,y.width,y.height),z=B=V=0,U=-1}const ro=(t,o,c,f,n=0)=>{for(let e=0;e<=10;e++)t[$7](e/10,et(o,(c*(.5-.5*s((e/10*f+n)*i))).toFixed(3)));return t
-},ao=(t,f)=>new OffscreenCanvas(c(1,o(t)),c(1,o(f)));function lo(t){const o=ct(1750,2350,F),n=t/F,e=(t,c)=>t+(c-t)*o,s=n<.5?ct(e(.03,.31),e(.17,.38),n):1-ct(e(.68,.62),e(.92,.69),n);return f(1,TEXT_CALM*e(1.1,1))*c(s,.86*(1-ct(600,900,F)))}let io=COLOR_GOLD;function uo(){if(!b||!F||!A)return;const t=FOLLOW_THEME&&M&&M.colors;g=W?dt:ht,io=t?t.accent:COLOR_GOLD
+},ao=(t,f)=>new OffscreenCanvas(c(1,o(t)),c(1,o(f)));function lo(t){const o=ct(1750,2350,F),n=t/F,e=(t,c)=>t+(c-t)*o,s=n<.5?ct(e(.03,.31),e(.17,.38),n):1-ct(e(.68,.62),e(.92,.69),n);return f(1,(CALM_CHAT ? TEXT_CALM : 0)*e(1.1,1))*c(s,.86*(1-ct(600,900,F)))}let io=COLOR_GOLD;function uo(){if(!b||!F||!A)return;const t=FOLLOW_THEME&&M&&M.colors;g=W?dt:ht,io=t?t.accent:COLOR_GOLD
 ;const n=ft(io),r=ft(t?t.accent2:COLOR_PEONY);k=et(n),v=et(nt(n,[255,250,220],W?.62:.55)),w=et(nt(n,[50,18,10],W?.72:.5)),g.big=[nt(r,ft(W?"#4a0030":"#a0103c"),.7),nt(r,ft(W?"#6a0030":"#c02048"),.25),r,nt(r,ft("#ffe0c8"),.5),ft("#fff0e2")],N=c(f(A/1300,F/2e3),.42),_=A/N-1300,x=20261;const a=h.width,i=h.height,u=I;E=ao(a,i),p=E[$10]("2d"),$=[],K=[];for(let t=0;t<3;t++)$.push(ao(a,i)),
 K.push($[t][$10]("2d"));(t=>{p[$8](t,0,0,t,0,0);let o=p[$9](0,0,F,A);g.o.forEach((t,c)=>o[$7](c/3,et(t))),p[$3]=o,p[$6](0,0,F,A);for(let t=0;t<9;t++){const o=(t+.2+.5*at())/8*F*1.2-.1*F,c=F*(.05+.07*at()),f=t%2,n=f?W?[70,130,190]:[255,253,244]:ft(g.low);p[$3]=ro(p[$9](o-c,0,o+c,.5*c),n,W?f?.13:.3:f?.3:.34,2),
 p[$6](0,0,F,A)}o=p.createRadialGradient(F/2,.45*A,.4*A,F/2,.5*A,.68*F),o[$7](0,et(ft(g.low),0)),o[$7](1,et(ft(g.low),W?.6:.55)),p[$3]=o,p[$6](0,0,F,A);const c=ao(96,96),f=c[$10]("2d");for(let t=0;t<96;t+=2)for(let o=0;o<96;o+=2){const c=(o+t)%4?1:0;f[$3]=c?et(lt,(.05+.06*at())*(W?.7:2.4)):et(ft(g.i),(.07+.07*at())*(W?1.5:.7)),

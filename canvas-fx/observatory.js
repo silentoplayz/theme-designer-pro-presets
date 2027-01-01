@@ -14,10 +14,11 @@ const METEOR_EVERY  = 55;     // average seconds between shooting stars; 0 for n
 const BIRDS         = 6;      // birds in the morning (0-9)
 const FOLLOW_AI     = true;   // the dome and the constellation follow what the AI does
 const FIGURE        = 0;      // which one: 0 a new one each time, 1 whale, 2 fox, 3 ship, 4 key, 5 cup (0-5)
-const TEXT_SHADE    = 0.75;    // how much the picture is quieted behind the text (0-0.9)
-const CENTER_CALM   = 0.3;    // how much more it is quieted when Calm Chat Column is on (0-1)
+const TEXT_SHADE    = 0.75;    // how much the picture is quieted behind the text, with Calm Chat on (0-0.9)
+const CENTER_CALM   = 0.3;    // how much more it is quieted, with Calm Chat on (0-1)
 const FOLLOW_THEME  = true;   // take the lamps and the constellation from the theme's accents
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text shade and Center calm say
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -323,7 +324,7 @@ function build() {
 
 // Quiets the land behind the text. The sky is quiet there by itself
 function paintShade() {
-	const s = sheet(W,H),k = TEXT_SHADE+CENTER_CALM*(1-TEXT_SHADE),tone = dark?0x5c160e:0xf7fafc,mid = middle();
+	const s = sheet(W,H),k = (CALM_CHAT ? TEXT_SHADE : 0)+(CALM_CHAT ? CENTER_CALM : 0)*(1-(CALM_CHAT ? TEXT_SHADE : 0)),tone = dark?0x5c160e:0xf7fafc,mid = middle();
 	// Its border is ragged and dithered like the clouds, so that no edge shows
 	area(s,0,H*.45,W-1,H-1,(x,y) => {
 		const left = x*cell/dpr<mid,far = (fbm(x/34,y/13)-.5)*(left?110:36)*smooth(1560,2200,w);

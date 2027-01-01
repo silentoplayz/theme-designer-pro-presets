@@ -15,7 +15,7 @@ const REFLECTIONS    = 1;      // strength of the reflections on the water (0-1)
 const STARS          = 70;     // faint stars above, dark themes only (0-150)
 const RELEASE_EVERY  = 90;     // average seconds between clusters released together; 0 turns them off (0-300)
 const CURSOR_DRIFT   = 1;      // how far lanterns drift from the cursor (0-2)
-const CENTER_CALM    = 0.85;   // how much everything fades behind the chat column (0-1)
+const CENTER_CALM    = 0.85;   // how much everything fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const REDUCED_SPEED  = 0.25;   // share of the speed kept when the viewer asks to reduce motion (0-1)
 const FOLLOW_THEME   = true;   // take the colors from the theme's palette
@@ -23,6 +23,7 @@ const COLOR_GLOW     = '#ffb347';  // flame and glow when not following the them
 const COLOR_PAPER    = '#e2452f';  // lantern paper
 const COLOR_WATER    = '#3fb8a0';  // water shimmer
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -67,7 +68,7 @@ function band(x) {
 	const s = Math.min(1, Math.max(0, (d - 0.8) / 0.4));
 	return 1 - s * s * (3 - 2 * s);
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 
 // A spot in the margins beside the column, inside the chat area, spilling a little into the band
 function marginX() {
@@ -151,7 +152,7 @@ function build() {
 	waterGrad.addColorStop(0.25, rgba(p.water, dark ? 0.06 : 0.08));
 	waterGrad.addColorStop(1, rgba(mix(p.water, p.bg, 0.3), dark ? 0.14 : 0.16));
 	calmMask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let s = 0; s <= 48; s++) calmMask.addColorStop(s / 48, 'rgba(0,0,0,' + (CENTER_CALM * band((s / 48) * w)).toFixed(3) + ')');
+	for (let s = 0; s <= 48; s++) calmMask.addColorStop(s / 48, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((s / 48) * w)).toFixed(3) + ')');
 	starColor = rgba(p.text, 1);
 	shimmerColor = rgba(mix(p.water, [255, 255, 255], dark ? 0.35 : 0), 1);
 	for (let i = 0; i < MAXSTARS; i++) tcalm[i] = calm(tx[i]);
@@ -277,7 +278,7 @@ function frame(now) {
 		ctx.fillRect(sx[i], sy[i], slen[i], 1);
 	}
 	ctx.globalAlpha = 1;
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.fillStyle = calmMask;
 		ctx.fillRect(0, waterY - 2, w, h - waterY + 2);

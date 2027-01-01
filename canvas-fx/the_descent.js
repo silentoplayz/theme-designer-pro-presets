@@ -16,10 +16,11 @@ const FISH          = 16;     // fish per shoal (0-30)
 const JELLYFISH     = 6;      // how many jellyfish (0-8)
 const SNOW          = 70;     // specks in the water (0-160)
 const BUBBLES       = 1;      // bubbles while the AI writes (0-2)
-const TEXT_HAZE     = 0.84;   // haze behind the text (0.5-1)
+const TEXT_HAZE     = 0.84;   // haze behind the text, with Calm Chat on (0.5-1)
 const SUB_COLOR     = '#ffcb2e';  // the submarine
 const FIN_COLOR     = '#f0553a';  // its fins and propeller
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text haze says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -52,7 +53,7 @@ const n=Q?["#0d1030","#232650","#3d3a66","#62557e","#9a86a0"]:["#4a568c","#6a73a
 },et=(f,t,c)=>S.drawImage(f,s(t),s(c)),at=(f,t)=>f>-t&&f<K+t;function rt(r){if(requestAnimationFrame(rt),ct&&(ct=0,(()=>{if(sf=0,!E||!x||!J)return;G=e(2,s(PIXEL*(a(x/2200,J/1100)>=1?1.25:1))),X=t(x/G),K=t(J/G),[F,S]=kf(X,K),w.width=e(1,s(x*W)),w.height=e(1,s(J*W)),ff=Y?Y.left/G:0,tf=Y?Y.right/G:X,cf=Y?Y.x/G:X/2;let r=Y?Y.width/2:a(480,.34*x);if(Y){
 const t=Y.right-Y.left,c=a(Y.x-Y.left,Y.right-Y.x),o=2*((c-e(56,.08*t))/1.2-56);r=a(c,f(Y.width-o)<2||320===Y.width?464:r)}of=r/G,nf=e(36,cf-of-ff),ef=e(36,tf-cf-of);const y=mf[Q?"dark":"light"],j=H(77),af=l(ef/150,.5,1.15),rf=(t,c,o,n)=>{const e=f(t-cf)-of,a=t<cf?nf:ef,r=(c+1.1*e)/K;if(a<70)return t<cf||tf-ff<220?(Q?.16:.26)*d(-40,9,e):d(-2,9+16*$(7*r,5),e)
 ;const s=.65*$(3.1*r,t<cf?51:57)+.35*$(9*r,53);return d(-4,a*(o+n*s),e)},Lf=h(y.mid),Mf=h(y.t),lf=b(y.o),df=tf-.42*ef,bf=new Uint32Array(X*K*4);m=Tf(X,4*K,(f,t)=>bf[t*X+f]=u(((f,t)=>{const c=A(f,t),r=rf(f,t,.42,.6),s=o(t/K*14+c)/14,M=o(r*(.72+.28*L(t/K*2+.01*f))*7+c)/7,l=o(Bf(e(0,1-n((f-df)/(.62*K),(t+.04*K)/(.56*K))))*r*9+c)/9;return C(C(Of(Lf,s),Of(Mf,s),M),lf,a(1,1.15*l))})(f,t))),
-v=Tf(X,4*K,(f,t)=>{const c=TEXT_HAZE*(1-o(6*rf(f,t,.08,.5)+A(f,t))/6);return c>.01?(16777215&bf[t*X+f]|s(255*c)<<24)>>>0:0}),O=[0,1,2].map(t=>Tf(X,1.5*K,(c,n)=>{const r=Math.atan2(c-df,n+.25*K);let L=0;for(let c=0;c<4;c++)L=e(L,1-f(r+1.15-.155*(3*c+t)-.07*Z(c,t))/(.03+.035*Z(t,c+5)));return L=o(a(1,1.6*L)*(1-n/K/1.5)*4+A(c,n))/4,L>0?u(lf,s(L*(Q?62:120))):0})),k=Array.from({length:16
+v=Tf(X,4*K,(f,t)=>{const c=(CALM_CHAT ? TEXT_HAZE : 0)*(1-o(6*rf(f,t,.08,.5)+A(f,t))/6);return c>.01?(16777215&bf[t*X+f]|s(255*c)<<24)>>>0:0}),O=[0,1,2].map(t=>Tf(X,1.5*K,(c,n)=>{const r=Math.atan2(c-df,n+.25*K);let L=0;for(let c=0;c<4;c++)L=e(L,1-f(r+1.15-.155*(3*c+t)-.07*Z(c,t))/(.03+.035*Z(t,c+5)));return L=o(a(1,1.6*L)*(1-n/K/1.5)*4+A(c,n))/4,L>0?u(lf,s(L*(Q?62:120))):0})),k=Array.from({length:16
 },(f,t)=>Tf(X,15,(f,c)=>{const o=t/16*6.283,n=L(.09*f+o+.8*c)+L(.047*f-o+1.5*c)+.6*L(.17*f+2*o-.5*c)-.17*c>.1?1-c/17:c<2?.6:0;return n>0?u(lf,s(235*n*(Q?.14+.86*rf(f,c,.4,.8):1))):0})),I=[xf(.6,210,.5,qf,.16,Q?.72:.7,0),xf(.8,340,.32,qf.map(([f,t,c,o])=>[1-f,1.25*t+.16,.62*c,o]),.13,Q?.42:.45,0)],g=xf(1,130,.17,Rf,.1,0,1),((t,c,n,e)=>{const r=t.l.getContext("2d"),M=h(c.t)
 ;Ff.length=Sf.length=Ef.length=0;for(const[f,c,L]of Rf){const d=f?ef:nf,b=c-.7,u=L*d;f&&2.79===c&&Jf(r,tf-.55*d,t.top(tf-.5*d,c*K)+5,l(d/165,.36,1.05));let h=o(6*n());for(let L=f&&2.79===c?.9*u:5;L<.97*u;){const d=(13+15*n())*e*(c>3?.8:1),u=f?tf-L-.4*d:ff+L+.4*d,Z=t.top(u,c*K),$=If[(2*h+o(3*n()))%6].map(f=>i(C(f,M[a(5,2+o(b))],l(.24*b,0,.58)+(Q?0:.06))));Z&&Nf[c>3?3:h++%5](r,s(u),Z+1,s(d),$,n),
 L+=d*(.95+.4*n())}}const d=Q?["#1c0d2c","#3a1a44","#6b2b56","#ff7a36","#ffd36a"]:["#6a5f9c","#9a86b8","#d0aec4","#f4703a","#ffc45c"];for(const[c,n,a,M]of[[0,.44,.3,7],[0,.66,.19,5],[1,.38,.33,8],[1,.62,.22,6]]){const b=s(c?tf-ef*n:ff+nf*n),C=t.top(b,3.66*K),i=s(a*K),u=l(e,.6,1.1);if(C){for(let t=0;t<i+7;t++){const c=(.6*M+.09*t+4*$(t/5,b))*u,n=6*($(t/11,b+3)-.5);for(let e=-s(c);e<=c;e++){

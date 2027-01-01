@@ -15,13 +15,15 @@ const WIND          = 1;     // how hard a moving cursor scatters embers (0-3)
 const BURST_SIZE    = 24;    // embers thrown by a tap; 0 turns taps off (0-60)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.25;  // speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.8;   // how much the embers thin out behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the embers thin out behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_HOT     = '#ffd98a';  // fresh ember color when not following the theme
 const COLOR_WARM    = '#ff8c3a';  // ember color halfway up
 const COLOR_COOL    = '#d4442a';  // dying ember and wisp color
 const FIRE_WARMTH   = 0.3;   // how far theme colors lean toward firelight (0-1)
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_BURST = 150, ES = 32, GS = 128;
@@ -108,7 +110,7 @@ function buildCalm() {
 	const cx = colX(), half = colHalf();
 	for (let i = 0; i < calmLut.length; i++) {
 		const t = Math.min(1, Math.max(0, (Math.abs(i * 4 - cx) / half - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 }
 

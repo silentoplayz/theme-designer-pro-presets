@@ -9,12 +9,13 @@ const EAR_FAN      = 1;    // how far the ears fan (0-1.5)
 const WIND         = 1;    // how far the grass bends (0-2)
 const GRASS        = 1;    // how much tall grass (0-1.5)
 const GRAIN        = 1;    // strength of the printed grain (0-1)
-const TEXT_CALM    = 1;    // how quiet it is behind the text (0-1)
+const TEXT_CALM    = 1;    // how quiet it is behind the text, with Calm Chat on (0-1)
 const STARS        = 46;   // stars, in Dark only (0-120)
 const EGRETS_EVERY = 38;   // seconds between flights of egrets; 0 for none (0-300)
 const CHEW_EVERY   = 11;   // seconds between chewing (5-60)
 const SPRAY        = true; // the calf sprays water after an answer
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -470,7 +471,7 @@ const open = (x, wide = 0) => { const a = abs(x * k - w / 2), i = 390 - wide * 7
 // Mix the finished layer toward one color, with a little noise so that no steps show
 function wash(color, strength, wavy) {
 	const c = g.real, W = c.canvas.width, H = c.canvas.height, from = rgb(color), to = rgb(wavy ? C.low : color), row = [], far = round(260 * sz);
-	for (let x = -far; x < W + far; x++) row.push(strength * TEXT_CALM * pow(1 - open(x / sz, wavy), wavy ? 1 : 1.5));
+	for (let x = -far; x < W + far; x++) row.push(strength * (CALM_CHAT ? TEXT_CALM : 0) * pow(1 - open(x / sz, wavy), wavy ? 1 : 1.5));
 	for (let r = 0; r < H; r += 50) later(() => {
 		const img = c.getImageData(0, r, W, 50), d = img.data;
 		for (let y = r, i = 0; i < d.length; y++) for (let x = 0, v = y / sz, m = min(1, pow2(y / H) * 2.2), s = far + round(wavy * sz * (120 * sin(v / 92) + 60 * sin(v / 37 + 1))); x < W; x++, i += 4) {

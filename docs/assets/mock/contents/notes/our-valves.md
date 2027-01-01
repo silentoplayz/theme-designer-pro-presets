@@ -7,12 +7,11 @@ made: 248d
 tags: release
 folder: help-desk
 ---
-**Settings > Functions**, then the gear of **Theme Designer Pro**. We changed three, and here is why, so that nobody has to ask twice.
+**Settings > Functions**, then the gear of **Theme Designer Pro**. We changed two, and here is why, so that nobody has to ask twice.
 
 | Valve | It starts | Ours | Why |
 |---|---|---|---|
 | **Enable Canvas FX** | on | on | Off stops every animation and keeps the scripts |
-| **Calm Chat Column** | off | **on** | Animations fade behind the text |
 | **Draft Mode Default** | off | **on** | Nobody publishes by accident |
 | **Allow Personal Themes** | on | on | Everyone may have their own |
 | **Enable Auth Page Theming** | on | on | The sign-in page looks like us |

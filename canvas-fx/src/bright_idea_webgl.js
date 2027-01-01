@@ -12,10 +12,11 @@ const LIGHT_EVERY  = 1.8;  // seconds between things lighting up (0.5-10)
 const KEEP_LIGHT   = 12;   // seconds they stay lit after (2-300)
 const RELIEF       = 1;    // how thick the paint looks (0-2)
 const CANVAS_WEAVE = 1;    // how much canvas shows (0-2)
-const TEXT_CALM    = 0.9;  // calm behind the text (0-1)
+const TEXT_CALM    = 0.9;  // calm behind the text, with Calm Chat on (0-1)
 const MAX_FPS      = 30;   // pictures a second (10-60)
 const RENDER_SCALE = 1;    // sharpness (0.5-1)
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -382,7 +383,7 @@ function oil(theme) {
 		bind(0, all.a); bind(1, all.b); bind(4, calmTex);
 		const was = old || all; bind(2, was.a); bind(3, was.b);
 		gl.uniform4f(u.X, canvas.width, canvas.height, pic.dark ? 1.9 : 0, m.bare);
-		gl.uniform4f(u.K, band[0], band[1], band[2], TEXT_CALM);
+		gl.uniform4f(u.K, band[0], band[1], band[2], (CALM_CHAT ? TEXT_CALM : 0));
 		gl.uniform4f(u.U, m.angle + 0.32 * sin(o.T * 0.11) + 0.16 * sin(o.T * 0.047), 1.7 * RELIEF * m.relief, CANVAS_WEAVE, old ? smooth(0, 1, fade) : 0);
 		gl.uniform4f(u.V, pic.dark ? 0.84 : 0.34, pic.dark ? 0.005 : 0.64, 0.4, 0.55);
 		gl.uniform4f(u.Y, o.W, HI, full, clamp((hi - cx - half) * 0.6, 270, 430));

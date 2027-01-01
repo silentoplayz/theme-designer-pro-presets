@@ -17,12 +17,13 @@ const LAVA         = 1;     // brightness of the lava and its light (0-1)
 const FIREFLIES    = 26;    // fireflies in Dark, dragonflies and pollen in Light (0-60)
 const STARS        = 120;   // stars, in Dark only (0-240)
 const MIST         = 0.7;   // strength of the mist over the river (0-1)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the lava, the plates and the mushrooms from the theme's accents
 const COLOR_A      = '#ffb066';  // the lava's glow
 const COLOR_B      = '#f2705c';  // the stegosaurus's plates
 const COLOR_C      = '#6fd6b8';  // mushrooms and fireflies
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -42,7 +43,7 @@ sky:re('8ed4e2 a6dfe6 c0e8e4 d8efe0 ecf3dc fbf1d6 ffe9c4 ffdfae ffd498 ffe7ae'),
 bank:re('3a6a4c 548a50 78a852 a2c45c cede76 f2ee9e'),water:re('1e9aa4 34b4b4 5accc2 8ce0d0 c4f0de fffbe0'),haze:ae('#fdf0d2'),calm:ae('#fdf6e2'),bark:re('4c3440 74504a 9c7454 c49c6a ecca90'),hide:re('6a3450 94484e bc6446 dc8a4a f0b060 fbd488 fff2c4'),mark:re('4c2848 6c3048 8c3c44 aa5040 c87048 e69c62 ffdc9c'),pale:re('a06c70 c8947c e4b88e f4d4a4 fce6c0 fff2d8 fffbea'),
 hide2:re('28505c 347064 4c8f66 74ac68 a4c872 d4e08c f8f6c0'),mark2:re('24404e 285a5a 347458 50905a 7cac60 b4cc78 e8eca8')},me=()=>o(0,H/2-594),pe=(e,c=90)=>H<1100?0:oe(-40,c,n(e*t-H/2)-(e*t<H/2?510:555)),ye=e=>oe(.46,.1,n(e/D-.5));function ke(e,t){const c=new OffscreenCanvas(o(1,s(e)),o(1,s(t))),f=c.getContext('2d');return{c:c,g:f,img:f.createImageData(c.width,c.height),W:c.width,H:c.height,x:0,
 y:0}}function we(e,t,c,o,a){if(t=f(t),c=f(c),t<0||c<0||t>=e.W||c>=e.H)return;const n=4*(c*e.W+t),l=e.img.data;void 0!==a&&a<1&&(o=ne([l[n],l[n+1],l[n+2]],o,a)),l[n]=o[0],l[n+1]=o[1],l[n+2]=o[2],l[n+3]=255}function Ae(e,t=0,f=0,n=35){const l=e.img.data,r=T?54:222;for(let s=0;s<e.W;s++)if(!(pe(s+t-24,n)*pe(s+t+24,n)>=1))for(let i=0;i<e.H;i++){const d=4*(i*e.W+s),g=s+t,h=i+f;if(!l[d+3])continue
-;const b=h>C*(n>150?.64:.86)?n:n>150&&g<D/2?190:35,u=c(TEXT_CALM*(1-pe(g+(de(g/34,h/4,55)-.5)*(b>99?44:0),b))*12+ge(g,h))/12,m=(o(l[d],l[d+1],l[d+2])+a(l[d],l[d+1],l[d+2]))/2,p=(T?m>r?(m-r)/(m-35):0:m<r?(r-m)/(252-m):0)*u,y=u*(T?.35:.3)*oe(.35,.7,h/C);for(let e=0;e<3;e++)l[d+e]+=((T?[10,24,58]:k.calm)[e]-l[d+e])*p,l[d+e]+=(k.calm[e]-l[d+e])*y}return e.g.putImageData(e.img,0,0),e.img=null,e}
+;const b=h>C*(n>150?.64:.86)?n:n>150&&g<D/2?190:35,u=c((CALM_CHAT ? TEXT_CALM : 0)*(1-pe(g+(de(g/34,h/4,55)-.5)*(b>99?44:0),b))*12+ge(g,h))/12,m=(o(l[d],l[d+1],l[d+2])+a(l[d],l[d+1],l[d+2]))/2,p=(T?m>r?(m-r)/(m-35):0:m<r?(r-m)/(252-m):0)*u,y=u*(T?.35:.3)*oe(.35,.7,h/C);for(let e=0;e<3;e++)l[d+e]+=((T?[10,24,58]:k.calm)[e]-l[d+e])*p,l[d+e]+=(k.calm[e]-l[d+e])*y}return e.g.putImageData(e.img,0,0),e.img=null,e}
 function xe(e,t,f,l,r,d){const g=ke((r[2]-r[0])*t,(r[3]-r[1])*t),b=g.W*g.H,u=new Float32Array(b).fill(-999),m=new Float32Array(b),p=new Float32Array(b),y=new Uint8Array(b);g.x=r[0]*t,g.y=r[1]*t;for(const c of e){let e=0,f=c[2],n=c[3];const l=(c.length-2)/3,d=(e,t)=>c[2+3*fe(e,0,l-1)+t];for(let b=0;b<l-1;b++){const l=i(d(b+1,0)-d(b,0),d(b+1,1)-d(b,1))*t,k=s(l/.8)+1;for(let l=0;l<k;l++){
 const w=l/k,A=e=>{const t=d(b-1,e),c=d(b,e),f=d(b+1,e),o=d(b+2,e);return.5*(2*c+(f-t)*w+(2*t-5*c+4*f-o)*w*w+(3*c-t-3*f+o)*w*w*w)},x=A(0),I=A(1),E=o(.55,A(2)*t),W=i(x-f,I-n)||1;e+=W;const R=(I-n)/W,L=-(x-f)/W,H=(x-r[0])*t,S=(I-r[1])*t;f=x,n=I;for(let f=o(0,s(S-E));f<=a(g.H-1,S+E,-g.y-.5);f++)for(let n=o(0,s(H-E));n<=a(g.W-1,H+E);n++){const o=n-H,a=f-S,l=E*E-o*o-a*a;if(l<0)continue
 ;const r=c[0]*t+h(l),s=f*g.W+n;r>u[s]&&(u[s]=r,m[s]=e,p[s]=(o*R+a*L)/E,y[s]=c[1]+1)}}}}for(let e=0;e<2+4*t;e++)for(let e=g.W;e<b-g.W;e++)if(y[e]){let c=u[e],f=1;for(const o of[1,-1,g.W,-g.W])y[e+o]&&n(u[e+o]-u[e])<7*t&&(c+=u[e+o],f++);u[e]=c/f}const[w,A,x]=T?[.62,-.68,.2]:[.45,-.72,.52],I=d?-1:1;for(let e=0;e<g.H;e++)for(let o=0;o<g.W;o++){const n=e*g.W+o;if(!y[n])continue;const s=e=>{

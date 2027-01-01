@@ -15,12 +15,13 @@ const WISTERIA     = 1;     // length of the hanging flowers (0.4-1.5)
 const TAIL_LIGHT   = 0.9;   // strength of the light that runs along the tail (0-1)
 const SHIMMER      = 0.9;   // strength of the shimmer on the dragonfly's wings (0-1)
 const GLEAM_EVERY  = 45;    // average seconds between gleams on their own; 0 for none (0-300)
-const TEXT_CALM    = 1;     // how smoky, or milky, the glass is behind the text (0-1)
+const TEXT_CALM    = 1;     // how smoky, or milky, the glass is behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the moon, the flowers and the bird from the theme's accents
 const COLOR_MOON   = '#ffb640';  // the moon
 const COLOR_FLOWER = '#b57bf0';  // the flowers
 const COLOR_BIRD   = '#1fb6c9';  // the bird
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -134,7 +135,7 @@ function piece(p, color, o = {}) {
 	if (x1 < -5 || y1 < -5 || x0 > W + 5 || y0 > H + 5) return;
 	const wide = x1 - x0, tall = y1 - y0, size = hypot(wide, tall), big = size > 70;
 	// How close it is to the text: the whole piece turns calm, never a part of it
-	const quiet = TEXT_CALM * (1 - min(side((cx - wide * 0.3) * u), side((cx + wide * 0.3) * u))) * (1 - 0.35 * smooth(H - 190, H - 90, cy)) * (o.calm || 1) * hush;
+	const quiet = (CALM_CHAT ? TEXT_CALM : 0) * (1 - min(side((cx - wide * 0.3) * u), side((cx + wide * 0.3) * u))) * (1 - 0.35 * smooth(H - 190, H - 90, cy)) * (o.calm || 1) * hush;
 	const shift = COLOR_SHIFT * (o.flat ? 0.3 : 1), l = 1 + (dark ? r1 * 0.5 - 0.25 : r1 * 0.2 - 0.09) * shift, warm = dark ? 0.24 : 0.16;
 	let c = mix([color[0] * l * (1 + (r2 - 0.5) * warm * shift), color[1] * l, color[2] * l * (1 - (r2 - 0.5) * warm * shift)], dark ? WHITE : pal.calm, max(0, r3 - 0.7) * 0.5 * shift);
 	const bright = max(...c) * 0.5 + min(...c) * 0.5;
@@ -492,7 +493,7 @@ function build() {
 	// In Light a milky veil lies over the lead and the glass behind the text, and thins out slowly to both sides
 	if (!dark) for (const [g, a] of [[lead, 0.62], [glass, 0.34]]) {
 		const q = g.createLinearGradient((w / 2 - 800) / u, 0, (w / 2 + 700) / u, 0);
-		for (let i = 0; i <= 20; i++) { const x = i * 75 - 800; q.addColorStop(i / 20, css(pal.calm, TEXT_CALM * a * (w < 1100 ? 1 : smooth(-800, -470, x) * smooth(700, 430, x)))); }
+		for (let i = 0; i <= 20; i++) { const x = i * 75 - 800; q.addColorStop(i / 20, css(pal.calm, (CALM_CHAT ? TEXT_CALM : 0) * a * (w < 1100 ? 1 : smooth(-800, -470, x) * smooth(700, 430, x)))); }
 		g[GCO] = g === lead ? 'destination-out' : 'source-over';
 		g.fillStyle = q;
 		g.fillRect(0, 0, W, H);

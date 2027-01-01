@@ -15,11 +15,13 @@ const DUNE_HEIGHT    = 0.11;  // height of the dunes as a share of the screen; 0
 const LOW_WEIGHT     = 0.6;   // how much the sand gathers toward the ground (0-1)
 const SHELTER        = 150;   // radius of the calm pocket around the cursor, in px (0-400)
 const THEME_TINT     = 0.35;  // how far the sand leans toward the theme's colors (0-1)
-const CENTER_CALM    = 0.8;   // how much the sand thins behind the chat column (0-1)
+const CENTER_CALM    = 0.8;   // how much the sand thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME   = true;  // tint the sand with the theme's palette
 const SAND_PALE      = '#e6cf9e';  // palest sand
 const SAND_DEEP      = '#a87f4a';  // deepest sand
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_GRAINS = 1500, SHADES = 4, MAX_STREAKS = 24, TAU = Math.PI * 2;
@@ -88,7 +90,7 @@ function buildDunes(p, d) {
 	g.fillRect(0, 0, w, ch);
 	g.globalCompositeOperation = 'destination-out';
 	grad = g.createLinearGradient(0, 0, w, 0);
-	const cut = rgba([0, 0, 0], CENTER_CALM * 0.8), none = 'rgba(0,0,0,0)', m = colX() / w, i0 = colHalf() * 0.55 / w, o0 = colHalf() * 1.25 / w;
+	const cut = rgba([0, 0, 0], (CALM_CHAT ? CENTER_CALM : 0) * 0.8), none = 'rgba(0,0,0,0)', m = colX() / w, i0 = colHalf() * 0.55 / w, o0 = colHalf() * 1.25 / w;
 	const at = (u) => Math.min(1, Math.max(0, u));
 	grad.addColorStop(at(m - o0), none);
 	grad.addColorStop(at(m - i0), cut);
@@ -110,7 +112,7 @@ function buildDunes(p, d) {
 		for (let x = 0; x <= w; x += 8) {
 			const u = x / (420 - l * 120) + seed;
 			const ridge = 0.5 + 0.35 * Math.sin(u) + 0.15 * Math.sin(u * 2.7 + 1.3);
-			const sag = 1 - 0.75 * CENTER_CALM * band(x);
+			const sag = 1 - 0.75 * (CALM_CHAT ? CENTER_CALM : 0) * band(x);
 			g.lineTo(x, dh - dh * (l ? 0.55 : 0.95) * ridge * sag);
 		}
 		g.lineTo(w, dh + 1);
@@ -172,7 +174,7 @@ function frame(now) {
 		const pw = wave.power[k] * Math.min(1, wave.age[k] / 1.5);
 		if (pw < 0.02 || HAZE <= 0) continue;
 		const x = wave.x[k];
-		ctx.globalAlpha = Math.min(1, pw * HAZE * 0.9) * (1 - CENTER_CALM * band(x));
+		ctx.globalAlpha = Math.min(1, pw * HAZE * 0.9) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x));
 		ctx.drawImage(hazeSprite, x - wave.width[k] * 1.4, h * 0.45, wave.width[k] * 2.8, h * 0.65);
 	}
 
@@ -199,7 +201,7 @@ function frame(now) {
 		}
 		if (gx[i] > w + 20 || gy[i] < -20 || gy[i] > h + 20) { resetGrain(i, false); continue; }
 		const r = gs[i], len = r * 1.5 + v * 0.045;
-		ctx.globalAlpha = Math.min(1, ga[i] * (0.6 + 0.4 * gz[i]) * (0.75 + gust * 0.5) * alphaScale) * (1 - CENTER_CALM * 0.9 * band(gx[i]));
+		ctx.globalAlpha = Math.min(1, ga[i] * (0.6 + 0.4 * gz[i]) * (0.75 + gust * 0.5) * alphaScale) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * 0.9 * band(gx[i]));
 		const th = dark ? r * 0.7 : r * 0.95;
 		ctx.drawImage(grainSprite[gshade[i]], gx[i] - len, gy[i] - th, len * 2, th * 2);
 	}
@@ -216,7 +218,7 @@ function frame(now) {
 		}
 		klife[s] -= dt * 1.4;
 		kx[s] += WIND_SPEED * 2.2 * motion * dt;
-		ctx.globalAlpha = Math.max(0, Math.sin(klife[s] * Math.PI)) * (1 - CENTER_CALM * band(kx[s]));
+		ctx.globalAlpha = Math.max(0, Math.sin(klife[s] * Math.PI)) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(kx[s]));
 		ctx.drawImage(hazeSprite, kx[s] - kl[s], ky[s] - 3, kl[s], 6);
 	}
 	ctx.globalAlpha = 1;

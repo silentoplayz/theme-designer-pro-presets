@@ -12,7 +12,7 @@ const GLASS_SCALE   = 2.8;   // size of the pools and veins; lower is larger (1-
 const IRIDESCENCE   = 1;     // how far the color shifts across the surface (0-1.5)
 const POINTER_LIGHT = 1;     // brightness of the light that follows the cursor (0-2)
 const RIPPLE        = 1;     // strength of the ripple a tap sends through the glass (0-2)
-const CENTER_CALM   = 0.8;   // how much the glass thins behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the glass thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 0.5;   // resolution of the glass; it is soft, so half is plenty (0.25-1)
 const MAX_FPS       = 30;    // frame cap; the glass flows slowly (15-60)
@@ -20,6 +20,8 @@ const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_A       = '#2fd0c8';  // oil-slick teal when not following the theme
 const COLOR_B       = '#8a5cf0';  // violet
 const COLOR_C       = '#f06aa8';  // rose
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_RIPPLES = 6;
@@ -65,7 +67,7 @@ const FRAG = [
 	'	vec2 uv = (px - 0.5 * res) / res.y;',
 	'	float t = u_time;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	vec2 disp = vec2(0.0);',
 	'	float ringLit = 0.0;',
 	'	for (int i = 0; i < ' + MAX_RIPPLES + '; i++) {',

@@ -14,7 +14,7 @@ const SPRING        = 0.1;   // how firmly crosshairs return home (0.02-0.3)
 const FRICTION      = 0.85;  // how much motion each step keeps; lower settles faster (0.7-0.95)
 const MOTION        = 1;     // speed of the fabric; 0 freezes it (0-2)
 const REDUCED_FORCE = 0.25;  // share of the shove kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.85;  // how much the grid fades behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much the grid fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const COLOR_CYCLE   = false; // moving crosshairs drift through all three accents instead of one
 const CYCLE_SPEED   = 0.4;   // how fast the accents travel across the moving crosshairs (0-2)
@@ -23,6 +23,8 @@ const GRID_COLOR    = '#c8ccd8';  // resting crosshair color when not following 
 const ACTIVE_COLOR  = '#00e5ff';  // moving crosshair color
 const ACTIVE_COLOR2 = '#7a6cff';  // second accent for the color cycle
 const ACTIVE_COLOR3 = '#ff5fb0';  // third accent for the color cycle
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 // Alpha steps for the resting grid (one path each), and the springs' fixed rate, whatever the display's refresh
@@ -61,7 +63,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function band(x) {
 	const b = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (b - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function resize(width, height, ratio) {
@@ -95,7 +97,7 @@ function resize(width, height, ratio) {
 function calmBuild() {
 	for (let i = 0; i < count; i++) {
 		calm[i] = band(ox[i]);
-		lvl[i] = Math.round(((calm[i] - (1 - CENTER_CALM)) / Math.max(0.001, CENTER_CALM)) * (LEVELS - 1));
+		lvl[i] = Math.round(((calm[i] - (1 - (CALM_CHAT ? CENTER_CALM : 0))) / Math.max(0.001, (CALM_CHAT ? CENTER_CALM : 0))) * (LEVELS - 1));
 	}
 	dirty = true;
 }

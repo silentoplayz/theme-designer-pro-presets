@@ -1,6 +1,6 @@
 /**
  * Title: Molten Forge (WebGL)
- * Description: Domain-warped lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat while the cursor stokes the heat and leans the flow.
+ * Description: Domain-warped lava rivers glow through cracked crust across the page with rising embers, cooling to faint cracks behind the chat with Calm Chat on, while the cursor stokes the heat and leans the flow.
  */
 
 /* ────────── CONFIGURABLE VARIABLES ────────── */
@@ -12,7 +12,7 @@ const FORGE_HEIGHT  = 0.3;   // how far the hot floor reaches up the screen, as 
 const EMBER_AMOUNT  = 1;     // brightness of the rising embers; 0 turns them off (0-2)
 const SHIMMER       = 1;     // heat-haze distortion strength (0-2)
 const CURSOR_HEAT   = 1;     // how much the cursor stokes and steers the lava (0-2)
-const CENTER_CALM   = 0.85;  // how much the lava cools behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much the lava cools behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 0.5;   // resolution of the lava; it is soft, so half is plenty (0.25-1)
 const MAX_FPS       = 30;    // frame cap; lava moves slowly (15-60)
@@ -20,6 +20,8 @@ const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_DEEP    = '#7a1600';  // cooling lava when not following the theme
 const COLOR_HOT     = '#ff7a0a';  // running lava and cracks
 const COLOR_CORE    = '#ffd890';  // white-hot core and embers
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -72,8 +74,8 @@ const FRAG = [
 	'	vec2 p0 = px / res.y;',
 	'	float t = u_time;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
-	'	float side = smoothstep(0.75, 1.6, band);',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float side = ' + (CALM_CHAT ? 'smoothstep(0.75, 1.6, band)' : '0.55') + ';',
 	'	float floorHeat = 1.0 - smoothstep(0.0, ' + Math.max(0.05, FORGE_HEIGHT).toFixed(3) + ', px.y / res.y);',
 	'	vec2 m = vec2(u_mouse.x, res.y - u_mouse.y);',
 	'	float stoke = exp(-length(px - m) / 200.0) * u_mouse.z * ' + CURSOR_HEAT.toFixed(3) + ';',

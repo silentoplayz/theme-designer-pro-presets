@@ -18,12 +18,13 @@ const MIRROR        = 0.7;   // strength of the mirror image in the water (0-1)
 const RIPPLES       = 1;     // how much the water moves it (0-2)
 const STARS         = 120;   // stars, in Dark only (0-250)
 const PEOPLE        = 30;    // people on the pier (0-50)
-const TEXT_CALM     = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM     = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME  = true;  // take three colors of the fair from the theme's accents
 const COLOR_A       = '#ff6b5a';  // stripes and bulbs, the first color
 const COLOR_B       = '#ffc94d';  // the second color
 const COLOR_C       = '#2fc0c4';  // the third color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -393,7 +394,7 @@ function paint() {
 	const cap = dark ? 70 : 222;
 	for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
 		// Things end near the text, sky and sea change slowly and with an uneven edge
-		const i = y * W + x, k = TEXT_CALM * (1 - (near[i] ? side(x * P, -60, y >= deck ? 280 : 90) : side(x * P + (field(x / 30, y / 2.5, 55) - 0.5) * 130, -40, 400)));
+		const i = y * W + x, k = (CALM_CHAT ? TEXT_CALM : 0) * (1 - (near[i] ? side(x * P, -60, y >= deck ? 280 : 90) : side(x * P + (field(x / 30, y / 2.5, 55) - 0.5) * 130, -40, 400)));
 		if (k <= 0) continue;
 		const v = base[i], c = [v & 255, v >>> 8 & 255, v >>> 16 & 255], l = (max(...c) + min(...c)) / 2;
 		const t = dark ? (l > cap ? 1 - cap / l : 0) : l < cap ? (cap - l) / (252 - l) : 0;
@@ -439,7 +440,7 @@ function build() {
 	base = new Uint32Array(W * H); near = new Uint8Array(W * H);
 	low = new OffscreenCanvas(W, H); lg = low.getContext('2d'); img = lg.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
 	soft = new Float32Array(W);
-	for (let x = 0; x < W; x++) soft[x] = max(w < 1100 ? 0.25 : 0.06, 1 - TEXT_CALM * (1 - side(x * P, -60, 60)));
+	for (let x = 0; x < W; x++) soft[x] = max(w < 1100 ? 0.25 : 0.06, 1 - (CALM_CHAT ? TEXT_CALM : 0) * (1 - side(x * P, -60, 60)));
 	paint();
 	const q = max(7, round(R * 0.2)) | 1;
 	cabins = [0, 3, 2, 4, 5].map((i) => sewCabin(cols[i], q));

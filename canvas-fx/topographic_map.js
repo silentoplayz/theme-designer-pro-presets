@@ -16,10 +16,12 @@ const GRID_STEP       = 8;       // sampling cell, in px; larger is cheaper and 
 const MAX_FPS         = 20;      // redraws per second; the terrain moves slowly (10-60)
 const HILL_RADIUS     = 200;     // radius of the cursor's hill, in px (0-400)
 const HILL_HEIGHT     = 0.35;    // height of the cursor's hill (0-1)
-const CENTER_CALM     = 0.8;     // how much lines and fills fade behind the chat column (0-1)
+const CENTER_CALM     = 0.8;     // how much lines and fills fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH      = 520;     // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME    = true;    // draw in the theme's colors
 const PALETTE         = ['#0a2463', '#1e6091', '#168aad', '#34a0a4', '#52b69a', '#76c893', '#99d98c', '#d9ed92', '#f0f3bd'];  // low to high when not following the theme
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 let canvas, ctx, w = 0, h = 0, dpr = 1, last = 0, drawn = 0, reduced = false, dark = true, column = null;
@@ -82,7 +84,7 @@ function rebuildLUT() {
 		const t = i / 255 * (n - 1), lo = Math.floor(t), hi = Math.min(lo + 1, n - 1), f = t - lo;
 		for (let k = 0; k < 3; k++) LUT[i * 3 + k] = pal[lo][k] + (pal[hi][k] - pal[lo][k]) * f;
 	}
-	const a = CONTOUR_OPACITY * alphaScale, k = 1 - CENTER_CALM, m = colX() / Math.max(1, w), i0 = colHalf() * 0.55 / Math.max(1, w), o0 = colHalf() * 1.25 / Math.max(1, w);
+	const a = CONTOUR_OPACITY * alphaScale, k = 1 - (CALM_CHAT ? CENTER_CALM : 0), m = colX() / Math.max(1, w), i0 = colHalf() * 0.55 / Math.max(1, w), o0 = colHalf() * 1.25 / Math.max(1, w);
 	const at = (u) => Math.min(1, Math.max(0, u));
 	for (let l = 0; l < CONTOURS; l++) {
 		const ci = Math.round((l + 1) / (CONTOURS + 1) * 255) * 3;
@@ -102,7 +104,7 @@ function rebuildLUT() {
 function calmBuild() {
 	for (let c = 0; c < cols; c++) {
 		const d = Math.abs(c * GRID_STEP - colX()) / colHalf(), t = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
-		calmCol[c] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmCol[c] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 	lutDirty = true;
 }

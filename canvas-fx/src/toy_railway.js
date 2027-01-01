@@ -14,9 +14,10 @@ const WIND         = 1;     // windmill (0-3)
 const WINDOWS_LIT  = 0.8;   // share of lit windows, in Dark (0-1)
 const LAMPS        = 1;     // lamps and headlights, in Dark (0-1.5)
 const SOFT_CORNERS = 1;     // blur at the near and far edge (0-1)
-const TEXT_CALM    = 1;     // how quiet it is behind the text (0-1)
+const TEXT_CALM    = 1;     // how quiet it is behind the text, with Calm Chat on (0-1)
 const BALLOON      = true;  // a small balloon rises when the AI is done
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -403,7 +404,7 @@ function build() {
 	steps.push(() => { ALL = false; near = layer(); at(rx + 2452, top + 1052, () => group(crane)); }, () => {
 		// The quiet place behind the text. Its sides are soft and wavy
 		veil = sprite(w / 4, h / 4, () => times(h / 4, (y) => {
-			const v = y * 4 / h, sway = 36 * sin(v * 9), c = w / 2, most = TEXT_CALM * (w < 1000 ? 0.75 : dark ? 0.84 : 0.88) * (0.45 + 0.55 * smooth(0, 0.18, v)) * (1 - 0.55 * smooth(0.8, 0.93, v)), s = [];
+			const v = y * 4 / h, sway = 36 * sin(v * 9), c = w / 2, most = (CALM_CHAT ? TEXT_CALM : 0) * (w < 1000 ? 0.75 : dark ? 0.84 : 0.88) * (0.45 + 0.55 * smooth(0, 0.18, v)) * (1 - 0.55 * smooth(0.8, 0.93, v)), s = [];
 			times(14, (i) => { const k = i < 7 ? i / 6 : (13 - i) / 6, d = 705 + sway - 320 * k; s.push(clamp((i < 7 ? c - d : c + d + 15) / w, 0, 1), css(dark ? [27, 27, 68] : [240, 247, 226], most * smooth(0, 1, k))); });
 			g.fillStyle = lin(0, 0, w / 4 + 1, 0, ...s); g.fillRect(0, y, w, 1);
 		}));

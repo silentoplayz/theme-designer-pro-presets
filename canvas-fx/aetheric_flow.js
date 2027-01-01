@@ -15,13 +15,15 @@ const OPACITY       = 0.5;   // filament strength (0.1-1)
 const CURSOR_CURL   = 1;     // how strongly a moving cursor bends the flow (0-3)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.2;   // speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.8;   // how much the filaments fade behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the filaments fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_A       = '#5fd4e8';  // first filament color when not following the theme
 const COLOR_B       = '#7a8cff';  // second filament color
 const COLOR_C       = '#b48cff';  // third filament color
 const COLOR_D       = '#6c7a99';  // quiet structure color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const NC = 4, NT = 4, NB = NC * NT;
@@ -56,7 +58,7 @@ function rgb(hex) {
 
 // One stroke style per color and calm tier, built at theme change
 function buildStyles() {
-	const minC = 1 - CENTER_CALM, base = OPACITY * (dark ? 1 : 0.85);
+	const minC = 1 - (CALM_CHAT ? CENTER_CALM : 0), base = OPACITY * (dark ? 1 : 0.85);
 	for (let c = 0; c < NC; c++) {
 		const v = rgb(hexes[c]);
 		for (let t = 0; t < NT; t++) {
@@ -83,7 +85,7 @@ function buildCalm() {
 	const cx = colX(), half = colHalf();
 	for (let i = 0; i < calmLut.length; i++) {
 		const t = Math.min(1, Math.max(0, (Math.abs(i * 4 - cx) / half - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 }
 
@@ -157,7 +159,7 @@ function frame(now) {
 		ox[i] = x; oy[i] = y;
 		fx[i] = x + Math.cos(ang) * fspd[i] * dt;
 		fy[i] = y + Math.sin(ang) * fspd[i] * dt;
-		const c = calm(x), t = Math.round((c - 1 + CENTER_CALM) / Math.max(0.001, CENTER_CALM) * (NT - 1));
+		const c = calm(x), t = Math.round((c - 1 + (CALM_CHAT ? CENTER_CALM : 0)) / Math.max(0.001, (CALM_CHAT ? CENTER_CALM : 0)) * (NT - 1));
 		// Fade each filament in and out over its life so none pops
 		const f = fage[i] / flife[i], tier = (f < 0.08 || f > 0.92) ? Math.max(0, t - 1) : t;
 		const b = fcol[i] * NT + tier;

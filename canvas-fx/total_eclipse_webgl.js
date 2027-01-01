@@ -13,13 +13,15 @@ const CORONA_BRIGHTNESS = 1;     // overall corona strength (0.3-2)
 const STAR_DENSITY      = 0.5;   // faint stars in the sky, dark themes only (0-1)
 const FLARE_EVERY       = 26;    // average seconds between diamond-ring flares; 0 turns them off (0-120)
 const PARALLAX          = 1;     // how far the cursor shifts the scene (0-3)
-const CENTER_CALM       = 0.85;  // how much the corona fades behind the chat column (0-1)
+const CENTER_CALM       = 0.85;  // how much the corona fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH        = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE      = 0.6;   // resolution of the scene; the corona is soft (0.4-1)
 const MAX_FPS           = 30;    // frame cap; the corona flows slowly (15-60)
 const FOLLOW_THEME      = true;  // take the colors from the theme's palette
 const CORONA_COLOR      = '#eef0ff';  // corona color when not following the theme
 const RIM_COLOR         = '#ff5a47';  // chromosphere rim color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -58,8 +60,8 @@ const FRAG = [
 	'	float H = u_res.y / u_scale;',
 	'	float t = u_time;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calmSoft = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.5, 1.2, band));',
-	'	float calmHard = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.88, 1.0, band));',
+	'	float calmSoft = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.5, 1.2, band));',
+	'	float calmHard = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.88, 1.0, band));',
 	'	vec2 c = (px - u_moon.xy - u_par) / H;',
 	'	float r = length(c);',
 	'	vec2 dir = c / max(r, 0.0001);',

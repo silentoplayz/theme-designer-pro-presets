@@ -13,7 +13,7 @@ const GLOW          = 1;     // size of each spark's glow (0.4-2)
 const MOTION        = 1;     // overall speed of the show (0.2-2)
 const REDUCED_SPEED = 0.3;   // speed kept when the viewer asks to reduce motion (0-1)
 const IDLE_EVERY    = 1.9;   // average seconds between resting rockets; 0 turns them off (0-30)
-const CENTER_CALM   = 0.7;   // how much bursts soften behind the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much bursts soften behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const MAX_SPARKS    = 900;   // hard cap on live sparks (200-2000)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
@@ -21,6 +21,8 @@ const COLOR_A       = '#ff8f6b';  // first burst color when not following the th
 const COLOR_B       = '#7fb2ff';  // second burst color
 const COLOR_C       = '#c89bff';  // third burst color
 const SPARK_COLOR   = '#ffd77a';  // glitter color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const SPRITE = 32, MAX_ROCKETS = 8, NCOL = 4;
@@ -111,7 +113,7 @@ function calmBuild() {
 	for (let i = 0; i < calmLut.length; i++) {
 		const d = Math.abs(i * 4 - colX()) / colHalf();
 		const t = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 }
 

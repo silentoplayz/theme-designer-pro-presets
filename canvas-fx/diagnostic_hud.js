@@ -14,13 +14,15 @@ const REFRESH_HZ    = 4;     // how often the text updates per second (1-30)
 const STALE_SECONDS = 60;    // seconds before an on-demand channel shows as stale (5-300)
 const PANEL_OPACITY = 0.86;  // panel background opacity (0.3-1)
 const MOTION        = 1;     // speed of the arrival pulses and tap ripples; 0 turns them off (0-2)
-const CENTER_CALM   = 0.7;   // how much the cursor marker and tap ripple fade over the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much the cursor marker and tap ripple fade over the chat column, with Calm Chat on (0-1)
 const CURSOR_MARKER = true;  // draw a small crosshair with coordinates at the cursor
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_OK      = '#00e68a'; // received recently, when not following the theme
 const COLOR_WARN    = '#ffaa00'; // stale
 const COLOR_ERROR   = '#ff4d5e'; // never received
 const COLOR_HEADER  = '#00ccee'; // section headers
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 // Channels in the runtime's protocol, and how fast each goes stale:
@@ -290,7 +292,7 @@ function frame(now) {
 
 	// Cursor marker and tap ripple, fading once the cursor rests
 	if (CURSOR_MARKER) {
-		const a = Math.max(0, 1 - (now - mouse.at) / 1500) * (1 - CENTER_CALM * band(mouse.x));
+		const a = Math.max(0, 1 - (now - mouse.at) / 1500) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(mouse.x));
 		if (a > 0.01) {
 			ctx.globalAlpha = a * (dark ? 0.6 : 0.5);
 			ctx.strokeStyle = ctx.fillStyle = c.cursor;
@@ -304,7 +306,7 @@ function frame(now) {
 		}
 		if (tap.age < 1 && anim > 0) {
 			tap.age += dt * 1.6 * anim;
-			ctx.globalAlpha = (1 - tap.age) * 0.6 * (1 - CENTER_CALM * band(tap.x));
+			ctx.globalAlpha = (1 - tap.age) * 0.6 * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(tap.x));
 			ctx.strokeStyle = c.cursor;
 			ctx.beginPath();
 			ctx.arc(tap.x, tap.y, 4 + tap.age * 22, 0, 6.283);

@@ -17,8 +17,9 @@ const FIREFLIES = 22;  // fireflies while the AI writes (0-40)
 const STARS = 46;  // little holes in the night sky (0-90)
 const BIRDS_EVERY = 55;  // seconds between birds before the moon, 0 for none (0-300)
 const LEAF_EVERY = 22;  // seconds between falling leaves, 0 for none (0-200)
-const TEXT_CALM = 1;   // how quiet the forest gets behind the chat (0-1)
+const TEXT_CALM = 1;   // how quiet the forest gets behind the chat, with Calm Chat on (0-1)
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -50,7 +51,7 @@ const seeded=(s)=>()=>(s=(s*16807)%2147483647)/2147483647;
 
 // Measured from the window and the sidebar only, so the forest is the same on every page
 const lo=()=>column?column.left:0,hi=()=>column?column.right:w,colX=()=>column?column.x:w/2;
-const half=()=>min(480,(hi()-lo())/2),band=(x)=>TEXT_CALM*(1-smooth(.84,1.45,abs(x-colX())/half()));
+const half=()=>min(480,(hi()-lo())/2),band=(x)=>(CALM_CHAT ? TEXT_CALM : 0)*(1-smooth(.84,1.45,abs(x-colX())/half()));
 
 // Cutting: every outline runs clockwise, so that overlapping shapes join
 function horn(p,x0,y0,cx,cy,x1,y1,w0,w1){  // a curved, tapering branch
@@ -171,7 +172,7 @@ function build(){
 	[3.5,2.75,2.1,1.5].forEach((k,i)=>hole(moon.r*k,C['r'+i],i?C['r'+(i-1)]:C.sky,i));
 
 	// The nearer sheets slope away beside the chat and leave a clearing
-	const bank=(x)=>TEXT_CALM*(1-dim)*(1-smooth(.93,1.5,abs(x-colX())/half()));
+	const bank=(x)=>(CALM_CHAT ? TEXT_CALM : 0)*(1-dim)*(1-smooth(.93,1.5,abs(x-colX())/half()));
 	const wave=(base,amp,len,seed,drop=0)=>(x)=>{const q=x/(len*u);return h*base-amp*u*(.55*sin(q+seed)+.3*sin(q*2.3+seed*2.1)+.15*sin(q*5.1+seed))+band(x)*46*u+bank(x)*drop*h};
 	const far=wave(.68,60,260,1),mid=wave(.76,54,330,4),grove=wave(.79,40,300,2,.3),low=wave(.87,30,400,2.4,.24),floor=wave(.985,18,300,3,.1),near=ridge=wave(.875,40,380,5.2,.22),broad=min((hi()-lo())*.33,max(moon.r*2.3,360*u));
 	stag.x=moon.x-side*moon.r*.2;stag.s=max(.3,moon.r/176)*1.42*ANIMALS;stag.y=min(h*.74,moon.y+moon.r*2.25);

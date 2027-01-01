@@ -13,10 +13,11 @@ const LAMP = 1; // the lamp at the door (0-2)
 const DOVES = 15; // doves that come home (0-30)
 const RELIEF = 1; // how thick the paint is (0-2)
 const CANVAS_WEAVE = 1; // canvas that shows (0-2)
-const TEXT_CALM = 0.9; // calm behind the text (0-1)
+const TEXT_CALM = 0.9; // calm behind the text, with Calm Chat on (0-1)
 const MAX_FPS = 30; // pictures a second (10-60)
 const RENDER_SCALE = 1; // sharpness (0.5-1)
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -385,7 +386,7 @@ function oil(theme) {
 		bind(0, all.a); bind(1, all.b); bind(4, calmTex);
 		if (fade > 0 && old) { bind(2, old.a); bind(3, old.b); } else { bind(2, all.a); bind(3, all.b); }
 		put('X', canvas.width, canvas.height, pic.dark ? 1.9 : 0, 0);
-		put('K', band[0], band[1], band[2], TEXT_CALM);
+		put('K', band[0], band[1], band[2], (CALM_CHAT ? TEXT_CALM : 0));
 		put('U', m.angle + 0.32 * sin(o.T * 0.11) + 0.16 * sin(o.T * 0.047), 1.7 * RELIEF * m.relief, CANVAS_WEAVE, old ? smooth(0, 1, fade) : 0);
 		put('V', ...((pic.dark ? [0.84, 0.005, 0.4, 0.55] : [0.34, 0.64, 0.4, 0.55])));
 		put('Y', o.W, HI, 0, 0);

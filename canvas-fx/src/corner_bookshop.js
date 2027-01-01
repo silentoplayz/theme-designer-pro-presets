@@ -15,12 +15,13 @@ const DUST         = 36;    // glints of dust in the sunbeam, in Light (0-80)
 const SUNBEAM      = 1;     // strength of the beam of sun, in Light (0-1.5)
 const WALKER_EVERY = 45;    // average seconds between people who pass the window; 0 for none (0-300)
 const MOUSE_EVERY  = 60;    // average seconds between visits of the mouse; 0 for none (0-300)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the lamps, the chair and the typewriter from the theme's accents
 const COLOR_A      = '#ffb550';  // light of the lamps
 const COLOR_B      = '#f0785a';  // the book that slides out, and the rug
 const COLOR_C      = '#7fbdf5';  // light of the window
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -53,7 +54,7 @@ const tones = (c) => { const s = dark ? [26, 10, 54] : [142, 70, 84], t = [255, 
 const side = (px, soft) => smooth(0, soft || 44, abs(px - w / 2) - (w < 1100 ? 9999 : px < w / 2 ? 460 : O.wide ? 478 : O.mid ? 440 : 505));
 
 // The drawing board: colors without light. `a` is 0 for nothing, 1 for a surface, 2 for something that shines by itself
-const board = (x, y, W, H) => ({ x, y, W, H, c: new Float32Array(W * H * 3), a: new Uint8Array(W * H) });
+const board = (x, y, W, H) => (H = max(1, H), { x, y, W, H, c: new Float32Array(W * H * 3), a: new Uint8Array(W * H) }); // a low window leaves no room for some
 function dot(x, y, c, a) {
 	x = round(x) - B.x; y = round(y) - B.y;
 	if (x < 0 || y < 0 || x >= B.W || y >= B.H) return;
@@ -118,7 +119,7 @@ function expose(o, moving) {
 			}
 		}
 		let R = min(255, o.c[i * 3] * r), G = min(255, o.c[i * 3 + 1] * v), A = min(255, o.c[i * 3 + 2] * b);
-		const calm = TEXT_CALM * (1 - side(X * P, X < W / 2 ? 44 : Y > O.F + 2 ? 190 : O.mid && dark ? 150 : 44));
+		const calm = (CALM_CHAT ? TEXT_CALM : 0) * (1 - side(X * P, X < W / 2 ? 44 : Y > O.F + 2 ? 190 : O.mid && dark ? 150 : 44));
 		if (calm > 0) {
 			const l = (max(R, G, A) + min(R, G, A)) / 2, cap = dark ? 62 : 222;
 			const k = (dark ? (l > cap ? 1 - cap / l : 0) : l < cap ? (cap - l) / (250 - l) : 0) * calm, t = dark ? 0 : 250;
@@ -430,7 +431,7 @@ function build() {
 	M.books = (dark ? '#b23c3c #2f6f9c #d08a38 #3f8a5c #7a4a94 #d9b878 #a8503a #2c8c8c #c25a78 #50609c #8a9a48 #e0a24c' : '#d9534a #3f8cc0 #f0a840 #55a86c #9468b4 #f3dca4 #c8683e #37a8a0 #e87c94 #6a7cc4 #a4b450 #f6c258').split(' ').map((k) => tones(rgb(k)));
 	// The places of things, in pixels of the picture
 	const L = floor((w / 2 - 464) / P), R = floor((w / 2 - 594) / P), phone = w < 1100, F = H - round(clamp(H * 0.2, 42, 72)), wide = R > 140, mid = !wide && R > 76;
-	const ww = (wide ? 4 : 2) * 19 + 2, wy = round(H * 0.13) + 6, low = F - 34, wh = floor((low - wy) / 25) * 25 + 2, wx = W - ww - (mid ? 7 : 14);
+	const ww = (wide ? 4 : 2) * 19 + 2, wy = round(H * 0.13) + 6, low = F - 34, wh = max(1, floor((low - wy) / 25)) * 25 + 2, wx = W - ww - (mid ? 7 : 14);
 	const left = phone ? 26 : clamp(L - 12, 40, 196), near = round(left * 0.64), chairX = phone ? 14 : left - 40, chairY = H - 15;
 	O = { F, wide, mid, phone, left, near, foot: F + round((H - F) * 0.42), ww, wy: low - wh, wh, wx, fx: wide ? wx - 55 : mid ? wx - 45 : W - 20, desk: W - (wide ? 104 : mid ? 58 : 66), tx: W - (wide ? 74 : 53), top: H - 72, chairX, chairY, lampX: chairX - 42, pane: new Uint8Array(ww * wh) };
 	const on = LAMPS;

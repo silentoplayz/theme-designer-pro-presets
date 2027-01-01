@@ -21,12 +21,14 @@ module.exports = {
     await t.page.locator('#fx-settings-body [data-key="DIM_PAGES"]').evaluate((e) => e.click());
     await until('bright', [false, true]);
   },
-  async 'every theme with an animation has the seven switches for easier reading under one heading'(t) {
+  async 'every theme with an animation has the seven switches for easier reading under one heading, and above them, off, the one that fades the scene behind the chat'(t) {
     const KEYS = ['TEXT_EDGE', 'ANSWER_BAND', 'DIM_PAGES', 'DIM_SETTINGS', 'HOME_PANELS', 'MENU_FADE', 'SOLID_FIELDS'];
     for (const file of ['terraces.json', 'savanna.json', 'ascii_reef.json']) {
       await start(t, file);
       t.is(file, await t.page.evaluate((keys) => keys.filter((k) => document.querySelector(`#fx-settings-body [data-key="${k}"]`)), KEYS), KEYS);
       t.is(`the heading in ${file}`, (await t.page.textContent('#fx-settings-body')).includes('Easier reading'), true);
+      // Terraces has nothing that fades
+      t.is(`Calm Chat in ${file}`, await t.page.evaluate(() => [...document.querySelectorAll('#fx-settings-body [data-key="CALM_CHAT"]')].map((e) => e.type === 'checkbox' ? e.checked : e.getAttribute('aria-checked') || e.outerHTML.slice(0, 200))), file === 'terraces.json' ? [] : [false]);
     }
   },
   async 'a scene puts a band behind answers only while the switch for it is on'(t) {

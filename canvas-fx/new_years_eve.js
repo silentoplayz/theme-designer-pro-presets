@@ -16,13 +16,14 @@ const WINDOWS       = 0.8;    // brightness of the lit windows (0-1)
 const WATERLINE     = 0.88;   // where the water starts, as a share of the height (0.7-0.95)
 const REFLECTIONS   = 0.7;    // strength of the reflections on the water (0-1)
 const STARS         = 80;     // faint stars, at night only (0-160)
-const CENTER_CALM   = 0.8;    // how much everything fades behind the chat column (0-1)
+const CENTER_CALM   = 0.8;    // how much everything fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 480;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;   // take the colors from the theme's palette
 const COLOR_GOLD    = '#f5cf7c';  // the windows, the sign and the first color of the fireworks
 const COLOR_ROSE    = '#ee6f9f';  // the second color
 const COLOR_BLUE    = '#6cc3f2';  // the third color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -135,7 +136,7 @@ function build() {
 	waterY = Math.round(h * WATERLINE);
 
 	mask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let i = 0; i <= 48; i++) mask.addColorStop(i / 48, `rgba(0,0,0,${(CENTER_CALM * band(i / 48 * w)).toFixed(3)})`);
+	for (let i = 0; i <= 48; i++) mask.addColorStop(i / 48, `rgba(0,0,0,${((CALM_CHAT ? CENTER_CALM : 0) * band(i / 48 * w)).toFixed(3)})`);
 
 	const W = Math.ceil(w), H = waterY;
 	city = new OffscreenCanvas(Math.round(W * dpr), Math.round(H * dpr));
@@ -218,7 +219,7 @@ function build() {
 		tx[i] = ((i * 0.754877) % 1) * w;
 		ty[i] = Math.pow((i * 0.56984) % 1, 1.3) * H * 0.66;
 		tph[i] = i * 2.1;
-		ta[i] = (0.25 + 0.5 * ((i * 0.381) % 1)) * (1 - CENTER_CALM * band(tx[i]));
+		ta[i] = (0.25 + 0.5 * ((i * 0.381) % 1)) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(tx[i]));
 	}
 }
 
@@ -497,7 +498,7 @@ function frame(now) {
 		const sway = Math.sin(time * 0.9 + k * 1.1) * (0.6 + k * 0.28);
 		ctx.drawImage(water, 0, a, water.width, Math.max(0.5, b - a), sway, waterY + a, w, b - a + 0.5);
 	}
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = mask;

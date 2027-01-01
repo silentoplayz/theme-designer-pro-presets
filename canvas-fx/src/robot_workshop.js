@@ -15,11 +15,12 @@ const RAIN         = 46;    // drops of rain, in Dark only (0-90)
 const DUST         = 34;    // specks of dust (0-80)
 const SPARKS       = 1;     // sparks at work (0-2)
 const PARTS_AFTER  = 160;   // letters per part of the bird (40-800)
-const TEXT_CALM    = 1;     // fade behind the text (0-1)
+const TEXT_CALM    = 1;     // fade behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // use the theme's accents
 const COLOR_A      = '#ffa04a';  // stripes and warm light
 const COLOR_B      = '#5fdfe4';  // cool eyes
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -431,7 +432,7 @@ const BOXES = [
 function calm() {
 	const q = sheet(w * dpr, h * dpr), f = q.createLinearGradient(0, 0, w * dpr, 0), a = w > 2200 ? w / 2 - 330 : open ? 400 : max(w / 2 - 330, w / 4), b = w / 2 + 350;
 	q.drawImage(R.plain, 0, 0); q.globalCompositeOperation = 'destination-in';
-	for (let i = 0; i <= 64; i++) { const x = i / 64 * w; f.addColorStop(i / 64, css(W, TEXT_CALM * (narrow ? 0.87 : smooth(a - 110, a, x) * (1 - smooth(b, b + 110, x))))); }
+	for (let i = 0; i <= 64; i++) { const x = i / 64 * w; f.addColorStop(i / 64, css(W, (CALM_CHAT ? TEXT_CALM : 0) * (narrow ? 0.87 : smooth(a - 110, a, x) * (1 - smooth(b, b + 110, x))))); }
 	q.fillStyle = f; q.fillRect(0, 0, w * dpr, h * dpr); R.veil = q.canvas;
 }
 

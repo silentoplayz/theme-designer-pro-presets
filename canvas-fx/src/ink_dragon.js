@@ -12,7 +12,7 @@ const MINERAL     = 1;     // strength of the blue and green on the mountains (0
 const BLOOMS      = true;  // ink blooms that open in the mist while the AI writes
 const GOLD_BREATH = true;  // the golden cloud and the birds when an answer is done
 const BIRDS_EVERY = 70;    // average seconds between birds leaving the pines on their own; 0 for none (0-300)
-const CENTER_CALM = 0.8;   // how much more the mist hides behind the chat column (0-1)
+const CENTER_CALM = 0.8;   // how much more the mist hides behind the chat column, with Calm Chat on (0-1)
 const MAX_FPS     = 30;    // most pictures a second (15-60)
 const FOLLOW_THEME = true; // take the paper from the theme's palette
 const COLOR_AZURITE = '#1f66b0';  // the blue of the mountains
@@ -20,6 +20,7 @@ const COLOR_MALACHITE = '#23a287';  // the green of the mountains
 const COLOR_GOLD  = '#e9b13c';  // the gold
 const COLOR_RED   = '#d0402a';  // the vermilion
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -554,7 +555,7 @@ function* build() {
 
 	/* mist behind the text. Its edge is a ragged bank of cloud, never an upright line. Where the text runs to the edges, it thins everything */
 	const thin = smooth(330, 190, hi - cx - half);
-	veil = yield* mist(w, h, 10, (x, y) => max(hi - lo < 700 ? 0.84 : 0, thin * (x < cx ? smooth(lo - 60, lo + 50, x) * (dark ? 0.68 : 0.78) : smooth(hi + 60, hi - 200, x) * (dark ? 0.5 : 0.6)), smooth(190, -130, abs(x - cx) - half + (cloudy(x / 330 + 20, y / 190) - 0.5) * 320) * (0.8 + 0.16 * CENTER_CALM)), dark ? mix(PAPER, [80, 120, 190], 0.05) : mix(PAPER, WHITE, 0.5));
+	veil = yield* mist(w, h, 10, (x, y) => max(hi - lo < 700 ? 0.84 : 0, thin * (x < cx ? smooth(lo - 60, lo + 50, x) * (dark ? 0.68 : 0.78) : smooth(hi + 60, hi - 200, x) * (dark ? 0.5 : 0.6)), smooth(190, -130, abs(x - cx) - half + (cloudy(x / 330 + 20, y / 190) - 0.5) * 320) * (0.8 + 0.16 * (CALM_CHAT ? CENTER_CALM : 0))), dark ? mix(PAPER, [80, 120, 190], 0.05) : mix(PAPER, WHITE, 0.5));
 
 	yield;
 	path();

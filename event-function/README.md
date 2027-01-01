@@ -261,7 +261,6 @@ In Open WebUI, open **Settings > Functions** and click the ⚙️ (**Valves**) o
 | Valve | Type | Default | Description |
 |---|---|---|---|
 | **Enable Canvas FX** | `bool` | `true` | Allow Canvas FX (JavaScript background animations). When disabled, the Canvas FX tab is hidden, running animations stop, and every theme is served without its Canvas FX. The scripts stay saved, so turning the valve back on restores them. |
-| **Calm Chat Column** | `bool` | `false` | Let animations fade behind the chat, each by its own Center Calm setting. When disabled, every script's Center Calm counts as 0, so animations show at full strength across the whole page. The valve works by setting a script's `const CENTER_CALM = <number>` line to 0 as the script loads. Every animation in this repository has that line; a script that keeps its calm amount anywhere else isn't affected. |
 | **Enable Custom CSS** | `bool` | `true` | Allow the Style Overrides (custom CSS) editor. When disabled, the Style Overrides tab is hidden in the designer. Custom CSS that's already saved keeps being served. |
 | **Enable Gradient Builder** | `bool` | `true` | Allow the Gradient Background builder. When disabled, the Gradient tab is hidden in the designer, and the AI Consultant sets no gradient. Gradients that are already saved keep being served. |
 | **Enable AI Consultant** | `bool` | `true` | Show the **AI** button in the designer, which turns a description into a theme's colors and gradient. Admins can always use it; users can when personal themes are on. Each request is one call to the model in **AI Consultant Model**, or the System Model. |
@@ -294,7 +293,7 @@ In Open WebUI, open **Settings > Functions** and click the ⚙️ (**Valves**) o
 | **AI Consultant Model** | `str` | `""` | The model the AI Consultant asks, from a list of this instance's models. On **Default**, it asks the System Model from **Settings > System Model** in the Admin section, local first, then external. A model that is gone is marked "(not available)" in the list, and the AI Consultant answers with an error instead of falling back. Open WebUI asks the model as the signed-in person, so for users to use the AI button, they need access to this model, as they do for the System Model. |
 | **Designer URL** | `str` | `/api/v1/theme-designer` | URL path where the designer and all its sub-routes are served. It must start with `/api/v1/`, because Open WebUI's own frontend answers everything else; another path gets that prefix, and the server logs a warning. Characters other than letters, digits, `/`, `_`, `.` and `-` are removed. A path ending in `/me` is refused with a warning and the default is used, because personal themes use that name. Pick a path Open WebUI doesn't use itself: where it does, its own API answers instead of the designer. After a change, the designer, saves, the library and uploaded pictures move to the new URL at once. Pages that were already open can keep fetching the theme and hearing live updates at the old one until the next restart. |
 
-> **Note:** Most valves default to their most permissive values. Three start off: **Calm Chat Column**, **Draft Mode Default** and **Enable Canvas API Access**. Admins only need to change a valve to restrict a feature or turn one of those on.
+> **Note:** Most valves default to their most permissive values. Two start off: **Draft Mode Default** and **Enable Canvas API Access**. Admins only need to change a valve to restrict a feature or turn one of those on.
 
 > [!IMPORTANT]
 > Valves take effect when you save them, with no restart. **Enable Canvas FX** reaches open pages right away, and **Designer URL** moves the addresses at once. Every other valve applies on each page's next load. An open designer reads the valves when its page loads, so reload it to see a change there. With several workers, the others hear of the change over Redis; without Redis, each picks it up on its own next event. The function's **ON/OFF switch** also works at once: open pages drop the theme when you turn it off, and get it back when you turn it on.
@@ -635,7 +634,7 @@ self.onmessage = (e) => {
 
 > **Activity:** `activity` goes only to a script that has the string `'activity'` in its code, outside comments. `state` is `waiting`, `thinking`, `working` (a web search or a tool), `writing` or `idle`. `chars` counts the characters since the last message and `total` those of the reply so far. With `idle`, `ended` is `'done'`, `'stopped'`, `'error'` or `null`. The engine reads it from Open WebUI's socket and never passes the text on. Another plugin can send its own with an `owui-canvas-activity` event on `window`.
 
-> **Calm Chat Column:** while that valve is off (the default), the engine sets the number in a script's `const CENTER_CALM = <number>` line to 0 before running it.
+> **Calm Chat:** a script fades behind the chat only while its own switch says so: `const CALM_CHAT = false;`, with the strength in `CENTER_CALM` or `TEXT_CALM`. In a script without that switch the engine sets both strengths to 0 before running it.
 
 ### Execution Modes
 

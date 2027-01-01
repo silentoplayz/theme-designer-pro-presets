@@ -16,6 +16,8 @@ New:
 
 Changed:
 
+- **No more band down the middle of a theme.** Animations no longer fade behind the chat, which looked like a dark or pale band in Widescreen Mode, in the previews too. If you want it, switch on **Calm Chat** in a theme's Animation Settings, under **Easier reading**. It takes the place of the plugin's **Calm Chat Column** valve, which is gone.
+- **Three animations spread over the whole page** unless **Calm Chat** is on: Liquid Chrome, Molten Forge and Thunderhead. Before, they kept to the sides even without the fade.
 - **Dark and Light switch at once in the preview,** and a reply that is being written goes on.
 - **You choose what helps you read.** Every theme with an animation has the same seven switches in its Animation Settings, under **Easier reading**: an edge around letters (**Text Edge**), a tinted band behind answers (**Answer Band**), a dimmer scene on full pages (**Dim Pages**) and behind Settings (**Dim Settings**), panels on the start page (**Home Panels**), a fade behind the closed sidebar and the tabs (**Menu Fade**), and plates behind fields, tags and boxes (**Solid Fields**). Each starts the way the theme already looked. Open WebUI needs the newest file of the event function for them.
 - **No more bands behind answers:** the newest 47 themes, the scenes and the oil paintings, put a tinted band behind each answer in Widescreen Mode. That is now off, and the letters have an edge in the page's color instead. **Answer Band** brings it back.
@@ -23,6 +25,7 @@ Changed:
 
 Fixed:
 
+- **Corner Bookshop starts in low windows too,** as on a phone held sideways. Before, its page stayed without the scene there.
 - **A theme's animation in the gallery** takes the place of its picture once it is drawn, on a card and in the details. Before, a plain color came between the two.
 - **The details in the gallery scroll,** and no longer the page behind them, by the scroll bar or by the wheel over their edges.
 - **The version on the gallery's cards is no longer cut off.** The line it stands in is a little smaller, and on narrow cards a little more so.

@@ -15,7 +15,7 @@ const STRIKE_MAX    = 16;    // most seconds between lightning strikes; 0 turns 
 const DOUBLE_CHANCE = 0.35;  // chance of a quick second strike (0-1)
 const BOLT_LENGTH   = 0.55;  // how far a bolt reaches down, as a share of the screen height (0.2-0.9)
 const CURSOR_WIND   = 1;     // how much a sideways cursor sweep gusts the wind (0-2)
-const CENTER_CALM   = 0.7;   // how much the storm thins behind the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much the storm thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 0.5;   // resolution of the clouds; they are soft, so half is plenty (0.25-1)
 const MAX_FPS       = 30;    // frame cap (15-60)
@@ -23,6 +23,8 @@ const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const CLOUD_COLOR   = '#5c6478';  // cloud body when not following the theme
 const SILVER_COLOR  = '#a8b2c8';  // moonlit cloud edges
 const BOLT_COLOR    = '#dce6ff';  // lightning
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -83,13 +85,13 @@ const FRAG = [
 	'	vec2 p = px / H;',
 	'	float t = u_time;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.8, 1.35, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.8, 1.35, band));',
 	'	float K = ' + CLOUD_SCALE.toFixed(3) + ';',
 	'	vec2 pc = vec2(p.x - u_wind * 0.5, p.y);',
 	'	vec2 q = vec2(fbm4(pc * K + vec2(u_wind, 0.0)), fbm4(pc * K + vec2(5.2, 1.3)));',
 	'	vec2 r = vec2(fbm4(pc * K + 2.6 * q + vec2(1.7, 9.2) - u_wind * 0.3), fbm4(pc * K + 2.6 * q + vec2(8.3, 2.8)));',
 	'	float f = fbm(pc * K + 2.2 * r + vec2(0.0, t * 0.015));',
-	'	float side = smoothstep(0.85, 1.5, band);',
+	'	float side = ' + (CALM_CHAT ? 'smoothstep(0.85, 1.5, band)' : '0.5') + ';',
 	'	float shape = f * (0.55 + 0.75 * smoothstep(0.05, 0.9, p.y)) * (0.75 + 0.6 * side);',
 	'	float cloud = smoothstep(0.34, 0.74, shape);',
 	'	float f2 = fbm(pc * K + 2.2 * r + vec2(-0.05, 0.09) * K + vec2(0.0, t * 0.015));',
@@ -104,7 +106,7 @@ const FRAG = [
 	'	float b = bolt(p, u_flash) * mix(0.8, 1.4, u_dark);',
 	'	float rn = (rain(p, t * ' + RAIN_SPEED.toFixed(3) + ', 70.0) + rain(p + vec2(3.1, 0.0), t * ' + RAIN_SPEED.toFixed(3) + ' * 1.35, 110.0) * 0.6)',
 	'		* ' + RAIN_OPACITY.toFixed(3) + ' * (1.0 + 3.0 * glow) * mix(0.75, 1.0, u_dark) * (1.0 - smoothstep(0.6, 1.0, cloud) * 0.5);',
-	'	rn *= 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.8, 1.4, band));',
+	'	rn *= 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.8, 1.4, band));',
 	'	col = (col + u_bolt * (e + b)) * calm + mix(u_cloud, u_silver, u_dark) * rn;',
 	'	a = (a + (e + b) * mix(1.0, 0.7, u_dark)) * calm + rn;',
 	'	float k = ' + INTENSITY.toFixed(3) + ';',

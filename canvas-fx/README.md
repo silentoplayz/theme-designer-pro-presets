@@ -15,7 +15,7 @@ The 47 **Scenes**, such as `balloon_morning.js`, are whole pictures, each made f
 
 Each script's settings show under the editor as sliders, switches and color pickers, read from the constants at its top.
 
-A theme's CSS can go by the script's switches. While a script with `const ANSWER_BAND = true;` runs, `html[data-canvas-on~="ANSWER_BAND"]` matches, and with `false` it is `data-canvas-off`. Every gallery theme with an animation has seven such switches, under **Easier reading**. They work with the theme of the same name, whose CSS has the rules for them:
+A theme's CSS can go by the script's switches. While a script with `const ANSWER_BAND = true;` runs, `html[data-canvas-on~="ANSWER_BAND"]` matches, and with `false` it is `data-canvas-off`. Every gallery theme with an animation has seven such switches, under **Easier reading**, which work with the theme of the same name, whose CSS has the rules for them. Above them is an eighth, `CALM_CHAT`, for the script itself:
 
 | Switch | What it does |
 |---|---|
@@ -26,8 +26,9 @@ A theme's CSS can go by the script's switches. While a script with `const ANSWER
 | `HOME_PANELS` | panels behind what is on the start page |
 | `MENU_FADE` | a soft fade behind the closed sidebar and the tabs |
 | `SOLID_FIELDS` | solid plates behind fields, tags and boxes |
+| `CALM_CHAT` | the scene fades behind the chat, as strongly as the script's `CENTER_CALM` or `TEXT_CALM` says |
 
-How calm it is behind the chat is the script's own work: that is `CENTER_CALM` or `TEXT_CALM`.
+The script does the last one itself, without the theme. It starts off in every script: in Widescreen Mode, where messages fill the page, a calm middle is a band through the picture.
 
 
 ## What a script receives
@@ -58,14 +59,14 @@ A theme can set its own accents per mode (Core Palette tab > Accent Colors). A s
 
 The engine listens to nothing a script posts back, so a script needs no heartbeat.
 
-The **Calm Chat Column** valve is off by default. While it is off, the engine puts 0 in place of the number in the script's `const CENTER_CALM = ...;` line, so the animation shows at full strength across the page. Write that constant as a plain number on its own line, and design for both.
+A script fades behind the chat only while its switch `const CALM_CHAT = false;` is turned on. In a script without that switch the engine puts 0 in place of the number in `const CENTER_CALM = ...;` and `const TEXT_CALM = ...;`. So write the strength as a plain number on its own line, use it as `(CALM_CHAT ? CENTER_CALM : 0)`, and design for both.
 
 ## The house standard
 
 ### Shape
 
 - A header comment with `Title:` and a one-line `Description:` that claims only what the code does.
-- The settings block, framed by the `CONFIGURABLE VARIABLES` banner, one constant per line with a short comment and its range as `(min-max)`. At least ten settings, including `FOLLOW_THEME`, `CENTER_CALM` and a motion or speed setting.
+- The settings block, framed by the `CONFIGURABLE VARIABLES` banner, one constant per line with a short comment and its range as `(min-max)`. At least ten settings, including `FOLLOW_THEME`, `CALM_CHAT` with `CENTER_CALM`, and a motion or speed setting.
 - One `self.onmessage` switch. No `document`, `window` or `localStorage` in the code, so the script runs in the worker. Tabs for indentation, 4 to 14 KB, never over 20 KB.
 
 ### Color
@@ -78,7 +79,7 @@ The **Calm Chat Column** valve is off by default. While it is off, the engine pu
 ### Composition
 
 - Keep the canvas transparent. Clear each frame, or fade trails with `globalCompositeOperation = 'destination-out'`. Never paint a backdrop: the theme's own background shows through.
-- Keep the chat column calm. Open WebUI's messages and input sit in a column up to 928 px wide. Scale alpha and density there by `1 - CENTER_CALM * band(x)`, where `band` is 1 over the column and falls off smoothly beyond it. Center the band on `column.x` with a half-width of `column.width / 2 + 56`, falling back to the screen's center and 520 px when `column` is `null`, and rebuild anything cached from it on a `layout` message. Put focal points (a sun, a core, a bloom) in the margins beside the column, measured from `column.left` and `column.right` so the sidebar doesn't cover them, or in the bottom fifth.
+- Be able to keep the chat column calm, with `CALM_CHAT`. Open WebUI's messages and input sit in a column up to 928 px wide. Scale alpha and density there by `1 - CENTER_CALM * band(x)`, where `band` is 1 over the column and falls off smoothly beyond it. Center the band on `column.x` with a half-width of `column.width / 2 + 56`, falling back to the screen's center and 520 px when `column` is `null`, and rebuild anything cached from it on a `layout` message. Put focal points (a sun, a core, a bloom) in the margins beside the column, measured from `column.left` and `column.right` so the sidebar doesn't cover them, or in the bottom fifth.
 - Start the cursor off screen and let its effect fade once it stops moving.
 - Every click on the page reaches the script, the Send button's included. Answer taps through `mousedown` alone, which also fires on touch, so one tap never acts twice, and keep the answer gentle.
 - No full-screen flashes or strobes, and no noise over the column.

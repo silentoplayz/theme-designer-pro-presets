@@ -12,7 +12,7 @@ const MAX_LINKS      = 3;     // lines each star may start (1-6)
 const DRIFT          = 1;     // drift speed of the stars; 0 holds them still (0-3)
 const REDUCED_SPEED  = 0.2;   // share of the drift kept when the viewer asks to reduce motion (0-1)
 const TWINKLE        = 1;     // how much the stars twinkle (0-2)
-const CENTER_CALM    = 0.7;   // how much the stars and lines fade behind the chat column (0-1)
+const CENTER_CALM    = 0.7;   // how much the stars and lines fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_GRAVITY = 1;     // how strongly nearby stars lean toward the cursor (0-3)
 const CURSOR_RADIUS  = 250;   // reach of the cursor, in px (100-400)
@@ -25,6 +25,7 @@ const BLUE_COLOR     = '#a8c4ff';  // blue stars
 const LINE_COLOR     = '#b4c8ff';  // constellation lines
 const CURSOR_COLOR   = '#a0c8ff';  // lines to the cursor
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -76,7 +77,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function calm(x) {
 	const d = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function applyTheme(t) {

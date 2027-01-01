@@ -10,11 +10,13 @@ const MOUSE_GLOW    = 0.6;   // brightness of the light that follows the cursor 
 const CURSOR_PULL   = 1;     // how far the currents bend toward the cursor (0-2)
 const DIM           = 0.85;  // overall strength, so it reads as a background (0-1)
 const REDUCED_SPEED = 0.15;  // share of the flow kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.8;   // how much the plasma thins behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the plasma thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 0.5;   // resolution of the plasma; it is soft, so half is plenty (0.25-1)
 const MAX_FPS       = 30;    // frame cap; the currents move slowly (15-60)
 const FOLLOW_THEME  = true;  // blend the theme's three accents; off cycles a rainbow palette
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const WGSL = `
@@ -55,7 +57,7 @@ fn accents(t : f32) -> vec3f {
 	var col = select(pal(f + t), accents(f * 1.3 + q.x * 0.4 + t), u.c.z > 0.5);
 	col = min(col * mix(0.95, 0.55 + 0.75 * f, u.b.w), vec3f(1.0));
 	let band = abs(px.x - u.c.x) / u.c.y;
-	let calm = 1.0 - ${CENTER_CALM.toFixed(3)} * (1.0 - smoothstep(0.6, 1.25, band));
+	let calm = 1.0 - ${(CALM_CHAT ? CENTER_CALM : 0).toFixed(3)} * (1.0 - smoothstep(0.6, 1.25, band));
 	let md = length(p - m);
 	let g = exp(-md * 5.0) * u.b.z * ${MOUSE_GLOW.toFixed(3)};
 	var a = (0.1 + 0.9 * smoothstep(0.25, 0.75, f)) * mix(0.68, 0.85, u.b.w) * calm;
@@ -180,7 +182,7 @@ function buildMask() {
 	for (let i = 0; i < n; i++) {
 		const b = Math.abs(i * 4 - colX()) / colHalf();
 		const t = Math.min(1, Math.max(0, (b - 0.6) / 0.65));
-		img.data[i * 4 + 3] = Math.round(255 * CENTER_CALM * (1 - t * t * (3 - 2 * t)));
+		img.data[i * 4 + 3] = Math.round(255 * (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t)));
 	}
 	m.putImageData(img, 0, 0);
 }

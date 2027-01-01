@@ -12,7 +12,7 @@ const DENSITY       = 0.8;   // share of columns raining at once (0.1-1)
 const TRAIL         = 1;     // trail length (0.3-2)
 const BRIGHTNESS    = 0.9;   // overall strength of the glyphs (0.2-1)
 const MUTATE        = 1;     // how often trail glyphs flicker to a new symbol (0-3)
-const CENTER_CALM   = 0.85;  // how much quieter the rain is behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much quieter the rain is behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_BOOST  = 1.5;   // extra speed for columns near the cursor (0-3)
 const MIRROR        = true;  // mirror the katakana, as in the film
@@ -21,6 +21,7 @@ const HEAD_COLOR    = '#c8ffd0';  // leading glyph when not following the theme
 const TRAIL_COLOR   = '#22e05a';  // trail glyphs
 const DIM_COLOR     = '#11803a';  // older trail glyphs
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -121,11 +122,11 @@ function band(x) {
 
 // Each rain column's alpha factor, rebuilt on resize and layout
 function buildCalm() {
-	for (let i = 0; i < cols; i++) calmF[i] = 1 - CENTER_CALM * band((i + 0.5) * FONT_SIZE);
+	for (let i = 0; i < cols; i++) calmF[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * band((i + 0.5) * FONT_SIZE);
 }
 
 function restart(i, first) {
-	const b = band((i + 0.5) * FONT_SIZE) * CENTER_CALM;
+	const b = band((i + 0.5) * FONT_SIZE) * (CALM_CHAT ? CENTER_CALM : 0);
 	speed[i] = 8 + Math.random() * 14;
 	len[i] = (12 + Math.random() * 26) * TRAIL;
 	head[i] = first ? Math.random() * rows * 1.2 - rows * 0.2 : -Math.random() * 4;

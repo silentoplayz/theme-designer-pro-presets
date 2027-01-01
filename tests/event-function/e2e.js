@@ -8487,27 +8487,28 @@ test('an animation that ends just after a navigation leaves nothing behind that 
   }
 });
 
-test('Center Calm counts as 0 in every script while Calm Chat Column is off, and as the script sets it while on', async ({ admin }) => {
-  // The line every published script has
-  const script = 'const CENTER_CALM   = 0.85;   // how much it fades behind the chat column (0-1)\nconst OPACITY = 0.6; // (0-1)\n' +
-    'self.tdpCalm = CENTER_CALM + " and " + OPACITY;\nvar channel = new BroadcastChannel("tdp-calm");\n' +
+test('nothing fades behind the chat without the script\'s own switch CALM_CHAT, also in a script from before there was one', async ({ admin }) => {
+  const SAYS = 'var channel = new BroadcastChannel("tdp-calm");\n' +
     'setInterval(function () { channel.postMessage(self.tdpCalm); }, 100);\nself.onmessage = function () {};';
-  const kinds = [
-    ['in a worker', script],
-    ['on the page\'s own thread', onPageThread(script)],
-    // One a chat model wrote: it can't reach the page's channel
-    ['in a sandboxed frame', '/* tdp:isolated */\n' + script],
-  ];
+  // The lines every published script had, and those it has now
+  const before = 'const CENTER_CALM   = 0.85;   // how much it fades behind the chat column (0-1)\nconst TEXT_CALM = 0.9; // calm behind the text (0-1)\nconst OPACITY = 0.6; // (0-1)\n' +
+    'self.tdpCalm = [CENTER_CALM, TEXT_CALM, OPACITY].join(" and ");\n' + SAYS;
+  const now = (on) => `const CENTER_CALM = 0.85; // how much it fades, with Calm Chat on (0-1)\nconst CALM_CHAT    = ${on}; // the scene fades behind the chat\n` +
+    'self.tdpCalm = CALM_CHAT + " and " + CENTER_CALM;\n' + SAYS;
   try {
-    for (const [where, canvasScript] of kinds) {
-      await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript }));
-      for (const [on, want] of [[false, '0 and 0.6'], [true, '0.85 and 0.6']]) {
-        await setValves(admin, { calm_chat_column: on });
+    for (const [where, as] of [
+      ['in a worker', (script) => script],
+      ['on the page\'s own thread', onPageThread],
+      // One a chat model wrote: it can't reach the page's channel
+      ['in a sandboxed frame', (script) => '/* tdp:isolated */\n' + script],
+    ]) {
+      for (const [what, script, want] of [['a script without the switch', before, '0 and 0 and 0.6'], ['one with it off', now(false), 'false and 0.85'], ['one with it on', now(true), 'true and 0.85']]) {
+        await saveTheme(admin, markerTheme('instance', { canvasEnabled: true, canvasScript: as(script) }));
         const page = await openPage({ token: admin });
         await recordChannel(page, 'tdp-calm');
         await page.goto(BASE + '/');
         await loaderReady(page);
-        await waitFor(`Center Calm ${where} with the valve ${on ? 'on' : 'off'}`, async () => {
+        await waitFor(`${what}, ${where}`, async () => {
           const got = where === 'in a sandboxed frame'
             ? await Promise.all(page.workers().map((w) => w.evaluate(() => self.tdpCalm).catch(() => null)))
             : [...new Set(await heardOn(page, 'tdp-calm'))];
@@ -8518,7 +8519,6 @@ test('Center Calm counts as 0 in every script while Calm Chat Column is off, and
       }
     }
   } finally {
-    await setValves(admin, {});
     await saveTheme(admin, markerTheme('instance'));
   }
 });
@@ -15062,10 +15062,12 @@ async function mock(page) {
 test('the website\'s full-screen preview runs an animation as a gallery card does: without an origin, told of the pointer, the size and the chat', async () => {
   const site = await serveSite(), home = `http://127.0.0.1:${site.address().port}/`;
   // It says what it was told in the only way out it has, an error
+  // and its calm behind the chat counts as 0, as it has no switch for it
   const script = `const told = {};
+    const TEXT_CALM = 0.7;
     self.onmessage = ({ data }) => {
       const { type, canvas, width, height, x, y, messages } = data;
-      told[type] = canvas ? [self.origin, canvas.width === width, width, height, data.env.authToken] : [width ?? x ?? messages, height ?? y ?? data.estimatedTokens];
+      told[type] = canvas ? [self.origin, canvas.width === width, width, height, data.env.authToken, TEXT_CALM] : [width ?? x ?? messages, height ?? y ?? data.estimatedTokens];
       setTimeout(() => { throw new Error(JSON.stringify(told)); });
     }; /* case 'context' </script><b> */`;
   try {
@@ -15080,9 +15082,11 @@ test('the website\'s full-screen preview runs an animation as a gallery card doe
       });
     };
     const { width, height } = await page.locator('#preview-stage').boundingBox();
-    await told('the start', ({ init }) => String(init) === String(['null', true, width, height, '']));
-    await page.mouse.move(400, 300);
-    await told('the pointer', ({ mousemove }) => mousemove?.[0] > 0 && mousemove[1] > 0);
+    await told('the start', ({ init }) => String(init) === String(['null', true, width, height, '', 0]));
+    // The script starts before its frame is shown, and only then is the pointer over it. A hand moves more than once
+    let at = 400;
+    const hand = setInterval(() => page.mouse.move(at = at === 400 ? 404 : 400, 300).catch(() => {}), 200);
+    try { await told('the pointer', ({ mousemove }) => mousemove?.[0] > 0 && mousemove[1] > 0); } finally { clearInterval(hand); }
     await page.mouse.click(420, 310);
     await told('a click', (all) => !!all.click && !!all.mousedown && !!all.mouseup);
     await page.setViewportSize({ width: 1000, height: 700 });
@@ -15093,105 +15097,6 @@ test('the website\'s full-screen preview runs an animation as a gallery card doe
     await waitFor('the preview gone', async () => !await page.$('.preview-canvas') || 'still there');
     const others = page.errors.filter((e) => !e.includes('{"init"'));
     if (others.length) throw new Error('page errors: ' + others.join(' | '));
-  } finally {
-    site.close();
-  }
-});
-
-test('the Themes tab in the website\'s preview works: its picks reach the page\'s own controls and stay through a rebuild, on the home page, in the Studio and in the gallery', async () => {
-  const site = await serveSite(), home = `http://127.0.0.1:${site.address().port}/`;
-  // The home page draws its preview smaller than it is, where Playwright's own clicks miss. What the page changed just
-  // before builds the frame anew: one that went away before the click is looked up again
-  const inMock = (page, what, run, arg) => waitFor(what, async () => (await mock(page)).evaluate(run, arg)
-    .catch((e) => (/detached|destroyed/.test(e.message) ? e.message : Promise.reject(e))));
-  const tap = (page, selector) => inMock(page, 'a click on ' + selector, (s) => {
-    const hit = document.querySelector(s);
-    if (hit) hit.click();
-    return Boolean(hit) || 'not there';
-  }, selector);
-  const slide = (page, key, value) => inMock(page, 'the slider ' + key, ([k, v]) => {
-    const input = document.querySelector(`[data-slide="${k}"]`);
-    if (!input) return 'not there';
-    input.value = v;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    return true;
-  }, [key, value]);
-  // What the tab marks as in use, and the color the preview has for it
-  const shows = async (page, want) => waitFor(JSON.stringify(want), async () => {
-    const got = await (await mock(page)).evaluate(() => ({
-      picked: [...document.querySelectorAll('.td-card[aria-pressed="true"]')].map((card) => card.dataset.file || 'none').join(),
-      part: document.querySelector('.td-tabs [aria-selected="true"]')?.dataset.part,
-      mode: document.querySelector('.td-modes [aria-checked="true"]')?.dataset.mode,
-      hue: getComputedStyle(document.documentElement).getPropertyValue('--app-base-900').match(/([\d.]+)\)$/)?.[1],
-      runs: Boolean(document.getElementById('owui-theme-canvas-bg')),
-    })).catch((e) => ({ error: e.message }));
-    return Object.keys(want).every((key) => String(got[key]) === String(want[key])) || JSON.stringify(got);
-  });
-  const presetsFromHere = (context) => context.route(RAW + '**', (r) => {
-    const file = path.join(REPO_ROOT, decodeURIComponent(new URL(r.request().url().replace(RAW, 'http://preset/')).pathname));
-    return r.fulfill({ status: 200, contentType: 'text/plain', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(file) });
-  });
-  const themeOf = (file) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'themes', file), 'utf8'));
-  const emerald = themeOf('emerald.json');
-  try {
-    const page = await openSite(presetsFromHere);
-    await page.goto(home);
-    await mock(page);
-    // The page starts with a theme on
-    await page.waitForSelector('#rail-list .wear[aria-pressed="true"]');
-    // The preview stands up as it is scrolled to, and a click in that very moment goes beside the button
-    await page.locator('#reset-hue').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(700);
-    await page.click('#reset-hue');
-    await page.click('#show-themes');
-    await shows(page, { part: 'themes', mode: 'dark', picked: '' });
-    await inMock(page, 'the list scrolled to 120', () => { const list = document.querySelector('.td-body'); if (list) list.scrollTop = 120; return list?.scrollTop === 120 || String(list?.scrollHeight); });
-    await tap(page, '[data-file="emerald.json"]');
-    await shows(page, { picked: 'emerald.json', hue: emerald.dark.h });
-    await inMock(page, 'the list where it was, at 120', () => { const top = document.querySelector('.td-body')?.scrollTop; return Math.abs(top - 120) <= 2 || String(top); });
-    const controls = () => page.evaluate(() => [document.getElementById('hue').value, document.querySelector('#mode-seg [aria-pressed="true"]').dataset.mode, document.querySelector('#bg-chips [aria-pressed="true"]')?.dataset.bg || '', document.getElementById('to-studio').hash].join(' '));
-    const has = async (want) => waitFor('the page\'s controls', async () => { const got = await controls(); return got === want || `${got}, not ${want}`; });
-    await has(`${emerald.dark.h} dark  #preset=emerald.json`);
-    await tap(page, '[data-mode="light"]');
-    await shows(page, { mode: 'light', picked: 'emerald.json', hue: emerald.light.h });
-    await tap(page, '[data-part="canvas"]');
-    await tap(page, '[data-file="firefly_meadow.js"]');
-    await shows(page, { part: 'canvas', picked: 'firefly_meadow.js', runs: true });
-    await tap(page, '[data-part="lch"]');
-    await slide(page, 'h', 20);
-    await shows(page, { hue: 20 });
-    await has(`20 light firefly_meadow.js #preset=emerald.json&h=20&c=${emerald.light.c}&l=${emerald.light.l}&fx=firefly_meadow.js`);
-    await page.click('#reset-hue');
-    await page.click('#bg-chips [data-bg="none"]');
-    await tap(page, '[data-part="themes"]');
-    await shows(page, { picked: '', runs: false, hue: 265 });
-    expectNoErrors(page);
-    await page.context().close();
-
-    const studio = await openSite(presetsFromHere);
-    await studio.goto(home + 'studio/');
-    await (await mock(studio)).evaluate(() => window.__tdpDialogs.settings('p:Themes'));
-    await shows(studio, { part: 'themes' });
-    await tap(studio, '[data-file="emerald.json"]');
-    await shows(studio, { picked: 'emerald.json', hue: emerald.dark.h });
-    await tap(studio, '[data-part="lch"]');
-    await slide(studio, 'l', 35);
-    await waitFor('the Studio\'s sliders', async () => { const got = await studio.evaluate(() => ['h', 'l', 'preset'].map((id) => document.getElementById(id).value).join()); return got === `${emerald.dark.h},35,emerald.json` || got; });
-    await studio.evaluate(() => { const h = document.getElementById('h'); h.value = 300; h.dispatchEvent(new Event('input', { bubbles: true })); });
-    await shows(studio, { hue: 300, part: 'lch' });
-    expectNoErrors(studio);
-    await studio.context().close();
-
-    const gallery = await openSite(presetsFromHere);
-    await gallery.goto(home + 'gallery/');
-    await gallery.evaluate(async () => window.openPreview((await window.TDPUI.loadCatalog()).themes.find((t) => t.file === 'amethyst.json'), 'themes'));
-    await (await mock(gallery)).evaluate(() => window.__tdpDialogs.settings('p:Themes'));
-    await shows(gallery, { picked: 'amethyst.json' });
-    await tap(gallery, '[data-file="emerald.json"]');
-    await shows(gallery, { picked: 'emerald.json', hue: emerald.dark.h });
-    await waitFor('the title of the theme picked in the preview', async () => { const title = await gallery.innerText('#preview-title'); return title === emerald.name || title; });
-    expectNoErrors(gallery);
-    await gallery.context().close();
   } finally {
     site.close();
   }

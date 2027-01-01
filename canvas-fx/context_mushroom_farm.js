@@ -12,7 +12,7 @@ const GROW_HEIGHT   = 0.18;   // share of the screen's height the farm may fill 
 const SPORES        = 60;     // spores in the air at full growth (0-150)
 const MOTION        = 1;      // speed of sway and spores; 0 holds still (0-2)
 const CURSOR_PULL   = 1;      // how strongly spores drift toward the cursor (0-3)
-const CENTER_CALM   = 0.7;    // how much the farm shrinks and fades behind the chat column (0-1)
+const CENTER_CALM   = 0.7;    // how much the farm shrinks and fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const SHOW_BADGE    = true;   // show the token count in the bottom-right corner
 const FOLLOW_THEME  = true;   // take the colors from the theme's palette
@@ -21,6 +21,8 @@ const COLOR_GLOW_2  = '#b06cf0'; // second glowing cap color
 const COLOR_GLOW_3  = '#6fa8ff'; // third glowing cap color
 const COLOR_CAP     = '#b07a52'; // plain cap color
 const COLOR_STEM    = '#d8cfbf'; // stem and mycelium color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 // Stages by context fill: 0 a seeded bed with resting mycelium and glowing pins;
@@ -103,7 +105,7 @@ function buildBed() {
 	const a = dark ? 0.22 : 0.16;
 	bedFill = ctx.createLinearGradient(0, 0, w, 0);
 	bedFill.addColorStop(0, css(col.bed, a));
-	bedFill.addColorStop(Math.min(0.95, Math.max(0.05, colX() / w)), css(col.bed, a * (1 - CENTER_CALM * 0.6)));
+	bedFill.addColorStop(Math.min(0.95, Math.max(0.05, colX() / w)), css(col.bed, a * (1 - (CALM_CHAT ? CENTER_CALM : 0) * 0.6)));
 	bedFill.addColorStop(1, css(col.bed, a));
 }
 
@@ -121,11 +123,11 @@ function build() {
 		const left = Math.max(0, mid - lo - w * 0.03), share = left / Math.max(1, left + half), u = (i + 0.2 + rand() * 0.6) / nCl;
 		const s = u < share ? -(1 - u / share) : (u - share) / Math.max(0.001, 1 - share);
 		const x = mid + Math.sign(s) * Math.pow(Math.abs(s), 0.75) * (s < 0 ? left : half);
-		const b = band(x), scale = 1 - 0.5 * CENTER_CALM * b;
+		const b = band(x), scale = 1 - 0.5 * (CALM_CHAT ? CENTER_CALM : 0) * b;
 		cX[i] = x;
 		cY[i] = groundY + 1 + rand() * 6;
 		cStart[i] = rand() * 0.3;
-		cA[i] = 1 - CENTER_CALM * b;
+		cA[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * b;
 		const c = rand() > 0.35 ? Math.floor(rand() * 3) : 3, n = 2 + Math.floor(rand() * 4);
 		for (let j = 0; j < n && mCount < MAXM; j++, mCount++) {
 			const r = (8 + rand() * 15) * scale * k;
@@ -332,7 +334,7 @@ function frame(now) {
 		sX[i] += (sVX[i] + Math.sin(time * 0.9 + i) * 6) * mdt;
 		sY[i] += sVY[i] * mdt;
 		const s = sSize[i];
-		ctx.globalAlpha = Math.sin(Math.PI * sLife[i] / sMax[i]) * (dark ? 0.75 : 0.5) * (1 - CENTER_CALM * band(sX[i]));
+		ctx.globalAlpha = Math.sin(Math.PI * sLife[i] / sMax[i]) * (dark ? 0.75 : 0.5) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(sX[i]));
 		ctx.drawImage(col.spore[sCol[i]], sX[i] - s, sY[i] - s, s * 2, s * 2);
 	}
 	glowMode(false);

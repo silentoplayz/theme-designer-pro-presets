@@ -15,11 +15,13 @@ const SHIMMER       = 1;     // how much the panes brighten and dim on their own
 const DUST_AMOUNT   = 1;     // brightness of the dust motes in the beam (0-2)
 const CURSOR_TILT   = 1;     // how far the cursor tilts the sunbeam (0-2)
 const PALETTE_SHIFT = 0;     // rotates the pane colors (0-1)
-const CENTER_CALM   = 0.85;  // how much the beam and motes fade behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much the beam and motes fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE  = 1;     // resolution of the window; lower trades crisp lead lines for speed (0.4-1)
 const MAX_FPS       = 30;    // frame cap; the light moves slowly (15-60)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -80,7 +82,7 @@ const FRAG = [
 	'	vec2 c = (px - cen) / u_win.z * WR;',
 	'	float r = length(c);',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	vec2 sd = vec2(cos(u_angle), sin(u_angle));',
 	'	float pc = dot(c, vec2(-sd.y, sd.x));',
 	'	float along = dot(c, sd);',

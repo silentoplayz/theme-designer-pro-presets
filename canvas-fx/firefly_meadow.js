@@ -17,10 +17,11 @@ const WIND           = 0.5;   // strength of the breeze (0-2)
 const CURSOR_WIND    = 0.5;   // how far the cursor turns the breeze; settles when it stops (0-2)
 const MIST           = 0.5;   // ground mist along the grass line (0-1)
 const MOON_PHASE     = 0.22;  // 0 new, 0.5 full (0-1)
-const CENTER_CALM    = 0.8;   // how much everything thins behind the chat column (0-1)
+const CENTER_CALM    = 0.8;   // how much everything thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME   = true;  // draw in the theme's colors
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -60,7 +61,7 @@ function band(x) {
 	const t = Math.min(1, Math.max(0, (Math.abs(x - colX()) / colHalf() - 0.55) / 0.7));
 	return 1 - t * t * (3 - 2 * t);
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 function sideX() {
 	for (let i = 0; i < 6; i++) { const x = Math.random() * w; if (Math.random() < calm(x)) return x; }
 	// Otherwise beside the column, on either side by the room each has, inside the chat area so the sidebar can't cover it
@@ -160,7 +161,7 @@ function place() {
 	for (let l = 0; l < 3; l++) for (let k = 0; k < 8; k++) {
 		groupStart[l * 8 + k] = n;
 		for (let j = 0; j < per; j++, n++) {
-			const x = sideX(), q = 1 - 0.65 * CENTER_CALM * band(x);
+			const x = sideX(), q = 1 - 0.65 * (CALM_CHAT ? CENTER_CALM : 0) * band(x);
 			bx[n] = x;
 			by[n] = h + 2 - (2 - l) * h * 0.012;
 			bh[n] = h * GRASS_HEIGHT * (0.35 + Math.random() * 0.65) * (0.6 + l * 0.2) * q;

@@ -68,7 +68,8 @@ module.exports = {
     const count = (await gallery(tab)).length;
     await t.until('the community\'s themes', async () => await tab.locator('[data-action="install-community"]').count() > 100 || 'not there');
     await press(tab, '[data-action="install-community"]');
-    await t.until('one more', async () => (await gallery(tab)).length === count + 1 || gallery(tab));
+    // It is downloaded first, which takes its time on a busy machine
+    await t.until('one more', async () => (await gallery(tab)).length === count + 1 || tab.evaluate(() => 'the designer says ' + [...document.querySelectorAll('[class*="toast"]')].map((e) => e.textContent.trim()).join(' | ')), 20000);
     t.is('the same mock', (await inMock(t)).same, true);
     // Its gallery is there again when the tab is opened anew
     await (await t.mock()).evaluate(() => window.__tdpDialogs.settings('p:About'));

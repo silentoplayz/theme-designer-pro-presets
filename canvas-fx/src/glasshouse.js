@@ -17,12 +17,13 @@ const DRIP_EVERY   = 12;    // average seconds between drops into the pond while
 const VINE_LETTERS = 1500;  // letters of an answer until the vine is fully grown (200-8000)
 const VINE_STAYS   = 15;    // seconds the vine stays in bloom after an answer (0-120)
 const PARROTS      = true;  // the two parrots
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the flowers from the theme's accents
 const COLOR_A      = '#ffb43c';  // the first flower color
 const COLOR_B      = '#ff5c9a';  // the second
 const COLOR_C      = '#b98cff';  // the third
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -110,7 +111,7 @@ function calmDown() {
 	const p = pic;
 	const d = p.d, cap = dark ? 50 : 222, to = dark ? [6, 20, 30] : [246, 252, 240];
 	for (let x = 0; x < p.W; x++) {
-		const k = TEXT_CALM * (1 - side(x * P));
+		const k = (CALM_CHAT ? TEXT_CALM : 0) * (1 - side(x * P));
 		if (k > 0) for (let y = 0; y < p.H; y++) {
 			const i = (y * p.W + x) * 4;
 			if (!d[i + 3]) continue;

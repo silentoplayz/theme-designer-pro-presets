@@ -12,7 +12,7 @@ const REDUCED_SPEED = 0.15;  // share of the speed kept when the viewer asks to 
 const RIGHTWARD     = 0.7;   // share of lanes flowing left to right (0-1)
 const BRIGHTNESS    = 1;     // strength of the packets (0.2-1.5)
 const LANE_LINES    = 0.5;   // strength of the faint lane lines (0-1)
-const CENTER_CALM   = 0.8;   // how much the traffic dims behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the traffic dims behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const VORTEX        = 1;     // how strongly packets swirl around the cursor (0-3)
 const VORTEX_RADIUS = 180;   // reach of the swirl, in px (60-400)
@@ -21,6 +21,8 @@ const COLOR_A       = '#3cb4dc';  // first packet color when not following the t
 const COLOR_B       = '#3c7cdc';  // second packet color
 const COLOR_C       = '#62d8f2';  // third packet color
 const LINE_COLOR    = '#1e6e96';  // lane lines
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX = 400;
@@ -62,7 +64,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function calm(x) {
 	const d = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function applyTheme(t) {

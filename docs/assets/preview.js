@@ -964,7 +964,9 @@ ${inStyle(parts.css['theme-customCss'])}
     if (started || !window.innerWidth || !window.innerHeight) return;
     started = true;
     canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    var url = URL.createObjectURL(new Blob([paced(src)], { type: 'application/javascript' }));
+    // As the designer does it: without a switch for it, nothing fades behind the chat
+    var code = /^\\s*const\\s+CALM_CHAT\\s*=/m.test(src) ? src : src.replace(/^(\\s*const\\s+(?:CENTER|TEXT)_CALM\\s*=\\s*)[0-9.]+/gm, function (line, head) { return head + '0'; });
+    var url = URL.createObjectURL(new Blob([paced(code)], { type: 'application/javascript' }));
     try { worker = new Worker(url); } catch (e) { report('Could not start the animation worker: ' + e.message); return; }
     worker.onerror = function (e) { report('Script error: ' + (e.message || 'the animation failed to run.')); };
     worker.onmessage = function (e) { if (e.data && e.data.tdpDrawn) try { parent.postMessage({ __tdpPreview: true, kind: 'scene' }, '*'); } catch (err) {} };

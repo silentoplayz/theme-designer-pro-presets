@@ -14,7 +14,7 @@ const MAX_PULSES    = 24;    // signal pulses at once (0-40)
 const CURSOR_REACH  = 150;   // how near the cursor must pass a pad to send a pulse, in px (50-300)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.3;   // share of the speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.92;  // how much traces fade behind the chat column (0-1)
+const CENTER_CALM   = 0.92;  // how much traces fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const TRACE_COLOR   = '#00b4a0';  // finished trace color when not following the theme
@@ -22,6 +22,7 @@ const NODE_COLOR    = '#00dcb4';  // pad and growing trace color
 const TIP_COLOR     = '#00ffdc';  // growing tip color
 const PULSE_COLOR   = '#00ffc8';  // signal pulse color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -87,7 +88,7 @@ function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
 function band(x) {
 	const b = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (b - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 // The chat area's edges as insets from the screen's, so a board laid on resize, before the next layout message, still fits the new width

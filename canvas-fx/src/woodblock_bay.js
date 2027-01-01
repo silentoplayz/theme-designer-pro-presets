@@ -16,11 +16,12 @@ const SPRAY        = 1;     // amount of spray from the claws while the AI write
 const BIRDS        = 11;    // plovers in the flock (0-24)
 const FISH_EVERY   = 75;    // average seconds between leaping fish while the AI rests; 0 for none (0-300)
 const LANTERNS     = 1;     // light of the lanterns on the boats, in Dark (0-1.5)
-const TEXT_CALM    = 0.8;   // how much the sea fades behind the text (0-1)
+const TEXT_CALM    = 0.8;   // how much the sea fades behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the lantern and fish colors from the theme's accents
 const COLOR_LAMP   = '#ffb65c';  // the lanterns
 const COLOR_FISH   = '#ee7a63';  // the fish
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -585,7 +586,7 @@ function frame(now) {
 		seaLayer(i, h - [392, 340, 268, 176][i]*s, [3, 9, 17, 26][i]*s, [46, 84, 128, 176][i]*s, time * [.12, -.16, .2, -.24][i]);
 		if (!i && w > 1900) { right(); drawSail(1990, 900, 1, time*.6); left(); drawSail(520, 896, .9, time*.5); whole(); }
 	}
-	g.globalAlpha = TEXT_CALM;
+	g.globalAlpha = (CALM_CHAT ? TEXT_CALM : 0);
 	const top = h - 393*s;
 	g.drawImage(wash, 0, top/10, wash.width, (h - top)/10, 0, top, w, h - top);
 	g.globalAlpha = 1;
@@ -608,7 +609,7 @@ function frame(now) {
 
 	whole();
 	seaLayer(4, h - max(46*s, 50), 16*s, 150*s, time*.3);
-	if (w < 1900) veil(TEXT_CALM*.85, 0);
+	if (w < 1900) veil((CALM_CHAT ? TEXT_CALM : 0)*.85, 0);
 	g.drawImage(grain, 0, 0, w, h);
 }
 

@@ -13,13 +13,14 @@ const REFLECTIONS  = 1;     // strength of the reflections on the ground (0-1.5)
 const SWAY         = 1;     // how far lanterns, curtain and laundry move (0-2)
 const RARE_EVERY   = 45;    // average seconds between passers-by and birds; 0 for none (0-300)
 const ANSWER_BOWL  = true;  // the cook works while the AI writes and serves a bowl when it is done
-const CENTER_CALM  = 0.8;   // how quiet rain and ripples are in the middle of the page (0-1)
-const TEXT_LIMIT   = 0.27;  // brightest light in the middle of the page at night (0.1-0.6)
+const CENTER_CALM  = 0.8;   // how quiet rain and ripples are in the middle of the page, with Calm Chat on (0-1)
+const TEXT_LIMIT   = 0.27;  // brightest light in the middle of the page at night, with Calm Chat on (0.1-0.6)
 const FOLLOW_THEME = true;  // take the night's lights from the theme's accents
 const COLOR_AMBER  = '#ffbe62';  // lamps and windows
 const COLOR_RED    = '#f0604a';  // lanterns
 const COLOR_CYAN   = '#62d5dc';  // the cool light
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -59,6 +60,7 @@ const close = (x) => {
 };
 // Under the text: never brighter than the limit at night, never darker than paper by day
 function hush(q, k) {
+	if (!CALM_CHAT) return q;
 	const l = ((q >> 16) * 0.3 + (q >> 8 & 255) * 0.59 + (q & 255) * 0.11) / 255, top = TEXT_LIMIT * (1 + (1 - k) * 2.2);
 	if (k <= 0) return q;
 	if (dark) return l > top * 0.6 ? mix(q, 0x06131a, clamp(1 - (top * 0.6 + (l - top * 0.6) * 0.35) / l, 0, 0.9) * Math.min(1, k * 2)) : q;
@@ -507,7 +509,7 @@ function drawRain(dt) {
 		if (dy[i] > H) { dy[i] -= H + 10; dx[i] = Math.random() * (W + 24); }
 		const x = Math.round(dx[i]), y = Math.round(dy[i]);
 		if (x > SX - 12 && y > G - 102 && y < G) continue;  // dry under the roof
-		al((0.16 + dv[i] * 0.12) * (1 - CENTER_CALM * 0.85 * band(x)));
+		al((0.16 + dv[i] * 0.12) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * 0.85 * band(x)));
 		bar(x, y, 1, 4); bar(x + 1, y - 3, 1, 3);
 	}
 	// Rings where drops land
@@ -515,7 +517,7 @@ function drawRain(dt) {
 		ra[i] += dt * 1.3;
 		if (ra[i] >= 1 || !rx[i]) { ra[i] = ra[i] >= 1 ? 0 : ra[i]; rx[i] = 1 + Math.random() * W; ry[i] = G + 6 + Math.random() * (H - G - 8); }
 		const q = Math.round(1 + ra[i] * 5), x = Math.round(rx[i]), y = Math.round(ry[i]);
-		al(0.5 * (1 - ra[i]) * (1 - CENTER_CALM * band(x)));
+		al(0.5 * (1 - ra[i]) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x)));
 		bar(x - q + 1, y - 1, q * 2 - 1, 1); bar(x - q + 1, y + 1, q * 2 - 1, 1); bar(x - q, y, 1, 1); bar(x + q, y, 1, 1);
 	}
 	// Water drips from the edge of the roof

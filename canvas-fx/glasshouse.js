@@ -17,12 +17,13 @@ const DRIP_EVERY   = 12;    // average seconds between drops into the pond while
 const VINE_LETTERS = 1500;  // letters of an answer until the vine is fully grown (200-8000)
 const VINE_STAYS   = 15;    // seconds the vine stays in bloom after an answer (0-120)
 const PARROTS      = true;  // the two parrots
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the flowers from the theme's accents
 const COLOR_A      = '#ffb43c';  // the first flower color
 const COLOR_B      = '#ff5c9a';  // the second
 const COLOR_C      = '#b98cff';  // the third
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -47,7 +48,7 @@ function bb(x,y,c,a=255){const p=bI;x=o(x);y=o(y);if(x<0||y<0||x>=p.W||y>=p.H)re
 function bv(x,y,id,k){const p=bI;x=o(x);y=o(y);if(x<0||y<0||x>=p.W||y>=p.H)return;const j=y*p.W+x,i=j*4,d=p.d,n=F?[3,9,24]:[14,50,84];if(p.mark[j]==id||!d[i+3])return;p.mark[j]=id;for(let c=0;c<3;c++)d[i+c]+=(n[c]-d[i+c])*k}
 function aO(){const p=bI;p.g.putImageData(p.img,0,0);p.mark=p.d=p.img=null;return p.c}
 // Behind the text everything moves toward one quiet tone
-function bq(){const p=bI,d=p.d,cP=F?50:222,to=F?[6,20,30]:[246,252,240];for(let x=0;x<p.W;x++){const k=TEXT_CALM*(1-bK(x*P));if(k>0)for(let y=0;y<p.H;y++){const i=(y*p.W+x)*4;if(!d[i+3])continue;const l=(aj(d[i],d[i+1],d[i+2])+az(d[i],d[i+1],d[i+2]))/2,t=(F?(l>cP?1-cP/l:0):l<cP?(cP-l)/(248-l):0)*k;for(let c=0;c<3;c++)d[i+c]+=(to[c]-d[i+c])*t}}}
+function bq(){const p=bI,d=p.d,cP=F?50:222,to=F?[6,20,30]:[246,252,240];for(let x=0;x<p.W;x++){const k=(CALM_CHAT ? TEXT_CALM : 0)*(1-bK(x*P));if(k>0)for(let y=0;y<p.H;y++){const i=(y*p.W+x)*4;if(!d[i+3])continue;const l=(aj(d[i],d[i+1],d[i+2])+az(d[i],d[i+1],d[i+2]))/2,t=(F?(l>cP?1-cP/l:0):l<cP?(cP-l)/(248-l):0)*k;for(let c=0;c<3;c++)d[i+c]+=(to[c]-d[i+c])*t}}}
 function bX(x,y){let k=0;if(F)for(const l of aJ)k+=LAMPS*aA(aj(0,1-T(x-l[0],y-l[1])/l[2]),1.6);return az(1,k)}
 // A tone in moonlight or lamp light
 function E(x,y,al,I){const p=bI;x=o(x);y=o(y);if(x<0||y<0||x>=p.W||y>=p.H)return;const k=I[1]?bX(x+(p.ox||0),y+(p.oy||0)):0,g=aB(x,y),r=I[k*1.5>aB(x+1,y+2)?1:0],n=r.length-1;bb(x,y,r[ad(D((al+k*.3)*n+g),0,n)])}

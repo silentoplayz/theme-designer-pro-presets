@@ -9,7 +9,7 @@ const SPIN_SPEED    = 0.03;  // how fast the planet turns, in radians per second
 const REDUCED_SPEED = 0.2;   // share of the spin kept when the viewer asks to reduce motion (0-1)
 const PREVIEW_CYCLE = 0;     // seconds for one full day as a preview; 0 follows your real local time (0-600)
 const GLOBE_SIZE    = 0.3;   // planet radius as a share of the screen height (0.15-0.45)
-const CENTER_CALM   = 0.85;  // how much the scene fades behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much the scene fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const STAR_DENSITY  = 0.5;   // faint stars around the planet, dark themes only (0-1)
 const CITY_LIGHTS   = 1;     // brightness of the city lights on the night side (0-2)
@@ -21,6 +21,8 @@ const OCEAN_COLOR   = '#0a2a5c';  // ocean color when not following the theme
 const LAND_COLOR    = '#2f6b2a';  // land color
 const CITY_COLOR    = '#ffbf59';  // city lights and sunset line
 const ATMO_COLOR    = '#4d80ff';  // atmosphere color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -59,8 +61,8 @@ const FRAG = [
 	'void main() {',
 	'	vec2 px = gl_FragCoord.xy / u_scale;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calmSoft = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
-	'	float calmHard = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.88, 1.0, band));',
+	'	float calmSoft = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calmHard = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.88, 1.0, band));',
 	'	vec2 p = (px - u_globe.xy) / u_globe.z;',
 	'	float r = length(p);',
 	'	vec3 L = u_sun;',

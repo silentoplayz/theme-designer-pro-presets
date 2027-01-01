@@ -11,7 +11,7 @@ const MAX_HEIGHT      = 26;     // tallest terrain, in blocks (10-40)
 const WATER_LEVEL     = 6;      // sea level, in blocks (0-15)
 const TERRAIN_SCALE   = 0.028;  // size of the landforms; smaller is broader (0.01-0.06)
 const RENDER_DISTANCE = 200;    // how far you can see, in blocks; distant land is drawn as bigger blocks (80-300)
-const CENTER_CALM     = 0.85;   // how much the land fades behind the chat column (0-1)
+const CENTER_CALM     = 0.85;   // how much the land fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH      = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_LEAN     = 1;      // how far the camera leans toward the cursor (0-2)
 const SKY_CLOUDS      = 0.6;    // strength of the blocky clouds in the sky (0-1)
@@ -19,6 +19,8 @@ const RENDER_SCALE    = 0.6;    // resolution of the world (0.4-1)
 const MAX_FPS         = 30;     // frame cap (15-60)
 const FOLLOW_THEME    = true;   // tint the land with the theme's palette
 const SUN_COLOR       = '#fff4d1';  // sun color when not following the theme
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -63,7 +65,7 @@ const FRAG = [
 	'	vec2 res = u_res / u_scale;',
 	'	vec2 uv = (px - 0.5 * res) / res.y;',
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.7, 1.3, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.7, 1.3, band));',
 	'	vec3 ro = vec3(u_cam.x, baseH(u_cam.xy) + CAM_H, u_cam.y);',
 	'	vec3 fwd = normalize(vec3(u_cam.z, -0.24, 1.0));',
 	'	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));',

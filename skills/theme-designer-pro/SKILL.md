@@ -73,7 +73,7 @@ Writing a new animation:
 1. Read `templates/animation.js` with `read_skill_file`. Read `references/canvas-fx.md` if you haven't in this chat.
 2. Decide the scene in one sentence: what moves, where (the margins beside the chat, or the bottom fifth), how it answers the cursor, and one rare signature moment.
 3. Copy the template. Change the `Title:` and `Description:` lines to the new scene.
-4. Replace the settings between the banners with the scene's own: at least ten, keeping `CENTER_CALM`, `FOLLOW_THEME` and the three fallback colors, each with its `(min-max)` range.
+4. Replace the settings between the banners with the scene's own: at least ten, keeping `CENTER_CALM` with its switch `CALM_CHAT` (which starts as `false`), `FOLLOW_THEME` and the three fallback colors, each with its `(min-max)` range.
 5. Replace what the template draws (its motes, `respawn` and the drawing loop) with the scene. Keep its `band()`, `colX()` and `colHalf()` helpers, the `dt` clamp, the typed arrays, the sprite approach and the whole `self.onmessage` switch.
 6. Check it against the checklist at the end of `references/canvas-fx.md`.
 7. Pass the whole script, header to last line, as `animation_code`.
@@ -83,7 +83,7 @@ Writing a new animation:
 - **"Not built: … it uses `document`"** (or `window`, storage, `fetch` and the like): the animation runs in an isolated worker. Draw with the canvas you're given; remove the rest.
 - **"Not built: … header block", "… settings", "… handler more than once":** the script didn't keep the template's shape. Copy `templates/animation.js` and change only what it draws: keep its header, its settings above the first function, and its one `self.onmessage` switch. Never assign `self.onmessage` inside a case.
 - **A backdrop hides the theme.** Filling the canvas with a color covers the palette and the glass. Clear it instead.
-- **Busy behind the chat.** Without the calm band the animation fights the text people read. Keep `band(x)` on every alpha.
+- **Busy behind the chat.** The calm band is off until somebody turns on `CALM_CHAT`, so put the loud parts at the sides and low on the page. Keep `band(x)` on every alpha for those who do.
 - **Hard-coded colors.** Read `theme.colors`; the user's accents and Light mode depend on it.
 - **Light mode.** `'lighter'` blending vanishes on a light background; use `source-over` when `theme.dark` is false.
 - **Cost.** Building gradients, arrays or color strings in the frame loop makes it stutter. Build them once per theme change.

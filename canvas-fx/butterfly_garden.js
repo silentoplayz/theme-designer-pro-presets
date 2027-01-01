@@ -14,13 +14,15 @@ const POLLEN        = 22;    // drifting pollen motes (0-60)
 const ATTRACT       = 1;     // how strongly a moving cursor draws butterflies (0-3)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.25;  // speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.75;  // how much the garden fades and keeps clear of the chat column (0-1)
+const CENTER_CALM   = 0.75;  // how much the garden fades and keeps clear of the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const COLOR_A       = '#ff7fb0';  // first wing color when not following the theme
 const COLOR_B       = '#9b8cff';  // second wing color
 const COLOR_C       = '#ffc861';  // third wing color
 const STEM_COLOR    = '#5f8f62';  // flower stem color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const U = 44, MAX_SPARK = 220, NV = 3;
@@ -153,7 +155,7 @@ function buildCalm() {
 	const cx = colX(), half = colHalf();
 	for (let i = 0; i < calmLut.length; i++) {
 		const t = Math.min(1, Math.max(0, (Math.abs(i * 4 - cx) / half - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 }
 

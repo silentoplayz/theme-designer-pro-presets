@@ -19,7 +19,7 @@ folder: canvas-fx
 - Runs beside the page as a rule, so typing stays smooth, but the device still has to draw it. [Where an animation runs](/canvases/animation-runs) has the exceptions
 - Line drawings and particles are light. Full-screen shaders are the heaviest
 - It should be something you stop seeing after a minute. If you're still watching it, it's too busy
-- **Calm Chat Column** in the function's valves makes animations fade behind the text. It's off by default
+- **Calm Chat** in a theme's Animation Settings makes its animation fade behind the text. It's off by default
 - [Koi Pond](/themes/koi_pond) and [ASCII Moonlit](/themes/ascii_moonlit) stay calm, [Matrix Rain](/themes/matrix_rain) doesn't try to
 
 ## A picture

@@ -14,11 +14,13 @@ const PARALLAX     = 1;      // how far the mesh tilts toward the cursor (0-3)
 const NODE_SIZE    = 0.32;   // node radius as a share of the spacing (0.1-0.5)
 const FABRIC       = 1;      // strength of the faint mesh of empty cells (0-2)
 const RESEED_EVERY = 5;      // seconds between fresh colonies beside the chat column; 0 turns them off (0-120)
-const CENTER_CALM  = 0.8;    // how much the mesh thins and fades over the chat column (0-1)
+const CENTER_CALM  = 0.8;    // how much the mesh thins and fades over the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH   = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME = true;   // take the colors from the theme's palette
 const COLOR_ALIVE  = '#00ffb4'; // color of a living node when not following the theme
 const COLOR_DYING  = '#7a3cf0'; // color a node fades through as it dies
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const K = 5, TAU = Math.PI * 2;
@@ -82,9 +84,9 @@ function size() {
 // The fabric's erase mask and each cell's calm, from where the chat column sits; rebuilt on layout
 function calmBuild() {
 	mask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + (CENTER_CALM * band((w * i) / 24)).toFixed(3) + ')');
+	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((w * i) / 24)).toFixed(3) + ')');
 	for (let x = 0; x < cols; x++) {
-		const c = 1 - CENTER_CALM * band(ox + x * CELL_SIZE);
+		const c = 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(ox + x * CELL_SIZE);
 		for (let y = 0; y < rows; y++) calmOf[y * cols + x] = c;
 	}
 }

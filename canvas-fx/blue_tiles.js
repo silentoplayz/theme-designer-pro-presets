@@ -16,12 +16,13 @@ const UNEVEN       = 1;     // how uneven the tiles sit (0-2)
 const REFLECTION   = 0.8;   // strength of the mirrored window (0-1)
 const CANDLE       = 0.9;   // strength of the candle (0-1)
 const NEW_PICTURES = 30;    // seconds the new pictures stay (2-120)
-const TEXT_CALM    = 0.8;   // how much fades behind the text (0-1)
+const TEXT_CALM    = 0.8;   // how much fades behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the paints from the theme
 const COLOR_COBALT = '#2149a8';  // the blue paint
 const COLOR_PURPLE = '#7b4a8f';  // the purple paint
 const COLOR_YELLOW = '#c98a1a';  // the yellow paint
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -64,7 +65,7 @@ Do("Y.#S!3)!/G?!0-U!/_I!/KUqY!,3U!,-W!,KL #7P!-3>!/1E!/KS!/#K #4P!*mh!/GN!/_V!/s
 ;for(let o=0;o<5;o++)Ho([356+13*o,210,360+11*o,190,370+6*o,172],1,.7,1,1);Do("5NS|!1Q!1q|!/kO|OW|!,IO"),Do("#7P!1Q!1_!.yM!.yQ");for(let o=0;o<13;o++)Ho([308+12.4*o,320,308+12.4*o,340],1.3);Do("#7P!1W!1yei #7PM5Wm #7P!/C17i #7PS5Gm #7P%1Oc"),Do("5PS|!25!2oO-[G[W|Oq");for(const[o,O]of[[372,288],[371,240],[346,392],[412,392]])Do("71S|OO|]O|O`|AO &/PV>O` &/PHF]O",o,O);go(528,480,.92,.03,()=>{
 Do("#APOIP!-QN!-W #-POWi!.__s #-P%!-11!._?u #sS!.]!-3VsMu GA2|!-FUuWwO|sCGm!-)O &3PG<!.cW!.aE &0K!,{X!._V!._G I22|'I|Q>|kO|Q~")});for(let o=0;o<26;o++){const O=470+5*o+4*uo(o),t=40+120*uo(o+3),n=8+uo(o+9)*(570-t);Ho([n,O,n+t/2,O-2+3*uo(o+5),n+t,O],1.3+1.4*uo(o),.26+.2*uo(o+2))}Do("Y*#!1i!3A!/-I!._Y1!.o!-Kc''")},eO=()=>{
 Do("5_SQ!4U!.g7!.sY!.ia!/AU!/KK!/7A!.sK1g!+7]!+KK #;P!-M9!.g7!.sY!.ia!/AU!/KK!/7A!.uJ Y5#!'Y`!/'E!/#a!/iV!/sH!/?;!-Wi!+KU!+KK"),w=77,nO(44,572,-1.5,96,11,5),Do("#_Pk!4Q[?Q' #UPe!.cAAM1");for(let o=0;o<9;o++){const O=490+10*o,t=40+40*uo(o);Ho([O,580,O+3,580-.6*t,O+6*(uo(o+4)-.3)*3,580-t],1.8),o%2&&Co(ko(O+5,574-t,3,9),.8,1)}for(const o of[120,170,240,330,430])qo(o,586)},PO=()=>d?d.x:F/2,rO=()=>{
-if(!d)return n(464,.36*F);const o=n(d.x-d.left,d.right-d.x);return c(d[$10]-2*((o-t(56,.08*(d.right-d.left)))/1.2-56))<2||320===d[$10]?o-26:d[$10]/2},UO=o=>{const O=q>480||F<700,t=c(o-b)-q-(O&&o<b?.9*k:0);return 1-TEXT_CALM*(1-Wo(-2.4*k,.3*k,t)*(F<700?.3:1))},fO=o=>{const O=PO(),t=rO(),n=_[$8]("2d"),s=k*A;B=!0,o&&(b=O,q=t,KO()),n[$13](0,0,_[$10],_[$11]);for(const o of Z){
+if(!d)return n(464,.36*F);const o=n(d.x-d.left,d.right-d.x);return c(d[$10]-2*((o-t(56,.08*(d.right-d.left)))/1.2-56))<2||320===d[$10]?o-26:d[$10]/2},UO=o=>{const O=q>480||F<700,t=c(o-b)-q-(O&&o<b?.9*k:0);return 1-(CALM_CHAT ? TEXT_CALM : 0)*(1-Wo(-2.4*k,.3*k,t)*(F<700?.3:1))},fO=o=>{const O=PO(),t=rO(),n=_[$8]("2d"),s=k*A;B=!0,o&&(b=O,q=t,KO()),n[$13](0,0,_[$10],_[$11]);for(const o of Z){
 const S=c(o.x+k/2-O)-t;o.text=S<0,n[$1]=.3+.7*Wo(-1.5*k,1.2*k,S),n[$2](I,o.x*A,o.y*A,s,s,o.x*A,o.y*A,s,s)}},KO=()=>{const o=PO()-b,O=rO()-q,t=d?d.left:0,n=d?d.right:F;B=c(o)+c(O)>1,b+=B?.4*o:o,q+=B?.4*O:O,i=l[$18](0,0,F*A,0);for(let o=0;o<=64;o++)i.addColorStop(o/64,ao(Yo,1-UO(o/64*F)));for(const o of Z){const O=o.a
 ;o.a=o.part?1:0===o.r&&D>.5*-k&&(o.x<t+190||o.x>n-1.2*k)||o.r===g-1&&q>464&&o.x>n-1.2*k?0:Wo(.5,.9,UO(o.x+k/2)),O!==o.a&&(o.o=!0)}};function iO(o,O,t){R=o,R[$7](A*k/100,0,0,A*k/100,A*O,A*t),R[$1]=1,R.lineCap=R.lineJoin="round",_o=1e9}const YO=(O,n)=>{const{x:c,y:e}=n,P=.012*k+.6,U=n.part||void 0!==n.O;if(U)for(let o=0;o<3;o++){
 const o=c+Mo()*k,t=e+Mo()*k,n=k*(.14+.3*Mo()),s=O[$14](o,t,0,o,t,n);O[$3]=Eo(s,[[0,Yo,(H?.1:.24)*Mo()],[1,Yo,0]]),O[$6](c,e,k,k)}const f=[0,0,1,0,1,1,0,1].map((o,O)=>(O%2?e:c)+(o?k-P:P)+(Mo()-.5)*P*1.5*UNEVEN),K=.03*k,i=()=>{O[$17](f[0]+K,f[1]);for(let o=2;o<10;o+=2)O.arcTo(f[o%8],f[o%8+1],f[(o+2)%8],f[(o+2)%8+1],K);O.closePath()};O[$12](),

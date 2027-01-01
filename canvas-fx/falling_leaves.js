@@ -15,13 +15,15 @@ const OPACITY       = 0.85;  // leaf strength (0.15-1)
 const THEME_TINT    = 0.3;   // how far the autumn hues turn toward the theme's colors (0-1)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.25;  // speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.8;   // how much the leaves thin out behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the leaves thin out behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // tint the leaves with the theme's palette
 const COLOR_A       = '#c8782a';  // amber leaf
 const COLOR_B       = '#b4462a';  // rust leaf
 const COLOR_C       = '#d2a632';  // gold leaf
 const COLOR_D       = '#828c34';  // olive leaf
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const NS = 3, NC = 4, SP = 64, N = LEAF_COUNT;
@@ -134,7 +136,7 @@ function buildCalm() {
 	const cx = colX(), half = colHalf();
 	for (let i = 0; i < calmLut.length; i++) {
 		const t = Math.min(1, Math.max(0, (Math.abs(i * 4 - cx) / half - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 }
 

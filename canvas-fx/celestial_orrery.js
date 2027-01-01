@@ -15,11 +15,13 @@ const STAR_FIELD    = 90;    // faint background stars, dark themes only (0-300)
 const CURSOR_BOOST  = 1.5;   // how much planets near the cursor speed up; fades once it stops (0-4)
 const PULSE         = 0.8;   // strength of the pulse wave a tap sends out from the star (0-2)
 const GEARS         = true;  // gear teeth on two of the rings
-const CENTER_CALM   = 0.8;   // how much the background stars thin behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the background stars thin behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take ring, star and gem colors from the theme
 const BRASS_COLOR   = '#c9a45c';  // rings and gears when not following the theme
 const STAR_COLOR    = '#ffd890';  // central star
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_P = 8, MAX_TRAIL = 80, MAX_STARS = 300, MAX_PULSES = 5, TAU = Math.PI * 2, CHUNKS = 4;
@@ -135,7 +137,7 @@ function place() {
 }
 
 // Background stars thin behind the chat column, recomputed on resize and layout
-function thinStars() { for (let i = 0; i < stars; i++) sa[i] = sb[i] * (1 - CENTER_CALM * band(sx[i])); }
+function thinStars() { for (let i = 0; i < stars; i++) sa[i] = sb[i] * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band(sx[i])); }
 
 function resize() {
 	canvas.width = Math.max(1, Math.round(w * dpr));

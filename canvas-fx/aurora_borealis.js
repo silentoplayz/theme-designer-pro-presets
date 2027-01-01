@@ -11,7 +11,7 @@ const RIBBON_COUNT  = 5;     // number of aurora ribbons (1-8)
 const TOP           = 0.1;   // height of the first ribbon, as a share of the screen (0-0.4)
 const SPREAD        = 0.07;  // vertical gap between ribbons, as a share of the screen (0.02-0.15)
 const RAYS          = 1;     // brightness of the light rays rising from each ribbon; 0 turns them off (0-2)
-const CENTER_CALM   = 0.7;   // how much the aurora thins behind the chat column (0-1)
+const CENTER_CALM   = 0.7;   // how much the aurora thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_PUSH   = 1;     // how far the ribbons bow away from the cursor (0-3)
 const PUSH_RADIUS   = 220;   // reach of the cursor's push, in px (80-400)
@@ -21,6 +21,8 @@ const COLOR_B       = '#1ec8b4';  // second ribbon
 const COLOR_C       = '#50b4dc';  // third ribbon
 const COLOR_D       = '#8250dc';  // fourth ribbon
 const COLOR_E       = '#3cf0a0';  // fifth ribbon
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const SEGMENTS = 64;
@@ -76,7 +78,7 @@ function shade(x) {
 	const d = Math.abs(x - colX()) / colHalf();
 	const s = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
 	const band = 1 - s * s * (3 - 2 * s);
-	return Math.max(0, edge) * (1 - CENTER_CALM * band);
+	return Math.max(0, edge) * (1 - (CALM_CHAT ? CENTER_CALM : 0) * band);
 }
 
 function applyTheme(t) {

@@ -11,7 +11,7 @@ const RELIEF       = 1;     // how thick the paint looks (0-2)
 const STROKE_SIZE  = 1;     // size of the strokes in the sky and the fields (0.7-1.6)
 const SWIRLS       = 1;     // how strongly the sky curls (0-1.5)
 const STARS        = 11;    // number of stars, in the dark (0-11)
-const TEXT_CALM    = 0.89;  // how calm the picture is behind the text (0-1)
+const TEXT_CALM    = 0.89;  // how calm the picture is behind the text, with Calm Chat on (0-1)
 const BIRDS        = 14;    // birds that fly up when the AI writes (0-20)
 const BIRDS_EVERY  = 55;    // seconds between birds passing by, 0 for none (0-300)
 const PETALS       = 70;    // petals in the gust at the end of an answer (0-90)
@@ -19,6 +19,7 @@ const BUMBLEBEE    = true;  // a bumblebee visits the flowers
 const MAX_FPS      = 30;    // most pictures a second (10-60)
 const RENDER_SCALE = 1;     // sharpness; lower costs less (0.5-1)
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -647,7 +648,7 @@ function frame(now) {
 	into();
 	const u = progs.last.u;
 	gl.useProgram(progs.last.p);
-	gl.uniform4f(u.B, bandX, bandL, bandR, TEXT_CALM);
+	gl.uniform4f(u.B, bandX, bandL, bandR, (CALM_CHAT ? TEXT_CALM : 0));
 	gl.uniform3fv(u.a, calm[0]); gl.uniform3fv(u.b, calm[1]); gl.uniform3fv(u.c, calm[2]);
 	gl.uniform3f(u.P, w / S, 1300, 0);
 	gl.bindTexture(gl.TEXTURE_2D, fbo.all.t);

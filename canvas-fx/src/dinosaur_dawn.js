@@ -17,12 +17,13 @@ const LAVA         = 1;     // brightness of the lava and its light (0-1)
 const FIREFLIES    = 26;    // fireflies in Dark, dragonflies and pollen in Light (0-60)
 const STARS        = 120;   // stars, in Dark only (0-240)
 const MIST         = 0.7;   // strength of the mist over the river (0-1)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the lava, the plates and the mushrooms from the theme's accents
 const COLOR_A      = '#ffb066';  // the lava's glow
 const COLOR_B      = '#f2705c';  // the stegosaurus's plates
 const COLOR_C      = '#6fd6b8';  // mushrooms and fireflies
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -99,7 +100,7 @@ function done(p, ox = 0, oy = 0, soft = 35) {
 			const i = (y * p.W + x) * 4, X = x + ox, Y = y + oy;
 			if (!d[i + 3]) continue;
 			const far = Y > H * (soft > 150 ? 0.64 : 0.86) ? soft : soft > 150 && X < W / 2 ? 190 : 35;
-			const k = floor(TEXT_CALM * (1 - side(X + (field(X / 34, Y / 4, 55) - 0.5) * (far > 99 ? 44 : 0), far)) * 12 + grain(X, Y)) / 12;
+			const k = floor((CALM_CHAT ? TEXT_CALM : 0) * (1 - side(X + (field(X / 34, Y / 4, 55) - 0.5) * (far > 99 ? 44 : 0), far)) * 12 + grain(X, Y)) / 12;
 			const l = (max(d[i], d[i + 1], d[i + 2]) + min(d[i], d[i + 1], d[i + 2])) / 2;
 			const t = (dark ? (l > cap ? (l - cap) / (l - 35) : 0) : l < cap ? (cap - l) / (252 - l) : 0) * k, q = k * (dark ? 0.35 : 0.3) * smooth(0.35, 0.7, Y / H);
 			for (let c = 0; c < 3; c++) { d[i + c] += ((dark ? [10, 24, 58] : pal.calm)[c] - d[i + c]) * t; d[i + c] += (pal.calm[c] - d[i + c]) * q; }

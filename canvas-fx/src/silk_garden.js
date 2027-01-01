@@ -15,11 +15,12 @@ const WEAVE        = 0.5;   // how visible the weave is (0-1)
 const BUTTERFLIES  = 5;     // number of butterflies (0-5)
 const NEEDLE       = true;  // a needle stitches while the AI writes
 const NEW_STITCHES = 20;    // seconds the new stitches stay after the answer (2-120)
-const TEXT_CALM    = 0.8;   // how much it fades behind the text (0-1)
+const TEXT_CALM    = 0.8;   // how much it fades behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the gold and the large peony from the theme
 const COLOR_GOLD   = '#f0bd55';  // the gold thread
 const COLOR_PEONY  = '#f2637e';  // the large peony
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -486,7 +487,7 @@ const sheetOf = (a, b) => { const c = new OffscreenCanvas(max(1, round(a)), max(
 function calmAt(x) {
 	const big = smooth(1750, 2350, w), k = x / w, l = (a, b) => a + (b - a) * big;
 	const side = k < 0.5 ? smooth(l(0.03, 0.31), l(0.17, 0.38), k) : 1 - smooth(l(0.68, 0.62), l(0.92, 0.69), k);
-	return min(1, TEXT_CALM * l(1.1, 1)) * max(side, 0.86 * (1 - smooth(600, 900, w)));
+	return min(1, (CALM_CHAT ? TEXT_CALM : 0) * l(1.1, 1)) * max(side, 0.86 * (1 - smooth(600, 900, w)));
 }
 let goldHex = COLOR_GOLD;
 function build() {

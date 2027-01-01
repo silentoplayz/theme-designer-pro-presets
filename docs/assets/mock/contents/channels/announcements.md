@@ -9,9 +9,9 @@ Around the first Monday you'll find new colors here. You don't have to do anythi
 + 🎉 3 mine
 
 ## You, 268d 08:45
-**Animations fade behind the text now**
+**Our animation fades behind the text now**
 
-I've turned on **Calm Chat Column**. Backgrounds with an animation are quieter where you read, and the same as before at the sides.
+I've switched on **Calm Chat** in our theme's Animation Settings. The animation is quieter where you read, and the same as before at the sides.
 + ❤️ 3
 
 ## Priya Nair, 187d 09:10

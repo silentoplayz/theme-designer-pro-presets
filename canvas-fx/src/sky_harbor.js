@@ -16,12 +16,13 @@ const GULLS_EVERY  = 50;    // average seconds between flocks of birds; 0 for no
 const WINDOWS      = 0.7;   // share of the windows that are lit, in Dark (0-1)
 const STARS        = 90;    // stars, in Dark only (0-200)
 const SMOKE        = true;  // smoke from the chimneys
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the cloth of the airships from the theme's accents, in Dark
 const COLOR_A      = '#e8553a';  // cloth of the airship that docks
 const COLOR_B      = '#f2b13c';  // the second color
 const COLOR_C      = '#2fa5b8';  // the third color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -105,7 +106,7 @@ function calmDown(p, far) {
 		for (let y = 0; y < p.H; y++) {
 			const i = (y * p.W + x) * 4, d = p.img.data;
 			if (!d[i + 3] || d[i + 3] === 254) continue;  // 254 marks the sky, which is calm already
-			const k = TEXT_CALM * floor((1 - side(x * PIXEL + (field(x / 24, y / 14, 55) - 0.5) * 120, far)) * 8 + grain(x, y)) / 8;
+			const k = (CALM_CHAT ? TEXT_CALM : 0) * floor((1 - side(x * PIXEL + (field(x / 24, y / 14, 55) - 0.5) * 120, far)) * 8 + grain(x, y)) / 8;
 			const l = (max(d[i], d[i + 1], d[i + 2]) + min(d[i], d[i + 1], d[i + 2])) / 2;
 			const to = mix(lo, hi, dark ? min(1, l / 190) : pow(l / 255, 1.5));
 			for (let c = 0; c < 3; c++) d[i + c] += (to[c] - d[i + c]) * k * (far && !dark && l > 217 ? 0.3 : 0.94);

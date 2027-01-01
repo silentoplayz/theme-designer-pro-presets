@@ -11,11 +11,12 @@ const HORIZON      = 0.47;  // where the sea meets the sky (0.35-0.6)
 const GLITTER      = 170;   // glints on the water (0-400)
 const STARS        = 130;   // stars, in Dark only (0-250)
 const BIRDS_EVERY  = 50;    // seconds between gulls; 0 for none (0-300)
-const TEXT_CALM    = 1;     // how much it softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much it softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // flowers and domes in the theme's accents
 const FLOWERS      = '#e0207e';  // the bougainvillea
 const DOMES        = '#1c5fd0';  // domes, doors and shutters
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -84,7 +85,7 @@ function calmDown(p, k0) {
 		for (let y = 0; y < p.H; y++) {
 			const i = (y * p.W + x) * 4;
 			if (!d[i + 3]) continue;
-			const k = floor(TEXT_CALM * (1 - side(x * P + (field(x / 30, y / 3, 55) - 0.5) * (k0 > 0.4 ? 40 : 130))) * 12 + grain(x, y)) / 12;
+			const k = floor((CALM_CHAT ? TEXT_CALM : 0) * (1 - side(x * P + (field(x / 30, y / 3, 55) - 0.5) * (k0 > 0.4 ? 40 : 130))) * 12 + grain(x, y)) / 12;
 			const l = (max(d[i], d[i + 1], d[i + 2]) + min(d[i], d[i + 1], d[i + 2])) / 2;
 			const t = (dark ? (l > cap ? 1 - cap / l : 0) : l < cap ? (cap - l) / (254 - l) : 0) * k;
 			for (let c = 0; c < 3; c++) { d[i + c] += (to[c] - d[i + c]) * t; d[i + c] += (quiet[c] - d[i + c]) * k * k0; }

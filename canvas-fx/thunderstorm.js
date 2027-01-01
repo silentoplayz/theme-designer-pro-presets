@@ -15,13 +15,15 @@ const FLASH_INTENSITY = 0.3;   // how strongly a strike lights the sky near it (
 const BRANCHING       = 0.55;  // how much the bolts fork (0-1)
 const CLOUD_COVER     = 1;     // how thick the cloud banks are (0-2)
 const SKYLINE_HEIGHT  = 0.13;  // tallest building as a share of the screen height (0-0.2)
-const CENTER_CALM     = 0.8;   // how much rain and cloud thin behind the chat column (0-1)
+const CENTER_CALM     = 0.8;   // how much rain and cloud thin behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH      = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME    = true;  // take the colors from the theme's palette
 const RAIN_COLOR      = '#9fb4cc';  // rain when not following the theme
 const CLOUD_COLOR     = '#3a4152';  // cloud banks
 const BOLT_COLOR      = '#bcd0ff';  // lightning glow
 const WINDOW_COLOR    = '#e8c27a';  // lit windows in the skyline
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_DROPS = 1100, MAX_PTS = 700, MAX_LINES = 36;
@@ -55,7 +57,7 @@ function band(x) {
 	const t = Math.min(1, Math.max(0, (d - 0.55) / 0.7));
 	return 1 - t * t * (3 - 2 * t);
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 // A spot within a share f of the screen beside the chat column, on the side with room, inside the chat area so the sidebar can't cover it
 function edge(f) {
 	const lo = column ? column.left : 0, hi = column ? column.right : w;
@@ -121,7 +123,7 @@ function buildSkyline() {
 			const tall = (row ? 0.35 : 0.6) + Math.random() * (row ? 0.65 : 0.4);
 			const bh = Math.max(6, (skyH - 8) * tall * (1 - 0.55 * quiet));
 			const top = skyH - bh;
-			g.globalAlpha = (row ? (dark ? 0.85 : 0.5) : (dark ? 0.55 : 0.3)) * (1 - 0.5 * CENTER_CALM * quiet);
+			g.globalAlpha = (row ? (dark ? 0.85 : 0.5) : (dark ? 0.55 : 0.3)) * (1 - 0.5 * (CALM_CHAT ? CENTER_CALM : 0) * quiet);
 			g.fillStyle = rgba(row ? body : back, 1);
 			g.fillRect(x, top, bw, bh);
 			if (row && quiet < 0.5) {
@@ -141,7 +143,7 @@ function buildSkyline() {
 function spawnX() {
 	for (let tries = 0; tries < 4; tries++) {
 		const x = Math.random() * (w + 200) - 100;
-		if (Math.random() < 1 - 0.85 * CENTER_CALM * band(x)) return x;
+		if (Math.random() < 1 - 0.85 * (CALM_CHAT ? CENTER_CALM : 0) * band(x)) return x;
 	}
 	return edge(0.15);
 }

@@ -11,12 +11,13 @@ const REST_LIGHT   = 0.3;   // brightness of the swimmer's other phases (0-1)
 const DIP_EVERY    = 26;    // average seconds until a tube dips softly; 0 for never (0-180)
 const REFLECTIONS  = 1;     // reflections on the wet ground, in Dark (0-1)
 const STARS        = 130;   // stars, in Dark only (0-240)
-const TEXT_CALM    = 1;     // softening behind the text (0-1)
+const TEXT_CALM    = 1;     // softening behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the tubes' colors from the theme's accents
 const COLOR_A      = '#ff9d3c';  // orange tubes: the palm trunks, the board
 const COLOR_B      = '#ff4fa3';  // magenta tubes: the flamingo, the swimsuit
 const COLOR_C      = '#38dcdc';  // turquoise tubes: the water, the eaves
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -480,7 +481,7 @@ function* paint() {
 	next.calm = [pick(0.6, 0.5), pick(0.7, 0.78)].map((a, n) => {
 		g = surface(w / 4, h / 4); g.scale(0.25, 0.25);
 		const lo = w / 2 - 464 - clamp((2000 - w) * 0.38, 0, 150), hi = w / 2 + 464 + clamp((w - 1050) / 2, 0, 125), soft = clamp(w * 0.16, 130, 420), q = g.createLinearGradient(0, 0, w, 0);
-		times(65, (i) => { const x = i / 64 * w; q.addColorStop(i / 64, al('#000000', TEXT_CALM * a * (w < 900 ? 1 : smooth(lo - soft * 0.75, lo + soft * 0.8, x) * (1 - smooth(hi - soft * 0.85, hi + soft * (0.9 - n * 0.3), x))))); });
+		times(65, (i) => { const x = i / 64 * w; q.addColorStop(i / 64, al('#000000', (CALM_CHAT ? TEXT_CALM : 0) * a * (w < 900 ? 1 : smooth(lo - soft * 0.75, lo + soft * 0.8, x) * (1 - smooth(hi - soft * 0.85, hi + soft * (0.9 - n * 0.3), x))))); });
 		box(0, 0, w + 9, h + 9, q);
 		g.globalCompositeOperation = 'source-in';
 		box(0, 0, w + 9, h + 9, grad(0, 0, 0, h, pick('0 #14113C .45 #251B50 .64 #33204F .75 #241B48 1 #151233', '0 #B2DDF1 .3 #CDEAF3 .5 #E6F3F0 .64 #FDF3E4 1 #F8E9DF')));

@@ -16,11 +16,12 @@ const GLINT_EVERY  = 11;    // seconds between two glints over the gold; 0 for n
 const GRAIN        = 0.6;   // grain of the print (0-1)
 const STARS        = 34;    // stars, in Dark only (0-80)
 const AIRSHIP      = true;  // an airship that crosses the sky now and then
-const TEXT_CALM    = 1;     // how much the picture softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the picture softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take gold and red from the theme's accents
 const COLOR_GOLD   = '#e9bd63';  // the gold when not following the theme
 const COLOR_RED    = '#f0603a';  // the red when not following the theme
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -321,7 +322,7 @@ function build(){
 	let V;
 	[veil,V]=layer();
 	V.fillStyle=fade(V,0,0,0,vy,pal.calm[0],pal.calm[1]);V.fillRect(0,0,w,h);
-	const mask=V.createLinearGradient(0,0,w,0),most=TEXT_CALM*(w<1100?.85:w<1900?.8:dark?.42:.6);
+	const mask=V.createLinearGradient(0,0,w,0),most=(CALM_CHAT ? TEXT_CALM : 0)*(w<1100?.85:w<1900?.8:dark?.42:.6);
 	for(let i=0;i<=64;i++)mask.addColorStop(i/64,css('#000000',most*(1-sideOf(i/64*w))));
 	over(V,'destination-in');V.fillStyle=mask;V.fillRect(0,0,w,h);
 	if(w>=1100)V.clearRect(0,fy-2*U,w,25*U);

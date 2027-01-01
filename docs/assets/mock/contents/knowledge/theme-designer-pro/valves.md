@@ -6,7 +6,6 @@ Settings > Functions, then the gear of Theme Designer Pro. They count as soon as
 |---|---|---|---|
 | Allow Personal Themes | on | on | Fewer debates |
 | Draft Mode Default | off | on | Nobody publishes by accident |
-| Calm Chat Column | off | on | Animations fade behind the text |
 | Enable Canvas FX | on | on | |
 | Enable Auth Page Theming | on | on | |
 | Enable Community Themes | on | on | |

@@ -14,7 +14,7 @@ const AMPLITUDE_FRONT = 40;    // wave height of the nearest layer, in px (0-100
 const WAVE_LENGTH     = 1;     // length of the swells; higher is longer (0.4-3)
 const OPACITY         = 1;     // strength of the water (0.2-2)
 const CREST_WIDTH     = 1.5;   // thickness of the lit crest line, in px; 0 turns it off (0-4)
-const CENTER_CALM     = 0.7;   // how much the water thins behind the chat column (0-1)
+const CENTER_CALM     = 0.7;   // how much the water thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH      = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const MOUSE_SWELL     = 40;    // height of the swell under the cursor, in px; 0 turns it off (0-100)
 const MOUSE_RADIUS    = 250;   // reach of the swell, in px (80-500)
@@ -24,6 +24,8 @@ const WAVE_STEP       = 4;     // px between wave samples; raise to lighten the 
 const FOLLOW_THEME    = true;  // take the colors from the theme's palette
 const HUE_DEEP        = 200;   // hue of the deepest layer when not following the theme (0-360)
 const HUE_SHALLOW     = 220;   // hue of the nearest layer when not following the theme (0-360)
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const TAU = Math.PI * 2;
@@ -125,7 +127,7 @@ function build() {
 	}
 	// One mask thins everything behind the chat in a single pass, which bands far less than per-layer gradients
 	calmMask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let s = 0; s <= 48; s++) calmMask.addColorStop(s / 48, 'rgba(0,0,0,' + (CENTER_CALM * band((s / 48) * w)).toFixed(3) + ')');
+	for (let s = 0; s <= 48; s++) calmMask.addColorStop(s / 48, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((s / 48) * w)).toFixed(3) + ')');
 	bubbleSprite = sprite(foam);
 	causticSprite = sprite(glow);
 }
@@ -234,7 +236,7 @@ function frame(now) {
 		ctx.drawImage(causticSprite, cx - r, cy - r, r * 2, r * 2);
 	}
 	ctx.globalAlpha = 1;
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.fillStyle = calmMask;
 		ctx.fillRect(0, 0, w, h);

@@ -14,7 +14,7 @@ const CORE_X        = 0.84;   // horizontal position of the core, as a share of 
 const CORE_Y        = 0.8;    // vertical position of the core, as a share of the height (0-1)
 const CORE_SIZE     = 0.42;   // reach of the plasma, as a share of the screen's height (0.15-0.9)
 const INTENSITY     = 0.9;    // overall brightness of the reactor (0-1)
-const CENTER_CALM   = 0.85;   // how much the plasma fades behind the chat column (0-1)
+const CENTER_CALM   = 0.85;   // how much the plasma fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const CURSOR_GLOW   = 0.6;    // soft plasma bloom that follows the cursor and fades when it stops (0-1)
 const RENDER_SCALE  = 0.5;    // resolution of the plasma; it is soft, so half is plenty (0.25-1)
@@ -24,6 +24,7 @@ const COLOR_COOL    = '#1f6be6';  // idle plasma color when not following the th
 const COLOR_WARM    = '#ff9a26';  // half-full plasma color
 const COLOR_HOT     = '#ff2a3d';  // warning flare color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
@@ -110,7 +111,7 @@ const FRAG = [
 	'	col += mix(u_warm, u_cool, ctx) * bloom;',
 	// Dim when idle, full when the context is full; quiet behind the chat column
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	col *= mix(0.35, 1.25, ctx) * 1.6 * calm * ' + INTENSITY.toFixed(3) + ';',
 	'	float a;',
 	'	if (u_dark > 0.5) {',

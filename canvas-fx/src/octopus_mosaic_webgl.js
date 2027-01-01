@@ -15,13 +15,14 @@ const SHIMMER      = 1;     // strength of the shimmer on the arms while the AI 
 const COLOR_WAVE   = 1;     // strength of the color that runs along the arms while the AI writes (0-1)
 const RING         = 1;     // strength of the ring that a drop makes (0-2)
 const DROP_EVERY   = 50;    // average seconds between small drops on their own; 0 for none (0-300)
-const TEXT_CALM    = 1;     // how much the picture softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the picture softens behind the text, with Calm Chat on (0-1)
 const MAX_FPS      = 40;    // most pictures per second (15-60)
 const FOLLOW_THEME = true;  // shift the colors with the theme's accents
 const COLOR_GOLD   = '#f6c15a';  // the gold glass
 const COLOR_CORAL  = '#f4775f';  // the octopus
 const COLOR_SEA    = '#45cdc6';  // the dolphins and the waves
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -559,7 +560,7 @@ function frame(now) {
 	gl.uniform4f(p.T, time, think * SHIMMER, write * COLOR_WAVE, run);
 	gl.uniform4f(p.Q, ringX, ringY, max(0, ring), ring < 0 ? 0 : ringPower * RING * smooth(0, 60, ring) * (1 - smooth(reach * 0.55, reach, ring)));
 	gl.uniform4f(p.E, gazeX, gazeY, REFRACTION, CAUSTICS);
-	gl.uniform4f(p.N, TEXT_CALM, GOLD, 60, 742);
+	gl.uniform4f(p.N, (CALM_CHAT ? TEXT_CALM : 0), GOLD, 60, 742);
 	const g = pal.ground[1], a = pal.side[2], b = pal.gold4[3];
 	gl.uniform3f(p.M, g[0] / 255, g[1] / 255, g[2] / 255); gl.uniform3f(p.V1, a[0] / 255, a[1] / 255, a[2] / 255); gl.uniform3f(p.V2, b[0] / 255, b[1] / 255, b[2] / 255);
 	gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -13,13 +13,14 @@ const STORMS       = 9;      // average seconds between lightning in the far sto
 const METEORS      = 50;     // average seconds between meteors below the station; 0 for none (0-300)
 const STARS        = 260;    // how many stars (0-600)
 const STATION      = 1;      // size of the station (0.5-1.4)
-const TEXT_CALM    = 1;      // how much the picture is quieted where the text is (0-1)
+const TEXT_CALM    = 1;      // how much the picture is quieted where the text is, with Calm Chat on (0-1)
 const ANSWER       = true;   // dish, lights and glint follow the AI's answer
 const FOLLOW_THEME = true;   // take the lights, the aurora and the air from the theme's accents
 const COLOR_LIGHTS = '#ffb84a';  // the city lights
 const COLOR_AURORA = '#e0569f';  // the upper edge of the aurora
 const COLOR_AIR    = '#3f9fe8';  // the line of air on the horizon
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -57,7 +58,7 @@ const pick=(r,v,b)=>r[level(v*(r.length-1)+b,r.length-1)];
 // How much a column of pixels belongs to the text, from the window alone: the same on every page
 function calmAt(x,shift=0){
 	const off=abs((x+.5)*GRID-w/2)+shift;
-	return TEXT_CALM*max(1-smooth(480,860,off),.6*(1-smooth(1400,2100,w)));
+	return (CALM_CHAT ? TEXT_CALM : 0)*max(1-smooth(480,860,off),.6*(1-smooth(1400,2100,w)));
 }
 function quiet(c,k){
 	if(k<=0) return c;

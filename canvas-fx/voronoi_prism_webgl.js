@@ -12,7 +12,7 @@ const EDGE_WIDTH    = 1.2;   // thickness of the leading between cells (0.4-3)
 const EDGE_GLOW     = 0.8;   // brightness of the leading and its glow (0-1.5)
 const DEPTH_LAYER   = 0.45;  // strength of the larger, slower layer behind (0-1)
 const HUE_DRIFT     = 1;     // how quickly each cell's tint wanders between the accents (0-3)
-const CENTER_CALM   = 0.8;   // how much the glass fades behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the glass fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FLASHLIGHT    = 1;     // how much the cursor brightens cells and flares edges (0-2)
 const FLASH_RADIUS  = 260;   // reach of the cursor's light, in px (80-600)
@@ -23,6 +23,8 @@ const COLOR_A       = '#5fb8e8';  // first glass tint when not following the the
 const COLOR_B       = '#b06ce0';  // second glass tint
 const COLOR_C       = '#e8a24f';  // third glass tint
 const EDGE_COLOR    = '#8c95b0';  // leading color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';
@@ -102,7 +104,7 @@ const FRAG = [
 	'	float lead2A = back * lead2 * 0.3 * ' + EDGE_GLOW.toFixed(3) + ';',
 	// Fade behind the chat column (center and half-width in u_col), gather away from it
 	'	float band = abs(px.x - u_col.x) / u_col.y;',
-	'	float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+	'	float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
 	'	float edgeBias = 0.65 + 0.35 * smoothstep(0.15, 0.7, length((px - vec2(u_col.x, res.y * 0.5)) / res));',
 	'	float k = calm * edgeBias * mix(0.8, 1.0, u_dark);',
 	// Premultiplied composite: back layer, panes, then leading on top

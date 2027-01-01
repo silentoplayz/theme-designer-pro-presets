@@ -53,7 +53,7 @@ window.TDPMock.add({
       q: '', view: '', type: '', sort: 'updated_at', down: true, edit: null, dialog: null,
       items: T.contents.functions.map(({ minutes, ...it }) => ({ ...it, at: Date.now() - minutes * 6e4, on: it.on !== false,
         // As the note "How we've set the valves" says
-        ...(it.id === 'theme_designer_pro' && { values: { calm_chat_column: true, draft_mode_default: true, allowed_import_domains: 'raw.githubusercontent.com, openwebui.com' } }) })),
+        ...(it.id === 'theme_designer_pro' && { values: { draft_mode_default: true, allowed_import_domains: 'raw.githubusercontent.com, openwebui.com' } }) })),
     });
     // The two starters of a new function, as Open WebUI has them
     const STARTERS = {

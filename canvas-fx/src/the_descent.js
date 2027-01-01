@@ -16,10 +16,11 @@ const FISH          = 16;     // fish per shoal (0-30)
 const JELLYFISH     = 6;      // how many jellyfish (0-8)
 const SNOW          = 70;     // specks in the water (0-160)
 const BUBBLES       = 1;      // bubbles while the AI writes (0-2)
-const TEXT_HAZE     = 0.84;   // haze behind the text (0.5-1)
+const TEXT_HAZE     = 0.84;   // haze behind the text, with Calm Chat on (0.5-1)
 const SUB_COLOR     = '#ffcb2e';  // the submarine
 const FIN_COLOR     = '#f0553a';  // its fins and propeller
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text haze says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -239,7 +240,7 @@ function build() {
 	};
 	const kept = new Uint32Array(W * V * 4);  // for the haze, which is water again
 	sea = paint(W, V * 4, (x, y) => kept[y * W + x] = pack(water(x, y)));
-	veil = paint(W, V * 4, (x, y) => { const a = TEXT_HAZE * (1 - floor(openAt(x, y, 0.08, 0.5) * 6 + dither(x, y)) / 6); return a > 0.01 ? (kept[y * W + x] & 0xffffff | round(a * 255) << 24) >>> 0 : 0; });
+	veil = paint(W, V * 4, (x, y) => { const a = (CALM_CHAT ? TEXT_HAZE : 0) * (1 - floor(openAt(x, y, 0.08, 0.5) * 6 + dither(x, y)) / 6); return a > 0.01 ? (kept[y * W + x] & 0xffffff | round(a * 255) << 24) >>> 0 : 0; });
 	shafts = [0, 1, 2].map((n) => paint(W, V * 1.5, (x, y) => {
 		const a = Math.atan2(x - sunX, y + V * 0.25);
 		let v = 0;

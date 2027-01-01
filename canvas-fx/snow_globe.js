@@ -15,11 +15,13 @@ const DRIFT_HEIGHT  = 6;     // tallest the drift along the bottom grows, in px;
 const OPACITY       = 0.85;  // flake strength (0.2-1)
 const MOTION        = 1;     // overall speed (0.2-2)
 const REDUCED_SPEED = 0.25;  // speed kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.75;  // how much the snow thins behind the chat column (0-1)
+const CENTER_CALM   = 0.75;  // how much the snow thins behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's palette
 const SNOW_COLOR    = '#f2f6ff';  // flake color when not following the theme
 const GLINT_COLOR   = '#bfe0ff';  // glint color when not following the theme
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const N = FLAKE_COUNT, COL = 8;
@@ -136,11 +138,11 @@ function calmBuild() {
 	calmLut = new Float32Array((w >> 2) + 2);
 	for (let i = 0; i < calmLut.length; i++) {
 		const t = Math.min(1, Math.max(0, (Math.abs(i * 4 - colX()) / colHalf() - 0.55) / 0.7));
-		calmLut[i] = 1 - CENTER_CALM * (1 - t * t * (3 - 2 * t));
+		calmLut[i] = 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - t * t * (3 - 2 * t));
 	}
 	for (let i = 0; i < cap.length; i++) {
 		const x = i * COL;
-		cap[i] = DRIFT_HEIGHT * (0.3 + 0.7 * (calm(x) - 1 + CENTER_CALM) / Math.max(0.01, CENTER_CALM)) * (0.75 + 0.25 * Math.sin(x * 0.013) * Math.sin(x * 0.0051 + 1));
+		cap[i] = DRIFT_HEIGHT * (0.3 + 0.7 * (calm(x) - 1 + (CALM_CHAT ? CENTER_CALM : 0)) / Math.max(0.01, (CALM_CHAT ? CENTER_CALM : 0))) * (0.75 + 0.25 * Math.sin(x * 0.013) * Math.sin(x * 0.0051 + 1));
 		drift[i] = Math.min(drift[i], cap[i]);
 	}
 }

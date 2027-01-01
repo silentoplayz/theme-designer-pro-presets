@@ -16,12 +16,14 @@ const GLOW          = 1;     // strength of the sun's glow and the horizon haze 
 const PULSE_SPEED   = 0.5;   // speed of the glow's slow breathing (0-3)
 const CURSOR_GLOW   = 1;     // how much the glow swells near the cursor (0-2)
 const REDUCED_SPEED = 0.15;  // share of the motion kept under reduced motion (0-1)
-const CENTER_CALM   = 0.8;   // how much the grid and stars fade behind the chat column (0-1)
+const CENTER_CALM   = 0.8;   // how much the grid and stars fade behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME  = true;  // take the colors from the theme's accents
 const SUN_TOP       = '#ff6ec7';  // sun's upper color when not following the theme
 const SUN_BOTTOM    = '#ffb347';  // sun's lower color
 const GRID_COLOR    = '#b45cff';  // grid and horizon
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAX_STARS = 300, TAU = Math.PI * 2;
@@ -45,7 +47,7 @@ function band(x) {
 	const t = Math.min(1, Math.max(0, (Math.abs(x - colX()) / colHalf() - 0.55) / 0.7));
 	return 1 - t * t * (3 - 2 * t);
 }
-function calm(x) { return 1 - CENTER_CALM * band(x); }
+function calm(x) { return 1 - (CALM_CHAT ? CENTER_CALM : 0) * band(x); }
 
 function applyTheme(t) {
 	if (!t) return;
@@ -73,7 +75,7 @@ function sprite(size, col, a0, a1) {
 
 // A horizontal gradient that fades a stroke over the chat column
 function columnFade(col, a) {
-	const g = ctx.createLinearGradient(0, 0, w, 0), k = 1 - CENTER_CALM, c = colX() / w, b = colHalf() / w;
+	const g = ctx.createLinearGradient(0, 0, w, 0), k = 1 - (CALM_CHAT ? CENTER_CALM : 0), c = colX() / w, b = colHalf() / w;
 	const at = (u) => Math.min(1, Math.max(0, u));
 	g.addColorStop(0, rgba(col, a));
 	g.addColorStop(at(c - b * 1.25), rgba(col, a));

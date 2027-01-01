@@ -12,7 +12,7 @@ const INK_STRENGTH = 1;      // how dense the ink is (0.2-2)
 const TIDE_LINE    = 1;      // darkness of the ring where the ink's edge dries (0-2)
 const TENDRILS     = 1;      // how ragged the edges are (0-2)
 const CURSOR_BLOOM = 0.35;   // share of drops that fall near a moving cursor (0-1)
-const CENTER_CALM  = 0.85;   // how much the ink fades over the chat column (0-1)
+const CENTER_CALM  = 0.85;   // how much the ink fades over the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH   = 520;    // half-width of the calm band when the page has no chat column, in px (300-900)
 const RENDER_SCALE = 0.75;   // resolution of the ink; it is soft, so less is fine (0.5-1)
 const MAX_FPS      = 30;     // frame cap; the ink moves slowly (15-60)
@@ -21,6 +21,8 @@ const COLOR_A      = '#3a2ab0'; // first ink when not following the theme
 const COLOR_B      = '#b01e3a'; // second ink
 const COLOR_C      = '#0e8a5c'; // third ink
 const COLOR_D      = '#8a2a7a'; // fourth ink
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 const MAXB = 40, STEPS = 48, HARM = 6, TAU = Math.PI * 2;
@@ -74,7 +76,7 @@ function size() {
 // A horizontal mask that erases ink over the chat column, rebuilt on resize and layout
 function buildMask() {
 	mask = ctx.createLinearGradient(0, 0, w, 0);
-	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + (CENTER_CALM * band((w * i) / 24)).toFixed(3) + ')');
+	for (let i = 0; i <= 24; i++) mask.addColorStop(i / 24, 'rgba(0,0,0,' + ((CALM_CHAT ? CENTER_CALM : 0) * band((w * i) / 24)).toFixed(3) + ')');
 }
 
 function spawn(x, y, big) {
@@ -184,7 +186,7 @@ function frame(now) {
 		}
 		drawBloom(i);
 	}
-	if (CENTER_CALM > 0) {
+	if ((CALM_CHAT ? CENTER_CALM : 0) > 0) {
 		ctx.globalCompositeOperation = 'destination-out';
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = mask;

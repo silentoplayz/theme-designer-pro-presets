@@ -16,7 +16,7 @@ const PLANET       = true;  // the ringed planet and its moon
 const SHIP         = true;  // the little ship with lit windows
 const STREAM       = 1;     // strength of the matter that streams in while the AI writes (0-1.5)
 const FLARE_EVERY  = 45;    // average seconds between bright clumps that circle the hole; 0 for none (0-300)
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const SHARPNESS    = 1.5;   // sharpest pixel ratio drawn; lower is lighter work (0.5-2)
 const MAX_FPS      = 40;    // pictures a second at most (15-60)
 const FOLLOW_THEME = true;  // take the colors of the disk from the theme's accents
@@ -24,6 +24,7 @@ const COLOR_A      = '#ffbf66';  // the hot part of the disk
 const COLOR_B      = '#f2622c';  // the cooler part
 const COLOR_C      = '#56c3c6';  // the planet and the far gas
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -298,7 +299,7 @@ void main() {
 			c = over(c, u_dark > .5 ? V(1., .45, .4) : u_b, blink * exp(-d * d / 7.));
 		}
 	}` : ''}
-	float q = (1. - calm) * ${TEXT_CALM.toFixed(2)};
+	float q = (1. - calm) * ${(CALM_CHAT ? TEXT_CALM : 0).toFixed(2)};
 	if (u_dark > .5) {
 		float m = max(c.r, max(c.g, c.b)); if (m > 1.) c = min(c / pow(m, .4), 1.);
 		float l = .5 * (max(c.r, max(c.g, c.b)) + min(c.r, min(c.g, c.b)));

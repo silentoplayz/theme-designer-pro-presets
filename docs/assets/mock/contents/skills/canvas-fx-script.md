@@ -18,7 +18,8 @@ One JavaScript file, run in a Web Worker behind the chat.
  */
 const DOTS = 60;            // dots on screen (10-300)
 const SPEED = 12;           // pixels per second (2-80)
-const CENTER_CALM = 0.8;    // how much they fade behind the chat (0-1)
+const CENTER_CALM = 0.8;    // how much they fade behind the chat, with Calm Chat on (0-1)
+const CALM_CHAT = false;    // the scene fades behind the chat, as strongly as Center calm says
 const FOLLOW_THEME = true;  // take the color from the theme
 const COLOR = '#8daae8';    // color when not following the theme
 
@@ -34,7 +35,7 @@ function dress(theme) { if (FOLLOW_THEME && theme) color = theme.colors.accent; 
 // 1 at the sides, less behind the chat
 function calm(at) {
   const half = column ? column.width / 2 + 56 : 520, far = Math.abs(at - (column ? column.x : w / 2)) / half;
-  return 1 - CENTER_CALM * Math.min(1, Math.max(0, 1.4 - far));
+  return 1 - (CALM_CHAT ? CENTER_CALM : 0) * Math.min(1, Math.max(0, 1.4 - far));
 }
 function frame(now) {
   requestAnimationFrame(frame);

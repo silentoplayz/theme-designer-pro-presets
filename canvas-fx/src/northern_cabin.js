@@ -16,9 +16,10 @@ const SMOKE = 0.8;  // smoke from the chimney (0-1)
 const SWAY = 1;  // how far the lantern swings (0-3)
 const GLITTER = 0.8;  // ice crystals in the air, in Light (0-1)
 const METEOR_EVERY = 70;  // seconds between shooting stars; 0 for none (0-300)
-const TEXT_CALM = 1;  // how quiet it is behind the text (0-1)
+const TEXT_CALM = 1;  // how quiet it is behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the aurora's colors from the theme
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -113,7 +114,7 @@ function* paint(src, brush, fine, flow, calm, passes = 3) {
 		const a = D[o + 3]; if (!a) continue;
 		const v = calm(x, y), p = o >> 2, k = 255 / a, s = RELIEF * (0.45 + 0.55 * v) * ((T[p] - T[max(0, p - W - 1)]) * 0.1 + ((x + (y >> 1 & 1)) % 3 - 1) * ((y % 3) - 1) * 2.2);
 		for (let c = o; c < o + 3; c++) D[c] = clamp((D[c] * 0.84 + S[c] * 0.16) * k + s, 0, 255);
-		const l = (max(D[o], D[o + 1], D[o + 2]) + min(D[o], D[o + 1], D[o + 2])) / 2, t = max(dark ? 1 - cap / l : (cap - l) / max(25, 251 - l), 0.2) * TEXT_CALM * (1 - v);
+		const l = (max(D[o], D[o + 1], D[o + 2]) + min(D[o], D[o + 1], D[o + 2])) / 2, t = max(dark ? 1 - cap / l : (cap - l) / max(25, 251 - l), 0.2) * (CALM_CHAT ? TEXT_CALM : 0) * (1 - v);
 		if (t > 0) for (let c = 0; c < 3; c++) D[o + c] += (rest[c] - D[o + c]) * t;
 		if (a > 246) D[o + 3] = 255;
 		}

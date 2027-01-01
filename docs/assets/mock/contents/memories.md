@@ -10,7 +10,7 @@
 
 - context, 2d: Next update of Theme Designer Pro is planned for next week. Export All Backups first, then paste the new version
 - context, 12d: Export All Backups on the first Monday of the month. A copy of the whole theme folder before every update, because the export leaves out uploaded pictures
-- context, 20d: Three valves aren't on their defaults: Calm Chat Column on, Draft Mode Default on, and two Allowed Import Domains
+- context, 20d: Two valves aren't on their defaults: Draft Mode Default is on, and there are two Allowed Import Domains
 - context, 26d: Updates of Open WebUI happen in the evening from 6 PM, with a line in announcements in the morning and one when it's done
 - context, 47d: Nobody has tried a restore yet. It's meant to happen on the test instance
 - context, 151d: nginx stands in front of Open WebUI and takes uploads up to 64 MB. The designer's own limit for a picture is 5 MB

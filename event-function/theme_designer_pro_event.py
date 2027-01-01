@@ -519,10 +519,6 @@ class Valves(BaseModel):
         default=True,
         description="Allow Canvas FX (JavaScript background animations). When disabled, the Canvas FX tab is hidden and running animations are suppressed.",
     )
-    calm_chat_column: bool = Field(
-        default=False,
-        description="Let animations fade behind the chat, each by its own Center Calm setting. When disabled, every script's Center Calm counts as 0, so animations show at full strength across the whole page. Takes effect on the next page load.",
-    )
     enable_custom_css: bool = Field(
         default=True,
         description="Allow the Style Overrides (custom CSS) editor. When disabled, the Style Overrides tab is hidden.",
@@ -1812,7 +1808,6 @@ def page_facts(active: bool, valves, state: str | None) -> dict:
         "personalThemes": valves.allow_personal_themes,
         "adminTab": valves.show_in_admin_settings,
         "canvasFx": valves.enable_canvas_fx,
-        "calmChatColumn": valves.calm_chat_column,
         "canvasApiAccess": valves.enable_canvas_api_access,
         "state": state,
         **({"widget": WIDGET_ID} if widget_is_on(valves) else {}),
@@ -6602,8 +6597,9 @@ const CanvasFx = (() => {
         const run = traits.isolated ? inFrame : failedInWorker || traits.page || !canTransfer ? onThePage : inWorker;
 
         addLayer(document.createElement('div'), ELEMENTS.underlay, -2);
-        // With Calm Chat Column off nothing fades behind the chat
-        const code = PAGE.calmChatColumn ? script : script.replace(/^(\s*const\s+CENTER_CALM\s*=\s*)[0-9.]+/m, (line, head) => head + '0');
+        // Nothing fades behind the chat unless the script's own switch CALM_CHAT says so. One from before there
+        // was such a switch has only the strength, which would leave a band down the page in Widescreen Mode
+        const code = /^\s*const\s+CALM_CHAT\s*=/m.test(script) ? script : script.replace(/^(\s*const\s+(?:CENTER|TEXT)_CALM\s*=\s*)[0-9.]+/gm, (line, head) => head + '0');
         const theme = colors(mode, settings), told = JSON.stringify(theme);  // before a script on this page can write into it
         const send = run(code, {
             type: 'init', canvas: null, ...windowSize(), reducedMotion: lessMotion().matches, column: layout(),
@@ -10877,7 +10873,6 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                         </thead>
                         <tbody>
                             <tr><td><b>Enable Canvas FX</b></td><td>On</td><td>Off: hides the Canvas FX tab, stops running animations, and serves every theme without its Canvas FX. The scripts stay saved.</td></tr>
-                            <tr><td><b>Calm Chat Column</b></td><td>Off</td><td>On: each animation fades behind the chat by its own Center Calm setting. Off: every script&rsquo;s Center Calm counts as 0, so animations show at full strength across the whole page. The scripts themselves are unchanged. The valve reaches a script through a line of the form <code>const CENTER_CALM = &lt;number&gt;;</code>, as the bundled presets write it; a script that keeps its calm amount anywhere else, such as in a <code>CONFIG</code> object, isn&rsquo;t affected.</td></tr>
                             <tr><td><b>Enable Custom CSS</b></td><td>On</td><td>Off: hides the Style Overrides tab. Custom CSS that&rsquo;s already saved keeps being served.</td></tr>
                             <tr><td><b>Enable Gradient Builder</b></td><td>On</td><td>Off: hides the Gradient tab. Gradients that are already saved keep being served.</td></tr>
                             <tr><td><b>Enable AI Consultant</b></td><td>On</td><td>Shows the <b>AI</b> button in the designer (see Section 5).</td></tr>
@@ -11153,7 +11148,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Runs in the Background:</b> By default a script runs in a Web Worker with an <code>OffscreenCanvas</code>, so it never holds up the page. Both <b>Canvas 2D</b> and <b>WebGL/WebGL2</b> work: call <code>canvas.getContext('2d')</code> for standard drawing or <code>canvas.getContext('webgl2')</code> for shaders on the GPU (see <i>WebGL Rendering</i> below).</li>
                     <li><b>Event Handling:</b> Fourteen message types are sent to your script via <code>self.onmessage</code>: <code>init</code>, <code>resize</code>, <code>mousemove</code>, <code>click</code>, <code>mousedown</code>, <code>mouseup</code>, <code>touchstart</code>, <code>touchmove</code>, <code>touchend</code>, <code>context</code>, <code>activity</code>, <code>theme</code>, <code>motion</code> and <code>layout</code>. Touch events also generate synthetic mouse equivalents for cross-device compatibility.</li>
                     <li><b>Shows on:</b> Choose whether canvas animations appear in the app, on Login/Signup screens too, or on those screens only. A new theme, and most themes you import, start with <b>App</b>: a hostile script on the sign-in page could read a password. The themes of this project&rsquo;s own repository and a gallery backup from disk keep what they say, and an update leaves your choice as it is. When the <b>Enable Auth Page Theming</b> valve is off, the choice is hidden and set to <b>App</b> in every mode, and a personal theme&rsquo;s designer hides it too.</li>
-                    <li><b>Animation Settings:</b> Beside the editor, or under it in a narrow window, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A theme&rsquo;s CSS can go by the script&rsquo;s switches: for <code>ANSWER_BAND = true</code> in the script, <code>html[data-canvas-on~=&quot;ANSWER_BAND&quot;]</code> matches while it runs, and for <code>false</code> <code>data-canvas-off</code> does. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. While the <b>Calm Chat Column</b> valve is off, Open WebUI pages run every script with <code>CENTER_CALM</code> at 0, whatever its slider says.</li>
+                    <li><b>Animation Settings:</b> Beside the editor, or under it in a narrow window, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A theme&rsquo;s CSS can go by the script&rsquo;s switches: for <code>ANSWER_BAND = true</code> in the script, <code>html[data-canvas-on~=&quot;ANSWER_BAND&quot;]</code> matches while it runs, and for <code>false</code> <code>data-canvas-off</code> does. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. <b>Calm chat</b> makes the animation fade behind the chat, as strongly as the script&rsquo;s own <b>Center calm</b> or <b>Text calm</b> says. It&rsquo;s off until you switch it on, as it leaves a band down the page in Widescreen Mode. In a script without a <code>CALM_CHAT</code> switch, <code>CENTER_CALM</code> and <code>TEXT_CALM</code> count as 0.</li>
                     <li><b>Preset Gallery:</b> Each card shows its animation in the colors of the mode on screen, and plays it while you point at it. For that the script runs in a sealed frame without network or sign-in. One that needs the page itself has no picture. Save, rename, overwrite with the editor&rsquo;s script, delete, and export individual animations, and import native <code>.js</code> animation files by dragging them into the designer. The gallery has search, a sort, and a type filter (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access).</li>
                     <li><b>The Enable Canvas FX valve:</b> turning it off hides this tab, stops animations that are running, and serves every theme with its Canvas FX left out. The scripts stay saved, so turning the valve back on restores them.</li>
                     <li><b>Personal themes:</b> with <b>Allow Personal Themes</b> on, users can add Canvas FX to their own theme. It runs only in their own browser, and the <b>Enable Canvas FX</b> valve covers it too.</li>
@@ -11295,7 +11290,8 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const COUNT = 60;          // how many motes (10-300)
 const SPEED = 40;          // rising speed, in px per second (5-200)
-const CENTER_CALM = 0.7;   // how much they fade behind the chat column (0-1)
+const CENTER_CALM = 0.7;   // how much they fade behind the chat column, with Calm Chat on (0-1)
+const CALM_CHAT = false;   // the scene fades behind the chat, as strongly as Center calm says
 const FOLLOW_THEME = true; // take the color from the theme's palette
 /* ──────────────────────────────────────────── */
 
@@ -11318,12 +11314,12 @@ function size() {
   for (let i = 0; i &lt; COUNT; i++) { xs[i] = Math.random() * w; ys[i] = Math.random() * h; }
 }
 
-// 1 - CENTER_CALM over the chat column, easing back to 1 by 1.25 times its
-// half-width, the same band as the reference script nebula_webgl.js
+// With CALM_CHAT, 1 - CENTER_CALM over the chat column, easing back to 1 by 1.25
+// times its half-width, the same band as the reference script nebula_webgl.js
 function calm(x) {
   const cx = column ? column.x : w / 2, half = column ? column.width / 2 + 56 : 520;
   const d = Math.min(1, Math.max(0, (Math.abs(x - cx) / half - 0.55) / 0.7));
-  return 1 - CENTER_CALM * (1 - d * d * (3 - 2 * d));
+  return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - d * d * (3 - 2 * d));
 }
 
 function frame(now) {
@@ -11675,7 +11671,8 @@ case 'theme':
 /* ────────── CONFIGURABLE VARIABLES ────────── */
 const INTENSITY = 0.6;     // how strongly it shows (0-1)
 const SPEED = 1;           // overall speed (0-3)
-const CENTER_CALM = 0.7;   // how much it fades behind the chat column (0-1)
+const CENTER_CALM = 0.7;   // how much it fades behind the chat column, with Calm Chat on (0-1)
+const CALM_CHAT = false;   // the scene fades behind the chat, as strongly as Center calm says
 const FOLLOW_THEME = true; // take the colors from the theme's palette
 const RENDER_SCALE = 0.5;  // resolution of the soft bands (0.25-1)
 /* ──────────────────────────────────────────── */
@@ -11701,7 +11698,7 @@ const FRAG = [
   '  vec2 uv = gl_FragCoord.xy / u_res;',
   '  float wave = 0.5 + 0.5 * sin(uv.y * 6.0 + u_time * 0.4 + sin(uv.x * 4.0 + u_time * 0.3));',
   '  float band = abs(gl_FragCoord.x - u_col.x) / u_col.y;',
-  '  float calm = 1.0 - ' + CENTER_CALM.toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
+  '  float calm = 1.0 - ' + (CALM_CHAT ? CENTER_CALM : 0).toFixed(3) + ' * (1.0 - smoothstep(0.55, 1.25, band));',
   '  float a = u_alpha * calm * smoothstep(0.6, 1.0, wave);',   // only the crests, so the theme shows between them
   '  gl_FragColor = vec4(mix(u_c1, u_c2, wave) * a, a);',   // premultiplied, so the theme shows through
   '}'
@@ -16216,7 +16213,7 @@ const SPRING        = 0.1;   // how firmly crosshairs return home (0.02-0.3)
 const FRICTION      = 0.85;  // how much motion each step keeps; lower settles faster (0.7-0.95)
 const MOTION        = 1;     // speed of the fabric; 0 freezes it (0-2)
 const REDUCED_FORCE = 0.25;  // share of the shove kept when the viewer asks to reduce motion (0-1)
-const CENTER_CALM   = 0.85;  // how much the grid fades behind the chat column (0-1)
+const CENTER_CALM   = 0.85;  // how much the grid fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH    = 520;   // half-width of the calm band around the chat column, in px (300-900)
 const COLOR_CYCLE   = false; // moving crosshairs drift through all three accents instead of one
 const CYCLE_SPEED   = 0.4;   // how fast the accents travel across the moving crosshairs (0-2)
@@ -16225,6 +16222,8 @@ const GRID_COLOR    = '#c8ccd8';  // resting crosshair color when not following 
 const ACTIVE_COLOR  = '#00e5ff';  // moving crosshair color
 const ACTIVE_COLOR2 = '#7a6cff';  // second accent for the color cycle
 const ACTIVE_COLOR3 = '#ff5fb0';  // third accent for the color cycle
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 // Alpha steps for the resting grid (one path each), and the springs' fixed rate, whatever the display's refresh
@@ -16259,7 +16258,7 @@ function applyTheme(t) {
 function band(x) {
 	const b = Math.abs(x - w / 2) / BAND_WIDTH;
 	const s = Math.min(1, Math.max(0, (b - 0.55) / 0.7));
-	return 1 - CENTER_CALM * (1 - s * s * (3 - 2 * s));
+	return 1 - (CALM_CHAT ? CENTER_CALM : 0) * (1 - s * s * (3 - 2 * s));
 }
 
 function resize(width, height, ratio) {
@@ -16285,7 +16284,7 @@ function resize(width, height, ratio) {
 			ox[i] = px[i] = offX + c * SPACING;
 			oy[i] = py[i] = offY + r * SPACING;
 			calm[i] = band(ox[i]);
-			lvl[i] = Math.round(((calm[i] - (1 - CENTER_CALM)) / Math.max(0.001, CENTER_CALM)) * (LEVELS - 1));
+			lvl[i] = Math.round(((calm[i] - (1 - (CALM_CHAT ? CENTER_CALM : 0))) / Math.max(0.001, (CALM_CHAT ? CENTER_CALM : 0))) * (LEVELS - 1));
 		}
 	}
 	dirty = true;

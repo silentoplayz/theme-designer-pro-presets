@@ -16,12 +16,13 @@ const GULLS_EVERY  = 50;    // average seconds between flocks of birds; 0 for no
 const WINDOWS      = 0.7;   // share of the windows that are lit, in Dark (0-1)
 const STARS        = 90;    // stars, in Dark only (0-200)
 const SMOKE        = true;  // smoke from the chimneys
-const TEXT_CALM    = 1;     // how much the scene softens behind the text (0-1)
+const TEXT_CALM    = 1;     // how much the scene softens behind the text, with Calm Chat on (0-1)
 const FOLLOW_THEME = true;  // take the cloth of the airships from the theme's accents, in Dark
 const COLOR_A      = '#e8553a';  // cloth of the airship that docks
 const COLOR_B      = '#f2b13c';  // the second color
 const COLOR_C      = '#2fa5b8';  // the third color
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -40,7 +41,7 @@ cloud:df("#86b4e0 #9dc6ea #b6d7f2 #cfe6f8 #e4f2fc #f4faff #ffffff #ffffff"),near
 sun:[-.55,-.72,.15]},If=(f,t)=>("string"==typeof f&&(f=rf(f)),O?sf([.36*f[0]+20,.22*f[1]+10,.36*f[2]+38],[255,140,88],t>0?.55*t:0):t>0?sf(f,[255,255,240],.5*t):t<0?sf(f,[70,50,120],.5*-t):f),Lf=(f,t)=>lf(-20,o(110,(m/2-594)*(t?.62:.17)),a(f-m/2)-(m<1100?9999:f<m/2?475:594));function mf(f,t){const e=new OffscreenCanvas(o(1,f),o(1,t)),c=e.getContext("2d");return{c:e,g:c,
 img:c.createImageData(e.width,e.height),W:e.width,H:e.height}}function Pf(f,t,e,o,c){if(t<0||e<0||t>=f.W||e>=f.H)return;const a=4*(e*f.W+t),n=f.img.data;n[a]=o[0],n[a+1]=o[1],n[a+2]=o[2],n[a+3]=void 0===c?255:c}function wf(f){return f.g.putImageData(f.img,0,0),f.c}function Xf(f,t,e,o,c,a){for(let n=0;n<c;n++)for(let c=0;c<o;c++)Pf(f,t+c,e+n,a)}function Sf(f,t,c,n,l,s,i){
 const d=r(o(a(n-t),a(l-c),1)),h=i||1;for(let o=0;o<=d;o++)Xf(f,e(t+(n-t)*o/d-(h-1)/2),e(c+(l-c)*o/d-(h-1)/2),h,h,s)}const Af=(f,e,o,c,a)=>f[nf(t(e*f.length+(gf(o,c)-.5)*a),0,f.length-1)];function yf(f,e){const a=O?[30,15,52]:[198,224,245],n=O?[104,40,100]:[255,255,255];for(let l=0;l<f.W;l++)if(!(Lf(l*PIXEL-80,e)*Lf(l*PIXEL+80,e)>=1))for(let r=0;r<f.H;r++){const s=4*(r*f.W+l),d=f.img.data
-;if(!d[s+3]||254===d[s+3])continue;const h=TEXT_CALM*t(8*(1-Lf(l*PIXEL+120*(bf(l/24,r/14,55)-.5),e))+gf(l,r))/8,u=(o(d[s],d[s+1],d[s+2])+c(d[s],d[s+1],d[s+2]))/2,b=sf(a,n,O?c(1,u/190):i(u/255,1.5));for(let f=0;f<3;f++)d[s+f]+=(b[f]-d[s+f])*h*(e&&!O&&u>217?.3:.94)}}function Mf(f,e,o,c,a,n,l,r){const[s,i,d]=r&&O?[.3,-.62,.1]:E.sun;e.sort((f,t)=>f[1]-t[1])
+;if(!d[s+3]||254===d[s+3])continue;const h=(CALM_CHAT ? TEXT_CALM : 0)*t(8*(1-Lf(l*PIXEL+120*(bf(l/24,r/14,55)-.5),e))+gf(l,r))/8,u=(o(d[s],d[s+1],d[s+2])+c(d[s],d[s+1],d[s+2]))/2,b=sf(a,n,O?c(1,u/190):i(u/255,1.5));for(let f=0;f<3;f++)d[s+f]+=(b[f]-d[s+f])*h*(e&&!O&&u>217?.3:.94)}}function Mf(f,e,o,c,a,n,l,r){const[s,i,d]=r&&O?[.3,-.62,.1]:E.sun;e.sort((f,t)=>f[1]-t[1])
 ;for(const[u,b,g]of e)for(let e=t(b-g);e<=b+g;e++)for(let E=t(u-g);E<=u+g;E++){const t=(E-u)/g,p=(e-b)/g,I=t*t+p*p;if(I>1-(c?hf(E,3*e)*c:0))continue;const L=nf((e-a)/n,0,1);let m=(O?.36:.42)+.5*(t*s+p*i)+h(1-I)*d+.55*(O&&!r?L-.5:.3-.62*L);c&&(m+=.3*(hf(E>>1,e)-.5)),Pf(f,l?(E+2*l)%l:E,e,Af(o,m,E,e,.5))}}function Rf(f,t,e,o,c,s,i){const d=[];for(let f=0;f<5;f++){
 const i=(f+.5)/5*2-1,h=c*(1-.85*a(i-.7*(hf(s,1)-.5)))*(.75+.35*hf(s,f+2)),b=3+r(h/o*5);for(let c=0;c<=b;c++){const a=c/b,r=o*(.3-.1*a)*(.75+.5*hf(s+f,c)),g=t+i*o*(.9-.45*a)+(hf(s+f,c+40)-.5)*o*.3,E=e-h*a;d.push([g,E,r]);for(let t=0;t<5;t++){const e=-u*(t+hf(c,s+t+f))/5,o=r*(.28+.28*hf(t,s+c));d.push([g+l(e)*r*.9,E+n(e)*r*.9,o])}}}Mf(f,d,i,0,e-1.1*c,1.2*c)}function _f(f,c,l,r,s,d,h){
 const u=E.rock,b=[[-.5,.55,.42],[-.1,1,.62],[.33,.74,.5],[.72,.38,.3]],g=o(2,.085*r),p=(f,t)=>h?sf(f,E.haze,h*(t||1)):f;for(let I=t(c-r);I<=c+r;I++){const L=(I-c)/r,m=i(o(0,1-L*L),.5);let P=.1;for(const[f,t,e]of b)P=o(P,t*i(o(0,1-a(L-f)/e),.8));P=s*m*(.86*P+.16*uf(I/g*1.3,d))+2;for(let e=0;e<P;e++){const o=l+e,a=e/s,n=(I-1*c)/(1.25-a)/g+1.1*uf(o/g/1.6,d+3),i=n-t(n),h=(o+uf(I/g/2,d+7)*g*1.4)/g/1.5

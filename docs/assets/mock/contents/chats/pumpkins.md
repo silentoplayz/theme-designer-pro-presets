@@ -13,7 +13,7 @@ What do we put on in October? Something with pumpkins, but people still have to 
 Before you publish it:
 
 - Wear it yourself for a day, in Dark and in Light
-- Turn on **Calm Chat Column**, so that the animation fades behind the text
+- Switch on **Calm Chat** in its Animation Settings, so that the animation fades behind the text
 - Decide now when it goes off again. **Schedule**, at the top of the designer, does it by itself
 
 ## You

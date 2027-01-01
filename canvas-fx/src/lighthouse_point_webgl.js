@@ -11,13 +11,14 @@ const SWELL        = 1;    // glitter of the sea, rocking of the boat (0-2)
 const WIND         = 1;    // wind in the grass and the washing (0-2)
 const RELIEF       = 1;    // how thick the paint looks (0-2)
 const CANVAS_WEAVE = 1;    // canvas that shows (0-2)
-const TEXT_CALM    = 0.9;  // calm behind the text (0-1)
+const TEXT_CALM    = 0.9;  // calm behind the text, with Calm Chat on (0-1)
 const GULLS        = 6;    // gulls on the rocks (0-9)
 const GULLS_EVERY  = 45;   // seconds between flights, 0 for none (0-300)
 const FLOWERS      = 90;   // sea pinks in the grass (0-200)
 const MAX_FPS      = 30;   // pictures a second (10-60)
 const RENDER_SCALE = 1;    // sharpness (0.5-1)
 // ── Easier reading, with the theme of the same name ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Text calm says
 const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
 const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
 const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
@@ -402,7 +403,7 @@ function oil(theme) {
 		bind(0, all.a); bind(1, all.b); bind(4, calmTex);
 		if (fade > 0 && old) { bind(2, old.a); bind(3, old.b); } else { bind(2, all.a); bind(3, all.b); }
 		gl.uniform4f(u.X, canvas.width, canvas.height, pic.dark ? 1.9 : 0, 0);
-		gl.uniform4f(u.K, band[0], band[1], band[2], TEXT_CALM);
+		gl.uniform4f(u.K, band[0], band[1], band[2], (CALM_CHAT ? TEXT_CALM : 0));
 		gl.uniform4f(u.U, (m.angle || 0.7) + 0.32 * sin(o.T * 0.11) + 0.16 * sin(o.T * 0.047), 1.7 * RELIEF * (m.relief || 1), CANVAS_WEAVE, old ? smooth(0, 1, fade) : 0);
 		const q = m.calm || (pic.dark ? [0.84, 0.005, 0.4, 0.55] : [0.34, 0.64, 0.4, 0.55]);
 		gl.uniform4f(u.V, q[0], q[1], q[2], q[3]);

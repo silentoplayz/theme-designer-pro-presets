@@ -8,7 +8,7 @@ const FISH_COUNT       = 5;       // number of koi (1-9)
 const FISH_SIZE        = 46;      // koi half-length in px, tail not counted (24-90)
 const SPEED            = 1;       // pace of the koi and the water; 0 holds them still (0-2)
 const REDUCED_SPEED    = 0.3;     // share of the pace kept with reduced motion (0-1)
-const CENTER_CALM      = 0.8;     // how much it all fades behind the chat column (0-1)
+const CENTER_CALM      = 0.8;     // how much it all fades behind the chat column, with Calm Chat on (0-1)
 const BAND_WIDTH       = 520;     // half-width of the calm band without a chat column, in px (300-900)
 const WATER_TINT       = 0.6;     // strength of the water wash (0-1)
 const CAUSTICS         = 0.6;     // brightness of the dancing light webs (0-1)
@@ -26,6 +26,8 @@ const WATER_DEEP       = '#0b3940'; // deep water without FOLLOW_THEME
 const WATER_SHALLOW    = '#2b8a83'; // shallow water
 const KOI_CREAM        = '#f3ebdd'; // koi base color
 const KOI_ORANGE       = '#f26a1b'; // koi patch color
+// ── Easier reading ──
+const CALM_CHAT    = false; // the scene fades behind the chat, as strongly as Center calm says
 /* ──────────────────────────────────────────── */
 
 
@@ -103,7 +105,7 @@ void main() {
 	vec2 wq = q + (vec2(noise(q * 0.011 + t * 0.21), noise(q * 0.011 + 7.3 - t * 0.17)) - 0.5) * ${n3(9 * REFRACTION)};
 	float bed = fbm(wq * 0.0032 + 3.1);
 	vec3 wc = mix(u_c[1], u_c[0], smoothstep(0.3, 0.72, bed));
-	float wa = ${n3(WATER_TINT)} * (0.3 + 0.62 * bed) * (1.0 - ${n3(CENTER_CALM)} * band) * (0.78 + 0.32 * smoothstep(0.2, 0.75, length(px / res - 0.5))) * mix(1.3, 0.75, dk);
+	float wa = ${n3(WATER_TINT)} * (0.3 + 0.62 * bed) * (1.0 - ${n3((CALM_CHAT ? CENTER_CALM : 0))} * band) * (0.78 + 0.32 * smoothstep(0.2, 0.75, length(px / res - 0.5))) * mix(1.3, 0.75, dk);
 	vec4 O = vec4(wc * wa, wa);
 	vec2 l; float sh, fin;
 	for (int i = 0; i < ${N}; i++) {
@@ -127,7 +129,7 @@ void main() {
 			O = over(O, fc, fa * b.y * (1.0 - b.x * 0.45));
 		}
 	}
-	O = over(O, u_c[2], caustic(wq / 340.0 + bed * 0.3, t * 0.35) * ${n3(CAUSTICS)} * (1.0 - ${n3(CENTER_CALM * 0.75)} * band) * mix(0.7, 0.55, dk) * (0.6 + 0.6 * bed));
+	O = over(O, u_c[2], caustic(wq / 340.0 + bed * 0.3, t * 0.35) * ${n3(CAUSTICS)} * (1.0 - ${n3((CALM_CHAT ? CENTER_CALM : 0) * 0.75)} * band) * mix(0.7, 0.55, dk) * (0.6 + 0.6 * bed));
 	O = over(O, rl > 0.0 ? u_c[2] : u_c[3], abs(rl) * (rl > 0.0 ? mix(0.3, 0.45, dk) : mix(0.22, 0.15, dk)));
 	// Lily pads float on top; the first carries a flower
 	for (int i = 0; i < ${P}; i++) {
@@ -221,7 +223,7 @@ const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k
 // The chat column's center and the calm band's half-width
 function colX() { return column ? column.x : w * 0.5; }
 function colHalf() { return column ? column.width * 0.5 + 56 : BAND_WIDTH; }
-const inColumn = (x) => (1 - smooth(0.5, 0.85, Math.abs(x - colX()) / colHalf())) * CENTER_CALM;
+const inColumn = (x) => (1 - smooth(0.5, 0.85, Math.abs(x - colX()) / colHalf())) * (CALM_CHAT ? CENTER_CALM : 0);
 
 // A random x beside the chat column (side -1 left, 1 right), clear of the sidebar
 function sideX(side) {
