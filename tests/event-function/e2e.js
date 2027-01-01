@@ -15577,6 +15577,16 @@ test('Edit Theme stays open without a name, and its JSON has what was typed', as
   });
 });
 
+test('a Factory Reset the server doesn\'t take says so on the page it opens', async ({ admin }) => {
+  await inDesigner(admin, { flags: { h: 77 }, library: { snapshots: [themeFile('Ember')] } }, async (page) => {
+    await page.route((url) => url.pathname === ROUTE, (r) => r.request().method() === 'POST' && r.request().postDataJSON()?.reset ? r.fulfill({ status: 502, body: '' }) : r.continue());
+    await page.evaluate(() => { document.getElementById('factory-reset-btn').click(); document.getElementById('factory-backup-cb').checked = false; });
+    await untilOpenAnew(page, () => clickById(page, 'confirm-factory-reset-btn'));
+    await expectToast(page, /didn.t take the Factory Reset/);
+    if (await galleryIn(page) !== 'Ember') throw new Error('the gallery has ' + await galleryIn(page));
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);

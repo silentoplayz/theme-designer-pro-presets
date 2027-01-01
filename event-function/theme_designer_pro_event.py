@@ -16641,6 +16641,7 @@ const Library = (() => {
         theme: 'Your last change wasn’t made: the theme changed elsewhere, and the page reloaded to show it',
         download: 'Your download was cut off: the page reloaded to show a change made elsewhere. Start it again',
         unsent: 'Your last gallery changes weren’t saved: the server didn’t take them',
+        reset: 'The server didn’t take the Factory Reset. Check what is still here, then try it again',
     };
     const hidden = Boolean(CONFIG.apply?.sha);
     function noteDropped(what = 'gallery') {
@@ -23371,7 +23372,10 @@ const Reset = (() => {
         // put back what it took away
         await Promise.all([Saves.quiet(), Library.quiet()]);
         const result = await Server.save({ css: '', reset: true, wipe_library: true });
-        if (result.failed) console.warn('[Theme Pro] the server did not take the Factory Reset:', result.reason);
+        if (result.failed) {
+            console.warn('[Theme Pro] the server did not take the Factory Reset:', result.reason);
+            Library.noteDropped('reset');
+        }
         Library.drop();
         Saves.forget();
         Saves.reopen();
