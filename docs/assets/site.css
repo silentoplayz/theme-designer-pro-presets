@@ -1206,15 +1206,14 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
 .footer-github svg { width: 20px; height: 20px; }
 .footer-about { display: grid; gap: 14px; align-content: start; max-width: 36ch; }
 .footer-base {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   font-size: 0.82rem;
 }
+/* Only Home has columns of links above it */
+.footer-grid + .footer-base { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
 @media (max-width: 760px) {
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
@@ -2514,7 +2513,7 @@ iframe { color-scheme: normal; }
 
 /* ---------- Docs ---------- */
 
-.docs { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; padding-block: calc(var(--header-h) + 32px) 72px; }
+.docs { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; padding-top: calc(var(--header-h) + 32px); }
 .docs-side { position: sticky; top: calc(var(--header-h) + 20px); max-height: calc(100dvh / var(--zoom) - var(--header-h) - 40px); display: flex; flex-direction: column; min-height: 0; }
 .docs-side-toggle { display: none; }
 .docs-side-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
@@ -2560,8 +2559,8 @@ iframe { color-scheme: normal; }
 
 /* The document before and the one after */
 .doc-body > .docs-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
-.docs-next a { display: grid; gap: 2px; min-width: min(240px, 100%); padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r-md); text-decoration: none; color: var(--text); }
-.docs-next a:hover { border-color: var(--accent-line); background: oklch(1 0 0 / 0.03); }
+.doc-body > .docs-next a { display: grid; gap: 2px; min-width: min(240px, 100%); padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--r-md); text-decoration: none; color: var(--text); }
+.doc-body > .docs-next a:hover { border-color: var(--accent-line); background: oklch(1 0 0 / 0.03); }
 .docs-next .is-next { margin-left: auto; text-align: right; }
 .docs-next .s { font-size: 0.78rem; color: var(--muted); }
 .docs-next .t { font-weight: 500; }
