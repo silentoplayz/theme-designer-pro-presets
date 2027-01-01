@@ -15555,6 +15555,28 @@ test('the live theme is linked to no other gallery theme after the gallery chang
   }
 });
 
+test('Edit Theme stays open without a name, and its JSON has what was typed', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember')] } }, async (page) => {
+    await page.click(galleryCard('#snapshot-list', 'Ember') + ' .edit-snapshot');
+    await showsDialog(page, '#rename-modal');
+    await page.waitForFunction(() => document.activeElement.id === 'rename-input', null, { timeout: WAIT_MS });
+    await page.fill('#rename-desc-input', 'Typed by hand');
+    await page.fill('#rename-input', '');
+    await page.click('#confirm-rename-btn');
+    await expectToast(page, /name is required/);
+    if (!await page.isVisible('#rename-modal')) throw new Error('it closed as if it had saved');
+    await page.click('#snapshot-json-edit-btn');
+    await showsDialog(page, '#snapshot-json-edit-modal');
+    const typed = JSON.parse(await page.inputValue('#snapshot-json-edit-textarea'));
+    if (typed.description !== 'Typed by hand' || typed.name !== 'Ember') throw new Error(`the JSON has "${typed.name}" and "${typed.description}"`);
+    await page.click('#snapshot-json-save-btn');
+    await showsDialog(page, '#snapshot-json-edit-modal', 'hidden');
+    await page.click('#confirm-rename-btn');
+    await showsDialog(page, '#rename-modal', 'hidden');
+    await waitFor('the details saved', async () => (await savedLibrary(admin)).snapshots[0].description === 'Typed by hand' || 'not yet');
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);

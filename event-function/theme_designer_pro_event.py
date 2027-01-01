@@ -20154,11 +20154,13 @@ const Gallery = (() => {
     function themeDialogs() {
         editing = aboutChange('themes', 'rename-modal', 'confirm-rename-btn', (place) => {
             const details = typedDetails('rename');
-            if (details.name) {
-                Library.edit('themes', (list) => replaced(list, place, details), { moved: Library.STAYS });
-                showThemes();
-                Dialog.toast('Theme Updated!');
+            if (!details.name) {
+                inputOf('rename', 'name').focus();
+                return Dialog.toast('Theme name is required');
             }
+            Library.edit('themes', (list) => replaced(list, place, details), { moved: Library.STAYS });
+            showThemes();
+            Dialog.toast('Theme Updated!');
             Dialog.hide('rename-modal');
         });
         let whenDeleted = null;  // instead of the focus on the next card of this gallery
@@ -20328,9 +20330,15 @@ const JsonEditors = (() => {
         return Format.tidy({ ...(ref && Library.themes[ref.id]), ...modes });
     }
 
+    // The theme of Edit Theme, with what is typed there by now
+    function editedTheme() {
+        const theme = Library.themes[Gallery.editing], typed = Gallery.typedDetails('rename');
+        return Format.tidy({ ...theme, ...typed, name: typed.name || theme.name });
+    }
+
     function start() {
         jsonDialog({ dialog: 'json-view', ids: 'json', close: 'close', open: liveTheme, shown: liveTheme });
-        manualEditor({ ids: 'snapshot-json', open: () => Format.tidy(Library.themes[Gallery.editing]), save: saveEdited });
+        manualEditor({ ids: 'snapshot-json', open: editedTheme, save: saveEdited });
         manualEditor({ ids: 'save-json', open: () => Format.tidy({ ...Gallery.typedDetails('theme'), ...Theme.finishEdits().modes }), save: saveNew });
     }
 
