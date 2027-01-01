@@ -250,9 +250,9 @@
         const script = await fetchScript(url);
         if (token !== this.token) return;
         // As large as its picture was taken, made smaller, so that it goes on from what is seen there
-        const { mountEngineFrame, cardScene, CARD_SIZE } = window.TDPEngine, { hue, strength, middle } = thumb.dataset;
+        const { mountEngineFrame, cardScene, CARD_SIZE, WIDE_SIZE } = window.TDPEngine, { hue, strength, middle, wide } = thumb.dataset, size = wide === 'true' ? WIDE_SIZE : CARD_SIZE;
         const frame = mountEngineFrame(thumb, script, hue ? cardScene({ hue: Number(hue), strength: Number(strength), middle: middle === 'true' }) : null);
-        if (hue) frame.style.cssText = `width:${CARD_SIZE.width}px;height:${CARD_SIZE.height}px;transform-origin:0 0;transform:scale(${thumb.clientWidth / CARD_SIZE.width})`;
+        if (hue) frame.style.cssText = `width:${size.width}px;height:${size.height}px;transform-origin:0 0;transform:scale(${thumb.clientWidth / size.width})`;
         thumb.classList.add('is-live');
         setPlayLabel(thumb, true);
       } catch (e) {
@@ -303,7 +303,7 @@
         <span class="thumb-play thumb-note">${blocked}</span>
       </div>`;
     }
-    const scene = pic ? ` data-hue="${Number(item.hue)}" data-strength="${Number(item.strength)}" data-middle="${!!item.middle}"` : '';
+    const scene = pic ? ` data-hue="${Number(item.hue)}" data-strength="${Number(item.strength)}" data-middle="${!!item.middle}" data-wide="${!!item.wide}"` : '';
     return `<div class="thumb thumb-fx ${pic && 'has-pic'} ${extraClass || ''}" style="${fxArtStyle(item.name || item.file)}" data-fx="${esc(item.importUrl)}"${scene}>${pic}
       ${supportsFx ? `<button type="button" class="thumb-play" data-name="${esc(displayName(item))}" aria-label="Play ${esc(displayName(item))}">${ICONS.play}<span>Play</span></button>` : ''}
     </div>`;
@@ -452,7 +452,7 @@
         vw = Math.max(1100, Math.min(1440, w), Math.ceil(820 * w / h));
         vh = Math.round(vw * h / w);
       }
-      if (o.size) [vw, vh] = o.size;
+      if (o.size) [vw, vh] = o.size();
       viewport.style.setProperty('--vw', vw);
       viewport.style.setProperty('--vh', vh);
       viewport.style.setProperty('--s', String(w / vw));
@@ -556,6 +556,7 @@
         shown = '';
         chat = page.chat;
         collapsed = page.collapsed;
+        if (o.size) fit();
       },
       // Recolor the running mock without rebuilding it
       pushVars(vars) {

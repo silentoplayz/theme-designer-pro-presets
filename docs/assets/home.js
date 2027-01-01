@@ -32,14 +32,8 @@
 
   // ---- Live demo ----
 
-  const BACKGROUNDS = [
-    { id: 'none', label: 'None' },
-    { id: 'fireflies', label: 'Fireflies', fx: 'firefly_meadow.js' },
-    { id: 'ocean', label: 'Deep ocean', fx: 'deep_ocean.js' },
-    { id: 'chrome', label: 'Liquid chrome', fx: 'liquid_chrome_webgl.js', webgl: true },
-    // The chat's text needs a dark mesh behind it in Dark, and a bright one in Light
-    { id: 'gradient', label: 'Mesh gradient', gradient: 'twilight_garden.json', gradientInLight: 'pearl_shell.json' },
-  ].filter((b) => !b.webgl || UI.hasWebGL);
+  // None, and a few from the gallery: others on each visit, see chooseBackgrounds()
+  const BACKGROUNDS = [{ id: 'none', label: 'None' }];
   const gradientOf = (bg) => (state.mode === 'light' && bg.gradientInLight) || bg.gradient || '';
 
   const palette = window.TDPSite.get();
@@ -83,7 +77,7 @@
         else if (what.surfaces) setSurfaces(what.surfaces);
         else if (what.gradientSettings) changeGradient(what.gradientSettings);
         else setBackground(BACKGROUNDS.find((b) => (what.none ? b.id === 'none' : what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
-          (what.fx ? { fx: what.fx.file } : { gradient: what.gradient.file }));
+          addBackground(what.fx ? asFx(what.fx) : { id: what.gradient.file, label: what.gradient.name, gradient: what.gradient.file }));
       },
     },
   });
@@ -379,6 +373,14 @@
     if (token === themeToken) dress();
   }
 
+  // One picked in the preview's own Themes tab takes the place of one like it
+  function addBackground(bg) {
+    const at = BACKGROUNDS.findLastIndex((b) => (bg.fx ? b.fx : b.gradient));
+    BACKGROUNDS.splice(at < 0 ? BACKGROUNDS.length : at, at < 0 ? 0 : 1, bg);
+    drawChips();
+    return bg;
+  }
+
   function setBackground(bg) {
     if (bg === state.bg) return;
     state.bg = bg;
@@ -401,15 +403,37 @@
   });
 
   const chips = $('bg-chips');
-  chips.innerHTML = BACKGROUNDS.map((b) =>
-    `<button type="button" class="chip" data-bg="${b.id}" aria-pressed="${b === state.bg}">${UI.esc(b.label)}</button>`
-  ).join('');
   chips.addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-bg]');
-    if (b) setBackground(BACKGROUNDS.find((x) => x.id === b.dataset.bg));
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'bg-others') { chooseBackgrounds(); chips.querySelector('#bg-others').focus(); } else setBackground(BACKGROUNDS.find((x) => x.id === b.dataset.bg));
   });
+  const shortName = (t) => t.name.replace(/^ASCII | \(.*\)$/g, '');
+  const asFx = (x) => ({ id: x.file, label: shortName(x), fx: x.file });
+  // Three animations of three kinds that take their colors from the sliders, and a gradient that moves.
+  // What is on stays among them
+  function chooseBackgrounds() {
+    const on = BACKGROUNDS.slice(1).filter((b) => b === state.bg);
+    const short = (x) => shortName(x).length < 13 && !BACKGROUNDS.some((b) => b.id === x.file);  // not the ones that are there, and all in one line
+    const kindOf = (x) => x.category || x.file;
+    const fx = pick('bgFx', (catalog.canvasFx || []).filter((x) => x.followsTheme && x.category !== 'Scenes' && short(x) && !UI.fxBlocked(x)), on.some((b) => b.fx) ? 2 : 3, (x) => x.file, (x, got) => !got.some((g) => kindOf(g) === kindOf(x)));
+    const moving = (m) => (catalog.gradients || []).filter((g) => g.animated && g.mode === m);
+    const gradient = on.some((b) => b.gradient) ? [] : pick('bgGradient', moving('dark').filter(short), 1, (g) => g.file).map((g) => {
+      // The chat's text needs a dark one behind it in Dark, and a bright one in Light
+      const [light] = pick('bgLight', moving('light'), 1, (x) => x.file);
+      return { id: g.file, label: g.name, gradient: g.file, gradientInLight: light && light.file };
+    });
+    BACKGROUNDS.splice(1, Infinity, ...on.filter((b) => b.fx), ...fx.map(asFx), ...on.filter((b) => b.gradient), ...gradient);
+    drawChips();
+  }
+  function drawChips() {
+    chips.innerHTML = BACKGROUNDS.map((b) => `<button type="button" class="chip" data-bg="${UI.esc(b.id)}">${UI.esc(b.label)}</button>`).join('') +
+      (BACKGROUNDS.length > 1 ? '<button type="button" class="chip" id="bg-others" aria-label="Show other backgrounds" title="Others from the gallery"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h3.5a5 5 0 0 0 4-2l5-8a5 5 0 0 1 4-2H22M18 2l4 4-4 4M2 6h3.5a5 5 0 0 1 4 2M14.5 16a5 5 0 0 0 4 2H22M18 14l4 4-4 4"/></svg></button>' : '');
+    syncChips();
+  }
+  drawChips();
   function syncChips() {
-    chips.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.bg === state.bg.id ? 'true' : 'false'));
+    chips.querySelectorAll('[data-bg]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.bg === state.bg.id ? 'true' : 'false'));
   }
 
   // Another tab or the reset button changed the site palette
@@ -563,12 +587,11 @@
 
   const WORN = 'tdp-home-theme';
   function keepWorn(file) { try { if (file) localStorage.setItem(WORN, file); else localStorage.removeItem(WORN); } catch (e) {} }
-  const shortName = (t) => t.name.replace(/^ASCII | \(.*\)$/g, '');
   const darkCard = (t) => { const m = t.modes.dark || t.modes.light; return m && m.card ? 'cards/' + m.card : ''; };
   const wearHTML = (t, tab) => `<button type="button" class="wear" data-theme="${UI.esc(t.file)}" aria-pressed="false"${tab ? '' : ' tabindex="-1"'}><img src="${UI.esc(darkCard(t))}" alt="" width="720" height="450" decoding="async"${tab ? '' : ' loading="lazy"'}><span>${UI.esc(shortName(t))}</span></button>`;
 
   const isNewYear = () => { const d = new Date(), day = (d.getMonth() + 1) * 100 + d.getDate(); return day >= 1228 || day <= 102; };
-  const RAIL = ['ascii_wallpapers_retro_sunset', 'ascii_wallpapers_ember_dunes', 'ascii_wallpapers_aurora', 'ascii_wallpapers_lava_lamp', 'ascii_starry_night', 'ascii_wallpapers_koi_pond', 'synthwave_1984', 'ascii_wallpapers_honu_lagoon'];
+  const RAIL = ['balloon_morning', 'jungle_temple', 'ink_dragon', 'blue_tiles', 'sunflower_field', 'neon_motel', 'robot_workshop', 'event_horizon'];
 
   async function putOn(button, file) {
     const item = findItem('themes', file);
@@ -603,7 +626,7 @@
     return files[0];
   }
 
-  const VIVID = /^(ascii_(wallpapers_(?!digital|night|spiral)|big|hallows|murmur|revel|starry|tree|wonder)|koi_pond|windows_|synthwave|pink_hues|salt_flat|parallax|iridescent|terraces|sunroom|the_cyan|molten)/;
+  const VIVID = /^(ascii_(wallpapers_(?!digital|night|spiral)|big|hallows|murmur|revel|starry|tree|wonder)|koi_pond|windows_|synthwave|pink_hues|salt_flat|parallax|iridescent|terraces|sunroom|the_cyan|molten|alchemists|balloon|blue_tiles|corner|dinosaur|event_h|glasshouse|grand_deco|ink_dragon|island|jungle|low_orbit|mushroom|neon_motel|noodle|northern|octopus|paper_forest|peacock|pier|robot|savanna|silk|sky_harbor|sun_and|sunflower|the_descent|toy_r|woodblock)/;
   // Three rows that go by, each in another direction than the one above. One stop for the keyboard:
   // the arrows go on from theme to theme, and the wall brings each into view
   function renderWall() {
@@ -694,6 +717,7 @@
   UI.loadCatalog()
     .then((c) => {
       catalog = c;
+      chooseBackgrounds();
       stage.designerChanged();
       renderFx();
       renderGradients();

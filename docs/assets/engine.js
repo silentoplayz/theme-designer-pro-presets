@@ -284,7 +284,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
   // What a script gets on a card: colors as a theme with this hue has them, a long conversation, and
   // no chat column to keep quiet behind: it lies beside the card, or for a scene arranged around it (`middle`),
   // in the middle and with no width left, once a script has added its margin. `strength` lifts one that is drawn faintly for behind a chat
-  const CARD_SIZE = { width: 800, height: 500 };
+  const CARD_SIZE = { width: 800, height: 500 }, WIDE_SIZE = { width: 1600, height: 1000 };  // a scene fills a whole screen
   function cardScene({ hue, strength, middle }) {
     const vars = themeVars({ h: hue, c: 60, l: 20 }, 'dark');
     const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -493,6 +493,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     mountEngineFrame,
     cardScene,
     CARD_SIZE,
+    WIDE_SIZE,
     STEPS,
     ACCENTS,
   };

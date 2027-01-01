@@ -29,14 +29,14 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat } = require('./card-pictures');
+const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat, isWide } = require('./card-pictures');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 // An animation alone is seen from closer, or its characters and particles would be dust on a card
-const PAGE = { width: 1200, height: 750 }, FX_PAGE = { width: 800, height: 500 }, CARD = { width: 720, height: 450 };
+const PAGE = { width: 1200, height: 750 }, FX_PAGE = { width: 800, height: 500 }, WIDE = { width: 1600, height: 1000 }, CARD = { width: 720, height: 450 };
 const AT_ONCE = Number(process.env.CARDS_AT_ONCE) || 3;
-const SETTLE_MS = 3500;  // an animation needs a moment to fill the page
+const settle = (file) => isWide(file) ? 7000 : 3500;  // an animation needs a moment to fill the page, and a scene paints itself in steps
 const FULL = 130, MOST = 6, MOMENTS = 3;  // how bright an animation is made, how many times at most, and how often it is looked at
 
 const TYPES = {
@@ -122,16 +122,16 @@ async function photograph(jobs) {
     const context = await browser.newContext({ viewport: PAGE });
     await context.route((url) => url.protocol.startsWith('http') && url.origin !== site, (route) => route.abort());
     const lab = await context.newPage();
-    const one = async ({ file, modeKey, mode, source, hue, middle, out }) => {
+    const one = async ({ file, modeKey, mode, source, hue, middle, base, out }) => {
       const page = await context.newPage();
       try {
         await page.goto(site + '/studio/');
         await page.waitForFunction(() => window.TDPEngine && window.TDPSurfaces);
         if (source) {
-          await page.setViewportSize(FX_PAGE);
+          await page.setViewportSize(isWide(file) ? WIDE : FX_PAGE);
           const at = async (strength) => {
             await page.evaluate(play, [source, { hue, strength, middle }]);
-            await page.waitForTimeout(SETTLE_MS);
+            await page.waitForTimeout(settle(file));
           };
           await at(1);
           // Most scripts are quiet, for behind a chat: a card shows those stronger
@@ -145,11 +145,13 @@ async function photograph(jobs) {
             const png = (await page.screenshot()).toString('base64'), { all } = await lab.evaluate(measure, png);
             if (!best || all > best.all) best = { png, all };
           }
-          const name = out.replace('.webp', `-x${strength}.webp`);
+          const name = base.replace('.webp', `-x${strength}.webp`);
+          if (out !== name && fs.existsSync(out)) fs.unlinkSync(out);  // the one from before, drawn with another strength
           fs.writeFileSync(name, Buffer.from(await lab.evaluate(shrink, [best.png, CARD]), 'base64'));
           console.log(`  ✓ ${path.basename(name)}`);
           return;
         } else {
+          if (isWide(file)) await page.setViewportSize(WIDE);
           await page.evaluate(show, [mode, modeKey]);
           await page.frameLocator('iframe').locator('#messages-container, #message-input-container').first().waitFor();
           // The list under the message box would cover the scene
@@ -159,7 +161,7 @@ async function photograph(jobs) {
             head.append(style);
           });
         }
-        await page.waitForTimeout(SETTLE_MS);
+        await page.waitForTimeout(settle(file));
         const png = await page.screenshot();
         fs.writeFileSync(out, Buffer.from(await lab.evaluate(shrink, [png.toString('base64'), CARD]), 'base64'));
         console.log(`  ✓ ${path.basename(out)}`);
@@ -186,7 +188,7 @@ async function photograph(jobs) {
   });
   const animations = fs.readdirSync(path.join(ROOT, 'canvas-fx')).filter((f) => f.endsWith('.js')).map((file) => {
     const source = fs.readFileSync(path.join(ROOT, 'canvas-fx', file), 'utf8');
-    return { file, source, hue: fxHue(file), middle: isAroundChat(file), out: path.join(CARDS, fxCardOf(file, source)) };
+    return { file, source, hue: fxHue(file), middle: isAroundChat(file), base: path.join(CARDS, fxCardOf(file, source)), out: path.join(CARDS, fxCardOf(file, source)) };
   });
   const wanted = [...themes, ...animations];
   // An animation's picture also says how much stronger it is drawn

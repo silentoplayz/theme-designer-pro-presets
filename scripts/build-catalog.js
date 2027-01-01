@@ -16,7 +16,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { followsTheme, reactsToAI } = require('./canvas-script');
 const { LISTS, categoryOf, FX_LISTS, fxCategoryOf } = require('./theme-categories');
-const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat } = require('./card-pictures');
+const { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat, isWide } = require('./card-pictures');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -107,6 +107,7 @@ function buildThemes() {
     };
 
     const cards = cardsOf(file, data);
+    if (isWide(file)) entry.wide = true;
     for (const mode of ['dark', 'light', 'oled', 'her']) {
       if (!data[mode]) continue;
       const m = data[mode];
@@ -169,7 +170,7 @@ function buildCanvasFx() {
     if (reactsToAI(source)) entries[entries.length - 1].reactsToAI = true;
     // Its picture, which render-cards.js took, and what it is drawn with there
     const picture = fs.existsSync(CARDS) && fxCardIn(fs.readdirSync(CARDS), fxCardOf(file, source));
-    if (picture) Object.assign(entries[entries.length - 1], picture, { hue: fxHue(file) }, isAroundChat(file) && { middle: true });
+    if (picture) Object.assign(entries[entries.length - 1], picture, { hue: fxHue(file) }, isAroundChat(file) && { middle: true }, isWide(file) && { wide: true });
   }
 
   console.log(`  ✓ canvasFx — ${entries.length} entries`);

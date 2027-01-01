@@ -4,12 +4,15 @@
   "themeCategories": [
     "Calm",
     "Scenic",
+    "Pixel Art",
+    "Illustrated",
     "ASCII",
     "Retro",
     "Abstract"
   ],
   "fxCategories": [
     "Nature",
+    "Scenes",
     "Space",
     "ASCII",
     "Tech",
@@ -69,6 +72,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/aether_nebula_flow.json"
+    },
+    {
+      "name": "Alchemist's Tower",
+      "file": "alchemists_tower.json",
+      "description": "A laboratory at the top of an old stone tower, in pixel art: moonlight, a small dragon and glowing glass in Dark, morning sun on limestone and brass in Light. The brass sphere turns faster while the AI thinks, and a flask fills drop by drop while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.472Z",
+      "modes": {
+        "dark": {
+          "h": 268,
+          "c": 40,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "alchemists_tower-dark-3d8b9557.webp",
+          "overrides": {
+            "--color-gray-50": "#faf5ee",
+            "--color-gray-100": "#efe8ea",
+            "--color-gray-200": "#e0d8e4",
+            "--color-gray-300": "#cbc2da",
+            "--color-gray-400": "#b9b0d0",
+            "--color-gray-500": "#a59bc4",
+            "--color-gray-600": "#9388b6",
+            "--color-gray-700": "#51477c",
+            "--color-gray-800": "#30295a",
+            "--color-gray-850": "#221d46",
+            "--color-gray-900": "#151231",
+            "--color-gray-950": "#0d0b22"
+          }
+        },
+        "light": {
+          "h": 70,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "alchemists_tower-light-fe2b36f3.webp",
+          "overrides": {
+            "--color-gray-50": "#f8ecd6",
+            "--color-gray-100": "#f2e2c6",
+            "--color-gray-200": "#e9d5b4",
+            "--color-gray-300": "#d3b996",
+            "--color-gray-400": "#6e5560",
+            "--color-gray-500": "#614a58",
+            "--color-gray-600": "#533e4f",
+            "--color-gray-700": "#463345",
+            "--color-gray-800": "#33243a",
+            "--color-gray-850": "#281b30",
+            "--color-gray-900": "#1b1124",
+            "--color-gray-950": "#110a19"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/alchemists_tower.json",
+      "wide": true
     },
     {
       "name": "Amber Command: 1979",
@@ -4079,6 +4145,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/astral_projection.json"
     },
     {
+      "name": "Balloon Morning",
+      "file": "balloon_morning.json",
+      "description": "Hot air balloons over a valley of tall rock towers, in crisp pixel art. Dark is the hour before sunrise, with balloons that glow like lanterns; Light is the same valley in the morning sun. The burners fire while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.793Z",
+      "modes": {
+        "dark": {
+          "h": 280,
+          "c": 40,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "balloon_morning-dark-d6b17762.webp",
+          "overrides": {
+            "--color-gray-50": "#f9f5fb",
+            "--color-gray-100": "#f0e9f6",
+            "--color-gray-200": "#e6ddf0",
+            "--color-gray-300": "#d3c8e2",
+            "--color-gray-400": "#c2b5d6",
+            "--color-gray-500": "#b0a2c8",
+            "--color-gray-600": "#a092bb",
+            "--color-gray-700": "#57447f",
+            "--color-gray-800": "#372a5e",
+            "--color-gray-850": "#251b45",
+            "--color-gray-900": "#160f2e",
+            "--color-gray-950": "#0c081e"
+          }
+        },
+        "light": {
+          "h": 50,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "balloon_morning-light-c7f1675d.webp",
+          "overrides": {
+            "--color-gray-50": "#f8ecdc",
+            "--color-gray-100": "#f2e2ce",
+            "--color-gray-200": "#ead5bd",
+            "--color-gray-300": "#cfae98",
+            "--color-gray-400": "#745060",
+            "--color-gray-500": "#664556",
+            "--color-gray-600": "#573a4b",
+            "--color-gray-700": "#492f40",
+            "--color-gray-800": "#362232",
+            "--color-gray-850": "#2a1a28",
+            "--color-gray-900": "#1c111b",
+            "--color-gray-950": "#120a12"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/balloon_morning.json",
+      "wide": true
+    },
+    {
       "name": "Bio-Digital Synthesis",
       "file": "bio_digital_synthesis.json",
       "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings.",
@@ -4241,6 +4370,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json"
     },
     {
+      "name": "Blue Tiles",
+      "file": "blue_tiles.json",
+      "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:26.822Z",
+      "modes": {
+        "dark": {
+          "h": 222,
+          "c": 30,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "blue_tiles-dark-e5f5c1d2.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f6fc",
+            "--color-gray-100": "#e6ecf8",
+            "--color-gray-200": "#d5dff0",
+            "--color-gray-300": "#bccae2",
+            "--color-gray-400": "#a9b9d6",
+            "--color-gray-500": "#98aaca",
+            "--color-gray-600": "#8799bb",
+            "--color-gray-700": "#4a608c",
+            "--color-gray-800": "#2b3d63",
+            "--color-gray-850": "#213052",
+            "--color-gray-900": "#18243f",
+            "--color-gray-950": "#101a30"
+          }
+        },
+        "light": {
+          "h": 222,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "blue_tiles-light-859fb2bb.webp",
+          "overrides": {
+            "--color-gray-50": "#eaeff4",
+            "--color-gray-100": "#e0e7ef",
+            "--color-gray-200": "#d2dce8",
+            "--color-gray-300": "#b3c2d6",
+            "--color-gray-400": "#4d5f82",
+            "--color-gray-500": "#43557a",
+            "--color-gray-600": "#394a6e",
+            "--color-gray-700": "#2c3c60",
+            "--color-gray-800": "#1f2c4c",
+            "--color-gray-850": "#19243f",
+            "--color-gray-900": "#111a30",
+            "--color-gray-950": "#0a1020"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_tiles.json",
+      "wide": true
+    },
+    {
       "name": "Chalk",
       "file": "chalk.json",
       "description": "A slate blackboard ruled in squares in Dark, squared paper and blue ink in Light. Three chalks have one job each: yellow is where you are, blue is what you can use, pink is what is marked.",
@@ -4357,6 +4549,132 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json"
     },
     {
+      "name": "Corner Bookshop",
+      "file": "corner_bookshop.json",
+      "description": "The inside of an old bookshop in crisp pixel art, with tall shelves, a cat asleep in the armchair, a fireplace and a typewriter at the window. Dark is a winter evening with snow in the street; Light is a spring morning with sun across the floor. The typewriter writes along with the AI.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.843Z",
+      "modes": {
+        "dark": {
+          "h": 185,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "corner_bookshop-dark-1348baba.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf6ea",
+            "--color-gray-100": "#f3ecdc",
+            "--color-gray-200": "#e6dfcf",
+            "--color-gray-300": "#cdcbbd",
+            "--color-gray-400": "#b9bcb0",
+            "--color-gray-500": "#a3aca3",
+            "--color-gray-600": "#8f9c95",
+            "--color-gray-700": "#3f605f",
+            "--color-gray-800": "#26454a",
+            "--color-gray-850": "#173238",
+            "--color-gray-900": "#0e2229",
+            "--color-gray-950": "#08161c"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "corner_bookshop-light-2f1472d6.webp",
+          "overrides": {
+            "--color-gray-50": "#f8eeda",
+            "--color-gray-100": "#f2e4c9",
+            "--color-gray-200": "#e9d6b4",
+            "--color-gray-300": "#c9ae86",
+            "--color-gray-400": "#6b5644",
+            "--color-gray-500": "#5c4a3b",
+            "--color-gray-600": "#4e3f33",
+            "--color-gray-700": "#42352c",
+            "--color-gray-800": "#332923",
+            "--color-gray-850": "#271f1b",
+            "--color-gray-900": "#1a1512",
+            "--color-gray-950": "#110d0b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/corner_bookshop.json",
+      "wide": true
+    },
+    {
+      "name": "Dinosaur Dawn",
+      "file": "dinosaur_dawn.json",
+      "description": "A prehistoric valley in crisp pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, and a volcano smokes far off. Dark is the night before dawn under a huge moon, Light is a golden morning. The animals react while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.850Z",
+      "modes": {
+        "dark": {
+          "h": 210,
+          "c": 30,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "dinosaur_dawn-dark-4bc7bbee.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f8f5",
+            "--color-gray-100": "#e6efec",
+            "--color-gray-200": "#d6e3e1",
+            "--color-gray-300": "#bfd1d2",
+            "--color-gray-400": "#a8bec3",
+            "--color-gray-500": "#94adb5",
+            "--color-gray-600": "#839ea8",
+            "--color-gray-700": "#3c5a70",
+            "--color-gray-800": "#26405a",
+            "--color-gray-850": "#182c46",
+            "--color-gray-900": "#0c1630",
+            "--color-gray-950": "#080e22"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "dinosaur_dawn-light-94401a4d.webp",
+          "overrides": {
+            "--color-gray-50": "#f6eed9",
+            "--color-gray-100": "#eee4ca",
+            "--color-gray-200": "#e4d8ba",
+            "--color-gray-300": "#b9ab8c",
+            "--color-gray-400": "#5c5a48",
+            "--color-gray-500": "#504f40",
+            "--color-gray-600": "#444437",
+            "--color-gray-700": "#38392f",
+            "--color-gray-800": "#2c2e27",
+            "--color-gray-850": "#22241f",
+            "--color-gray-900": "#171914",
+            "--color-gray-950": "#0e100c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/dinosaur_dawn.json",
+      "wide": true
+    },
+    {
       "name": "Emerald",
       "file": "emerald.json",
       "description": "Green glass over a deep emerald gradient in Dark, pale mint in Light. Headings, links and the input ring take the stone's green.",
@@ -4463,6 +4781,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json"
+    },
+    {
+      "name": "Event Horizon",
+      "file": "event_horizon.json",
+      "description": "A black hole bends the light of its own glowing disk, with a ringed planet and a small ship for scale: deep space in Dark, an engraved star chart on ivory paper in Light. The disk turns faster while the AI thinks, a stream of bright matter feeds it while the AI writes, and a ring of light runs outward when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:26.872Z",
+      "modes": {
+        "dark": {
+          "h": 225,
+          "c": 30,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "event_horizon-dark-ad52a232.webp",
+          "overrides": {
+            "--color-gray-50": "#f7f3ea",
+            "--color-gray-100": "#ece9e4",
+            "--color-gray-200": "#dfdfe0",
+            "--color-gray-300": "#c9cdd4",
+            "--color-gray-400": "#b7bec9",
+            "--color-gray-500": "#a3acba",
+            "--color-gray-600": "#909bab",
+            "--color-gray-700": "#3f5068",
+            "--color-gray-800": "#1f2e44",
+            "--color-gray-850": "#142033",
+            "--color-gray-900": "#08101d",
+            "--color-gray-950": "#050a14"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "event_horizon-light-4f1f727c.webp",
+          "overrides": {
+            "--color-gray-50": "#f5ecd8",
+            "--color-gray-100": "#ece1ca",
+            "--color-gray-200": "#dfd2b8",
+            "--color-gray-300": "#b9ac9c",
+            "--color-gray-400": "#5c5675",
+            "--color-gray-500": "#504a6b",
+            "--color-gray-600": "#433e61",
+            "--color-gray-700": "#373255",
+            "--color-gray-800": "#282447",
+            "--color-gray-850": "#1e1b39",
+            "--color-gray-900": "#14122a",
+            "--color-gray-950": "#0c0a1c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/event_horizon.json",
+      "wide": true
     },
     {
       "name": "Four Seasons",
@@ -4633,6 +5014,195 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/gemstone_glow.json"
     },
     {
+      "name": "Glasshouse",
+      "file": "glasshouse.json",
+      "description": "Inside a Victorian palm house, in crisp pixel art: iron ribs and glass overhead, giant leaves, orchids, a spiral staircase and a lily pond. Dark is a rainy night with warm lamps among the leaves; Light is a sunny day with butterflies. A vine climbs the iron and blooms while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.899Z",
+      "modes": {
+        "dark": {
+          "h": 200,
+          "c": 30,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "glasshouse-dark-8b6de49b.webp",
+          "overrides": {
+            "--color-gray-50": "#f2faf5",
+            "--color-gray-100": "#e4f2ec",
+            "--color-gray-200": "#d5e8e1",
+            "--color-gray-300": "#bdd6d0",
+            "--color-gray-400": "#a9c6c1",
+            "--color-gray-500": "#94b4b0",
+            "--color-gray-600": "#84a6a4",
+            "--color-gray-700": "#34606a",
+            "--color-gray-800": "#1d434e",
+            "--color-gray-850": "#113039",
+            "--color-gray-900": "#081a25",
+            "--color-gray-950": "#05111b"
+          }
+        },
+        "light": {
+          "h": 150,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "glasshouse-light-e00aab0b.webp",
+          "overrides": {
+            "--color-gray-50": "#e9f5ea",
+            "--color-gray-100": "#dfeee0",
+            "--color-gray-200": "#cfe3d3",
+            "--color-gray-300": "#9dbcae",
+            "--color-gray-400": "#3f6358",
+            "--color-gray-500": "#34574d",
+            "--color-gray-600": "#2a4a42",
+            "--color-gray-700": "#213d37",
+            "--color-gray-800": "#18302c",
+            "--color-gray-850": "#122522",
+            "--color-gray-900": "#0c1a18",
+            "--color-gray-950": "#071110"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/glasshouse.json",
+      "wide": true
+    },
+    {
+      "name": "Grand Deco",
+      "file": "grand_deco.json",
+      "description": "A travel poster from about 1930: stepped towers with sunray crowns, leaping gazelles in gold and a red streamlined train on a viaduct. Dark is a night in emerald and petrol with searchlights; Light is a coral morning on ivory paper. While the AI answers the searchlights sweep, the windows light up floor by floor and the train goes by.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:26.906Z",
+      "modes": {
+        "dark": {
+          "h": 195,
+          "c": 28,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "grand_deco-dark-c103f73d.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf5e6",
+            "--color-gray-100": "#f3ead4",
+            "--color-gray-200": "#e8dcc0",
+            "--color-gray-300": "#d6cbb0",
+            "--color-gray-400": "#bcc0ac",
+            "--color-gray-500": "#a3b2a6",
+            "--color-gray-600": "#8ea49d",
+            "--color-gray-700": "#2f5c5d",
+            "--color-gray-800": "#16403f",
+            "--color-gray-850": "#0c2e30",
+            "--color-gray-900": "#072123",
+            "--color-gray-950": "#041517"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "grand_deco-light-5fb69ff2.webp",
+          "overrides": {
+            "--color-gray-50": "#f7ecd6",
+            "--color-gray-100": "#f1e2c6",
+            "--color-gray-200": "#e9d5b3",
+            "--color-gray-300": "#cdb48c",
+            "--color-gray-400": "#5b5f58",
+            "--color-gray-500": "#4b524e",
+            "--color-gray-600": "#3c4645",
+            "--color-gray-700": "#2c3939",
+            "--color-gray-800": "#1d2c2d",
+            "--color-gray-850": "#152324",
+            "--color-gray-900": "#0c1819",
+            "--color-gray-950": "#061011"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/grand_deco.json",
+      "wide": true
+    },
+    {
+      "name": "Ink Dragon",
+      "file": "ink_dragon.json",
+      "description": "A dragon winds between steep misty peaks, painted in ink, azurite and malachite on rice paper, and in gold and silver on indigo paper in Dark. Its eye follows a pearl while the AI thinks, ink blooms open while it writes, and it breathes out a golden cloud when the answer is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:26.913Z",
+      "modes": {
+        "dark": {
+          "h": 268,
+          "c": 50,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "ink_dragon-dark-46bc117a.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f1e2",
+            "--color-gray-100": "#ece7d8",
+            "--color-gray-200": "#dcdcd8",
+            "--color-gray-300": "#c6cde0",
+            "--color-gray-400": "#b2bddb",
+            "--color-gray-500": "#9dabd0",
+            "--color-gray-600": "#8a9ac4",
+            "--color-gray-700": "#46588f",
+            "--color-gray-800": "#2a3a70",
+            "--color-gray-850": "#1d2b5a",
+            "--color-gray-900": "#121c42",
+            "--color-gray-950": "#0c1432"
+          }
+        },
+        "light": {
+          "h": 80,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "ink_dragon-light-6e10dee1.webp",
+          "overrides": {
+            "--color-gray-50": "#f2e6cc",
+            "--color-gray-100": "#ecdfc3",
+            "--color-gray-200": "#e2d2b2",
+            "--color-gray-300": "#c0ad8a",
+            "--color-gray-400": "#5f5a5c",
+            "--color-gray-500": "#4f4d57",
+            "--color-gray-600": "#414352",
+            "--color-gray-700": "#343a50",
+            "--color-gray-800": "#262e4a",
+            "--color-gray-850": "#1e2540",
+            "--color-gray-900": "#141a31",
+            "--color-gray-950": "#0c1020"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ink_dragon.json",
+      "wide": true
+    },
+    {
       "name": "Iridescent Liquid Glass",
       "file": "iridescent_liquid_glass.json",
       "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
@@ -4685,6 +5255,132 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/iridescent_liquid_glass.json"
+    },
+    {
+      "name": "Island Terrace",
+      "file": "island_terrace.json",
+      "description": "A whitewashed village with blue domes on a cliff above the sea, in crisp pixel art. Light is late morning with a bougainvillea in full magenta; Dark is the hour after sunset with lamps, string lights and the first stars. A boat comes in while the AI writes, and the bell rings when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.928Z",
+      "modes": {
+        "dark": {
+          "h": 264,
+          "c": 40,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "island_terrace-dark-7fb2cb01.webp",
+          "overrides": {
+            "--color-gray-50": "#f4f6fd",
+            "--color-gray-100": "#e8ecfa",
+            "--color-gray-200": "#dbe1f5",
+            "--color-gray-300": "#c6ceea",
+            "--color-gray-400": "#b5bfe1",
+            "--color-gray-500": "#a3aed6",
+            "--color-gray-600": "#929eca",
+            "--color-gray-700": "#46548f",
+            "--color-gray-800": "#2a366e",
+            "--color-gray-850": "#1c2757",
+            "--color-gray-900": "#10183c",
+            "--color-gray-950": "#0a102b"
+          }
+        },
+        "light": {
+          "h": 235,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "island_terrace-light-0d833e23.webp",
+          "overrides": {
+            "--color-gray-50": "#eef5fa",
+            "--color-gray-100": "#e1edf5",
+            "--color-gray-200": "#cfe0ec",
+            "--color-gray-300": "#a3b9cc",
+            "--color-gray-400": "#4c6078",
+            "--color-gray-500": "#415469",
+            "--color-gray-600": "#37495e",
+            "--color-gray-700": "#2b3c51",
+            "--color-gray-800": "#1f2d41",
+            "--color-gray-850": "#172335",
+            "--color-gray-900": "#101a29",
+            "--color-gray-950": "#0a121e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/island_terrace.json",
+      "wide": true
+    },
+    {
+      "name": "Jungle Temple",
+      "file": "jungle_temple.json",
+      "description": "A forgotten temple with a huge stone face, held by the roots of a giant tree, across the pool from a stepped waterfall, in crisp pixel art. Dark is a moonlit night with carved lines that shine; Light is the same place in the morning sun. The lines light up from the ground to the face while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.934Z",
+      "modes": {
+        "dark": {
+          "h": 200,
+          "c": 30,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "jungle_temple-dark-2736ec90.webp",
+          "overrides": {
+            "--color-gray-50": "#f2faf6",
+            "--color-gray-100": "#e6f4ee",
+            "--color-gray-200": "#d7eae3",
+            "--color-gray-300": "#bfd9d2",
+            "--color-gray-400": "#a9c8c2",
+            "--color-gray-500": "#94b6b2",
+            "--color-gray-600": "#82a6a4",
+            "--color-gray-700": "#2a5260",
+            "--color-gray-800": "#17343f",
+            "--color-gray-850": "#0f2531",
+            "--color-gray-900": "#081722",
+            "--color-gray-950": "#040e17"
+          }
+        },
+        "light": {
+          "h": 120,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "jungle_temple-light-3f58acb8.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f3dc",
+            "--color-gray-100": "#e6ecca",
+            "--color-gray-200": "#d9e3b8",
+            "--color-gray-300": "#b5c794",
+            "--color-gray-400": "#41603f",
+            "--color-gray-500": "#365437",
+            "--color-gray-600": "#2d4a30",
+            "--color-gray-700": "#243e29",
+            "--color-gray-800": "#1a3020",
+            "--color-gray-850": "#132518",
+            "--color-gray-900": "#0d1b11",
+            "--color-gray-950": "#07110a"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/jungle_temple.json",
+      "wide": true
     },
     {
       "name": "Plasma Core",
@@ -4973,6 +5669,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json"
     },
     {
+      "name": "Low Orbit",
+      "file": "low_orbit.json",
+      "description": "The view from a space station, in crisp pixels: Earth's night side with golden webs of city lights, storms, an aurora and the thin blue line before sunrise. In Light it is the day side, with white cloud over a turquoise sea. The dish turns while the AI thinks, lights travel up from a city while it writes, and a satellite glints when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:26.979Z",
+      "modes": {
+        "dark": {
+          "h": 222,
+          "c": 34,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "low_orbit-dark-e9231f0e.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f7fd",
+            "--color-gray-100": "#e4ecf8",
+            "--color-gray-200": "#d3dff1",
+            "--color-gray-300": "#bccce5",
+            "--color-gray-400": "#a9bbd8",
+            "--color-gray-500": "#93a7c8",
+            "--color-gray-600": "#7c92b6",
+            "--color-gray-700": "#3a5482",
+            "--color-gray-800": "#1f3359",
+            "--color-gray-850": "#14233f",
+            "--color-gray-900": "#0a1326",
+            "--color-gray-950": "#060c1b"
+          }
+        },
+        "light": {
+          "h": 205,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "low_orbit-light-5bae3387.webp",
+          "overrides": {
+            "--color-gray-50": "#eaf5f8",
+            "--color-gray-100": "#dceef3",
+            "--color-gray-200": "#cde4ec",
+            "--color-gray-300": "#9dbecb",
+            "--color-gray-400": "#47636f",
+            "--color-gray-500": "#3d5864",
+            "--color-gray-600": "#334c58",
+            "--color-gray-700": "#29404c",
+            "--color-gray-800": "#1d313c",
+            "--color-gray-850": "#152731",
+            "--color-gray-900": "#0e1c25",
+            "--color-gray-950": "#081219"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/low_orbit.json",
+      "wide": true
+    },
+    {
       "name": "Lumina Aurora",
       "file": "lumina_aurora.json",
       "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark and pale lavender in Light.",
@@ -5189,6 +5948,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/molten_forge.json"
     },
     {
+      "name": "Mushroom Hollow",
+      "file": "mushroom_hollow.json",
+      "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.015Z",
+      "modes": {
+        "dark": {
+          "h": 262,
+          "c": 36,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "mushroom_hollow-dark-aed8c0c3.webp",
+          "overrides": {
+            "--color-gray-50": "#f7f4ea",
+            "--color-gray-100": "#ebe9e4",
+            "--color-gray-200": "#dcdde2",
+            "--color-gray-300": "#c3c9da",
+            "--color-gray-400": "#b0b9d0",
+            "--color-gray-500": "#9ca7c4",
+            "--color-gray-600": "#8b97b8",
+            "--color-gray-700": "#3f4f80",
+            "--color-gray-800": "#27335f",
+            "--color-gray-850": "#1b254b",
+            "--color-gray-900": "#101833",
+            "--color-gray-950": "#0a1026"
+          }
+        },
+        "light": {
+          "h": 95,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "mushroom_hollow-light-d579c560.webp",
+          "overrides": {
+            "--color-gray-50": "#f5f1e1",
+            "--color-gray-100": "#ece8d5",
+            "--color-gray-200": "#e0dcc6",
+            "--color-gray-300": "#b9b69c",
+            "--color-gray-400": "#5c5f4a",
+            "--color-gray-500": "#50533f",
+            "--color-gray-600": "#444735",
+            "--color-gray-700": "#393b2d",
+            "--color-gray-800": "#2c2d23",
+            "--color-gray-850": "#24251d",
+            "--color-gray-900": "#1a1b15",
+            "--color-gray-950": "#10110d"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mushroom_hollow.json",
+      "wide": true
+    },
+    {
       "name": "Neo-Tactical Archive",
       "file": "neo_tactical_archive_01.json",
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
@@ -5241,6 +6063,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json"
+    },
+    {
+      "name": "Neon Motel",
+      "file": "neon_motel.json",
+      "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.029Z",
+      "modes": {
+        "dark": {
+          "h": 285,
+          "c": 45,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "neon_motel-dark-075be58e.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f4ff",
+            "--color-gray-100": "#eee8fb",
+            "--color-gray-200": "#e2daf5",
+            "--color-gray-300": "#cfc4ea",
+            "--color-gray-400": "#bdb0de",
+            "--color-gray-500": "#ab9dd0",
+            "--color-gray-600": "#998ac0",
+            "--color-gray-700": "#57478a",
+            "--color-gray-800": "#372a66",
+            "--color-gray-850": "#261d50",
+            "--color-gray-900": "#17123a",
+            "--color-gray-950": "#0c0924"
+          }
+        },
+        "light": {
+          "h": 30,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "neon_motel-light-5f70e584.webp",
+          "overrides": {
+            "--color-gray-50": "#fbeee4",
+            "--color-gray-100": "#f6e3d8",
+            "--color-gray-200": "#f0d6cb",
+            "--color-gray-300": "#d3aeb0",
+            "--color-gray-400": "#74505f",
+            "--color-gray-500": "#654556",
+            "--color-gray-600": "#563a4c",
+            "--color-gray-700": "#483041",
+            "--color-gray-800": "#362333",
+            "--color-gray-850": "#2a1a29",
+            "--color-gray-900": "#1c111c",
+            "--color-gray-950": "#120a13"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neon_motel.json",
+      "wide": true
     },
     {
       "name": "New Year's Eve",
@@ -5364,6 +6249,195 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/night_train.json"
     },
     {
+      "name": "Noodle Bar",
+      "file": "noodle_bar.json",
+      "description": "A tiny noodle bar in a narrow old street. Rain and lantern light by night, a clear morning with laundry and puddles in Light. The cook works while the AI writes and sets a bowl on the counter when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:27.050Z",
+      "modes": {
+        "dark": {
+          "h": 205,
+          "c": 24,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "noodle_bar-dark-409c9923.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf3e4",
+            "--color-gray-100": "#f1e7d5",
+            "--color-gray-200": "#e4dac8",
+            "--color-gray-300": "#cfc8b9",
+            "--color-gray-400": "#b9b8ae",
+            "--color-gray-500": "#a3a9a5",
+            "--color-gray-600": "#8b9899",
+            "--color-gray-700": "#34525d",
+            "--color-gray-800": "#1b3540",
+            "--color-gray-850": "#122731",
+            "--color-gray-900": "#0b1a22",
+            "--color-gray-950": "#071219"
+          }
+        },
+        "light": {
+          "h": 70,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "noodle_bar-light-831de493.webp",
+          "overrides": {
+            "--color-gray-50": "#f3ead9",
+            "--color-gray-100": "#ebdfca",
+            "--color-gray-200": "#dfd1b9",
+            "--color-gray-300": "#bdae98",
+            "--color-gray-400": "#62584e",
+            "--color-gray-500": "#564d45",
+            "--color-gray-600": "#4a423c",
+            "--color-gray-700": "#3d3733",
+            "--color-gray-800": "#2d2927",
+            "--color-gray-850": "#23201f",
+            "--color-gray-900": "#181616",
+            "--color-gray-950": "#0f0e0e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/noodle_bar.json",
+      "wide": true
+    },
+    {
+      "name": "Northern Cabin",
+      "file": "northern_cabin.json",
+      "description": "A painted winter night: a log cabin with warm windows, a frozen lake, a reindeer at the edge of the wood and an aurora in folds over everything. Light is a clear morning with pink and gold on the peaks. The aurora brightens while the AI writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.057Z",
+      "modes": {
+        "dark": {
+          "h": 262,
+          "c": 42,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "northern_cabin-dark-5683141d.webp",
+          "overrides": {
+            "--color-gray-50": "#f2f8ff",
+            "--color-gray-100": "#e4effb",
+            "--color-gray-200": "#d3e3f5",
+            "--color-gray-300": "#b9cde8",
+            "--color-gray-400": "#a8bfdf",
+            "--color-gray-500": "#94add2",
+            "--color-gray-600": "#829cc5",
+            "--color-gray-700": "#40619c",
+            "--color-gray-800": "#203a72",
+            "--color-gray-850": "#152a5a",
+            "--color-gray-900": "#0a1638",
+            "--color-gray-950": "#070f2a"
+          }
+        },
+        "light": {
+          "h": 245,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "northern_cabin-light-192a4177.webp",
+          "overrides": {
+            "--color-gray-50": "#edf5fc",
+            "--color-gray-100": "#e0ecf8",
+            "--color-gray-200": "#cfe0f1",
+            "--color-gray-300": "#9fb9d6",
+            "--color-gray-400": "#46608a",
+            "--color-gray-500": "#3c547c",
+            "--color-gray-600": "#33486d",
+            "--color-gray-700": "#2a3c5e",
+            "--color-gray-800": "#20304e",
+            "--color-gray-850": "#182640",
+            "--color-gray-900": "#101b31",
+            "--color-gray-950": "#0a1223"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/northern_cabin.json",
+      "wide": true
+    },
+    {
+      "name": "Observatory",
+      "file": "observatory.json",
+      "description": "A white-domed observatory on a ridge above a sea of clouds, in pixel art. At night the Milky Way rises beside the chat and the stars turn around the pole; in Light it is early morning above the clouds. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:27.064Z",
+      "modes": {
+        "dark": {
+          "h": 268,
+          "c": 45,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "observatory-dark-981d3fdc.webp",
+          "overrides": {
+            "--color-gray-50": "#f5f6ff",
+            "--color-gray-100": "#e9ecfb",
+            "--color-gray-200": "#dbe0f5",
+            "--color-gray-300": "#c6cdeb",
+            "--color-gray-400": "#b3bce0",
+            "--color-gray-500": "#9fa9d3",
+            "--color-gray-600": "#8c97c6",
+            "--color-gray-700": "#46548f",
+            "--color-gray-800": "#28346a",
+            "--color-gray-850": "#1a2452",
+            "--color-gray-900": "#0e1636",
+            "--color-gray-950": "#090e26"
+          }
+        },
+        "light": {
+          "h": 255,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "observatory-light-0c938271.webp",
+          "overrides": {
+            "--color-gray-50": "#eef3fa",
+            "--color-gray-100": "#e3ebf5",
+            "--color-gray-200": "#d5e0ee",
+            "--color-gray-300": "#a3b3ca",
+            "--color-gray-400": "#4f6182",
+            "--color-gray-500": "#465777",
+            "--color-gray-600": "#3c4c6b",
+            "--color-gray-700": "#31405d",
+            "--color-gray-800": "#26334d",
+            "--color-gray-850": "#1c273e",
+            "--color-gray-900": "#131c30",
+            "--color-gray-950": "#0c1322"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/observatory.json",
+      "wide": true
+    },
+    {
       "name": "Obsidian",
       "file": "obsidian.json",
       "description": "Black volcanic glass with no color: neutral grays, with a faint black-to-navy gradient in Dark and cool paper grays in Light.",
@@ -5418,6 +6492,132 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/obsidian.json"
     },
     {
+      "name": "Octopus Mosaic",
+      "file": "octopus_mosaic.json",
+      "description": "The floor of an ancient sea villa under a hand's breadth of clear water: a great octopus, leaping dolphins and a row of fish, laid in tens of thousands of small stones. Dark is night, with lapis, coral and gold glass in the moonlight; Light is noon on ivory marble. The stones of its arms change color one by one while the AI writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.078Z",
+      "modes": {
+        "dark": {
+          "h": 258,
+          "c": 40,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "octopus_mosaic-dark-8fe6b78a.webp",
+          "overrides": {
+            "--color-gray-50": "#f2f6fb",
+            "--color-gray-100": "#e3ebf5",
+            "--color-gray-200": "#d3dfee",
+            "--color-gray-300": "#bccce2",
+            "--color-gray-400": "#a9bbd6",
+            "--color-gray-500": "#96aac9",
+            "--color-gray-600": "#8698bb",
+            "--color-gray-700": "#3c5284",
+            "--color-gray-800": "#22345f",
+            "--color-gray-850": "#182750",
+            "--color-gray-900": "#101c3e",
+            "--color-gray-950": "#0a132c"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "octopus_mosaic-light-84634bdd.webp",
+          "overrides": {
+            "--color-gray-50": "#f5ecdb",
+            "--color-gray-100": "#eee2cd",
+            "--color-gray-200": "#e5d6bd",
+            "--color-gray-300": "#c5ae92",
+            "--color-gray-400": "#6a5444",
+            "--color-gray-500": "#5d493b",
+            "--color-gray-600": "#503e33",
+            "--color-gray-700": "#43332b",
+            "--color-gray-800": "#322620",
+            "--color-gray-850": "#271d19",
+            "--color-gray-900": "#1a1311",
+            "--color-gray-950": "#110c0b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/octopus_mosaic.json",
+      "wide": true
+    },
+    {
+      "name": "Paper Forest",
+      "file": "paper_forest.json",
+      "description": "A forest cut from layers of colored paper, lit from deep inside the box, with a fox, a stag and an owl. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head. Light is the same forest in daylight paper.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.085Z",
+      "modes": {
+        "dark": {
+          "h": 245,
+          "c": 38,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "paper_forest-dark-9a3e33b3.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf5ea",
+            "--color-gray-100": "#f4ecdf",
+            "--color-gray-200": "#e9e2da",
+            "--color-gray-300": "#d3d4dc",
+            "--color-gray-400": "#bcc4d6",
+            "--color-gray-500": "#a5b1ca",
+            "--color-gray-600": "#8d9cba",
+            "--color-gray-700": "#3b5880",
+            "--color-gray-800": "#203c62",
+            "--color-gray-850": "#172c4d",
+            "--color-gray-900": "#12203f",
+            "--color-gray-950": "#0b1730"
+          }
+        },
+        "light": {
+          "h": 150,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "paper_forest-light-dd4d46a7.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f1e4",
+            "--color-gray-100": "#e6ebdd",
+            "--color-gray-200": "#d8e3d5",
+            "--color-gray-300": "#b2c8ba",
+            "--color-gray-400": "#4c6660",
+            "--color-gray-500": "#435c57",
+            "--color-gray-600": "#3a514d",
+            "--color-gray-700": "#314643",
+            "--color-gray-800": "#263937",
+            "--color-gray-850": "#1f302f",
+            "--color-gray-900": "#182725",
+            "--color-gray-950": "#0e1817"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/paper_forest.json",
+      "wide": true
+    },
+    {
       "name": "Parallax Vista",
       "file": "parallax_vista.json",
       "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
@@ -5470,6 +6670,132 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/parallax_vista.json"
+    },
+    {
+      "name": "Peacock Glass",
+      "file": "peacock_glass.json",
+      "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, with irises, water lilies, wisteria and a dragonfly. Dark is evening with a lamp behind the jewel colors; Light is full daylight through milk glass. Light runs along the tail while the AI writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.099Z",
+      "modes": {
+        "dark": {
+          "h": 255,
+          "c": 34,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "peacock_glass-dark-fe1ab438.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f7fa",
+            "--color-gray-100": "#e3ebf2",
+            "--color-gray-200": "#d3deea",
+            "--color-gray-300": "#bccada",
+            "--color-gray-400": "#a9b9cc",
+            "--color-gray-500": "#96a8be",
+            "--color-gray-600": "#8799b0",
+            "--color-gray-700": "#3c5272",
+            "--color-gray-800": "#223450",
+            "--color-gray-850": "#18263d",
+            "--color-gray-900": "#0d1626",
+            "--color-gray-950": "#080e1a"
+          }
+        },
+        "light": {
+          "h": 170,
+          "c": 8,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "peacock_glass-light-834ecba9.webp",
+          "overrides": {
+            "--color-gray-50": "#f0f4ea",
+            "--color-gray-100": "#e5ece1",
+            "--color-gray-200": "#d8e2d8",
+            "--color-gray-300": "#a9bab2",
+            "--color-gray-400": "#50665f",
+            "--color-gray-500": "#465b55",
+            "--color-gray-600": "#3b4f4a",
+            "--color-gray-700": "#31433f",
+            "--color-gray-800": "#253431",
+            "--color-gray-850": "#1c2926",
+            "--color-gray-900": "#131d1b",
+            "--color-gray-950": "#0b1211"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/peacock_glass.json",
+      "wide": true
+    },
+    {
+      "name": "Pier Carnival",
+      "file": "pier_carnival.json",
+      "description": "A funfair on a wooden pier by the sea, in crisp pixel art: a great Ferris wheel, a helter-skelter, a carousel and a wooden roller coaster, mirrored in the water. Dark is the blue hour with thousands of bulbs; Light is a holiday morning in ice-cream colors. The wheel turns faster while the AI writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:27.106Z",
+      "modes": {
+        "dark": {
+          "h": 255,
+          "c": 36,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "pier_carnival-dark-b289d549.webp",
+          "overrides": {
+            "--color-gray-50": "#f5f6fc",
+            "--color-gray-100": "#e9ecf7",
+            "--color-gray-200": "#dbe0f0",
+            "--color-gray-300": "#c4cce4",
+            "--color-gray-400": "#b2bcd9",
+            "--color-gray-500": "#9dabcd",
+            "--color-gray-600": "#8b9ac0",
+            "--color-gray-700": "#43538a",
+            "--color-gray-800": "#25335f",
+            "--color-gray-850": "#172346",
+            "--color-gray-900": "#0c1530",
+            "--color-gray-950": "#070d20"
+          }
+        },
+        "light": {
+          "h": 190,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "pier_carnival-light-49ecec1c.webp",
+          "overrides": {
+            "--color-gray-50": "#fbeedd",
+            "--color-gray-100": "#f6e6d2",
+            "--color-gray-200": "#eddac4",
+            "--color-gray-300": "#cdb9a8",
+            "--color-gray-400": "#5c5872",
+            "--color-gray-500": "#504c68",
+            "--color-gray-600": "#45415c",
+            "--color-gray-700": "#3a3650",
+            "--color-gray-800": "#2c2940",
+            "--color-gray-850": "#211e33",
+            "--color-gray-900": "#161425",
+            "--color-gray-950": "#0e0c1a"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pier_carnival.json",
+      "wide": true
     },
     {
       "name": "Pink Hues",
@@ -5578,6 +6904,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json"
+    },
+    {
+      "name": "Robot Workshop",
+      "file": "robot_workshop.json",
+      "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.127Z",
+      "modes": {
+        "dark": {
+          "h": 205,
+          "c": 32,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "robot_workshop-dark-6bbaa3fc.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f8f7",
+            "--color-gray-100": "#e6f0ef",
+            "--color-gray-200": "#d6e4e4",
+            "--color-gray-300": "#bfd2d4",
+            "--color-gray-400": "#aac1c5",
+            "--color-gray-500": "#96b0b6",
+            "--color-gray-600": "#85a0a8",
+            "--color-gray-700": "#3f626c",
+            "--color-gray-800": "#234650",
+            "--color-gray-850": "#17343e",
+            "--color-gray-900": "#0d222b",
+            "--color-gray-950": "#081820"
+          }
+        },
+        "light": {
+          "h": 70,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "robot_workshop-light-3f049b15.webp",
+          "overrides": {
+            "--color-gray-50": "#f6edda",
+            "--color-gray-100": "#efe3cc",
+            "--color-gray-200": "#e6d7bd",
+            "--color-gray-300": "#c9b597",
+            "--color-gray-400": "#5e5560",
+            "--color-gray-500": "#524a57",
+            "--color-gray-600": "#473f4d",
+            "--color-gray-700": "#3b3442",
+            "--color-gray-800": "#2c2633",
+            "--color-gray-850": "#231e2a",
+            "--color-gray-900": "#18141e",
+            "--color-gray-950": "#0f0c14"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robot_workshop.json",
+      "wide": true
     },
     {
       "name": "Rosé Pine",
@@ -5857,6 +7246,195 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sapphire.json"
     },
     {
+      "name": "Savanna",
+      "file": "savanna.json",
+      "description": "Elephants under an acacia and giraffes at a waterhole, drawn like a nature poster before a huge low sun. Dark is late dusk, Light is early morning. A herd crosses the horizon while the AI writes, and the calf sprays water when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.163Z",
+      "modes": {
+        "dark": {
+          "h": 305,
+          "c": 38,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "savanna-dark-36ceec5d.webp",
+          "overrides": {
+            "--color-gray-50": "#fdf4ee",
+            "--color-gray-100": "#f8e8e0",
+            "--color-gray-200": "#efdad6",
+            "--color-gray-300": "#dfc4c8",
+            "--color-gray-400": "#cdb0bc",
+            "--color-gray-500": "#bb9db0",
+            "--color-gray-600": "#ab8ca4",
+            "--color-gray-700": "#5d3c68",
+            "--color-gray-800": "#3d2452",
+            "--color-gray-850": "#2a183f",
+            "--color-gray-900": "#1b0f2c",
+            "--color-gray-950": "#120920"
+          }
+        },
+        "light": {
+          "h": 60,
+          "c": 16,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "savanna-light-8c1a91a2.webp",
+          "overrides": {
+            "--color-gray-50": "#fbeed8",
+            "--color-gray-100": "#f6e4c8",
+            "--color-gray-200": "#efd8b6",
+            "--color-gray-300": "#d2b294",
+            "--color-gray-400": "#6f4c4e",
+            "--color-gray-500": "#614348",
+            "--color-gray-600": "#543a44",
+            "--color-gray-700": "#47313e",
+            "--color-gray-800": "#392737",
+            "--color-gray-850": "#2c1e2d",
+            "--color-gray-900": "#1f1523",
+            "--color-gray-950": "#140d18"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/savanna.json",
+      "wide": true
+    },
+    {
+      "name": "Silk Garden",
+      "file": "silk_garden.json",
+      "description": "A large piece of hand embroidery on silk: two red-crowned cranes among peonies and chrysanthemums, a plum tree with birds, a garden rock with bamboo, waves and gold clouds. A slow light wanders over the threads. Butterflies move their wings while the AI thinks, and a needle stitches a vine while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.170Z",
+      "modes": {
+        "dark": {
+          "h": 225,
+          "c": 34,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "silk_garden-dark-296b6768.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f4ec",
+            "--color-gray-100": "#e9e9e6",
+            "--color-gray-200": "#d8dde0",
+            "--color-gray-300": "#c0cad2",
+            "--color-gray-400": "#aebac6",
+            "--color-gray-500": "#9cacba",
+            "--color-gray-600": "#8a9cae",
+            "--color-gray-700": "#3a5a70",
+            "--color-gray-800": "#1f3f56",
+            "--color-gray-850": "#15304a",
+            "--color-gray-900": "#0e2439",
+            "--color-gray-950": "#081726"
+          }
+        },
+        "light": {
+          "h": 70,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "silk_garden-light-0aaa438d.webp",
+          "overrides": {
+            "--color-gray-50": "#f6ecd9",
+            "--color-gray-100": "#efe2cb",
+            "--color-gray-200": "#e5d5bb",
+            "--color-gray-300": "#c9b79c",
+            "--color-gray-400": "#6a5648",
+            "--color-gray-500": "#5e4b40",
+            "--color-gray-600": "#504038",
+            "--color-gray-700": "#43352f",
+            "--color-gray-800": "#342924",
+            "--color-gray-850": "#2a211d",
+            "--color-gray-900": "#1e1714",
+            "--color-gray-950": "#120d0b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/silk_garden.json",
+      "wide": true
+    },
+    {
+      "name": "Sky Harbor",
+      "file": "sky_harbor.json",
+      "description": "A small harbor for airships on islands above the clouds, in crisp pixel art. Dark is the last light after sunset, with the town's windows lit; Light is a clear day with red roofs and green meadows. An airship comes in to dock while the AI answers.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:27.178Z",
+      "modes": {
+        "dark": {
+          "h": 318,
+          "c": 38,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sky_harbor-dark-577bccf5.webp",
+          "overrides": {
+            "--color-gray-50": "#fdf4f6",
+            "--color-gray-100": "#f7e9ef",
+            "--color-gray-200": "#eedce7",
+            "--color-gray-300": "#dfc6d8",
+            "--color-gray-400": "#cfb3ca",
+            "--color-gray-500": "#bfa1be",
+            "--color-gray-600": "#ad8fb0",
+            "--color-gray-700": "#674678",
+            "--color-gray-800": "#43295c",
+            "--color-gray-850": "#2e1a46",
+            "--color-gray-900": "#1d1033",
+            "--color-gray-950": "#120922"
+          }
+        },
+        "light": {
+          "h": 235,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sky_harbor-light-890a22c3.webp",
+          "overrides": {
+            "--color-gray-50": "#e4f2fb",
+            "--color-gray-100": "#d4e8f5",
+            "--color-gray-200": "#c2dced",
+            "--color-gray-300": "#9dbfd6",
+            "--color-gray-400": "#3f5a75",
+            "--color-gray-500": "#35506b",
+            "--color-gray-600": "#2b445e",
+            "--color-gray-700": "#22384f",
+            "--color-gray-800": "#1a2c40",
+            "--color-gray-850": "#142334",
+            "--color-gray-900": "#0e1a28",
+            "--color-gray-950": "#081019"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sky_harbor.json",
+      "wide": true
+    },
+    {
       "name": "Solar Flare",
       "file": "solar_flare.json",
       "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Deep amber in Dark and champagne in Light.",
@@ -6025,6 +7603,132 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json"
+    },
+    {
+      "name": "Sun and Moon",
+      "file": "sun_and_moon.json",
+      "description": "A celestial chart come to life: a gold sun with a calm face and a silver crescent moon asleep, engraved line by line, among turning rings, planets, comets and curling clouds. Dark is gold and silver leaf on midnight velvet; Light is a hand-colored engraving on old paper. While the AI answers, the moon opens its eye and a comet circles through the rings.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.207Z",
+      "modes": {
+        "dark": {
+          "h": 268,
+          "c": 48,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sun_and_moon-dark-e9a2d4a2.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f4e8",
+            "--color-gray-100": "#efe9da",
+            "--color-gray-200": "#e0dccf",
+            "--color-gray-300": "#c9c9cd",
+            "--color-gray-400": "#b4b8ca",
+            "--color-gray-500": "#9fa6c2",
+            "--color-gray-600": "#8c95b8",
+            "--color-gray-700": "#42518f",
+            "--color-gray-800": "#2a3975",
+            "--color-gray-850": "#1a275a",
+            "--color-gray-900": "#0d1640",
+            "--color-gray-950": "#080e2c"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 16,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sun_and_moon-light-cf8db816.webp",
+          "overrides": {
+            "--color-gray-50": "#f4e8cd",
+            "--color-gray-100": "#eddfc0",
+            "--color-gray-200": "#e4d3b0",
+            "--color-gray-300": "#c2ab86",
+            "--color-gray-400": "#6a5440",
+            "--color-gray-500": "#5c4838",
+            "--color-gray-600": "#4d3c33",
+            "--color-gray-700": "#40322f",
+            "--color-gray-800": "#33292c",
+            "--color-gray-850": "#292228",
+            "--color-gray-900": "#1b1720",
+            "--color-gray-950": "#100d15"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sun_and_moon.json",
+      "wide": true
+    },
+    {
+      "name": "Sunflower Field",
+      "file": "sunflower_field.json",
+      "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.215Z",
+      "modes": {
+        "dark": {
+          "h": 265,
+          "c": 45,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sunflower_field-dark-b11fc17a.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf6e6",
+            "--color-gray-100": "#f2ecd9",
+            "--color-gray-200": "#e4e2d6",
+            "--color-gray-300": "#cdd3dc",
+            "--color-gray-400": "#b9c4d8",
+            "--color-gray-500": "#a5b3cf",
+            "--color-gray-600": "#94a4c6",
+            "--color-gray-700": "#3d5590",
+            "--color-gray-800": "#263c78",
+            "--color-gray-850": "#1a2c60",
+            "--color-gray-900": "#101d48",
+            "--color-gray-950": "#0a1334"
+          }
+        },
+        "light": {
+          "h": 85,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "sunflower_field-light-9cd52b9f.webp",
+          "overrides": {
+            "--color-gray-50": "#fbf3d4",
+            "--color-gray-100": "#f6eabf",
+            "--color-gray-200": "#eedfa8",
+            "--color-gray-300": "#cdbb84",
+            "--color-gray-400": "#5f5a70",
+            "--color-gray-500": "#544f68",
+            "--color-gray-600": "#48435e",
+            "--color-gray-700": "#3c3752",
+            "--color-gray-800": "#2e2a44",
+            "--color-gray-850": "#242038",
+            "--color-gray-900": "#18152a",
+            "--color-gray-950": "#0f0c1c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunflower_field.json",
+      "wide": true
     },
     {
       "name": "Sunroom 76",
@@ -6257,6 +7961,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_cyanotype.json"
     },
     {
+      "name": "The Descent",
+      "file": "the_descent.json",
+      "description": "A small yellow submarine goes down into the sea as the conversation gets longer: from the sunlit reef past jellyfish and a whale to an old shipwreck and the glowing vents at the bottom. Its searchlight sweeps while the AI thinks, bubbles stream from its propeller while it writes, and a sonar ring goes out when the answer is done. In Light the sea is a bright lagoon.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Pixel Art",
+      "dateAdded": "2027-01-01T04:43:27.252Z",
+      "modes": {
+        "dark": {
+          "h": 215,
+          "c": 40,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "the_descent-dark-a377f6dc.webp",
+          "overrides": {
+            "--color-gray-50": "#f2fbfa",
+            "--color-gray-100": "#e4f4f4",
+            "--color-gray-200": "#d3e9ec",
+            "--color-gray-300": "#bfdbe1",
+            "--color-gray-400": "#aecfd8",
+            "--color-gray-500": "#9fc4cf",
+            "--color-gray-600": "#93bac7",
+            "--color-gray-700": "#2a6488",
+            "--color-gray-800": "#144063",
+            "--color-gray-850": "#0d314f",
+            "--color-gray-900": "#07253b",
+            "--color-gray-950": "#041829"
+          }
+        },
+        "light": {
+          "h": 190,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "the_descent-light-5be8f91b.webp",
+          "overrides": {
+            "--color-gray-50": "#e0f6f0",
+            "--color-gray-100": "#d1efe9",
+            "--color-gray-200": "#bee4e1",
+            "--color-gray-300": "#92c4c8",
+            "--color-gray-400": "#325666",
+            "--color-gray-500": "#2b4d5d",
+            "--color-gray-600": "#244454",
+            "--color-gray-700": "#1b3949",
+            "--color-gray-800": "#142e3d",
+            "--color-gray-850": "#0f2735",
+            "--color-gray-900": "#0a1e2a",
+            "--color-gray-950": "#06141d"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_descent.json",
+      "wide": true
+    },
+    {
       "name": "Toxic Nebula",
       "file": "toxic_nebula_smog_core.json",
       "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
@@ -6309,6 +8076,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json"
+    },
+    {
+      "name": "Toy Railway",
+      "file": "toy_railway.json",
+      "description": "A model railway on a table, with a steam train that runs round a mountain, over a viaduct and past a little town on a hill. While the AI thinks the barrier goes down, while it writes the train hurries and gains wagons, and when it is done it stops at the station and every window lights up. Dark is night in the playroom, Light the morning.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.268Z",
+      "modes": {
+        "dark": {
+          "h": 275,
+          "c": 38,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "toy_railway-dark-123764d6.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f5fc",
+            "--color-gray-100": "#eeebf8",
+            "--color-gray-200": "#e2dff2",
+            "--color-gray-300": "#cbc9e6",
+            "--color-gray-400": "#bab8dc",
+            "--color-gray-500": "#a6a5ce",
+            "--color-gray-600": "#9493c0",
+            "--color-gray-700": "#4b4f8a",
+            "--color-gray-800": "#313570",
+            "--color-gray-850": "#242656",
+            "--color-gray-900": "#181841",
+            "--color-gray-950": "#0f0f2e"
+          }
+        },
+        "light": {
+          "h": 130,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "toy_railway-light-30de4248.webp",
+          "overrides": {
+            "--color-gray-50": "#eff4dd",
+            "--color-gray-100": "#e5edcf",
+            "--color-gray-200": "#d8e4c1",
+            "--color-gray-300": "#b4c8a4",
+            "--color-gray-400": "#4f6352",
+            "--color-gray-500": "#46594b",
+            "--color-gray-600": "#3c4d43",
+            "--color-gray-700": "#33423b",
+            "--color-gray-800": "#293631",
+            "--color-gray-850": "#202b28",
+            "--color-gray-900": "#18211f",
+            "--color-gray-950": "#0e1514"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toy_railway.json",
+      "wide": true
     },
     {
       "name": "Window Light",
@@ -6425,6 +8255,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/windows_hotdog_stand.json"
+    },
+    {
+      "name": "Woodblock Bay",
+      "file": "woodblock_bay.json",
+      "description": "A woodblock print that lives: great curling waves with claws of foam, a far snow-capped mountain, a pine on a rock, boats and plovers. By day on warm cream paper in Light, by moonlight with lanterns in Dark. The plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Illustrated",
+      "dateAdded": "2027-01-01T04:43:27.290Z",
+      "modes": {
+        "dark": {
+          "h": 262,
+          "c": 45,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "woodblock_bay-dark-3872cd14.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f1e2",
+            "--color-gray-100": "#e9e9e4",
+            "--color-gray-200": "#d9dfe3",
+            "--color-gray-300": "#c2cedb",
+            "--color-gray-400": "#a9bace",
+            "--color-gray-500": "#93a8c2",
+            "--color-gray-600": "#7f97b6",
+            "--color-gray-700": "#3d5c8e",
+            "--color-gray-800": "#1d3766",
+            "--color-gray-850": "#14284f",
+            "--color-gray-900": "#0b1836",
+            "--color-gray-950": "#071027"
+          }
+        },
+        "light": {
+          "h": 80,
+          "c": 20,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "woodblock_bay-light-60957765.webp",
+          "overrides": {
+            "--color-gray-50": "#f4e8cd",
+            "--color-gray-100": "#ecdfc2",
+            "--color-gray-200": "#e0d2b4",
+            "--color-gray-300": "#b9ae9a",
+            "--color-gray-400": "#4d5a72",
+            "--color-gray-500": "#41506c",
+            "--color-gray-600": "#354564",
+            "--color-gray-700": "#293a5b",
+            "--color-gray-800": "#1e2f50",
+            "--color-gray-850": "#162544",
+            "--color-gray-900": "#0f1b35",
+            "--color-gray-950": "#091126"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/woodblock_bay.json",
+      "wide": true
     }
   ],
   "canvasFx": [
@@ -6439,6 +8332,20 @@
       "card": "fx-aetheric_flow-4015cb43-x1.5.webp",
       "strength": 1.5,
       "hue": 2
+    },
+    {
+      "name": "Alchemist's Tower",
+      "file": "alchemists_tower.js",
+      "description": "A laboratory in an old tower, in pixel art: night in Dark, morning in Light. A brass sphere turns faster and a small dragon tilts its head while the AI thinks, a flask fills drop by drop while it writes, and shines when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.305Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/alchemists_tower.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-alchemists_tower-ceb41cd7-x1.webp",
+      "strength": 1,
+      "hue": 268,
+      "wide": true
     },
     {
       "name": "ASCII Big Fish Eat Little Fish",
@@ -6931,6 +8838,34 @@
       "hue": 104
     },
     {
+      "name": "Balloon Morning",
+      "file": "balloon_morning.js",
+      "description": "Hot air balloons over a valley of tall rock towers, in pixel art: lanterns before sunrise in Dark, striped in the morning sun in Light. A burner flickers while the AI thinks, they fire in turn and the big one rises while it writes, and all glow once when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.603Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/balloon_morning.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-balloon_morning-aaee5dc7-x1.webp",
+      "strength": 1,
+      "hue": 280,
+      "wide": true
+    },
+    {
+      "name": "Blue Tiles",
+      "file": "blue_tiles.js",
+      "description": "Old hand-painted tiles: a ship among waves, a whale and a sea serpent, a windmill by a frozen canal and small pictures. Birds hop while the AI thinks, empty tiles get painted while it writes, and a gleam runs over the glaze at the end.",
+      "dateAdded": "2027-01-01T04:43:27.610Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/blue_tiles.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-blue_tiles-1971250e-x1.webp",
+      "strength": 1,
+      "hue": 222,
+      "wide": true
+    },
+    {
       "name": "Bubble Pop",
       "file": "bubble_pop.js",
       "description": "Iridescent bubbles in your theme's colors rise along the sides of the screen and drift away from a moving cursor; tap one to pop it, and its close neighbors pop after it.",
@@ -7039,6 +8974,20 @@
       "hue": 286
     },
     {
+      "name": "Corner Bookshop",
+      "file": "corner_bookshop.js",
+      "description": "The inside of an old bookshop in pixel art: a snowy evening by the fire in Dark, a spring morning in Light. The cat twitches while the AI thinks, the typewriter works while it writes, and a book slides out when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.680Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/corner_bookshop.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-corner_bookshop-2b727557-x1.webp",
+      "strength": 1,
+      "hue": 185,
+      "wide": true
+    },
+    {
       "name": "Data Stream",
       "file": "data_stream.js",
       "description": "Packets of light in your theme's accents stream along faint horizontal lanes like network traffic, dim behind the chat, swirl around the cursor and ping out from a tap.",
@@ -7075,6 +9024,20 @@
       "hue": 159
     },
     {
+      "name": "Dinosaur Dawn",
+      "file": "dinosaur_dawn.js",
+      "description": "A prehistoric valley in pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, a volcano smokes. She looks down and blinks while the AI thinks, a herd crosses and the volcano puffs while it writes, and pterosaurs rise and the calf looks up when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.708Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/dinosaur_dawn.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-dinosaur_dawn-6ce9a2b1-x1.webp",
+      "strength": 1,
+      "hue": 210,
+      "wide": true
+    },
+    {
       "name": "Ember Dream",
       "file": "ember_dream.js",
       "description": "Campfire embers rise from the bottom of the screen in your theme's colors, cool as they climb, thin out behind the chat, scatter when the cursor sweeps past and burst from a tap.",
@@ -7085,6 +9048,20 @@
       "card": "fx-ember_dream-f92dbf36-x3.5.webp",
       "strength": 3.5,
       "hue": 205
+    },
+    {
+      "name": "Event Horizon (WebGL)",
+      "file": "event_horizon_webgl.js",
+      "description": "A black hole bends the light of its disk, with a ringed planet and a small ship; an engraved chart in Light. The disk speeds up while the AI thinks, a stream feeds it while it writes, and a ring of light runs outward when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.722Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/event_horizon_webgl.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-event_horizon_webgl-ecf1fc55-x1.webp",
+      "strength": 1,
+      "hue": 225,
+      "wide": true
     },
     {
       "name": "Falling Leaves",
@@ -7123,6 +9100,20 @@
       "hue": 270
     },
     {
+      "name": "Glasshouse",
+      "file": "glasshouse.js",
+      "description": "Inside a tall iron and glass palm house in pixel art, with giant plants and a lily pond: a rainy night in Dark, a sunny day in Light. Drops fall into the pond while the AI thinks, a vine climbs the iron and blooms while it writes, and a butterfly leaves it at the end.",
+      "dateAdded": "2027-01-01T04:43:27.752Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/glasshouse.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-glasshouse-95134de9-x1.webp",
+      "strength": 1,
+      "hue": 200,
+      "wide": true
+    },
+    {
       "name": "Glitch Grid",
       "file": "glitch_grid.js",
       "description": "A faint HUD grid with drafting measurements at its edges, where cells, scan lines and blocks glitch now and then in the outer thirds, away from the chat.",
@@ -7133,6 +9124,20 @@
       "card": "fx-glitch_grid-cf7fc5dd-x6.webp",
       "strength": 6,
       "hue": 206
+    },
+    {
+      "name": "Grand Deco",
+      "file": "grand_deco.js",
+      "description": "A travel poster from about 1930: stepped towers with sunray crowns, two leaping gazelles in gold, and a streamlined train on a viaduct. Searchlights sweep while the AI thinks; while it writes the windows light up floor by floor and the train goes by; when it is done the crowns gleam from the middle outward.",
+      "dateAdded": "2027-01-01T04:43:27.766Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/grand_deco.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-grand_deco-276b09d5-x1.webp",
+      "strength": 1,
+      "hue": 195,
+      "wide": true
     },
     {
       "name": "Ink Bloom",
@@ -7147,6 +9152,19 @@
       "hue": 54
     },
     {
+      "name": "Ink Dragon",
+      "file": "ink_dragon.js",
+      "description": "A dragon winds between steep misty peaks, in ink and mineral colors on rice paper, or in gold on indigo paper in Dark. Its eye follows a pearl while the AI thinks, its body flows and ink blooms open while it writes, and it breathes out a golden cloud when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.780Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ink_dragon.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-ink_dragon-26a9c54a-x1.webp",
+      "strength": 1,
+      "hue": 268,
+      "wide": true
+    },
+    {
       "name": "Iridescent Liquid Glass (WebGL)",
       "file": "iridescent_liquid_glass_webgl.js",
       "description": "Domain-warped veins of thin-film glass in your theme's accents fold slowly at the screen's edges, thin behind the chat, brighten under the cursor and ripple where you tap.",
@@ -7157,6 +9175,34 @@
       "card": "fx-iridescent_liquid_glass_webgl-36ffcbd1-x1.webp",
       "strength": 1,
       "hue": 185
+    },
+    {
+      "name": "Island Terrace",
+      "file": "island_terrace.js",
+      "description": "A white village above the sea, in the morning or after sunset. Cat and windmill stir while the AI thinks, a boat comes in while it writes, the bell rings when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.794Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/island_terrace.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-island_terrace-c2b03a1a-x1.webp",
+      "strength": 1,
+      "hue": 264,
+      "wide": true
+    },
+    {
+      "name": "Jungle Temple",
+      "file": "jungle_temple.js",
+      "description": "A temple with a stone face under the roots of a giant tree, and a waterfall, in pixel art: moonlit in Dark, sunny in Light. The jaguar lifts its head while the AI thinks, carved lines light up from the ground to the face while it writes, and the eyes glow and butterflies rise when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.801Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/jungle_temple.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-jungle_temple-50846225-x1.webp",
+      "strength": 1,
+      "hue": 200,
+      "wide": true
     },
     {
       "name": "Koi Pond (WebGL)",
@@ -7221,6 +9267,20 @@
       "middle": true
     },
     {
+      "name": "Low Orbit",
+      "file": "low_orbit.js",
+      "description": "The view from a space station in crisp pixels: city lights, storms, an aurora and the line before sunrise; in Light the day side. The dish turns while the AI thinks, lights climb from a city while it writes, and a satellite glints when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.843Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/low_orbit.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-low_orbit-41e3cb37-x1.5.webp",
+      "strength": 1.5,
+      "hue": 222,
+      "wide": true
+    },
+    {
       "name": "Matrix Rain",
       "file": "matrix_rain.js",
       "description": "Classic digital rain of Latin, katakana or mixed glyphs in your theme's accent, with glowing heads, fading trails, a calm chat column, and faster streams near the cursor.",
@@ -7245,6 +9305,19 @@
       "hue": 190
     },
     {
+      "name": "Mushroom Hollow",
+      "file": "mushroom_hollow.js",
+      "description": "Animals in mushroom houses and a hollow oak, in watercolor. Pages turn while the AI thinks, windows light up while it writes.",
+      "dateAdded": "2027-01-01T04:43:27.865Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mushroom_hollow.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-mushroom_hollow-a118dc25-x1.webp",
+      "strength": 1,
+      "hue": 262,
+      "wide": true
+    },
+    {
       "name": "Aether Nebula (WebGL)",
       "file": "nebula_webgl.js",
       "description": "Domain-warped nebula gas in your theme's accent colors that gathers at the screen's edges, thins behind the chat, parts around the cursor and now and then blooms.",
@@ -7255,6 +9328,20 @@
       "card": "fx-nebula_webgl-62088291-x1.5.webp",
       "strength": 1.5,
       "hue": 13
+    },
+    {
+      "name": "Neon Motel",
+      "file": "neon_motel.js",
+      "description": "A desert motel about 1960 with its neon, at night after rain in Dark and on a bright morning in Light. The arrow's bulbs run while the AI thinks, the swimmer dives while it writes, the star lights up when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.879Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/neon_motel.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-neon_motel-2ee561af-x1.webp",
+      "strength": 1,
+      "hue": 285,
+      "wide": true
     },
     {
       "name": "Neural Network",
@@ -7282,6 +9369,48 @@
       "hue": 157
     },
     {
+      "name": "Noodle Bar",
+      "file": "noodle_bar.js",
+      "description": "A noodle bar in a narrow street, rain by night and a clear morning in Light. Lanterns sway while the AI thinks, the cook works while it writes, and a bowl is served when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.901Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/noodle_bar.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-noodle_bar-e8e4d52e-x1.webp",
+      "strength": 1,
+      "hue": 205,
+      "wide": true
+    },
+    {
+      "name": "Northern Cabin",
+      "file": "northern_cabin.js",
+      "description": "A painted winter night with a cabin and an aurora; in Light a clear morning. The reindeer and the husky notice when the AI thinks, the aurora rolls while it writes (in Light ice crystals glitter), and a star falls when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.909Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/northern_cabin.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-northern_cabin-01b003cf-x1.webp",
+      "strength": 1,
+      "hue": 262,
+      "wide": true
+    },
+    {
+      "name": "Observatory",
+      "file": "observatory.js",
+      "description": "An observatory above a sea of clouds, in pixel art: the Milky Way at night, early morning in Light. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.916Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/observatory.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-observatory-4c91f90c-x1.webp",
+      "strength": 1,
+      "hue": 268,
+      "wide": true
+    },
+    {
       "name": "Ocean Waves",
       "file": "ocean_waves.js",
       "description": "Layered translucent swells in your theme's colors roll across the lower screen with lit crests, rising bubbles and drifting caustic light, thin behind the chat and lift under the cursor.",
@@ -7294,6 +9423,33 @@
       "hue": 177
     },
     {
+      "name": "Octopus Mosaic (WebGL)",
+      "file": "octopus_mosaic_webgl.js",
+      "description": "The mosaic floor of a sea villa under clear water, with an octopus, dolphins, fish and shells. Night in Dark, noon in Light. The eye moves and the arms shimmer while the AI thinks, color runs along them stone by stone while it writes, and a drop sends a ring over the floor when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.930Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/octopus_mosaic_webgl.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-octopus_mosaic_webgl-438efa42-x1.webp",
+      "strength": 1,
+      "hue": 258,
+      "wide": true
+    },
+    {
+      "name": "Paper Forest",
+      "file": "paper_forest.js",
+      "description": "A forest of cut paper, lit from deep inside the box. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head.",
+      "dateAdded": "2027-01-01T04:43:27.937Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/paper_forest.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-paper_forest-e5acd4d8-x1.webp",
+      "strength": 1,
+      "hue": 245,
+      "wide": true
+    },
+    {
       "name": "Parallax Vista (WebGL)",
       "file": "parallax_vista_webgl.js",
       "description": "Layered dusk mountain ranges open into a valley behind the chat, a soft sun glows beside it, mist pools in the folds and fireflies drift past, every layer shifting by its depth as the cursor moves.",
@@ -7304,6 +9460,34 @@
       "card": "fx-parallax_vista_webgl-18986332-x1.webp",
       "strength": 1,
       "hue": 244
+    },
+    {
+      "name": "Peacock Glass",
+      "file": "peacock_glass.js",
+      "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, irises, water lilies, wisteria and a dragonfly. The light behind it wanders from piece to piece. The dragonfly's wings shimmer while the AI thinks, light runs along the tail while it writes, and the whole tail glows once when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.951Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/peacock_glass.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-peacock_glass-aa490f4a-x1.webp",
+      "strength": 1,
+      "hue": 255,
+      "wide": true
+    },
+    {
+      "name": "Pier Carnival",
+      "file": "pier_carnival.js",
+      "description": "A funfair on a pier by the sea, in pixel art: a great wheel, a helter-skelter, a carousel and a wooden coaster, mirrored in the water. Blue hour in Dark, a holiday morning in Light. The cabins sway while the AI thinks, the wheel turns faster while it writes, and it lights up from the middle and lets a balloon go when the AI is done.",
+      "dateAdded": "2027-01-01T04:43:27.959Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/pier_carnival.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-pier_carnival-106ce35b-x1.webp",
+      "strength": 1,
+      "hue": 255,
+      "wide": true
     },
     {
       "name": "Plasma Flow (WebGPU)",
@@ -7328,6 +9512,20 @@
       "card": "fx-retro_sun-b0d777b5-x1.webp",
       "strength": 1,
       "hue": 141
+    },
+    {
+      "name": "Robot Workshop",
+      "file": "robot_workshop.js",
+      "description": "A friendly robot at its workbench, a rainy evening in Dark and a sunny day in Light. It thinks with the AI, builds a robot bird while the AI writes, and the bird takes off when it is done.",
+      "dateAdded": "2027-01-01T04:43:27.982Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/robot_workshop.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-robot_workshop-43d75ac1-x1.webp",
+      "strength": 1,
+      "hue": 205,
+      "wide": true
     },
     {
       "name": "Rose Window (WebGL)",
@@ -7355,6 +9553,47 @@
       "hue": 281
     },
     {
+      "name": "Savanna",
+      "file": "savanna.js",
+      "description": "Elephants and giraffes at a waterhole. A herd passes while the AI writes, and the calf sprays water when done.",
+      "dateAdded": "2027-01-01T04:43:28.006Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/savanna.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-savanna-bfbd2e1e-x1.webp",
+      "strength": 1,
+      "hue": 305,
+      "wide": true
+    },
+    {
+      "name": "Silk Garden",
+      "file": "silk_garden.js",
+      "description": "Hand embroidery on silk: two cranes among peonies, a plum tree with birds, a rock with bamboo, and waves. A slow light wanders over it. Butterflies beat while the AI thinks, a needle stitches a vine while it writes, and the sheen runs over the cloth at the end.",
+      "dateAdded": "2027-01-01T04:43:28.013Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/silk_garden.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-silk_garden-980e2df2-x1.webp",
+      "strength": 1,
+      "hue": 225,
+      "wide": true
+    },
+    {
+      "name": "Sky Harbor",
+      "file": "sky_harbor.js",
+      "description": "Floating islands above the clouds with a small harbor for airships, in pixel art: after sunset in Dark, at midday in Light. The windmill speeds up and a lamp blinks while the AI thinks, an airship docks and paper birds rise while it writes, and the town lights up house by house when it is done.",
+      "dateAdded": "2027-01-01T04:43:28.021Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sky_harbor.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-sky_harbor-61fc95e7-x1.webp",
+      "strength": 1,
+      "hue": 318,
+      "wide": true
+    },
+    {
       "name": "Snow Globe",
       "file": "snow_globe.js",
       "description": "Snow in three depths drifts down the sides of the screen on a slow breeze, a few large flakes turn as crystals and glint, a moving cursor swirls the flakes, and a thin drift settles along the bottom edge.",
@@ -7377,6 +9616,33 @@
       "card": "fx-solar_tide_webgl-e342028b-x2.webp",
       "strength": 2,
       "hue": 117
+    },
+    {
+      "name": "Sun and Moon",
+      "file": "sun_and_moon.js",
+      "description": "A celestial chart, engraved and gilded. The moon wakes while the AI thinks, a comet circles while it writes, and both smile when it is done.",
+      "dateAdded": "2027-01-01T04:43:28.044Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sun_and_moon.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-sun_and_moon-d1ea8ee5-x1.webp",
+      "strength": 1,
+      "hue": 268,
+      "wide": true
+    },
+    {
+      "name": "Sunflower Field (WebGL)",
+      "file": "sunflower_field_webgl.js",
+      "description": "A moving oil painting: giant sunflowers, a farmhouse and a sky whose strokes flow around the sun or the moon. The swirls speed up while the AI thinks, birds and new strokes come while it writes, and a gust ends the answer.",
+      "dateAdded": "2027-01-01T04:43:28.052Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sunflower_field_webgl.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-sunflower_field_webgl-374b61e9-x1.webp",
+      "strength": 1,
+      "hue": 265,
+      "wide": true
     },
     {
       "name": "Tactical Liquid Grid",
@@ -7413,6 +9679,19 @@
       "card": "fx-terminator_webgl-110f6930-x1.webp",
       "strength": 1,
       "hue": 285
+    },
+    {
+      "name": "The Descent",
+      "file": "the_descent.js",
+      "description": "A yellow submarine dives as the conversation gets longer, from a sunlit reef to glowing vents. It reacts to the AI with its searchlight, bubbles and sonar.",
+      "dateAdded": "2027-01-01T04:43:28.083Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_descent.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-the_descent-976bf080-x1.webp",
+      "strength": 1,
+      "hue": 215,
+      "wide": true
     },
     {
       "name": "The Genesis Lattice",
@@ -7475,6 +9754,19 @@
       "hue": 55
     },
     {
+      "name": "Toy Railway",
+      "file": "toy_railway.js",
+      "description": "A toy train runs round a mountain and a town. The barrier goes down while the AI thinks, the train hurries and gains wagons while it writes, and stops at the station when it is done.",
+      "dateAdded": "2027-01-01T04:43:28.126Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/toy_railway.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-toy_railway-ffa47bcc-x1.webp",
+      "strength": 1,
+      "hue": 275,
+      "wide": true
+    },
+    {
       "name": "Voronoi Prism (WebGL)",
       "file": "voronoi_prism_webgl.js",
       "description": "Two layers of drifting stained-glass Voronoi cells tinted with your theme's accents, fading behind the chat, with edges that flare under the cursor.",
@@ -7497,6 +9789,20 @@
       "card": "fx-voxel_coaster_webgl-a9fe94ac-x1.webp",
       "strength": 1,
       "hue": 186
+    },
+    {
+      "name": "Woodblock Bay",
+      "file": "woodblock_bay.js",
+      "description": "A living woodblock print: curling waves with claws of foam, a snowy mountain, a pine, boats. Plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
+      "dateAdded": "2027-01-01T04:43:28.146Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/woodblock_bay.js",
+      "category": "Scenes",
+      "followsTheme": true,
+      "reactsToAI": true,
+      "card": "fx-woodblock_bay-6f6e7740-x1.webp",
+      "strength": 1,
+      "hue": 262,
+      "wide": true
     },
     {
       "name": "Word Rain",

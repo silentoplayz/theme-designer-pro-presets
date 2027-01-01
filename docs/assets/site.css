@@ -849,6 +849,7 @@ p { text-wrap: pretty; }
   font-size: 0.82rem;
   transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
+#bg-others { width: 32px; padding: 0; justify-content: center; }
 .chip:hover:not(:disabled) { border-color: var(--line-2); color: var(--text); }
 .chip:disabled { opacity: 0.45; cursor: default; }
 .chip[aria-pressed='true'] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }

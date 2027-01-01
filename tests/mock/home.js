@@ -134,12 +134,29 @@ module.exports = {
       await t.until(`at ${width}x${height}`, async () => { const b = await box(); return b.top >= b.header && b.bottom <= height || JSON.stringify(b); });
     }
   },
+  async 'the backgrounds to choose from come from the gallery, others on each visit and by their button, and the one that is on stays'(t) {
+    const p = t.page;
+    await p.goto(new URL('../', p.url()).href);
+    const shown = () => p.evaluate(() => [...document.querySelectorAll('#bg-chips [data-bg]')].map((b) => b.dataset.bg));
+    const here = async () => { await t.until('five of them', async () => (await shown()).length === 5 || JSON.stringify(await shown())); return shown(); };
+    const first = await here();
+    const catalog = await p.evaluate(() => window.TDPUI.loadCatalog());
+    for (const file of first.slice(1)) if (!catalog.canvasFx.some((x) => x.file === file && x.followsTheme) && !catalog.gradients.some((g) => g.file === file && g.animated)) throw new Error(file + ' doesn\'t fit');
+    await p.reload();
+    const second = await here();
+    t.is('the same as before', second.slice(1).filter((file) => first.includes(file)), []);
+    await p.click(`#bg-chips [data-bg="${second[1]}"]`);
+    await p.click('#bg-others');
+    const third = await here();
+    t.is('after the button', [third[1], third.slice(2).filter((file) => second.includes(file)), await p.evaluate(() => document.activeElement.id)], [second[1], [], 'bg-others']);
+    t.is('what is on', [await p.getAttribute(`#bg-chips [data-bg="${second[1]}"]`, 'aria-pressed'), (await p.getAttribute('#to-studio', 'href')).includes('fx=' + second[1])], ['true', true]);
+  },
   async 'a theme goes on in one movement: the colors wait for its scene, and a button never runs ahead of the headline'(t) {
     const p = t.page;
     await p.goto(new URL('../', p.url()).href);
     await p.waitForSelector('#rail-list .wear[aria-pressed="true"]');
-    await t.until('the first scene', async () => await p.evaluate(() => document.querySelectorAll('.world-layer iframe').length === 1 && !document.documentElement.classList.contains('is-dressing') && !document.getAnimations().some((a) => a.effect.target === document.documentElement)) || 'not yet');
-    for (const file of ['ascii_wallpapers_retro_sunset.json', 'ascii_wallpapers_aurora.json']) {
+    await t.until('the first scene', async () => await p.evaluate(() => document.querySelectorAll('.world-layer iframe').length === 1 && document.querySelector('.world-layer').style.visibility !== 'hidden' && !document.documentElement.classList.contains('is-dressing') && !document.getAnimations().some((a) => a.effect.target === document.documentElement)) || 'not yet');
+    for (const file of ['jungle_temple.json', 'neon_motel.json']) {
       const scene = await (await p.$('.world-layer iframe')).contentFrame();
       await scene.evaluate(() => addEventListener('message', (e) => { if (e.data.message?.type === 'theme') console.log('the old scene gets other colors'); }));
       const told = [], hear = (m) => { if (m.text() === 'the old scene gets other colors') told.push(1); };
@@ -170,10 +187,10 @@ module.exports = {
     const at = () => p.evaluate(() => ({ h: window.TDPSite.get().h, ah: Math.round(Number(document.documentElement.style.getPropertyValue('--ah'))), now: document.getElementById('rail-now').textContent, on: [...new Set([...document.querySelectorAll('.wear[aria-pressed="true"]')].map((b) => b.dataset.theme))], layers: document.querySelectorAll('.world-layer').length, runs: !!document.querySelector('.world-layer iframe') }));
     await p.goto(home);
     await p.waitForSelector('#rail-list .wear[aria-pressed="true"]');
-    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
-    await t.until('Aurora', async () => { const now = await at(); return now.h === 212 && now.on.join() === 'ascii_wallpapers_aurora.json' && now.layers === 1 && now.runs && now.now === 'Now on: Aurora' || JSON.stringify(now); });
-    const { ah } = await at();
-    if (ah < 140 || ah > 170) throw new Error('the accent is not the theme\'s green: ' + ah);
+    const dragon = '#rail-list [data-theme="ink_dragon.json"]';
+    const own = await p.evaluate(async () => { const { dark } = await window.TDPUI.fetchCached((await window.TDPUI.loadCatalog()).themes.find((x) => x.file === 'ink_dragon.json').importUrl, true); return [dark.h, Math.round(window.TDPWorld.hueOf(dark.accent))]; });
+    await p.click(dragon);
+    await t.until('Ink Dragon', async () => { const now = await at(); return now.h === own[0] && now.ah === own[1] && now.on.join() === 'ink_dragon.json' && now.layers === 1 && now.runs && now.now === 'Now on: Ink Dragon' || JSON.stringify([now, own]); });
     const frame = await t.mock();
     await t.until('the preview', async () => (await frame.evaluate(() => document.getElementById('theme-customCss')?.textContent.length || 0)) > 100 || 'not yet');
 
@@ -199,8 +216,8 @@ module.exports = {
 
     // Paused, nothing moves behind the page or on the wall
     await p.evaluate(() => document.querySelector('[data-motion]').click());
-    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
-    await t.until('Aurora without its animation', async () => { const now = await at(); return now.on.join() === 'ascii_wallpapers_aurora.json' && !now.runs || JSON.stringify(now); });
+    await p.click(dragon);
+    await t.until('Ink Dragon without its animation', async () => { const now = await at(); return now.on.join() === 'ink_dragon.json' && !now.runs || JSON.stringify(now); });
     await p.evaluate(() => document.querySelector('[data-motion]').click());
     await t.until('its animation again', async () => (await at()).runs || 'not yet');
   },
@@ -231,8 +248,8 @@ module.exports = {
     await p.waitForTimeout(1200);
     t.is('the wall stands still', await row(), before);
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
-    await t.until('Aurora', () => p.evaluate(() => document.getElementById('rail-now').textContent === 'Now on: Aurora' && document.querySelectorAll('.world-layer').length === 1 && !!document.querySelector('.world-layer iframe') || 'not yet'));
+    await p.click('#rail-list [data-theme="ink_dragon.json"]');
+    await t.until('Ink Dragon', () => p.evaluate(() => document.getElementById('rail-now').textContent === 'Now on: Ink Dragon' && document.querySelectorAll('.world-layer').length === 1 && !!document.querySelector('.world-layer iframe') || 'not yet'));
     t.is('the steps', await p.evaluate(() => window.__steps), [1, 2]);
   },
 };

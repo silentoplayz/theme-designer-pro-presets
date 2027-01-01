@@ -378,7 +378,9 @@
   // real mock, one at a time
   // A start page's widgets are not in its picture either (scripts/render-cards.js)
   const PICTURED = '\n[data-widgets] > :not([data-id="greeting"], [data-id="composer"]) { visibility: hidden; }';
-  let cardHost = null, cardStage = null, cardTurn = 0, cardTimer = null, awake = null;
+  // As large as the window in which its picture was taken
+  const sizeOf = (item) => item && item.wide ? [1600, 1000] : [1200, 750];
+  let cardItem = null, cardHost = null, cardStage = null, cardTurn = 0, cardTimer = null, awake = null;
   function sleep() {
     cardTurn++;
     clearTimeout(cardTimer);
@@ -401,7 +403,8 @@
         cardHost.setAttribute('aria-hidden', 'true');
       }
       thumb.append(cardHost);
-      cardStage = cardStage || UI.mockStage(cardHost, { set hidden(on) { cardHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', { size: [1200, 750] });
+      cardItem = item;
+      cardStage = cardStage || UI.mockStage(cardHost, { set hidden(on) { cardHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', { size: () => sizeOf(cardItem) });
       cardStage.start({ chat: 'new', collapsed: true });
       const mock = mockOf(theme[mode], mode);
       cardStage.show({ ...mock, customCSS: mock.customCSS + PICTURED });
@@ -534,7 +537,7 @@
     drawerContent.querySelector('.drawer-visual').appendChild(liveHost);
     if (!liveStage) {
       liveStage = UI.mockStage(liveHost, { set hidden(on) { liveHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', {
-        size: [1200, 750],
+        size: () => sizeOf(drawerItem),
         designer: {
           catalog: () => catalog,
           now() {

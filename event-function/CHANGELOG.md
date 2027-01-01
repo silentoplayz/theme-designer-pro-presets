@@ -16,6 +16,16 @@ Your themes, gallery and settings stay as they are. Paste the new file over the 
 - **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
 - **The Docs say that neutral themes are allowed,** like a Christmas theme, as long as Open WebUI's name and logo stay as they are. Under every section there is now a link to support my work.
 
+If you updated to 1.33.0 on December 31, paste the file once more. These came later:
+
+- **Scheduled themes:** the form keeps your days and times right in other time zones, over midnight and on the 31st, and the theme that comes back keeps its own link to your gallery and its backgrounds.
+- **On a phone** dialogs open inside the window, the keyboard no longer hides the field you type in, small buttons are easier to hit, and a tap brings up no tips.
+- **With a keyboard or a screen reader** the focus stays where you were, Escape closes what is open, the arrow keys move between tabs, and changes are read out.
+- **A gallery change that the server didn't take** is sent again. If that fails too, the designer names it, and the browser asks before you leave.
+- **A draft too large for the browser** is kept without the copy of its CSS, or the designer says that only the open page has it.
+- **The live theme stays linked to the right theme in your gallery** when the gallery changes while you have a draft.
+- **Overwrite asks in red and Apply in blue,** and a theme with half an emoji in its CSS, or a file whose name ends in .JSON, no longer fails.
+
 ## 1.32.0 (2026-12-31)
 
 The designer has a new layout that uses the whole window. Your themes, gallery and settings stay as they are. Paste the new file over the old one, as with any update. **From 1.30.0 or older,** read [1.31.0](#1310-2026-12-30) as well.

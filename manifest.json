@@ -1,15 +1,33 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2027-01-01T02:02:22.420Z",
+  "generated": "2027-01-01T04:29:22.808Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
     "date": "2026-12-31",
-    "code": "764dec737fba3ebf",
+    "code": "bc86c1f7b4d13319",
     "earlier": [
+      "069fb07002ea2003",
+      "0a5696324125933e",
+      "0aa33b95696f7a26",
+      "1b4fdf500a1fd1cb",
+      "1d8d4ee75919736c",
+      "3e6fa77743b8835e",
+      "3f657f3e2580b422",
+      "402b5f879469f18f",
+      "50753a9c3561c554",
+      "5ecf3c2a3c7b8546",
+      "602b71ecaed63403",
       "66c7c6bc1d872902",
+      "70c02630e6aede89",
+      "764dec737fba3ebf",
       "7b85a7eaa292dcd4",
-      "986d42956c5b9f2d"
+      "84fd80432ce8e507",
+      "986d42956c5b9f2d",
+      "dd438524a75ed01f",
+      "f13e86b3268828a8",
+      "fca799161e41c582",
+      "ffaaaa3bb9e5dd98"
     ]
   },
   "themes": {
@@ -20,6 +38,14 @@
       "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Designed for Dark and Light alike.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/aether_nebula_flow.json",
       "file": "themes/aether_nebula_flow.json"
+    },
+    "alchemists_tower": {
+      "name": "Alchemist's Tower",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A laboratory at the top of an old stone tower, in pixel art: moonlight, a small dragon and glowing glass in Dark, morning sun on limestone and brass in Light. The brass sphere turns faster while the AI thinks, and a flask fills drop by drop while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/alchemists_tower.json",
+      "file": "themes/alchemists_tower.json"
     },
     "amber_command_1979": {
       "name": "Amber Command: 1979",
@@ -373,6 +399,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/astral_projection.json",
       "file": "themes/astral_projection.json"
     },
+    "balloon_morning": {
+      "name": "Balloon Morning",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Hot air balloons over a valley of tall rock towers, in crisp pixel art. Dark is the hour before sunrise, with balloons that glow like lanterns; Light is the same valley in the morning sun. The burners fire while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/balloon_morning.json",
+      "file": "themes/balloon_morning.json"
+    },
     "bio_digital_synthesis": {
       "name": "Bio-Digital Synthesis",
       "version": "2.0.0",
@@ -397,6 +431,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json",
       "file": "themes/blue_lightning.json"
     },
+    "blue_tiles": {
+      "name": "Blue Tiles",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_tiles.json",
+      "file": "themes/blue_tiles.json"
+    },
     "chalk": {
       "name": "Chalk",
       "version": "1.0.0",
@@ -413,6 +455,22 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json",
       "file": "themes/chongqing_fog_city.json"
     },
+    "corner_bookshop": {
+      "name": "Corner Bookshop",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The inside of an old bookshop in crisp pixel art, with tall shelves, a cat asleep in the armchair, a fireplace and a typewriter at the window. Dark is a winter evening with snow in the street; Light is a spring morning with sun across the floor. The typewriter writes along with the AI.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/corner_bookshop.json",
+      "file": "themes/corner_bookshop.json"
+    },
+    "dinosaur_dawn": {
+      "name": "Dinosaur Dawn",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A prehistoric valley in crisp pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, and a volcano smokes far off. Dark is the night before dawn under a huge moon, Light is a golden morning. The animals react while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/dinosaur_dawn.json",
+      "file": "themes/dinosaur_dawn.json"
+    },
     "emerald": {
       "name": "Emerald",
       "version": "2.0.0",
@@ -428,6 +486,14 @@
       "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json",
       "file": "themes/entropy_data_storm.json"
+    },
+    "event_horizon": {
+      "name": "Event Horizon",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A black hole bends the light of its own glowing disk, with a ringed planet and a small ship for scale: deep space in Dark, an engraved star chart on ivory paper in Light. The disk turns faster while the AI thinks, a stream of bright matter feeds it while the AI writes, and a ring of light runs outward when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/event_horizon.json",
+      "file": "themes/event_horizon.json"
     },
     "four_seasons_desynced": {
       "name": "Four Seasons",
@@ -453,6 +519,30 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/gemstone_glow.json",
       "file": "themes/gemstone_glow.json"
     },
+    "glasshouse": {
+      "name": "Glasshouse",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Inside a Victorian palm house, in crisp pixel art: iron ribs and glass overhead, giant leaves, orchids, a spiral staircase and a lily pond. Dark is a rainy night with warm lamps among the leaves; Light is a sunny day with butterflies. A vine climbs the iron and blooms while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/glasshouse.json",
+      "file": "themes/glasshouse.json"
+    },
+    "grand_deco": {
+      "name": "Grand Deco",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A travel poster from about 1930: stepped towers with sunray crowns, leaping gazelles in gold and a red streamlined train on a viaduct. Dark is a night in emerald and petrol with searchlights; Light is a coral morning on ivory paper. While the AI answers the searchlights sweep, the windows light up floor by floor and the train goes by.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/grand_deco.json",
+      "file": "themes/grand_deco.json"
+    },
+    "ink_dragon": {
+      "name": "Ink Dragon",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A dragon winds between steep misty peaks, painted in ink, azurite and malachite on rice paper, and in gold and silver on indigo paper in Dark. Its eye follows a pearl while the AI thinks, ink blooms open while it writes, and it breathes out a golden cloud when the answer is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ink_dragon.json",
+      "file": "themes/ink_dragon.json"
+    },
     "iridescent_liquid_glass": {
       "name": "Iridescent Liquid Glass",
       "version": "1.0.0",
@@ -460,6 +550,22 @@
       "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/iridescent_liquid_glass.json",
       "file": "themes/iridescent_liquid_glass.json"
+    },
+    "island_terrace": {
+      "name": "Island Terrace",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A whitewashed village with blue domes on a cliff above the sea, in crisp pixel art. Light is late morning with a bougainvillea in full magenta; Dark is the hour after sunset with lamps, string lights and the first stars. A boat comes in while the AI writes, and the bell rings when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/island_terrace.json",
+      "file": "themes/island_terrace.json"
+    },
+    "jungle_temple": {
+      "name": "Jungle Temple",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A forgotten temple with a huge stone face, held by the roots of a giant tree, across the pool from a stepped waterfall, in crisp pixel art. Dark is a moonlit night with carved lines that shine; Light is the same place in the morning sun. The lines light up from the ground to the face while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/jungle_temple.json",
+      "file": "themes/jungle_temple.json"
     },
     "kinetic_thermal_plasma_core": {
       "name": "Plasma Core",
@@ -501,6 +607,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json",
       "file": "themes/lighthouse.json"
     },
+    "low_orbit": {
+      "name": "Low Orbit",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The view from a space station, in crisp pixels: Earth's night side with golden webs of city lights, storms, an aurora and the thin blue line before sunrise. In Light it is the day side, with white cloud over a turquoise sea. The dish turns while the AI thinks, lights travel up from a city while it writes, and a satellite glints when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/low_orbit.json",
+      "file": "themes/low_orbit.json"
+    },
     "lumina_aurora": {
       "name": "Lumina Aurora",
       "version": "2.0.0",
@@ -533,6 +647,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/molten_forge.json",
       "file": "themes/molten_forge.json"
     },
+    "mushroom_hollow": {
+      "name": "Mushroom Hollow",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mushroom_hollow.json",
+      "file": "themes/mushroom_hollow.json"
+    },
     "neo_tactical_archive_01": {
       "name": "Neo-Tactical Archive",
       "version": "2.0.0",
@@ -540,6 +662,14 @@
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json",
       "file": "themes/neo_tactical_archive_01.json"
+    },
+    "neon_motel": {
+      "name": "Neon Motel",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neon_motel.json",
+      "file": "themes/neon_motel.json"
     },
     "new_years_eve": {
       "name": "New Year's Eve",
@@ -557,6 +687,30 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/night_train.json",
       "file": "themes/night_train.json"
     },
+    "noodle_bar": {
+      "name": "Noodle Bar",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A tiny noodle bar in a narrow old street. Rain and lantern light by night, a clear morning with laundry and puddles in Light. The cook works while the AI writes and sets a bowl on the counter when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/noodle_bar.json",
+      "file": "themes/noodle_bar.json"
+    },
+    "northern_cabin": {
+      "name": "Northern Cabin",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A painted winter night: a log cabin with warm windows, a frozen lake, a reindeer at the edge of the wood and an aurora in folds over everything. Light is a clear morning with pink and gold on the peaks. The aurora brightens while the AI writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/northern_cabin.json",
+      "file": "themes/northern_cabin.json"
+    },
+    "observatory": {
+      "name": "Observatory",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A white-domed observatory on a ridge above a sea of clouds, in pixel art. At night the Milky Way rises beside the chat and the stars turn around the pole; in Light it is early morning above the clouds. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/observatory.json",
+      "file": "themes/observatory.json"
+    },
     "obsidian": {
       "name": "Obsidian",
       "version": "2.0.0",
@@ -565,6 +719,22 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/obsidian.json",
       "file": "themes/obsidian.json"
     },
+    "octopus_mosaic": {
+      "name": "Octopus Mosaic",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The floor of an ancient sea villa under a hand's breadth of clear water: a great octopus, leaping dolphins and a row of fish, laid in tens of thousands of small stones. Dark is night, with lapis, coral and gold glass in the moonlight; Light is noon on ivory marble. The stones of its arms change color one by one while the AI writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/octopus_mosaic.json",
+      "file": "themes/octopus_mosaic.json"
+    },
+    "paper_forest": {
+      "name": "Paper Forest",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A forest cut from layers of colored paper, lit from deep inside the box, with a fox, a stag and an owl. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head. Light is the same forest in daylight paper.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/paper_forest.json",
+      "file": "themes/paper_forest.json"
+    },
     "parallax_vista": {
       "name": "Parallax Vista",
       "version": "1.0.0",
@@ -572,6 +742,22 @@
       "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/parallax_vista.json",
       "file": "themes/parallax_vista.json"
+    },
+    "peacock_glass": {
+      "name": "Peacock Glass",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, with irises, water lilies, wisteria and a dragonfly. Dark is evening with a lamp behind the jewel colors; Light is full daylight through milk glass. Light runs along the tail while the AI writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/peacock_glass.json",
+      "file": "themes/peacock_glass.json"
+    },
+    "pier_carnival": {
+      "name": "Pier Carnival",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A funfair on a wooden pier by the sea, in crisp pixel art: a great Ferris wheel, a helter-skelter, a carousel and a wooden roller coaster, mirrored in the water. Dark is the blue hour with thousands of bulbs; Light is a holiday morning in ice-cream colors. The wheel turns faster while the AI writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pier_carnival.json",
+      "file": "themes/pier_carnival.json"
     },
     "pink_hues": {
       "name": "Pink Hues",
@@ -588,6 +774,14 @@
       "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json",
       "file": "themes/project_singularity.json"
+    },
+    "robot_workshop": {
+      "name": "Robot Workshop",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robot_workshop.json",
+      "file": "themes/robot_workshop.json"
     },
     "rose_pine": {
       "name": "Rosé Pine",
@@ -621,6 +815,30 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sapphire.json",
       "file": "themes/sapphire.json"
     },
+    "savanna": {
+      "name": "Savanna",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "Elephants under an acacia and giraffes at a waterhole, drawn like a nature poster before a huge low sun. Dark is late dusk, Light is early morning. A herd crosses the horizon while the AI writes, and the calf sprays water when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/savanna.json",
+      "file": "themes/savanna.json"
+    },
+    "silk_garden": {
+      "name": "Silk Garden",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A large piece of hand embroidery on silk: two red-crowned cranes among peonies and chrysanthemums, a plum tree with birds, a garden rock with bamboo, waves and gold clouds. A slow light wanders over the threads. Butterflies move their wings while the AI thinks, and a needle stitches a vine while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/silk_garden.json",
+      "file": "themes/silk_garden.json"
+    },
+    "sky_harbor": {
+      "name": "Sky Harbor",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A small harbor for airships on islands above the clouds, in crisp pixel art. Dark is the last light after sunset, with the town's windows lit; Light is a clear day with red roofs and green meadows. An airship comes in to dock while the AI answers.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sky_harbor.json",
+      "file": "themes/sky_harbor.json"
+    },
     "solar_flare": {
       "name": "Solar Flare",
       "version": "2.0.0",
@@ -644,6 +862,22 @@
       "description": "Bare clay beside a quiet page: pale and dry with iron-brown ink in Light, dark kiln umber with ash-gray text in Dark. Celadon, a gray-green glaze, marks only what is on, linked or picked.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stoneware.json",
       "file": "themes/stoneware.json"
+    },
+    "sun_and_moon": {
+      "name": "Sun and Moon",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A celestial chart come to life: a gold sun with a calm face and a silver crescent moon asleep, engraved line by line, among turning rings, planets, comets and curling clouds. Dark is gold and silver leaf on midnight velvet; Light is a hand-colored engraving on old paper. While the AI answers, the moon opens its eye and a comet circles through the rings.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sun_and_moon.json",
+      "file": "themes/sun_and_moon.json"
+    },
+    "sunflower_field": {
+      "name": "Sunflower Field",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunflower_field.json",
+      "file": "themes/sunflower_field.json"
     },
     "sunroom_76": {
       "name": "Sunroom 76",
@@ -677,6 +911,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_cyanotype.json",
       "file": "themes/the_cyanotype.json"
     },
+    "the_descent": {
+      "name": "The Descent",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A small yellow submarine goes down into the sea as the conversation gets longer: from the sunlit reef past jellyfish and a whale to an old shipwreck and the glowing vents at the bottom. Its searchlight sweeps while the AI thinks, bubbles stream from its propeller while it writes, and a sonar ring goes out when the answer is done. In Light the sea is a bright lagoon.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_descent.json",
+      "file": "themes/the_descent.json"
+    },
     "toxic_nebula_smog_core": {
       "name": "Toxic Nebula",
       "version": "2.0.0",
@@ -684,6 +926,14 @@
       "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json",
       "file": "themes/toxic_nebula_smog_core.json"
+    },
+    "toy_railway": {
+      "name": "Toy Railway",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A model railway on a table, with a steam train that runs round a mountain, over a viaduct and past a little town on a hill. While the AI thinks the barrier goes down, while it writes the train hurries and gains wagons, and when it is done it stops at the station and every window lights up. Dark is night in the playroom, Light the morning.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toy_railway.json",
+      "file": "themes/toy_railway.json"
     },
     "window_light": {
       "name": "Window Light",
@@ -700,6 +950,14 @@
       "description": "The Windows 3.1 Hot Dog Stand colors, ketchup red, mustard yellow and black, with flat drop shadows. Dark is a deep red page with a black sidebar, Light a mustard page.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/windows_hotdog_stand.json",
       "file": "themes/windows_hotdog_stand.json"
+    },
+    "woodblock_bay": {
+      "name": "Woodblock Bay",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "A woodblock print that lives: great curling waves with claws of foam, a far snow-capped mountain, a pine on a rock, boats and plovers. By day on warm cream paper in Light, by moonlight with lanterns in Dark. The plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/woodblock_bay.json",
+      "file": "themes/woodblock_bay.json"
     }
   }
 }

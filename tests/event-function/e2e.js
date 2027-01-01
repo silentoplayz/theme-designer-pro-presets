@@ -15009,7 +15009,7 @@ test('the Themes tab in the website\'s preview works: its picks reach the page\'
     await tap(page, '[data-part="lch"]');
     await slide(page, 'h', 20);
     await shows(page, { hue: 20 });
-    await has(`20 light fireflies #preset=emerald.json&h=20&c=${emerald.light.c}&l=${emerald.light.l}&fx=firefly_meadow.js`);
+    await has(`20 light firefly_meadow.js #preset=emerald.json&h=20&c=${emerald.light.c}&l=${emerald.light.l}&fx=firefly_meadow.js`);
     await page.click('#reset-hue');
     await page.click('#bg-chips [data-bg="none"]');
     await tap(page, '[data-part="themes"]');

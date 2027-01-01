@@ -5,7 +5,9 @@
  */
 
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
+const { fxCategoryOf } = require('./theme-categories');
 
 const CARDS = path.resolve(__dirname, '..', 'docs', 'cards');
 const MODES = ['dark', 'light'];
@@ -29,10 +31,15 @@ function fxCardIn(files, card) {
   return there ? { card: there, strength: Number(there.slice(start.length).replace('.webp', '')) } : null;
 }
 
-/** The hue an animation that follows the theme has on its card: another one for each, and always the same */
-const fxHue = (file) => parseInt(crypto.createHash('sha256').update(file).digest('hex').slice(0, 6), 16) % 360;
+/** Scenes fill the whole screen, so their cards show a larger window. A theme and its animation have the same name */
+const sceneOf = (file) => file.replace(/(_webgl)?\.(js|json)$/, '');
+const isWide = (file) => [sceneOf(file) + '.js', sceneOf(file) + '_webgl.js'].some((f) => fxCategoryOf(f) === 'Scenes');
+
+/** The hue an animation that follows the theme has on its card: another one for each, and always the same.
+ *  A scene has its theme's */
+const fxHue = (file) => isWide(file) ? JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'themes', sceneOf(file) + '.json'), 'utf8')).dark.h : parseInt(crypto.createHash('sha256').update(file).digest('hex').slice(0, 6), 16) % 360;
 
 /** Animations whose scene is arranged around the chat, so that their card needs its place in the middle */
 const isAroundChat = (file) => /^ascii_(dragon|hallows_eve|murmuration|revelation|specter|starry_night|tree_of_life|wallpapers_.+)\.js$|^(living_sky|rose_window_webgl)\.js$/.test(file);
 
-module.exports = { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat };
+module.exports = { CARDS, cardsOf, fxCardOf, fxCardIn, fxHue, isAroundChat, isWide };
