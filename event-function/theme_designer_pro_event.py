@@ -12717,7 +12717,7 @@ const Dialog = (() => {
 
         { id: 'install-all-confirm-modal', sign: '⬇️', title: 'Install All Community Themes?', text: html`<span id="install-all-msg"></span>`, button: 'confirm-install-all-btn', label: 'Install All' },
 
-        { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: 'Dark and Light go back to Open WebUI’s own look, with everything in the tabs switched off. Your gallery stays, and Undo takes it back.', gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
+        { id: 'nuclear-modal', sign: '☢️', title: 'Global Reset?', text: html`Dark and Light go back to Open WebUI’s own look, with everything in the tabs switched off. Your gallery stays, and Undo takes it back.<span id="nuclear-schedule" hidden> Scheduled themes stay, and still go on at their times.</span>`, gap: '20px', button: 'confirm-nuclear-btn', label: 'Wipe', box: ['nuclear-backup-cb', 'Create a backup snapshot'] },
         { id: 'factory-reset-modal', layer: 'z-top', sign: '🚨', title: 'Factory Reset?', text: 'This will permanently WIPE all themes, snapshots, uploaded pictures, and settings. The backup holds the theme in use and your galleries, but not the uploaded pictures or the settings of the Backgrounds tab. This action is irreversible.', gap: '20px', button: 'confirm-factory-reset-btn', label: 'Wipe All', box: ['factory-backup-cb', 'Export a backup before wiping', true] },
         { id: 'reset-modal', sign: '♻️', title: 'Reset Mode?', text: html`Are you sure you want to reset the <b><span id="reset-target-mode"></span></b> mode? All color overrides, locks, custom CSS, and Canvas FX for this mode will be wiped, and the Backgrounds tab goes back to its defaults in every mode.`, gap: '20px', button: 'confirm-reset-btn', label: 'Reset Mode', box: ['reset-backup-cb', 'Create a backup snapshot'] },
 
@@ -15730,6 +15730,7 @@ const Saves = (() => {
             if (failed) failed.over = Others.heldTags(kind);  // an older save landed under the one that failed
         }
         if (save.number === sent && save.round === round) rememberSaved(body.css || save.css, save.state);
+        if (!CONFIG.personal) Schedule.themeSaved();
     }
 
     // ── For a backup ──
@@ -22597,13 +22598,13 @@ const Schedule = (() => {
     const fromField = (text, time = '00:00') => new Date(`${text}T${time}`);
     const weekday = (of) => (of.getDay() + 6) % 7;  // as the server counts: Monday is 0
     const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
     // Friday evening in Berlin is Saturday in Tokyo
     const daysHere = ({ start, days, weekday: there }) => (days || []).map((one) => (one + weekday(date(start)) - there + 7) % 7).sort();
     // The next time of one for every 31st can be the last day of a shorter month.
     // Its first is on the day it is for
     const isEarlier = ({ start, repeat, first }) => ['monthly', 'yearly'].includes(repeat) && Boolean(first)
         && day(date(start), 1).getDate() === 1 && date(first[0]).getDate() > date(start).getDate();
+
     const inWords = (options) => { const format = new Intl.DateTimeFormat([], options); return (of) => format.format(of); };
     const minutes = inWords({ timeStyle: 'short' }), hours = inWords({ hour: 'numeric' });
     const clock = (of) => of.getMinutes() ? minutes(of) : hours(of);  // 6 PM
@@ -22614,9 +22615,9 @@ const Schedule = (() => {
     const isWholeDays = (start, end) => [start, end].every((one) => one - day(one) === 0);
     const listed = (words) => new Intl.ListFormat('en').format(words);
 
-    // "Every year, Oct 25 to Oct 31". One that repeats has no year
     const everyOne = (days) => `Every ${listed(days.map((one) => dayName(one, days.length > 2 ? 'short' : 'long')))}`;
 
+    // "Every year, Oct 25 to Oct 31". One that repeats has no year
     function whenIsIt(one) {
         const { repeat, days } = one, [from, to] = isEarlier(one) ? one.first : [one.start, one.end];
         const start = date(from), end = date(to), whole = isWholeDays(start, end), last = whole ? day(end, -1) : end;
@@ -22626,8 +22627,8 @@ const Schedule = (() => {
             const every = repeat === 'daily' || on.length === 7 ? 'Every day' : everyOne(on);
             return times ? `${every}, ${times}` : every;
         }
-        const whens = {
         if (repeat === 'weekly' && on.length > 1) return `${everyOne(on)}, ${whole ? `for ${more + 1} days` : `${times} ${more > 1 ? `${more} days later` : 'the next day'}`}`;
+        const whens = {
             '': isShort ? [nameOf(start), times] : [whole ? `${nameOf(start)} to ${nameOf(last)}` : `${written(from)} to ${written(to)}`],
             weekly: [`Every week, ${dayName(on[0], 'long')} to ${dayName((on[0] + more) % 7, 'long')}`, times],
             monthly: [`Every month, day ${start.getDate()}${isShort ? '' : ` to ${last.getDate()}`}`, times],
@@ -22834,13 +22835,13 @@ const Schedule = (() => {
         }
     }
 
-    // The days under the drag: from one to the other, or where a theme would be
     // The time that is dragged, of a theme that is on more than once
     function grabbed() {
         const at = number(fromField(grab.from));
         return shownTimes().find(({ id, from, to }) => id && id === grab.entry && from <= at && to >= at);
     }
 
+    // The days under the drag: from one to the other, or where a theme would be
     function picked() {
         const from = fromField(grab.from), to = fromField(grab.to), one = entryOf(grab.entry);
         if (!one) return from < to ? [from, to] : [to, from];
@@ -22871,7 +22872,7 @@ const Schedule = (() => {
         const rank = ({ id, off }) => plan.on?.id === id ? 0 : off ? 2 : 1;
         const rows = [...plan.entries].sort((a, b) => rank(a) - rank(b) || a.start - b.start).map((one) => {
             const isOn = plan.on?.id === one.id, color = colorOf(one), hasBegun = one.start * 1000 <= Date.now();
-            const next = isOn ? `On now, until ${written(one.end)}` : one.off ? 'Off' : hasBegun ? 'Another theme is on instead' : one.repeat ? `Next: ${inHowLong(one.start)}, ${shortDay(date(one.start))}` : `Starts ${inHowLong(one.start)}`;
+            const next = isOn && plan.on.changed ? `The theme was changed since. Scheduled until ${written(one.end)}` : isOn ? `On now, until ${written(one.end)}` : one.off ? 'Off' : hasBegun ? 'Another theme is on instead' : one.repeat ? `Next: ${inHowLong(one.start)}, ${shortDay(date(one.start))}` : `Starts ${inHowLong(one.start)}`;
             return html`<div class="schedule-row${isOn ? ' is-on' : ''}${one.off ? ' is-off' : ''}" data-item="${one.id}"><button type="button" class="plain-button" data-control="edit" data-action="schedule-edit"><i class="schedule-dot"${color ? html` style="--one:${color}"` : ''}></i><b>${one.name}</b><small>${whenIsIt(one)}</small><small${isOn ? html` class="is-now"` : ''}>${next}</small></button><input type="checkbox" class="cb-input" data-control="switch" data-action="schedule-switch" aria-label="${one.name}"></div>`;
         });
         fill($('schedule-list'), html`${rows}<p class="schedule-note">${rows.length
@@ -22905,7 +22906,6 @@ const Schedule = (() => {
     function edit(id, by = 0, one = entryOf(id)) {
         if (!one) return;
         const start = date(one.start), end = date(one.end), whole = isWholeDays(start, end);
-        const moved = (of) => { const to = new Date(of); to.setDate(to.getDate() + by); return to; };
         let first = null;
         if (isEarlier(one)) {  // the day it is for moves, and its next time with it
             const was = date(one.first[0]), months = (start.getFullYear() - was.getFullYear()) * 12 + start.getMonth() - was.getMonth();
@@ -22913,6 +22913,7 @@ const Schedule = (() => {
             const last = new Date(first.getFullYear(), first.getMonth() + months + 1, 0);
             by = number(last) - Math.max(0, last.getDate() - first.getDate()) - number(start);
         }
+        const moved = (of) => { const to = new Date(of); to.setDate(to.getDate() + by); return to; };
         const [startDay, startTime] = inField(moved(start)), [endDay, endTime] = inField(moved(whole ? day(end, -1) : end));
         draft = { id, theme: null, whole, startDay, startTime: whole ? '18:00' : startTime, endDay, endTime: whole ? '18:00' : endTime, repeat: one.repeat, days: one.days?.length ? [...one.days] : [weekday(start)], first: first && inField(first)[0] };
         openForm(moved(start));
@@ -22920,7 +22921,7 @@ const Schedule = (() => {
 
     function openForm(of) {
         const themes = Library.themes.map(({ name }, place) => ({ name: name || `Theme ${place + 1}`, place })).sort((a, b) => a.name.localeCompare(b.name));
-        fill($('schedule-theme'), html`<option value="">${draft.id ? `${entryOf(draft.id).name}, as it is` : themes.length ? 'Choose a theme' : 'Your gallery is empty'}</option>${themes.map(({ name, place }) => html`<option value="${place}">${name}</option>`)}`);
+        fill($('schedule-theme'), html`<option value="">${draft.id ? `${entryOf(draft.id).name}, as saved when scheduled` : themes.length ? 'Choose a theme' : 'Your gallery is empty'}</option>${themes.map(({ name, place }) => html`<option value="${place}">${name}</option>`)}`);
         $('schedule-theme').value = '';
         say('');
         goTo(of);
@@ -22982,8 +22983,8 @@ const Schedule = (() => {
             days: [...$('schedule-on-days').querySelectorAll('input:checked')].map((box) => Number(box.value)),
         });
         if (!draft.days.length) draft.days = before.days;  // the last one stays
-        if (id === 'schedule-start-day' && draft.startDay && before.startDay) {  // the end and the weekday go with it
         if (draft.startDay !== before.startDay || draft.repeat !== before.repeat) draft.first = null;
+        if (id === 'schedule-start-day' && draft.startDay && before.startDay) {  // the end and the weekday go with it
             const from = fromField(before.startDay), to = fromField(draft.startDay);
             if (draft.endDay) draft.endDay = inField(day(fromField(draft.endDay), number(to) - number(from)))[0];
             if (before.days.length === 1 && before.days[0] === weekday(from)) draft.days = [weekday(to)];
@@ -23034,11 +23035,12 @@ const Schedule = (() => {
     // ── The bar above the tabs ──
 
     function showBar() {
+        $('nuclear-schedule').hidden = !plan.entries.length;
         $('tdp-schedule')?.remove();
         const one = plan.entries.find(({ id }) => id === plan.on?.id);
         const [text, buttons] = one ? [
             plan.on.changed
-                ? html`<b>${one.name}</b> is on by schedule until ${written(one.end)}. You changed the theme since, so yours stays after that.`
+                ? html`The theme was changed while <b>${one.name}</b> was on by schedule. The changed one is on now, and it stays when the time is over on ${written(one.end)}.`
                 : html`<b>${one.name}</b> is on by schedule until ${written(one.end)}. Then the theme from before comes back.`,
             html`<button type="button" class="btn" data-action="schedule-open">Schedule</button><button type="button" class="btn" data-action="schedule-end" data-item="${one.id}">End Now</button>`,
         ] : plan.kept ? [
@@ -23078,7 +23080,10 @@ const Schedule = (() => {
         ask();
     }
 
-    return { start };
+    // A theme was saved here. While a scheduled one is on, the bar says whether it still is
+    const themeSaved = () => { if (plan.on) ask(); };
+
+    return { start, themeSaved };
 })();
 """
 

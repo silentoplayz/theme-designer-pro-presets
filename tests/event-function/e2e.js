@@ -1581,6 +1581,27 @@ test('what the form of the schedule says about days of the week, and about two t
   if (entries.find(({ id }) => id === on.id).name !== 'Second') throw new Error('the other one is on');
 }));
 
+test('the schedule says when another theme was chosen meanwhile, what it kept of a theme, and that it stays after a Global Reset', withSchedule(['First', 'Other'], async ({ admin, designer }) => {
+  await designer.click('#nuclear-btn');
+  if (await designer.isVisible('#nuclear-schedule')) throw new Error('Global Reset speaks of scheduled themes without any');
+  await designer.keyboard.press('Escape');
+  await changePlan(admin, entry('First', 20, { start: seconds(-60), end: seconds(3600) }));
+  const bar = () => designer.textContent('#tdp-schedule').catch(() => 'no bar');
+  await waitFor('the bar', async () => /First is on by schedule/.test(await bar()) || await bar(), 20000);
+  await pause(2500);
+  await designer.click('#schedule-btn');
+  await designer.click('.schedule-row button');
+  const kept = await designer.textContent('#schedule-theme option');
+  if (kept !== 'First, as saved when scheduled') throw new Error('the theme it has is called ' + kept);
+  await designer.keyboard.press('Escape');
+  await designer.keyboard.press('Escape');
+  await designer.click('#snapshot-list .preset-btn[data-index="1"]');
+  await designer.click('#confirm-sync-btn');
+  await waitFor('the bar about the change', async () => /was changed while First was on by schedule/.test(await bar()) || await bar());
+  await designer.click('#nuclear-btn');
+  if (!await designer.isVisible('#nuclear-schedule')) throw new Error('Global Reset says nothing of the scheduled theme');
+}));
+
 test('a page that was hidden when the function came back on wears the theme again once it is shown', async ({ admin, user }) => {
   const toggle = () => api('POST', `/api/v1/functions/id/${FUNCTION_ID}/toggle`, undefined, admin);
   await saveTheme(admin, markerTheme('instance'));
