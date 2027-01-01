@@ -1535,7 +1535,7 @@ test('a theme for every 31st keeps its day when it is changed or dragged while a
   const month = bar.toISOString().slice(0, 7);
   for (let turns = 0; turns < 3 && !(await designer.locator(`.schedule-cell:not(.is-other)[data-item="${month}-15"]`).count()); turns++) await designer.click('[data-action="schedule-turn"][data-item="1"]');
   // It is drawn anew with the answer for that month
-  const center = async (day) => { const box = await designer.locator(`.schedule-cell[data-item="${month}-${day}"]`).boundingBox(); return [box.x + 20, box.y + 36]; };
+  const center = async (day) => { let box; await waitFor('its place', async () => (box = await designer.locator(`.schedule-cell[data-item="${month}-${day}"]`).boundingBox()) ? true : 'none'); return [box.x + 20, box.y + 36]; };
   const drag = async (from, to) => {
     await waitFor('the theme on its day', async () => await designer.evaluate(([x, y]) => Boolean(document.elementFromPoint(x, y)?.closest('[data-entry]')), await center(from)) || 'not there');
     await designer.mouse.move(...await center(from));
