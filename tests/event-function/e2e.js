@@ -14988,13 +14988,16 @@ test('the Themes tab in the website\'s preview works: its picks reach the page\'
     await mock(page);
     // The page starts with a theme on
     await page.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    // The preview stands up as it is scrolled to, and a click in that very moment goes beside the button
+    await page.locator('#reset-hue').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
     await page.click('#reset-hue');
     await page.click('#show-themes');
     await shows(page, { part: 'themes', mode: 'dark', picked: '' });
-    await inMock(page, 'the list scrolled to 300', () => { const list = document.querySelector('.td-body'); if (list) list.scrollTop = 300; return list?.scrollTop === 300 || String(list?.scrollHeight); });
+    await inMock(page, 'the list scrolled to 120', () => { const list = document.querySelector('.td-body'); if (list) list.scrollTop = 120; return list?.scrollTop === 120 || String(list?.scrollHeight); });
     await tap(page, '[data-file="emerald.json"]');
     await shows(page, { picked: 'emerald.json', hue: emerald.dark.h });
-    await inMock(page, 'the list where it was, at 300', () => { const top = document.querySelector('.td-body')?.scrollTop; return Math.abs(top - 300) <= 2 || String(top); });
+    await inMock(page, 'the list where it was, at 120', () => { const top = document.querySelector('.td-body')?.scrollTop; return Math.abs(top - 120) <= 2 || String(top); });
     const controls = () => page.evaluate(() => [document.getElementById('hue').value, document.querySelector('#mode-seg [aria-pressed="true"]').dataset.mode, document.querySelector('#bg-chips [aria-pressed="true"]')?.dataset.bg || '', document.getElementById('to-studio').hash].join(' '));
     const has = async (want) => waitFor('the page\'s controls', async () => { const got = await controls(); return got === want || `${got}, not ${want}`; });
     await has(`${emerald.dark.h} dark  #preset=emerald.json`);
