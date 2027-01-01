@@ -128,7 +128,8 @@ async function setUp(browser, base, size) {
         console.log('  ok    ' + test.name);
       } catch (e) {
         failed++;
-        console.log(`  FAIL  ${test.name}\n        ${e.message.split('\n')[0]}`);
+        // VERBOSE=1 also says what a click waited for
+        console.log(`  FAIL  ${test.name}\n        ${process.env.VERBOSE ? e.stack.split('\n').slice(0, 24).join('\n        ') : e.message.split('\n')[0]}`);
       }
       if (t) await t.context.close();
     }
