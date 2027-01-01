@@ -46,6 +46,10 @@ module.exports = {
     await p.waitForSelector('#demo-viewport iframe');
     const frame = await t.mock();
     const look = async () => [await frame.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-base-900')), await p.locator('[data-step="900"]').evaluate((e) => e.style.background), await p.textContent('#lightness-out')];
+    // It begins with a theme on, which has a lightness of its own
+    await p.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    await p.click('#reset-hue');
+    await t.until('no theme', async () => (await look())[2] === '20%' || String(await look()));
     const before = await look();
     await p.locator('#lightness').fill('60');
     await t.until('the preview', async () => (await look())[0] !== before[0] || 'the same');
@@ -87,11 +91,11 @@ module.exports = {
   async 'every reload shows other animations, gradients, themes and colors, and what is shown leads where it says'(t) {
     const p = t.page, home = new URL('../', p.url()).href;
     const look = async () => {
-      await p.waitForSelector('#theme-picks .card');
+      await p.waitForSelector('#wall-rows .wear');
       return p.evaluate(() => {
         const files = (at) => [...document.querySelectorAll(at)].map((a) => decodeURIComponent(a.href.split('p=')[1])), text = (id) => document.getElementById(id).textContent;
         return {
-          fx: files('#fx-grid .fx-name'), gradients: files('#grad-strip a'), themes: files('#theme-picks .card'),
+          fx: files('#fx-grid .fx-name'), gradients: files('#grad-strip a'), themes: [...document.querySelectorAll('#wall-rows .wall-row:first-child .wear')].slice(0, 4).map((b) => b.dataset.theme), all: new Set([...document.querySelectorAll('#wall-rows .wear')].map((b) => b.dataset.theme)).size,
           asked: [text('asked'), text('answered'), text('asked-name')], swatches: document.querySelector('#moss i').style.background,
           personal: document.querySelector('#layers .layer:last-child .thumb').innerHTML,
         };
@@ -104,16 +108,56 @@ module.exports = {
       await p.reload();
       const now = await look();
       t.is('how many', [now.fx.length, now.gradients.length, now.themes.length].concat(new Set(['fx', 'gradients', 'themes'].flatMap((kind) => now[kind].map((file) => `${kind}/${file}`))).size), [6, 12, 4, 22]);
-      for (const kind of ['fx', 'themes']) t.is(`${kind} that were there before`, now[kind].filter((x) => before[kind].includes(x)), []);
+      for (const kind of ['fx']) t.is(`${kind} that were there before`, now[kind].filter((x) => before[kind].includes(x)), []);
       const again = now.gradients.filter((x) => before.gradients.includes(x)).length, all = catalog.gradients.length;
       if (again > Math.max(0, 24 - all)) throw new Error(`${again} gradients were there before`);
       for (const one of ['asked', 'swatches', 'personal']) if (String(now[one]) === String(before[one])) throw new Error(`${one} is the same: ${now[one]}`);
-      t.is('categories', new Set(now.themes.map((f) => catalog.themes.find((x) => x.file === f).category)).size, 4);
+      t.is('themes on the wall', now.all, catalog.themes.length);
+      if (String(now.themes) === String(before.themes)) throw new Error('the wall begins with the same themes');
       const ascii = now.fx.filter((f) => /ascii/i.test(catalog.canvasFx.find((x) => x.file === f).name));
       if (ascii.length > 1) throw new Error('more than one ASCII animation: ' + ascii);
       words.add(now.asked[0]);
       before = now;
     }
     if (words.size < 3) throw new Error('only ' + [...words]);
+  },
+  async 'the page puts a theme on: its colors, its accent, the preview and what is behind it, and the other pages and the next visit have it too'(t) {
+    const p = t.page, home = new URL('../', p.url()).href;
+    const at = () => p.evaluate(() => ({ h: window.TDPSite.get().h, ah: Math.round(Number(document.documentElement.style.getPropertyValue('--ah'))), now: document.getElementById('rail-now').textContent, on: [...new Set([...document.querySelectorAll('.wear[aria-pressed="true"]')].map((b) => b.dataset.theme))], layers: document.querySelectorAll('.world-layer').length, runs: !!document.querySelector('.world-layer iframe') }));
+    await p.goto(home);
+    await p.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
+    await t.until('Aurora', async () => { const now = await at(); return now.h === 212 && now.on.join() === 'ascii_wallpapers_aurora.json' && now.layers === 1 && now.runs && now.now === 'Now on: Aurora' || JSON.stringify(now); });
+    const { ah } = await at();
+    if (ah < 140 || ah > 170) throw new Error('the accent is not the theme\'s green: ' + ah);
+    const frame = await t.mock();
+    await t.until('the preview', async () => (await frame.evaluate(() => document.getElementById('theme-customCss')?.textContent.length || 0)) > 100 || 'not yet');
+
+    // The sliders take over from its accent
+    await p.locator('#hue').fill('30');
+    await t.until('the slider', async () => { const now = await at(); return now.h === 30 && now.ah === 30 || JSON.stringify(now); });
+
+    // One on the wall, with the keyboard
+    await p.locator('#wall-rows .wear[tabindex="0"]').focus();
+    await p.keyboard.press('ArrowRight');
+    await p.waitForTimeout(300);
+    const [file, seen, stops] = await p.evaluate(() => { const b = document.activeElement, { left, right, top, bottom } = b.getBoundingClientRect(); return [b.dataset.theme, left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight, document.querySelectorAll('#wall-rows .wear[tabindex="0"]').length]; });
+    t.is('the theme with the focus can be seen, and is the only stop', [seen, stops], [true, 1]);
+    await p.keyboard.press('Enter');
+    await t.until('the one from the wall', async () => (await at()).on.join() === file || JSON.stringify(await at()));
+    const put = await at();
+    await p.goto(home + 'gallery/');
+    t.is('the Gallery\'s hue and accent', await p.evaluate(() => ['--h', '--ah'].map((v) => Math.round(Number(document.documentElement.style.getPropertyValue(v))))), [Math.round(put.h), put.ah]);
+    await p.goto(home);
+    await t.until('the next visit', async () => (await at()).on.join() === file || JSON.stringify(await at()));
+    await p.click('#reset-hue');
+    await t.until('Reset', async () => { const now = await at(); return now.h === 265 && now.ah === 265 && !now.on.length && !now.layers || JSON.stringify(now); });
+
+    // Paused, nothing moves behind the page or on the wall
+    await p.evaluate(() => document.querySelector('[data-motion]').click());
+    await p.click('[data-theme="ascii_wallpapers_aurora.json"]');
+    await t.until('Aurora without its animation', async () => { const now = await at(); return now.on.join() === 'ascii_wallpapers_aurora.json' && !now.runs || JSON.stringify(now); });
+    await p.evaluate(() => document.querySelector('[data-motion]').click());
+    await t.until('its animation again', async () => (await at()).runs || 'not yet');
   },
 };

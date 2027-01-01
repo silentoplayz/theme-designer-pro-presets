@@ -5,6 +5,7 @@
   const E = window.TDPEngine;
   const UI = window.TDPUI;
   const Surfaces = window.TDPSurfaces;
+  const World = window.TDPWorld;
   const G = window.TDPGradient;
   const $ = (id) => document.getElementById(id);
 
@@ -47,7 +48,7 @@
     c: palette.c,
     l: 20,
     mode: 'dark',
-    bg: BACKGROUNDS.find((b) => b.id === (UI.reducedMotion.matches ? 'none' : 'fireflies')),
+    bg: BACKGROUNDS.find((b) => b.id === 'none'),
     // A gallery theme picked in the preview's own Themes tab: { file, modes },
     // and whether its palette has been changed since
     theme: null,
@@ -64,6 +65,8 @@
   let mountToken = 0;
   let onScreen = true;
   const viewport = $('demo-viewport');
+  const world = World.create($('world'), document.querySelectorAll('[data-world]'));
+  let from = null;  // where the last click was, for the next theme to spread from
   const stage = UI.mockStage(viewport, $('demo-msg'), 'A mock Open WebUI in the colors and background chosen below', {
     designer: {
       catalog: () => catalog,
@@ -161,6 +164,30 @@
       transparent: false,
     });
     if (failed) stage.loadFailed();
+    wear(canvasScript, gradient);
+  }
+
+  // The page itself wears what the preview does. It is always dark, so in Light it takes the theme's Dark
+  function wear(script, gradient) {
+    const dark = state.theme && state.theme.modes.dark, isOwn = state.bg === OWN || state.bg.own;
+    if (state.mode === 'light' && isOwn && dark) {
+      script = dark.canvasEnabled && (dark.canvasScript || '').trim() ? dark.canvasScript : null;
+      gradient = dark.gradientEnabled ? E.gradientLayers(dark, false) : null;
+    }
+    const item = state.theme && findItem('themes', state.theme.file), fx = state.bg.fx && findItem('canvasFx', state.bg.fx);
+    if (!script && !gradient) world.hide();
+    else world.show({ ...worldColors(), script, gradient, key: JSON.stringify([script, gradient]), picture: fx ? fx.card && 'cards/' + fx.card : isOwn && item && item.modes.dark && item.modes.dark.card ? 'cards/' + item.modes.dark.card : '' }, from);
+    from = null;
+    showWorn();
+  }
+  function worldColors() {
+    const colors = { ...mode(), h: state.h, c: state.c, l: state.mode === 'light' ? 20 : state.l };
+    return { mode: colors, vars: E.themeVars(colors, 'dark') };
+  }
+  // The hue of the theme's own accent, until somebody moves the sliders
+  function accentHue() {
+    const m = state.theme && !state.tuned && (state.theme.modes.dark || ownMode());
+    return m ? World.hueOf(m.accent) : null;
   }
 
   function unmount() {
@@ -169,6 +196,7 @@
 
   function pushVars() {
     stage.pushVars(E.themeVars(mode(), state.mode));
+    world.recolor(worldColors());
   }
 
   // Stop the animation while the demo is off screen
@@ -253,7 +281,7 @@
   function showPalette(persist) {
     syncControls();
     updateStudioLink();
-    window.TDPSite.set({ h: state.h, c: state.c }, persist);
+    window.TDPSite.set({ h: state.h, c: state.c, a: accentHue() }, persist);
     pushVars();
   }
 
@@ -268,6 +296,7 @@
   chroma.addEventListener('change', () => onPalette(true));
 
   $('reset-hue').addEventListener('click', () => {
+    keepWorn('');
     const had = state.theme || state.surfaces;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
@@ -297,18 +326,18 @@
   // ---- Picked in the preview's Themes tab ----
 
   // A theme has a palette for each mode, until one of its sliders is moved
-  function takeThemePalette() {
+  function takeThemePalette(persist = false) {
     const m = ownMode();
     if (!m || state.tuned) return;
     for (const [key, max, or] of [['h', 360, 250], ['c', 150, 0], ['l', 100, 20]]) {
       const v = Number(m[key]);
       state[key] = m[key] != null && isFinite(v) ? Math.max(0, Math.min(max, v)) : or;
     }
-    showPalette(false);
+    showPalette(persist);
   }
 
   let themeToken = 0;
-  async function pickTheme(item) {
+  async function pickTheme(item, persist = false) {
     const token = ++themeToken;
     let modes;
     try {
@@ -322,9 +351,9 @@
     state.tuned = false;
     state.surfaces = state.look = null;
     state.bg = OWN;
-    takeThemePalette();
+    takeThemePalette(persist);
     syncChips();
-    mount();
+    await mount();
   }
 
   function setBackground(bg) {
@@ -506,23 +535,132 @@
     ).join('');
   }
 
-  function renderThemePicks() {
-    // Each from another category
-    const picks = pick('themes', catalog.themes || [], 4, (x) => x.file, (x, others) => !others.some((o) => o.category === x.category));
-    $('theme-picks').innerHTML = picks.map((t) => {
-      const modes = UI.presentModes(t.modes);
-      const first = modes[0] || 'dark';
-      const feats = UI.themeFeatures(t.modes).slice(0, 3);
-      return `<a class="card" href="${galleryLink('themes', t.file)}">
-        <div class="thumb">${UI.miniHTML(t.modes[first], first)}</div>
-        <div class="card-body">
-          <div class="card-title">${UI.esc(t.name)}</div>
-          ${t.description ? `<div class="card-desc">${UI.esc(t.description)}</div>` : ''}
-          <div class="card-meta">${feats.map((f) => `<span class="badge">${UI.esc(f)}</span>`).join('')}</div>
-        </div>
-      </a>`;
-    }).join('');
+  // ---- The page puts themes on ----
+
+  const WORN = 'tdp-home-theme';
+  function keepWorn(file) { try { if (file) localStorage.setItem(WORN, file); else localStorage.removeItem(WORN); } catch (e) {} }
+  const shortName = (t) => t.name.replace(/^ASCII | \(.*\)$/g, '');
+  const darkCard = (t) => { const m = t.modes.dark || t.modes.light; return m && m.card ? 'cards/' + m.card : ''; };
+  const wearHTML = (t, tab) => `<button type="button" class="wear" data-theme="${UI.esc(t.file)}" aria-pressed="false"${tab ? '' : ' tabindex="-1"'}><img src="${UI.esc(darkCard(t))}" alt="" width="720" height="450" decoding="async"${tab ? '' : ' loading="lazy"'}><span>${UI.esc(shortName(t))}</span></button>`;
+
+  const isNewYear = () => { const d = new Date(), day = (d.getMonth() + 1) * 100 + d.getDate(); return day >= 1228 || day <= 102; };
+  const RAIL = ['ascii_wallpapers_retro_sunset', 'ascii_wallpapers_ember_dunes', 'ascii_wallpapers_aurora', 'ascii_wallpapers_lava_lamp', 'ascii_starry_night', 'ascii_wallpapers_koi_pond', 'synthwave_1984', 'ascii_wallpapers_honu_lagoon'];
+
+  async function putOn(button, file) {
+    const item = findItem('themes', file);
+    if (!item) return;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const at = { x: left + width / 2, y: top + height / 2 };
+    button.classList.add('is-busy');
+    from = at;
+    await pickTheme(item, true).catch(() => {});
+    button.classList.remove('is-busy');
+    if (state.theme && state.theme.file === file) keepWorn(file);
+    else if (!state.theme) UI.showToast('The theme couldn\'t be loaded. Try it again.', true);
   }
+
+  function showWorn() {
+    const file = state.theme ? state.theme.file : '', item = file && findItem('themes', file);
+    document.querySelectorAll('.wear[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === file)));
+    $('rail-now').textContent = item ? `Now on: ${shortName(item)}` : '';
+  }
+
+  function renderRail() {
+    const files = (isNewYear() ? ['new_years_eve', ...RAIL.slice(0, -1)] : RAIL).map((f) => f + '.json').filter((f) => findItem('themes', f));
+    $('rail-list').innerHTML = files.map((f) => wearHTML(findItem('themes', f), true)).join('') +
+      '<button type="button" class="wear wear-any" id="wear-any"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h3.5a5 5 0 0 0 4-2l5-8a5 5 0 0 1 4-2H22M18 2l4 4-4 4M2 6h3.5a5 5 0 0 1 4 2M14.5 16a5 5 0 0 0 4 2H22M18 14l4 4-4 4"/></svg>Surprise me</button>';
+    $('rail').hidden = false;
+    $('rail-list').addEventListener('click', (e) => {
+      const b = e.target.closest('.wear');
+      if (!b) return;
+      const moving = catalog.themes.filter((t) => t.modes.dark && t.modes.dark.hasFX && t.modes.dark.card && t.file !== (state.theme && state.theme.file));
+      putOn(b, b.dataset.theme || pick('surprise', moving, 1, (x) => x.file)[0].file);
+    });
+    return files[0];
+  }
+
+  const VIVID = /^(ascii_(wallpapers_(?!digital|night|spiral)|big|hallows|murmur|revel|starry|tree|wonder)|koi_pond|windows_|synthwave|pink_hues|salt_flat|parallax|iridescent|terraces|sunroom|the_cyan|molten)/;
+  // Three rows that go by, each in another direction than the one above. One stop for the keyboard:
+  // the arrows go on from theme to theme, and the wall brings each into view
+  function renderWall() {
+    // The colorful pictures are spread evenly among the dark ones
+    const [vivid, calm] = [true, false].map((is) => pick(is ? 'wallVivid' : 'wallCalm', catalog.themes.filter((t) => darkCard(t) && VIVID.test(t.file) === is), catalog.themes.length, (x) => x.file));
+    const all = [...vivid.map((t, i) => [(i + 0.5) / vivid.length, t]), ...calm.map((t, i) => [(i + 0.5) / calm.length, t])].sort((a, b) => a[0] - b[0]).map(([, t]) => t);
+    const wall = $('wall-rows'), each = Math.ceil(all.length / 3);
+    wall.innerHTML = `<div class="wall-tilt">${[0, 1, 2].map((i) => {
+      // Every theme is there twice, so that a row can go round. The keyboard gets the one that has others on both sides
+      const tiles = all.slice(i * each, (i + 1) * each).map((t) => wearHTML(t, false)), again = (html) => html.replace('<button ', '<button data-again aria-hidden="true" ');
+      const second = (k) => k < tiles.length / 2;
+      return `<div class="wall-row">${tiles.map((html, k) => (second(k) ? again(html) : html)).join('')}${tiles.map((html, k) => (second(k) ? html : again(html))).join('')}</div>`;
+    }).join('')}</div>`;
+    const tiles = all.map((t) => wall.querySelector(`.wear[data-theme="${t.file}"]:not([data-again])`));
+    tiles[0].tabIndex = 0;
+    // `at` is how far a row has gone, in pixels. After half of it, it begins again with the same themes
+    const rows = [...wall.querySelectorAll('.wall-row')].map((row, i) => ({ row, at: 0, way: i % 2 ? -1 : 1, speed: 0, half: 1 }));
+    const place = (r) => { r.row.style.transform = `translateX(${-r.at.toFixed(2)}px)`; };
+    const measure = () => rows.forEach((r) => { const half = (r.row.scrollWidth + 16) / 2; r.at *= half / r.half; r.half = half; place(r); });
+    new ResizeObserver(measure).observe(wall);
+
+    let over = false, seen = false, last = 0, going = false, slow = 0;
+    const wanted = () => (seen && !over && slow < 40 && !wall.contains(document.activeElement) && !UI.reducedMotion.matches ? 1 : 0);
+    // It slows down under the pointer rather than stopping dead
+    function glide(t) {
+      // On a computer that can't keep up, the wall stands still
+      slow = Math.max(0, slow + (t - last > 45 ? 1 : -0.5));
+      const aim = wanted(), dt = Math.min(50, t - last || 16);
+      last = t;
+      let busy = false;
+      for (const r of rows) {
+        r.speed += (aim - r.speed) * Math.min(1, dt / 180);
+        if (Math.abs(aim - r.speed) < 0.01) r.speed = aim;
+        if (r.speed) { r.at = (r.at + r.way * r.speed * dt * 0.034 + 2 * r.half) % r.half; place(r); }
+        busy = busy || r.speed > 0;
+      }
+      going = busy || aim > 0;
+      if (going) requestAnimationFrame(glide);
+    }
+    const go = () => { if (!going) { going = true; last = performance.now(); requestAnimationFrame(glide); } };
+    wall.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') over = true; });
+    wall.addEventListener('pointerleave', () => { over = false; go(); });
+    wall.addEventListener('focusout', () => setTimeout(go));
+    document.addEventListener('tdp-still', go);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(wall);
+
+    function bring(tile) {
+      const r = rows.find((x) => x.row.contains(tile));
+      r.speed = 0;
+      r.at = tile.offsetLeft + tile.offsetWidth / 2 - wall.clientWidth / 2;
+      place(r);
+      wall.scrollLeft = 0;
+      wall.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+    wall.addEventListener('keydown', (e) => {
+      const at = tiles.indexOf(e.target), to = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + each, ArrowUp: at - each, Home: 0, End: tiles.length - 1 }[e.key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      const tile = tiles[(to + tiles.length) % tiles.length];
+      tiles[at].tabIndex = -1;
+      tile.tabIndex = 0;
+      bring(tile);
+      tile.focus({ preventScroll: true });
+    });
+    wall.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && tiles.includes(e.target)) bring(e.target); });
+    wall.addEventListener('click', (e) => {
+      const b = e.target.closest('.wear');
+      if (b) putOn(b, b.dataset.theme);
+    });
+  }
+
+  // The preview stands up as it comes into view
+  const shell = document.querySelector('.demo .window');
+  let tilting = false;
+  function tilt() {
+    tilting = false;
+    const t = UI.reducedMotion.matches || innerWidth < 760 ? 0 : Math.max(0, Math.min(1, (shell.parentElement.getBoundingClientRect().top - innerHeight * 0.18) / (innerHeight * 0.7)));
+    shell.style.transform = t > 0.001 ? `perspective(1800px) rotateX(${(t * 24).toFixed(2)}deg) scale(${(1 - t * 0.07).toFixed(4)})` : '';
+  }
+  window.addEventListener('scroll', () => { if (!tilting) { tilting = true; requestAnimationFrame(tilt); } }, { passive: true });
+  tilt();
 
   UI.loadCatalog()
     .then((c) => {
@@ -530,8 +668,13 @@
       stage.designerChanged();
       renderFx();
       renderGradients();
-      renderThemePicks();
-      mount();
+      const first = renderRail();
+      renderWall();
+      let worn = '';
+      try { worn = localStorage.getItem(WORN) || ''; } catch (e) {}
+      const item = findItem('themes', worn) || findItem('themes', first);
+      if (item && !UI.reducedMotion.matches) pickTheme(item, !!worn);
+      else mount();
     })
     .catch(() => {
       catalog = {};

@@ -317,7 +317,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     worker.onerror = function (e) { say('Script error: ' + (e.message || 'the animation failed to run.')); };
     canvas.width = innerWidth; canvas.height = innerHeight;
     var off = canvas.transferControlToOffscreen();
-    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
+    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: (scene && scene.column) || theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
     if (theme) post({ type: 'context', messages: 24, chars: 240000, estimatedTokens: 60000 });
     // On a card one reply follows the other: it writes, rests and thinks
     if (theme && ${reactsToAI(scriptText)}) (function reply(at) {

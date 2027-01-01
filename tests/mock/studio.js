@@ -284,6 +284,8 @@ module.exports = {
   async 'accents picked on the home page go along to the Studio, and its sliders turn a palette that is off back on'(t) {
     await t.page.goto(new URL('../', t.page.url()).href);
     const inMock = async (run) => (await t.mock()).evaluate(run);
+    await t.page.waitForSelector('#rail-list .wear[aria-pressed="true"]');
+    await t.page.click('#reset-hue');  // the theme it begins with has accents
     await t.mock();
     await t.page.click('#show-themes');
     await t.until('the tab', () => inMock(() => Boolean(document.querySelector('[data-part="lch"]')) || 'not there'));

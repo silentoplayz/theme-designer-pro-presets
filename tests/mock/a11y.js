@@ -5,7 +5,7 @@ const go = async (t, page) => {
   if (/^gallery/.test(page)) await t.page.locator('#grid .card').first().waitFor();
   if (/^docs/.test(page)) await t.page.locator('#doc-content h2').first().waitFor();
   if (page === 'studio/') { await t.page.waitForFunction(() => document.querySelectorAll('#preset option').length > 5); await t.mock(); }
-  if (page === '') await t.page.locator('#theme-picks .card').first().waitFor();
+  if (page === '') await t.page.locator('#wall-rows .wear').first().waitFor();
 };
 const active = (t) => t.page.evaluate(() => { const e = document.activeElement; return e.id || e.getAttribute('aria-label') || e.textContent.trim(); });
 const PAGES = ['', 'gallery/', 'studio/', 'docs/'];
