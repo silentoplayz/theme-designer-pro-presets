@@ -14,6 +14,7 @@ Your themes, gallery and settings stay as they are. Paste the new file over the 
 - **Scheduled themes may overlap.** The rarer one goes on, so a holiday wins over a theme for every evening. Until now the second one was refused.
 - **Another theme for a scheduled one:** click it and choose it, also to take a newer version from your gallery. Before, you had to remove it and add it again.
 - **After a theme from a chat, open pages follow the next change at once.** For up to half a minute they could go on showing that theme.
+- **The Docs say that neutral themes are allowed,** like a Christmas theme, as long as Open WebUI's name and logo stay as they are. Under every section there is now a link to support my work.
 
 ## 1.32.0 (2026-12-31)
 

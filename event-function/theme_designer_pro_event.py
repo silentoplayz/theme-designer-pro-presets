@@ -9256,6 +9256,8 @@ body.light-mode .docs-modal-close-btn:hover { background: var(--accent-fill); co
 .docs-entry:hover { background: color-mix(in srgb, var(--text-main) 7%, transparent); color: var(--text-main); }
 .docs-entry[aria-current="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text-main); font-weight: 700; }
 .docs-container { overflow-y: auto; padding: 22px 14px 40px 0; }
+.docs-support { margin: 28px 0 0; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; line-height: 1.55; }
+.docs-support a { color: var(--accent-text); text-decoration: underline; }
 @media (min-width: 1000px) {
     .docs-container > :is(.doc-accordion, #docs-first-steps):not(.is-current) { display: none; }
     /* The one that is read has no other to make room for, so its name is a plain heading */
@@ -9281,6 +9283,7 @@ body.light-mode .docs-modal-close-btn:hover { background: var(--accent-fill); co
     .docs-side { padding-top: 14px; border-right: none; }
     .docs-search-wrap { margin: 0; }
     .docs-container { flex: 1; min-height: 0; padding-right: 0; }
+    .docs-support { margin-top: 0; border-top: none; }
 }
 
 /* Sections, and sections inside them */
@@ -12462,14 +12465,14 @@ location.reload();</code></pre>
                     <li><b>An enterprise license</b> that expressly permits your changes. Having one isn&rsquo;t enough if it doesn&rsquo;t name them.</li>
                 </ul>
                 <h4>What a Theme May Change</h4>
-                <p>The license itself doesn&rsquo;t mention colors. The right column follows <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a>, as of December 2026. The guide can change, and the license is what counts.</p>
+                <p>The license itself doesn&rsquo;t mention colors, and <a href="https://docs.openwebui.com/license" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Open WebUI&rsquo;s guide to it</a> only rules out changing them to your own branding. The right column follows both, as of December 2026. The guide can change, and the license is what counts.</p>
                 <div class="doc-table-wrap doc-compare">
                     <table class="doc-table">
                         <thead><tr><th>Change</th><th>With one of the three</th><th>Without any of them</th></tr></thead>
                         <tbody>
                             <tr><td><b>Keep every Open WebUI name and logo as it is</b></td><td class="doc-good">✓ Allowed</td><td class="doc-good">✓ Allowed</td></tr>
                             <tr><td><b>Set chat backgrounds and model icons in Open WebUI&rsquo;s own settings</b></td><td class="doc-good">✓ Allowed</td><td class="doc-good">✓ Allowed</td></tr>
-                            <tr><td><b>Use colors that stand for no organization</b></td><td class="doc-good">✓ Allowed</td><td>The guide doesn&rsquo;t say. Ask Open WebUI if you aren&rsquo;t sure</td></tr>
+                            <tr><td><b>Use a theme that stands for no organization, like a Christmas theme</b></td><td class="doc-good">✓ Allowed</td><td class="doc-good">✓ Allowed, as long as Open WebUI&rsquo;s name and logo stay as they are</td></tr>
                             <tr><td><b>Use your organization&rsquo;s color scheme</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed</td></tr>
                             <tr><td><b>Add your organization&rsquo;s name or logo, or &ldquo;Managed by &hellip;&rdquo;, however small</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed, even beside Open WebUI&rsquo;s own</td></tr>
                             <tr><td><b>Hide, cover, shrink, move, recolor or replace Open WebUI&rsquo;s name or logo</b></td><td class="doc-good">✓ Allowed</td><td class="doc-bad">✗ Not allowed</td></tr>
@@ -12500,6 +12503,8 @@ location.reload();</code></pre>
                 </ul>
             </div>
         </details>
+        <!-- After every section -->
+        <p class="docs-support">I make Theme Designer Pro in my spare time, and it&rsquo;s free for everyone. If it makes your Open WebUI nicer to look at, you can <a href="https://buymeacoffee.com/iamg30" target="_blank" rel="noopener noreferrer">buy me a coffee</a>. ☕</p>
     </div>
     </div>
 </div>
