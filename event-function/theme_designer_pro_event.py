@@ -23492,6 +23492,13 @@ const Tabs = (() => {
         if (modeButton(mode) && Theme.selected !== mode) press(mode);
     }
 
+    // A low window scrolls as a whole, a higher one inside itself. When a phone's
+    // keyboard changes which, the place is lost, and the field typed in goes out of sight
+    const isLow = matchMedia('(max-height: 500px)');
+    function keepField() {
+        if (document.activeElement.matches('input, textarea')) document.activeElement.scrollIntoView({ block: 'center' });
+    }
+
     // ── The Docs ──
 
     // In a wide window one section is read at a time, picked in the list beside
@@ -23607,6 +23614,7 @@ const Tabs = (() => {
 
         for (const button of document.querySelectorAll('.mode-btn')) button.addEventListener('click', onMode);
         $('global-mode-toggle').addEventListener('keydown', onModeKey);
+        isLow.addEventListener('change', keepField);
         // The sections of the tabs, for whoever goes from heading to heading
         for (const title of document.querySelectorAll('.tab-content .section-title')) {
             const words = title.querySelector(':scope > div:first-child:not([class])') ?? title;

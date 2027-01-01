@@ -15641,6 +15641,23 @@ testInChrome('on a phone a card\'s buttons are large enough and apart, and the t
   });
 });
 
+test('when a phone\'s keyboard makes the window low, the field typed in stays in sight, and when it goes too', async ({ admin }) => {
+  await onPhone(admin, {}, async (page) => {
+    await page.tap('#tab-btn-lch');
+    await page.evaluate(() => document.getElementById('manual-overrides-editor').scrollIntoView({ block: 'center' }));
+    await page.tap('#manual-overrides-editor');
+    for (const height of [480, 844]) {
+      await page.setViewportSize({ width: 390, height });
+      await settle(600);
+      const at = await page.$eval('#manual-overrides-editor', (field) => {
+        const { left, top, width, height } = field.getBoundingClientRect(), y = (Math.max(top, 0) + Math.min(top + height, innerHeight)) / 2;
+        return { top, height, focused: field === document.activeElement, seen: document.elementFromPoint(left + width / 2, y) === field };
+      });
+      if (!at.focused || !at.seen) throw new Error(`at ${height}: ${JSON.stringify(at)}`);
+    }
+  });
+});
+
 const focusedId = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.tagName);
 const expectFocus = (page, what, id) => waitFor(what, async () => await focusedId(page) === id || focusedId(page), 4000);
 const expectSaid = (page, what, text) => waitFor(what, async () => await page.textContent('#said') === text || page.textContent('#said'), 4000);
