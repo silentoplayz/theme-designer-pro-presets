@@ -28,12 +28,12 @@ module.exports = {
     t.is('what it says', await says(t), ['Links, switches, Send', 'Selected items', 'Marked text, quotes, lists']);
     await set(t, 0, '#0044ff');
     await t.until('at once in another color', async () => { const got = (await look()).link; return got === 'rgb(0, 68, 255)' || got; });
-    // Another frame starts with it, and so does the mode it is linked with
+    // So does the mode it is linked with
     frame = await t.mode('light');
     t.is('in Light', await frame.evaluate(() => document.documentElement.hasAttribute('data-accents')), true);
-    await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="lch"]').click(); });
-    t.is('the tab in the mock', [await frame.locator('[data-accents-in-app]').isChecked(), await frame.locator('.td-accent small').allInnerTexts()], [true, ['Links, switches, Send', 'Selected items', 'Marked text, quotes, lists']]);
-    await frame.locator('[data-accents-in-app]').evaluate((el) => el.click());
+    const tab = await t.designer('lch'), switched = '#toggle-accents-in-app';
+    t.is('the tab in the mock', [await tab.isChecked(switched), await tab.evaluate(() => [...document.querySelectorAll('[data-accent]')].filter((e) => e.type === 'color').map((e) => e.value))], [true, ['#0044ff', '#00aa44', '#aa00ff']]);
+    await tab.evaluate((css) => document.querySelector(css).click(), switched);
     await t.until('off out of the mock', async () => (await t.page.locator('#accents-in-app').isChecked()) === false || 'still on');
     t.is('and gone there', await frame.evaluate(() => document.documentElement.hasAttribute('data-accents')), false);
   },

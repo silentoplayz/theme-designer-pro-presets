@@ -19,7 +19,7 @@
     "presets"
   ],
   "scripts": {
-    "test": "node scripts/validate.js && node scripts/mock-contents.js --check && node tests/scripts/check.js && node tests/theme-format/check.js && node tests/previews/website.js && node tests/previews/launcher.js && python3 tests/launcher/check.py && python3 tests/event-function/audit.py",
+    "test": "node scripts/validate.js && node scripts/mock-contents.js --check && python3 -I -S scripts/mock-designer.py --check && node tests/scripts/check.js && node tests/theme-format/check.js && node tests/previews/website.js && node tests/previews/launcher.js && python3 tests/launcher/check.py && python3 tests/event-function/audit.py",
     "test:format": "node tests/theme-format/check.js",
     "validate": "node scripts/validate.js",
     "build": "node scripts/build-bundles.js",
@@ -28,7 +28,8 @@
     "build:cards": "node scripts/render-cards.js",
     "build:og": "node scripts/render-og-image.js",
     "build:badges": "node scripts/update-badges.js",
-    "build:all": "npm run build && npm run build:manifest && npm run build:badges && npm run build:catalog"
+    "build:designer": "python3 -I -S scripts/mock-designer.py",
+    "build:all": "npm run build && npm run build:designer && npm run build:manifest && npm run build:badges && npm run build:catalog"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

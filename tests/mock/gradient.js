@@ -1,19 +1,13 @@
-// The gradient builder (docs/assets/mock/gradient.js): in the Studio's sidebar, and in the Gradient
-// tab of the mock's Settings. Both change one design
-const SIDE = '#gradient-builder', TAB = '.gb-tab';
+// The gradient builder of the Studio's sidebar (docs/assets/mock/gradient.js)
+const SIDE = '#gradient-builder';
 
-const openTab = async (t) => {
-  const frame = await t.mock();
-  await frame.evaluate(() => { if (!document.querySelector('.gb-tab')) { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="bg"]').click(); } });
-  return frame;
-};
 const catalogOf = (t) => t.page.evaluate(() => window.TDPUI.loadCatalog());
 const stopsOf = async (t, file) => (await catalogOf(t)).gradients.find((g) => g.file === file).stops.length;
 const begin = async (t, preset = 'neon_drift.json') => {
   await t.mock();
   await t.page.click('#bg-seg [data-bg="gradient"]');
   if (preset) await t.page.click(`#grad-pick [data-file="${preset}"]`);
-  const frame = await openTab(t);
+  const frame = await t.mock();
   await frame.evaluate(() => { window.__same = true; });
   return frame;
 };
@@ -31,7 +25,6 @@ const shown = (at, box) => at.evaluate((css) => {
 }, box);
 const rows = async (at, box) => JSON.parse(await shown(at, box)).rows;
 const behind = (frame) => frame.evaluate(() => { const s = getComputedStyle(document.body); return `${s.backgroundImage} ${s.backgroundImage === 'none' ? '' : s.backgroundColor}`; });
-const agree = (t, frame) => t.until('the sidebar and the tab show the same', async () => { const a = await shown(t.page, SIDE), b = await shown(frame, TAB); return a === b || [a, b]; });
 // A slider or a color field, as a hand moves it
 const put = async (at, css, value) => {
   await at.waitForSelector(css, { state: 'attached' });  // a tab that has just opened is drawn a moment later
@@ -51,15 +44,14 @@ const downloaded = async (t) => {
 };
 const marked = (t) => t.page.evaluate(() => { const b = document.querySelector('#grad-pick [aria-pressed="true"]'); return b && (b.dataset.file || (b.dataset.own ? 'own' : 'none')); });
 
-// Every control, in either place, with a change of the page behind the mock after each
-const everyControl = (inTab) => async (t) => {
-  const frame = await begin(t), at = inTab ? frame : t.page, box = inTab ? TAB : SIDE;
+// With a change of the page behind the mock after each
+const everyControl = async (t) => {
+  const frame = await begin(t), at = t.page, box = SIDE;
   let last = await behind(frame);
   const does = async (what, act, isSeen = true) => {
     await act();
     if (isSeen) await t.until(`${what} changes the page of the mock`, async () => (await behind(frame)) !== last || 'as before');
     last = await behind(frame);
-    await agree(t, frame);
   };
   const stops = `${box} [data-rows="stops"] .gb-row:nth-child(2)`, points = `${box} [data-rows="points"] .gb-row:nth-child(2)`;
   await does('Animate', () => press(at, `${box} [data-set="gradientAnimation"]`), false);
@@ -97,22 +89,11 @@ const everyControl = (inTab) => async (t) => {
 };
 
 module.exports = {
-  'each control of the sidebar changes the mock at once, and its Gradient tab follows': everyControl(false),
-  'each control of the mock\'s Gradient tab changes the mock at once, and the sidebar follows': everyControl(true),
+  'each control changes the mock at once': everyControl,
 
-  async 'however long a designer tab is, only the tab can scroll, not what is around it'(t) {
-    const frame = await begin(t), tabs = ['lch', 'bg', 'surfaces', 'backgrounds'];
-    const over = await frame.evaluate((all) => all.map((part) => {
-      document.querySelector(`[data-part="${part}"]`).click();
-      let px = 0;
-      for (let e = document.querySelector('.td-body').parentElement; e; e = e.parentElement) if (getComputedStyle(e).overflowY !== 'visible') px = Math.max(px, e.scrollHeight - e.clientHeight);
-      return px;
-    }), tabs);
-    t.is('px that what is around the tab could scroll', over, tabs.map(() => 0));
-  },
-  async 'dragging on the pads and by the handles works in both places'(t) {
+  async 'dragging on the pads and by the handles works'(t) {
     const frame = await begin(t);
-    for (const [at, box] of [[t.page, SIDE], [frame, TAB]]) {
+    for (const [at, box] of [[t.page, SIDE]]) {
       const drag = async (from, to) => {
         const [x, y] = from, [toX, toY] = to;
         await t.page.mouse.move(x, y);
@@ -130,7 +111,6 @@ module.exports = {
       const [[left, top]] = JSON.parse(await shown(at, box)).dots;
       near('the center across', left, 20);
       near('the center down', top, 80);
-      await agree(t, frame);
 
       await pickType(at, box, 'mesh');
       const mesh = await boxOf('.gb-mesh'), before = JSON.parse(await shown(at, box)).dots;
@@ -141,7 +121,6 @@ module.exports = {
       t.is('the points after a click beside them', JSON.parse(await shown(at, box)).dots.length, before.length + 1);
       await t.page.mouse.dblclick(...on(mesh, 0.05, 0.9));
       t.is('the points after a double click on one', JSON.parse(await shown(at, box)).dots.length, before.length);
-      await agree(t, frame);
 
       await pickType(at, box, 'linear');
       const colors = await rows(at, box), first = await boxOf('[data-rows="stops"] .gb-row:nth-child(1) .gb-handle'), third = await at.locator(`${box} [data-rows="stops"] .gb-row:nth-child(3)`).boundingBox();
@@ -149,25 +128,8 @@ module.exports = {
       const want = [colors[1][0], colors[2][0], colors[0][0]];
       t.is('the colors after a row was dragged', (await rows(at, box)).slice(0, 3).map(([color]) => color), want);
       t.is('the positions, which stay', (await rows(at, box)).map(([, place]) => place), colors.map(([, place]) => place));
-      await agree(t, frame);
     }
     t.is('the frame was never built anew', await frame.evaluate(() => window.__same), true);
-  },
-  async 'a long list of colors in the tab scrolls in itself, shows what is added, and takes a row dragged past its end'(t) {
-    const frame = await begin(t), STOPS = `${TAB} [data-rows="stops"]`;
-    for (let n = (await rows(frame, TAB)).length; n < 16; n++) await press(frame, `${TAB} [data-do="add"]`);
-    const list = () => frame.evaluate((css) => { const e = document.querySelector(css), box = e.getBoundingClientRect(); return [e.offsetHeight, e.scrollHeight > e.clientHeight, e.lastChild.getBoundingClientRect().bottom <= box.bottom + 1]; }, STOPS);
-    t.is('its height, whether it scrolls, and whether the last is in sight', await list(), [400, true, true]);
-    await frame.evaluate((css) => { const e = document.querySelector(css); e.scrollIntoView({ block: 'nearest' }); e.scrollTop = 0; }, STOPS);
-    const colors = async () => (await rows(frame, TAB)).map(([color]) => color), before = await colors();
-    const handle = await frame.locator(`${STOPS} .gb-handle`).first().boundingBox(), box = await frame.locator(STOPS).boundingBox();
-    await t.page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
-    await t.page.mouse.down();
-    await t.page.mouse.move(handle.x + handle.width / 2, box.y + box.height - 4, { steps: 5 });
-    await t.until('the list at its end', async () => { const left = await frame.evaluate((css) => { const e = document.querySelector(css), last = e.lastChild.getBoundingClientRect(); return last.bottom - e.getBoundingClientRect().bottom; }, STOPS); return left < 2 || left; });
-    await t.page.mouse.up();
-    t.is('the colors after the drag', await colors(), [...before.slice(1), before[0]]);
-    await agree(t, frame);
   },
   async 'the keyboard moves the center, goes through the points, removes one and changes the order'(t) {
     const frame = await begin(t), { keyboard } = t.page, read = async () => JSON.parse(await shown(t.page, SIDE));
@@ -195,7 +157,6 @@ module.exports = {
     await keyboard.press('ArrowDown');
     await keyboard.press('ArrowDown');
     t.is('the colors', (await read()).rows.slice(0, 3).map(([color]) => color), [before[1], before[2], before[0]]);
-    await agree(t, frame);
     const nameless = await t.page.evaluate((css) => [...document.querySelectorAll(`${css} :is(button, input, [tabindex="0"])`)].filter((e) => !(e.getAttribute('aria-label') || e.textContent.trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()))).length, SIDE);
     t.is('controls without a name', nameless, 0);
   },
@@ -208,7 +169,6 @@ module.exports = {
     const { length } = await moving();
     for (let v = 10; v < 60; v += 10) await put(t.page, `${SIDE} [data-set="gradientAngle"]`, v);
     await put(t.page, `${SIDE} [data-rows="stops"] .gb-row:nth-child(2) [type="color"]`, '#00ff00');
-    await agree(t, frame);
     const after = await moving();
     t.is('it is the same animation', after.isFirst, true);
     if (after.at < 0.4) throw new Error(`it started over, and is at ${after.at}`);
@@ -228,21 +188,18 @@ module.exports = {
     }
   },
   async 'a preset that is changed is no longer the preset, and is again once it is changed back'(t) {
-    const frame = await begin(t);
+    await begin(t);
     t.is('what is marked', await marked(t), 'neon_drift.json');
     t.is('in the link', (await saved(t)).m.dark.g, 'neon_drift.json');
     await put(t.page, `${SIDE} [data-set="gradientIntensity"]`, 60);
     t.is('at another strength', await marked(t), 'neon_drift.json');
     await put(t.page, `${SIDE} [data-set="gradientAngle"]`, 20);
     t.is('at another angle', await marked(t), null);
-    const cards = () => frame.evaluate(() => [...document.querySelectorAll('.gb-gallery [aria-pressed="true"]')].map((b) => b.dataset.file));
-    await t.until('no card in the tab', async () => { const got = await cards(); return got.length === 0 || got; });
     const state = await saved(t);
     t.is('a name in the link', 'g' in state.m.dark, false);
     t.is('the gradients in the link', state.gm.length, 1);
     await put(t.page, `${SIDE} [data-set="gradientAngle"]`, 135);
     t.is('back at its angle', await marked(t), 'neon_drift.json');
-    await t.until('its card in the tab', async () => { const got = await cards(); return got.join() === 'neon_drift.json' || got; });
     t.is('the gradients in the link then', (await saved(t)).gm, undefined);
   },
   async 'a reload, a link and the download keep a changed gradient, in both modes'(t) {
@@ -335,79 +292,5 @@ module.exports = {
     const { set } = JSON.parse(await shown(t.page, SIDE)), of = Object.fromEntries(set);
     t.is('its settings', [of.gradientEnabled, of.gradientIntensity, of.gradientAnimation, of.gradientAngle], [true, '40', false, '135']);
     if (!(await behind(frame)).includes('linear-gradient')) throw new Error('nothing is behind the mock');
-  },
-  async 'the tab\'s gallery searches, filters and has None, and Escape closes the two and not Settings'(t) {
-    const frame = await begin(t), { keyboard } = t.page;
-    const cards = () => frame.evaluate(() => [...document.querySelectorAll('.gb-gallery .td-card')].map((b) => b.textContent));
-    const all = (await catalogOf(t)).gradients.length + 1;  // and None
-    t.is('how many at first', (await cards()).length, all);
-    await frame.click('[data-tool="search"]');
-    await keyboard.type('aur');
-    t.is('found', await cards(), ['Aurora Shimmer', 'Electric Aurora']);
-    await keyboard.press('Escape');
-    t.is('all again', (await cards()).length, all);
-    await frame.click('[data-tool="filter"]');
-    await frame.click('[data-only="mesh"]');
-    const meshes = await cards();
-    if (!meshes.includes('Plasma Field') || meshes.includes('Neon Drift')) throw new Error('the filter shows ' + meshes);
-    await frame.click('[data-tool="filter"]');
-    await keyboard.press('Escape');
-    t.is('the list of types', await frame.locator('.gb-kinds').isVisible(), false);
-    t.is('Settings is still open', await frame.locator('.gb-tab').isVisible(), true);
-    await frame.click('.gb-gallery [data-file="plasma_field.json"]');
-    await t.until('its mark in the sidebar', async () => { const got = await marked(t); return got === 'plasma_field.json' || got; });
-    await frame.click('[data-tool="filter"]');
-    await frame.click('[data-only=""]');
-    await frame.click('.gb-gallery [data-pick="none"]');
-    await t.until('None in the sidebar', async () => { const got = await marked(t); return got === 'none' || got; });
-    t.is('the frame was never built anew', await frame.evaluate(() => window.__same), true);
-  },
-  async 'in the gallery\'s full-screen preview the builder changes a theme, a gradient and an animation'(t) {
-    await t.page.goto(new URL('../gallery/', t.page.url()).href);
-    let frame = null;
-    const show = async (kind, file) => {
-      const old = frame;
-      await t.page.evaluate(async ([k, f]) => window.openPreview((await window.TDPUI.loadCatalog())[k].find((x) => x.file === f), k), [kind, file]);
-      if (old) await t.until('the frame before gone', async () => old.isDetached() || 'still there');  // on a slow computer it took a while
-    };
-    const title = (want) => t.until('the title', async () => { const got = await t.page.textContent('#preview-title'); return got === want || got; });
-    const outside = () => t.page.evaluate(() => { const e = document.querySelector('.preview-gradient-bg'); return e ? e.style.backgroundImage : ''; });
-
-    await show('themes', 'sapphire.json');
-    frame = await openTab(t);
-    const was = await behind(frame);
-    await put(frame, `${TAB} [data-rows="stops"] .gb-row:nth-child(1) [type="color"]`, '#ff0000');
-    await t.until('the theme\'s page', async () => { const got = await behind(frame); return (got !== was && got.includes('rgb(255, 0, 0)')) || got; });
-
-    await show('gradients', 'neon_drift.json');
-    frame = await openTab(t);
-    await title('Neon Drift');
-    const before = await outside();
-    await put(frame, `${TAB} [data-set="gradientAngle"]`, 20);
-    await t.until('the gradient behind the mock', async () => { const got = await outside(); return got !== before || got; });
-    await title('Your gradient');
-    await put(frame, `${TAB} [data-set="gradientAngle"]`, 135);
-    await title('Neon Drift');
-
-    await show('canvasFx', 'firefly_meadow.js');
-    frame = await openTab(t);
-    await press(frame, `${TAB} [data-set="gradientEnabled"]`);
-    await t.until('a gradient in place of the animation', async () => { const got = await outside(); return got.includes('gradient(') || got; });
-    frame = await openTab(t);
-    t.is('the stops one begins with', (await rows(frame, TAB)).length, 3);
-  },
-  async 'on the home page the mock\'s Gradient tab works too, and the Studio opens with what was made there'(t) {
-    await t.page.goto(new URL('../', t.page.url()).href);
-    let frame = await openTab(t);
-    await press(frame, `${TAB} [data-set="gradientEnabled"]`);
-    await t.until('its first stops', async () => { frame = await openTab(t); const got = (await rows(frame, TAB)).length; return got === 3 || got; });
-    await put(frame, `${TAB} [data-set="gradientAngle"]`, 20);
-    await put(frame, `${TAB} [data-rows="stops"] .gb-row:nth-child(1) [type="color"]`, '#ff0000');
-    await t.until('the page of the mock', async () => { const got = await behind(frame); return got.includes('rgb(255, 0, 0)') || got; });
-    const link = await t.page.evaluate(() => [...document.querySelectorAll('a')].map((a) => a.href).find((href) => /studio\/#.*gradient=/.test(href)));
-    if (!link) throw new Error('no link to the Studio carries it');
-    await t.page.goto(link);
-    await t.mock();
-    await t.until('the Studio', async () => { const got = JSON.parse(await shown(t.page, SIDE)); return (got.rows.length === 3 && got.rows[0][0] === '#ff0000' && Object.fromEntries(got.set).gradientAngle === '20') || got; });
   },
 };

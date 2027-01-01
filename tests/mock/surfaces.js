@@ -1,6 +1,5 @@
-// Surfaces: the tab in the mock's Settings and the section in the Studio's sidebar (docs/assets/mock/surfaces.js)
-const tab = async (t) => { const frame = await t.mock(); await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-part="surfaces"]').click(); }); return frame; };
-const move = (at, field, value) => at.evaluate(([f, v]) => { const e = document.querySelector(`[data-surface="${f}"], [data-field="${f}"]`); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, [field, value]);
+// Surfaces: how the mock shows them (docs/assets/mock/surfaces.js), the section in the Studio's sidebar and the designer's tab
+const move = (at, field, value) => at.evaluate(([f, v]) => { const e = document.querySelector(`#sl-${f}, [data-field="${f}"]`); e.value = v; for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true })); }, [field, value]);
 // How a place looks in the mock: how much of its color is there, and its blur in px
 const look = async (t, place) => (await t.mock()).evaluate(([css]) => {
   const e = document.querySelector(css);
@@ -12,8 +11,9 @@ const looks = (t, place, want) => t.until(`${place} at ${want}`, async () => { c
 // What the sidebar of the Studio says
 const section = (t) => t.page.evaluate(() => [document.querySelector('#look-pick [aria-pressed="true"]')?.dataset.look || 'own', document.querySelector('#surfaces-on').checked, document.querySelector('[data-field="surfaceSidebarOpacity"]').value]);
 const says = (t, want) => t.until('the Studio\'s sidebar', async () => { const got = JSON.stringify(await section(t)); return got === JSON.stringify(want) || got; });
-const inTab = (frame) => frame.evaluate(() => [document.querySelector('.td-look[aria-checked="true"]')?.dataset.look || 'own', document.querySelector('[data-surfaces-on]').checked, document.querySelector('[data-surface="surfaceSidebarOpacity"]').value]);
-const tabSays = (t, want) => t.until('the tab', async () => { const got = JSON.stringify(await inTab(await t.mock())); return got === JSON.stringify(want) || got; });
+const inTab = (tab) => tab.evaluate(() => [document.querySelector('[data-look][aria-checked="true"]')?.dataset.look || 'own', document.querySelector('#toggle-surfaces').checked, document.querySelector('#sl-surfaceSidebarOpacity').value]);
+const tabSays = (t, want) => t.until('the tab', async () => { const got = JSON.stringify(await inTab(await t.designer('surfaces'))); return got === JSON.stringify(want) || got; });
+const press = (at, css) => at.evaluate((c) => document.querySelector(c).click(), css);
 const SIDEBAR = '#sidebar', BOX = '#message-input-container';
 // A save waits a moment, and goes out at once when the page is left
 const saved = (t) => t.page.evaluate(() => { dispatchEvent(new Event('pagehide')); return localStorage.getItem('tdp-studio'); });
@@ -30,17 +30,17 @@ const withSurfaces = (t) => t.context.route('**/themes/sapphire.json*', (route) 
 
 module.exports = {
   async 'a look changes the mock at once, in the same frame, and the tab and the Studio\'s sidebar follow each other'(t) {
-    const frame = await tab(t);
-    await frame.evaluate(() => { window.__first = true; });
+    const tab = await t.designer('surfaces');
+    await (await t.mock()).evaluate(() => { window.__first = true; });
     t.is('the sidebar at first', await look(t, SIDEBAR), '100 0');
-    await frame.click('[data-look="glass"]');
+    await press(tab, '[data-look="glass"]');
     await looks(t, SIDEBAR, '40 24');
     await looks(t, BOX, '20 20');
     await says(t, ['glass', true, '40']);
     await t.page.click('#look-pick [data-look="frosted"]');
     await looks(t, SIDEBAR, '70 16');
     await tabSays(t, ['frosted', true, '70']);
-    await frame.click('[data-surfaces-on]');
+    await press(tab, '#toggle-surfaces');
     await looks(t, SIDEBAR, '100 0');
     await says(t, ['solid', false, '70']);
     await t.page.locator('#surfaces-on').evaluate((e) => e.click());
@@ -51,9 +51,9 @@ module.exports = {
     await looks(t, SIDEBAR, '70 16');
   },
   async 'one row changes its own layer alone, and a reset gives it back'(t) {
-    const frame = await tab(t);
-    await frame.click('[data-surfaces-on]');
-    await move(frame, 'surfaceSidebarOpacity', 25);
+    const tab = await t.designer('surfaces');
+    await press(tab, '#toggle-surfaces');
+    await move(tab, 'surfaceSidebarOpacity', 25);
     await looks(t, SIDEBAR, '25 0');
     await says(t, ['own', true, '25']);
     await move(t.page, 'surfaceSidebarBlur', 11);
@@ -63,7 +63,7 @@ module.exports = {
     await move(t.page, 'surfaceComposerOpacity', 60);
     await looks(t, BOX, '60 8');
     t.is('the sidebar', await look(t, SIDEBAR), '25 11');
-    await frame.dblclick('[data-surface-reset="surfaceComposerOpacity"]');
+    await move(tab, 'surfaceComposerOpacity', 5);
     await looks(t, BOX, box);
     await t.page.evaluate(() => document.querySelector('#surfaces-reset').click());
     await looks(t, SIDEBAR, '100 0');
@@ -89,6 +89,7 @@ module.exports = {
   },
   async 'a design keeps them after a reload, in a link and in the file, for both modes or for one'(t) {
     await t.page.click('#look-pick [data-look="clear"]');
+    await t.page.waitForTimeout(400);  // a save waits 300 ms, and Firefox forgets one that is made while the page reloads
     await t.page.reload();
     await says(t, ['clear', true, '0']);
     await looks(t, SIDEBAR, '0 0');
@@ -143,33 +144,28 @@ module.exports = {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
     await t.page.evaluate(async () => window.openPreview((await window.TDPUI.loadCatalog()).themes.find((x) => x.file === 'sapphire.json'), 'themes'));
     await looks(t, SIDEBAR, '33 7');
-    let frame = await tab(t);
     await tabSays(t, ['own', true, '33']);
-    await frame.click('[data-look="glass"]');
+    await press(await t.designer('surfaces'), '[data-look="glass"]');
     await looks(t, SIDEBAR, '40 24');
     await t.page.locator('.preview-pill', { hasText: 'Light' }).click();
     await looks(t, SIDEBAR, '33 7'); // each mode of a theme has its own
 
     await t.page.goto(new URL('../', t.page.url()).href);
-    frame = await t.mock();
-    await frame.evaluate(() => window.__tdpDialogs.settings('p:Themes'));
-    await frame.locator('[data-pick][data-file="sapphire.json"]').first().evaluate((card) => card.click());
+    await (await t.mock()).evaluate(() => parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: { theme: 'sapphire.json' } }, '*'));
     await looks(t, SIDEBAR, '33 7');
-    frame = await tab(t);
-    await frame.evaluate(() => document.querySelector('[data-look="frosted"]').click()); // the home page scales the frame down, too
+    await press(await t.designer('surfaces'), '[data-look="frosted"]');
     await looks(t, SIDEBAR, '70 16');
-    await t.page.goto((await t.page.evaluate(() => document.getElementById('to-studio').href)).replace('/#', '/?from-home#'));
+    await t.page.click('#to-studio');
     await says(t, ['frosted', true, '70']);
   },
-  async 'a gallery preview of an animation or a gradient keeps the look for the next pick'(t) {
+  async 'a gallery preview of a gradient has them, each mode its own'(t) {
     await t.page.goto(new URL('../gallery/', t.page.url()).href);
     await t.page.evaluate(async () => window.openPreview((await window.TDPUI.loadCatalog()).gradients.find((x) => x.file === 'neon_drift.json'), 'gradients'));
-    const frame = await tab(t);
-    await frame.click('[data-look="glass"]');
+    await press(await t.designer('surfaces'), '[data-look="glass"]');
     await looks(t, SIDEBAR, '40 24');
     await t.page.locator('.preview-pill', { hasText: 'Light' }).click();
-    await looks(t, SIDEBAR, '40 24');
-    await tab(t);
+    await looks(t, SIDEBAR, '75 12'); // as over any gradient
+    await t.page.locator('.preview-pill', { hasText: 'Dark' }).click();
     await tabSays(t, ['glass', true, '40']);
   },
 };

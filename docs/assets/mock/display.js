@@ -203,7 +203,7 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
         const dark = mode() === 'dark', MUTED = dark ? [400, 800, 300] : [300, 600, 700], UNDER = dark ? [100, 700, 0] : [300, 800, 900];
         const more = (rule) => apart(rule.selectorText).map((one) => {
           const step = Number(rule.style.color.match(/^var\(--color-base-(\d+)\)$/)?.[1]), [from, to, now] = /:hover|\.hl\b/.test(one) ? UNDER : MUTED;
-          if (!(step >= from && step <= to) || /^:where\(\.owui\)|^html|\.td-|:disabled/.test(one) || (dark && ONLY_LIGHT.test(one))) return '';
+          if (!(step >= from && step <= to) || /^:where\(\.owui\)|^html|:disabled/.test(one) || (dark && ONLY_LIGHT.test(one))) return '';
           return `${one.replace(/(::[\w-]+)?$/, ':where(html.high-contrast *)$1')} { color: var(--color-base-${now}) ${rule.style.getPropertyPriority('color') && '!important'}; }`;
         }).filter(Boolean);
         const walk = (group) => {
@@ -215,6 +215,14 @@ nav:not(.is-new) > .banners, main.page-mode:not(.split) > nav > .banners { displ
         };
         [...document.styleSheets].filter((sheet) => !/^theme-/.test(sheet.ownerNode.id)).forEach(walk);
       }
+      // Another mode: other steps are weak, and the sheets have the rules for those of the one before
+      window.addEventListener('tdp-mode', () => {
+        colors();
+        if (!strong) return;
+        for (const sheet of document.querySelectorAll('head > style:not([id^="theme-"])')) sheet.textContent = `${sheet.textContent}`;
+        strong = false;
+        if (high) strengthen();
+      });
       function contrast() {
         const to = !!T.pref('Display/Accessibility Mode', false);
         if (to === high) return;

@@ -10,6 +10,7 @@ on:
       - 'schemas/*.json'
       - 'event-function/theme_designer_pro_event.py'
       - 'scripts/*.js'
+      - 'scripts/*.py'
       - 'scripts/og-image.html'
   pull_request:
     paths:
@@ -60,6 +61,10 @@ jobs:
       - name: Build manifest
         run: node scripts/build-manifest.js
 
+      # The designer's page, for the mock Open WebUI on the website
+      - name: Take the designer's page out of the event function
+        run: npm run build:designer
+
       - name: Update badge counts
         run: node scripts/update-badges.js
 
@@ -84,7 +89,7 @@ jobs:
       - name: Check for changes
         id: diff
         run: |
-          git add bundles/ manifest.json README.md docs/index.html docs/catalog.json docs/og-preview.png docs/cards
+          git add bundles/ manifest.json README.md docs/index.html docs/catalog.json docs/og-preview.png docs/cards docs/assets/mock/designer.json
           git diff --cached --quiet && echo "changed=false" >> $GITHUB_OUTPUT || echo "changed=true" >> $GITHUB_OUTPUT
 
       - name: Commit and push updated artifacts
@@ -99,4 +104,4 @@ jobs:
 
       - name: Unstage if no changes
         if: steps.diff.outputs.changed == 'false'
-        run: git reset HEAD -- bundles/ manifest.json README.md docs/index.html docs/catalog.json docs/og-preview.png docs/cards
+        run: git reset HEAD -- bundles/ manifest.json README.md docs/index.html docs/catalog.json docs/og-preview.png docs/cards docs/assets/mock/designer.json

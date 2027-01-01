@@ -6,6 +6,9 @@ const show = async (t, kind, file) => {
   return t.mock();
 };
 
+// A theme that is put on in the mock, as its Theme Gallery widget and the links in its chats do
+const wear = (frame, file) => frame.evaluate((theme) => parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: { theme } }, '*'), file);
+
 module.exports = {
   async 'the line under a description shows its end, the version, on cards of any width'(t) {
     const p = t.page;
@@ -58,7 +61,7 @@ module.exports = {
         const mock = await frame.evaluate(() => {
           const r = document.querySelector('#message-input-container').getBoundingClientRect(), tops = ['.panel-tab', '.brand'].map((s) => document.querySelector(s).getBoundingClientRect().top);
           window.__tdpDialogs.settings('p:Themes');
-          return { left: r.left, right: innerWidth - r.right, top: innerHeight - r.top, tops: tops.concat(document.querySelector('.td-head').getBoundingClientRect().top) };
+          return { left: r.left, right: innerWidth - r.right, top: innerHeight - r.top, tops: tops.concat(document.querySelector('.set-designer').getBoundingClientRect().top) };
         });
         // On a phone, Settings has a row of its own above the tab
         if (Math.max(mock.tops[0], mock.tops[1]) > 10 || mock.tops[2] > (width < 768 ? 90 : 60)) throw new Error(`${at}: something starts only at ${mock.tops}`);
@@ -113,8 +116,8 @@ module.exports = {
     await at(all[4], `5 of ${all.length}`);
     t.is('still in Light', await isLight(), true);
     t.is('one mock at a time', await p.locator('#preview-stage iframe').count(), 1);
-    // One picked in the mock's own Themes tab is where it goes on from
-    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="emerald.json"]').click(); });
+    // One that is put on in the mock is where it goes on from
+    await wear(await t.mock(), 'emerald.json');
     await at('Emerald', `${all.indexOf('Emerald') + 1} of ${all.length}`);
     await p.click('[data-step="1"]');
     await at(all[all.indexOf('Emerald') + 1], `${all.indexOf('Emerald') + 2} of ${all.length}`);
@@ -181,9 +184,8 @@ module.exports = {
     await t.until('Light', async () => { frame = await t.mock(); return (await base())[1] || 'still Dark'; });
     await t.until('one frame', async () => await live.locator('iframe').count() === 1 || 'two');
     t.is('the page', await frame.evaluate(() => document.querySelector('.page-tab')?.textContent.trim()), 'Notes');
-    // A theme picked in the mock's own Themes tab opens that one's details
-    await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); });
-    await frame.locator('[data-pick][data-file="emerald.json"]').first().evaluate((e) => e.click());
+    // A theme that is put on in the mock opens that one's details
+    await wear(frame, 'emerald.json');
     await t.until('the other theme', async () => (await p.textContent('#drawer-title')) === 'Emerald' || p.textContent('#drawer-title'));
     await drawn('its mock');
     if (JSON.stringify(dark) === JSON.stringify(await (frame = await t.mock(), base()))) throw new Error('it has the colors of the theme before');
@@ -361,6 +363,7 @@ module.exports = {
       const names = await p.locator('#grid .card-title').allTextContents();
       await p.evaluate(() => document.querySelector('#grid .card [data-act="preview"]').click());
       await title(names[0]);
+      await t.until('seen on opening', async () => p.evaluate((name) => window.__seen.has(name) || 'not yet', names[0]));
       await p.keyboard.press('ArrowRight');
       await title(names[1]);
       await p.locator('.preview-pill:not(.active)').click();
@@ -481,7 +484,7 @@ module.exports = {
     // Picked in the mock, one that doesn't load is said there, as an error
     broken = Infinity;
     const frame = await t.mock();
-    await frame.evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="ruby.json"]').click(); });
+    await wear(frame, 'ruby.json');
     await t.until('the message', async () => await frame.evaluate(() => !!document.querySelector('.tdp-toasts .bad')) || 'none');
   },
   async 'the box folds up to its two buttons, stays so in another mode, and is open again in the next preview'(t) {
@@ -492,7 +495,7 @@ module.exports = {
     t.is('what it shows at first', await parts(), 5);
     await button.click();
     t.is('folded', [await parts(), await button.getAttribute('aria-expanded')], [2, 'false']);
-    await (await t.mock()).evaluate(() => { window.__tdpDialogs.settings('p:Themes'); document.querySelector('[data-pick][data-file="emerald.json"]').click(); });
+    await wear(await t.mock(), 'emerald.json');
     await t.until('another theme from the mock', async () => { const got = await t.page.textContent('#preview-title'); return got === 'Emerald' || got; });
     t.is('still folded', await parts(), 2);
     await button.click();

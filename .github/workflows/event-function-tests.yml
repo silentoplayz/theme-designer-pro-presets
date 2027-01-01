@@ -78,8 +78,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
 
       # The job that builds these runs beside this one, so the committed ones are from the push before
-      - name: Build the catalog and the counts of these presets
-        run: npm run build:badges && npm run build:catalog
+      - name: Build the catalog, the counts of these presets and the designer's page
+        run: npm run build:badges && npm run build:catalog && npm run build:designer
 
       - name: The spec, the schema, the designer and the Studio agree
         run: node tests/theme-format/check.js
@@ -112,8 +112,8 @@ jobs:
         run: npm install --no-save --no-audit --no-fund playwright-core@1.56.1
 
       # The job that builds these runs beside this one, so the committed ones are from the push before
-      - name: Build the catalog and the counts of these presets
-        run: npm run build:badges && npm run build:catalog
+      - name: Build the catalog, the counts of these presets and the designer's page
+        run: npm run build:badges && npm run build:catalog && npm run build:designer
 
       - name: Run the tests
         run: node tests/mock/run.js

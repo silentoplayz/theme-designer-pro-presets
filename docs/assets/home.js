@@ -43,17 +43,14 @@
     l: 20,
     mode: 'dark',
     bg: BACKGROUNDS.find((b) => b.id === 'none'),
-    // A gallery theme picked in the preview's own Themes tab: { file, modes },
-    // and whether its palette has been changed since
+    // A gallery theme, or what the designer in the preview's Settings made of one: { file, modes, isMade }.
+    // And whether its palette has been changed here since
     theme: null,
     tuned: false,
-    // The same for its Surfaces: null as long as nobody has changed them
-    surfaces: null,
-    // And for its palette's switch and accents
+    // The same for its palette's switch and accents
     look: null,
   };
   const OWN = { id: 'own' };  // the background the theme came with
-  // One made in the preview's Gradient tab is { settings }, with own: true over the theme's own animation
 
   let catalog = null;
   let mountToken = 0;
@@ -65,18 +62,17 @@
     designer: {
       catalog: () => catalog,
       now: () => ({
-        ...E.lookNow(mode(), state.mode), h: state.h, c: state.c, l: state.l,
-        theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientFile(),
-        own: state.bg === OWN && !!(ownFx() || ownGradient()), gradientSettings: gradientNow(), surfaces: Surfaces.now(mode()),
+        h: state.h, c: state.c, l: state.l, theme: state.theme ? state.theme.file : '', fx: state.bg.fx || '', gradient: gradientOf(state.bg),
+        own: state.bg === OWN && !!(ownFx() || ownGradient()), changed: !!(state.theme && state.theme.isMade),
+        modes: modesNow(), entry: state.theme && UI.galleryEntry(catalog, state.theme.file),
       }),
       pick(what) {
         if (what.mode) setMode(what.mode);
+        else if (what.made) takeMade(what.made);
         else if (what.theme) pickTheme(what.theme);
         else if (what.whole && state.theme) wearPalette(what.palette);
         else if (what.palette) setPalette(what.palette);
-        else if (what.surfaces) setSurfaces(what.surfaces);
-        else if (what.gradientSettings) changeGradient(what.gradientSettings);
-        else setBackground(BACKGROUNDS.find((b) => (what.none ? b.id === 'none' : what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
+        else setBackground(BACKGROUNDS.find((b) => (what.fx ? b.fx === what.fx.file : gradientOf(b) === what.gradient.file)) ||
           addBackground(what.fx ? asFx(what.fx) : { id: what.gradient.file, label: what.gradient.name, gradient: what.gradient.file }));
       },
     },
@@ -95,32 +91,18 @@
   }
 
   function mode() {
-    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l }, state.look, state.surfaces);
+    return Object.assign({}, ownMode(), { h: state.h, c: state.c, l: state.l }, state.look);
   }
 
-  // What the builder in the preview's Themes tab shows, also while there is none
-  function gradientNow() {
-    const bg = state.bg, item = findItem('gradients', gradientOf(bg));
-    if (bg.settings) return bg.settings;
-    return item ? G.fromPreset(item) : G.clean(bg === OWN ? ownMode() : null);
-  }
-  function gradientFile() {
-    const { settings } = state.bg;
-    return settings ? (settings.gradientEnabled && G.presetOf(settings, catalog && catalog.gradients)) || '' : gradientOf(state.bg);
-  }
-  function changeGradient(change) {
-    const was = state.bg, settings = { ...gradientNow(), ...change }, on = settings.gradientEnabled;
-    const own = was === OWN || !!was.own, fx = on ? '' : was.fx || '';
-    state.bg = { settings, own, fx, id: fx ? was.id : on || own ? '' : 'none' };
-    syncChips();
-    updateStudioLink();
-    // It takes the place of an animation
-    if (was.fx && on) { mount(); return; }
-    stage.pushCss('theme-gradient', G.css(madeGradient()));
-  }
-  function madeGradient() {
-    const { settings } = state.bg;
-    return settings.gradientEnabled ? E.gradientLayers(settings, state.mode === 'light') : null;
+  // Both modes with everything that was picked here, for the designer in the preview
+  let fxScript = '';  // of the animation that was picked
+  function modesNow() {
+    return Object.fromEntries(['dark', 'light'].map((key) => {
+      const m = { ...(state.theme && (state.theme.modes[key] || state.theme.modes.dark)), ...((state.tuned || !state.theme) && { h: state.h, c: state.c, l: state.l, ...state.look }) };
+      if (state.bg === OWN) return [key, m];
+      const item = findItem('gradients', (key === 'light' && state.bg.gradientInLight) || state.bg.gradient);
+      return [key, { ...m, canvasEnabled: !!state.bg.fx, canvasScript: state.bg.fx ? fxScript : '', gradientEnabled: false, ...(item && G.fromPreset(item)) }];
+    }));
   }
 
   function findItem(list, file) {
@@ -131,14 +113,13 @@
     const token = ++mountToken;
     stage.splash(state.mode);
     const bg = state.bg;
-    const own = ownMode();
     let failed = false;
-    let canvasScript = bg === OWN || bg.own ? ownFx() : null;
-    let gradient = bg === OWN ? ownGradient() : bg.settings ? madeGradient() : null;
+    let canvasScript = bg === OWN ? ownFx() : null;
+    let gradient = bg === OWN ? ownGradient() : null;
     try {
       if (bg.fx) {
         const item = findItem('canvasFx', bg.fx);
-        if (item) canvasScript = await UI.fetchCached(item.importUrl, false);
+        if (item) canvasScript = fxScript = await UI.fetchCached(item.importUrl, false);
       } else if (bg.gradient) {
         const item = findItem('gradients', gradientOf(bg));
         if (item) gradient = E.gradientLayers(await UI.fetchPreset(item, true), state.mode === 'light');
@@ -148,6 +129,13 @@
       failed = true;
     }
     if (token !== mountToken) return;
+    showMock(canvasScript, gradient);
+    if (failed) stage.loadFailed();
+    await wear(canvasScript, gradient);
+  }
+
+  function showMock(canvasScript, gradient) {
+    const own = ownMode();
     stage.show({
       modeKey: state.mode,
       vars: E.themeVars(mode(), state.mode),
@@ -157,13 +145,26 @@
       surfaces: Surfaces.css(mode(), state.mode),
       transparent: false,
     });
-    if (failed) stage.loadFailed();
-    await wear(canvasScript, gradient);
+  }
+
+  // As the designer in the preview has it now. The preview follows at once, and the page behind once it rests
+  let wearing = null;
+  function takeMade(modes) {
+    themeToken++;
+    mountToken++;
+    waiting = null;
+    Object.assign(state, { theme: { file: state.theme ? state.theme.file : '', modes, isMade: true }, bg: OWN, tuned: false, look: null });
+    takeThemePalette(() => showPalette(false));
+    syncChips();
+    const script = ownFx(), gradient = ownGradient();
+    showMock(script, gradient);
+    clearTimeout(wearing);
+    wearing = setTimeout(() => wear(script, gradient), 300);
   }
 
   // The page itself wears what the preview does. It is always dark, so in Light it takes the theme's Dark
   async function wear(script, gradient) {
-    const dark = state.theme && state.theme.modes.dark, isOwn = state.bg === OWN || state.bg.own;
+    const dark = state.theme && state.theme.modes.dark, isOwn = state.bg === OWN;
     if (state.mode === 'light' && isOwn && dark) {
       script = dark.canvasEnabled && (dark.canvasScript || '').trim() ? dark.canvasScript : null;
       gradient = dark.gradientEnabled ? E.gradientLayers(dark, false) : null;
@@ -214,8 +215,8 @@
     inView = entries.at(-1).isIntersecting;
     pace();
   }).observe(viewport);
-  // Without its blur on a slow computer, unless somebody is choosing one in its Surfaces
-  const pace = () => stage.pace(inView ? [0, 50, 50][World.slow()] : -1, World.slow() > 1 && !state.surfaces);
+  // Without its blur on a slow computer
+  const pace = () => stage.pace(inView ? [0, 50, 50][World.slow()] : -1, World.slow() > 1);
   document.addEventListener('tdp-slow', pace);
 
   // ---- Controls ----
@@ -238,6 +239,13 @@
     lightness.setAttribute('aria-valuetext', $('lightness-out').textContent);
   }
 
+  const LEFT = 'tdp-made';
+  let leaving = null;
+  function leave() {
+    clearTimeout(leaving);
+    if (state.theme && state.theme.isMade) try { localStorage.setItem(LEFT, JSON.stringify({ preset: state.theme.file, modes: modesNow() })); } catch (e) {}
+  }
+  $('to-studio').addEventListener('pointerdown', leave);
   // The Studio picks up where the demo leaves off
   function updateStudioLink() {
     const bg = state.bg;
@@ -251,13 +259,14 @@
     if (bg.id === 'none' && state.theme) p.set('bg', 'none');
     if (bg.fx) p.set('fx', bg.fx);
     if (bg.gradient) p.set('gradient', bg.gradient);
-    if (state.surfaces) p.set('surfaces', Surfaces.code(state.surfaces));
     if (state.look) p.set('look', E.lookCode(mode()));
-    if (bg.settings && bg.settings.gradientEnabled) p.set('gradient', gradientFile() || JSON.stringify(G.short(bg.settings)));
-    $('to-studio').href = 'studio/#' + p.toString();
+    // A link can't hold all that the designer can make, so the Studio finds it in this browser's storage
+    clearTimeout(leaving);
+    if (state.theme && state.theme.isMade) leaving = setTimeout(leave, 300);
+    $('to-studio').href = 'studio/#' + (state.theme && state.theme.isMade ? 'made' : p.toString());
   }
 
-  // Out of the preview's Themes tab
+  // Out of the preview: a link, or the AI in a chat
   function setPalette({ h, c, l, ...look }) {
     if (Object.keys(look).length) state.look = Object.assign({}, state.look, look);
     if (h === undefined && c === undefined && l === undefined) { updateStudioLink(); pushVars(); return; }
@@ -270,8 +279,7 @@
     themeToken++;
     waiting = null;
     Object.assign(state, colors, { theme: null, look: null });
-    if (bg.settings && bg.settings.gradientEnabled) bg.own = false;
-    else if (bg === OWN || bg.own) state.bg = BACKGROUNDS[0];
+    if (bg === OWN) state.bg = BACKGROUNDS[0];
     syncChips();
     onPalette(false);
     mount();
@@ -309,10 +317,10 @@
     keepWorn('');
     themeToken++;
     waiting = null;
-    const had = state.theme || state.surfaces;
+    const had = state.theme;
     window.TDPSite.reset();
     const p = window.TDPSite.get();
-    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false, surfaces: null, look: null });
+    Object.assign(state, { h: p.h, c: p.c, l: 20, theme: null, tuned: false, look: null });
     if (state.bg === OWN) state.bg = BACKGROUNDS[0];
     syncControls();
     syncChips();
@@ -335,7 +343,7 @@
     if (b) setMode(b.dataset.mode);
   });
 
-  // ---- Picked in the preview's Themes tab ----
+  // ---- Picked in the preview ----
 
   // A theme has a palette for each mode, until one of its sliders is moved
   function takeThemePalette(show = () => showPalette(false)) {
@@ -364,7 +372,7 @@
     if (token !== themeToken) return;
     state.theme = { file: item.file, modes };
     state.tuned = false;
-    state.surfaces = state.look = null;
+    state.look = null;
     pace();
     state.bg = OWN;
     takeThemePalette(() => { waiting = { persist }; syncControls(); updateStudioLink(); });
@@ -374,7 +382,7 @@
     if (token === themeToken) dress();
   }
 
-  // One picked in the preview's own Themes tab takes the place of one like it
+  // One picked in the preview takes the place of one like it
   function addBackground(bg) {
     const at = BACKGROUNDS.findLastIndex((b) => (bg.fx ? b.fx : b.gradient));
     BACKGROUNDS.splice(at < 0 ? BACKGROUNDS.length : at, at < 0 ? 0 : 1, bg);
@@ -388,13 +396,6 @@
     syncChips();
     updateStudioLink();
     mount();
-  }
-
-  function setSurfaces(change) {
-    state.surfaces = Object.assign(Surfaces.read(mode()), change);
-    pace();
-    updateStudioLink();
-    stage.pushCss('theme-surfaces', Surfaces.css(mode(), state.mode));
   }
 
   const showThemes = $('show-themes');  // missing when the browser still has the page from before this link

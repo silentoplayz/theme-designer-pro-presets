@@ -193,7 +193,7 @@ module.exports = {
     await follow(frame, '/palette/192-20-15');
     frame = await t.mode('light');
     await t.until('the frame of the other mode', async () => await seen('.brand-dot img') === '#e11d48' || seen('.brand-dot img'));
-    await t.rebuilt('Start over', () => t.page.click('#reset-all'));
+    await t.page.click('#reset-all');
     await t.until('the old one', async () => await seen('.brand-dot img') !== '#e11d48');
   },
   async 'a color that only Light has can go to Dark as it is and stays readable, and a code with a slip is said so'(t) {
@@ -301,7 +301,7 @@ module.exports = {
     frame = await t.mode('light');
     await chat();
     t.is('the name in the other mode', await named(), 'Example <i>Chat</i>');
-    const signOut = async () => { await frame.evaluate(() => { if (document.querySelector('.app').classList.contains('collapsed')) document.querySelector('.sidebar-rail').click(); }); await frame.click('#side-user'); await frame.locator('.user-menu [data-act="do:signout"]').dispatchEvent('click'); await frame.waitForSelector('#auth-page'); };
+    const signOut = async () => { await frame.evaluate(() => { if (document.querySelector('.app').classList.contains('collapsed')) document.querySelector('.sidebar-rail').click(); }); await frame.evaluate(() => document.querySelector('#side-user').click()); await frame.locator('.user-menu [data-act="do:signout"]').dispatchEvent('click'); await frame.waitForSelector('#auth-page'); };
     await signOut();
     t.is('on the login page', await foot('login'), [['© 2026 <b>Example</b>', true, 0]]);
     t.is('its title', await frame.textContent('#auth-page h1'), 'Sign in to Example <i>Chat</i>');
@@ -309,10 +309,10 @@ module.exports = {
     // A link to a palette has none to put on, and leaves these alone
     await follow(frame, '/palette/192-20-15');
     await chat();
-    await t.rebuilt('Start over', () => t.page.click('#reset-all'));
+    await t.page.click('#reset-all');
     frame = await t.mock();
     await follow(frame, '/chats/photo-to-theme');
-    await t.until('none', async () => (await foot('input')).length === 0);
+    await t.until('none', async () => (await foot('input')).length === 0 && await named() === 'Open WebUI' || named());
     await signOut();
     t.is('none there either', [await foot('login'), await named(), await frame.textContent('#auth-page h1')], [[], 'Open WebUI', 'Sign in to Open WebUI']);
   },

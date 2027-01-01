@@ -84,28 +84,26 @@
   // ---- Preview ----
 
   const viewport = $('studio-viewport');
-  // The Themes tab in the preview's Settings changes the same design
+  // The designer in the preview's Settings changes the same design
   const stage = UI.mockStage(viewport, $('studio-msg'), 'Open WebUI with your theme', {
     wide: true, fill: true, ownWheel: true,
     designer: {
       catalog: () => catalog,
       now: () => {
-        const m = cur(), r = ref(), on = { fx: isOn(m, 'fx'), gradient: isOn(m, 'gradient') };
+        const m = cur(), r = ref();
         return {
-          surfaces: Surfaces.now(m),
-          ...E.lookNow(m, state.mode),
           h: m.h, c: m.c, l: m.l, theme: state.preset,
-          fx: on.fx && r.fx || '', gradient: on.gradient && presetGradient(state.mode) || '', gradientSettings: G.clean(m), on,
+          fx: isOn(m, 'fx') && r.fx || '', gradient: isOn(m, 'gradient') && presetGradient(state.mode) || '',
           changed: JSON.stringify(state.modes) !== clean,
+          modes: state.modes, entry: UI.galleryEntry(catalog, state.preset),
         };
       },
       pick(what) {
         if (what.mode) setMode(what.mode);
+        else if (what.made) takeMade(what.made);
         else if (what.whole && state.preset) wearPalette(what.palette);
         else if (what.palette) Object.keys(what.palette).forEach((key) => setPalette(key, what.palette[key]));
         else if (what.theme) loadPreset(what.theme.file);
-        else if (what.surfaces) setSurfaces(what.surfaces);
-        else if (what.gradientSettings) { bgTab = 'gradient'; changeGradient(what.gradientSettings); }
         else pickBackground(what);
       },
     },
@@ -221,6 +219,23 @@
     syncPalette();
     recolor();
     // The page's own colors follow and are remembered, as on the home page
+    window.TDPSite.set({ h: cur().h, c: Math.min(cur().c, 80) });
+    queueSave();
+  }
+
+  // Both modes as the designer in the preview has them, with what this page has no controls for: custom CSS,
+  // overrides, where it shows. Another animation is no preset of the list as far as this page knows
+  function takeMade(made) {
+    MODES.forEach((k) => {
+      const before = state.modes[k], next = Object.assign(clone(DEFAULT_MODE), clone(made[k]));
+      if (next.canvasScript !== before.canvasScript) forgetFx(k);
+      state.modes[k] = next;
+    });
+    const [a, b] = MODES.map((k) => state.modes[k]);
+    if (['h', 'c', 'l'].some((key) => a[key] !== b[key])) state.linked = false;
+    state.isMade = true;
+    syncAll();
+    stage.show(previewOpts(state.mode));
     window.TDPSite.set({ h: cur().h, c: Math.min(cur().c, 80) });
     queueSave();
   }
@@ -426,19 +441,13 @@
     });
   }
 
-  // One picked in the preview's Themes tab: the buttons here follow
+  // One picked in the preview: the buttons here follow
   function pickBackground(what) {
-    bgTab = what.fx ? 'fx' : what.gradient ? 'gradient' : null;
-    if (what.fx) {
-      applyFx(what.fx);
-      return;
-    }
-    if (what.gradient) applyGradient(what.gradient);
-    else clearBackground(what.none);
+    bgTab = what.fx ? 'fx' : 'gradient';
+    if (what.fx) { applyFx(what.fx); return; }
+    applyGradient(what.gradient);
+    gradientChanged();
     syncBackground();
-    if (what.gradient || what.none === 'gradient') paintGradient();
-    else render();
-    queueSave();
   }
 
   // None in one of the two lists, which stays open
@@ -475,7 +484,7 @@
     gradientChanged();
   });
 
-  const builder = G.build($('gradient-builder'), { folds: true, change: changeGradient });
+  const builder = G.build($('gradient-builder'), { change: changeGradient });
 
   $('fx-pick').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -1145,7 +1154,7 @@
     }
   }
 
-  const STORE = 'tdp-studio';
+  const STORE = 'tdp-studio', LEFT = 'tdp-made';
   let saveTimer = null;
   // A design is never saved over with a part of itself: not before it is back, and not
   // when something of it didn't load. Firefox also says so of whatever is still on its way
@@ -1160,7 +1169,8 @@
     clearTimeout(saveTimer);
     saveTimer = null;
     if (!started) return;
-    try { localStorage.setItem(STORE, JSON.stringify(sharedState())); } catch (e) {}
+    // What the designer made has more to it than a link can say
+    try { localStorage.setItem(STORE, JSON.stringify(state.isMade ? { ...sharedState(), made: state.modes } : sharedState())); } catch (e) {}
   }
   // What still waits goes out when the page is left. A phone may only say that it is hidden
   const saveWaiting = () => { if (saveTimer) save(); };
@@ -1196,9 +1206,15 @@
 
     // A shared link wins, then a gallery hand-off, then the last session
     const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+    let own = null;
     let shared = hash.get('s') ? decodeState(hash.get('s')) : null;
     if (!shared && !hash.toString()) {
       try { shared = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+      own = shared && shared.made;
+    }
+    // A theme that was changed on the home page, which leaves it there for this link
+    if (hash.has('made')) {
+      try { const left = JSON.parse(localStorage.getItem(LEFT)); own = left.modes; shared = { p: left.preset }; } catch (e) {}
     }
 
     if (hash.get('preset')) {
@@ -1210,6 +1226,11 @@
       await loadScripts(applyShared(shared));
     } else if (shared) {
       await loadScripts(applyShared(shared));
+    }
+    // Only out of this browser's own storage: a link says nothing of CSS or of scripts that are in no list
+    if (own && MODES.every((k) => own[k] && typeof own[k] === 'object')) {
+      MODES.forEach((k) => { state.modes[k] = Object.assign(clone(DEFAULT_MODE), own[k]); });
+      state.isMade = true;
     }
 
     // What the home page showed, in place of the theme's own

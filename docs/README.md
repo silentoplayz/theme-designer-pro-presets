@@ -63,8 +63,9 @@ npm run build:badges  # the counts on the Home page
 | `LICENSES.txt` | The licenses of what is by others: Open WebUI's code in the mock, and icons. A new file with code of Open WebUI says so in its first line, as the files in `assets/mock/` do |
 | `assets/palette.js` | The site's own palette. Every color in `site.css` comes from one hue and one chroma, which the home page's sliders change and the browser remembers |
 | `assets/engine.js` | The engine: the designer's palette math, gradients and Canvas FX, for cards and previews alike |
-| `assets/preview.js` | The previews: the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tab in those Settings works: it asks the page around it what there is to pick, and passes each pick on |
-| `assets/mock/gradient.js` | Gradients: the designer's math and limits, the short form they have in a link, and the builder, which is in the Studio's panel and in the **Gradient** tab of the mock's Settings |
+| `assets/preview.js` | The previews: the mock Open WebUI with its Settings, copied from a fresh 0.14.3, and the full-screen preview. The **Themes** tabs in those Settings are the designer itself, in `assets/mock/designer.js` |
+| `assets/mock/gradient.js` | Gradients: the designer's math and limits, the short form they have in a link, and the builder in the Studio's panel |
+| `assets/mock/designer.json` | The designer's page, taken out of the event function by `scripts/mock-designer.py`. GitHub does it after every push that changes the function |
 | `assets/ui.js` | Pieces the pages share: theme thumbnails, gradient swatches, Canvas FX thumbnails, a picture that plays on hover, the install dialog, copying, the header |
 | `assets/home.js` | The home page's demo, palette ramp and preset strips |
 | `assets/studio.js` | The Studio's state, controls, animation settings, share links and export. Its theme file has the same shape as the designer's own export, so it imports like any other |
@@ -132,16 +133,17 @@ The previews show how a preset looks **inside Open WebUI** without running the r
 - **Gradients** use the designer's own math: intensity, linear, radial, conic, mesh and animation. `npm test` compares the two.
 - The mock chat and the thumbnails that play on hover run in a sandboxed `<iframe>` with no origin of its own, and preset CSS can't break out of its `<style>` tag.
 
-The home page's demo uses the same mock. Its sliders, and those of Surfaces, change the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
+The home page's demo uses the same mock. Another theme, another mode and the sliders change the running mock instead of rebuilding it, and it stops its animation while it's scrolled out of view.
 
 ### Working on the mock
 
 - `assets/preview.js` holds the chat, the sidebar and Settings, and builds the frame. Each page is a file in `assets/mock/`, on the framework in `core.js`, whose first lines explain it.
 - The message box (`composer.js`) and Voice mode (`call.js`) follow Open WebUI's dev version of December 2026, commit `5a07623c`, the rest 0.14.3. Voice mode asks for no microphone and no camera: who calls is made up.
 - The pages use Open WebUI's own markup and class names. Its rules for them are in `assets/mock/open-webui.js`, taken out of a running Open WebUI. After using a class for the first time, run `node scripts/mock-css.js http://address-of-an-open-webui`.
-- `surfaces.js` has the layers, looks and rules of the designer's **Surfaces** tab, for the mock and for the Studio's sidebar. `npm test` compares them with the event function. Where the mock's markup differs from Open WebUI's, add the place to `HERE`.
-- `backgrounds.js` has the designer's **Backgrounds** tab and draws its pictures. They stay in the frame: the page around it, the downloaded theme and a shared link know nothing of them, because in the designer they aren't part of a theme either. `npm test` compares its texts and its list of pages with the event function.
-- `assets/mock/gradient.js` runs in the frame and on the page around it, so its `run` uses nothing but what it is given. A change in the builder goes to the page, which sends back the rules of one `<style>` (`{ kind: 'css', id, css }`), and the frame stays as it is.
+- The **Themes** tabs in Settings run the designer itself. `npm run build:designer` writes its page to `assets/mock/designer.json`, and `designer.js` puts it into a sandboxed frame and answers in place of the server. Saving, the gallery, scheduled themes and uploaded pictures work until the page is closed. What a change does to the theme goes to the page around the mock, and its changes come back. After a change to the function, run `npm run build:designer`. `npm test` fails until then.
+- `surfaces.js` has the layers, looks and rules of Surfaces, for the mock and for the Studio's sidebar. `npm test` compares them with the event function. Where the mock's markup differs from Open WebUI's, add the place to `HERE`.
+- `backgrounds.js` draws the pictures of the designer's **Backgrounds** tab. They stay in the mock: the downloaded theme and a shared link know nothing of them, because in the designer they aren't part of a theme either.
+- `assets/mock/gradient.js` runs in the frame and on the page around it, so its `run` uses nothing but what it is given.
 - A plain `<select>` is enough for a dropdown. `core.js` opens its list inside the frame and in the theme's colors, where the browser's own would lie over the page around it.
 - What people find in it, such as the notes, small apps, skills, tools and the history of the channels, is one file each in [`assets/mock/contents/`](assets/mock/contents/README.md). Run `node scripts/mock-contents.js` after a change there. People copy from these files, so everything in them has to be true and work.
 - Theme Designer Pro in Settings > Functions and its Launcher in the workspace's Tools show the code that is on `main` right now: the page loads it from GitHub when somebody opens it. Their versions and valves are packed by the same script, so run it after a change to either file, too. `npm test` fails until then.

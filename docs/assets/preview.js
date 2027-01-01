@@ -22,7 +22,7 @@
     }).catch(() => {});
   }
 
-  const { STEPS, ACCENTS, themeVars, setBase, pickedLook, lookNow, accentUses, accentCss, gradientLayers, gradientCss, applyGradientToEl, buildCanvasTheme, paced, startCanvasEngine, reactsToAI, playReply } = window.TDPEngine;
+  const { STEPS, themeVars, setBase, accentCss, gradientLayers, gradientCss, buildCanvasTheme, paced, reactsToAI, playReply } = window.TDPEngine;
   const GRADIENT = window.TDPGradient;
 
   // ---- Mock Open WebUI chat (inert sandboxed iframe) ----
@@ -281,7 +281,24 @@
       },
       effects: [...name(opts.canvasScript, 'canvas'), ...name(opts.gradient, 'gradient'), ...name(opts.transparent, 'page')].join(' '),
       canvasScript: opts.canvasScript || '',
+      mode: opts.modeKey,
+      modeCss: modeCss(opts.modeKey),
     };
+  }
+
+  // The mock's own rules for a mode, for a frame that changes to it. They are in the document it is built
+  // from and nowhere else, so that is where they are read
+  const modeRules = {};
+  let isReading = false;
+  function modeCss(modeKey) {
+    if (isReading) return null;
+    if (!modeRules[modeKey]) {
+      isReading = true;
+      const built = buildMockSrcdoc({ modeKey, vars: {} });
+      isReading = false;
+      modeRules[modeKey] = Object.fromEntries([...built.matchAll(/<style id="(mode-[a-z]+)">\n([\s\S]*?)\n<\/style>/g)].map(([, id, css]) => [id, css]));
+    }
+    return modeRules[modeKey];
   }
 
   function buildMockSrcdoc(opts) {
@@ -331,7 +348,7 @@
 <style id="theme-vars">
 ${inStyle(parts.css['theme-vars'])}
 </style>
-<style>
+<style id="mode-base">
 :root {
 ${baseLines}
 }
@@ -558,97 +575,6 @@ body:has(> .modal.tdp-modal.page) > .app, body:has(> .modal.tdp-modal.page) > .a
 .set-foot { display: flex; justify-content: flex-end; flex-shrink: 0; padding: 12px 12px 12px 20px; }
 .set-foot:empty { display: none; }
 .set-empty { padding: 28px 0; text-align: center; font-size: 0.75rem; color: var(--color-base-500); }
-/* The Themes tabs of Theme Designer Pro: the designer's own look, in the
-   colors of the theme it shows. Its blue stays blue (--accent there) */
-.td { color-scheme: ${isLight ? 'light' : 'dark'}; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 10px 12px 0; --td-accent: ${isLight ? '#2563eb' : '#3b82f6'}; --td-line: ${isLight ? 'rgb(0 0 0 / 0.08)' : 'rgb(255 255 255 / 0.08)'}; --td-deep: ${isLight ? 'var(--color-base-50)' : 'color-mix(in srgb, var(--color-base-950) 70%, transparent)'}; --td-text: var(--color-base-${isLight ? '800' : '200'}); }
-:where(.td) button { font: inherit; color: inherit; cursor: pointer; }
-:where(.td) :focus-visible { outline: 2px solid var(--td-accent); outline-offset: 2px; }
-.td-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 28px; font-size: 0.75rem; color: var(--td-text); }
-.td-badge { padding: 4px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--td-accent) 45%, transparent); background: color-mix(in srgb, var(--td-accent) 18%, transparent); font-weight: 600; color: var(--color-base-${isLight ? '800' : '100'}); }
-.td-modes { display: flex; gap: 2px; margin: 0 auto; }
-.td-modes button { min-width: 120px; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; }
-.td-modes button[aria-checked="true"] { background: ${isLight ? 'rgb(0 0 0 / 0.06)' : 'rgb(255 255 255 / 0.08)'}; }
-.td-tabs { display: flex; flex-shrink: 0; padding: 6px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); overflow-x: auto; scrollbar-width: none; }
-.td-tabs button { flex: 1 0 auto; padding: 14px 18px; border: 0; border-radius: 12px; background: transparent; font-size: 1rem; line-height: 1.2; font-weight: 700; white-space: nowrap; color: var(--color-base-${isLight ? '600' : '400'}); }
-@media (max-width: 1370px) { .td-tabs button { padding: 9px 12px; font-size: 0.8125rem; } }  /* so that all seven fit */
-.td-tabs button:hover { color: var(--td-text); }
-.td-tabs button[aria-selected="true"] { background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.09)'}; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; ${isLight ? 'box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);' : ''} }
-.td-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 20px; scrollbar-width: thin; }
-.td-title { margin: 4px 0 24px; font-size: 0.95rem; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--color-base-${isLight ? '600' : '400'}); }
-.td-title span { opacity: 0.5; }
-.td-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
-.td-card { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 66px; padding: 12px; border: 1px solid var(--td-line); border-radius: 16px; background: var(--td-deep); font-size: 0.6875rem; text-align: center; color: var(--td-text); }
-.td-card:hover { border-color: ${isLight ? 'rgb(0 0 0 / 0.2)' : 'rgb(255 255 255 / 0.22)'}; }
-.td-card[aria-pressed="true"] { border-color: var(--td-accent); }
-.td-card[aria-pressed="true"]::after { content: '\\2713'; position: absolute; right: 9px; bottom: 7px; font-size: 0.625rem; font-weight: 700; color: var(--td-accent); }
-.td-card:disabled { opacity: 0.5; cursor: default; }
-.td-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.td-card small { font-size: 0.5625rem; font-weight: 400; color: var(--color-base-500); }
-.td-ramp { display: flex; height: 18px; border-radius: 5px; overflow: hidden; }
-.td-ramp i { flex: 1; }
-.td-tags { padding: 5px 6px; border: 1px solid var(--td-line); border-radius: 8px; font-size: 0.5625rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-base-${isLight ? '600' : '400'}); }
-.td-box { padding: 36px; border: 1px solid var(--td-line); border-radius: 18px; background: var(--td-deep); }
-.td-pal { display: grid; grid-template-columns: auto 1fr 1fr; gap: 22px 20px; align-items: center; }
-.td-pal .wide { grid-column: 2 / 4; }
-.td-pal .half { grid-column: span 1; }
-.td-aa { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--td-line); background: ${bg}; font-size: 1rem; font-weight: 700; color: ${isLight ? 'var(--color-base-900)' : 'var(--color-base-0)'}; }
-.td-slider { display: block; font-size: 1.05rem; font-weight: 600; color: var(--td-text); }
-.td-slider span { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.td-slider output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
-.td-slider input { appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --bar: linear-gradient(90deg in oklch longer hue, oklch(0.7 0.16 0), oklch(0.7 0.16 359.9)); }
-.td-slider [data-slide="c"] { --bar: linear-gradient(90deg, oklch(0.6 0 var(--td-hue)), oklch(0.6 0.2 var(--td-hue))); }
-.td-slider [data-slide="l"] { --bar: linear-gradient(90deg, oklch(0.16 0.03 var(--td-hue)), oklch(0.98 0.03 var(--td-hue))); }
-.td-slider input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--bar); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.25); }
-.td-slider input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--bar); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.25); }
-.td-slider input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -6px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
-.td-slider input::-moz-range-thumb { width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; background: oklch(0.7 0.16 var(--td-hue)); box-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
-.td-btn { padding: 8px 16px; border: 1px solid var(--td-line); border-radius: 9999px; background: ${isLight ? 'var(--color-base-0)' : 'rgb(255 255 255 / 0.05)'}; font-size: 0.8rem; font-weight: 700; }
-.td-accents-head { display: flex; justify-content: space-between; margin: 30px 0 10px; font-size: 1.05rem; font-weight: 600; color: var(--td-text); }
-.td-accents-head span { cursor: pointer; }
-.td-accents-head output { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-accent); }
-.td-with { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
-.td-in-app { width: fit-content; margin: 0 0 14px; }
-.td-gap { height: 32px; }
-.td-body { position: relative; container-type: inline-size; }
-.td-accents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@container (max-width: 700px) { .td-accents { grid-template-columns: 1fr; } }
-.td-accent { display: flex; min-width: 0; min-height: 104px; overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; color: var(--td-text); }
-.td-accent.on { border-color: var(--td-accent); box-shadow: 0 0 0 1px var(--td-accent); }
-.td-about { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 12px 18px; font-size: 0.85rem; }
-.td-accent-name { display: flex; align-items: center; justify-content: space-between; min-height: 30px; font-size: 0.95rem; }
-.td-accent small { font-size: 0.8rem; color: var(--color-base-${isLight ? '600' : '400'}); }
-.td-auto { width: 30px; height: 30px; padding: 0; border: 0; background: none; border-radius: 8px; font-size: 1rem; line-height: 1; }
-.td-auto:hover { background: color-mix(in srgb, var(--td-text) 12%, transparent); }
-.td-accent:not(.on) .td-auto { visibility: hidden; }
-.td-swatch { position: relative; flex: none; width: 30%; min-width: 88px; max-width: 200px; cursor: pointer; }
-.td-swatch span { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-size: 1.25rem; font-weight: 800; color: rgb(${isLight ? '255 255 255 / 0.95' : '0 0 0 / 0.85'}); pointer-events: none; }
-.td-swatch input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
-.td-swatch input:focus-visible { outline: 3px solid var(--td-accent); outline-offset: -3px; }
-.td-swatch input::-webkit-color-swatch-wrapper { padding: 0; }
-.td-swatch input::-webkit-color-swatch { border: 0; border-radius: 0; }
-.td-swatch input::-moz-color-swatch { border: 0; border-radius: 0; }
-.td-steps { --columns: 3; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 10px; }
-@container (min-width: 480px) { .td-steps { --columns: 4; } }
-@container (min-width: 760px) { .td-steps { --columns: 6; } }
-@container (min-width: 1300px) { .td-steps { --columns: 12; } }
-.td-steps > div { overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; background: var(--td-deep); text-align: center; }
-.td-steps i { display: grid; place-items: center; height: 88px; border-bottom: 1px solid var(--td-line); font-size: 1.25rem; font-style: normal; font-weight: 800; }
-.td-steps code { display: block; padding: 10px 4px; font: 0.85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--td-text); }
-.td-pairs { --columns: 1; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 14px; }
-@container (min-width: 520px) { .td-pairs { --columns: 2; } }
-@container (min-width: 1000px) { .td-pairs { --columns: 4; } }
-.td-pair-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--td-line); border-radius: 14px; background: var(--td-deep); color: var(--td-text); }
-.td-pair-card > div { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 108px; padding: 16px 20px; border-bottom: 1px solid var(--td-line); font-size: 0.95rem; line-height: 1.45; }
-.td-pair-card b { font-size: 1.7rem; line-height: 1.1; }
-.td-pair-card section { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 14px 20px; font-size: 0.85rem; }
-.td-pair-card strong { font-size: 0.95rem; }
-.td-pair-card output { justify-self: end; font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.td-pair-card em { justify-self: end; padding: 3px 10px; border-radius: 999px; background: rgb(34 197 94 / 0.15); font-size: 0.78rem; font-style: normal; font-weight: 800; color: ${isLight ? '#166534' : '#4ade80'}; }
-.td-pair-card em.warn { background: rgb(234 179 8 / 0.16); color: ${isLight ? '#854d0e' : '#facc15'}; }
-.td-pair-card em.bad { background: rgb(239 68 68 / 0.15); color: ${isLight ? '#b91c1c' : '#f87171'}; }
-.td-note { max-width: 46rem; font-size: 0.8125rem; line-height: 1.6; color: var(--td-text); }
-.td-note p { margin: 0 0 10px; }
-.td-note small { font-size: 0.75rem; color: var(--color-base-500); }
 @media (max-width: 767px) {
   .set-panel { flex-direction: column; }
   .set-crumbs, .set-scroll.wide { padding-inline: 16px; }
@@ -813,7 +739,7 @@ ${PAGES.style()}
 <style id="theme-through">
 ${parts.css['theme-through']}
 </style>
-<style>
+<style id="mode-accents">
 ${accentCss(isLight ? 'light' : 'dark')}
 </style>
 <style id="theme-surfaces">
@@ -986,16 +912,16 @@ ${inStyle(parts.css['theme-customCss'])}
     if (e.source !== parent || !e.data || e.data.__tdpPreview !== true) return;
     // A made-up reply, from the button in the full-screen preview's box
     if (e.data.kind === 'play' && toWorker && reacts) toWorker(Object.assign({ type: 'activity' }, e.data.detail));
+    if (e.data.kind === 'context' && toWorker) toWorker(Object.assign({ type: 'context' }, e.data.detail));
     if (e.data.kind !== 'pace') return;
     gap = Number(e.data.gap);
     document.documentElement.toggleAttribute('data-plain', !!e.data.plain);
     if (toWorker) toWorker({ type: 'pace', gap: gap });
   });
-  // The same for what the AI is doing (see tellActivity). An animation beside this page hears of it too
+  // The same for what the AI is doing (see tellActivity)
   var reacts = false;
   window.addEventListener('tdp-activity', function (e) {
     if (toWorker && reacts) toWorker(Object.assign({ type: 'activity' }, e.detail));
-    try { parent.postMessage({ __tdpPreview: true, kind: 'activity', detail: e.detail }, '*'); } catch (err) {}
   });
   // Where the chat column is, measured as the designer does (layout() in CANVAS_JS): null without a chat
   var chatColumn = function () {
@@ -1011,8 +937,11 @@ ${inStyle(parts.css['theme-customCss'])}
     var fits = 2 * ((Math.min(x - left, right - x) - strip) / 1.2 - 56);
     return { x: x, width: Math.round(usual > fits ? Math.max(Math.min(usual, 320), fits) : usual), left: left, right: right };
   };
-  var stop = null;
+  var stop = null, playing = null;
   window.__tdpAnimation = function (src) {
+  // The one that is there goes on, and hears of its new colors
+  if (stop && src === playing) return;
+  playing = src;
   if (stop) stop();
   stop = null;
   // The script's own switches, for the theme's CSS
@@ -1089,8 +1018,14 @@ ${inStyle(parts.css['theme-customCss'])}
     hear('click', function (e) { var p = xy(e); if (p) wpost({ type: 'click', x: p.x, y: p.y }); }, { capture: true });
     hear('mousedown', function (e) { var p = xy(e); if (p) wpost({ type: 'mousedown', x: p.x, y: p.y }); }, { capture: true });
     hear('mouseup', function (e) { var p = xy(e); if (p) wpost({ type: 'mouseup', x: p.x, y: p.y }); }, { capture: true });
-    hear('touchstart', function (e) { try { var t = e.touches[0]; if (t) wpost({ type: 'mousedown', x: t.clientX, y: t.clientY }); } catch (err) {} }, { passive: true });
-    hear('touchmove', function (e) { try { var t = e.touches[0]; if (t) qm(t.clientX, t.clientY); } catch (err) {} }, { passive: true });
+    // All fingers, and the first of them as a pointer
+    var touch = function (e) {
+      var all = Array.from(e.touches.length ? e.touches : e.changedTouches).map(function (t) { return { x: t.clientX, y: t.clientY }; }), first = all[0];
+      wpost({ type: e.type, touches: all });
+      if (!first) return;
+      if (e.type === 'touchmove') qm(first.x, first.y); else wpost({ type: e.type === 'touchstart' ? 'mousedown' : 'mouseup', x: first.x, y: first.y });
+    };
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (type) { hear(type, touch, { passive: true }); });
     hear('resize', function () { if (window.innerWidth && window.innerHeight) wpost({ type: 'resize', width: window.innerWidth, height: window.innerHeight }); });
   };
   hear('resize', start);
@@ -1104,22 +1039,6 @@ ${inStyle(parts.css['theme-customCss'])}
   var post = function (kind, data) {
     try { parent.postMessage(Object.assign({ __tdpPreview: true, kind: kind }, data), '*'); } catch (e) {}
   };
-  var xy = function (e) { try { return { x: e.clientX, y: e.clientY }; } catch (err) { return null; } };
-  window.addEventListener('mousemove', function (e) { var p = xy(e); if (p) post('mousemove', p); }, { passive: true });
-  window.addEventListener('click', function (e) { var p = xy(e); if (p) post('click', p); }, true);
-  window.addEventListener('mousedown', function (e) { var p = xy(e); if (p) post('mousedown', p); }, true);
-  window.addEventListener('mouseup', function (e) { var p = xy(e); if (p) post('mouseup', p); }, true);
-  var touchList = function (e) {
-    try {
-      var list = e.touches.length ? e.touches : e.changedTouches;
-      var out = [];
-      for (var i = 0; i < list.length; i++) out.push({ x: list[i].clientX, y: list[i].clientY });
-      return out;
-    } catch (err) { return []; }
-  };
-  window.addEventListener('touchstart', function (e) { post('touchstart', { touches: touchList(e) }); }, { passive: true });
-  window.addEventListener('touchmove', function (e) { post('touchmove', { touches: touchList(e) }); }, { passive: true });
-  window.addEventListener('touchend', function (e) { post('touchend', { touches: touchList(e) }); }, { passive: true });
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') post('escape', {});
     // To the next preset of the gallery, while nothing in here has the keys
@@ -2443,7 +2362,7 @@ ${DRAW.script()}
     if (window.__tdpState) window.__tdpState.save();
   }
   window.addEventListener('keydown', function (e) {
-    if (openModal && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!window.__tdpDialogs.escape() && !(isOpen() && openModal === shown.panel && shown.escape())) closeModal(); }
+    if (openModal && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!window.__tdpDialogs.escape()) closeModal(); }
   }, true);
 
   ['sidebar-search-button', 'rail-search-button'].forEach(function (id) {
@@ -2462,132 +2381,13 @@ ${DRAW.script()}
   var LEGACY = ['a:Code Execution', 'a:Pipelines'];
   // fullWidthTabs there: the others are as wide as a chat
   var WIDE = ['p:Archived Chats', 'p:Usage', 'a:Analytics', 'a:Models', 'a:Users', 'a:Groups', 'a:Teams', 'a:Functions'];
-  function isLightNow() { return document.documentElement.classList.contains('light'); }
   // The pages but Themes, from mock/search.js and mock/places.js
   var PAGES = {};
-  // The designer's tabs that have a file in mock/: draw(place, { lists, pick, mark }), show(now), and
-  // escape() if there is something to close first. One that needs no catalog says so with \`alone\`
-  var TABS = {};
-
-  // ---- The Themes tabs of Theme Designer Pro ----
-  // What there is to pick, and what is in use, comes from the page around this
-  // preview. A pick goes there too, so this and the page's own controls agree.
-  var designer = { part: 'themes', of: 'a', lists: null, now: {} };
-  try { designer = Object.assign(designer, JSON.parse(document.getElementById('tdp-designer').textContent)); } catch (e) {}
-  var PARTS = [['themes', '🎭 Themes'], ['lch', '🎨 Core Palette'], ['custom', '✏️ Style Overrides'], ['canvas', '✨ Canvas FX'], ['bg', '🌈 Gradient'], ['surfaces', '🪟 Surfaces'], ['backgrounds', '🖼️ Backgrounds']];
-  var TOLD = {
-    custom: ['Style Overrides', 'Write CSS for whatever the palette doesn\\'t reach, and keep your snippets in a gallery. Manual Overrides set single colors by name.']
-  };
-  function ownTab() { var tab = TABS[designer.part]; return tab && (designer.lists || tab.alone) ? tab : null; }
-  var STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
-  // The text the designer measures: what it is, its step, and the step behind it
-  var PAIRS = {
-    dark: [['Main text on background', '50', '900'], ['Muted text on background', '400', '900'], ['Main text on elevated surfaces', '50', '850'], ['Main text on sidebar', '50', '950']],
-    light: [['Main text on background', '950', '50'], ['Muted text on background', '600', '50'], ['Main text on elevated surfaces', '950', '100'], ['Main text on sidebar', '950', '50']]
-  };
-  // The steps' colors as a page shows them, for their hex values and the contrast
-  var brush = null;
-  function stepColors() {
-    brush = brush || Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-    var style = getComputedStyle(document.documentElement), out = {};
-    STEPS.forEach(function (s) {
-      brush.fillStyle = '#000';
-      brush.fillStyle = style.getPropertyValue('--color-base-' + s).trim();
-      brush.fillRect(0, 0, 1, 1);
-      out[s] = Array.from(brush.getImageData(0, 0, 1, 1).data).slice(0, 3);
-    });
-    return out;
-  }
-  function brightness(color) {
-    var c = color.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  }
-  function showSteps(host) {
-    if (!host.querySelector('.td-steps')) return;
-    var colors = stepColors();
-    host.querySelectorAll('[data-step]').forEach(function (step) {
-      step.lastChild.textContent = '#' + colors[step.dataset.step].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
-    });
-    host.querySelectorAll('[data-pair]').forEach(function (pair) {
-      var both = pair.dataset.pair.split(' ').map(function (s) { return brightness(colors[s]); }).sort(function (a, b) { return b - a; });
-      var ratio = (both[0] + 0.05) / (both[1] + 0.05), grade = pair.querySelector('em');
-      pair.querySelector('output').textContent = ratio.toFixed(2) + ':1';
-      grade.textContent = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA large' : 'Fail';
-      grade.className = ratio >= 4.5 ? '' : ratio >= 3 ? 'warn' : 'bad';
-    });
-  }
-  var ACCENTS = [['accent', 'Accent'], ['accent2', 'Accent 2'], ['accent3', 'Accent 3']];
-  function title(name, count) { return '<div class="td-title">' + name + (count ? ' <span>| ' + count + '</span>' : '') + '</div>'; }
-  function card(kind, file, inside, off) {
-    return '<button type="button" class="td-card" data-pick="' + kind + '" data-file="' + esc(file) + '" aria-pressed="false"' + (off ? ' disabled title="' + esc(off) + '"' : '') + '>' + inside + '</button>';
-  }
-  function slider(key, name, max) {
-    return '<label class="td-slider' + (key === 'h' ? ' wide' : ' half') + '"><span>' + name + '<output data-out="' + key + '"></output></span><input type="range" min="0" max="' + max + '" step="1" data-slide="' + key + '" aria-label="' + name + '"></label>';
-  }
-  function partHtml() {
-    var l = designer.lists, mode = isLightNow() ? 'light' : 'dark', told = TOLD[designer.part];
-    if (ownTab()) return '';
-    if (told) return title(told[0]) + '<div class="td-box td-note"><p>' + told[1] + '</p><small>This tab is in the real designer, but doesn\\'t work in this preview.</small></div>';
-    if (designer.part === 'lch') {
-      return '<div class="td-title td-bar"><span class="td-name td-with">Core Palette <button type="button" class="td-btn" data-random>✦ Randomize</button></span><label class="td-switch" data-tip="Enable or disable the generated color palette for this mode"><input type="checkbox" data-palette-on> Enabled</label></div><div class="td-box"><div class="td-pal"><div class="td-aa">Aa</div>' + slider('h', 'Hue', 360) + '<span></span>' + slider('c', 'Chroma', 150) + slider('l', 'Lightness', 100) + '</div>' +
-        '<div class="td-accents-head"><span data-accents-reset data-tip="Double-click to reset all three to automatic">Accent Colors</span><output data-accents></output></div><label class="td-switch td-in-app" data-tip="Color parts of Open WebUI itself with the accents: links, switches, the Send button and what is selected"><input type="checkbox" data-accents-in-app> Use accents in Open WebUI</label><div class="td-accents">' + ACCENTS.map(function (a) {
-          return '<div class="td-accent"><label class="td-swatch"><span></span><input type="color" data-accent="' + a[0] + '" aria-label="' + a[1] + ' color"></label><div class="td-about"><div class="td-accent-name"><b>' + a[1] + '</b><button type="button" class="td-auto" data-accent-reset="' + a[0] + '" data-tip="Back to automatic" aria-label="Set ' + a[1] + ' back to automatic">⟲</button></div><output></output><small></small></div></div>';
-        }).join('') + '</div>' +
-        '</div><div class="td-gap"></div>' + title('Palette Steps') + '<div class="td-steps">' + STEPS.map(function (s, i) { return '<div data-step="' + s + '"><i style="background:var(--color-base-' + s + ');color:var(--color-base-' + (i < 6 ? '950' : '50') + ')">' + s + '</i><code></code></div>'; }).join('') + '</div>' +
-        '<div class="td-gap"></div>' + title('Text Contrast') + '<div class="td-pairs">' + PAIRS[mode].map(function (p) {
-          return '<div class="td-pair-card" data-pair="' + p[1] + ' ' + p[2] + '"><div style="background:var(--color-base-' + p[2] + ');color:var(--color-base-' + p[1] + ')"><b>Aa</b>The quick brown fox jumps over the lazy dog</div><section><strong>' + p[0] + '</strong><output></output><span>' + p[1] + ' on ' + p[2] + '</span><em></em></section></div>';
-        }).join('') + '</div>';
-    }
-    if (!l) return '<div class="set-empty">Loading the gallery…</div>';
-    if (designer.part === 'canvas') {
-      return title('Canvas FX', l.fx.length) + '<div class="td-grid">' + card('none', 'fx', '<b>None</b>') + l.fx.map(function (x) {
-        return card('fx', x.file, '<span class="td-tags">' + esc(x.off || x.tags || 'Animation') + '</span><b>' + esc(x.name) + '</b>', x.off);
-      }).join('') + '</div>';
-    }
-    return title('Theme Gallery', l.themes.length) + '<div class="td-grid">' + l.themes.map(function (x) {
-      return card('theme', x.file, '<span class="td-ramp">' + x[mode].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</span><b>' + esc(x.name) + ' <small>v' + esc(x.version) + '</small></b>');
-    }).join('') + '</div>';
-  }
-  function themesPage(scope) {
-    var mode = isLightNow() ? 'light' : 'dark';
-    return '<div class="td"><div class="td-head">' + (scope === 'p' ? '<span class="td-badge" data-tip="Only you see this theme">My theme</span>' : '') +
-      '<div class="td-modes" role="radiogroup" aria-label="Theme mode">' + [['dark', '🌑 Dark'], ['light', '☀️ Light']].map(function (m) { return '<button type="button" role="radio" data-mode="' + m[0] + '" aria-checked="' + (m[0] === mode) + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="td-tabs" role="tablist" aria-label="Designer sections">' + PARTS.map(function (p) { return '<button type="button" role="tab" data-part="' + p[0] + '" aria-selected="' + (p[0] === designer.part) + '">' + p[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="td-body" role="tabpanel" aria-label="' + PARTS.filter(function (p) { return p[0] === designer.part; })[0][1] + '">' + partHtml() + '</div></div>';
-  }
-  // Marks what is in use, without drawing anything again
-  function showNow(host) {
-    var now = designer.now || {};
-    host.querySelectorAll('.td-card').forEach(function (b) {
-      var k = b.dataset.pick;
-      // None has the part it empties in place of a file
-      b.setAttribute('aria-pressed', k === 'none' ? !(now.on || now)[b.dataset.file] : !!now[k] && now[k] === b.dataset.file);
-    });
-    ['h', 'c', 'l'].forEach(function (k) {
-      var input = host.querySelector('[data-slide="' + k + '"]'), v = Number(now[k]);
-      if (!input || !isFinite(v)) return;
-      if (Number(input.value) !== v) input.value = v;
-      if (k === 'h') host.style.setProperty('--td-hue', v);
-      host.querySelector('[data-out="' + k + '"]').textContent = k === 'h' ? Math.round(v) + '°' : k === 'c' ? (v / 1000).toFixed(3) : Math.round(v) + '%';
-    });
-    var isOn = host.querySelector('[data-palette-on]');
-    if (isOn && now.auto) {
-      isOn.checked = now.paletteEnabled;
-      host.querySelector('[data-accents-in-app]').checked = now.accentsInApp;
-      ACCENTS.forEach(function (a, i) {
-        var input = host.querySelector('[data-accent="' + a[0] + '"]'), color = now[a[0]] || now.auto[i], row = input.closest('.td-accent');
-        if (input.value !== color) input.value = color;
-        row.classList.toggle('on', !!now[a[0]]);
-        input.previousElementSibling.textContent = now[a[0]] ? '' : 'Auto';
-        row.querySelector('output').textContent = now[a[0]] ? color : color + ', automatic';
-        row.querySelector('small').textContent = now.accentUses[i].join(' · ') || 'Not used by this theme';
-      });
-      var set = ACCENTS.filter(function (a) { return now[a[0]]; }).length;
-      host.querySelector('[data-accents]').textContent = set ? set + ' set' : 'Auto';
-    }
-    showSteps(host);
-    if (ownTab()) ownTab().show(now);
-  }
+  // ---- The Themes tabs of Theme Designer Pro: mock/designer.js ----
+  // \`of\`: whose theme is in use, one's own (p) or the instance's (a). \`now\`: what it is, as the
+  // page around this preview says. Changes go there too, so this and the page's own controls agree
+  var designer = { of: 'a', now: {} };
+  try { designer.now = JSON.parse(document.getElementById('tdp-designer').textContent).now || {}; } catch (e) {}
 
   function navHtml(sel, q) {
     function item(id, label) {
@@ -2617,7 +2417,7 @@ ${DRAW.script()}
     m.classList.add('page');
     m.setAttribute('aria-label', 'Settings');
     var items = m.querySelector('.set-items'), about = m.querySelector('.set-about'), main = m.querySelector('.set-main'), q = m.querySelector('.set-search input');
-    function scroller() { return main.querySelector('.td-body') || main.querySelector('.set-scroll'); }
+    function scroller() { return main.querySelector('.set-scroll') || main; }
     function save() { if (window.__tdpState) window.__tdpState.save(); }
     function nav() {
       var top = items.scrollTop, left = items.scrollLeft;
@@ -2630,13 +2430,11 @@ ${DRAW.script()}
     function draw() {
       var isTheme = sel.slice(2) === 'Themes';
       nav();
-      main.innerHTML = isTheme ? themesPage(sel[0]) :
-        '<nav class="set-crumbs" aria-label="Breadcrumb"><span>Settings</span>' + I.chevronRight + '<b>' + sel.slice(2) + '</b></nav><div class="set-scroll' + (WIDE.indexOf(sel) !== -1 ? ' wide' : '') + '">' + PAGES[sel]() + '</div>' + window.__tdpDialogs.foot(sel);
+      if (isTheme) window.__tdpDialogs.designer.draw(main, sel[0]);
+      else main.innerHTML = '<nav class="set-crumbs" aria-label="Breadcrumb"><span>Settings</span>' + I.chevronRight + '<b>' + sel.slice(2) + '</b></nav><div class="set-scroll' + (WIDE.indexOf(sel) !== -1 ? ' wide' : '') + '">' + PAGES[sel]() + '</div>' + window.__tdpDialogs.foot(sel);
       if (!isTheme && PAGES[sel].drawn) PAGES[sel].drawn();
       var at = null;
       scroller().addEventListener('scroll', function () { clearTimeout(at); at = setTimeout(save, 150); }, { passive: true });
-      if (isTheme && ownTab()) ownTab().draw(main.querySelector('.td-body'), { lists: designer.lists, scope: sel[0], use: use, pick: pick, mark: function () { showNow(main); } });
-      if (isTheme) showNow(main);
       save();
     }
     function go(id) { sel = id; draw(); }
@@ -2653,48 +2451,6 @@ ${DRAW.script()}
       var l = e.target.closest('[data-legacy]');
       if (l) { var box = items.querySelector('.set-legacy'); box.hidden = !box.hidden; l.setAttribute('aria-expanded', !box.hidden); }
     });
-    // The theme that is changed here, one's own or the instance's, is the one in use
-    function use() { if (designer.of !== sel[0]) { designer.of = sel[0]; nav(); } }
-    // isLive: the page answers without building this frame anew
-    function pick(change, isLive) {
-      use();
-      if (window.__tdpState && !isLive) window.__tdpState.send();
-      try { parent.postMessage({ __tdpPreview: true, kind: 'designer', pick: change }, '*'); } catch (e) {}
-    }
-    main.addEventListener('click', function (e) {
-      var b = e.target.closest('.td button');
-      if (!b || b.disabled) return;
-      if (b.dataset.part) {
-        designer.part = b.dataset.part;
-        draw();
-        main.querySelector('[data-part="' + designer.part + '"]').focus({ preventScroll: true });
-      } else if (b.dataset.mode) {
-        if (b.getAttribute('aria-checked') !== 'true') pick({ mode: b.dataset.mode });
-      } else if (b.dataset.accentReset) {
-        var auto = {};
-        auto[b.dataset.accentReset] = '';
-        pick(auto);
-      } else if (b.dataset.random !== undefined) {
-        pick({ h: Math.floor(Math.random() * 360), c: 10 + Math.floor(Math.random() * 55) });
-      } else if (b.dataset.pick && b.getAttribute('aria-pressed') !== 'true') {
-        var change = {};
-        change[b.dataset.pick] = b.dataset.file || true;
-        pick(change);
-      }
-    });
-    main.addEventListener('input', function (e) {
-      var set = e.target.dataset, change = {};
-      if (set.slide) change[set.slide] = Number(e.target.value);
-      else if (set.accent) change[set.accent] = e.target.value;
-      else if (set.paletteOn !== undefined) change.paletteEnabled = e.target.checked;
-      else if (set.accentsInApp !== undefined) change.accentsInApp = e.target.checked;
-      else return;
-      pick(change);
-    });
-    main.addEventListener('dblclick', function (e) {
-      if (e.target.closest('[data-accents-reset]')) pick({ accent: '', accent2: '', accent3: '' });
-    });
-    main.addEventListener('tdp:pick', function (e) { pick(e.detail); });
     q.addEventListener('input', nav);
     window.addEventListener('tdp:features', function () { if (m.isConnected) nav(); });
     m.querySelector('.set-back').addEventListener('click', closeModal);
@@ -2704,9 +2460,9 @@ ${DRAW.script()}
     shown = {
       panel: m,
       state: function () { return Object.assign({ tab: sel }, ahead || { top: scroller().scrollTop, nav: items.scrollTop, left: items.scrollLeft }); },
-      now: function () { if (sel.slice(2) === 'Themes') showNow(main); },
-      escape: function () { var tab = sel.slice(2) === 'Themes' && ownTab(); return !!tab && !!tab.escape && tab.escape(); },
-      draw: draw
+      nav: nav,
+      // The page with the colors of a mode on it
+      draw: function () { if (sel === 'p:Preferences') { var top = scroller().scrollTop; draw(); scroller().scrollTop = top; } }
     };
     draw();
     if (was) {
@@ -2718,8 +2474,6 @@ ${DRAW.script()}
         scroller().scrollTop = ahead.top;
         ahead = null;
       })();
-      var on = main.querySelector('.td-card[aria-pressed="true"]');
-      if (on && document.hasFocus()) on.focus({ preventScroll: true });
     } else {
       // On a phone the tab that opens can be further along the row
       var open = items.querySelector('.active');
@@ -2727,24 +2481,20 @@ ${DRAW.script()}
     }
   }
   function isOpen() { return !!shown && shown.panel.isConnected; }
+  window.addEventListener('tdp-mode', function () { if (isOpen()) shown.draw(); });
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (e.source !== parent || !d || d.__tdpPreview !== true || d.kind !== 'designer') return;
-    if (d.now) designer.now = d.now;
+    if (d.now) { designer.now = d.now; if (window.__tdpDialogs.designer) window.__tdpDialogs.designer.now(d.now, d.n); }
     if (d.failed) window.__tdpPages.toast(d.failed, 'error');
-    var waited = !designer.lists;
-    if (d.lists) designer.lists = d.lists;
     if (d.open) settings('p:Themes');
-    else if (isOpen() && waited && d.lists) shown.draw();
-    else if (isOpen()) shown.now();
   });
-  // A rebuild for another mode, theme or animation opens Settings where it was
+  // A frame that is built anew opens Settings where it was
   function reopenSettings() {
     if (!window.__tdpState) return;
     var was = window.__tdpState.saved.settings || {};
-    if (was.part) designer.part = was.part;
     if (was.of) designer.of = was.of;
-    window.__tdpState.add('settings', function () { return Object.assign({ part: designer.part, of: designer.of }, isOpen() ? shown.state() : {}); });
+    window.__tdpState.add('settings', function () { return Object.assign({ of: designer.of }, isOpen() ? shown.state() : {}); });
     if (was.tab) settings(was.tab, was);
   }
   // common/ConfirmDialog.svelte: a w-[32rem] rounded-3xl box, Cancel and Confirm
@@ -2765,7 +2515,9 @@ ${DRAW.script()}
     atStake: function () { return !!designer.now.changed; }, settings: settings, toast: toast, confirm: confirmBox, modal: modal, closeModal: closeModal, tags: TAGS,
     // mock/places.js and mock/search.js add the pages, the list's fades, search, share, escape
     // and foot. Then Settings is opened again if it was open
-    pages: PAGES, parts: TABS, fades: '', reopen: reopenSettings };
+    pages: PAGES, fades: '', reopen: reopenSettings,
+    // The theme that is changed, one's own or the instance's, is the one in use
+    inUse: function () { return designer.now; }, of: function () { return designer.of; }, use: function (tab) { if (designer.of !== tab) { designer.of = tab; if (isOpen()) shown.nav(); } } };
 })();
 
 // What the page around this frame says: the text size, the palette and other parts of the theme
@@ -2794,8 +2546,14 @@ ${DRAW.script()}
       var style = document.getElementById(d.id);
       if (style && style.tagName === 'STYLE') style.textContent = d.css;
     } else if (d.kind === 'theme' && e.source === parent) {
-      // Another theme in the same mode. What was pushed onto <html> is of the one before,
+      // Another theme, or another mode of it. What was pushed onto <html> is of the one before,
       // unless a person's own colors are on, which stay
+      var isOther = d.mode !== root.dataset.theme;
+      if (isOther) {
+        root.className = root.className.replace(/(^|\\s)(?:dark|light)(?=\\s|$)/, '$1' + d.mode);
+        root.dataset.theme = d.mode;
+        Object.keys(d.modeCss).forEach(function (id) { document.getElementById(id).textContent = d.modeCss[id]; });
+      }
       var own = window.__tdpForget && window.__tdpForget();
       Array.from(root.style).forEach(function (k) {
         if (/^--(color-gray-\\d+|app-base-\\d+|tdp-.*)$/.test(k) || (!own && /^--app-(bg|fg)$/.test(k))) root.style.removeProperty(k);
@@ -2807,6 +2565,7 @@ ${DRAW.script()}
       root.toggleAttribute('data-accents', getComputedStyle(root).getPropertyValue('--tdp-accents-in-app').trim() === '1');
       document.body.dataset.effects = d.effects;
       window.__tdpAnimation(d.canvasScript);
+      if (isOther) window.dispatchEvent(new Event('tdp-mode'));
       window.dispatchEvent(new Event('tdp-effects'));
       window.dispatchEvent(new Event('tdp-palette'));
     }
@@ -2881,6 +2640,34 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     code[d.source].then((text) => answer({ text }), () => { delete code[d.source]; answer({ failed: true }); });
   });
 
+  // The designer for the mock's Themes tabs (mock/designer.js), with what its gallery has to begin with: the newest theme
+  // of a few categories, two animations and three gradients. This page keeps it, as it is large and never changes
+  const STARTERS = [
+    { name: 'Serif Replies', code: '/* The text of a reply in a serif font */\n.markdown-prose { font-family: Georgia, "Times New Roman", serif; }' },
+    { name: 'Round Code Blocks', code: '/* Softer corners around code */\n.markdown-prose pre { border-radius: 1.25rem; }' },
+  ];
+  let designerPage = null;
+  async function loadDesigner() {
+    const UI = window.TDPUI;
+    const [data, catalog] = await Promise.all([fetch(UI.ROOT + 'assets/mock/designer.json', { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); }), UI.loadCatalog().catch(() => ({}))]);
+    const isFirst = (it, i, all) => all.findIndex((other) => other.category === it.category) === i;
+    const newest = (list) => (list || []).slice().sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded)));
+    const there = (list) => Promise.all(list).then((all) => all.filter(Boolean));
+    const [snapshots, canvas] = await Promise.all([
+      there(newest(catalog.themes).filter(isFirst).slice(0, 6).map((it) => UI.fetchCached(it.importUrl, true).then((theme) => ({ ...theme, updateUrl: it.importUrl }), () => null))),
+      there(newest(catalog.canvasFx).filter(isFirst).slice(0, 2).map((it) => UI.fetchCached(it.importUrl, false).then((script) => ({ name: it.name, script }), () => null))),
+    ]);
+    return { data, library: { snapshots, canvas_presets: canvas, css_presets: STARTERS, gradient_presets: newest(catalog.gradients).slice(0, 3).map((it) => ({ name: it.name, ...window.TDPGradient.fromPreset(it) })) } };
+  }
+  window.addEventListener('message', ({ source, data: d }) => {
+    if (!d || d.__tdpPreview !== true) return;
+    if (d.kind === 'link' && /^https:\/\/[^\s"'<>]+$/.test(d.href)) window.open(d.href, '_blank', 'noopener,noreferrer');
+    if (d.kind !== 'designer-page') return;
+    const answer = (data) => { try { source.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer-page' }, data), '*'); } catch (err) {} };
+    designerPage = designerPage || loadDesigner();
+    designerPage.then(answer, () => { designerPage = null; answer({ failed: true }); });
+  });
+
   // ---- Shared with the home page and the gallery cards ----
 
   Object.assign(window.TDPEngine, { buildMockSrcdoc, themeParts, mountMockFrame });
@@ -2902,7 +2689,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
 
   // A preview is built out of sight and shown once its mock is drawn, all of it at once. Until then
   // the one before it stays, or the gallery's page.
-  // { el, controls, title, frame, destroy() }: el holds the gradient or the animation, and the mock
+  // { el, controls, title, frame, isReady }: isReady once the frame listens, so that it can take another theme
   let scene = null; // the newest
   let shownScene = null;
   let currentMockChat = 'default'; // survives mode-pill rebuilds within one preview
@@ -2912,9 +2699,10 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   let showTextScale = () => {};
   let turn = 0; // an answer that comes after the next preview was opened, or none, is dropped
 
-  // The Themes tab in the mock's Settings. A theme, animation or gradient
-  // picked there is previewed in place of this one, in the same mock.
-  let designer = null; // { now(), tune(palette), surface(change), gradient(settings), setMode(key), mode() } of what is shown
+  // What the mock changes of what it shows: the designer in its Settings, its Themes widget and its links. A theme,
+  // animation or gradient picked there is previewed in place of this one, in the same mock.
+  let designer = null; // { now(), made(modes), tune(palette), setMode(key), mode() } of what is shown
+  let heard = 0; // the last change of the designer's, see mockStage() in ui.js
   let catalog = null;
   function catalogThen(use) {
     if (catalog) use(catalog);
@@ -2926,7 +2714,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     return { now, lists: open ? window.TDPUI.designerLists(catalog) : null };
   }
   function tellDesigner(win, data) {
-    try { win.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer', now: designer.now() }, data), '*'); } catch (e) {}
+    try { win.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer', n: heard, now: designer.now() }, data), '*'); } catch (e) {}
   }
   function onDesigner(win, data) {
     // What a mock says that is about to go comes too late
@@ -2936,25 +2724,15 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       const what = window.TDPUI.designerPick(data.pick, all);
       if (!what) return;
       if (what.mode) designer.setMode(what.mode);
-      else if (what.whole && designer.isTheme) previewPalette(what.palette);
+      else if (what.made) { heard = Number(data.n) || 0; designer.made(what.made); tellDesigner(win); }
       else if (what.palette) {
-        const vars = designer.tune(what.palette);
-        try { win.postMessage({ __tdpPreview: true, kind: 'vars', vars }, '*'); } catch (e) {}
+        if (what.whole) previewPalette(what.palette);
+        else designer.tune(what.palette);
         tellDesigner(win);
       }
-      else if (what.surfaces) {
-        const css = designer.surface(what.surfaces);
-        try { win.postMessage({ __tdpPreview: true, kind: 'css', id: 'theme-surfaces', css }, '*'); } catch (e) {}
-        tellDesigner(win);
-      }
-      else if (what.gradientSettings) {
-        designer.gradient(what.gradientSettings);
-        tellDesigner(win);
-      }
-      else if (what.theme) { moveTo(what.theme, 'themes'); previewTheme(what.theme, true); }
-      else if (what.fx) { moveTo(what.fx, 'canvasFx'); previewCanvasFx(what.fx, true); }
-      else if (what.gradient) { moveTo(what.gradient, 'gradients'); previewGradient(what.gradient, true); }
-      else previewNothing();
+      else if (what.theme) { moveTo(what.theme, 'themes'); open(what.theme, 'themes', true); }
+      else if (what.fx) { moveTo(what.fx, 'canvasFx'); open(what.fx, 'canvasFx', true); }
+      else if (what.gradient) { moveTo(what.gradient, 'gradients'); open(what.gradient, 'gradients', true); }
     });
   }
 
@@ -3014,15 +2792,19 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     el.className = 'preview-scene coming';
     controls.className = 'preview-controls-box';
     stage.appendChild(el);
-    scene = { el, controls, title, frame: null, destroy: null };
+    scene = { el, controls, title, frame: null, isReady: false };
   }
   function scrap(old) {
-    if (old.destroy) old.destroy();
     old.el.remove();
   }
   function setTitle(of, title) {
     of.title = title;
     if (of === shownScene) titleEl.textContent = title;
+  }
+  // The buttons that go through the list keep the focus, so nothing else would say where they went
+  function sayPlace(title) {
+    const said = document.getElementById('preview-said');
+    if (said) said.textContent = title && [title, series && `${series.at + 1} of ${series.items.length}`].filter(Boolean).join(', ');
   }
   function reveal(of) {
     if (of !== scene || of === shownScene) return;
@@ -3032,9 +2814,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     controlsEl.replaceChildren(of.controls);
     titleEl.textContent = of.title;
     showPlace();
-    // The buttons that go through the list keep the focus, so nothing else would say where they went
-    const said = document.getElementById('preview-said');
-    if (said) said.textContent = old ? [of.title, series && `${series.at + 1} of ${series.items.length}`].filter(Boolean).join(', ') : '';
+    sayPlace(old ? of.title : '');
     if (old) scrap(old);
     endWait();
   }
@@ -3055,21 +2835,22 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     window.addEventListener('message', onDrawn);
   }
 
-  // The mock in another mode takes the place of the one before once it is drawn, together with
-  // what `behind` changes under it
-  function putMock(opts, behind = () => {}) {
-    const of = scene, fresh = mountMock(opts), isFirst = !of.frame;
-    of.frame = fresh;
-    if (isFirst) behind();
-    else fresh.classList.add('coming');
+  // The mock of a scene, which is shown once it is drawn. One that is there takes the theme
+  function putMock(opts) {
+    const of = scene;
+    if (of.isReady) {
+      try { of.frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'theme' }, themeParts(opts)), '*'); } catch (e) {}
+      tellDesigner(of.frame.contentWindow);
+      return;
+    }
+    const old = of.frame, fresh = of.frame = mountMock(opts);
+    if (old) fresh.classList.add('coming');
     whenDrawn(fresh, () => {
       if (of.frame !== fresh) return;
-      if (!isFirst) behind();
       fresh.classList.remove('coming');
-      of.el.querySelectorAll('.preview-frame').forEach((f) => { if (f !== fresh) f.remove(); });
+      if (old) old.remove();
       reveal(of);
     });
-    return fresh;
   }
 
   function closePreview() {
@@ -3141,7 +2922,6 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       return null;
     }
     if (mine !== turn) return null;
-    if (kept) openOverlay(item.name || what.name, true);
     setStatus('');
     return loaded;
   }
@@ -3235,8 +3015,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     if (e.data.kind === 'mockstate' && e.data.state) currentMockState = e.data.state;
     if (e.data.kind === 'designer') onDesigner(e.source, e.data);
     if (e.data.kind === 'status' && typeof e.data.text === 'string') setStatus(e.data.text);
-    // a frame just mounted (including after a mode-pill rebuild) — answer it
+    // a frame just mounted: answer it
     if (e.data.kind === 'ready') {
+      [scene, shownScene].forEach((of) => { if (of && of.frame && of.frame.contentWindow === e.source) of.isReady = true; });
       if (currentTextScale !== 1) requestAnimationFrame(() => sendTextScale(e.source));
       catalogThen((all) => { if (designer) tellDesigner(e.source, { lists: window.TDPUI.designerLists(all) }); });
     }
@@ -3319,121 +3100,84 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     return wrap;
   }
 
-  function pickPill(wrap, label) {
-    const pill = Array.from(wrap.children).find((b) => b.textContent.toLowerCase() === label);
-    if (pill && !pill.classList.contains('active')) pill.click();
-  }
   const modeNow = (kept) => (kept && designer ? designer.mode() : 'dark');
 
-  // Shared: mount the mock UI over an effect layer, with mode pills and what else goes in the box
-  const plain = { h: 250, c: 0, l: 20 }; // the designer's start, which is Open WebUI's own grey
-  let effectPalette = null; // null until something is picked or changed in the mock's Themes tab
-  // inUse(gradient) says what is picked. `behind` is there when the effect is a gradient:
-  // { settings, paint(settings, light) }
-  function mockOverEffect(defaultMode, inUse, kept, controls = [], behind = null) {
-    const before = kept && designer ? designer.now() : null;
-    effectPalette = before && Object.assign({ h: before.h, c: before.c, l: before.l }, pickedLook(before));
-    let surfaces = SURFACES.read(before && before.surfaces);
-    // Without one, the builder keeps the last, turned off
-    let gradient = behind ? behind.settings : GRADIENT.clean({ ...(before && before.gradientSettings), gradientEnabled: false });
-    const mine = scene;
-    let shown = defaultMode;
-    const renderMode = (modeKey) => {
-      shown = modeKey;
-      // The mock body is transparent here, so the stage is the effect's
-      // backdrop — it must match the app's body: white for light (scripts
-      // that don't paint a background rely on it, and the light sidebar's
-      // gray-50 wash only reads correctly over white).
-      putMock({ modeKey, vars: themeVars(effectPalette, modeKey), surfaces: SURFACES.css(surfaces, modeKey), transparent: true }, () => {
-        mine.el.style.background = modeKey === 'light' ? '#ffffff' : '';
-        if (behind) behind.paint(gradient, modeKey === 'light');
-      });
-    };
-    const pills = pillGroup(['dark', 'light'], defaultMode, renderMode);
-    scene.controls.append(pills, ...controls);
+  // ---- What is previewed ----
+  // All of it is a theme with both modes. One of a gradient or an animation has that and nothing else, on
+  // Open WebUI's own colors, so the designer in the mock's Settings can go on from any of them
+
+  const PLAIN = { h: 250, c: 0, l: 20, paletteEnabled: false };
+  const YOURS = 'Your theme';
+  // The mock in a mode of a theme. `name`, `inUse`: what it is and its file, until it is changed
+  function showTheme({ name, modes, pills: present = ['dark', 'light'], mode, inUse = {} }, kept) {
+    // The mock that is there takes it, if it listens by now
+    if (kept && scene && scene === shownScene && scene.isReady) {
+      scene.controls.replaceChildren();
+      setTitle(scene, name);
+      reveal(scene);
+      showPlace();
+      sayPlace(name);
+    } else if (kept) openOverlay(name, true);
+    const mine = scene, both = (from) => JSON.stringify([from.dark, from.light]);
+    let theme = { dark: { ...PLAIN }, light: { ...PLAIN }, ...modes }, shown = mode, was = both(theme), isOwn = false, playing = null;
+    const extras = document.createElement('div');
+    extras.className = 'preview-play';
+    const pills = pillGroup(present, mode, (key) => designer.setMode(key));
+    if (present.length > 1) mine.controls.append(pills);
+    mine.controls.append(extras);
     addMockNote();
+    const tell = (data) => { try { mine.frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true }, data), '*'); } catch (e) {} };
+
+    function put() {
+      const now = theme[shown], script = now.canvasEnabled && (now.canvasScript || '').trim() ? now.canvasScript : '';
+      setStatus('');
+      if (script !== playing) {
+        playing = script;
+        extras.replaceChildren(...replyControls((detail) => tell({ kind: 'play', detail }), script), ...contextControls((detail) => tell({ kind: 'context', detail }), script));
+      }
+      putMock({
+        modeKey: shown,
+        vars: themeVars(now, shown),
+        customCSS: now.customCssEnabled !== false ? now.customCSS || '' : '',
+        canvasScript: script || null,
+        gradient: now.gradientEnabled ? gradientLayers(now, shown === 'light') : null,
+        surfaces: SURFACES.css(now, shown),
+      });
+    }
+    function changed() {
+      isOwn = both(theme) !== was;
+      setTitle(mine, isOwn ? YOURS : name);
+    }
     designer = {
-      now: () => Object.assign({}, plain, effectPalette, lookNow(Object.assign({}, plain, effectPalette), shown), inUse(gradient), { gradientSettings: gradient, surfaces: SURFACES.now(surfaces) }),
-      tune(palette) {
-        effectPalette = Object.assign({}, plain, effectPalette, palette);
-        return themeVars(effectPalette, shown);
+      now: () => ({ h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, ...(isOwn ? { changed: true } : inUse), modes: { dark: theme.dark, light: theme.light }, entry: window.TDPUI.galleryEntry(catalog, inUse.theme) }),
+      made(next) { theme = next; changed(); put(); },
+      tune(palette) { setBase(theme[shown], palette); changed(); put(); },
+      setMode(key) {
+        if (key === shown) return;
+        shown = key;
+        pills.querySelectorAll('.preview-pill').forEach((b) => {
+          const on = b.textContent.toLowerCase() === key;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        put();
       },
-      surface(change) {
-        surfaces = Object.assign({}, surfaces, change);
-        return SURFACES.css(surfaces, shown);
-      },
-      gradient(settings) {
-        gradient = { ...gradient, ...settings };
-        if (behind) behind.paint(gradient, shown === 'light');
-        else if (gradient.gradientEnabled) { // in place of the animation
-          turn++;
-          openOverlay(MADE, true);
-          showGradient(gradient, modeNow(true), true);
-        }
-      },
-      setMode: (key) => pickPill(pills, key),
       mode: () => shown,
     };
-    renderMode(defaultMode);
-  }
-
-  // ---- Per-type preview flows ----
-
-  // No background at all: what None in the mock's Themes tab shows
-  function previewNothing() {
-    turn++;
-    const mode = modeNow(true);
-    openOverlay('No background', true);
-    mockOverEffect(mode, () => ({}), true);
+    put();
   }
 
   // A palette's link, in place of a theme, whose fixed colors would cover it
   function previewPalette(colors) {
     turn++;
-    const mode = modeNow(true);
-    openOverlay(`Hue ${colors.h}, chroma ${colors.c}, lightness ${colors.l}`, true);
-    designer = { now: () => colors };
-    mockOverEffect(mode, () => ({}), true);
-  }
-
-  async function previewGradient(item, kept) {
-    try {
-      const g = await loadFor(item, true, { name: 'Gradient', loading: 'Loading gradient…' }, kept);
-      if (!g) return;
-      // One picked in the mock stays in the mode it is in. One opened from its card, or the next one, starts in its own
-      const mode = kept && kept !== STEP ? modeNow(kept) : item.mode || 'dark';
-      const settings = GRADIENT.fromPreset(g);
-      if (!gradientLayers(settings)) throw new Error('gradient has no renderable stops');
-      showGradient(settings, mode, kept);
-      setStatus('');
-    } catch (err) {
-      reveal(scene);
-      setStatus('Could not load this gradient: ' + err.message);
-    }
-  }
-
-  // A preset, or what somebody makes of one in the builder of the mock's Themes tab
-  const MADE = 'Your gradient';
-  function showGradient(settings, mode, kept) {
-    const mine = scene, bgEl = document.createElement('div');
-    bgEl.className = 'preview-gradient-bg';
-    mine.el.appendChild(bgEl);
-    const keepPace = GRADIENT.paced(bgEl);
-    const itemOf = (gradient) => (catalog ? catalog.gradients : []).find((g) => g.file === GRADIENT.presetOf(gradient, catalog.gradients));
-    mockOverEffect(mode, (gradient) => ({ gradient: gradient.gradientEnabled && (itemOf(gradient) || {}).file || '', on: { gradient: gradient.gradientEnabled } }), kept, [], {
-      settings,
-      paint(gradient, light) {
-        applyGradientToEl(bgEl, gradient.gradientEnabled ? gradientLayers(gradient, light) : null);
-        keepPace();
-        if (catalog) setTitle(mine, (itemOf(gradient) || { name: MADE }).name);
-      },
-    });
+    const look = { ...PLAIN, ...colors, paletteEnabled: true };
+    showTheme({ name: `Hue ${colors.h}, chroma ${colors.c}, lightness ${colors.l}`, modes: { dark: { ...look }, light: { ...look } }, mode: modeNow(true) }, true);
   }
 
   // For an animation that reacts to the AI: a button that plays it a reply, and what else it answers to.
   // Nothing for any other
   function replyControls(tell, src) {
-    if (!reactsToAI(src)) return [];
+    if (!src || !reactsToAI(src)) return [];
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'btn btn-ghost btn-sm preview-reply';
@@ -3456,113 +3200,50 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     return [hint, play];
   }
 
-  async function previewCanvasFx(item, kept) {
-    try {
-      const src = await loadFor(item, false, { name: 'Canvas FX', loading: 'Loading script…' }, kept);
-      if (src === null) return;
-      const mode = modeNow(kept);
-      const engine = startCanvasEngine(src, scene.el, setStatus);
-      if (!engine) { reveal(scene); return; }
-      scene.destroy = () => engine.destroy();
-      const controls = replyControls((detail) => engine.sendActivity(detail), src);
-
-      if (/(case|===)\s*['"]context['"]/.test(src)) {
-        const wrap = document.createElement('label');
-        wrap.className = 'preview-context';
-        wrap.innerHTML = '<span>Simulate context</span>';
-        const slider = document.createElement('input');
-        slider.type = 'range';
-        slider.min = '0';
-        slider.max = '100';
-        slider.value = '0';
-        slider.addEventListener('input', () => {
-          const pct = Number(slider.value) / 100;
-          engine.sendContext({
-            messages: Math.round(pct * 40),
-            chars: Math.round(pct * 512000),
-            estimatedTokens: Math.round(pct * 128000),
-          });
-        });
-        wrap.appendChild(slider);
-        controls.push(wrap);
-      }
-
-      mockOverEffect(mode, () => ({ fx: item.file }), kept, controls);
-    } catch (err) {
-      reveal(scene);
-      setStatus('Could not load this script: ' + err.message);
-    }
+  // For one that shows how full the chat's context is
+  function contextControls(tell, src) {
+    if (!/(case|===)\s*['"]context['"]/.test(src)) return [];
+    const wrap = document.createElement('label');
+    wrap.className = 'preview-context';
+    wrap.innerHTML = '<span>Simulate context</span>';
+    const slider = Object.assign(document.createElement('input'), { type: 'range', min: '0', max: '100', value: '0' });
+    slider.addEventListener('input', () => {
+      const pct = Number(slider.value) / 100;
+      tell({ messages: Math.round(pct * 40), chars: Math.round(pct * 512000), estimatedTokens: Math.round(pct * 128000) });
+    });
+    wrap.appendChild(slider);
+    return [wrap];
   }
 
-  async function previewTheme(item, kept) {
-    try {
-      const theme = await loadFor(item, true, { name: 'Theme', loading: 'Loading theme…' }, kept);
-      if (!theme) return;
+  const ofBoth = (mode) => ({ dark: { ...PLAIN, ...mode }, light: { ...PLAIN, ...structuredClone(mode) } });
+  // What each kind of preset is as a theme. One picked in the mock stays in the mode it is in. One
+  // opened from its card, or the next one, starts in its own
+  const KINDS = {
+    themes: { name: 'Theme', what: 'this theme', loading: 'Loading theme…', isJSON: true, as(theme, item, kept) {
       const present = ['dark', 'light'].filter((m) => theme[m] && typeof theme[m] === 'object');
-      if (present.length === 0) throw new Error('no mode data found');
-
-      const want = kept ? modeNow(kept) : startMode, first = present.includes(want) ? want : present[0];
-      let frame = null, shown = first, pills = null;
-      designer = {
-        now: () => ({ ...lookNow(theme[shown], shown), h: theme[shown].h, c: theme[shown].c, l: theme[shown].l, theme: item.file, on: { fx: !!theme[shown].canvasEnabled, gradient: !!theme[shown].gradientEnabled }, gradientSettings: GRADIENT.clean(theme[shown]), surfaces: SURFACES.now(theme[shown]) }),
-        isTheme: true,
-        tune(palette) {
-          setBase(theme[shown], palette);
-          return themeVars(theme[shown], shown);
-        },
-        surface: (change) => SURFACES.css(Object.assign(theme[shown], change), shown),
-        gradient(settings) {
-          Object.assign(theme[shown], settings);
-          const css = gradientCss(theme[shown].gradientEnabled ? gradientLayers(theme[shown], shown === 'light') : null);
-          try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'css', id: 'theme-gradient', css }, '*'); } catch (e) {}
-        },
-        setMode: (key) => { if (pills) pickPill(pills, key); },
-        mode: () => shown,
-      };
-
-      const renderMode = (modeKey) => {
-        shown = modeKey;
-        setStatus('');
-
-        const mode = theme[modeKey];
-        const hasCanvas = mode.canvasEnabled && mode.canvasScript && mode.canvasScript.trim();
-        const gLayers = mode.gradientEnabled ? gradientLayers(mode, modeKey === 'light') : null;
-
-        frame = putMock({
-          modeKey,
-          vars: themeVars(mode, modeKey),
-          customCSS: mode.customCssEnabled !== false ? mode.customCSS || '' : '',
-          canvasScript: hasCanvas ? mode.canvasScript : null,
-          gradient: gLayers,
-          surfaces: SURFACES.css(mode, modeKey),
-        });
-        reply.replaceChildren(...replyControls((detail) => {
-          try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'play', detail }, '*'); } catch (e) {}
-        }, hasCanvas ? mode.canvasScript : ''));
-      };
-      const reply = document.createElement('div');
-      reply.className = 'preview-play';
-
-      if (present.length > 1) {
-        pills = pillGroup(present, first, renderMode);
-        scene.controls.appendChild(pills);
-      }
-      scene.controls.append(reply);
-      addMockNote();
-      renderMode(first);
-    } catch (err) {
-      reveal(scene);
-      setStatus('Could not load this theme: ' + err.message);
-    }
-  }
+      if (!present.length) throw new Error('no mode data found');
+      const want = kept ? modeNow(kept) : startMode;
+      return { modes: Object.fromEntries(present.map((m) => [m, theme[m]])), pills: present, mode: present.includes(want) ? want : present[0], inUse: { theme: item.file } };
+    } },
+    canvasFx: { name: 'Canvas FX', what: 'this script', loading: 'Loading script…', as: (script, item, kept) => ({ modes: ofBoth({ canvasEnabled: true, canvasScript: script }), mode: modeNow(kept), inUse: { fx: item.file } }) },
+    gradients: { name: 'Gradient', what: 'this gradient', loading: 'Loading gradient…', isJSON: true, as(preset, item, kept) {
+      const settings = GRADIENT.fromPreset(preset);
+      if (!gradientLayers(settings)) throw new Error('gradient has no renderable stops');
+      return { modes: ofBoth(settings), mode: kept && kept !== STEP ? modeNow(kept) : item.mode || 'dark', inUse: { gradient: item.file } };
+    } },
+  };
 
   // ---- Public entry ----
 
-  function open(item, category, kept) {
-    switch (category) {
-      case 'gradients': return previewGradient(item, kept);
-      case 'canvasFx': return previewCanvasFx(item, kept);
-      case 'themes': return previewTheme(item, kept);
+  async function open(item, category, kept) {
+    const kind = KINDS[category];
+    if (!kind) return;
+    try {
+      const loaded = await loadFor(item, !!kind.isJSON, kind, kept);
+      if (loaded !== null) showTheme({ name: item.name || kind.name, ...kind.as(loaded, item, kept) }, kept);
+    } catch (err) {
+      reveal(scene);
+      setStatus(`Could not load ${kind.what}: ${err.message}`);
     }
   }
 

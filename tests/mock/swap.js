@@ -2,6 +2,8 @@
 // that starts with that theme shows
 const THEMES = ['ascii_cloud_drift', 'rose_pine', 'frosted_glass', 'amber_command_1979', 'windows_hotdog_stand', 'obsidian'];
 
+const MODES = ['light', 'dark'];
+
 const look = (frame) => frame.evaluate(() => {
   const root = document.documentElement, css = getComputedStyle(root);
   const names = ['--app-base-50', '--app-base-900', '--color-gray-500', '--tdp-accent', '--tdp-accent-2', '--tdp-hue', '--tdp-not-on-auth'];
@@ -13,6 +15,8 @@ const look = (frame) => frame.evaluate(() => {
     places: places.map((place) => { const el = document.querySelector(place), s = el && getComputedStyle(el); return s && [place, s.color, s.backgroundColor, s.backgroundImage, s.backdropFilter, s.borderColor]; }),
   });
 });
+// The same and the colors of all there is
+const everything = async (frame) => JSON.stringify([await look(frame), await frame.evaluate(() => [...document.querySelectorAll('.app *')].filter((el) => el.checkVisibility()).map((el) => { const s = getComputedStyle(el); return [s.color, s.backgroundColor, s.borderTopColor].join(); }).filter((it, i, all) => it !== all[i - 1]))]);
 const pick = async (t, name) => {
   await t.page.selectOption('#preset', `${name}.json`);
   await t.until(`${name} is on`, async () => (await t.page.locator('.window-title, .window-url').allInnerTexts()).join() !== '' && (await t.page.inputValue('#preset')) === `${name}.json`);
@@ -57,21 +61,21 @@ module.exports = {
       await t.until(`animations with ${name}`, async () => { const got = await frame.evaluate(() => [window.__alive, document.querySelectorAll('#owui-theme-canvas-bg').length].join()); return got === `${want},${want}` || got; });
     }
   },
-  async 'a new mode shows the old mock until the new one is drawn'(t) {
-    await t.mock();
-    await t.page.evaluate(() => {
-      window.__empty = 0;
-      window.__most = 0;
-      let drawn = document.querySelector('.viewport iframe');
-      window.addEventListener('message', (e) => { if (e.data.kind === 'drawn') drawn = [...document.querySelectorAll('.viewport iframe')].find((el) => el.contentWindow === e.source); });
-      (function look() {
-        const all = [...document.querySelectorAll('.viewport iframe')], top = all.find((el) => getComputedStyle(el).zIndex === '1') || all.at(-1);
-        window.__most = Math.max(window.__most, all.length);
-        if (top !== drawn) window.__empty++;
-        requestAnimationFrame(look);
-      })();
-    });
-    await t.mode('light');
-    t.is('frames with a mock that isn\'t drawn on top, and mocks at once', await t.page.evaluate(() => [window.__empty, window.__most]), [0, 2]);
+  async 'another mode goes on in the mock that is there, and looks as in one that starts with it'(t) {
+    const wanted = {}, link = t.page.url();
+    for (const mode of MODES) {
+      await t.page.goto('about:blank');
+      await t.page.goto(`${link}#preset=rose_pine.json`);
+      await t.until('the theme', async () => (await t.page.inputValue('#preset')) === 'rose_pine.json');
+      await t.page.evaluate((m) => document.querySelector(`#mode-seg [data-mode="${m}"]`).click(), mode);
+      wanted[mode] = await everything(await t.mode(mode));
+    }
+    const frame = await t.mock();
+    await frame.evaluate(() => { window.__same = true; window.__tdpOpenChat('new'); window.__tdpOpenChat('default'); });
+    for (const mode of [...MODES, ...MODES]) {
+      await t.mode(mode);
+      await t.until(mode, async () => { const got = await everything(frame); return got === wanted[mode] || [got, wanted[mode]].map((it) => it.slice(0, 600)); });
+    }
+    t.is('the same mock', [await frame.evaluate(() => window.__same), await t.page.locator('.viewport iframe').count()], [true, 1]);
   },
 };

@@ -546,24 +546,22 @@
     if (liveStage) liveStage.clear();
   }
 
-  // What is picked in the mock's own Themes tab changes this copy of the theme
+  // What is changed in the mock, by the designer in its Settings or by a link, changes this copy of the theme
   async function pickLive(what) {
     if (!live) return;
-    const mine = live, m = live.theme[live.mode];
-    if (what.mode) { const b = drawerContent.querySelector(`#drawer-modes [data-mode="${what.mode}"]`); if (b) b.click(); }
-    else if (what.theme) openDrawer(what.theme, live.mode);
-    else if (what.palette) { E.setBase(m, what.palette); liveStage.pushVars(E.themeVars(m, live.mode)); }
-    else if (what.surfaces) { Object.assign(m, what.surfaces); liveStage.pushCss('theme-surfaces', Surfaces.css(m, live.mode)); }
-    else if (what.gradientSettings) { Object.assign(m, what.gradientSettings); liveStage.pushCss('theme-gradient', G.css(layersOf(m, live.mode))); }
-    else {
+    const mine = live, both = (change) => { for (const m of ['dark', 'light']) live.theme[m] = { ...live.theme[m], ...change }; drawLive(); };
+    if (what.mode) {
+      const b = drawerContent.querySelector(`#drawer-modes [data-mode="${what.mode}"]`);
+      if (b) b.click();
+      else if (live.theme[what.mode]) { live.mode = what.mode; drawLive(); }
+    } else if (what.theme) openDrawer(what.theme, live.mode);
+    else if (what.made) { Object.assign(live.theme, what.made); drawLive(); }
+    else if (what.palette) { E.setBase(live.theme[live.mode], what.palette); drawLive(); }
+    else if (what.gradient) both(G.fromPreset(what.gradient));
+    else if (what.fx) {
       try {
-        const script = what.fx ? await UI.fetchCached(what.fx.importUrl, false) : '';
-        if (live !== mine) return;
-        // None in one of the two lists leaves the other alone
-        if (what.none !== 'gradient') Object.assign(m, { canvasEnabled: !!script, canvasScript: script });
-        if (what.none !== 'fx') m.gradientEnabled = false;
-        if (what.gradient) Object.assign(m, G.fromPreset(what.gradient));
-        drawLive();
+        const script = await UI.fetchCached(what.fx.importUrl, false);
+        if (live === mine) both({ canvasEnabled: true, canvasScript: script });
       } catch (e) { liveStage.loadFailed(); }
     }
   }
@@ -588,8 +586,8 @@
           catalog: () => catalog,
           now() {
             if (!live) return {};
-            const m = live.theme[live.mode];
-            return { ...E.lookNow(m, live.mode), h: m.h, c: m.c, l: m.l, theme: live.item.file, on: { fx: !!m.canvasEnabled, gradient: !!m.gradientEnabled }, gradientSettings: G.clean(m), surfaces: Surfaces.now(m) };
+            const { theme, mode, item } = live, m = theme[mode];
+            return { h: m.h, c: m.c, l: m.l, theme: item.file, modes: { dark: theme.dark || {}, light: theme.light || {} }, entry: UI.galleryEntry(catalog, item.file) };
           },
           pick: pickLive,
         },

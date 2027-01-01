@@ -121,6 +121,9 @@ window.TDPMock.add({
       heard();
     });
 
+    // Each card has its theme's picture in this mode
+    window.addEventListener('tdp-mode', () => { views.forEach((view) => view.isConnected && view.fill()); say(); });
+
     // What is on is marked, and said beside the title
     function say() {
       views.forEach((view) => {

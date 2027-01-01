@@ -10,6 +10,7 @@ Build, validation, and manifest tooling for the Theme Designer Pro presets.
 | `extract-curated.js` | Generate theme JSON files from the legacy Tool's 8 curated presets |
 | `extract-presets.js` | Split bulk export files into individual preset files |
 | `map-function.py` | Print a map of the event function's file: its parts, and the scripts and pages in them, with their line numbers |
+| `mock-designer.py` | Take the designer's page out of the event function, for the website's mock Open WebUI (used by CI). Needs no package |
 | `process-submission.js` | Process GitHub Issue theme submissions (used by CI) |
 | `render-previews.js` | Screenshot a theme on the site's mock Open WebUI, one image in Dark and one in Light (used by CI) |
 | `render-og-image.js` | Draw the site's link-preview image with the gallery's current counts (used by CI) |

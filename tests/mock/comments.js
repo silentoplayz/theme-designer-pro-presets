@@ -42,7 +42,6 @@ module.exports = {
     await t.until('the change', async () => { const got = (await said(frame, BOX)).at(-1); return got === 'Changed' || got; });
     frame = await t.mode('light');
     t.is('in a new mode', await frame.getAttribute(button, 'aria-label'), `Comments (${n + 2})`);
-    await frame.click(button);
     await frame.locator(BOX + '[data-say-more]').last().click();
     await frame.locator('.page-menu .mi').filter({ hasText: 'Delete' }).click();
     await frame.locator('.confirm-panel').getByRole('button', { name: 'Confirm' }).click();

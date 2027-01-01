@@ -4,16 +4,19 @@
  * the Studio, in a real browser. They need no Open WebUI.
  *
  *   node tests/mock/run.js [part ...]       all parts, or those named: calendar library
- *   TEST_BROWSER=firefox, PLAYWRIGHT_MODULE=path, HEADED=1, TEST_TIME=2026-06-17T00:03:00Z
+ *   ONLY='words of a name', TEST_BROWSER=firefox, PLAYWRIGHT_MODULE=path, HEADED=1, TEST_TIME=2026-06-17T00:03:00Z
  *
  * Each file beside this one exports tests: { 'what it does': async (t) => { ... } }.
  * A test gets a fresh page:
  *   t.page              Playwright's page of the Studio
  *   t.mock()            the mock's frame, once it is ready. Ask again after a rebuild
  *   t.open(name, params) opens a page of the mock and returns the frame
- *   t.mode('light')     picks a mode, which builds the frame anew
+ *   t.mode('light')     picks a mode, and returns the frame
  *   t.rebuilt(what, fn) does what builds the frame anew, waits for that and returns it
  *   t.until(what, fn)   waits until fn returns true, and says what it returned last
+ *   t.designer(tab, of)  opens Settings > Themes, of: 'p' for one's own or 'a' for the instance's, and returns the
+ *                       designer's own frame with that tab of it open, such as 'lch'
+ *   t.put(at, css, value)  moves a slider or fills a field of a frame or the page
  *   t.is(what, got, want)
  *   t.contents          what docs/assets/mock/contents/ holds, as the mock is given it
  */
@@ -93,13 +96,26 @@ async function setUp(browser, base, size) {
   return {
     page, mock, until, errors, context, contents,
     async open(name, params) { const frame = await mock(); await frame.evaluate(([n, p]) => { window.__tdpPages.open(n, p); }, [name, params]); return frame; },
+    async designer(tab, of = 'p') {
+      const frame = await mock();
+      if (!await frame.evaluate((id) => !!document.querySelector(`.set-item.active[data-tab="${id}"]`) && window.__tdpDialogs.designer.isOpen, `${of}:Themes`)) await frame.evaluate((id) => window.__tdpDialogs.settings(id), `${of}:Themes`);
+      await until('the designer', async () => (await frame.evaluate(() => window.__tdpDialogs.designer.isReady)) || 'not there', 20000);
+      const inner = await (await frame.waitForSelector('.set-designer iframe')).contentFrame();
+      if (tab) await inner.evaluate((name) => document.getElementById('tab-btn-' + name).click(), tab);
+      return inner;
+    },
+    put: (at, css, value) => at.evaluate(([c, v]) => { const e = document.querySelector(c); e.value = v; for (const type of ['input', 'change']) e.dispatchEvent(new Event(type, { bubbles: true })); }, [css, value]),
     async rebuilt(what, change) {
       await (await mock()).evaluate(() => { window.__old = true; });
       await change();
       await until(what, async () => (await (await mock()).evaluate(() => !window.__old)) || 'the old one');
       return mock();
     },
-    mode(key) { return this.rebuilt('the frame of the new mode', () => page.locator(`button[data-mode="${key}"]`).first().click()); },
+    async mode(key) {
+      await page.locator(`button[data-mode="${key}"]`).first().click();
+      await until('the mode', async () => (await (await mock()).evaluate(() => document.documentElement.dataset.theme)) === key || 'the other');
+      return mock();
+    },
     is(what, got, want) { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); },
   };
 }
@@ -115,7 +131,8 @@ async function setUp(browser, base, size) {
     // page around it scrolled goes by the old position and is lost
     args: ['--disable-features=IsolateSandboxedIframes'],
   } : {}) });
-  const tests = files.flatMap((file) => Object.entries(require(path.join(__dirname, file))).map(([name, run]) => ({ name: `${file.slice(0, -3)}: ${name}`, run, size: run.size })));
+  const tests = files.flatMap((file) => Object.entries(require(path.join(__dirname, file))).map(([name, run]) => ({ name: `${file.slice(0, -3)}: ${name}`, run, size: run.size })))
+    .filter(({ name }) => !process.env.ONLY || name.includes(process.env.ONLY));
   let failed = 0;
   const waiting = [...tests];
   await Promise.all(Array.from({ length: Math.min(4, tests.length) }, async () => {

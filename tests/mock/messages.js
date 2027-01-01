@@ -15,8 +15,9 @@ module.exports = {
     await frame.fill('#floating-message-input', 'shorter names');
     await frame.press('#floating-message-input', 'Enter');
     await t.until('the second version', async () => await frame.textContent(last + '.branch-count') === '2/2');
-    // The mode changes in the middle of the reply, and the whole of it is there
+    // The mode changes in the middle of the reply, which goes on
     frame = await t.mode('light');
+    await written(t, frame);
     t.is('the version shown', await frame.textContent(last + '.branch-count'), '2/2');
     const text = await frame.textContent(last + '.msg-text');
     if (!text.startsWith('With “shorter names” in mind:') || text.length < 120) throw new Error('the reply is ' + text);
@@ -58,8 +59,9 @@ module.exports = {
     if (!(await frame.textContent(call)).includes('Saved as Teal, accessible')) throw new Error('the call shows no output');
     if (!(await frame.textContent(end)).startsWith('Done.')) throw new Error('the reply does not go on');
     await frame.click('.message-listitem:last-child [data-do="resume"]');
-    // Another mode in the middle of it leaves the whole
+    // It goes on in another mode
     frame = await t.mode('light');
+    await written(t, frame);
     if (!(await frame.textContent(end)).endsWith('what to change.')) throw new Error('the reply ends with ' + await frame.textContent(end));
   },
   async 'feedback is kept with the reply, half filled in or sent'(t) {

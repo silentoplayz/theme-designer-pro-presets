@@ -353,9 +353,9 @@
     return `<span class="look-stage" aria-hidden="true">${pane('side', 'Sidebar')}${pane('menu', 'Menu')}${pane('input', 'Composer')}</span>`;
   }
 
-  // ---- The Themes tab in the mock's Settings ----
-  // The mock's designer has no gallery of its own: a page tells it what there
-  // is to pick and what is in use, and carries out what is picked in it.
+  // ---- What the mock changes of the theme around it ----
+  // Its Themes widget and its links pick from the gallery, and the designer in its Settings
+  // (mock/designer.js) makes whole themes. A page tells them what is in use, and carries out the rest.
 
   const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '850', '900', '950'];
   const listsOf = new WeakMap();
@@ -370,28 +370,28 @@
       };
       listsOf.set(catalog, {
         themes: (catalog.themes || []).map((t) => ({ file: t.file, name: displayName(t), version: t.version || '1.0.0', about: t.description || '', kind: t.category || '', moves: !!((t.modes || {}).dark || {}).hasFX, pics: { dark: pic(t, 'dark'), light: pic(t, 'light') }, dark: ramp(t, 'dark'), light: ramp(t, 'light') })).sort(byName),
-        fx: (catalog.canvasFx || []).map((x) => ({ file: x.file, name: displayName(x), tags: fxTags(x).join(' · '), off: fxBlocked(x) })).sort(byName),
-        gradients: (catalog.gradients || []).map((g) => ({ file: g.file, name: displayName(g), type: g.type || 'linear', mode: g.mode, card: window.TDPGradient.card(g) })).sort(byName),
       });
     }
     return listsOf.get(catalog);
   }
 
-  // What somebody picked, as the presets themselves: { mode }, { palette },
-  // { theme }, { fx }, { gradient }, { surfaces } or { none: 'fx' or 'gradient' }, or as { gradientSettings }
-  // what they changed in the gradient's builder. Null for anything else.
+  // The theme of the gallery with this file, with its own address, once it was loaded: the designer has it in its gallery
+  function galleryEntry(catalog, file) {
+    const item = file && ((catalog && catalog.themes) || []).find((t) => t.file === file), theme = item && arrived.get(item.importUrl + '#json');
+    return theme ? { ...theme, updateUrl: item.importUrl } : null;
+  }
+
+  // What somebody picked, as the presets themselves: { mode }, { palette }, { theme }, { fx } or
+  // { gradient }. Or { made }: both modes of a theme, as the designer has it now. Null for anything else.
   function designerPick(pick, catalog) {
     const p = pick && typeof pick === 'object' ? pick : {};
     if (p.mode === 'dark' || p.mode === 'light') return { mode: p.mode };
-    if (p.none) return { none: p.none === 'fx' || p.none === 'gradient' ? p.none : true };
-    const gradientSettings = window.TDPGradient.changes(p.gradientSettings);
-    if (Object.keys(gradientSettings).length) return { gradientSettings };
+    const isMode = (mode) => !!mode && typeof mode === 'object' && !Array.isArray(mode);
+    if (p.made && isMode(p.made.dark) && isMode(p.made.light)) return { made: { dark: p.made.dark, light: p.made.light } };
     for (const [kind, list] of [['theme', 'themes'], ['fx', 'canvasFx'], ['gradient', 'gradients']]) {
       const item = p[kind] && ((catalog && catalog[list]) || []).find((x) => x.file === p[kind]);
       if (item) return { [kind]: item };
     }
-    const surfaces = p.surfaces && window.TDPSurfaces.picked(p.surfaces);
-    if (surfaces) return { surfaces };
     const palette = window.TDPEngine.pickedLook(p);
     for (const [key, max] of [['h', 360], ['c', 150], ['l', 100]]) {
       if (typeof p[key] === 'number' && p[key] >= 0 && p[key] <= max) palette[key] = p[key];
@@ -404,11 +404,11 @@
 
   // ---- A live mock Open WebUI inside a viewport (home demo and Studio) ----
 
-  const sourceCache = new Map();
+  const sourceCache = new Map(), arrived = new Map();
   function fetchCached(url, json) {
     const key = url + (json ? '#json' : '');
     if (!sourceCache.has(key)) {
-      sourceCache.set(key, fetchAgain(url).then((r) => (json ? r.json() : r.text())).catch((e) => { sourceCache.delete(key); throw e; }));
+      sourceCache.set(key, fetchAgain(url).then((r) => (json ? r.json() : r.text())).then((it) => { arrived.set(key, it); return it; }).catch((e) => { sourceCache.delete(key); throw e; }));
     }
     return sourceCache.get(key);
   }
@@ -483,14 +483,14 @@
     let mock = null;
     let brand = { src: '', footers: '', name: '' };  // what was put on in the mock, see brand() in mock/core.js
     // `designer`: { catalog(), now(), pick(what) } of the page, for the Themes tab
-    let shown = '';  // the mode of the frame
     let ready = false, held = [], styles = {};  // what a frame is told before it listens waits for it
     const lists = () => designerLists(o.designer.catalog());
+    let heard = 0;  // the last change of the designer's, as it counts them. Its frame says which are its own by it
     let gap = 0, plain = false;  // of its animation, see paced() in engine.js, and whether it goes without blur
     const sendPace = () => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'pace', gap, plain }, '*'); } catch (e) {} };
     const tell = (data) => {
       if (!frame || !frame.contentWindow) return;
-      try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer' }, data), '*'); } catch (e) {}
+      try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'designer', n: heard }, data), '*'); } catch (e) {}
     };
     const sendBrand = () => { try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'brand' }, brand), '*'); } catch (e) {} };
     const sendCss = (id) => { try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'css', id, css: styles[id] }, '*'); } catch (e) {} };
@@ -507,6 +507,7 @@
       if (e.data.kind === 'brand') for (const part of ['src', 'footers', 'name']) if (typeof e.data[part] === 'string') brand[part] = e.data[part];
       if (e.data.kind === 'designer' && o.designer) {
         const picked = designerPick(e.data.pick, o.designer.catalog());
+        if (picked && picked.made) heard = Number(e.data.n) || 0;
         if (picked) o.designer.pick(picked);
       }
       if (e.data.kind === 'chatchange' && typeof e.data.chat === 'string') chat = e.data.chat;
@@ -515,18 +516,17 @@
     });
 
     return {
-      // Another theme goes into the frame that is there. Another mode needs a
-      // new one, which loads below the old one until it's drawn, so that it
-      // never shows an empty box
+      // Another theme goes into the frame that is there, and another mode too. One
+      // that isn't ready yet gives way to a new one, which loads below it until
+      // it's drawn, so that there is never an empty box
       show(opts) {
-        if (ready && shown === opts.modeKey) {
+        if (ready) {
           styles = {};
           try { frame.contentWindow.postMessage(Object.assign({ __tdpPreview: true, kind: 'theme' }, window.TDPEngine.themeParts(opts)), '*'); } catch (e) {}
           if (o.designer) tell({ now: o.designer.now() });
           return;
         }
         const old = frame;
-        shown = opts.modeKey;
         if (old) old.classList.add('is-leaving');
         held = held.filter((data) => data.kind !== 'css');  // it is in this one already
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
@@ -571,7 +571,6 @@
       start(page) {
         this.clear();
         mock = null;
-        shown = '';
         chat = page.chat;
         collapsed = page.collapsed;
         if (o.size) fit();
@@ -979,7 +978,7 @@
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast, say,
     holdPage,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
-    lookStage, designerLists, designerPick, LOAD_FAILED,
+    lookStage, designerLists, designerPick, galleryEntry, LOAD_FAILED,
     gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, fetchPreset, mockStage, wireFxThumbs, live, hashNum,
     installTarget, openInstallSetup, installPreset, installTheme, hostOf, installLink, normalizeBase,
   };

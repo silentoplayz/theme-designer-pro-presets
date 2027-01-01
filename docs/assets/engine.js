@@ -371,7 +371,7 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
 <\/script>`;
   }
 
-  // On a gallery card, in its details and under the full-screen mock chat
+  // On a gallery card and in its details
   function mountEngineFrame(parentEl, scriptText, scene) {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
@@ -380,111 +380,6 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     frame.srcdoc = engineSrcdoc(scriptText, scene);
     parentEl.appendChild(frame);
     return frame;
-  }
-
-  function startCanvasEngine(scriptText, stage, statusFn) {
-    if (!supportsFx) {
-      statusFn('Live Canvas FX preview needs a browser with OffscreenCanvas support (Chrome, Edge, Firefox, Safari 17+).');
-      return null;
-    }
-
-    const frame = mountEngineFrame(stage, scriptText);
-    frame.className = 'preview-canvas';
-    // What the page sends before the frame listens waits for it
-    let early = [];
-    const send = (message) => frame.contentWindow && frame.contentWindow.postMessage({ __tdpEngine: true, message }, '*');
-    const post = (message) => { if (early) early.push(message); else send(message); };
-    frame.addEventListener('load', () => { const held = early || []; early = null; held.forEach(send); }, { once: true });
-    const onSaid = (e) => { if (e.source === frame.contentWindow && e.data && e.data.__tdpEngine === true) statusFn(String(e.data.error)); };
-    window.addEventListener('message', onSaid);
-
-    // rAF-coalesced pointer pump + immediate click/touch, per the engine contract
-    let pendingMove = null;
-    let rafId = null;
-    const pump = () => {
-      rafId = null;
-      if (pendingMove) { post(pendingMove); pendingMove = null; }
-    };
-    const queueMove = (x, y) => {
-      pendingMove = { type: 'mousemove', x, y };
-      if (!rafId) rafId = requestAnimationFrame(pump);
-    };
-
-    const safeXY = (e) => { try { return { x: e.clientX, y: e.clientY }; } catch (_) { return null; } };
-    const onMove = (e) => { const p = safeXY(e); if (p) queueMove(p.x, p.y); };
-    const onClick = (e) => { const p = safeXY(e); if (p) post({ type: 'click', x: p.x, y: p.y }); };
-    const onDown = (e) => { const p = safeXY(e); if (p) post({ type: 'mousedown', x: p.x, y: p.y }); };
-    const onUp = (e) => { const p = safeXY(e); if (p) post({ type: 'mouseup', x: p.x, y: p.y }); };
-    const touches = (e) => { try { return Array.from(e.touches.length ? e.touches : e.changedTouches).map((t) => ({ x: t.clientX, y: t.clientY })); } catch (_) { return []; } };
-    const onTouchStart = (e) => {
-      const c = touches(e);
-      post({ type: 'touchstart', touches: c });
-      if (c[0]) post({ type: 'mousedown', x: c[0].x, y: c[0].y });
-    };
-    const onTouchMove = (e) => {
-      const c = touches(e);
-      post({ type: 'touchmove', touches: c });
-      if (c[0]) queueMove(c[0].x, c[0].y);
-    };
-    const onTouchEnd = (e) => {
-      const c = touches(e);
-      post({ type: 'touchend', touches: c });
-      if (c[0]) post({ type: 'mouseup', x: c[0].x, y: c[0].y });
-    };
-    const onBridge = (e) => {
-      const d = e.data;
-      if (!d || d.__tdpPreview !== true) return;
-      switch (d.kind) {
-        case 'mousemove': queueMove(d.x, d.y); break;
-        case 'activity': if (reactsToAI(scriptText)) post(Object.assign({ type: 'activity' }, d.detail)); break;
-        case 'click': post({ type: 'click', x: d.x, y: d.y }); break;
-        case 'mousedown': post({ type: 'mousedown', x: d.x, y: d.y }); break;
-        case 'mouseup': post({ type: 'mouseup', x: d.x, y: d.y }); break;
-        case 'touchstart':
-          post({ type: 'touchstart', touches: d.touches });
-          if (d.touches && d.touches[0]) post({ type: 'mousedown', x: d.touches[0].x, y: d.touches[0].y });
-          break;
-        case 'touchmove':
-          post({ type: 'touchmove', touches: d.touches });
-          if (d.touches && d.touches[0]) queueMove(d.touches[0].x, d.touches[0].y);
-          break;
-        case 'touchend':
-          post({ type: 'touchend', touches: d.touches });
-          if (d.touches && d.touches[0]) post({ type: 'mouseup', x: d.touches[0].x, y: d.touches[0].y });
-          break;
-      }
-    };
-
-    window.addEventListener('message', onBridge);
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('click', onClick, true);
-    window.addEventListener('mousedown', onDown, true);
-    window.addEventListener('mouseup', onUp, true);
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-
-    return {
-      sendContext(detail) {
-        post(Object.assign({ type: 'context' }, detail));
-      },
-      sendActivity(detail) {
-        post(Object.assign({ type: 'activity' }, detail));
-      },
-      destroy() {
-        window.removeEventListener('message', onBridge);
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('click', onClick, true);
-        window.removeEventListener('mousedown', onDown, true);
-        window.removeEventListener('mouseup', onUp, true);
-        window.removeEventListener('touchstart', onTouchStart);
-        window.removeEventListener('touchmove', onTouchMove);
-        window.removeEventListener('touchend', onTouchEnd);
-        window.removeEventListener('message', onSaid);
-        if (rafId) cancelAnimationFrame(rafId);
-        frame.remove();  // and its worker with it
-      },
-    };
   }
 
   window.TDPEngine = {
@@ -506,7 +401,6 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     supportsFx,
     paced,
     buildCanvasTheme,
-    startCanvasEngine,
     mountEngineFrame,
     cardScene,
     CARD_SIZE,

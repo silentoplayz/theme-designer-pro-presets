@@ -129,13 +129,8 @@ check('what is no pick of the Surfaces', ['velvet', {}, null, { surfaceSidebarOp
 check('a pick beyond the limits', Surfaces.picked({ surfaceSidebarBlur: 400, customCSS: 'x' }), { surfaceSidebarBlur: 40 });
 check('no code of the Surfaces', ['', 'velvet', '2-3', '1-<b>', 7, undefined].map((text) => Surfaces.decode(text)), [null, null, null, null, null, null]);
 // ── Backgrounds ──
-// The tab has the designer's words and pages. What only this preview says isn't in the function
 
 const tab = read('docs/assets/mock/backgrounds.js');
-const words = [...tab.matchAll(/^      (\w+): (["'])(.*)\2,$/gm)].map(([, name, , text]) => [name, text]);
-check('the notes of the Backgrounds tab', words.map(([name]) => name), ['p', 'a', 'behind', 'none', 'outside', 'dimming']);
-const plain = DESIGNER.replace(/&rsquo;/g, "'");
-for (const [name, text] of words) check(`the note "${name}" is the designer's`, plain.includes(text), name !== 'outside');
 const pages = [...DESIGNER.slice(DESIGNER.indexOf('\nPAGES = (')).split('\n)')[0].matchAll(/Page\("(\w+)", "([^"]+)"/g)].map(([, key, label]) => `${key} ${label}`);
 check('the pages that can have a picture', [...tab.slice(tab.indexOf('const PAGES')).split(']];')[0].matchAll(/\['(\w+)', '([A-Z][^']*)'/g)].map(([, key, label]) => `${key} ${label}`), pages);
 

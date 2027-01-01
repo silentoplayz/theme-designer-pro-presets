@@ -718,7 +718,9 @@ ${!hits.length && html`<div class="m-auto px-5 py-6 text-center text-xs text-bas
     const mode = () => (root.classList.contains('light') ? 'light' : 'dark');
     const PAGE_COLORS = { light: { bg: '#ffffff', fg: '#000000' }, dark: { bg: '#121212', fg: '#ffffff' } };
     const isSystem = () => mode() === (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    if (!isSystem()) S.system = false;
+    const leaveSystem = () => { if (!isSystem()) S.system = false; };
+    leaveSystem();
+    window.addEventListener('tdp-mode', leaveSystem);
     const scaleName = () => (S.scale === 1 ? 'Default' : S.scale + 'x');
     const scaleBar = () => html`<div class="flex items-center gap-2 px-1">${iconButton('scaleBy:-0.1', 'Decrease UI Scale', 'minus')}<input type="range" min="1" max="1.5" step="0.01" value="${S.scale}" aria-label="UI Scale" data-scale>${iconButton('scaleBy:0.1', 'Increase UI Scale', 'plus')}</div>`;
     function setScale(to) {
