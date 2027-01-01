@@ -12964,11 +12964,13 @@ const Dialog = (() => {
 
     // ── Notices ──
 
+    const say = (text) => { $('said').textContent = text; };  // to screen readers
+
     let hiding = 0;
     function toast(text, ms = 2500) {
         const notice = $('action-toast');
         notice.innerText = text;
-        $('said').textContent = text;
+        say(text);
         placeToast(notice);
         notice.classList.add('show');
         clearTimeout(hiding);
@@ -13007,7 +13009,7 @@ const Dialog = (() => {
         const [background, color, line] = COLORS[kind];
         Object.assign($(id).style, { display: 'block', background, color, border: `1px solid ${line}` });
         $(id).textContent = text;
-        $('said').textContent = text;
+        say(text);
     }
 
     function start() {
@@ -13022,7 +13024,7 @@ const Dialog = (() => {
         document.body.addEventListener('click', onClick);
     }
 
-    return { start, show, hide, top, dismiss, isWaiting, confirm, aboutScript, isAtSignIn, runsAtSignIn, AT_SIGN_IN, IN_APP_ONLY, atSignIn, toast, announce, status };
+    return { start, show, hide, top, dismiss, isWaiting, confirm, aboutScript, isAtSignIn, runsAtSignIn, AT_SIGN_IN, IN_APP_ONLY, atSignIn, say, toast, announce, status };
 })();
 """
 
@@ -13266,13 +13268,14 @@ const Controls = (() => {
 
     // While `run` is at work its button shows `content` and can't be pressed
     async function busy(button, content, run) {
-        const before = [...button.childNodes], during = document.createElement('span');
+        const before = [...button.childNodes], during = document.createElement('span'), hadFocus = button === document.activeElement;
         fill(during, content);
         button.replaceChildren(...during.childNodes);
         button.disabled = true;
         try { return await run(); } finally {
             button.replaceChildren(...before);
             button.disabled = false;
+            if (hadFocus && document.activeElement === document.body) button.focus({ preventScroll: true });
         }
     }
 
@@ -15378,11 +15381,14 @@ const Theme = (() => {
     }
 
     function showSteps() {
+        const focused = document.activeElement;
         for (const [id, can] of [['undo-btn', at > 0], ['redo-btn', at < steps.length - 1]]) {
             const button = $(id);
             button.disabled = !can;
             button.style.opacity = can ? '1' : '0.3';
         }
+        // At the last step the button pressed is off, and would take the focus with it
+        if (focused?.matches('#undo-btn:disabled, #redo-btn:disabled')) $(focused.id === 'undo-btn' ? 'redo-btn' : 'undo-btn').focus({ preventScroll: true });
     }
 
     // ── Typing ──
@@ -18345,7 +18351,9 @@ const Gradient = (() => {
             if (event.key !== 'Home' && !ARROWS[event.key]) return;
             event.preventDefault();
             const data = current();
-            put(event.key === 'Home' ? middle : nudged(read(data, 'gradientRadialPosX'), read(data, 'gradientRadialPosY'), event));
+            const center = event.key === 'Home' ? middle : nudged(read(data, 'gradientRadialPosX'), read(data, 'gradientRadialPosY'), event);
+            put(center);
+            Dialog.say(`Center at ${center.x}%, ${center.y}%`);
         });
     }
 
@@ -18392,9 +18400,11 @@ const Gradient = (() => {
         if (ARROWS[event.key] && point) {
             event.preventDefault();
             editColors('points', (all) => all.with(selected, { ...point, ...nudged(point.x, point.y, event) }));
+            sayPoint();
         } else if (['Delete', 'Backspace'].includes(event.key) && selected !== null && points.length > FEWEST) {
             event.preventDefault();
             removeColor('points', selected);
+            Dialog.say(`Point removed, ${points.length - 1} left`);
         } else if (event.key === 'Tab' && points.length) {
             // Through the points, then out of the pad as Tab goes anywhere
             const first = event.shiftKey ? points.length - 1 : 0;
@@ -18403,7 +18413,13 @@ const Gradient = (() => {
             if (isPoint) event.preventDefault();
             selected = isPoint ? next : null;
             showSelected();
+            if (isPoint) sayPoint();
         }
+    }
+
+    function sayPoint() {
+        const points = colorsIn(current(), 'points'), { color, x, y } = points[selected];
+        Dialog.say(`Point ${selected + 1} of ${points.length}, ${color}, at ${x}%, ${y}%`);
     }
 
     // A click on a row selects its point, another one lets it go
@@ -18796,10 +18812,11 @@ const Surfaces = (() => {
         const on = Boolean(data.surfacesEnabled), look = lookOf(data), isDark = Css.isDark(name);
         if (painted !== isDark) paintCards(isDark);
         painted = isDark;
-        for (const card of $('surface-looks').children) {
+        for (const [i, card] of [...$('surface-looks').children].entries()) {
             const isChosen = card.dataset.look === look;
             card.classList.toggle('active', isChosen);
             card.setAttribute('aria-checked', String(isChosen));
+            card.tabIndex = isChosen || (look === null && i === 0) ? 0 : -1;
         }
         $('surface-look-custom').classList.toggle('show', look === null);
         $('surfaces-reset-btn').disabled = !on || matches(data, DEFAULTS);
@@ -18816,6 +18833,15 @@ const Surfaces = (() => {
         $('surface-looks').addEventListener('click', ({ target }) => {
             const card = target.closest('.surface-look');
             if (card) choose(card.dataset.look);
+        });
+        // One stop for Tab, and the arrows go on, as with the modes
+        $('surface-looks').addEventListener('keydown', (event) => {
+            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key], cards = [...$('surface-looks').children];
+            if (!step) return;
+            event.preventDefault();
+            const next = cards[(cards.indexOf(document.activeElement) + step + cards.length) % cards.length];
+            next.focus();
+            next.click();
         });
         $('surfaces-reset-btn').addEventListener('click', () => Theme.change((data) => Object.assign(data, DEFAULTS)));
     }
@@ -19114,6 +19140,11 @@ const Backgrounds = (() => {
         tab.addEventListener('keydown', (event) => {
             const row = event.key === 'Enter' && event.target.closest('.bg-address input') && rowOf(event.target);
             if (row) BUTTONS.use(placeOf(row), row);
+            const typing = event.key === 'Escape' && event.target.closest('.bg-address');
+            if (!typing) return;
+            event.stopPropagation();
+            BUTTONS.address(null, rowOf(typing));
+            rowOf(typing).querySelector('[data-control="address"]').focus();
         });
         tab.addEventListener('input', ({ target }) => {
             if (!target.matches('.hidden-bg-slider')) return;
@@ -19584,11 +19615,11 @@ const Gallery = (() => {
     // Community Themes has the same search and sort, in the markup
     const COMMUNITY = { ids: 'community', count: 'community-count', neverEmpty: true, show: () => Community.show() };
 
-    const tool = (id, tip, look, { more = '', action } = {}) => html`<button class="btn btn-icon${more}" id="${id}"${action ? html` data-action="${action}"` : ''} data-tooltip="${tip}" aria-label="${tip}">${look}</button>`;
+    const tool = (id, tip, look, { more = '', action, opens } = {}) => html`<button class="btn btn-icon${more}" id="${id}"${action ? html` data-action="${action}"` : ''}${opens ? html` aria-expanded="false"` : ''} data-tooltip="${tip}" aria-label="${tip}">${look}</button>`;
 
     const filterMarkup = ({ filterIds, filter: [tip, choices] }) => html`<div class="tag-filter-wrap">
-        ${tool(`${filterIds}-toggle-btn`, tip, icon('filter'), { more: ' tag-filter-btn' })}
-        <div class="tag-filter-dropdown" id="${filterIds}-dropdown">${Object.entries(choices).map(([value, label]) => html`<button class="tag-filter-option${value === 'all' ? ' active' : ''}" data-filter="${value}"><span class="tag-filter-dot tag-filter-dot-${value}"></span>${label}</button>`)}</div></div>`;
+        ${tool(`${filterIds}-toggle-btn`, tip, icon('filter'), { more: ' tag-filter-btn', opens: true })}
+        <div class="tag-filter-dropdown" id="${filterIds}-dropdown">${Object.entries(choices).map(([value, label]) => html`<button class="tag-filter-option${value === 'all' ? ' active' : ''}" aria-pressed="${value === 'all'}" data-filter="${value}"><span class="tag-filter-dot tag-filter-dot-${value}"></span>${label}</button>`)}</div></div>`;
 
     function barMarkup(row) {
         const { ids, title, count, neverEmpty, search: [hint, tip], filter, imports, importId, exportId, save, deletes, all, box, list, grid } = row;
@@ -19622,8 +19653,8 @@ const Gallery = (() => {
     // The field is there from the start, with no width
     const OPEN = { width: '140px', padding: '4px 8px 4px 26px', opacity: '1', borderColor: 'var(--border)', background: 'rgba(255,255,255,0.05)' };
     const CLOSED = { width: '0', padding: '0', opacity: '0', borderColor: 'transparent', background: 'transparent' };
-    function listenToSearch({ ids, show }) {
-        const input = $(`${ids}-search-input`), toggle = $(`${ids}-search-toggle-btn`), clear = $(`${ids}-search-input-clear`);
+    function listenToSearch(row) {
+        const { ids, show } = row, input = $(`${ids}-search-input`), toggle = $(`${ids}-search-toggle-btn`), clear = $(`${ids}-search-input-clear`);
         const showClear = () => clear.classList.toggle('visible', input.value !== '');
         toggle.addEventListener('click', () => {
             const opens = input.tabIndex < 0;
@@ -19634,18 +19665,30 @@ const Gallery = (() => {
             showClear();
             show();
         });
-        input.addEventListener('input', () => { showClear(); show(); });
+        input.addEventListener('input', () => { showClear(); show(); tellCount(row); });
         input.addEventListener('keydown', (event) => {
             if (event.key !== 'Escape') return;
             event.stopPropagation();  // it closes this field and no dialog
             toggle.click();
+            toggle.focus();
         });
         clear.addEventListener('click', () => {
             input.value = '';
             showClear();
             input.focus();
             show();
+            tellCount(row);
         });
+    }
+
+    // For screen readers, how many cards are left, once the typing has stopped
+    let telling = 0;
+    function tellCount({ count }) {
+        clearTimeout(telling);
+        telling = setTimeout(() => {
+            const [left, all] = $(count).textContent.split('/');
+            Dialog.say(left === '0' ? 'Nothing found' : `${left}${all ? ` of ${all}` : ''} shown`);
+        }, 500);
     }
 
     const ORDERS = { default: ['asc', 'Default Sort'], asc: ['desc', 'Sort Ascending'], desc: ['default', 'Sort Descending'] };  // what comes next, what it says
@@ -19661,19 +19704,34 @@ const Gallery = (() => {
         });
     }
 
-    function listenToFilter(kind, { filterIds, show }) {
-        const button = $(`${filterIds}-toggle-btn`), menu = $(`${filterIds}-dropdown`);
-        button.addEventListener('click', () => menu.classList.toggle('open'));
+    function listenToFilter(kind, row) {
+        const { filterIds, show } = row, button = $(`${filterIds}-toggle-btn`), menu = $(`${filterIds}-dropdown`);
+        const open = (on) => {
+            menu.classList.toggle('open', on);
+            button.setAttribute('aria-expanded', String(on));
+        };
+        button.addEventListener('click', () => open(!menu.classList.contains('open')));
+        button.parentElement.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !menu.classList.contains('open')) return;
+            event.stopPropagation();  // as in the search field
+            open(false);
+            button.focus();
+        });
         menu.addEventListener('click', (event) => {
             const option = event.target.closest('.tag-filter-option');
             if (!option) return;
             chosen[kind].only = option.dataset.filter;
-            for (const one of menu.children) one.classList.toggle('active', one === option);
+            for (const one of menu.children) {
+                one.classList.toggle('active', one === option);
+                one.setAttribute('aria-pressed', String(one === option));
+            }
             button.classList.toggle('has-filter', option.dataset.filter !== 'all');
-            menu.classList.remove('open');
+            open(false);
+            button.focus();
             show();
+            tellCount(row);
         });
-        document.addEventListener('click', ({ target }) => { if (!button.contains(target) && !menu.contains(target)) menu.classList.remove('open'); });
+        document.addEventListener('click', ({ target }) => { if (!button.contains(target) && !menu.contains(target)) open(false); });
     }
 
     // The entries a gallery shows: those its search and filter leave, in the
@@ -19985,11 +20043,13 @@ const Gallery = (() => {
             Dialog.hide(`rename-${kind}-modal`);
         });
         const deleting = aboutChange(kind, `delete-${kind}-modal`, `confirm-delete-${kind}-btn`, (place) => {
+            const { name } = Library[kind][place];
             // Only the saved copy goes. A mode that uses it keeps its script or CSS
             remove(kind, place);
             Dialog.hide(`delete-${kind}-modal`);
             showPresets(kind);
             focusNext(kind, place);
+            Dialog.say(`Deleted ${name}`);
         });
         $(`confirm-save-${kind}-btn`).addEventListener('click', () => savePreset(kind));
         Controls.actions({
@@ -20077,8 +20137,9 @@ const Gallery = (() => {
             remove('themes', place);
             Dialog.hide('delete-modal');
             showThemes();
-            if (then) then(gone);
-            else focusNext('themes', place);
+            if (then) return then(gone);
+            focusNext('themes', place);
+            Dialog.say(`Deleted ${gone.name}`);
         });
         askToDelete = (place, then = null) => {
             whenDeleted = then;

@@ -15641,6 +15641,107 @@ testInChrome('on a phone a card\'s buttons are large enough and apart, and the t
   });
 });
 
+const focusedId = (page) => page.evaluate(() => document.activeElement.id || document.activeElement.getAttribute('aria-label') || document.activeElement.tagName);
+const expectFocus = (page, what, id) => waitFor(what, async () => await focusedId(page) === id || focusedId(page), 4000);
+const expectSaid = (page, what, text) => waitFor(what, async () => await page.textContent('#said') === text || page.textContent('#said'), 4000);
+
+test('the search and the filter of a gallery work by keyboard: where the focus goes, what is open and chosen, and how many cards are left', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Reef'), themeFile('Ember'), themeFile('Plain', { paletteEnabled: false })] } }, async (page) => {
+    await page.focus('#theme-search-toggle-btn');
+    await page.keyboard.press('Enter');
+    await expectFocus(page, 'the open search field', 'theme-search-input');
+    await page.keyboard.type('ree');
+    await expectSaid(page, 'what the search found', '1 of 3 shown');
+    await page.keyboard.type('zz');
+    await expectSaid(page, 'a search without a match', 'Nothing found');
+    await page.keyboard.press('Escape');
+    await expectFocus(page, 'after Escape in the search', 'theme-search-toggle-btn');
+
+    const filter = '#tag-filter-toggle-btn', expanded = () => page.getAttribute(filter, 'aria-expanded');
+    const pressed = () => page.$$eval('#tag-filter-dropdown [aria-pressed="true"]', (all) => all.map((one) => one.dataset.filter).join());
+    if (await expanded() !== 'false' || await pressed() !== 'all') throw new Error(`at first: ${await expanded()}, ${await pressed()}`);
+    await page.focus(filter);
+    await page.keyboard.press('Enter');
+    if (await expanded() !== 'true') throw new Error('the open menu says it is closed');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Escape');
+    await expectFocus(page, 'after Escape in the menu', 'tag-filter-toggle-btn');
+    if (await expanded() !== 'false' || await page.isVisible('#tag-filter-dropdown')) throw new Error('Escape leaves the menu open');
+    await page.keyboard.press('Enter');
+    await page.focus('#tag-filter-dropdown [data-filter="palette"]');
+    await page.keyboard.press('Enter');
+    await expectFocus(page, 'after a choice', 'tag-filter-toggle-btn');
+    if (await expanded() !== 'false' || await pressed() !== 'palette') throw new Error(`after a choice: ${await expanded()}, ${await pressed()}`);
+    await expectSaid(page, 'what the filter found', '2 of 3 shown');
+  });
+});
+
+test('the focus stays near after the last Undo, the last Redo and a check for updates, and a delete is said', async ({ admin }) => {
+  const snippets = [{ name: 'Snippet One', code: 'a {}' }, { name: 'Snippet Two', code: 'b {}' }];
+  const library = { snapshots: [{ ...themeFile('Reef'), updateUrl: 'https://example.test/reef.json' }, themeFile('Ember')], css_presets: snippets };
+  await inDesigner(admin, { library }, async (page) => {
+    await page.context().route('https://example.test/**', (route) => route.fulfill({ json: themeFile('Reef'), headers: { 'Access-Control-Allow-Origin': '*' } }));
+    await page.focus('#check-updates-btn');
+    await page.keyboard.press('Enter');
+    await waitFor('the check', async () => /up to date/.test(await page.textContent('#said')) || page.textContent('#said'));
+    await expectFocus(page, 'after the check', 'check-updates-btn');
+
+    await page.click('#tab-btn-bg');
+    for (let i = 0; i < 2; i++) { await page.click('#gradient-add-stop-btn'); await settle(300); }
+    await page.focus('#undo-btn');
+    for (let i = 0; i < 5 && await page.isEnabled('#undo-btn'); i++) { await page.keyboard.press('Enter'); await settle(300); }
+    await expectFocus(page, 'after the last Undo', 'redo-btn');
+    for (let i = 0; i < 5 && await page.isEnabled('#redo-btn'); i++) { await page.keyboard.press('Enter'); await settle(300); }
+    await expectFocus(page, 'after the last Redo', 'undo-btn');
+
+    await page.click('#tab-btn-themes');
+    await deleteCard(page, '#snapshot-list', 'Ember');
+    await expectSaid(page, 'the deleted theme', 'Deleted Ember');
+    await page.click('#tab-btn-custom');
+    await deleteCard(page, '#css-preset-gallery', 'Snippet One', '#delete-css-modal', '#confirm-delete-css-btn');
+    await expectSaid(page, 'the deleted snippet', 'Deleted Snippet One');
+  });
+});
+
+test('the pads of a gradient say where a point is, the looks go by the arrows, and Escape closes a web address', async ({ admin }) => {
+  const points = [[10, 20], [30, 40], [50, 60]].map(([x, y]) => ({ color: '#112233', x, y, spread: 50 }));
+  const flags = { gradientEnabled: true, gradientType: 'mesh', gradientMeshPoints: points, gradientStops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }] };
+  await inDesigner(admin, { flags }, async (page) => {
+    await page.click('#tab-btn-bg');
+    await page.focus('#mesh-editor-pad');
+    for (const [key, says] of [['Tab', 'Point 1 of 3, #112233, at 10%, 20%'], ['Tab', 'Point 2 of 3, #112233, at 30%, 40%'],
+      ['ArrowRight', 'Point 2 of 3, #112233, at 31%, 40%'], ['Delete', 'Point removed, 2 left']]) {
+      await page.keyboard.press(key);
+      await expectSaid(page, `${key} on the mesh`, says);
+    }
+    await page.click('[data-gtype="radial"]');
+    await page.focus('#radial-xy-pad');
+    for (const [key, says] of [['ArrowRight', 'Center at 51%, 50%'], ['Shift+ArrowDown', 'Center at 51%, 55%'], ['Home', 'Center at 50%, 50%']]) {
+      await page.keyboard.press(key);
+      await expectSaid(page, `${key} on the center`, says);
+    }
+
+    await page.click('#tab-btn-surfaces');
+    const looks = await page.$$eval('.surface-look', (all) => all.map((one) => one.dataset.look));
+    const look = () => page.evaluate(() => [document.activeElement.dataset.look, [...document.querySelectorAll('.surface-look')].filter((one) => one.tabIndex === 0 && one.getAttribute('aria-checked') === 'true').map((one) => one.dataset.look)].join());
+    await page.click(`.surface-look[data-look="${looks[1]}"]`);
+    for (const [key, next] of [['ArrowRight', 2], ['ArrowLeft', 1], ['ArrowUp', 0], ['ArrowLeft', looks.length - 1]]) {
+      await page.keyboard.press(key);
+      if (await look() !== `${looks[next]},${looks[next]}`) throw new Error(`${key} went to ${await look()}, not ${looks[next]}`);
+    }
+    if (await page.locator('.surface-look[tabindex="0"]').count() !== 1) throw new Error('the looks take more than one stop');
+
+    await page.click('#tab-btn-backgrounds');
+    const address = page.locator('#tab-backgrounds [data-control="address"]').first();
+    await address.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('https://example.test/a.jpg');
+    await page.keyboard.press('Escape');
+    if (await page.locator('#tab-backgrounds .bg-address:visible').count()) throw new Error('Escape leaves the web address open');
+    if (await address.getAttribute('aria-expanded') !== 'false' || !await address.evaluate((one) => one === document.activeElement)) throw new Error('the focus is not on its button');
+  });
+});
+
 // ── The Themes widget ──
 
 const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';
