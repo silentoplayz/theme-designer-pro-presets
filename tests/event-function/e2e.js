@@ -15759,6 +15759,36 @@ test('the pads of a gradient say where a point is, the looks go by the arrows, a
   });
 });
 
+test('Overwrite is asked in red and Apply in blue, and saving a theme has one name', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Reef')] } }, async (page) => {
+    const look = (dialog) => page.$eval(dialog, (one) => ['.modal-panel-danger', '.modal-icon-danger', '.btn-danger'].map((part) => Boolean(one.querySelector(part))).join());
+    await page.click(galleryCard('#snapshot-list', 'Reef') + ' .update-snapshot');
+    await showsDialog(page, '#overwrite-modal');
+    if (await look('#overwrite-modal') !== 'true,true,true') throw new Error('Overwrite: ' + await look('#overwrite-modal'));
+    await page.keyboard.press('Escape');
+
+    const names = [await page.getAttribute('#save-snapshot-btn', 'aria-label')];
+    await page.click('#save-snapshot-btn');
+    names.push(await page.textContent('#save-modal-title'));
+    await page.keyboard.press('Escape');
+    if (new Set(names).size !== 1) throw new Error('names: ' + names);
+
+    await page.click('#import-json-btn');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-file-trigger-btn')]);
+    await chooser.setFiles({ name: 'new.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(themeFile('New'))) });
+    await showsDialog(page, '#ask-modal');
+    if (await look('#ask-modal') !== 'false,false,false') throw new Error('Apply: ' + await look('#ask-modal'));
+    await page.click('#ask-modal [data-dismiss]');
+    // A question that comes after it is red again
+    await page.click('#draft-switch');
+    await designerControls(page).setHue('20');
+    await page.click('#draft-discard-btn');
+    await showsDialog(page, '#ask-modal');
+    if (await look('#ask-modal') !== 'true,true,true') throw new Error('Discard: ' + await look('#ask-modal'));
+    await answerYes(page);
+  });
+});
+
 // ── The Themes widget ──
 
 const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';

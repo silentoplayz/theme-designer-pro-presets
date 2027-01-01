@@ -10500,7 +10500,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
         <div class="control-group modal-panel-save">
             <div class="modal-icon modal-icon-save">💾</div>
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                <div class="section-title" id="save-modal-title" style="margin: 0;">Save Theme Snapshot</div>
+                <div class="section-title" id="save-modal-title" style="margin: 0;">Save as New Theme</div>
                 <button class="btn" id="save-json-edit-btn" style="font-size: 0.6rem; padding: 5px 12px; border-radius: 8px; white-space: nowrap;" data-tooltip="Edit snapshot as raw JSON before saving">{ } Manual Editor</button>
             </div>
             <div class="metadata-grid">
@@ -10788,7 +10788,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <li><b>Switch to Draft</b> in the footer, if you don&rsquo;t want others to see what you try. A personal designer has no Draft: only you see its theme.</li>
                 <li><b>Pick a theme.</b> In the <b>Themes</b> tab, install one from <b>Community Themes</b>, then click it in your gallery. It goes on both modes, Dark and Light.</li>
                 <li><b>Change what you like.</b> <b>Core Palette</b> has the colors, <b>Gradient</b> and <b>Canvas FX</b> the background. <b>Undo</b> in the footer takes back any step.</li>
-                <li><b>Save it</b> with <b>Save as Theme</b>, so that you can come back to it.</li>
+                <li><b>Save it</b> with <b>Save as New Theme</b>, so that you can come back to it.</li>
                 <li><b>Publish</b> it from the footer. Every open page changes at once.</li>
             </ol>
         </section>
@@ -10809,7 +10809,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Server Sync:</b> Changes save to the server automatically by POST to <code>{{html:BASE}}</code> (or <code>{{html:BASE}}/me</code> for a personal theme): a single change at once, and while you drag a slider, 250 ms after you stop. The server saves the CSS, sections and state files and broadcasts a version token; the next request for <code>/static/loader.js</code> or <code>/static/custom.css</code> already includes the save. Open pages fetch the new theme within a moment of the broadcast, spread over up to two seconds when many are connected so they don&rsquo;t all ask at once. A page whose live connection dropped and came back, and every page after a Factory Reset, fetches over the same spread. A page in a background tab fetches it when it&rsquo;s shown again. A theme save the server doesn&rsquo;t take, because the function is off, the save failed on the way (a server error or no connection) or the server refused it (the message says why), is never sent again on its own, since another designer may have saved since. The instance designer switches to Draft mode with a message, and the change waits there as a draft until you <b>Publish</b> it, after you turn the function back on if it was off, or fix what the save was refused for. The personal designer, which has no Draft mode, holds its saves with a <b>Retry</b> bar; Retry sends them, and asks first if your theme was saved somewhere else since. The held theme is also kept in the browser tab, so a reload, or a designer in Settings that was closed, offers to save it when the personal designer next opens. A library change that fails waits on the page and goes with your next library change. When another designer saves the gallery, a page in Live mode reloads to show it. One that doesn&rsquo;t reload, in Draft mode or holding a personal save, pauses its gallery saves until it reloads, since each one sends the whole gallery: it keeps the draft or the unsaved theme and says so. A gallery change still waiting then, or made while paused, is not saved, and the page says so after it reloads. One the server refuses, such as one over the size limit, says why. Leaving or reloading the page asks first while a personal save or a library change waits, and in the moment any change takes to reach the server. While a personal save waits, the designer doesn&rsquo;t reload for another tab&rsquo;s save. A reset or <b>Use instance theme</b> drops what waits.</li>
                     <li><b>Draft Mode:</b> Switch between <b>Live</b> and <b>Draft</b> with the switch in the footer. In Draft mode, changes stay on the designer page; they aren&rsquo;t saved to the server or pushed to other users until you click <b>Publish</b> or switch back to Live. See Section 9.</li>
                     <li><b>Hot Reload:</b> The function hot-reloads when you save its new code in <b>Settings &gt; Functions</b>; no server restart is needed. When a new version writes a theme&rsquo;s CSS differently, saved themes follow by themselves: the instance theme with the next page an admin loads, and a personal theme with the next page its owner loads. The theme&rsquo;s settings stay as they are, and nobody has to open the designer.</li>
-                    <li><b>Auto-Save:</b> Your active theme configuration is saved automatically after every change. Use the <b>Save (+)</b> button only to create named snapshots in your theme gallery.</li>
+                    <li><b>Auto-Save:</b> Your active theme configuration is saved automatically after every change. Use the <b>Save as New Theme</b> button (+) only to create named snapshots in your theme gallery.</li>
                     <li><b>Core Palette:</b> The OKLCH color palette is enabled by default for all modes. Use the <b>Enabled</b> toggle in the Core Palette section to disable palette generation for a specific mode if you prefer to manage colors entirely through manual overrides.</li>
                     <li><b>Auth Pages:</b> You can selectively toggle theme components (Colors, Custom CSS, Canvas FX, and Gradient Background) for the Login/Signup screens using each one&rsquo;s <b>Shows on</b> choice: <b>App</b>, <b>App + sign-in</b> or <b>Sign-in only</b>. A new theme shows its colors, custom CSS and gradient on both, and its animation in the app only, because a hostile script on the sign-in page could read a password. For the same reason a theme from a file, the clipboard or an address comes in with its animation in the app only, whatever it says, and the notice tells you. The themes of this project&rsquo;s own repository come in as published, from Community Themes, an install link or their address, and a gallery backup from disk comes in exactly as it was saved. An update of a theme leaves the choice as you have it. An animation that it adds to a mode without one goes where the theme&rsquo;s other modes have theirs, and the first animation of a theme comes in as from an import. <b>Sign-in only</b> keeps that component off the rest of Open WebUI, so it shows on the Login/Signup screens alone: a gradient or an animation for the sign-in page that stays out of your chats, for example. With the <b>Enable Auth Page Theming</b> valve off, these choices are hidden and set to <b>App</b>. A personal theme never reaches the auth pages, which always show the instance theme, so the designer in a user&rsquo;s own Settings hides these choices.</li>
                     <li><b>Layer Order:</b> The generated CSS applies in this order: <i>OKLCH Palette &rarr; Manual Variable Overrides &rarr; Structural Rules (with the Surfaces rules when that tab is on) &rarr; Gradient Background &rarr; Custom CSS</i>. Each layer can override the one before it.</li>
@@ -12716,7 +12716,7 @@ const Dialog = (() => {
         { id: 'ask-modal', layer: 'z-top', sign: '!', title: 'Are you sure?', textId: 'ask-modal-msg', text: '', button: 'ask-modal-confirm-btn', label: 'Continue' },
 
         { id: 'delete-modal', sign: '!', title: 'Delete Theme?', text: html`Are you sure you want to permanently remove ${named('delete-theme-name')}?`, button: 'confirm-delete-btn', label: 'Delete' },
-        { id: 'overwrite-modal', look: INFO, sign: '💾', title: 'Overwrite Theme?', text: html`This will replace all saved data in ${named('overwrite-theme-name')} with your current configuration. This cannot be undone.`, button: 'confirm-overwrite-btn', label: 'Overwrite' },
+        { id: 'overwrite-modal', sign: '!', title: 'Overwrite Theme?', text: html`This will replace all saved data in ${named('overwrite-theme-name')} with your current configuration. This cannot be undone.`, button: 'confirm-overwrite-btn', label: 'Overwrite' },
         { id: 'delete-canvas-modal', sign: '!', title: 'Delete Preset?', text: html`Are you sure you want to permanently remove ${named('delete-canvas-name')}? This cannot be undone.`, button: 'confirm-delete-canvas-btn', label: 'Delete' },
         { id: 'delete-css-modal', sign: '!', title: 'Delete Snippet?', text: html`Are you sure you want to permanently remove ${named('delete-css-name')}? This cannot be undone.`, button: 'confirm-delete-css-btn', label: 'Delete' },
         { id: 'delete-gradient-modal', look: { ...DANGER, style: 'flex:1;', text: ' text-align:center;', buttons: '' }, gap: '20px', title: 'Delete Gradient Preset?', text: html`Are you sure you want to delete ${named('delete-gradient-name')}?`, button: 'confirm-delete-gradient-btn', label: 'Delete' },
@@ -12904,9 +12904,16 @@ const Dialog = (() => {
     // each one is answered with no and nobody sees why nothing happens. Every
     // way to close the dialog but its button is a no. A question that comes while
     // another is open waits, as one click would answer both.
-    function confirm(title, text, yes = 'Continue', no = 'Cancel') {
-        if (asking) return asking.then(() => confirm(title, text, yes, no));
-        const dialog = $('ask-modal'), button = $('ask-modal-confirm-btn');
+    // `look` is DANGER, or INFO for a yes that Undo takes back.
+    function confirm(title, text, yes = 'Continue', no = 'Cancel', look = DANGER) {
+        if (asking) return asking.then(() => confirm(title, text, yes, no, look));
+        const dialog = $('ask-modal'), button = $('ask-modal-confirm-btn'), panel = dialog.firstElementChild, sign = panel.firstElementChild;
+        panel.className = `control-group modal-panel ${look.panel}`;
+        sign.className = `modal-icon ${look.icon}`;
+        sign.textContent = look === DANGER ? '!' : '🎨';
+        $('ask-modal-title').style.color = look.title;
+        button.className = look.button;
+        button.style.cssText = look.style;
         $('ask-modal-title').textContent = title;
         $('ask-modal-msg').textContent = text;
         $('ask-modal-msg').style.whiteSpace = 'pre-line';
@@ -12953,7 +12960,7 @@ const Dialog = (() => {
                 others.length ? `All ${others.length + 1} themes are in your gallery now. ${which} is the first of them.` : `${which} is in your gallery now.`,
                 runs && `It runs a Canvas FX script, which is JavaScript that runs in the browser of everyone who sees this theme.${signIn}`,
                 `Apply it now? ${where}.`,
-            ].filter(Boolean).join('\n\n'), 'Apply', 'Not now');
+            ].filter(Boolean).join('\n\n'), 'Apply', 'Not now', INFO);
         }
         const brings = [];
         if (Updates.scriptRisk(before, after) === 'adds') brings.push('adds or changes a Canvas FX script (JavaScript), which will run in the browser of every user on this instance');
@@ -20070,7 +20077,7 @@ const Gallery = (() => {
 
     // ── The details of a theme ──
 
-    // The inputs of the two dialogs with them: `theme` is Save as Theme, `rename` Edit Theme
+    // The inputs of the two dialogs with them: `theme` is Save as New Theme, `rename` Edit Theme
     const INPUTS = { name: 'name', description: 'desc', author: 'author', version: 'version', targetVersion: 'target', repositoryUrl: 'repo', updateUrl: 'update' };
     const inputOf = (form, word) => $(form === 'rename' && word === 'name' ? 'rename-input' : `${form}-${word}-input`);
     function showDetails(form, theme) {
@@ -20081,7 +20088,7 @@ const Gallery = (() => {
         return { ...typed, version: typed.version || '1.0.0' };
     }
 
-    // Save as Theme starts with the details of the last theme that was saved
+    // Save as New Theme starts with the details of the last theme that was saved
     // "My theme", or with the first number that is free
     function freeName() {
         const taken = new Set(Library.themes.map(({ name }) => name));

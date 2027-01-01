@@ -33,7 +33,7 @@ Dark and Light are designed separately. Pick the mode with the **System**, **Dar
 | **Backgrounds** | Fades Open WebUI's background pictures into the theme | Leave it until you use a picture |
 | **Style Overrides** | Your own CSS for the rest | Only when nothing else gets you there |
 
-Changes save as you make them. When you like what you see, save it to your gallery with **Save (+)** in the **Themes** tab, so that you can come back to it.
+Changes save as you make them. When you like what you see, save it to your gallery with **Save as New Theme** (+) in the **Themes** tab, so that you can come back to it.
 
 You can also design a theme [in the Studio](https://silentoplayz.github.io/theme-designer-pro-presets/studio/), before you install anything.
 
