@@ -893,6 +893,52 @@ def _(tdp, app):
     return refused == 5 and tdp.cleaned_entry({**entry, "first": None}, entry)["first"] == first
 
 
+def scheduled_over(tdp, state, meanwhile):
+    """The saved state after a scheduled theme was on over this one, and
+    `meanwhile` ran while it was."""
+    write = lambda state, css: tdp.store_theme(tdp.INSTANCE, css, dict.fromkeys(tdp.SECTIONS, ""), json.dumps(state), None)
+    if state:
+        write(state, "before{}")
+    party = {"css": "party{}", "state": '{"dark": {"h": 300}, "light": {"h": 300}}', "sections": dict.fromkeys(tdp.SECTIONS, "")}
+    now = time.time()
+    plan = tdp.follow_plan(lambda plan: tdp.add_to_plan(plan, {"name": "Party", "start": now - 60, "end": now + 3600, **party}))
+    meanwhile(write)
+    tdp.follow_plan(lambda plan: tdp.end_in_plan(plan, {"id": plan["on"]["id"]}))
+    text = tdp.read_file(tdp.INSTANCE.file("state"))
+    return text and json.loads(text)
+
+
+@promise("The theme that comes back after a scheduled one is linked to its gallery theme, and to none once the gallery has changed")
+def _(tdp, app):
+    link = {"dark": {"type": "snapshot", "id": 0}, "light": None}
+    before = {"dark": {"h": 1}, "light": {"h": 1}, "_activeThemeRef": link, "_activeCssRef": {"dark": 2}}
+    tdp.store_library(tdp.INSTANCE, '{"snapshots": ["a", "b"]}')
+    same = scheduled_over(tdp, before, lambda write: None)
+    other = scheduled_over(tdp, before, lambda write: tdp.store_library(tdp.INSTANCE, '{"snapshots": ["b"]}'))
+    return same == before and other["dark"] == {"h": 1} and not any(other["_activeThemeRef"].values()) and not any(other["_activeCssRef"].values())
+
+
+@promise("What the Backgrounds tab gets while a scheduled theme is on stays where there was no theme before, and without any there is none again")
+def _(tdp, app):
+    tdp.reset(tdp.INSTANCE, True)
+    nothing = scheduled_over(tdp, None, lambda write: None)
+    changed = {"dark": {"h": 300}, "light": {"h": 300}, "_hiddenBackgrounds": {"chat": 40}}
+    # Of the same theme: another one would stay by itself
+    left = scheduled_over(tdp, None, lambda write: write(changed, "party{}"))
+    return nothing is None and left["_hiddenBackgrounds"] == {"chat": 40} and not left["dark"]["paletteEnabled"] \
+        and not left["light"]["paletteEnabled"] and not os.path.exists(tdp.INSTANCE.file("css"))
+
+
+@promise("Open pages hear of a scheduled theme that goes on right after a Factory Reset")
+def _(tdp, app):
+    scheduled_over(tdp, None, lambda write: None)
+    told = tdp.read_plan()["turn"]
+    tdp.reset(tdp.INSTANCE, True)
+    turns = []
+    scheduled_over(tdp, None, lambda write: turns.append(tdp.read_plan()["turn"]))
+    return turns[0] > told
+
+
 @promise("A save made from an older theme or gallery is refused before anything is written")
 def _(tdp, app):
     save(tdp, tdp.INSTANCE, library='{"snapshots": ["theirs"]}')

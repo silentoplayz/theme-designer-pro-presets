@@ -1123,12 +1123,12 @@ def last_reset_id(scope: Scope) -> str:
 # admin changes by hand meanwhile stays, and the one from before can be fetched.
 #
 # The schedule: {"entries": [...], "on": {id, name, modes} or None, "kept": {name}
-# or None, "turn": how often the theme changed}. An entry is {id, name, start,
-# end, repeat, days, zone, first, off, color, yearly}. `start` and `end` are the
-# next time it is on, or this one, in seconds since 1970. One that repeats moves on
-# when its time is over, counted from `first` on the clock of its time zone: 6 PM
-# stays 6 PM in summer. One of the first versions has only `yearly`, which is
-# written still, for them.
+# or None, "turn": another number each time the theme changed}. An entry is {id,
+# name, start, end, repeat, days, zone, first, off, color, yearly}. `start` and
+# `end` are the next time it is on, or this one, in seconds since 1970. One that
+# repeats moves on when its time is over, counted from `first` on the clock of its
+# time zone: 6 PM stays 6 PM in summer. One of the first versions has only
+# `yearly`, which is written still, for them.
 
 SCHEDULED_AT_MOST = 20
 _plans = {}  # "schedule" -> (stamp, text)
@@ -1192,15 +1192,27 @@ def replace_theme(texts: dict, more: list) -> None:
 
 def with_backgrounds_of(state: str | None, other: str | None) -> str | None:
     """A state with the Backgrounds tab of another one. Its pictures are the
-    instance's and no part of a theme, so they stay when themes change."""
-    if not (state and other and is_json_object(state) and is_json_object(other)):
+    instance's and no part of a theme, so they stay when themes change. Where
+    there was no theme, they are kept in one that is off in both modes."""
+    if not (is_json_object(state or "{}") and is_json_object(other)):
         return state
-    data, name = json.loads(state), "_hiddenBackgrounds"
+    data, name = json.loads(state or "{}"), "_hiddenBackgrounds"
     now = json.loads(other).get(name)
     if data.get(name) == now:
         return state
+    data = data or {mode: {"paletteEnabled": False, "canvasShowAuth": False} for mode in PAGE_MODES}
     data.pop(name, None)
     return compact({**data, name: now} if now else data)
+
+
+def without_links(state: str | None) -> str | None:
+    """A state that names no entries of the gallery. It names them by their
+    places, where others can be once the gallery has changed."""
+    if not is_json_object(state):
+        return state
+    none = dict.fromkeys(MODES)
+    links = ("_activeThemeRef", "_activeCanvasRef", "_activeCssRef", "_activeGradientRef")
+    return compact({name: none if name in links else value for name, value in json.loads(state).items()})
 
 
 def bring_back(plan: dict) -> None:
@@ -1211,9 +1223,17 @@ def bring_back(plan: dict) -> None:
         return
     before = json.loads(text)
     before["state"] = with_backgrounds_of(before.get("state"), read_file(INSTANCE.file("state")))
+    if before.pop("library", None) != library_tag(INSTANCE):
+        before["state"] = without_links(before["state"])
     replace_theme(before, [])
     delete_file(path)
-    plan["turn"] += 1
+    plan["turn"] = next_turn(plan)
+
+
+def next_turn(plan: dict) -> int:
+    """By the clock: counted from 0 again after a Factory Reset, it could be the
+    number that a worker told its pages of before."""
+    return max(plan["turn"] + 1, time.time_ns() // 1000)
 
 
 def put_on(plan: dict, entry: dict) -> None:
@@ -1223,13 +1243,14 @@ def put_on(plan: dict, entry: dict) -> None:
         plan["entries"].remove(entry)
         return
     theme, before = json.loads(text), {name: read_file(INSTANCE.file(name)) for name in THEME_FILES}
+    before["library"] = library_tag(INSTANCE)
     state = with_backgrounds_of(theme["state"], before["state"])
     replace_theme({"css": theme["css"], "sections": json.dumps(theme["sections"]), "state": state},
                   [(INSTANCE.file("scheduled", "before"), compact(before))])
     sign(INSTANCE, theme["css"], theme.get("maker"))
     plan["on"] = {"id": entry["id"], "name": entry["name"], "modes": version_of_modes(state)}
     plan["kept"] = None
-    plan["turn"] += 1
+    plan["turn"] = next_turn(plan)
     log.info("[Theme Pro] The scheduled theme %s is on", entry["name"])
 
 
