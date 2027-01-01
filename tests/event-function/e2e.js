@@ -829,6 +829,19 @@ async function listenToRelay(page) {
   });
 }
 
+// Enter does nothing until Open WebUI has its list of models, which can come
+// after the chat box does
+async function sendMessage(page, text) {
+  await page.locator('#chat-input').focus();
+  await page.keyboard.type(text);
+  await waitFor('the message to be sent', async () => {
+    const left = (await page.locator('#chat-input').textContent()).trim();
+    if (!left) return true;
+    await page.keyboard.press('Enter');
+    return 'still in the box: ' + left;
+  });
+}
+
 function lastRelayed(page, type) {
   return page.evaluate((t) => {
     const all = window.tdpRelay.filter((m) => m.type === t);
@@ -1135,9 +1148,7 @@ test('Canvas FX counts the first message of a temporary chat started long after 
   // Past the route checks after a page load, and the address won't change
   await new Promise((r) => setTimeout(r, 11000));
   // Over the What's New window, when it shows
-  await input.focus();
-  await page.keyboard.type('hello');
-  await page.keyboard.press('Enter');
+  await sendMessage(page, 'hello');
   await waitFor('the temporary chat\'s messages', async () => {
     const m = await lastRelayed(page, 'context');
     return (m && m.messages > 0) || (m && m.messages);
@@ -1221,9 +1232,7 @@ test('an animation follows a real reply from the question to its end', async ({ 
     await loaderReady(page);
     await listenToRelay(page);
     await page.locator('#chat-input').waitFor({ timeout: WAIT_MS });
-    await page.locator('#chat-input').focus();
-    await page.keyboard.type('hello');
-    await page.keyboard.press('Enter');
+    await sendMessage(page, 'hello');
     await waitFor('the reply\'s end', async () => (await activityOf(page)).some((one) => / done$/.test(one)) || await activityOf(page));
     const all = await activityOf(page);
     if (all[0] !== 'waiting' || !all.some((one) => /^writing/.test(one)) || !/^idle/.test(all[all.length - 1])) throw new Error(JSON.stringify(all));
