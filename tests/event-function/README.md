@@ -68,6 +68,7 @@ They cover how a theme reaches each page:
 - an app page doing no theme work while nothing changes, and a change in the designer reaching an open page in well under two seconds
 - a model's background image hidden by the instance theme, live and after a page load, a folder's by a personal theme on that folder's page, the Chat Background Image hidden and then faded to 40%, and behind a Canvas FX animation by default, only while one runs and unless the theme turns it off, Open WebUI's dimming layer thinned by Dimming together with each image's opacity, and the sign-in page's picture: set by an admin only, served to signed-out visitors, drawn at its opacity, and gone with Enable Auth Page Theming off
 - a change the server refuses kept like one that failed to get there: as a draft, or behind **Retry** in a personal designer, also through a reload. A designer whose own first save is refused only says so
+- a gallery change the server didn't take going out again with **Discard** and **Use instance theme**, staying through a Global Reset, and named on the next page when it is lost, and the browser asking before one that was refused is left
 - an update asking before it replaces accents changed since, and leaving a mode alone that got its palette from another mode
 - themes from several cards in one chat undone one by one, also the same theme for Dark and then for Light
 - a designer that missed a save while another worker couldn't tell it, reloading for the next one that opens, and only then

@@ -15866,10 +15866,10 @@ const Saves = (() => {
         $('tdp-held-save')?.remove();
     }
 
-    // Before a reset, or a reload this page makes itself: nothing that waits may come back after it
+    // Before a reset, or a reload this page makes itself: no theme that waits may
+    // come back after it. The gallery is no part of that
     function forget() {
         endRetry();
-        Library.drop();
         newest = null;
         if (!hidden) Stored.drop('unsaved');
     }
@@ -16006,6 +16006,9 @@ const Saves = (() => {
     // Back to the live theme, which the reload brings. The gallery isn't part of a draft
     async function discard() {
         if (!await Dialog.confirm('Discard the draft?', `The live theme comes back into the designer, and your draft is gone for good. Nothing changes for ${audience()}.`, 'Discard')) return;
+        Library.resend();
+        await inTime(Library.flush());
+        Library.sayUnsent();
         DRAFTED.forEach((name) => Stored.drop(name));
         Stored.onlyInThisTab(DRAFTED, false);
         Stored.write('draft', '0');
@@ -16571,7 +16574,7 @@ const Library = (() => {
             pending = true;
             Dialog.toast('⚠️ Library sync failed. Gallery changes are kept on this page and sent with your next one.');
         } else {
-            pending = false;
+            pending = edited;
             Dialog.toast(`⚠️ Server refused the library save: ${result.reason}`);
         }
     }
@@ -16589,6 +16592,11 @@ const Library = (() => {
     function flush() {
         if (timer) post();
         return line.done;
+    }
+
+    // One that wasn't taken goes out again: this page is about to open anew
+    function resend() {
+        if (pending) post();
     }
 
     // A change that still waits is dropped, and the save on its way awaited
@@ -16621,10 +16629,16 @@ const Library = (() => {
         gallery: 'Your gallery change wasn’t saved: the page reloaded to show a change made elsewhere',
         theme: 'Your last change wasn’t made: the theme changed elsewhere, and the page reloaded to show it',
         download: 'Your download was cut off: the page reloaded to show a change made elsewhere. Start it again',
+        unsent: 'Your last gallery changes weren’t saved: the server didn’t take them',
     };
     const hidden = Boolean(CONFIG.apply?.sha);
     function noteDropped(what = 'gallery') {
         if (!hidden) Stored.write('library_dropped', what);
+    }
+
+    // For a reload that somebody asked for, once resend() was tried
+    function sayUnsent() {
+        if (pending && edited) noteDropped('unsent');
     }
 
     // For a download that ends in a gallery
@@ -16681,7 +16695,7 @@ const Library = (() => {
 
     return {
         PRESET_KINDS, EXAMPLE_SCRIPT, STAYS, NOWHERE, pushedBy, without,
-        start, refuses, edit, addTheme, refTo, arriving, whenMoved, save, flush, quiet, inLine, pause, noteDropped, giveUp, sayDropped, sayKeptAs,
+        start, refuses, edit, addTheme, refTo, arriving, whenMoved, save, flush, resend, quiet, inLine, pause, noteDropped, sayUnsent, giveUp, sayDropped, sayKeptAs,
         drop: () => { pending = false; },
         whenSaved: () => line.done,
         get themes() { return lists.themes; },
@@ -22519,6 +22533,7 @@ const Personal = (() => {
     async function useInstance() {
         if (!await Dialog.confirm('Use the instance theme?',
             'Remove your personal theme, with the pictures you uploaded for it, and use the instance theme again? Your saved themes stay in your gallery.', 'Use instance theme')) return;
+        Library.resend();
         const sent = Saves.flush();
         Saves.close();
         await sent;
@@ -22527,6 +22542,7 @@ const Personal = (() => {
             Saves.stay();
             return Dialog.toast(status ? `⚠️ Server refused to remove your personal theme: ${reason}` : '⚠️ The server isn’t answering, so your personal theme stays. Try again in a moment.');
         }
+        Library.sayUnsent();
         Saves.forget();
         Saves.reopen();
     }
@@ -23336,6 +23352,7 @@ const Reset = (() => {
         await Promise.all([Saves.quiet(), Library.quiet()]);
         const result = await Server.save({ css: '', reset: true, wipe_library: true });
         if (result.failed) console.warn('[Theme Pro] the server did not take the Factory Reset:', result.reason);
+        Library.drop();
         Saves.forget();
         Saves.reopen();
     }

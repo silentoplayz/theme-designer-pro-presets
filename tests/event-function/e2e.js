@@ -15414,6 +15414,87 @@ test('Discard drops a draft for the live theme, and the switch back to Live asks
   });
 });
 
+// ── What was lost without a word ──
+
+// Answers every gallery save with this status until it is called with null
+async function failGallerySaves(page) {
+  let status = 502;
+  await page.route((url) => [ROUTE, ROUTE + '/me'].includes(url.pathname), (r) =>
+    status && r.request().method() === 'POST' && r.request().postDataJSON()?.library ? r.fulfill({ status, body: '' }) : r.continue());
+  return (next) => { status = next; };
+}
+async function saveAsTheme(page, name) {
+  await page.click('#save-snapshot-btn');
+  await showsDialog(page, '#save-modal');
+  await page.fill('#theme-name-input', name);
+  await page.click('#confirm-save-btn');
+}
+// Whether the browser would ask before this page is left. Not by leaving it: an
+// older Firefox of Playwright's asks nothing on a reload
+const asksToStay = (page) => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+async function untilOpenAnew(page, act) {
+  await page.evaluate(() => { window.__tdpNotReloaded = true; });
+  await act();
+  await waitFor('the designer opened anew', () => page.evaluate(() => !window.__tdpNotReloaded && Boolean(document.querySelector('#snapshot-list')?.children.length)).catch(() => false), 30000);
+}
+const galleryIn = (page) => page.evaluate(() => Library.themes.map(({ name }) => name).join());
+const linkIn = (page, mode = 'dark') => page.evaluate((m) => Library.themes[Theme.now.refs.theme[m]?.id]?.name ?? 'none', mode);
+
+test('a gallery change the server didn\'t take goes out again with Discard and Use instance theme, stays through Global Reset, and is named when it is lost', async ({ admin, user }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember')] } }, async (page) => {
+    const answer = await failGallerySaves(page);
+    for (const [name, status, want] of [['Kept', null, 'Kept,Ember'], ['Lost', 413, 'Kept,Ember']]) {
+      answer(502);
+      await page.click('#draft-switch');
+      await saveAsTheme(page, name);
+      await waitFor('the failed gallery save', async () => /Library sync failed/.test(await actionToast(page)) || actionToast(page));
+      answer(status);
+      await page.click('#draft-discard-btn');
+      await untilOpenAnew(page, () => answerYes(page));
+      if (await galleryIn(page) !== want) throw new Error(`after Discard the gallery has ${await galleryIn(page)}`);
+      const lost = /gallery changes weren.t saved/.test(await actionToast(page));
+      if (lost !== (name === 'Lost')) throw new Error(`after Discard with "${name}" it says: ${await actionToast(page)}`);
+    }
+    answer(502);
+    await saveAsTheme(page, 'Later');
+    await waitFor('the failed gallery save', async () => /Library sync failed/.test(await actionToast(page)) || actionToast(page));
+    await page.click('#nuclear-btn');
+    await page.click('#confirm-nuclear-btn');
+    await settle(1000);
+    if (!await asksToStay(page)) throw new Error('after Global Reset nothing asks before the gallery change is lost');
+  });
+  await api('POST', ROUTE + '/me', { ...markerTheme('mine'), library: JSON.stringify({ snapshots: [themeFile('Own')] }) }, user);
+  try {
+    const page = await openWatchedDesigner(user, '?scope=me');
+    const answer = await failGallerySaves(page);
+    await saveAsTheme(page, 'Kept');
+    await waitFor('the failed gallery save', async () => /Library sync failed/.test(await actionToast(page)) || actionToast(page));
+    answer(null);
+    await page.click('#tdp-use-instance-btn');
+    await untilOpenAnew(page, () => answerYes(page));
+    if (await galleryIn(page) !== 'Kept,Own') throw new Error(`after Use instance theme the gallery has ${await galleryIn(page)}`);
+    await page.context().close();
+  } finally {
+    await api('POST', ROUTE + '/me', { reset: true, wipe_library: true }, user);
+  }
+});
+
+test('the browser asks before a gallery change is lost that the server refused', async ({ admin }) => {
+  await inDesigner(admin, { library: { snapshots: [themeFile('Ember')] } }, async (page) => {
+    const answer = await failGallerySaves(page);
+    for (const status of [413, 401]) {
+      answer(status);
+      await saveAsTheme(page, `Refused ${status}`);
+      await waitFor('the refusal', async () => (await actionToast(page)).includes(`refused the library save: HTTP ${status}`) || actionToast(page));
+      if (!await asksToStay(page)) throw new Error(`nothing asks before a change refused with ${status} is lost`);
+      answer(null);
+      await saveAsTheme(page, `Taken ${status}`);
+      await waitFor('the next change taking it along', async () => (await libraryNames(admin)).includes(`Refused ${status}`) || libraryNames(admin));
+      if (await asksToStay(page)) throw new Error('it asks with everything saved');
+    }
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);
