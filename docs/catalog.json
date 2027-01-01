@@ -80,7 +80,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.472Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 268,
@@ -91,7 +91,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "alchemists_tower-dark-3d8b9557.webp",
+          "card": "alchemists_tower-dark-b59b6d16.webp",
           "overrides": {
             "--color-gray-50": "#faf5ee",
             "--color-gray-100": "#efe8ea",
@@ -116,7 +116,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "alchemists_tower-light-fe2b36f3.webp",
+          "card": "alchemists_tower-light-67c2909e.webp",
           "overrides": {
             "--color-gray-50": "#f8ecd6",
             "--color-gray-100": "#f2e2c6",
@@ -4151,7 +4151,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.793Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 280,
@@ -4162,7 +4162,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "balloon_morning-dark-d6b17762.webp",
+          "card": "balloon_morning-dark-b6fe023b.webp",
           "overrides": {
             "--color-gray-50": "#f9f5fb",
             "--color-gray-100": "#f0e9f6",
@@ -4187,7 +4187,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "balloon_morning-light-c7f1675d.webp",
+          "card": "balloon_morning-light-6e1c2e7a.webp",
           "overrides": {
             "--color-gray-50": "#f8ecdc",
             "--color-gray-100": "#f2e2ce",
@@ -4376,7 +4376,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:26.822Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 222,
@@ -4387,7 +4387,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-dark-e5f5c1d2.webp",
+          "card": "blue_tiles-dark-3bdf6f81.webp",
           "overrides": {
             "--color-gray-50": "#f3f6fc",
             "--color-gray-100": "#e6ecf8",
@@ -4412,7 +4412,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-light-859fb2bb.webp",
+          "card": "blue_tiles-light-e71b3e8d.webp",
           "overrides": {
             "--color-gray-50": "#eaeff4",
             "--color-gray-100": "#e0e7ef",
@@ -4555,7 +4555,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.843Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 185,
@@ -4566,7 +4566,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "corner_bookshop-dark-1348baba.webp",
+          "card": "corner_bookshop-dark-93453d0d.webp",
           "overrides": {
             "--color-gray-50": "#fbf6ea",
             "--color-gray-100": "#f3ecdc",
@@ -4591,7 +4591,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "corner_bookshop-light-2f1472d6.webp",
+          "card": "corner_bookshop-light-d504bf17.webp",
           "overrides": {
             "--color-gray-50": "#f8eeda",
             "--color-gray-100": "#f2e4c9",
@@ -4618,7 +4618,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.850Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 210,
@@ -4629,7 +4629,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "dinosaur_dawn-dark-4bc7bbee.webp",
+          "card": "dinosaur_dawn-dark-c3fa3139.webp",
           "overrides": {
             "--color-gray-50": "#f3f8f5",
             "--color-gray-100": "#e6efec",
@@ -4654,7 +4654,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "dinosaur_dawn-light-94401a4d.webp",
+          "card": "dinosaur_dawn-light-a61d16c6.webp",
           "overrides": {
             "--color-gray-50": "#f6eed9",
             "--color-gray-100": "#eee4ca",
@@ -4789,7 +4789,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:26.872Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 225,
@@ -4800,7 +4800,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "event_horizon-dark-ad52a232.webp",
+          "card": "event_horizon-dark-bd30364d.webp",
           "overrides": {
             "--color-gray-50": "#f7f3ea",
             "--color-gray-100": "#ece9e4",
@@ -4825,7 +4825,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "event_horizon-light-4f1f727c.webp",
+          "card": "event_horizon-light-df8e44ed.webp",
           "overrides": {
             "--color-gray-50": "#f5ecd8",
             "--color-gray-100": "#ece1ca",
@@ -5020,7 +5020,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.899Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 200,
@@ -5031,7 +5031,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "glasshouse-dark-8b6de49b.webp",
+          "card": "glasshouse-dark-aea00de4.webp",
           "overrides": {
             "--color-gray-50": "#f2faf5",
             "--color-gray-100": "#e4f2ec",
@@ -5056,7 +5056,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "glasshouse-light-e00aab0b.webp",
+          "card": "glasshouse-light-9b62b0d5.webp",
           "overrides": {
             "--color-gray-50": "#e9f5ea",
             "--color-gray-100": "#dfeee0",
@@ -5083,7 +5083,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:26.906Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 195,
@@ -5094,7 +5094,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "grand_deco-dark-c103f73d.webp",
+          "card": "grand_deco-dark-9e1b4735.webp",
           "overrides": {
             "--color-gray-50": "#fbf5e6",
             "--color-gray-100": "#f3ead4",
@@ -5119,7 +5119,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "grand_deco-light-5fb69ff2.webp",
+          "card": "grand_deco-light-bfe55dc2.webp",
           "overrides": {
             "--color-gray-50": "#f7ecd6",
             "--color-gray-100": "#f1e2c6",
@@ -5146,7 +5146,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:26.913Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 268,
@@ -5157,7 +5157,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ink_dragon-dark-46bc117a.webp",
+          "card": "ink_dragon-dark-1dec93b6.webp",
           "overrides": {
             "--color-gray-50": "#f6f1e2",
             "--color-gray-100": "#ece7d8",
@@ -5182,7 +5182,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ink_dragon-light-6e10dee1.webp",
+          "card": "ink_dragon-light-a7a5fe39.webp",
           "overrides": {
             "--color-gray-50": "#f2e6cc",
             "--color-gray-100": "#ecdfc3",
@@ -5263,7 +5263,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.928Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 264,
@@ -5274,7 +5274,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "island_terrace-dark-7fb2cb01.webp",
+          "card": "island_terrace-dark-500c0007.webp",
           "overrides": {
             "--color-gray-50": "#f4f6fd",
             "--color-gray-100": "#e8ecfa",
@@ -5299,7 +5299,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "island_terrace-light-0d833e23.webp",
+          "card": "island_terrace-light-1361a13d.webp",
           "overrides": {
             "--color-gray-50": "#eef5fa",
             "--color-gray-100": "#e1edf5",
@@ -5326,7 +5326,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.934Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 200,
@@ -5337,7 +5337,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "jungle_temple-dark-2736ec90.webp",
+          "card": "jungle_temple-dark-c235c706.webp",
           "overrides": {
             "--color-gray-50": "#f2faf6",
             "--color-gray-100": "#e6f4ee",
@@ -5362,7 +5362,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "jungle_temple-light-3f58acb8.webp",
+          "card": "jungle_temple-light-dfff798c.webp",
           "overrides": {
             "--color-gray-50": "#f1f3dc",
             "--color-gray-100": "#e6ecca",
@@ -5675,7 +5675,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:26.979Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 222,
@@ -5686,7 +5686,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "low_orbit-dark-e9231f0e.webp",
+          "card": "low_orbit-dark-ec7f60dc.webp",
           "overrides": {
             "--color-gray-50": "#f3f7fd",
             "--color-gray-100": "#e4ecf8",
@@ -5711,7 +5711,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "low_orbit-light-5bae3387.webp",
+          "card": "low_orbit-light-49c8561b.webp",
           "overrides": {
             "--color-gray-50": "#eaf5f8",
             "--color-gray-100": "#dceef3",
@@ -5954,7 +5954,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.015Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 262,
@@ -5965,7 +5965,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-dark-aed8c0c3.webp",
+          "card": "mushroom_hollow-dark-238972e4.webp",
           "overrides": {
             "--color-gray-50": "#f7f4ea",
             "--color-gray-100": "#ebe9e4",
@@ -5990,7 +5990,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-light-d579c560.webp",
+          "card": "mushroom_hollow-light-5dca2e4f.webp",
           "overrides": {
             "--color-gray-50": "#f5f1e1",
             "--color-gray-100": "#ece8d5",
@@ -6071,7 +6071,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.029Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 285,
@@ -6082,7 +6082,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-dark-075be58e.webp",
+          "card": "neon_motel-dark-6ae935fd.webp",
           "overrides": {
             "--color-gray-50": "#f8f4ff",
             "--color-gray-100": "#eee8fb",
@@ -6107,7 +6107,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-light-5f70e584.webp",
+          "card": "neon_motel-light-b2d3e213.webp",
           "overrides": {
             "--color-gray-50": "#fbeee4",
             "--color-gray-100": "#f6e3d8",
@@ -6255,7 +6255,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:27.050Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 205,
@@ -6266,7 +6266,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "noodle_bar-dark-409c9923.webp",
+          "card": "noodle_bar-dark-641aae80.webp",
           "overrides": {
             "--color-gray-50": "#fbf3e4",
             "--color-gray-100": "#f1e7d5",
@@ -6291,7 +6291,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "noodle_bar-light-831de493.webp",
+          "card": "noodle_bar-light-5ea26076.webp",
           "overrides": {
             "--color-gray-50": "#f3ead9",
             "--color-gray-100": "#ebdfca",
@@ -6318,7 +6318,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.057Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 262,
@@ -6329,7 +6329,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "northern_cabin-dark-5683141d.webp",
+          "card": "northern_cabin-dark-8bd7ea19.webp",
           "overrides": {
             "--color-gray-50": "#f2f8ff",
             "--color-gray-100": "#e4effb",
@@ -6354,7 +6354,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "northern_cabin-light-192a4177.webp",
+          "card": "northern_cabin-light-efca5c72.webp",
           "overrides": {
             "--color-gray-50": "#edf5fc",
             "--color-gray-100": "#e0ecf8",
@@ -6381,7 +6381,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:27.064Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 268,
@@ -6392,7 +6392,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "observatory-dark-981d3fdc.webp",
+          "card": "observatory-dark-5d4f592d.webp",
           "overrides": {
             "--color-gray-50": "#f5f6ff",
             "--color-gray-100": "#e9ecfb",
@@ -6417,7 +6417,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "observatory-light-0c938271.webp",
+          "card": "observatory-light-fcc5edb5.webp",
           "overrides": {
             "--color-gray-50": "#eef3fa",
             "--color-gray-100": "#e3ebf5",
@@ -6498,7 +6498,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.078Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 258,
@@ -6509,7 +6509,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "octopus_mosaic-dark-8fe6b78a.webp",
+          "card": "octopus_mosaic-dark-c4c67036.webp",
           "overrides": {
             "--color-gray-50": "#f2f6fb",
             "--color-gray-100": "#e3ebf5",
@@ -6534,7 +6534,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "octopus_mosaic-light-84634bdd.webp",
+          "card": "octopus_mosaic-light-d1dbd63f.webp",
           "overrides": {
             "--color-gray-50": "#f5ecdb",
             "--color-gray-100": "#eee2cd",
@@ -6561,7 +6561,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.085Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 245,
@@ -6572,7 +6572,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "paper_forest-dark-9a3e33b3.webp",
+          "card": "paper_forest-dark-048e7793.webp",
           "overrides": {
             "--color-gray-50": "#fbf5ea",
             "--color-gray-100": "#f4ecdf",
@@ -6597,7 +6597,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "paper_forest-light-dd4d46a7.webp",
+          "card": "paper_forest-light-f8f35bb0.webp",
           "overrides": {
             "--color-gray-50": "#f1f1e4",
             "--color-gray-100": "#e6ebdd",
@@ -6678,7 +6678,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.099Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 255,
@@ -6689,7 +6689,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "peacock_glass-dark-fe1ab438.webp",
+          "card": "peacock_glass-dark-a4caaf6e.webp",
           "overrides": {
             "--color-gray-50": "#f3f7fa",
             "--color-gray-100": "#e3ebf2",
@@ -6714,7 +6714,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "peacock_glass-light-834ecba9.webp",
+          "card": "peacock_glass-light-2ae3e357.webp",
           "overrides": {
             "--color-gray-50": "#f0f4ea",
             "--color-gray-100": "#e5ece1",
@@ -6741,7 +6741,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:27.106Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 255,
@@ -6752,7 +6752,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "pier_carnival-dark-b289d549.webp",
+          "card": "pier_carnival-dark-c652e26e.webp",
           "overrides": {
             "--color-gray-50": "#f5f6fc",
             "--color-gray-100": "#e9ecf7",
@@ -6777,7 +6777,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "pier_carnival-light-49ecec1c.webp",
+          "card": "pier_carnival-light-14ff021d.webp",
           "overrides": {
             "--color-gray-50": "#fbeedd",
             "--color-gray-100": "#f6e6d2",
@@ -6912,7 +6912,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.127Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 205,
@@ -6923,7 +6923,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-dark-6bbaa3fc.webp",
+          "card": "robot_workshop-dark-31a3d7eb.webp",
           "overrides": {
             "--color-gray-50": "#f3f8f7",
             "--color-gray-100": "#e6f0ef",
@@ -6948,7 +6948,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-light-3f049b15.webp",
+          "card": "robot_workshop-light-94e94847.webp",
           "overrides": {
             "--color-gray-50": "#f6edda",
             "--color-gray-100": "#efe3cc",
@@ -7252,7 +7252,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.163Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 305,
@@ -7263,7 +7263,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "savanna-dark-36ceec5d.webp",
+          "card": "savanna-dark-2b6fc189.webp",
           "overrides": {
             "--color-gray-50": "#fdf4ee",
             "--color-gray-100": "#f8e8e0",
@@ -7288,7 +7288,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "savanna-light-8c1a91a2.webp",
+          "card": "savanna-light-d95f51ee.webp",
           "overrides": {
             "--color-gray-50": "#fbeed8",
             "--color-gray-100": "#f6e4c8",
@@ -7315,7 +7315,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.170Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 225,
@@ -7326,7 +7326,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "silk_garden-dark-296b6768.webp",
+          "card": "silk_garden-dark-5d66e2ea.webp",
           "overrides": {
             "--color-gray-50": "#f6f4ec",
             "--color-gray-100": "#e9e9e6",
@@ -7351,7 +7351,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "silk_garden-light-0aaa438d.webp",
+          "card": "silk_garden-light-392c8ad2.webp",
           "overrides": {
             "--color-gray-50": "#f6ecd9",
             "--color-gray-100": "#efe2cb",
@@ -7378,7 +7378,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:27.178Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 318,
@@ -7389,7 +7389,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sky_harbor-dark-577bccf5.webp",
+          "card": "sky_harbor-dark-962cc05c.webp",
           "overrides": {
             "--color-gray-50": "#fdf4f6",
             "--color-gray-100": "#f7e9ef",
@@ -7414,7 +7414,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sky_harbor-light-890a22c3.webp",
+          "card": "sky_harbor-light-c15c7063.webp",
           "overrides": {
             "--color-gray-50": "#e4f2fb",
             "--color-gray-100": "#d4e8f5",
@@ -7611,7 +7611,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.207Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 268,
@@ -7622,7 +7622,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sun_and_moon-dark-e9a2d4a2.webp",
+          "card": "sun_and_moon-dark-6bedd0ed.webp",
           "overrides": {
             "--color-gray-50": "#f8f4e8",
             "--color-gray-100": "#efe9da",
@@ -7647,7 +7647,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sun_and_moon-light-cf8db816.webp",
+          "card": "sun_and_moon-light-015b50c6.webp",
           "overrides": {
             "--color-gray-50": "#f4e8cd",
             "--color-gray-100": "#eddfc0",
@@ -7674,7 +7674,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.215Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 265,
@@ -7685,7 +7685,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-dark-b11fc17a.webp",
+          "card": "sunflower_field-dark-df5bc2c9.webp",
           "overrides": {
             "--color-gray-50": "#fbf6e6",
             "--color-gray-100": "#f2ecd9",
@@ -7710,7 +7710,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-light-9cd52b9f.webp",
+          "card": "sunflower_field-light-467a0098.webp",
           "overrides": {
             "--color-gray-50": "#fbf3d4",
             "--color-gray-100": "#f6eabf",
@@ -7967,7 +7967,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Pixel Art",
-      "dateAdded": "2027-01-01T04:43:27.252Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 215,
@@ -7978,7 +7978,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_descent-dark-a377f6dc.webp",
+          "card": "the_descent-dark-7d60d38d.webp",
           "overrides": {
             "--color-gray-50": "#f2fbfa",
             "--color-gray-100": "#e4f4f4",
@@ -8003,7 +8003,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_descent-light-5be8f91b.webp",
+          "card": "the_descent-light-38bc5c82.webp",
           "overrides": {
             "--color-gray-50": "#e0f6f0",
             "--color-gray-100": "#d1efe9",
@@ -8084,7 +8084,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.268Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 275,
@@ -8095,7 +8095,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "toy_railway-dark-123764d6.webp",
+          "card": "toy_railway-dark-3ec0feb0.webp",
           "overrides": {
             "--color-gray-50": "#f8f5fc",
             "--color-gray-100": "#eeebf8",
@@ -8120,7 +8120,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "toy_railway-light-30de4248.webp",
+          "card": "toy_railway-light-875796b2.webp",
           "overrides": {
             "--color-gray-50": "#eff4dd",
             "--color-gray-100": "#e5edcf",
@@ -8263,7 +8263,7 @@
       "author": "silentoplayz (G30)",
       "version": "1.0.0",
       "category": "Illustrated",
-      "dateAdded": "2027-01-01T04:43:27.290Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
           "h": 262,
@@ -8274,7 +8274,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "woodblock_bay-dark-3872cd14.webp",
+          "card": "woodblock_bay-dark-4e6aa92b.webp",
           "overrides": {
             "--color-gray-50": "#f6f1e2",
             "--color-gray-100": "#e9e9e4",
@@ -8299,7 +8299,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "woodblock_bay-light-60957765.webp",
+          "card": "woodblock_bay-light-658965e8.webp",
           "overrides": {
             "--color-gray-50": "#f4e8cd",
             "--color-gray-100": "#ecdfc2",
@@ -8337,7 +8337,7 @@
       "name": "Alchemist's Tower",
       "file": "alchemists_tower.js",
       "description": "A laboratory in an old tower, in pixel art: night in Dark, morning in Light. A brass sphere turns faster and a small dragon tilts its head while the AI thinks, a flask fills drop by drop while it writes, and shines when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.305Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/alchemists_tower.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -8841,7 +8841,7 @@
       "name": "Balloon Morning",
       "file": "balloon_morning.js",
       "description": "Hot air balloons over a valley of tall rock towers, in pixel art: lanterns before sunrise in Dark, striped in the morning sun in Light. A burner flickers while the AI thinks, they fire in turn and the big one rises while it writes, and all glow once when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.603Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/balloon_morning.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -8855,7 +8855,7 @@
       "name": "Blue Tiles",
       "file": "blue_tiles.js",
       "description": "Old hand-painted tiles: a ship among waves, a whale and a sea serpent, a windmill by a frozen canal and small pictures. Birds hop while the AI thinks, empty tiles get painted while it writes, and a gleam runs over the glaze at the end.",
-      "dateAdded": "2027-01-01T04:43:27.610Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/blue_tiles.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -8977,7 +8977,7 @@
       "name": "Corner Bookshop",
       "file": "corner_bookshop.js",
       "description": "The inside of an old bookshop in pixel art: a snowy evening by the fire in Dark, a spring morning in Light. The cat twitches while the AI thinks, the typewriter works while it writes, and a book slides out when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.680Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/corner_bookshop.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9027,7 +9027,7 @@
       "name": "Dinosaur Dawn",
       "file": "dinosaur_dawn.js",
       "description": "A prehistoric valley in pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, a volcano smokes. She looks down and blinks while the AI thinks, a herd crosses and the volcano puffs while it writes, and pterosaurs rise and the calf looks up when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.708Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/dinosaur_dawn.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9053,7 +9053,7 @@
       "name": "Event Horizon (WebGL)",
       "file": "event_horizon_webgl.js",
       "description": "A black hole bends the light of its disk, with a ringed planet and a small ship; an engraved chart in Light. The disk speeds up while the AI thinks, a stream feeds it while it writes, and a ring of light runs outward when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.722Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/event_horizon_webgl.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9103,7 +9103,7 @@
       "name": "Glasshouse",
       "file": "glasshouse.js",
       "description": "Inside a tall iron and glass palm house in pixel art, with giant plants and a lily pond: a rainy night in Dark, a sunny day in Light. Drops fall into the pond while the AI thinks, a vine climbs the iron and blooms while it writes, and a butterfly leaves it at the end.",
-      "dateAdded": "2027-01-01T04:43:27.752Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/glasshouse.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9129,7 +9129,7 @@
       "name": "Grand Deco",
       "file": "grand_deco.js",
       "description": "A travel poster from about 1930: stepped towers with sunray crowns, two leaping gazelles in gold, and a streamlined train on a viaduct. Searchlights sweep while the AI thinks; while it writes the windows light up floor by floor and the train goes by; when it is done the crowns gleam from the middle outward.",
-      "dateAdded": "2027-01-01T04:43:27.766Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/grand_deco.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9155,7 +9155,7 @@
       "name": "Ink Dragon",
       "file": "ink_dragon.js",
       "description": "A dragon winds between steep misty peaks, in ink and mineral colors on rice paper, or in gold on indigo paper in Dark. Its eye follows a pearl while the AI thinks, its body flows and ink blooms open while it writes, and it breathes out a golden cloud when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.780Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ink_dragon.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9180,7 +9180,7 @@
       "name": "Island Terrace",
       "file": "island_terrace.js",
       "description": "A white village above the sea, in the morning or after sunset. Cat and windmill stir while the AI thinks, a boat comes in while it writes, the bell rings when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.794Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/island_terrace.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9194,7 +9194,7 @@
       "name": "Jungle Temple",
       "file": "jungle_temple.js",
       "description": "A temple with a stone face under the roots of a giant tree, and a waterfall, in pixel art: moonlit in Dark, sunny in Light. The jaguar lifts its head while the AI thinks, carved lines light up from the ground to the face while it writes, and the eyes glow and butterflies rise when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.801Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/jungle_temple.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9270,7 +9270,7 @@
       "name": "Low Orbit",
       "file": "low_orbit.js",
       "description": "The view from a space station in crisp pixels: city lights, storms, an aurora and the line before sunrise; in Light the day side. The dish turns while the AI thinks, lights climb from a city while it writes, and a satellite glints when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.843Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/low_orbit.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9308,7 +9308,7 @@
       "name": "Mushroom Hollow",
       "file": "mushroom_hollow.js",
       "description": "Animals in mushroom houses and a hollow oak, in watercolor. Pages turn while the AI thinks, windows light up while it writes.",
-      "dateAdded": "2027-01-01T04:43:27.865Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mushroom_hollow.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9333,7 +9333,7 @@
       "name": "Neon Motel",
       "file": "neon_motel.js",
       "description": "A desert motel about 1960 with its neon, at night after rain in Dark and on a bright morning in Light. The arrow's bulbs run while the AI thinks, the swimmer dives while it writes, the star lights up when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.879Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/neon_motel.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9372,7 +9372,7 @@
       "name": "Noodle Bar",
       "file": "noodle_bar.js",
       "description": "A noodle bar in a narrow street, rain by night and a clear morning in Light. Lanterns sway while the AI thinks, the cook works while it writes, and a bowl is served when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.901Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/noodle_bar.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9386,7 +9386,7 @@
       "name": "Northern Cabin",
       "file": "northern_cabin.js",
       "description": "A painted winter night with a cabin and an aurora; in Light a clear morning. The reindeer and the husky notice when the AI thinks, the aurora rolls while it writes (in Light ice crystals glitter), and a star falls when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.909Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/northern_cabin.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9400,7 +9400,7 @@
       "name": "Observatory",
       "file": "observatory.js",
       "description": "An observatory above a sea of clouds, in pixel art: the Milky Way at night, early morning in Light. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.916Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/observatory.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9426,7 +9426,7 @@
       "name": "Octopus Mosaic (WebGL)",
       "file": "octopus_mosaic_webgl.js",
       "description": "The mosaic floor of a sea villa under clear water, with an octopus, dolphins, fish and shells. Night in Dark, noon in Light. The eye moves and the arms shimmer while the AI thinks, color runs along them stone by stone while it writes, and a drop sends a ring over the floor when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.930Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/octopus_mosaic_webgl.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9440,7 +9440,7 @@
       "name": "Paper Forest",
       "file": "paper_forest.js",
       "description": "A forest of cut paper, lit from deep inside the box. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head.",
-      "dateAdded": "2027-01-01T04:43:27.937Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/paper_forest.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9465,7 +9465,7 @@
       "name": "Peacock Glass",
       "file": "peacock_glass.js",
       "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, irises, water lilies, wisteria and a dragonfly. The light behind it wanders from piece to piece. The dragonfly's wings shimmer while the AI thinks, light runs along the tail while it writes, and the whole tail glows once when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.951Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/peacock_glass.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9479,7 +9479,7 @@
       "name": "Pier Carnival",
       "file": "pier_carnival.js",
       "description": "A funfair on a pier by the sea, in pixel art: a great wheel, a helter-skelter, a carousel and a wooden coaster, mirrored in the water. Blue hour in Dark, a holiday morning in Light. The cabins sway while the AI thinks, the wheel turns faster while it writes, and it lights up from the middle and lets a balloon go when the AI is done.",
-      "dateAdded": "2027-01-01T04:43:27.959Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/pier_carnival.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9517,7 +9517,7 @@
       "name": "Robot Workshop",
       "file": "robot_workshop.js",
       "description": "A friendly robot at its workbench, a rainy evening in Dark and a sunny day in Light. It thinks with the AI, builds a robot bird while the AI writes, and the bird takes off when it is done.",
-      "dateAdded": "2027-01-01T04:43:27.982Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/robot_workshop.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9556,7 +9556,7 @@
       "name": "Savanna",
       "file": "savanna.js",
       "description": "Elephants and giraffes at a waterhole. A herd passes while the AI writes, and the calf sprays water when done.",
-      "dateAdded": "2027-01-01T04:43:28.006Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/savanna.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9569,7 +9569,7 @@
       "name": "Silk Garden",
       "file": "silk_garden.js",
       "description": "Hand embroidery on silk: two cranes among peonies, a plum tree with birds, a rock with bamboo, and waves. A slow light wanders over it. Butterflies beat while the AI thinks, a needle stitches a vine while it writes, and the sheen runs over the cloth at the end.",
-      "dateAdded": "2027-01-01T04:43:28.013Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/silk_garden.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9583,7 +9583,7 @@
       "name": "Sky Harbor",
       "file": "sky_harbor.js",
       "description": "Floating islands above the clouds with a small harbor for airships, in pixel art: after sunset in Dark, at midday in Light. The windmill speeds up and a lamp blinks while the AI thinks, an airship docks and paper birds rise while it writes, and the town lights up house by house when it is done.",
-      "dateAdded": "2027-01-01T04:43:28.021Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sky_harbor.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9621,7 +9621,7 @@
       "name": "Sun and Moon",
       "file": "sun_and_moon.js",
       "description": "A celestial chart, engraved and gilded. The moon wakes while the AI thinks, a comet circles while it writes, and both smile when it is done.",
-      "dateAdded": "2027-01-01T04:43:28.044Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sun_and_moon.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9634,7 +9634,7 @@
       "name": "Sunflower Field (WebGL)",
       "file": "sunflower_field_webgl.js",
       "description": "A moving oil painting: giant sunflowers, a farmhouse and a sky whose strokes flow around the sun or the moon. The swirls speed up while the AI thinks, birds and new strokes come while it writes, and a gust ends the answer.",
-      "dateAdded": "2027-01-01T04:43:28.052Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sunflower_field_webgl.js",
       "category": "Scenes",
       "followsTheme": true,
@@ -9684,7 +9684,7 @@
       "name": "The Descent",
       "file": "the_descent.js",
       "description": "A yellow submarine dives as the conversation gets longer, from a sunlit reef to glowing vents. It reacts to the AI with its searchlight, bubbles and sonar.",
-      "dateAdded": "2027-01-01T04:43:28.083Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_descent.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9757,7 +9757,7 @@
       "name": "Toy Railway",
       "file": "toy_railway.js",
       "description": "A toy train runs round a mountain and a town. The barrier goes down while the AI thinks, the train hurries and gains wagons while it writes, and stops at the station when it is done.",
-      "dateAdded": "2027-01-01T04:43:28.126Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/toy_railway.js",
       "category": "Scenes",
       "reactsToAI": true,
@@ -9794,7 +9794,7 @@
       "name": "Woodblock Bay",
       "file": "woodblock_bay.js",
       "description": "A living woodblock print: curling waves with claws of foam, a snowy mountain, a pine, boats. Plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
-      "dateAdded": "2027-01-01T04:43:28.146Z",
+      "dateAdded": "2026-12-31T23:45:41-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/woodblock_bay.js",
       "category": "Scenes",
       "followsTheme": true,
