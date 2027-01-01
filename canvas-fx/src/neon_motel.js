@@ -16,6 +16,14 @@ const FOLLOW_THEME = true;  // take the tubes' colors from the theme's accents
 const COLOR_A      = '#ff9d3c';  // orange tubes: the palm trunks, the board
 const COLOR_B      = '#ff4fa3';  // magenta tubes: the flamingo, the swimsuit
 const COLOR_C      = '#38dcdc';  // turquoise tubes: the water, the eaves
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { PI, sin, cos, min, max, hypot, round, floor, random, ceil } = Math;

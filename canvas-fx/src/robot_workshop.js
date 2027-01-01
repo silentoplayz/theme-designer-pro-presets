@@ -19,6 +19,14 @@ const TEXT_CALM    = 1;     // fade behind the text (0-1)
 const FOLLOW_THEME = true;  // use the theme's accents
 const COLOR_A      = '#ffa04a';  // stripes and warm light
 const COLOR_B      = '#5fdfe4';  // cool eyes
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { max, min, abs, sin, cos, round, ceil, PI, hypot, floor, exp, random } = Math, TAU = PI * 2, now_ = () => performance.now();

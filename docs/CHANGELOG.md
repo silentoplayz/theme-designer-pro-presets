@@ -12,6 +12,11 @@ New:
 - **Larger pictures in the gallery,** and the one under your pointer comes alive. **Dark**, **Light** and **Both** switch all of them at once.
 - **Other backgrounds on each visit** under the preview on Home, picked from the gallery. The button beside them brings the next ones.
 
+Changed:
+
+- **You choose what helps you read.** Every theme with an animation has the same seven switches in its Animation Settings, under **Easier reading**: an edge around letters (**Text Edge**), a tinted band behind answers (**Answer Band**), a dimmer scene on full pages (**Dim Pages**) and behind Settings (**Dim Settings**), panels on the start page (**Home Panels**), a fade behind the closed sidebar and the tabs (**Menu Fade**), and plates behind fields, tags and boxes (**Solid Fields**). Each starts the way the theme already looked. Open WebUI needs the newest file of the event function for them.
+- **No more bands behind answers:** the newest 47 themes, the scenes and the oil paintings, put a tinted band behind each answer in Widescreen Mode. That is now off, and the letters have an edge in the page's color instead. **Answer Band** brings it back.
+
 Fixed:
 
 - **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.

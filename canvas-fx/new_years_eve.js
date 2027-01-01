@@ -22,6 +22,14 @@ const FOLLOW_THEME  = true;   // take the colors from the theme's palette
 const COLOR_GOLD    = '#f5cf7c';  // the windows, the sign and the first color of the fireworks
 const COLOR_ROSE    = '#ee6f9f';  // the second color
 const COLOR_BLUE    = '#6cc3f2';  // the third color
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const SHELLS = 26, SPARKS = 84, MAXSTARS = 160, GLOW = 128, DAY = 86400000;

@@ -214,6 +214,11 @@ function checkTheme(file, data, names, report) {
       if (banned) fail(`the Canvas FX script uses \`${banned}\`, which a script here has to do without: it runs in a worker, where there is no page`, mode);
       if (asksNetwork(code)) fail('the Canvas FX script loads something from the network, which no preset here may do', mode);
     }
+    for (const [, name, on] of (isText(canvasScript) ? canvasScript : '').matchAll(/^const (TEXT_EDGE|ANSWER_BAND|DIM_PAGES|DIM_SETTINGS|HOME_PANELS|MENU_FADE|SOLID_FIELDS) *= *(true|false);/gm)) {
+      // What is on from the start has to stay on where Open WebUI can't tell the switches yet
+      const rule = `[data-canvas-${on === 'true' ? 'off' : 'on'}~="${name}"]`;
+      if (customCssEnabled === false || !String(customCSS).includes(rule)) fail(`${name} is ${on} in the Canvas FX script, and the custom CSS has no rule with ${rule}`, mode);
+    }
     if (isText(customCSS) && customCssEnabled !== false) checkCss(customCSS, { fail: (what) => fail(what, mode), warn: (what) => warn(what, mode) });
   }
 

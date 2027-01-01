@@ -15,6 +15,14 @@ const CANVAS_WEAVE = 1; // canvas that shows (0-2)
 const TEXT_CALM = 0.9; // calm behind the text (0-1)
 const MAX_FPS = 30; // pictures a second (10-60)
 const RENDER_SCALE = 1; // sharpness (0.5-1)
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 // What is shown on the screen: s runs 0-1.6 and 0-1, n is the number of the picture

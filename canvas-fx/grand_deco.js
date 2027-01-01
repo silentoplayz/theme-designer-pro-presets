@@ -20,6 +20,14 @@ const TEXT_CALM    = 1;     // how much the picture softens behind the text (0-1
 const FOLLOW_THEME = true;  // take gold and red from the theme's accents
 const COLOR_GOLD   = '#e9bd63';  // the gold when not following the theme
 const COLOR_RED    = '#f0603a';  // the red when not following the theme
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const{floor,round,max,min,abs,sin,cos,ceil,exp,sqrt,PI,hypot}=Math;

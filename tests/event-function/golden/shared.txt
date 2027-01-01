@@ -11,28 +11,6 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# 01cb12ede882
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#b9a3ff", "--tdp-accent-2": "#3a2a7a", "--tdp-accent-3": "#cbbcff"}
-contrast Main text on background: #f5f2ff on #0a081e = 17.84 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9f97c3 on #0a081e = 7.21 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5f2ff on #100d28 = 17.14 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5f2ff on #0a081e = 17.84 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 01fe18d77b66
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ffb46b", "--tdp-accent-2": "#c86a3e", "--tdp-accent-3": "#ffd9a8"}
-contrast Main text on background: #fdf2e9 on #1f1024 = 16.46 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #c2a194 on #1f1024 = 7.62 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #fdf2e9 on #28162a = 15.39 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #fdf2e9 on #1f1024 = 16.46 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# 05438764324f
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#7a3f9e", "--tdp-accent-2": "#a04a20", "--tdp-accent-3": "#3a6350"}
@@ -64,60 +42,6 @@ contrast Main text on sidebar: #120a13 on #fbeee4 = 17.11 (aaa true, aa true, aa
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
-
-#=# 0fd3e8e0a112
-each mode's customCSS, changed:
-- lines 1-1 (1): ':root {' .. ':root {'
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-+ & {
-- lines 80-80 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 118-118 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: light) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 197-197 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 235-235 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-+ & {
-- lines 314-314 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 317-317 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: dark) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 396-396 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
 
 #=# 14e7c5077f3a
 _shippedVars: 0 overridden, defaults false
@@ -159,6 +83,158 @@ her.canvasScript: removed
 her.canvasShowAuth: removed
 her.canvasAuthOnly: removed
 
+#=# 1ef050b4bd0c
+each mode's customCSS, changed:
+- lines 1-1 (1): ':root {' .. ':root {'
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
++ & {
+- lines 80-80 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 119-124 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 126-126 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 128-128 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 130-130 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 132-132 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 134-135 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 137-141 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 143-143 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: light) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 222-222 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 261-266 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 268-268 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 270-270 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 272-272 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 274-274 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 276-277 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 279-283 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 285-285 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
++ & {
+- lines 364-364 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 368-373 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 375-375 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 377-377 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 379-379 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 381-381 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 383-384 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 386-391 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
+- lines 393-393 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: dark) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 472-472 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 476-481 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 483-483 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 485-485 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 487-487 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 489-489 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 491-492 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 494-499 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
+
 #=# 246770d09aa6
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#5b3db0", "--tdp-accent-2": "#9c4a1e", "--tdp-accent-3": "#3b6636"}
@@ -170,27 +246,157 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# 27e0c285f39e
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#dfc890", "--tdp-accent-2": "#8ce2bd", "--tdp-accent-3": "#ead0a1"}
-contrast Main text on background: #f6faf2 on #193d34 = 11.30 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #afc9b3 on #193d34 = 6.73 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f6faf2 on #23493e = 9.49 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f6faf2 on #193d34 = 11.30 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 2c769b10b46d
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#c0502a", "--tdp-accent-2": "#f0b070", "--tdp-accent-3": "#9a6040"}
-contrast Main text on background: #1d120b on #fdf3e6 = 16.74 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #5c4131 on #fdf3e6 = 8.49 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #1d120b on #f2dfc9 = 14.14 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #1d120b on #fdf3e6 = 16.74 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+#=# 278be42fca0c
+each mode's customCSS, changed:
+- lines 1-1 (1): ':root {' .. ':root {'
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
++ & {
+- lines 80-80 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 84-89 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 91-91 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 93-93 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 95-95 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 97-97 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 99-100 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 102-106 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 108-108 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: light) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 187-187 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 191-196 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 198-198 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 200-200 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 202-202 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 204-204 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 206-207 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 209-213 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 215-215 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
++ & {
+- lines 294-294 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 333-338 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 340-340 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 342-342 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 344-344 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 346-346 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 348-349 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 351-356 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
+- lines 358-358 (1): ':root {' .. ':root {'
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ @media (prefers-color-scheme: dark) {
++ 
++ /*[OWUI_CUSTOM_START]*/
++ /* Custom CSS (Auto-Scoped) */
++ html[data-theme="system"] {
++ & {
+- lines 437-437 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
++ & { scrollbar-color: var(--aw-border) transparent; }
+- lines 476-481 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 483-483 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 485-485 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 487-487 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 489-489 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 491-492 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 494-499 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
++ }
++ 
++ /*[OWUI_CUSTOM_END]*/
++ 
++ }
++ 
 
 #=# 2e953da72f2c
 _shippedVars: 0 overridden, defaults false
@@ -225,39 +431,6 @@ contrast Muted text on background: #533e4f on #f8ecd6 = 8.28 (aaa true, aa true,
 contrast Main text on elevated surfaces: #110a19 on #f2e2c6 = 15.23 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #110a19 on #f8ecd6 = 16.61 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 360cc1991c08
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#7cf2b4", "--tdp-accent-2": "#1f6b62", "--tdp-accent-3": "#7cf2b4"}
-contrast Main text on background: #f2f8f7 on #0b1826 = 16.66 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #92adb2 on #0b1826 = 7.54 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f2f8f7 on #0f1e2e = 15.69 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f2f8f7 on #0b1826 = 16.66 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 3731c2ffb299
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#c2557d", "--tdp-accent-2": "#f3b8cc", "--tdp-accent-3": "#a1576f"}
-contrast Main text on background: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #694956 on #fff4f7 = 7.27 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #25161c on #f5dfe6 = 13.70 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 3d6961eea830
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ffb35c", "--tdp-accent-2": "#3a3470", "--tdp-accent-3": "#ffcf8a"}
-contrast Main text on background: #f8f5ef on #0d1230 = 16.84 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #a7a3bc on #0d1230 = 7.51 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f8f5ef on #131839 = 15.85 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f8f5ef on #0d1230 = 16.84 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -304,71 +477,6 @@ contrast Main text on sidebar: #504845 on #fff6f2 = 8.38 (aaa true, aa true, aaL
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 
-#=# 4446ab017331
-each mode's customCSS, changed:
-- lines 1-1 (1): ':root {' .. ':root {'
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
-+ & {
-- lines 80-80 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 83-83 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: light) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 162-162 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 165-165 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
-+ & {
-- lines 244-244 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-- lines 282-282 (1): ':root {' .. ':root {'
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ @media (prefers-color-scheme: dark) {
-+ 
-+ /*[OWUI_CUSTOM_START]*/
-+ /* Custom CSS (Auto-Scoped) */
-+ html[data-theme="system"] {
-+ & {
-- lines 361-361 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
-+ & { scrollbar-color: var(--aw-border) transparent; }
-+ }
-+ 
-+ /*[OWUI_CUSTOM_END]*/
-+ 
-+ }
-+ 
-
-#=# 460bbc7eac89
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#3a6f96", "--tdp-accent-2": "#ffffff", "--tdp-accent-3": "#5e7d94"}
-contrast Main text on background: #101921 on #f3f8fc = 16.60 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #3c5163 on #f3f8fc = 7.71 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #101921 on #d9e4ed = 13.75 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #101921 on #f3f8fc = 16.60 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# 4c0e6f057f63
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#9cc9e6", "--tdp-accent-2": "#f0d77b", "--tdp-accent-3": "#eba6b4"}
@@ -378,17 +486,6 @@ contrast Main text on elevated surfaces: #f0eee9 on #333d40 = 9.62 (aaa true, aa
 contrast Main text on sidebar: #f0eee9 on #192123 = 14.11 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): 945 chars, sha256 d7c091a96458
-
-#=# 4e038df31b8a
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#367ca6", "--tdp-accent-2": "#62b9f1", "--tdp-accent-3": "#648798"}
-contrast Main text on background: #101b22 on #f0faff = 16.49 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #395464 on #f0faff = 7.55 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #101b22 on #d2e5ee = 13.46 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #101b22 on #f0faff = 16.49 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
 
 #=# 4ede169c2995
 _shippedVars: 0 overridden, defaults false
@@ -409,17 +506,6 @@ contrast Muted text on background: #3d3b2c on #f5f0e0 = 9.90 (aaa true, aa true,
 contrast Main text on elevated surfaces: #0b0c09 on #ece6d2 = 15.70 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0b0c09 on #f5f0e0 = 17.21 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 50a421f3bad3
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ff9a5a", "--tdp-accent-2": "#c2483a", "--tdp-accent-3": "#ffb07a"}
-contrast Main text on background: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #bc9ead on #140a1e = 7.91 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #fdf5f0 on #1a0d24 = 17.30 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -497,17 +583,6 @@ contrast Main text on elevated surfaces: #0d1820 on #d8e3e8 = 13.75 (aaa true, a
 contrast Main text on sidebar: #0d1820 on #eaf1f4 = 15.73 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): 1299 chars, sha256 50a29bde27c0
-
-#=# 5e687c90ef57
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ff5ad8", "--tdp-accent-2": "#7a1f8a", "--tdp-accent-3": "#ff7ad8"}
-contrast Main text on background: #fdf2ff on #10042a = 18.01 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b898cc on #10042a = 7.83 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #fdf2ff on #170937 = 17.09 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #fdf2ff on #10042a = 18.01 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
 
 #=# 5ff37076b0d9
 _shippedVars: 0 overridden, defaults false
@@ -826,28 +901,6 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# 813b46023145
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#f2cf5b", "--tdp-accent-2": "#3b6cbc", "--tdp-accent-3": "#f4cf4e"}
-contrast Main text on background: #f5f7fd on #0b1530 = 16.84 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9ca9c9 on #0b1530 = 7.67 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5f7fd on #0f1b3a = 15.83 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5f7fd on #0b1530 = 16.84 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 83d7d789b337
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ff8a1e", "--tdp-accent-2": "#5a2a7a", "--tdp-accent-3": "#ffb347"}
-contrast Main text on background: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b09cbf on #10071c = 7.81 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #faf5f0 on #160b24 = 17.50 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #faf5f0 on #10071c = 18.13 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# 83e39e762426
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#8f5a0c", "--tdp-accent-2": "#ab3f3a", "--tdp-accent-3": "#2c5d93"}
@@ -856,50 +909,6 @@ contrast Muted text on background: #4d3c33 on #f4e8cd = 8.59 (aaa true, aa true,
 contrast Main text on elevated surfaces: #100d15 on #eddfc0 = 14.60 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #100d15 on #f4e8cd = 15.84 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 856c7dfe4a06
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ffd27a", "--tdp-accent-2": "#24365a", "--tdp-accent-3": "#8fb4e6"}
-contrast Main text on background: #f1f5fb on #0d1424 = 16.80 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #97a4bd on #0d1424 = 7.32 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f1f5fb on #121a2c = 15.86 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f1f5fb on #0d1424 = 16.80 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 895926d69af0
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#c2263a", "--tdp-accent-2": "#3a4a60", "--tdp-accent-3": "#dfe8f2"}
-contrast Main text on background: #f0f4f8 on #090c12 = 17.71 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #919dae on #090c12 = 7.12 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f0f4f8 on #0d1219 = 17.00 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f0f4f8 on #090c12 = 17.71 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 8cab607edf6e
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#5fe3cf", "--tdp-accent-2": "#5a3a9a", "--tdp-accent-3": "#f2c14e"}
-contrast Main text on background: #f8f5ff on #0e091e = 18.11 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #aa9dd0 on #0e091e = 7.84 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f8f5ff on #140d28 = 17.44 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f8f5ff on #0e091e = 18.11 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# 8cb5a1e01cc2
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#e8a7d0", "--tdp-accent-2": "#286db0", "--tdp-accent-3": "#bca5d2"}
-contrast Main text on background: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9fb0c1 on #0b1520 = 8.28 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f4f7fa on #101e2a = 15.74 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -956,28 +965,6 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# 9dd8760ce361
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#2f7f95", "--tdp-accent-2": "#ffd2b0", "--tdp-accent-3": "#7a8f99"}
-contrast Main text on background: #151a20 on #fdf6f0 = 16.34 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #49555f on #fdf6f0 = 7.14 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #151a20 on #f0e4db = 14.02 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #151a20 on #fdf6f0 = 16.34 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# a0b55e0971b9
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#95580c", "--tdp-accent-2": "#5c8294", "--tdp-accent-3": "#6b8b99"}
-contrast Main text on background: #0d161b on #eff3f4 = 16.38 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #404e54 on #eff3f4 = 7.72 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0d161b on #d6dee1 = 13.41 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0d161b on #eff3f4 = 16.38 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# a19845159e7a
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#b8332a", "--tdp-accent-2": "#1f62a8", "--tdp-accent-3": "#9a5f0a"}
@@ -997,17 +984,6 @@ contrast Muted text on background: #493f35 on #f6f2e8 = 9.18 (aaa true, aa true,
 contrast Main text on elevated surfaces: #12100e on #eee7d9 = 15.43 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #12100e on #f6f2e8 = 16.98 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# a92b2c2d9d90
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ff9a3c", "--tdp-accent-2": "#8a2a3a", "--tdp-accent-3": "#ffb070"}
-contrast Main text on background: #fff5eb on #170620 = 18.01 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #c0989e on #170620 = 7.59 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #fff5eb on #1f0b26 = 17.21 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #fff5eb on #170620 = 18.01 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -1124,17 +1100,6 @@ html[data-theme="system"] #sidebar:not(.h-full) { background-color: var(--color-
 /*[OWUI_STRUCTURAL_END]*/
 
 
-#=# b4ac6c107f1f
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#5dff8a", "--tdp-accent-2": "#0f5a2a", "--tdp-accent-3": "#5dff8a"}
-contrast Main text on background: #e8ffef on #04110a = 18.34 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #79b38c on #04110a = 7.93 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #e8ffef on #07180e = 17.44 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #e8ffef on #04110a = 18.34 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# b6502e036d4e
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#17693f", "--tdp-accent-2": "#8a5a10", "--tdp-accent-3": "#a33f2c"}
@@ -1142,17 +1107,6 @@ contrast Main text on background: #0e090d on #f8ebe2 = 16.90 (aaa true, aa true,
 contrast Muted text on background: #4a3944 on #f8ebe2 = 9.17 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #0e090d on #f1dfd5 = 15.28 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0e090d on #f8ebe2 = 16.90 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# b672dec1a44c
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#3e7a36", "--tdp-accent-2": "#b5d6a5", "--tdp-accent-3": "#5f8754"}
-contrast Main text on background: #101a10 on #f2f8ee = 16.51 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #3d573b on #f2f8ee = 7.40 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #101a10 on #d8e6d3 = 13.74 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #101a10 on #f2f8ee = 16.51 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -1189,17 +1143,6 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# bb66d6943ae5
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#3f7f3a", "--tdp-accent-2": "#9fd38a", "--tdp-accent-3": "#5e8a52"}
-contrast Main text on background: #101d12 on #f3f9ee = 16.24 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #3c593e on #f3f9ee = 7.28 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #101d12 on #d9e8d3 = 13.62 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #101d12 on #f3f9ee = 16.24 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# be1ad425c74f
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#3f6b2a", "--tdp-accent-2": "#b8352a", "--tdp-accent-3": "#4657a8"}
@@ -1229,17 +1172,6 @@ contrast Main text on background: #0d0a13 on #f3ebe4 = 16.65 (aaa true, aa true,
 contrast Muted text on background: #433b4e on #f3ebe4 = 9.02 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #0d0a13 on #eadfd8 = 15.00 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0d0a13 on #f3ebe4 = 16.65 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# c273a3a1fd1d
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#3e7a71", "--tdp-accent-2": "#7ebdc1", "--tdp-accent-3": "#69887c"}
-contrast Main text on background: #13201e on #f0f8f3 = 15.50 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #3d5852 on #f0f8f3 = 7.15 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #13201e on #d4e3dc = 12.63 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #13201e on #f0f8f3 = 15.50 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -1320,17 +1252,6 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
-#=# d49f176f7b9c
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#d5e59d", "--tdp-accent-2": "#1b493a", "--tdp-accent-3": "#d6df9c"}
-contrast Main text on background: #f6f7ec on #0b1b15 = 16.44 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #a1b399 on #0b1b15 = 7.97 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f6f7ec on #10221a = 15.35 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f6f7ec on #0b1b15 = 16.44 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# d4ec449d3d09
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#b0304e", "--tdp-accent-2": "#9a5a14", "--tdp-accent-3": "#2f6a8c"}
@@ -1376,17 +1297,6 @@ structural of default valves, changed:
 - lines 69-82 (14): '/*[OWUI_CLEAR_CANVAS_START]*/' .. '/*[OWUI_CLEAR_CANVAS_END]*/'
 + 
 
-#=# de241d94c135
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#a8741a", "--tdp-accent-2": "#f6d77a", "--tdp-accent-3": "#8a6a2c"}
-contrast Main text on background: #1d1509 on #fbf2da = 16.17 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #5c4626 on #fbf2da = 7.98 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #1d1509 on #eedfb9 = 13.66 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #1d1509 on #fbf2da = 16.17 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
 #=# df3b1f74a7c6
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#b0382c", "--tdp-accent-2": "#9a2f6a", "--tdp-accent-3": "#0f6e78"}
@@ -1395,17 +1305,6 @@ contrast Muted text on background: #45415c on #fbeedd = 8.49 (aaa true, aa true,
 contrast Main text on elevated surfaces: #0e0c1a on #f6e6d2 = 15.81 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0e0c1a on #fbeedd = 16.92 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# e2420715e1f0
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#a2e2c2", "--tdp-accent-2": "#45e0d9", "--tdp-accent-3": "#e3dcaa"}
-contrast Main text on background: #f5fcfa on #103c45 = 11.51 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #a7cdcb on #103c45 = 6.98 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f5fcfa on #174650 = 9.95 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f5fcfa on #103c45 = 11.51 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -1418,17 +1317,6 @@ contrast Main text on elevated surfaces: #090909 on #ebebeb = 16.70 (aaa true, a
 contrast Main text on sidebar: #090909 on #f8f8f8 = 18.75 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
-
-#=# e3d6428c5e77
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ddd8ad", "--tdp-accent-2": "#263f91", "--tdp-accent-3": "#8b9bc8"}
-contrast Main text on background: #f4f6fc on #0d1224 = 17.21 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #a5afca on #0d1224 = 8.49 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f4f6fc on #141a2e = 15.97 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f4f6fc on #0d1224 = 17.21 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
 
 #=# e45ec155546e
 _shippedVars: 0 overridden, defaults false
@@ -1609,28 +1497,6 @@ contrast Main text on background: #081019 on #e4f2fb = 16.74 (aaa true, aa true,
 contrast Muted text on background: #2b445e on #e4f2fb = 8.80 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #081019 on #d4e8f5 = 15.17 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #081019 on #e4f2fb = 16.74 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# fd7b7183c3c6
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#ffd36a", "--tdp-accent-2": "#7a1e12", "--tdp-accent-3": "#e0302a"}
-contrast Main text on background: #faf3ec on #0e0305 = 18.47 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #b6978d on #0e0305 = 7.54 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #faf3ec on #140608 = 18.03 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #faf3ec on #0e0305 = 18.47 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
-
-#=# ff541c14b2d3
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#6a5aa8", "--tdp-accent-2": "#f3c9c6", "--tdp-accent-3": "#8a80b4"}
-contrast Main text on background: #151222 on #f7f3fd = 16.81 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #494466 on #f7f3fd = 8.34 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #151222 on #e5dff2 = 14.16 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #151222 on #f7f3fd = 16.81 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode

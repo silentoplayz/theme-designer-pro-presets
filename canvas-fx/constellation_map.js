@@ -24,6 +24,14 @@ const WARM_COLOR     = '#fff0c8';  // warm stars
 const BLUE_COLOR     = '#a8c4ff';  // blue stars
 const LINE_COLOR     = '#b4c8ff';  // constellation lines
 const CURSOR_COLOR   = '#a0c8ff';  // lines to the cursor
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const MAX_STARS = 300;

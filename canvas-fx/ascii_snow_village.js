@@ -22,6 +22,14 @@ const COLOR_SNOW    = '#e8eef7';  // snow and roofs when not following the theme
 const COLOR_WINDOW  = '#ffc65c';  // lit windows
 const COLOR_CABIN   = '#b04a3a';  // cabin walls
 const COLOR_PINE    = '#2f8a62';  // pines
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const GL = 't%:;$SX#+';

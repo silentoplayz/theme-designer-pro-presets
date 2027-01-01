@@ -541,6 +541,20 @@ test('a Canvas FX animation runs on app pages and not where it\'s hidden', async
   if (await auth.$('#owui-theme-canvas-bg')) throw new Error('the canvas runs on the sign-in page');
 });
 
+test('a theme\'s CSS can go by the switches in its Canvas FX script', async ({ admin }) => {
+  const look = (on) => saveTheme(admin, markerTheme('instance', { canvasEnabled: on !== null, canvasScript: `const WIDTH = 2;\nconst ANSWER_BAND = ${on}; // a band behind answers\nconst STARS = true;\n// const GONE = true;\nself.onmessage = function () {};`, canvasShowAuth: false }));
+  await look(true);
+  const page = await openPage({ token: admin });
+  await page.goto(BASE + '/');
+  await loaderReady(page);
+  const shown = (...want) => waitFor(`the switches to be ${want}`, async () => { const got = [await page.getAttribute('html', 'data-canvas-on'), await page.getAttribute('html', 'data-canvas-off')]; return JSON.stringify(got) === JSON.stringify(want) || JSON.stringify(got); });
+  await shown('ANSWER_BAND STARS', null);
+  await look(false);
+  await shown('STARS', 'ANSWER_BAND');
+  await look(null);
+  await shown(null, null);
+});
+
 test('a designer embedded in a page that runs its Canvas FX script doesn\'t run it a second time', async ({ admin }) => {
   const first = 'self.onmessage = function () {};';
   const other = 'self.onmessage = function () { /* another */ };';
@@ -1398,6 +1412,8 @@ test('the month of the schedule: days picked by dragging, a theme dragged to oth
     await waitFor('the theme on the server', async () => ([winter] = await entries()).length ? true : 'not there');
     if (winter.end - winter.start < 2.9 * 86400 || winter.repeat !== 'yearly') throw new Error('saved is ' + JSON.stringify(winter));
 
+    // The answer to the save draws the month once more, and a press in that moment is on the day behind the theme
+    await waitFor('the month to rest', () => designer.evaluate(async () => { const here = () => [...document.querySelectorAll('.schedule-bar')].find((e) => e.textContent.includes('Winter Lights')), was = here(); await new Promise((r) => setTimeout(r, 400)); return !!was && here() === was || 'drawn anew'; }));
     const box = await boxOf(bar('Winter Lights'));
     await drag([box.x + 12, box.y + 6], await at(17));
     if (await days() !== '17-19') throw new Error('dragged to the 17th it is on ' + await days());

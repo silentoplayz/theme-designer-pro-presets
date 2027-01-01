@@ -15,6 +15,14 @@ const TEXT_CALM    = 1;     // how much it softens behind the text (0-1)
 const FOLLOW_THEME = true;  // flowers and domes in the theme's accents
 const FLOWERS      = '#e0207e';  // the bougainvillea
 const DOMES        = '#1c5fd0';  // domes, doors and shutters
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const WHITE = [255, 255, 255];

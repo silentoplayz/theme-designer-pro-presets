@@ -25,7 +25,7 @@
       "file": "aether_nebula_flow.json",
       "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Designed for Dark and Light alike.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -38,7 +38,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "aether_nebula_flow-dark-f81e2196.webp"
+          "card": "aether_nebula_flow-dark-ba36b029.webp"
         },
         "light": {
           "h": 255,
@@ -49,7 +49,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "aether_nebula_flow-light-bd5030ae.webp"
+          "card": "aether_nebula_flow-light-2bfe1dd6.webp"
         },
         "oled": {
           "h": 268,
@@ -79,7 +79,7 @@
       "file": "alchemists_tower.json",
       "description": "A laboratory at the top of an old stone tower, in pixel art: moonlight, a small dragon and glowing glass in Dark, morning sun on limestone and brass in Light. The brass sphere turns faster while the AI thinks, and a flask fills drop by drop while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -92,7 +92,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "alchemists_tower-dark-b59b6d16.webp",
+          "card": "alchemists_tower-dark-37bfc803.webp",
           "overrides": {
             "--color-gray-50": "#faf5ee",
             "--color-gray-100": "#efe8ea",
@@ -117,7 +117,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "alchemists_tower-light-67c2909e.webp",
+          "card": "alchemists_tower-light-31df22ca.webp",
           "overrides": {
             "--color-gray-50": "#f8ecd6",
             "--color-gray-100": "#f2e2c6",
@@ -142,7 +142,7 @@
       "file": "amber_command_1979.json",
       "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light prints the same terminal in amber ink on warm paper.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -155,7 +155,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "amber_command_1979-dark-4da19b6b.webp"
+          "card": "amber_command_1979-dark-f797b39e.webp"
         },
         "light": {
           "h": 80,
@@ -166,7 +166,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "amber_command_1979-light-ca40ca4e.webp"
+          "card": "amber_command_1979-light-4142b56e.webp"
         },
         "oled": {
           "h": 68,
@@ -250,7 +250,7 @@
       "file": "apollo_analogue_futurism.json",
       "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light has cream panels with dark lettering.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -263,7 +263,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "apollo_analogue_futurism-dark-84eae8b8.webp"
+          "card": "apollo_analogue_futurism-dark-324c4af6.webp"
         },
         "light": {
           "h": 88,
@@ -274,7 +274,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "apollo_analogue_futurism-light-efc07a0c.webp"
+          "card": "apollo_analogue_futurism-light-ce3420e1.webp"
         },
         "oled": {
           "h": 75,
@@ -304,7 +304,7 @@
       "file": "ascii_big_fish.json",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "ASCII",
       "dateAdded": "2026-10-29T20:40:26-04:00",
       "modes": {
@@ -317,7 +317,7 @@
           "hasFX": true,
           "hasGradient": true,
           "hasOverrides": false,
-          "card": "ascii_big_fish-dark-a0326417.webp"
+          "card": "ascii_big_fish-dark-7f669a75.webp"
         },
         "light": {
           "h": 200,
@@ -328,7 +328,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_big_fish-light-be1e492d.webp"
+          "card": "ascii_big_fish-light-7afed337.webp"
         },
         "oled": {
           "h": 220,
@@ -358,7 +358,7 @@
       "file": "ascii_cloud_drift.json",
       "description": "A sky painted in character tiles: puffy clouds drift past at three depths under a slow sun while flocks of birds flap across, quiet behind the chat, with a hot-air balloon rising through now and then. A golden sun and a red balloon in a twilight blue sky in Dark, and a pale day sky in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -371,7 +371,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_cloud_drift-dark-6a7d4b2b.webp"
+          "card": "ascii_cloud_drift-dark-4a52c30a.webp"
         },
         "light": {
           "h": 215,
@@ -382,7 +382,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_cloud_drift-light-c6737e04.webp"
+          "card": "ascii_cloud_drift-light-c7e9a159.webp"
         },
         "oled": {
           "h": 230,
@@ -412,7 +412,7 @@
       "file": "ascii_dragon.json",
       "description": "A dragon drawn in characters circles the page after a flaming pearl, past a full moon and over banks of cloud, the same behind every page and quiet enough to read on. Dark is a green-black night, Light is ink on paper.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -425,7 +425,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_dragon-dark-8c96f5b4.webp",
+          "card": "ascii_dragon-dark-2b362421.webp",
           "overrides": {
             "--color-gray-50": "#f6f9f4",
             "--color-gray-100": "#e8ece7",
@@ -450,7 +450,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_dragon-light-be7e69a9.webp",
+          "card": "ascii_dragon-light-53b7820a.webp",
           "overrides": {
             "--color-gray-50": "#f3efe5",
             "--color-gray-100": "#ebe6da",
@@ -474,7 +474,7 @@
       "file": "ascii_fireflies.json",
       "description": "A night meadow painted in characters: fireflies wander and blink over swaying grass and wildflowers under a tree and twinkling stars, quiet behind the chat, with the whole meadow flashing in sync now and then. Yellow-green lights, violet flowers and green grass in a deep forest night in Dark, and a soft dusk in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -487,7 +487,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_fireflies-dark-16b8321c.webp"
+          "card": "ascii_fireflies-dark-8e63351e.webp"
         },
         "light": {
           "h": 120,
@@ -498,7 +498,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_fireflies-light-6c635917.webp"
+          "card": "ascii_fireflies-light-5ac9494c.webp"
         },
         "oled": {
           "h": 155,
@@ -528,7 +528,7 @@
       "file": "ascii_hallows_eve.json",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "category": "ASCII",
       "dateAdded": "2026-10-31T18:07:49-04:00",
       "modes": {
@@ -541,7 +541,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_hallows_eve-dark-60f46cf5.webp",
+          "card": "ascii_hallows_eve-dark-0b16d381.webp",
           "overrides": {
             "--color-gray-50": "#faf5f0",
             "--color-gray-100": "#f6eee6",
@@ -566,7 +566,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_hallows_eve-light-ccb82771.webp",
+          "card": "ascii_hallows_eve-light-f0ef5c1a.webp",
           "overrides": {
             "--color-gray-50": "#10071c",
             "--color-gray-100": "#160b24",
@@ -638,7 +638,7 @@
       "file": "ascii_honu_lagoon.json",
       "description": "A Hawaiian lagoon painted in character tiles: green sea turtles glide past, little yellow fish dart in schools and sea grass sways over sand and rocks under a rippling surface, quiet behind the chat, with a pod of spinner dolphins racing by now and then. Green turtles, golden fish and coral in deep teal water in Dark, and a bright shallow lagoon in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -651,7 +651,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_honu_lagoon-dark-f58672e6.webp"
+          "card": "ascii_honu_lagoon-dark-a1029749.webp"
         },
         "light": {
           "h": 185,
@@ -662,7 +662,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_honu_lagoon-light-67977811.webp"
+          "card": "ascii_honu_lagoon-light-f8978d96.webp"
         },
         "oled": {
           "h": 195,
@@ -692,7 +692,7 @@
       "file": "ascii_jellyfish.json",
       "description": "The deep sea painted in character tiles: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down, quiet behind the chat, with a bloom of tiny jellies rising together now and then. Cyan, violet and pink jellies in a midnight ocean in Dark, and pale shallows in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -705,7 +705,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_jellyfish-dark-41d0c2e3.webp"
+          "card": "ascii_jellyfish-dark-be40faf4.webp"
         },
         "light": {
           "h": 225,
@@ -716,7 +716,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_jellyfish-light-3af2f560.webp"
+          "card": "ascii_jellyfish-light-1e22632f.webp"
         },
         "oled": {
           "h": 260,
@@ -746,7 +746,7 @@
       "file": "ascii_koi_pond.json",
       "description": "A koi pond seen from above, painted in character tiles: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, while rain rings spread on the water, quiet behind the chat, with a dragonfly landing on a pad now and then. Orange, gold and white koi, pink lotus and green pads in dark jade water, and a pale pond in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -759,7 +759,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_koi_pond-dark-e74768bb.webp"
+          "card": "ascii_koi_pond-dark-0846d45f.webp"
         },
         "light": {
           "h": 155,
@@ -770,7 +770,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_koi_pond-light-879b0fbd.webp"
+          "card": "ascii_koi_pond-light-38df5f46.webp"
         },
         "oled": {
           "h": 175,
@@ -800,7 +800,7 @@
       "file": "ascii_moonlit.json",
       "description": "A quiet late night painted in character tiles and kept dim for low strain: a full moon with a faint halo, thin clouds, sparse stars, dark hills and a still lake holding the moon's broken reflection, with a shooting star slipping past now and then. A subdued, low-contrast palette of moonlight, slate and sage, with chat text softened a touch, and a misty grey dawn in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -813,7 +813,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_moonlit-dark-bb093145.webp"
+          "card": "ascii_moonlit-dark-58c65417.webp"
         },
         "light": {
           "h": 240,
@@ -824,7 +824,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_moonlit-light-a7d94066.webp"
+          "card": "ascii_moonlit-light-361f5fb4.webp"
         },
         "oled": {
           "h": 250,
@@ -854,7 +854,7 @@
       "file": "ascii_murmuration.json",
       "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -867,7 +867,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_murmuration-dark-c49c8f65.webp",
+          "card": "ascii_murmuration-dark-b60237d2.webp",
           "overrides": {
             "--color-gray-50": "#fdf5f0",
             "--color-gray-100": "#fbeee6",
@@ -892,7 +892,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_murmuration-light-f94d94ca.webp",
+          "card": "ascii_murmuration-light-84ccaea0.webp",
           "overrides": {
             "--color-gray-50": "#140a1e",
             "--color-gray-100": "#1a0d24",
@@ -964,7 +964,7 @@
       "file": "ascii_paper_boats.json",
       "description": "Paper boats painted in character tiles: plain and colored boats bob on rows of rolling waves while soft rain falls and splashes, quiet behind the chat, with a paper crane flapping across the sky now and then. Cream, gold, red and teal paper on a rainy blue evening in Dark, and a pale rainy day in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -977,7 +977,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_paper_boats-dark-2727204a.webp"
+          "card": "ascii_paper_boats-dark-d019c14a.webp"
         },
         "light": {
           "h": 205,
@@ -988,7 +988,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_paper_boats-light-4e6f809f.webp"
+          "card": "ascii_paper_boats-light-c3f9b9ef.webp"
         },
         "oled": {
           "h": 215,
@@ -1018,7 +1018,7 @@
       "file": "ascii_reef.json",
       "description": "A reef painted in character tiles: kelp sways over coral and sand while schools of fish swim past and bubbles rise, quiet behind the chat, with a whale gliding by far behind now and then. Golden fish, pink coral and green kelp in deep blue water in Dark, and a bright lagoon in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1031,7 +1031,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_reef-dark-007ec55e.webp"
+          "card": "ascii_reef-dark-9da850d4.webp"
         },
         "light": {
           "h": 190,
@@ -1042,7 +1042,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_reef-light-210a6798.webp"
+          "card": "ascii_reef-light-d62170bc.webp"
         },
         "oled": {
           "h": 215,
@@ -1072,7 +1072,7 @@
       "file": "ascii_revelation.json",
       "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1085,7 +1085,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_revelation-dark-0535327e.webp",
+          "card": "ascii_revelation-dark-685a476e.webp",
           "overrides": {
             "--color-gray-50": "#faf3ec",
             "--color-gray-100": "#f6ebe0",
@@ -1110,7 +1110,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_revelation-light-7b71b0f2.webp",
+          "card": "ascii_revelation-light-95ed1165.webp",
           "overrides": {
             "--color-gray-50": "#0e0305",
             "--color-gray-100": "#140608",
@@ -1182,7 +1182,7 @@
       "file": "ascii_snow_village.json",
       "description": "A winter village painted in character tiles: pines and cabins with lit windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths, quiet behind the chat, with a fox trotting through now and then. Amber windows, red cabins and green pines over a deep blue night in Dark, and a pale snowy day in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1195,7 +1195,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_snow_village-dark-0466d869.webp"
+          "card": "ascii_snow_village-dark-aaba8a50.webp"
         },
         "light": {
           "h": 220,
@@ -1206,7 +1206,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "ascii_snow_village-light-2016a797.webp"
+          "card": "ascii_snow_village-light-bf8d02a4.webp"
         },
         "oled": {
           "h": 250,
@@ -1236,7 +1236,7 @@
       "file": "ascii_specter.json",
       "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1249,7 +1249,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_specter-dark-000eec96.webp",
+          "card": "ascii_specter-dark-9b14c7d3.webp",
           "overrides": {
             "--color-gray-50": "#f0f4f8",
             "--color-gray-100": "#e6ecf4",
@@ -1274,7 +1274,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_specter-light-96595864.webp",
+          "card": "ascii_specter-light-739f8a44.webp",
           "overrides": {
             "--color-gray-50": "#090c12",
             "--color-gray-100": "#0d1219",
@@ -1346,7 +1346,7 @@
       "file": "ascii_starry_night.json",
       "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1359,7 +1359,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_starry_night-dark-9c61ad29.webp",
+          "card": "ascii_starry_night-dark-90468197.webp",
           "overrides": {
             "--color-gray-50": "#f5f7fd",
             "--color-gray-100": "#eef1fb",
@@ -1384,7 +1384,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_starry_night-light-0082b2aa.webp",
+          "card": "ascii_starry_night-light-2aa0710e.webp",
           "overrides": {
             "--color-gray-50": "#0b1530",
             "--color-gray-100": "#0f1b3a",
@@ -1456,7 +1456,7 @@
       "file": "ascii_tree_of_life.json",
       "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1469,7 +1469,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_tree_of_life-dark-44a8f099.webp",
+          "card": "ascii_tree_of_life-dark-c953d584.webp",
           "overrides": {
             "--color-gray-50": "#1d1509",
             "--color-gray-100": "#291d0d",
@@ -1494,7 +1494,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_tree_of_life-light-0e34ce34.webp",
+          "card": "ascii_tree_of_life-light-21a5fbe5.webp",
           "overrides": {
             "--color-gray-50": "#fbf2da",
             "--color-gray-100": "#eedfb9",
@@ -1566,7 +1566,7 @@
       "file": "ascii_wallpapers_alpine_dawn.json",
       "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1579,7 +1579,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_alpine_dawn-dark-77304220.webp",
+          "card": "ascii_wallpapers_alpine_dawn-dark-305759ff.webp",
           "overrides": {
             "--color-gray-50": "#151222",
             "--color-gray-100": "#1d1a30",
@@ -1604,7 +1604,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_alpine_dawn-light-c1f833ea.webp",
+          "card": "ascii_wallpapers_alpine_dawn-light-766ad2a6.webp",
           "overrides": {
             "--color-gray-50": "#f7f3fd",
             "--color-gray-100": "#e5dff2",
@@ -1676,7 +1676,7 @@
       "file": "ascii_wallpapers_aurora.json",
       "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1689,7 +1689,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_aurora-dark-feb4d2cb.webp",
+          "card": "ascii_wallpapers_aurora-dark-6eea556b.webp",
           "overrides": {
             "--color-gray-50": "#f2f8f7",
             "--color-gray-100": "#e9f4f2",
@@ -1714,7 +1714,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_aurora-light-2b3c1760.webp",
+          "card": "ascii_wallpapers_aurora-light-625a1e4d.webp",
           "overrides": {
             "--color-gray-50": "#0b1826",
             "--color-gray-100": "#0f1e2e",
@@ -1786,7 +1786,7 @@
       "file": "ascii_wallpapers_autumn_leaves.json",
       "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1799,7 +1799,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_autumn_leaves-dark-d6c6ca4c.webp",
+          "card": "ascii_wallpapers_autumn_leaves-dark-e0b22605.webp",
           "overrides": {
             "--color-gray-50": "#1d120b",
             "--color-gray-100": "#29190f",
@@ -1824,7 +1824,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_autumn_leaves-light-5216c8af.webp",
+          "card": "ascii_wallpapers_autumn_leaves-light-f3e23c7e.webp",
           "overrides": {
             "--color-gray-50": "#fdf3e6",
             "--color-gray-100": "#f2dfc9",
@@ -1896,7 +1896,7 @@
       "file": "ascii_wallpapers_bamboo_grove.json",
       "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -1909,7 +1909,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_bamboo_grove-dark-60e39a20.webp",
+          "card": "ascii_wallpapers_bamboo_grove-dark-db1ced43.webp",
           "overrides": {
             "--color-gray-50": "#101a10",
             "--color-gray-100": "#162516",
@@ -1934,7 +1934,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_bamboo_grove-light-a8ef2ed8.webp",
+          "card": "ascii_wallpapers_bamboo_grove-light-a8a748bb.webp",
           "overrides": {
             "--color-gray-50": "#f2f8ee",
             "--color-gray-100": "#d8e6d3",
@@ -2006,7 +2006,7 @@
       "file": "ascii_wallpapers_cloud_drift.json",
       "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2019,7 +2019,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_cloud_drift-dark-e52075e3.webp",
+          "card": "ascii_wallpapers_cloud_drift-dark-d43e39d7.webp",
           "overrides": {
             "--color-gray-50": "#101b22",
             "--color-gray-100": "#162630",
@@ -2044,7 +2044,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_cloud_drift-light-0c8dd5a9.webp",
+          "card": "ascii_wallpapers_cloud_drift-light-d90e3ba6.webp",
           "overrides": {
             "--color-gray-50": "#f0faff",
             "--color-gray-100": "#d2e5ee",
@@ -2116,7 +2116,7 @@
       "file": "ascii_wallpapers_digital_rain.json",
       "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2129,7 +2129,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_digital_rain-dark-a3ac05bf.webp",
+          "card": "ascii_wallpapers_digital_rain-dark-3aa8167f.webp",
           "overrides": {
             "--color-gray-50": "#e8ffef",
             "--color-gray-100": "#d9ffe4",
@@ -2154,7 +2154,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_digital_rain-light-2c375c83.webp",
+          "card": "ascii_wallpapers_digital_rain-light-d581b053.webp",
           "overrides": {
             "--color-gray-50": "#04110a",
             "--color-gray-100": "#07180e",
@@ -2226,7 +2226,7 @@
       "file": "ascii_wallpapers_ember_dunes.json",
       "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2239,7 +2239,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_ember_dunes-dark-58be8f3b.webp",
+          "card": "ascii_wallpapers_ember_dunes-dark-74b545f4.webp",
           "overrides": {
             "--color-gray-50": "#fdf2e9",
             "--color-gray-100": "#fbeadb",
@@ -2264,7 +2264,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_ember_dunes-light-68270c9d.webp",
+          "card": "ascii_wallpapers_ember_dunes-light-ea845f4e.webp",
           "overrides": {
             "--color-gray-50": "#1f1024",
             "--color-gray-100": "#28162a",
@@ -2336,7 +2336,7 @@
       "file": "ascii_wallpapers_fireflies.json",
       "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2349,7 +2349,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_fireflies-dark-7eab8e53.webp",
+          "card": "ascii_wallpapers_fireflies-dark-6927fb87.webp",
           "overrides": {
             "--color-gray-50": "#f6f7ec",
             "--color-gray-100": "#f0f2df",
@@ -2374,7 +2374,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_fireflies-light-701fe83c.webp",
+          "card": "ascii_wallpapers_fireflies-light-7f8cf8f6.webp",
           "overrides": {
             "--color-gray-50": "#0b1b15",
             "--color-gray-100": "#10221a",
@@ -2446,7 +2446,7 @@
       "file": "ascii_wallpapers_honu_lagoon.json",
       "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2459,7 +2459,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_honu_lagoon-dark-165d6377.webp",
+          "card": "ascii_wallpapers_honu_lagoon-dark-b6be37a8.webp",
           "overrides": {
             "--color-gray-50": "#f5fcfa",
             "--color-gray-100": "#effaf6",
@@ -2484,7 +2484,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_honu_lagoon-light-d89c3fb8.webp",
+          "card": "ascii_wallpapers_honu_lagoon-light-17e43929.webp",
           "overrides": {
             "--color-gray-50": "#103c45",
             "--color-gray-100": "#174650",
@@ -2556,7 +2556,7 @@
       "file": "ascii_wallpapers_jellyfish.json",
       "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2569,7 +2569,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_jellyfish-dark-0e683d0e.webp",
+          "card": "ascii_wallpapers_jellyfish-dark-0354e57a.webp",
           "overrides": {
             "--color-gray-50": "#f4f7fa",
             "--color-gray-100": "#edf1f7",
@@ -2594,7 +2594,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_jellyfish-light-460f83ab.webp",
+          "card": "ascii_wallpapers_jellyfish-light-c9e507ef.webp",
           "overrides": {
             "--color-gray-50": "#0b1520",
             "--color-gray-100": "#101e2a",
@@ -2666,7 +2666,7 @@
       "file": "ascii_wallpapers_koi_pond.json",
       "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2679,7 +2679,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_koi_pond-dark-e6132a52.webp",
+          "card": "ascii_wallpapers_koi_pond-dark-cae1355d.webp",
           "overrides": {
             "--color-gray-50": "#f6faf2",
             "--color-gray-100": "#f0f7e9",
@@ -2704,7 +2704,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_koi_pond-light-c60cb539.webp",
+          "card": "ascii_wallpapers_koi_pond-light-6b3e9ea2.webp",
           "overrides": {
             "--color-gray-50": "#193d34",
             "--color-gray-100": "#23493e",
@@ -2776,7 +2776,7 @@
       "file": "ascii_wallpapers_lava_lamp.json",
       "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2789,7 +2789,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_lava_lamp-dark-8afa3d9b.webp",
+          "card": "ascii_wallpapers_lava_lamp-dark-b872e201.webp",
           "overrides": {
             "--color-gray-50": "#fff5eb",
             "--color-gray-100": "#ffeede",
@@ -2814,7 +2814,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_lava_lamp-light-a1b6a8ae.webp",
+          "card": "ascii_wallpapers_lava_lamp-light-cf7b6aee.webp",
           "overrides": {
             "--color-gray-50": "#170620",
             "--color-gray-100": "#1f0b26",
@@ -2886,7 +2886,7 @@
       "file": "ascii_wallpapers_moonlit.json",
       "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -2899,7 +2899,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_moonlit-dark-794c32cc.webp",
+          "card": "ascii_wallpapers_moonlit-dark-06815d32.webp",
           "overrides": {
             "--color-gray-50": "#f4f6fc",
             "--color-gray-100": "#edf0fa",
@@ -2924,7 +2924,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_moonlit-light-204b4b57.webp",
+          "card": "ascii_wallpapers_moonlit-light-1c8b8933.webp",
           "overrides": {
             "--color-gray-50": "#0d1224",
             "--color-gray-100": "#141a2e",
@@ -2996,7 +2996,7 @@
       "file": "ascii_wallpapers_morning_tide.json",
       "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3009,7 +3009,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_morning_tide-dark-28af14e2.webp",
+          "card": "ascii_wallpapers_morning_tide-dark-4e00ac86.webp",
           "overrides": {
             "--color-gray-50": "#151a20",
             "--color-gray-100": "#1d242d",
@@ -3034,7 +3034,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_morning_tide-light-12e8d17d.webp",
+          "card": "ascii_wallpapers_morning_tide-light-80dd3ed8.webp",
           "overrides": {
             "--color-gray-50": "#fdf6f0",
             "--color-gray-100": "#f0e4db",
@@ -3106,7 +3106,7 @@
       "file": "ascii_wallpapers_night_rain.json",
       "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3119,7 +3119,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_night_rain-dark-f22eb147.webp",
+          "card": "ascii_wallpapers_night_rain-dark-4720e941.webp",
           "overrides": {
             "--color-gray-50": "#f1f5fb",
             "--color-gray-100": "#e8eef8",
@@ -3144,7 +3144,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_night_rain-light-b55bc9be.webp",
+          "card": "ascii_wallpapers_night_rain-light-d3af8207.webp",
           "overrides": {
             "--color-gray-50": "#0d1424",
             "--color-gray-100": "#121a2c",
@@ -3216,7 +3216,7 @@
       "file": "ascii_wallpapers_paper_boats.json",
       "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3229,7 +3229,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_paper_boats-dark-17923199.webp",
+          "card": "ascii_wallpapers_paper_boats-dark-64f4fe88.webp",
           "overrides": {
             "--color-gray-50": "#13201e",
             "--color-gray-100": "#1b2c29",
@@ -3254,7 +3254,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_paper_boats-light-b4fceb96.webp",
+          "card": "ascii_wallpapers_paper_boats-light-1859e764.webp",
           "overrides": {
             "--color-gray-50": "#f0f8f3",
             "--color-gray-100": "#d4e3dc",
@@ -3326,7 +3326,7 @@
       "file": "ascii_wallpapers_retro_sunset.json",
       "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3339,7 +3339,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_retro_sunset-dark-c3a90cce.webp",
+          "card": "ascii_wallpapers_retro_sunset-dark-fd65c04d.webp",
           "overrides": {
             "--color-gray-50": "#fdf2ff",
             "--color-gray-100": "#fbeaff",
@@ -3364,7 +3364,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_retro_sunset-light-400b88b5.webp",
+          "card": "ascii_wallpapers_retro_sunset-light-387bb715.webp",
           "overrides": {
             "--color-gray-50": "#10042a",
             "--color-gray-100": "#170937",
@@ -3436,7 +3436,7 @@
       "file": "ascii_wallpapers_sakura.json",
       "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3449,7 +3449,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_sakura-dark-574a2ec4.webp",
+          "card": "ascii_wallpapers_sakura-dark-8f144181.webp",
           "overrides": {
             "--color-gray-50": "#25161c",
             "--color-gray-100": "#342027",
@@ -3474,7 +3474,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_sakura-light-8b3af096.webp",
+          "card": "ascii_wallpapers_sakura-light-8b199456.webp",
           "overrides": {
             "--color-gray-50": "#fff4f7",
             "--color-gray-100": "#f5dfe6",
@@ -3546,7 +3546,7 @@
       "file": "ascii_wallpapers_sky_lanterns.json",
       "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3559,7 +3559,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_sky_lanterns-dark-3d52ea61.webp",
+          "card": "ascii_wallpapers_sky_lanterns-dark-5416323f.webp",
           "overrides": {
             "--color-gray-50": "#f8f5ef",
             "--color-gray-100": "#f4eee4",
@@ -3584,7 +3584,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_sky_lanterns-light-836a57f8.webp",
+          "card": "ascii_wallpapers_sky_lanterns-light-eb2af8b9.webp",
           "overrides": {
             "--color-gray-50": "#0d1230",
             "--color-gray-100": "#131839",
@@ -3656,7 +3656,7 @@
       "file": "ascii_wallpapers_snowfall.json",
       "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3669,7 +3669,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_snowfall-dark-cfc99afd.webp",
+          "card": "ascii_wallpapers_snowfall-dark-89dcb3df.webp",
           "overrides": {
             "--color-gray-50": "#101921",
             "--color-gray-100": "#16232e",
@@ -3694,7 +3694,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_snowfall-light-3fcd64e8.webp",
+          "card": "ascii_wallpapers_snowfall-light-3af75eb6.webp",
           "overrides": {
             "--color-gray-50": "#f3f8fc",
             "--color-gray-100": "#d9e4ed",
@@ -3766,7 +3766,7 @@
       "file": "ascii_wallpapers_spiral_galaxy.json",
       "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3779,7 +3779,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_spiral_galaxy-dark-00e162ff.webp",
+          "card": "ascii_wallpapers_spiral_galaxy-dark-25b4e843.webp",
           "overrides": {
             "--color-gray-50": "#f5f2ff",
             "--color-gray-100": "#eeeaff",
@@ -3804,7 +3804,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_spiral_galaxy-light-752174d2.webp",
+          "card": "ascii_wallpapers_spiral_galaxy-light-8a85ff69.webp",
           "overrides": {
             "--color-gray-50": "#0a081e",
             "--color-gray-100": "#100d28",
@@ -3876,7 +3876,7 @@
       "file": "ascii_wallpapers_windy_meadow.json",
       "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3889,7 +3889,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_windy_meadow-dark-0dfdd8ab.webp",
+          "card": "ascii_wallpapers_windy_meadow-dark-87c8e620.webp",
           "overrides": {
             "--color-gray-50": "#101d12",
             "--color-gray-100": "#172919",
@@ -3914,7 +3914,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wallpapers_windy_meadow-light-f80a1503.webp",
+          "card": "ascii_wallpapers_windy_meadow-light-0dc0919d.webp",
           "overrides": {
             "--color-gray-50": "#f3f9ee",
             "--color-gray-100": "#d9e8d3",
@@ -3986,7 +3986,7 @@
       "file": "ascii_wonderland_syndrome.json",
       "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "category": "ASCII",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -3999,7 +3999,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wonderland_syndrome-dark-8d0d896c.webp",
+          "card": "ascii_wonderland_syndrome-dark-b1f62792.webp",
           "overrides": {
             "--color-gray-50": "#f8f5ff",
             "--color-gray-100": "#f4efff",
@@ -4024,7 +4024,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ascii_wonderland_syndrome-light-714dd148.webp",
+          "card": "ascii_wonderland_syndrome-light-daf02edd.webp",
           "overrides": {
             "--color-gray-50": "#0e091e",
             "--color-gray-100": "#140d28",
@@ -4096,7 +4096,7 @@
       "file": "astral_projection.json",
       "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light keeps the same star chart, drawn in deep blue ink on pale paper.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -4109,7 +4109,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "astral_projection-dark-ddfd033e.webp"
+          "card": "astral_projection-dark-2284c527.webp"
         },
         "light": {
           "h": 256,
@@ -4120,7 +4120,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "astral_projection-light-22576c06.webp"
+          "card": "astral_projection-light-2478298e.webp"
         },
         "oled": {
           "h": 262,
@@ -4150,7 +4150,7 @@
       "file": "balloon_morning.json",
       "description": "Hot air balloons over a valley of tall rock towers, in crisp pixel art. Dark is the hour before sunrise, with balloons that glow like lanterns; Light is the same valley in the morning sun. The burners fire while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4163,7 +4163,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "balloon_morning-dark-b6fe023b.webp",
+          "card": "balloon_morning-dark-7340cb55.webp",
           "overrides": {
             "--color-gray-50": "#f9f5fb",
             "--color-gray-100": "#f0e9f6",
@@ -4188,7 +4188,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "balloon_morning-light-6e1c2e7a.webp",
+          "card": "balloon_morning-light-ed553aed.webp",
           "overrides": {
             "--color-gray-50": "#f8ecdc",
             "--color-gray-100": "#f2e2ce",
@@ -4213,7 +4213,7 @@
       "file": "bio_digital_synthesis.json",
       "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -4226,7 +4226,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "bio_digital_synthesis-dark-5614a8a6.webp"
+          "card": "bio_digital_synthesis-dark-3c60f22b.webp"
         },
         "light": {
           "h": 200,
@@ -4237,7 +4237,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "bio_digital_synthesis-light-b6e02862.webp"
+          "card": "bio_digital_synthesis-light-f7ad546d.webp"
         },
         "oled": {
           "h": 318,
@@ -4267,7 +4267,7 @@
       "file": "bioluminescence.json",
       "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light is sunlit shallow water, with caustics on pale sand and teal ink.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -4280,7 +4280,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "bioluminescence-dark-ee3e4b02.webp"
+          "card": "bioluminescence-dark-79daccd9.webp"
         },
         "light": {
           "h": 212,
@@ -4291,7 +4291,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "bioluminescence-light-75a9f676.webp"
+          "card": "bioluminescence-light-dc25f47b.webp"
         },
         "oled": {
           "h": 228,
@@ -4321,7 +4321,7 @@
       "file": "blue_lightning.json",
       "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light keeps the storm in slate ink on a pale sky.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -4334,7 +4334,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "blue_lightning-dark-de1f0395.webp"
+          "card": "blue_lightning-dark-4268eaab.webp"
         },
         "light": {
           "h": 240,
@@ -4345,7 +4345,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "blue_lightning-light-660bcbdd.webp"
+          "card": "blue_lightning-light-de325d2b.webp"
         },
         "oled": {
           "h": 250,
@@ -4375,7 +4375,7 @@
       "file": "blue_tiles.json",
       "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4388,7 +4388,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-dark-d286dc3f.webp",
+          "card": "blue_tiles-dark-29416e6e.webp",
           "overrides": {
             "--color-gray-50": "#f3f6fc",
             "--color-gray-100": "#e6ecf8",
@@ -4413,7 +4413,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-light-92c29a61.webp",
+          "card": "blue_tiles-light-34380cd0.webp",
           "overrides": {
             "--color-gray-50": "#eaeff4",
             "--color-gray-100": "#e0e7ef",
@@ -4438,7 +4438,7 @@
       "file": "bright_idea.json",
       "description": "An oil painting of a big old light bulb over an inventor's desk, with a paper plane, a cog, a key and a star on threads. In Dark the bulb is the only light in a deep blue room; Light is the same wall by day, with drawn shadows. The filament flickers while the AI thinks, and the things light up one after another while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -4451,7 +4451,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "bright_idea-dark-8fbd7263.webp",
+          "card": "bright_idea-dark-5170d147.webp",
           "overrides": {
             "--color-gray-50": "#f8f1ea",
             "--color-gray-100": "#ece3de",
@@ -4476,7 +4476,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "bright_idea-light-41c85b5e.webp",
+          "card": "bright_idea-light-6f150a07.webp",
           "overrides": {
             "--color-gray-50": "#f3ebe4",
             "--color-gray-100": "#eadfd8",
@@ -4563,7 +4563,7 @@
       "file": "chongqing_fog_city.json",
       "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-10-16T10:41:46-04:00",
       "modes": {
@@ -4576,7 +4576,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "chongqing_fog_city-dark-90e48523.webp"
+          "card": "chongqing_fog_city-dark-dbf4b7bd.webp"
         },
         "light": {
           "h": 212,
@@ -4587,7 +4587,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "chongqing_fog_city-light-873d8574.webp"
+          "card": "chongqing_fog_city-light-d122f153.webp"
         },
         "oled": {
           "h": 210,
@@ -4617,7 +4617,7 @@
       "file": "coast_village.json",
       "description": "An oil painting of a fishing village that climbs from its quay up a steep green coast, seen from a terrace under a stone pine. Dark is the last red light of the evening with lamps in the windows; Light is a hazy noon. Smoke rises while the AI thinks, windows open from the quay upward while it writes, and a boat comes round the rocks at the end.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -4630,7 +4630,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "coast_village-dark-43f7a6d8.webp",
+          "card": "coast_village-dark-dae9c839.webp",
           "overrides": {
             "--color-gray-50": "#f8f0ea",
             "--color-gray-100": "#eee2da",
@@ -4655,7 +4655,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "coast_village-light-41ae3eb9.webp",
+          "card": "coast_village-light-4403e72b.webp",
           "overrides": {
             "--color-gray-50": "#f6f2e8",
             "--color-gray-100": "#eee7d9",
@@ -4680,7 +4680,7 @@
       "file": "corner_bookshop.json",
       "description": "The inside of an old bookshop in crisp pixel art, with tall shelves, a cat asleep in the armchair, a fireplace and a typewriter at the window. Dark is a winter evening with snow in the street; Light is a spring morning with sun across the floor. The typewriter writes along with the AI.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4693,7 +4693,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "corner_bookshop-dark-93453d0d.webp",
+          "card": "corner_bookshop-dark-fb63a95b.webp",
           "overrides": {
             "--color-gray-50": "#fbf6ea",
             "--color-gray-100": "#f3ecdc",
@@ -4718,7 +4718,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "corner_bookshop-light-d504bf17.webp",
+          "card": "corner_bookshop-light-731ab4c5.webp",
           "overrides": {
             "--color-gray-50": "#f8eeda",
             "--color-gray-100": "#f2e4c9",
@@ -4743,7 +4743,7 @@
       "file": "dinosaur_dawn.json",
       "description": "A prehistoric valley in crisp pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, and a volcano smokes far off. Dark is the night before dawn under a huge moon, Light is a golden morning. The animals react while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4756,7 +4756,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "dinosaur_dawn-dark-c3fa3139.webp",
+          "card": "dinosaur_dawn-dark-7d799516.webp",
           "overrides": {
             "--color-gray-50": "#f3f8f5",
             "--color-gray-100": "#e6efec",
@@ -4781,7 +4781,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "dinosaur_dawn-light-a61d16c6.webp",
+          "card": "dinosaur_dawn-light-1a7d1c3d.webp",
           "overrides": {
             "--color-gray-50": "#f6eed9",
             "--color-gray-100": "#eee4ca",
@@ -4860,7 +4860,7 @@
       "file": "entropy_data_storm.json",
       "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -4873,7 +4873,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "entropy_data_storm-dark-f43eb4ae.webp"
+          "card": "entropy_data_storm-dark-6873c41c.webp"
         },
         "light": {
           "h": 100,
@@ -4884,7 +4884,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "entropy_data_storm-light-6b280087.webp"
+          "card": "entropy_data_storm-light-6bf06c93.webp"
         },
         "oled": {
           "h": 95,
@@ -4914,7 +4914,7 @@
       "file": "evening_desk.json",
       "description": "An oil painting of a writing desk someone just stepped away from: a turned lamp, a glass ship on a pile of papers, one long sheet that rolls over the edge, and an open laptop. Dark is lamplight against the teal of the screen, Light is a clear morning at the same desk. The screen breathes while the AI thinks, glowing cards and a bar chart rise out of it while it writes, and the glass ship lights up when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -4927,7 +4927,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "evening_desk-dark-9c854b22.webp",
+          "card": "evening_desk-dark-3ee323e4.webp",
           "overrides": {
             "--color-gray-50": "#f6efe0",
             "--color-gray-100": "#e9e3d3",
@@ -4952,7 +4952,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "evening_desk-light-5c608517.webp",
+          "card": "evening_desk-light-0c1fdf72.webp",
           "overrides": {
             "--color-gray-50": "#eef0e4",
             "--color-gray-100": "#e3e8da",
@@ -4977,7 +4977,7 @@
       "file": "event_horizon.json",
       "description": "A black hole bends the light of its own glowing disk, with a ringed planet and a small ship for scale: deep space in Dark, an engraved star chart on ivory paper in Light. The disk turns faster while the AI thinks, a stream of bright matter feeds it while the AI writes, and a ring of light runs outward when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4990,7 +4990,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "event_horizon-dark-bd30364d.webp",
+          "card": "event_horizon-dark-08189756.webp",
           "overrides": {
             "--color-gray-50": "#f7f3ea",
             "--color-gray-100": "#ece9e4",
@@ -5015,7 +5015,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "event_horizon-light-df8e44ed.webp",
+          "card": "event_horizon-light-c53773c7.webp",
           "overrides": {
             "--color-gray-50": "#f5ecd8",
             "--color-gray-100": "#ece1ca",
@@ -5040,7 +5040,7 @@
       "file": "four_seasons_desynced.json",
       "description": "Two of the four seasons, one for each mode: a summer night with fireflies over the grass in Dark, and falling autumn leaves on warm parchment in Light. Each has its own palette and accent.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -5053,7 +5053,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "four_seasons_desynced-dark-07c7ae1e.webp"
+          "card": "four_seasons_desynced-dark-a5bd9a37.webp"
         },
         "light": {
           "h": 62,
@@ -5064,7 +5064,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "four_seasons_desynced-light-faaf4e44.webp"
+          "card": "four_seasons_desynced-light-2be25826.webp"
         },
         "oled": {
           "h": 240,
@@ -5208,7 +5208,7 @@
       "file": "glasshouse.json",
       "description": "Inside a Victorian palm house, in crisp pixel art: iron ribs and glass overhead, giant leaves, orchids, a spiral staircase and a lily pond. Dark is a rainy night with warm lamps among the leaves; Light is a sunny day with butterflies. A vine climbs the iron and blooms while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5221,7 +5221,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "glasshouse-dark-aea00de4.webp",
+          "card": "glasshouse-dark-630b8820.webp",
           "overrides": {
             "--color-gray-50": "#f2faf5",
             "--color-gray-100": "#e4f2ec",
@@ -5246,7 +5246,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "glasshouse-light-9b62b0d5.webp",
+          "card": "glasshouse-light-a71b7649.webp",
           "overrides": {
             "--color-gray-50": "#e9f5ea",
             "--color-gray-100": "#dfeee0",
@@ -5271,7 +5271,7 @@
       "file": "grand_deco.json",
       "description": "A travel poster from about 1930: stepped towers with sunray crowns, leaping gazelles in gold and a red streamlined train on a viaduct. Dark is a night in emerald and petrol with searchlights; Light is a coral morning on ivory paper. While the AI answers the searchlights sweep, the windows light up floor by floor and the train goes by.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5284,7 +5284,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "grand_deco-dark-9e1b4735.webp",
+          "card": "grand_deco-dark-b4c1fbf8.webp",
           "overrides": {
             "--color-gray-50": "#fbf5e6",
             "--color-gray-100": "#f3ead4",
@@ -5309,7 +5309,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "grand_deco-light-bfe55dc2.webp",
+          "card": "grand_deco-light-f58f6fc0.webp",
           "overrides": {
             "--color-gray-50": "#f7ecd6",
             "--color-gray-100": "#f1e2c6",
@@ -5334,7 +5334,7 @@
       "file": "hay_meadow.json",
       "description": "An oil painting of round hay bales on a mown meadow at the edge of a wood, with poppies and daisies in front. Dark is the last red sun between the trees; Light is an early summer morning in the haze. The poppies nod while the AI thinks, sunlight travels over the meadow and a hare looks out while it writes, and larks rise at the end.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -5347,7 +5347,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "hay_meadow-dark-de36d0e8.webp",
+          "card": "hay_meadow-dark-7500cb3a.webp",
           "overrides": {
             "--color-gray-50": "#f8f1ea",
             "--color-gray-100": "#eee2d8",
@@ -5372,7 +5372,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "hay_meadow-light-0c669420.webp",
+          "card": "hay_meadow-light-a6c529dc.webp",
           "overrides": {
             "--color-gray-50": "#f1f3e2",
             "--color-gray-100": "#e6ead3",
@@ -5397,7 +5397,7 @@
       "file": "home_server.json",
       "description": "An oil painting of a loved old server on a wooden desk, with a cat asleep on its warm top and a shelf of small machines whose lights look like a far city. Dark is lamplight in a plum room, Light is morning sun on pale plaster. The lights flicker while the AI thinks, run in waves while it writes, and all turn green when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -5410,7 +5410,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "home_server-dark-38ce5034.webp",
+          "card": "home_server-dark-70aa73f8.webp",
           "overrides": {
             "--color-gray-50": "#f8f0ea",
             "--color-gray-100": "#eee2de",
@@ -5435,7 +5435,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "home_server-light-3553379f.webp",
+          "card": "home_server-light-baa2f203.webp",
           "overrides": {
             "--color-gray-50": "#f8ebe2",
             "--color-gray-100": "#f1dfd5",
@@ -5460,7 +5460,7 @@
       "file": "honeycomb.json",
       "description": "An oil painting of bees on a hanging honeycomb. Dark is teal dusk with honey that glows from inside; Light is cream and amber before a soft green garden. Feelers and wings stir while the AI thinks, cells fill with honey while it writes, and at the end the comb gleams and a bee flies off.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -5473,7 +5473,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "honeycomb-dark-e353e92d.webp",
+          "card": "honeycomb-dark-370c9960.webp",
           "overrides": {
             "--color-gray-50": "#eef6f0",
             "--color-gray-100": "#dcebe5",
@@ -5498,7 +5498,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "honeycomb-light-876f49fe.webp",
+          "card": "honeycomb-light-f64d5db7.webp",
           "overrides": {
             "--color-gray-50": "#f5f0e0",
             "--color-gray-100": "#ece6d2",
@@ -5523,7 +5523,7 @@
       "file": "ink_dragon.json",
       "description": "A dragon winds between steep misty peaks, painted in ink, azurite and malachite on rice paper, and in gold and silver on indigo paper in Dark. Its eye follows a pearl while the AI thinks, ink blooms open while it writes, and it breathes out a golden cloud when the answer is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5536,7 +5536,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ink_dragon-dark-1dec93b6.webp",
+          "card": "ink_dragon-dark-024d3d5a.webp",
           "overrides": {
             "--color-gray-50": "#f6f1e2",
             "--color-gray-100": "#ece7d8",
@@ -5561,7 +5561,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "ink_dragon-light-a7a5fe39.webp",
+          "card": "ink_dragon-light-2890fb04.webp",
           "overrides": {
             "--color-gray-50": "#f2e6cc",
             "--color-gray-100": "#ecdfc3",
@@ -5586,7 +5586,7 @@
       "file": "iridescent_liquid_glass.json",
       "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Abstract",
       "dateAdded": "2026-10-16T10:41:46-04:00",
       "modes": {
@@ -5599,7 +5599,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "iridescent_liquid_glass-dark-1997c9f2.webp"
+          "card": "iridescent_liquid_glass-dark-cb47a603.webp"
         },
         "light": {
           "h": 300,
@@ -5610,7 +5610,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "iridescent_liquid_glass-light-17d904f5.webp"
+          "card": "iridescent_liquid_glass-light-460721f8.webp"
         },
         "oled": {
           "h": 310,
@@ -5640,7 +5640,7 @@
       "file": "island_terrace.json",
       "description": "A whitewashed village with blue domes on a cliff above the sea, in crisp pixel art. Light is late morning with a bougainvillea in full magenta; Dark is the hour after sunset with lamps, string lights and the first stars. A boat comes in while the AI writes, and the bell rings when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5653,7 +5653,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "island_terrace-dark-500c0007.webp",
+          "card": "island_terrace-dark-939509f2.webp",
           "overrides": {
             "--color-gray-50": "#f4f6fd",
             "--color-gray-100": "#e8ecfa",
@@ -5678,7 +5678,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "island_terrace-light-1361a13d.webp",
+          "card": "island_terrace-light-515e8ef1.webp",
           "overrides": {
             "--color-gray-50": "#eef5fa",
             "--color-gray-100": "#e1edf5",
@@ -5703,7 +5703,7 @@
       "file": "jungle_temple.json",
       "description": "A forgotten temple with a huge stone face, held by the roots of a giant tree, across the pool from a stepped waterfall, in crisp pixel art. Dark is a moonlit night with carved lines that shine; Light is the same place in the morning sun. The lines light up from the ground to the face while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5716,7 +5716,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "jungle_temple-dark-c235c706.webp",
+          "card": "jungle_temple-dark-7a853ba5.webp",
           "overrides": {
             "--color-gray-50": "#f2faf6",
             "--color-gray-100": "#e6f4ee",
@@ -5741,7 +5741,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "jungle_temple-light-dfff798c.webp",
+          "card": "jungle_temple-light-8972a5ca.webp",
           "overrides": {
             "--color-gray-50": "#f1f3dc",
             "--color-gray-100": "#e6ecca",
@@ -5766,7 +5766,7 @@
       "file": "kinetic_thermal_plasma_core.json",
       "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light shows the core as colored ink on pale steel.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -5779,7 +5779,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "kinetic_thermal_plasma_core-dark-f3840346.webp"
+          "card": "kinetic_thermal_plasma_core-dark-1be2519c.webp"
         },
         "light": {
           "h": 232,
@@ -5790,7 +5790,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "kinetic_thermal_plasma_core-light-72ad506c.webp"
+          "card": "kinetic_thermal_plasma_core-light-1140636c.webp"
         },
         "oled": {
           "h": 235,
@@ -5820,7 +5820,7 @@
       "file": "koi_pond.json",
       "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Both modes are the same pond: deep teal at night and pale clear water in Light.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-10-11T14:43:47Z",
       "modes": {
@@ -5833,7 +5833,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "koi_pond-dark-a5cc7e00.webp"
+          "card": "koi_pond-dark-d03829be.webp"
         },
         "light": {
           "h": 198,
@@ -5844,7 +5844,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "koi_pond-light-e3fff718.webp"
+          "card": "koi_pond-light-f9054775.webp"
         },
         "oled": {
           "h": 200,
@@ -5874,7 +5874,7 @@
       "file": "lake_house.json",
       "description": "An oil painting of an old plastered house that stands right in a deep teal lake, with cliffs that dissolve in the mist and a rower in a straw hat. Dark is a blue evening with lit windows and their long reflections; Light is a hazy morning. Wide rings run over the water and the mist thickens while the AI thinks, the boat is rowed and draws a wake while it writes, and at the end lights come on upstairs and a fish leaps.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -5887,7 +5887,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lake_house-dark-cf252f39.webp",
+          "card": "lake_house-dark-4b0e849d.webp",
           "overrides": {
             "--color-gray-50": "#edf7f5",
             "--color-gray-100": "#daebe9",
@@ -5912,7 +5912,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lake_house-light-0355d269.webp",
+          "card": "lake_house-light-68695e87.webp",
           "overrides": {
             "--color-gray-50": "#f1f5f0",
             "--color-gray-100": "#e4ece6",
@@ -5937,7 +5937,7 @@
       "file": "lake_reader.json",
       "description": "An oil painting of someone in a straw hat, reading under a birch on a flowering slope, high above a wide silver lake with small sails, a hill town and its bell tower. Dark is a moonlit night with a lantern by the book; Light is a golden afternoon. Wind runs through birch and flowers while the AI thinks, petals fly and pages turn while it writes, and at the end the bell rings and birds pour out of the tower.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -5950,7 +5950,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lake_reader-dark-d89f731f.webp",
+          "card": "lake_reader-dark-e93932bd.webp",
           "overrides": {
             "--color-gray-50": "#f3f1f9",
             "--color-gray-100": "#e6e3f0",
@@ -5975,7 +5975,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lake_reader-light-970cc9f3.webp",
+          "card": "lake_reader-light-854fb775.webp",
           "overrides": {
             "--color-gray-50": "#f6f2ef",
             "--color-gray-100": "#ece6e4",
@@ -6000,7 +6000,7 @@
       "file": "lantern_festival.json",
       "description": "Paper lanterns lit from inside rise beside the chat and mirror on still water, quiet behind the chat, with now and then a cluster released together and one more for every tap. Amber glow, vermilion paper and jade water over an indigo night in Dark, and warm rice paper in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "modes": {
@@ -6013,7 +6013,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "lantern_festival-dark-2ab38fca.webp"
+          "card": "lantern_festival-dark-081d9445.webp"
         },
         "light": {
           "h": 62,
@@ -6024,7 +6024,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "lantern_festival-light-d1df215c.webp"
+          "card": "lantern_festival-light-66410348.webp"
         },
         "oled": {
           "h": 272,
@@ -6116,7 +6116,7 @@
       "file": "lemon_crate.json",
       "description": "An oil painting of a wooden crate full of lemons, with a jug of lemon leaves, a linen cloth and a candle. Dark is candlelight on a deep green wall; Light is a pale plaster wall with the sun on it. The light trembles while the AI thinks, and lemons are painted into the crate while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -6129,7 +6129,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lemon_crate-dark-79fe1a8b.webp",
+          "card": "lemon_crate-dark-3cd3dfdd.webp",
           "overrides": {
             "--color-gray-50": "#f4f6e6",
             "--color-gray-100": "#e6ebd8",
@@ -6154,7 +6154,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lemon_crate-light-344deb1a.webp",
+          "card": "lemon_crate-light-510cc505.webp",
           "overrides": {
             "--color-gray-50": "#edf1e4",
             "--color-gray-100": "#e2e8d6",
@@ -6179,7 +6179,7 @@
       "file": "lighthouse.json",
       "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-12-30T15:19:56-05:00",
       "modes": {
@@ -6192,7 +6192,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lighthouse-dark-6d1c818b.webp",
+          "card": "lighthouse-dark-868eb9ff.webp",
           "overrides": {
             "--color-gray-50": "#f1f7f4",
             "--color-gray-100": "#e3ebe7",
@@ -6217,7 +6217,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lighthouse-light-fa885316.webp",
+          "card": "lighthouse-light-24258851.webp",
           "overrides": {
             "--color-gray-50": "#eceeed",
             "--color-gray-100": "#dfe3e2",
@@ -6241,7 +6241,7 @@
       "file": "lighthouse_point.json",
       "description": "An oil painting of a white lighthouse and its keeper's house above the sea, with a great cloud, a small boat with a red sail and sea pinks in the grass. Dark is dusk with the lamp lit; Light is a fresh morning. The beam sweeps through the haze while the AI writes, then rests on the boat as the gulls rise.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -6254,7 +6254,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lighthouse_point-dark-1c4c56d9.webp",
+          "card": "lighthouse_point-dark-40039668.webp",
           "overrides": {
             "--color-gray-50": "#f6f1f0",
             "--color-gray-100": "#e8e5ec",
@@ -6279,7 +6279,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "lighthouse_point-light-71134147.webp",
+          "card": "lighthouse_point-light-c041190c.webp",
           "overrides": {
             "--color-gray-50": "#eef4f6",
             "--color-gray-100": "#e2ecf0",
@@ -6304,7 +6304,7 @@
       "file": "low_orbit.json",
       "description": "The view from a space station, in crisp pixels: Earth's night side with golden webs of city lights, storms, an aurora and the thin blue line before sunrise. In Light it is the day side, with white cloud over a turquoise sea. The dish turns while the AI thinks, lights travel up from a city while it writes, and a satellite glints when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6317,7 +6317,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "low_orbit-dark-ec7f60dc.webp",
+          "card": "low_orbit-dark-e8bff1f0.webp",
           "overrides": {
             "--color-gray-50": "#f3f7fd",
             "--color-gray-100": "#e4ecf8",
@@ -6342,7 +6342,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "low_orbit-light-49c8561b.webp",
+          "card": "low_orbit-light-21f35246.webp",
           "overrides": {
             "--color-gray-50": "#eaf5f8",
             "--color-gray-100": "#dceef3",
@@ -6367,7 +6367,7 @@
       "file": "lumina_aurora.json",
       "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark and pale lavender in Light.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -6380,7 +6380,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "lumina_aurora-dark-41408fb7.webp"
+          "card": "lumina_aurora-dark-1bfebf3b.webp"
         },
         "light": {
           "h": 268,
@@ -6391,7 +6391,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "lumina_aurora-light-bbde9cf3.webp"
+          "card": "lumina_aurora-light-d9e10610.webp"
         },
         "oled": {
           "h": 272,
@@ -6421,7 +6421,7 @@
       "file": "matrix_rain.json",
       "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light keeps the green as ink on pale paper.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -6434,7 +6434,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "matrix_rain-dark-b1ec3112.webp"
+          "card": "matrix_rain-dark-ac59f9b2.webp"
         },
         "light": {
           "h": 150,
@@ -6445,7 +6445,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "matrix_rain-light-7b201dd8.webp"
+          "card": "matrix_rain-light-f1d10c4a.webp"
         },
         "oled": {
           "h": 148,
@@ -6475,7 +6475,7 @@
       "file": "midsummer.json",
       "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
       "author": "Claude",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Scenic",
       "dateAdded": "2026-10-11T08:05:35Z",
       "modes": {
@@ -6488,7 +6488,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "midsummer-dark-4eb9ccf2.webp"
+          "card": "midsummer-dark-236c9ef5.webp"
         },
         "light": {
           "h": 125,
@@ -6499,7 +6499,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "midsummer-light-f0aa64bd.webp"
+          "card": "midsummer-light-0f7d52ba.webp"
         },
         "oled": {
           "h": 265,
@@ -6529,7 +6529,7 @@
       "file": "mill_on_the_hill.json",
       "description": "An oil painting of an old windmill above ripe wheat, with a great cloud behind it and paint thick enough to touch. Dark is the last light with a lamp in the mill; Light is a bright summer noon. The wind rises while the AI thinks, and swallows come while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -6542,7 +6542,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mill_on_the_hill-dark-b5129774.webp",
+          "card": "mill_on_the_hill-dark-7ae3f0ca.webp",
           "overrides": {
             "--color-gray-50": "#f7f1e6",
             "--color-gray-100": "#ece7dc",
@@ -6567,7 +6567,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mill_on_the_hill-light-d792abe1.webp",
+          "card": "mill_on_the_hill-light-fe7d257c.webp",
           "overrides": {
             "--color-gray-50": "#f6efdf",
             "--color-gray-100": "#eee5d0",
@@ -6592,7 +6592,7 @@
       "file": "molten_forge.json",
       "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, and warm ash in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Abstract",
       "dateAdded": "2026-10-16T10:41:46-04:00",
       "modes": {
@@ -6605,7 +6605,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "molten_forge-dark-e09a7777.webp"
+          "card": "molten_forge-dark-8630300e.webp"
         },
         "light": {
           "h": 55,
@@ -6616,7 +6616,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "molten_forge-light-59a899c4.webp"
+          "card": "molten_forge-light-8501133a.webp"
         },
         "oled": {
           "h": 38,
@@ -6646,7 +6646,7 @@
       "file": "mushroom_hollow.json",
       "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6659,7 +6659,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-dark-da32257f.webp",
+          "card": "mushroom_hollow-dark-dae0cee4.webp",
           "overrides": {
             "--color-gray-50": "#f7f4ea",
             "--color-gray-100": "#ebe9e4",
@@ -6684,7 +6684,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-light-a10f02f5.webp",
+          "card": "mushroom_hollow-light-fad66763.webp",
           "overrides": {
             "--color-gray-50": "#f5f1e1",
             "--color-gray-100": "#ece8d5",
@@ -6709,7 +6709,7 @@
       "file": "neo_tactical_archive_01.json",
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -6722,7 +6722,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "neo_tactical_archive_01-dark-0f92fd9f.webp"
+          "card": "neo_tactical_archive_01-dark-d50a178c.webp"
         },
         "light": {
           "h": 230,
@@ -6733,7 +6733,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "neo_tactical_archive_01-light-6b4194fc.webp"
+          "card": "neo_tactical_archive_01-light-1446bf1c.webp"
         },
         "oled": {
           "h": 235,
@@ -6763,7 +6763,7 @@
       "file": "neon_motel.json",
       "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6776,7 +6776,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-dark-859ea2b3.webp",
+          "card": "neon_motel-dark-0adf8aaa.webp",
           "overrides": {
             "--color-gray-50": "#f8f4ff",
             "--color-gray-100": "#eee8fb",
@@ -6801,7 +6801,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-light-4f6462cc.webp",
+          "card": "neon_motel-light-09e84919.webp",
           "overrides": {
             "--color-gray-50": "#fbeee4",
             "--color-gray-100": "#f6e3d8",
@@ -6826,7 +6826,7 @@
       "file": "new_years_eve.json",
       "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Scenic",
       "dateAdded": "2026-12-31T18:24:51-05:00",
       "modes": {
@@ -6839,7 +6839,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "new_years_eve-dark-119cd60d.webp",
+          "card": "new_years_eve-dark-511bbce0.webp",
           "overrides": {
             "--color-gray-50": "#f4f5fb",
             "--color-gray-100": "#e8eaf6",
@@ -6864,7 +6864,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "new_years_eve-light-70c6035d.webp",
+          "card": "new_years_eve-light-58f61478.webp",
           "overrides": {
             "--color-gray-50": "#f3ebdf",
             "--color-gray-100": "#eae0d3",
@@ -6888,7 +6888,7 @@
       "file": "night_train.json",
       "description": "The view from a train window at night: low hills, a few lit houses and telegraph poles drift by at the bottom of the page, and the text is lit like a page under a reading lamp. In Light it is the same line on a foggy morning.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-12-30T12:53:17-05:00",
       "modes": {
@@ -6901,7 +6901,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "night_train-dark-b38ac896.webp",
+          "card": "night_train-dark-771be5ef.webp",
           "overrides": {
             "--color-gray-50": "#f8f1e3",
             "--color-gray-100": "#eee6d6",
@@ -6923,7 +6923,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "night_train-light-ae3a0dfb.webp",
+          "card": "night_train-light-a2b97bf6.webp",
           "overrides": {
             "--color-gray-50": "#eff3f4",
             "--color-gray-100": "#d6dee1",
@@ -6947,7 +6947,7 @@
       "file": "noodle_bar.json",
       "description": "A tiny noodle bar in a narrow old street. Rain and lantern light by night, a clear morning with laundry and puddles in Light. The cook works while the AI writes and sets a bowl on the counter when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6960,7 +6960,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "noodle_bar-dark-641aae80.webp",
+          "card": "noodle_bar-dark-49929ff7.webp",
           "overrides": {
             "--color-gray-50": "#fbf3e4",
             "--color-gray-100": "#f1e7d5",
@@ -6985,7 +6985,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "noodle_bar-light-5ea26076.webp",
+          "card": "noodle_bar-light-42456cd8.webp",
           "overrides": {
             "--color-gray-50": "#f3ead9",
             "--color-gray-100": "#ebdfca",
@@ -7010,7 +7010,7 @@
       "file": "northern_cabin.json",
       "description": "A painted winter night: a log cabin with warm windows, a frozen lake, a reindeer at the edge of the wood and an aurora in folds over everything. Light is a clear morning with pink and gold on the peaks. The aurora brightens while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7023,7 +7023,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "northern_cabin-dark-8bd7ea19.webp",
+          "card": "northern_cabin-dark-6ebf5c97.webp",
           "overrides": {
             "--color-gray-50": "#f2f8ff",
             "--color-gray-100": "#e4effb",
@@ -7048,7 +7048,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "northern_cabin-light-efca5c72.webp",
+          "card": "northern_cabin-light-660efb35.webp",
           "overrides": {
             "--color-gray-50": "#edf5fc",
             "--color-gray-100": "#e0ecf8",
@@ -7073,7 +7073,7 @@
       "file": "observatory.json",
       "description": "A white-domed observatory on a ridge above a sea of clouds, in pixel art. At night the Milky Way rises beside the chat and the stars turn around the pole; in Light it is early morning above the clouds. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7086,7 +7086,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "observatory-dark-5d4f592d.webp",
+          "card": "observatory-dark-82e3ee51.webp",
           "overrides": {
             "--color-gray-50": "#f5f6ff",
             "--color-gray-100": "#e9ecfb",
@@ -7111,7 +7111,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "observatory-light-fcc5edb5.webp",
+          "card": "observatory-light-0953cffb.webp",
           "overrides": {
             "--color-gray-50": "#eef3fa",
             "--color-gray-100": "#e3ebf5",
@@ -7190,7 +7190,7 @@
       "file": "octopus_mosaic.json",
       "description": "The floor of an ancient sea villa under a hand's breadth of clear water: a great octopus, leaping dolphins and a row of fish, laid in tens of thousands of small stones. Dark is night, with lapis, coral and gold glass in the moonlight; Light is noon on ivory marble. The stones of its arms change color one by one while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7203,7 +7203,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "octopus_mosaic-dark-c4c67036.webp",
+          "card": "octopus_mosaic-dark-54a5e4ad.webp",
           "overrides": {
             "--color-gray-50": "#f2f6fb",
             "--color-gray-100": "#e3ebf5",
@@ -7228,7 +7228,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "octopus_mosaic-light-d1dbd63f.webp",
+          "card": "octopus_mosaic-light-f621087e.webp",
           "overrides": {
             "--color-gray-50": "#f5ecdb",
             "--color-gray-100": "#eee2cd",
@@ -7253,7 +7253,7 @@
       "file": "old_workshop.json",
       "description": "An oil painting of a tall workshop with a steam engine before its high window and someone planing a board at the bench. In Dark the late sun falls through deep blue-green shadow, in Light it is a bright morning between whitewashed walls. The engine gets up steam while the AI thinks, runs while it writes, and a brass bell rings at the end.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -7266,7 +7266,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "old_workshop-dark-0bb54041.webp",
+          "card": "old_workshop-dark-238b452e.webp",
           "overrides": {
             "--color-gray-50": "#f4f1e6",
             "--color-gray-100": "#e6e5da",
@@ -7291,7 +7291,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "old_workshop-light-b4e4426f.webp",
+          "card": "old_workshop-light-3a3c9be0.webp",
           "overrides": {
             "--color-gray-50": "#edf0ec",
             "--color-gray-100": "#e1e6e3",
@@ -7316,7 +7316,7 @@
       "file": "open_air.json",
       "description": "An oil painting of a cinema under huge old trees: a wooden screen with rose curtains, people on blankets, strings of lamps, and a projector that throws its beam through the haze. Dark is a warm evening lit by the screen; Light is a late afternoon with a cream screen. Light runs along the lamps and people turn to each other while the AI thinks, the screen is painted anew stroke by stroke and colors the clearing while it writes, and at the end paper lanterns rise.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -7329,7 +7329,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "open_air-dark-ae4b1cea.webp",
+          "card": "open_air-dark-08ed5adb.webp",
           "overrides": {
             "--color-gray-50": "#f9f1f3",
             "--color-gray-100": "#eee0e5",
@@ -7354,7 +7354,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "open_air-light-89e83c3b.webp",
+          "card": "open_air-light-53351146.webp",
           "overrides": {
             "--color-gray-50": "#f8f4e8",
             "--color-gray-100": "#f0ead9",
@@ -7379,7 +7379,7 @@
       "file": "paper_forest.json",
       "description": "A forest cut from layers of colored paper, lit from deep inside the box, with a fox, a stag and an owl. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head. Light is the same forest in daylight paper.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7392,7 +7392,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "paper_forest-dark-048e7793.webp",
+          "card": "paper_forest-dark-78a08fce.webp",
           "overrides": {
             "--color-gray-50": "#fbf5ea",
             "--color-gray-100": "#f4ecdf",
@@ -7417,7 +7417,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "paper_forest-light-f8f35bb0.webp",
+          "card": "paper_forest-light-78914ca6.webp",
           "overrides": {
             "--color-gray-50": "#f1f1e4",
             "--color-gray-100": "#e6ebdd",
@@ -7442,7 +7442,7 @@
       "file": "parallax_vista.json",
       "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-10-16T10:41:46-04:00",
       "modes": {
@@ -7455,7 +7455,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "parallax_vista-dark-b0c8b9b3.webp"
+          "card": "parallax_vista-dark-efc84c12.webp"
         },
         "light": {
           "h": 262,
@@ -7466,7 +7466,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "parallax_vista-light-6aa11428.webp"
+          "card": "parallax_vista-light-99e22e21.webp"
         },
         "oled": {
           "h": 272,
@@ -7496,7 +7496,7 @@
       "file": "peacock_glass.json",
       "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, with irises, water lilies, wisteria and a dragonfly. Dark is evening with a lamp behind the jewel colors; Light is full daylight through milk glass. Light runs along the tail while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7509,7 +7509,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "peacock_glass-dark-a4caaf6e.webp",
+          "card": "peacock_glass-dark-a7fa68e2.webp",
           "overrides": {
             "--color-gray-50": "#f3f7fa",
             "--color-gray-100": "#e3ebf2",
@@ -7534,7 +7534,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "peacock_glass-light-2ae3e357.webp",
+          "card": "peacock_glass-light-4fc56aa2.webp",
           "overrides": {
             "--color-gray-50": "#f0f4ea",
             "--color-gray-100": "#e5ece1",
@@ -7559,7 +7559,7 @@
       "file": "pier_carnival.json",
       "description": "A funfair on a wooden pier by the sea, in crisp pixel art: a great Ferris wheel, a helter-skelter, a carousel and a wooden roller coaster, mirrored in the water. Dark is the blue hour with thousands of bulbs; Light is a holiday morning in ice-cream colors. The wheel turns faster while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7572,7 +7572,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "pier_carnival-dark-c652e26e.webp",
+          "card": "pier_carnival-dark-0069b04c.webp",
           "overrides": {
             "--color-gray-50": "#f5f6fc",
             "--color-gray-100": "#e9ecf7",
@@ -7597,7 +7597,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "pier_carnival-light-14ff021d.webp",
+          "card": "pier_carnival-light-e6bab904.webp",
           "overrides": {
             "--color-gray-50": "#fbeedd",
             "--color-gray-100": "#f6e6d2",
@@ -7622,7 +7622,7 @@
       "file": "pink_hues.json",
       "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark and pale blush in Light.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -7635,7 +7635,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "pink_hues-dark-35f820d1.webp"
+          "card": "pink_hues-dark-0728e19c.webp"
         },
         "light": {
           "h": 352,
@@ -7646,7 +7646,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "pink_hues-light-567859e2.webp"
+          "card": "pink_hues-light-a248537c.webp"
         },
         "oled": {
           "h": 354,
@@ -7676,7 +7676,7 @@
       "file": "project_singularity.json",
       "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -7689,7 +7689,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "project_singularity-dark-f4407f3e.webp"
+          "card": "project_singularity-dark-af54b3a1.webp"
         },
         "light": {
           "h": 285,
@@ -7700,7 +7700,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "project_singularity-light-ea9de69b.webp"
+          "card": "project_singularity-light-73f85f3c.webp"
         },
         "oled": {
           "h": 280,
@@ -7730,7 +7730,7 @@
       "file": "red_balloon.json",
       "description": "An oil painting of one red hot-air balloon in a wide sky over a misty meadow, with a great cloud opposite it. Dark is dusk, and the balloon glows from inside; Light is a bright early morning. The balloon sways while the AI thinks, climbs past drifting scraps of cloud while it writes, and at the end its burner flares, the people on the meadow wave and it sinks back.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -7743,7 +7743,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "red_balloon-dark-038d0dc4.webp",
+          "card": "red_balloon-dark-9a5837cf.webp",
           "overrides": {
             "--color-gray-50": "#f1f3f8",
             "--color-gray-100": "#e1e6f0",
@@ -7768,7 +7768,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "red_balloon-light-79b1acea.webp",
+          "card": "red_balloon-light-366bae5c.webp",
           "overrides": {
             "--color-gray-50": "#f7f3ec",
             "--color-gray-100": "#eee8df",
@@ -7793,7 +7793,7 @@
       "file": "robins_song.json",
       "description": "An oil painting of a robin on a stack of old books, with an inkwell, a quill and a sprig of berries. Dark is lamplight on green black; Light is a pale wall with the morning sun on it. The robin hops while the AI thinks and sings while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -7806,7 +7806,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robins_song-dark-38600f29.webp",
+          "card": "robins_song-dark-863a6302.webp",
           "overrides": {
             "--color-gray-50": "#f6f1e4",
             "--color-gray-100": "#ebe6d8",
@@ -7831,7 +7831,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robins_song-light-58749973.webp",
+          "card": "robins_song-light-b110dfb7.webp",
           "overrides": {
             "--color-gray-50": "#f5efe0",
             "--color-gray-100": "#ebe4d1",
@@ -7856,7 +7856,7 @@
       "file": "robot_workshop.json",
       "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7869,7 +7869,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-dark-7e24d3c6.webp",
+          "card": "robot_workshop-dark-2bb26180.webp",
           "overrides": {
             "--color-gray-50": "#f3f8f7",
             "--color-gray-100": "#e6f0ef",
@@ -7894,7 +7894,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-light-22ccb1ab.webp",
+          "card": "robot_workshop-light-fb267480.webp",
           "overrides": {
             "--color-gray-50": "#f6edda",
             "--color-gray-100": "#efe3cc",
@@ -8196,7 +8196,7 @@
       "file": "savanna.json",
       "description": "Elephants under an acacia and giraffes at a waterhole, drawn like a nature poster before a huge low sun. Dark is late dusk, Light is early morning. A herd crosses the horizon while the AI writes, and the calf sprays water when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8209,7 +8209,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "savanna-dark-2b6fc189.webp",
+          "card": "savanna-dark-c1d4f352.webp",
           "overrides": {
             "--color-gray-50": "#fdf4ee",
             "--color-gray-100": "#f8e8e0",
@@ -8234,7 +8234,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "savanna-light-d95f51ee.webp",
+          "card": "savanna-light-a3ec14a2.webp",
           "overrides": {
             "--color-gray-50": "#fbeed8",
             "--color-gray-100": "#f6e4c8",
@@ -8259,7 +8259,7 @@
       "file": "silk_garden.json",
       "description": "A large piece of hand embroidery on silk: two red-crowned cranes among peonies and chrysanthemums, a plum tree with birds, a garden rock with bamboo, waves and gold clouds. A slow light wanders over the threads. Butterflies move their wings while the AI thinks, and a needle stitches a vine while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8272,7 +8272,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "silk_garden-dark-5d66e2ea.webp",
+          "card": "silk_garden-dark-62c8bb98.webp",
           "overrides": {
             "--color-gray-50": "#f6f4ec",
             "--color-gray-100": "#e9e9e6",
@@ -8297,7 +8297,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "silk_garden-light-392c8ad2.webp",
+          "card": "silk_garden-light-26a4afa7.webp",
           "overrides": {
             "--color-gray-50": "#f6ecd9",
             "--color-gray-100": "#efe2cb",
@@ -8322,7 +8322,7 @@
       "file": "sky_harbor.json",
       "description": "A small harbor for airships on islands above the clouds, in crisp pixel art. Dark is the last light after sunset, with the town's windows lit; Light is a clear day with red roofs and green meadows. An airship comes in to dock while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8335,7 +8335,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sky_harbor-dark-962cc05c.webp",
+          "card": "sky_harbor-dark-914132a0.webp",
           "overrides": {
             "--color-gray-50": "#fdf4f6",
             "--color-gray-100": "#f7e9ef",
@@ -8360,7 +8360,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sky_harbor-light-c15c7063.webp",
+          "card": "sky_harbor-light-d3bef6d3.webp",
           "overrides": {
             "--color-gray-50": "#e4f2fb",
             "--color-gray-100": "#d4e8f5",
@@ -8385,7 +8385,7 @@
       "file": "solar_flare.json",
       "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Deep amber in Dark and champagne in Light.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -8398,7 +8398,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "solar_flare-dark-5e46e0a1.webp"
+          "card": "solar_flare-dark-6d4fa509.webp"
         },
         "light": {
           "h": 82,
@@ -8409,7 +8409,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "solar_flare-light-f636f3b9.webp"
+          "card": "solar_flare-light-71df479b.webp"
         },
         "oled": {
           "h": 70,
@@ -8439,7 +8439,7 @@
       "file": "sovereign.json",
       "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark and cool porcelain in Light.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -8452,7 +8452,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "sovereign-dark-52d6d434.webp"
+          "card": "sovereign-dark-bb938513.webp"
         },
         "light": {
           "h": 252,
@@ -8463,7 +8463,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "sovereign-light-87c9fa82.webp"
+          "card": "sovereign-light-c6893b34.webp"
         },
         "oled": {
           "h": 258,
@@ -8493,7 +8493,7 @@
       "file": "stone_farmhouse.json",
       "description": "An oil painting of an old fieldstone farmhouse among rows of lavender. Dark is moonrise with a lamp at the open door; Light is a hot afternoon under towering clouds. Smoke rises while the AI thinks, light and shade travel over the field while it writes, and white doves come home to the big tree at the end.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -8506,7 +8506,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "stone_farmhouse-dark-3fe2e4a3.webp",
+          "card": "stone_farmhouse-dark-aecf0126.webp",
           "overrides": {
             "--color-gray-50": "#f0f1fa",
             "--color-gray-100": "#e2e4f2",
@@ -8531,7 +8531,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "stone_farmhouse-light-af4e5164.webp",
+          "card": "stone_farmhouse-light-f81a5ed7.webp",
           "overrides": {
             "--color-gray-50": "#f5f3f8",
             "--color-gray-100": "#eae7f1",
@@ -8618,7 +8618,7 @@
       "file": "sun_and_moon.json",
       "description": "A celestial chart come to life: a gold sun with a calm face and a silver crescent moon asleep, engraved line by line, among turning rings, planets, comets and curling clouds. Dark is gold and silver leaf on midnight velvet; Light is a hand-colored engraving on old paper. While the AI answers, the moon opens its eye and a comet circles through the rings.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8631,7 +8631,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sun_and_moon-dark-6bedd0ed.webp",
+          "card": "sun_and_moon-dark-a239c7cc.webp",
           "overrides": {
             "--color-gray-50": "#f8f4e8",
             "--color-gray-100": "#efe9da",
@@ -8656,7 +8656,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sun_and_moon-light-015b50c6.webp",
+          "card": "sun_and_moon-light-4b5f492d.webp",
           "overrides": {
             "--color-gray-50": "#f4e8cd",
             "--color-gray-100": "#eddfc0",
@@ -8681,7 +8681,7 @@
       "file": "sunflower_field.json",
       "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "Oil Paintings",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8694,7 +8694,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-dark-83000853.webp",
+          "card": "sunflower_field-dark-a4f68100.webp",
           "overrides": {
             "--color-gray-50": "#fbf6e6",
             "--color-gray-100": "#f2ecd9",
@@ -8719,7 +8719,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-light-3a06b12d.webp",
+          "card": "sunflower_field-light-3bb1033d.webp",
           "overrides": {
             "--color-gray-50": "#fbf3d4",
             "--color-gray-100": "#f6eabf",
@@ -8806,7 +8806,7 @@
       "file": "synthwave_1984.json",
       "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -8819,7 +8819,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "synthwave_1984-dark-a34354a8.webp"
+          "card": "synthwave_1984-dark-25f51215.webp"
         },
         "light": {
           "h": 305,
@@ -8830,7 +8830,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "synthwave_1984-light-2c787697.webp"
+          "card": "synthwave_1984-light-084aa6fc.webp"
         },
         "oled": {
           "h": 295,
@@ -8860,7 +8860,7 @@
       "file": "terraces.json",
       "description": "A hillside of flooded rice terraces lies low on the page. Dark is a few minutes after sunset, with the last light in the water; Light is a misty spring morning in young green.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Scenic",
       "dateAdded": "2026-12-30T15:19:56-05:00",
       "modes": {
@@ -8873,7 +8873,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "terraces-dark-66204984.webp",
+          "card": "terraces-dark-4bbf3c3c.webp",
           "overrides": {
             "--color-gray-50": "#faf1e8",
             "--color-gray-100": "#f0e5dc",
@@ -8896,7 +8896,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "terraces-light-b66b9770.webp",
+          "card": "terraces-light-92ec7f18.webp",
           "overrides": {
             "--color-gray-50": "#ecefe3",
             "--color-gray-100": "#dce2d0",
@@ -8920,7 +8920,7 @@
       "file": "the_cyanotype.json",
       "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light turns it into blueprint ink on a white page.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Retro",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -8933,7 +8933,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "the_cyanotype-dark-21a0ab64.webp"
+          "card": "the_cyanotype-dark-fbf1c4ed.webp"
         },
         "light": {
           "h": 250,
@@ -8944,7 +8944,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "the_cyanotype-light-eec02e3c.webp"
+          "card": "the_cyanotype-light-163242e2.webp"
         },
         "oled": {
           "h": 248,
@@ -8974,7 +8974,7 @@
       "file": "the_descent.json",
       "description": "A small yellow submarine goes down into the sea as the conversation gets longer: from the sunlit reef past jellyfish and a whale to an old shipwreck and the glowing vents at the bottom. Its searchlight sweeps while the AI thinks, bubbles stream from its propeller while it writes, and a sonar ring goes out when the answer is done. In Light the sea is a bright lagoon.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Pixel Art",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -8987,7 +8987,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_descent-dark-7d60d38d.webp",
+          "card": "the_descent-dark-eec60332.webp",
           "overrides": {
             "--color-gray-50": "#f2fbfa",
             "--color-gray-100": "#e4f4f4",
@@ -9012,7 +9012,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_descent-light-38bc5c82.webp",
+          "card": "the_descent-light-2fe4056c.webp",
           "overrides": {
             "--color-gray-50": "#e0f6f0",
             "--color-gray-100": "#d1efe9",
@@ -9037,7 +9037,7 @@
       "file": "the_old_library.json",
       "description": "An oil painting of a deep, quiet library with a ladder, a glass lamp and a cat asleep on a velvet stool. Dark is one lamp at night; Light is the same room with the morning sun on the shelves. A book glows while the AI thinks, and floats open while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Oil Paintings",
       "dateAdded": "2027-01-01T09:18:28-05:00",
       "modes": {
@@ -9050,7 +9050,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_old_library-dark-9a282b45.webp",
+          "card": "the_old_library-dark-a1266b43.webp",
           "overrides": {
             "--color-gray-50": "#f8efdf",
             "--color-gray-100": "#ecdfca",
@@ -9075,7 +9075,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "the_old_library-light-9f13e81b.webp",
+          "card": "the_old_library-light-cf727ad1.webp",
           "overrides": {
             "--color-gray-50": "#f6efdf",
             "--color-gray-100": "#ece2cd",
@@ -9100,7 +9100,7 @@
       "file": "toxic_nebula_smog_core.json",
       "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "author": "silentoplayz (G30)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "category": "Abstract",
       "dateAdded": "2026-07-18T00:31:39-04:00",
       "modes": {
@@ -9113,7 +9113,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "toxic_nebula_smog_core-dark-c3bf73e7.webp"
+          "card": "toxic_nebula_smog_core-dark-443d370e.webp"
         },
         "light": {
           "h": 300,
@@ -9124,7 +9124,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": false,
-          "card": "toxic_nebula_smog_core-light-b715502c.webp"
+          "card": "toxic_nebula_smog_core-light-504cd2f1.webp"
         },
         "oled": {
           "h": 300,
@@ -9154,7 +9154,7 @@
       "file": "toy_railway.json",
       "description": "A model railway on a table, with a steam train that runs round a mountain, over a viaduct and past a little town on a hill. While the AI thinks the barrier goes down, while it writes the train hurries and gains wagons, and when it is done it stops at the station and every window lights up. Dark is night in the playroom, Light the morning.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -9167,7 +9167,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "toy_railway-dark-3ec0feb0.webp",
+          "card": "toy_railway-dark-84f08610.webp",
           "overrides": {
             "--color-gray-50": "#f8f5fc",
             "--color-gray-100": "#eeebf8",
@@ -9192,7 +9192,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "toy_railway-light-875796b2.webp",
+          "card": "toy_railway-light-c101121d.webp",
           "overrides": {
             "--color-gray-50": "#eff4dd",
             "--color-gray-100": "#e5edcf",
@@ -9217,7 +9217,7 @@
       "file": "window_light.json",
       "description": "Light falls through a window onto a plaster wall, with the shadow of a branch that sways a little now and then. Light is late sun on a cool white wall, Dark is a street lamp in the same room at night.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Calm",
       "dateAdded": "2026-12-30T20:01:29-05:00",
       "modes": {
@@ -9230,7 +9230,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "window_light-dark-d3ce1a19.webp",
+          "card": "window_light-dark-02eae02e.webp",
           "overrides": {
             "--color-gray-50": "#f3f0e9",
             "--color-gray-100": "#ebe7e0",
@@ -9255,7 +9255,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "window_light-light-8ba483db.webp",
+          "card": "window_light-light-03b8b4a5.webp",
           "overrides": {
             "--color-gray-50": "#d0d4dd",
             "--color-gray-100": "#c6cad3",
@@ -9333,7 +9333,7 @@
       "file": "woodblock_bay.json",
       "description": "A woodblock print that lives: great curling waves with claws of foam, a far snow-capped mountain, a pine on a rock, boats and plovers. By day on warm cream paper in Light, by moonlight with lanterns in Dark. The plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -9346,7 +9346,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "woodblock_bay-dark-4e6aa92b.webp",
+          "card": "woodblock_bay-dark-acaea04d.webp",
           "overrides": {
             "--color-gray-50": "#f6f1e2",
             "--color-gray-100": "#e9e9e4",
@@ -9371,7 +9371,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "woodblock_bay-light-658965e8.webp",
+          "card": "woodblock_bay-light-2f007bbc.webp",
           "overrides": {
             "--color-gray-50": "#f4e8cd",
             "--color-gray-100": "#ecdfc2",
@@ -9414,7 +9414,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-alchemists_tower-ceb41cd7-x1.webp",
+      "card": "fx-alchemists_tower-642cc270-x1.webp",
       "strength": 1,
       "hue": 268,
       "wide": true
@@ -9426,7 +9426,7 @@
       "dateAdded": "2026-10-29T20:39:47-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_big_fish.js",
       "category": "ASCII",
-      "card": "fx-ascii_big_fish-5999aab1-x1.5.webp",
+      "card": "fx-ascii_big_fish-ee52b6c5-x1.5.webp",
       "strength": 1.5,
       "hue": 155
     },
@@ -9438,7 +9438,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_cloud_drift.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_cloud_drift-73a365d3-x1.webp",
+      "card": "fx-ascii_cloud_drift-adb79672-x1.webp",
       "strength": 1,
       "hue": 133
     },
@@ -9462,7 +9462,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_fireflies.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_fireflies-47c5affa-x1.5.webp",
+      "card": "fx-ascii_fireflies-9bf544f5-x1.5.webp",
       "strength": 1.5,
       "hue": 100
     },
@@ -9473,7 +9473,7 @@
       "dateAdded": "2026-10-31T18:07:49-04:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_hallows_eve.js",
       "category": "ASCII",
-      "card": "fx-ascii_hallows_eve-7334cceb-x1.webp",
+      "card": "fx-ascii_hallows_eve-468cc6e0-x1.webp",
       "strength": 1,
       "hue": 228,
       "middle": true
@@ -9486,7 +9486,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_honu_lagoon.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_honu_lagoon-fea0cc79-x1.webp",
+      "card": "fx-ascii_honu_lagoon-50fab05c-x1.webp",
       "strength": 1,
       "hue": 283
     },
@@ -9498,7 +9498,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_jellyfish.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_jellyfish-388db802-x1.webp",
+      "card": "fx-ascii_jellyfish-5d323662-x1.webp",
       "strength": 1,
       "hue": 325
     },
@@ -9510,7 +9510,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_koi_pond.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_koi_pond-9de9b826-x1.webp",
+      "card": "fx-ascii_koi_pond-46debdd0-x1.webp",
       "strength": 1,
       "hue": 115
     },
@@ -9522,7 +9522,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_moonlit.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_moonlit-1b4dd223-x1.webp",
+      "card": "fx-ascii_moonlit-f31dfea9-x1.webp",
       "strength": 1,
       "hue": 331
     },
@@ -9533,7 +9533,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_murmuration.js",
       "category": "ASCII",
-      "card": "fx-ascii_murmuration-26dbfd4c-x1.webp",
+      "card": "fx-ascii_murmuration-78f47d50-x1.webp",
       "strength": 1,
       "hue": 321,
       "middle": true
@@ -9546,7 +9546,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_paper_boats.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_paper_boats-a4f9a548-x1.webp",
+      "card": "fx-ascii_paper_boats-55504f75-x1.webp",
       "strength": 1,
       "hue": 290
     },
@@ -9558,7 +9558,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_reef.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_reef-f2ef5c04-x1.webp",
+      "card": "fx-ascii_reef-212511ca-x1.webp",
       "strength": 1,
       "hue": 305
     },
@@ -9569,7 +9569,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_revelation.js",
       "category": "ASCII",
-      "card": "fx-ascii_revelation-51a1a599-x1.webp",
+      "card": "fx-ascii_revelation-a931b150-x1.webp",
       "strength": 1,
       "hue": 212,
       "middle": true
@@ -9582,7 +9582,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_snow_village.js",
       "category": "ASCII",
       "followsTheme": true,
-      "card": "fx-ascii_snow_village-fd45e205-x1.webp",
+      "card": "fx-ascii_snow_village-e57a1182-x1.webp",
       "strength": 1,
       "hue": 268
     },
@@ -9593,7 +9593,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_specter.js",
       "category": "ASCII",
-      "card": "fx-ascii_specter-dcb36c5f-x3.webp",
+      "card": "fx-ascii_specter-80a74152-x3.webp",
       "strength": 3,
       "hue": 306,
       "middle": true
@@ -9605,7 +9605,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_starry_night.js",
       "category": "ASCII",
-      "card": "fx-ascii_starry_night-97137f26-x1.webp",
+      "card": "fx-ascii_starry_night-1cc84da4-x1.webp",
       "strength": 1,
       "hue": 109,
       "middle": true
@@ -9617,7 +9617,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_tree_of_life.js",
       "category": "ASCII",
-      "card": "fx-ascii_tree_of_life-a78ce3ee-x1.webp",
+      "card": "fx-ascii_tree_of_life-9e69c782-x1.webp",
       "strength": 1,
       "hue": 237,
       "middle": true
@@ -9629,7 +9629,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_alpine_dawn.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_alpine_dawn-4cdebc9c-x1.webp",
+      "card": "fx-ascii_wallpapers_alpine_dawn-6bbde364-x1.webp",
       "strength": 1,
       "hue": 235,
       "middle": true
@@ -9641,7 +9641,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_aurora.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_aurora-b10560d0-x1.webp",
+      "card": "fx-ascii_wallpapers_aurora-d03db3e2-x1.webp",
       "strength": 1,
       "hue": 262,
       "middle": true
@@ -9653,7 +9653,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_autumn_leaves.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_autumn_leaves-26815ef5-x1.webp",
+      "card": "fx-ascii_wallpapers_autumn_leaves-8deb4c1c-x1.webp",
       "strength": 1,
       "hue": 163,
       "middle": true
@@ -9665,7 +9665,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_bamboo_grove.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_bamboo_grove-e411dc4a-x1.webp",
+      "card": "fx-ascii_wallpapers_bamboo_grove-232c675a-x1.webp",
       "strength": 1,
       "hue": 72,
       "middle": true
@@ -9677,7 +9677,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_cloud_drift.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_cloud_drift-217c837d-x1.webp",
+      "card": "fx-ascii_wallpapers_cloud_drift-04d7ed4b-x1.webp",
       "strength": 1,
       "hue": 107,
       "middle": true
@@ -9689,7 +9689,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_digital_rain.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_digital_rain-9a1c174f-x1.5.webp",
+      "card": "fx-ascii_wallpapers_digital_rain-e2233372-x1.5.webp",
       "strength": 1.5,
       "hue": 78,
       "middle": true
@@ -9701,7 +9701,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_ember_dunes.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_ember_dunes-d8661e27-x1.webp",
+      "card": "fx-ascii_wallpapers_ember_dunes-b1044be1-x1.webp",
       "strength": 1,
       "hue": 263,
       "middle": true
@@ -9713,7 +9713,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_fireflies.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_fireflies-6b0be2b0-x2.webp",
+      "card": "fx-ascii_wallpapers_fireflies-76a38c74-x2.webp",
       "strength": 2,
       "hue": 110,
       "middle": true
@@ -9725,7 +9725,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_honu_lagoon.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_honu_lagoon-0c72db5a-x1.webp",
+      "card": "fx-ascii_wallpapers_honu_lagoon-5c44a0d6-x1.webp",
       "strength": 1,
       "hue": 191,
       "middle": true
@@ -9737,7 +9737,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_jellyfish.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_jellyfish-217ff3b6-x1.webp",
+      "card": "fx-ascii_wallpapers_jellyfish-a503081c-x1.webp",
       "strength": 1,
       "hue": 296,
       "middle": true
@@ -9749,7 +9749,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_koi_pond.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_koi_pond-0d20b211-x1.webp",
+      "card": "fx-ascii_wallpapers_koi_pond-227fef82-x1.webp",
       "strength": 1,
       "hue": 233,
       "middle": true
@@ -9761,7 +9761,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_lava_lamp.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_lava_lamp-1a126a32-x1.webp",
+      "card": "fx-ascii_wallpapers_lava_lamp-70a426f3-x1.webp",
       "strength": 1,
       "hue": 123,
       "middle": true
@@ -9773,7 +9773,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_moonlit.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_moonlit-4c93ba77-x1.webp",
+      "card": "fx-ascii_wallpapers_moonlit-422d6825-x1.webp",
       "strength": 1,
       "hue": 337,
       "middle": true
@@ -9785,7 +9785,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_morning_tide.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_morning_tide-5460022d-x1.webp",
+      "card": "fx-ascii_wallpapers_morning_tide-5ee8b286-x1.webp",
       "strength": 1,
       "hue": 125,
       "middle": true
@@ -9797,7 +9797,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_night_rain.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_night_rain-c181ee21-x1.webp",
+      "card": "fx-ascii_wallpapers_night_rain-fd54f136-x1.webp",
       "strength": 1,
       "hue": 264,
       "middle": true
@@ -9809,7 +9809,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_paper_boats.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_paper_boats-3ee87ce8-x1.webp",
+      "card": "fx-ascii_wallpapers_paper_boats-5a665ce2-x1.webp",
       "strength": 1,
       "hue": 235,
       "middle": true
@@ -9821,7 +9821,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_retro_sunset.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_retro_sunset-2353b321-x1.webp",
+      "card": "fx-ascii_wallpapers_retro_sunset-4ec44a2f-x1.webp",
       "strength": 1,
       "hue": 92,
       "middle": true
@@ -9833,7 +9833,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sakura.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_sakura-d8dd5837-x1.webp",
+      "card": "fx-ascii_wallpapers_sakura-45715baf-x1.webp",
       "strength": 1,
       "hue": 39,
       "middle": true
@@ -9845,7 +9845,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_sky_lanterns.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_sky_lanterns-d70deef4-x1.5.webp",
+      "card": "fx-ascii_wallpapers_sky_lanterns-f11b389f-x1.5.webp",
       "strength": 1.5,
       "hue": 168,
       "middle": true
@@ -9857,7 +9857,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_snowfall.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_snowfall-7129853e-x1.webp",
+      "card": "fx-ascii_wallpapers_snowfall-5c032887-x1.webp",
       "strength": 1,
       "hue": 88,
       "middle": true
@@ -9869,7 +9869,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_spiral_galaxy.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_spiral_galaxy-a6191f0c-x3.webp",
+      "card": "fx-ascii_wallpapers_spiral_galaxy-8bbc9deb-x3.webp",
       "strength": 3,
       "hue": 12,
       "middle": true
@@ -9881,7 +9881,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wallpapers_windy_meadow.js",
       "category": "ASCII",
-      "card": "fx-ascii_wallpapers_windy_meadow-37bd2343-x1.webp",
+      "card": "fx-ascii_wallpapers_windy_meadow-1855ed7e-x1.webp",
       "strength": 1,
       "hue": 195,
       "middle": true
@@ -9893,7 +9893,7 @@
       "dateAdded": "2026-12-27T20:03:35-05:00",
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ascii_wonderland_syndrome.js",
       "category": "ASCII",
-      "card": "fx-ascii_wonderland_syndrome-eb99ca11-x1.webp",
+      "card": "fx-ascii_wonderland_syndrome-4c8f30e4-x1.webp",
       "strength": 1,
       "hue": 336
     },
@@ -9918,7 +9918,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-balloon_morning-aaee5dc7-x1.webp",
+      "card": "fx-balloon_morning-5db7833b-x1.webp",
       "strength": 1,
       "hue": 280,
       "wide": true
@@ -9932,7 +9932,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-blue_tiles-23be8bd1-x1.webp",
+      "card": "fx-blue_tiles-41b456b2-x1.webp",
       "strength": 1,
       "hue": 222,
       "wide": true
@@ -9945,7 +9945,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/bright_idea_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-bright_idea_webgl-f20ed9ff-x1.webp",
+      "card": "fx-bright_idea_webgl-ebc3fa52-x1.webp",
       "strength": 1,
       "hue": 272,
       "wide": true
@@ -10006,7 +10006,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/chongqing_fog_city_webgl.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-chongqing_fog_city_webgl-4645786a-x1.webp",
+      "card": "fx-chongqing_fog_city_webgl-fc14fc53-x1.webp",
       "strength": 1,
       "hue": 179
     },
@@ -10018,7 +10018,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/circuit_board.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-circuit_board-5e2e1e4e-x4.webp",
+      "card": "fx-circuit_board-232a0587-x4.webp",
       "strength": 4,
       "hue": 110
     },
@@ -10030,7 +10030,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/coast_village_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-coast_village_webgl-9ba619e3-x1.webp",
+      "card": "fx-coast_village_webgl-2665b054-x1.webp",
       "strength": 1,
       "hue": 20,
       "wide": true
@@ -10043,7 +10043,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/constellation_map.js",
       "category": "Space",
       "followsTheme": true,
-      "card": "fx-constellation_map-ba1e7173-x4.5.webp",
+      "card": "fx-constellation_map-4e5721ab-x4.5.webp",
       "strength": 4.5,
       "hue": 35
     },
@@ -10067,7 +10067,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/context_reactor_webgl.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-context_reactor_webgl-da929e3b-x1.webp",
+      "card": "fx-context_reactor_webgl-5de1f8e5-x1.webp",
       "strength": 1,
       "hue": 286
     },
@@ -10080,7 +10080,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-corner_bookshop-2b727557-x1.webp",
+      "card": "fx-corner_bookshop-5978fb74-x1.webp",
       "strength": 1,
       "hue": 185,
       "wide": true
@@ -10105,7 +10105,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/deep_ocean.js",
       "category": "Nature",
       "followsTheme": true,
-      "card": "fx-deep_ocean-c1bcefa4-x1.webp",
+      "card": "fx-deep_ocean-88017f28-x1.webp",
       "strength": 1,
       "hue": 27
     },
@@ -10130,7 +10130,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-dinosaur_dawn-6ce9a2b1-x1.webp",
+      "card": "fx-dinosaur_dawn-680d1d1b-x1.webp",
       "strength": 1,
       "hue": 210,
       "wide": true
@@ -10155,7 +10155,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/evening_desk_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-evening_desk_webgl-cd244b5e-x1.webp",
+      "card": "fx-evening_desk_webgl-9b72d47f-x1.webp",
       "strength": 1,
       "hue": 168,
       "wide": true
@@ -10169,7 +10169,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-event_horizon_webgl-ecf1fc55-x1.webp",
+      "card": "fx-event_horizon_webgl-2af73720-x1.webp",
       "strength": 1,
       "hue": 225,
       "wide": true
@@ -10194,7 +10194,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/firefly_meadow.js",
       "category": "Nature",
       "followsTheme": true,
-      "card": "fx-firefly_meadow-ee41ba3b-x2.5.webp",
+      "card": "fx-firefly_meadow-e7a326ab-x2.5.webp",
       "strength": 2.5,
       "hue": 292
     },
@@ -10219,7 +10219,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-glasshouse-95134de9-x1.webp",
+      "card": "fx-glasshouse-197f61a4-x1.webp",
       "strength": 1,
       "hue": 200,
       "wide": true
@@ -10232,7 +10232,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/glitch_grid.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-glitch_grid-cf7fc5dd-x6.webp",
+      "card": "fx-glitch_grid-7e295293-x6.webp",
       "strength": 6,
       "hue": 206
     },
@@ -10245,7 +10245,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-grand_deco-276b09d5-x1.webp",
+      "card": "fx-grand_deco-8edb0864-x1.webp",
       "strength": 1,
       "hue": 195,
       "wide": true
@@ -10258,7 +10258,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/hay_meadow_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-hay_meadow_webgl-50c02097-x1.webp",
+      "card": "fx-hay_meadow_webgl-36bcb4df-x1.webp",
       "strength": 1,
       "hue": 18,
       "wide": true
@@ -10271,7 +10271,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/home_server_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-home_server_webgl-8e0df966-x1.webp",
+      "card": "fx-home_server_webgl-98c5874b-x1.webp",
       "strength": 1,
       "hue": 318,
       "wide": true
@@ -10284,7 +10284,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/honeycomb_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-honeycomb_webgl-a17529c5-x1.webp",
+      "card": "fx-honeycomb_webgl-e7414a71-x1.webp",
       "strength": 1,
       "hue": 195,
       "wide": true
@@ -10309,7 +10309,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/ink_dragon.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-ink_dragon-26a9c54a-x1.webp",
+      "card": "fx-ink_dragon-ffdcff9c-x1.webp",
       "strength": 1,
       "hue": 268,
       "wide": true
@@ -10335,7 +10335,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-island_terrace-c2b03a1a-x1.webp",
+      "card": "fx-island_terrace-edfe0e5b-x1.webp",
       "strength": 1,
       "hue": 264,
       "wide": true
@@ -10349,7 +10349,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-jungle_temple-50846225-x1.webp",
+      "card": "fx-jungle_temple-4d355b60-x1.webp",
       "strength": 1,
       "hue": 200,
       "wide": true
@@ -10375,7 +10375,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lake_house_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-lake_house_webgl-46c28109-x1.webp",
+      "card": "fx-lake_house_webgl-cea47b53-x1.webp",
       "strength": 1,
       "hue": 200,
       "wide": true
@@ -10388,7 +10388,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lake_reader_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-lake_reader_webgl-75b0f193-x1.webp",
+      "card": "fx-lake_reader_webgl-966be730-x1.webp",
       "strength": 1,
       "hue": 285,
       "wide": true
@@ -10401,8 +10401,8 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lantern_festival.js",
       "category": "Nature",
       "followsTheme": true,
-      "card": "fx-lantern_festival-f632880f-x2.webp",
-      "strength": 2,
+      "card": "fx-lantern_festival-9e0d8c0c-x1.webp",
+      "strength": 1,
       "hue": 120
     },
     {
@@ -10425,7 +10425,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lemon_crate_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-lemon_crate_webgl-f8a6750a-x1.webp",
+      "card": "fx-lemon_crate_webgl-cd250a2e-x1.webp",
       "strength": 1,
       "hue": 158,
       "wide": true
@@ -10438,7 +10438,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lighthouse_point_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-lighthouse_point_webgl-b28cb0b8-x1.webp",
+      "card": "fx-lighthouse_point_webgl-02a44286-x1.webp",
       "strength": 1,
       "hue": 265,
       "wide": true
@@ -10477,7 +10477,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-low_orbit-41e3cb37-x1.5.webp",
+      "card": "fx-low_orbit-03bbf4af-x1.5.webp",
       "strength": 1.5,
       "hue": 222,
       "wide": true
@@ -10490,8 +10490,8 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/matrix_rain.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-matrix_rain-7f494d57-x2.5.webp",
-      "strength": 2.5,
+      "card": "fx-matrix_rain-ed869311-x2.webp",
+      "strength": 2,
       "hue": 45
     },
     {
@@ -10502,7 +10502,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mill_on_the_hill_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-mill_on_the_hill_webgl-0888412b-x1.webp",
+      "card": "fx-mill_on_the_hill_webgl-4a09c521-x1.webp",
       "strength": 1,
       "hue": 200,
       "wide": true
@@ -10527,7 +10527,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mushroom_hollow.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-mushroom_hollow-9e8dc281-x1.webp",
+      "card": "fx-mushroom_hollow-35917f6c-x1.webp",
       "strength": 1,
       "hue": 262,
       "wide": true
@@ -10540,7 +10540,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/nebula_webgl.js",
       "category": "Space",
       "followsTheme": true,
-      "card": "fx-nebula_webgl-62088291-x1.5.webp",
+      "card": "fx-nebula_webgl-23a9899f-x1.5.webp",
       "strength": 1.5,
       "hue": 13
     },
@@ -10553,7 +10553,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-neon_motel-7d752ce9-x1.webp",
+      "card": "fx-neon_motel-d1f9500b-x1.webp",
       "strength": 1,
       "hue": 285,
       "wide": true
@@ -10566,7 +10566,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/neural_network.js",
       "category": "Tech",
       "followsTheme": true,
-      "card": "fx-neural_network-8ad9d7ad-x4.webp",
+      "card": "fx-neural_network-a6ea6189-x4.webp",
       "strength": 4,
       "hue": 296
     },
@@ -10579,8 +10579,8 @@
       "category": "Abstract",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-new_years_eve-a36a8e75-x3.webp",
-      "strength": 3,
+      "card": "fx-new_years_eve-285570a1-x2.5.webp",
+      "strength": 2.5,
       "hue": 157
     },
     {
@@ -10592,7 +10592,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-noodle_bar-e8e4d52e-x1.webp",
+      "card": "fx-noodle_bar-606a52f8-x1.webp",
       "strength": 1,
       "hue": 205,
       "wide": true
@@ -10606,7 +10606,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-northern_cabin-01b003cf-x1.webp",
+      "card": "fx-northern_cabin-50681426-x1.webp",
       "strength": 1,
       "hue": 262,
       "wide": true
@@ -10620,7 +10620,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-observatory-4c91f90c-x1.webp",
+      "card": "fx-observatory-c529ff3c-x1.webp",
       "strength": 1,
       "hue": 268,
       "wide": true
@@ -10646,7 +10646,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-octopus_mosaic_webgl-438efa42-x1.webp",
+      "card": "fx-octopus_mosaic_webgl-6277268b-x1.webp",
       "strength": 1,
       "hue": 258,
       "wide": true
@@ -10659,7 +10659,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/old_workshop_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-old_workshop_webgl-676c0ced-x1.webp",
+      "card": "fx-old_workshop_webgl-dd2bd731-x1.webp",
       "strength": 1,
       "hue": 215,
       "wide": true
@@ -10672,7 +10672,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/open_air_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-open_air_webgl-12e5e06a-x1.webp",
+      "card": "fx-open_air_webgl-a6c00742-x1.webp",
       "strength": 1,
       "hue": 340,
       "wide": true
@@ -10685,7 +10685,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/paper_forest.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-paper_forest-e5acd4d8-x1.webp",
+      "card": "fx-paper_forest-19bf4117-x1.webp",
       "strength": 1,
       "hue": 245,
       "wide": true
@@ -10698,7 +10698,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/parallax_vista_webgl.js",
       "category": "Nature",
       "followsTheme": true,
-      "card": "fx-parallax_vista_webgl-18986332-x1.webp",
+      "card": "fx-parallax_vista_webgl-cd3091ec-x1.webp",
       "strength": 1,
       "hue": 244
     },
@@ -10711,7 +10711,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-peacock_glass-aa490f4a-x1.webp",
+      "card": "fx-peacock_glass-496e5439-x1.webp",
       "strength": 1,
       "hue": 255,
       "wide": true
@@ -10725,7 +10725,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-pier_carnival-106ce35b-x1.webp",
+      "card": "fx-pier_carnival-a3487b40-x1.webp",
       "strength": 1,
       "hue": 255,
       "wide": true
@@ -10750,7 +10750,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/red_balloon_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-red_balloon_webgl-7bc40bbb-x1.webp",
+      "card": "fx-red_balloon_webgl-abdd79f4-x1.webp",
       "strength": 1,
       "hue": 250,
       "wide": true
@@ -10775,7 +10775,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/robins_song_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-robins_song_webgl-b0b7e767-x1.webp",
+      "card": "fx-robins_song_webgl-42428b11-x1.webp",
       "strength": 1,
       "hue": 160,
       "wide": true
@@ -10789,7 +10789,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-robot_workshop-e5f3976f-x1.webp",
+      "card": "fx-robot_workshop-88566ea6-x1.webp",
       "strength": 1,
       "hue": 205,
       "wide": true
@@ -10827,7 +10827,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/savanna.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-savanna-bfbd2e1e-x1.webp",
+      "card": "fx-savanna-5cdd3de3-x1.webp",
       "strength": 1,
       "hue": 305,
       "wide": true
@@ -10841,7 +10841,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-silk_garden-980e2df2-x1.webp",
+      "card": "fx-silk_garden-f5d66439-x1.webp",
       "strength": 1,
       "hue": 225,
       "wide": true
@@ -10855,7 +10855,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-sky_harbor-61fc95e7-x1.webp",
+      "card": "fx-sky_harbor-49b0ae28-x1.webp",
       "strength": 1,
       "hue": 318,
       "wide": true
@@ -10892,7 +10892,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/stone_farmhouse_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-stone_farmhouse_webgl-cc5fca0c-x1.webp",
+      "card": "fx-stone_farmhouse_webgl-e7e70cc6-x1.webp",
       "strength": 1,
       "hue": 265,
       "wide": true
@@ -10905,7 +10905,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/sun_and_moon.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-sun_and_moon-d1ea8ee5-x1.webp",
+      "card": "fx-sun_and_moon-c76a88e6-x1.webp",
       "strength": 1,
       "hue": 268,
       "wide": true
@@ -10919,7 +10919,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-sunflower_field_webgl-bfff0320-x1.webp",
+      "card": "fx-sunflower_field_webgl-b7e23cb5-x1.webp",
       "strength": 1,
       "hue": 265,
       "wide": true
@@ -10968,7 +10968,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_descent.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-the_descent-976bf080-x1.webp",
+      "card": "fx-the_descent-a4065449-x1.webp",
       "strength": 1,
       "hue": 215,
       "wide": true
@@ -10993,7 +10993,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_old_library_webgl.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-the_old_library_webgl-fb927e8a-x1.webp",
+      "card": "fx-the_old_library_webgl-873ec3f1-x1.webp",
       "strength": 1,
       "hue": 30,
       "wide": true
@@ -11054,7 +11054,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/toy_railway.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-toy_railway-ffa47bcc-x1.webp",
+      "card": "fx-toy_railway-159cc850-x1.webp",
       "strength": 1,
       "hue": 275,
       "wide": true
@@ -11092,7 +11092,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-woodblock_bay-6f6e7740-x1.webp",
+      "card": "fx-woodblock_bay-6530c1f2-x1.webp",
       "strength": 1,
       "hue": 262,
       "wide": true

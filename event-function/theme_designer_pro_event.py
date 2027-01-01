@@ -136,6 +136,8 @@ ELEMENTS = {
     "settings_page": "tab-theme-designer",
     "admin_settings_page": "tab-admin-theme-designer",
 }
+# It sets data-canvas-on and data-canvas-off on <html>, with the switches of the
+# running animation that are on and off, for a theme's CSS,
 # and puts itself in front of these functions, calling the original each time:
 WRAPS = (
     "fetch",                     # to notice which tab of a chat is in front
@@ -6591,6 +6593,7 @@ const CanvasFx = (() => {
         if (goesOn) return sendPalette();
         stop();
         window.__owuiCanvasScript = script;
+        showSwitches(script);
         announce();
 
         const traits = scriptTraits(script);
@@ -6611,6 +6614,16 @@ const CanvasFx = (() => {
         if (traits.context) whenStopped(CanvasContext.watch(send));
         if (traits.activity) whenStopped(CanvasContext.followActivity(send));
         running = { script, send, theme: told };
+    }
+
+    // The script's own switches, by name, so that a theme's CSS can go by them:
+    // html[data-canvas-on~="ANSWER_BAND"], html[data-canvas-off~="DIM_PAGES"]
+    function showSwitches(script) {
+        const all = [...script.matchAll(/^[ \t]*(?:const|let|var)[ \t]+([A-Z][A-Z0-9_]*)[ \t]*=[ \t]*(true|false)\b/gm)];
+        for (const [name, is] of [['data-canvas-on', 'true'], ['data-canvas-off', 'false']]) {
+            const these = all.filter(([, , value]) => value === is).map(([, key]) => key);
+            if (these.length) document.documentElement.setAttribute(name, these.join(' '));
+        }
     }
 
     const colors = (mode, settings) => harmless('where a canvas can\'t be read, a script keeps its own colors', () => CanvasContext.palette(mode, settings), null);
@@ -6639,6 +6652,7 @@ const CanvasFx = (() => {
         window.owuiCanvasCleanups?.forEach((undo) => harmless('an animation that fails to tidy up ends all the same', undo));
         if (window.owuiCanvasCleanups) window.owuiCanvasCleanups = [];
         for (const id of [ELEMENTS.canvas, ELEMENTS.runner, ELEMENTS.underlay]) document.getElementById(id)?.remove();
+        for (const name of ['data-canvas-on', 'data-canvas-off']) document.documentElement.removeAttribute(name);
         if (!window.__owuiCanvasScript) return;
         window.__owuiCanvasScript = null;
         announce();
@@ -11141,7 +11155,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                     <li><b>Runs in the Background:</b> By default a script runs in a Web Worker with an <code>OffscreenCanvas</code>, so it never holds up the page. Both <b>Canvas 2D</b> and <b>WebGL/WebGL2</b> work: call <code>canvas.getContext('2d')</code> for standard drawing or <code>canvas.getContext('webgl2')</code> for shaders on the GPU (see <i>WebGL Rendering</i> below).</li>
                     <li><b>Event Handling:</b> Fourteen message types are sent to your script via <code>self.onmessage</code>: <code>init</code>, <code>resize</code>, <code>mousemove</code>, <code>click</code>, <code>mousedown</code>, <code>mouseup</code>, <code>touchstart</code>, <code>touchmove</code>, <code>touchend</code>, <code>context</code>, <code>activity</code>, <code>theme</code>, <code>motion</code> and <code>layout</code>. Touch events also generate synthetic mouse equivalents for cross-device compatibility.</li>
                     <li><b>Shows on:</b> Choose whether canvas animations appear in the app, on Login/Signup screens too, or on those screens only. A new theme, and most themes you import, start with <b>App</b>: a hostile script on the sign-in page could read a password. The themes of this project&rsquo;s own repository and a gallery backup from disk keep what they say, and an update leaves your choice as it is. When the <b>Enable Auth Page Theming</b> valve is off, the choice is hidden and set to <b>App</b> in every mode, and a personal theme&rsquo;s designer hides it too.</li>
-                    <li><b>Animation Settings:</b> Beside the editor, or under it in a narrow window, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. While the <b>Calm Chat Column</b> valve is off, Open WebUI pages run every script with <code>CENTER_CALM</code> at 0, whatever its slider says.</li>
+                    <li><b>Animation Settings:</b> Beside the editor, or under it in a narrow window, the script&rsquo;s own settings appear as sliders, switches and color pickers, read from its <code>CONFIG</code> (or <code>CFG</code>) object or the constants at its top. A constant counts when its name is in capitals, it sits on a line of its own above the first <code>function</code>, <code>class</code> or <code>onmessage</code> line, and its value is a number, <code>true</code>/<code>false</code>, or a quoted <code>'#rgb'</code> or <code>'#rrggbb'</code> color. A comment line such as <code>// &#9472;&#9472; Colors &#9472;&#9472;</code> becomes a heading over the settings below it. A change rewrites that one value in the script, as if you had typed it, so the animation restarts with it. <b>Reset to the script&rsquo;s values</b> puts back the script as it was before your first change, as long as you haven&rsquo;t changed the script another way since, and <b>Undo</b> works too. A theme&rsquo;s CSS can go by the script&rsquo;s switches: for <code>ANSWER_BAND = true</code> in the script, <code>html[data-canvas-on~=&quot;ANSWER_BAND&quot;]</code> matches while it runs, and for <code>false</code> <code>data-canvas-off</code> does. A range written in the setting&rsquo;s comment, such as <code>(0.5-3)</code>, sets the slider&rsquo;s range. While the <b>Calm Chat Column</b> valve is off, Open WebUI pages run every script with <code>CENTER_CALM</code> at 0, whatever its slider says.</li>
                     <li><b>Preset Gallery:</b> Each card shows its animation in the colors of the mode on screen, and plays it while you point at it. For that the script runs in a sealed frame without network or sign-in. One that needs the page itself has no picture. Save, rename, overwrite with the editor&rsquo;s script, delete, and export individual animations, and import native <code>.js</code> animation files by dragging them into the designer. The gallery has search, a sort, and a type filter (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access).</li>
                     <li><b>The Enable Canvas FX valve:</b> turning it off hides this tab, stops animations that are running, and serves every theme with its Canvas FX left out. The scripts stay saved, so turning the valve back on restores them.</li>
                     <li><b>Personal themes:</b> with <b>Allow Personal Themes</b> on, users can add Canvas FX to their own theme. It runs only in their own browser, and the <b>Enable Canvas FX</b> valve covers it too.</li>

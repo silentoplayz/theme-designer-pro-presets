@@ -15,6 +15,14 @@ const TEXT_CALM    = 1;     // how much it softens behind the text (0-1)
 const FOLLOW_THEME = true;  // flowers and domes in the theme's accents
 const FLOWERS      = '#e0207e';  // the bougainvillea
 const DOMES        = '#1c5fd0';  // domes, doors and shutters
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 (()=>{const B1=[255,255,255],i2=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],w1=1e9,{sign:q1,atan2:r2,random:s2,floor:A,round:x,ceil:I1,max:p,min:P,abs:e1,sin:N,cos:l2,sqrt:b0,hypot:K1,pow:G,exp:t0,PI:j1}=Math,o1=.34,F=.4,n0=[-.6,.62,-.5],a2=[.5,.75,-.45];let f0,b1,$=0,e0=0,P1=1,s1=4,D=0,V=0,E=1,H=0,m0=0,F0=0,U=0,p1=!1,W1=null,w=!0,H0=null,M0=null,C1='idle',_0=!1,y0=[],p0=0,g0=0,E0=0,L0=0,v1=0,K0=0,v0=0,j0=0,N0=0,F1=9,o0=99,X1=-1,V0=18,c0=0,H1=[],x0=null,Y0=null,z={},x1=new Float32Array(1600),i0=0,N1=[],V1=[],r0=[];const s0=(t,f,e)=>p(f,P(e,t)),J=(t,f,e)=>{const c=s0((e-t)/(f-t),0,1);return c*c*(3-2*c)},l0=t=>{const f=parseInt(String(t).slice(1,7),16)||0;return[f>>16&255,f>>8&255,f&255]},O=(t,f,e)=>[t[0]+(f[0]-t[0])*e,t[1]+(f[1]-t[1])*e,t[2]+(f[2]-t[2])*e],m1=(t,f)=>[t[0]*f[0]/255,t[1]*f[1]/255,t[2]*f[2]/255],a0=(t,f)=>O(m1(t,[94,106,192]),m1(t,[255,184,108]),f),z1=t=>"rgb("+t.map(x).join(",")+

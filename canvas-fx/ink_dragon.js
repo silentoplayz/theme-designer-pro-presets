@@ -19,6 +19,14 @@ const COLOR_AZURITE = '#1f66b0';  // the blue of the mountains
 const COLOR_MALACHITE = '#23a287';  // the green of the mountains
 const COLOR_GOLD  = '#e9b13c';  // the gold
 const COLOR_RED   = '#d0402a';  // the vermilion
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 let e,t,l,o,i,r,f,n,a,d,u,h,s,c,y,p,g,m,b,T,w,S,C,R,v,A,E,O,I,P,k,L,M,D,_,x,W,q,z,F,B,G,H,N,U,$,V,Y,J,K,X,Z,j,Q,ee,te,le,oe,ie,re,fe,ne,ae,de,ue,he,se,ce,ye,pe,ge,{sin:me,cos:be,hypot:Te,min:we,max:Se,abs:Ce,floor:Re,ceil:ve,round:Ae,pow:Ee,random:Oe,atan2:Ie,PI:Pe}=Math,ke=2*Pe,Le=(e=520)=>new Float32Array(e),Me=(e,t,l)=>Se(t,we(l,e)),De=(e,t,l)=>{let o=Me((l-e)/(t-e),0,1);return o*o*(3-2*o)},_e=e=>{let t=parseInt(e.slice(1,7),16);return[t>>16,t>>8&255,255&t]},xe=(e,t,l)=>e.map((e,o)=>e+(t[o]-e)*l),We=(e,t=1)=>`rgba(${e.map(Ae)},${t})`,qe=e=>e.map?We(e):e,ze=7,Fe=(e,t)=>e+(t-e)*(ze=16807*ze%2147483647)/2147483647,Be=(e,t)=>{let l=43758.5*me(127.1*e+311.7*t);return l-Re(l)},Ge=(e,t)=>{let l=Re(e),o=Re(t),i=De(0,1,e-l),r=De(0,1,t-o),f=e=>Be(l,e)*(1-i)+Be(l+1,e)*i;return f(o)*(1-r)+f(o+1)*r

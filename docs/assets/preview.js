@@ -1015,6 +1015,10 @@ ${inStyle(parts.css['theme-customCss'])}
   window.__tdpAnimation = function (src) {
   if (stop) stop();
   stop = null;
+  // The script's own switches, for the theme's CSS
+  var root = document.documentElement, set = { 'data-canvas-on': [], 'data-canvas-off': [] };
+  (src || '').replace(/^[ \\t]*(?:const|let|var)[ \\t]+([A-Z][A-Z0-9_]*)[ \\t]*=[ \\t]*(true|false)\\b/gm, function (line, name, is) { set[is === 'true' ? 'data-canvas-on' : 'data-canvas-off'].push(name); });
+  Object.keys(set).forEach(function (name) { if (set[name].length) root.setAttribute(name, set[name].join(' ')); else root.removeAttribute(name); });
   if (!src) return;
   reacts = /['"\`]activity['"\`]/.test(src.replace(/\\/\\*[\\s\\S]*?\\*\\//g, '').replace(/(^|\\s)\\/\\/.*$/gm, '$1'));
   var canvas = document.createElement('canvas'), worker = null, ended = false, listening = new AbortController();

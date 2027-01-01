@@ -22,6 +22,14 @@ const LINK_COLOR    = '#64a0ff';  // connection color when not following the the
 const NODE_COLOR    = '#78b4ff';  // node and pulse color
 const GLOW_COLOR    = '#64b4ff';  // halo around energized nodes
 const CORE_COLOR    = '#c8e6ff';  // bright center of energized nodes
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const MAX_NODES = 90, MAX_LINKS = 300;

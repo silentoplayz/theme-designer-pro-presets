@@ -23,6 +23,14 @@ const JELLY_A       = '#5ee0f0';  // first jellyfish color
 const JELLY_B       = '#b27cf0';  // second jellyfish color
 const KELP_COLOR    = '#3a6e28';  // kelp
 const SAND_COLOR    = '#2a2e1e';  // sandy floor
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const TAU = Math.PI * 2;

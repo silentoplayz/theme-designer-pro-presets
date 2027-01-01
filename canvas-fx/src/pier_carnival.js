@@ -23,6 +23,14 @@ const FOLLOW_THEME  = true;  // take three colors of the fair from the theme's a
 const COLOR_A       = '#ff6b5a';  // stripes and bulbs, the first color
 const COLOR_B       = '#ffc94d';  // the second color
 const COLOR_C       = '#2fc0c4';  // the third color
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { floor, round, max, min, abs, sin, cos, ceil, hypot, pow, exp, random } = Math, TAU = Math.PI * 2;

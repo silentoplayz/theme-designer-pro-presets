@@ -19,6 +19,14 @@ const TEXT_CALM    = 0.8;   // how much it fades behind the text (0-1)
 const FOLLOW_THEME = true;  // take the gold and the large peony from the theme
 const COLOR_GOLD   = '#f0bd55';  // the gold thread
 const COLOR_PEONY  = '#f2637e';  // the large peony
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const $0="globalCompositeOperation",$1="globalAlpha",$2="drawImage",$3="fillStyle",$4="strokeStyle",$5="lineWidth",$6="fillRect",$7="addColorStop",$8="setTransform",$9="createLinearGradient",$10="getContext",$11="length";const{floor:t,round:o,max:c,min:f,abs:n,sin:e,cos:s,ceil:r,hypot:a,atan2:l,PI:i}=Math,u=32,d=i/180;let h,b,g,E,m,S,O,L,k,w,v,y,T,p,F=0,A=0,I=1,N=1,_=0,C=0,H=0,R=3,D=!1,M=null,W=!0,x=1,$=[],G=[],P=[],j="idle",q=0,V=0,z=0,B=0,U=-1,X=-1,Y=0,Z=30,J=9,K=[],Q=1;const tt={x:0,y:0,a:0},ot=(t,o,n)=>c(o,f(n,t)),ct=(t,o,c)=>{const f=ot((c-t)/(o-t),0,1);return f*f*(3-2*f)},ft=t=>{

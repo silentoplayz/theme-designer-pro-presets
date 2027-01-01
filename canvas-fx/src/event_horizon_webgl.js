@@ -23,6 +23,14 @@ const FOLLOW_THEME = true;  // take the colors of the disk from the theme's acce
 const COLOR_A      = '#ffbf66';  // the hot part of the disk
 const COLOR_B      = '#f2622c';  // the cooler part
 const COLOR_C      = '#56c3c6';  // the planet and the far gas
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { min, max, sin, cos, exp, sqrt, PI } = Math;

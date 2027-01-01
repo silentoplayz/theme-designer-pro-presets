@@ -1,7 +1,7 @@
 # themes/ascii_wallpapers_sakura.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 f48a1e92a7b6
+sha256 4f533482d0dc
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -204,7 +204,7 @@ html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 
 
 #=# designer: generateThemeSections custom
-@shared 4446ab017331
+@shared 278be42fca0c
 
 #=# designer: generateCoreCSS
 = vars + structural + gradient + custom
@@ -228,9 +228,24 @@ parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Cente
 parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
 parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
 parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
+parseSettings: line 37 at 21 len 5 TEXT_EDGE bool false label "Text edge" section "Easier reading, with the theme of the same name" hint "letters over the scene have a thin edge, and gray ones are clearer"
+parseSettings: line 38 at 21 len 5 ANSWER_BAND bool false label "Answer band" section "Easier reading, with the theme of the same name" hint "a tinted band behind each answer in Widescreen Mode"
+parseSettings: line 39 at 21 len 5 DIM_PAGES bool false label "Dim pages" section "Easier reading, with the theme of the same name" hint "dim the scene on channels, lists and other full pages"
+parseSettings: line 40 at 21 len 5 DIM_SETTINGS bool false label "Dim settings" section "Easier reading, with the theme of the same name" hint "dim the scene while Settings are open"
+parseSettings: line 41 at 21 len 5 HOME_PANELS bool false label "Home panels" section "Easier reading, with the theme of the same name" hint "panels behind what is on the start page"
+parseSettings: line 42 at 21 len 5 MENU_FADE bool false label "Menu fade" section "Easier reading, with the theme of the same name" hint "a soft fade behind the closed sidebar and the tabs"
+parseSettings: line 43 at 21 len 5 SOLID_FIELDS bool false label "Solid fields" section "Easier reading, with the theme of the same name" hint "solid plates behind fields, tags and boxes"
 
 #=# designer: light mode
-@shared 3731c2ffb299
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#c2557d", "--tdp-accent-2": "#f3b8cc", "--tdp-accent-3": "#a1576f"}
+contrast Main text on background: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #694956 on #fff4f7 = 7.27 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #25161c on #f5dfe6 = 13.70 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -241,10 +256,27 @@ contrast Main text on elevated surfaces: #25161c on #ebcad5 = 11.52 (aaa true, a
 contrast Main text on sidebar: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": true, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
+parseSettings: line 27 at 21 len 5 PAUSED bool false label "Paused" section "" hint "hold the scene still, as the original's Pause"
+parseSettings: line 28 at 21 len 2 FPS number 30 10..60 step 1 label "Fps" section "" hint "frames a second; the original draws 30 (10-60)"
+parseSettings: line 29 at 21 len 1 TIME_SCALE number 1 0.25..3 step 0.01 label "Time scale" section "" hint "how fast the scene moves (0.25-3)"
+parseSettings: line 30 at 21 len 2 CELL_SIZE number 14 8..24 step 1 label "Cell size" section "" hint "height of one character cell in px, as the original (8-24)"
+parseSettings: line 31 at 21 len 3 MAX_DPR number 1.5 1..2 step 0.01 label "Max dpr" section "" hint "sharpest pixel ratio drawn; the original stops at 1.5 (1-2)"
+parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Center calm" section "" hint "how much solid shapes dissolve behind the chat; 1 is the original (0-1)"
+parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
+parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
+parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
 
 #=# designer: her mode
-@shared 3731c2ffb299
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#c2557d", "--tdp-accent-2": "#f3b8cc", "--tdp-accent-3": "#a1576f"}
+contrast Main text on background: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #694956 on #fff4f7 = 7.27 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #25161c on #f5dfe6 = 13.70 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #25161c on #fff4f7 = 16.14 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as oled mode
 
 #=# python: _css_balanced
 css True, custom section True
@@ -374,7 +406,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-650 (574): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-752 (676): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

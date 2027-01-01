@@ -19,6 +19,14 @@ const ANIMALS      = 0.8;   // strength of the animals (0-1)
 const TEXT_CALM    = 0.94;  // calm behind the text (0-1)
 const FOLLOW_THEME = true;  // take the gold from the theme
 const COLOR_GOLD   = '#f2c566';  // gold, without the theme
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const PI = Math.PI, TAU = PI * 2, { sin, cos, abs, min, max, sqrt, floor, round, hypot, atan2, pow, exp, ceil, random } = Math;

@@ -21,6 +21,14 @@ const FOLLOW_THEME = true;  // take the glow, the door and the orchids from the 
 const COLOR_A      = '#4fe8d4';  // the carved lines and the crystals
 const COLOR_B      = '#ffb64a';  // the light in the doorway
 const COLOR_C      = '#f0609c';  // the orchids
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const t=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],{floor:r,round:o,max:f,min:c,abs:e,sin:n,cos:a,ceil:s,hypot:l,exp:i,sqrt:b,PI:u}=Math;let d,h,m,E,g,w=0,y=0,R=1,k=4,p=0,A=0,S=1,I=0,L=0,M=0,O=0,_=0,x=0,F=!1,B=null,C=!0,T=null,D=!0,W=1,H=null,N=null,v=null,G=null,P=null,q=null,U=null,V=null,X=[],Y=[],j=[],z=[],J="idle",$=0,K=0,Q=0,Z=0,tt=-1,rt=14,ot=-1,ft=[],ct=[0,0];const et=new Float32Array(8),nt=(t,r,o)=>f(r,c(o,t)),at=(t,r,o)=>{const f=nt((o-t)/(r-t),0,1);return f*f*(3-2*f)},st=t=>{

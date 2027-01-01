@@ -21,6 +21,14 @@ const FOLLOW_THEME = true;  // shift the colors with the theme's accents
 const COLOR_GOLD   = '#f6c15a';  // the gold glass
 const COLOR_CORAL  = '#f4775f';  // the octopus
 const COLOR_SEA    = '#45cdc6';  // the dolphins and the waves
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { floor, round, max, min, abs, sin, cos, hypot, atan2, pow, exp, random, PI } = Math;

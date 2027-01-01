@@ -21,6 +21,14 @@ const FOLLOW_THEME = true;  // take the cloth of the airships from the theme's a
 const COLOR_A      = '#e8553a';  // cloth of the airship that docks
 const COLOR_B      = '#f2b13c';  // the second color
 const COLOR_C      = '#2fa5b8';  // the third color
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], MILLS = 40, FALLS = 12;

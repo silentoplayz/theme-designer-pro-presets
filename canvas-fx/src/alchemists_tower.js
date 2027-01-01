@@ -21,6 +21,14 @@ const COLOR_A      = '#ffb44a';  // the liquid in the retort
 const COLOR_B      = '#ff5f7e';  // the second liquid
 const COLOR_C      = '#35d69a';  // the third liquid
 const COLOR_D      = '#a86bff';  // the fourth liquid
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { floor, round, max, min, abs, sin, cos, ceil, hypot, exp, sqrt, atan2, PI } = Math;

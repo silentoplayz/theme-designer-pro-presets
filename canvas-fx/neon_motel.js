@@ -16,6 +16,14 @@ const FOLLOW_THEME = true;  // take the tubes' colors from the theme's accents
 const COLOR_A      = '#ff9d3c';  // orange tubes: the palm trunks, the board
 const COLOR_B      = '#ff4fa3';  // magenta tubes: the flamingo, the swimsuit
 const COLOR_C      = '#38dcdc';  // turquoise tubes: the water, the eaves
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const _a="globalCompositeOperation",_b="globalAlpha",_c="drawImage",_d="canvas",_e="setTransform",_f="length",_g="addColorStop",_h="lineTo",_i="beginPath",_j="moveTo",_k="restore",_l="fillStyle",_m="createLinearGradient",_n="slice",_o="strokeStyle",_p="quadraticCurveTo",_q="lineWidth",_r="height",_s="split",_t="stroke",_u="width",_v="shadowOffsetY",_w="shadowOffsetX",_x="reducedMotion",_a2="idle",_b2="writing",_c2="source-over";const{PI:f,sin:e,cos:o,min:c,max:t,hypot:n,round:s,floor:l,random:a,ceil:d}=Math,r=2*f,M=905,L=1112;let b,i,C,$,u=0,Z=0,E=1,y=1,F=!0,h=null,H=!1,V=null,p=null,D=null,Q=0,g=0,A=0,v=0,m=_a2,O=0,_=0,w=0,I=0,R=-1,T=9,S=-1,q=0,B=-1,k=0;

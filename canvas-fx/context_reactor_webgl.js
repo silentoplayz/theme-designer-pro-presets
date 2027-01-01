@@ -23,6 +23,14 @@ const FOLLOW_THEME  = true;   // take the colors from the theme's palette
 const COLOR_COOL    = '#1f6be6';  // idle plasma color when not following the theme
 const COLOR_WARM    = '#ff9a26';  // half-full plasma color
 const COLOR_HOT     = '#ff2a3d';  // warning flare color
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';

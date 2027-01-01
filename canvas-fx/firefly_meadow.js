@@ -20,6 +20,14 @@ const MOON_PHASE     = 0.22;  // 0 new, 0.5 full (0-1)
 const CENTER_CALM    = 0.8;   // how much everything thins behind the chat column (0-1)
 const BAND_WIDTH     = 520;   // half-width of the calm band when the page has no chat column, in px (300-900)
 const FOLLOW_THEME   = true;  // draw in the theme's colors
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const DEFAULT = { background: '#0b1018', surface: '#121a24', text: '#eef0e6', muted: '#7d8a99', accent: '#7fbf4d', accent2: '#ffd35c', accent3: '#3f7f57' };

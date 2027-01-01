@@ -22,6 +22,14 @@ const FOLLOW_THEME = true;  // take the flowers from the theme's accents
 const COLOR_A      = '#ffb43c';  // the first flower color
 const COLOR_B      = '#ff5c9a';  // the second
 const COLOR_C      = '#b98cff';  // the third
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 const PI=Math.PI;const{floor:D,round:o,max:aj,min:az,abs:ac,sin:J,cos:aq,ceil:bo,hypot:T,pow:aA,exp:dg,atan2:bu}=Math;const cS=0,ao=1,aU=2,bj=3,bD=4,aV=5;
 // The arch: where it starts to curve, its rise, the depth of the floor, the distance of the ribs

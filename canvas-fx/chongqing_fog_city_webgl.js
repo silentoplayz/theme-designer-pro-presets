@@ -22,6 +22,14 @@ const COLOR_AMBER     = '#ffb857';  // main window color when not following the 
 const COLOR_CYAN      = '#40e6ff';  // second window color
 const COLOR_MAGENTA   = '#ff3d80';  // sign and lantern color
 const COLOR_HAZE      = '#8a4a6a';  // fog color, where the neon bleeds into the mist
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const VERT = 'attribute vec2 a_pos; void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }';

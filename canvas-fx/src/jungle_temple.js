@@ -21,6 +21,14 @@ const FOLLOW_THEME = true;  // take the glow, the door and the orchids from the 
 const COLOR_A      = '#4fe8d4';  // the carved lines and the crystals
 const COLOR_B      = '#ffb64a';  // the light in the doorway
 const COLOR_C      = '#f0609c';  // the orchids
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], GROUPS = 8, TILE = 64, FLY = 24;

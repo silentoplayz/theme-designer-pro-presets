@@ -17,6 +17,14 @@ const FIGURE        = 0;      // which one: 0 a new one each time, 1 whale, 2 fo
 const TEXT_SHADE    = 0.75;    // how much the picture is quieted behind the text (0-0.9)
 const CENTER_CALM   = 0.3;    // how much more it is quieted when Calm Chat Column is on (0-1)
 const FOLLOW_THEME  = true;   // take the lamps and the constellation from the theme's accents
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────── */
 
 const { round,max,min,abs,sin,cos,floor,hypot,sqrt,exp,random } = Math;

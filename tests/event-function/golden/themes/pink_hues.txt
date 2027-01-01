@@ -1,7 +1,7 @@
 # themes/pink_hues.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 9bdc1b3fb540
+sha256 e75efe986ee6
 dark: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -189,7 +189,31 @@ each mode's customCSS, changed:
 + & {
 - lines 39-39 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
 + & { scrollbar-color: var(--pink-line) transparent; }
-- lines 42-42 (1): ':root {' .. ':root {'
+- lines 43-48 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 50-50 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 52-52 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 54-54 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 56-56 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 58-59 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 61-65 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 67-67 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -199,9 +223,33 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
 + & {
-- lines 80-80 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
+- lines 105-105 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
 + & { scrollbar-color: var(--pink-line) transparent; }
-- lines 83-83 (1): ':root {' .. ':root {'
+- lines 109-114 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 1px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 2px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 3px var(--app-base-0), 0 0 5px var(--app-base-0), 0 0 8px var(--app-base-0); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 1px var(--app-base-0)) drop-shadow(0 0 2px var(--app-base-0)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-700); --app-base-500: var(--app-base-700); --app-base-600: var(--app-base-700); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 116-116 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 118-118 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 120-120 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 122-122 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 124-125 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 127-131 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 133-133 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -212,9 +260,34 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 + & {
-- lines 121-121 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
+- lines 171-171 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
 + & { scrollbar-color: var(--pink-line) transparent; }
-- lines 124-124 (1): ':root {' .. ':root {'
+- lines 175-180 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 182-182 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 184-184 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 186-186 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 188-188 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 190-191 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 193-198 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
+- lines 200-200 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -224,8 +297,33 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
 + & {
-- lines 162-162 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
+- lines 238-238 (1): 'html { scrollbar-color: var(--pink-line) transparent; }' .. 'html { scrollbar-color: var(--pink-line) transparent; }'
 + & { scrollbar-color: var(--pink-line) transparent; }
+- lines 242-247 (6): 'html[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-bas' .. 'html[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.u'
++ &[data-canvas-on~="TEXT_EDGE"] { --scene-edge: 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 1px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 2px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 3px var(--app-base-900), 0 0 5px var(--app-base-900), 0 0 8px var(--app-base-900); --scene-edge-icon: drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 1px var(--app-base-900)) drop-shadow(0 0 2px var(--app-base-900)); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message), &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { --app-base-400: var(--app-base-300); --app-base-500: var(--app-base-300); --app-base-600: var(--app-base-300); text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) :is(button, .markdown-prose), &[data-canvas-on~="TEXT_EDGE"] .message-listitem:has(.user-message) button, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) :is(button, input[placeholder], textarea[placeholder]) { text-shadow: var(--scene-edge); }
++ &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl), &[data-canvas-on~="TEXT_EDGE"] :is(.message-listitem:not(:has(.user-message)), .message-listitem:has(.user-message), :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout))) :is(pre, code, .cm-editor, .sticky, .rounded-3xl) * { text-shadow: none !important; }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) button svg, &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="DIM_PAGES"]) :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) button svg { filter: var(--scene-edge-icon); }
++ &[data-canvas-on~="TEXT_EDGE"]:not([data-canvas-on~="ANSWER_BAND"]) .message-listitem:not(:has(.user-message)) .task-content p { opacity: 1 !important; }
+- lines 249-249 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 251-251 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 253-253 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 255-255 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 257-258 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 260-265 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -261,8 +359,15 @@ parseSettings: line 18 at 22 len 4 FOLLOW_THEME bool true label "Follow theme" s
 parseSettings: line 19 at 22 len 9 COLOR_A color "#b41e14" quote ' label "Color a" section "" hint "first blob color when not following the theme"
 parseSettings: line 20 at 22 len 9 COLOR_B color "#d8500e" quote ' label "Color b" section "" hint "second blob color"
 parseSettings: line 21 at 22 len 9 COLOR_C color "#a01450" quote ' label "Color c" section "" hint "third blob color"
-parseSettings: line 24 at 12 len 2 MAX number 30 0..90 step 1 label "Max" section "" hint ""
-parseSettings: line 26 at 14 len 1 TONES number 6 0..18 step 1 label "Tones" section "" hint ""
+parseSettings: line 23 at 21 len 5 TEXT_EDGE bool false label "Text edge" section "Easier reading, with the theme of the same name" hint "letters over the scene have a thin edge, and gray ones are clearer"
+parseSettings: line 24 at 21 len 5 ANSWER_BAND bool false label "Answer band" section "Easier reading, with the theme of the same name" hint "a tinted band behind each answer in Widescreen Mode"
+parseSettings: line 25 at 21 len 5 DIM_PAGES bool false label "Dim pages" section "Easier reading, with the theme of the same name" hint "dim the scene on channels, lists and other full pages"
+parseSettings: line 26 at 21 len 5 DIM_SETTINGS bool false label "Dim settings" section "Easier reading, with the theme of the same name" hint "dim the scene while Settings are open"
+parseSettings: line 27 at 21 len 5 HOME_PANELS bool false label "Home panels" section "Easier reading, with the theme of the same name" hint "panels behind what is on the start page"
+parseSettings: line 28 at 21 len 5 MENU_FADE bool false label "Menu fade" section "Easier reading, with the theme of the same name" hint "a soft fade behind the closed sidebar and the tabs"
+parseSettings: line 29 at 21 len 5 SOLID_FIELDS bool false label "Solid fields" section "Easier reading, with the theme of the same name" hint "solid plates behind fields, tags and boxes"
+parseSettings: line 32 at 12 len 2 MAX number 30 0..90 step 1 label "Max" section "Easier reading, with the theme of the same name" hint ""
+parseSettings: line 34 at 14 len 1 TONES number 6 0..18 step 1 label "Tones" section "Easier reading, with the theme of the same name" hint ""
 
 #=# designer: light mode
 _shippedVars: 0 overridden, defaults false
@@ -284,7 +389,24 @@ contrast Main text on elevated surfaces: #ceadb9 on #060001 = 10.22 (aaa true, a
 contrast Main text on sidebar: #ceadb9 on #000000 = 10.30 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+parseSettings: line 6 at 22 len 2 BLOB_COUNT number 10 3..30 step 1 label "Blob count" section "" hint "number of blobs (3-30)"
+parseSettings: line 7 at 22 len 3 BLOB_SIZE number 1.3 0.5..2 step 0.01 label "Blob size" section "" hint "size of the blobs (0.5-2)"
+parseSettings: line 8 at 22 len 3 SPEED number 0.5 0..3 step 0.01 label "Speed" section "" hint "how fast the blobs rise and sink; 0 holds them still (0-3)"
+parseSettings: line 9 at 22 len 4 REDUCED_SPEED number 0.15 0..1 step 0.01 label "Reduced speed" section "" hint "share of the speed kept when the viewer asks to reduce motion (0-1)"
+parseSettings: line 10 at 22 len 1 INTENSITY number 1 0.2..2 step 0.01 label "Intensity" section "" hint "strength of the blobs (0.2-2)"
+parseSettings: line 11 at 22 len 3 LIGHT_ALPHA number 0.5 0.1..1 step 0.001 label "Light alpha" section "" hint "blob strength on light themes, so dark text stays readable (0.1-1)"
+parseSettings: line 12 at 22 len 3 CENTER_CALM number 0.7 0..1 step 0.01 label "Center calm" section "" hint "how much the blobs fade behind the chat column (0-1)"
+parseSettings: line 13 at 22 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
+parseSettings: line 14 at 22 len 1 CURSOR_PULL number 1 0..3 step 1 label "Cursor pull" section "" hint "how strongly blobs drift toward the cursor (0-3)"
+parseSettings: line 15 at 22 len 3 CURSOR_RADIUS number 260 100..500 step 1 label "Cursor radius" section "" hint "reach of the cursor, in px (100-500)"
+parseSettings: line 16 at 22 len 3 RENDER_SCALE number 0.5 0.25..1 step 0.001 label "Render scale" section "" hint "resolution of the blobs; they are soft, so half is plenty (0.25-1)"
+parseSettings: line 17 at 22 len 2 MAX_FPS number 30 15..60 step 1 label "Max fps" section "" hint "frame cap; the blobs move slowly (15-60)"
+parseSettings: line 18 at 22 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
+parseSettings: line 19 at 22 len 9 COLOR_A color "#b41e14" quote ' label "Color a" section "" hint "first blob color when not following the theme"
+parseSettings: line 20 at 22 len 9 COLOR_B color "#d8500e" quote ' label "Color b" section "" hint "second blob color"
+parseSettings: line 21 at 22 len 9 COLOR_C color "#a01450" quote ' label "Color c" section "" hint "third blob color"
+parseSettings: line 24 at 12 len 2 MAX number 30 0..90 step 1 label "Max" section "" hint ""
+parseSettings: line 26 at 14 len 1 TONES number 6 0..18 step 1 label "Tones" section "" hint ""
 
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
@@ -295,7 +417,7 @@ contrast Main text on elevated surfaces: #130505 on #fee4e4 = 16.58 (aaa true, a
 contrast Main text on sidebar: #130505 on #fff1f1 = 18.17 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+parseSettings: same as oled mode
 
 #=# python: _css_balanced
 css True, custom section True
@@ -425,7 +547,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-392 (316): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-494 (418): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

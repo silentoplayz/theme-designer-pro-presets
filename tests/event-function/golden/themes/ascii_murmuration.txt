@@ -1,7 +1,7 @@
 # themes/ascii_murmuration.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 a071e74c0079
+sha256 eeca3cd0e7a0
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
@@ -211,9 +211,30 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + :root:not(.dark):not(.her):not([data-theme="dark"]):not([data-theme="oled-dark"]):not([data-theme="her"]) {
 + & {
-- lines 84-84 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
+- lines 115-115 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
 + & { scrollbar-color: var(--aw-border) transparent; }
-- lines 122-122 (1): ':root {' .. ':root {'
+- lines 119-121 (3): ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--a' .. ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response'
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--aw-card), 0 0 5px var(--aw-card), 0 0 10px var(--aw-card), 0 0 16px var(--aw-card); }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant div[dir="ltr"]:has(.cm-editor, .hljs)) { text-shadow: none; }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response-button)) { color: var(--aw-fg); filter: drop-shadow(0 0 2px var(--aw-card)) drop-shadow(0 0 4px var(--aw-card)); }
+- lines 123-123 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 125-125 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 127-127 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 129-129 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 131-132 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 134-138 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 140-140 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -223,9 +244,30 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
 + & {
-- lines 205-205 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
+- lines 254-254 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
 + & { scrollbar-color: var(--aw-border) transparent; }
-- lines 243-243 (1): ':root {' .. ':root {'
+- lines 258-260 (3): ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--a' .. ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response'
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--aw-card), 0 0 5px var(--aw-card), 0 0 10px var(--aw-card), 0 0 16px var(--aw-card); }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant div[dir="ltr"]:has(.cm-editor, .hljs)) { text-shadow: none; }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response-button)) { color: var(--aw-fg); filter: drop-shadow(0 0 2px var(--aw-card)) drop-shadow(0 0 4px var(--aw-card)); }
+- lines 262-262 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-0) 72%, transparent); border-radius: 18px; }
+- lines 264-264 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-0) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 266-266 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 268-268 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-0) 84%, transparent); border-radius: 16px; }
+- lines 270-271 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-0) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-0) 84%, transparent) 55%, transparent); }
+- lines 273-277 (5): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) {'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-0) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-0) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-0) 82%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-300); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-0) 70%, transparent); }
+- lines 279-279 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -236,9 +278,31 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html.dark:not([data-theme="oled-dark"]), html[data-theme="dark"] {
 + & {
-- lines 326-326 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
+- lines 359-359 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
 + & { scrollbar-color: var(--aw-border) transparent; }
-- lines 329-329 (1): ':root {' .. ':root {'
+- lines 363-365 (3): ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--a' .. ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response'
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--aw-card), 0 0 5px var(--aw-card), 0 0 10px var(--aw-card), 0 0 16px var(--aw-card); }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant div[dir="ltr"]:has(.cm-editor, .hljs)) { text-shadow: none; }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response-button)) { color: var(--aw-fg); filter: drop-shadow(0 0 2px var(--aw-card)) drop-shadow(0 0 4px var(--aw-card)); }
+- lines 367-367 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 369-369 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 371-371 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 373-373 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 375-376 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 378-383 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
+- lines 385-385 (1): ':root {' .. ':root {'
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -248,8 +312,30 @@ each mode's customCSS, changed:
 + /* Custom CSS (Auto-Scoped) */
 + html[data-theme="system"] {
 + & {
-- lines 412-412 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
+- lines 465-465 (1): 'html { scrollbar-color: var(--aw-border) transparent; }' .. 'html { scrollbar-color: var(--aw-border) transparent; }'
 + & { scrollbar-color: var(--aw-border) transparent; }
+- lines 469-471 (3): ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--a' .. ':where(html:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response'
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant) { text-shadow: 0 0 2px var(--aw-card), 0 0 5px var(--aw-card), 0 0 10px var(--aw-card), 0 0 16px var(--aw-card); }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(.chat-assistant div[dir="ltr"]:has(.cm-editor, .hljs)) { text-shadow: none; }
++ :where(&:not([data-canvas-off~="TEXT_EDGE"])) :is(#messages-container .buttons:has(.copy-response-button)) { color: var(--aw-fg); filter: drop-shadow(0 0 2px var(--aw-card)) drop-shadow(0 0 4px var(--aw-card)); }
+- lines 473-473 (1): 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-' .. 'html[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-'
++ &[data-canvas-on~="ANSWER_BAND"] .message-listitem.max-w-full:not(:has(.user-message)) { padding-block: 12px; background-color: color-mix(in oklab, var(--app-base-900) 72%, transparent); border-radius: 18px; }
+- lines 475-475 (1): 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(' .. 'html[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not('
++ &[data-canvas-on~="DIM_PAGES"] :is(.h-full.min-h-0.min-w-0.overflow-auto:has(> :not(:empty)):not(:has(#chat-container)):is(:has(#channel-container), :not(:has(#messages-container, #message-input-container))), body:not(:has([id^="chat-panel-"])) :is(#channel-container, #workspace-layout)) { background-color: color-mix(in oklab, var(--app-base-900) 64%, transparent); border-radius: 18px 0 0 0; }
+- lines 477-477 (1): 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac' .. 'html[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opac'
++ &[data-canvas-on~="DIM_SETTINGS"] body:has(#settings-tabs-container) #owui-theme-canvas-bg { opacity: 0.22 !important; }
+- lines 479-479 (1): 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g' .. 'html[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="g'
++ &[data-canvas-on~="HOME_PANELS"] [role="listitem"][data-id]:not([data-id="composer"], [data-id="greeting"])::before { content: ""; position: absolute; inset: -6px -10px; z-index: -1; pointer-events: none; background-color: color-mix(in oklab, var(--app-base-900) 84%, transparent); border-radius: 16px; }
+- lines 481-482 (2): ':where(html[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-imag' .. ':where(html[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to'
++ :where(&[data-canvas-on~="MENU_FADE"]) :is(#sidebar[class~="border-e-[0.5px]"]) { background-image: linear-gradient(to right, color-mix(in oklab, var(--app-base-900) 84%, transparent) 60%, transparent); }
++ :where(&[data-canvas-on~="MENU_FADE"]) :is([data-panel-tab-bar]) { background: linear-gradient(to bottom, color-mix(in oklab, var(--app-base-900) 84%, transparent) 55%, transparent); }
+- lines 484-489 (6): ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-1' .. ':where(html[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="te'
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.inline-flex.h-5.rounded-full[class~="border-base-100/60"]) { background-color: color-mix(in oklab, var(--app-base-900) 86%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="border-base-100/30"][class~="rounded-xl"][class~="w-full"], [class~="bg-base-0/5"][class~="rounded-2xl"]) { background-color: color-mix(in oklab, var(--app-base-900) 90%, transparent); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(button)) { background-color: color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is([class~="bg-base-50/40"][class~="border"]:not(:focus, :focus-within)) { border-color: var(--app-base-700); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(select[class~="!bg-base-50/40"][class~="border"]) { box-shadow: inset 0 0 0 2rem color-mix(in oklab, var(--app-base-850) 55%, var(--app-base-900)); }
++ :where(&[data-canvas-on~="SOLID_FIELDS"]) :is(.rounded-full[class~="dark:bg-base-0/6"][class~="text-[0.625rem]"]) { background-color: var(--app-base-850); }
 + }
 + 
 + /*[OWUI_CUSTOM_END]*/
@@ -279,9 +365,24 @@ parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Cente
 parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
 parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
 parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
+parseSettings: line 37 at 21 len 4 TEXT_EDGE bool true label "Text edge" section "Easier reading, with the theme of the same name" hint "letters over the scene have a thin edge, and gray ones are clearer"
+parseSettings: line 38 at 21 len 5 ANSWER_BAND bool false label "Answer band" section "Easier reading, with the theme of the same name" hint "a tinted band behind each answer in Widescreen Mode"
+parseSettings: line 39 at 21 len 5 DIM_PAGES bool false label "Dim pages" section "Easier reading, with the theme of the same name" hint "dim the scene on channels, lists and other full pages"
+parseSettings: line 40 at 21 len 5 DIM_SETTINGS bool false label "Dim settings" section "Easier reading, with the theme of the same name" hint "dim the scene while Settings are open"
+parseSettings: line 41 at 21 len 5 HOME_PANELS bool false label "Home panels" section "Easier reading, with the theme of the same name" hint "panels behind what is on the start page"
+parseSettings: line 42 at 21 len 5 MENU_FADE bool false label "Menu fade" section "Easier reading, with the theme of the same name" hint "a soft fade behind the closed sidebar and the tabs"
+parseSettings: line 43 at 21 len 5 SOLID_FIELDS bool false label "Solid fields" section "Easier reading, with the theme of the same name" hint "solid plates behind fields, tags and boxes"
 
 #=# designer: light mode
-@shared 50a421f3bad3
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#ff9a5a", "--tdp-accent-2": "#c2483a", "--tdp-accent-3": "#ffb07a"}
+contrast Main text on background: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #bc9ead on #140a1e = 7.91 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #fdf5f0 on #1a0d24 = 17.30 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -292,10 +393,27 @@ contrast Main text on elevated surfaces: #fdf5f0 on #24122e = 16.23 (aaa true, a
 contrast Main text on sidebar: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
+parseSettings: line 27 at 21 len 5 PAUSED bool false label "Paused" section "" hint "hold the scene still, as the original's Pause"
+parseSettings: line 28 at 21 len 2 FPS number 30 10..60 step 1 label "Fps" section "" hint "frames a second; the original draws 30 (10-60)"
+parseSettings: line 29 at 21 len 1 TIME_SCALE number 1 0.25..3 step 0.01 label "Time scale" section "" hint "how fast the scene moves (0.25-3)"
+parseSettings: line 30 at 21 len 2 CELL_SIZE number 14 8..24 step 1 label "Cell size" section "" hint "height of one character cell in px, as the original (8-24)"
+parseSettings: line 31 at 21 len 3 MAX_DPR number 1.5 1..2 step 0.01 label "Max dpr" section "" hint "sharpest pixel ratio drawn; the original stops at 1.5 (1-2)"
+parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Center calm" section "" hint "how much solid shapes dissolve behind the chat; 1 is the original (0-1)"
+parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
+parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
+parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
 
 #=# designer: her mode
-@shared 50a421f3bad3
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#ff9a5a", "--tdp-accent-2": "#c2483a", "--tdp-accent-3": "#ffb07a"}
+contrast Main text on background: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #bc9ead on #140a1e = 7.91 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #fdf5f0 on #1a0d24 = 17.30 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #fdf5f0 on #140a1e = 17.85 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as oled mode
 
 #=# python: _css_balanced
 css True, custom section True
@@ -425,7 +543,7 @@ data-theme 'light', class 'light'
 data-theme 'dark', class 'dark'
 /theme.css, changed:
 - lines 1-75 (75): '/*[OWUI_VARS_START]*/' .. '}'
-- lines 77-666 (590): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
+- lines 77-742 (666): '/*[OWUI_PAL_LIGHT_END]*/' .. ''
 
 #=# bootloader: enforceTheme every valve flipped, /auth, light, sections
 data-theme 'light', class 'light'

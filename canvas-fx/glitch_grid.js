@@ -22,6 +22,14 @@ const GRID_COLOR    = '#64c8b4';  // grid and label color without the theme
 const GLITCH_COLOR  = '#00dcb4';  // glitched cell color
 const GLITCH_COLOR2 = '#00c8dc';  // second glitch color
 const SCAN_COLOR    = '#c80064';  // scan line fringe color
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = false; // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = false; // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = false; // dim the scene while Settings are open
+const HOME_PANELS  = false; // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = false; // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const MAX_CELLS = 24, MAX_SCANS = 4, MAX_BLOCKS = 3, MAX_DIMS = 8;

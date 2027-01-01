@@ -18,6 +18,14 @@ const GLITTER = 0.8;  // ice crystals in the air, in Light (0-1)
 const METEOR_EVERY = 70;  // seconds between shooting stars; 0 for none (0-300)
 const TEXT_CALM = 1;  // how quiet it is behind the text (0-1)
 const FOLLOW_THEME = true;  // take the aurora's colors from the theme
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = false; // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 const { floor, round, max, min, abs, sin, cos, ceil, hypot, pow, atan2, sqrt, PI } = Math, TAU = PI * 2;

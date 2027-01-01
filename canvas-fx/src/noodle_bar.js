@@ -19,6 +19,14 @@ const FOLLOW_THEME = true;  // take the night's lights from the theme's accents
 const COLOR_AMBER  = '#ffbe62';  // lamps and windows
 const COLOR_RED    = '#f0604a';  // lanterns
 const COLOR_CYAN   = '#62d5dc';  // the cool light
+// ── Easier reading, with the theme of the same name ──
+const TEXT_EDGE    = true;  // letters over the scene have a thin edge, and gray ones are clearer
+const ANSWER_BAND  = false; // a tinted band behind each answer in Widescreen Mode
+const DIM_PAGES    = true;  // dim the scene on channels, lists and other full pages
+const DIM_SETTINGS = true;  // dim the scene while Settings are open
+const HOME_PANELS  = true;  // panels behind what is on the start page
+const MENU_FADE    = true;  // a soft fade behind the closed sidebar and the tabs
+const SOLID_FIELDS = true;  // solid plates behind fields, tags and boxes
 /* ──────────────────────────────────────────── */
 
 let canvas, ctx, w = 0, h = 0, dpr = 1, reduced = false, theme = null, dark = true;

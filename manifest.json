@@ -1,11 +1,11 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2027-01-01T11:01:19.563Z",
+  "generated": "2027-01-01T15:19:38.322Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
-    "date": "2026-12-31",
-    "code": "bc86c1f7b4d13319",
+    "date": "2027-01-01",
+    "code": "4d1b15a606f33338",
     "earlier": [
       "069fb07002ea2003",
       "0a5696324125933e",
@@ -24,6 +24,8 @@
       "7b85a7eaa292dcd4",
       "84fd80432ce8e507",
       "986d42956c5b9f2d",
+      "b5ecf71e37725a69",
+      "bc86c1f7b4d13319",
       "dd438524a75ed01f",
       "f13e86b3268828a8",
       "fca799161e41c582",
@@ -33,7 +35,7 @@
   "themes": {
     "aether_nebula_flow": {
       "name": "Aether Nebula",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Slow nebula gas in the theme's own colors gathers at the edges and thins behind the chat, under frosted glass that keeps Open WebUI's shapes. Designed for Dark and Light alike.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/aether_nebula_flow.json",
@@ -41,7 +43,7 @@
     },
     "alchemists_tower": {
       "name": "Alchemist's Tower",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A laboratory at the top of an old stone tower, in pixel art: moonlight, a small dragon and glowing glass in Dark, morning sun on limestone and brass in Light. The brass sphere turns faster while the AI thinks, and a flask fills drop by drop while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/alchemists_tower.json",
@@ -49,7 +51,7 @@
     },
     "amber_command_1979": {
       "name": "Amber Command: 1979",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "An amber phosphor terminal: monospace replies with a prompt before each heading, and packets of amber light streaming along faint lanes at the sides. Light prints the same terminal in amber ink on warm paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/amber_command_1979.json",
@@ -65,7 +67,7 @@
     },
     "apollo_analogue_futurism": {
       "name": "Apollo Analogue Futurism",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A 1960s flight console in warm gray and cream with signal orange for focus and links, and a brass orrery turning in the lower corner. Light has cream panels with dark lettering.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/apollo_analogue_futurism.json",
@@ -73,7 +75,7 @@
     },
     "ascii_big_fish": {
       "name": "ASCII Big Fish Eat Little Fish",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A port of Aenvo's ASCII Big Fish Eat Little Fish: the original's character-cell fish, sharks, schools, corals and light beams, quiet behind the chat, with a Playable setting that lets your cursor steer a fish that eats, grows and can be eaten. The original's teal-to-navy water in Dark, and a pale lagoon in Light. MIT licensed, copyright 2026 drewdi.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_big_fish.json",
@@ -81,7 +83,7 @@
     },
     "ascii_cloud_drift": {
       "name": "ASCII Cloud Drift",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A sky painted in character tiles: puffy clouds drift past at three depths under a slow sun while flocks of birds flap across, quiet behind the chat, with a hot-air balloon rising through now and then. A golden sun and a red balloon in a twilight blue sky in Dark, and a pale day sky in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_cloud_drift.json",
@@ -89,7 +91,7 @@
     },
     "ascii_dragon": {
       "name": "ASCII Dragon",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A dragon drawn in characters circles the page after a flaming pearl, past a full moon and over banks of cloud, the same behind every page and quiet enough to read on. Dark is a green-black night, Light is ink on paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_dragon.json",
@@ -97,7 +99,7 @@
     },
     "ascii_fireflies": {
       "name": "ASCII Fireflies",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A night meadow painted in characters: fireflies wander and blink over swaying grass and wildflowers under a tree and twinkling stars, quiet behind the chat, with the whole meadow flashing in sync now and then. Yellow-green lights, violet flowers and green grass in a deep forest night in Dark, and a soft dusk in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_fireflies.json",
@@ -105,7 +107,7 @@
     },
     "ascii_hallows_eve": {
       "name": "ASCII Hallow's Eve",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "silentoplayz (G30)",
       "description": "A Halloween night drawn in characters: a huge harvest moon over a haunted house on a hill, a dead tree, a foggy graveyard and a row of flickering jack-o'-lanterns, with bats looping round the moon, a spider on its thread, ghosts rising from the graves and a witch crossing the moon; bats scatter from the cursor, pumpkins glow as it nears, the spider drops toward it, red eyes watch from the tower, and a tap brings lightning and a ghost. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_hallows_eve.json",
@@ -113,7 +115,7 @@
     },
     "ascii_honu_lagoon": {
       "name": "ASCII Honu Lagoon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A Hawaiian lagoon painted in character tiles: green sea turtles glide past, little yellow fish dart in schools and sea grass sways over sand and rocks under a rippling surface, quiet behind the chat, with a pod of spinner dolphins racing by now and then. Green turtles, golden fish and coral in deep teal water in Dark, and a bright shallow lagoon in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_honu_lagoon.json",
@@ -121,7 +123,7 @@
     },
     "ascii_jellyfish": {
       "name": "ASCII Jellyfish",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The deep sea painted in character tiles: jellyfish rise on slow pulses of their bells, trailing swaying tentacles and a soft glow, while marine snow drifts down, quiet behind the chat, with a bloom of tiny jellies rising together now and then. Cyan, violet and pink jellies in a midnight ocean in Dark, and pale shallows in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_jellyfish.json",
@@ -129,7 +131,7 @@
     },
     "ascii_koi_pond": {
       "name": "ASCII Koi Pond",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A koi pond seen from above, painted in character tiles: koi wind between lily pads and lotus flowers, their bodies flowing tile by tile, while rain rings spread on the water, quiet behind the chat, with a dragonfly landing on a pad now and then. Orange, gold and white koi, pink lotus and green pads in dark jade water, and a pale pond in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_koi_pond.json",
@@ -137,7 +139,7 @@
     },
     "ascii_moonlit": {
       "name": "ASCII Moonlit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A quiet late night painted in character tiles and kept dim for low strain: a full moon with a faint halo, thin clouds, sparse stars, dark hills and a still lake holding the moon's broken reflection, with a shooting star slipping past now and then. A subdued, low-contrast palette of moonlight, slate and sage, with chat text softened a touch, and a misty grey dawn in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_moonlit.json",
@@ -145,7 +147,7 @@
     },
     "ascii_murmuration": {
       "name": "ASCII Murmuration",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A murmuration of 2,600 starlings drawn in characters, pouring across a dusk sky as one living cloud that folds and stretches over a sunset on the water; the flock swerves around the cursor like a falcon is among them, and a tap sends a shock wave through it. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_murmuration.json",
@@ -153,7 +155,7 @@
     },
     "ascii_paper_boats": {
       "name": "ASCII Paper Boats",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Paper boats painted in character tiles: plain and colored boats bob on rows of rolling waves while soft rain falls and splashes, quiet behind the chat, with a paper crane flapping across the sky now and then. Cream, gold, red and teal paper on a rainy blue evening in Dark, and a pale rainy day in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_paper_boats.json",
@@ -161,7 +163,7 @@
     },
     "ascii_reef": {
       "name": "ASCII Reef",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A reef painted in character tiles: kelp sways over coral and sand while schools of fish swim past and bubbles rise, quiet behind the chat, with a whale gliding by far behind now and then. Golden fish, pink coral and green kelp in deep blue water in Dark, and a bright lagoon in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_reef.json",
@@ -169,7 +171,7 @@
     },
     "ascii_revelation": {
       "name": "ASCII Revelation",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "The sixth seal of Revelation drawn in characters: a black sun burns in a corona of turning rays above a blood moon, stars fall from heaven, seven lamps of fire flicker before the throne, the earth glows through its cracks, and now and then the sky rolls up like a scroll to show the throne's light; the eyes of the living creatures blink and follow the cursor, and a tap sounds a trumpet. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_revelation.json",
@@ -177,7 +179,7 @@
     },
     "ascii_snow_village": {
       "name": "ASCII Snow Village",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A winter village painted in character tiles: pines and cabins with lit windows along the bottom, chimney smoke, a crescent moon and snow falling at three depths, quiet behind the chat, with a fox trotting through now and then. Amber windows, red cabins and green pines over a deep blue night in Dark, and a pale snowy day in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_snow_village.json",
@@ -185,7 +187,7 @@
     },
     "ascii_specter": {
       "name": "ASCII Specter",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A lone specter drawn in faint characters stands in cold rain at the edge of a streetlamp's light, fraying at the hem with a dim heart still beating, while passersby walk straight through it; it swells from fragile to urgent and back, reaches toward the cursor without ever arriving, and a tap brings it fully into being for a moment. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_specter.json",
@@ -193,7 +195,7 @@
     },
     "ascii_starry_night": {
       "name": "ASCII Starry Night",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Van Gogh's Starry Night drawn in characters: brush strokes flow along the sky's swirls, stars and a crescent moon pulse in rings of light, the cypress flickers like a flame, and the village windows glow. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_starry_night.json",
@@ -201,7 +203,7 @@
     },
     "ascii_tree_of_life": {
       "name": "ASCII Tree of Life",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Klimt's Tree of Life drawn in characters on a gold ground: spiral boughs beaded with glinting gold curl out from an ornamented trunk, a black bird perches on a bough, roots spread along the ground and gold flecks drift down. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_tree_of_life.json",
@@ -209,7 +211,7 @@
     },
     "ascii_wallpapers_alpine_dawn": {
       "name": "Alpine Dawn (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Alpine dawn: layered mountain ranges in lilac light, mist drifting between them and a V of geese crossing slowly. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_alpine_dawn.json",
@@ -217,7 +219,7 @@
     },
     "ascii_wallpapers_aurora": {
       "name": "Aurora (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Curtains of aurora folding across a night sky above dark hills, mirrored in a still lake below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_aurora.json",
@@ -225,7 +227,7 @@
     },
     "ascii_wallpapers_autumn_leaves": {
       "name": "Autumn Leaves (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Maple trees in autumn colour, with leaves tumbling and drifting down onto a leaf-strewn ground. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_autumn_leaves.json",
@@ -233,7 +235,7 @@
     },
     "ascii_wallpapers_bamboo_grove": {
       "name": "Bamboo Grove (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A bamboo grove of tall stalks in layered depth, swaying gently, their leaves drooping from the nodes while loose leaves drift past. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_bamboo_grove.json",
@@ -241,7 +243,7 @@
     },
     "ascii_wallpapers_cloud_drift": {
       "name": "Cloud Drift (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A bright blue sky drawn in characters, with flat-bottomed cumulus clouds drifting across and small birds flapping by. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_cloud_drift.json",
@@ -249,7 +251,7 @@
     },
     "ascii_wallpapers_digital_rain": {
       "name": "Digital Rain (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Digital rain: green character streams falling down a black screen, their glyphs flickering as they go. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_digital_rain.json",
@@ -257,7 +259,7 @@
     },
     "ascii_wallpapers_ember_dunes": {
       "name": "Ember Dunes (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Ember-lit desert dunes at dusk, sharp crests catching the light, with wind ripples running along their slopes. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_ember_dunes.json",
@@ -265,7 +267,7 @@
     },
     "ascii_wallpapers_fireflies": {
       "name": "Fireflies (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A night forest edge where fireflies wander and glow between dark trees over a grassy hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_fireflies.json",
@@ -273,7 +275,7 @@
     },
     "ascii_wallpapers_honu_lagoon": {
       "name": "Honu Lagoon (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A turquoise lagoon with two sea turtles gliding and paddling, swaying sea grass, coral, a starfish, rising bubbles and shifting caustic light. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_honu_lagoon.json",
@@ -281,7 +283,7 @@
     },
     "ascii_wallpapers_jellyfish": {
       "name": "Jellyfish (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Deep blue water with jellyfish pulsing slowly upward, trailing swaying tentacles through drifting specks. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_jellyfish.json",
@@ -289,7 +291,7 @@
     },
     "ascii_wallpapers_koi_pond": {
       "name": "Koi Pond (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A koi pond seen from above: koi wind between lily pads and lotus flowers over rippling green water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_koi_pond.json",
@@ -297,7 +299,7 @@
     },
     "ascii_wallpapers_lava_lamp": {
       "name": "Lava Lamp (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A lava lamp: glowing blobs rise, merge and split, with bubbles drifting up from the bottom. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_lava_lamp.json",
@@ -305,7 +307,7 @@
     },
     "ascii_wallpapers_moonlit": {
       "name": "Moonlit (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A full moon over a night sea, clouds drifting past, stars twinkling, a moonlit path on the water and now and then a shooting star. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_moonlit.json",
@@ -313,7 +315,7 @@
     },
     "ascii_wallpapers_morning_tide": {
       "name": "Morning Tide (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A morning tide at sunrise: swell lines roll toward the shore in perspective under a low sun, with gulls crossing the sky. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_morning_tide.json",
@@ -321,7 +323,7 @@
     },
     "ascii_wallpapers_night_rain": {
       "name": "Night Rain (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Night rain falling over a city skyline of lit windows and flickering neon signs, with rings spreading on the wet street below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_night_rain.json",
@@ -329,7 +331,7 @@
     },
     "ascii_wallpapers_paper_boats": {
       "name": "Paper Boats (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Folded paper boats bobbing on a pale green stream, their sails lit on one side, with rippled reflections and drifting current lines. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_paper_boats.json",
@@ -337,7 +339,7 @@
     },
     "ascii_wallpapers_retro_sunset": {
       "name": "Retro Sunset (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A retro synthwave sunset: a striped sun over neon-edged mountains and a glowing floor grid running to the horizon. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_retro_sunset.json",
@@ -345,7 +347,7 @@
     },
     "ascii_wallpapers_sakura": {
       "name": "Sakura (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Cherry blossom branches reaching in from both sides of a pink sky, with petals drifting and tumbling past and soft hills below. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sakura.json",
@@ -353,7 +355,7 @@
     },
     "ascii_wallpapers_sky_lanterns": {
       "name": "Sky Lanterns (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Sky lanterns rising over a dark lake, each leaving a broken, shimmering reflection on the water. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sky_lanterns.json",
@@ -361,7 +363,7 @@
     },
     "ascii_wallpapers_snowfall": {
       "name": "Snowfall (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Snow falling over snowy hills, tall pines and a cabin with a warm window. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_snowfall.json",
@@ -369,7 +371,7 @@
     },
     "ascii_wallpapers_spiral_galaxy": {
       "name": "Spiral Galaxy (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A spiral galaxy turning at a tilt in a field of twinkling stars, with a shooting star every seven seconds. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_spiral_galaxy.json",
@@ -377,7 +379,7 @@
     },
     "ascii_wallpapers_windy_meadow": {
       "name": "Windy Meadow (ASCII Wallpapers)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "A windy meadow under a blue sky: gusts roll across the grass as a wave of leaning blades, with a lone oak on the far hill. Ported from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_windy_meadow.json",
@@ -385,7 +387,7 @@
     },
     "ascii_wonderland_syndrome": {
       "name": "ASCII Wonderland Syndrome",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "silentoplayz (G30)",
       "description": "Wonderland drawn in characters, moving the way Alice in Wonderland syndrome bends perception: a mushroom, a pocket watch and a teacup swell and shrink (macropsia and micropsia), the checkered hall stretches away and rushes back (teleopsia and pelopsia), felt time races and then crawls so the watch hands and falling cards speed up and stall, and now and then a sped-up migraine aura, a zigzag arc round a blind patch, grows across a margin while the world ripples beside it (metamorphopsia). The Cheshire Cat fades while nothing moves until only its grin is left (Troxler fading), and moving the cursor brings it back; the cursor on the mushroom's left side makes everything grow and on its right side shrink, hovering on the watch stops it at six o'clock, a tap starts an aura there, and the White Rabbit runs across the hall now and then. Drawn with the character renderer from Mix4o445's ASCII Wallpapers for Antigravity (MIT, copyright 2026 Mix4o445), with Open WebUI recoloured to match the scene in every mode, as the original recolours its app.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wonderland_syndrome.json",
@@ -393,7 +395,7 @@
     },
     "astral_projection": {
       "name": "Astral Projection",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Faint violet-blue constellations drift in the outer thirds of the screen behind frosted glass panels. Light keeps the same star chart, drawn in deep blue ink on pale paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/astral_projection.json",
@@ -401,7 +403,7 @@
     },
     "balloon_morning": {
       "name": "Balloon Morning",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Hot air balloons over a valley of tall rock towers, in crisp pixel art. Dark is the hour before sunrise, with balloons that glow like lanterns; Light is the same valley in the morning sun. The burners fire while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/balloon_morning.json",
@@ -409,7 +411,7 @@
     },
     "bio_digital_synthesis": {
       "name": "Bio-Digital Synthesis",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A neural net of magenta links and cyan pulses fires in the outer thirds of the screen behind frosted membrane glass. Light is pale aqua with magenta headings.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bio_digital_synthesis.json",
@@ -417,7 +419,7 @@
     },
     "bioluminescence": {
       "name": "Bioluminescence",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Glowing cyan and violet jellyfish drift over a dark seafloor at the edges of the screen, with cyan headings and frosted panels. Light is sunlit shallow water, with caustics on pale sand and teal ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bioluminescence.json",
@@ -425,7 +427,7 @@
     },
     "blue_lightning": {
       "name": "Blue Lightning",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Cerulean rain slants past a low skyline while pale blue lightning forks in the outer thirds of the screen, with soft flashes. Light keeps the storm in slate ink on a pale sky.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json",
@@ -433,7 +435,7 @@
     },
     "blue_tiles": {
       "name": "Blue Tiles",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_tiles.json",
@@ -441,7 +443,7 @@
     },
     "bright_idea": {
       "name": "Bright Idea",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a big old light bulb over an inventor's desk, with a paper plane, a cog, a key and a star on threads. In Dark the bulb is the only light in a deep blue room; Light is the same wall by day, with drawn shadows. The filament flickers while the AI thinks, and the things light up one after another while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bright_idea.json",
@@ -457,7 +459,7 @@
     },
     "chongqing_fog_city": {
       "name": "Chongqing Fog City",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json",
@@ -465,7 +467,7 @@
     },
     "coast_village": {
       "name": "Village by the Sea",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a fishing village that climbs from its quay up a steep green coast, seen from a terrace under a stone pine. Dark is the last red light of the evening with lamps in the windows; Light is a hazy noon. Smoke rises while the AI thinks, windows open from the quay upward while it writes, and a boat comes round the rocks at the end.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/coast_village.json",
@@ -473,7 +475,7 @@
     },
     "corner_bookshop": {
       "name": "Corner Bookshop",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The inside of an old bookshop in crisp pixel art, with tall shelves, a cat asleep in the armchair, a fireplace and a typewriter at the window. Dark is a winter evening with snow in the street; Light is a spring morning with sun across the floor. The typewriter writes along with the AI.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/corner_bookshop.json",
@@ -481,7 +483,7 @@
     },
     "dinosaur_dawn": {
       "name": "Dinosaur Dawn",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A prehistoric valley in crisp pixel art: a long-necked giant feeds from a tree fern with her calf below, a stegosaurus drinks, and a volcano smokes far off. Dark is the night before dawn under a huge moon, Light is a golden morning. The animals react while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/dinosaur_dawn.json",
@@ -497,7 +499,7 @@
     },
     "entropy_data_storm": {
       "name": "Entropy Data Storm",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json",
@@ -505,7 +507,7 @@
     },
     "evening_desk": {
       "name": "Evening Desk",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a writing desk someone just stepped away from: a turned lamp, a glass ship on a pile of papers, one long sheet that rolls over the edge, and an open laptop. Dark is lamplight against the teal of the screen, Light is a clear morning at the same desk. The screen breathes while the AI thinks, glowing cards and a bar chart rise out of it while it writes, and the glass ship lights up when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/evening_desk.json",
@@ -513,7 +515,7 @@
     },
     "event_horizon": {
       "name": "Event Horizon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A black hole bends the light of its own glowing disk, with a ringed planet and a small ship for scale: deep space in Dark, an engraved star chart on ivory paper in Light. The disk turns faster while the AI thinks, a stream of bright matter feeds it while the AI writes, and a ring of light runs outward when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/event_horizon.json",
@@ -521,7 +523,7 @@
     },
     "four_seasons_desynced": {
       "name": "Four Seasons",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Two of the four seasons, one for each mode: a summer night with fireflies over the grass in Dark, and falling autumn leaves on warm parchment in Light. Each has its own palette and accent.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/four_seasons_desynced.json",
@@ -545,7 +547,7 @@
     },
     "glasshouse": {
       "name": "Glasshouse",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Inside a Victorian palm house, in crisp pixel art: iron ribs and glass overhead, giant leaves, orchids, a spiral staircase and a lily pond. Dark is a rainy night with warm lamps among the leaves; Light is a sunny day with butterflies. A vine climbs the iron and blooms while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/glasshouse.json",
@@ -553,7 +555,7 @@
     },
     "grand_deco": {
       "name": "Grand Deco",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A travel poster from about 1930: stepped towers with sunray crowns, leaping gazelles in gold and a red streamlined train on a viaduct. Dark is a night in emerald and petrol with searchlights; Light is a coral morning on ivory paper. While the AI answers the searchlights sweep, the windows light up floor by floor and the train goes by.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/grand_deco.json",
@@ -561,7 +563,7 @@
     },
     "hay_meadow": {
       "name": "Hay Meadow",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of round hay bales on a mown meadow at the edge of a wood, with poppies and daisies in front. Dark is the last red sun between the trees; Light is an early summer morning in the haze. The poppies nod while the AI thinks, sunlight travels over the meadow and a hare looks out while it writes, and larks rise at the end.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/hay_meadow.json",
@@ -569,7 +571,7 @@
     },
     "home_server": {
       "name": "Home Server",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a loved old server on a wooden desk, with a cat asleep on its warm top and a shelf of small machines whose lights look like a far city. Dark is lamplight in a plum room, Light is morning sun on pale plaster. The lights flicker while the AI thinks, run in waves while it writes, and all turn green when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/home_server.json",
@@ -577,7 +579,7 @@
     },
     "honeycomb": {
       "name": "Honeycomb",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of bees on a hanging honeycomb. Dark is teal dusk with honey that glows from inside; Light is cream and amber before a soft green garden. Feelers and wings stir while the AI thinks, cells fill with honey while it writes, and at the end the comb gleams and a bee flies off.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/honeycomb.json",
@@ -585,7 +587,7 @@
     },
     "ink_dragon": {
       "name": "Ink Dragon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A dragon winds between steep misty peaks, painted in ink, azurite and malachite on rice paper, and in gold and silver on indigo paper in Dark. Its eye follows a pearl while the AI thinks, ink blooms open while it writes, and it breathes out a golden cloud when the answer is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ink_dragon.json",
@@ -593,7 +595,7 @@
     },
     "iridescent_liquid_glass": {
       "name": "Iridescent Liquid Glass",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Veins of thin-film glass fold slowly at the screen's edges in teal, violet and rose, thinning behind the chat under clear frosted surfaces. Rose-violet glass at night and pearl in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/iridescent_liquid_glass.json",
@@ -601,7 +603,7 @@
     },
     "island_terrace": {
       "name": "Island Terrace",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A whitewashed village with blue domes on a cliff above the sea, in crisp pixel art. Light is late morning with a bougainvillea in full magenta; Dark is the hour after sunset with lamps, string lights and the first stars. A boat comes in while the AI writes, and the bell rings when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/island_terrace.json",
@@ -609,7 +611,7 @@
     },
     "jungle_temple": {
       "name": "Jungle Temple",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A forgotten temple with a huge stone face, held by the roots of a giant tree, across the pool from a stepped waterfall, in crisp pixel art. Dark is a moonlit night with carved lines that shine; Light is the same place in the morning sun. The lines light up from the ground to the face while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/jungle_temple.json",
@@ -617,7 +619,7 @@
     },
     "kinetic_thermal_plasma_core": {
       "name": "Plasma Core",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A fusion core in the lower corner glows cool blue on a new chat and heats to orange and red as the conversation fills the context, under console glass with orange monospace headings. Light shows the core as colored ink on pale steel.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/kinetic_thermal_plasma_core.json",
@@ -625,7 +627,7 @@
     },
     "koi_pond": {
       "name": "Koi Pond",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Koi glide along the edges of a clear teal pond under lily pads and moving light, calmer behind the chat, with frosted glass over the water. Both modes are the same pond: deep teal at night and pale clear water in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json",
@@ -633,7 +635,7 @@
     },
     "lake_house": {
       "name": "House in the Lake",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of an old plastered house that stands right in a deep teal lake, with cliffs that dissolve in the mist and a rower in a straw hat. Dark is a blue evening with lit windows and their long reflections; Light is a hazy morning. Wide rings run over the water and the mist thickens while the AI thinks, the boat is rowed and draws a wake while it writes, and at the end lights come on upstairs and a fish leaps.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_house.json",
@@ -641,7 +643,7 @@
     },
     "lake_reader": {
       "name": "Reading above the Lake",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of someone in a straw hat, reading under a birch on a flowering slope, high above a wide silver lake with small sails, a hill town and its bell tower. Dark is a moonlit night with a lantern by the book; Light is a golden afternoon. Wind runs through birch and flowers while the AI thinks, petals fly and pages turn while it writes, and at the end the bell rings and birds pour out of the tower.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_reader.json",
@@ -649,7 +651,7 @@
     },
     "lantern_festival": {
       "name": "Lantern Festival",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Paper lanterns lit from inside rise beside the chat and mirror on still water, quiet behind the chat, with now and then a cluster released together and one more for every tap. Amber glow, vermilion paper and jade water over an indigo night in Dark, and warm rice paper in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lantern_festival.json",
@@ -665,7 +667,7 @@
     },
     "lemon_crate": {
       "name": "Lemon Crate",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a wooden crate full of lemons, with a jug of lemon leaves, a linen cloth and a candle. Dark is candlelight on a deep green wall; Light is a pale plaster wall with the sun on it. The light trembles while the AI thinks, and lemons are painted into the crate while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lemon_crate.json",
@@ -673,7 +675,7 @@
     },
     "lighthouse": {
       "name": "Lighthouse",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json",
@@ -681,7 +683,7 @@
     },
     "lighthouse_point": {
       "name": "Lighthouse Point",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a white lighthouse and its keeper's house above the sea, with a great cloud, a small boat with a red sail and sea pinks in the grass. Dark is dusk with the lamp lit; Light is a fresh morning. The beam sweeps through the haze while the AI writes, then rests on the boat as the gulls rise.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse_point.json",
@@ -689,7 +691,7 @@
     },
     "low_orbit": {
       "name": "Low Orbit",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The view from a space station, in crisp pixels: Earth's night side with golden webs of city lights, storms, an aurora and the thin blue line before sunrise. In Light it is the day side, with white cloud over a turquoise sea. The dish turns while the AI thinks, lights travel up from a city while it writes, and a satellite glints when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/low_orbit.json",
@@ -697,7 +699,7 @@
     },
     "lumina_aurora": {
       "name": "Lumina Aurora",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Aurora ribbons in indigo, violet and blue sway across the top of the screen behind layered frosted glass with a thin highlight along its top edge. Indigo night in Dark and pale lavender in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lumina_aurora.json",
@@ -705,7 +707,7 @@
     },
     "matrix_rain": {
       "name": "Matrix Rain",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Green digital rain of mixed katakana and Latin glyphs at the sides of the screen, with monospace replies in green phosphor. Light keeps the green as ink on pale paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/matrix_rain.json",
@@ -713,7 +715,7 @@
     },
     "midsummer": {
       "name": "Midsummer",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "Claude",
       "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json",
@@ -721,7 +723,7 @@
     },
     "mill_on_the_hill": {
       "name": "Mill on the Hill",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of an old windmill above ripe wheat, with a great cloud behind it and paint thick enough to touch. Dark is the last light with a lamp in the mill; Light is a bright summer noon. The wind rises while the AI thinks, and swallows come while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mill_on_the_hill.json",
@@ -729,7 +731,7 @@
     },
     "molten_forge": {
       "name": "Molten Forge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Lava rivers glow through cracked crust along the screen's sides and floor with rising embers, cooling to faint cracks behind the chat. Deep orange, ember red and amber over near-black crust at night, and warm ash in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/molten_forge.json",
@@ -737,7 +739,7 @@
     },
     "mushroom_hollow": {
       "name": "Mushroom Hollow",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mushroom_hollow.json",
@@ -745,7 +747,7 @@
     },
     "neo_tactical_archive_01": {
       "name": "Neo-Tactical Archive",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A military console in slate gray with safety orange for focus, status marks and links, over slowly flowing topographic contours at the sides. Light reads as a cool field manual.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json",
@@ -753,7 +755,7 @@
     },
     "neon_motel": {
       "name": "Neon Motel",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neon_motel.json",
@@ -761,7 +763,7 @@
     },
     "new_years_eve": {
       "name": "New Year's Eve",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A city at night over still water, with a sign that counts down to midnight on December 31. Fireworks go up on January 1, now and then on every other day, and at the end of every answer. In Light it is the morning after, with confetti.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/new_years_eve.json",
@@ -769,7 +771,7 @@
     },
     "night_train": {
       "name": "Night Train",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The view from a train window at night: low hills, a few lit houses and telegraph poles drift by at the bottom of the page, and the text is lit like a page under a reading lamp. In Light it is the same line on a foggy morning.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/night_train.json",
@@ -777,7 +779,7 @@
     },
     "noodle_bar": {
       "name": "Noodle Bar",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A tiny noodle bar in a narrow old street. Rain and lantern light by night, a clear morning with laundry and puddles in Light. The cook works while the AI writes and sets a bowl on the counter when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/noodle_bar.json",
@@ -785,7 +787,7 @@
     },
     "northern_cabin": {
       "name": "Northern Cabin",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A painted winter night: a log cabin with warm windows, a frozen lake, a reindeer at the edge of the wood and an aurora in folds over everything. Light is a clear morning with pink and gold on the peaks. The aurora brightens while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/northern_cabin.json",
@@ -793,7 +795,7 @@
     },
     "observatory": {
       "name": "Observatory",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A white-domed observatory on a ridge above a sea of clouds, in pixel art. At night the Milky Way rises beside the chat and the stars turn around the pole; in Light it is early morning above the clouds. The dome turns while the AI thinks, a constellation is drawn while it writes, and a shooting star falls when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/observatory.json",
@@ -809,7 +811,7 @@
     },
     "octopus_mosaic": {
       "name": "Octopus Mosaic",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The floor of an ancient sea villa under a hand's breadth of clear water: a great octopus, leaping dolphins and a row of fish, laid in tens of thousands of small stones. Dark is night, with lapis, coral and gold glass in the moonlight; Light is noon on ivory marble. The stones of its arms change color one by one while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/octopus_mosaic.json",
@@ -817,7 +819,7 @@
     },
     "old_workshop": {
       "name": "The Old Workshop",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a tall workshop with a steam engine before its high window and someone planing a board at the bench. In Dark the late sun falls through deep blue-green shadow, in Light it is a bright morning between whitewashed walls. The engine gets up steam while the AI thinks, runs while it writes, and a brass bell rings at the end.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/old_workshop.json",
@@ -825,7 +827,7 @@
     },
     "open_air": {
       "name": "Open-Air Cinema",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a cinema under huge old trees: a wooden screen with rose curtains, people on blankets, strings of lamps, and a projector that throws its beam through the haze. Dark is a warm evening lit by the screen; Light is a late afternoon with a cream screen. Light runs along the lamps and people turn to each other while the AI thinks, the screen is painted anew stroke by stroke and colors the clearing while it writes, and at the end paper lanterns rise.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/open_air.json",
@@ -833,7 +835,7 @@
     },
     "paper_forest": {
       "name": "Paper Forest",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A forest cut from layers of colored paper, lit from deep inside the box, with a fox, a stag and an owl. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head. Light is the same forest in daylight paper.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/paper_forest.json",
@@ -841,7 +843,7 @@
     },
     "parallax_vista": {
       "name": "Parallax Vista",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Layered dusk mountain ranges part into a valley behind the chat, with a soft apricot sun beside it, mist in the folds and drifting fireflies. Navy and violet at night, and a pale lavender morning in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/parallax_vista.json",
@@ -849,7 +851,7 @@
     },
     "peacock_glass": {
       "name": "Peacock Glass",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A leaded glass window in the Art Nouveau spirit: a peacock in front of a low moon, its tail along the water, with irises, water lilies, wisteria and a dragonfly. Dark is evening with a lamp behind the jewel colors; Light is full daylight through milk glass. Light runs along the tail while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/peacock_glass.json",
@@ -857,7 +859,7 @@
     },
     "pier_carnival": {
       "name": "Pier Carnival",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A funfair on a wooden pier by the sea, in crisp pixel art: a great Ferris wheel, a helter-skelter, a carousel and a wooden roller coaster, mirrored in the water. Dark is the blue hour with thousands of bulbs; Light is a holiday morning in ice-cream colors. The wheel turns faster while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pier_carnival.json",
@@ -865,7 +867,7 @@
     },
     "pink_hues": {
       "name": "Pink Hues",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Soft pink and rose blobs drift slowly like out-of-focus lights behind frosted glass, thinning behind the chat. Deep rose in Dark and pale blush in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pink_hues.json",
@@ -873,7 +875,7 @@
     },
     "project_singularity": {
       "name": "Project Singularity",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json",
@@ -881,7 +883,7 @@
     },
     "red_balloon": {
       "name": "Red Balloon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of one red hot-air balloon in a wide sky over a misty meadow, with a great cloud opposite it. Dark is dusk, and the balloon glows from inside; Light is a bright early morning. The balloon sways while the AI thinks, climbs past drifting scraps of cloud while it writes, and at the end its burner flares, the people on the meadow wave and it sinks back.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/red_balloon.json",
@@ -889,7 +891,7 @@
     },
     "robins_song": {
       "name": "Robin's Song",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a robin on a stack of old books, with an inkwell, a quill and a sprig of berries. Dark is lamplight on green black; Light is a pale wall with the morning sun on it. The robin hops while the AI thinks and sings while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robins_song.json",
@@ -897,7 +899,7 @@
     },
     "robot_workshop": {
       "name": "Robot Workshop",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robot_workshop.json",
@@ -937,7 +939,7 @@
     },
     "savanna": {
       "name": "Savanna",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Elephants under an acacia and giraffes at a waterhole, drawn like a nature poster before a huge low sun. Dark is late dusk, Light is early morning. A herd crosses the horizon while the AI writes, and the calf sprays water when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/savanna.json",
@@ -945,7 +947,7 @@
     },
     "silk_garden": {
       "name": "Silk Garden",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A large piece of hand embroidery on silk: two red-crowned cranes among peonies and chrysanthemums, a plum tree with birds, a garden rock with bamboo, waves and gold clouds. A slow light wanders over the threads. Butterflies move their wings while the AI thinks, and a needle stitches a vine while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/silk_garden.json",
@@ -953,7 +955,7 @@
     },
     "sky_harbor": {
       "name": "Sky Harbor",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A small harbor for airships on islands above the clouds, in crisp pixel art. Dark is the last light after sunset, with the town's windows lit; Light is a clear day with red roofs and green meadows. An airship comes in to dock while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sky_harbor.json",
@@ -961,7 +963,7 @@
     },
     "solar_flare": {
       "name": "Solar Flare",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Golden embers rise from the bottom of the screen behind warm glass edged with a gold hairline, with gold headings in replies. Deep amber in Dark and champagne in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/solar_flare.json",
@@ -969,7 +971,7 @@
     },
     "sovereign": {
       "name": "Sovereign",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Slow, faint stained-glass cells drift at the edges behind navy glass with crisp hairlines and spaced headings. Navy in Dark and cool porcelain in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json",
@@ -977,7 +979,7 @@
     },
     "stone_farmhouse": {
       "name": "Stone Farmhouse",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of an old fieldstone farmhouse among rows of lavender. Dark is moonrise with a lamp at the open door; Light is a hot afternoon under towering clouds. Smoke rises while the AI thinks, light and shade travel over the field while it writes, and white doves come home to the big tree at the end.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stone_farmhouse.json",
@@ -993,7 +995,7 @@
     },
     "sun_and_moon": {
       "name": "Sun and Moon",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A celestial chart come to life: a gold sun with a calm face and a silver crescent moon asleep, engraved line by line, among turning rings, planets, comets and curling clouds. Dark is gold and silver leaf on midnight velvet; Light is a hand-colored engraving on old paper. While the AI answers, the moon opens its eye and a comet circles through the rings.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sun_and_moon.json",
@@ -1001,7 +1003,7 @@
     },
     "sunflower_field": {
       "name": "Sunflower Field",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "silentoplayz (G30)",
       "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunflower_field.json",
@@ -1017,7 +1019,7 @@
     },
     "synthwave_1984": {
       "name": "Synthwave 1984",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A striped neon sun sets over a cyan grid at the edge of the screen, with hot pink headings and cyan links on deep purple. Light is a pastel vaporwave daylight in lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/synthwave_1984.json",
@@ -1025,7 +1027,7 @@
     },
     "terraces": {
       "name": "Terraces",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A hillside of flooded rice terraces lies low on the page. Dark is a few minutes after sunset, with the last light in the water; Light is a misty spring morning in young green.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/terraces.json",
@@ -1033,7 +1035,7 @@
     },
     "the_cyanotype": {
       "name": "The Cyanotype",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "A blueprint: white schematic traces grow at the sides of a Prussian blue page, with lettered headings and dashed rules. Light turns it into blueprint ink on a white page.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_cyanotype.json",
@@ -1041,7 +1043,7 @@
     },
     "the_descent": {
       "name": "The Descent",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A small yellow submarine goes down into the sea as the conversation gets longer: from the sunlit reef past jellyfish and a whale to an old shipwreck and the glowing vents at the bottom. Its searchlight sweeps while the AI thinks, bubbles stream from its propeller while it writes, and a sonar ring goes out when the answer is done. In Light the sea is a bright lagoon.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_descent.json",
@@ -1049,7 +1051,7 @@
     },
     "the_old_library": {
       "name": "The Old Library",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "An oil painting of a deep, quiet library with a ladder, a glass lamp and a cat asleep on a velvet stool. Dark is one lamp at night; Light is the same room with the morning sun on the shelves. A book glows while the AI thinks, and floats open while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_old_library.json",
@@ -1057,7 +1059,7 @@
     },
     "toxic_nebula_smog_core": {
       "name": "Toxic Nebula",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "silentoplayz (G30)",
       "description": "Acid green and violet cell cultures grow and split in the outer thirds of the screen over violet smog, with green headings and a dashed hazard rule. Light is pale lilac lab glass with deep green ink.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json",
@@ -1065,7 +1067,7 @@
     },
     "toy_railway": {
       "name": "Toy Railway",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A model railway on a table, with a steam train that runs round a mountain, over a viaduct and past a little town on a hill. While the AI thinks the barrier goes down, while it writes the train hurries and gains wagons, and when it is done it stops at the station and every window lights up. Dark is night in the playroom, Light the morning.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toy_railway.json",
@@ -1073,7 +1075,7 @@
     },
     "window_light": {
       "name": "Window Light",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "Light falls through a window onto a plaster wall, with the shadow of a branch that sways a little now and then. Light is late sun on a cool white wall, Dark is a street lamp in the same room at night.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/window_light.json",
@@ -1089,7 +1091,7 @@
     },
     "woodblock_bay": {
       "name": "Woodblock Bay",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A woodblock print that lives: great curling waves with claws of foam, a far snow-capped mountain, a pine on a rock, boats and plovers. By day on warm cream paper in Light, by moonlight with lanterns in Dark. The plovers circle while the AI thinks, the great wave swells while it writes, and a fish leaps when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/woodblock_bay.json",

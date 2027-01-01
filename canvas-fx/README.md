@@ -15,6 +15,21 @@ The 47 **Scenes**, such as `balloon_morning.js`, are whole pictures, each made f
 
 Each script's settings show under the editor as sliders, switches and color pickers, read from the constants at its top.
 
+A theme's CSS can go by the script's switches. While a script with `const ANSWER_BAND = true;` runs, `html[data-canvas-on~="ANSWER_BAND"]` matches, and with `false` it is `data-canvas-off`. Every gallery theme with an animation has seven such switches, under **Easier reading**. They work with the theme of the same name, whose CSS has the rules for them:
+
+| Switch | What it does |
+|---|---|
+| `TEXT_EDGE` | letters over the scene have a thin edge in the page's color |
+| `ANSWER_BAND` | a tinted band behind each answer in Widescreen Mode |
+| `DIM_PAGES` | dims the scene on channels, lists and other full pages |
+| `DIM_SETTINGS` | dims the scene while Settings are open |
+| `HOME_PANELS` | panels behind what is on the start page |
+| `MENU_FADE` | a soft fade behind the closed sidebar and the tabs |
+| `SOLID_FIELDS` | solid plates behind fields, tags and boxes |
+
+How calm it is behind the chat is the script's own work: that is `CENTER_CALM` or `TEXT_CALM`.
+
+
 ## What a script receives
 
 The engine sends messages to `self.onmessage`. A script handles `init` and `resize`, and whichever others it uses.

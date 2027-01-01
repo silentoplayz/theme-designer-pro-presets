@@ -533,7 +533,12 @@ module.exports = {
     await here('the first');
     const { high } = await at();
     // The next one is chosen and fetched ahead
-    const next = await p.waitForFunction(() => window.TDPUI.aheadTheme()).then((h) => h.jsonValue());
+    let next = await p.waitForFunction(() => window.TDPUI.aheadTheme()).then((h) => h.jsonValue());
+    // A browser without WebGL can't draw some of them and shows another, so there the test takes one that it can
+    if (!await p.evaluate(() => window.TDPUI.hasWebGL)) next = await p.evaluate(async (not) => {
+      const { themes } = await window.TDPUI.loadCatalog();
+      for (const item of themes) if (item.modes.dark?.hasFX && window.TDPUI.displayName(item) !== not && !/webg(l|pu)/i.test((await window.TDPUI.fetchCached(item.importUrl, true)).dark.canvasScript)) { const one = { file: item.file, url: item.importUrl, card: item.modes.dark.card }; window.TDPUI.aheadTheme(one); return one; }
+    }, seen[0]);
     await p.reload();
     await here('another on the next visit');
     t.is('the one chosen ahead', await p.evaluate(async (file) => window.TDPUI.displayName((await window.TDPUI.loadCatalog()).themes.find((x) => x.file === file)).replace(/^ASCII | \(.*\)$/g, ''), next.file), seen.at(-1));
