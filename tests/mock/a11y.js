@@ -25,6 +25,8 @@ module.exports = {
     const low = await t.page.evaluate(() => {
       const root = document.documentElement, probe = document.body.appendChild(document.createElement('i')), low = [];
       root.style.transition = 'none';
+      // At the top of the page the header is clear, over the scene. What is white goes under it on scrolling
+      document.querySelector('.site-header').classList.add('is-scrolled');
       document.querySelectorAll('.site-header, .g-bar, .preview-box').forEach((e) => { e.style.transition = 'none'; });
       const color = (name) => { probe.style.color = `var(--${name})`; return getComputedStyle(probe).color; };
       const panel = (css) => getComputedStyle(document.querySelector(css)).backgroundColor;

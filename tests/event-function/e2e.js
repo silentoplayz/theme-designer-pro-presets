@@ -1393,7 +1393,9 @@ test('the month of the schedule: days picked by dragging, a theme dragged to oth
     await fillSchedule(designer, { theme: 'Winter Lights', repeat: 'yearly' });
     await designer.click('#schedule-save');
     await waitFor('the theme in the month', async () => await bar('Winter Lights').isVisible() || 'not there');
-    const [winter] = await entries();
+    // It is in the month before the server has it
+    let winter;
+    await waitFor('the theme on the server', async () => ([winter] = await entries()).length ? true : 'not there');
     if (winter.end - winter.start < 2.9 * 86400 || winter.repeat !== 'yearly') throw new Error('saved is ' + JSON.stringify(winter));
 
     const box = await boxOf(bar('Winter Lights'));

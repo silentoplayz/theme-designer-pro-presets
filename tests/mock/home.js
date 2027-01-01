@@ -171,7 +171,7 @@ module.exports = {
         (function look() {
           // shown: the next scene can be seen. drawn: it has said that its picture is there
           frames.push({ word: rgb(getComputedStyle(document.querySelector('h1 .ital')).color), button: rgb(getComputedStyle(document.querySelector('.hero .btn-primary')).backgroundColor), shown: [...document.querySelectorAll('.world-layer')].some((l) => l !== old && l.style.visibility !== 'hidden') });
-          Object.assign(frames.at(-1), { drawn, says: document.getElementById('rail-now').textContent });
+          Object.assign(frames.at(-1), { drawn, after: performance.now() - start, says: document.getElementById('rail-now').textContent });
           if (frames.at(-1).shown) since = since || performance.now();
           if (performance.now() - start < 12000 && !(since && performance.now() - since > 2500)) requestAnimationFrame(look); else done({ frames });
         })();
@@ -180,8 +180,9 @@ module.exports = {
       if (far(first.word, end.word) < 20) throw new Error('the headline has not changed for ' + file);
       const early = film.frames.find((f) => !f.shown && (far(f.word, first.word) > 3 || far(f.button, first.button) > 3));
       if (early) throw new Error(`${file}: colors changed before its scene: ${JSON.stringify([first, early])}`);
+      // After six seconds the page waits no longer. A computer without a graphics card can need more
       const plain = film.frames.find((f) => f.shown && !f.drawn);
-      if (plain) throw new Error(`${file}: shown before it was drawn`);
+      if (plain && plain.after < 5900) throw new Error(`${file}: shown before it was drawn, after ${Math.round(plain.after)} ms`);
       t.is(`what it says for ${file}`, film.frames.map((f) => f.says.split(/[ :]/)[0]).filter((word, i, all) => word !== all[i - 1]).slice(-2), ['Drawing', 'Now']);
       const ahead = film.frames.find((f) => far(f.word, f.button) > far(end.word, end.button) + far(first.word, first.button) + 6);
       if (ahead) throw new Error(`${file}: headline and button apart: ${JSON.stringify(ahead)}`);

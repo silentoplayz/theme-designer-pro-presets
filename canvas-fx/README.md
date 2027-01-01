@@ -4,7 +4,7 @@ Animated backgrounds that run behind Open WebUI through Theme Designer Pro. Each
 
 These scripts live behind a chat that people read for hours. New ones follow the house standard below: they take their colors from the theme, stay quiet behind the chat column, and cost little when nobody is looking. Some in this folder are longer than it allows, and the ASCII scenes that credit another project at their top, all of `ascii_wallpapers_*.js` among them, are ported from it or built on it: they keep their own colors and have no `FOLLOW_THEME`.
 
-The thirty **Scenes**, such as `balloon_morning.js`, are whole pictures, each made for the theme of the same name. They paint the page from edge to edge, so they look best with that theme's colors. Most of them are made shorter by a program. `src/` has those as they were written, easier to read and to change.
+The 47 **Scenes**, such as `balloon_morning.js`, are whole pictures, each made for the theme of the same name. They paint the page from edge to edge, so they look best with that theme's colors. Most of them are made shorter by a program. `src/` has those as they were written, easier to read and to change.
 
 ## Importing
 

@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { checkSchema, checkCanvasScript, checkTheme } = require('./checks');
 const { categoryOf, fxCategoryOf } = require('./theme-categories');
+const { reactsToAI } = require('./canvas-script');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -104,6 +105,8 @@ function validateCanvasFx() {
 
   for (const f of files) check(f, (report) => checkCanvasScript(fs.readFileSync(path.join(dir, f), 'utf8'), report));
   files.filter((f) => !fxCategoryOf(f)).forEach((f) => warn(f, 'has no category in the gallery yet. Add it to scripts/theme-categories.js'));
+  // The engine looks for the word in quotes, and a minifier can take them off
+  files.filter((f) => fxCategoryOf(f) === 'Scenes' && !reactsToAI(fs.readFileSync(path.join(dir, f), 'utf8'))).forEach((f) => fail(f, "is a scene, and isn't told what the AI is doing: 'activity' has to be in quotes"));
 }
 
 // ── Theme Validation ──

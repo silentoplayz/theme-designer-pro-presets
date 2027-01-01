@@ -6,6 +6,7 @@
     "Scenic",
     "Pixel Art",
     "Illustrated",
+    "Oil Paintings",
     "ASCII",
     "Retro",
     "Abstract"
@@ -4433,6 +4434,69 @@
       "wide": true
     },
     {
+      "name": "Bright Idea",
+      "file": "bright_idea.json",
+      "description": "An oil painting of a big old light bulb over an inventor's desk, with a paper plane, a cog, a key and a star on threads. In Dark the bulb is the only light in a deep blue room; Light is the same wall by day, with drawn shadows. The filament flickers while the AI thinks, and the things light up one after another while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.248Z",
+      "modes": {
+        "dark": {
+          "h": 272,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "bright_idea-dark-8fbd7263.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f1ea",
+            "--color-gray-100": "#ece3de",
+            "--color-gray-200": "#d9cfd0",
+            "--color-gray-300": "#c0b7c0",
+            "--color-gray-400": "#b3acbb",
+            "--color-gray-500": "#a19bb0",
+            "--color-gray-600": "#928bad",
+            "--color-gray-700": "#3a3d62",
+            "--color-gray-800": "#232748",
+            "--color-gray-850": "#181b36",
+            "--color-gray-900": "#0f1228",
+            "--color-gray-950": "#090b1b"
+          }
+        },
+        "light": {
+          "h": 40,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "bright_idea-light-41c85b5e.webp",
+          "overrides": {
+            "--color-gray-50": "#f3ebe4",
+            "--color-gray-100": "#eadfd8",
+            "--color-gray-200": "#ddd0cb",
+            "--color-gray-300": "#bfb0b2",
+            "--color-gray-400": "#5d5260",
+            "--color-gray-500": "#50465a",
+            "--color-gray-600": "#433b4e",
+            "--color-gray-700": "#373043",
+            "--color-gray-800": "#2b2537",
+            "--color-gray-850": "#201b2a",
+            "--color-gray-900": "#16121e",
+            "--color-gray-950": "#0d0a13"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bright_idea.json",
+      "wide": true
+    },
+    {
       "name": "Chalk",
       "file": "chalk.json",
       "description": "A slate blackboard ruled in squares in Dark, squared paper and blue ink in Light. Three chalks have one job each: yellow is where you are, blue is what you can use, pink is what is marked.",
@@ -4547,6 +4611,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json"
+    },
+    {
+      "name": "Village by the Sea",
+      "file": "coast_village.json",
+      "description": "An oil painting of a fishing village that climbs from its quay up a steep green coast, seen from a terrace under a stone pine. Dark is the last red light of the evening with lamps in the windows; Light is a hazy noon. Smoke rises while the AI thinks, windows open from the quay upward while it writes, and a boat comes round the rocks at the end.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.270Z",
+      "modes": {
+        "dark": {
+          "h": 20,
+          "c": 28,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "coast_village-dark-43f7a6d8.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f0ea",
+            "--color-gray-100": "#eee2da",
+            "--color-gray-200": "#dfcdc6",
+            "--color-gray-300": "#cab2ae",
+            "--color-gray-400": "#c3a8a8",
+            "--color-gray-500": "#b2969b",
+            "--color-gray-600": "#a38892",
+            "--color-gray-700": "#583e50",
+            "--color-gray-800": "#3c2839",
+            "--color-gray-850": "#2e1e2f",
+            "--color-gray-900": "#221626",
+            "--color-gray-950": "#180f1c"
+          }
+        },
+        "light": {
+          "h": 40,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "coast_village-light-41ae3eb9.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f2e8",
+            "--color-gray-100": "#eee7d9",
+            "--color-gray-200": "#e3d9c8",
+            "--color-gray-300": "#c5b9a6",
+            "--color-gray-400": "#655848",
+            "--color-gray-500": "#574b3e",
+            "--color-gray-600": "#493f35",
+            "--color-gray-700": "#3c342d",
+            "--color-gray-800": "#302a25",
+            "--color-gray-850": "#25211d",
+            "--color-gray-900": "#1b1815",
+            "--color-gray-950": "#12100e"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/coast_village.json",
+      "wide": true
     },
     {
       "name": "Corner Bookshop",
@@ -4781,6 +4908,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json"
+    },
+    {
+      "name": "Evening Desk",
+      "file": "evening_desk.json",
+      "description": "An oil painting of a writing desk someone just stepped away from: a turned lamp, a glass ship on a pile of papers, one long sheet that rolls over the edge, and an open laptop. Dark is lamplight against the teal of the screen, Light is a clear morning at the same desk. The screen breathes while the AI thinks, glowing cards and a bar chart rise out of it while it writes, and the glass ship lights up when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.308Z",
+      "modes": {
+        "dark": {
+          "h": 168,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "evening_desk-dark-9c854b22.webp",
+          "overrides": {
+            "--color-gray-50": "#f6efe0",
+            "--color-gray-100": "#e9e3d3",
+            "--color-gray-200": "#d2d0c0",
+            "--color-gray-300": "#b3b8aa",
+            "--color-gray-400": "#a9b3a9",
+            "--color-gray-500": "#94a39a",
+            "--color-gray-600": "#84958e",
+            "--color-gray-700": "#33453f",
+            "--color-gray-800": "#1f2f2a",
+            "--color-gray-850": "#16231f",
+            "--color-gray-900": "#0d1715",
+            "--color-gray-950": "#080f0e"
+          }
+        },
+        "light": {
+          "h": 130,
+          "c": 9,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "evening_desk-light-5c608517.webp",
+          "overrides": {
+            "--color-gray-50": "#eef0e4",
+            "--color-gray-100": "#e3e8da",
+            "--color-gray-200": "#d3dbcb",
+            "--color-gray-300": "#b2beae",
+            "--color-gray-400": "#53625a",
+            "--color-gray-500": "#475650",
+            "--color-gray-600": "#3c4a44",
+            "--color-gray-700": "#313d38",
+            "--color-gray-800": "#27312d",
+            "--color-gray-850": "#1d2523",
+            "--color-gray-900": "#131918",
+            "--color-gray-950": "#0b100f"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/evening_desk.json",
+      "wide": true
     },
     {
       "name": "Event Horizon",
@@ -5140,6 +5330,195 @@
       "wide": true
     },
     {
+      "name": "Hay Meadow",
+      "file": "hay_meadow.json",
+      "description": "An oil painting of round hay bales on a mown meadow at the edge of a wood, with poppies and daisies in front. Dark is the last red sun between the trees; Light is an early summer morning in the haze. The poppies nod while the AI thinks, sunlight travels over the meadow and a hare looks out while it writes, and larks rise at the end.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.369Z",
+      "modes": {
+        "dark": {
+          "h": 18,
+          "c": 20,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "hay_meadow-dark-de36d0e8.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f1ea",
+            "--color-gray-100": "#eee2d8",
+            "--color-gray-200": "#dfcec2",
+            "--color-gray-300": "#c9b4a7",
+            "--color-gray-400": "#c2aa9d",
+            "--color-gray-500": "#b3988b",
+            "--color-gray-600": "#a48a7f",
+            "--color-gray-700": "#533735",
+            "--color-gray-800": "#3a2325",
+            "--color-gray-850": "#2c191c",
+            "--color-gray-900": "#201115",
+            "--color-gray-950": "#170b0f"
+          }
+        },
+        "light": {
+          "h": 110,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "hay_meadow-light-0c669420.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f3e2",
+            "--color-gray-100": "#e6ead3",
+            "--color-gray-200": "#d7dec2",
+            "--color-gray-300": "#b3bd9d",
+            "--color-gray-400": "#535b44",
+            "--color-gray-500": "#464e39",
+            "--color-gray-600": "#3a412f",
+            "--color-gray-700": "#2f3626",
+            "--color-gray-800": "#242a1e",
+            "--color-gray-850": "#1b2016",
+            "--color-gray-900": "#12160f",
+            "--color-gray-950": "#0b0e09"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/hay_meadow.json",
+      "wide": true
+    },
+    {
+      "name": "Home Server",
+      "file": "home_server.json",
+      "description": "An oil painting of a loved old server on a wooden desk, with a cat asleep on its warm top and a shelf of small machines whose lights look like a far city. Dark is lamplight in a plum room, Light is morning sun on pale plaster. The lights flicker while the AI thinks, run in waves while it writes, and all turn green when it is done.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.378Z",
+      "modes": {
+        "dark": {
+          "h": 318,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "home_server-dark-38ce5034.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f0ea",
+            "--color-gray-100": "#eee2de",
+            "--color-gray-200": "#dccdd0",
+            "--color-gray-300": "#c5b2bd",
+            "--color-gray-400": "#bda8b8",
+            "--color-gray-500": "#ac96ae",
+            "--color-gray-600": "#9e88a3",
+            "--color-gray-700": "#4a3450",
+            "--color-gray-800": "#2e1e38",
+            "--color-gray-850": "#21152a",
+            "--color-gray-900": "#160d1d",
+            "--color-gray-950": "#0e0814"
+          }
+        },
+        "light": {
+          "h": 20,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "home_server-light-3553379f.webp",
+          "overrides": {
+            "--color-gray-50": "#f8ebe2",
+            "--color-gray-100": "#f1dfd5",
+            "--color-gray-200": "#e6cfc6",
+            "--color-gray-300": "#c9aba6",
+            "--color-gray-400": "#66505c",
+            "--color-gray-500": "#584450",
+            "--color-gray-600": "#4a3944",
+            "--color-gray-700": "#3d2e39",
+            "--color-gray-800": "#30242d",
+            "--color-gray-850": "#241a22",
+            "--color-gray-900": "#181117",
+            "--color-gray-950": "#0e090d"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/home_server.json",
+      "wide": true
+    },
+    {
+      "name": "Honeycomb",
+      "file": "honeycomb.json",
+      "description": "An oil painting of bees on a hanging honeycomb. Dark is teal dusk with honey that glows from inside; Light is cream and amber before a soft green garden. Feelers and wings stir while the AI thinks, cells fill with honey while it writes, and at the end the comb gleams and a bee flies off.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.385Z",
+      "modes": {
+        "dark": {
+          "h": 195,
+          "c": 20,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "honeycomb-dark-e353e92d.webp",
+          "overrides": {
+            "--color-gray-50": "#eef6f0",
+            "--color-gray-100": "#dcebe5",
+            "--color-gray-200": "#c4dad4",
+            "--color-gray-300": "#a8c5c0",
+            "--color-gray-400": "#94b8b4",
+            "--color-gray-500": "#81a7a4",
+            "--color-gray-600": "#729a97",
+            "--color-gray-700": "#274d50",
+            "--color-gray-800": "#15363a",
+            "--color-gray-850": "#0f2a2e",
+            "--color-gray-900": "#0a1f22",
+            "--color-gray-950": "#061618"
+          }
+        },
+        "light": {
+          "h": 95,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "honeycomb-light-876f49fe.webp",
+          "overrides": {
+            "--color-gray-50": "#f5f0e0",
+            "--color-gray-100": "#ece6d2",
+            "--color-gray-200": "#ded7be",
+            "--color-gray-300": "#bdb598",
+            "--color-gray-400": "#59553f",
+            "--color-gray-500": "#4a4735",
+            "--color-gray-600": "#3d3b2c",
+            "--color-gray-700": "#313024",
+            "--color-gray-800": "#26261d",
+            "--color-gray-850": "#1c1d16",
+            "--color-gray-900": "#13140f",
+            "--color-gray-950": "#0b0c09"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/honeycomb.json",
+      "wide": true
+    },
+    {
       "name": "Ink Dragon",
       "file": "ink_dragon.json",
       "description": "A dragon winds between steep misty peaks, painted in ink, azurite and malachite on rice paper, and in gold and silver on indigo paper in Dark. Its eye follows a pearl while the AI thinks, ink blooms open while it writes, and it breathes out a golden cloud when the answer is done.",
@@ -5491,6 +5870,132 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json"
     },
     {
+      "name": "House in the Lake",
+      "file": "lake_house.json",
+      "description": "An oil painting of an old plastered house that stands right in a deep teal lake, with cliffs that dissolve in the mist and a rower in a straw hat. Dark is a blue evening with lit windows and their long reflections; Light is a hazy morning. Wide rings run over the water and the mist thickens while the AI thinks, the boat is rowed and draws a wake while it writes, and at the end lights come on upstairs and a fish leaps.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.440Z",
+      "modes": {
+        "dark": {
+          "h": 200,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lake_house-dark-cf252f39.webp",
+          "overrides": {
+            "--color-gray-50": "#edf7f5",
+            "--color-gray-100": "#daebe9",
+            "--color-gray-200": "#c0d9d7",
+            "--color-gray-300": "#a2c1c0",
+            "--color-gray-400": "#95b7b7",
+            "--color-gray-500": "#83a6a6",
+            "--color-gray-600": "#769898",
+            "--color-gray-700": "#25494f",
+            "--color-gray-800": "#15343b",
+            "--color-gray-850": "#0e272e",
+            "--color-gray-900": "#0a1c23",
+            "--color-gray-950": "#061319"
+          }
+        },
+        "light": {
+          "h": 190,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lake_house-light-0355d269.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f5f0",
+            "--color-gray-100": "#e4ece6",
+            "--color-gray-200": "#d4e0da",
+            "--color-gray-300": "#adc2bd",
+            "--color-gray-400": "#47605f",
+            "--color-gray-500": "#3c5353",
+            "--color-gray-600": "#324747",
+            "--color-gray-700": "#283a3b",
+            "--color-gray-800": "#202f30",
+            "--color-gray-850": "#182526",
+            "--color-gray-900": "#111b1c",
+            "--color-gray-950": "#0a1213"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_house.json",
+      "wide": true
+    },
+    {
+      "name": "Reading above the Lake",
+      "file": "lake_reader.json",
+      "description": "An oil painting of someone in a straw hat, reading under a birch on a flowering slope, high above a wide silver lake with small sails, a hill town and its bell tower. Dark is a moonlit night with a lantern by the book; Light is a golden afternoon. Wind runs through birch and flowers while the AI thinks, petals fly and pages turn while it writes, and at the end the bell rings and birds pour out of the tower.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.449Z",
+      "modes": {
+        "dark": {
+          "h": 285,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lake_reader-dark-d89f731f.webp",
+          "overrides": {
+            "--color-gray-50": "#f3f1f9",
+            "--color-gray-100": "#e6e3f0",
+            "--color-gray-200": "#d0cce0",
+            "--color-gray-300": "#b6b2cd",
+            "--color-gray-400": "#afabcc",
+            "--color-gray-500": "#9e9abc",
+            "--color-gray-600": "#8f8bb1",
+            "--color-gray-700": "#3b3b5e",
+            "--color-gray-800": "#272946",
+            "--color-gray-850": "#1b1d35",
+            "--color-gray-900": "#121428",
+            "--color-gray-950": "#0c0e1e"
+          }
+        },
+        "light": {
+          "h": 310,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lake_reader-light-970cc9f3.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f2ef",
+            "--color-gray-100": "#ece6e4",
+            "--color-gray-200": "#dfd7d9",
+            "--color-gray-300": "#c0b6c0",
+            "--color-gray-400": "#5a4f63",
+            "--color-gray-500": "#4d4356",
+            "--color-gray-600": "#40384a",
+            "--color-gray-700": "#352f3e",
+            "--color-gray-800": "#2b2633",
+            "--color-gray-850": "#211d28",
+            "--color-gray-900": "#18151d",
+            "--color-gray-950": "#100e14"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_reader.json",
+      "wide": true
+    },
+    {
       "name": "Lantern Festival",
       "file": "lantern_festival.json",
       "description": "Paper lanterns lit from inside rise beside the chat and mirror on still water, quiet behind the chat, with now and then a cluster released together and one more for every tap. Amber glow, vermilion paper and jade water over an indigo night in Dark, and warm rice paper in Light.",
@@ -5607,6 +6112,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ledger.json"
     },
     {
+      "name": "Lemon Crate",
+      "file": "lemon_crate.json",
+      "description": "An oil painting of a wooden crate full of lemons, with a jug of lemon leaves, a linen cloth and a candle. Dark is candlelight on a deep green wall; Light is a pale plaster wall with the sun on it. The light trembles while the AI thinks, and lemons are painted into the crate while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.476Z",
+      "modes": {
+        "dark": {
+          "h": 158,
+          "c": 20,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lemon_crate-dark-79fe1a8b.webp",
+          "overrides": {
+            "--color-gray-50": "#f4f6e6",
+            "--color-gray-100": "#e6ebd8",
+            "--color-gray-200": "#d2dbc6",
+            "--color-gray-300": "#b9c8b2",
+            "--color-gray-400": "#a2b6a0",
+            "--color-gray-500": "#8fa690",
+            "--color-gray-600": "#7e9982",
+            "--color-gray-700": "#33523f",
+            "--color-gray-800": "#1b3a2a",
+            "--color-gray-850": "#14301f",
+            "--color-gray-900": "#0c2318",
+            "--color-gray-950": "#081a11"
+          }
+        },
+        "light": {
+          "h": 130,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lemon_crate-light-344deb1a.webp",
+          "overrides": {
+            "--color-gray-50": "#edf1e4",
+            "--color-gray-100": "#e2e8d6",
+            "--color-gray-200": "#d3dcc6",
+            "--color-gray-300": "#afbba2",
+            "--color-gray-400": "#4f5b4a",
+            "--color-gray-500": "#434f40",
+            "--color-gray-600": "#384336",
+            "--color-gray-700": "#2d372c",
+            "--color-gray-800": "#222b22",
+            "--color-gray-850": "#1a221a",
+            "--color-gray-900": "#121812",
+            "--color-gray-950": "#0a0f0a"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lemon_crate.json",
+      "wide": true
+    },
+    {
       "name": "Lighthouse",
       "file": "lighthouse.json",
       "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
@@ -5667,6 +6235,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json"
+    },
+    {
+      "name": "Lighthouse Point",
+      "file": "lighthouse_point.json",
+      "description": "An oil painting of a white lighthouse and its keeper's house above the sea, with a great cloud, a small boat with a red sail and sea pinks in the grass. Dark is dusk with the lamp lit; Light is a fresh morning. The beam sweeps through the haze while the AI writes, then rests on the boat as the gulls rise.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.491Z",
+      "modes": {
+        "dark": {
+          "h": 265,
+          "c": 28,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lighthouse_point-dark-1c4c56d9.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f1f0",
+            "--color-gray-100": "#e8e5ec",
+            "--color-gray-200": "#d5d5e4",
+            "--color-gray-300": "#bcc0da",
+            "--color-gray-400": "#a7aecf",
+            "--color-gray-500": "#939cc3",
+            "--color-gray-600": "#848eb8",
+            "--color-gray-700": "#3a4779",
+            "--color-gray-800": "#222e5c",
+            "--color-gray-850": "#1a2550",
+            "--color-gray-900": "#121b40",
+            "--color-gray-950": "#0c1330"
+          }
+        },
+        "light": {
+          "h": 230,
+          "c": 20,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "lighthouse_point-light-71134147.webp",
+          "overrides": {
+            "--color-gray-50": "#eef4f6",
+            "--color-gray-100": "#e2ecf0",
+            "--color-gray-200": "#d2e0e6",
+            "--color-gray-300": "#a9bec9",
+            "--color-gray-400": "#4c5d6b",
+            "--color-gray-500": "#41515e",
+            "--color-gray-600": "#374653",
+            "--color-gray-700": "#2c3a47",
+            "--color-gray-800": "#22303c",
+            "--color-gray-850": "#1a2631",
+            "--color-gray-900": "#121c26",
+            "--color-gray-950": "#0b131b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse_point.json",
+      "wide": true
     },
     {
       "name": "Low Orbit",
@@ -5892,6 +6523,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json"
+    },
+    {
+      "name": "Mill on the Hill",
+      "file": "mill_on_the_hill.json",
+      "description": "An oil painting of an old windmill above ripe wheat, with a great cloud behind it and paint thick enough to touch. Dark is the last light with a lamp in the mill; Light is a bright summer noon. The wind rises while the AI thinks, and swallows come while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.532Z",
+      "modes": {
+        "dark": {
+          "h": 200,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "mill_on_the_hill-dark-b5129774.webp",
+          "overrides": {
+            "--color-gray-50": "#f7f1e6",
+            "--color-gray-100": "#ece7dc",
+            "--color-gray-200": "#dadbd2",
+            "--color-gray-300": "#c3cdc8",
+            "--color-gray-400": "#aebfbd",
+            "--color-gray-500": "#9ab0b0",
+            "--color-gray-600": "#88a1a3",
+            "--color-gray-700": "#3d5f67",
+            "--color-gray-800": "#224650",
+            "--color-gray-850": "#16353f",
+            "--color-gray-900": "#0e2730",
+            "--color-gray-950": "#091b22"
+          }
+        },
+        "light": {
+          "h": 80,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "mill_on_the_hill-light-d792abe1.webp",
+          "overrides": {
+            "--color-gray-50": "#f6efdf",
+            "--color-gray-100": "#eee5d0",
+            "--color-gray-200": "#e3d6bc",
+            "--color-gray-300": "#bfb193",
+            "--color-gray-400": "#5d5a52",
+            "--color-gray-500": "#504e49",
+            "--color-gray-600": "#444341",
+            "--color-gray-700": "#383837",
+            "--color-gray-800": "#2b2c2d",
+            "--color-gray-850": "#212325",
+            "--color-gray-900": "#16181a",
+            "--color-gray-950": "#0d0f11"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mill_on_the_hill.json",
+      "wide": true
     },
     {
       "name": "Molten Forge",
@@ -6555,6 +7249,132 @@
       "wide": true
     },
     {
+      "name": "The Old Workshop",
+      "file": "old_workshop.json",
+      "description": "An oil painting of a tall workshop with a steam engine before its high window and someone planing a board at the bench. In Dark the late sun falls through deep blue-green shadow, in Light it is a bright morning between whitewashed walls. The engine gets up steam while the AI thinks, runs while it writes, and a brass bell rings at the end.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.634Z",
+      "modes": {
+        "dark": {
+          "h": 215,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "old_workshop-dark-0bb54041.webp",
+          "overrides": {
+            "--color-gray-50": "#f4f1e6",
+            "--color-gray-100": "#e6e5da",
+            "--color-gray-200": "#cfd3cb",
+            "--color-gray-300": "#b2bcb8",
+            "--color-gray-400": "#a5b3b2",
+            "--color-gray-500": "#91a2a7",
+            "--color-gray-600": "#81949c",
+            "--color-gray-700": "#2e444e",
+            "--color-gray-800": "#1b2e37",
+            "--color-gray-850": "#122229",
+            "--color-gray-900": "#0c181e",
+            "--color-gray-950": "#071015"
+          }
+        },
+        "light": {
+          "h": 215,
+          "c": 10,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "old_workshop-light-b4e4426f.webp",
+          "overrides": {
+            "--color-gray-50": "#edf0ec",
+            "--color-gray-100": "#e1e6e3",
+            "--color-gray-200": "#d2dad8",
+            "--color-gray-300": "#aebbbd",
+            "--color-gray-400": "#4c5a61",
+            "--color-gray-500": "#414f57",
+            "--color-gray-600": "#37444c",
+            "--color-gray-700": "#2d3940",
+            "--color-gray-800": "#232e34",
+            "--color-gray-850": "#1a2328",
+            "--color-gray-900": "#12191d",
+            "--color-gray-950": "#0a0f12"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/old_workshop.json",
+      "wide": true
+    },
+    {
+      "name": "Open-Air Cinema",
+      "file": "open_air.json",
+      "description": "An oil painting of a cinema under huge old trees: a wooden screen with rose curtains, people on blankets, strings of lamps, and a projector that throws its beam through the haze. Dark is a warm evening lit by the screen; Light is a late afternoon with a cream screen. Light runs along the lamps and people turn to each other while the AI thinks, the screen is painted anew stroke by stroke and colors the clearing while it writes, and at the end paper lanterns rise.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.642Z",
+      "modes": {
+        "dark": {
+          "h": 340,
+          "c": 18,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "open_air-dark-ae4b1cea.webp",
+          "overrides": {
+            "--color-gray-50": "#f9f1f3",
+            "--color-gray-100": "#eee0e5",
+            "--color-gray-200": "#dccbd2",
+            "--color-gray-300": "#c6b2bb",
+            "--color-gray-400": "#bfa8b3",
+            "--color-gray-500": "#ad97a3",
+            "--color-gray-600": "#a08997",
+            "--color-gray-700": "#46344a",
+            "--color-gray-800": "#2f2338",
+            "--color-gray-850": "#241b2e",
+            "--color-gray-900": "#1b1525",
+            "--color-gray-950": "#120e1b"
+          }
+        },
+        "light": {
+          "h": 30,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "open_air-light-89e83c3b.webp",
+          "overrides": {
+            "--color-gray-50": "#f8f4e8",
+            "--color-gray-100": "#f0ead9",
+            "--color-gray-200": "#e5dcc8",
+            "--color-gray-300": "#c8bba4",
+            "--color-gray-400": "#655548",
+            "--color-gray-500": "#57483d",
+            "--color-gray-600": "#493c33",
+            "--color-gray-700": "#3b302a",
+            "--color-gray-800": "#2e2521",
+            "--color-gray-850": "#241c19",
+            "--color-gray-900": "#1a1412",
+            "--color-gray-950": "#110c0b"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/open_air.json",
+      "wide": true
+    },
+    {
       "name": "Paper Forest",
       "file": "paper_forest.json",
       "description": "A forest cut from layers of colored paper, lit from deep inside the box, with a fox, a stag and an owl. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head. Light is the same forest in daylight paper.",
@@ -6904,6 +7724,132 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json"
+    },
+    {
+      "name": "Red Balloon",
+      "file": "red_balloon.json",
+      "description": "An oil painting of one red hot-air balloon in a wide sky over a misty meadow, with a great cloud opposite it. Dark is dusk, and the balloon glows from inside; Light is a bright early morning. The balloon sways while the AI thinks, climbs past drifting scraps of cloud while it writes, and at the end its burner flares, the people on the meadow wave and it sinks back.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.695Z",
+      "modes": {
+        "dark": {
+          "h": 250,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "red_balloon-dark-038d0dc4.webp",
+          "overrides": {
+            "--color-gray-50": "#f1f3f8",
+            "--color-gray-100": "#e1e6f0",
+            "--color-gray-200": "#cad2e2",
+            "--color-gray-300": "#aebacf",
+            "--color-gray-400": "#a2b0ca",
+            "--color-gray-500": "#909fbc",
+            "--color-gray-600": "#8191b0",
+            "--color-gray-700": "#33466b",
+            "--color-gray-800": "#223357",
+            "--color-gray-850": "#192746",
+            "--color-gray-900": "#111c36",
+            "--color-gray-950": "#0c1428"
+          }
+        },
+        "light": {
+          "h": 40,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "red_balloon-light-79b1acea.webp",
+          "overrides": {
+            "--color-gray-50": "#f7f3ec",
+            "--color-gray-100": "#eee8df",
+            "--color-gray-200": "#e1dad2",
+            "--color-gray-300": "#bcb7b8",
+            "--color-gray-400": "#535a6e",
+            "--color-gray-500": "#474e61",
+            "--color-gray-600": "#3b4253",
+            "--color-gray-700": "#303645",
+            "--color-gray-800": "#262b38",
+            "--color-gray-850": "#1d212c",
+            "--color-gray-900": "#14171f",
+            "--color-gray-950": "#0c0e14"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/red_balloon.json",
+      "wide": true
+    },
+    {
+      "name": "Robin's Song",
+      "file": "robins_song.json",
+      "description": "An oil painting of a robin on a stack of old books, with an inkwell, a quill and a sprig of berries. Dark is lamplight on green black; Light is a pale wall with the morning sun on it. The robin hops while the AI thinks and sings while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.704Z",
+      "modes": {
+        "dark": {
+          "h": 160,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "robins_song-dark-38600f29.webp",
+          "overrides": {
+            "--color-gray-50": "#f6f1e4",
+            "--color-gray-100": "#ebe6d8",
+            "--color-gray-200": "#d9d8ca",
+            "--color-gray-300": "#c2c6b8",
+            "--color-gray-400": "#a9b3a5",
+            "--color-gray-500": "#95a395",
+            "--color-gray-600": "#869588",
+            "--color-gray-700": "#3c5248",
+            "--color-gray-800": "#22352d",
+            "--color-gray-850": "#182a23",
+            "--color-gray-900": "#101d18",
+            "--color-gray-950": "#0b1512"
+          }
+        },
+        "light": {
+          "h": 85,
+          "c": 16,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "robins_song-light-58749973.webp",
+          "overrides": {
+            "--color-gray-50": "#f5efe0",
+            "--color-gray-100": "#ebe4d1",
+            "--color-gray-200": "#dfd6bf",
+            "--color-gray-300": "#bcb196",
+            "--color-gray-400": "#5b5749",
+            "--color-gray-500": "#4e4b40",
+            "--color-gray-600": "#434138",
+            "--color-gray-700": "#37362f",
+            "--color-gray-800": "#2a2a25",
+            "--color-gray-850": "#20211d",
+            "--color-gray-900": "#161714",
+            "--color-gray-950": "#0d0e0c"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robins_song.json",
+      "wide": true
     },
     {
       "name": "Robot Workshop",
@@ -7543,6 +8489,69 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json"
     },
     {
+      "name": "Stone Farmhouse",
+      "file": "stone_farmhouse.json",
+      "description": "An oil painting of an old fieldstone farmhouse among rows of lavender. Dark is moonrise with a lamp at the open door; Light is a hot afternoon under towering clouds. Smoke rises while the AI thinks, light and shade travel over the field while it writes, and white doves come home to the big tree at the end.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.792Z",
+      "modes": {
+        "dark": {
+          "h": 265,
+          "c": 22,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "stone_farmhouse-dark-3fe2e4a3.webp",
+          "overrides": {
+            "--color-gray-50": "#f0f1fa",
+            "--color-gray-100": "#e2e4f2",
+            "--color-gray-200": "#cccfe4",
+            "--color-gray-300": "#b2b6d2",
+            "--color-gray-400": "#a8add0",
+            "--color-gray-500": "#969bc1",
+            "--color-gray-600": "#888db6",
+            "--color-gray-700": "#363d66",
+            "--color-gray-800": "#232a4c",
+            "--color-gray-850": "#181e3a",
+            "--color-gray-900": "#10152b",
+            "--color-gray-950": "#0b0f20"
+          }
+        },
+        "light": {
+          "h": 290,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "stone_farmhouse-light-af4e5164.webp",
+          "overrides": {
+            "--color-gray-50": "#f5f3f8",
+            "--color-gray-100": "#eae7f1",
+            "--color-gray-200": "#dcd8e8",
+            "--color-gray-300": "#bdb7d0",
+            "--color-gray-400": "#575070",
+            "--color-gray-500": "#4a4462",
+            "--color-gray-600": "#3e3954",
+            "--color-gray-700": "#332f47",
+            "--color-gray-800": "#29263a",
+            "--color-gray-850": "#201e2e",
+            "--color-gray-900": "#171522",
+            "--color-gray-950": "#0f0e17"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stone_farmhouse.json",
+      "wide": true
+    },
+    {
       "name": "Stoneware",
       "file": "stoneware.json",
       "description": "Bare clay beside a quiet page: pale and dry with iron-brown ink in Light, dark kiln umber with ash-gray text in Dark. Celadon, a gray-green glaze, marks only what is on, linked or picked.",
@@ -7673,7 +8682,7 @@
       "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
       "author": "silentoplayz (G30)",
       "version": "1.0.1",
-      "category": "Illustrated",
+      "category": "Oil Paintings",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
         "dark": {
@@ -8021,6 +9030,69 @@
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_descent.json",
+      "wide": true
+    },
+    {
+      "name": "The Old Library",
+      "file": "the_old_library.json",
+      "description": "An oil painting of a deep, quiet library with a ladder, a glass lamp and a cat asleep on a velvet stool. Dark is one lamp at night; Light is the same room with the morning sun on the shelves. A book glows while the AI thinks, and floats open while it writes.",
+      "author": "silentoplayz (G30)",
+      "version": "1.0.0",
+      "category": "Oil Paintings",
+      "dateAdded": "2027-01-01T11:11:49.861Z",
+      "modes": {
+        "dark": {
+          "h": 30,
+          "c": 12,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "the_old_library-dark-9a282b45.webp",
+          "overrides": {
+            "--color-gray-50": "#f8efdf",
+            "--color-gray-100": "#ecdfca",
+            "--color-gray-200": "#dacbb3",
+            "--color-gray-300": "#c6b397",
+            "--color-gray-400": "#c1ac90",
+            "--color-gray-500": "#ae9b81",
+            "--color-gray-600": "#a08d75",
+            "--color-gray-700": "#52392c",
+            "--color-gray-800": "#33221b",
+            "--color-gray-850": "#241712",
+            "--color-gray-900": "#170e0b",
+            "--color-gray-950": "#100907"
+          }
+        },
+        "light": {
+          "h": 75,
+          "c": 14,
+          "l": 20,
+          "hasPalette": true,
+          "hasCSS": true,
+          "hasFX": true,
+          "hasGradient": false,
+          "hasOverrides": true,
+          "card": "the_old_library-light-9f13e81b.webp",
+          "overrides": {
+            "--color-gray-50": "#f6efdf",
+            "--color-gray-100": "#ece2cd",
+            "--color-gray-200": "#dfd2b8",
+            "--color-gray-300": "#bfae90",
+            "--color-gray-400": "#5e5244",
+            "--color-gray-500": "#51463a",
+            "--color-gray-600": "#453b31",
+            "--color-gray-700": "#393028",
+            "--color-gray-800": "#2b241e",
+            "--color-gray-850": "#211b16",
+            "--color-gray-900": "#17120e",
+            "--color-gray-950": "#0d0a08"
+          }
+        }
+      },
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_old_library.json",
       "wide": true
     },
     {
@@ -8866,6 +9938,19 @@
       "wide": true
     },
     {
+      "name": "Bright Idea (WebGL)",
+      "file": "bright_idea_webgl.js",
+      "description": "An oil painting of a big old light bulb over an inventor's desk. It flickers while the AI thinks, the things around it light up one by one while it writes, and at the end all glow once.",
+      "dateAdded": "2027-01-01T11:11:50.267Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/bright_idea_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-bright_idea_webgl-f20ed9ff-x1.webp",
+      "strength": 1,
+      "hue": 272,
+      "wide": true
+    },
+    {
       "name": "Bubble Pop",
       "file": "bubble_pop.js",
       "description": "Iridescent bubbles in your theme's colors rise along the sides of the screen and drift away from a moving cursor; tap one to pop it, and its close neighbors pop after it.",
@@ -8936,6 +10021,19 @@
       "card": "fx-circuit_board-5e2e1e4e-x4.webp",
       "strength": 4,
       "hue": 110
+    },
+    {
+      "name": "Village by the Sea (WebGL)",
+      "file": "coast_village_webgl.js",
+      "description": "An oil painting of a village by the sea. Smoke rises while the AI thinks, windows wake while it writes, and a boat comes home at the end.",
+      "dateAdded": "2027-01-01T11:11:50.316Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/coast_village_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-coast_village_webgl-9ba619e3-x1.webp",
+      "strength": 1,
+      "hue": 20,
+      "wide": true
     },
     {
       "name": "Constellation Map",
@@ -9050,6 +10148,19 @@
       "hue": 205
     },
     {
+      "name": "Evening Desk (WebGL)",
+      "file": "evening_desk_webgl.js",
+      "description": "An oil painting of a desk someone just left. The laptop breathes while the AI thinks, glowing cards rise while it writes, and a glass ship lights up at the end.",
+      "dateAdded": "2027-01-01T11:11:50.393Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/evening_desk_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-evening_desk_webgl-cd244b5e-x1.webp",
+      "strength": 1,
+      "hue": 168,
+      "wide": true
+    },
+    {
       "name": "Event Horizon (WebGL)",
       "file": "event_horizon_webgl.js",
       "description": "A black hole bends the light of its disk, with a ringed planet and a small ship; an engraved chart in Light. The disk speeds up while the AI thinks, a stream feeds it while it writes, and a ring of light runs outward when it is done.",
@@ -9140,6 +10251,45 @@
       "wide": true
     },
     {
+      "name": "Hay Meadow (WebGL)",
+      "file": "hay_meadow_webgl.js",
+      "description": "An oil painting of hay bales at the edge of a wood. The poppies nod while the AI thinks, sunlight travels over the meadow and a hare looks out while it writes, and larks rise at the end.",
+      "dateAdded": "2027-01-01T11:11:50.455Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/hay_meadow_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-hay_meadow_webgl-50c02097-x1.webp",
+      "strength": 1,
+      "hue": 18,
+      "wide": true
+    },
+    {
+      "name": "Home Server (WebGL)",
+      "file": "home_server_webgl.js",
+      "description": "An oil painting of an old server with a cat asleep on top. Its lights flicker while the AI thinks, run in waves while it writes and turn green at the end.",
+      "dateAdded": "2027-01-01T11:11:50.463Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/home_server_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-home_server_webgl-8e0df966-x1.webp",
+      "strength": 1,
+      "hue": 318,
+      "wide": true
+    },
+    {
+      "name": "Honeycomb (WebGL)",
+      "file": "honeycomb_webgl.js",
+      "description": "An oil painting of bees on a hanging honeycomb that glows from inside. Feelers and wings stir while the AI thinks, cells fill with honey while it writes, and at the end the comb gleams and a bee flies off.",
+      "dateAdded": "2027-01-01T11:11:50.472Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/honeycomb_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-honeycomb_webgl-a17529c5-x1.webp",
+      "strength": 1,
+      "hue": 195,
+      "wide": true
+    },
+    {
       "name": "Ink Bloom",
       "file": "ink_bloom.js",
       "description": "Drops of ink in the theme's accent colors bloom and diffuse in the outer thirds of the screen with soft tide-line edges, fading out over the chat column; the cursor stirs them and a tap lets a drop fall.",
@@ -9218,6 +10368,32 @@
       "hue": 336
     },
     {
+      "name": "House in the Lake (WebGL)",
+      "file": "lake_house_webgl.js",
+      "description": "An oil painting of an old house in a misty lake. Rings spread over the water while the AI thinks, a boat is rowed while it writes, and a fish leaps at the end.",
+      "dateAdded": "2027-01-01T11:11:50.529Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lake_house_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-lake_house_webgl-46c28109-x1.webp",
+      "strength": 1,
+      "hue": 200,
+      "wide": true
+    },
+    {
+      "name": "Reading above the Lake (WebGL)",
+      "file": "lake_reader_webgl.js",
+      "description": "An oil painting of someone reading above a lake. Wind rises while the AI thinks, petals fly and pages turn while it writes, and a bell rings at the end.",
+      "dateAdded": "2027-01-01T11:11:50.536Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lake_reader_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-lake_reader_webgl-75b0f193-x1.webp",
+      "strength": 1,
+      "hue": 285,
+      "wide": true
+    },
+    {
       "name": "Lantern Festival",
       "file": "lantern_festival.js",
       "description": "Paper lanterns flicker-lit from inside rise in the margins beside the chat over still water that reflects their glow, drifting from the cursor; now and then a cluster is released together, and a tap sends up one more.",
@@ -9240,6 +10416,32 @@
       "card": "fx-lava_lamp-18957c54-x1.webp",
       "strength": 1,
       "hue": 76
+    },
+    {
+      "name": "Lemon Crate (WebGL)",
+      "file": "lemon_crate_webgl.js",
+      "description": "An oil painting of a crate of lemons. The light sways while the AI thinks, lemons fill the crate while it writes, and one rolls out at the end.",
+      "dateAdded": "2027-01-01T11:11:50.561Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lemon_crate_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-lemon_crate_webgl-f8a6750a-x1.webp",
+      "strength": 1,
+      "hue": 158,
+      "wide": true
+    },
+    {
+      "name": "Lighthouse Point (WebGL)",
+      "file": "lighthouse_point_webgl.js",
+      "description": "An oil painting of a lighthouse above the sea. Its lamp pulses while the AI thinks, its beam sweeps while it writes, and then it rests on a boat.",
+      "dateAdded": "2027-01-01T11:11:50.571Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/lighthouse_point_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-lighthouse_point_webgl-b28cb0b8-x1.webp",
+      "strength": 1,
+      "hue": 265,
+      "wide": true
     },
     {
       "name": "Liquid Chrome (WebGL)",
@@ -9291,6 +10493,19 @@
       "card": "fx-matrix_rain-7f494d57-x2.5.webp",
       "strength": 2.5,
       "hue": 45
+    },
+    {
+      "name": "Mill on the Hill (WebGL)",
+      "file": "mill_on_the_hill_webgl.js",
+      "description": "An oil painting of a windmill above ripe wheat. The wind rises while the AI thinks, swallows fly while it writes, and the cloud lights up at the end.",
+      "dateAdded": "2027-01-01T11:11:50.608Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mill_on_the_hill_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-mill_on_the_hill_webgl-0888412b-x1.webp",
+      "strength": 1,
+      "hue": 200,
+      "wide": true
     },
     {
       "name": "Molten Forge (WebGL)",
@@ -9437,6 +10652,32 @@
       "wide": true
     },
     {
+      "name": "The Old Workshop (WebGL)",
+      "file": "old_workshop_webgl.js",
+      "description": "An oil painting of a workshop with a steam engine and someone at the bench. It gets up steam while the AI thinks, runs while it writes, and a bell rings at the end.",
+      "dateAdded": "2027-01-01T11:11:50.699Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/old_workshop_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-old_workshop_webgl-676c0ced-x1.webp",
+      "strength": 1,
+      "hue": 215,
+      "wide": true
+    },
+    {
+      "name": "Open-Air Cinema (WebGL)",
+      "file": "open_air_webgl.js",
+      "description": "An oil painting of a cinema under old trees. Lamps glow in turn while the AI thinks, the screen is painted anew while it writes, and lanterns rise at the end.",
+      "dateAdded": "2027-01-01T11:11:50.707Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/open_air_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-open_air_webgl-12e5e06a-x1.webp",
+      "strength": 1,
+      "hue": 340,
+      "wide": true
+    },
+    {
       "name": "Paper Forest",
       "file": "paper_forest.js",
       "description": "A forest of cut paper, lit from deep inside the box. While the AI thinks the owl looks around, while it writes the fox walks and fireflies light up, and when it is done the stag lifts its head.",
@@ -9502,6 +10743,19 @@
       "hue": 107
     },
     {
+      "name": "Red Balloon (WebGL)",
+      "file": "red_balloon_webgl.js",
+      "description": "An oil painting of one red balloon in a wide evening sky. It sways while the AI thinks, climbs while it writes, and its burner glows at the end as it sinks back.",
+      "dateAdded": "2027-01-01T11:11:50.758Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/red_balloon_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-red_balloon_webgl-7bc40bbb-x1.webp",
+      "strength": 1,
+      "hue": 250,
+      "wide": true
+    },
+    {
       "name": "Retro Sun",
       "file": "retro_sun.js",
       "description": "A synthwave sun with scrolling stripe cutouts sets low in an outer third over a perspective grid that rolls toward you, under calm twinkling stars; the glow swells when the cursor comes near.",
@@ -9512,6 +10766,19 @@
       "card": "fx-retro_sun-b0d777b5-x1.webp",
       "strength": 1,
       "hue": 141
+    },
+    {
+      "name": "Robin's Song (WebGL)",
+      "file": "robins_song_webgl.js",
+      "description": "An oil painting of a robin on old books. It hops while the AI thinks, sings while it writes, and leaves fly at the end.",
+      "dateAdded": "2027-01-01T11:11:50.775Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/robins_song_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-robins_song_webgl-b0b7e767-x1.webp",
+      "strength": 1,
+      "hue": 160,
+      "wide": true
     },
     {
       "name": "Robot Workshop",
@@ -9618,6 +10885,19 @@
       "hue": 117
     },
     {
+      "name": "Stone Farmhouse (WebGL)",
+      "file": "stone_farmhouse_webgl.js",
+      "description": "An oil painting of a stone farmhouse in lavender. Smoke rises while the AI thinks, light and shade cross the field while it writes, and doves come home at the end.",
+      "dateAdded": "2027-01-01T11:11:50.852Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/stone_farmhouse_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-stone_farmhouse_webgl-cc5fca0c-x1.webp",
+      "strength": 1,
+      "hue": 265,
+      "wide": true
+    },
+    {
       "name": "Sun and Moon",
       "file": "sun_and_moon.js",
       "description": "A celestial chart, engraved and gilded. The moon wakes while the AI thinks, a comet circles while it writes, and both smile when it is done.",
@@ -9704,6 +10984,19 @@
       "card": "fx-the_genesis_lattice-a7e113f5-x1.webp",
       "strength": 1,
       "hue": 12
+    },
+    {
+      "name": "The Old Library (WebGL)",
+      "file": "the_old_library_webgl.js",
+      "description": "An oil painting of a deep library by lamplight, with a cat asleep. A book glows while the AI thinks, and floats open while it writes.",
+      "dateAdded": "2027-01-01T11:11:50.916Z",
+      "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/the_old_library_webgl.js",
+      "category": "Scenes",
+      "reactsToAI": true,
+      "card": "fx-the_old_library_webgl-fb927e8a-x1.webp",
+      "strength": 1,
+      "hue": 30,
+      "wide": true
     },
     {
       "name": "Thunderhead (WebGL)",

@@ -1,5 +1,16 @@
 # shared.txt - long outputs that repeat across themes, by sha256 - written by golden.py --update
 
+#=# 014b3b91b565
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#b52a18", "--tdp-accent-2": "#7c6200", "--tdp-accent-3": "#3c6a2c"}
+contrast Main text on background: #0b0e09 on #f1f3e2 = 17.26 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3a412f on #f1f3e2 = 9.44 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0b0e09 on #e6ead3 = 15.80 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0b0e09 on #f1f3e2 = 17.26 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 01cb12ede882
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#b9a3ff", "--tdp-accent-2": "#3a2a7a", "--tdp-accent-3": "#cbbcff"}
@@ -19,6 +30,17 @@ contrast Muted text on background: #c2a194 on #1f1024 = 7.62 (aaa true, aa true,
 contrast Main text on elevated surfaces: #fdf2e9 on #28162a = 15.39 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #fdf2e9 on #1f1024 = 16.46 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# 05438764324f
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#7a3f9e", "--tdp-accent-2": "#a04a20", "--tdp-accent-3": "#3a6350"}
+contrast Main text on background: #100e14 on #f6f2ef = 17.23 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #40384a on #f6f2ef = 10.02 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #100e14 on #ece6e4 = 15.53 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #100e14 on #f6f2ef = 17.23 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
@@ -97,6 +119,17 @@ each mode's customCSS, changed:
 + }
 + 
 
+#=# 14e7c5077f3a
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#3c6d17", "--tdp-accent-2": "#8a6a00", "--tdp-accent-3": "#2c5f86"}
+contrast Main text on background: #0a0f0a on #edf1e4 = 16.86 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #384336 on #edf1e4 = 9.04 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0a0f0a on #e2e8d6 = 15.43 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0a0f0a on #edf1e4 = 16.86 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 1dc39af3e5c3
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#8a5a0a", "--tdp-accent-2": "#b23a68", "--tdp-accent-3": "#2b6f9e"}
@@ -125,6 +158,17 @@ her.canvasEnabled: true -> false
 her.canvasScript: removed
 her.canvasShowAuth: removed
 her.canvasAuthOnly: removed
+
+#=# 246770d09aa6
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#5b3db0", "--tdp-accent-2": "#9c4a1e", "--tdp-accent-3": "#3b6636"}
+contrast Main text on background: #0f0e17 on #f5f3f8 = 17.40 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3e3954 on #f5f3f8 = 9.94 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0f0e17 on #eae7f1 = 15.70 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0f0e17 on #f5f3f8 = 17.40 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
 
 #=# 27e0c285f39e
 _shippedVars: 0 overridden, defaults false
@@ -357,6 +401,17 @@ detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# 4f24cee75729
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#0d6b66", "--tdp-accent-2": "#9a5a00", "--tdp-accent-3": "#55702a"}
+contrast Main text on background: #0b0c09 on #f5f0e0 = 17.21 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3d3b2c on #f5f0e0 = 9.90 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0b0c09 on #ece6d2 = 15.70 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0b0c09 on #f5f0e0 = 17.21 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 50a421f3bad3
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#ff9a5a", "--tdp-accent-2": "#c2483a", "--tdp-accent-3": "#ffb07a"}
@@ -418,6 +473,17 @@ contrast Main text on background: #0b1211 on #f0f4ea = 16.98 (aaa true, aa true,
 contrast Muted text on background: #3b4f4a on #f0f4ea = 7.84 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #0b1211 on #e5ece1 = 15.71 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0b1211 on #f0f4ea = 16.98 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# 551df00218cc
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#14639c", "--tdp-accent-2": "#b03c28", "--tdp-accent-3": "#4b6a1e"}
+contrast Main text on background: #0b131b on #eef4f6 = 16.83 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #374653 on #eef4f6 = 8.74 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0b131b on #e2ecf0 = 15.57 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0b131b on #eef4f6 = 16.83 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -705,6 +771,17 @@ each mode's customCSS, changed:
 + }
 + 
 
+#=# 7b76ad4ded44
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#17616a", "--tdp-accent-2": "#8f2f35", "--tdp-accent-3": "#8a5a1e"}
+contrast Main text on background: #0d0a08 on #f6efdf = 17.23 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #453b31 on #f6efdf = 9.53 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d0a08 on #ece2cd = 15.34 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d0a08 on #f6efdf = 17.23 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 7eb41ff328c1
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#1754ae", "--tdp-accent-2": "#b3206a", "--tdp-accent-3": "#0b6b78"}
@@ -723,6 +800,17 @@ contrast Main text on background: #0f0c1c on #fbf3d4 = 17.32 (aaa true, aa true,
 contrast Muted text on background: #48435e on #fbf3d4 = 8.43 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #0f0c1c on #f6eabf = 16.00 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0f0c1c on #fbf3d4 = 17.32 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# 8040d4ba6714
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#a5351f", "--tdp-accent-2": "#1f6686", "--tdp-accent-3": "#566a1e"}
+contrast Main text on background: #0d0f11 on #f6efdf = 16.76 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #444341 on #f6efdf = 8.63 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d0f11 on #eee5d0 = 15.32 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d0f11 on #f6efdf = 16.76 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -815,6 +903,28 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# 8d4ede19c107
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#a8430f", "--tdp-accent-2": "#4f6b3a", "--tdp-accent-3": "#8a2f22"}
+contrast Main text on background: #0d0e0c on #f5efe0 = 16.87 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #434138 on #f5efe0 = 8.92 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d0e0c on #ebe4d1 = 15.25 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d0e0c on #f5efe0 = 16.87 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# 92b39c8cdeb9
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#b3441a", "--tdp-accent-2": "#17706c", "--tdp-accent-3": "#8f5f12"}
+contrast Main text on background: #0b100f on #eef0e4 = 16.64 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3c4a44 on #eef0e4 = 8.08 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0b100f on #e3e8da = 15.36 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0b100f on #eef0e4 = 16.64 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# 932411a66469
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#74270b", "--tdp-accent-2": "#e99f47", "--tdp-accent-3": "#983a14"}
@@ -875,6 +985,17 @@ contrast Main text on background: #0e1514 on #eff4dd = 16.42 (aaa true, aa true,
 contrast Muted text on background: #3c4d43 on #eff4dd = 7.99 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #0e1514 on #e5edcf = 15.27 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #0e1514 on #eff4dd = 16.42 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# a6c935fca0dd
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#a8401e", "--tdp-accent-2": "#1f6b70", "--tdp-accent-3": "#56681f"}
+contrast Main text on background: #12100e on #f6f2e8 = 16.98 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #493f35 on #f6f2e8 = 9.18 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #12100e on #eee7d9 = 15.43 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #12100e on #f6f2e8 = 16.98 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -1014,6 +1135,17 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# b6502e036d4e
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#17693f", "--tdp-accent-2": "#8a5a10", "--tdp-accent-3": "#a33f2c"}
+contrast Main text on background: #0e090d on #f8ebe2 = 16.90 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #4a3944 on #f8ebe2 = 9.17 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0e090d on #f1dfd5 = 15.28 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0e090d on #f8ebe2 = 16.90 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# b672dec1a44c
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "#3e7a36", "--tdp-accent-2": "#b5d6a5", "--tdp-accent-3": "#5f8754"}
@@ -1075,6 +1207,28 @@ contrast Main text on background: #10110d on #f5f1e1 = 16.74 (aaa true, aa true,
 contrast Muted text on background: #444735 on #f5f1e1 = 8.44 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #10110d on #ece8d5 = 15.41 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #10110d on #f5f1e1 = 16.74 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# c097ee5cceba
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#b4231b", "--tdp-accent-2": "#8a5a10", "--tdp-accent-3": "#2f5fa0"}
+contrast Main text on background: #0c0e14 on #f7f3ec = 17.44 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #3b4253 on #f7f3ec = 9.08 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0c0e14 on #eee8df = 15.84 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0c0e14 on #f7f3ec = 17.44 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# c20c49577e5c
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#9a4a1c", "--tdp-accent-2": "#8a6410", "--tdp-accent-3": "#2f5792"}
+contrast Main text on background: #0d0a13 on #f3ebe4 = 16.65 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #433b4e on #f3ebe4 = 9.02 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0d0a13 on #eadfd8 = 15.00 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0d0a13 on #f3ebe4 = 16.65 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
@@ -1177,6 +1331,17 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode
 
+#=# d4ec449d3d09
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#b0304e", "--tdp-accent-2": "#9a5a14", "--tdp-accent-3": "#2f6a8c"}
+contrast Main text on background: #110c0b on #f8f4e8 = 17.66 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #493c33 on #f8f4e8 = 9.66 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #110c0b on #f0ead9 = 16.16 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #110c0b on #f8f4e8 = 17.66 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
 #=# d5d8319aa5b1
 data-theme 'dark', class 'dark'
 /theme.css, changed:
@@ -1188,6 +1353,17 @@ data-theme 'dark', class 'dark'
 + :is(html[data-theme="dark"], html:where(.dark:not([data-theme="oled-dark"]))) body::-tdp-off { content: none !important; display: none !important; }
 - lines 329-329 (1): ':root[data-theme="system"] body::before { content: none !important; display: none !important; }' .. ':root[data-theme="system"] body::before { content: none !important; display: none !important; }'
 + :root[data-theme="system"] body::-tdp-off { content: none !important; display: none !important; }
+
+#=# d80b9d4a9061
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#0c6b6c", "--tdp-accent-2": "#9a4a22", "--tdp-accent-3": "#3c5f92"}
+contrast Main text on background: #0a1213 on #f1f5f0 = 17.19 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #324747 on #f1f5f0 = 8.96 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0a1213 on #e4ece6 = 15.73 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0a1213 on #f1f5f0 = 17.19 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
 
 #=# d8d5fd5cbf1b
 structural of default valves, changed:
@@ -1293,6 +1469,17 @@ contrast Main text on background: #081114 on #eceeed = 16.37 (aaa true, aa true,
 contrast Muted text on background: #3a494f on #eceeed = 8.02 (aaa true, aa true, aaLarge true)
 contrast Main text on elevated surfaces: #081114 on #dfe3e2 = 14.74 (aaa true, aa true, aaLarge true)
 contrast Main text on sidebar: #081114 on #eceeed = 16.37 (aaa true, aa true, aaLarge true)
+detectWashedOut: {"dark": false, "light": true}
+buildGradientCss(.scope): ''
+parseSettings: same as dark mode
+
+#=# ed61850c16d3
+_shippedVars: 0 overridden, defaults false
+accentVars: {"--tdp-accent": "#2b6183", "--tdp-accent-2": "#84601a", "--tdp-accent-3": "#9a4a2a"}
+contrast Main text on background: #0a0f12 on #edf0ec = 16.77 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #37444c on #edf0ec = 8.73 (aaa true, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #0a0f12 on #e1e6e3 = 15.26 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #0a0f12 on #edf0ec = 16.77 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
 parseSettings: same as dark mode

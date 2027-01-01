@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2027-01-01T07:04:17.000Z",
+  "generated": "2027-01-01T11:01:19.563Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
@@ -439,6 +439,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_tiles.json",
       "file": "themes/blue_tiles.json"
     },
+    "bright_idea": {
+      "name": "Bright Idea",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a big old light bulb over an inventor's desk, with a paper plane, a cog, a key and a star on threads. In Dark the bulb is the only light in a deep blue room; Light is the same wall by day, with drawn shadows. The filament flickers while the AI thinks, and the things light up one after another while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bright_idea.json",
+      "file": "themes/bright_idea.json"
+    },
     "chalk": {
       "name": "Chalk",
       "version": "1.0.0",
@@ -454,6 +462,14 @@
       "description": "A river city of layered neon towers drifts past in mist and mirrors onto the water, dimmed and lowered behind the chat. Amber, magenta and cyan windows over cool fog grey, dark blue-grey at night and pale mist in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json",
       "file": "themes/chongqing_fog_city.json"
+    },
+    "coast_village": {
+      "name": "Village by the Sea",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a fishing village that climbs from its quay up a steep green coast, seen from a terrace under a stone pine. Dark is the last red light of the evening with lamps in the windows; Light is a hazy noon. Smoke rises while the AI thinks, windows open from the quay upward while it writes, and a boat comes round the rocks at the end.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/coast_village.json",
+      "file": "themes/coast_village.json"
     },
     "corner_bookshop": {
       "name": "Corner Bookshop",
@@ -486,6 +502,14 @@
       "description": "A containment console in black and hazard yellow: a faint glitching grid at the edges, a yellow focus ring and sidebar edge, and uppercase monospace headings underlined in yellow. Light sets the same marks on concrete gray.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json",
       "file": "themes/entropy_data_storm.json"
+    },
+    "evening_desk": {
+      "name": "Evening Desk",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a writing desk someone just stepped away from: a turned lamp, a glass ship on a pile of papers, one long sheet that rolls over the edge, and an open laptop. Dark is lamplight against the teal of the screen, Light is a clear morning at the same desk. The screen breathes while the AI thinks, glowing cards and a bar chart rise out of it while it writes, and the glass ship lights up when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/evening_desk.json",
+      "file": "themes/evening_desk.json"
     },
     "event_horizon": {
       "name": "Event Horizon",
@@ -535,6 +559,30 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/grand_deco.json",
       "file": "themes/grand_deco.json"
     },
+    "hay_meadow": {
+      "name": "Hay Meadow",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of round hay bales on a mown meadow at the edge of a wood, with poppies and daisies in front. Dark is the last red sun between the trees; Light is an early summer morning in the haze. The poppies nod while the AI thinks, sunlight travels over the meadow and a hare looks out while it writes, and larks rise at the end.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/hay_meadow.json",
+      "file": "themes/hay_meadow.json"
+    },
+    "home_server": {
+      "name": "Home Server",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a loved old server on a wooden desk, with a cat asleep on its warm top and a shelf of small machines whose lights look like a far city. Dark is lamplight in a plum room, Light is morning sun on pale plaster. The lights flicker while the AI thinks, run in waves while it writes, and all turn green when it is done.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/home_server.json",
+      "file": "themes/home_server.json"
+    },
+    "honeycomb": {
+      "name": "Honeycomb",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of bees on a hanging honeycomb. Dark is teal dusk with honey that glows from inside; Light is cream and amber before a soft green garden. Feelers and wings stir while the AI thinks, cells fill with honey while it writes, and at the end the comb gleams and a bee flies off.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/honeycomb.json",
+      "file": "themes/honeycomb.json"
+    },
     "ink_dragon": {
       "name": "Ink Dragon",
       "version": "1.0.0",
@@ -583,6 +631,22 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json",
       "file": "themes/koi_pond.json"
     },
+    "lake_house": {
+      "name": "House in the Lake",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of an old plastered house that stands right in a deep teal lake, with cliffs that dissolve in the mist and a rower in a straw hat. Dark is a blue evening with lit windows and their long reflections; Light is a hazy morning. Wide rings run over the water and the mist thickens while the AI thinks, the boat is rowed and draws a wake while it writes, and at the end lights come on upstairs and a fish leaps.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_house.json",
+      "file": "themes/lake_house.json"
+    },
+    "lake_reader": {
+      "name": "Reading above the Lake",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of someone in a straw hat, reading under a birch on a flowering slope, high above a wide silver lake with small sails, a hill town and its bell tower. Dark is a moonlit night with a lantern by the book; Light is a golden afternoon. Wind runs through birch and flowers while the AI thinks, petals fly and pages turn while it writes, and at the end the bell rings and birds pour out of the tower.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lake_reader.json",
+      "file": "themes/lake_reader.json"
+    },
     "lantern_festival": {
       "name": "Lantern Festival",
       "version": "1.0.0",
@@ -599,6 +663,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ledger.json",
       "file": "themes/ledger.json"
     },
+    "lemon_crate": {
+      "name": "Lemon Crate",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a wooden crate full of lemons, with a jug of lemon leaves, a linen cloth and a candle. Dark is candlelight on a deep green wall; Light is a pale plaster wall with the sun on it. The light trembles while the AI thinks, and lemons are painted into the crate while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lemon_crate.json",
+      "file": "themes/lemon_crate.json"
+    },
     "lighthouse": {
       "name": "Lighthouse",
       "version": "1.0.0",
@@ -606,6 +678,14 @@
       "description": "A lighthouse on a far cape at night, its lamp coming and going every ten seconds over a slow, dark green sea. In Light it is the same bay on a white, overcast morning, with one red band on the tower.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse.json",
       "file": "themes/lighthouse.json"
+    },
+    "lighthouse_point": {
+      "name": "Lighthouse Point",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a white lighthouse and its keeper's house above the sea, with a great cloud, a small boat with a red sail and sea pinks in the grass. Dark is dusk with the lamp lit; Light is a fresh morning. The beam sweeps through the haze while the AI writes, then rests on the boat as the gulls rise.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lighthouse_point.json",
+      "file": "themes/lighthouse_point.json"
     },
     "low_orbit": {
       "name": "Low Orbit",
@@ -638,6 +718,14 @@
       "description": "A summer day in two modes: fireflies over the meadow at night in Dark, and a sky that follows your clock over sage in Light.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json",
       "file": "themes/midsummer.json"
+    },
+    "mill_on_the_hill": {
+      "name": "Mill on the Hill",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of an old windmill above ripe wheat, with a great cloud behind it and paint thick enough to touch. Dark is the last light with a lamp in the mill; Light is a bright summer noon. The wind rises while the AI thinks, and swallows come while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mill_on_the_hill.json",
+      "file": "themes/mill_on_the_hill.json"
     },
     "molten_forge": {
       "name": "Molten Forge",
@@ -727,6 +815,22 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/octopus_mosaic.json",
       "file": "themes/octopus_mosaic.json"
     },
+    "old_workshop": {
+      "name": "The Old Workshop",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a tall workshop with a steam engine before its high window and someone planing a board at the bench. In Dark the late sun falls through deep blue-green shadow, in Light it is a bright morning between whitewashed walls. The engine gets up steam while the AI thinks, runs while it writes, and a brass bell rings at the end.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/old_workshop.json",
+      "file": "themes/old_workshop.json"
+    },
+    "open_air": {
+      "name": "Open-Air Cinema",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a cinema under huge old trees: a wooden screen with rose curtains, people on blankets, strings of lamps, and a projector that throws its beam through the haze. Dark is a warm evening lit by the screen; Light is a late afternoon with a cream screen. Light runs along the lamps and people turn to each other while the AI thinks, the screen is painted anew stroke by stroke and colors the clearing while it writes, and at the end paper lanterns rise.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/open_air.json",
+      "file": "themes/open_air.json"
+    },
     "paper_forest": {
       "name": "Paper Forest",
       "version": "1.0.0",
@@ -774,6 +878,22 @@
       "description": "A dark, slowly warping surface bends the edges of the screen like space around a black hole, leaving the chat clear under deep violet glass. Light shows the same distortion as faint ink on pale lavender.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json",
       "file": "themes/project_singularity.json"
+    },
+    "red_balloon": {
+      "name": "Red Balloon",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of one red hot-air balloon in a wide sky over a misty meadow, with a great cloud opposite it. Dark is dusk, and the balloon glows from inside; Light is a bright early morning. The balloon sways while the AI thinks, climbs past drifting scraps of cloud while it writes, and at the end its burner flares, the people on the meadow wave and it sinks back.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/red_balloon.json",
+      "file": "themes/red_balloon.json"
+    },
+    "robins_song": {
+      "name": "Robin's Song",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a robin on a stack of old books, with an inkwell, a quill and a sprig of berries. Dark is lamplight on green black; Light is a pale wall with the morning sun on it. The robin hops while the AI thinks and sings while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robins_song.json",
+      "file": "themes/robins_song.json"
     },
     "robot_workshop": {
       "name": "Robot Workshop",
@@ -855,6 +975,14 @@
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json",
       "file": "themes/sovereign.json"
     },
+    "stone_farmhouse": {
+      "name": "Stone Farmhouse",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of an old fieldstone farmhouse among rows of lavender. Dark is moonrise with a lamp at the open door; Light is a hot afternoon under towering clouds. Smoke rises while the AI thinks, light and shade travel over the field while it writes, and white doves come home to the big tree at the end.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/stone_farmhouse.json",
+      "file": "themes/stone_farmhouse.json"
+    },
     "stoneware": {
       "name": "Stoneware",
       "version": "1.0.0",
@@ -918,6 +1046,14 @@
       "description": "A small yellow submarine goes down into the sea as the conversation gets longer: from the sunlit reef past jellyfish and a whale to an old shipwreck and the glowing vents at the bottom. Its searchlight sweeps while the AI thinks, bubbles stream from its propeller while it writes, and a sonar ring goes out when the answer is done. In Light the sea is a bright lagoon.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_descent.json",
       "file": "themes/the_descent.json"
+    },
+    "the_old_library": {
+      "name": "The Old Library",
+      "version": "1.0.0",
+      "author": "silentoplayz (G30)",
+      "description": "An oil painting of a deep, quiet library with a ladder, a glass lamp and a cat asleep on a velvet stool. Dark is one lamp at night; Light is the same room with the morning sun on the shelves. A book glows while the AI thinks, and floats open while it writes.",
+      "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_old_library.json",
+      "file": "themes/the_old_library.json"
     },
     "toxic_nebula_smog_core": {
       "name": "Toxic Nebula",

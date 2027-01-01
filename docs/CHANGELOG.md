@@ -7,6 +7,7 @@
 New:
 
 - **Thirty new themes,** and every one is a whole scene with a life of its own: balloons over a desert, a dragon in ink, a mosaic under water, a robot at its workbench. They react while the AI thinks, while it writes and when it's done. In the gallery they are under **Pixel Art** and **Illustrated**, and their animations under **Scenes**.
+- **Seventeen oil paintings that move:** a windmill, a robin on old books, bees on a honeycomb, a village by the sea, a home server with a cat asleep on it. Each has a painting for Dark and another for Light, and all of them react to the AI. In the gallery they have a category of their own, **Oil Paintings**.
 - **The gallery opens with a theme.** Its animation runs behind the top of the page, another one on each visit, and **Another one** brings the next.
 - **Larger pictures in the gallery,** and the one under your pointer comes alive. **Dark**, **Light** and **Both** switch all of them at once.
 - **Other backgrounds on each visit** under the preview on Home, picked from the gallery. The button beside them brings the next ones.
