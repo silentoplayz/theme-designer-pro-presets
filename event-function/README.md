@@ -808,13 +808,13 @@ Since version 0.6.6, [the license](https://github.com/open-webui/open-webui/blob
 - **Written permission:** the copyright holder, Open WebUI Inc., gave it to you beforehand and for this purpose.
 - **An enterprise license** that expressly permits your changes.
 
-The license itself doesn't mention colors. The right column follows [Open WebUI's guide to it](https://docs.openwebui.com/license), as of December 2026. The guide can change, and the license is what counts.
+The license itself doesn't mention colors. The right column follows [Open WebUI's guide to it](https://docs.openwebui.com/license), as of December 2026. It doesn't mention themes that stand for no organization: that they are allowed is what Open WebUI's team said when asked. The guide can change, and the license is what counts.
 
 | Change | With one of the three | Without any of them |
 |---|---|---|
 | Keep every Open WebUI name and logo as it is | ✓ Allowed | ✓ Allowed |
 | Set chat backgrounds and model icons in Open WebUI's own settings | ✓ Allowed | ✓ Allowed |
-| Use colors that stand for no organization | ✓ Allowed | The guide doesn't say. Ask Open WebUI if you aren't sure |
+| Use a theme that stands for no organization, like a Christmas theme | ✓ Allowed | ✓ Allowed, as long as Open WebUI's name and logo stay as they are |
 | Use your organization's color scheme | ✓ Allowed | ✗ Not allowed |
 | Add your organization's name or logo, or "Managed by …", however small | ✓ Allowed | ✗ Not allowed, even beside Open WebUI's own |
 | Hide, cover, shrink, move, recolor or replace Open WebUI's name or logo | ✓ Allowed | ✗ Not allowed |
