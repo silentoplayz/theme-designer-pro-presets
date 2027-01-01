@@ -15596,6 +15596,21 @@ test('on a phone the dialog a card opens is on the screen, at 360 and at 390', a
   });
 });
 
+test('a finger brings up no tip, and Tab and the mouse still do', async ({ admin }) => {
+  await onPhone(admin, {}, async (page) => {
+    await page.tap('#save-snapshot-btn');
+    await showsDialog(page, '#save-modal');
+    await page.keyboard.press('Escape');
+    await settle(400);
+    if (await tooltipText(page)) throw new Error('after a dialog closes there is a tip: ' + await tooltipText(page));
+    await page.keyboard.press('Tab');
+    if (!await tooltipText(page)) throw new Error('Tab brings up none');
+    if (IN_FIREFOX) return;  // its mouse is a finger too once there is touch
+    await page.hover('#theme-sort-btn');
+    if (await tooltipText(page) !== 'Default Sort') throw new Error('the mouse brings up: ' + await tooltipText(page));
+  });
+});
+
 // ── The Themes widget ──
 
 const WIDGET = '7b3f6a52-0c1d-5e8b-9a47-5d2c64e1f0a9';

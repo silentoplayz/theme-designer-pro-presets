@@ -13035,8 +13035,10 @@ const Tips = (() => {
     let tip = null;
     let target = null;   // what the tip is about
     let fading = 0;
+    let byFinger = false;  // the last touch or move was a finger's, which has no use for a tip: it lies over what comes next
 
     function show(element) {
+        if (byFinger) return;
         const about = element.closest('[data-tooltip], [data-tooltip-key]');
         if (!about) return;
         const markup = kept.get(about.dataset.tooltipKey);
@@ -13096,6 +13098,8 @@ const Tips = (() => {
         tip = document.createElement('div');
         tip.className = 'owui-tooltip';
         document.body.append(tip);
+        document.addEventListener('pointerover', ({ pointerType }) => { byFinger = pointerType === 'touch'; }, true);
+        document.addEventListener('keydown', ({ key }) => { if (key === 'Tab') byFinger = false; }, true);
         document.body.addEventListener('mouseover', (event) => show(event.target));
         document.body.addEventListener('mouseout', leave);
         document.body.addEventListener('mousedown', hide);
