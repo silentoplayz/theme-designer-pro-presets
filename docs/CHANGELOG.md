@@ -2,16 +2,28 @@
 
 [silentoplayz.github.io/theme-designer-pro-presets](https://silentoplayz.github.io/theme-designer-pro-presets/) has no version numbers, so its news go by date, the newest first. The event function and the Launcher have release notes of their own.
 
-## 2026-12-31
+## 2027-01-01
 
 New:
 
 - **Thirty new themes,** and every one is a whole scene with a life of its own: balloons over a desert, a dragon in ink, a mosaic under water, a robot at its workbench. They react while the AI thinks, while it writes and when it's done. In the gallery they are under **Pixel Art** and **Illustrated**, and their animations under **Scenes**.
-- **Home puts themes on itself.** A theme runs behind the whole page, and another one spreads over it from where you click: its animation, its colors and the preview. The website keeps it for your next visit, and **Reset** under the preview takes it off.
-- **A wall of all themes** on Home. Click one and the page puts it on. The arrow keys go from theme to theme.
 - **The gallery opens with a theme.** Its animation runs behind the top of the page, another one on each visit, and **Another one** brings the next.
 - **Larger pictures in the gallery,** and the one under your pointer comes alive. **Dark**, **Light** and **Both** switch all of them at once.
 - **Other backgrounds on each visit** under the preview on Home, picked from the gallery. The button beside them brings the next ones.
+
+Fixed:
+
+- **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.
+- **The whole preview on Home fits on the screen,** sliders included.
+- **The Themes widget in the preview** marks the theme that is on as soon as you open the start page.
+- **Home is lighter on slow computers.** Animations out of sight hold still, and a computer that still can't keep up gets fewer pictures of them, then a still one.
+
+## 2026-12-31
+
+New:
+
+- **Home puts themes on itself.** A theme runs behind the whole page, and another one spreads over it from where you click: its animation, its colors and the preview. The website keeps it for your next visit, and **Reset** under the preview takes it off.
+- **A wall of all themes** on Home. Click one and the page puts it on. The arrow keys go from theme to theme.
 - **A place to support the project.** It's at the end of Home, with a coffee and three ways to help for free, and the other pages have a link to it in their footer.
 - **This list.** In the preview, open **Settings**, then **About** and **See what's new**: the website has a tab beside the event function and the Launcher.
 - **Animated gradients** drift, flow, spin or breathe in the preview's **Settings**, under **Themes**, as in the designer.
@@ -30,11 +42,7 @@ New:
 
 Fixed:
 
-- **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.
-- **The whole preview on Home fits on the screen,** sliders included.
-- **The Themes widget in the preview** marks the theme that is on as soon as you open the start page.
 - **A link to a section of Home,** such as **Get it**, stopped too early in Chrome when it came from another page.
-- **Home is lighter on slow computers.** Animations out of sight hold still, and a computer that still can't keep up gets fewer pictures of them, then a still one.
 - **Your name and picture** at the bottom of the preview's sidebar could vanish in Firefox while the pointer was on them.
 - **The button that sends a comment** in the preview has an arrow.
 - **A direct link to a theme** shows it live in the preview, not only its picture.
