@@ -21379,12 +21379,14 @@ const Transfer = (() => {
 
     // ── In: scripts, snippets and gradients, in their own galleries ──
 
+    const endsIn = (name, ending) => name.toLowerCase().endsWith(ending);
+
     // The presets in one file: a backup, a script or stylesheet as it is, or a
     // gradient, alone or in a list
     function presetsIn(kind, text, name) {
         const ending = WAYS[kind].accepts[1], field = PRESET_KINDS[kind].text;
-        if (field && name.endsWith(ending)) return [{ name: name.replace(ending, ''), [field]: text }];
-        if (!name.endsWith('.json')) return [];
+        if (field && endsIn(name, ending)) return [{ name: name.slice(0, -ending.length), [field]: text }];
+        if (!endsIn(name, '.json')) return [];
         const data = JSON.parse(text), listed = listIn(data, kind);
         if (listed || kind !== 'gradients') return listed || [];
         if (Array.isArray(data)) return data;
@@ -21428,7 +21430,7 @@ const Transfer = (() => {
     function themesIn(data, name) {
         const listed = listedThemes(data);
         if (listed) return listed.reverse();
-        if ((data.dark && data.light) || Format.isOld(data)) return [Format.fromFile(data, name.replace('.json', '').replace('owui-theme-', '').replace(/_/g, ' '))];
+        if ((data.dark && data.light) || Format.isOld(data)) return [Format.fromFile(data, name.replace(/\.json$/i, '').replace('owui-theme-', '').replace(/_/g, ' '))];
         const isOther = ['canvas', 'css', 'gradients'].some((kind) => data[PRESET_KINDS[kind].backup.mark]);
         return isOther ? [] : [null];
     }
@@ -21575,9 +21577,9 @@ const Transfer = (() => {
     // The importers go by a file's ending, which an address may lack
     function nameFor(kind, address, text) {
         const { otherwise } = WAYS[kind], name = address.split('/').pop().split('?')[0] || otherwise;
-        const isJson = name.endsWith('.json') || harmless('an address may bring a script or a stylesheet', () => { JSON.parse(text); return true; }, false);
+        const isJson = endsIn(name, '.json') || harmless('an address may bring a script or a stylesheet', () => { JSON.parse(text); return true; }, false);
         const ending = isJson ? '.json' : otherwise.slice(otherwise.lastIndexOf('.'));
-        return name.endsWith(ending) ? name : name + ending;
+        return endsIn(name, ending) ? name : name + ending;
     }
 
     // ── In: dropped and pasted ──
@@ -21594,7 +21596,7 @@ const Transfer = (() => {
 
     async function takeDropped(all) {
         if (!all.length) return;  // a text or a link that was dragged
-        const files = (ending) => all.filter(({ name }) => name.endsWith(ending));
+        const files = (ending) => all.filter(({ name }) => endsIn(name, ending));
         const scripts = files('.js'), snippets = files('.css'), json = files('.json'), gradients = [], themes = [];
         if (!scripts.length && !snippets.length && !json.length) return Dialog.toast('Error: Only .json, .js, or .css files are supported.');
         let time;

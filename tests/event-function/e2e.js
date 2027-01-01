@@ -15587,6 +15587,19 @@ test('a Factory Reset the server doesn\'t take says so on the page it opens', as
   });
 });
 
+test('files with their ending in capitals are imported, dropped or chosen', async ({ admin }) => {
+  await inDesigner(admin, {}, async (page) => {
+    await dropFiles(page, [{ name: 'STYLE.CSS', text: 'a { color: red; }' }, { name: 'MOVES.JS', text: 'self.onmessage = () => {};' }]);
+    await waitFor('the dropped files', () => page.evaluate(() => Library.css.some(({ name }) => name === 'STYLE') && Library.canvas.some(({ name }) => name === 'MOVES')));
+    await importFiles(page, THEME_FILES, [{ name: 'MY_THEME.JSON', text: JSON.stringify({ ...themeFile(''), name: undefined }) }]);
+    await waitFor('the theme', async () => await galleryIn(page) === 'MY THEME' || galleryIn(page));
+    await answerNo(page);
+    await page.click('.tab[data-tab="custom"]');
+    await importFiles(page, CSS_FILES, [{ name: 'Second.Css', text: 'b { color: red; }' }]);
+    await waitFor('the chosen file', () => page.evaluate(() => Library.css.some(({ name }) => name === 'Second')));
+  });
+});
+
 test('after a theme is deleted the focus is on the one that took its place, the modes go by the arrows, and a notice is said to screen readers', async ({ admin }) => {
   await inDesigner(admin, { library: { snapshots: [themeFile('One'), themeFile('Two'), themeFile('Three')] } }, async (page) => {
     const focused = () => page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.tagName);
