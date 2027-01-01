@@ -151,7 +151,8 @@ const exporter = /function exportTheme\([\s\S]*?const data = \{([\s\S]*?)\};/.ex
 if (!exporter) fail('the designer\'s theme export wasn\'t found');
 else {
   const exported = [...exporter[1].matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
-  sameKeys('theme fields', exported, Object.keys(SCHEMA.properties), 'the designer\'s export', 'the schema');
+  // Two modes of older versions of Open WebUI: read, and no longer written
+  sameKeys('theme fields', [...exported, 'oled', 'her'], Object.keys(SCHEMA.properties), 'the designer\'s export', 'the schema');
 }
 
 // ── The written spec ──

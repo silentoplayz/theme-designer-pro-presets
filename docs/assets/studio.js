@@ -11,10 +11,8 @@
   const G = window.TDPGradient;
   const $ = (id) => document.getElementById(id);
 
-  // The modes of a theme file. Open WebUI has only Dark and Light since 0.14.0,
-  // so the Studio edits those two, and OLED and Her go along with them.
-  const MODES = ['dark', 'light', 'oled', 'her'];
-  const WITH = { dark: ['dark', 'oled'], light: ['light', 'her'] };
+  // The modes Open WebUI has. Files for versions before 0.14.0 can hold two more, which are left out here
+  const MODES = ['dark', 'light'];
 
   // The designer's DEFAULT_MODE_DATA (theme_designer_pro_event.py)
   const DEFAULT_MODE = {
@@ -51,7 +49,7 @@
   const clamp = (v, lo, hi, d) => { v = Number(v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 
   function blankMode(key, h, c) {
-    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: key === 'oled' ? 0 : 20 }, IN_APP_ONLY);
+    return Object.assign(clone(DEFAULT_MODE), { h: h, c: c, l: 20 }, IN_APP_ONLY);
   }
 
   // ---- State ----
@@ -80,9 +78,8 @@
   function cur() { return state.modes[state.mode]; }
   function ref(k) { return state.refs[k || state.mode] || (state.refs[k || state.mode] = {}); }
 
-  // Changes to a linked theme go to every mode. OLED keeps its own
-  // lightness, since its point is going darker than Dark.
-  function targets() { return state.linked ? MODES : WITH[state.mode]; }
+  // Changes to a linked theme go to both modes
+  function targets() { return state.linked ? MODES : [state.mode]; }
 
   // ---- Preview ----
 
@@ -219,7 +216,6 @@
 
   function setPalette(key, value) {
     targets().forEach((k) => {
-      if (key === 'l' && k === 'oled') return;
       E.setBase(state.modes[k], { [key]: value });
     });
     syncPalette();
@@ -239,7 +235,7 @@
       if (JSON.stringify(now) !== JSON.stringify(own)) Object.assign(next, now);
       else state.refs[k] = {};
       if (Surfaces.code(m) !== came.surfaces) Object.keys(m).filter((f) => f.startsWith('surface')).forEach((f) => { next[f] = m[f]; });
-      if (k !== 'oled') next.l = colors.l;
+      next.l = colors.l;
       state.modes[k] = next;
     });
     Object.assign(state, { name: '', preset: '', linked: true, came: {} });
@@ -288,7 +284,7 @@
       MODES.forEach((k) => {
         if (k === state.mode) return;
         const m = state.modes[k];
-        const base = { h: src.h, c: src.c, l: k === 'oled' ? m.l : src.l };
+        const base = { h: src.h, c: src.c, l: src.l };
         if (Object.keys(base).some((key) => base[key] !== m[key])) E.setBase(m, base);
         copyBackground(src, m);
         Object.assign(m, Surfaces.read(src));
@@ -930,11 +926,10 @@
   }
 
   // A mode as the designer reads it from a file (schemas/theme-format.md):
-  // a missing OLED is Dark at lightness 0, a missing Her is Light,
   // override text from before the switch existed is on, shades without a word
   // on locks are all locked, and an accent that isn't a color is generated
   function readMode(theme, k) {
-    const from = theme[k] || (k === 'oled' ? Object.assign(clone(theme.dark || {}), { l: 0 }) : k === 'her' ? theme.light || theme.dark : null) || {};
+    const from = theme[k] || {};
     const m = Object.assign(clone(DEFAULT_MODE), clone(from));
     if (from.locks === undefined) Object.keys(m.overrides || {}).forEach((step) => { m.locks[step] = true; });
     if (from.manualOverridesEnabled === undefined && typeof from.manualOverrides === 'string' && from.manualOverrides.trim()) {
@@ -1238,7 +1233,7 @@
       targets().forEach((k) => {
         state.modes[k].h = clamp(hash.get('h'), 0, 360, state.modes[k].h);
         if (hash.get('c')) state.modes[k].c = clamp(hash.get('c'), 0, 150, state.modes[k].c);
-        if (hash.get('l') && k !== 'oled') state.modes[k].l = clamp(hash.get('l'), 0, 100, state.modes[k].l);
+        if (hash.get('l')) state.modes[k].l = clamp(hash.get('l'), 0, 100, state.modes[k].l);
       });
     }
     if (location.hash) history.replaceState(null, '', location.pathname);

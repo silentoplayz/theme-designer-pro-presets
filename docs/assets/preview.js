@@ -1038,6 +1038,7 @@ ${inStyle(parts.css['theme-customCss'])}
     var url = URL.createObjectURL(new Blob([paced(src)], { type: 'application/javascript' }));
     try { worker = new Worker(url); } catch (e) { report('Could not start the animation worker: ' + e.message); return; }
     worker.onerror = function (e) { report('Script error: ' + (e.message || 'the animation failed to run.')); };
+    worker.onmessage = function (e) { if (e.data && e.data.tdpDrawn) try { parent.postMessage({ __tdpPreview: true, kind: 'scene' }, '*'); } catch (err) {} };
     var off = canvas.transferControlToOffscreen();
     var wpost = function (m, t) { try { worker.postMessage(m, t); } catch (e) {} };
     // The palette channel, as the designer sends it: with init, then on change
@@ -1054,7 +1055,7 @@ ${inStyle(parts.css['theme-customCss'])}
         return t;
       } catch (e) { return null; }
     };
-    wpost({ type: 'init', canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, column: chatColumn(), theme: theme() }, [off]);
+    wpost({ type: 'init', tell: ${!!opts.tellScene}, canvas: off, width: window.innerWidth, height: window.innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: '' }, column: chatColumn(), theme: theme() }, [off]);
     toWorker = wpost;
     if (gap) wpost({ type: 'pace', gap: gap });
     // Told again when the sidebar, the window or another page of the mock moves it

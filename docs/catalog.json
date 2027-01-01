@@ -50,26 +50,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "aether_nebula_flow-light-2bfe1dd6.webp"
-        },
-        "oled": {
-          "h": 268,
-          "c": 34,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 300,
-          "c": 26,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/aether_nebula_flow.json"
@@ -167,26 +147,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "amber_command_1979-light-4142b56e.webp"
-        },
-        "oled": {
-          "h": 68,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 52,
-          "c": 30,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/amber_command_1979.json"
@@ -221,26 +181,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "amethyst-light-32e964a7.webp"
-        },
-        "oled": {
-          "h": 298,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 325,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/amethyst.json"
@@ -275,26 +215,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "apollo_analogue_futurism-light-ce3420e1.webp"
-        },
-        "oled": {
-          "h": 75,
-          "c": 14,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 58,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/apollo_analogue_futurism.json"
@@ -329,26 +249,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_big_fish-light-7afed337.webp"
-        },
-        "oled": {
-          "h": 220,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 175,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_big_fish.json"
@@ -383,26 +283,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_cloud_drift-light-c7e9a159.webp"
-        },
-        "oled": {
-          "h": 230,
-          "c": 34,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 20,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_cloud_drift.json"
@@ -499,26 +379,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_fireflies-light-5ac9494c.webp"
-        },
-        "oled": {
-          "h": 155,
-          "c": 28,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 45,
-          "c": 16,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_fireflies.json"
@@ -581,54 +441,6 @@
             "--color-gray-900": "#f6eee6",
             "--color-gray-950": "#faf5f0"
           }
-        },
-        "oled": {
-          "h": 266,
-          "c": 37,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#faf5f0",
-            "--color-gray-100": "#f6eee6",
-            "--color-gray-200": "#e8dee1",
-            "--color-gray-300": "#dbcedc",
-            "--color-gray-400": "#c9b8d6",
-            "--color-gray-500": "#b09cbf",
-            "--color-gray-600": "#8a739c",
-            "--color-gray-700": "#4a2e62",
-            "--color-gray-800": "#341f49",
-            "--color-gray-850": "#1e1030",
-            "--color-gray-900": "#160b24",
-            "--color-gray-950": "#10071c"
-          }
-        },
-        "her": {
-          "h": 266,
-          "c": 37,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#10071c",
-            "--color-gray-100": "#160b24",
-            "--color-gray-200": "#1e1030",
-            "--color-gray-300": "#341f49",
-            "--color-gray-400": "#4a2e62",
-            "--color-gray-500": "#8a739c",
-            "--color-gray-600": "#b09cbf",
-            "--color-gray-700": "#c9b8d6",
-            "--color-gray-800": "#dbcedc",
-            "--color-gray-850": "#e8dee1",
-            "--color-gray-900": "#f6eee6",
-            "--color-gray-950": "#faf5f0"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_hallows_eve.json"
@@ -663,26 +475,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_honu_lagoon-light-f8978d96.webp"
-        },
-        "oled": {
-          "h": 195,
-          "c": 38,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 160,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_honu_lagoon.json"
@@ -717,26 +509,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_jellyfish-light-1e22632f.webp"
-        },
-        "oled": {
-          "h": 260,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 310,
-          "c": 16,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_jellyfish.json"
@@ -771,26 +543,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_koi_pond-light-38df5f46.webp"
-        },
-        "oled": {
-          "h": 175,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 30,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_koi_pond.json"
@@ -825,26 +577,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_moonlit-light-361f5fb4.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 12,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 30,
-          "c": 10,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_moonlit.json"
@@ -907,54 +639,6 @@
             "--color-gray-900": "#fbeee6",
             "--color-gray-950": "#fdf5f0"
           }
-        },
-        "oled": {
-          "h": 258,
-          "c": 32,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#fdf5f0",
-            "--color-gray-100": "#fbeee6",
-            "--color-gray-200": "#efdedc",
-            "--color-gray-300": "#e4ced2",
-            "--color-gray-400": "#d4b8c4",
-            "--color-gray-500": "#bc9ead",
-            "--color-gray-600": "#97768a",
-            "--color-gray-700": "#5a3550",
-            "--color-gray-800": "#3f243f",
-            "--color-gray-850": "#24122e",
-            "--color-gray-900": "#1a0d24",
-            "--color-gray-950": "#140a1e"
-          }
-        },
-        "her": {
-          "h": 258,
-          "c": 32,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#140a1e",
-            "--color-gray-100": "#1a0d24",
-            "--color-gray-200": "#24122e",
-            "--color-gray-300": "#3f243f",
-            "--color-gray-400": "#5a3550",
-            "--color-gray-500": "#97768a",
-            "--color-gray-600": "#bc9ead",
-            "--color-gray-700": "#d4b8c4",
-            "--color-gray-800": "#e4ced2",
-            "--color-gray-850": "#efdedc",
-            "--color-gray-900": "#fbeee6",
-            "--color-gray-950": "#fdf5f0"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_murmuration.json"
@@ -989,26 +673,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_paper_boats-light-c3f9b9ef.webp"
-        },
-        "oled": {
-          "h": 215,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 30,
-          "c": 16,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_paper_boats.json"
@@ -1043,26 +707,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_reef-light-d62170bc.webp"
-        },
-        "oled": {
-          "h": 215,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 170,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_reef.json"
@@ -1125,54 +769,6 @@
             "--color-gray-900": "#f6ebe0",
             "--color-gray-950": "#faf3ec"
           }
-        },
-        "oled": {
-          "h": 351,
-          "c": 38,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#faf3ec",
-            "--color-gray-100": "#f6ebe0",
-            "--color-gray-200": "#eadacf",
-            "--color-gray-300": "#ddcabe",
-            "--color-gray-400": "#cdb4a8",
-            "--color-gray-500": "#b6978d",
-            "--color-gray-600": "#946c64",
-            "--color-gray-700": "#5a2420",
-            "--color-gray-800": "#3c1716",
-            "--color-gray-850": "#1e0a0c",
-            "--color-gray-900": "#140608",
-            "--color-gray-950": "#0e0305"
-          }
-        },
-        "her": {
-          "h": 351,
-          "c": 38,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0e0305",
-            "--color-gray-100": "#140608",
-            "--color-gray-200": "#1e0a0c",
-            "--color-gray-300": "#3c1716",
-            "--color-gray-400": "#5a2420",
-            "--color-gray-500": "#946c64",
-            "--color-gray-600": "#b6978d",
-            "--color-gray-700": "#cdb4a8",
-            "--color-gray-800": "#ddcabe",
-            "--color-gray-850": "#eadacf",
-            "--color-gray-900": "#f6ebe0",
-            "--color-gray-950": "#faf3ec"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_revelation.json"
@@ -1207,26 +803,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "ascii_snow_village-light-bf8d02a4.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 15,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_snow_village.json"
@@ -1275,54 +851,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_specter-light-739f8a44.webp",
-          "overrides": {
-            "--color-gray-50": "#090c12",
-            "--color-gray-100": "#0d1219",
-            "--color-gray-200": "#141a24",
-            "--color-gray-300": "#242d3c",
-            "--color-gray-400": "#334055",
-            "--color-gray-500": "#6e7a8c",
-            "--color-gray-600": "#919dae",
-            "--color-gray-700": "#a8b4c4",
-            "--color-gray-800": "#c1cad7",
-            "--color-gray-850": "#d3dbe6",
-            "--color-gray-900": "#e6ecf4",
-            "--color-gray-950": "#f0f4f8"
-          }
-        },
-        "oled": {
-          "h": 218,
-          "c": 20,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f0f4f8",
-            "--color-gray-100": "#e6ecf4",
-            "--color-gray-200": "#d3dbe6",
-            "--color-gray-300": "#c1cad7",
-            "--color-gray-400": "#a8b4c4",
-            "--color-gray-500": "#919dae",
-            "--color-gray-600": "#6e7a8c",
-            "--color-gray-700": "#334055",
-            "--color-gray-800": "#242d3c",
-            "--color-gray-850": "#141a24",
-            "--color-gray-900": "#0d1219",
-            "--color-gray-950": "#090c12"
-          }
-        },
-        "her": {
-          "h": 218,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#090c12",
             "--color-gray-100": "#0d1219",
@@ -1399,54 +927,6 @@
             "--color-gray-900": "#eef1fb",
             "--color-gray-950": "#f5f7fd"
           }
-        },
-        "oled": {
-          "h": 223,
-          "c": 44,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f5f7fd",
-            "--color-gray-100": "#eef1fb",
-            "--color-gray-200": "#dde2f2",
-            "--color-gray-300": "#ccd4e8",
-            "--color-gray-400": "#b5c0dc",
-            "--color-gray-500": "#9ca9c9",
-            "--color-gray-600": "#7886ac",
-            "--color-gray-700": "#3a4c7d",
-            "--color-gray-800": "#283864",
-            "--color-gray-850": "#16244a",
-            "--color-gray-900": "#0f1b3a",
-            "--color-gray-950": "#0b1530"
-          }
-        },
-        "her": {
-          "h": 223,
-          "c": 44,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0b1530",
-            "--color-gray-100": "#0f1b3a",
-            "--color-gray-200": "#16244a",
-            "--color-gray-300": "#283864",
-            "--color-gray-400": "#3a4c7d",
-            "--color-gray-500": "#7886ac",
-            "--color-gray-600": "#9ca9c9",
-            "--color-gray-700": "#b5c0dc",
-            "--color-gray-800": "#ccd4e8",
-            "--color-gray-850": "#dde2f2",
-            "--color-gray-900": "#eef1fb",
-            "--color-gray-950": "#f5f7fd"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_starry_night.json"
@@ -1495,54 +975,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_tree_of_life-light-21a5fbe5.webp",
-          "overrides": {
-            "--color-gray-50": "#fbf2da",
-            "--color-gray-100": "#eedfb9",
-            "--color-gray-200": "#e1cb98",
-            "--color-gray-300": "#d6bb7c",
-            "--color-gray-400": "#a28856",
-            "--color-gray-500": "#6e5530",
-            "--color-gray-600": "#5c4626",
-            "--color-gray-700": "#4c391c",
-            "--color-gray-800": "#3a2a12",
-            "--color-gray-850": "#31240f",
-            "--color-gray-900": "#291d0d",
-            "--color-gray-950": "#1d1509"
-          }
-        },
-        "oled": {
-          "h": 45,
-          "c": 42,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#1d1509",
-            "--color-gray-100": "#291d0d",
-            "--color-gray-200": "#31240f",
-            "--color-gray-300": "#3a2a12",
-            "--color-gray-400": "#4c391c",
-            "--color-gray-500": "#5c4626",
-            "--color-gray-600": "#6e5530",
-            "--color-gray-700": "#a28856",
-            "--color-gray-800": "#d6bb7c",
-            "--color-gray-850": "#e1cb98",
-            "--color-gray-900": "#eedfb9",
-            "--color-gray-950": "#fbf2da"
-          }
-        },
-        "her": {
-          "h": 45,
-          "c": 42,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#fbf2da",
             "--color-gray-100": "#eedfb9",
@@ -1619,54 +1051,6 @@
             "--color-gray-900": "#1d1a30",
             "--color-gray-950": "#151222"
           }
-        },
-        "oled": {
-          "h": 254,
-          "c": 29,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#151222",
-            "--color-gray-100": "#1d1a30",
-            "--color-gray-200": "#241f3b",
-            "--color-gray-300": "#2a2545",
-            "--color-gray-400": "#3b3557",
-            "--color-gray-500": "#494466",
-            "--color-gray-600": "#5a5478",
-            "--color-gray-700": "#8f86ab",
-            "--color-gray-800": "#c4b9de",
-            "--color-gray-850": "#d3cae7",
-            "--color-gray-900": "#e5dff2",
-            "--color-gray-950": "#f7f3fd"
-          }
-        },
-        "her": {
-          "h": 254,
-          "c": 29,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f7f3fd",
-            "--color-gray-100": "#e5dff2",
-            "--color-gray-200": "#d3cae7",
-            "--color-gray-300": "#c4b9de",
-            "--color-gray-400": "#8f86ab",
-            "--color-gray-500": "#5a5478",
-            "--color-gray-600": "#494466",
-            "--color-gray-700": "#3b3557",
-            "--color-gray-800": "#2a2545",
-            "--color-gray-850": "#241f3b",
-            "--color-gray-900": "#1d1a30",
-            "--color-gray-950": "#151222"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_alpine_dawn.json"
@@ -1715,54 +1099,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_aurora-light-625a1e4d.webp",
-          "overrides": {
-            "--color-gray-50": "#0b1826",
-            "--color-gray-100": "#0f1e2e",
-            "--color-gray-200": "#16283a",
-            "--color-gray-300": "#263c52",
-            "--color-gray-400": "#35506a",
-            "--color-gray-500": "#6f8a97",
-            "--color-gray-600": "#92adb2",
-            "--color-gray-700": "#a9c4c4",
-            "--color-gray-800": "#c3d7d6",
-            "--color-gray-850": "#d6e6e4",
-            "--color-gray-900": "#e9f4f2",
-            "--color-gray-950": "#f2f8f7"
-          }
-        },
-        "oled": {
-          "h": 212,
-          "c": 41,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f2f8f7",
-            "--color-gray-100": "#e9f4f2",
-            "--color-gray-200": "#d6e6e4",
-            "--color-gray-300": "#c3d7d6",
-            "--color-gray-400": "#a9c4c4",
-            "--color-gray-500": "#92adb2",
-            "--color-gray-600": "#6f8a97",
-            "--color-gray-700": "#35506a",
-            "--color-gray-800": "#263c52",
-            "--color-gray-850": "#16283a",
-            "--color-gray-900": "#0f1e2e",
-            "--color-gray-950": "#0b1826"
-          }
-        },
-        "her": {
-          "h": 212,
-          "c": 41,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#0b1826",
             "--color-gray-100": "#0f1e2e",
@@ -1839,54 +1175,6 @@
             "--color-gray-900": "#29190f",
             "--color-gray-950": "#1d120b"
           }
-        },
-        "oled": {
-          "h": 35,
-          "c": 43,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#1d120b",
-            "--color-gray-100": "#29190f",
-            "--color-gray-200": "#311f13",
-            "--color-gray-300": "#3a2416",
-            "--color-gray-400": "#4c3325",
-            "--color-gray-500": "#5c4131",
-            "--color-gray-600": "#6e5040",
-            "--color-gray-700": "#a6846a",
-            "--color-gray-800": "#ddb994",
-            "--color-gray-850": "#e7caad",
-            "--color-gray-900": "#f2dfc9",
-            "--color-gray-950": "#fdf3e6"
-          }
-        },
-        "her": {
-          "h": 35,
-          "c": 43,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#fdf3e6",
-            "--color-gray-100": "#f2dfc9",
-            "--color-gray-200": "#e7caad",
-            "--color-gray-300": "#ddb994",
-            "--color-gray-400": "#a6846a",
-            "--color-gray-500": "#6e5040",
-            "--color-gray-600": "#5c4131",
-            "--color-gray-700": "#4c3325",
-            "--color-gray-800": "#3a2416",
-            "--color-gray-850": "#311f13",
-            "--color-gray-900": "#29190f",
-            "--color-gray-950": "#1d120b"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_autumn_leaves.json"
@@ -1935,54 +1223,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_bamboo_grove-light-a8a748bb.webp",
-          "overrides": {
-            "--color-gray-50": "#f2f8ee",
-            "--color-gray-100": "#d8e6d3",
-            "--color-gray-200": "#bed4b7",
-            "--color-gray-300": "#a7c4a0",
-            "--color-gray-400": "#7a9775",
-            "--color-gray-500": "#4d6a4a",
-            "--color-gray-600": "#3d573b",
-            "--color-gray-700": "#2f482f",
-            "--color-gray-800": "#1f3520",
-            "--color-gray-850": "#1a2d1b",
-            "--color-gray-900": "#162516",
-            "--color-gray-950": "#101a10"
-          }
-        },
-        "oled": {
-          "h": 120,
-          "c": 16,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#101a10",
-            "--color-gray-100": "#162516",
-            "--color-gray-200": "#1a2d1b",
-            "--color-gray-300": "#1f3520",
-            "--color-gray-400": "#2f482f",
-            "--color-gray-500": "#3d573b",
-            "--color-gray-600": "#4d6a4a",
-            "--color-gray-700": "#7a9775",
-            "--color-gray-800": "#a7c4a0",
-            "--color-gray-850": "#bed4b7",
-            "--color-gray-900": "#d8e6d3",
-            "--color-gray-950": "#f2f8ee"
-          }
-        },
-        "her": {
-          "h": 120,
-          "c": 16,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#f2f8ee",
             "--color-gray-100": "#d8e6d3",
@@ -2059,54 +1299,6 @@
             "--color-gray-900": "#162630",
             "--color-gray-950": "#101b22"
           }
-        },
-        "oled": {
-          "h": 202,
-          "c": 38,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#101b22",
-            "--color-gray-100": "#162630",
-            "--color-gray-200": "#1b2e3b",
-            "--color-gray-300": "#203645",
-            "--color-gray-400": "#2e4656",
-            "--color-gray-500": "#395464",
-            "--color-gray-600": "#476475",
-            "--color-gray-700": "#7190a2",
-            "--color-gray-800": "#9bbdce",
-            "--color-gray-850": "#b4cfdd",
-            "--color-gray-900": "#d2e5ee",
-            "--color-gray-950": "#f0faff"
-          }
-        },
-        "her": {
-          "h": 202,
-          "c": 38,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f0faff",
-            "--color-gray-100": "#d2e5ee",
-            "--color-gray-200": "#b4cfdd",
-            "--color-gray-300": "#9bbdce",
-            "--color-gray-400": "#7190a2",
-            "--color-gray-500": "#476475",
-            "--color-gray-600": "#395464",
-            "--color-gray-700": "#2e4656",
-            "--color-gray-800": "#203645",
-            "--color-gray-850": "#1b2e3b",
-            "--color-gray-900": "#162630",
-            "--color-gray-950": "#101b22"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_cloud_drift.json"
@@ -2155,54 +1347,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_digital_rain-light-d581b053.webp",
-          "overrides": {
-            "--color-gray-50": "#04110a",
-            "--color-gray-100": "#07180e",
-            "--color-gray-200": "#0c2214",
-            "--color-gray-300": "#163e24",
-            "--color-gray-400": "#1f5a34",
-            "--color-gray-500": "#57926b",
-            "--color-gray-600": "#79b38c",
-            "--color-gray-700": "#8fc9a2",
-            "--color-gray-800": "#addfbc",
-            "--color-gray-850": "#c3efd0",
-            "--color-gray-900": "#d9ffe4",
-            "--color-gray-950": "#e8ffef"
-          }
-        },
-        "oled": {
-          "h": 147,
-          "c": 42,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#e8ffef",
-            "--color-gray-100": "#d9ffe4",
-            "--color-gray-200": "#c3efd0",
-            "--color-gray-300": "#addfbc",
-            "--color-gray-400": "#8fc9a2",
-            "--color-gray-500": "#79b38c",
-            "--color-gray-600": "#57926b",
-            "--color-gray-700": "#1f5a34",
-            "--color-gray-800": "#163e24",
-            "--color-gray-850": "#0c2214",
-            "--color-gray-900": "#07180e",
-            "--color-gray-950": "#04110a"
-          }
-        },
-        "her": {
-          "h": 147,
-          "c": 42,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#04110a",
             "--color-gray-100": "#07180e",
@@ -2279,54 +1423,6 @@
             "--color-gray-900": "#fbeadb",
             "--color-gray-950": "#fdf2e9"
           }
-        },
-        "oled": {
-          "h": 283,
-          "c": 25,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#fdf2e9",
-            "--color-gray-100": "#fbeadb",
-            "--color-gray-200": "#f0dbca",
-            "--color-gray-300": "#e6ccba",
-            "--color-gray-400": "#d8b8a4",
-            "--color-gray-500": "#c2a194",
-            "--color-gray-600": "#a17e7b",
-            "--color-gray-700": "#6a4352",
-            "--color-gray-800": "#503242",
-            "--color-gray-850": "#352032",
-            "--color-gray-900": "#28162a",
-            "--color-gray-950": "#1f1024"
-          }
-        },
-        "her": {
-          "h": 283,
-          "c": 25,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#1f1024",
-            "--color-gray-100": "#28162a",
-            "--color-gray-200": "#352032",
-            "--color-gray-300": "#503242",
-            "--color-gray-400": "#6a4352",
-            "--color-gray-500": "#a17e7b",
-            "--color-gray-600": "#c2a194",
-            "--color-gray-700": "#d8b8a4",
-            "--color-gray-800": "#e6ccba",
-            "--color-gray-850": "#f0dbca",
-            "--color-gray-900": "#fbeadb",
-            "--color-gray-950": "#fdf2e9"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_ember_dunes.json"
@@ -2375,54 +1471,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_fireflies-light-7f8cf8f6.webp",
-          "overrides": {
-            "--color-gray-50": "#0b1b15",
-            "--color-gray-100": "#10221a",
-            "--color-gray-200": "#172c22",
-            "--color-gray-300": "#2c4535",
-            "--color-gray-400": "#425e48",
-            "--color-gray-500": "#7e937a",
-            "--color-gray-600": "#a1b399",
-            "--color-gray-700": "#b9c8ad",
-            "--color-gray-800": "#cfd9c1",
-            "--color-gray-850": "#e0e5d0",
-            "--color-gray-900": "#f0f2df",
-            "--color-gray-950": "#f6f7ec"
-          }
-        },
-        "oled": {
-          "h": 171,
-          "c": 35,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f6f7ec",
-            "--color-gray-100": "#f0f2df",
-            "--color-gray-200": "#e0e5d0",
-            "--color-gray-300": "#cfd9c1",
-            "--color-gray-400": "#b9c8ad",
-            "--color-gray-500": "#a1b399",
-            "--color-gray-600": "#7e937a",
-            "--color-gray-700": "#425e48",
-            "--color-gray-800": "#2c4535",
-            "--color-gray-850": "#172c22",
-            "--color-gray-900": "#10221a",
-            "--color-gray-950": "#0b1b15"
-          }
-        },
-        "her": {
-          "h": 171,
-          "c": 35,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#0b1b15",
             "--color-gray-100": "#10221a",
@@ -2499,54 +1547,6 @@
             "--color-gray-900": "#effaf6",
             "--color-gray-950": "#f5fcfa"
           }
-        },
-        "oled": {
-          "h": 181,
-          "c": 28,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f5fcfa",
-            "--color-gray-100": "#effaf6",
-            "--color-gray-200": "#e1f2ee",
-            "--color-gray-300": "#d2eae6",
-            "--color-gray-400": "#bfdfdb",
-            "--color-gray-500": "#a7cdcb",
-            "--color-gray-600": "#84b2b2",
-            "--color-gray-700": "#49868a",
-            "--color-gray-800": "#356e75",
-            "--color-gray-850": "#225560",
-            "--color-gray-900": "#174650",
-            "--color-gray-950": "#103c45"
-          }
-        },
-        "her": {
-          "h": 181,
-          "c": 28,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#103c45",
-            "--color-gray-100": "#174650",
-            "--color-gray-200": "#225560",
-            "--color-gray-300": "#356e75",
-            "--color-gray-400": "#49868a",
-            "--color-gray-500": "#84b2b2",
-            "--color-gray-600": "#a7cdcb",
-            "--color-gray-700": "#bfdfdb",
-            "--color-gray-800": "#d2eae6",
-            "--color-gray-850": "#e1f2ee",
-            "--color-gray-900": "#effaf6",
-            "--color-gray-950": "#f5fcfa"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_honu_lagoon.json"
@@ -2595,54 +1595,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_jellyfish-light-c9e507ef.webp",
-          "overrides": {
-            "--color-gray-50": "#0b1520",
-            "--color-gray-100": "#101e2a",
-            "--color-gray-200": "#172b39",
-            "--color-gray-300": "#2c4054",
-            "--color-gray-400": "#42566e",
-            "--color-gray-500": "#7c8ea2",
-            "--color-gray-600": "#9fb0c1",
-            "--color-gray-700": "#b6c6d6",
-            "--color-gray-800": "#ccd7e3",
-            "--color-gray-850": "#dce4ed",
-            "--color-gray-900": "#edf1f7",
-            "--color-gray-950": "#f4f7fa"
-          }
-        },
-        "oled": {
-          "h": 199,
-          "c": 41,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f4f7fa",
-            "--color-gray-100": "#edf1f7",
-            "--color-gray-200": "#dce4ed",
-            "--color-gray-300": "#ccd7e3",
-            "--color-gray-400": "#b6c6d6",
-            "--color-gray-500": "#9fb0c1",
-            "--color-gray-600": "#7c8ea2",
-            "--color-gray-700": "#42566e",
-            "--color-gray-800": "#2c4054",
-            "--color-gray-850": "#172b39",
-            "--color-gray-900": "#101e2a",
-            "--color-gray-950": "#0b1520"
-          }
-        },
-        "her": {
-          "h": 199,
-          "c": 41,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#0b1520",
             "--color-gray-100": "#101e2a",
@@ -2719,54 +1671,6 @@
             "--color-gray-900": "#f0f7e9",
             "--color-gray-950": "#f6faf2"
           }
-        },
-        "oled": {
-          "h": 162,
-          "c": 18,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f6faf2",
-            "--color-gray-100": "#f0f7e9",
-            "--color-gray-200": "#e2eede",
-            "--color-gray-300": "#d4e4d2",
-            "--color-gray-400": "#c2d8c3",
-            "--color-gray-500": "#afc9b3",
-            "--color-gray-600": "#92b29a",
-            "--color-gray-700": "#638c71",
-            "--color-gray-800": "#4a7460",
-            "--color-gray-850": "#315b4e",
-            "--color-gray-900": "#23493e",
-            "--color-gray-950": "#193d34"
-          }
-        },
-        "her": {
-          "h": 162,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#193d34",
-            "--color-gray-100": "#23493e",
-            "--color-gray-200": "#315b4e",
-            "--color-gray-300": "#4a7460",
-            "--color-gray-400": "#638c71",
-            "--color-gray-500": "#92b29a",
-            "--color-gray-600": "#afc9b3",
-            "--color-gray-700": "#c2d8c3",
-            "--color-gray-800": "#d4e4d2",
-            "--color-gray-850": "#e2eede",
-            "--color-gray-900": "#f0f7e9",
-            "--color-gray-950": "#f6faf2"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_koi_pond.json"
@@ -2815,54 +1719,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_lava_lamp-light-cf7b6aee.webp",
-          "overrides": {
-            "--color-gray-50": "#170620",
-            "--color-gray-100": "#1f0b26",
-            "--color-gray-200": "#2c1230",
-            "--color-gray-300": "#451e3a",
-            "--color-gray-400": "#5e2a44",
-            "--color-gray-500": "#9b6f7c",
-            "--color-gray-600": "#c0989e",
-            "--color-gray-700": "#d8b4b4",
-            "--color-gray-800": "#e8cbc5",
-            "--color-gray-850": "#f3ddd1",
-            "--color-gray-900": "#ffeede",
-            "--color-gray-950": "#fff5eb"
-          }
-        },
-        "oled": {
-          "h": 277,
-          "c": 41,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#fff5eb",
-            "--color-gray-100": "#ffeede",
-            "--color-gray-200": "#f3ddd1",
-            "--color-gray-300": "#e8cbc5",
-            "--color-gray-400": "#d8b4b4",
-            "--color-gray-500": "#c0989e",
-            "--color-gray-600": "#9b6f7c",
-            "--color-gray-700": "#5e2a44",
-            "--color-gray-800": "#451e3a",
-            "--color-gray-850": "#2c1230",
-            "--color-gray-900": "#1f0b26",
-            "--color-gray-950": "#170620"
-          }
-        },
-        "her": {
-          "h": 277,
-          "c": 41,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#170620",
             "--color-gray-100": "#1f0b26",
@@ -2939,54 +1795,6 @@
             "--color-gray-900": "#edf0fa",
             "--color-gray-950": "#f4f6fc"
           }
-        },
-        "oled": {
-          "h": 229,
-          "c": 29,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f4f6fc",
-            "--color-gray-100": "#edf0fa",
-            "--color-gray-200": "#dfe3f2",
-            "--color-gray-300": "#d0d7ea",
-            "--color-gray-400": "#bdc6df",
-            "--color-gray-500": "#a5afca",
-            "--color-gray-600": "#828caa",
-            "--color-gray-700": "#465375",
-            "--color-gray-800": "#323c58",
-            "--color-gray-850": "#1e263c",
-            "--color-gray-900": "#141a2e",
-            "--color-gray-950": "#0d1224"
-          }
-        },
-        "her": {
-          "h": 229,
-          "c": 29,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0d1224",
-            "--color-gray-100": "#141a2e",
-            "--color-gray-200": "#1e263c",
-            "--color-gray-300": "#323c58",
-            "--color-gray-400": "#465375",
-            "--color-gray-500": "#828caa",
-            "--color-gray-600": "#a5afca",
-            "--color-gray-700": "#bdc6df",
-            "--color-gray-800": "#d0d7ea",
-            "--color-gray-850": "#dfe3f2",
-            "--color-gray-900": "#edf0fa",
-            "--color-gray-950": "#f4f6fc"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_moonlit.json"
@@ -3035,54 +1843,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_morning_tide-light-80dd3ed8.webp",
-          "overrides": {
-            "--color-gray-50": "#fdf6f0",
-            "--color-gray-100": "#f0e4db",
-            "--color-gray-200": "#e4d2c7",
-            "--color-gray-300": "#d9c3b5",
-            "--color-gray-400": "#9a9492",
-            "--color-gray-500": "#5a6670",
-            "--color-gray-600": "#49555f",
-            "--color-gray-700": "#3b4651",
-            "--color-gray-800": "#2a3440",
-            "--color-gray-850": "#242c36",
-            "--color-gray-900": "#1d242d",
-            "--color-gray-950": "#151a20"
-          }
-        },
-        "oled": {
-          "h": 25,
-          "c": 51,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#151a20",
-            "--color-gray-100": "#1d242d",
-            "--color-gray-200": "#242c36",
-            "--color-gray-300": "#2a3440",
-            "--color-gray-400": "#3b4651",
-            "--color-gray-500": "#49555f",
-            "--color-gray-600": "#5a6670",
-            "--color-gray-700": "#9a9492",
-            "--color-gray-800": "#d9c3b5",
-            "--color-gray-850": "#e4d2c7",
-            "--color-gray-900": "#f0e4db",
-            "--color-gray-950": "#fdf6f0"
-          }
-        },
-        "her": {
-          "h": 25,
-          "c": 51,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#fdf6f0",
             "--color-gray-100": "#f0e4db",
@@ -3159,54 +1919,6 @@
             "--color-gray-900": "#e8eef8",
             "--color-gray-950": "#f1f5fb"
           }
-        },
-        "oled": {
-          "h": 221,
-          "c": 31,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f1f5fb",
-            "--color-gray-100": "#e8eef8",
-            "--color-gray-200": "#d7dfed",
-            "--color-gray-300": "#c5cfe1",
-            "--color-gray-400": "#aebbd2",
-            "--color-gray-500": "#97a4bd",
-            "--color-gray-600": "#74829d",
-            "--color-gray-700": "#3a4a68",
-            "--color-gray-800": "#2a3750",
-            "--color-gray-850": "#1a2438",
-            "--color-gray-900": "#121a2c",
-            "--color-gray-950": "#0d1424"
-          }
-        },
-        "her": {
-          "h": 221,
-          "c": 31,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0d1424",
-            "--color-gray-100": "#121a2c",
-            "--color-gray-200": "#1a2438",
-            "--color-gray-300": "#2a3750",
-            "--color-gray-400": "#3a4a68",
-            "--color-gray-500": "#74829d",
-            "--color-gray-600": "#97a4bd",
-            "--color-gray-700": "#aebbd2",
-            "--color-gray-800": "#c5cfe1",
-            "--color-gray-850": "#d7dfed",
-            "--color-gray-900": "#e8eef8",
-            "--color-gray-950": "#f1f5fb"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_night_rain.json"
@@ -3255,54 +1967,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_paper_boats-light-1859e764.webp",
-          "overrides": {
-            "--color-gray-50": "#f0f8f3",
-            "--color-gray-100": "#d4e3dc",
-            "--color-gray-200": "#b8cfc5",
-            "--color-gray-300": "#a0bdb2",
-            "--color-gray-400": "#749288",
-            "--color-gray-500": "#49665e",
-            "--color-gray-600": "#3d5852",
-            "--color-gray-700": "#324d47",
-            "--color-gray-800": "#263f3b",
-            "--color-gray-850": "#203632",
-            "--color-gray-900": "#1b2c29",
-            "--color-gray-950": "#13201e"
-          }
-        },
-        "oled": {
-          "h": 169,
-          "c": 19,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#13201e",
-            "--color-gray-100": "#1b2c29",
-            "--color-gray-200": "#203632",
-            "--color-gray-300": "#263f3b",
-            "--color-gray-400": "#324d47",
-            "--color-gray-500": "#3d5852",
-            "--color-gray-600": "#49665e",
-            "--color-gray-700": "#749288",
-            "--color-gray-800": "#a0bdb2",
-            "--color-gray-850": "#b8cfc5",
-            "--color-gray-900": "#d4e3dc",
-            "--color-gray-950": "#f0f8f3"
-          }
-        },
-        "her": {
-          "h": 169,
-          "c": 19,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#f0f8f3",
             "--color-gray-100": "#d4e3dc",
@@ -3379,54 +2043,6 @@
             "--color-gray-900": "#fbeaff",
             "--color-gray-950": "#fdf2ff"
           }
-        },
-        "oled": {
-          "h": 261,
-          "c": 53,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#fdf2ff",
-            "--color-gray-100": "#fbeaff",
-            "--color-gray-200": "#eedaf6",
-            "--color-gray-300": "#e1caec",
-            "--color-gray-400": "#d0b4e0",
-            "--color-gray-500": "#b898cc",
-            "--color-gray-600": "#956fad",
-            "--color-gray-700": "#5a2a7a",
-            "--color-gray-800": "#3e1d62",
-            "--color-gray-850": "#22104a",
-            "--color-gray-900": "#170937",
-            "--color-gray-950": "#10042a"
-          }
-        },
-        "her": {
-          "h": 261,
-          "c": 53,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#10042a",
-            "--color-gray-100": "#170937",
-            "--color-gray-200": "#22104a",
-            "--color-gray-300": "#3e1d62",
-            "--color-gray-400": "#5a2a7a",
-            "--color-gray-500": "#956fad",
-            "--color-gray-600": "#b898cc",
-            "--color-gray-700": "#d0b4e0",
-            "--color-gray-800": "#e1caec",
-            "--color-gray-850": "#eedaf6",
-            "--color-gray-900": "#fbeaff",
-            "--color-gray-950": "#fdf2ff"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_retro_sunset.json"
@@ -3475,54 +2091,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_sakura-light-8b199456.webp",
-          "overrides": {
-            "--color-gray-50": "#fff4f7",
-            "--color-gray-100": "#f5dfe6",
-            "--color-gray-200": "#ebcad5",
-            "--color-gray-300": "#e2b8c7",
-            "--color-gray-400": "#ae8896",
-            "--color-gray-500": "#7a5866",
-            "--color-gray-600": "#694956",
-            "--color-gray-700": "#5b3c48",
-            "--color-gray-800": "#4a2d38",
-            "--color-gray-850": "#3f2630",
-            "--color-gray-900": "#342027",
-            "--color-gray-950": "#25161c"
-          }
-        },
-        "oled": {
-          "h": 339,
-          "c": 34,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#25161c",
-            "--color-gray-100": "#342027",
-            "--color-gray-200": "#3f2630",
-            "--color-gray-300": "#4a2d38",
-            "--color-gray-400": "#5b3c48",
-            "--color-gray-500": "#694956",
-            "--color-gray-600": "#7a5866",
-            "--color-gray-700": "#ae8896",
-            "--color-gray-800": "#e2b8c7",
-            "--color-gray-850": "#ebcad5",
-            "--color-gray-900": "#f5dfe6",
-            "--color-gray-950": "#fff4f7"
-          }
-        },
-        "her": {
-          "h": 339,
-          "c": 34,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#fff4f7",
             "--color-gray-100": "#f5dfe6",
@@ -3599,54 +2167,6 @@
             "--color-gray-900": "#f4eee4",
             "--color-gray-950": "#f8f5ef"
           }
-        },
-        "oled": {
-          "h": 232,
-          "c": 38,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f8f5ef",
-            "--color-gray-100": "#f4eee4",
-            "--color-gray-200": "#e5dfde",
-            "--color-gray-300": "#d6d0d7",
-            "--color-gray-400": "#c2bccf",
-            "--color-gray-500": "#a7a3bc",
-            "--color-gray-600": "#807ea0",
-            "--color-gray-700": "#3d4170",
-            "--color-gray-800": "#2c315b",
-            "--color-gray-850": "#1b2146",
-            "--color-gray-900": "#131839",
-            "--color-gray-950": "#0d1230"
-          }
-        },
-        "her": {
-          "h": 232,
-          "c": 38,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0d1230",
-            "--color-gray-100": "#131839",
-            "--color-gray-200": "#1b2146",
-            "--color-gray-300": "#2c315b",
-            "--color-gray-400": "#3d4170",
-            "--color-gray-500": "#807ea0",
-            "--color-gray-600": "#a7a3bc",
-            "--color-gray-700": "#c2bccf",
-            "--color-gray-800": "#d6d0d7",
-            "--color-gray-850": "#e5dfde",
-            "--color-gray-900": "#f4eee4",
-            "--color-gray-950": "#f8f5ef"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_sky_lanterns.json"
@@ -3695,54 +2215,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_snowfall-light-3af75eb6.webp",
-          "overrides": {
-            "--color-gray-50": "#f3f8fc",
-            "--color-gray-100": "#d9e4ed",
-            "--color-gray-200": "#bfd0dd",
-            "--color-gray-300": "#a9bfd0",
-            "--color-gray-400": "#7a90a2",
-            "--color-gray-500": "#4b6275",
-            "--color-gray-600": "#3c5163",
-            "--color-gray-700": "#2e4354",
-            "--color-gray-800": "#1f3242",
-            "--color-gray-850": "#1a2a38",
-            "--color-gray-900": "#16232e",
-            "--color-gray-950": "#101921"
-          }
-        },
-        "oled": {
-          "h": 207,
-          "c": 25,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#101921",
-            "--color-gray-100": "#16232e",
-            "--color-gray-200": "#1a2a38",
-            "--color-gray-300": "#1f3242",
-            "--color-gray-400": "#2e4354",
-            "--color-gray-500": "#3c5163",
-            "--color-gray-600": "#4b6275",
-            "--color-gray-700": "#7a90a2",
-            "--color-gray-800": "#a9bfd0",
-            "--color-gray-850": "#bfd0dd",
-            "--color-gray-900": "#d9e4ed",
-            "--color-gray-950": "#f3f8fc"
-          }
-        },
-        "her": {
-          "h": 207,
-          "c": 25,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#f3f8fc",
             "--color-gray-100": "#d9e4ed",
@@ -3819,54 +2291,6 @@
             "--color-gray-900": "#eeeaff",
             "--color-gray-950": "#f5f2ff"
           }
-        },
-        "oled": {
-          "h": 243,
-          "c": 41,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f5f2ff",
-            "--color-gray-100": "#eeeaff",
-            "--color-gray-200": "#ded9f3",
-            "--color-gray-300": "#cec7e8",
-            "--color-gray-400": "#b8b0d8",
-            "--color-gray-500": "#9f97c3",
-            "--color-gray-600": "#7a72a4",
-            "--color-gray-700": "#3c3570",
-            "--color-gray-800": "#2a2453",
-            "--color-gray-850": "#181436",
-            "--color-gray-900": "#100d28",
-            "--color-gray-950": "#0a081e"
-          }
-        },
-        "her": {
-          "h": 243,
-          "c": 41,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0a081e",
-            "--color-gray-100": "#100d28",
-            "--color-gray-200": "#181436",
-            "--color-gray-300": "#2a2453",
-            "--color-gray-400": "#3c3570",
-            "--color-gray-500": "#7a72a4",
-            "--color-gray-600": "#9f97c3",
-            "--color-gray-700": "#b8b0d8",
-            "--color-gray-800": "#cec7e8",
-            "--color-gray-850": "#ded9f3",
-            "--color-gray-900": "#eeeaff",
-            "--color-gray-950": "#f5f2ff"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wallpapers_spiral_galaxy.json"
@@ -3915,54 +2339,6 @@
           "hasGradient": false,
           "hasOverrides": true,
           "card": "ascii_wallpapers_windy_meadow-light-0dc0919d.webp",
-          "overrides": {
-            "--color-gray-50": "#f3f9ee",
-            "--color-gray-100": "#d9e8d3",
-            "--color-gray-200": "#bfd7b7",
-            "--color-gray-300": "#a9c9a0",
-            "--color-gray-400": "#7a9a76",
-            "--color-gray-500": "#4b6a4c",
-            "--color-gray-600": "#3c593e",
-            "--color-gray-700": "#304b32",
-            "--color-gray-800": "#213a24",
-            "--color-gray-850": "#1c311f",
-            "--color-gray-900": "#172919",
-            "--color-gray-950": "#101d12"
-          }
-        },
-        "oled": {
-          "h": 197,
-          "c": 36,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#101d12",
-            "--color-gray-100": "#172919",
-            "--color-gray-200": "#1c311f",
-            "--color-gray-300": "#213a24",
-            "--color-gray-400": "#304b32",
-            "--color-gray-500": "#3c593e",
-            "--color-gray-600": "#4b6a4c",
-            "--color-gray-700": "#7a9a76",
-            "--color-gray-800": "#a9c9a0",
-            "--color-gray-850": "#bfd7b7",
-            "--color-gray-900": "#d9e8d3",
-            "--color-gray-950": "#f3f9ee"
-          }
-        },
-        "her": {
-          "h": 197,
-          "c": 36,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
           "overrides": {
             "--color-gray-50": "#f3f9ee",
             "--color-gray-100": "#d9e8d3",
@@ -4039,54 +2415,6 @@
             "--color-gray-900": "#f4efff",
             "--color-gray-950": "#f8f5ff"
           }
-        },
-        "oled": {
-          "h": 253,
-          "c": 34,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f8f5ff",
-            "--color-gray-100": "#f4efff",
-            "--color-gray-200": "#e6def8",
-            "--color-gray-300": "#d7cef0",
-            "--color-gray-400": "#c4b8e6",
-            "--color-gray-500": "#aa9dd0",
-            "--color-gray-600": "#8275b0",
-            "--color-gray-700": "#41327a",
-            "--color-gray-800": "#2e2358",
-            "--color-gray-850": "#1c1436",
-            "--color-gray-900": "#140d28",
-            "--color-gray-950": "#0e091e"
-          }
-        },
-        "her": {
-          "h": 253,
-          "c": 34,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#0e091e",
-            "--color-gray-100": "#140d28",
-            "--color-gray-200": "#1c1436",
-            "--color-gray-300": "#2e2358",
-            "--color-gray-400": "#41327a",
-            "--color-gray-500": "#8275b0",
-            "--color-gray-600": "#aa9dd0",
-            "--color-gray-700": "#c4b8e6",
-            "--color-gray-800": "#d7cef0",
-            "--color-gray-850": "#e6def8",
-            "--color-gray-900": "#f4efff",
-            "--color-gray-950": "#f8f5ff"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ascii_wonderland_syndrome.json"
@@ -4121,26 +2449,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "astral_projection-light-2478298e.webp"
-        },
-        "oled": {
-          "h": 262,
-          "c": 36,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 296,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/astral_projection.json"
@@ -4238,26 +2546,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "bio_digital_synthesis-light-f7ad546d.webp"
-        },
-        "oled": {
-          "h": 318,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 340,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bio_digital_synthesis.json"
@@ -4292,26 +2580,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "bioluminescence-light-dc25f47b.webp"
-        },
-        "oled": {
-          "h": 228,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 182,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/bioluminescence.json"
@@ -4346,26 +2614,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "blue_lightning-light-de325d2b.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 268,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_lightning.json"
@@ -4588,26 +2836,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "chongqing_fog_city-light-d122f153.webp"
-        },
-        "oled": {
-          "h": 210,
-          "c": 16,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 48,
-          "c": 16,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/chongqing_fog_city.json"
@@ -4831,26 +3059,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "emerald-light-21fe65e9.webp"
-        },
-        "oled": {
-          "h": 162,
-          "c": 36,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 140,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/emerald.json"
@@ -4885,26 +3093,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "entropy_data_storm-light-6bf06c93.webp"
-        },
-        "oled": {
-          "h": 95,
-          "c": 24,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 85,
-          "c": 30,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/entropy_data_storm.json"
@@ -5065,26 +3253,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "four_seasons_desynced-light-2be25826.webp"
-        },
-        "oled": {
-          "h": 240,
-          "c": 26,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 348,
-          "c": 28,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/four_seasons_desynced.json"
@@ -5119,32 +3287,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "frosted_glass-light-67fa45f0.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 8,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-800": "#101010",
-            "--color-gray-850": "#050505",
-            "--color-gray-900": "#000000",
-            "--color-gray-950": "#000000"
-          }
-        },
-        "her": {
-          "h": 25,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/frosted_glass.json"
@@ -5179,26 +3321,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "gemstone_glow-light-6dfd87f8.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 0,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 250,
-          "c": 0,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/gemstone_glow.json"
@@ -5611,26 +3733,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "iridescent_liquid_glass-light-460721f8.webp"
-        },
-        "oled": {
-          "h": 310,
-          "c": 26,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 345,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/iridescent_liquid_glass.json"
@@ -5791,26 +3893,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "kinetic_thermal_plasma_core-light-1140636c.webp"
-        },
-        "oled": {
-          "h": 235,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 40,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/kinetic_thermal_plasma_core.json"
@@ -5845,26 +3927,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "koi_pond-light-f9054775.webp"
-        },
-        "oled": {
-          "h": 200,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 168,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/koi_pond.json"
@@ -6025,26 +4087,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "lantern_festival-light-66410348.webp"
-        },
-        "oled": {
-          "h": 272,
-          "c": 34,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 22,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lantern_festival.json"
@@ -6392,26 +4434,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "lumina_aurora-light-d9e10610.webp"
-        },
-        "oled": {
-          "h": 272,
-          "c": 32,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 318,
-          "c": 26,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/lumina_aurora.json"
@@ -6446,26 +4468,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "matrix_rain-light-f1d10c4a.webp"
-        },
-        "oled": {
-          "h": 148,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 172,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/matrix_rain.json"
@@ -6500,26 +4502,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "midsummer-light-0f7d52ba.webp"
-        },
-        "oled": {
-          "h": 265,
-          "c": 25,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 78,
-          "c": 30,
-          "l": 18,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/midsummer.json"
@@ -6617,26 +4599,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "molten_forge-light-8501133a.webp"
-        },
-        "oled": {
-          "h": 38,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 25,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/molten_forge.json"
@@ -6734,26 +4696,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "neo_tactical_archive_01-light-1446bf1c.webp"
-        },
-        "oled": {
-          "h": 235,
-          "c": 16,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 75,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neo_tactical_archive_01.json"
@@ -7161,26 +5103,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "obsidian-light-6f777d14.webp"
-        },
-        "oled": {
-          "h": 250,
-          "c": 0,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 70,
-          "c": 4,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/obsidian.json"
@@ -7467,26 +5389,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "parallax_vista-light-99e22e21.webp"
-        },
-        "oled": {
-          "h": 272,
-          "c": 28,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 35,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/parallax_vista.json"
@@ -7647,26 +5549,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "pink_hues-light-a248537c.webp"
-        },
-        "oled": {
-          "h": 354,
-          "c": 42,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 18,
-          "c": 28,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/pink_hues.json"
@@ -7701,26 +5583,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "project_singularity-light-73f85f3c.webp"
-        },
-        "oled": {
-          "h": 280,
-          "c": 30,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 318,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/project_singularity.json"
@@ -7971,53 +5833,6 @@
             "--color-gray-900": "#4b4668",
             "--color-gray-950": "#444060"
           }
-        },
-        "oled": {
-          "h": 285,
-          "c": 20,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-100": "#e0def4",
-            "--color-gray-200": "#c5c2db",
-            "--color-gray-300": "#aaa7c3",
-            "--color-gray-400": "#908caa",
-            "--color-gray-500": "#6e6a86",
-            "--color-gray-600": "#56526e",
-            "--color-gray-700": "#44415a",
-            "--color-gray-800": "#232136",
-            "--color-gray-850": "#0d0c15",
-            "--color-gray-900": "#000000",
-            "--color-gray-950": "#000000"
-          }
-        },
-        "her": {
-          "h": 20,
-          "c": 18,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": true,
-          "overrides": {
-            "--color-gray-50": "#f3e5e0",
-            "--color-gray-100": "#f1e2da",
-            "--color-gray-200": "#dfd4d2",
-            "--color-gray-300": "#cfc5c7",
-            "--color-gray-400": "#9d92a2",
-            "--color-gray-500": "#7e7491",
-            "--color-gray-600": "#6e6385",
-            "--color-gray-700": "#5e5479",
-            "--color-gray-800": "#594f73",
-            "--color-gray-850": "#554c6e",
-            "--color-gray-900": "#524869",
-            "--color-gray-950": "#4c4362"
-          }
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/rose_pine.json"
@@ -8052,26 +5867,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "ruby-light-82328d50.webp"
-        },
-        "oled": {
-          "h": 15,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 32,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/ruby.json"
@@ -8167,26 +5962,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "sapphire-light-de6ac461.webp"
-        },
-        "oled": {
-          "h": 260,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 275,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sapphire.json"
@@ -8410,26 +6185,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "solar_flare-light-71df479b.webp"
-        },
-        "oled": {
-          "h": 70,
-          "c": 32,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 48,
-          "c": 24,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/solar_flare.json"
@@ -8464,26 +6219,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "sovereign-light-c6893b34.webp"
-        },
-        "oled": {
-          "h": 258,
-          "c": 24,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 290,
-          "c": 14,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sovereign.json"
@@ -8831,26 +6566,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "synthwave_1984-light-084aa6fc.webp"
-        },
-        "oled": {
-          "h": 295,
-          "c": 50,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 195,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/synthwave_1984.json"
@@ -8945,26 +6660,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "the_cyanotype-light-163242e2.webp"
-        },
-        "oled": {
-          "h": 248,
-          "c": 70,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 275,
-          "c": 22,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/the_cyanotype.json"
@@ -9125,26 +6820,6 @@
           "hasGradient": false,
           "hasOverrides": false,
           "card": "toxic_nebula_smog_core-light-504cd2f1.webp"
-        },
-        "oled": {
-          "h": 300,
-          "c": 40,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 325,
-          "c": 20,
-          "l": 20,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": true,
-          "hasGradient": false,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/toxic_nebula_smog_core.json"
@@ -9304,26 +6979,6 @@
           "hasGradient": true,
           "hasOverrides": false,
           "card": "windows_hotdog_stand-light-53b78cb9.webp"
-        },
-        "oled": {
-          "h": 27,
-          "c": 70,
-          "l": 0,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": false,
-          "hasOverrides": false
-        },
-        "her": {
-          "h": 27,
-          "c": 50,
-          "l": 12,
-          "hasPalette": true,
-          "hasCSS": true,
-          "hasFX": false,
-          "hasGradient": true,
-          "hasOverrides": false
         }
       },
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/windows_hotdog_stand.json"

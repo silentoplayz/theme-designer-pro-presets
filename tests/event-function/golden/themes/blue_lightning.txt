@@ -1,11 +1,11 @@
 # themes/blue_lightning.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 2d9c5c5941ad
+sha256 40734ce95a8b
 dark: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 250, "c": 40, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<8742 chars, sha256 c98fbb1e9ce4>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<15891 chars, sha256 71a95f75cd52>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 240, "c": 24, "l": 20, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<8520 chars, sha256 24fb1491320e>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<15891 chars, sha256 cf22e063709d>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -413,52 +413,18 @@ contrast Main text on elevated surfaces: #a5bad1 on #000109 = 10.46 (aaa true, a
 contrast Main text on sidebar: #a5bad1 on #000001 = 10.54 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 24 len 3 RAIN_DENSITY number 0.8 0..2 step 0.01 label "Rain density" section "" hint "how much rain falls (0-2)"
-parseSettings: line 7 at 24 len 1 RAIN_SPEED number 1 0.2..2 step 0.01 label "Rain speed" section "" hint "fall speed; also slows the clouds (0.2-2)"
-parseSettings: line 8 at 24 len 4 REDUCED_SPEED number 0.25 0..1 step 0.01 label "Reduced speed" section "" hint "share of the speed kept under reduced motion (0-1)"
-parseSettings: line 9 at 24 len 4 WIND number 0.16 0..0.5 step 0.001 label "Wind" section "" hint "base slant of the rain, in radians (0-0.5)"
-parseSettings: line 10 at 24 len 4 GUST_STRENGTH number 0.22 0..0.5 step 0.001 label "Gust strength" section "" hint "extra slant a gust adds (0-0.5)"
-parseSettings: line 11 at 24 len 1 CURSOR_WIND number 1 0..2 step 1 label "Cursor wind" section "" hint "how far the cursor tilts the rain; eases back when it stops (0-2)"
-parseSettings: line 12 at 24 len 2 STRIKE_EVERY number 20 0..120 step 1 label "Strike every" section "" hint "average seconds between strikes; 0 for taps only (0-120)"
-parseSettings: line 13 at 24 len 4 FLASH_INTENSITY number 0.15 0..1 step 0.01 label "Flash intensity" section "" hint "how strongly a strike lights the sky near it (0-1)"
-parseSettings: line 14 at 24 len 4 BRANCHING number 0.55 0..1 step 0.01 label "Branching" section "" hint "how much the bolts fork (0-1)"
-parseSettings: line 15 at 24 len 1 CLOUD_COVER number 1 0..2 step 1 label "Cloud cover" section "" hint "how thick the cloud banks are (0-2)"
-parseSettings: line 16 at 24 len 4 SKYLINE_HEIGHT number 0.13 0..0.2 step 0.001 label "Skyline height" section "" hint "tallest building as a share of the screen height (0-0.2)"
-parseSettings: line 17 at 24 len 3 CENTER_CALM number 0.8 0..1 step 0.01 label "Center calm" section "" hint "how much rain and cloud thin behind the chat column (0-1)"
-parseSettings: line 18 at 24 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 19 at 24 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 20 at 24 len 9 RAIN_COLOR color "#9fb4cc" quote ' label "Rain color" section "" hint "rain when not following the theme"
-parseSettings: line 21 at 24 len 9 CLOUD_COLOR color "#3a4152" quote ' label "Cloud color" section "" hint "cloud banks"
-parseSettings: line 22 at 24 len 9 BOLT_COLOR color "#bcd0ff" quote ' label "Bolt color" section "" hint "lightning glow"
-parseSettings: line 23 at 24 len 9 WINDOW_COLOR color "#e8c27a" quote ' label "Window color" section "" hint "lit windows in the skyline"
+parseSettings: same as dark mode
 
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "oklch(0.56 0.080 268.0)", "--tdp-accent-2": "oklch(0.56 0.080 308.0)", "--tdp-accent-3": "oklch(0.56 0.080 228.0)"}
-contrast Main text on background: #060911 on #f2f8ff = 18.62 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #616672 on #f2f8ff = 5.38 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #060911 on #e5ebf9 = 16.67 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #060911 on #f2f8ff = 18.62 (aaa true, aa true, aaLarge true)
+accentVars: {"--tdp-accent": "oklch(0.56 0.096 240.0)", "--tdp-accent-2": "oklch(0.56 0.096 280.0)", "--tdp-accent-3": "oklch(0.56 0.096 200.0)"}
+contrast Main text on background: #020a12 on #ebfbff = 18.75 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #5a6873 on #ebfbff = 5.40 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #020a12 on #ddeefa = 16.77 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #020a12 on #ebfbff = 18.75 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 24 len 3 RAIN_DENSITY number 0.7 0..2 step 0.01 label "Rain density" section "" hint "how much rain falls (0-2)"
-parseSettings: line 7 at 24 len 1 RAIN_SPEED number 1 0.2..2 step 0.01 label "Rain speed" section "" hint "fall speed; also slows the clouds (0.2-2)"
-parseSettings: line 8 at 24 len 4 REDUCED_SPEED number 0.25 0..1 step 0.01 label "Reduced speed" section "" hint "share of the speed kept under reduced motion (0-1)"
-parseSettings: line 9 at 24 len 4 WIND number 0.16 0..0.5 step 0.001 label "Wind" section "" hint "base slant of the rain, in radians (0-0.5)"
-parseSettings: line 10 at 24 len 4 GUST_STRENGTH number 0.22 0..0.5 step 0.001 label "Gust strength" section "" hint "extra slant a gust adds (0-0.5)"
-parseSettings: line 11 at 24 len 1 CURSOR_WIND number 1 0..2 step 1 label "Cursor wind" section "" hint "how far the cursor tilts the rain; eases back when it stops (0-2)"
-parseSettings: line 12 at 24 len 2 STRIKE_EVERY number 24 0..120 step 1 label "Strike every" section "" hint "average seconds between strikes; 0 for taps only (0-120)"
-parseSettings: line 13 at 24 len 4 FLASH_INTENSITY number 0.12 0..1 step 0.01 label "Flash intensity" section "" hint "how strongly a strike lights the sky near it (0-1)"
-parseSettings: line 14 at 24 len 4 BRANCHING number 0.55 0..1 step 0.01 label "Branching" section "" hint "how much the bolts fork (0-1)"
-parseSettings: line 15 at 24 len 1 CLOUD_COVER number 1 0..2 step 1 label "Cloud cover" section "" hint "how thick the cloud banks are (0-2)"
-parseSettings: line 16 at 24 len 4 SKYLINE_HEIGHT number 0.13 0..0.2 step 0.001 label "Skyline height" section "" hint "tallest building as a share of the screen height (0-0.2)"
-parseSettings: line 17 at 24 len 3 CENTER_CALM number 0.8 0..1 step 0.01 label "Center calm" section "" hint "how much rain and cloud thin behind the chat column (0-1)"
-parseSettings: line 18 at 24 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 19 at 24 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 20 at 24 len 9 RAIN_COLOR color "#9fb4cc" quote ' label "Rain color" section "" hint "rain when not following the theme"
-parseSettings: line 21 at 24 len 9 CLOUD_COLOR color "#3a4152" quote ' label "Cloud color" section "" hint "cloud banks"
-parseSettings: line 22 at 24 len 9 BOLT_COLOR color "#bcd0ff" quote ' label "Bolt color" section "" hint "lightning glow"
-parseSettings: line 23 at 24 len 9 WINDOW_COLOR color "#e8c27a" quote ' label "Window color" section "" hint "lit windows in the skyline"
+parseSettings: same as light mode
 
 #=# python: _css_balanced
 css True, custom section True

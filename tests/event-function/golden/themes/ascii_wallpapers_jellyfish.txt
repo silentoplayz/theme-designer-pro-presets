@@ -1,11 +1,11 @@
 # themes/ascii_wallpapers_jellyfish.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 8447909f99b3
+sha256 91856458f598
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 199, "c": 41, "l": 0, "overrides": {"--color-gray-50": "#f4f7fa", "--color-gray-100": "#edf1f7", "--color-gray-200": "#dce4ed", "--color-gray-300": "#ccd7e3", "--color-gray-400": "#b6c6d6", "--color-gray-500": "#9fb0c1", "--color-gray-600": "#7c8ea2", "--color-gray-700": "#42566e", "--color-gray-800": "#2c4054", "--color-gray-850": "#172b39", "--color-gray-900": "#101e2a", "--color-gray-950": "#0b1520"}, "locks": {}, "paletteEnabled": true, "accent": "#e8a7d0", "accent2": "#286db0", "accent3": "#bca5d2", "accentsInApp": false, "customCSS": "<10501 chars, sha256 14c0c3c6dc06>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<10909 chars, sha256 a503081c361c>", "manualOverrides": "--color-white: #f6f8fb;\n--color-black: #060a10;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 199, "c": 41, "l": 20, "overrides": {"--color-gray-50": "#0b1520", "--color-gray-100": "#101e2a", "--color-gray-200": "#172b39", "--color-gray-300": "#2c4054", "--color-gray-400": "#42566e", "--color-gray-500": "#7c8ea2", "--color-gray-600": "#9fb0c1", "--color-gray-700": "#b6c6d6", "--color-gray-800": "#ccd7e3", "--color-gray-850": "#dce4ed", "--color-gray-900": "#edf1f7", "--color-gray-950": "#f4f7fa"}, "locks": {}, "paletteEnabled": true, "accent": "#e8a7d0", "accent2": "#286db0", "accent3": "#bca5d2", "accentsInApp": false, "customCSS": "<11551 chars, sha256 030fa08d01a1>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<10909 chars, sha256 a503081c361c>", "manualOverrides": "--color-white: #060a10;\n--color-black: #f6f8fb;", "manualOverridesEnabled": true, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -237,15 +237,7 @@ parseSettings: line 42 at 21 len 5 MENU_FADE bool false label "Menu fade" sectio
 parseSettings: line 43 at 21 len 5 SOLID_FIELDS bool false label "Solid fields" section "Easier reading, with the theme of the same name" hint "solid plates behind fields, tags and boxes"
 
 #=# designer: light mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#e8a7d0", "--tdp-accent-2": "#286db0", "--tdp-accent-3": "#bca5d2"}
-contrast Main text on background: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9fb0c1 on #0b1520 = 8.28 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f4f7fa on #101e2a = 15.74 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+@shared 8cb5a1e01cc2
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -256,27 +248,10 @@ contrast Main text on elevated surfaces: #f4f7fa on #172b39 = 13.55 (aaa true, a
 contrast Main text on sidebar: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 26 at 21 len 3 INTENSITY number 100 15..100 step 1 label "Intensity" section "" hint "how strongly the characters show, as the original's Adjust slider (15-100)"
-parseSettings: line 27 at 21 len 5 PAUSED bool false label "Paused" section "" hint "hold the scene still, as the original's Pause"
-parseSettings: line 28 at 21 len 2 FPS number 30 10..60 step 1 label "Fps" section "" hint "frames a second; the original draws 30 (10-60)"
-parseSettings: line 29 at 21 len 1 TIME_SCALE number 1 0.25..3 step 0.01 label "Time scale" section "" hint "how fast the scene moves (0.25-3)"
-parseSettings: line 30 at 21 len 2 CELL_SIZE number 14 8..24 step 1 label "Cell size" section "" hint "height of one character cell in px, as the original (8-24)"
-parseSettings: line 31 at 21 len 3 MAX_DPR number 1.5 1..2 step 0.01 label "Max dpr" section "" hint "sharpest pixel ratio drawn; the original stops at 1.5 (1-2)"
-parseSettings: line 32 at 21 len 1 CENTER_CALM number 1 0..1 step 1 label "Center calm" section "" hint "how much solid shapes dissolve behind the chat; 1 is the original (0-1)"
-parseSettings: line 33 at 21 len 4 SIDE_BEAMS bool true label "Side beams" section "" hint "the original's soft light bands at the sides"
-parseSettings: line 34 at 21 len 4 SHOW_GRID bool true label "Show grid" section "" hint "the original's faint character grid"
-parseSettings: line 35 at 21 len 4 FILL_SIDEBAR bool true label "Fill sidebar" section "" hint "paint the strip under the sidebar in the original's sidebar colour"
+parseSettings: same as dark mode
 
 #=# designer: her mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#e8a7d0", "--tdp-accent-2": "#286db0", "--tdp-accent-3": "#bca5d2"}
-contrast Main text on background: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9fb0c1 on #0b1520 = 8.28 (aaa true, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #f4f7fa on #101e2a = 15.74 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #f4f7fa on #0b1520 = 17.10 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
-parseSettings: same as oled mode
+@shared 8cb5a1e01cc2
 
 #=# python: _css_balanced
 css True, custom section True

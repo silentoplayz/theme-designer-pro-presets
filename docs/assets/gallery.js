@@ -404,7 +404,7 @@
       }
       thumb.append(cardHost);
       cardItem = item;
-      cardStage = cardStage || UI.mockStage(cardHost, { set hidden(on) { cardHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', { size: () => sizeOf(cardItem) });
+      cardStage = cardStage || UI.mockStage(cardHost, { set hidden(on) { cardHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', { scene: true, size: () => sizeOf(cardItem) });
       cardStage.start({ chat: 'new', collapsed: true });
       const mock = mockOf(theme[mode], mode);
       cardStage.show({ ...mock, customCSS: mock.customCSS + PICTURED });
@@ -452,9 +452,52 @@
     drawerContent.innerHTML = '';
     state.p = null;
     writeHash();
+    // The page goes on from the card of the last one that was open
+    const last = grid.querySelector(`.card[data-i="${drawerAt}"]`);
+    if (!last || !hasStepped || overlay.classList.contains('open')) return;
+    const { top, bottom } = last.getBoundingClientRect();
+    last.querySelector('.card-open').focus({ preventScroll: true });
+    if (top < 140 || bottom > innerHeight) last.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
 
   let drawerItem = null;
+
+  // ---- Back and forward in the drawer ----
+
+  // Through what the gallery shows, as it is searched, filtered and sorted. The last is followed by the first
+  let drawerAt = -1, hasStepped = false;
+  const neighbor = (by) => visible[(drawerAt + by + visible.length) % visible.length];
+  const modeNow = () => drawerContent.querySelector('#drawer-modes [aria-pressed="true"]')?.dataset.mode;
+  function showPlace(item) {
+    const at = visible.indexOf(item);
+    hasStepped = drawer.open;
+    // One picked in the mock's Themes tab may not be in the list. The place in it stays
+    if (at >= 0 || !drawer.open) drawerAt = at;
+    const canStep = drawerAt >= 0 && visible.length > 1;
+    $('drawer-steps').hidden = !canStep;
+    $('drawer-place').textContent = canStep ? `${drawerAt + 1} of ${visible.length}` : '';
+    $('drawer-said').textContent = hasStepped ? [UI.displayName(item), $('drawer-place').textContent].filter(Boolean).join(', ') : '';
+    if (canStep) for (const b of $('drawer-steps').children) {
+      const next = neighbor(Number(b.dataset.by));
+      b.title = `${b.dataset.by < 0 ? 'Previous' : 'Next'}: ${UI.displayName(next)}`;
+      b.setAttribute('aria-label', b.title);
+    }
+  }
+  // Themes keep the mode that was picked
+  function stepDrawer(by) {
+    if (!$('drawer-steps').hidden) openDrawer(neighbor(by), modeNow());
+  }
+  $('drawer-steps').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-by]');
+    if (b) stepDrawer(Number(b.dataset.by));
+  });
+  drawer.addEventListener('keydown', (e) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    // In the import link the arrow keys move the text
+    if (!by || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest('input, code') || e.target.closest('dialog') !== drawer) return;
+    e.preventDefault();
+    stepDrawer(by);
+  });
 
   $('drawer-share').addEventListener('click', (e) => {
     if (!drawerItem) return;
@@ -508,7 +551,7 @@
     if (!live) return;
     const mine = live, m = live.theme[live.mode];
     if (what.mode) { const b = drawerContent.querySelector(`#drawer-modes [data-mode="${what.mode}"]`); if (b) b.click(); }
-    else if (what.theme) openDrawer(what.theme);
+    else if (what.theme) openDrawer(what.theme, live.mode);
     else if (what.palette) { E.setBase(m, what.palette); liveStage.pushVars(E.themeVars(m, live.mode)); }
     else if (what.surfaces) { Object.assign(m, what.surfaces); liveStage.pushCss('theme-surfaces', Surfaces.css(m, live.mode)); }
     else if (what.gradientSettings) { Object.assign(m, what.gradientSettings); liveStage.pushCss('theme-gradient', G.css(layersOf(m, live.mode))); }
@@ -525,6 +568,8 @@
     }
   }
 
+  // Quick presses skip those in between
+  const settle = () => new Promise((done) => setTimeout(done, hasStepped ? 250 : 0));
   async function showLive(item, mode) {
     stopLive();
     // Somebody who wants less motion keeps the picture of an animated theme
@@ -537,6 +582,7 @@
     drawerContent.querySelector('.drawer-visual').appendChild(liveHost);
     if (!liveStage) {
       liveStage = UI.mockStage(liveHost, { set hidden(on) { liveHost.classList.toggle('drawn', on); } }, 'A mock Open WebUI in this theme', {
+        scene: true,
         size: () => sizeOf(drawerItem),
         designer: {
           catalog: () => catalog,
@@ -550,6 +596,8 @@
       });
     }
     let theme;
+    await settle();
+    if (mine !== liveTurn) return;
     try {
       theme = structuredClone(await UI.fetchCached(item.importUrl, true));
       await loadPreview();  // a direct link opens the drawer before the mock's scripts are here
@@ -562,18 +610,22 @@
     liveStage.start({ chat: isScene ? 'new' : 'default', collapsed: isScene });
     drawLive();
   }
-  // Escape inside the mock closes the drawer, as beside it
+  // Escape and the arrow keys do the same inside the mock as beside it
   window.addEventListener('message', (e) => {
-    if (e.data && e.data.__tdpPreview === true && e.data.kind === 'escape' && live && liveHost.querySelector('iframe')?.contentWindow === e.source) drawer.close();
+    if (!e.data || e.data.__tdpPreview !== true || !live || liveHost.querySelector('iframe')?.contentWindow !== e.source) return;
+    if (e.data.kind === 'escape') drawer.close();
+    if (e.data.kind === 'step') stepDrawer(e.data.by === -1 ? -1 : 1);
   });
 
-  function openDrawer(item) {
+  function openDrawer(item, mode = state.view) {
     const cat = state.category;
     stopLive();
     sleep();
+    UI.live.stop();
     const name = UI.displayName(item);
     drawerItem = item;
     $('drawer-kind').textContent = KIND[cat];
+    showPlace(item);
 
     const meta = [];
     if (item.author) meta.push(`<span class="badge">${UI.esc(item.author)}</span>`);
@@ -582,7 +634,7 @@
       ? UI.themeFeatures(item.modes).map((f) => `<span class="badge">${f}</span>`).join('')
       : cardMeta(item, cat);
     const modes = cat === 'themes' ? UI.presentModes(item.modes) : [];
-    const start = modes.includes(state.view) ? state.view : modes[0];
+    const start = modes.includes(mode) ? mode : modes[0];
 
     drawerContent.innerHTML = `
       <div class="drawer-visual">${visual(item, cat, { view: start })}</div>
@@ -622,7 +674,7 @@
     drawerContent.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.act === 'copy') UI.copyText(item.importUrl, b, 'Import link copied. Paste it in the designer\'s Import dialog.');
       else if (b.dataset.act === 'install') UI.installPreset(item, cat);
-      else openPreview(item, drawerContent.querySelector('#drawer-modes [aria-pressed="true"]')?.dataset.mode);
+      else openPreview(item, modeNow());
     }));
     renderInstallNote();
 
@@ -639,14 +691,15 @@
     }
 
     drawerContent.scrollTop = 0;
-    if (!drawer.open) drawer.showModal();
+    // The arrow keys work from the start, without a ring around the first button
+    if (!drawer.open) { UI.holdPage(); drawer.showModal(); drawer.focus(); }
     state.p = item.file;
     writeHash();
 
     if (cat === 'themes' && modes.length) showLive(item, start);
     UI.wireFxThumbs(drawerContent);
     const fx = drawerContent.querySelector('.thumb-fx[data-fx]');
-    if (fx && !UI.reducedMotion.matches) UI.live.play(fx, fx.getAttribute('data-fx'));
+    if (fx && !UI.reducedMotion.matches) settle().then(() => { if (fx.isConnected) UI.live.play(fx, fx.getAttribute('data-fx')); });
   }
 
   // Paused on the page behind it, or anywhere else, a theme that moves goes back to its picture

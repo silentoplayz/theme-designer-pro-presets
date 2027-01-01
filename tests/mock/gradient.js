@@ -253,7 +253,7 @@ module.exports = {
     await put(t.page, `${SIDE} [data-rows="points"] .gb-row:nth-child(2) [type="range"]`, 71);
     await put(t.page, `${SIDE} [data-set="gradientIntensity"]`, 83);
     const want = await shown(t.page, SIDE), state = await saved(t), file = await downloaded(t);
-    for (const mode of ['dark', 'light', 'oled', 'her']) {
+    for (const mode of ['dark', 'light']) {
       const { gradientType, gradientMeshBgColor, gradientIntensity, gradientMeshPoints } = file[mode];
       t.is(`the file, ${mode}`, [gradientType, gradientMeshBgColor, gradientIntensity, gradientMeshPoints[1].color, gradientMeshPoints[1].spread], ['mesh', '#102030', 83, '#abcdef', 71]);
     }

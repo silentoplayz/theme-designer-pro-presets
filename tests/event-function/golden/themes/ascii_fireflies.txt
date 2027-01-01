@@ -1,11 +1,11 @@
 # themes/ascii_fireflies.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 44eb1ddbfb7d
+sha256 f0718dae32ff
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 155, "c": 28, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#d6ff5c", "accent2": "#c48cff", "accent3": "#3fa060", "accentsInApp": false, "customCSS": "<8957 chars, sha256 6508cdb2785d>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<15773 chars, sha256 9bf544f53de4>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 120, "c": 20, "l": 22, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#b08400", "accent2": "#9256cc", "accent3": "#3a8a4a", "accentsInApp": false, "customCSS": "<8736 chars, sha256 d41d747e1753>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<15773 chars, sha256 9bf544f53de4>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -375,15 +375,7 @@ parseSettings: line 44 at 18 len 3 GRASS_CAP number 220 0..660 step 1 label "Gra
 parseSettings: line 46 at 17 len 1 WAVE_CAP number 4 0..12 step 1 label "Wave cap" section "Easier reading, with the theme of the same name" hint ""
 
 #=# designer: light mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#b08400", "--tdp-accent-2": "#9256cc", "--tdp-accent-3": "#3a8a4a"}
-contrast Main text on background: #0b0d04 on #f6fbec = 18.56 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #666a5d on #f6fbec = 5.27 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0b0d04 on #e9eedf = 16.54 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0b0d04 on #f6fbec = 18.56 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+@shared 40d689ca32b9
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -394,40 +386,10 @@ contrast Main text on elevated surfaces: #aabdb0 on #000200 = 10.52 (aaa true, a
 contrast Main text on sidebar: #aabdb0 on #000000 = 10.62 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 22 len 2 TILE number 12 8..20 step 1 label "Tile" section "" hint "size of one character tile, in px (8-20)"
-parseSettings: line 7 at 22 len 2 FIREFLY_COUNT number 40 0..80 step 1 label "Firefly count" section "" hint "fireflies in the meadow (0-80)"
-parseSettings: line 8 at 22 len 1 WANDER number 1 0.2..3 step 0.01 label "Wander" section "" hint "how fast the fireflies wander (0.2-3)"
-parseSettings: line 9 at 22 len 1 BLINK number 1 0.3..3 step 0.01 label "Blink" section "" hint "how often each firefly flashes (0.3-3)"
-parseSettings: line 10 at 22 len 1 GLOW number 1 0..2 step 1 label "Glow" section "" hint "how brightly a flash glows (0-2)"
-parseSettings: line 11 at 22 len 1 GRASS number 1 0..2 step 1 label "Grass" section "" hint "how thick the grass grows (0-2)"
-parseSettings: line 12 at 22 len 1 STARS number 1 0..3 step 1 label "Stars" section "" hint "how many stars fill the sky (0-3)"
-parseSettings: line 13 at 22 len 4 SHOW_TREE bool true label "Show tree" section "" hint "a tree in the wider margin"
-parseSettings: line 14 at 22 len 3 SHIMMER number 1.5 0..6 step 0.01 label "Shimmer" section "" hint "how often the characters inside the tiles change, per second (0-6)"
-parseSettings: line 15 at 22 len 2 SYNC_EVERY number 60 0..400 step 1 label "Sync every" section "" hint "average seconds between meadow-wide synchronized flashes; 0 turns them off (0-400)"
-parseSettings: line 16 at 22 len 1 CURSOR_LURE number 1 0..2 step 1 label "Cursor lure" section "" hint "how keenly fireflies drift toward the cursor (0-2)"
-parseSettings: line 17 at 22 len 4 CENTER_CALM number 0.88 0..1 step 0.01 label "Center calm" section "" hint "how much everything fades behind the chat column (0-1)"
-parseSettings: line 18 at 22 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 19 at 22 len 4 REDUCED_SPEED number 0.25 0..1 step 0.01 label "Reduced speed" section "" hint "share of the speed kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 20 at 22 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 21 at 22 len 9 COLOR_FLY color "#d6ff5c" quote ' label "Color fly" section "" hint "firefly light when not following the theme"
-parseSettings: line 22 at 22 len 9 COLOR_FLOWER color "#c48cff" quote ' label "Color flower" section "" hint "wildflowers"
-parseSettings: line 23 at 22 len 9 COLOR_GRASS color "#3fa060" quote ' label "Color grass" section "" hint "grass and the tree"
-parseSettings: line 24 at 22 len 9 COLOR_STAR color "#cfd8ee" quote ' label "Color star" section "" hint "stars"
-parseSettings: line 31 at 13 len 2 FCAP number 80 0..240 step 1 label "Fcap" section "" hint ""
-parseSettings: line 34 at 17 len 3 STAR_CAP number 120 0..360 step 1 label "Star cap" section "" hint ""
-parseSettings: line 36 at 18 len 3 GRASS_CAP number 220 0..660 step 1 label "Grass cap" section "" hint ""
-parseSettings: line 38 at 17 len 1 WAVE_CAP number 4 0..12 step 1 label "Wave cap" section "" hint ""
+parseSettings: same as dark mode
 
 #=# designer: her mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#b08208", "--tdp-accent-2": "#9452bc", "--tdp-accent-3": "#3a8048"}
-contrast Main text on background: #0f0705 on #fff5f0 = 18.59 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #6e635f on #fff5f0 = 5.42 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0f0705 on #f5e8e3 = 16.65 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0f0705 on #fff5f0 = 18.59 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as oled mode
+@shared 40d689ca32b9
 
 #=# python: _css_balanced
 css True, custom section True

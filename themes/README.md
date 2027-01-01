@@ -1,6 +1,6 @@
 # Themes
 
-Complete theme configurations for Theme Designer Pro. Each `.json` file is a full theme with a palette and settings for each mode (Dark, Light, OLED and Her) and any gradient, custom CSS, Canvas FX and Surfaces settings it uses.
+Complete theme configurations for Theme Designer Pro. Each `.json` file is a full theme with a palette and settings for Dark and Light and any gradient, custom CSS, Canvas FX and Surfaces settings it uses.
 
 ## Importing
 
@@ -17,7 +17,6 @@ Each theme JSON contains:
 |---|---|
 | `name` | Display name |
 | `dark`, `light` | Per-mode configurations, **both required** |
-| `oled`, `her` | Optional. Without `oled`, OLED is Dark with a lightness of 0; without `her`, Her is the same as Light |
 | `description`, `author`, `version` | Optional metadata |
 | `repositoryUrl`, `targetVersion` | Optional: the source repository's URL, and the Open WebUI version the theme is made for |
 | `updateUrl` | **Required** in this repository: the file's raw GitHub URL, where the designer looks for a newer version to offer |

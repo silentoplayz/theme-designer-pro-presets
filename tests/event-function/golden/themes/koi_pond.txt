@@ -1,11 +1,11 @@
 # themes/koi_pond.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 a8f51fc15f11
+sha256 586810f49783
 dark: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 200, "c": 40, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<8718 chars, sha256 cbf5f4f5ad19>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<20600 chars, sha256 f7bff2c8b4eb>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 198, "c": 24, "l": 20, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<8497 chars, sha256 e418bf3c6d5e>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<20601 chars, sha256 6aca2d8969a2>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -421,60 +421,18 @@ contrast Main text on elevated surfaces: #9ac0c1 on #000203 = 10.58 (aaa true, a
 contrast Main text on sidebar: #9ac0c1 on #000000 = 10.68 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 25 len 1 FISH_COUNT number 5 1..9 step 1 label "Fish count" section "" hint "number of koi (1-9)"
-parseSettings: line 7 at 25 len 2 FISH_SIZE number 46 24..90 step 1 label "Fish size" section "" hint "koi half-length in px, tail not counted (24-90)"
-parseSettings: line 8 at 25 len 1 SPEED number 1 0..2 step 1 label "Speed" section "" hint "pace of the koi and the water; 0 holds the pond still (0-2)"
-parseSettings: line 9 at 25 len 3 REDUCED_SPEED number 0.3 0..1 step 0.01 label "Reduced speed" section "" hint "share of the pace kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 10 at 25 len 3 CENTER_CALM number 0.9 0..1 step 0.01 label "Center calm" section "" hint "how much the water, light and koi quiet down behind the chat column (0-1)"
-parseSettings: line 11 at 25 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 12 at 25 len 3 WATER_TINT number 0.6 0..1 step 0.01 label "Water tint" section "" hint "strength of the water wash over the theme background (0-1)"
-parseSettings: line 13 at 25 len 3 CAUSTICS number 0.6 0..1 step 0.01 label "Caustics" section "" hint "brightness of the dancing light webs (0-1)"
-parseSettings: line 14 at 25 len 1 REFRACTION number 1 0..2 step 1 label "Refraction" section "" hint "how much the surface wobbles everything below it (0-2)"
-parseSettings: line 15 at 25 len 1 CURIOSITY number 1 0..2 step 1 label "Curiosity" section "" hint "how far koi notice and follow the cursor (0-2)"
-parseSettings: line 16 at 25 len 1 STARTLE number 1 0..2 step 1 label "Startle" section "" hint "how hard a tap's ripple scatters nearby koi; 0 turns taps off (0-2)"
-parseSettings: line 17 at 25 len 2 KISS_EVERY number 10 0..60 step 1 label "Kiss every" section "" hint "average seconds between surface kisses; 0 turns them off (0-60)"
-parseSettings: line 18 at 25 len 1 LILY_PADS number 4 0..6 step 1 label "Lily pads" section "" hint "lily pads floating in the corners (0-6)"
-parseSettings: line 19 at 25 len 3 RENDER_SCALE number 0.7 0.4..1 step 0.001 label "Render scale" section "" hint "resolution of the pond; koi edges stay crisp from about 0.6 (0.4-1)"
-parseSettings: line 20 at 25 len 2 MAX_FPS number 30 15..60 step 1 label "Max fps" section "" hint "frame cap; koi move slowly (15-60)"
-parseSettings: line 21 at 25 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "tint the water from the theme's palette"
-parseSettings: line 22 at 25 len 5 KOI_FOLLOW_THEME bool false label "Koi follow theme" section "" hint "also color the koi patches from the theme's accents"
-parseSettings: line 23 at 25 len 9 WATER_DEEP color "#0b3940" quote ' label "Water deep" section "" hint "deep water when not following the theme"
-parseSettings: line 24 at 25 len 9 WATER_SHALLOW color "#2b8a83" quote ' label "Water shallow" section "" hint "shallow water when not following the theme"
-parseSettings: line 25 at 25 len 9 KOI_CREAM color "#f3ebdd" quote ' label "Koi cream" section "" hint "koi base color"
-parseSettings: line 26 at 25 len 9 KOI_ORANGE color "#f26a1b" quote ' label "Koi orange" section "" hint "koi patch color"
-parseSettings: line 32 at 11 len 1 RN number 6 0..18 step 1 label "Rn" section "" hint ""
+parseSettings: same as dark mode
 
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "oklch(0.56 0.096 168.0)", "--tdp-accent-2": "oklch(0.56 0.096 208.0)", "--tdp-accent-3": "oklch(0.56 0.096 128.0)"}
-contrast Main text on background: #010c07 on #eafef5 = 18.92 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #596b63 on #eafef5 = 5.39 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #010c07 on #ddf1e8 = 16.86 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #010c07 on #eafef5 = 18.92 (aaa true, aa true, aaLarge true)
+accentVars: {"--tdp-accent": "oklch(0.56 0.096 198.0)", "--tdp-accent-2": "oklch(0.56 0.096 238.0)", "--tdp-accent-3": "oklch(0.56 0.096 158.0)"}
+contrast Main text on background: #000c0d on #e7fefe = 18.90 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #566b6b on #e7fefe = 5.39 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #000c0d on #daf0f1 = 16.74 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #000c0d on #e7fefe = 18.90 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 25 len 1 FISH_COUNT number 5 1..9 step 1 label "Fish count" section "" hint "number of koi (1-9)"
-parseSettings: line 7 at 25 len 2 FISH_SIZE number 46 24..90 step 1 label "Fish size" section "" hint "koi half-length in px, tail not counted (24-90)"
-parseSettings: line 8 at 25 len 1 SPEED number 1 0..2 step 1 label "Speed" section "" hint "pace of the koi and the water; 0 holds the pond still (0-2)"
-parseSettings: line 9 at 25 len 3 REDUCED_SPEED number 0.3 0..1 step 0.01 label "Reduced speed" section "" hint "share of the pace kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 10 at 25 len 3 CENTER_CALM number 0.9 0..1 step 0.01 label "Center calm" section "" hint "how much the water, light and koi quiet down behind the chat column (0-1)"
-parseSettings: line 11 at 25 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 12 at 25 len 4 WATER_TINT number 0.75 0..1 step 0.01 label "Water tint" section "" hint "strength of the water wash over the theme background (0-1)"
-parseSettings: line 13 at 25 len 3 CAUSTICS number 0.8 0..1 step 0.01 label "Caustics" section "" hint "brightness of the dancing light webs (0-1)"
-parseSettings: line 14 at 25 len 1 REFRACTION number 1 0..2 step 1 label "Refraction" section "" hint "how much the surface wobbles everything below it (0-2)"
-parseSettings: line 15 at 25 len 1 CURIOSITY number 1 0..2 step 1 label "Curiosity" section "" hint "how far koi notice and follow the cursor (0-2)"
-parseSettings: line 16 at 25 len 1 STARTLE number 1 0..2 step 1 label "Startle" section "" hint "how hard a tap's ripple scatters nearby koi; 0 turns taps off (0-2)"
-parseSettings: line 17 at 25 len 2 KISS_EVERY number 10 0..60 step 1 label "Kiss every" section "" hint "average seconds between surface kisses; 0 turns them off (0-60)"
-parseSettings: line 18 at 25 len 1 LILY_PADS number 4 0..6 step 1 label "Lily pads" section "" hint "lily pads floating in the corners (0-6)"
-parseSettings: line 19 at 25 len 3 RENDER_SCALE number 0.7 0.4..1 step 0.001 label "Render scale" section "" hint "resolution of the pond; koi edges stay crisp from about 0.6 (0.4-1)"
-parseSettings: line 20 at 25 len 2 MAX_FPS number 30 15..60 step 1 label "Max fps" section "" hint "frame cap; koi move slowly (15-60)"
-parseSettings: line 21 at 25 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "tint the water from the theme's palette"
-parseSettings: line 22 at 25 len 5 KOI_FOLLOW_THEME bool false label "Koi follow theme" section "" hint "also color the koi patches from the theme's accents"
-parseSettings: line 23 at 25 len 9 WATER_DEEP color "#0b3940" quote ' label "Water deep" section "" hint "deep water when not following the theme"
-parseSettings: line 24 at 25 len 9 WATER_SHALLOW color "#2b8a83" quote ' label "Water shallow" section "" hint "shallow water when not following the theme"
-parseSettings: line 25 at 25 len 9 KOI_CREAM color "#f3ebdd" quote ' label "Koi cream" section "" hint "koi base color"
-parseSettings: line 26 at 25 len 9 KOI_ORANGE color "#f26a1b" quote ' label "Koi orange" section "" hint "koi patch color"
-parseSettings: line 32 at 11 len 1 RN number 6 0..18 step 1 label "Rn" section "" hint ""
+parseSettings: same as light mode
 
 #=# python: _css_balanced
 css True, custom section True

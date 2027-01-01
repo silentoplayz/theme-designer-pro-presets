@@ -158,15 +158,21 @@
   </footer>
 
   <!-- Detail drawer -->
-  <dialog class="drawer" id="drawer" closedby="any" aria-labelledby="drawer-title">
+  <dialog class="drawer" id="drawer" tabindex="-1" closedby="any" aria-labelledby="drawer-title">
     <div class="drawer-top">
       <span class="drawer-kind" id="drawer-kind"></span>
+      <span class="drawer-place" id="drawer-place"></span>
       <div class="drawer-tools">
+        <span class="drawer-steps" id="drawer-steps" hidden>
+          <button type="button" class="icon-btn" data-by="-1" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button type="button" class="icon-btn" data-by="1" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        </span>
         <button type="button" class="icon-btn" id="drawer-share" aria-label="Copy the gallery link to this preset" title="Copy the gallery link to this preset"></button>
         <button type="button" class="icon-btn" id="drawer-close" aria-label="Close"></button>
       </div>
     </div>
     <div class="drawer-scroll" id="drawer-content"></div>
+    <div id="drawer-said" class="sr-only" role="status"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

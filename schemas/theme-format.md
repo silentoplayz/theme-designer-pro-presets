@@ -23,8 +23,8 @@ That is a complete theme. Every field left out takes its default, and the OLED a
 | `name` | string, required | The name the gallery shows |
 | `dark` | mode, required | The Dark mode |
 | `light` | mode, required | The Light mode |
-| `oled` | mode | The OLED mode. Left out, it is Dark at lightness 0. |
-| `her` | mode | The Her mode. Left out, it is a copy of Light. |
+| `oled` | mode | The OLED mode of Open WebUI before 0.13.5. Left out, it is Dark at lightness 0. It is still read, and the designer's export and the Studio no longer write it. |
+| `her` | mode | The Her mode of Open WebUI before 0.14.0. Left out, it is a copy of Light. It is still read, and no longer written either. |
 | `description` | string | A sentence or two for the gallery |
 | `author` | string | Who made it |
 | `version` | string | The theme's own version, such as `1.0.0`. The designer's update check compares it. |

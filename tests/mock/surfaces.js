@@ -19,7 +19,7 @@ const SIDEBAR = '#sidebar', BOX = '#message-input-container';
 const saved = (t) => t.page.evaluate(() => { dispatchEvent(new Event('pagehide')); return localStorage.getItem('tdp-studio'); });
 const byLink = async (t, state) => { await t.page.evaluate(() => localStorage.clear()); await t.page.goto(t.page.url().split(/[?#]/)[0] + '?link#s=' + Buffer.from(state).toString('base64url')); return t.mock(); };
 const file = async (t) => { const [download] = await Promise.all([t.page.waitForEvent('download'), t.page.click('#download')]); return JSON.parse(require('fs').readFileSync(await download.path(), 'utf8')); };
-const MODES = ['dark', 'light', 'oled', 'her'];
+const MODES = ['dark', 'light'];
 // None in the gallery has Surfaces yet
 const FROST = { surfacesEnabled: true, surfaceSidebarOpacity: 33, surfaceSidebarBlur: 7 };
 const withSurfaces = (t) => t.context.route('**/themes/sapphire.json*', (route) => {
@@ -93,7 +93,7 @@ module.exports = {
     await says(t, ['clear', true, '0']);
     await looks(t, SIDEBAR, '0 0');
     let theme = await file(t);
-    t.is('the file', MODES.map((k) => [theme[k].surfacesEnabled, theme[k].surfaceMenuOpacity]), Array(4).fill([true, 55]));
+    t.is('the file', MODES.map((k) => [theme[k].surfacesEnabled, theme[k].surfaceMenuOpacity]), Array(MODES.length).fill([true, 55]));
 
     // Only this mode from here on
     await t.page.locator('#linked').evaluate((e) => e.click());

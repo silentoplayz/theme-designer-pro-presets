@@ -7,6 +7,16 @@ const show = async (t, kind, file) => {
 };
 
 module.exports = {
+  async 'the line under a description shows its end, the version, on cards of any width'(t) {
+    const p = t.page;
+    for (const width of [360, 768, 1100, 1440, 2560]) {
+      await p.setViewportSize({ width, height: 1000 });
+      await p.goto(new URL('../gallery/?w=' + width + '#themes', p.url()).href);
+      await p.waitForFunction(() => document.querySelectorAll('.card-meta').length > 100);
+      const cut = await p.evaluate(async () => { await document.fonts.ready; return [...document.querySelectorAll('.card-meta')].filter((e) => e.lastElementChild.getBoundingClientRect().right > e.getBoundingClientRect().right + 0.5).map((e) => e.textContent); });
+      if (cut.length) throw new Error(`at ${width} px: ${cut.length} cut off, as ${cut[0]}`);
+    }
+  },
   async 'a theme\'s card shows its picture in each mode, and the sketch in its colors where there is none or it doesn\'t load'(t) {
     const pictures = fs.readdirSync(path.join(__dirname, '../../docs/cards')).filter((f) => f.startsWith('ledger-'));
     const [dark, light] = ['-dark-', '-light-'].map((m) => pictures.find((f) => f.includes(m)));
@@ -184,6 +194,69 @@ module.exports = {
     await card('Ruby').click();
     await p.waitForTimeout(1200);
     t.is('without the file', [await p.locator('.drawer-live.drawn').count(), await p.locator('.drawer-visual .mini').isVisible()], [0, true]);
+  },
+  async 'the details go back and forward through what the gallery shows, by their buttons and by the arrow keys, and close on the last one\'s card'(t) {
+    const p = t.page, at = (name, where) => t.until(name, async () => { const got = [await p.textContent('#drawer-title'), await p.innerText('#drawer-place')].join(', '); return got === `${name}, ${where}` || got; });
+    const drawn = () => t.until('the mock', async () => await p.locator('.drawer-live.drawn iframe').count() === 1 || 'not drawn');
+    await p.goto(new URL('../gallery/#themes?kind=Calm', p.url()).href);
+    await p.reload();
+    await p.locator('#grid .card').first().waitFor();
+    const all = await p.locator('#grid .card-title').allTextContents(), of = all.length, open = (i) => p.locator('#grid .card').nth(i).click();
+    await open(0);
+    await at(all[0], `1 of ${of}`);
+    t.is('their names', await p.locator('#drawer-steps button').evaluateAll((list) => list.map((b) => b.title)), [`Previous: ${all[of - 1]}`, `Next: ${all[1]}`]);
+    t.is('the keys are in the details', await p.evaluate(() => document.activeElement.id), 'drawer');
+    await p.click('#drawer-modes [data-mode="light"]');
+    await p.click('#drawer-steps [data-by="1"]');
+    await at(all[1], `2 of ${of}`);
+    t.is('the mode stays', await p.locator('#drawer-modes [aria-pressed="true"]').textContent(), 'Light');
+    t.is('the link goes along', decodeURIComponent(await p.evaluate(() => location.hash)).includes(await p.evaluate(() => document.querySelector('.url-field code').textContent.split('/').pop())), true);
+    await drawn();
+    t.is('the mock is in Light', await (await t.mock()).evaluate(() => document.documentElement.classList.contains('light')), true);
+    await p.keyboard.press('ArrowLeft');
+    await p.keyboard.press('ArrowLeft');
+    await at(all[of - 1], `${of} of ${of}`);
+    await drawn();
+    // Inside the mock too, while nothing in there has the keys
+    await (await t.mock()).evaluate(() => { document.activeElement.blur(); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); });
+    await at(all[0], `1 of ${of}`);
+    for (let i = 0; i < of - 1; i++) await p.click('#drawer-steps [data-by="1"]');
+    await at(all[of - 1], `${of} of ${of}`);
+    await drawn();
+    t.is('one mock', await p.locator('.drawer-live iframe').count(), 1);
+    // The wheel moves what is in the details, and the page behind them never
+    const tops = () => p.evaluate(() => [Math.round(scrollY), document.getElementById('drawer-content').scrollTop > 0]), box = await p.locator('#drawer').boundingBox(), [page] = await tops();
+    for (const [x, y, moves] of [[box.x + 120, 20, false], [100, 300, false], [box.x + 200, box.height - 60, true]]) {
+      await p.mouse.move(x, y);
+      await p.mouse.wheel(0, 200);
+      await p.waitForTimeout(400);
+      t.is(`after the wheel at ${Math.round(x)}, ${y}`, await tops(), [page, moves]);
+    }
+    t.is('the page has no scroll bar over them', await p.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
+    await p.focus('.url-field code');
+    await p.keyboard.press('ArrowLeft');
+    t.is('in the link the keys move its text', await p.textContent('#drawer-title'), all[of - 1]);
+    await p.click('#drawer-close');
+    t.is('the page scrolls again', await p.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'visible');
+    await t.until('its card', () => p.evaluate((name) => { const c = document.activeElement.closest('.card'); if (!c) return 'no card'; const r = c.getBoundingClientRect(); return (c.querySelector('.card-title').textContent === name && r.top >= 0 && r.bottom <= innerHeight + 1) || [c.textContent.trim().slice(0, 30), r.top, r.bottom].join(); }, all[of - 1]));
+    // Animations and gradients as well, and the buttons fit on a phone. With a single result there is nowhere to go
+    for (const [hash, size] of [['canvasFx', [1280, 800]], ['gradients', [360, 740]]]) {
+      await p.setViewportSize({ width: size[0], height: size[1] });
+      await p.goto(new URL('../gallery/#' + hash, p.url()).href);
+      await p.reload();
+      await p.locator('#grid .card').first().waitFor();
+      const names = await p.locator('#grid .card-title').allTextContents();
+      await open(0);
+      await p.click('#drawer-steps [data-by="1"]');
+      await at(names[1], `2 of ${names.length}`);
+      const cut = await p.evaluate(() => { const top = document.querySelector('.drawer-top'), r = top.getBoundingClientRect(); return [...top.querySelectorAll('button, span')].some((x) => { const b = x.getBoundingClientRect(); return b.right > r.right || b.left < r.left || x.scrollWidth > x.clientWidth + 1 && x.clientWidth; }) || top.scrollWidth > top.clientWidth || r.height > 90; });
+      t.is('all of it fits', cut, false);
+      if (hash === 'canvasFx') { await p.locator('.drawer-visual .thumb-fx.is-live').waitFor(); t.is('one runs', await p.locator('.thumb-fx iframe').count(), 1); }
+    }
+    await p.goto(new URL('../gallery/#gradients?q=desert midnight', p.url()).href);
+    await p.reload();
+    await open(0);
+    t.is('a single one', [await p.isVisible('#drawer-steps'), await p.innerText('#drawer-place')], [false, '']);
   },
   async 'the box goes from corner to corner by its button, never out of the window, and plays a reply only for what reacts to the AI'(t) {
     const p = t.page;

@@ -2797,6 +2797,9 @@ test('a theme keeps its OLED and Her through every save, and neither the designe
     const loader = await (await fetch(BASE + '/static/loader.js', { cache: 'no-store' })).text();
     if (loader.includes('tdp-oled')) throw new Error('loader.js carries the OLED of the theme');
     // One saved in this browser by an older Open WebUI: the designer opens on Dark and saves neither name
+    // No text of the designer names them, in its dialogs and its Docs neither
+    const named = await page.evaluate(() => { const body = document.body.cloneNode(true); body.querySelectorAll('script, style').forEach((e) => e.remove()); return body.textContent.match(/.{0,40}\b(?:OLED|Oled|oled|Her)\b.{0,40}/g) || []; });
+    if (named.length) throw new Error('the designer says: ' + named.slice(0, 3).join(' | '));
     await page.evaluate(() => localStorage.setItem('theme', 'oled-dark'));
     await page.reload();
     await designerSettled(page);
@@ -2917,12 +2920,16 @@ testInChrome('icon buttons and sliders have names, Tab skips a closed search box
   if (before === 'theme-search-input') throw new Error('Shift+Tab from the search button reached the closed search box');
   await tabTo(page, '#theme-sort-btn');
   const tip = await page.evaluate(() => { const t = document.querySelector('.owui-tooltip'); return t.classList.contains('visible') ? t.textContent : ''; });
-  if (tip !== 'Default Sort') throw new Error(`keyboard focus on the sort button showed ${JSON.stringify(tip)}`);
-  // Activated from the keyboard, it shows its new label at once
+  if (tip !== 'Sort: Default') throw new Error(`keyboard focus on the sort button showed ${JSON.stringify(tip)}`);
+  // Another order from its menu, by the keyboard alone: the button has the focus again, and its new label at once
   await page.keyboard.press('Enter');
+  await tabTo(page, '#theme-sort-dropdown [data-order="name-asc"]');
+  await page.keyboard.press('Enter');
+  await settle(300);
+  if (await page.evaluate(() => document.activeElement.id) !== 'theme-sort-btn') throw new Error('the sort button lost the focus');
   const tipSorted = await page.evaluate(() => { const t = document.querySelector('.owui-tooltip'); return t.classList.contains('visible') ? t.textContent : ''; });
   const nameSorted = await nameOf('#theme-sort-btn');
-  if (tipSorted !== 'Sort Ascending' || nameSorted !== 'Sort Ascending') throw new Error(`after Enter the sort button showed ${JSON.stringify(tipSorted)}, named ${JSON.stringify(nameSorted)}`);
+  if (tipSorted !== 'Sort: Name, A to Z' || nameSorted !== 'Sort: Name, A to Z') throw new Error(`with another order the sort button showed ${JSON.stringify(tipSorted)}, named ${JSON.stringify(nameSorted)}`);
   await page.keyboard.press('Tab');
   const tipAfter = await page.evaluate(() => document.querySelector('.owui-tooltip').textContent);
   if (/Sort/.test(tipAfter)) throw new Error('the tooltip stayed after focus moved on');
@@ -7187,6 +7194,8 @@ test('a theme with its palettes under oklch and its locks in a list comes in wit
 });
 
 test('a theme file keeps every setting through the Studio and the designer', async ({ admin }) => {
+  const MODES = ['dark', 'light'];  // the two that files are written with
+  const modesOf = (t) => Object.fromEntries(MODES.map((m) => [m, t[m]])), withoutOld = ({ oled, her, ...theme }) => theme;
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
   const fixtures = fs.readdirSync(path.join(REPO_ROOT, FIXTURES)).filter((f) => f.endsWith('.json')).map((f) => `${FIXTURES}/${f}`);
   const catalog = read('docs/catalog.json');
@@ -7217,6 +7226,9 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   const viaStudio = await throughDesigner(admin, fromStudio);
   const again = await throughDesigner(admin, direct);
 
+  const old = [...direct, ...fromStudio].filter((t) => 'oled' in t || 'her' in t).map((t) => t.name);
+  if (old.length) throw new Error('written with OLED or Her: ' + old.join(', '));
+
   const failures = [];
   const check = (label, diffs) => { if (diffs.length) failures.push(`${label}\n          ${diffs.join('\n          ')}`); };
   const byName = (list) => new Map(list.map((t) => [t.name, t]));
@@ -7228,7 +7240,7 @@ test('a theme file keeps every setting through the Studio and the designer', asy
   // the animation runs: one out of a file starts in the app only
   const inApp = (t) => ({ ...t, ...Object.fromEntries(MODES.map((m) => [m, { ...t[m], canvasShowAuth: false, canvasAuthOnly: false }])) });
   const every = originals[fixtures.findIndex((f) => f.endsWith('every-field.json'))];
-  check('the designer changed the every-field fixture', differences(inApp(every), directByName.get(every.name)));
+  check('the designer changed the every-field fixture', differences(withoutOld(inApp(every)), directByName.get(every.name)));
 
   originals.forEach((t, i) => {
     const d = directByName.get(t.name);
@@ -7267,6 +7279,7 @@ test('a theme file keeps every setting through the Studio and the designer', asy
 });
 
 test('an animation picked in the Studio runs in the app only, and one that came with a theme stays where that theme has it', async () => {
+  const MODES = ['dark', 'light'];
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
   const catalog = read('docs/catalog.json');
   const fx = catalog.canvasFx.find((x) => fs.existsSync(path.join(REPO_ROOT, 'canvas-fx', x.file))).file;
@@ -7280,14 +7293,13 @@ test('an animation picked in the Studio runs in the app only, and one that came 
   const link = (theme) => 's=' + Buffer.from(JSON.stringify({ n: 'Shared', k: 1, m: Object.fromEntries(MODES.map((m) => [m, { h: 20, c: 30, l: 20, f: fx }])), ...theme })).toString('base64url');
   const fresh = Object.fromEntries(MODES.map((m) => [m, PLACES.App])), fromGallery = read('themes/' + preset), every = read(FIXTURES + '/every-field.json');
   // What each starts from, and the modes that get another animation: in a theme
-  // whose modes have palettes of their own, only the one that is open, and OLED
-  // with Dark: the Studio has no button for it
+  // whose modes have palettes of their own, only the one that is open
   const cases = [
     ['a new theme', 'h=200', fresh, []],
     ['one with an animation', 'fx=' + fx, fresh, MODES],
     ['one from a shared link', link({}), fresh, MODES],
     ['one from a shared link that started from a gallery theme', link({ p: preset }), fromGallery, MODES],
-    ['a gallery theme with another animation in Dark', `preset=${preset}&fx=${fx}`, fromGallery, ['dark', 'oled']],
+    ['a gallery theme with another animation in Dark', `preset=${preset}&fx=${fx}`, fromGallery, ['dark']],
     ['a gallery theme as it is', 'preset=' + preset, fromGallery, []],
     ['a file that has it in other places', 'theme=' + encodeURIComponent(RAW + FIXTURES + '/every-field.json'), every, []],
   ];
@@ -9805,6 +9817,7 @@ test('with a gallery sorted or searched, a click and the mark go to the card sho
     const expect = async (what, got, want) => { if (await got !== want) problems.push(`${what}: ${await got}, not ${want}`); };
 
     await page.click('#theme-sort-btn');
+    await page.click('#theme-sort-dropdown [data-order="name-asc"]');
     await expect('themes sorted by name', shownCards(page, '#snapshot-list'), 'Ember, Lagoon, Moss');
     await applyGalleryTheme(page, 'Moss');
     await waitFor('the hue of the theme clicked', async () => (await savedState(admin)).dark.h === 130 || (await savedState(admin)).dark.h, 6000).catch((e) => problems.push(e.message));
@@ -9820,6 +9833,7 @@ test('with a gallery sorted or searched, a click and the mark go to the card sho
 
     await page.click('.tab[data-tab="custom"]');
     await page.click('#css-sort-btn');
+    await page.click('#css-sort-dropdown [data-order="name-asc"]');
     await expect('snippets sorted by name', shownCards(page, '#css-preset-gallery'), 'Apple, Banana, Cherry');
     await page.click(galleryCard('#css-preset-gallery', 'Cherry') + ' .card-apply');
     await expect('the snippet loaded by a click on Cherry', page.$eval('#custom-css-editor', (e) => e.value), '.tdp-cherry { color: inherit; }');
@@ -10281,6 +10295,118 @@ test('a catalog entry with an object where text belongs doesn\'t keep the galler
   }
 });
 
+test('the changes of a theme update are listed for Dark and Light, and not for modes that Open WebUI no longer has', async ({ admin }) => {
+  const newer = { ...shelfTheme('Fourfold', { version: '2.0.0', updateUrl: themeUrl('Fourfold') }) };
+  for (const mode of ['dark', 'oled', 'her']) newer[mode] = { ...newer[mode], h: 77 };
+  const files = { [MANIFEST]: { manifestVersion: '1', themes: { 'Fourfold': { name: 'Fourfold', version: '2.0.0', updateUrl: themeUrl('Fourfold') } } }, [themeUrl('Fourfold')]: newer };
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Fourfold', { updateUrl: themeUrl('Fourfold') })] });
+    const page = await openGallery(admin, files);
+    await page.click('#check-updates-btn');
+    await page.locator('[data-action="show-update"]').click();
+    const listed = () => page.$$eval('.update-diff-header', (all) => all.map((e) => e.textContent.replace(/[▼\s]+/g, ' ').trim()).join(' | '));
+    await waitFor('the changes', async () => /^Dark Mode 1 change \| Light Mode ✓ in sync$/.test(await listed()) || listed());
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Community Themes shows all themes, those installed or those that aren\'t, and follows an install and a removal', async ({ admin }) => {
+  const names = ['Amber', 'Birch', 'Cedar'], importUrl = (n) => `https://raw.githubusercontent.com/tdp-tests/filter/main/${n}.json`;
+  const files = {
+    [CATALOG]: { themes: names.map((name) => ({ name, version: '1.0.0', importUrl: importUrl(name), modes: { dark: { h: 200, c: 20, hasPalette: true } } })) },
+    ...Object.fromEntries(names.map((name) => [importUrl(name), shelfTheme(name, { updateUrl: importUrl(name) })])),
+  };
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: [shelfTheme('Birch', { updateUrl: importUrl('Birch') })] });
+    const page = await openGallery(admin, files);
+    const shown = (want) => waitFor('the cards to be ' + want, async () => { const now = await page.evaluate(() => `${[...document.querySelectorAll('.community-card .community-name')].map((e) => e.textContent).join()} ${document.getElementById('community-count').textContent}`); return now === want || now; });
+    const pick = async (choice) => { await page.click('#community-filter-toggle-btn'); await page.click(`#community-filter-dropdown [data-filter="${choice}"]`); };
+    await shown('Amber,Birch,Cedar 3');
+    await pick('missing');
+    await shown('Amber,Cedar 2/3');
+    await page.click('.community-card:has-text("Cedar") .community-install-btn');
+    await shown('Amber 1/3');
+    await pick('installed');
+    await shown('Birch,Cedar 2/3');
+    await page.click('#community-search-toggle-btn');
+    await page.fill('#community-search-input', 'ced');
+    await shown('Cedar 1/3');
+    await page.fill('#community-search-input', '');
+    for (const name of ['Birch', 'Cedar']) {
+      await page.click(`.community-card:has-text("${name}") .community-remove-btn`);
+      await page.click('#confirm-delete-btn');
+    }
+    await waitFor('a word about none', async () => { const text = await page.textContent('#community-themes-grid'); return text.includes('None of them is installed yet') || text; });
+    await pick('all');
+    await shown('Amber,Birch,Cedar 3');
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('every gallery sorts by name and by age from a menu: by the day on the website, and one\'s own as the newest', async ({ admin }) => {
+  const importUrl = (n) => `https://raw.githubusercontent.com/tdp-tests/sort/main/${n}.json`, day = { Amber: '2026-03-01T00:00:00Z', Birch: '2026-05-01T00:00:00Z', Cedar: '2026-01-01T00:00:00Z' };
+  const names = Object.keys(day), from = (n) => shelfTheme(n, { updateUrl: importUrl(n) });
+  const files = { [CATALOG]: {
+    themes: ['Cedar', 'Amber', 'Birch'].map((name) => ({ name, version: '1.0.0', dateAdded: day[name], importUrl: importUrl(name), modes: { dark: { h: 200, c: 20, hasPalette: true } } })),
+    canvasFx: names.map((name) => ({ name, dateAdded: day[name], importUrl: importUrl(name) })),
+    gradients: names.map((name) => ({ name, dateAdded: day[name], importUrl: importUrl(name) })),
+  } };
+  const script = (name) => ({ name, script: `self.onmessage = () => {}; // ${name}` }), gradient = (name) => ({ name, type: 'linear', stops: [{ color: '#112233', position: 0 }, { color: '#445566', position: 100 }], angle: 90 });
+  // A theme that is saved goes to the front, and a preset to the end
+  const listed = ['Mine', 'Amber', 'Older', 'Birch', 'Cedar'], presets = ['Amber', 'Older', 'Birch', 'Cedar', 'Mine'];
+  try {
+    await saveTheme(admin, markerTheme('instance'));
+    await saveLibrary(admin, { snapshots: listed.map((n) => (day[n] ? from(n) : shelfTheme(n))), canvas_presets: presets.map(script), css_presets: presets.map((name) => ({ name, code: `.tdp-${name.toLowerCase()} { color: inherit; }` })), gradient_presets: presets.map(gradient) });
+    const page = await openGallery(admin, files), wrong = [];
+    await page.waitForSelector('.community-card');
+    const shown = (grid) => page.evaluate((at) => [...document.querySelectorAll(at)].map((e) => e.textContent.trim().replace(/ v1\.0\.0$/, '')).join(), grid);
+    const BY_AGE = 'Mine,Older,Birch,Amber,Cedar', BY_NAME = 'Amber,Birch,Cedar,Mine,Older', back = (list) => list.split(',').reverse().join();
+    const galleries = [
+      ['theme', 'themes', '#snapshot-list .preset-btn > span', { default: listed.join(), newest: BY_AGE }, BY_NAME],
+      ['community', 'themes', '.community-card .community-name', { 'name-asc': 'Amber,Birch,Cedar', newest: 'Birch,Amber,Cedar' }, 'Amber,Birch,Cedar'],
+      ['canvas', 'canvas', '#canvas-preset-gallery .preset-name', { default: presets.join(), newest: BY_AGE }, BY_NAME],
+      ['css', 'custom', '#css-preset-gallery .preset-name', { default: presets.join(), newest: 'Mine,Cedar,Birch,Older,Amber' }, BY_NAME],
+      ['gradient', 'bg', '#gradient-preset-gallery [data-item^="custom"] .gradient-preset-label', { default: presets.join(), newest: BY_AGE }, BY_NAME],
+    ];
+    for (const [ids, tab, cards, { newest, ...first }, byName] of galleries) {
+      await page.click(`.tab[data-tab="${tab}"]`);
+      const [[start, asStarted]] = Object.entries(first);
+      if (await shown(cards) !== asStarted) wrong.push(`${ids} begins with ${await shown(cards)}`);
+      for (const [order, want] of [['name-desc', back(byName)], ['name-asc', byName], ['newest', newest], ['oldest', back(newest)], [start, asStarted]]) {
+        await page.click(`#${ids}-sort-btn`);
+        const options = await page.$$eval(`#${ids}-sort-dropdown [data-order]`, (all) => all.map((e) => e.textContent).join());
+        if (options !== (start === 'default' ? 'Default,' : '') + 'Name, A to Z,Name, Z to A,Newest First,Oldest First') wrong.push(`${ids} offers ${options}`);
+        await page.click(`#${ids}-sort-dropdown [data-order="${order}"]`);
+        if (await shown(cards) !== want) wrong.push(`${ids}, ${order}: ${await shown(cards)}, not ${want}`);
+        const button = await page.$eval(`#${ids}-sort-btn`, (e) => [e.classList.contains('has-sort'), e.getAttribute('aria-expanded'), e.nextElementSibling.querySelector('[aria-pressed="true"]').dataset.order].join());
+        if (button !== [order !== start, false, order].join()) wrong.push(`${ids}, ${order}: the button is ${button}`);
+      }
+    }
+    if (wrong.length) throw new Error(wrong.join('\n'));
+    // The gradients that come with the designer are the oldest
+    await page.click('#gradient-sort-btn');
+    await page.click('#gradient-sort-dropdown [data-order="newest"]');
+    if (await page.$eval('#gradient-preset-gallery [data-item]', (e) => e.dataset.item) !== 'custom:4') throw new Error('a built-in gradient counts as the newest');
+    // One menu at a time, and Escape closes it
+    await page.click('.tab[data-tab="themes"]');
+    await page.click('#theme-sort-btn');
+    await page.click('#tag-filter-toggle-btn');
+    if (await page.$$eval('.tag-filter-dropdown.open', (all) => all.map((e) => e.id).join()) !== 'tag-filter-dropdown') throw new Error('two menus are open');
+    await page.click('#theme-sort-btn');
+    await page.keyboard.press('Escape');
+    if (await page.locator('.tag-filter-dropdown.open').count()) throw new Error('Escape leaves it open');
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
 test('Update All says what happened to each theme, and retries only the failures', async ({ admin }) => {
   const names = ['Fetched', 'Refused'];
   const newer = (name) => shelfTheme(name, { version: '2.0.0', updateUrl: themeUrl(name) });
@@ -10419,10 +10545,10 @@ test('an installed community theme can be removed again, in the instance designe
       await api('POST', path, { css: '', state: '', library: JSON.stringify(gallery) }, admin);
       page = await openGallery(admin, files, { path: path === ROUTE ? ROUTE : ROUTE + '?scope=me' });
       const cards = () => page.$$eval('.community-card', (all) => all.map((c) => [c.querySelector('.community-name').innerText, ...[...c.querySelectorAll('.community-foot button')].map((b) => b.innerText)].join(' ')).join(' | '));
-      const before = 'Newer ⟳ Update Remove | Kept ✓ Installed Remove | Absent ↓ Install';
+      const before = 'Absent ↓ Install | Kept ✓ Installed Remove | Newer ⟳ Update Remove';
       if (await cards() !== before) throw new Error(`${path} shows ${await cards()}`);
       const labels = await page.$$eval('.community-card', (all) => all.map((c) => [...c.querySelectorAll('.community-badge-feat')].map((b) => b.innerText).join('+')).join(' | '));
-      if (labels !== 'Palette+CSS | Palette | ') throw new Error(`the labels are ${labels}`);
+      if (labels !== ' | Palette | Palette+CSS') throw new Error(`the labels are ${labels}`);
       const remove = (name) => page.click(`.community-card:has-text("${name}") .community-remove-btn`);
       await remove('Newer');
       await page.waitForSelector('#delete-modal', { state: 'visible', timeout: WAIT_MS });
@@ -10432,7 +10558,7 @@ test('an installed community theme can be removed again, in the instance designe
       await remove('Newer');
       await page.click('#confirm-delete-btn');
       await expectToast(page, /Removed "Newer" from your gallery/);
-      const after = 'Newer ↓ Install | Kept ✓ Installed Remove | Absent ↓ Install';
+      const after = 'Absent ↓ Install | Kept ✓ Installed Remove | Newer ↓ Install';
       if (await cards() !== after) throw new Error(`after Remove ${path} shows ${await cards()}`);
       if (await cardNames(page) !== 'Mine,Kept') throw new Error('the gallery holds ' + await cardNames(page));
       const focus = await page.evaluate(() => document.activeElement.closest('.community-card')?.querySelector('.community-name').innerText);
@@ -14516,7 +14642,6 @@ test('the designer says what uses each accent, and its switch gives them to Open
     await waitFor('a switch of Open WebUI that is on', async () => { const got = await now(ON, 'background-color'); return got === ORANGE || got; });
     const after = { tab: await now(TAB, 'background-color'), marked: await now('.app', 'background-color', '::selection') };
     for (const what of ['tab', 'marked']) if (after[what] === before[what]) throw new Error(`${what} is still ${after[what]}`);
-    if (process.env.SHOTS) await app.screenshot({ path: process.env.SHOTS + '-settings.png' });
     await app.keyboard.press('Escape');
     await app.evaluate(() => { const el = document.createElement('div'); el.className = 'markdown-prose'; el.innerHTML = '<a href="/x" id="t-a">a</a><blockquote id="t-q">q</blockquote><button id="t-b">b</button><span id="t-n" class="bg-blue-500 text-white">30</span>'; document.querySelector('.app').append(el); });
     const look = async () => [await now('#t-a', 'color'), await now('#t-q', 'border-left-color'), ...(await paint(app, ['var(--color-blue-500)']))].join(' ');
@@ -14526,7 +14651,6 @@ test('the designer says what uses each accent, and its switch gives them to Open
     // The designer measures its own accent, and keeps it
     const own = await designer.evaluate(() => { const knob = document.getElementById('draft-switch'); return [getComputedStyle(knob).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--accent')]; });
     if (own[0] === ORANGE) throw new Error('the designer took the accent for itself');
-    if (process.env.SHOTS) await designer.screenshot({ path: process.env.SHOTS + '-designer.png' });
     // Light, live, and off again
     await switchMode(app, 'light');
     await waitFor('the same in Light', async () => { const got = await look(); return got === `${ORANGE} rgb(170, 0, 255) 255,136,0` || got; });
@@ -15839,7 +15963,7 @@ test('a finger brings up no tip, and Tab and the mouse still do', async ({ admin
     if (!await tooltipText(page)) throw new Error('Tab brings up none');
     if (IN_FIREFOX) return;  // its mouse is a finger too once there is touch
     await page.hover('#theme-sort-btn');
-    if (await tooltipText(page) !== 'Default Sort') throw new Error('the mouse brings up: ' + await tooltipText(page));
+    if (await tooltipText(page) !== 'Sort: Default') throw new Error('the mouse brings up: ' + await tooltipText(page));
   });
 });
 
@@ -15867,6 +15991,21 @@ testInChrome('on a phone a card\'s buttons are large enough and apart, and the t
         .filter((one) => one.checkVisibility()).filter((one) => { const { left, right } = one.getBoundingClientRect(); return left < 0 || right > innerWidth; }).map(({ id }) => id));
       if (out.length) throw new Error(`off the screen at ${width}: ${out}`);
     }
+    // Its menus too, whether the search is open or not
+    for (const [tab, galleries] of [['themes', ['theme', 'community']], ['canvas', ['canvas']], ['custom', ['css']], ['bg', ['gradient']]]) {
+      await page.tap(`#tab-btn-${tab}`);
+      for (const gallery of galleries) for (const taps of [1, 2]) {
+        await page.tap(`#${gallery}-search-toggle-btn`);
+        await settle(400);
+        for (const button of await page.$$(`.section-title:has(#${gallery}-sort-btn) .tag-filter-wrap > button`)) {
+          await button.tap();
+          const box = await button.evaluate((one) => { const { left, right } = one.nextElementSibling.getBoundingClientRect(); return left < 0 || right > innerWidth ? `${one.id} from ${left} to ${right}` : ''; });
+          if (box) throw new Error(`a menu is off the screen at ${width}, after ${taps} taps on the search: ${box}`);
+          await button.tap();
+        }
+      }
+    }
+    await page.tap('#tab-btn-themes');
     await page.tap('#tab-btn-lch');
     const small = await page.$$eval('.var-hex, #tab-lch .var-name, .owui-code-btn', (all) => all.filter((one) => one.checkVisibility() && one.getBoundingClientRect().height < 30).map((one) => one.className));
     if (small.length) throw new Error('small: ' + small);

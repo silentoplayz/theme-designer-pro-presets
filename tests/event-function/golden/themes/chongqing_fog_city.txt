@@ -1,11 +1,11 @@
 # themes/chongqing_fog_city.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 9f5c77dcca6d
+sha256 62cf7410a13f
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 210, "c": 16, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#ffb857", "accent2": "#ff3d80", "accent3": "#40e6ff", "accentsInApp": false, "customCSS": "<9073 chars, sha256 ebab6ae2285c>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<13876 chars, sha256 fc14fc53407d>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 212, "c": 14, "l": 20, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#a85800", "accent2": "#c2185b", "accent3": "#00788f", "accentsInApp": false, "customCSS": "<8740 chars, sha256 3dd2858eac82>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<13878 chars, sha256 08e5c34e3d36>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -413,52 +413,18 @@ contrast Main text on elevated surfaces: #acbabd on #000202 = 10.41 (aaa true, a
 contrast Main text on sidebar: #acbabd on #000000 = 10.51 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 24 len 1 PAN_SPEED number 1 0..3 step 1 label "Pan speed" section "" hint "how fast the skyline drifts sideways; 0 holds it still (0-3)"
-parseSettings: line 7 at 24 len 1 MOTION number 1 0..2 step 1 label "Motion" section "" hint "speed of the mist, ripples and window flicker (0-2)"
-parseSettings: line 8 at 24 len 4 REDUCED_SPEED number 0.15 0..1 step 0.01 label "Reduced speed" section "" hint "share of the motion kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 9 at 24 len 1 FOG_DENSITY number 1 0..2 step 1 label "Fog density" section "" hint "river-mist thickness (0-2)"
-parseSettings: line 10 at 24 len 1 NEON_BRIGHTNESS number 1 0..2 step 1 label "Neon brightness" section "" hint "glow of the lit windows and signs (0-2)"
-parseSettings: line 11 at 24 len 4 WINDOW_DENSITY number 0.45 0..1 step 0.01 label "Window density" section "" hint "share of windows that are lit (0-1)"
-parseSettings: line 12 at 24 len 1 CITY_HEIGHT number 1 0.5..1.5 step 0.01 label "City height" section "" hint "how tall the towers climb (0.5-1.5)"
-parseSettings: line 13 at 24 len 4 WATERLINE number 0.22 0.1..0.4 step 0.001 label "Waterline" section "" hint "height of the river's edge, as a share of the screen (0.1-0.4)"
-parseSettings: line 14 at 24 len 1 LOOK_AROUND number 1 0..2 step 1 label "Look around" section "" hint "how far the layers shift as the cursor moves (0-2)"
-parseSettings: line 15 at 24 len 3 CENTER_CALM number 0.8 0..1 step 0.01 label "Center calm" section "" hint "how much the city dips and dims behind the chat column (0-1)"
-parseSettings: line 16 at 24 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 17 at 24 len 4 RENDER_SCALE number 0.75 0.35..1 step 0.001 label "Render scale" section "" hint "resolution of the scene; windows stay crisp at 0.75 (0.35-1)"
-parseSettings: line 18 at 24 len 2 MAX_FPS number 30 15..60 step 1 label "Max fps" section "" hint "frame cap; the city moves slowly (15-60)"
-parseSettings: line 19 at 24 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 20 at 24 len 9 COLOR_AMBER color "#ffb857" quote ' label "Color amber" section "" hint "main window color when not following the theme"
-parseSettings: line 21 at 24 len 9 COLOR_CYAN color "#40e6ff" quote ' label "Color cyan" section "" hint "second window color"
-parseSettings: line 22 at 24 len 9 COLOR_MAGENTA color "#ff3d80" quote ' label "Color magenta" section "" hint "sign and lantern color"
-parseSettings: line 23 at 24 len 9 COLOR_HAZE color "#8a4a6a" quote ' label "Color haze" section "" hint "fog color, where the neon bleeds into the mist"
+parseSettings: same as dark mode
 
 #=# designer: her mode
 _shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#9c5200", "--tdp-accent-2": "#b5134f", "--tdp-accent-3": "#0b7488"}
-contrast Main text on background: #0f0704 on #fff6ef = 18.70 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #6e645e on #fff6ef = 5.40 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #0f0704 on #f5e8e2 = 16.65 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #0f0704 on #fff6ef = 18.70 (aaa true, aa true, aaLarge true)
+accentVars: {"--tdp-accent": "#a85800", "--tdp-accent-2": "#c2185b", "--tdp-accent-3": "#00788f"}
+contrast Main text on background: #040b0c on #eefbfe = 18.77 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #5d686b on #eefbfe = 5.43 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #040b0c on #e1eef1 = 16.73 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #040b0c on #eefbfe = 18.77 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": true}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 24 len 1 PAN_SPEED number 1 0..3 step 1 label "Pan speed" section "" hint "how fast the skyline drifts sideways; 0 holds it still (0-3)"
-parseSettings: line 7 at 24 len 1 MOTION number 1 0..2 step 1 label "Motion" section "" hint "speed of the mist, ripples and window flicker (0-2)"
-parseSettings: line 8 at 24 len 4 REDUCED_SPEED number 0.15 0..1 step 0.01 label "Reduced speed" section "" hint "share of the motion kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 9 at 24 len 1 FOG_DENSITY number 1 0..2 step 1 label "Fog density" section "" hint "river-mist thickness (0-2)"
-parseSettings: line 10 at 24 len 3 NEON_BRIGHTNESS number 1.4 0..2 step 0.01 label "Neon brightness" section "" hint "glow of the lit windows and signs (0-2)"
-parseSettings: line 11 at 24 len 4 WINDOW_DENSITY number 0.45 0..1 step 0.01 label "Window density" section "" hint "share of windows that are lit (0-1)"
-parseSettings: line 12 at 24 len 1 CITY_HEIGHT number 1 0.5..1.5 step 0.01 label "City height" section "" hint "how tall the towers climb (0.5-1.5)"
-parseSettings: line 13 at 24 len 4 WATERLINE number 0.22 0.1..0.4 step 0.001 label "Waterline" section "" hint "height of the river's edge, as a share of the screen (0.1-0.4)"
-parseSettings: line 14 at 24 len 1 LOOK_AROUND number 1 0..2 step 1 label "Look around" section "" hint "how far the layers shift as the cursor moves (0-2)"
-parseSettings: line 15 at 24 len 3 CENTER_CALM number 0.8 0..1 step 0.01 label "Center calm" section "" hint "how much the city dips and dims behind the chat column (0-1)"
-parseSettings: line 16 at 24 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 17 at 24 len 4 RENDER_SCALE number 0.75 0.35..1 step 0.001 label "Render scale" section "" hint "resolution of the scene; windows stay crisp at 0.75 (0.35-1)"
-parseSettings: line 18 at 24 len 2 MAX_FPS number 30 15..60 step 1 label "Max fps" section "" hint "frame cap; the city moves slowly (15-60)"
-parseSettings: line 19 at 24 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 20 at 24 len 9 COLOR_AMBER color "#ffb857" quote ' label "Color amber" section "" hint "main window color when not following the theme"
-parseSettings: line 21 at 24 len 9 COLOR_CYAN color "#40e6ff" quote ' label "Color cyan" section "" hint "second window color"
-parseSettings: line 22 at 24 len 9 COLOR_MAGENTA color "#ff3d80" quote ' label "Color magenta" section "" hint "sign and lantern color"
-parseSettings: line 23 at 24 len 9 COLOR_HAZE color "#8a4a6a" quote ' label "Color haze" section "" hint "fog color, where the neon bleeds into the mist"
+parseSettings: same as light mode
 
 #=# python: _css_balanced
 css True, custom section True

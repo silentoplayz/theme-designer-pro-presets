@@ -1,11 +1,11 @@
 # themes/windows_hotdog_stand.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 9e486fda444b
+sha256 9bf17a27c958
 dark: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accent accent2 accent3 accentsInApp gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 27, "c": 80, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<1573 chars, sha256 e3a0e4fe3bb0>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": false, "canvasScript": "", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": true, "gradientType": "linear", "gradientAngle": 165, "gradientStops": [{"color": "#8e0000", "position": 0}, {"color": "#6c0000", "position": 60}, {"color": "#560000", "position": 100}], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 27, "c": 45, "l": 20, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "", "accent2": "", "accent3": "", "accentsInApp": false, "customCSS": "<1537 chars, sha256 9cc843a8de9c>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": false, "canvasScript": "", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": true, "gradientType": "linear", "gradientAngle": 170, "gradientStops": [{"color": "#fff75e", "position": 0}, {"color": "#ffee33", "position": 100}], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -349,34 +349,20 @@ detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): 946 chars, sha256 dbec69d45bf8
 
 #=# designer: light mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "oklch(0.56 0.180 27.0)", "--tdp-accent-2": "oklch(0.56 0.180 67.0)", "--tdp-accent-3": "oklch(0.56 0.180 347.0)"}
-contrast Main text on background: #180202 on #ffeee8 = 17.79 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #7e5c58 on #ffeee8 = 5.24 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #180202 on #ffe0db = 16.16 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #180202 on #ffeee8 = 17.79 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): 957 chars, sha256 a41a7551836c
+@shared a8a136468094
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
 accentVars: {"--tdp-accent": "oklch(0.74 0.180 27.0)", "--tdp-accent-2": "oklch(0.74 0.180 67.0)", "--tdp-accent-3": "oklch(0.74 0.180 347.0)"}
-contrast Main text on background: #e1a79f on #000000 = 10.23 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #9d6761 on #000000 = 4.55 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #e1a79f on #0c0000 = 10.07 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #e1a79f on #000000 = 10.23 (aaa true, aa true, aaLarge true)
+contrast Main text on background: #e6a49c on #010000 = 10.14 (aaa true, aa true, aaLarge true)
+contrast Muted text on background: #a1655e on #010000 = 4.53 (aaa false, aa true, aaLarge true)
+contrast Main text on elevated surfaces: #e6a49c on #0d0000 = 9.98 (aaa true, aa true, aaLarge true)
+contrast Main text on sidebar: #e6a49c on #010000 = 10.14 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
-buildGradientCss(.scope): ''
+buildGradientCss(.scope): 946 chars, sha256 dbec69d45bf8
 
 #=# designer: her mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "oklch(0.56 0.180 27.0)", "--tdp-accent-2": "oklch(0.56 0.180 67.0)", "--tdp-accent-3": "oklch(0.56 0.180 347.0)"}
-contrast Main text on background: #060000 on #fed2cc = 15.19 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #694541 on #fed2cc = 6.05 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #060000 on #f0c5c0 = 13.35 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #060000 on #fed2cc = 15.19 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): 976 chars, sha256 a62eda874101
+@shared a8a136468094
 
 #=# python: _css_balanced
 css True, custom section True

@@ -24,35 +24,35 @@ const force = process.argv.includes('--force');
 // Format: { modeName: [h, c, l], gradient: { type, angle, stops } }
 const CURATED_PRESETS = {
   midnight: {
-    dark: [250, 20, 15], oled: [250, 20, 0], light: [250, 20, 15], her: [250, 20, 15],
+    dark: [250, 20, 15], light: [250, 20, 15],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#0a0a2e', position: 0 }, { color: '#1a1a4e', position: 33 }, { color: '#0d1b3e', position: 66 }, { color: '#0a0a2e', position: 100 }] }
   },
   emerald: {
-    dark: [155, 15, 18], oled: [155, 15, 0], light: [155, 15, 18], her: [155, 15, 18],
+    dark: [155, 15, 18], light: [155, 15, 18],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#0b1a0f', position: 0 }, { color: '#1b3a26', position: 33 }, { color: '#0d2818', position: 66 }, { color: '#0b1a0f', position: 100 }] }
   },
   amber: {
-    dark: [75, 20, 20], oled: [75, 20, 0], light: [75, 20, 20], her: [75, 20, 20],
+    dark: [75, 20, 20], light: [75, 20, 20],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#1a1608', position: 0 }, { color: '#2e2510', position: 33 }, { color: '#1f1a0a', position: 66 }, { color: '#1a1608', position: 100 }] }
   },
   amethyst: {
-    dark: [290, 25, 18], oled: [290, 25, 0], light: [290, 25, 18], her: [290, 25, 18],
+    dark: [290, 25, 18], light: [290, 25, 18],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#0d0221', position: 0 }, { color: '#261447', position: 33 }, { color: '#1a0a35', position: 66 }, { color: '#0d0221', position: 100 }] }
   },
   ruby: {
-    dark: [350, 25, 18], oled: [350, 25, 0], light: [350, 25, 18], her: [350, 25, 18],
+    dark: [350, 25, 18], light: [350, 25, 18],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#1a0a0a', position: 0 }, { color: '#3a1020', position: 33 }, { color: '#2a0815', position: 66 }, { color: '#1a0a0a', position: 100 }] }
   },
   sapphire: {
-    dark: [210, 25, 18], oled: [210, 25, 0], light: [210, 25, 18], her: [210, 25, 18],
+    dark: [210, 25, 18], light: [210, 25, 18],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#0a1628', position: 0 }, { color: '#0d3b66', position: 33 }, { color: '#0a2540', position: 66 }, { color: '#0a1628', position: 100 }] }
   },
   topaz: {
-    dark: [40, 20, 18], oled: [40, 20, 0], light: [40, 20, 18], her: [40, 20, 18],
+    dark: [40, 20, 18], light: [40, 20, 18],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#1a140a', position: 0 }, { color: '#2e2010', position: 33 }, { color: '#241a0c', position: 66 }, { color: '#1a140a', position: 100 }] }
   },
   obsidian: {
-    dark: [0, 0, 10], oled: [0, 0, 0], light: [0, 0, 10], her: [0, 0, 10],
+    dark: [0, 0, 10], light: [0, 0, 10],
     gradient: { type: 'linear', angle: 135, stops: [{ color: '#000000', position: 0 }, { color: '#1a1a2e', position: 33 }, { color: '#16213e', position: 66 }, { color: '#0a0a1a', position: 100 }] }
   }
 };
@@ -138,9 +138,7 @@ for (const [id, preset] of Object.entries(CURATED_PRESETS)) {
     description: DESCRIPTIONS[id],
     updateUrl: `${RAW_BASE}/themes/${filename}`,
     dark: buildMode(preset, 'dark'),
-    light: buildMode(preset, 'light'),
-    oled: buildMode(preset, 'oled'),
-    her: buildMode(preset, 'her')
+    light: buildMode(preset, 'light')
   };
 
   fs.writeFileSync(filepath, JSON.stringify(theme, null, 2) + '\n');

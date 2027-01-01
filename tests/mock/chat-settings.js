@@ -353,7 +353,11 @@ module.exports = {
     await frame.evaluate(() => window.__tdpPages.open('library', { note: 'start' }));
     const note = '[data-composer-id^="note-chat"] ';
     await frame.hover('[data-pill]', { force: true });
-    await frame.click(note + '[role="textbox"]');
+    // It opens under the pointer, and on a slow computer the first click can come before that
+    await t.until('the box of the note has the keys', async () => {
+      await frame.click(note + '[role="textbox"]');
+      return frame.evaluate((at) => document.activeElement === document.querySelector(at), note + '[role="textbox"]');
+    });
     await t.page.keyboard.type('One');
     await t.page.keyboard.press('Enter');
     await t.page.keyboard.type('two');

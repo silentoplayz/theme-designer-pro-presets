@@ -9008,11 +9008,6 @@ body.light-mode .bg-view { --shade: var(--color-base-0, #ffffff); --low: 0.95%; 
 .search-clear-btn:hover { background: rgba(255, 255, 255, 0.15); color: var(--text-main); }
 .search-clear-btn.visible { display: flex; opacity: 1; }
 
-.sort-btn .sort-icon { display: none; }
-.sort-btn[data-sort="default"] .sort-icon-default, .sort-btn[data-sort="asc"] .sort-icon-asc,
-.sort-btn[data-sort="desc"] .sort-icon-desc {
-    display: block;
-}
 .sort-btn.has-sort, .tag-filter-btn.has-filter { color: var(--accent); }
 
 .tag-filter-wrap { position: relative; }
@@ -9032,6 +9027,8 @@ body.light-mode .bg-view { --shade: var(--color-base-0, #ffffff); --low: 0.95%; 
 }
 .tag-filter-option:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-main); }
 .tag-filter-option.active { background: rgba(99, 102, 241, 0.1); color: var(--text-main); }
+.tag-filter-option[data-order] { white-space: nowrap; }
+.tag-filter-option[data-order].active::after { content: '\2713'; content: '\2713' / ''; margin-left: auto; color: var(--accent); }
 body.light-mode .tag-filter-dropdown {
     border-color: var(--lm-shadow);
     background: var(--bg-surface); box-shadow: 0 12px 32px var(--lm-shadow);
@@ -9047,7 +9044,8 @@ body.light-mode .tag-filter-option:hover { background: rgba(0, 0, 0, 0.04); }
 .tag-filter-dot-gradient, .tag-filter-dot-radial { background: #f472b6; }
 .tag-filter-dot-linear, .tag-filter-dot-dom { background: #60a5fa; }
 .tag-filter-dot-mesh, .tag-filter-dot-webgl { background: #a78bfa; }
-.tag-filter-dot-context { background: #2dd4bf; }
+.tag-filter-dot-context, .tag-filter-dot-installed { background: #2dd4bf; }
+.tag-filter-dot-missing { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
 
 .empty-state, .empty-state-lg {
     padding: 20px; border: 1px dashed var(--border); border-radius: 12px;
@@ -10464,7 +10462,8 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 <div class="flex-center-gap6">
                     <div class="search-wrap"><i class="search-icon-overlay"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></i><input type="text" id="community-search-input" placeholder="Search community themes..." class="search-input-expand" tabindex="-1" /><button type="button" class="search-clear-btn" id="community-search-input-clear" aria-label="Clear search">&times;</button></div>
                     <button class="btn btn-icon" id="community-search-toggle-btn" data-tooltip="Search Community Themes" aria-label="Search Community Themes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
-                    <button class="btn btn-icon sort-btn" id="community-sort-btn" data-sort="default" data-tooltip="Default Sort" aria-label="Default Sort"><i class="sort-icon sort-icon-default"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg></i><i class="sort-icon sort-icon-asc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></i><i class="sort-icon sort-icon-desc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i></button>
+                    <div id="community-sort"></div>
+                    <div id="community-filter"></div>
                     <button class="btn btn-icon" id="community-install-all-btn" data-tooltip="Install all community themes" aria-label="Install all community themes" style="display:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
                     <button class="btn btn-icon" id="community-refresh-btn" data-tooltip="Refresh community themes" aria-label="Refresh community themes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></button>
                 </div>
@@ -10987,7 +10986,6 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
                 <p>Unlike standard hex-based themes, this designer uses the <b>OKLCH</b> color space to generate perceptually uniform palettes. This means the visual "weight" of colors remains identical as you shift hues.</p>
                 <ul>
                     <li><b>Global Modes:</b> Switch between <b>Dark</b>, <b>Light</b> and <b>System</b> with the buttons in the header. Settings, variables, and CSS are managed entirely separately for each mode. System mode proxies to your OS preference (see Section 8). In Live mode, picking a mode also switches Open WebUI itself, in your other tabs and in Settings around the embedded designer; in Draft mode it switches only the designer.</li>
-                    <li><b>OLED and Her:</b> Two modes that Open WebUI had before 0.14.0. A theme keeps its settings for both, in the gallery and in its file, so that it still works on an older instance. Nothing here shows or edits them, and pages don&rsquo;t get their CSS. An action on every mode, such as <b>Global Reset</b> or a theme applied with <b>Themes on both modes</b> on, changes them too, and OLED always takes lightness 0.</li>
                     <li><b>Hue / Chroma / Lightness:</b> Control the base angle, intensity, and brightness. Lightness keeps text readable across its whole range: above the 20% default it lifts Dark&rsquo;s background and softens Light&rsquo;s text without letting the two meet. Double-click a slider&rsquo;s label to reset it to its default. The defaults are Open WebUI&rsquo;s own colors, so a palette you haven&rsquo;t changed looks the same switched on or off. Your first change to it switches it on.</li>
                     <li><b>Accent Colors:</b> Under the sliders, three swatches show the mode&rsquo;s accents. Each starts on <b>Auto</b>: the palette&rsquo;s hue, lighter on dark modes and deeper on light ones, with the second and third 40&deg; to either side, so they follow the sliders. At Chroma 0, the default, the automatic accents are gray. Pick a color to set one for this mode, for a theme whose look is two colors the hue can&rsquo;t give, and click &#10226; to set it back to automatic (double-click the row&rsquo;s label for all three). Canvas FX scripts that follow the theme draw in them, and theme CSS reads them as <code>var(--tdp-accent)</code>, <code>var(--tdp-accent-2)</code> and <code>var(--tdp-accent-3)</code>; click an accent&rsquo;s name to copy its variable. Under each accent it says what of this theme uses it. By themselves they color nothing in Open WebUI. <b>Use accents in Open WebUI</b> changes that for this mode: <b>Accent</b> colors links, switches, checkboxes, the Send button, the focus outline and what Open WebUI has in blue, such as unread dots; <b>Accent 2</b> what is selected in the sidebar and in Settings; <b>Accent 3</b> marked text, the bars of quotes and the marks of lists. It is off in every theme that doesn&rsquo;t switch it on. Sync copies all of it with the palette.</li>
                     <li><b>Palette Steps:</b> Below the sliders are the twelve colors they make, from 50 to 950. Click a hex value to copy it, or a color to change it.</li>
@@ -11876,12 +11874,12 @@ self.onmessage = (e) =&gt; {
                 <p>Theme Designer Pro features isolated libraries for Themes, Custom CSS, Canvas Scripts, and Gradient Presets. Themes save complete snapshots of every mode, including accent colors, locks, CSS, Canvas scripts, Manual Variable Overrides, Gradient Background, Surfaces and the auth page settings.</p>
                 <h4>Theme Gallery</h4>
                 <ul>
-                    <li><b>Snapshot Coverage:</b> When saving a theme snapshot, all associated data is captured: OKLCH sliders, variable locks &amp; overrides, Manual Variable Overrides, Custom CSS, Canvas FX scripts, Gradient Background, Surfaces, accent colors and the auth page settings, across every mode, OLED and Her included. The Backgrounds tab belongs to the live theme and isn&rsquo;t saved in a snapshot. The Manual Variable Overrides switch is saved with the text, and a theme saved before 1.11.0, which has no switch, loads its overrides switched on when it has any. Loading a snapshot locks every variable it overrides.</li>
+                    <li><b>Snapshot Coverage:</b> When saving a theme snapshot, all associated data is captured: OKLCH sliders, variable locks &amp; overrides, Manual Variable Overrides, Custom CSS, Canvas FX scripts, Gradient Background, Surfaces, accent colors and the auth page settings, for both modes. The Backgrounds tab belongs to the live theme and isn&rsquo;t saved in a snapshot. The Manual Variable Overrides switch is saved with the text, and a theme saved before 1.11.0, which has no switch, loads its overrides switched on when it has any. Loading a snapshot locks every variable it overrides.</li>
                     <li><b>Theme Metadata:</b> When saving a snapshot, you can attach metadata: <b>Name</b>, <b>Description</b>, <b>Author</b>, <b>Theme Version</b>, <b>Target Open WebUI Version</b>, <b>Repository URL</b>, and a <b>Theme Update URL</b>. Metadata is embedded in exported <code>.json</code> files and preserved through imports, so a shared theme keeps its name, author and update address.</li>
                     <li><b>Visual Indicators:</b> Hovering over a theme card displays a rich tooltip showing the name, version, author, description, and color-coded feature tags: <span style="color:#6ee7b7;">Custom CSS</span>, <span style="color:#fdba74;">Canvas FX</span>, <span style="color:#f9a8d4;">Gradient</span>, <span style="color:#c4b5fd;">Overrides</span>, and <span style="color:#67e8f9;">Linked</span> (URL-linked themes).</li>
                     <li><b>Search:</b> Click the 🔍 icon to search themes by name, author, or description. Press Escape to close the search bar.</li>
                     <li><b>Tag Filter:</b> Click the filter icon to narrow the gallery by feature: show only themes that contain a Palette, Custom CSS, Canvas FX, Gradient, Overrides, or those that are Linked to an update URL.</li>
-                    <li><b>Sort:</b> Click the sort icon to cycle through <b>Default</b> (newest first), <b>A&rarr;Z</b>, or <b>Z&rarr;A</b> alphabetical sorting.</li>
+                    <li><b>Sort:</b> Click the sort icon for the same orders as in the website&rsquo;s gallery: <b>Name, A to Z</b>, <b>Name, Z to A</b>, <b>Newest First</b> and <b>Oldest First</b>. Themes from the website go by the day they came there, and your own count as newer, the last one added first. <b>Default</b> is the order in which themes were added: a new one goes to the front, and those of <b>Install All</b> to the end.</li>
                     <li><b>Card Actions:</b> Hovering a theme card shows ✎ edit details, 💾 overwrite with your current settings, × delete, ↓ export, and ⟳ check for an update when the theme has an Update URL and update checks are on.</li>
                     <li><b>Applying a Theme:</b> Clicking a theme card opens <b>Apply Library Theme</b>, where you pick the modes to change (all ticked at first) and the parts to apply: OKLCH Palette, Variable Overrides, Custom CSS Snippet, Canvas FX Script, Gradient Background, Surfaces and Auth Page Visibility. A mode the theme doesn&rsquo;t have is filled from the other one. A setting the theme leaves out is applied as its default, and Auth Page Visibility covers only each part&rsquo;s <b>Shows on</b> choice, not whether the palette is on. With the <b>Auto Sync</b> valve on, the dialog is skipped and the footer&rsquo;s <b>Themes on both modes</b> switch decides between every mode and the current one. It is on from the start.</li>
                     <li><b>Manual Editor:</b> The save and edit dialogs have a <b>{ } Manual Editor</b> that edits the theme as JSON, with live validation.</li>
@@ -11916,7 +11914,7 @@ self.onmessage = (e) =&gt; {
                 </div>
                 <ul>
                     <li><b>Universal Importing:</b> You can click any Import icon, or simply <b>drag and drop</b> <code>.json</code>, <code>.css</code>, or <code>.js</code> files anywhere onto the application. Each file finds its gallery by itself, as the table shows. An entry that isn&rsquo;t valid, such as a theme without Dark and Light modes or a preset whose code isn&rsquo;t text, is skipped, the rest of the file still imports, and the summary says how many were skipped as invalid. A preset without a name is named by its place in the file, such as <b>Animation 2</b>, <b>Snippet 3</b> or <b>Gradient 4</b>.</li>
-                    <li><b>Search, Sort &amp; Filter:</b> The Canvas FX gallery filters by type (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access) and the Gradient gallery by type (Linear, Radial, Mesh), with the same search and sort as the Theme Gallery.</li>
+                    <li><b>Search, Sort &amp; Filter:</b> The Canvas FX gallery filters by type (All, WebGL, Reacts to AI, Context, Follows Theme, DOM Access) and the Gradient gallery by type (Linear, Radial, Mesh), with the same search and sort menu as the Theme Gallery. CSS snippets have both, too.</li>
                     <li><b>Export & Wipe:</b> Each gallery has a download icon to export that collection as a single JSON backup file, and a trash icon to permanently wipe that gallery's contents.</li>
                     <li><b>Server-Side Sync:</b> All preset libraries (themes, CSS snippets, canvas scripts, gradient presets) are synced to the server half a second after you add, rename, delete, or import presets, as one file. This means your presets survive browser data clears, work across devices, and are included in server backups. The server copy replaces the browser&rsquo;s copy on every load. While the function is turned off, syncs wait and go through once it&rsquo;s back on. The server refuses a library larger than 20 MB.</li>
                     <li><b>Personal Libraries:</b> In a personal <b>Themes</b> tab, the galleries are the user&rsquo;s own, saved in <code>DATA_DIR/theme/users/&lt;user id&gt;/</code> and read from <code>{{html:BASE}}/me/library.json</code>. <b>Use instance theme</b> keeps them; deleting the account removes them.</li>
@@ -12008,7 +12006,7 @@ self.onmessage = (e) =&gt; {
                         </tbody>
                     </table>
                 </div>
-                <p>These are the defaults, at a Lightness slider of 20%. Below 20%, the slider shifts every step by the same amount (step + slider &minus; 20), kept between 0% and 98% (0% and 100% for the two ends). Above 20%, step 50 stays at 98% and the other steps close in on it, so text never runs into the background: at 100%, Dark&rsquo;s 900 step (its background) reaches 44%, with body text still at about 7:1 contrast, and Light&rsquo;s darkest text stays at about 12:1 on white. With the palette off a mode sets none of these, and Open WebUI's own colors show. OLED starts at a slider of 0%, so its 900 and 950 steps are 0%, pure black.</p>
+                <p>These are the defaults, at a Lightness slider of 20%. Below 20%, the slider shifts every step by the same amount (step + slider &minus; 20), kept between 0% and 98% (0% and 100% for the two ends). Above 20%, step 50 stays at 98% and the other steps close in on it, so text never runs into the background: at 100%, Dark&rsquo;s 900 step (its background) reaches 44%, with body text still at about 7:1 contrast, and Light&rsquo;s darkest text stays at about 12:1 on white. With the palette off a mode sets none of these, and Open WebUI's own colors show.</p>
                 <p>Every mode also defines its three accents, for theme CSS: <span class="doc-code-inline">--tdp-accent</span>, <span class="doc-code-inline">--tdp-accent-2</span> and <span class="doc-code-inline">--tdp-accent-3</span>. Each is the color set under <b>Accent Colors</b>, or the generated <code>oklch(0.74 C H)</code> on Dark and <code>oklch(0.56 C H)</code> on Light, where H is the hue (then 40&deg; more, and 40&deg; less) and C is four times the palette&rsquo;s chroma, kept between 0.06 and 0.18, or 0 for a neutral theme or a mode with its palette off.</p>
             </div>
         </details>
@@ -12263,7 +12261,7 @@ self.onmessage = (e) =&gt; {
                 <p>Import any preset directly into Theme Designer Pro using the built-in Import button, URL import, or drag-and-drop.</p>
 
                 <div class="doc-subheading">🎭 Built-in Community Themes Browser</div>
-                <p>The <b>Themes</b> area includes a curated <b>Community Themes</b> grid, fetched from the presets repository&rsquo;s <code>docs/catalog.json</code> on GitHub. Each card shows the theme&rsquo;s preview colors and metadata, a <b>Preview on the gallery site</b> link that opens the theme&rsquo;s live preview there in a new tab, and a one-click <b>Install</b> button, which adds the theme to your Theme Gallery; installed themes are marked. When <b>Enable Theme Update Checks</b> is on, the grid also reads <code>manifest.json</code> and a card offers an update if the remote version is newer than your installed copy. An <b>Install All</b> button appears when at least one theme isn&rsquo;t installed, alongside <b>Refresh</b>, search (name, description, author) and a sort that cycles A to Z, Z to A and the catalog&rsquo;s order. The <b>Enable Community Themes</b> valve hides the whole browser and skips its catalog fetch. If you set <b>Allowed Import Domains</b>, include <code>raw.githubusercontent.com</code>, or the grid shows &ldquo;Could not load community themes.&rdquo;</p>
+                <p>The <b>Themes</b> area includes a curated <b>Community Themes</b> grid, fetched from the presets repository&rsquo;s <code>docs/catalog.json</code> on GitHub. Each card shows the theme&rsquo;s preview colors and metadata, a <b>Preview on the gallery site</b> link that opens the theme&rsquo;s live preview there in a new tab, and a one-click <b>Install</b> button, which adds the theme to your Theme Gallery; installed themes are marked. When <b>Enable Theme Update Checks</b> is on, the grid also reads <code>manifest.json</code> and a card offers an update if the remote version is newer than your installed copy. An <b>Install All</b> button appears when at least one theme isn&rsquo;t installed, alongside <b>Refresh</b>, search (name, description, author), a filter for installed themes and those that aren&rsquo;t, and a menu that sorts them by name or by the day they came to the website. The <b>Enable Community Themes</b> valve hides the whole browser and skips its catalog fetch. If you set <b>Allowed Import Domains</b>, include <code>raw.githubusercontent.com</code>, or the grid shows &ldquo;Could not load community themes.&rdquo;</p>
 
                 <div class="doc-subheading">🔗 Install Links From the Website</div>
                 <p>Every preset in the <a href="https://silentoplayz.github.io/theme-designer-pro-presets/gallery/" target="_blank" rel="noopener noreferrer">preset gallery</a>, and every theme made in its <a href="https://silentoplayz.github.io/theme-designer-pro-presets/studio/" target="_blank" rel="noopener noreferrer">Studio</a>, has an <b>Install on my Open WebUI</b> button. After a visitor tells the site their Open WebUI address once, the button opens this designer with an address ending in <code>#tdp-import=</code>. A preset opens its own Import dialog with its address filled in, and you choose <b>Load URL</b>, so <b>Enable URL Import</b> and <b>Allowed Import Domains</b> apply as they do to an address typed in by hand. A Studio theme travels inside the link and is offered the way a pasted theme is, with the Canvas FX warning when it has a script. Anyone can write such a link, a chat model included, so what it brings, in the link or from the address it fills in, gets the check a chat theme gets: custom CSS, Manual Overrides or a CSS snippet that fetches is refused with a message saying why. Nothing installs until you confirm, the link leaves the address bar once read, and a preset type whose valve is off is refused.</p>
@@ -12676,9 +12674,7 @@ const Dom = (() => {
         chevron: html`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
         search: html`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
         searchLg: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
-        sortDefault: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>`,
-        sortAsc: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>`,
-        sortDesc: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+        sort: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>`,
         upload: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>`,
         download: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>`,
         trash: html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
@@ -13148,7 +13144,7 @@ const Tips = (() => {
         // The keyboard's focus only: a click gives focus too, and has just hidden the tip
         document.body.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) show(event.target); });
         document.body.addEventListener('focusout', (event) => { if (target?.contains(event.target)) leave(event); });
-        // A button can change its tip while it shows, as the sort button does on Enter
+        // A button can change its tip while it shows, as the sort button does once an order is picked
         new MutationObserver((records) => {
             if (target && tip.classList.contains('visible') && records.some((r) => r.target === target)) show(target);
         }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-tooltip'] });
@@ -13763,7 +13759,7 @@ const Format = (() => {
         { key: 'accent3', cssVar: '--tdp-accent-3', label: 'Accent 3', inApp: 'Marked text, quotes, lists' },
     ];
 
-    const MODE_LABELS = { dark: 'Dark', oled: 'OLED', light: 'Light', her: 'Her', system: 'System' };
+    const MODE_LABELS = { dark: 'Dark', light: 'Light', system: 'System' };
 
     // What a mesh gradient begins with. Frozen, since an edit may put it into a mode as it is
     const MESH_START = Shared.frozen([
@@ -18549,6 +18545,7 @@ const Gradient = (() => {
             words: ({ preset }) => [preset.name],
             name: ({ preset }) => preset.name,
             is: ({ preset }, type) => (preset.type || 'linear') === type,
+            day: ({ item, preset }) => item.startsWith('builtin') ? 0 : Community.dayOf('gradients', preset),
         });
         const chosen = itemOf(Theme.now.refs.gradient[Theme.shown]);
         const isNew = fill($('gradient-preset-gallery'), !list.length && search
@@ -19667,14 +19664,28 @@ const Gallery = (() => {
             deletes: 'Delete All Presets', nothing: 'No presets to delete', deleted: 'Gradient Presets Cleared!', show: () => Gradient.showPresets(),
         }),
     };
-    // Community Themes has the same search and sort, in the markup
-    const COMMUNITY = { ids: 'community', count: 'community-count', neverEmpty: true, show: () => Community.show() };
+    // Community Themes has the same search, in the markup, and begins with the names as on the website
+    const COMMUNITY = {
+        ids: 'community', count: 'community-count', neverEmpty: true, show: () => Community.show(),
+        filterIds: 'community-filter', filter: ['Filter by Installed', { all: 'All Themes', installed: 'Installed', missing: 'Not Installed' }],
+        first: 'name-asc',
+    };
+    // The orders of the website's gallery. A gallery of one's own begins with that of its list
+    const ORDERS = { default: 'Default', 'name-asc': 'Name, A to Z', 'name-desc': 'Name, Z to A', newest: 'Newest First', oldest: 'Oldest First' };
+    const ordersOf = ({ first = 'default' }) => Object.entries(ORDERS).filter(([order]) => order !== 'default' || order === first);
 
     const tool = (id, tip, look, { more = '', action, opens } = {}) => html`<button class="btn btn-icon${more}" id="${id}"${action ? html` data-action="${action}"` : ''}${opens ? html` aria-expanded="false"` : ''} data-tooltip="${tip}" aria-label="${tip}">${look}</button>`;
 
-    const filterMarkup = ({ filterIds, filter: [tip, choices] }) => html`<div class="tag-filter-wrap">
-        ${tool(`${filterIds}-toggle-btn`, tip, icon('filter'), { more: ' tag-filter-btn', opens: true })}
-        <div class="tag-filter-dropdown" id="${filterIds}-dropdown">${Object.entries(choices).map(([value, label]) => html`<button class="tag-filter-option${value === 'all' ? ' active' : ''}" aria-pressed="${value === 'all'}" data-filter="${value}"><span class="tag-filter-dot tag-filter-dot-${value}"></span>${label}</button>`)}</div></div>`;
+    // A button with a list of choices under it. `option` is what stands in front of a label
+    const menuMarkup = (ids, button, choices, { first, as, option = '' }) => html`<div class="tag-filter-wrap">
+        ${button}
+        <div class="tag-filter-dropdown" id="${ids}-dropdown">${choices.map(([value, label]) => html`<button class="tag-filter-option${value === first ? ' active' : ''}" aria-pressed="${value === first}" data-${as}="${value}">${option && option(value)}${label}</button>`)}</div></div>`;
+
+    const filterMarkup = ({ filterIds, filter: [tip, choices] }) => menuMarkup(filterIds, tool(`${filterIds}-toggle-btn`, tip, icon('filter'), { more: ' tag-filter-btn', opens: true }), Object.entries(choices), {
+        first: 'all', as: 'filter', option: (value) => html`<span class="tag-filter-dot tag-filter-dot-${value}"></span>`,
+    });
+    const sortMarkup = (row) => menuMarkup(`${row.ids}-sort`, tool(`${row.ids}-sort-btn`, sortTip(row.first), icon('sort'), { more: ' sort-btn', opens: true }), ordersOf(row), { first: row.first || 'default', as: 'order' });
+    const sortTip = (order = 'default') => `Sort: ${ORDERS[order]}`;
 
     function barMarkup(row) {
         const { ids, title, count, neverEmpty, search: [hint, tip], filter, imports, importId, exportId, save, deletes, all, box, list, grid } = row;
@@ -19684,7 +19695,7 @@ const Gallery = (() => {
             <div class="flex-center-gap6">
                 <div class="search-wrap"><i class="search-icon-overlay">${icon('search')}</i><input type="text" id="${ids}-search-input" placeholder="${hint}" class="search-input-expand" tabindex="-1" /><button type="button" class="search-clear-btn" id="${ids}-search-input-clear" aria-label="Clear search">&times;</button></div>
                 ${tool(`${ids}-search-toggle-btn`, tip, icon('searchLg'))}
-                <button class="btn btn-icon sort-btn" id="${ids}-sort-btn" data-sort="default" data-tooltip="Default Sort" aria-label="Default Sort"><i class="sort-icon sort-icon-default">${icon('sortDefault')}</i><i class="sort-icon sort-icon-asc">${icon('sortAsc')}</i><i class="sort-icon sort-icon-desc">${icon('sortDesc')}</i></button>
+                ${sortMarkup(row)}
                 ${filter ? filterMarkup(row) : ''}
                 ${tool(importId, imports, icon('upload'))}
                 ${tool(exportId, 'Export All (Backup)', icon('download'))}
@@ -19696,10 +19707,10 @@ const Gallery = (() => {
 
     // ── What the toolbars do ──
 
-    const chosen = {};  // gallery -> { order: 'default', 'asc' or 'desc', only: a choice of the filter }
+    const chosen = {};  // gallery -> { order: one of ORDERS, only: a choice of the filter }
 
     function listen(kind, row) {
-        chosen[kind] = { order: 'default', only: 'all' };
+        chosen[kind] = { order: row.first || 'default', only: 'all' };
         listenToSearch(row);
         listenToSort(kind, row);
         if (row.filter) listenToFilter(kind, row);
@@ -19746,24 +19757,36 @@ const Gallery = (() => {
         }, 500);
     }
 
-    const ORDERS = { default: ['asc', 'Default Sort'], asc: ['desc', 'Sort Ascending'], desc: ['default', 'Sort Descending'] };  // what comes next, what it says
-    function listenToSort(kind, { ids, show }) {
+    function listenToSort(kind, { ids, show, first = 'default' }) {
         const button = $(`${ids}-sort-btn`);
-        button.addEventListener('click', () => {
-            const order = chosen[kind].order = ORDERS[chosen[kind].order][0], says = ORDERS[order][1];
-            button.dataset.sort = order;
-            button.dataset.tooltip = says;
-            button.setAttribute('aria-label', says);
-            button.classList.toggle('has-sort', order !== 'default');
+        listenToMenu(button, $(`${ids}-sort-dropdown`), ({ order }) => {
+            chosen[kind].order = order;
+            button.dataset.tooltip = sortTip(order);
+            button.setAttribute('aria-label', sortTip(order));
+            button.classList.toggle('has-sort', order !== first);
             show();
         });
     }
 
     function listenToFilter(kind, row) {
-        const { filterIds, show } = row, button = $(`${filterIds}-toggle-btn`), menu = $(`${filterIds}-dropdown`);
+        const button = $(`${row.filterIds}-toggle-btn`);
+        listenToMenu(button, $(`${row.filterIds}-dropdown`), ({ filter }) => {
+            chosen[kind].only = filter;
+            button.classList.toggle('has-filter', filter !== 'all');
+            row.show();
+            tellCount(row);
+        });
+    }
+
+    // `pick` gets the data attributes of the option that was chosen
+    function listenToMenu(button, menu, pick) {
         const open = (on) => {
             menu.classList.toggle('open', on);
             button.setAttribute('aria-expanded', String(on));
+            // It ends below its button, which on a phone can be too far to the left for that
+            menu.style.right = '';
+            const { left } = menu.getBoundingClientRect();
+            if (on && left < 8) menu.style.right = `${left - 8}px`;
         };
         button.addEventListener('click', () => open(!menu.classList.contains('open')));
         button.parentElement.addEventListener('keydown', (event) => {
@@ -19775,36 +19798,53 @@ const Gallery = (() => {
         menu.addEventListener('click', (event) => {
             const option = event.target.closest('.tag-filter-option');
             if (!option) return;
-            chosen[kind].only = option.dataset.filter;
             for (const one of menu.children) {
                 one.classList.toggle('active', one === option);
                 one.setAttribute('aria-pressed', String(one === option));
             }
-            button.classList.toggle('has-filter', option.dataset.filter !== 'all');
             open(false);
             button.focus();
-            show();
-            tellCount(row);
+            pick(option.dataset);
         });
         document.addEventListener('click', ({ target }) => { if (!button.contains(target) && !menu.contains(target)) open(false); });
     }
 
     // The entries a gallery shows: those its search and filter leave, in the
-    // order of its sort button. Only what is on screen changes: an entry keeps
+    // order of its sort menu. Only what is on screen changes: an entry keeps
     // its place in the list, which its card, every ref to it and every action go by.
     //   words(entry)       the texts a search looks in
     //   name(entry)        the text it is sorted by
     //   is(entry, choice)  whether it is what the filter asks for
-    function sift(kind, entries, { words, name, is }) {
+    //   day(entry)         when it came to the website, or undefined for one that isn't there
+    function sift(kind, entries, { words, name, is, day = () => undefined }) {
         const { ids, count, neverEmpty, box } = BARS[kind] || COMMUNITY, { order, only } = chosen[kind];
         const search = $(`${ids}-search-input`).value.trim().toLowerCase();
         if (box) keepHeight($(box.id), Boolean(search || only !== 'all'));
         const list = entries.filter((entry) => (only === 'all' || is(entry, only))
             && (!search || words(entry).some((text) => String(text || '').toLowerCase().includes(search))));
-        if (order !== 'default') list.sort((a, b) => order === 'asc' ? name(a).localeCompare(name(b)) : name(b).localeCompare(name(a)));
-        $(count).innerText = kind !== 'community' && (search || only !== 'all') ? `${list.length}/${entries.length}` : list.length;
+        if (order !== 'default') list.sort(inOrder(order, { name, day, entries, newestIsLast: kind !== 'themes' }));
+        $(count).innerText = search || only !== 'all' ? `${list.length}/${entries.length}` : list.length;
         if (!neverEmpty) $(`${count}-wrap`).style.display = entries.length ? 'inline' : 'none';
         return { list, search, only };
+    }
+
+    // One's own are newer than those of the website, which go by their day there. A new theme
+    // comes to stand in front of the others in its list, and anything else behind them
+    function inOrder(order, { name, day, entries, newestIsLast }) {
+        const byName = (a, b) => name(a).localeCompare(name(b));
+        if (order === 'name-asc') return byName;
+        if (order === 'name-desc') return (a, b) => byName(b, a);
+        const places = new Map(entries.map((entry, place) => [entry, newestIsLast ? place : -place])), way = order === 'newest' ? -1 : 1;
+        return (a, b) => {
+            const one = day(a) ?? Infinity, other = day(b) ?? Infinity;
+            if (one !== other) return one < other ? -way : way;
+            return one === Infinity ? way * (places.get(a) - places.get(b)) : byName(a, b);
+        };
+    }
+
+    // The days of the website are there now, or other ones
+    function sortAgain() {
+        for (const [kind, { show }] of Object.entries(BARS)) if (['newest', 'oldest'].includes(chosen[kind].order)) show();
     }
 
     // A search leaves fewer cards. What is above or below would move into their
@@ -19883,6 +19923,7 @@ const Gallery = (() => {
             words: ({ theme }) => [theme.name, theme.author, theme.description],
             name: ({ theme }) => (theme.name || '').toLowerCase(),
             is: ({ theme }, tag) => hasTag(theme, tag),
+            day: ({ theme }) => Community.dayOf('themes', theme),
         });
         Tips.clear('snap:');
         draw(BARS.themes, sifted.list.map(themeCard), html`<div class="empty-state-lg">${themes.length ? noMatch(sifted) : NO_THEMES}</div>`);
@@ -19941,6 +19982,7 @@ const Gallery = (() => {
             words: ({ preset }) => [preset.name],
             name: ({ preset }) => (preset.name || '').toLowerCase(),
             is: ({ preset }, trait) => Shared.scriptTraits(preset.script)[trait === 'dom' ? 'page' : trait],
+            day: ({ preset }) => Community.dayOf(kind, preset),
         });
         const data = Theme.now.modes[Theme.shown], ref = Theme.now.refs[kind][Theme.shown];
         const cards = list.map(({ preset, place }) => html`<div class="preset-btn preset-card${ref === place && data[on] && data[text] === preset[field] ? ' active-theme' : ''}" data-item="${place}" role="group" aria-label="${preset.name}">
@@ -20254,6 +20296,8 @@ const Gallery = (() => {
             listen(kind, row);
             listenToDeleteAll(kind, row);
         }
+        fill($('community-sort'), sortMarkup(COMMUNITY));
+        fill($('community-filter'), filterMarkup(COMMUNITY));
         listen('community', COMMUNITY);
         themeDialogs();
         presetDialogs('canvas');
@@ -20264,7 +20308,7 @@ const Gallery = (() => {
 
     return {
         start, showThemes, showCanvas: () => showPresets('canvas'), showCss: () => showPresets('css'),
-        sift, applyButton, button, about, aboutChange, sayGone, askToDelete: (...about) => askToDelete(...about), summary, traitTags, hasTag, addTheme, showDetails, typedDetails,
+        sift, sortAgain, applyButton, button, about, aboutChange, sayGone, askToDelete: (...about) => askToDelete(...about), summary, traitTags, hasTag, addTheme, showDetails, typedDetails,
         get editing() { return editing.place; },
     };
 })();
@@ -20588,7 +20632,7 @@ const Updates = (() => {
 
     // ── What an update changes ──
 
-    const MODE_LOOKS = { dark: ['Dark', '#6366f1'], light: ['Light', '#fbbf24'], oled: ['Oled', '#1e1e1e; border: 1px solid #444'], her: ['Her', '#ec4899'] };
+    const MODE_LOOKS = { dark: ['Dark', '#6366f1'], light: ['Light', '#fbbf24'] };
     const PART_NAMES = { palette: 'Palette', accents: 'Accents', overrides: 'Overrides', css: 'Custom CSS', canvas: 'Canvas FX', gradient: 'Gradient', surfaces: 'Surfaces', auth: 'Auth pages' };
 
     let diffs = 0;  // each has ids of its own: several can be open
@@ -20596,21 +20640,21 @@ const Updates = (() => {
         const ids = `ud${diffs++}`, then = afterUpdate(before, after);
         let blocks = 0;
         const idFor = (mode) => (type) => type === 'manual' ? `cdiff-manual-${ids}-${mode}-${blocks++}` : `cdiff-${ids}-${type}-${mode}-${blocks++}`;
-        return html`<div>${MODES.filter((mode) => before[mode] && after[mode]).map((mode) =>
+        return html`<div>${Shared.PAGE_MODES.filter((mode) => before[mode] && after[mode]).map((mode) =>  // no other is shown anywhere
             modeDiff(mode, Format.fullMode(before[mode]), then[mode], `${ids}-${mode}`, idFor(mode)))}</div>`;
     }
 
     function modeDiff(mode, from, to, id, idFor) {
         const [name, color] = MODE_LOOKS[mode], parts = Format.differences(from, to), count = parts.length;
-        const isOpen = count > 0 && Shared.PAGE_MODES.includes(mode);  // the two that Open WebUI has
+        const isOpen = count > 0;
         const badge = count ? html`<span class="update-diff-badge changed">${count} change${count === 1 ? '' : 's'}</span>` : html`<span class="update-diff-badge same">✓ in sync</span>`;
         const partName = (part) => {
             const steps = part === 'overrides' && Diff.changedOverrides(from, to).length;
             return PART_NAMES[part] + (steps ? ` (${steps})` : '');
         };
         return html`<div class="update-diff-section">
-            <button type="button" class="plain-button update-diff-header${isOpen && ' expanded'}" aria-expanded="${String(isOpen)}" data-action="toggle-update-mode"><span class="mode-dot" style="background:${color}"></span>${name} Mode ${badge}<span class="chevron">▼</span></button>
-            <div class="update-diff-body${isOpen && ' visible'}" id="${id}">${count
+            <button type="button" class="plain-button update-diff-header${isOpen ? ' expanded' : ''}" aria-expanded="${String(isOpen)}" data-action="toggle-update-mode"><span class="mode-dot" style="background:${color}"></span>${name} Mode ${badge}<span class="chevron">▼</span></button>
+            <div class="update-diff-body${isOpen ? ' visible' : ''}" id="${id}">${count
                 ? parts.map((part) => html`<div class="update-diff-sub">${partName(part)}</div>${Diff.part(part, from, to, { idFor })}`)
                 : html`<p class="update-note">No changes in this mode.</p>`}</div></div>`;
     }
@@ -21005,6 +21049,7 @@ const Community = (() => {
 
     let themes = null;    // of the catalog, or of the list of versions when that is all there is
     let versions = null;  // the list of versions: no card offers an update without it
+    let days = {};        // gallery -> what its presets on the website are known by -> the day each came there
 
     const say = (text) => fill($('community-themes-grid'), html`<div class="empty-state-lg" style="grid-column:1/-1;">${text}</div>`);
 
@@ -21014,6 +21059,14 @@ const Community = (() => {
     // theme gallery is drawn right after these cards.
     const TEXTS = ['name', 'version', 'description', 'author', 'file', 'importUrl'];
     const texts = (theme) => ({ ...theme, ...Object.fromEntries(TEXTS.filter((key) => Object(theme[key]) === theme[key]).map((key) => [key, undefined])) });
+
+    // A theme is known by its address, and a preset, which has none, by its name
+    const marks = ({ importUrl, updateUrl, name }) => [importUrl || updateUrl ? Net.rawAddress(importUrl || updateUrl) : '', String(name || '').trim().toLowerCase()];
+    const daysIn = (list) => new Map((Array.isArray(list) ? Format.objects(list) : []).flatMap((preset) => {
+        const day = Date.parse(preset.dateAdded);
+        return Number.isNaN(day) ? [] : marks(texts(preset)).filter(Boolean).map((mark) => [mark, day]);
+    }));
+    const dayOf = (kind, preset) => days[kind]?.get(marks(preset)[kind === 'themes' ? 0 : 1]);
 
     // Both answer whether they found any. The catalog says what a theme has in
     // it, the list of versions only what it is called; that one is never asked
@@ -21025,6 +21078,7 @@ const Community = (() => {
             // The list of versions can take its time: whatever draws the gallery
             // meanwhile shows the cards already
             themes = Format.objects(catalog.themes).map(texts);
+            days = { themes: daysIn(catalog.themes), canvas: daysIn(catalog.canvasFx), gradients: daysIn(catalog.gradients) };
             versions = await Updates.manifest();
             return true;
         } catch (error) {
@@ -21042,7 +21096,10 @@ const Community = (() => {
 
     async function load() {
         say('Loading community themes...');
-        if (await fromCatalog() || await fromVersions()) return show();
+        if (await fromCatalog() || await fromVersions()) {
+            show();
+            return Gallery.sortAgain();
+        }
         if (!themes) return say('Could not load community themes.');
         show();
         Dialog.toast('⚠️ Could not load community themes. The list is the one from before.');
@@ -21073,11 +21130,14 @@ const Community = (() => {
 
     function show() {
         if (!themes) return;
-        const here = installed(), { list, search } = Gallery.sift('community', themes.map((theme, place) => ({ theme, place })), {
+        const here = installed(), { list, search, only } = Gallery.sift('community', themes.map((theme, place) => ({ theme, place })), {
             words: ({ theme }) => [theme.name, theme.description, theme.author],
             name: ({ theme }) => String(theme.name || ''),
+            is: ({ theme }, choice) => here.has(Net.rawAddress(theme.importUrl)) === (choice === 'installed'),
+            day: ({ theme }) => dayOf('themes', theme),
         });
-        fill($('community-themes-grid'), list.length || !search ? html`${list.map(({ theme, place }) => card(theme, place, here))}` : html`<div class="empty-state-lg" style="grid-column:1/-1;">No community themes match “${search}”</div>`);
+        const none = search ? `No community themes match “${search}”` : only === 'installed' ? 'None of them is installed yet' : 'All of them are installed';
+        fill($('community-themes-grid'), list.length || (!search && only === 'all') ? html`${list.map(({ theme, place }) => card(theme, place, here))}` : html`<div class="empty-state-lg" style="grid-column:1/-1;">${none}</div>`);
         $('community-install-all-btn').style.display = canInstall().length ? '' : 'none';
     }
 
@@ -21191,7 +21251,7 @@ const Community = (() => {
         if (!CONFIG.apply?.sha) load();
     }
 
-    return { start, show };
+    return { start, show, dayOf };
 })();
 """
 
@@ -21274,8 +21334,6 @@ const Transfer = (() => {
             updateUrl: about.updateUrl,
             dark: theme.dark,
             light: theme.light,
-            oled: theme.oled,
-            her: theme.her,
         };
         download(`owui-theme-${theme.name ? fileName(theme.name) : 'custom-theme'}-${today()}.json`, data);
     }

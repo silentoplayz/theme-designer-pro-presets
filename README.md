@@ -95,7 +95,7 @@ https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/b
 
 | Folder | What's in it |
 |---|---|
-| [`themes/`](themes/) | Complete themes as `.json`: a palette and settings for each mode (Dark, OLED, Light and Her), with any Canvas FX, gradient and custom CSS they use. Each has an `updateUrl`, so the designer can check it for updates. |
+| [`themes/`](themes/) | Complete themes as `.json`: a palette and settings for Dark and Light, with any Canvas FX, gradient and custom CSS they use. Each has an `updateUrl`, so the designer can check it for updates. |
 | [`canvas-fx/`](canvas-fx/) | Animations as standalone `.js` files. They run behind the interface in a Web Worker on an OffscreenCanvas (or on the page itself when the browser can't, or the script uses `document`), and each has settings at its top that you can tune with sliders, switches and color pickers, in the designer and in the Studio. All of them draw in the theme's colors, except most of the ASCII scenes, which have colors of their own. |
 | [`gradients/`](gradients/) | Gradient presets (linear, radial, conic or mesh), sorted by motion (`still/`, `animated/`) and then by type (`linear/`, `radial/`, `mesh/`). |
 | [`bundles/`](bundles/) | The presets combined into single files for one import each. Built by CI; see [`bundles/README.md`](bundles/README.md). |

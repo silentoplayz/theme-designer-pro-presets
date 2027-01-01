@@ -208,7 +208,7 @@ function told(settings, name) {
   let first = null;
   const element = (id) => ({ textContent: '"a script"', transferControlToOffscreen: () => ({ id }), style: {}, remove() {}, getBoundingClientRect: () => ({ left: 0, right: 800, width: 700 }) });
   const frame = {
-    document: { getElementById: element, querySelector: element, createElement: () => Object.assign(canvas(), element('new')), body: { prepend() {} }, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1] } },
+    document: { getElementById: element, querySelector: element, createElement: () => Object.assign(canvas(), element('new')), body: { prepend() {} }, documentElement: { getAttribute: () => /data-theme="([^"]+)"/.exec(html)[1], setAttribute() {}, removeAttribute() {} } },
     getComputedStyle: () => ({ getPropertyValue: computed }),
     Worker: class { postMessage(message) { first ??= message; } },
     ResizeObserver: class { observe() {} disconnect() {} },

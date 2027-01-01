@@ -26,6 +26,9 @@ If you updated to 1.33.0 on December 31, paste the file once more. These came la
 - **The live theme stays linked to the right theme in your gallery** when the gallery changes while you have a draft.
 - **Overwrite asks in red and Apply in blue,** and a theme with half an emoji in its CSS, or a file whose name ends in .JSON, no longer fails.
 - **Seven switches for easier reading** in the Animation Settings of every gallery theme with an animation, once you've updated the theme: **Text Edge**, **Answer Band**, **Dim Pages**, **Dim Settings**, **Home Panels**, **Menu Fade** and **Solid Fields**. Turn off what you don't want over the scene, or turn on what a theme doesn't have yet. The scenes and oil paintings no longer put a band behind answers unless **Answer Band** is on.
+- **The sort buttons are menus now,** with the orders of the website's gallery: **Name, A to Z**, **Name, Z to A**, **Newest First** and **Oldest First**. They are above Theme Gallery, Community Themes, and the lists of animations, CSS snippets and gradients. Presets from the website go by the day they came there, and your own count as newer.
+- **Community Themes has a filter** for the themes you've installed and those you haven't.
+- **OLED and Her are gone from the list of theme updates** and from the Docs, as Open WebUI no longer has these modes. A theme you export no longer holds settings for them, and neither do the themes in the repository. Files that do can still be imported.
 
 ## 1.32.0 (2026-12-31)
 

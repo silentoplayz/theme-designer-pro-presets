@@ -1927,7 +1927,7 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   border-radius: inherit;
 }
 .card-open:focus-visible { outline: none; }
-.card-body { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 14px; align-content: start; padding: 0 4px; }
+.card-body { container-type: inline-size; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 14px; align-content: start; padding: 0 4px; }
 .card-title {
   font-size: 1.02rem;
   font-weight: 600;
@@ -1947,10 +1947,10 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Words, not pills */
-.card-meta { grid-column: 1 / -1; margin-top: 3px; font-size: 0.8rem; color: var(--muted); }
+/* Words, not pills. They stay on one line with the version at its end, so a narrow card has them smaller */
+.card-meta { grid-column: 1 / -1; margin-top: 3px; font-size: min(0.76rem, 3.6cqi); color: var(--muted); }
 .card-meta .badge { display: inline; height: auto; padding: 0; border: 0; background: none; font-size: inherit; font-weight: 400; color: inherit; }
-.card-meta .badge + .badge::before { content: '·'; margin: 0 0.45em; }
+.card-meta .badge + .badge::before { content: '·'; margin: 0 0.35em; }
 
 /* The theme's own mock over its picture, once it is drawn */
 .viewport.card-live { position: absolute; inset: 0; z-index: 3; aspect-ratio: auto; clip-path: none; background: none; opacity: 0.001; pointer-events: none; }
@@ -2020,8 +2020,11 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   color: var(--text);
   overflow: hidden;
   box-shadow: -30px 0 80px oklch(0 0 0 / 0.5);
+  outline: none;
 }
 .drawer[open] { display: grid; grid-template-rows: auto 1fr; }
+/* The page behind a dialog holds still, and its scroll bar doesn't lie over the dialog's own */
+html:has(:is(.drawer, .install-dialog)[open]) { overflow: hidden; padding-right: var(--bar, 0); }
 .drawer::backdrop {
   background: oklch(0.1 0.02 var(--h) / 0.6);
   backdrop-filter: blur(4px);
@@ -2043,7 +2046,9 @@ a.stat:hover { background: oklch(1 0 0 / 0.025); }
   border-bottom: 1px solid var(--line);
 }
 .drawer-kind { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-.drawer-tools { display: flex; gap: 6px; }
+.drawer-place { margin-right: auto; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.drawer-tools, .drawer-steps { display: flex; gap: 6px; }
+.drawer-steps[hidden] { display: none; }
 .drawer-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .drawer-body > *, .drawer-section > * { min-width: 0; }
 .drawer-visual { position: relative; }

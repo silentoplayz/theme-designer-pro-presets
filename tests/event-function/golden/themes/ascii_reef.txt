@@ -1,11 +1,11 @@
 # themes/ascii_reef.txt - written by golden.py --update, do not edit
 
 #=# designer: imported theme (ensureAllModes, normalizeModeData), against the file
-sha256 62cc9cc45418
+sha256 328c527db059
 dark: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
 light: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-oled: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
-her: added from DEFAULT_MODE_DATA: accentsInApp gradientType gradientAngle gradientStops gradientIntensity gradientAnimation gradientRadialPosX gradientRadialPosY gradientRadialShape gradientRadialSize gradientMeshPoints gradientMeshBgColor gradientAnimationSpeed gradientAnimationStyle gradientAnimationRange gradientAnimationReverse themeAuthOnly customCssAuthOnly canvasAuthOnly gradientAuthOnly surfacesEnabled surfaceSidebarOpacity surfaceSidebarBlur surfaceComposerOpacity surfaceComposerBlur surfacePanelOpacity surfacePanelBlur surfaceCardsOpacity surfaceCardsBlur surfaceButtonsOpacity surfaceButtonsBlur surfaceMenuOpacity surfaceMenuBlur surfaceDialogOpacity surfaceDialogBlur surfaceBackdropOpacity surfaceBackdropBlur surfaceFadeOpacity
+oled: added {"h": 215, "c": 40, "l": 0, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#ffb340", "accent2": "#f06a8c", "accent3": "#45c07a", "accentsInApp": false, "customCSS": "<8992 chars, sha256 244cf9cf8b49>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<16348 chars, sha256 212511ca0ac5>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
+her: added {"h": 190, "c": 30, "l": 20, "overrides": {}, "locks": {}, "paletteEnabled": true, "accent": "#d07e0a", "accent2": "#c8436a", "accent3": "#22915a", "accentsInApp": false, "customCSS": "<8769 chars, sha256 84585b50fd64>", "customCssEnabled": true, "autoScope": true, "canvasEnabled": true, "canvasScript": "<16348 chars, sha256 212511ca0ac5>", "manualOverrides": "", "manualOverridesEnabled": false, "gradientEnabled": false, "gradientType": "linear", "gradientAngle": 135, "gradientStops": [], "gradientIntensity": 100, "gradientAnimation": false, "gradientRadialPosX": 50, "gradientRadialPosY": 50, "gradientRadialShape": "ellipse", "gradientRadialSize": "farthest-corner", "gradientMeshPoints": [], "gradientMeshBgColor": "#0a0a12", "gradientAnimationSpeed": 8, "gradientAnimationStyle": "drift", "gradientAnimationRange": 50, "gradientAnimationReverse": false, "gradientShowAuth": true, "themeShowAuth": true, "customCssShowAuth": true, "canvasShowAuth": true, "themeAuthOnly": false, "customCssAuthOnly": false, "canvasAuthOnly": false, "gradientAuthOnly": false, "surfacesEnabled": false, "surfaceSidebarOpacity": 100, "surfaceSidebarBlur": 0, "surfaceComposerOpacity": 5, "surfaceComposerBlur": 8, "surfacePanelOpacity": 100, "surfacePanelBlur": 0, "surfaceCardsOpacity": 100, "surfaceCardsBlur": 0, "surfaceButtonsOpacity": 100, "surfaceButtonsBlur": 0, "surfaceMenuOpacity": 100, "surfaceMenuBlur": 0, "surfaceDialogOpacity": 100, "surfaceDialogBlur": 0, "surfaceBackdropOpacity": 60, "surfaceBackdropBlur": 0, "surfaceFadeOpacity": 100}
 
 #=# designer: normalizeSnapshot
 same as imported
@@ -374,15 +374,7 @@ parseSettings: line 47 at 17 len 1 RING_CAP number 4 0..12 step 1 label "Ring ca
 parseSettings: line 49 at 17 len 2 KELP_CAP number 60 0..180 step 1 label "Kelp cap" section "Easier reading, with the theme of the same name" hint ""
 
 #=# designer: light mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#d07e0a", "--tdp-accent-2": "#c8436a", "--tdp-accent-3": "#22915a"}
-contrast Main text on background: #000d0c on #e3fffd = 18.81 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #536c6a on #e3fffd = 5.37 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #000d0c on #d6f2ef = 16.75 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #000d0c on #e3fffd = 18.81 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as dark mode
+@shared a25da3bc011e
 
 #=# designer: oled mode
 _shippedVars: 0 overridden, defaults false
@@ -393,39 +385,10 @@ contrast Main text on elevated surfaces: #9bbec7 on #000205 = 10.47 (aaa true, a
 contrast Main text on sidebar: #9bbec7 on #000000 = 10.58 (aaa true, aa true, aaLarge true)
 detectWashedOut: {"dark": false, "light": false}
 buildGradientCss(.scope): ''
-parseSettings: line 6 at 22 len 2 TILE number 12 8..20 step 1 label "Tile" section "" hint "size of one character tile, in px (8-20)"
-parseSettings: line 7 at 22 len 2 FISH_COUNT number 14 0..30 step 1 label "Fish count" section "" hint "fish swimming at once (0-30)"
-parseSettings: line 8 at 22 len 1 SWIM_SPEED number 1 0.2..3 step 0.01 label "Swim speed" section "" hint "how fast the fish swim (0.2-3)"
-parseSettings: line 9 at 22 len 1 KELP number 1 0..2 step 1 label "Kelp" section "" hint "how much kelp grows along the sand (0-2)"
-parseSettings: line 10 at 22 len 1 SWAY number 1 0..2 step 1 label "Sway" section "" hint "how far the kelp sways (0-2)"
-parseSettings: line 11 at 22 len 1 BUBBLES number 1 0..3 step 1 label "Bubbles" section "" hint "how many bubbles rise (0-3)"
-parseSettings: line 12 at 22 len 3 SHIMMER number 1.5 0..6 step 0.01 label "Shimmer" section "" hint "how often the characters inside the tiles change, per second (0-6)"
-parseSettings: line 13 at 22 len 2 WHALE_EVERY number 90 0..400 step 1 label "Whale every" section "" hint "average seconds between whales passing; 0 turns them off (0-400)"
-parseSettings: line 14 at 22 len 1 CURSOR_SCARE number 1 0..2 step 1 label "Cursor scare" section "" hint "how sharply fish veer away from the cursor (0-2)"
-parseSettings: line 15 at 22 len 4 CENTER_CALM number 0.88 0..1 step 0.01 label "Center calm" section "" hint "how much everything fades behind the chat column (0-1)"
-parseSettings: line 16 at 22 len 3 BAND_WIDTH number 520 300..900 step 1 label "Band width" section "" hint "half-width of the calm band when the page has no chat column, in px (300-900)"
-parseSettings: line 17 at 22 len 4 REDUCED_SPEED number 0.25 0..1 step 0.01 label "Reduced speed" section "" hint "share of the speed kept when the viewer asks to reduce motion (0-1)"
-parseSettings: line 18 at 22 len 4 FOLLOW_THEME bool true label "Follow theme" section "" hint "take the colors from the theme's palette"
-parseSettings: line 19 at 22 len 9 COLOR_FISH color "#ffb340" quote ' label "Color fish" section "" hint "small fish when not following the theme"
-parseSettings: line 20 at 22 len 9 COLOR_CORAL color "#ef6f8e" quote ' label "Color coral" section "" hint "coral and the stripes of the large fish"
-parseSettings: line 21 at 22 len 9 COLOR_KELP color "#3fae6a" quote ' label "Color kelp" section "" hint "kelp"
-parseSettings: line 22 at 22 len 9 COLOR_SILVER color "#d8e6f0" quote ' label "Color silver" section "" hint "large fish and bubbles"
-parseSettings: line 31 at 18 len 1 SAND_ROWS number 2 0..6 step 1 label "Sand rows" section "" hint ""
-parseSettings: line 33 at 17 len 2 FISH_CAP number 30 0..90 step 1 label "Fish cap" section "" hint ""
-parseSettings: line 37 at 16 len 2 BUB_CAP number 80 0..240 step 1 label "Bub cap" section "" hint ""
-parseSettings: line 39 at 17 len 1 RING_CAP number 4 0..12 step 1 label "Ring cap" section "" hint ""
-parseSettings: line 41 at 17 len 2 KELP_CAP number 60 0..180 step 1 label "Kelp cap" section "" hint ""
+parseSettings: same as dark mode
 
 #=# designer: her mode
-_shippedVars: 0 overridden, defaults false
-accentVars: {"--tdp-accent": "#c47608", "--tdp-accent-2": "#b83c62", "--tdp-accent-3": "#1f8552"}
-contrast Main text on background: #020c08 on #ebfef6 = 18.93 (aaa true, aa true, aaLarge true)
-contrast Muted text on background: #5a6a64 on #ebfef6 = 5.45 (aaa false, aa true, aaLarge true)
-contrast Main text on elevated surfaces: #020c08 on #def0e9 = 16.76 (aaa true, aa true, aaLarge true)
-contrast Main text on sidebar: #020c08 on #ebfef6 = 18.93 (aaa true, aa true, aaLarge true)
-detectWashedOut: {"dark": false, "light": true}
-buildGradientCss(.scope): ''
-parseSettings: same as oled mode
+@shared a25da3bc011e
 
 #=# python: _css_balanced
 css True, custom section True

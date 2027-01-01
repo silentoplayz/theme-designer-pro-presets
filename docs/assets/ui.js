@@ -6,8 +6,7 @@
   const ROOT = document.body.getAttribute('data-root') || './';
   const REPO = 'https://github.com/silentoplayz/theme-designer-pro-presets';
   const RAW = 'https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/';
-  // The modes Open WebUI has. A theme file holds OLED and Her too, for versions
-  // before 0.14.0, and the site offers neither.
+  // The modes Open WebUI has
   const MODE_ORDER = ['dark', 'light'];
   // Less motion: the visitor's system asks for it, or they pressed Pause animations on the page
   const STILL_KEY = 'tdp-still';
@@ -532,6 +531,7 @@
         held = held.filter((data) => data.kind !== 'css');  // it is in this one already
         const built = Object.assign({ initialChat: chat, initialCollapsed: collapsed, initialState: mock }, opts);
         built.ownWheel = !!o.ownWheel;
+        built.tellScene = !!(o.scene && opts.canvasScript);
         if (o.designer) built.designer = { now: o.designer.now(), lists: mock && mock.settings && mock.settings.tab ? lists() : null };
         const fresh = window.TDPEngine.mountMockFrame(viewport, window.TDPEngine.buildMockSrcdoc(built));
         fresh.setAttribute('title', title || 'Open WebUI preview');
@@ -548,7 +548,8 @@
           if (msg && frame === fresh) msg.hidden = true;
         };
         const onReady = (e) => {
-          if (e.source === fresh.contentWindow && e.data && e.data.kind === 'drawn') done();
+          // `scene`: an animation has to be there too, so that no plain color comes before it
+          if (e.source === fresh.contentWindow && e.data && e.data.kind === (built.tellScene ? 'scene' : 'drawn')) done();
         };
         window.addEventListener('message', onReady);
         timer = setTimeout(done, 5000);
@@ -612,6 +613,9 @@
   }
 
   // ---- Page chrome ----
+
+  // Before a dialog opens: behind it the page has no scroll bar (site.css), and keeps the room that one took
+  const holdPage = () => { const root = document.documentElement; if (getComputedStyle(root).overflowY !== 'hidden') root.style.setProperty('--bar', `${innerWidth - root.clientWidth}px`); };
 
   function initChrome() {
     const header = document.querySelector('.site-header');
@@ -791,7 +795,7 @@
     setupDialog.querySelector('.install-error').classList.add('hidden');
     form.base.removeAttribute('aria-invalid');
     setupDialog._onSave = onSave || null;
-    if (!setupDialog.open) setupDialog.showModal();
+    if (!setupDialog.open) { holdPage(); setupDialog.showModal(); }
     form.base.focus();
   }
 
@@ -973,6 +977,7 @@
   window.TDPUI = {
     aheadTheme, fetchAhead, ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast, say,
+    holdPage,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     lookStage, designerLists, designerPick, LOAD_FAILED,
     gradientStyle, fxThumbHTML, fxBlocked, hasWebGL, fxTags, fetchCached, fetchPreset, mockStage, wireFxThumbs, live, hashNum,

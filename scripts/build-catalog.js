@@ -108,7 +108,7 @@ function buildThemes() {
 
     const cards = cardsOf(file, data);
     if (isWide(file)) entry.wide = true;
-    for (const mode of ['dark', 'light', 'oled', 'her']) {
+    for (const mode of ['dark', 'light']) {
       if (!data[mode]) continue;
       const m = data[mode];
       entry.modes[mode] = {
