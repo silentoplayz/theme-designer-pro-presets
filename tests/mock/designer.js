@@ -67,7 +67,8 @@ module.exports = {
     t.is('the Studio has what the designer has', JSON.stringify(Object.keys(both(file)).map((m) => [file[m].customCSS, file[m].canvasScript, file[m].accent])), JSON.stringify(JSON.parse(await made(tab)).map((m) => Object.fromEntries(m)).map((m) => [m.customCSS, m.canvasScript, m.accent])));
     const count = (await gallery(tab)).length;
     await t.until('the community\'s themes', async () => await tab.locator('[data-action="install-community"]').count() > 100 || 'not there');
-    await press(tab, '[data-action="install-community"]');
+    // The first can be one that is there already, which would only be updated
+    await press(tab, '[data-action="install-community"]:not(.installed)');
     // It is downloaded first, which takes its time on a busy machine
     await t.until('one more', async () => (await gallery(tab)).length === count + 1 || tab.evaluate(() => 'the designer says ' + [...document.querySelectorAll('[class*="toast"]')].map((e) => e.textContent.trim()).join(' | ')), 20000);
     t.is('the same mock', (await inMock(t)).same, true);

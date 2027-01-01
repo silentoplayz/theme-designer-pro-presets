@@ -8487,6 +8487,180 @@ test('an animation that ends just after a navigation leaves nothing behind that 
   }
 });
 
+test('a built-in gradient goes on in Light in the same colors but pale, as its card shows, and in Dark as it is', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 258, c: 20, l: 20 }, light: { h: 258, c: 20, l: 20 } }));
+    const page = await openDesigner(admin);
+    await page.click('#tab-btn-bg');
+    for (const [mode, isPale] of [['dark', false], ['light', true]]) {
+      await page.evaluate((m) => document.querySelector(`.mode-btn[data-mode="${m}"], [data-mode="${m}"]`).click(), mode);
+      for (const name of ['Midnight', 'Sunset', 'Nebula', 'Arctic']) {
+        await page.evaluate((n) => document.querySelector(`[aria-label="Apply ${n}"]`).click(), name);
+        // The darkest text of Open WebUI in Light, and the lightest in Dark, on each of its colors
+        const got = await page.evaluate((m) => {
+          const data = Theme.now.modes[m], isMesh = data.gradientType === 'mesh';
+          const all = isMesh ? [data.gradientMeshBgColor, ...data.gradientMeshPoints.map(({ color }) => color)] : data.gradientStops.map(({ color }) => color);
+          return { worst: Math.min(...all.map((color) => Color.contrast('#4b4b4b', color))), colors: all.join(), chosen: document.querySelector('.gradient-preset-chip.active')?.getAttribute('aria-label') };
+        }, mode);
+        if (got.chosen !== name || (got.worst > 4.5) !== isPale) throw new Error(`${name} in ${mode}: ${JSON.stringify(got)}`);
+        if (!isPale && name === 'Midnight' && got.colors !== '#0f0c29,#302b63,#24243e') throw new Error('Midnight in Dark is ' + got.colors);
+      }
+    }
+    // One that was saved goes on as it is
+    const own = '#102030,#203040';
+    await page.evaluate(() => Library.edit('gradients', (list) => [...list, { name: 'Mine', type: 'linear', stops: [{ color: '#102030', position: 0 }, { color: '#203040', position: 100 }] }], { moved: Library.STAYS }));
+    await page.evaluate(() => { Theme.change(() => {}); document.querySelector('[aria-label="Apply Mine"]').click(); });
+    const got = await page.evaluate(() => Theme.now.modes.light.gradientStops.map(({ color }) => color).join());
+    if (got !== own) throw new Error('a saved one in Light is ' + got);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('a palette with every step locked says above its sliders why they are off, and a button there unlocks it', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 258, c: 20, l: 20 } }));
+    const page = await openDesigner(admin);
+    await page.click('#tab-btn-lch');
+    if (await page.isVisible('#palette-off')) throw new Error('it says so with nothing locked');
+    await page.click('#lock-all-btn');
+    await waitFor('the line', () => page.isVisible('#palette-off'));
+    await page.click('#palette-off-unlock');
+    await waitFor('the line gone', async () => !await page.isVisible('#palette-off'));
+    const now = await page.evaluate(() => [Object.values(Theme.now.modes.dark.locks).filter(Boolean).length, document.activeElement.id, document.getElementById('sl-h').disabled]);
+    if (String(now) !== '0,sl-h,false') throw new Error('then: ' + now);
+    expectNoErrors(page);
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('colors set in Preferences are named in the designer, live, and its button takes them off the page', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 258, c: 36, l: 17, paletteEnabled: true }, light: { h: 258, c: 36, l: 17, paletteEnabled: true } }));
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    const back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await openSettings(page);
+    await page.click('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]', { timeout: WAIT_MS });
+    const inSettings = () => page.frames().find((f) => f.url().includes(ROUTE + '?embed=settings'));
+    await waitFor('the designer in Settings', async () => !!inSettings() && inSettings().evaluate(() => typeof Theme !== 'undefined' && !!Theme.now).catch(() => false));
+    const themed = await back();
+    const says = () => inSettings().evaluate(() => document.getElementById('tdp-own-colors')?.innerText.replace(/\s+/g, ' ') || '');
+    if (await says()) throw new Error('without any it says ' + await says());
+    // As Open WebUI's Preferences do it
+    await page.evaluate(() => {
+      localStorage.themeColors = JSON.stringify({ dark: { bg: '#aa0000', fg: '#ffffff' }, light: { bg: '#aa0000', fg: '#ffffff' } });
+      document.documentElement.style.setProperty('--app-bg', '#aa0000');
+      document.documentElement.style.setProperty('--app-fg', '#ffffff');
+    });
+    await waitFor('the line', async () => (await says()).startsWith('In this browser, Dark and Light have a color of their own') || says());
+    if (await back() === themed) throw new Error('the page doesn\'t show them');
+    await inSettings().click('#tdp-own-colors button');
+    await waitFor('the theme\'s palette again', async () => (await back()) === themed || back());
+    if (await page.evaluate(() => localStorage.themeColors) !== undefined || await says()) throw new Error('something of them is left');
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('Undo goes on after Settings were closed or the page reloaded, but not over another theme or after a Factory Reset', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 100, c: 20, l: 20, customCSS: '/* ' + 'x'.repeat(50000) + ' */' } }));
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    const frame = () => page.frames().find((f) => f.url().includes(ROUTE + '?embed=settings'));
+    const open = async () => {
+      await openSettings(page);
+      await page.click('#settings-tabs-container .tdp-settings-tab[data-tdp-key="admin"]', { timeout: WAIT_MS });
+      await waitFor('the designer in Settings', async () => !!frame() && frame().evaluate(() => typeof Theme !== 'undefined' && !!Theme.now).catch(() => false));
+    };
+    const hue = () => frame().evaluate(() => Theme.now.modes.dark.h), can = (id) => frame().evaluate((b) => !document.getElementById(b).disabled, id);
+    await open();
+    if (await can('undo-btn')) throw new Error('there is something to undo at first');
+    for (const h of [110, 120, 130]) await frame().evaluate((to) => Theme.change((data) => { data.h = to; }), h);
+    await frame().click('#undo-btn');
+    await settle(1500);
+    await page.goto(BASE + '/');  // Settings are gone, and then open anew
+    await loaderReady(page);
+    await open();
+    if (await hue() !== 120 || !await can('undo-btn') || !await can('redo-btn')) throw new Error(`after coming back: ${await hue()}, undo ${await can('undo-btn')}, redo ${await can('redo-btn')}`);
+    await frame().click('#redo-btn');
+    for (const want of [130, 120, 110, 100]) {
+      if (await hue() !== want) throw new Error(`${await hue()}, not ${want}`);
+      if (want !== 100) await frame().click('#undo-btn');
+    }
+    if (await can('undo-btn') || (await frame().evaluate(() => Theme.now.modes.dark.customCSS.length)) < 50000) throw new Error('the first step isn\'t the theme it began with');
+    const kept = await page.evaluate(() => sessionStorage.owui_tdp_steps.length);
+    if (!(kept < 70000)) throw new Error(`the same CSS is kept more than once: ${kept}`);
+    await settle(1500);
+    // Changed elsewhere meanwhile: those steps lead to another theme
+    await page.goto('about:blank');
+    await saveTheme(admin, themeWithModes({ dark: { h: 200, c: 20, l: 20 } }));
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await open();
+    if (await hue() !== 200 || await can('undo-btn')) throw new Error('it can go back from a theme of somebody else');
+    await frame().evaluate(() => { Theme.change((data) => { data.h = 210; }); });
+    await settle(1500);
+    await frame().evaluate(() => { document.getElementById('docs-modal-btn').click(); document.getElementById('factory-backup-cb').checked = false; document.getElementById('confirm-factory-reset-btn').click(); });
+    await settle(3000);
+    await waitFor('the steps gone', () => page.evaluate(() => !(JSON.parse(sessionStorage.owui_tdp_steps || '{"kept":""}').kept.includes('"h":210'))));
+    await waitFor('the designer again', () => frame().evaluate(() => !!Theme.now).catch(() => false));
+    if (await can('undo-btn')) throw new Error('a Factory Reset can be undone');
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
+test('every slider of the Surfaces tab is in an exported theme, and back in the gallery after an import', async ({ admin }) => {
+  try {
+    const page = await openDesigner(admin);
+    const layers = await page.evaluate(() => Format.SURFACE_FIELDS);
+    await page.context().close();
+    // A value for each that is no default, other ones in Light
+    const sliders = (from) => Object.fromEntries(layers.map((name, i) => [name, name === 'surfacesEnabled' ? true : from + i]));
+    const theme = { ...JSON.parse(markerTheme('Glassy', {}).state), name: 'Glassy' };
+    const want = { dark: sliders(11), light: sliders(12) };
+    for (const mode of ['dark', 'light']) theme[mode] = { ...theme[mode], ...want[mode] };
+    const once = await throughDesigner(admin, [theme]), [twice] = await throughDesigner(admin, once);
+    for (const mode of ['dark', 'light']) for (const name of layers) {
+      if (twice[mode][name] !== want[mode][name]) throw new Error(`${name} in ${mode} is ${twice[mode][name]}, not ${want[mode][name]}`);
+    }
+    if (layers.length < 18) throw new Error('only ' + layers);
+  } finally {
+    await leaveInstanceClean(admin);
+    await resetGallery(admin);
+  }
+});
+
+test('Export All Backups says how many scheduled themes it leaves out', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 258, c: 20, l: 20 } }));
+    const ask = async (page) => {
+      await page.evaluate(() => { document.getElementById('docs-modal-btn').click(); document.getElementById('export-all-backups-btn').click(); });
+      await showsDialog(page, '#export-all-backups-modal');
+      return page.$eval('#export-all-backups-desc', (p) => p.textContent.replace(/\s+/g, ' '));
+    };
+    let page = await openDesigner(admin);
+    if (/scheduled/.test(await ask(page))) throw new Error('it names scheduled themes, and there are none');
+    await page.context().close();
+    await changePlan(admin, entry('Party', 60, { start: seconds(86400), end: seconds(2 * 86400) }));
+    page = await openDesigner(admin);
+    await waitFor('the schedule in it', () => page.evaluate(() => Schedule.count === 1));
+    const said = await ask(page);
+    if (!said.includes('Not included: your 1 scheduled theme, uploaded pictures and the settings of the Backgrounds tab.')) throw new Error('it says ' + said);
+    expectNoErrors(page);
+  } finally {
+    await clearPlan(admin);
+    await leaveInstanceClean(admin);
+  }
+});
+
 test('nothing fades behind the chat without the script\'s own switch CALM_CHAT, also in a script from before there was one', async ({ admin }) => {
   const SAYS = 'var channel = new BroadcastChannel("tdp-calm");\n' +
     'setInterval(function () { channel.postMessage(self.tdpCalm); }, 100);\nself.onmessage = function () {};';
@@ -11230,7 +11404,7 @@ for (const personal of [false, true]) {
       const before = await saved();
       const page = await openWatchedDesigner(token, personal ? '?scope=me' : '');
       const exported = await backUpAndAsk(page, 'export');
-      if (!/for: 1 theme\. The one with your themes starts with the theme in use\. Uploaded pictures and/.test(exported.question)) throw new Error('Export All Backups offers: ' + exported.question);
+      if (!/for: 1 theme\. The one with your themes starts with the theme in use\. Not included: uploaded pictures and/.test(exported.question)) throw new Error('Export All Backups offers: ' + exported.question);
       const { count, themes, file, question } = await backUpAndAsk(page);
       if (exported.file !== file) throw new Error('Export All Backups has other themes: ' + exported.themes.map((t) => t.name));
       if (count !== 1 || themes.length !== 1 || themes[0].name !== 'Theme in use') throw new Error(`${count} files, with the themes ${themes.map((t) => t.name)}`);

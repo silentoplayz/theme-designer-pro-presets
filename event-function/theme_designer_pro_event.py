@@ -323,6 +323,7 @@ BROWSER_KEYS = {
     "library_dropped": Key("owui_tdp_library_dropped", "owui_tdp_me_library_dropped", lasts="tab"),
     "open_tab": Key("owui_theme_tool_tab", lasts="tab"),
     "reloaded_at": Key("owui_tdp_auto_reload", lasts="tab"),
+    "steps": Key("owui_tdp_steps", "owui_tdp_me_steps", lasts="tab", wiped=True),  # for Undo, after Settings were closed
     "before_chat": Key("owui_tdp_chat_before_", lasts="tab"),   # and the theme's hash, and its mode when it is for one, or "widget"
     "last_author": Key("owui_theme_last_metadata", "owui_tdp_me_last_metadata", wiped=True),
     "ignored_updates": Key("ignored_updates"),
@@ -336,9 +337,11 @@ BROWSER_KEYS = {
     "designers_css": Key("owui_tdp_me_theme_v1_css"),
     "designers_after": Key("owui_tdp_me_copied_after"),
 }
-# It also reads two keys of Open WebUI's: `token`, sent back only to this
+# It also reads three keys of Open WebUI's: `token`, sent back only to this
 # server, and `theme`, the mode in use, which the designer changes with the mode.
-OWUI_KEYS = {"token": Key("token"), "mode": Key("theme")}
+# A third one has the colors set in Open WebUI's Preferences, which win over a
+# theme's palette. The designer says so, and its button there removes them.
+OWUI_KEYS = {"token": Key("token"), "mode": Key("theme"), "own_colors": Key("themeColors")}
 # One cookie, for browsers whose user has a theme of their own. It says whose
 # page asks for custom.css, for as long as Open WebUI's longest sign-in: the
 # cookie of a sign-in is gone after 15 minutes. It is the user's id, signed, and
@@ -7920,7 +7923,8 @@ def render_loader(facts: dict) -> Source:
 #   PERSONAL_JS         what only a personal designer has
 #   SCHEDULE_JS         themes that go on and off by themselves, in the instance designer alone
 #   OWN_THEME_JS        what only the instance designer has: a word to an admin with a theme of their own
-#   RELEASE_JS          the same: a word when a newer version of this file is out
+#   OWN_COLORS_JS       a word when colors set in Preferences win over a theme's
+#   RELEASE_JS          what only the instance designer has: a word when a newer version of this file is out
 #   RESET_JS            Reset Mode, Global Reset, Factory Reset
 #   CODE_COLORS_JS      the code in the Docs, in color
 #   TABS_JS             tabs, mode buttons, keyboard shortcuts
@@ -10000,6 +10004,8 @@ body.light-mode .schedule-field .modal-input { color-scheme: light; }
     color: var(--text-main); font-size: 0.8rem;
 }
 .tdp-tool-offer span { flex: 1; min-width: 12rem; }
+.palette-off { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; font-size: 0.8rem; color: var(--text-main); }
+.palette-off span { flex: 1; min-width: 12rem; }
 .tdp-tool-offer div { display: flex; gap: 12px; }
 .tdp-tool-offer a { text-decoration: none; }
 """
@@ -10128,6 +10134,7 @@ const CONFIG = window.__THEME_PRO_CONFIG__, SAVED = window.__THEME_PRO_SAVED_STA
                 </div>
             </div>
             <div class="control-group">
+                <div class="palette-off" id="palette-off" style="display:none;"><span>These sliders are off because every palette step is locked, as some themes do to keep their exact colors.</span><button type="button" class="btn" id="palette-off-unlock">Unlock All</button></div>
                 <div class="color-row">
                     <div class="color-preview" id="prev-main"></div>
                     <div style="flex:1">
@@ -10770,7 +10777,7 @@ DESIGNER_DOCS = r"""<div id="tab-docs" style="display:none;" role="dialog" aria-
         <section class="docs-tool">
             <div class="docs-tool-about">
                 <h4 role="heading" aria-level="3">Backup</h4>
-                <p>Downloads the theme in use and all your galleries as <code>.json</code> files. Uploaded pictures, the settings of the Backgrounds tab and valves aren&rsquo;t included. <button type="button" class="plain-button docs-more" data-section="26">More about backups</button></p>
+                <p>Downloads the theme in use and all your galleries as <code>.json</code> files. Scheduled themes, uploaded pictures, the settings of the Backgrounds tab and valves aren&rsquo;t included. <button type="button" class="plain-button docs-more" data-section="26">More about backups</button></p>
             </div>
             <button class="btn" id="export-all-backups-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -11835,7 +11842,7 @@ self.onmessage = (e) =&gt; {
                     <li><b>Extract from Image:</b> Click the <b>Extract</b> button to upload an image, or <b>paste an image directly from your clipboard (Ctrl+V)</b>. The designer finds the image&rsquo;s <b>dominant color</b>, ignoring near-black, near-white and grey pixels, and applies its hue and chroma to the current mode. It also resets lightness to 20% and clears unlocked overrides; locked variables stay as they are. An image with no colored pixels at all shows an error instead.</li>
                     <li><b>Randomize:</b> Generates a cohesive random palette. Locked variables will remain unaffected.</li>
                     <li><b>With every step locked:</b> Randomize, Extract and the sliders for Hue, Chroma and Lightness are off, since they would change no step. Unlock one to use them.</li>
-                    <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps of everything in the four modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
+                    <li><b>Undo / Redo:</b> Full history support via the <b>Undo</b> and <b>Redo</b> buttons in the footer, or <b>Ctrl+Z</b> / <b>Ctrl+Y</b> (<b>Cmd</b> on macOS). The shortcuts don&rsquo;t fire while you&rsquo;re typing in a field. Typing, a wheel turn or a dragged gradient stop becomes one step once you pause, and Undo right away still undoes just that step. The history keeps the last 50 steps, also when you close Settings and come back, of everything in both modes: palette, accent colors, overrides, locks, CSS, Canvas FX, Manual Variable Overrides, Gradient Background and Surfaces. The Backgrounds tab isn&rsquo;t in it: Undo after <b>Reset Mode</b> or <b>Global Reset</b> leaves that tab reset and says so, and a picture the reset deleted can&rsquo;t come back.</li>
                     <li><b>JSON View:</b> Click the <b>{ } JSON</b> button in the header to view the current theme as formatted JSON in a modal. Includes a <b>Minify</b> switch, as in the CSS view, and a <b>Copy to Clipboard</b> button. If a snapshot is active, the output includes its metadata (name, version, author, description, etc.).</li>
                     <li><b>Clipboard Import (JSON):</b> Pressing <b>Ctrl+V</b> with theme JSON on your clipboard, while you aren&rsquo;t typing in a field, opens an import dialog. The tool auto-detects the theme structure, checks for duplicates, and warns about embedded Canvas FX scripts for security review before importing. <b>Import Without Applying</b> adds the theme to your gallery without switching to it. Canvas FX, CSS and gradient preset backups can be pasted the same way.</li>
                     <li><b>Modal Shortcuts:</b> <b>Escape</b> closes the designer&rsquo;s dialogs and <b>Enter</b> confirms the primary action. <b>Backspace</b> also cancels most confirmation dialogs when you aren&rsquo;t typing in a field. An open dialog, and the Documentation panel, holds the keyboard focus: <b>Tab</b> moves only between its own controls, and closing it puts the focus back on the button that opened it, or, after a delete, on the same button of the theme now in its place. <b>Escape</b> or a click outside a JSON editor you typed in asks before it drops your edits.</li>
@@ -12047,7 +12054,7 @@ self.onmessage = (e) =&gt; {
                 <details class="doc-sub-accordion">
                     <summary>Quick Presets <i data-icon="chevron"></i></summary>
                     <div class="doc-sub-inner">
-                        <p>The builder includes 12 ready-to-use gradient presets. An animated one, built-in or your own, moves on its card. Clicking a preset turns the gradient on and applies its colors, type and direction, sets its strength and the animation speed to 8 seconds, and for a mesh preset, places its own points and base color:</p>
+                        <p>The builder includes 12 ready-to-use gradient presets. They are dark. In Light, where the text is dark, a preset goes on in the same colors but pale, and its card shows it that way. Presets you saved stay as you saved them. An animated one, built-in or your own, moves on its card. Clicking a preset turns the gradient on and applies its colors, type and direction, sets its strength and the animation speed to 8 seconds, and for a mesh preset, places its own points and base color:</p>
                         <div class="doc-table-wrap">
                             <table class="doc-table">
                                 <thead>
@@ -14323,6 +14330,25 @@ const Color = (() => {
 
     // ── For the gradient ──
 
+    // [lightness, chroma, hue] of #rrggbb in OKLCH
+    function parseOklch(hex) {
+        const [r, g, b] = parse(hex).map((part) => part / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+        return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(x, y), (Math.atan2(y, x) * 180 / Math.PI + 360) % 360];
+    }
+
+    // The same colors, pale enough for the dark text of a light mode: each keeps
+    // its hue, and the darkest becomes the palest
+    function paled(colors) {
+        return colors.map((color) => {
+            const [l, c, h] = parseOklch(toHex(color));
+            return toHex(oklch(0.96 - 0.13 * Math.max(0, Math.min(1, (l - 0.15) / 0.6)), Math.min(0.075, c * 0.55), h));
+        });
+    }
+
     // Only hex has channels to read, so the browser mixes the others itself
     function withAlpha(color, alpha) {
         const text = Format.token(color, '#000000');
@@ -14347,7 +14373,7 @@ const Color = (() => {
 
     return {
         STEPS, RAMP, rampColor, endColor, generatedAccent,
-        parse, fullHex, toHex, resolve, withAlpha, darkest,
+        parse, fullHex, toHex, resolve, withAlpha, paled, darkest,
         luminance, relativeLuminance, contrast, verdict, lightness,
     };
 })();
@@ -15290,12 +15316,62 @@ const Theme = (() => {
     // themselves with the galleries. What nobody changed is the same object.
     const isStill = (then) => same([now.modes, now.backgrounds], [then.modes, then.backgrounds]);
 
-    // Opens the page on a theme. Undo can't go back behind it.
-    function open(theme) {
+    // Opens the page on a theme. Undo goes back behind it only with the steps of
+    // this tab's last designer, when that ended on this very theme. `clean` makes
+    // the modes of an older step ready, as those of `theme` are.
+    function open(theme, clean) {
         now = frozen(theme);
         steps.length = 0;
         at = -1;
-        addStep();
+        const kept = CONFIG.apply ? null : keptSteps(clean);
+        if (!kept) return addStep();
+        steps.push(...kept.steps);
+        at = kept.at;
+        steps[at] = { ...steps[at], modes: now.modes, refs: now.refs };
+        showSteps();
+    }
+
+    // ── Undo after Settings were closed ──
+    // That takes this page away without a word, so its steps are kept as they come,
+    // in this tab. Most steps have the same scripts and styles, and each long text
+    // is written once. When all are too much, the nearest ones stay.
+
+    const KEPT_AT_MOST = 1000000, LONG = 200;
+    let isKeeping = true, keeping = 0;
+
+    // The places that refs mean are those of these galleries
+    const galleries = () => JSON.stringify(['themes', 'canvas', 'css', 'gradients'].map((kind) => Library[kind].map(({ name }) => name)));
+
+    function keepSteps() {
+        clearTimeout(keeping);
+        if (CONFIG.apply || !isKeeping) return;
+        for (const near of [UNDO_STEPS, 20, 8, 3]) {
+            const first = Math.max(0, at - near), texts = new Map();
+            const place = (text) => { if (!texts.has(text)) texts.set(text, texts.size); return '\0' + texts.get(text); };
+            const kept = JSON.stringify({ steps: steps.slice(first, at + near + 1), at: at - first, galleries: galleries() }, (_, value) => typeof value === 'string' && value.length > LONG ? place(value) : value);
+            const text = JSON.stringify({ kept, texts: [...texts.keys()] });
+            if (text.length <= KEPT_AT_MOST && Shared.Stored.write('steps', text)) return;
+        }
+        Shared.Stored.drop('steps');
+    }
+
+    function keptSteps(clean) {
+        return Shared.harmless('steps nobody can read are none', () => {
+            const text = Shared.Stored.read('steps');
+            if (!text) return null;
+            const { kept, texts } = JSON.parse(text);
+            const { steps: all, at: place, galleries: then } = JSON.parse(kept, (_, value) => typeof value === 'string' && value[0] === '\0' ? texts[value.slice(1)] : value);
+            const isSame = then === galleries();
+            const read = all.map(({ modes, refs, note }) => frozen({ modes: clean(modes), refs: isSame ? { ...NO_REFS, ...refs } : NO_REFS, note: note ?? null }));
+            return Format.sameModes(read[place].modes, now.modes) ? { steps: read, at: place } : null;
+        }, null);
+    }
+
+    // After a reset there is nothing to go back to
+    function forgetSteps() {
+        isKeeping = false;
+        clearTimeout(keeping);
+        Shared.Stored.drop('steps');
     }
 
     // The one way to change a mode. `edit` gets a copy of the mode's data and
@@ -15403,6 +15479,8 @@ const Theme = (() => {
     }
 
     function showSteps() {
+        clearTimeout(keeping);
+        keeping = setTimeout(keepSteps, 500);
         const focused = document.activeElement;
         for (const [id, can] of [['undo-btn', at > 0], ['redo-btn', at < steps.length - 1]]) {
             const button = $(id);
@@ -15510,7 +15588,7 @@ const Theme = (() => {
     }
 
     return {
-        open, change, replace, letGo, type, finishEdits, note, setRef, moveRefs, show, stateText, isStill, NO_REFS,
+        open, keepSteps, forgetSteps, change, replace, letGo, type, finishEdits, note, setRef, moveRefs, show, stateText, isStill, NO_REFS,
         undo: () => go(-1, 'Undone'),
         redo: () => go(1, 'Redone'),
         repeatSave: () => save(Css.sections(now.modes)),
@@ -17163,6 +17241,7 @@ const Palette = (() => {
             if (isOff) row.dataset.tooltip = WHY_OFF;
             else delete row.dataset.tooltip;
         }
+        $('palette-off').style.display = isOff ? '' : 'none';
         $('steps-hint').textContent = isOff
             ? 'Every step is locked, so the sliders, Randomize and Extract are off. Unlock a step to use them.'
             : 'Click a color to change it. That locks the step, so it stays as it is when you move the sliders above.';
@@ -17389,6 +17468,12 @@ const Palette = (() => {
         Dialog.toast('Unlocked all variables');
     }
 
+    // The button goes with what it says, and the focus to what works now
+    function unlockHere() {
+        unlockAll();
+        $('sl-h').focus({ preventScroll: true });
+    }
+
     // The sliders go back too, so it asks as soon as one step is locked: the
     // palette would look half reset
     const lockedNow = () => steps.filter((step) => Theme.now.modes[Theme.shown].locks[step] === true);
@@ -17506,7 +17591,7 @@ const Palette = (() => {
         Controls.toggle('toggle-palette-enabled', 'paletteEnabled');
         Controls.toggle('toggle-accents-in-app', 'accentsInApp');
         Controls.actions({ 'copy-text': (text) => Controls.copy(text) });
-        for (const [id, run] of [['random-btn', randomize], ['lock-all-btn', lockAll], ['unlock-all-btn', unlockAll],
+        for (const [id, run] of [['random-btn', randomize], ['lock-all-btn', lockAll], ['unlock-all-btn', unlockAll], ['palette-off-unlock', unlockHere],
             ['reset-all-btn', resetAll], ['confirm-unlock-all-btn', gentler], ['confirm-reset-all-confirm-btn', resetLocked]]) $(id).addEventListener('click', run);
         $('extract-btn').addEventListener('click', () => { if (!refuses()) $('image-input').click(); });
         $('image-input').addEventListener('change', (event) => fromImage(event.target.files[0]));
@@ -18488,6 +18573,18 @@ const Gradient = (() => {
             : { preset: Library.gradients[which], ref: { type, index: Number(which) } };
     }
 
+    // The built-in ones are dark, and a light mode has dark text. There they have
+    // the same colors in pale. One that somebody saved stays as it was saved.
+    const pale = new Map();
+    function asShown(item, preset) {
+        if (Css.isDark(Theme.shown) || !item.startsWith('builtin')) return preset;
+        if (!pale.has(item)) {
+            const all = (list) => { const colors = Color.paled(list.map(({ color }) => color)); return list.map((one, i) => ({ ...one, color: colors[i] })); };
+            pale.set(item, { ...preset, ...(preset.meshPoints ? { meshPoints: all(preset.meshPoints), meshBgColor: Color.paled([preset.meshBgColor])[0] } : { stops: all(preset.stops) }) });
+        }
+        return pale.get(item);
+    }
+
     // How a preset looks on its card, at full strength, and moving if it is an
     // animated one. Kept, because every tick of any slider draws the gallery.
     const swatches = new WeakMap();
@@ -18505,7 +18602,7 @@ const Gradient = (() => {
     const cardMarkup = ({ item, preset: { name }, preset }, chosen) => html`
         <div class="gradient-preset-chip ${item === chosen ? 'active' : ''}" data-item="${item}" data-tooltip="${name}" style="position:relative;" role="group" aria-label="${name}">
             ${Gallery.applyButton('apply-gradient', `Apply ${name}`)}
-            <div class="gradient-preset-swatch" style="${swatchOf(preset)}"></div>
+            <div class="gradient-preset-swatch" style="${swatchOf(asShown(item, preset))}"></div>
             ${item.startsWith('custom') ? [Gallery.button('edit', 'rename-gradient', 'Rename preset'), Gallery.button('delete', 'delete-gradient', 'Delete preset')] : ''}
             <div class="gradient-preset-label">${name}</div>
             <div class="selected-check">✓</div>
@@ -18554,10 +18651,10 @@ const Gradient = (() => {
     }
 
     function apply(item) {
-        const { preset, ref } = entryOf(item);
+        const { preset, ref } = entryOf(item), isPaled = asShown(item, preset) !== preset;
         if (preset.type === 'mesh' && preset.meshPoints) selected = null;
-        Theme.change((data) => Format.copyFields(data, Format.fromPreset(preset), 'gradient'), { refs: { gradient: ref } });
-        Dialog.toast(`Loaded "${preset.name}" gradient`);
+        Theme.change((data) => Format.copyFields(data, Format.fromPreset(asShown(item, preset)), 'gradient'), { refs: { gradient: ref } });
+        Dialog.toast(`Loaded "${preset.name}" gradient${isPaled ? ', in pale colors for this mode' : ''}`);
     }
 
     // The mode's gradient as a preset. The points go along only when it is a mesh
@@ -21386,7 +21483,7 @@ const Transfer = (() => {
         const { galleries, about } = await everything();
         const counts = Object.entries(galleries).map(([kind, { length }], i) => html`${i ? ', ' : ''}<b>${length}</b> ${WAYS[kind].noun}${length === 1 ? '' : 's'}`);
         fill($('export-all-backups-desc'), counts.length
-            ? html`Download separate <b>.json</b> backup files for: ${counts}. ${about} Uploaded pictures and the settings of the Backgrounds tab aren’t included.`
+            ? html`Download separate <b>.json</b> backup files for: ${counts}. ${about} ${!CONFIG.personal && Schedule.count ? html`<b>Not included:</b> your ${some(Schedule.count, 'scheduled theme')}, uploaded pictures` : 'Not included: uploaded pictures'} and the settings of the Backgrounds tab.`
             : html`No data available to export yet: your galleries are empty, and you have no theme of your own.`);
         Dialog.show('export-all-backups-modal');
     }
@@ -23291,7 +23388,7 @@ const Schedule = (() => {
     // A theme was saved here. While a scheduled one is on, the bar says whether it still is
     const themeSaved = () => { if (plan.on) ask(); };
 
-    return { start, themeSaved };
+    return { start, themeSaved, get count() { return plan.entries.length; } };
 })();
 """
 
@@ -23329,6 +23426,52 @@ const OwnTheme = (() => {
     }
 
     return { show };
+})();
+"""
+
+
+OWN_COLORS_JS = r"""
+// Open WebUI has two colors of its own for each mode, in Preferences, and a theme's
+// palette gives way to them. Without a word a theme would look broken, so this says it.
+const OwnColors = (() => {
+    'use strict';
+    const { $, html, fill } = Dom;
+    const { Stored, harmless } = Shared;
+
+    const names = () => harmless('colors nobody can read are none', () => {
+        const colors = JSON.parse(Stored.read('own_colors') ?? '{}');
+        return Object.entries({ dark: 'Dark', light: 'Light' }).filter(([mode]) => colors[mode]?.bg).map(([, name]) => name);
+    }, []);
+
+    function show() {
+        const modes = names();
+        $('tdp-own-colors')?.remove();
+        if (!modes.length) return;
+        const bar = Object.assign(document.createElement('div'), { id: 'tdp-own-colors', className: 'tdp-tool-offer' });
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Colors set in Preferences');
+        fill(bar, html`<span>In this browser, ${modes.join(' and ')} ${modes.length > 1 ? 'have' : 'has'} a color of ${modes.length > 1 ? 'their' : 'its'} own under <b>Preferences &gt; Colors</b>. You see ${modes.length > 1 ? 'those' : 'that'} instead of a theme\u2019s palette.</span><button type="button" class="btn">Remove</button>`);
+        bar.querySelector('button').addEventListener('click', remove);
+        document.querySelector('.tabs').before(bar);
+    }
+
+    function remove() {
+        Stored.drop('own_colors');
+        // Open WebUI puts them on <html>, and takes them off when the mode changes
+        harmless('the page around the designer is another site\'s', () => {
+            const { style } = window.parent.document.documentElement;
+            for (const name of ['--app-bg', '--app-fg']) style.removeProperty(name);
+        });
+        show();
+        Dialog.toast('Removed. You see the theme\u2019s palette now');
+    }
+
+    function start() {
+        show();
+        window.addEventListener('storage', ({ key }) => { if (key === null || Stored.isKey('own_colors', key)) show(); });
+    }
+
+    return { start };
 })();
 """
 
@@ -23454,6 +23597,7 @@ const Reset = (() => {
         Theme.finishEdits();
         if ($('factory-backup-cb').checked && !await backsUp()) return;
         Saves.close();
+        Theme.forgetSteps();
         Stored.wipe();
         // A save or an upload that still waits would land after the reset and
         // put back what it took away
@@ -23803,7 +23947,9 @@ function startDesigner() {
     Tabs.start();
 
     Library.start();
-    Theme.open(opened(Saves.opensOn().theme));
+    Theme.open(opened(Saves.opensOn().theme), (modes) => opened(modes).modes);
+    window.addEventListener('blur', Theme.keepSteps);
+    window.addEventListener('pagehide', Theme.keepSteps);
     Saves.start();       // Draft, and what else holds a save, before the first repaint makes one
     Tabs.openMode();     // the first repaint
     Tabs.reopen();
@@ -23813,6 +23959,7 @@ function startDesigner() {
     ChatThemes.start();
     if (CONFIG.personal) Personal.start();
     relayPointer();
+    OwnColors.start();
     Others.start();
     if (!CONFIG.personal) {
         OwnTheme.show();  // which asks Others
@@ -23913,7 +24060,7 @@ DESIGNER_PARTS = (
     SCREEN_JS, PALETTE_JS, CODE_JS, SCRIPT_SETTINGS_JS, CANVAS_TAB_JS, CONSULTANT_JS,
     GRADIENT_JS, SURFACES_JS, BACKGROUNDS_JS,
     CANVAS_CONTEXT_JS, SEALED_JS, STILLS_JS, PARTS_JS, GALLERY_JS, JSON_EDITORS_JS, UPDATES_JS, COMMUNITY_JS,
-    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, SCHEDULE_JS, OWN_THEME_JS, RELEASE_JS,
+    TRANSFER_JS, SYNC_JS, DIFF_JS, CHAT_THEMES_JS, PERSONAL_JS, SCHEDULE_JS, OWN_THEME_JS, OWN_COLORS_JS, RELEASE_JS,
     RESET_JS, CODE_COLORS_JS, TABS_JS, START_JS,
 )
 
