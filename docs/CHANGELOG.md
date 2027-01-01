@@ -15,6 +15,9 @@ Fixed:
 
 - **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.
 - **The whole preview on Home fits on the screen,** sliders included.
+- **Home and the Gallery** show their animation much sooner when you switch between them.
+- **The box of the full-screen preview** stays on the screen when its button moves it to the next corner.
+- **Play a reply** is there for every theme and animation that reacts to the AI, and only for those.
 - **The Themes widget in the preview** marks the theme that is on as soon as you open the start page.
 - **Home is lighter on slow computers.** Animations out of sight hold still, and a computer that still can't keep up gets fewer pictures of them, then a still one.
 

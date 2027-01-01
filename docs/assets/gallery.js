@@ -783,7 +783,19 @@
   }
 
   // The most colorful of three by chance, and none of the last ones
+  // The next one is chosen and fetched ahead (Home does it too), so that it is there at once
   async function pickFeatured() {
+    const ahead = UI.aheadTheme(), item = ahead && catalog.themes.find((t) => t.file === ahead.file && t !== featured);
+    UI.aheadTheme(null);
+    return item || drawFeatured();
+  }
+  async function chooseAhead() {
+    const item = await drawFeatured();
+    if (item) UI.aheadTheme({ file: item.file, url: item.importUrl, card: item.modes.dark.card });
+    UI.fetchAhead();
+  }
+
+  async function drawFeatured() {
     let last = [];
     try { last = JSON.parse(localStorage.getItem(FEATURED)) || []; } catch (e) {}
     const list = catalog.themes.filter((t) => t.modes.dark && t.modes.dark.hasFX && t.modes.dark.card && !last.includes(t.file) && t !== featured);
@@ -823,6 +835,7 @@
     feature.classList.add('is-in');
     feature.setAttribute('aria-busy', 'false');
     if (from) UI.say(`Featured theme: ${UI.displayName(item)}`);
+    setTimeout(() => { if (turn === featureTurn) chooseAhead(); }, 1500);
   }
 
   $('feature-preview').innerHTML = ICONS.expand + 'Preview';

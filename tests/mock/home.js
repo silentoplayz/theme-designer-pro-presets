@@ -86,7 +86,7 @@ module.exports = {
     await p.locator('#grid .card [data-act="preview"]').first().click();
     await p.waitForSelector('#preview-overlay.open iframe');
     await check('Gallery', 'rose_pine');
-    t.is('its title', await p.textContent('#preview-title'), 'Hue 220, chroma 18, lightness 14');
+    await t.until('its title', async () => { const title = await p.textContent('#preview-title'); return title === 'Hue 220, chroma 18, lightness 14' || title; });
   },
   async 'every reload shows other animations, gradients, themes and colors, and what is shown leads where it says'(t) {
     const p = t.page, home = new URL('../', p.url()).href;

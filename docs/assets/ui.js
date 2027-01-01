@@ -424,6 +424,23 @@
       await new Promise((next) => setTimeout(next, wait));
     }
   }
+  // The theme the Gallery features next: read, or kept for the next visit, or with null forgotten
+  const AHEAD = 'tdp-gallery-next';
+  function aheadTheme(next) {
+    try {
+      if (next === undefined) return JSON.parse(localStorage.getItem(AHEAD));
+      if (next) localStorage.setItem(AHEAD, JSON.stringify(next));
+      else localStorage.removeItem(AHEAD);
+    } catch (e) {}
+    return null;
+  }
+  function fetchAhead() {
+    const next = aheadTheme();
+    if (!next || reducedMotion.matches || (navigator.connection && navigator.connection.saveData)) return;
+    if (!String(next.url).startsWith('https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/')) return;
+    fetchCached(next.url, true).catch(() => {});
+    new Image().src = ROOT + 'cards/' + next.card;
+  }
   // A preset of the catalog, which holds all of a gradient, so that one needs no request
   function fetchPreset(item, json) {
     return item.importUrl.includes('/gradients/') ? Promise.resolve({ ...item, animation: item.animated }) : fetchCached(item.importUrl, json);
@@ -954,7 +971,7 @@
   document.querySelectorAll('select.select').forEach(dressSelect);
 
   window.TDPUI = {
-    ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
+    aheadTheme, fetchAhead, ROOT, REPO, RAW, MODE_ORDER, ICONS, reducedMotion, canHover, supportsFx,
     esc, titleCase, displayName, sourceUrl, loadCatalog, copyText, showToast, say,
     presentModes, modeSwatch, miniHTML, setMiniMode, themeFeatures,
     lookStage, designerLists, designerPick, LOAD_FAILED,

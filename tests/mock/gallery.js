@@ -185,6 +185,32 @@ module.exports = {
     await p.waitForTimeout(1200);
     t.is('without the file', [await p.locator('.drawer-live.drawn').count(), await p.locator('.drawer-visual .mini').isVisible()], [0, true]);
   },
+  async 'the box goes from corner to corner by its button, never out of the window, and plays a reply only for what reacts to the AI'(t) {
+    const p = t.page;
+    await p.goto(new URL('../gallery/', p.url()).href);
+    const box = () => p.evaluate(() => { const r = document.querySelector('.preview-box').getBoundingClientRect(); return [r.top < innerHeight - r.bottom ? 'top' : 'bottom', r.left < innerWidth - r.right ? 'left' : 'right', Math.min(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom) >= 8].join(' '); });
+    for (const [width, height] of [[1280, 720], [2560, 1290]]) {
+      await p.setViewportSize({ width, height });
+      await show(t, 'themes', 'balloon_morning.json');
+      const seen = [];
+      for (let i = 0; i < 5; i++) { seen.push(await box()); await p.click('#preview-move-btn'); }
+      t.is(`its places at ${width}`, seen, ['bottom right true', 'top right true', 'top left true', 'bottom left true', 'bottom right true']);
+      await p.locator('#preview-title').dblclick();
+      t.is('after a double click', await box(), 'bottom right true');
+    }
+    const offers = () => p.evaluate(() => [!!document.querySelector('.preview-reply'), [...document.querySelectorAll('.preview-hint')].some((e) => e.textContent.startsWith('Move'))]);
+    t.is('Balloon Morning', (await offers())[0], true);
+    const scene = await t.mock();
+    await scene.evaluate(() => { window.__heard = []; addEventListener('message', (e) => { if (e.data && e.data.kind === 'play') window.__heard.push(e.data.detail.state); }); });
+    await p.click('.preview-reply');
+    await t.until('what the scene hears', async () => (await scene.evaluate(() => [...new Set(window.__heard)].join())).startsWith('waiting,thinking') || scene.evaluate(() => window.__heard.join()));
+    await show(t, 'themes', 'amethyst.json');
+    t.is('a theme that doesn\'t react', await offers(), [false, false]);
+    await show(t, 'canvasFx', 'word_rain.js');
+    t.is('Word Rain', (await offers())[0], true);
+    await show(t, 'canvasFx', 'deep_ocean.js');
+    t.is('an animation that doesn\'t react', await offers(), [false, false]);
+  },
   async 'the box can be dragged out of the way, stays inside the window and where it was put, and its controls still work'(t) {
     const p = t.page;
     await p.goto(new URL('../gallery/', p.url()).href);
@@ -506,8 +532,11 @@ module.exports = {
     await p.goto(new URL('../gallery/#gradients', p.url()).href);
     await here('the first');
     const { high } = await at();
+    // The next one is chosen and fetched ahead
+    const next = await p.waitForFunction(() => window.TDPUI.aheadTheme()).then((h) => h.jsonValue());
     await p.reload();
     await here('another on the next visit');
+    t.is('the one chosen ahead', await p.evaluate(async (file) => window.TDPUI.displayName((await window.TDPUI.loadCatalog()).themes.find((x) => x.file === file)).replace(/^ASCII | \(.*\)$/g, ''), next.file), seen.at(-1));
     await p.click('#feature-next');
     await here('another by the button');
     t.is('three of them, in the same space', [new Set(seen).size, (await at()).high], [3, high]);

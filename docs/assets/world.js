@@ -88,8 +88,9 @@
       it.frame.setAttribute('title', 'The animation behind this page');
       it.frame.setAttribute('aria-hidden', 'true');
       it.frame.addEventListener('load', () => pace(it), { once: true });
-      // Time for its first pictures, so that no empty page spreads
-      return new Promise((go) => { it.frame.addEventListener('load', () => setTimeout(go, 260), { once: true }); setTimeout(go, 1500); });
+      // Time for its first pictures, so that no empty page spreads. On a page just opened it is empty anyway
+      const first = now ? 260 : 60;
+      return new Promise((go) => { it.frame.addEventListener('load', () => setTimeout(go, first), { once: true }); setTimeout(go, 1500); });
     }
     // Out of sight it holds its picture, and on a slow computer it draws less often
     const pace = (it) => {
@@ -132,7 +133,7 @@
       if (!canShow() || presence === 0) { end(); return; }
       const wave = from && old
         ? layer.animate({ clipPath: [`circle(0px at ${from.x}px ${from.y}px)`, `circle(${Math.ceil(Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y)))}px at ${from.x}px ${from.y}px)`] }, { duration: 1100, easing: 'cubic-bezier(0.6, 0, 0.2, 1)' })
-        : layer.animate({ opacity: [0, 1] }, { duration: 1200, easing: 'ease-out' });
+        : layer.animate({ opacity: [0, 1] }, { duration: old ? 1200 : 400, easing: 'ease-out' });
       wave.finished.then(end, end);
     }
 

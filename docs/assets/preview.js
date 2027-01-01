@@ -983,7 +983,10 @@ ${inStyle(parts.css['theme-customCss'])}
   });
   // How often the page around it wants a picture of the animation (see paced() in engine.js)
   window.addEventListener('message', function (e) {
-    if (e.source !== parent || !e.data || e.data.__tdpPreview !== true || e.data.kind !== 'pace') return;
+    if (e.source !== parent || !e.data || e.data.__tdpPreview !== true) return;
+    // A made-up reply, from the button in the full-screen preview's box
+    if (e.data.kind === 'play' && toWorker && reacts) toWorker(Object.assign({ type: 'activity' }, e.data.detail));
+    if (e.data.kind !== 'pace') return;
     gap = Number(e.data.gap);
     document.documentElement.toggleAttribute('data-plain', !!e.data.plain);
     if (toWorker) toWorker({ type: 'pace', gap: gap });
@@ -3153,15 +3156,19 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
 
   // It can be dragged out of the way, and stays there until the page is left. A double click
   // brings it back to its corner
-  const moved = { x: 0, y: 0 }; // in pixels of the window
+  const moved = { x: 0, y: 0 }; // in pixels of the window, from the corner it is in
+  let corner = 0;
+  const CORNERS = ['', 'tr', 'tl', 'bl']; // lower right, and on against the clock: the stylesheet puts it there
   function putBox() {
-    box.style.translate = '';
+    box.style.inset = '';
     if (!moved.x && !moved.y) return;
     // Where it would go, kept inside the window. The box has a zoom of its own on large screens
     const at = box.getBoundingClientRect(), zoom = at.width / box.offsetWidth || 1, edge = 8;
     const within = (by, from, to, size) => Math.max(edge - from, Math.min(size - edge - to, by));
     const x = within(moved.x, at.left, at.right, innerWidth), y = within(moved.y, at.top, at.bottom, innerHeight);
-    box.style.translate = `${x / zoom}px ${y / zoom}px`;
+    // Held by the sides of its corner, so that it folds up toward them
+    const [top, left] = [CORNERS[corner][0] === 't', CORNERS[corner][1] === 'l'], px = (v) => `${v / zoom}px`;
+    box.style.inset = [top ? px(at.top + y) : 'auto', left ? 'auto' : px(innerWidth - at.right - x), top ? 'auto' : px(innerHeight - at.bottom - y), left ? px(at.left + x) : 'auto'].join(' ');
     return { x, y };
   }
   box.addEventListener('pointerdown', (e) => {
@@ -3188,17 +3195,16 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
   });
   box.addEventListener('dblclick', (e) => {
     if (e.target.closest('button, input, .preview-pills')) return;
-    Object.assign(moved, { x: 0, y: 0 });
-    putBox();
+    toCorner(0);
   });
   // The same without dragging: from corner to corner
-  let corner = 0;
-  if (moveBtn) moveBtn.addEventListener('click', () => {
-    corner = moved.x || moved.y ? (corner + 1) % 4 : 1;
-    const far = 1e5; // putBox() keeps it inside the window
-    Object.assign(moved, [{ x: 0, y: 0 }, { x: 0, y: -far }, { x: -far, y: -far }, { x: -far, y: 0 }][corner]);
+  function toCorner(n) {
+    corner = n;
+    box.dataset.corner = CORNERS[n];
+    Object.assign(moved, { x: 0, y: 0 });
     putBox();
-  });
+  }
+  if (moveBtn) moveBtn.addEventListener('click', () => toCorner((corner + 1) % 4));
   // Its size changes when it folds up, and with what the next preset has in it
   new ResizeObserver(() => { if (!box.classList.contains('dragging')) putBox(); }).observe(box);
   window.addEventListener('resize', putBox);
@@ -3418,6 +3424,32 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
     });
   }
 
+  // For an animation that reacts to the AI: a button that plays it a reply, and what else it answers to.
+  // Nothing for any other
+  function replyControls(tell, src) {
+    if (!reactsToAI(src)) return [];
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'btn btn-ghost btn-sm preview-reply';
+    play.textContent = 'Play a reply';
+    play.title = 'Shows the animation a made-up reply: waiting, thinking, writing and done';
+    let isPlaying = false;
+    play.addEventListener('click', async () => {
+      if (isPlaying) return;
+      isPlaying = true;
+      await playReply((detail) => {
+        tell(detail);
+        play.textContent = detail.state === 'idle' ? 'Play a reply' : `${detail.state[0].toUpperCase()}${detail.state.slice(1)}…`;
+      });
+      isPlaying = false;
+    });
+    if (!/['"`](mouse(move|down)|click|touchstart)['"`]/.test(src)) return [play];
+    const hint = document.createElement('span');
+    hint.className = 'preview-hint';
+    hint.textContent = 'Move, click, or touch to interact';
+    return [hint, play];
+  }
+
   async function previewCanvasFx(item, kept) {
     try {
       const src = await loadFor(item, false, { name: 'Canvas FX', loading: 'Loading script…' }, kept);
@@ -3426,29 +3458,7 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       const engine = startCanvasEngine(src, scene.el, setStatus);
       if (!engine) { reveal(scene); return; }
       scene.destroy = () => engine.destroy();
-      const hint = document.createElement('span');
-      hint.className = 'preview-hint';
-      hint.textContent = 'Move, click, or touch to interact';
-      const controls = [hint];
-
-      if (reactsToAI(src)) {
-        const play = document.createElement('button');
-        play.type = 'button';
-        play.className = 'btn btn-ghost btn-sm preview-reply';
-        play.textContent = 'Play a reply';
-        play.title = 'Shows the animation a made-up reply: waiting, thinking, writing and done';
-        let isPlaying = false;
-        play.addEventListener('click', async () => {
-          if (isPlaying) return;
-          isPlaying = true;
-          await playReply((detail) => {
-            engine.sendActivity(detail);
-            play.textContent = detail.state === 'idle' ? 'Play a reply' : `${detail.state[0].toUpperCase()}${detail.state.slice(1)}…`;
-          });
-          isPlaying = false;
-        });
-        controls.push(play);
-      }
+      const controls = replyControls((detail) => engine.sendActivity(detail), src);
 
       if (/(case|===)\s*['"]context['"]/.test(src)) {
         const wrap = document.createElement('label');
@@ -3520,12 +3530,18 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
           gradient: gLayers,
           surfaces: SURFACES.css(mode, modeKey),
         });
+        reply.replaceChildren(...replyControls((detail) => {
+          try { frame.contentWindow.postMessage({ __tdpPreview: true, kind: 'play', detail }, '*'); } catch (e) {}
+        }, hasCanvas ? mode.canvasScript : ''));
       };
+      const reply = document.createElement('div');
+      reply.className = 'preview-play';
 
       if (present.length > 1) {
         pills = pillGroup(present, first, renderMode);
         scene.controls.appendChild(pills);
       }
+      scene.controls.append(reply);
       addMockNote();
       renderMode(first);
     } catch (err) {

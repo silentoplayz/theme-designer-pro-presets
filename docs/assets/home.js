@@ -728,6 +728,7 @@
       const item = findItem('themes', worn) || findItem('themes', first);
       if (item && !UI.reducedMotion.matches) pickTheme(item, !!worn);
       else mount();
+      setTimeout(UI.fetchAhead, 2500);
     })
     .catch(() => {
       catalog = {};
