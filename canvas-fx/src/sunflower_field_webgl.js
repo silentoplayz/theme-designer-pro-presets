@@ -524,7 +524,7 @@ function start() {
 // The brush and the running picture share these, so they change places for a slice
 function swap() { const j = job; [W, K, pal, perch, n, j.W, j.K, j.pal, j.perch, j.n] = [j.W, j.K, j.pal, j.perch, j.n, W, K, pal, perch, n]; }
 function work() {
-	const until = performance.now() + SLICE;
+	const until = performance.now() + (ready ? SLICE : 40);
 	let s, j = job;
 	swap(); seed = j.seed; F = SF; U = SU;
 	do s = j.it.next(); while (!s.done && !s.value && performance.now() < until);

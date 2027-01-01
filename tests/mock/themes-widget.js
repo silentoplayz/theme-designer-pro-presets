@@ -70,9 +70,9 @@ module.exports = {
   async 'its page has all of them, finds by words, puts one on and names the author'(t) {
     let frame = await home(t);
     await frame.click('[data-id="themes"] [data-all]');
-    const shown = () => frame.locator('.tg-grid .tg-card:visible').count(), it = t.contents.functions.find((one) => one.id === 'theme_gallery');
+    const shown = () => frame.locator('.tg-grid .tg-card:visible').count();
     t.is('all', await shown(), catalog.themes.length);
-    t.is('the credit', (await frame.innerText('.page-view .tg')).includes(`Theme Gallery by zmnatz, MIT License: ${it.home}`), true);
+    t.is('the credit', (await frame.innerText('.page-view .tg')).includes('Made after Theme Gallery by zmnatz.'), true);
     await frame.fill('[aria-label="Search themes"]', 'no such theme');
     t.is('nothing', [await shown(), await frame.isVisible('[data-none]')], [0, true]);
     await frame.fill('[aria-label="Search themes"]', 'koi pond');
@@ -83,26 +83,26 @@ module.exports = {
     t.is('the search in a new mode', await frame.inputValue('[aria-label="Search themes"]'), 'koi pond');
   },
 
-  async 'without its function there is no widget and no page, and without Theme Designer Pro it says why'(t) {
+  async 'without Theme Designer Pro or one of the valves it needs there is no widget and no page'(t) {
     let frame = await home(t);
     await frame.click('[data-id="themes"] [data-all]');
-    const flip = async (id) => { await frame.evaluate(() => window.__tdpDialogs.settings('a:Functions')); await frame.click(`.fn-page [data-do="switch:${id}"]`); await frame.evaluate(() => window.__tdpDialogs.closeModal()); };
-    await flip('theme_gallery');
-    t.is('off', [await frame.locator('[data-id="themes"]').count(), await frame.locator('.page-tab').count()], [0, 0]);
-    await flip('theme_gallery');
+    const count = () => frame.locator('[data-id="themes"]').count(), id = 'theme_designer_pro';
+    const flip = async () => { await frame.evaluate(() => window.__tdpDialogs.settings('a:Functions')); await frame.click(`.fn-page [data-do="switch:${id}"]`); await frame.evaluate(() => window.__tdpDialogs.closeModal()); };
+    await flip();
+    t.is('off', [await count(), await frame.locator('.page-tab').count()], [0, 0]);
+    await flip();
     await frame.waitForSelector('[data-id="themes"] .tg-card');
     await frame.evaluate(() => window.__tdpDialogs.settings('a:Functions'));
-    await frame.click('.fn-page [data-do="valves:theme_gallery"]');
-    await frame.click('[data-do="own:INSTALL_ARTIFACTS"]');
-    if (await frame.getAttribute('[data-do="flip:INSTALL_ARTIFACTS"]', 'aria-checked') === 'true') await frame.click('[data-do="flip:INSTALL_ARTIFACTS"]');
-    await frame.click('[data-do="keepValves"]');
-    t.is('without its artifacts', await frame.locator('[data-id="themes"]').count(), 0);
-    await frame.click('[data-do="own:INSTALL_ARTIFACTS"]');
-    await frame.click('[data-do="keepValves"]');
-    await frame.locator('.fn-valves [data-do="close"]').click();
-    await flip('theme_designer_pro');
-    await frame.click('[data-id="themes"] [data-theme="amethyst.json"]');
-    t.is('why not', [await said(frame), await worn(frame)], ['Theme Designer Pro is off.', '']);
+    await frame.click(`.fn-page [data-do="valves:${id}"]`);
+    for (const key of ['show_themes_widget', 'allow_personal_themes', 'enable_community_themes']) {
+      await frame.click(`[data-do="own:${key}"]`);
+      if (await frame.getAttribute(`[data-do="flip:${key}"]`, 'aria-checked') === 'true') await frame.click(`[data-do="flip:${key}"]`);
+      await frame.click('[data-do="keepValves"]');
+      t.is('without ' + key, await count(), 0);
+      await frame.click(`[data-do="own:${key}"]`);
+      await frame.click('[data-do="keepValves"]');
+      t.is('and with it', await count(), 1);
+    }
   },
 
   async 'without pictures the cards are drawn in the colors of the themes, and one that does not load says so'(t) {

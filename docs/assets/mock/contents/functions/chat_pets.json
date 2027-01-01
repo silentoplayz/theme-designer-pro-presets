@@ -1,0 +1,52 @@
+{
+  "title": "Chat Pets",
+  "version": "1.3.1",
+  "description": "A pixel-art companion for your Open WebUI chats. Choose from eighteen original characters and Mini in a numbered gallery. Companions include Pip, Ember, Sprig, Miso, Mochi, Nori, Pebble, Button, Nimbus, Poppy, Biscuit, Lily, Honey, Coral, Nova, Inky, Fig, and Bandit. Use the page numbers below the gallery; reopening Settings shows the page containing your selection. Imported pets appear on additional pages. Each built-in pet is original artwork included in the function, with no external image requests.",
+  "home": "https://openwebui.com/posts/chat_pets_231903fd",
+  "source": "https://api.openwebui.com/api/v1/posts/231903fd-7dc7-4d01-b24d-f2458e4dceb7",
+  "valves": [
+    {
+      "key": "enabled_by_default",
+      "title": "Enabled By Default",
+      "type": "bool",
+      "default": true,
+      "about": "Show a pet for users who have not chosen their own preference."
+    },
+    {
+      "key": "allow_custom_pets",
+      "title": "Allow Custom Pets",
+      "type": "bool",
+      "default": true,
+      "about": "Allow users to import local PNG pixel pets and sprite strips."
+    },
+    {
+      "key": "max_custom_pets",
+      "title": "Max Custom Pets",
+      "type": "int",
+      "default": 12,
+      "about": "Maximum custom pets per account (1–24). Lowering this only blocks new imports; existing pets stay saved and usable."
+    },
+    {
+      "key": "live_activity",
+      "title": "Live Activity",
+      "type": "bool",
+      "default": true,
+      "about": "Show each step the model takes, such as a web search, a tool call or reasoning, on the pet, and explain errors in plain words."
+    },
+    {
+      "key": "notices",
+      "title": "Notices",
+      "type": "bool",
+      "default": true,
+      "about": "Tell users when an automation starts, finishes or fails, a calendar reminder fires, or a reply finishes in another chat. Finished and failed automations and reminders also stay in the activity tray."
+    },
+    {
+      "key": "keep_read_inbox_items",
+      "title": "Keep Read Inbox Items",
+      "type": "bool",
+      "default": true,
+      "about": "Keep Open WebUI inbox items in the activity tray after they're read, with a gray dot. Turn off to remove them from the tray once read. They stay in Open WebUI's own inbox either way."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

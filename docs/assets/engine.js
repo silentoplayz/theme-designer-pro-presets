@@ -224,9 +224,10 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
 
   // Put before a script, it sets how often the script draws. A message { type: 'pace', gap } has the
   // milliseconds from one picture to the next: 0 draws every one, and -1 keeps the last. Then new colors
-  // or another size still draw for a moment. On one line, so that an error keeps its line number
+  // or another size still draw for a moment. With tell in its first message it says when the scene is there:
+  // something is drawn, and no more of the canvas fills up (a picture may be left out). On one line, so that an error keeps its line number
   const paced = (source) => `(${function () {
-    var frame = self.requestAnimationFrame.bind(self), runs = new Map(), id = 0, asked = false, gap = 0, last = 0, until = 0;
+    var frame = self.requestAnimationFrame.bind(self), runs = new Map(), id = 0, asked = false, gap = 0, last = 0, until = 0, canvas = null, small = null, filled = 0, same = 0;
     var ask = function () { if (!asked && runs.size && (gap >= 0 || performance.now() < until)) { asked = true; frame(tick); } };
     var tick = function (t) {
       asked = false;
@@ -235,11 +236,26 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
       var now = Array.from(runs.values());
       runs.clear();
       try { now.forEach(function (run) { run(t); }); } finally { ask(); }
+      if (canvas) look();
+    };
+    var look = function () {
+      var full = 0;
+      try {
+        small = small || new OffscreenCanvas(32, 20).getContext('2d', { willReadFrequently: true });
+        small.clearRect(0, 0, 32, 20);
+        small.drawImage(canvas, 0, 0, 32, 20);
+        for (var d = small.getImageData(0, 0, 32, 20).data, i = 3; i < d.length; i += 4) if (d[i] > 8) full++;
+      } catch (e) { same = 9; }
+      if (!full && same < 9) return;
+      same = same > 8 || full <= filled * 1.03 ? same + 1 : 0;
+      filled = full;
+      if (same > 1) { canvas = small = null; self.postMessage({ tdpDrawn: true }); }
     };
     self.requestAnimationFrame = function (run) { runs.set(++id, run); ask(); return id; };
     self.cancelAnimationFrame = function (which) { runs.delete(which); };
     self.addEventListener('message', function (e) {
       var d = e.data || {};
+      if (d.type === 'init' && d.tell) canvas = d.canvas;
       if (d.type === 'pace') { gap = d.gap; e.stopImmediatePropagation(); } else if (/^(init|theme|resize|layout)$/.test(d.type)) until = performance.now() + (d.type === 'init' ? 1500 : 400);
       ask();
     });
@@ -337,10 +353,11 @@ ${ACCENTED.map(([places, declarations], i) => `${(i ? [...places, ...(HERE[i] ||
     if (!innerWidth || !innerHeight) { requestAnimationFrame(start); return; }
     try { worker = new Worker(URL.createObjectURL(new Blob([JSON.parse(document.getElementById('src').textContent)], { type: 'application/javascript' }))); }
     catch (e) { say('Could not start the animation worker: ' + e.message); return; }
+    worker.onmessage = function (e) { if (e.data && e.data.tdpDrawn) parent.postMessage({ __tdpEngine: true, drawn: true }, '*'); };
     worker.onerror = function (e) { say('Script error: ' + (e.message || 'the animation failed to run.')); };
     canvas.width = innerWidth; canvas.height = innerHeight;
     var off = canvas.transferControlToOffscreen();
-    post({ type: 'init', canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: (scene && scene.column) || theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
+    post({ type: 'init', tell: !!(scene && scene.tell), canvas: off, width: innerWidth, height: innerHeight, env: { authToken: '', baseUrl: '', locale: navigator.language, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }, theme: theme, column: (scene && scene.column) || theme && { x: scene.middle ? innerWidth / 2 : -300, width: scene.middle ? -110 : 0, left: 0, right: innerWidth } }, [off]);
     if (theme) post({ type: 'context', messages: 24, chars: 240000, estimatedTokens: 60000 });
     // On a card one reply follows the other: it writes, rests and thinks
     if (theme && ${reactsToAI(scriptText)}) (function reply(at) {

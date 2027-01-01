@@ -458,7 +458,7 @@ function work_() {
 	const shown = keep();
 	if (made) use(made); else { ({ w, h, dpr } = goal); night = dark; }
 	const t = now_(); let end = false;
-	while (!end && now_() - t < 9) end = making.next().done;
+	while (!end && now_() - t < (ready ? 9 : 50)) end = making.next().done;
 	made = keep();
 	if (!end) { use(shown); return; }
 	// Complete: the old picture fades away over the new one

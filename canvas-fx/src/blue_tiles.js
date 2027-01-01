@@ -690,7 +690,7 @@ function frame(now) {
 	requestAnimationFrame(frame);
 	if (job) {
 		const from = performance.now();
-		while (job && performance.now() - from < 10) if (DBG(job).done) { job = null; ready = true; fade = 1; calm(); lastTick = floor(time * PICTURES); }
+		while (job && performance.now() - from < (old ? 10 : 50)) if (DBG(job).done) { job = null; ready = true; fade = 1; calm(); lastTick = floor(time * PICTURES); }
 		if (old && !ready) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(old, 0, 0, canvas.width, canvas.height); }
 		last = now;
 		return;

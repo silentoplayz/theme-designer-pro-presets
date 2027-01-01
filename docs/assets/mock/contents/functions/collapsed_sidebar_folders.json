@@ -1,0 +1,17 @@
+{
+  "title": "Collapsed Sidebar Folders",
+  "version": "1.0.11",
+  "description": "Shows your chat folders, and the folders shared with you, as icons in the collapsed chat sidebar, each with its emoji when it has one and a dot when it holds unread chats. Click a folder to open its page; point at it for a card with its subfolders and chats, where you can rename a folder with a double-click, change its icon, open its Edit dialog or its folder menu, and preview a chat. Drag a folder or chat into the message box to add it as a reference, or onto a folder to move it there. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/collapsed_sidebar_folders_3199d6bd",
+  "source": "https://api.openwebui.com/api/v1/posts/3199d6bd-de32-4919-9643-1f88c4da6343",
+  "valves": [
+    {
+      "key": "show_shared_folders",
+      "title": "Show Shared Folders",
+      "type": "bool",
+      "default": true,
+      "about": "Also show the folders other people have shared with each user, after their own folders."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

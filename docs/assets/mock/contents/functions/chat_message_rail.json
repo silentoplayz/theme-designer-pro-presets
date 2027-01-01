@@ -1,0 +1,17 @@
+{
+  "title": "Chat Message Rail",
+  "version": "1.1.2",
+  "description": "A compact message-history rail beside scrollable saved chats, with a per-user switch under Settings > Interface. Preview prompts, formatted response excerpts, and output labels, then jump to the original message.",
+  "home": "https://openwebui.com/posts/chat_message_rail_117160cf",
+  "source": "https://api.openwebui.com/api/v1/posts/117160cf-0b23-4513-9f49-9ebdf2dec19c",
+  "valves": [
+    {
+      "key": "default_on",
+      "title": "Default On",
+      "type": "bool",
+      "default": true,
+      "about": "Show the Chat Message Rail for people who have not changed its Interface setting themselves."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Message Loading Indicator",
+  "version": "1.1.4",
+  "description": "Adds a Message Loading Indicator setting under Settings > Interface, so each user picks how a reply shows it is loading: Open WebUI's default, the blinking cursor, the pulsing dot, the legacy loading bars, a terminal block cursor, typing dots, an equalizer, a spinner, or shimmering skeleton lines. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/message_loading_indicator_4fdc6152",
+  "source": "https://api.openwebui.com/api/v1/posts/4fdc6152-552f-4c98-9fe3-bdbbad4b395b",
+  "valves": [
+    {
+      "key": "default_style",
+      "title": "Default Style",
+      "type": "str",
+      "default": "default",
+      "about": "What Default means for users who have not picked a style. 'default' keeps Open WebUI's own indicator, 'cursor' is the blinking cursor, 'dot' the pulsing dot, 'bars' the legacy loading bars, 'block' a terminal block cursor, 'typing' three bouncing dots, 'wave' an equalizer, 'spinner' a spinning ring, and 'shimmer' shimmering skeleton lines.",
+      "input": {
+        "type": "select",
+        "options": [
+          "default",
+          "cursor",
+          "dot",
+          "bars",
+          "block",
+          "typing",
+          "wave",
+          "spinner",
+          "shimmer"
+        ]
+      }
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

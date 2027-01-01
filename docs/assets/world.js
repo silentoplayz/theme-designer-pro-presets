@@ -84,13 +84,19 @@
       const { look, layer } = it;
       if (it.frame) { pace(it); return Promise.resolve(); }
       if (!look.script || !E.supportsFx) return Promise.resolve();
-      it.frame = E.mountEngineFrame(layer, look.script, { strength: 1, theme: themeOf(look), column: column() });
+      it.frame = E.mountEngineFrame(layer, look.script, { strength: 1, theme: themeOf(look), column: column(), tell: true });
       it.frame.setAttribute('title', 'The animation behind this page');
       it.frame.setAttribute('aria-hidden', 'true');
       it.frame.addEventListener('load', () => pace(it), { once: true });
-      // Time for its first pictures, so that no empty page spreads. On a page just opened it is empty anyway
-      const first = now ? 260 : 60;
-      return new Promise((go) => { it.frame.addEventListener('load', () => setTimeout(go, first), { once: true }); setTimeout(go, 1500); });
+      // It spreads once it is drawn, however long that takes: a big scene paints for a second or two
+      if (/webgl/i.test(look.script) && !UI.hasWebGL) return Promise.resolve();
+      const frame = it.frame;
+      return new Promise((go) => {
+        const done = () => { window.removeEventListener('message', heard); clearTimeout(end); go(); };
+        const heard = (e) => { if (e.source === frame.contentWindow && e.data && e.data.__tdpEngine === true && (e.data.drawn || e.data.error)) done(); };
+        const end = setTimeout(done, 6000);
+        window.addEventListener('message', heard);
+      });
     }
     // Out of sight it holds its picture, and on a slow computer it draws less often
     const pace = (it) => {

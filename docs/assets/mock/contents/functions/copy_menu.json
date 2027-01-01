@@ -1,0 +1,17 @@
+{
+  "title": "Copy Menu",
+  "version": "1.0.4",
+  "description": "Turns the Copy button under each reply into a menu like the Regenerate menu, so a reply can be copied as Markdown, as Open WebUI copies it by default, or as Rich Text that pastes into documents and emails with its headings, lists, tables and links in place. Each person can turn the menu off with the Copy Menu setting under Settings > Interface. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/copy_menu_0e169f2d",
+  "source": "https://api.openwebui.com/api/v1/posts/0e169f2d-8181-428f-9cbb-e19623b244c2",
+  "valves": [
+    {
+      "key": "default_on",
+      "title": "Default On",
+      "type": "bool",
+      "default": true,
+      "about": "Show the Copy menu for people who have not changed the Copy Menu setting themselves."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

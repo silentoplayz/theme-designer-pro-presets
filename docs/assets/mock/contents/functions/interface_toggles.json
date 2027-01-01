@@ -1,0 +1,104 @@
+{
+  "title": "Interface Toggles",
+  "version": "1.2.3",
+  "description": "Adds ten settings under Settings > Interface (Preferences on the new Settings page): Folder Chat Layout, Green Switches, Sidebar Hotkey Hints and Message Timestamps (on hover, always, or hidden), Stack Notifications, Enter to Confirm, Assistant Message Bubbles, Show Tool Call Output, Status Line Position (above or below the reply), and Hide Merge Responses. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/interface_toggles_91fec76f",
+  "source": "https://api.openwebui.com/api/v1/posts/91fec76f-1326-4e81-a2a9-a3f332f8b68c",
+  "valves": [
+    {
+      "key": "default_stack_notifications",
+      "title": "Default Stack Notifications",
+      "type": "bool",
+      "default": true,
+      "about": "Stack notifications for people who have not changed the setting themselves. Open WebUI stacks them by default."
+    },
+    {
+      "key": "default_assistant_bubbles",
+      "title": "Default Assistant Bubbles",
+      "type": "bool",
+      "default": false,
+      "about": "Show model replies in bubbles for people who have not changed the setting themselves."
+    },
+    {
+      "key": "default_hotkey_hints",
+      "title": "Default Hotkey Hints",
+      "type": "str",
+      "default": "hover",
+      "about": "When the keyboard shortcut shows beside New Chat and Search in the sidebar for people who have not changed the setting themselves: 'hover' (Open WebUI's default), 'always', or 'hidden'.",
+      "input": {
+        "type": "select",
+        "options": [
+          "hover",
+          "always",
+          "hidden"
+        ]
+      }
+    },
+    {
+      "key": "default_green_switches",
+      "title": "Default Green Switches",
+      "type": "bool",
+      "default": false,
+      "about": "Show switches that are turned on in green for people who have not changed the setting themselves, as Open WebUI did before v0.11.0."
+    },
+    {
+      "key": "default_status_position",
+      "title": "Default Status Position",
+      "type": "str",
+      "default": "above",
+      "about": "Where a reply's status line sits for people who have not changed the setting themselves: 'above' the reply (Open WebUI's default), below it once the reply is 'done', or always 'below' it.",
+      "input": {
+        "type": "select",
+        "options": [
+          "above",
+          "done",
+          "below"
+        ]
+      }
+    },
+    {
+      "key": "default_enter_to_confirm",
+      "title": "Default Enter To Confirm",
+      "type": "bool",
+      "default": false,
+      "about": "Start confirmation dialogs on their Confirm button, so Enter confirms, for people who have not changed the setting themselves. Open WebUI starts them on Cancel."
+    },
+    {
+      "key": "default_show_tool_call_output",
+      "title": "Default Show Tool Call Output",
+      "type": "bool",
+      "default": true,
+      "about": "Show the Output section of an expanded tool call for people who have not changed the setting themselves. Open WebUI shows it."
+    },
+    {
+      "key": "default_hide_merge_responses",
+      "title": "Default Hide Merge Responses",
+      "type": "bool",
+      "default": false,
+      "about": "Hide the Merge Responses button under a reply from several models for people who have not changed the setting themselves. Open WebUI shows it."
+    },
+    {
+      "key": "default_folder_chat_layout",
+      "title": "Default Folder Chat Layout",
+      "type": "bool",
+      "default": false,
+      "about": "Show folder pages in the chat layout, with the message box at the bottom, for people who have not changed the setting themselves. Open WebUI centers the message box on folder pages."
+    },
+    {
+      "key": "default_timestamps",
+      "title": "Default Timestamps",
+      "type": "str",
+      "default": "hover",
+      "about": "When message timestamps show for people who have not changed the setting themselves: 'hover' (Open WebUI's default), 'always', or 'hidden'.",
+      "input": {
+        "type": "select",
+        "options": [
+          "hover",
+          "always",
+          "hidden"
+        ]
+      }
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

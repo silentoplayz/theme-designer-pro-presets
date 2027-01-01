@@ -3914,75 +3914,587 @@ window.TDPMock.contents = {
    "source": "event-function/theme_designer_pro_event.py"
   },
   {
-   "id": "theme_gallery",
-   "name": "Theme Gallery",
+   "id": "chat_pets",
+   "name": "Chat Pets",
    "owner": "You",
-   "minutes": 38880,
-   "about": "A Home widget with the themes of Theme Designer Pro, read from its repository. A click sets your own personal theme. Needs the Theme Designer Pro function.",
-   "version": "0.1.0",
+   "minutes": 44640,
+   "about": "A pixel-art companion for your Open WebUI chats. Choose from eighteen original characters and Mini in a numbered gallery. Companions include Pip, Ember, Sprig, Miso, Mochi, Nori, Pebble, Button, Nimbus, Poppy, Biscuit, Lily, Honey, Coral, Nova, Inky, Fig, and Bandit. Use the page numbers below the gallery; reopening Settings shows the page containing your selection. Imported pets appear on additional pages. Each built-in pet is original artwork included in the function, with no external image requests.",
+   "version": "1.3.1",
    "valves": [
     {
-     "key": "SOURCE_URL",
-     "title": "Source Url",
-     "type": "str",
-     "default": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets",
-     "about": "Where the themes' repository serves its raw files, without the ref."
-    },
-    {
-     "key": "SOURCE_REF",
-     "title": "Source Ref",
-     "type": "str",
-     "default": "22f33974fb7da613f5607f6f122d134c831e3909",
-     "about": "Commit, tag or branch to read the themes from. A theme can hold a script that runs in the page, so a commit you reviewed is the safe choice; main follows the repository."
-    },
-    {
-     "key": "SOURCE_DIR",
-     "title": "Source Dir",
-     "type": "str",
-     "default": "",
-     "about": "A folder on the server to read the themes from, in place of the repository. It has the repository's layout: docs/catalog.json and themes/. Empty: read the repository."
-    },
-    {
-     "key": "DESIGNER_URL",
-     "title": "Designer Url",
-     "type": "str",
-     "default": "/api/v1/theme-designer",
-     "about": "Theme Designer Pro's Designer Url valve, the same value."
-    },
-    {
-     "key": "INSTALL_ARTIFACTS",
-     "title": "Install Artifacts",
+     "key": "enabled_by_default",
+     "title": "Enabled By Default",
      "type": "bool",
      "default": true,
-     "about": "Install this plugin's artifacts. Off removes them, leaving the rest."
+     "about": "Show a pet for users who have not chosen their own preference."
     },
     {
-     "key": "ACCESS_GROUPS",
-     "title": "Access Groups",
-     "type": "str",
-     "default": "",
-     "about": "Group names that get read access to each item, on top of its access: a comma-separated list, or JSON {\"<item id or *>\": [\"group\"]}."
-    },
-    {
-     "key": "SHARE_WITH_ADMINS",
-     "title": "Share With Admins",
+     "key": "allow_custom_pets",
+     "title": "Allow Custom Pets",
      "type": "bool",
-     "default": false,
-     "about": "Give each admin user read access to every item that is not public (Open-WebUI has no admin group). Checked at each sync."
+     "default": true,
+     "about": "Allow users to import local PNG pixel pets and sprite strips."
     },
     {
-     "key": "SYNC_INTERVAL_MINUTES",
-     "title": "Sync Interval Minutes",
+     "key": "max_custom_pets",
+     "title": "Max Custom Pets",
      "type": "int",
-     "default": 360,
-     "about": "Also re-sync this often, on one worker, so changes are picked up without a restart. 0 syncs only at startup, on enable and when valves change."
+     "default": 12,
+     "about": "Maximum custom pets per account (1–24). Lowering this only blocks new imports; existing pets stay saved and usable."
+    },
+    {
+     "key": "live_activity",
+     "title": "Live Activity",
+     "type": "bool",
+     "default": true,
+     "about": "Show each step the model takes, such as a web search, a tool call or reasoning, on the pet, and explain errors in plain words."
+    },
+    {
+     "key": "notices",
+     "title": "Notices",
+     "type": "bool",
+     "default": true,
+     "about": "Tell users when an automation starts, finishes or fails, a calendar reminder fires, or a reply finishes in another chat. Finished and failed automations and reminders also stay in the activity tray."
+    },
+    {
+     "key": "keep_read_inbox_items",
+     "title": "Keep Read Inbox Items",
+     "type": "bool",
+     "default": true,
+     "about": "Keep Open WebUI inbox items in the activity tray after they're read, with a gray dot. Turn off to remove them from the tray once read. They stay in Open WebUI's own inbox either way."
     }
    ],
    "type": "event",
-   "author": "zmnatz",
-   "license": "MIT",
-   "home": "https://github.com/zmnatz/open-webui-plugin-protocol",
-   "source": "https://zmnatz.github.io/open-webui-plugin-protocol/examples/downloads/theme_gallery.py"
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/chat_pets_231903fd",
+   "source": "https://api.openwebui.com/api/v1/posts/231903fd-7dc7-4d01-b24d-f2458e4dceb7"
+  },
+  {
+   "id": "message_reactions",
+   "name": "Message Reactions",
+   "owner": "You",
+   "minutes": 47520,
+   "about": "React to a model's replies with any emoji from Open WebUI's emoji picker, the way you react to messages in Channels, and see the model's reactions to your messages. Reactions are saved with the chat. Pair it with the Message Reactions Filter, which lets the model react at the start of its reply, with no extra request, and tells it which reactions are on the conversation. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.0.5",
+   "valves": [
+    {
+     "key": "model_ids",
+     "title": "Model Ids",
+     "type": "str",
+     "default": "",
+     "about": "Comma-separated model IDs that react to messages. Empty means every model."
+    },
+    {
+     "key": "reaction_call",
+     "title": "Reaction Call",
+     "type": "bool",
+     "default": false,
+     "about": "Asks for the model's reaction in a separate request when you send a message, instead of at the start of its reply through the Message Reactions Filter. For models that ignore the reaction tag. Each message then costs one extra request, and on a local model it slows the reply, since the extra request replaces the conversation the model has cached."
+    },
+    {
+     "key": "use_chat_model",
+     "title": "Use Chat Model",
+     "type": "bool",
+     "default": false,
+     "about": "With Reaction Call on, has the chat's own model answer the request. Off uses the task model set under Admin Settings > Interface, as title generation does."
+    },
+    {
+     "key": "reaction_prompt",
+     "title": "Reaction Prompt",
+     "type": "str",
+     "default": "You are {{MODEL_NAME}}, texting with {{USER_NAME}}. Before you reply, you can tap one emoji reaction on their latest message, the way a close friend does in a messaging app.\n\nReact when their message carries something a friend would acknowledge, and match the feeling exactly:\n- good news or an achievement: 🎉 🥳 🙌\n- a joke or something funny: 😂 🤣\n- sadness, loss or a hard day: 😢 🫂 💔\n- thanks or kind words for you: ❤️ 🙏 🥰\n- something surprising: 😮 🤯\n- excitement about plans: 🔥 🤩\n- agreement or a settled plan: 👍 💯\n\nDon't react to plain questions, requests, instructions, code or small talk with nothing to acknowledge. Read the conversation for context: sarcasm, a joke or \"jk\" changes what fits, and never laugh at bad news.\n\nRecent conversation:\n{{CONVERSATION}}\n\nTheir latest message:\n{{MESSAGE}}\n\nAnswer with one emoji and nothing else, or the single word none. No words, punctuation or explanation.\n\nExamples:\n\"I passed my driving test!\" -> 🎉\n\"My grandma is in the hospital.\" -> 🫂\n\"Can you convert 5 miles to kilometers?\" -> none\n\"lol my cat just knocked my coffee onto my keyboard\" -> 😂\n\"Thanks, that fixed it!\" -> 🙏",
+     "about": "With Reaction Call on, what the model is asked. {{MODEL_NAME}}, {{USER_NAME}}, {{CONVERSATION}} and {{MESSAGE}} are filled in. It must answer with one emoji or none."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/message_reactions_19c9099a",
+   "source": "https://api.openwebui.com/api/v1/posts/19c9099a-013e-4878-bf65-c8802f1f2664"
+  },
+  {
+   "id": "collapsed_sidebar_folders",
+   "name": "Collapsed Sidebar Folders",
+   "owner": "You",
+   "minutes": 48960,
+   "about": "Shows your chat folders, and the folders shared with you, as icons in the collapsed chat sidebar, each with its emoji when it has one and a dot when it holds unread chats. Click a folder to open its page; point at it for a card with its subfolders and chats, where you can rename a folder with a double-click, change its icon, open its Edit dialog or its folder menu, and preview a chat. Drag a folder or chat into the message box to add it as a reference, or onto a folder to move it there. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.0.11",
+   "valves": [
+    {
+     "key": "show_shared_folders",
+     "title": "Show Shared Folders",
+     "type": "bool",
+     "default": true,
+     "about": "Also show the folders other people have shared with each user, after their own folders."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/collapsed_sidebar_folders_3199d6bd",
+   "source": "https://api.openwebui.com/api/v1/posts/3199d6bd-de32-4919-9643-1f88c4da6343"
+  },
+  {
+   "id": "chat_message_rail",
+   "name": "Chat Message Rail",
+   "owner": "You",
+   "minutes": 51840,
+   "about": "A compact message-history rail beside scrollable saved chats, with a per-user switch under Settings > Interface. Preview prompts, formatted response excerpts, and output labels, then jump to the original message.",
+   "version": "1.1.2",
+   "valves": [
+    {
+     "key": "default_on",
+     "title": "Default On",
+     "type": "bool",
+     "default": true,
+     "about": "Show the Chat Message Rail for people who have not changed its Interface setting themselves."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/chat_message_rail_117160cf",
+   "source": "https://api.openwebui.com/api/v1/posts/117160cf-0b23-4513-9f49-9ebdf2dec19c"
+  },
+  {
+   "id": "chat_references",
+   "name": "Chat References",
+   "owner": "You",
+   "minutes": 53280,
+   "about": "Add selected assistant text as stackable reference chips with notes, previews and removal. Works alongside Floating Quick Actions and preserves your draft. References are saved with the message for model context and regeneration.",
+   "version": "1.0.2",
+   "valves": [
+    {
+     "key": "max_references",
+     "title": "Max References",
+     "type": "int",
+     "default": 20,
+     "about": "Maximum pending reference chips per chat."
+    },
+    {
+     "key": "max_quote_chars",
+     "title": "Max Quote Chars",
+     "type": "int",
+     "default": 12000,
+     "about": "Maximum selected text per reference; longer selections are rejected, never truncated."
+    },
+    {
+     "key": "max_note_chars",
+     "title": "Max Note Chars",
+     "type": "int",
+     "default": 2000,
+     "about": "Maximum characters in each reference note."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/chat_references_cbc70965",
+   "source": "https://api.openwebui.com/api/v1/posts/cbc70965-3146-470b-81a4-a67b63786653"
+  },
+  {
+   "id": "copy_menu",
+   "name": "Copy Menu",
+   "owner": "You",
+   "minutes": 59040,
+   "about": "Turns the Copy button under each reply into a menu like the Regenerate menu, so a reply can be copied as Markdown, as Open WebUI copies it by default, or as Rich Text that pastes into documents and emails with its headings, lists, tables and links in place. Each person can turn the menu off with the Copy Menu setting under Settings > Interface. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.0.4",
+   "valves": [
+    {
+     "key": "default_on",
+     "title": "Default On",
+     "type": "bool",
+     "default": true,
+     "about": "Show the Copy menu for people who have not changed the Copy Menu setting themselves."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/copy_menu_0e169f2d",
+   "source": "https://api.openwebui.com/api/v1/posts/0e169f2d-8181-428f-9cbb-e19623b244c2"
+  },
+  {
+   "id": "tiling_panes",
+   "name": "Tiling Panes",
+   "owner": "You",
+   "minutes": 60480,
+   "about": "Keyboard control for Open WebUI's split screen, in the style of tiling window managers like i3 and Hyprland. Press Alt+W for pane mode, which shows its keys on screen: move between panes, move and split tabs, resize, equalize and zoom. Keys can be changed per person, with gaps and a ring on the focused pane. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.0.1",
+   "valves": [
+    {
+     "key": "pane_mode_key",
+     "title": "Pane Mode Key",
+     "type": "str",
+     "default": "Alt+W",
+     "about": "The key that starts pane mode, where plain keys move between panes, resize and zoom them, with the choices shown on screen. Alt or Ctrl with one key, as in Alt+W. Each person can pick their own in the shortcut list."
+    },
+    {
+     "key": "direct_shortcuts",
+     "title": "Direct Shortcuts",
+     "type": "bool",
+     "default": false,
+     "about": "Also give every action its own key, without pane mode, for people used to tiling window managers. Each person can turn this on or off for themselves."
+    },
+    {
+     "key": "modifier",
+     "title": "Modifier",
+     "type": "str",
+     "default": "Alt",
+     "about": "The key held with the direct shortcuts: Alt or Ctrl+Alt, as in Alt+H. On GNOME, Ctrl+Alt+L locks the screen."
+    },
+    {
+     "key": "show_tip",
+     "title": "Show Tip",
+     "type": "bool",
+     "default": true,
+     "about": "The first time someone splits the screen, show a short tip about pane mode, once per browser."
+    },
+    {
+     "key": "gap",
+     "title": "Gap",
+     "type": "int",
+     "default": 8,
+     "about": "Space between panes, in pixels, while the screen is split. 0 for none."
+    },
+    {
+     "key": "focus_ring",
+     "title": "Focus Ring",
+     "type": "bool",
+     "default": true,
+     "about": "Outline each pane while the screen is split, with a colored ring on the focused one."
+    },
+    {
+     "key": "focus_color",
+     "title": "Focus Color",
+     "type": "str",
+     "default": "",
+     "about": "Color of the focus ring, pane numbers and zoom badge, as a hex code such as #22c55e. Empty for Open WebUI's blue."
+    },
+    {
+     "key": "resize_step",
+     "title": "Resize Step",
+     "type": "int",
+     "default": 5,
+     "about": "How far one resize press moves a divider, in percent of the split. Rounded to a multiple of 5."
+    },
+    {
+     "key": "animations",
+     "title": "Animations",
+     "type": "bool",
+     "default": true,
+     "about": "Slide panes into place when they are resized or zoomed. Off anyway for anyone who has reduced motion turned on."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/tiling_panes_9543ab2a",
+   "source": "https://api.openwebui.com/api/v1/posts/9543ab2a-ebab-4259-873c-bb739f0133b2"
+  },
+  {
+   "id": "interface_toggles",
+   "name": "Interface Toggles",
+   "owner": "You",
+   "minutes": 69120,
+   "about": "Adds ten settings under Settings > Interface (Preferences on the new Settings page): Folder Chat Layout, Green Switches, Sidebar Hotkey Hints and Message Timestamps (on hover, always, or hidden), Stack Notifications, Enter to Confirm, Assistant Message Bubbles, Show Tool Call Output, Status Line Position (above or below the reply), and Hide Merge Responses. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.2.3",
+   "valves": [
+    {
+     "key": "default_stack_notifications",
+     "title": "Default Stack Notifications",
+     "type": "bool",
+     "default": true,
+     "about": "Stack notifications for people who have not changed the setting themselves. Open WebUI stacks them by default."
+    },
+    {
+     "key": "default_assistant_bubbles",
+     "title": "Default Assistant Bubbles",
+     "type": "bool",
+     "default": false,
+     "about": "Show model replies in bubbles for people who have not changed the setting themselves."
+    },
+    {
+     "key": "default_hotkey_hints",
+     "title": "Default Hotkey Hints",
+     "type": "str",
+     "default": "hover",
+     "about": "When the keyboard shortcut shows beside New Chat and Search in the sidebar for people who have not changed the setting themselves: 'hover' (Open WebUI's default), 'always', or 'hidden'.",
+     "input": {
+      "type": "select",
+      "options": [
+       "hover",
+       "always",
+       "hidden"
+      ]
+     }
+    },
+    {
+     "key": "default_green_switches",
+     "title": "Default Green Switches",
+     "type": "bool",
+     "default": false,
+     "about": "Show switches that are turned on in green for people who have not changed the setting themselves, as Open WebUI did before v0.11.0."
+    },
+    {
+     "key": "default_status_position",
+     "title": "Default Status Position",
+     "type": "str",
+     "default": "above",
+     "about": "Where a reply's status line sits for people who have not changed the setting themselves: 'above' the reply (Open WebUI's default), below it once the reply is 'done', or always 'below' it.",
+     "input": {
+      "type": "select",
+      "options": [
+       "above",
+       "done",
+       "below"
+      ]
+     }
+    },
+    {
+     "key": "default_enter_to_confirm",
+     "title": "Default Enter To Confirm",
+     "type": "bool",
+     "default": false,
+     "about": "Start confirmation dialogs on their Confirm button, so Enter confirms, for people who have not changed the setting themselves. Open WebUI starts them on Cancel."
+    },
+    {
+     "key": "default_show_tool_call_output",
+     "title": "Default Show Tool Call Output",
+     "type": "bool",
+     "default": true,
+     "about": "Show the Output section of an expanded tool call for people who have not changed the setting themselves. Open WebUI shows it."
+    },
+    {
+     "key": "default_hide_merge_responses",
+     "title": "Default Hide Merge Responses",
+     "type": "bool",
+     "default": false,
+     "about": "Hide the Merge Responses button under a reply from several models for people who have not changed the setting themselves. Open WebUI shows it."
+    },
+    {
+     "key": "default_folder_chat_layout",
+     "title": "Default Folder Chat Layout",
+     "type": "bool",
+     "default": false,
+     "about": "Show folder pages in the chat layout, with the message box at the bottom, for people who have not changed the setting themselves. Open WebUI centers the message box on folder pages."
+    },
+    {
+     "key": "default_timestamps",
+     "title": "Default Timestamps",
+     "type": "str",
+     "default": "hover",
+     "about": "When message timestamps show for people who have not changed the setting themselves: 'hover' (Open WebUI's default), 'always', or 'hidden'.",
+     "input": {
+      "type": "select",
+      "options": [
+       "hover",
+       "always",
+       "hidden"
+      ]
+     }
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/interface_toggles_91fec76f",
+   "source": "https://api.openwebui.com/api/v1/posts/91fec76f-1326-4e81-a2a9-a3f332f8b68c"
+  },
+  {
+   "id": "readable_generation_info",
+   "name": "Readable Generation Info",
+   "owner": "You",
+   "minutes": 70560,
+   "about": "Turns the generation info tooltip under each reply into a short, labeled summary of speed, tokens, time, and cost, instead of raw usage data with durations in nanoseconds. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.0.5",
+   "valves": [
+    {
+     "key": "compact",
+     "title": "Compact",
+     "type": "bool",
+     "default": true,
+     "about": "Leave out rows that repeat another value, such as the OpenAI-style copies of the token counts and the rounded total time, and rows whose value is zero or empty."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/readable_generation_info_ed480d8c",
+   "source": "https://api.openwebui.com/api/v1/posts/ed480d8c-bd43-4faa-98af-d81a9a3c80e3"
+  },
+  {
+   "id": "texting_bubbles",
+   "name": "Texting Bubbles",
+   "owner": "You",
+   "minutes": 79200,
+   "about": "Shows a model's reply as separate chat bubbles, one per paragraph, and while the reply streams in, reveals them one at a time after a short typing pause with typing dots. Works on every model, or only the ones listed in its Model IDs valve, and each user can pick the bubble colors for replies and for their own messages under Settings > Interface. Lists, quotes, headings, tables, math, code blocks and embeds get bubbles too, and dividers between messages are hidden. With Message Loading Indicator installed, its style replaces the typing dots. Bubbles can be rounded, grouped, or grouped with a tail, and the User Messages valve splits your own sent messages into bubbles too. Pair it with the Texting Bubbles Filter to make a model write like it is texting. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.2.2",
+   "valves": [
+    {
+     "key": "bubble_color",
+     "title": "Bubble Color",
+     "type": "str",
+     "default": "",
+     "about": "Assistant message bubble color as a hex code such as #3b82f6, for people who have not picked their own under Settings > Interface. Empty keeps Open WebUI's gray."
+    },
+    {
+     "key": "user_bubble_color",
+     "title": "User Bubble Color",
+     "type": "str",
+     "default": "",
+     "about": "User message bubble color as a hex code such as #3b82f6, for people who have not picked their own under Settings > Interface. Applies while Chat Bubble UI is on. Empty keeps Open WebUI's gray."
+    },
+    {
+     "key": "model_ids",
+     "title": "Model Ids",
+     "type": "str",
+     "default": "",
+     "about": "Comma-separated model IDs or names whose replies get bubbles. Empty gives every model bubbles."
+    },
+    {
+     "key": "bubble_shape",
+     "title": "Bubble Shape",
+     "type": "str",
+     "default": "rounded",
+     "about": "Bubble shape for people who have not picked their own under Settings > Interface: 'rounded', 'grouped' (tighter corners between bubbles sent in a row), or 'tails' (grouped, plus a tail on the last bubble).",
+     "input": {
+      "type": "select",
+      "options": [
+       "rounded",
+       "grouped",
+       "tails"
+      ]
+     }
+    },
+    {
+     "key": "user_messages",
+     "title": "User Messages",
+     "type": "bool",
+     "default": false,
+     "about": "Also split your own sent messages into a bubble per paragraph, while Chat Bubble UI is on. A message with one paragraph keeps Open WebUI's single bubble."
+    },
+    {
+     "key": "read_receipts",
+     "title": "Read Receipts",
+     "type": "bool",
+     "default": false,
+     "about": "Show Delivered under your last message, then Read with the time once the reply starts, while Chat Bubble UI is on, for people who have not picked under Settings > Interface."
+    },
+    {
+     "key": "typing_pauses",
+     "title": "Typing Pauses",
+     "type": "bool",
+     "default": true,
+     "about": "Wait a typing pause before revealing each bubble. Off reveals each bubble as soon as its message is complete. Either way, a bubble never shows half-written text."
+    },
+    {
+     "key": "pause_base_ms",
+     "title": "Pause Base Ms",
+     "type": "int",
+     "default": 600,
+     "about": "Milliseconds every typing pause lasts at least."
+    },
+    {
+     "key": "pause_per_character_ms",
+     "title": "Pause Per Character Ms",
+     "type": "int",
+     "default": 18,
+     "about": "Milliseconds added to a typing pause for each character in the bubble, so longer texts take longer to type."
+    },
+    {
+     "key": "pause_max_ms",
+     "title": "Pause Max Ms",
+     "type": "int",
+     "default": 3500,
+     "about": "Longest a single typing pause can last, in milliseconds."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/texting_bubbles_7f1d7df1",
+   "source": "https://api.openwebui.com/api/v1/posts/7f1d7df1-acd2-4ebc-90a1-31858440d794"
+  },
+  {
+   "id": "compact_action_toolbar",
+   "name": "Compact Action Toolbar",
+   "owner": "You",
+   "minutes": 87840,
+   "about": "Adds a Compact Action Toolbar setting under Settings > Interface that tucks a reply's custom action buttons behind one button, keeping the response toolbar tidy when a model has many actions. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.1.0",
+   "valves": [
+    {
+     "key": "default_on",
+     "title": "Default On",
+     "type": "bool",
+     "default": false,
+     "about": "Turn Compact Action Toolbar on for people who have not changed the setting themselves."
+    },
+    {
+     "key": "default_style",
+     "title": "Default Style",
+     "type": "str",
+     "default": "fold",
+     "about": "The style Default On turns on: fold, which tucks the actions behind one button, or menu, which lists them in a menu at the end of the toolbar.",
+     "input": {
+      "type": "select",
+      "options": [
+       "fold",
+       "menu"
+      ]
+     }
+    },
+    {
+     "key": "min_actions",
+     "title": "Min Actions",
+     "type": "int",
+     "default": 2,
+     "about": "Collapse a reply's action buttons only when it has at least this many, so a single action stays in view."
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/compact_action_toolbar_0f5a06d8",
+   "source": "https://api.openwebui.com/api/v1/posts/0f5a06d8-3dd0-4fd0-9576-c3b1c34340d3"
+  },
+  {
+   "id": "message_loading_indicator",
+   "name": "Message Loading Indicator",
+   "owner": "You",
+   "minutes": 89280,
+   "about": "Adds a Message Loading Indicator setting under Settings > Interface, so each user picks how a reply shows it is loading: Open WebUI's default, the blinking cursor, the pulsing dot, the legacy loading bars, a terminal block cursor, typing dots, an equalizer, a spinner, or shimmering skeleton lines. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+   "version": "1.1.4",
+   "valves": [
+    {
+     "key": "default_style",
+     "title": "Default Style",
+     "type": "str",
+     "default": "default",
+     "about": "What Default means for users who have not picked a style. 'default' keeps Open WebUI's own indicator, 'cursor' is the blinking cursor, 'dot' the pulsing dot, 'bars' the legacy loading bars, 'block' a terminal block cursor, 'typing' three bouncing dots, 'wave' an equalizer, 'spinner' a spinning ring, and 'shimmer' shimmering skeleton lines.",
+     "input": {
+      "type": "select",
+      "options": [
+       "default",
+       "cursor",
+       "dot",
+       "bars",
+       "block",
+       "typing",
+       "wave",
+       "spinner",
+       "shimmer"
+      ]
+     }
+    }
+   ],
+   "type": "event",
+   "funding": "https://buymeacoffee.com/iamg30",
+   "on": false,
+   "home": "https://openwebui.com/posts/message_loading_indicator_4fdc6152",
+   "source": "https://api.openwebui.com/api/v1/posts/4fdc6152-552f-4c98-9fe3-bdbbad4b395b"
   }
  ],
  "channels": [

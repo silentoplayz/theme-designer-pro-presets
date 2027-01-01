@@ -145,27 +145,26 @@ for path in sys.argv[1:]:
     out[path] = found
 print(json.dumps(out))
 `;
-// One by somebody else is a file <id>.json: what it says about itself, who made it, and the address of its code,
-// which stays there too
-const byOthers = (dir, id) => { const file = path.join(DIR, dir, id + '.json'); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null; };
+// One whose code isn't in this repository is a file <id>.json with what it says about itself and where its
+// code is. scripts/mock-functions.py writes them
+const fromElsewhere = (dir, id) => { const file = path.join(DIR, dir, id + '.json'); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null; };
 function plugins(dir) {
   const [made] = parse(read(dir, '_about.md') + '\n', `${dir}/_about.md`);
-  const files = Object.keys(made).filter((id) => !byOthers(dir, id)).map((id) => [id, FROM_REPO[id] || path.relative(ROOT, path.join(DIR, dir, id + '.py'))]);
+  const files = Object.keys(made).filter((id) => !fromElsewhere(dir, id)).map((id) => [id, FROM_REPO[id] || path.relative(ROOT, path.join(DIR, dir, id + '.py'))]);
   for (const name of list(dir, '.py')) if (!made[base(name)]) problems.push(`${dir}/${name}: isn't in _about.md`);
   const valves = JSON.parse(execFileSync('python3', ['-c', VALVES, ...files.map(([, file]) => file)], { cwd: ROOT, encoding: 'utf8' }));
-  const own = files.map(([id, file]) => {
+  const here = files.map(([id, file]) => {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, ''), head = Object.fromEntries([...text.split('"""')[1].matchAll(/^(\w+): (.*)$/gm)].map((m) => [m[1], m[2]]));
     need(head, ['title', 'version', 'description'], file);
     const [about, access] = made[id].split(' | '), [by, age, type] = split(about);
     return { id, name: head.title, owner: person(by, file), minutes: minutes(age, file), about: head.description, version: head.version, valves: valves[file],
       ...(dir === 'tools' && { access: accessOf(access, file, by) }), ...(type && { type }), ...(head.funding_url && { funding: head.funding_url }), ...(FROM_REPO[id] ? { source: file } : { text }) };
   });
-  const others = Object.keys(made).map((id) => [id, byOthers(dir, id)]).filter(([, it]) => it).map(([id, it]) => {
-    const where = `${dir}/${id}.json`, [by, age, type] = split(made[id]);
-    need(it, ['title', 'author', 'license', 'version', 'description', 'home', 'source'], where);
-    return { id, name: it.title, owner: person(by, where), minutes: minutes(age, where), about: it.description, version: it.version, valves: it.valves, type, author: it.author, license: it.license, home: it.home, source: it.source };
-  });
-  return [...own, ...others];
+  return [...here, ...Object.keys(made).map((id) => [id, fromElsewhere(dir, id)]).filter(([, it]) => it).map(([id, it]) => {
+    const where = `${dir}/${id}.json`, [by, age, type, off] = split(made[id]);
+    need(it, ['title', 'version', 'description', 'home', 'source'], where);
+    return { id, name: it.title, owner: person(by, where), minutes: minutes(age, where), about: it.description, version: it.version, valves: it.valves, type, ...(it.funding && { funding: it.funding }), ...(off && { on: false }), home: it.home, source: it.source };
+  })];
 }
 const tools = plugins('tools'), functions = plugins('functions');
 

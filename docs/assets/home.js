@@ -171,9 +171,10 @@
     const item = state.theme && findItem('themes', state.theme.file), fx = state.bg.fx && findItem('canvasFx', state.bg.fx);
     const at = from;
     from = null;
-    showWorn();
-    if (!script && !gradient) { world.hide(); dress(); }
-    else await world.show({ ...worldColors(), script, gradient, key: JSON.stringify([script, gradient]), picture: fx ? fx.card && 'cards/' + fx.card : isOwn && item && item.modes.dark && item.modes.dark.card ? 'cards/' + item.modes.dark.card : '' }, at, dress);
+    const on = () => { showWorn(); dress(); };
+    if (!script && !gradient) { world.hide(); on(); return; }
+    showWorn(true);
+    await world.show({ ...worldColors(), script, gradient, key: JSON.stringify([script, gradient]), picture: fx ? fx.card && 'cards/' + fx.card : isOwn && item && item.modes.dark && item.modes.dark.card ? 'cards/' + item.modes.dark.card : '' }, at, on);
   }
 
   // A new theme's colors wait for its scene, and then the whole page changes in one go
@@ -606,10 +607,11 @@
     else if (!state.theme) UI.showToast('The theme couldn\'t be loaded. Try it again.', true);
   }
 
-  function showWorn() {
+  // drawing: the page still has the one before, until the scene of this one is there
+  function showWorn(drawing) {
     const file = state.theme ? state.theme.file : '', item = file && findItem('themes', file);
     document.querySelectorAll('.wear[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === file)));
-    $('rail-now').textContent = item ? `Now on: ${shortName(item)}` : '';
+    $('rail-now').textContent = item ? (drawing ? `Drawing ${shortName(item)}…` : `Now on: ${shortName(item)}`) : '';
   }
 
   function renderRail() {

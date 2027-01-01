@@ -1,0 +1,73 @@
+{
+  "title": "Tiling Panes",
+  "version": "1.0.1",
+  "description": "Keyboard control for Open WebUI's split screen, in the style of tiling window managers like i3 and Hyprland. Press Alt+W for pane mode, which shows its keys on screen: move between panes, move and split tabs, resize, equalize and zoom. Keys can be changed per person, with gaps and a ring on the focused pane. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/tiling_panes_9543ab2a",
+  "source": "https://api.openwebui.com/api/v1/posts/9543ab2a-ebab-4259-873c-bb739f0133b2",
+  "valves": [
+    {
+      "key": "pane_mode_key",
+      "title": "Pane Mode Key",
+      "type": "str",
+      "default": "Alt+W",
+      "about": "The key that starts pane mode, where plain keys move between panes, resize and zoom them, with the choices shown on screen. Alt or Ctrl with one key, as in Alt+W. Each person can pick their own in the shortcut list."
+    },
+    {
+      "key": "direct_shortcuts",
+      "title": "Direct Shortcuts",
+      "type": "bool",
+      "default": false,
+      "about": "Also give every action its own key, without pane mode, for people used to tiling window managers. Each person can turn this on or off for themselves."
+    },
+    {
+      "key": "modifier",
+      "title": "Modifier",
+      "type": "str",
+      "default": "Alt",
+      "about": "The key held with the direct shortcuts: Alt or Ctrl+Alt, as in Alt+H. On GNOME, Ctrl+Alt+L locks the screen."
+    },
+    {
+      "key": "show_tip",
+      "title": "Show Tip",
+      "type": "bool",
+      "default": true,
+      "about": "The first time someone splits the screen, show a short tip about pane mode, once per browser."
+    },
+    {
+      "key": "gap",
+      "title": "Gap",
+      "type": "int",
+      "default": 8,
+      "about": "Space between panes, in pixels, while the screen is split. 0 for none."
+    },
+    {
+      "key": "focus_ring",
+      "title": "Focus Ring",
+      "type": "bool",
+      "default": true,
+      "about": "Outline each pane while the screen is split, with a colored ring on the focused one."
+    },
+    {
+      "key": "focus_color",
+      "title": "Focus Color",
+      "type": "str",
+      "default": "",
+      "about": "Color of the focus ring, pane numbers and zoom badge, as a hex code such as #22c55e. Empty for Open WebUI's blue."
+    },
+    {
+      "key": "resize_step",
+      "title": "Resize Step",
+      "type": "int",
+      "default": 5,
+      "about": "How far one resize press moves a divider, in percent of the split. Rounded to a multiple of 5."
+    },
+    {
+      "key": "animations",
+      "title": "Animations",
+      "type": "bool",
+      "default": true,
+      "about": "Slide panes into place when they are resized or zoomed. Off anyway for anyone who has reduced motion turned on."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

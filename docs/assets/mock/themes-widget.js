@@ -1,11 +1,11 @@
 // Made after Theme Gallery by zmnatz, Copyright (c) 2026 Zaven, MIT License: https://github.com/zmnatz/open-webui-plugin-protocol
 // Its license, and that of the parts of Open WebUI in here: docs/LICENSES.txt
 /**
- * The Themes widget on Home and its page, which the function Theme Gallery adds to an Open WebUI.
+ * The Themes widget on Home and its page, which Theme Designer Pro adds to an Open WebUI.
  *
  * The real one draws each theme from its colors. In here the cards have the gallery's own pictures,
  * and a click puts the theme on through the page around this frame, as Settings > Themes does.
- * They are there for as long as the function is on (Settings > Functions, plugins.js).
+ * They are there for as long as the function is on (Settings > Functions, plugins.js), with the valves it needs.
  *
  *   T.themes.on()      whether there is a widget
  *   T.themes.widget()  its element, for the tile that composer.js lays out
@@ -67,9 +67,8 @@ window.TDPMock.add({
     // asked: the theme that is about to go on. back: what Undo puts on again, for as long as the theme after it is on
     const st = T.store('themes-widget', { asked: null, back: null, left: 0 });
     const fn = (id) => (T.stored('plugins').items || T.contents.functions.map((it) => ({ ...it, on: true }))).find((it) => it.id === id && it.on);
-    const facts = T.contents.functions.find((it) => it.id === 'theme_gallery');
-    // Its valve Install Artifacts takes them away too, as it does there
-    const isOn = () => { const it = given && facts && fn('theme_gallery'); return !!it && (it.values || {}).INSTALL_ARTIFACTS !== false; };
+    // These valves take them away too, as widget_is_on() does there
+    const isOn = () => { const it = given && fn('theme_designer_pro'), set = (it && it.values) || {}; return !!it && ['show_themes_widget', 'allow_personal_themes', 'enable_community_themes'].every((key) => set[key] !== false); };
     const nameOf = (file) => ((themes || []).find((it) => it.file === file) || {}).name || '';
     const views = new Set(), tabs = new Set();
 
@@ -86,7 +85,6 @@ window.TDPMock.add({
     function stop(why) { st.asked = null; failed = why; T.save(); say(); }
     function put(file) {
       if (file === now.theme && !now.changed) return;
-      if (!fn('theme_designer_pro')) { stop('Theme Designer Pro is off.'); return; }
       const go = () => {
         failed = '';
         st.asked = { file, was: now.changed ? null : { ...now, on: undefined } };
@@ -173,7 +171,7 @@ window.TDPMock.add({
 
     function widget() {
       const arrow = (by, name, label) => html`<button type="button" class="flex size-5 items-center justify-center rounded-full transition hover:text-base-700 disabled:opacity-30 dark:hover:text-base-200" aria-label="${label}" data-tip="${label}" data-by="${by}">${icon(name, 'size-3')}</button>`;
-      const view = T.el(html`<section class="tg flex h-full flex-col overflow-hidden px-5 py-2.5 text-start text-[0.8125rem]"><h3 class="mb-1.5 flex h-5 shrink-0 items-center gap-3 text-xs ${MUTED}"><button type="button" class="${LINK}" data-all data-tip="${facts.name} by ${facts.author}. Click for all themes">Themes</button><span class="flex min-w-0 flex-1 items-center justify-end gap-2">${status('')}</span><span class="-me-1 flex shrink-0 items-center">${arrow(-1, 'back', 'Earlier themes')}${arrow(1, 'on', 'More themes')}</span></h3><div class="tg-strip"><div class="tg-row" data-row role="group" aria-label="Themes" tabindex="-1"></div></div></section>`);
+      const view = T.el(html`<section class="tg flex h-full flex-col overflow-hidden px-5 py-2.5 text-start text-[0.8125rem]"><h3 class="mb-1.5 flex h-5 shrink-0 items-center gap-3 text-xs ${MUTED}"><button type="button" class="${LINK}" data-all data-tip="Click for all themes">Themes</button><span class="flex min-w-0 flex-1 items-center justify-end gap-2">${status('')}</span><span class="-me-1 flex shrink-0 items-center">${arrow(-1, 'back', 'Earlier themes')}${arrow(1, 'on', 'More themes')}</span></h3><div class="tg-strip"><div class="tg-row" data-row role="group" aria-label="Themes" tabindex="-1"></div></div></section>`);
       const row = view.querySelector('[data-row]'), ends = () => { const most = row.scrollWidth - row.clientWidth - 2; view.querySelector('[data-by="-1"]').disabled = row.scrollLeft < 2; view.querySelector('[data-by="1"]').disabled = row.scrollLeft >= most; };
       let still = 0, isBack = false;
       view.fill = () => {
@@ -204,7 +202,7 @@ window.TDPMock.add({
       icon: 'tg-grid',
       draw(host, params, tab) {
         if (!isOn()) { T.fill(host, html`<div class="flex h-full items-center justify-center text-sm ${MUTED}">Unavailable</div>`); return; }
-        const view = T.el(html`<div class="tg tg-page mx-auto flex w-full flex-col px-5 pb-6"><header class="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 bg-base-0 px-3 py-3 dark:bg-base-900"><h1 class="text-xl">Themes</h1><input type="search" class="min-w-[8rem] flex-1 rounded-xl border border-base-100 bg-transparent px-3 py-1.5 text-sm outline-hidden dark:border-base-800" placeholder="Search" aria-label="Search themes" autocomplete="off" value="${tab.params.q || ''}"><span class="flex max-w-full items-center gap-2 text-xs text-base-500 dark:text-base-400">${status('')}</span></header><div class="tg-grid" data-cards></div><p class="hidden py-16 text-center text-sm ${MUTED}" data-none>No themes found</p><p class="mt-6 text-xs ${MUTED}">${facts.name} by ${facts.author}, ${facts.license} License: <span class="break-all">${facts.home}</span></p></div>`);
+        const view = T.el(html`<div class="tg tg-page mx-auto flex w-full flex-col px-5 pb-6"><header class="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 bg-base-0 px-3 py-3 dark:bg-base-900"><h1 class="text-xl">Themes</h1><input type="search" class="min-w-[8rem] flex-1 rounded-xl border border-base-100 bg-transparent px-3 py-1.5 text-sm outline-hidden dark:border-base-800" placeholder="Search" aria-label="Search themes" autocomplete="off" value="${tab.params.q || ''}"><span class="flex max-w-full items-center gap-2 text-xs text-base-500 dark:text-base-400">${status('')}</span></header><div class="tg-grid" data-cards></div><p class="hidden py-16 text-center text-sm ${MUTED}" data-none>No themes found</p><p class="mt-6 text-xs ${MUTED}">A click puts a theme on for you alone. To change it or make your own, open Settings, then Themes in the Personal section. Made after Theme Gallery by zmnatz.</p></div>`);
         const cards = view.querySelector('[data-cards]'), field = view.querySelector('input');
         const find = () => {
           const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);

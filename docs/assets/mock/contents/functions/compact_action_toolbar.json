@@ -1,0 +1,38 @@
+{
+  "title": "Compact Action Toolbar",
+  "version": "1.1.0",
+  "description": "Adds a Compact Action Toolbar setting under Settings > Interface that tucks a reply's custom action buttons behind one button, keeping the response toolbar tidy when a model has many actions. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/compact_action_toolbar_0f5a06d8",
+  "source": "https://api.openwebui.com/api/v1/posts/0f5a06d8-3dd0-4fd0-9576-c3b1c34340d3",
+  "valves": [
+    {
+      "key": "default_on",
+      "title": "Default On",
+      "type": "bool",
+      "default": false,
+      "about": "Turn Compact Action Toolbar on for people who have not changed the setting themselves."
+    },
+    {
+      "key": "default_style",
+      "title": "Default Style",
+      "type": "str",
+      "default": "fold",
+      "about": "The style Default On turns on: fold, which tucks the actions behind one button, or menu, which lists them in a menu at the end of the toolbar.",
+      "input": {
+        "type": "select",
+        "options": [
+          "fold",
+          "menu"
+        ]
+      }
+    },
+    {
+      "key": "min_actions",
+      "title": "Min Actions",
+      "type": "int",
+      "default": 2,
+      "about": "Collapse a reply's action buttons only when it has at least this many, so a single action stays in view."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

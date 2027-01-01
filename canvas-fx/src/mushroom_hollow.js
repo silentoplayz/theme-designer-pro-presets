@@ -831,7 +831,7 @@ function draw(dt) {
 function frame(now) {
 	requestAnimationFrame(frame);
 	if (job) {
-		const end = performance.now() + 6;
+		const end = performance.now() + (pic ? 6 : 50);
 		let r;
 		do r = job.next(); while (!r.done && performance.now() < end);
 		if (r.done) { job = null; old = sheet(wide, tall);

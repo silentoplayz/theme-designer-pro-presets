@@ -1,6 +1,6 @@
 {
   "manifestVersion": "1.0",
-  "generated": "2027-01-01T04:29:22.808Z",
+  "generated": "2027-01-01T07:04:17.000Z",
   "manifestUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/manifest.json",
   "function": {
     "version": "1.33.0",
@@ -433,7 +433,7 @@
     },
     "blue_tiles": {
       "name": "Blue Tiles",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/blue_tiles.json",
@@ -649,7 +649,7 @@
     },
     "mushroom_hollow": {
       "name": "Mushroom Hollow",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/mushroom_hollow.json",
@@ -665,7 +665,7 @@
     },
     "neon_motel": {
       "name": "Neon Motel",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/neon_motel.json",
@@ -777,7 +777,7 @@
     },
     "robot_workshop": {
       "name": "Robot Workshop",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/robot_workshop.json",
@@ -873,7 +873,7 @@
     },
     "sunflower_field": {
       "name": "Sunflower Field",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "silentoplayz (G30)",
       "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
       "updateUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/themes/sunflower_field.json",

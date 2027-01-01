@@ -166,16 +166,23 @@ module.exports = {
         const brush = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
         const rgb = (c) => { brush.fillStyle = c; brush.fillRect(0, 0, 1, 1); return [...brush.getImageData(0, 0, 1, 1).data.slice(0, 3)]; };
         document.querySelector(`#rail-list [data-theme="${file}"]`).click();
+        let drawn = false, since = 0;
+        window.addEventListener('message', (e) => { if (e.data && e.data.drawn) drawn = true; });
         (function look() {
-          // `new`: the next scene can be seen
+          // shown: the next scene can be seen. drawn: it has said that its picture is there
           frames.push({ word: rgb(getComputedStyle(document.querySelector('h1 .ital')).color), button: rgb(getComputedStyle(document.querySelector('.hero .btn-primary')).backgroundColor), shown: [...document.querySelectorAll('.world-layer')].some((l) => l !== old && l.style.visibility !== 'hidden') });
-          if (performance.now() - start < 4500) requestAnimationFrame(look); else done({ frames });
+          Object.assign(frames.at(-1), { drawn, says: document.getElementById('rail-now').textContent });
+          if (frames.at(-1).shown) since = since || performance.now();
+          if (performance.now() - start < 12000 && !(since && performance.now() - since > 2500)) requestAnimationFrame(look); else done({ frames });
         })();
       }), file);
       const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), first = film.frames[0], end = film.frames.at(-1);
       if (far(first.word, end.word) < 20) throw new Error('the headline has not changed for ' + file);
       const early = film.frames.find((f) => !f.shown && (far(f.word, first.word) > 3 || far(f.button, first.button) > 3));
       if (early) throw new Error(`${file}: colors changed before its scene: ${JSON.stringify([first, early])}`);
+      const plain = film.frames.find((f) => f.shown && !f.drawn);
+      if (plain) throw new Error(`${file}: shown before it was drawn`);
+      t.is(`what it says for ${file}`, film.frames.map((f) => f.says.split(/[ :]/)[0]).filter((word, i, all) => word !== all[i - 1]).slice(-2), ['Drawing', 'Now']);
       const ahead = film.frames.find((f) => far(f.word, f.button) > far(end.word, end.button) + far(first.word, first.button) + 6);
       if (ahead) throw new Error(`${file}: headline and button apart: ${JSON.stringify(ahead)}`);
       t.is('the scene before it was not recolored', told.length, 0);

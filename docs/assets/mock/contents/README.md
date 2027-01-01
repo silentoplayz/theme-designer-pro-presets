@@ -14,7 +14,7 @@ People copy from these files, so everything in them has to be true and has to wo
 | `routers/*.md` | what a router model of Settings > Models answers. Its rules are in `search.js` | `name`. `## Color Coach` starts an answer of that model, with ` \| ` and a pattern of words behind it if only those call for it. `Asked:` is the one question it is for, `Next:` the follow-ups under it, and each of them needs an answer in the same file |
 | `prompts/*.md`, `skills/*.md` | a prompt, a skill | `name`, `by`, `access`, `age`, `about`, `tags`, `on: no` |
 | `tools/*.py` | a tool | its own lines at the top. Who made it, when, and behind a `\|` its access, is in `_about.md` |
-| `functions/` | `_about.md`, for Settings > Functions, and `theme_gallery.json`, the facts about zmnatz's Theme Gallery | |
+| `functions/` | `_about.md`: who installed each function under Settings > Functions, when, and `off` if it is switched off. `<id>.json` are G30's other functions, as `scripts/mock-functions.py` gets them from openwebui.com. The preview shows them and doesn't run them | |
 | `knowledge/<name>/` | a knowledge base with its files | `_about.md` |
 | `channels/*.md` | what was said in a channel before today | `people`, `unread`, `private: yes`. With `access` it is a channel by permissions, not by members |
 | `folders/*.md` | a folder, its text is the description | `name`, `icon`, `summary`, `access`, `knowledge`, `statuses` of its tasks, if they aren't Open WebUI's own |

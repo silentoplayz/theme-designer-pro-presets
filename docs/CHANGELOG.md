@@ -16,6 +16,8 @@ Fixed:
 - **A theme goes on in one movement** on Home. The colors wait for its scene, and then everything changes together.
 - **The whole preview on Home fits on the screen,** sliders included.
 - **Home and the Gallery** show their animation much sooner when you switch between them.
+- **A theme goes on at Home once its scene is drawn,** so no plain color comes before it. Neon Motel, Mushroom Hollow, Sunflower Field, Robot Workshop and Blue Tiles draw their first picture faster, in Open WebUI too.
+- **The preview's Functions page** no longer lists Theme Gallery. Its Themes widget is part of Theme Designer Pro. In its place are twelve more of my functions for Open WebUI's interface, with their settings and their code.
 - **The box of the full-screen preview** stays on the screen when its button moves it to the next corner.
 - **Play a reply** is there for every theme and animation that reacts to the AI, and only for those.
 - **The Themes widget in the preview** marks the theme that is on as soon as you open the start page.

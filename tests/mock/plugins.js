@@ -14,7 +14,7 @@ module.exports = {
   async 'the list shows Theme Designer Pro as its file says it is, and finds, filters and switches it'(t) {
     const text = from(EVENT);
     let frame = await functions(t);
-    t.is('the rows', await rows(frame).evaluateAll((list) => list.map((row) => [...row.querySelectorAll('.uppercase, [data-do^="edit:"], [data-tip="theme_designer_pro"] + div')].map((e) => e.textContent))), [['event', 'Theme Designer Pro', 'v' + version(text)], ['event', 'Theme Gallery']]);
+    t.is('the first row', await rows(frame).evaluateAll((list) => list.slice(0, 1).map((row) => [...row.querySelectorAll('.uppercase, [data-do^="edit:"], [data-tip="theme_designer_pro"] + div')].map((e) => e.textContent))), [['event', 'Theme Designer Pro', 'v' + version(text)]]);
     t.is('its description', await rows(frame).first().locator('.leading-4.truncate').innerText(), /^description: (.*)$/m.exec(text)[1]);
     // As wide as the window of Settings, right below its name
     const at = await frame.evaluate(() => { const row = document.querySelector('.fn-page [data-row]').getBoundingClientRect(), main = document.querySelector('.set-main').getBoundingClientRect(); return [row.left - main.left, main.right - row.right]; });
@@ -27,7 +27,7 @@ module.exports = {
     await frame.locator('.submenu .mi', { hasText: 'Pipe' }).click();
     t.is('pipes', await rows(frame).count(), 0);
     await frame.locator('.submenu .mi', { hasText: 'Event' }).click();
-    t.is('events', await rows(frame).count(), 2);
+    t.is('events', await rows(frame).count(), t.contents.functions.length);
     await t.page.keyboard.press('Escape');
     await frame.click('.fn-page [data-do="switch:theme_designer_pro"]');
     frame = await t.mode('light');
@@ -95,13 +95,14 @@ module.exports = {
     await frame.click('.confirm-panel .yes');
     await toast(t, frame, 'Function created successfully');
     const names = () => rows(frame).locator('[data-do^="edit:"]').allInnerTexts();
-    t.is('the list, newest first', await names(), ['Night Shift', 'Theme Designer Pro', 'Theme Gallery']);
+    const all = t.contents.functions.map((it) => it.name);
+    t.is('the list, newest first', await names(), ['Night Shift', ...all]);
     await frame.click('.fn-page [data-do="sort:name"]');
-    t.is('by title', [await names(), await rows(frame).first().locator('.uppercase').textContent()], [['Night Shift', 'Theme Designer Pro', 'Theme Gallery'], 'event']);
-    await rows(frame).first().getByRole('button', { name: 'More' }).click();
+    t.is('by title', [await names(), await rows(frame).first().locator('.uppercase').textContent()], [['Night Shift', ...all].sort((a, b) => a.localeCompare(b)), 'event']);
+    await rows(frame).filter({ hasText: 'Night Shift' }).getByRole('button', { name: 'More' }).click();
     await frame.locator('.tdp-menu .mi', { hasText: 'Delete' }).click();
     await frame.click('.confirm-panel .yes');
-    t.is('after Delete', await names(), ['Theme Designer Pro', 'Theme Gallery']);
+    t.is('after Delete', await names(), [...all].sort((a, b) => a.localeCompare(b)));
   },
   async 'a function is exported with its code, an import asks first and makes a newer version, and the old one can come back'(t) {
     const frame = await functions(t), id = t.contents.functions[0].id;
@@ -118,20 +119,22 @@ module.exports = {
     await frame.click('.fn-page [data-do="setLive"]');
     await t.until('its name', async () => (await frame.inputValue('.fn-page [data-bind="name"]')) === t.contents.functions[0].name || 'another');
   },
-  async 'Theme Gallery says who made it and what it can be set to, and its code comes from its author\'s website'(t) {
-    const it = t.contents.functions.find((one) => one.id === 'theme_gallery'), code = `"""\ntitle: ${it.name}\nversion: 0.2.0\n"""\n\n\nclass Event:\n    pass\n`;
+  async 'the other functions are off, say that the preview doesn\'t run them, and have their own settings and their code from openwebui.com'(t) {
+    const it = t.contents.functions.find((one) => one.id === 'message_loading_indicator'), code = `"""\ntitle: ${it.name}\nversion: 9.9.9\n"""\n\n\nclass Event:\n    pass\n`;
     let works = false;
-    await t.context.route(it.source, (route) => (works ? route.fulfill({ body: code, contentType: 'text/x-python', headers: { 'Access-Control-Allow-Origin': '*' } }) : route.fulfill({ status: 503, body: '', headers: { 'Access-Control-Allow-Origin': '*' } })));
-    const frame = await functions(t), row = frame.locator('.fn-page [data-row="theme_gallery"]');
-    t.is('its row', [(await row.innerText()).includes('by zmnatz'), await row.locator('.leading-4.truncate').innerText()], [true, it.about]);
+    await t.context.route(it.source, (route) => route.fulfill({ status: works ? 200 : 503, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: works ? JSON.stringify({ data: { function: { content: code } } }) : '' }));
+    const frame = await functions(t), row = frame.locator(`.fn-page [data-row="${it.id}"]`);
+    t.is('which are on', await frame.locator('.fn-page [data-row]:has([role="switch"][aria-checked="true"])').evaluateAll((list) => list.map((e) => e.dataset.row)), ['theme_designer_pro']);
+    await row.locator('[role="switch"]').click();
+    await toast(t, frame, `The preview doesn\u2019t run ${it.name}. Get it at ${it.home}`);
     await row.getByRole('button', { name: 'Valves' }).click();
-    t.is('its valves', await frame.locator('.fn-valves [data-do^="own:"]').evaluateAll((list) => list.map((e) => e.dataset.do.slice(4))), ['SOURCE_URL', 'SOURCE_REF', 'SOURCE_DIR', 'DESIGNER_URL', 'INSTALL_ARTIFACTS', 'ACCESS_GROUPS', 'SHARE_WITH_ADMINS', 'SYNC_INTERVAL_MINUTES']);
-    t.is('the credit', (await frame.innerText('.fn-valves')).replace(/\s+/g, ' ').includes(`Theme Gallery by zmnatz, MIT License ${it.home}`), true);
+    await frame.click('[data-do="own:default_style"]');
+    t.is('its styles', await frame.locator('.fn-valves select option').evaluateAll((list) => list.map((e) => e.value)), it.valves[0].input.options);
     await frame.locator('.fn-valves [data-do="close"]').click();
     await row.locator('[data-do^="edit:"]').click();
-    await t.until('where the code is, when there is no answer', async () => (await frame.innerText('.fn-page [data-code-host]')).includes(it.source) || 'not there');
+    await t.until('where the code is, when there is no answer', async () => (await frame.innerText('.fn-page [data-code-host]')).includes(it.home) || 'not there');
     works = true;
     await frame.locator('.fn-page [data-code-host] button', { hasText: 'Try again' }).click();
-    await t.until('the code', async () => (await frame.innerText('.fn-page [data-code-host]')).includes('version: 0.2.0') || 'not there');
+    await t.until('the code', async () => (await frame.innerText('.fn-page [data-code-host]')).includes('version: 9.9.9') || 'not there');
   },
 };

@@ -4374,7 +4374,7 @@
       "file": "blue_tiles.json",
       "description": "A wall of old hand-painted tiles in cobalt blue: a tall ship among whales and sea monsters, a windmill by a frozen canal with skaters, and single tiles with tulips, birds and children. Small birds hop while the AI thinks, and empty tiles get painted stroke by stroke while it writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -4387,7 +4387,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-dark-3bdf6f81.webp",
+          "card": "blue_tiles-dark-d286dc3f.webp",
           "overrides": {
             "--color-gray-50": "#f3f6fc",
             "--color-gray-100": "#e6ecf8",
@@ -4412,7 +4412,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "blue_tiles-light-e71b3e8d.webp",
+          "card": "blue_tiles-light-92c29a61.webp",
           "overrides": {
             "--color-gray-50": "#eaeff4",
             "--color-gray-100": "#e0e7ef",
@@ -5952,7 +5952,7 @@
       "file": "mushroom_hollow.json",
       "description": "A page from a picture book in watercolor and ink: small animals live in mushroom houses and a hollow oak. Light is a spring morning on white paper, Dark a summer night with lit windows, lanterns and glowworms. The badger turns a page while the AI thinks, windows light up while it writes, and the mouse waves when it is done.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -5965,7 +5965,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-dark-238972e4.webp",
+          "card": "mushroom_hollow-dark-da32257f.webp",
           "overrides": {
             "--color-gray-50": "#f7f4ea",
             "--color-gray-100": "#ebe9e4",
@@ -5990,7 +5990,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "mushroom_hollow-light-5dca2e4f.webp",
+          "card": "mushroom_hollow-light-a10f02f5.webp",
           "overrides": {
             "--color-gray-50": "#f5f1e1",
             "--color-gray-100": "#ece8d5",
@@ -6069,7 +6069,7 @@
       "file": "neon_motel.json",
       "description": "A roadside motel in the desert about 1960. Dark is the night after a rain, with a neon diver, a flamingo and palms mirrored on the wet ground; Light is ten in the morning, with the pool sparkling. The swimmer dives while the AI answers.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6082,7 +6082,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-dark-6ae935fd.webp",
+          "card": "neon_motel-dark-859ea2b3.webp",
           "overrides": {
             "--color-gray-50": "#f8f4ff",
             "--color-gray-100": "#eee8fb",
@@ -6107,7 +6107,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "neon_motel-light-b2d3e213.webp",
+          "card": "neon_motel-light-4f6462cc.webp",
           "overrides": {
             "--color-gray-50": "#fbeee4",
             "--color-gray-100": "#f6e3d8",
@@ -6910,7 +6910,7 @@
       "file": "robot_workshop.json",
       "description": "The workshop of a kind inventor. A large friendly robot sits at its bench with a little robot bird on its palm, half-finished robots wait on the shelf and a robot dog sleeps on its cushion. Dark is a rainy evening by lamplight, Light a sunny day. The robot builds the bird while the AI writes.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -6923,7 +6923,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-dark-31a3d7eb.webp",
+          "card": "robot_workshop-dark-7e24d3c6.webp",
           "overrides": {
             "--color-gray-50": "#f3f8f7",
             "--color-gray-100": "#e6f0ef",
@@ -6948,7 +6948,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "robot_workshop-light-94e94847.webp",
+          "card": "robot_workshop-light-22ccb1ab.webp",
           "overrides": {
             "--color-gray-50": "#f6edda",
             "--color-gray-100": "#efe3cc",
@@ -7672,7 +7672,7 @@
       "file": "sunflower_field.json",
       "description": "A thickly painted oil picture that moves: giant sunflowers, a farmhouse with blue shutters, and a sky that flows in swirls. Dark is the field under a big golden moon; Light is a hot noon in late summer. New strokes appear while the AI writes, and a gust of petals ends the answer.",
       "author": "silentoplayz (G30)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "Illustrated",
       "dateAdded": "2026-12-31T23:45:41-05:00",
       "modes": {
@@ -7685,7 +7685,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-dark-df5bc2c9.webp",
+          "card": "sunflower_field-dark-83000853.webp",
           "overrides": {
             "--color-gray-50": "#fbf6e6",
             "--color-gray-100": "#f2ecd9",
@@ -7710,7 +7710,7 @@
           "hasFX": true,
           "hasGradient": false,
           "hasOverrides": true,
-          "card": "sunflower_field-light-467a0098.webp",
+          "card": "sunflower_field-light-3a06b12d.webp",
           "overrides": {
             "--color-gray-50": "#fbf3d4",
             "--color-gray-100": "#f6eabf",
@@ -8860,7 +8860,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-blue_tiles-1971250e-x1.webp",
+      "card": "fx-blue_tiles-23be8bd1-x1.webp",
       "strength": 1,
       "hue": 222,
       "wide": true
@@ -9312,7 +9312,7 @@
       "importUrl": "https://raw.githubusercontent.com/silentoplayz/theme-designer-pro-presets/main/canvas-fx/mushroom_hollow.js",
       "category": "Scenes",
       "reactsToAI": true,
-      "card": "fx-mushroom_hollow-a118dc25-x1.webp",
+      "card": "fx-mushroom_hollow-9e8dc281-x1.webp",
       "strength": 1,
       "hue": 262,
       "wide": true
@@ -9338,7 +9338,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-neon_motel-2ee561af-x1.webp",
+      "card": "fx-neon_motel-7d752ce9-x1.webp",
       "strength": 1,
       "hue": 285,
       "wide": true
@@ -9522,7 +9522,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-robot_workshop-43d75ac1-x1.webp",
+      "card": "fx-robot_workshop-e5f3976f-x1.webp",
       "strength": 1,
       "hue": 205,
       "wide": true
@@ -9639,7 +9639,7 @@
       "category": "Scenes",
       "followsTheme": true,
       "reactsToAI": true,
-      "card": "fx-sunflower_field_webgl-374b61e9-x1.webp",
+      "card": "fx-sunflower_field_webgl-bfff0320-x1.webp",
       "strength": 1,
       "hue": 265,
       "wide": true

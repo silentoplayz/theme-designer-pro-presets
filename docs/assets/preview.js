@@ -2869,8 +2869,9 @@ requestAnimationFrame(function () { requestAnimationFrame(function () { try { pa
       return;
     }
     if (d.kind !== 'code' || !(SOURCES.includes(d.source) || inRepo.has(d.source))) return;
-    // From this repository, or Theme Gallery's own place: the frame runs themes' scripts, so it can't name just any address
-    code[d.source] = code[d.source] || fetch(/^https:\/\/zmnatz\.github\.io\/open-webui-plugin-protocol\/[\w/.-]+$/.test(d.source) ? d.source : window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); });
+    // From this repository, or a function's own post on openwebui.com: the frame runs themes' scripts, so it can't name just any address
+    const post = /^https:\/\/api\.openwebui\.com\/api\/v1\/posts\/[\w-]+$/.test(d.source);
+    code[d.source] = code[d.source] || fetch(post ? d.source : window.TDPUI.RAW + d.source, { cache: 'no-cache' }).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return post ? res.json().then((it) => it.data.function.content) : res.text(); });
     const answer = (data) => { try { e.source.postMessage(Object.assign({ __tdpPreview: true, kind: 'code', source: d.source }, data), '*'); } catch (err) {} };
     code[d.source].then((text) => answer({ text }), () => { delete code[d.source]; answer({ failed: true }); });
   });

@@ -1,0 +1,17 @@
+{
+  "title": "Readable Generation Info",
+  "version": "1.0.5",
+  "description": "Turns the generation info tooltip under each reply into a short, labeled summary of speed, tokens, time, and cost, instead of raw usage data with durations in nanoseconds. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/readable_generation_info_ed480d8c",
+  "source": "https://api.openwebui.com/api/v1/posts/ed480d8c-bd43-4faa-98af-d81a9a3c80e3",
+  "valves": [
+    {
+      "key": "compact",
+      "title": "Compact",
+      "type": "bool",
+      "default": true,
+      "about": "Leave out rows that repeat another value, such as the OpenAI-style copies of the token counts and the rounded total time, and rows whose value is zero or empty."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

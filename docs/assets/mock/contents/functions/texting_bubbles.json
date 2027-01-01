@@ -1,0 +1,88 @@
+{
+  "title": "Texting Bubbles",
+  "version": "1.2.2",
+  "description": "Shows a model's reply as separate chat bubbles, one per paragraph, and while the reply streams in, reveals them one at a time after a short typing pause with typing dots. Works on every model, or only the ones listed in its Model IDs valve, and each user can pick the bubble colors for replies and for their own messages under Settings > Interface. Lists, quotes, headings, tables, math, code blocks and embeds get bubbles too, and dividers between messages are hidden. With Message Loading Indicator installed, its style replaces the typing dots. Bubbles can be rounded, grouped, or grouped with a tail, and the User Messages valve splits your own sent messages into bubbles too. Pair it with the Texting Bubbles Filter to make a model write like it is texting. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/texting_bubbles_7f1d7df1",
+  "source": "https://api.openwebui.com/api/v1/posts/7f1d7df1-acd2-4ebc-90a1-31858440d794",
+  "valves": [
+    {
+      "key": "bubble_color",
+      "title": "Bubble Color",
+      "type": "str",
+      "default": "",
+      "about": "Assistant message bubble color as a hex code such as #3b82f6, for people who have not picked their own under Settings > Interface. Empty keeps Open WebUI's gray."
+    },
+    {
+      "key": "user_bubble_color",
+      "title": "User Bubble Color",
+      "type": "str",
+      "default": "",
+      "about": "User message bubble color as a hex code such as #3b82f6, for people who have not picked their own under Settings > Interface. Applies while Chat Bubble UI is on. Empty keeps Open WebUI's gray."
+    },
+    {
+      "key": "model_ids",
+      "title": "Model Ids",
+      "type": "str",
+      "default": "",
+      "about": "Comma-separated model IDs or names whose replies get bubbles. Empty gives every model bubbles."
+    },
+    {
+      "key": "bubble_shape",
+      "title": "Bubble Shape",
+      "type": "str",
+      "default": "rounded",
+      "about": "Bubble shape for people who have not picked their own under Settings > Interface: 'rounded', 'grouped' (tighter corners between bubbles sent in a row), or 'tails' (grouped, plus a tail on the last bubble).",
+      "input": {
+        "type": "select",
+        "options": [
+          "rounded",
+          "grouped",
+          "tails"
+        ]
+      }
+    },
+    {
+      "key": "user_messages",
+      "title": "User Messages",
+      "type": "bool",
+      "default": false,
+      "about": "Also split your own sent messages into a bubble per paragraph, while Chat Bubble UI is on. A message with one paragraph keeps Open WebUI's single bubble."
+    },
+    {
+      "key": "read_receipts",
+      "title": "Read Receipts",
+      "type": "bool",
+      "default": false,
+      "about": "Show Delivered under your last message, then Read with the time once the reply starts, while Chat Bubble UI is on, for people who have not picked under Settings > Interface."
+    },
+    {
+      "key": "typing_pauses",
+      "title": "Typing Pauses",
+      "type": "bool",
+      "default": true,
+      "about": "Wait a typing pause before revealing each bubble. Off reveals each bubble as soon as its message is complete. Either way, a bubble never shows half-written text."
+    },
+    {
+      "key": "pause_base_ms",
+      "title": "Pause Base Ms",
+      "type": "int",
+      "default": 600,
+      "about": "Milliseconds every typing pause lasts at least."
+    },
+    {
+      "key": "pause_per_character_ms",
+      "title": "Pause Per Character Ms",
+      "type": "int",
+      "default": 18,
+      "about": "Milliseconds added to a typing pause for each character in the bubble, so longer texts take longer to type."
+    },
+    {
+      "key": "pause_max_ms",
+      "title": "Pause Max Ms",
+      "type": "int",
+      "default": 3500,
+      "about": "Longest a single typing pause can last, in milliseconds."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

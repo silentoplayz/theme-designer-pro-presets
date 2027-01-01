@@ -1,0 +1,31 @@
+{
+  "title": "Chat References",
+  "version": "1.0.2",
+  "description": "Add selected assistant text as stackable reference chips with notes, previews and removal. Works alongside Floating Quick Actions and preserves your draft. References are saved with the message for model context and regeneration.",
+  "home": "https://openwebui.com/posts/chat_references_cbc70965",
+  "source": "https://api.openwebui.com/api/v1/posts/cbc70965-3146-470b-81a4-a67b63786653",
+  "valves": [
+    {
+      "key": "max_references",
+      "title": "Max References",
+      "type": "int",
+      "default": 20,
+      "about": "Maximum pending reference chips per chat."
+    },
+    {
+      "key": "max_quote_chars",
+      "title": "Max Quote Chars",
+      "type": "int",
+      "default": 12000,
+      "about": "Maximum selected text per reference; longer selections are rejected, never truncated."
+    },
+    {
+      "key": "max_note_chars",
+      "title": "Max Note Chars",
+      "type": "int",
+      "default": 2000,
+      "about": "Maximum characters in each reference note."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}

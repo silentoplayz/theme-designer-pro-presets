@@ -613,7 +613,7 @@ function frame(now) {
 	if (job) {  // a few steps of the new picture, while the old one stays
 		const t = performance.now();
 		let r;
-		do r = job.next(); while (!r.done && performance.now() - t < 7);
+		do r = job.next(); while (!r.done && performance.now() - t < (scene ? 7 : 50));
 		if (r.done) { snap = scene || snap ? copy() : null; fade = snap ? 1 : 0; scene = r.value; job = null; sc = null; held = 0; }
 	}
 	if (!scene) return;

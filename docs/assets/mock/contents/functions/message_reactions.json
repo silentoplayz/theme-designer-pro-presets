@@ -1,0 +1,38 @@
+{
+  "title": "Message Reactions",
+  "version": "1.0.5",
+  "description": "React to a model's replies with any emoji from Open WebUI's emoji picker, the way you react to messages in Channels, and see the model's reactions to your messages. Reactions are saved with the chat. Pair it with the Message Reactions Filter, which lets the model react at the start of its reply, with no extra request, and tells it which reactions are on the conversation. Published into /static/loader.js through the Shared Assets Protocol, so it coexists with Theme Designer Pro and any other plugin using it.",
+  "home": "https://openwebui.com/posts/message_reactions_19c9099a",
+  "source": "https://api.openwebui.com/api/v1/posts/19c9099a-013e-4878-bf65-c8802f1f2664",
+  "valves": [
+    {
+      "key": "model_ids",
+      "title": "Model Ids",
+      "type": "str",
+      "default": "",
+      "about": "Comma-separated model IDs that react to messages. Empty means every model."
+    },
+    {
+      "key": "reaction_call",
+      "title": "Reaction Call",
+      "type": "bool",
+      "default": false,
+      "about": "Asks for the model's reaction in a separate request when you send a message, instead of at the start of its reply through the Message Reactions Filter. For models that ignore the reaction tag. Each message then costs one extra request, and on a local model it slows the reply, since the extra request replaces the conversation the model has cached."
+    },
+    {
+      "key": "use_chat_model",
+      "title": "Use Chat Model",
+      "type": "bool",
+      "default": false,
+      "about": "With Reaction Call on, has the chat's own model answer the request. Off uses the task model set under Admin Settings > Interface, as title generation does."
+    },
+    {
+      "key": "reaction_prompt",
+      "title": "Reaction Prompt",
+      "type": "str",
+      "default": "You are {{MODEL_NAME}}, texting with {{USER_NAME}}. Before you reply, you can tap one emoji reaction on their latest message, the way a close friend does in a messaging app.\n\nReact when their message carries something a friend would acknowledge, and match the feeling exactly:\n- good news or an achievement: 🎉 🥳 🙌\n- a joke or something funny: 😂 🤣\n- sadness, loss or a hard day: 😢 🫂 💔\n- thanks or kind words for you: ❤️ 🙏 🥰\n- something surprising: 😮 🤯\n- excitement about plans: 🔥 🤩\n- agreement or a settled plan: 👍 💯\n\nDon't react to plain questions, requests, instructions, code or small talk with nothing to acknowledge. Read the conversation for context: sarcasm, a joke or \"jk\" changes what fits, and never laugh at bad news.\n\nRecent conversation:\n{{CONVERSATION}}\n\nTheir latest message:\n{{MESSAGE}}\n\nAnswer with one emoji and nothing else, or the single word none. No words, punctuation or explanation.\n\nExamples:\n\"I passed my driving test!\" -> 🎉\n\"My grandma is in the hospital.\" -> 🫂\n\"Can you convert 5 miles to kilometers?\" -> none\n\"lol my cat just knocked my coffee onto my keyboard\" -> 😂\n\"Thanks, that fixed it!\" -> 🙏",
+      "about": "With Reaction Call on, what the model is asked. {{MODEL_NAME}}, {{USER_NAME}}, {{CONVERSATION}} and {{MESSAGE}} are filled in. It must answer with one emoji or none."
+    }
+  ],
+  "funding": "https://buymeacoffee.com/iamg30"
+}
