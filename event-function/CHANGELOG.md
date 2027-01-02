@@ -33,6 +33,7 @@ If you updated to 1.33.0 on December 31, paste the file once more. These came la
 - **Gray Hue, Chroma and Lightness sliders say why:** every palette step is locked. **Unlock All** is right there.
 - **Undo survives closing Settings.** Come back in the same browser tab, or reload the page, and your steps are still there, unless the theme was changed elsewhere meanwhile.
 - **Export All Backups says what it leaves out,** with the number of your scheduled themes.
+- **Dark and Light picked in the designer are the whole page's again** when you have a color of your own under **Preferences > Colors**. The page kept the color of the mode before, and **Preferences** could show that mode until you reloaded.
 - **Community Themes has a filter** for the themes you've installed and those you haven't.
 - **OLED and Her are gone from the list of theme updates** and from the Docs, as Open WebUI no longer has these modes. A theme you export no longer holds settings for them, and neither do the themes in the repository. Files that do can still be imported.
 

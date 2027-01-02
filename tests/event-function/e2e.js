@@ -8567,6 +8567,61 @@ test('colors set in Preferences are named in the designer, live, and its button 
   }
 });
 
+test('a mode picked in the designer in Settings is the whole page\'s, with its own colors of Preferences, and Preferences says so', async ({ admin }) => {
+  try {
+    await saveTheme(admin, themeWithModes({ dark: { h: 258, c: 36, l: 17, paletteEnabled: true }, light: { h: 258, c: 36, l: 17, paletteEnabled: true } }));
+    const page = await openPage({ token: admin });
+    await page.goto(BASE + '/');
+    await loaderReady(page);
+    await openSettings(page);
+    const tab = (name) => page.click(`#settings-tabs-container ${name}`, { timeout: WAIT_MS });
+    const inSettings = () => page.frames().find((f) => f.url().includes(ROUTE + '?embed=settings'));
+    const designer = async () => {
+      await tab('.tdp-settings-tab[data-tdp-key="admin"]');
+      await waitFor('the designer in Settings', async () => !!inSettings() && inSettings().evaluate(() => typeof Theme !== 'undefined' && !!Theme.now && !!document.querySelector('.mode-btn.active')).catch(() => false));
+    };
+    const pick = (mode) => inSettings().click(`.mode-btn[data-mode="${mode}"]`);
+    const now = () => page.evaluate(() => [document.documentElement.classList.contains('dark') ? 'dark' : 'light', document.documentElement.style.getPropertyValue('--app-bg'), getComputedStyle(document.body).backgroundColor]);
+    const preferences = async () => {
+      await tab('button:has-text("Preferences")');
+      await page.waitForSelector('#tab-general select', { timeout: WAIT_MS });
+    };
+    const says = (want) => waitFor('Preferences says ' + want, () => page.evaluate((mode) => { const is = [document.querySelector('#tab-general select').value, document.querySelector('#tab-general input[type="color"]').value].join(); return is === mode || is; }, want));
+    await preferences();
+    await page.selectOption('#tab-general select', 'dark');
+    await page.$eval('#tab-general input[type="color"]', (one) => { one.value = '#aa0000'; one.dispatchEvent(new Event('input', { bubbles: true })); });
+    await waitFor('the color of Dark', async () => String(await now()).startsWith('dark,#aa0000') || String(await now()));
+    await settle(800);
+    const [,, red] = await now();
+    await designer();
+    await pick('light');
+    await waitFor('Light without the color of Dark', async () => { const [mode, own, color] = await now(); return mode === 'light' && !own && color !== red || String([mode, own, color]); });
+    await preferences();
+    await says('light,#ffffff');
+    await designer();
+    await pick('dark');
+    await waitFor('Dark with its color again', async () => String(await now()) === 'dark,#aa0000,' + red || String(await now()));
+    await preferences();
+    await says('dark,#aa0000');
+    await designer();
+    await inSettings().click('#tdp-own-colors button');
+    await preferences();
+    await says('dark,#121212');
+    if (await page.evaluate(() => localStorage.themeColors) !== undefined) throw new Error('the removed color is back');
+    await designer();
+    await pick('system');
+    await preferences();
+    await waitFor('System', () => page.evaluate(() => document.querySelector('#tab-general select').value === 'system' || document.querySelector('#tab-general select').value));
+    // Its own choice is still its own
+    await page.selectOption('#tab-general select', 'light');
+    await settle(1500);
+    await says('light,#ffffff');
+    if (await page.evaluate(() => localStorage.theme) !== 'light') throw new Error('the choice in Preferences is not kept');
+  } finally {
+    await leaveInstanceClean(admin);
+  }
+});
+
 test('Undo goes on after Settings were closed or the page reloaded, but not over another theme or after a Factory Reset', async ({ admin }) => {
   try {
     await saveTheme(admin, themeWithModes({ dark: { h: 100, c: 20, l: 20, customCSS: '/* ' + 'x'.repeat(50000) + ' */' } }));

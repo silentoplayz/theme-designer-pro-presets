@@ -5144,6 +5144,18 @@ const Look = (() => {
         for (const other of PAGE_MODES) {
             if (other !== wanted && html.classList.contains(other)) html.classList.remove(other);
         }
+        followOwnColors(wanted);
+    }
+
+    // The two colors a person can give each mode in Preferences. Open WebUI puts
+    // them on <html> when it changes the mode itself, and here somebody else did
+    function followOwnColors(mode) {
+        const { style } = document.documentElement;
+        const own = harmless('colors nobody can read are none', () => JSON.parse(Stored.read('own_colors') ?? '{}')[mode]);
+        const wanted = [own?.bg || '', own?.fg || ''], names = ['--app-bg', '--app-fg'];
+        if (names.every((name, i) => style.getPropertyValue(name) === wanted[i])) return;
+        names.forEach((name, i) => { if (wanted[i]) style.setProperty(name, wanted[i]); else style.removeProperty(name); });
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', wanted[0] || (mode === 'dark' ? '#121212' : '#ffffff'));
     }
 
     // Everything <html> says about the mode, to notice when somebody else changes it
@@ -7071,7 +7083,7 @@ SETTINGS_TAB_JS = r"""
 //   data-tdp-was     on Open WebUI's tab that was open before ours
 const SettingsTab = (() => {
     'use strict';
-    const { guard } = Shared;
+    const { Stored, guard } = Shared;
 
     // `after`: the tab sits after the first of these that is in the list.
     // Personalization needs memories.
@@ -7299,6 +7311,24 @@ html.dark #settings-tabs-container[data-tdp-active] [data-tdp-was] { color: var(
         }
     }
 
+    // Open WebUI keeps the mode in its memory too, where a change by the designer
+    // doesn't get to. Preferences would show the one from before, and the colors of
+    // that one. Its own menu is told, as if the mode had been picked there.
+    function tellPreferences(list) {
+        const menu = [...list.nextElementSibling?.querySelectorAll('#tab-general select') || []].find(({ options }) => ['system', 'dark', 'light'].every((name) => [...options].some(({ value }) => value === name)));
+        const mode = Stored.read('mode');
+        if (!menu || openKey(list)) return;
+        // Colors that the designer removed are still in its memory. Its Reset takes
+        // them out there, and writes those of the other mode back
+        if (!Stored.read('own_colors')) {
+            menu.closest('#tab-general').querySelector('[role="group"]:has(> input[type="color"]) > button')?.click();
+            Stored.drop('own_colors');
+        }
+        if (menu.value === mode || ![...menu.options].some(({ value }) => value === mode)) return;
+        menu.value = mode;
+        menu.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
     const watched = new WeakSet();
     function watch(list) {
         if (watched.has(list)) return;
@@ -7316,6 +7346,7 @@ html.dark #settings-tabs-container[data-tdp-active] [data-tdp-was] { color: var(
         // Settings opened another tab by itself, as Enter in the search box does
         new MutationObserver(() => guard('closing the designer', () => {
             followTheirs(list);
+            tellPreferences(list);
             if (!openKey(list) || !theirTabs(list).some(isSelected)) return;
             close(list);
             render();
@@ -7341,6 +7372,7 @@ html.dark #settings-tabs-container[data-tdp-active] [data-tdp-was] { color: var(
         readLook(list);
         for (const spec of TABS) place(list, spec);
         for (const spec of TABS) markInUse(list, spec);  // needs both in their places
+        tellPreferences(list);
     }
 
     // With the next frame, once for everything that changed until then. The
